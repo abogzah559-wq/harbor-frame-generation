@@ -149,7 +149,7 @@ export function TogetherDeployModal({ onClose, inline = false }: { onClose: () =
                   <Interpolate text={t("Token name can be anything. The permission row must be exactly {b1} + {b2} + {b3}.")} values={{
                     b1: <b>{t("Account")}</b>,
                     b2: <b>{t("Workers Scripts")}</b>,
-                    b3: <b>{t("Edit")}</b>,
+                    b3: <b data-no-translate>Edit</b>,
                   }} />
                 </span>
               </Step>

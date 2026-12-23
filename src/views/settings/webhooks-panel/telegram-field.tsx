@@ -73,7 +73,7 @@ export function TelegramComposedField({
       <div className="flex flex-col gap-2">
         <SubField
           label={t("Bot token")}
-          placeholder="1234567890:AAExampleTokenFromBotFather"
+          placeholder="123456:ABC…"
           value={token}
           onChange={onTokenChange}
           monospace

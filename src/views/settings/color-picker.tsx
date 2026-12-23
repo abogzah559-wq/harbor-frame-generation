@@ -144,7 +144,7 @@ export function ColorPopoverTrigger({
           className="h-3 w-3 rounded-full ring-1 ring-black/30"
           style={{ background: value }}
         />
-        {label}
+        <bdi>{label}</bdi>
       </button>
       {open && !portal && (
         <>

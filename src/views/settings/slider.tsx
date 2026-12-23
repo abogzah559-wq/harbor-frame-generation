@@ -51,8 +51,8 @@ export function SliderRow({
         <span className="min-w-0 text-label font-medium text-ink">{label}</span>
         <span className="flex shrink-0 items-center gap-1">
           {action}
-          <span dir="ltr" className="min-w-14 text-end text-body tabular-nums text-ink-muted">
-            {display}
+          <span className="min-w-14 text-end text-body tabular-nums text-ink-muted">
+            <bdi dir="ltr">{display}</bdi>
           </span>
         </span>
       </div>

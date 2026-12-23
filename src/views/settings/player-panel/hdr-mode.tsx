@@ -58,7 +58,7 @@ export function HdrModePicker() {
   ];
 
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-2.5 pt-3">
       <span className="text-label font-semibold text-ink-muted">
         {t("HDR")}
       </span>

@@ -7,6 +7,7 @@ import {
   eventToBinding,
   formatBindingForDisplay,
   isModifierOnly,
+  sharedBindings,
   type HotkeyDef,
   type HotkeyId,
   type HotkeyScope,
@@ -14,14 +15,14 @@ import {
 import { SEEK_STEP_OPTIONS } from "@/lib/seek-step";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
-import { Section, ToggleRow } from "./shared";
+import { Section, ToggleRow, Why } from "./shared";
 
 export function HotkeysPanel() {
   const t = useT();
   const { settings, update } = useSettings();
   const overrides = settings.hotkeys ?? {};
   const [capturing, setCapturing] = useState<HotkeyId | null>(null);
-  const [conflict, setConflict] = useState<HotkeyId | null>(null);
+  const clashes = useMemo(() => sharedBindings(overrides), [overrides]);
 
   const grouped = useMemo(() => {
     const scopes: Record<HotkeyScope, HotkeyDef[]> = { Global: [], Player: [] };
@@ -45,16 +46,11 @@ export function HotkeysPanel() {
       e.stopPropagation();
       if (e.key === "Escape") {
         setCapturing(null);
-        setConflict(null);
         return;
       }
       if (isModifierOnly(e)) return;
       const binding = eventToBinding(e);
-      const dupe = HOTKEYS.find(
-        (h) => h.id !== capturing && h.scope === HOTKEY_MAP[capturing].scope && effectiveBinding(h.id, overrides) === binding,
-      );
       setBinding(capturing, binding);
-      setConflict(dupe ? dupe.id : null);
       setCapturing(null);
     };
     window.addEventListener("keydown", onKey, true);
@@ -123,7 +119,6 @@ export function HotkeysPanel() {
                     const binding = effectiveBinding(def.id, overrides);
                     const isCustom = def.id in overrides;
                     const isCapturing = capturing === def.id;
-                    const flaggedConflict = conflict === def.id;
                     return (
                       <HotkeyRow
                         key={def.id}
@@ -131,11 +126,8 @@ export function HotkeysPanel() {
                         binding={binding}
                         isCustom={isCustom}
                         isCapturing={isCapturing}
-                        conflict={flaggedConflict}
-                        onStartCapture={() => {
-                          setConflict(null);
-                          setCapturing(def.id);
-                        }}
+                        clash={clashes.get(def.id)}
+                        onStartCapture={() => setCapturing(def.id)}
                         onReset={() => setBinding(def.id, null)}
                       />
                     );
@@ -194,6 +186,7 @@ function SeekStepPicker({
   value: number;
   onChange: (seconds: number) => void;
 }) {
+  const t = useT();
   return (
     <div className="grid min-w-0 grid-cols-[76px_minmax(0,1fr)] items-center gap-2 rounded-lg border border-edge-soft bg-elevated/55 p-1.5">
       <span className="ps-2 text-label font-semibold text-ink-muted">
@@ -214,7 +207,7 @@ function SeekStepPicker({
                   : "text-ink-muted hover:bg-raised hover:text-ink"
               }`}
             >
-              {seconds}s
+              {t("{n}s", { n: seconds })}
             </button>
           );
         })}
@@ -239,7 +232,7 @@ function ReadOnlyHotkeyRow({
         <span className="text-label font-medium text-ink">{label}</span>
         <span className="text-body text-ink-muted">{description}</span>
       </div>
-      <div className="flex h-8 min-w-[128px] items-center justify-center rounded-lg border border-edge bg-elevated px-3 text-body font-semibold text-ink">
+      <div dir="ltr" data-no-translate className="flex h-10 min-w-[128px] items-center justify-center rounded-lg border border-edge bg-elevated px-3 text-body font-semibold text-ink">
         {binding}
       </div>
       <span className="sr-only">{t("Fixed shortcut")}</span>
@@ -252,7 +245,7 @@ function HotkeyRow({
   binding,
   isCustom,
   isCapturing,
-  conflict,
+  clash,
   onStartCapture,
   onReset,
 }: {
@@ -260,7 +253,8 @@ function HotkeyRow({
   binding: string;
   isCustom: boolean;
   isCapturing: boolean;
-  conflict: boolean;
+  /** Another shortcut on the same key. */
+  clash?: HotkeyDef;
   onStartCapture: () => void;
   onReset: () => void;
 }) {
@@ -284,13 +278,11 @@ function HotkeyRow({
               {t("Custom")}
             </span>
           )}
-          {conflict && (
-            <span className="rounded-full bg-danger/15 px-1.5 py-0.5 text-caption font-semibold text-danger">
-              {t("Conflict")}
-            </span>
-          )}
         </div>
         <span className="text-body text-ink-muted">{t(def.description)}</span>
+        {clash && (
+          <Why>{t("Same key as “{other}”, so only one of them works. Change one.", { other: t(clash.label) })}</Why>
+        )}
       </div>
       {isCapturing ? (
         <div className="flex items-center gap-2">
@@ -317,6 +309,8 @@ function HotkeyRow({
           )}
           <button
             onClick={onStartCapture}
+            dir="ltr"
+            data-no-translate
             className="flex h-10 min-w-[88px] items-center justify-center rounded-lg border border-edge bg-elevated px-3 text-body font-semibold text-ink transition-colors hover:border-ink hover:bg-raised"
           >
             {formatBindingForDisplay(binding)}

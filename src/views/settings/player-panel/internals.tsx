@@ -37,7 +37,7 @@ export function SubField({
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
         <Label>{label}</Label>
-        {value && <span className="font-mono text-body tabular-nums text-ink-muted">{value}</span>}
+        {value && <span className="text-body tabular-nums text-ink-muted"><bdi dir="ltr">{value}</bdi></span>}
       </div>
       {children}
     </div>

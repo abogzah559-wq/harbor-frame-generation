@@ -186,7 +186,7 @@ export function SubtitleStylePanel() {
 
       <div className="flex flex-col gap-2.5">
         <Label>{t("Alignment")}</Label>
-        <div className="grid grid-cols-3 gap-2">
+        <div dir="ltr" className="grid grid-cols-3 gap-2">
           {aligns.map((a) => {
             const sel = settings.subAlignX === a.id;
             return (

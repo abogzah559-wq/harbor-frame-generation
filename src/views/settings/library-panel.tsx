@@ -346,7 +346,7 @@ export function LibraryPanel({
 
       <Section
         title={t("Region & language")}
-        subtitle={t("Used for streaming availability and the Now Playing release window. Pick a country and Harbor can match the interface, metadata, and subtitle languages to it.")}
+        subtitle={t("Used for streaming availability and the Now Playing release window. Pick a country and Harbor can also add its audio and subtitle languages. The interface stays in Arabic.")}
       >
         <RegionField />
       </Section>
@@ -989,12 +989,13 @@ function ExportSizeField({
   options: DropdownOption[];
   onChange: (v: string) => void;
 }) {
+  const t = useT();
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-label font-semibold text-ink-muted">
         {label}
       </span>
-      <Dropdown aria-label={label} value={value} options={options} onChange={onChange} />
+      <Dropdown aria-label={label} value={value} options={options.map((o) => ({ ...o, label: t(o.label) }))} onChange={onChange} />
     </div>
   );
 }

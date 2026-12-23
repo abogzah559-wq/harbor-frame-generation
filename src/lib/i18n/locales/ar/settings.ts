@@ -33,8 +33,6 @@ const settings: Record<string, string> = {
     "يضبط هذا لغات الواجهة والبيانات الوصفية والترجمة والصوت لتتطابق.",
   "Titles, overviews, and taglines from TMDB display in this language when a translation exists. Needs a TMDB key.":
     "تُعرض العناوين والملخصات والشعارات من TMDB بهذه اللغة عند توفّر ترجمة. يتطلب مفتاح TMDB.",
-  "Used for streaming availability and the Now Playing release window. Pick a country and Harbor can match the interface, metadata, and subtitle languages to it.":
-    "يُستخدم لتوفّر البث ونافذة إصدار \"يُعرض الآن\". اختر دولة ليتمكّن Harbor من مطابقة لغات الواجهة والبيانات الوصفية والترجمة معها.",
 
   "A free TMDB key is highly recommended. It unlocks the full Harbor experience. The rest are optional, and Cinemeta works out of the box without any.":
     "يُنصح بشدة بمفتاح TMDB المجاني. فهو يفتح تجربة Harbor الكاملة. والبقية اختيارية، وتعمل Cinemeta مباشرةً بدون أي مفتاح.",
@@ -711,7 +709,6 @@ const settings: Record<string, string> = {
   "Cloudflare token form filled with name 'Harbor Relay' and one permission row set to Account / Workers Scripts / Edit": "نموذج رمز Cloudflare المليء بالاسم 'Harbor Relay' وصف أذونات واحد تم تعيينه على Account / Workers Scripts / Edit",
   "Token name can be anything. The permission row must be exactly {b1} + {b2} + {b3}.": "يمكن أن يكون اسم الرمز المميز أي شيء. يجب أن يكون صف الأذونات بالتحديد {b1} + {b2} + {b3}.",
   "Workers Scripts": "Workers Scripts",
-  "Edit": "Edit",
   "Leave everything below it alone. Scroll down, click {b1}, then {b2}. Copy the long string it shows you (you only see it once) and bring it back here.": "اترك كل شيء تحته كما هو. مرر لأسفل، انقر على {b1}، ثم {b2}. انسخ النص الطويل الذي يظهر لك (ستراه مرة واحدة فقط) وأحضره إلى هنا.",
   "Continue to summary": "Continue to summary",
   "Continue": "متابعة",

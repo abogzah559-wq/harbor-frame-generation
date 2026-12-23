@@ -16,6 +16,7 @@ export function AdvancedMpvSection() {
       subtitle={t("The escape hatch for power users. One mpv option per line as key=value, exactly like mpv.conf. These apply last, so they override every dial above. Anything Harbor can't read is skipped, so a typo won't break playback. Restart playback to apply.")}
     >
       <textarea
+        dir="ltr"
         value={value}
         onChange={(e) => update({ mpvExtraOptions: e.target.value })}
         spellCheck={false}
@@ -53,7 +54,7 @@ export function AdvancedMpvSection() {
           <summary className="cursor-pointer list-none text-body font-semibold text-ink-muted transition-colors hover:text-ink min-h-10">
             {t("See the mpv.conf your dials above generate")}
           </summary>
-          <pre className="mt-2 overflow-x-auto whitespace-pre-wrap font-mono text-body text-ink-muted">
+          <pre dir="ltr" className="mt-2 overflow-x-auto whitespace-pre-wrap font-mono text-body text-ink-muted">
             {compiled}
           </pre>
         </details>

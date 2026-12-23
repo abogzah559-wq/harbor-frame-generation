@@ -88,7 +88,7 @@ export function ColorThemeBody({
               <p className="text-label font-semibold" style={{ color: p.swatch[2] }}>
                 {p.name}
               </p>
-              <p className="mt-0.5 text-body" style={{ color: p.swatch[2], opacity: 0.6 }}>
+              <p className="mt-0.5 text-body" style={{ color: p.swatch[2], opacity: 0.85 }}>
                 {p.blurb}
               </p>
             </div>

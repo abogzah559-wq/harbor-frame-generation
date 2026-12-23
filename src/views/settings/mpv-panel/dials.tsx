@@ -75,8 +75,8 @@ export function TweakSlider({
     <div className="flex items-center gap-2.5 px-1">
       <span className="w-[76px] shrink-0 text-label font-medium text-ink">{label}</span>
       <Slider aria-label={label} aria-valuetext={display} className="flex-1" {...slider} />
-      <span dir="ltr" className={`w-10 shrink-0 text-end text-body tabular-nums ${active ? "text-ink" : "text-ink-muted"}`}>
-        {display}
+      <span className={`w-10 shrink-0 text-end text-body tabular-nums ${active ? "text-ink" : "text-ink-muted"}`}>
+        <bdi dir="ltr">{display}</bdi>
       </span>
       {reset || <span className="w-7 shrink-0" />}
     </div>

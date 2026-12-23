@@ -99,18 +99,19 @@ export function SeekImageUpload({
           <Upload size={12} strokeWidth={2.2} />
           {busy ? "Processing" : value ? "Replace" : "Upload"}
         </button>
-        <button
-          type="button"
-          onClick={() => {
-            setError(null);
-            onClear();
-          }}
-          disabled={!value}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-raised text-ink-muted transition-all duration-200 hover:bg-danger hover:text-white disabled:pointer-events-none disabled:scale-90 disabled:opacity-0"
-          aria-label="Remove image"
-        >
-          <X size={13} strokeWidth={2.2} />
-        </button>
+        {value && (
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              onClear();
+            }}
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-raised text-ink-muted transition-colors hover:bg-danger hover:text-white"
+            aria-label="Remove image"
+          >
+            <X size={14} strokeWidth={2.2} />
+          </button>
+        )}
       </div>
       {error && (
         <div className="flex items-start gap-2 rounded-lg bg-danger/15 px-2.5 py-2 text-caption text-danger ring-1 ring-danger/30">

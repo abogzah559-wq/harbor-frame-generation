@@ -56,7 +56,7 @@ export function DownloadsSection() {
     <div className="flex flex-col gap-3">
       <ToggleRow
         label="Create folders for movies and shows"
-        note="Organize downloads into folders by movie or series name"
+        sub="Organize downloads into folders by movie or series name"
         value={settings.downloadCreateFolders}
         onChange={(v) => update({ downloadCreateFolders: v })}
       />

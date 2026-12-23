@@ -148,7 +148,7 @@ function SourceRow({ src, filename }: { src: (typeof SOURCES)[number]; filename?
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
         <p dir="ltr" className="text-end text-label font-semibold text-ink">{src.headline}</p>
-        <p className="truncate text-body text-ink-muted">{src.desc}</p>
+        <p dir="ltr" className="text-end text-body text-ink-muted">{src.desc}</p>
         {filename && (
           <p dir="ltr" className="break-all text-end font-mono text-body text-ink-muted">{src.file}</p>
         )}
@@ -210,7 +210,7 @@ export function StreamDescriptionPreview({ full }: { full: boolean }) {
           <AddonLogo addonId="aiostreams" addonName="AIOStreams" size="xl" />
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
-          <p className="truncate text-label font-semibold text-ink">
+          <p dir="ltr" className="text-end text-label font-semibold text-ink">
             Dune: Part Two 2024 2160p WEB-DL
           </p>
           <p className={`whitespace-pre-line text-body text-ink-muted ${full ? "" : "line-clamp-3"}`}>
