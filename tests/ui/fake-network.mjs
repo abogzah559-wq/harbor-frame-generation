@@ -1,0 +1,191 @@
+// A small, fixed internet for interface tests: TMDB lists, details and pictures,
+// a Stremio library and Cinemeta answers for it. Nothing leaves the machine, and
+// every answer can be delayed or failed, so a slow network can be reproduced.
+//
+//   const net = fakeNetwork();
+//   const app = await open({ route: net.route, settings: { tmdbKey: "test" }, storage: net.signedIn });
+//   net.delay = (url) => (url.includes("/images") ? 30_000 : 0);
+//   net.fail = (url) => url.includes("w342");
+//   net.requests  // every URL asked for so far
+import { deflateSync } from "node:zlib";
+
+const DAY = 86_400_000;
+const isoDay = (t) => new Date(t).toISOString().slice(0, 10);
+const json = (data) => ({ status: 200, contentType: "application/json", body: JSON.stringify(data) });
+
+const crcTable = Array.from({ length: 256 }, (_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+function chunk(type, data) {
+  const body = Buffer.concat([Buffer.from(type, "latin1"), data]);
+  let c = 0xffffffff;
+  for (const b of body) c = crcTable[(c ^ b) & 255] ^ (c >>> 8);
+  const out = Buffer.alloc(body.length + 8);
+  out.writeUInt32BE(data.length, 0);
+  body.copy(out, 4);
+  out.writeUInt32BE((c ^ 0xffffffff) >>> 0, body.length + 4);
+  return out;
+}
+
+/** A PNG; `at(x, y)` with x and y in 0..1 gives [r, g, b, a?]. */
+export function png(width, height, at) {
+  const raw = Buffer.alloc((width * 4 + 1) * height);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const [r, g, b, a = 255] = at(x / (width - 1), y / (height - 1));
+      raw.set([r, g, b, a], y * (width * 4 + 1) + 1 + x * 4);
+    }
+  }
+  const head = Buffer.alloc(13);
+  head.writeUInt32BE(width, 0);
+  head.writeUInt32BE(height, 4);
+  head.set([8, 6, 0, 0, 0], 8);
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk("IHDR", head),
+    chunk("IDAT", deflateSync(raw)),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
+}
+
+const hue = (h, l) => [0, 8, 4].map((n) => {
+  const k = (n + h / 30) % 12;
+  const a = 0.6 * Math.min(l, 1 - l);
+  return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+});
+
+/** Bright picture with the title's own colour, so titles can be told apart. */
+export function picture(id, width = 160, height = 90) {
+  const h = (Number(id) * 47) % 360;
+  return png(width, height, (x, y) => hue((h + x * 50) % 360, 0.62 - y * 0.15));
+}
+
+const movie = (i) => ({
+  id: 1000 + i,
+  title: `فيلم رقم ${i}`,
+  original_title: `Movie ${i}`,
+  overview: `قصة الفيلم رقم ${i}: مغامرة طويلة تجمع أبطالها في مدينة ساحلية بعد سنوات من الغياب، وتغيّر حياتهم.`,
+  poster_path: `/p${1000 + i}.png`,
+  backdrop_path: `/b${1000 + i}.png`,
+  release_date: isoDay(Date.now() - (20 + i * 9) * DAY),
+  vote_average: 7.4,
+  genre_ids: [28],
+  original_language: "en",
+});
+const series = (i, ja = false) => ({
+  id: (ja ? 3000 : 2000) + i,
+  name: `${ja ? "أنمي" : "مسلسل"} رقم ${i}`,
+  original_name: `${ja ? "Anime" : "Series"} ${i}`,
+  overview: `قصة ${ja ? "الأنمي" : "المسلسل"} رقم ${i}: عائلة صغيرة تكتشف سرًا قديمًا يقلب حياتها رأسًا على عقب في كل حلقة.`,
+  poster_path: `/p${(ja ? 3000 : 2000) + i}.png`,
+  backdrop_path: `/b${(ja ? 3000 : 2000) + i}.png`,
+  first_air_date: isoDay(Date.now() - (15 + i * 8) * DAY),
+  vote_average: 8.1,
+  genre_ids: ja ? [16] : [18],
+  original_language: ja ? "ja" : "en",
+});
+const page = (make, from) => ({ results: Array.from({ length: 20 }, (_, i) => make(from + i)) });
+
+function tmdb(url) {
+  const path = url.pathname.replace(/^\/3\//, "");
+  const p = Number(url.searchParams.get("page") ?? 1) - 1;
+  const ja = url.searchParams.get("with_original_language") === "ja";
+  const lists = {
+    "trending/movie/week": () => page(movie, 1 + p * 20),
+    "trending/tv/week": () => page(series, 1 + p * 20),
+    "movie/popular": () => page(movie, 41),
+    "movie/top_rated": () => page(movie, 61),
+    "discover/movie": () => page(movie, ja ? 200 : 81),
+    "tv/popular": () => page(series, 41),
+    "tv/top_rated": () => page(series, 61),
+    "tv/on_the_air": () => page(series, 81),
+    "discover/tv": () => page((i) => series(i, ja), 1),
+  };
+  if (lists[path]) return json(lists[path]());
+  const one = path.match(/^(movie|tv)\/(\d+)(\/images|\/external_ids)?$/);
+  if (!one) return json({ results: [] });
+  const id = Number(one[2]);
+  if (one[3] === "/external_ids") return json({ imdb_id: `tt${7000000 + id}` });
+  if (one[3] === "/images") {
+    return json({
+      backdrops: [{ file_path: `/b${id}.png`, width: 3840, height: 2160, iso_639_1: null, vote_average: 6 }],
+      logos: [],
+      posters: [{ file_path: `/p${id}.png`, iso_639_1: "en", vote_average: 5 }],
+    });
+  }
+  return json(id >= 3000 ? series(id - 3000, true) : one[1] === "tv" ? series(id - 2000) : movie(id - 1000));
+}
+
+const LIBRARY = Array.from({ length: 6 }, (_, i) => {
+  const id = `tt800000${i}`;
+  const at = new Date(Date.now() - (i + 1) * 3_600_000).toISOString();
+  return {
+    _id: id,
+    type: "movie",
+    name: `Library ${i}`,
+    poster: `https://pics.test/poster/${900 + i}.png`,
+    background: `https://pics.test/first/${900 + i}.png`,
+    state: { timeOffset: 1_800_000, duration: 6_000_000, video_id: id, lastWatched: at },
+    removed: false,
+    temp: false,
+    _ctime: at,
+    _mtime: at,
+  };
+});
+
+export function fakeNetwork() {
+  const net = {
+    requests: [],
+    /** milliseconds to hold an answer back */
+    delay: () => 0,
+    /** true: the request fails like a dead connection */
+    fail: () => false,
+    /** answers before everything else, or null */
+    extra: () => null,
+    signedIn: {
+      "harbor.profiles.v1": JSON.stringify({ profiles: [{ id: "p1", name: "تجربة", color: "#c33" }], activeId: "p1" }),
+      "harbor.auth.p1": JSON.stringify({ authKey: "test", user: { _id: "u1", email: "" } }),
+    },
+    library: LIBRARY,
+    route: async (req) => {
+      net.requests.push(req.url);
+      const wait = net.delay(req.url, req);
+      if (wait) await new Promise((r) => setTimeout(r, wait).unref());
+      if (net.fail(req.url, req)) return { status: 599, body: "failed" };
+      return (await net.extra(req.url, req)) ?? net.answer(new URL(req.url), req);
+    },
+    answer(url, req) {
+      if (url.hostname === "api.themoviedb.org") return tmdb(url);
+      if (url.hostname === "image.tmdb.org" || url.hostname === "pics.test") {
+        const id = url.pathname.match(/(\d+)\.(png|jpg)$/)?.[1] ?? 0;
+        const tall = /\/p\d+\.|poster/.test(url.pathname);
+        return { status: 200, contentType: "image/png", body: tall ? picture(id, 60, 90) : picture(id) };
+      }
+      if (url.hostname === "api.strem.io") {
+        const body = JSON.parse(req.body ?? "{}");
+        if (url.pathname.endsWith("datastoreMeta")) return json({ result: LIBRARY.map((i) => [i._id, i._mtime]) });
+        if (url.pathname.endsWith("datastoreGet")) return json({ result: body.ids ? LIBRARY.filter((i) => body.ids.includes(i._id)) : LIBRARY });
+        if (url.pathname.endsWith("addonCollectionGet")) return json({ result: { addons: [] } });
+        return json({ result: {} });
+      }
+      const meta = url.hostname === "v3-cinemeta.strem.io" && url.pathname.match(/\/meta\/\w+\/tt800000(\d)\.json$/);
+      if (meta) {
+        const id = 900 + Number(meta[1]);
+        return json({
+          meta: {
+            id: `tt800000${meta[1]}`,
+            type: "movie",
+            name: `Library ${meta[1]}`,
+            poster: `https://pics.test/poster/${id}.png`,
+            background: `https://pics.test/final/${id + 50}.png`,
+            logo: `https://pics.test/logo/${id}.png`,
+          },
+        });
+      }
+      return { status: 404, contentType: "application/json", body: "{}" };
+    },
+  };
+  return net;
+}
