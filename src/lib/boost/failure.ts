@@ -1,5 +1,7 @@
 /** Why frame generation failed, in words a viewer can act on (keys for t()). */
 const REASONS: Array<[RegExp, string]> = [
+  [/os error 112|not enough space|no space left/i, "There isn't enough free space on the disk for Boost's files."],
+  [/: HTTP \d{3}\b|error sending request|error decoding|response body|empty download/i, "Boost's files could not be downloaded. Check your internet connection, then turn Boost on again."],
   [/out of (device |host )?memory|OUT_OF_(DEVICE|HOST)_MEMORY|allocat|MemoryError/i, "Your graphics card ran out of memory. Close other programs that use it, or choose 720p processing."],
   [/no answer from the graphics driver|device lost|DEVICE_LOST|\bTDR\b/i, "The graphics driver stopped answering. Updating it usually helps."],
   [/vulkan|vkCreate|vkAlloc|vkQueue|invalid gpu|gpu device|gpu_id/i, "The graphics driver doesn't support Vulkan properly. Update it, or choose another card in the advanced settings."],

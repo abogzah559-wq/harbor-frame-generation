@@ -11,6 +11,7 @@ import {
   boostSupported,
   boostToggle,
   useBoost,
+  stepLabel,
 } from "@/lib/boost";
 import { Tooltip } from "../transport/tooltip";
 import { BoostSettingsModal } from "./boost-settings-modal";
@@ -72,7 +73,7 @@ export function BoostControl({
     ? t("Measuring your GPU…")
     : busy
     ? progress
-      ? `${t("Downloading")} ${progress.step}${pct != null ? ` ${pct}%` : ""}`
+      ? `${stepLabel(progress.step)}${pct != null ? ` ${pct}%` : ""}`
       : t("Working…")
     : on
       ? t("Frame Generation: On")

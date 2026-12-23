@@ -7,8 +7,8 @@
 import { FACTOR_MAX, FACTOR_MIN, type Step } from "./planner";
 
 const WEEK_MS = 7 * 24 * 3600 * 1000;
-/** Something else had the card (a game, a power cut): no reason to hold it
- *  down for a week. */
+/** Something else had the card (a game, a power cut), or it only went over the
+ *  user's limit: no reason to hold it down for a week. */
 const EVENING_MS = 3 * 3600 * 1000;
 const KEY = "harbor.boost.learned.v1";
 /** Corrections of the old controller; they only ever went down. */

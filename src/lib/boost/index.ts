@@ -512,7 +512,7 @@ async function sync(): Promise<void> {
     await removeFilter();
     await setTiming(null);
     video = null;
-    if (state.plan) setState({ plan: null, gpuNow: null });
+    if (state.plan || state.fallback || state.gpuNow != null) setState({ plan: null, gpuNow: null, fallback: false });
     return;
   }
   const mine = life;
@@ -649,14 +649,23 @@ async function look() {
     const use = verdict.gpu;
     const over = verdict.reason === "overload";
     // Far below what was measured: a game took the card, or the power did.
-    const passing = over && (verdict.ratio < FACTOR_MIN || v.battery !== !!screen?.battery);
-    if (!passing) setFactor(key, learn(factorOf(key), over ? plan.share * verdict.ratio : factorFromUse(plan, use ?? 100)));
-    markFailed(key, plan, over ? null : p.maxGpu, passing);
+    const passing = over
+      ? verdict.ratio < FACTOR_MIN || v.battery !== !!screen?.battery
+      : factorFromUse(plan, use ?? 100) < FACTOR_MIN;
     const why = over
       ? `only ${Math.round(verdict.ratio * 100)}% of the frames arrived in time, GPU ${use == null ? "unknown" : `${Math.round(use)}%`}`
       : `GPU ${Math.round(use ?? 0)}% stayed over the ${p.maxGpu}% limit`;
     const fits = over ? verdict.ratio : (p.maxGpu - BASE_LOAD) / Math.max(1, (use ?? 100) - BASE_LOAD);
     const next = stepDown(plan, plan.share * fits);
+    if (next < 0 && !over) {
+      // Already at the lightest step and the picture is fine: something else
+      // uses the card, and there is nothing to learn from that.
+      changed(watch, now);
+      return;
+    }
+    if (!passing) setFactor(key, learn(factorOf(key), over ? plan.share * verdict.ratio : factorFromUse(plan, use ?? 100)));
+    // Going over the limit does not hurt the picture, so it is tried again sooner.
+    markFailed(key, plan, over ? null : p.maxGpu, passing || !over);
     if (next >= 0) {
       setState({ notice: t("Boost lowered its load to keep playback smooth.") });
       await changeTo(next, why);
@@ -714,6 +723,9 @@ async function ensureInstalled(p: BoostProfile): Promise<void> {
   }
 }
 
+/** What is being fetched right now, for the button and the settings. */
+export const stepLabel = (step: string) => (step === "Preparing" ? t("Preparing") : `${t("Downloading")} ${t(step)}`);
+
 export async function boostSetOn(on: boolean): Promise<void> {
   if (!boostSupported() || state.busy) return;
   setState({ busy: true, error: null });
@@ -730,7 +742,7 @@ export async function boostSetOn(on: boolean): Promise<void> {
     if (!on) stopSampling();
     await runSync();
   } catch (e) {
-    setState({ on: false, error: errText(e) });
+    setState({ on: false, error: t(explainFailure(errText(e))) });
     persistOn(false);
     await runSync();
   } finally {
@@ -756,7 +768,7 @@ export async function boostSaveConfig(config: BoostConfig): Promise<void> {
     await ensureInstalled(next.profile);
     await runSync();
   } catch (e) {
-    setState({ error: errText(e) });
+    setState({ error: t(explainFailure(errText(e))) });
   } finally {
     setState({ busy: false });
   }
@@ -833,7 +845,7 @@ export function boostAttach(): () => void {
       await ensureInstalled(state.config.profile);
       ready = true;
     } catch (e) {
-      setState({ on: false, error: errText(e) });
+      setState({ on: false, error: t(explainFailure(errText(e))) });
     }
   };
   const keep = window.setInterval(() => {

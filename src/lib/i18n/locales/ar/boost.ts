@@ -20,6 +20,10 @@ const boost: Record<string, string> = {
   "1 s": "ثانية",
   "2 s": "ثانيتين",
   Downloading: "جارٍ تحميل",
+  Shaders: "فلاتر رفع الدقة",
+  "There isn't enough free space on the disk for Boost's files.": "ما فيه مساحة كافية على القرص لملفات Boost.",
+  "Boost's files could not be downloaded. Check your internet connection, then turn Boost on again.":
+    "ما قدرنا نحمّل ملفات Boost. تأكد من اتصال الإنترنت، وبعدها شغّل Boost من جديد.",
   "Working…": "جارٍ التجهيز…",
   "About 60 MB downloads once, the first time you turn it on.": "يتحمّل تقريبًا 60 ميجا مرة وحدة، أول ما تشغّله.",
   "A small download happens once, the first time you turn it on.": "تحميل صغير مرة وحدة، أول ما تشغّله.",
