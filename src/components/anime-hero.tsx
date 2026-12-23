@@ -1,6 +1,7 @@
 import { Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { useEffect, useState } from "react";
 import { awardSourceMeta, findTopAward, parseAwardYear } from "@/lib/anime-awards";
+import { RowSkeleton } from "@/components/row-skeleton";
 import type { Meta } from "@/lib/cinemeta";
 import { isSaved, toggleSaved } from "@/lib/feed";
 import { useT, t, t as uiText } from "@/lib/i18n";
@@ -193,28 +194,17 @@ export function AnimeHero({
             </button>
           </div>
         </div>
+        {slides.length > 1 && (
+          <div className="ms-auto flex items-center gap-2 pb-1.5">
+            <button type="button" onClick={prev} aria-label={t("Previous")} className="btn btn-icon btn-glass">
+              <ChevronLeft size={22} className="dir-icon" />
+            </button>
+            <button type="button" onClick={next} aria-label={t("Next")} className="btn btn-icon btn-glass">
+              <ChevronRight size={22} className="dir-icon" />
+            </button>
+          </div>
+        )}
       </div>
-
-      {slides.length > 1 && (
-        <>
-          <button
-            type="button"
-            onClick={prev}
-            aria-label={t("Previous")}
-            className="btn btn-icon btn-glass absolute start-3 top-[300px] z-20"
-          >
-            <ChevronLeft size={22} className="dir-icon" />
-          </button>
-          <button
-            type="button"
-            onClick={next}
-            aria-label={t("Next")}
-            className="btn btn-icon btn-glass absolute end-3 top-[300px] z-20"
-          >
-            <ChevronRight size={22} className="dir-icon" />
-          </button>
-        </>
-      )}
 
       <div className="relative z-10 flex flex-col gap-4 px-gutter" data-saved={savedTick}>
         <div className="flex items-center justify-between gap-4">
@@ -234,14 +224,7 @@ export function AnimeHero({
             ))}
           </Row>
         ) : (
-          <div className="flex gap-4 overflow-hidden">
-            {Array.from({ length: 7 }).map((_, i) => (
-              <div
-                key={i}
-                className="harbor-loading aspect-[2/3] w-36 shrink-0 rounded-[var(--poster-radius,12px)]"
-              />
-            ))}
-          </div>
+          <RowSkeleton title={null} />
         )}
       </div>
     </section>
@@ -330,7 +313,7 @@ function CrunchyrollBadge({ name, year }: { name: string; year?: number }) {
 
 function HeroTags({ meta, rating }: { meta: Meta; rating: string | null | undefined }) {
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-field font-medium text-ink">
+    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-field font-medium text-ink">
       {meta.releaseInfo && <span>{meta.releaseInfo}</span>}
       {rating && (
         <span className="flex items-center gap-1.5">

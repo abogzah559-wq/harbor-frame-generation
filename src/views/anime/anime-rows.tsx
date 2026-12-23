@@ -1,4 +1,3 @@
-import { Row } from "@/components/row";
 import type { AddonRow } from "@/lib/addons";
 import type { Meta } from "@/lib/cinemeta";
 import {
@@ -90,12 +89,3 @@ export function isAnimeRow(row: AddonRow): boolean {
   return animeIds / sample.length >= 0.5;
 }
 
-export function RowSkeleton({ title }: { title: string }) {
-  return (
-    <Row title={title}>
-      {Array.from({ length: 12 }, (_, i) => (
-        <div key={i} className="harbor-loading aspect-[2/3] rounded-[var(--poster-radius,12px)]" />
-      ))}
-    </Row>
-  );
-}

@@ -153,8 +153,8 @@ const settingsNotes: Record<string, string> = {
 
   // player layout
   "Elapsed and total": "المنقضي والمدة كاملة",
-  "How much has played, then the full length: 00:23 and 1:35.": "كم مشى من الفيديو ثم مدته كاملة: 00:23 و 1:35.",
-  "How much has played, then what is left: 00:23 and -1:12.": "كم مشى من الفيديو ثم كم باقي: 00:23 و \u2066-1:12\u2069.",
+  "How much has played, then the full length: 00:23 and 1:35.": "كم مشى من الفيديو ثم مدته كاملة: 00:23 و\u00a01:35.",
+  "How much has played, then what is left: 00:23 and -1:12.": "كم مشى من الفيديو ثم كم باقي: 00:23 و\u00a0\u2066-1:12\u2069.",
   "Just how much has played: 00:23.": "كم مشى من الفيديو بس: 00:23.",
   "Minus and plus buttons, 5% at a time.": "زر ناقص وزر زائد، كل ضغطة 5%.",
 

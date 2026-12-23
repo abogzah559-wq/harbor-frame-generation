@@ -85,10 +85,10 @@ export function ColorThemeBody({
               {active && <Check size={14} strokeWidth={3} style={{ color: p.swatch[0] }} />}
             </div>
             <div className="relative">
-              <p className="text-label font-semibold" style={{ color: p.swatch[2] }}>
+              <p className="text-label font-semibold" style={{ color: `color-mix(in oklab, ${p.swatch[2]} 75%, white)` }}>
                 {t(p.name)}
               </p>
-              <p className="mt-0.5 text-body" style={{ color: p.swatch[2], opacity: 0.85 }}>
+              <p className="mt-0.5 text-body" style={{ color: `color-mix(in oklab, ${p.swatch[2]} 35%, white)`, opacity: 0.8 }}>
                 {t(p.blurb)}
               </p>
             </div>

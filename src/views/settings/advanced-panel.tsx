@@ -460,7 +460,7 @@ function AboutRow() {
       <InfoLine
         label={t("Font")}
         value={
-          <button type="button" onClick={() => openUrl("https://font.thmanyah.com")} className="underline decoration-ink-subtle underline-offset-4 transition-colors hover:text-accent">
+          <button type="button" onClick={() => openUrl("https://font.thmanyah.com")} className="-my-2.5 min-h-10 underline decoration-ink-subtle underline-offset-4 transition-colors hover:text-accent">
             {t("Thmanyah font © Thmanyah Publishing and Distribution")}
           </button>
         }

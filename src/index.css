@@ -1417,6 +1417,14 @@ html[data-theme-layout="minui"] main {
 }
 
 /* Above the dock, on a ground that also covers what passes behind the dock. */
+/* What gets the focus at the foot of the settings comes to rest above the bars there. */
+main:has(~ .harbor-jump-bar) {
+  scroll-padding-bottom: 96px;
+}
+main:has(~ .harbor-unsaved-bar) {
+  padding-bottom: 176px;
+  scroll-padding-bottom: 164px;
+}
 html[data-theme-layout="minui"] .harbor-jump-bar {
   --tw-gradient-from-position: 68%;
   padding-bottom: 8rem;
@@ -2369,7 +2377,7 @@ header .harbor-win-control.harbor-win-solid.harbor-win-close:hover {
    and nothing that is already drawn is ever faded out. */
 :root {
   --card-lift: -6px;
-  --card-grow: 1.035;
+  --card-grow: 1.045;
   --card-time: 240ms;
   --card-ease: cubic-bezier(0.3, 0.5, 0.35, 1);
   --card-shadow: 0 20px 34px -16px rgba(0, 0, 0, 0.8), 0 6px 14px -8px rgba(0, 0, 0, 0.55);

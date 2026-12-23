@@ -6,6 +6,7 @@ import { BackToTop } from "@/components/back-to-top";
 import { ContinueCard } from "@/components/continue-card";
 import { dismissCw, isCwDismissed, useCwDismissVersion } from "@/lib/cw-dismiss";
 import { PickCard } from "@/components/pick-card";
+import { RowSkeleton } from "@/components/row-skeleton";
 import { Row, ScrollRootContext } from "@/components/row";
 import { TopRankCard } from "@/components/top-rank-card";
 import { useAuth } from "@/lib/auth";
@@ -29,7 +30,6 @@ import {
   HERO_KEYS,
   ROW_MAX_PAGES,
   ROW_MIN_VISIBLE,
-  RowSkeleton,
   SPECS,
   TOP_PICKS_KEY,
   isAnimeRow,

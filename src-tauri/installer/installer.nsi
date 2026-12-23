@@ -627,7 +627,7 @@ Function HomeChooseFolder
       ${If} $0 = 0
         System::Call '$6->5(i 0x80058000, *p .r7) i .r0' ; GetDisplayName, a path
         ${If} $0 = 0
-          System::Call '*$7(&w1024 .r2)'
+          System::Call 'kernel32::lstrcpynW(w .r2, p r7, i ${NSIS_MAX_STRLEN}) p'
           System::Call 'ole32::CoTaskMemFree(p r7)'
         ${EndIf}
         System::Call '$6->2()'

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, EyeOff, Pin, Puzzle, SearchX, SlidersHorizontal } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
+import { RowSkeleton } from "@/components/row-skeleton";
 import { SearchField } from "@/components/search-field";
 import { useAuth } from "@/lib/auth";
 import { listBrowseCatalogs, type BrowseCatalog } from "@/lib/catalog-browse";
@@ -197,14 +198,7 @@ function ShelfSkeletons() {
   return (
     <div className="flex flex-col gap-10">
       {[0, 1, 2].map((s) => (
-        <div key={s} className="flex flex-col gap-3">
-          <div className="harbor-loading h-4 w-32 rounded-full" />
-          <div className="flex gap-3 overflow-hidden">
-            {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="harbor-loading aspect-[2/3] w-36 shrink-0 rounded-[var(--poster-radius,12px)]" />
-            ))}
-          </div>
-        </div>
+        <RowSkeleton key={s} />
       ))}
     </div>
   );

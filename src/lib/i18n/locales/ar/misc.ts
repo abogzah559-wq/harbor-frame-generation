@@ -770,8 +770,6 @@ const misc: Record<string, string> = {
 
   "Harbor curated": "اختيار Harbor",
   "Classic Stremio": "Stremio الكلاسيكي",
-  "Continue Watching, then your addon catalogs in install order. No hero, no Harbor rails.":
-    "متابعة المشاهدة، ثم كتالوجات إضافاتك بترتيب التثبيت. بلا واجهة بارزة، وبلا صفوف Harbor.",
   "Pick a home layout": "اختر تخطيط الصفحة الرئيسية",
   "You can switch later in Settings under Library & metadata.":
     "يمكنك التبديل لاحقًا من الإعدادات ضمن المكتبة والبيانات الوصفية.",

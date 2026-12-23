@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { BackToTop } from "@/components/back-to-top";
 import { PickCard } from "@/components/pick-card";
+import { RowSkeleton } from "@/components/row-skeleton";
 import { Row } from "@/components/row";
 import { useFolderLogo } from "@/lib/nuvio/logos";
 import { useSettings } from "@/lib/settings";
@@ -151,14 +152,7 @@ function LazyFolderRow({
   return (
     <div ref={ref} className="min-h-[300px]">
       {metas === null ? (
-        <div className="flex flex-col gap-4">
-          <h2 className="font-display text-title font-semibold text-ink">{title}</h2>
-          <div className="flex gap-4 overflow-hidden">
-            {Array.from({ length: 9 }).map((_, i) => (
-              <div key={i} className="harbor-loading aspect-[2/3] w-[170px] shrink-0 rounded-[var(--poster-radius,12px)]" />
-            ))}
-          </div>
-        </div>
+        <RowSkeleton title={title} min={170} />
       ) : metas.length === 0 ? (
         <p className="text-label text-ink-subtle">
           {title}: {emptyLabel} {error ? `(${errorText(error)})` : ""}
