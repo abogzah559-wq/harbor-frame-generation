@@ -226,6 +226,15 @@ pub async fn mpv_audio_default_device() -> Option<String> {
     tokio::task::spawn_blocking(mpv_audio::default_output_name).await.ok().flatten()
 }
 
+/// Sends an "audio" event whenever devices come or go, until the player stops.
+#[tauri::command]
+pub async fn mpv_watch_audio_devices(state: State<'_, MpvState>) -> Result<(), String> {
+    if let Some(session) = state.inner.lock().await.as_ref() {
+        session.audio.watch_devices();
+    }
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn mpv_audio_test(
     device: String,

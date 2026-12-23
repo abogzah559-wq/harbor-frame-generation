@@ -624,6 +624,7 @@ pub fn run() {
             mpv::mpv_get_property,
             mpv::mpv_audio_devices,
             mpv::mpv_audio_default_device,
+            mpv::mpv_watch_audio_devices,
             mpv::mpv_audio_test,
             mpv::mpv_set_geometry,
             mpv::mpv_force_below,
