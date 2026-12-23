@@ -25,6 +25,7 @@ import { useIptvPlaylist } from "./live/hooks/use-iptv-playlist";
 import { MultiviewView } from "./multiview";
 import { ViewModeToggle, type ViewMode } from "./live/view-mode-toggle";
 import { isWindowsDesktop } from "@/lib/platform";
+import { errorText } from "@/lib/i18n/errors";
 
 const ACTIVE_KEY = "harbor.iptv.active";
 const MODE_KEY = "harbor.iptv.viewMode";
@@ -324,7 +325,7 @@ export function LiveView({ active }: { active: boolean }) {
         {epgError && !epg && (
           <div className="mx-6 mt-2 flex items-center gap-2 rounded-xl border border-danger/40 bg-danger/10 px-4 py-2 text-[12.5px] text-ink-muted">
             <span className="font-semibold text-danger">{t("EPG failed:")}</span>
-            <span className="min-w-0 flex-1 truncate">{epgError}</span>
+            <span className="min-w-0 flex-1 truncate">{errorText(epgError)}</span>
           </div>
         )}
         {mode === "multiview" ? (
@@ -342,7 +343,7 @@ export function LiveView({ active }: { active: boolean }) {
         <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 pt-5">
           {state.kind === "error" ? (
             <ErrorBlock
-              message={state.message}
+              message={errorText(state.message)}
               onRetry={() => {
                 if (activeId) clearPlaylistCache(activeId);
                 refresh();

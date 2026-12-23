@@ -1,6 +1,6 @@
 import { Eye, EyeOff, Layers, Pin, Search, Star, Tv, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber } from "@/lib/i18n";
 import { FAVORITES_GROUP_KEY } from "@/lib/iptv/favorites";
 import { toggleGroupHidden, toggleGroupPin, useGroupPrefs } from "@/lib/iptv/group-order";
 
@@ -253,7 +253,7 @@ function CategoryItem({
             active ? "bg-canvas text-ink-muted" : "bg-canvas/55 text-ink-subtle"
           } ${hasActions ? "group-hover/cat:opacity-0" : ""}`}
         >
-          {count.toLocaleString()}
+          {formatNumber(count)}
         </span>
       </button>
       {hasActions && (

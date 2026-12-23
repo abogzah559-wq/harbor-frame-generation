@@ -1,4 +1,4 @@
-import { useT } from "@/lib/i18n";
+import { formatDate, t } from "@/lib/i18n";
 import { formatTimeLabel, PX_PER_MIN, RULER_HEIGHT_PX } from "./guide-utils";
 
 export function GuideTimeRuler({
@@ -10,7 +10,6 @@ export function GuideTimeRuler({
   windowMinutes: number;
   todayMs: number;
 }) {
-  const t = useT();
   const slotMin = 30;
   const slots: { ms: number; left: number; major: boolean }[] = [];
   for (let m = 0; m < windowMinutes; m += slotMin) {
@@ -41,7 +40,7 @@ export function GuideTimeRuler({
             </span>
             {slot.major && (
               <span className="text-[10px] uppercase tracking-[0.18em] text-ink-subtle">
-                {t(dayHint(slot.ms, todayMs))}
+                {dayHint(slot.ms, todayMs)}
               </span>
             )}
           </div>
@@ -61,13 +60,13 @@ function dayHint(ms: number, todayMs: number): string {
     d.getFullYear() === today.getFullYear() &&
     d.getMonth() === today.getMonth() &&
     d.getDate() === today.getDate();
-  if (sameDay) return "Today";
+  if (sameDay) return t("Today");
   const diffDays = Math.round(
     (new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() -
       new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()) /
       86_400_000,
   );
-  if (diffDays === 1) return "Tomorrow";
-  if (diffDays === -1) return "Yesterday";
-  return new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(d);
+  if (diffDays === 1) return t("Tomorrow");
+  if (diffDays === -1) return t("Yesterday");
+  return formatDate(d, { weekday: "short" });
 }

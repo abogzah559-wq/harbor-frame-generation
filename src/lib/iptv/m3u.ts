@@ -1,4 +1,5 @@
 import type { IptvChannel } from "./types";
+import { t } from "@/lib/i18n";
 
 const EXTINF = "#EXTINF:";
 const EXTGRP = "#EXTGRP:";
@@ -44,7 +45,7 @@ export function parseM3u(text: string, baseId: string): IptvChannel[] {
       };
     }
     if (pipe >= 0) capturePipeOpts(line.slice(pipe + 1), pending.attrs);
-    const displayName = pending.attrs["tvg-name"] || pending.title || `Channel ${autoIndex}`;
+    const displayName = pending.attrs["tvg-name"] || pending.title || t("Channel {n}", { n: autoIndex });
     if (isDecorativeRow(displayName)) {
       pending = null;
       continue;

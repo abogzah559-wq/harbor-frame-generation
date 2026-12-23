@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { useT, useUiLanguage } from "@/lib/i18n";
+import { useT, formatDate } from "@/lib/i18n";
 import type { SportsGame, SportsSide } from "@/lib/sports/espn";
 import { fmtClock } from "../now-format";
 
 function startLabel(
   ms: number,
-  locale: string,
   t: (key: string, vars?: Record<string, string | number>) => string,
 ): string {
   if (!ms || isNaN(ms)) return t("TBD");
@@ -13,11 +12,12 @@ function startLabel(
   const now = new Date();
   const time = fmtClock(ms);
   if (d.toDateString() === now.toDateString()) return time;
-  const dateStr = d.toLocaleDateString(locale, { month: "short", day: "numeric" });
+  const dateStr = formatDate(d, { month: "short", day: "numeric" });
   return `${dateStr} ${time}`;
 }
 
 import { SportsHoverPreview } from "./sports-hover-preview";
+import { leagueName, matchStatus } from "@/lib/sports/arabic";
 
 export function SportsCard({ game, onSelect }: { game: SportsGame; onSelect: (g: SportsGame) => void }) {
   const finalGame = game.state === "post";
@@ -34,7 +34,7 @@ export function SportsCard({ game, onSelect }: { game: SportsGame; onSelect: (g:
         <div className="flex items-center justify-between">
           <Status game={game} />
           <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-subtle">
-            {game.league}
+            {leagueName(game.league)}
           </span>
         </div>
         <SideRow side={game.away} active={live || finalGame} dim={finalGame && !game.away.winner} showWinner={showWinIndicator} />
@@ -77,7 +77,7 @@ function SideRow({ side, active, dim, showWinner }: { side: SportsSide; active: 
             active ? (dim ? "text-ink-muted" : "text-ink") : "text-ink-subtle"
           }`}
         >
-          {side.score}
+          {isPositionScore ? t("Place {n}", { n: parseInt(side.score, 10) }) : side.score}
         </span>
       )}
     </div>
@@ -86,14 +86,12 @@ function SideRow({ side, active, dim, showWinner }: { side: SportsSide; active: 
 
 function Status({ game }: { game: SportsGame }) {
   const t = useT();
-  const lang = useUiLanguage();
-  const locale = lang === "ar" ? "ar-SA" : "en-US";
 
   if (game.state === "in") {
     return (
       <span className="flex h-[18px] items-center gap-1 rounded bg-danger px-1.5 text-[10.5px] font-bold uppercase tracking-[0.06em] text-white">
         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
-        {game.detail || t("Live")}
+        {matchStatus(game)}
       </span>
     );
   }
@@ -101,12 +99,12 @@ function Status({ game }: { game: SportsGame }) {
   if (game.state === "post") {
     return (
       <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
-        {game.detail || t("Final")}
+        {matchStatus(game)}
       </span>
     );
   }
 
-  const label = game.startMs ? startLabel(game.startMs, locale, t) : (game.detail || t("Upcoming"));
+  const label = game.startMs ? startLabel(game.startMs, t) : matchStatus(game);
 
   return (
     <span className="flex h-[18px] items-center gap-1.5 rounded border border-edge-soft/60 px-1.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-ink-subtle">

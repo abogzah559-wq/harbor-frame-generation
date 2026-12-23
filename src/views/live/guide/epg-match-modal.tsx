@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link2, Search, Unlink, X } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber } from "@/lib/i18n";
 import { getEpgOverride, setEpgOverride } from "@/lib/iptv/epg-map";
 import type { EpgIndex, IptvChannel } from "@/lib/iptv/types";
 
@@ -79,7 +79,7 @@ export function EpgMatchModal({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("Search {n} EPG channels", { n: entries.length.toLocaleString() })}
+            placeholder={t("Search {n} EPG channels", { n: formatNumber(entries.length) })}
             autoFocus
             className="flex-1 bg-transparent text-[13.5px] text-ink placeholder:text-ink-subtle focus:outline-none"
           />

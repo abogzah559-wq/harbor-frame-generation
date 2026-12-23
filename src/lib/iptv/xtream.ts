@@ -1,4 +1,5 @@
 import type { IptvChannel } from "./types";
+import { t } from "@/lib/i18n";
 
 export type XtreamCreds = {
   base: string;
@@ -210,7 +211,7 @@ export async function fetchXtreamLiveChannels(
     out.push({
       id: `${baseId}::xt::${s.stream_id}`,
       tvgId,
-      name: s.name?.trim() || `Stream ${s.stream_id}`,
+      name: s.name?.trim() || t("Channel {n}", { n: s.stream_id }),
       logo: s.stream_icon?.trim() || null,
       group,
       url,

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle, Check, ChevronDown, ChevronUp, Copy, Tv } from "lucide-react";
 import type { Meta } from "@/lib/cinemeta";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber } from "@/lib/i18n";
 import { isHydratableChannel } from "@/lib/iptv/channel-hydration";
 import { computeTvgIdCounts, epgProgramsForChannel } from "@/lib/iptv/epg-resolver";
 import type { EpgIndex, IptvChannel } from "@/lib/iptv/types";
@@ -68,22 +68,22 @@ export function ChannelGrid({
           <div className="flex items-center gap-2 text-[12.5px] text-ink-subtle">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ink-subtle" />
             {t("Loading more channels ({shown} of {total})", {
-              shown: visible.length.toLocaleString(),
-              total: channels.length.toLocaleString(),
+              shown: formatNumber(visible.length),
+              total: formatNumber(channels.length),
             })}
           </div>
         </div>
       ) : channels.length > visible.length ? (
         <div className="mx-auto max-w-[460px] rounded-xl border border-edge-soft/55 bg-elevated/60 px-4 py-2.5 text-center text-[12px] text-ink-subtle">
           {t("Showing first {shown} of {total} channels. Use search or a category to narrow down.", {
-            shown: visible.length.toLocaleString(),
-            total: channels.length.toLocaleString(),
+            shown: formatNumber(visible.length),
+            total: formatNumber(channels.length),
           })}
         </div>
       ) : (
         channels.length > 60 && (
           <div className="mx-auto rounded-xl border border-edge-soft/55 bg-elevated/60 px-4 py-2 text-[12px] text-ink-subtle">
-            {t("All {total} channels loaded", { total: channels.length.toLocaleString() })}
+            {t("All {total} channels loaded", { total: formatNumber(channels.length) })}
           </div>
         )
       )}
