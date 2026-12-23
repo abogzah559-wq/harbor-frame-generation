@@ -1,0 +1,34 @@
+import { lazy, useState, type ComponentType } from "react";
+
+/**
+ * `React.lazy` for a whole screen. React shows the fallback even when the code
+ * arrived long ago, and then waits 300 ms before it swaps the screen in: every
+ * first visit felt slow. A screen whose code is here already is drawn at once.
+ */
+export function lazyView<P extends object>(load: () => Promise<ComponentType<P>>): ComponentType<P> {
+  let here: ComponentType<P> | null = null;
+  const get = async () => ({ default: (here ??= await load()) });
+  const Waiting = lazy(get);
+  loaders.push(get);
+  return function LazyView(props: P) {
+    // chosen once: changing it later would start the screen over
+    const [View] = useState<ComponentType<P>>(() => here ?? Waiting);
+    return <View {...props} />;
+  };
+}
+
+const loaders: Array<() => Promise<unknown>> = [];
+
+/** Fetch the code of every screen, one at a time, whenever nothing else is going on. */
+export function loadViewsWhenIdle(): () => void {
+  let stopped = false;
+  const wait = () => new Promise<void>((ok) => requestIdleCallback(() => ok(), { timeout: 4000 }));
+  void (async () => {
+    for (const load of loaders) {
+      await wait();
+      if (stopped) return;
+      await load().catch(() => {});
+    }
+  })();
+  return () => void (stopped = true);
+}
