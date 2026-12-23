@@ -221,6 +221,7 @@ export function Transport({
         onBack={onBack}
         onPlayPause={onPlayPause}
         onSeek={onSeek}
+        onSeekStep={onSeekStep}
         onMute={onMute}
         onVolume={onVolume}
         onAudio={onAudio}
@@ -247,7 +248,7 @@ export function Transport({
         title={title}
         subtitle={subtitle}
         resolution={resolution}
-        quality={quality}
+        quality={settings.showQualityInfo ? quality : null}
         hasPrevEp={hasPrevEp}
         hasNextEp={hasNextEp}
         onPrevEp={onPrevEp}
@@ -355,6 +356,7 @@ export function Transport({
     title,
     subtitle,
     titleClickable,
+    quality: settings.showQualityInfo ? quality : null,
     titleScale: settings.playerTitleScale,
     titleSeriesFirst: settings.playerTitleSeriesFirst,
     onBack,

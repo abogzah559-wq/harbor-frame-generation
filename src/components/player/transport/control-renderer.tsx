@@ -83,6 +83,8 @@ export type ControlContext = {
   title?: string;
   subtitle?: string;
   titleClickable?: boolean;
+  /** What is playing, when "Show stream quality under the title" is on. */
+  quality?: string | null;
   titleScale?: number;
   titleSeriesFirst?: boolean;
   onBack?: () => void;
@@ -185,6 +187,14 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
               className="text-white/70 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]"
             >
               {secondary}
+            </p>
+          )}
+          {ctx.quality && (
+            <p
+              style={{ fontSize: `${Math.round(12 * scale)}px` }}
+              className="tabular-nums text-white/60 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]"
+            >
+              {ctx.quality}
             </p>
           )}
         </>

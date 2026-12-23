@@ -53,6 +53,8 @@ function baselineFor(theme: ThemeId): PlayerChromeConfig {
   return theme === "stremio" ? DEFAULT_STREMIO_CONFIG : DEFAULT_DEFAULT_CONFIG;
 }
 
+const NEW_IN_STREMIO: PlayerControlId[] = ["seek-back", "seek-forward", "time-end"];
+
 function newId(): string {
   return `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
 }
@@ -65,7 +67,9 @@ function sanitizeConfig(input: unknown, theme: ThemeId): PlayerChromeConfig {
     (c): c is PlayerControlConfig => !!c && typeof c.id === "string" && c.id in CONTROL_META,
   );
   const present = new Set(incoming.map((c) => c.id));
-  const merged: PlayerControlConfig[] = [...incoming];
+  // Older Stremio layouts list these as shown, though nothing drew them.
+  const undrawn = theme === "stremio" && partial.rev !== 2 ? NEW_IN_STREMIO : [];
+  const merged = incoming.map((c) => (undrawn.includes(c.id) ? { ...c, hidden: true } : c));
   for (const base of baseline.controls) {
     if (!present.has(base.id)) merged.push(base);
   }
@@ -91,6 +95,7 @@ function sanitizeConfig(input: unknown, theme: ThemeId): PlayerChromeConfig {
     panels[pid] = { corner, hidden: !!stored?.hidden };
   }
   return {
+    ...(theme === "stremio" && { rev: 2 as const }),
     controls: merged,
     customIcons,
     panels,

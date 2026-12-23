@@ -165,7 +165,6 @@ export type PlayerOverlayLayersProps = {
   setEpisodePanelOpen: (v: boolean) => void;
   upNextButtonVisible: boolean;
   episodesCorner: Panels["episodesCorner"];
-  episodesHidden: boolean;
   roomGuest: boolean;
   onHostAdvance: Panels["onHostAdvance"];
   watchedFor: Panels["watchedFor"];
@@ -441,7 +440,6 @@ export function PlayerOverlayLayers(p: PlayerOverlayLayersProps) {
         onCloseEpisodePanel={() => p.setEpisodePanelOpen(false)}
         upNextButtonVisible={p.upNextButtonVisible}
         episodesCorner={p.episodesCorner}
-        episodesHidden={p.episodesHidden}
         roomGuest={p.roomGuest}
         onHostAdvance={p.onHostAdvance}
         watchedFor={p.watchedFor}

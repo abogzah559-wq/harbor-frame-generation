@@ -3,14 +3,14 @@ import { useT } from "@/lib/i18n";
 
 export function getOptions(t: (k: string) => string) {
   const TIME_OPTIONS: Array<{ id: TimeFormat; label: string; sub: string }> = [
-    { id: "start-end", label: t("Elapsed and remaining"), sub: t("00:23 on the left, -1:12 on the right.") },
-    { id: "remaining", label: t("Remaining only"), sub: t("Single -1:12 label, both ends collapse.") },
-    { id: "elapsed-only", label: t("Elapsed only"), sub: t("Single 00:23 label, both ends collapse.") },
+    { id: "start-end", label: t("Elapsed and total"), sub: t("How much has played, then the full length: 00:23 and 1:35.") },
+    { id: "remaining", label: t("Elapsed and remaining"), sub: t("How much has played, then what is left: 00:23 and -1:12.") },
+    { id: "elapsed-only", label: t("Elapsed only"), sub: t("Just how much has played: 00:23.") },
   ];
 
   const VOLUME_OPTIONS: Array<{ id: VolumeStyle; label: string; sub: string }> = [
     { id: "slider", label: t("Slider"), sub: t("Hover the speaker to reveal a horizontal slider.") },
-    { id: "stepper", label: t("Stepper"), sub: t("Click to cycle 100 / 75 / 50 / 25 / 0.") },
+    { id: "stepper", label: t("Stepper"), sub: t("Minus and plus buttons, 5% at a time.") },
     { id: "icon-only", label: t("Icon only"), sub: t("Click toggles mute. Wheel scrolls volume.") },
   ];
   return { TIME_OPTIONS, VOLUME_OPTIONS };

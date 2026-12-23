@@ -926,7 +926,6 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     upNextButtonVisible:
       isSeriesPlayback && chromeVisible && !episodePanelOpen && !switcherOpen && !pipMode && !drawMode && !episodesHidden && !roomGuest,
     episodesCorner,
-    episodesHidden,
     roomGuest,
     onHostAdvance: broadcastEpisode,
     watchedFor,

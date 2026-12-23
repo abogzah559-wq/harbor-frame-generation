@@ -31,21 +31,13 @@ import { BoostControl } from "../boost/boost-button";
 import type { Anime4kChoice } from "@/views/player/hooks/use-anime4k";
 import { DrawToggle } from "./draw-toggle";
 import { CastButton } from "./cast-button";
-import { TimeStart } from "./time-display";
+import { SeekStepBtn } from "./seek-step-btn";
+import { TimeEnd, TimeStart } from "./time-display";
 import { StremioBtn } from "./stremio-btn";
 import { StremioVolume } from "./stremio-volume";
 import { renderCustomIconControlStremio } from "./custom-icon-renderer";
 import { WindowControlButtons } from "./window-control-buttons";
 import { IdentifySongButton } from "@/components/identify-song-button";
-
-function qualityInfoOn(): boolean {
-  try {
-    return (JSON.parse(localStorage.getItem("harbor.settings") ?? "{}") as { showQualityInfo?: boolean })
-      .showQualityInfo === true;
-  } catch {
-    return false;
-  }
-}
 
 export type StremioRenderCtx = {
   snap: PlayerSnapshot;
@@ -74,7 +66,10 @@ export type StremioRenderCtx = {
   title?: string;
   subtitle?: string;
   resolution?: string | null;
+  /** What is playing, when "Show stream quality under the title" is on. */
   quality?: string | null;
+  titleScale?: number;
+  titleSeriesFirst?: boolean;
   titleClickable?: boolean;
   onBack?: () => void;
   onFullscreen?: () => void;
@@ -100,6 +95,9 @@ export type StremioRenderCtx = {
   onAnime4kMode?: (id: string) => void;
   anime4kAvailable?: boolean;
   onPlayPause: () => void;
+  onSeekStep: (delta: number) => void;
+  seekBackStepSec: number;
+  seekForwardStepSec: number;
   onMute: () => void;
   onVolume: (v: number) => void;
   onAudio: (id: string) => void;
@@ -173,7 +171,13 @@ export function RenderedStremioControl({
       );
     case "title-info": {
       if (!ctx.title) return null;
-      const showQuality = qualityInfoOn() && !!ctx.quality;
+      const showQuality = !!ctx.quality;
+      const scale = ctx.titleScale ?? 1;
+      const swap = !!ctx.titleSeriesFirst && !!ctx.subtitle;
+      const primary = swap ? ctx.subtitle : ctx.title;
+      const secondary = swap ? ctx.title : ctx.subtitle;
+      const big = { fontSize: `${Math.round(19 * scale)}px` };
+      const small = { fontSize: `${Math.round(13 * scale)}px` };
       const res = realQualityLabel(ctx.snap.videoWidth, ctx.snap.videoHeight) ?? ctx.resolution;
       if (ctx.titleClickable && ctx.onTitleClick) {
         return (
@@ -184,9 +188,9 @@ export function RenderedStremioControl({
           >
             <span className="flex min-w-0 flex-col">
               <span className="flex min-w-0 items-center gap-2 truncate">
-                <h1 className="truncate text-[19px] font-medium leading-tight">{ctx.title}</h1>
-                {ctx.subtitle && (
-                  <span className="shrink-0 text-[13px] font-normal text-white/55">{ctx.subtitle}</span>
+                <h1 style={big} className="truncate font-medium leading-tight">{primary}</h1>
+                {secondary && (
+                  <span style={small} className="shrink-0 font-normal text-white/55">{secondary}</span>
                 )}
                 {!showQuality && res && (
                   <span className="shrink-0 rounded-md bg-white/15 px-1.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-white/80">
@@ -204,16 +208,16 @@ export function RenderedStremioControl({
       }
       return (
         <div className="pointer-events-none min-w-0 truncate text-white/90">
-          <h1 className="truncate text-[19px] font-medium leading-tight">{ctx.title}</h1>
+          <h1 style={big} className="truncate font-medium leading-tight">{primary}</h1>
           {showQuality ? (
             <>
-              {ctx.subtitle && <p className="truncate text-[13px] text-white/55">{ctx.subtitle}</p>}
+              {secondary && <p style={small} className="truncate text-white/55">{secondary}</p>}
               <p className="truncate text-[12px] tabular-nums text-white/50">{ctx.quality}</p>
             </>
           ) : (
-            (ctx.subtitle || res) && (
-              <p className="flex items-center gap-1.5 text-[13px] text-white/55">
-                {ctx.subtitle && <span className="truncate">{ctx.subtitle}</span>}
+            (secondary || res) && (
+              <p style={small} className="flex items-center gap-1.5 text-white/55">
+                {secondary && <span className="truncate">{secondary}</span>}
                 {res && (
                   <span className="shrink-0 rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white/80">
                     {res}
@@ -256,8 +260,11 @@ export function RenderedStremioControl({
         </Tooltip>
       );
     case "seek-back":
+      if (ctx.isLiveChannel) return null;
+      return <SeekStepBtn direction="back" seconds={10} onSeekStep={ctx.onSeekStep} />;
     case "seek-forward":
-      return null;
+      if (ctx.isLiveChannel) return null;
+      return <SeekStepBtn direction="forward" seconds={10} onSeekStep={ctx.onSeekStep} />;
     case "volume":
       return (
         <StremioVolume
@@ -281,7 +288,15 @@ export function RenderedStremioControl({
       );
     }
     case "time-end":
-      return null;
+      return (
+        <TimeEnd
+          durationSec={ctx.snap.durationSec}
+          timeFormat={ctx.timeFormat}
+          isLiveChannel={ctx.isLiveChannel}
+          active={ctx.active}
+          onCycle={ctx.editing ? undefined : ctx.onCycleTimeFormat}
+        />
+      );
     case "pick-another":
       if (!ctx.canPickAnother) return null;
       return (

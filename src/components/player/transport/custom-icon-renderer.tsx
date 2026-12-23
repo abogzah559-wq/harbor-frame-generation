@@ -301,9 +301,28 @@ export function renderCustomIconControlStremio(
         </Tooltip>
       );
     case "seek-back":
-    case "seek-forward":
+    case "seek-forward": {
+      if (ctx.isLiveChannel) return null;
+      const back = id === "seek-back";
+      const seconds = back ? ctx.seekBackStepSec : ctx.seekForwardStepSec;
+      const label = back ? t("Back {n} seconds", { n: seconds }) : t("Forward {n} seconds", { n: seconds });
+      return (
+        <Tooltip label={label}>
+          <StremioBtn onClick={() => ctx.onSeekStep(back ? -seconds : seconds)} ariaLabel={label}>
+            <CustomIcon url={iconUrl} size={26} />
+          </StremioBtn>
+        </Tooltip>
+      );
+    }
     case "fullscreen":
-      return null;
+      if (!ctx.onFullscreen) return null;
+      return (
+        <Tooltip label={ctx.fullscreen ? t("Exit fullscreen") : t("Fullscreen")} side="bottom">
+          <StremioBtn onClick={ctx.onFullscreen} ariaLabel={t("Fullscreen")}>
+            <CustomIcon url={iconUrl} size={28} />
+          </StremioBtn>
+        </Tooltip>
+      );
   }
   return undefined;
 }

@@ -15,7 +15,6 @@ export function PanelsLayer({
   onCloseEpisodePanel,
   upNextButtonVisible,
   episodesCorner,
-  episodesHidden,
   roomGuest,
   onHostAdvance,
   watchedFor,
@@ -40,7 +39,6 @@ export function PanelsLayer({
   onCloseEpisodePanel: () => void;
   upNextButtonVisible: boolean;
   episodesCorner: PanelCorner;
-  episodesHidden: boolean;
   roomGuest: boolean;
   onHostAdvance: (ep: PlayEpisode) => void;
   watchedFor: (ep: PlayEpisode) => boolean;
@@ -90,7 +88,7 @@ export function PanelsLayer({
 
       {isSeriesPlayback && (
         <EpisodePanel
-          open={episodePanelOpen && !episodesHidden}
+          open={episodePanelOpen}
           onClose={onCloseEpisodePanel}
           meta={meta}
           currentEpisode={currentEpisode}
