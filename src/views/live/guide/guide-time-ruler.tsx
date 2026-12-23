@@ -11,11 +11,10 @@ export function GuideTimeRuler({
   todayMs: number;
 }) {
   const slotMin = 30;
-  const slots: { ms: number; left: number; major: boolean }[] = [];
+  const slots: { ms: number; major: boolean }[] = [];
   for (let m = 0; m < windowMinutes; m += slotMin) {
     slots.push({
       ms: windowStart + m * 60_000,
-      left: m * PX_PER_MIN,
       major: m % 60 === 0,
     });
   }

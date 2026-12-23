@@ -40,7 +40,7 @@ export function GuideProgramBlock({
   const isPast = program.endMs <= nowMs;
   const isLive = !isPast && program.startMs <= nowMs && nowMs < program.endMs;
 
-  const left = (program.startMs - windowStart) * PX_PER_MS;
+  const at = (program.startMs - windowStart) * PX_PER_MS;
   const width = (program.endMs - program.startMs) * PX_PER_MS;
   const compact = width < 70;
   const veryCompact = width < 40;
@@ -113,7 +113,7 @@ export function GuideProgramBlock({
         style={{
           top: rowTop + 4,
           height: rowHeight - 8,
-          left: left + 3,
+          insetInlineStart: at + 3,
           width: Math.max(20, width - 6),
         }}
       >

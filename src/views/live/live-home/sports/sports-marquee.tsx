@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Settings2 } from "lucide-react";
 import { useT, useUiLanguage } from "@/lib/i18n";
 import { liveCount, getLeagueLabel, type LeagueDef, type SportsGame } from "@/lib/sports/espn";
+import { hiddenEnds, scrollOn } from "@/lib/scroll-dir";
 import { SportsCard } from "./sports-card";
 import { SportsCustomizeModal } from "./sports-customize-modal";
 
@@ -35,9 +36,8 @@ export function SportsMarquee({
     const id = window.setInterval(() => {
       const el = trackRef.current;
       if (!el || pausedRef.current) return;
-      const max = el.scrollWidth - el.clientWidth;
-      if (el.scrollLeft >= max - 4) el.scrollTo({ left: 0, behavior: "smooth" });
-      else el.scrollBy({ left: 276, behavior: "smooth" });
+      if (hiddenEnds(el).after) scrollOn(el, 276);
+      else el.scrollTo({ left: 0, behavior: "smooth" });
     }, 6000);
     return () => window.clearInterval(id);
   }, [games.length]);

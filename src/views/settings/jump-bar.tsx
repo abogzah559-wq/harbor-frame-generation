@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
+import { scrolled, setScrolled } from "@/lib/scroll-dir";
 import type { SectionId } from "./shared";
 
 type Item = { id: string; title: string };
@@ -135,7 +136,7 @@ export function SettingsJumpBar({
   const onWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     const rail = railRef.current;
     if (!rail || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-    rail.scrollLeft += e.deltaY;
+    setScrolled(rail, scrolled(rail) + e.deltaY);
   };
 
   const jump = (id: string) => {

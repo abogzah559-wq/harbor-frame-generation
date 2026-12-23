@@ -541,7 +541,7 @@ function EdgeArrow({
   onClick: () => void;
 }) {
   const t = useT();
-  const label = t(side === "left" ? "Scroll left" : "Scroll right");
+  const label = t(side === "left" ? "Previous" : "Next");
   if (always) {
     return (
       <div

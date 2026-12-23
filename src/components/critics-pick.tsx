@@ -10,6 +10,7 @@ import { useT, t as uiText } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { openUrl } from "@/lib/window";
+import { scrolled, scrollOn, setScrolled } from "@/lib/scroll-dir";
 import { CastChip } from "./critics-pick/cast-chip";
 import { Lightbox } from "./critics-pick/lightbox";
 import { LinkedReview } from "./critics-pick/linked-review";
@@ -169,7 +170,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
     const el = castScrollRef.current;
     if (!el) return;
     if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-      el.scrollLeft += e.deltaY;
+      setScrolled(el, scrolled(el) + e.deltaY);
     }
   };
 
@@ -181,7 +182,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
   const scrollCast = (dir: -1 | 1) => {
     const el = castScrollRef.current;
     if (!el) return;
-    el.scrollBy({ left: dir * Math.max(160, el.clientWidth * 0.7), behavior: "smooth" });
+    scrollOn(el, dir * Math.max(160, el.clientWidth * 0.7));
   };
 
   return (
@@ -381,7 +382,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
                     <button
                       type="button"
                       onClick={() => scrollCast(-1)}
-                      aria-label={t("Scroll cast left")}
+                      aria-label={t("Previous")}
                       className="flex h-6 w-6 items-center justify-center rounded-full border border-edge-soft text-ink-muted transition-colors duration-150 hover:bg-elevated hover:text-ink"
                     >
                       <ChevronLeft size={14} className="dir-icon" />
@@ -389,7 +390,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
                     <button
                       type="button"
                       onClick={() => scrollCast(1)}
-                      aria-label={t("Scroll cast right")}
+                      aria-label={t("Next")}
                       className="flex h-6 w-6 items-center justify-center rounded-full border border-edge-soft text-ink-muted transition-colors duration-150 hover:bg-elevated hover:text-ink"
                     >
                       <ChevronRight size={14} className="dir-icon" />

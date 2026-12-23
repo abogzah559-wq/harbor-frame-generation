@@ -5,6 +5,7 @@ import { Laurel } from "@/components/icons/laurel";
 import type { AwardType } from "@/lib/providers/wikidata";
 import { useT } from "@/lib/i18n";
 import { awardTitle } from "@/lib/i18n/awards";
+import { hiddenEnds, isRtl, scrollOn } from "@/lib/scroll-dir";
 
 export function AwardLaurelStrip({
   chips,
@@ -17,14 +18,16 @@ export function AwardLaurelStrip({
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(true);
+  const [side, setSide] = useState("left");
   const draggedRef = useRef(false);
 
   const refresh = () => {
     const el = scrollerRef.current;
     if (!el) return;
-    const overflow = el.scrollWidth > el.clientWidth + 1;
-    setAtStart(!overflow || el.scrollLeft < 4);
-    setAtEnd(!overflow || el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+    const { before, after } = hiddenEnds(el);
+    setAtStart(!before);
+    setAtEnd(!after);
+    setSide(isRtl(el) ? "left" : "right");
   };
 
   useEffect(() => {
@@ -66,10 +69,10 @@ export function AwardLaurelStrip({
   const scrollBy = (dir: -1 | 1) => {
     const el = scrollerRef.current;
     if (!el) return;
-    el.scrollBy({ left: dir * Math.max(220, el.clientWidth * 0.6), behavior: "smooth" });
+    scrollOn(el, dir * Math.max(220, el.clientWidth * 0.6));
   };
 
-  const fadeMask = `linear-gradient(to right, ${atStart ? "black" : "transparent"} 0, black 36px, black calc(100% - 36px), ${atEnd ? "black" : "transparent"} 100%)`;
+  const fadeMask = `linear-gradient(to ${side}, ${atStart ? "black" : "transparent"} 0, black 36px, black calc(100% - 36px), ${atEnd ? "black" : "transparent"} 100%)`;
 
   return (
     <div className="relative -mx-1">
@@ -96,7 +99,7 @@ export function AwardLaurelStrip({
       <button
         type="button"
         onClick={() => scrollBy(-1)}
-        aria-label={tr("Scroll awards left")}
+        aria-label={tr("Previous")}
         className={`absolute start-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-edge-soft/40 bg-canvas/70 text-ink-muted transition-opacity duration-200 hover:bg-canvas hover:text-ink ${
           atStart ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
@@ -106,7 +109,7 @@ export function AwardLaurelStrip({
       <button
         type="button"
         onClick={() => scrollBy(1)}
-        aria-label={tr("Scroll awards right")}
+        aria-label={tr("Next")}
         className={`absolute end-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-edge-soft/40 bg-canvas/70 text-ink-muted transition-opacity duration-200 hover:bg-canvas hover:text-ink ${
           atEnd ? "pointer-events-none opacity-0" : "opacity-100"
         }`}

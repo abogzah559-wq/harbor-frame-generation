@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { IMG } from "@/lib/providers/tmdb/tmdb-client";
 import { useMetaWatched } from "@/lib/watched-flag";
+import { hiddenEnds, scrollOn } from "@/lib/scroll-dir";
 import { ImdbIcon } from "@/components/icons/imdb-icon";
 import { useCardImdb } from "./use-card-imdb";
 import { useCardPoster } from "./use-card-poster";
@@ -32,14 +33,11 @@ const RAIL = "flex gap-3 overflow-x-auto px-0.5 py-2 [scrollbar-width:none] [scr
 
 function ScrollRail({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [canLeft, setCanLeft] = useState(false);
-  const [canRight, setCanRight] = useState(false);
+  const [hidden, setHidden] = useState({ before: false, after: false });
 
   const update = () => {
     const el = ref.current;
-    if (!el) return;
-    setCanLeft(el.scrollLeft > 4);
-    setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    if (el) setHidden(hiddenEnds(el));
   };
 
   useEffect(() => {
@@ -53,7 +51,7 @@ function ScrollRail({ children }: { children: React.ReactNode }) {
 
   const nudge = (dir: number) => {
     const el = ref.current;
-    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.82, behavior: "smooth" });
+    if (el) scrollOn(el, dir * el.clientWidth * 0.82);
   };
 
   return (
@@ -61,22 +59,22 @@ function ScrollRail({ children }: { children: React.ReactNode }) {
       <div ref={ref} onScroll={update} className={RAIL}>
         {children}
       </div>
-      {canLeft && <RailArrow dir="left" onClick={() => nudge(-1)} />}
-      {canRight && <RailArrow dir="right" onClick={() => nudge(1)} />}
+      {hidden.before && <RailArrow side="start" onClick={() => nudge(-1)} />}
+      {hidden.after && <RailArrow side="end" onClick={() => nudge(1)} />}
     </div>
   );
 }
 
-function RailArrow({ dir, onClick }: { dir: "left" | "right"; onClick: () => void }) {
-  const Icon = dir === "left" ? ChevronLeft : ChevronRight;
+function RailArrow({ side, onClick }: { side: "start" | "end"; onClick: () => void }) {
+  const Icon = side === "start" ? ChevronLeft : ChevronRight;
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={dir === "left" ? t("Scroll left") : t("Scroll right")}
-      className={`absolute top-[42%] z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/75 text-white opacity-0 ring-1 ring-white/15 transition-opacity duration-150 hover:bg-black/95 group-hover/rail:opacity-100 ${dir === "left" ? "left-0" : "right-0"}`}
+      aria-label={side === "start" ? t("Previous") : t("Next")}
+      className={`absolute top-[42%] z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/75 text-white opacity-0 ring-1 ring-white/15 transition-opacity duration-150 hover:bg-black/95 group-hover/rail:opacity-100 ${side === "start" ? "start-0" : "end-0"}`}
     >
-      <Icon size={20} strokeWidth={2.5} />
+      <Icon size={20} strokeWidth={2.5} className="dir-icon" />
     </button>
   );
 }

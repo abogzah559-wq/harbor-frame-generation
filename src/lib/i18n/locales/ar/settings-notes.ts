@@ -309,8 +309,6 @@ const settingsNotes: Record<string, string> = {
   "Couldn't reach Letterboxd. Try refreshing.": "ما قدرنا نوصل لـ Letterboxd. جرّب التحديث.",
   "Your Letterboxd watchlist is empty.": "قائمة مشاهدتك في Letterboxd فاضية.",
   "No items found in this section.": "ما فيه شيء في هذا القسم.",
-  "Scroll awards left": "حرّك الجوائز يسار",
-  "Scroll awards right": "حرّك الجوائز يمين",
   "{label} details": "تفاصيل {label}",
   "{n} win": "{n} فوز",
   "{n} nom": "{n} ترشيح",

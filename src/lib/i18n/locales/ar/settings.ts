@@ -1543,8 +1543,6 @@ const settings: Record<string, string> = {
   "Random avatar": "صورة رمزية عشوائية",
   "More soon": "المزيد قريباً",
   "More avatars coming soon": "المزيد من الصور الرمزية قريباً",
-  "Scroll left": "تمرير لليسار",
-  "Scroll right": "تمرير لليمين",
   "Preview": "معاينة",
   "Hover to peek": "مرّر للمعاينة",
   "Merged": "مدمج",

@@ -89,8 +89,6 @@ const sentences: Record<string, string> = {
   "Winners of {award}": "الفائزون بـ {award}",
   "{year} ceremony": "حفل {year}",
   "Recognized at {award}.": "له تكريم من {award}.",
-  "Scroll awards left": "حرّك الجوائز يسار",
-  "Scroll awards right": "حرّك الجوائز يمين",
   "Guest {n}": "ضيف {n}",
 
   // addons and the pages of other sites

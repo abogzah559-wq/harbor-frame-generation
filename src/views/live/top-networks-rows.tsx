@@ -7,6 +7,7 @@ import {
   type ResolvedNetwork,
   resolveNetworks,
 } from "@/lib/iptv/top-networks";
+import { hiddenEnds, isRtl, scrolled, scrollRoom, setScrolled } from "@/lib/scroll-dir";
 
 const MIN_CARD_WIDTH = 150;
 const GAP = 14;
@@ -74,8 +75,9 @@ function Row({
     if (available <= 0) return;
     const fits = Math.max(1, Math.floor((available + GAP) / (MIN_CARD_WIDTH + GAP)));
     setCellWidth((available - (fits - 1) * GAP) / fits);
-    setCanPrev(track.scrollLeft > 1);
-    setCanNext(track.scrollWidth - (track.scrollLeft + track.clientWidth) > 1);
+    const { before, after } = hiddenEnds(track, 1);
+    setCanPrev(before);
+    setCanNext(after);
   }, []);
 
   useLayoutEffect(() => {
@@ -110,9 +112,8 @@ function Row({
   const animateTo = (target: number) => {
     const el = trackRef.current;
     if (!el) return;
-    const max = el.scrollWidth - el.clientWidth;
-    const clamped = Math.max(0, Math.min(target, max));
-    const start = el.scrollLeft;
+    const clamped = Math.max(0, Math.min(target, scrollRoom(el)));
+    const start = scrolled(el);
     const distance = clamped - start;
     if (Math.abs(distance) < 1) return;
     const startTime = performance.now();
@@ -122,7 +123,7 @@ function Row({
     const tick = () => {
       const elapsed = performance.now() - startTime;
       const t = Math.min(1, elapsed / duration);
-      el.scrollLeft = start + distance * ease(t);
+      setScrolled(el, start + distance * ease(t));
       if (t < 1) rafRef.current = requestAnimationFrame(tick);
       else rafRef.current = null;
     };
@@ -132,7 +133,7 @@ function Row({
   const scrollPage = (dir: -1 | 1) => {
     const el = trackRef.current;
     if (!el) return;
-    animateTo(el.scrollLeft + dir * el.clientWidth);
+    animateTo(scrolled(el) + dir * el.clientWidth);
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -191,8 +192,8 @@ function Row({
     } catch {}
     const friction = 0.004;
     const v = d.vel;
-    const projection = -((v * Math.abs(v)) / (2 * friction));
-    const projected = el.scrollLeft + projection;
+    const projection = -((v * Math.abs(v)) / (2 * friction)) * (isRtl(el) ? -1 : 1);
+    const projected = scrolled(el) + projection;
     const targetIdx = Math.round(projected / stride);
     animateTo(targetIdx * stride);
     setTimeout(() => {
@@ -203,10 +204,10 @@ function Row({
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowLeft") {
       e.preventDefault();
-      scrollPage(-1);
+      scrollPage(isRtl(e.currentTarget) ? 1 : -1);
     } else if (e.key === "ArrowRight") {
       e.preventDefault();
-      scrollPage(1);
+      scrollPage(isRtl(e.currentTarget) ? -1 : 1);
     }
   };
 
@@ -245,7 +246,7 @@ function Row({
         </div>
         {canPrev && (
           <button
-            aria-label={t("Scroll left")}
+            aria-label={t("Previous")}
             onClick={() => scrollPage(-1)}
             className="absolute start-0 top-1/2 z-10 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-edge-soft/55 bg-canvas/90 text-ink opacity-0 transition-opacity duration-150 hover:bg-canvas group-hover/row:opacity-100 focus-visible:opacity-100 rtl:translate-x-1/2"
           >
@@ -254,7 +255,7 @@ function Row({
         )}
         {canNext && (
           <button
-            aria-label={t("Scroll right")}
+            aria-label={t("Next")}
             onClick={() => scrollPage(1)}
             className="absolute end-0 top-1/2 z-10 flex h-11 w-11 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-edge-soft/55 bg-canvas/90 text-ink opacity-0 transition-opacity duration-150 hover:bg-canvas group-hover/row:opacity-100 focus-visible:opacity-100 rtl:-translate-x-1/2"
           >

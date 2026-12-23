@@ -13,6 +13,7 @@ import { useScrollMemory } from "@/lib/view";
 import { useT } from "@/lib/i18n";
 import { REGIONS } from "@/views/settings/region-picker";
 import { useEscape } from "@/lib/use-escape";
+import { hiddenEnds, scrollOn } from "@/lib/scroll-dir";
 
 type Category = {
   id: string;
@@ -235,19 +236,11 @@ function CategoryPills({
 }) {
   const t = useT();
   const trackRef = useRef<HTMLDivElement>(null);
-  const [scrollState, setScrollState] = useState({ canLeft: false, canRight: false });
+  const [scrollState, setScrollState] = useState({ before: false, after: false });
 
   const recompute = useCallback(() => {
     const el = trackRef.current;
-    if (!el) {
-      setScrollState({ canLeft: false, canRight: false });
-      return;
-    }
-    const maxScroll = el.scrollWidth - el.clientWidth;
-    setScrollState({
-      canLeft: el.scrollLeft > 4,
-      canRight: maxScroll > 4 && el.scrollLeft < maxScroll - 4,
-    });
+    setScrollState(el ? hiddenEnds(el) : { before: false, after: false });
   }, []);
 
   useLayoutEffect(() => {
@@ -278,7 +271,7 @@ function CategoryPills({
   const page = (dir: -1 | 1) => {
     const el = trackRef.current;
     if (!el) return;
-    el.scrollBy({ left: dir * Math.max(220, el.clientWidth * 0.6), behavior: "smooth" });
+    scrollOn(el, dir * Math.max(220, el.clientWidth * 0.6));
   };
 
   return (
@@ -306,10 +299,10 @@ function CategoryPills({
             );
           })}
         </div>
-        <EdgeFade side="left" visible={scrollState.canLeft} />
-        <EdgeFade side="right" visible={scrollState.canRight} />
-        <ScrollArrow side="left" visible={scrollState.canLeft} onClick={() => page(-1)} />
-        <ScrollArrow side="right" visible={scrollState.canRight} onClick={() => page(1)} />
+        <EdgeFade side="start" visible={scrollState.before} />
+        <EdgeFade side="end" visible={scrollState.after} />
+        <ScrollArrow side="start" visible={scrollState.before} onClick={() => page(-1)} />
+        <ScrollArrow side="end" visible={scrollState.after} onClick={() => page(1)} />
       </div>
     </div>
   );
@@ -320,7 +313,7 @@ function ScrollArrow({
   visible,
   onClick,
 }: {
-  side: "left" | "right";
+  side: "start" | "end";
   visible: boolean;
   onClick: () => void;
 }) {
@@ -328,27 +321,27 @@ function ScrollArrow({
   return (
     <button
       type="button"
-      aria-label={side === "left" ? t("Scroll filters left") : t("Scroll filters right")}
+      aria-label={side === "start" ? t("Previous") : t("Next")}
       onClick={onClick}
-      className={`absolute top-1/2 -translate-y-1/2 ${side === "left" ? "left-0 -translate-x-1/3" : "right-0 translate-x-1/3"} z-20 flex h-9 w-9 items-center justify-center rounded-full bg-canvas/85 text-ink shadow-[0_8px_24px_-6px_rgba(0,0,0,0.6)] transition-all duration-200 hover:bg-canvas focus:outline-none ${
+      className={`absolute top-1/2 -translate-y-1/2 ${side === "start" ? "start-0 -translate-x-1/3 rtl:translate-x-1/3" : "end-0 translate-x-1/3 rtl:-translate-x-1/3"} z-20 flex h-9 w-9 items-center justify-center rounded-full bg-canvas/85 text-ink shadow-[0_8px_24px_-6px_rgba(0,0,0,0.6)] transition-all duration-200 hover:bg-canvas focus:outline-none ${
         visible
           ? "opacity-0 group-hover/pills:opacity-100 pointer-events-auto"
           : "pointer-events-none opacity-0"
       }`}
     >
-      {side === "left" ? <ChevronLeft size={16} strokeWidth={2.4} /> : <ChevronRight size={16} strokeWidth={2.4} />}
+      {side === "start" ? <ChevronLeft size={16} strokeWidth={2.4} className="dir-icon" /> : <ChevronRight size={16} strokeWidth={2.4} className="dir-icon" />}
     </button>
   );
 }
 
-function EdgeFade({ side, visible }: { side: "left" | "right"; visible: boolean }) {
+function EdgeFade({ side, visible }: { side: "start" | "end"; visible: boolean }) {
   return (
     <div
       aria-hidden
       className={`pointer-events-none absolute inset-y-0 z-10 w-12 transition-opacity duration-200 ${
-        side === "left"
-          ? "left-0 bg-gradient-to-r from-canvas to-transparent"
-          : "right-0 bg-gradient-to-l from-canvas to-transparent"
+        side === "start"
+          ? "start-0 bg-gradient-to-r from-canvas to-transparent rtl:bg-gradient-to-l"
+          : "end-0 bg-gradient-to-l from-canvas to-transparent rtl:bg-gradient-to-r"
       } ${visible ? "opacity-100" : "opacity-0"}`}
     />
   );

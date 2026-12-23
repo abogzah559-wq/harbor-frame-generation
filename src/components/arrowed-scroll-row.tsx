@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { useT } from "@/lib/i18n";
+import { hiddenEnds, scrollOn } from "@/lib/scroll-dir";
 
 type DragState = {
   active: boolean;
@@ -35,8 +36,9 @@ export function ArrowedScrollRow({
     const el = trackRef.current;
     if (!el) return;
     const update = () => {
-      setCanPrev(el.scrollLeft > 2);
-      setCanNext(el.scrollWidth - (el.scrollLeft + el.clientWidth) > 2);
+      const { before, after } = hiddenEnds(el, 2);
+      setCanPrev(before);
+      setCanNext(after);
     };
     update();
     el.addEventListener("scroll", update, { passive: true });
@@ -51,7 +53,7 @@ export function ArrowedScrollRow({
   const scroll = (dir: -1 | 1) => {
     const el = trackRef.current;
     if (!el) return;
-    el.scrollBy({ left: dir * el.clientWidth * 0.85, behavior: "smooth" });
+    scrollOn(el, dir * el.clientWidth * 0.85);
   };
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -126,8 +128,8 @@ export function ArrowedScrollRow({
       >
         {children}
       </div>
-      <Arrow side="left" visible={canPrev} onClick={() => scroll(-1)} />
-      <Arrow side="right" visible={canNext} onClick={() => scroll(1)} />
+      <Arrow side="start" visible={canPrev} onClick={() => scroll(-1)} />
+      <Arrow side="end" visible={canNext} onClick={() => scroll(1)} />
     </div>
   );
 }
@@ -137,7 +139,7 @@ function Arrow({
   visible,
   onClick,
 }: {
-  side: "left" | "right";
+  side: "start" | "end";
   visible: boolean;
   onClick: () => void;
 }) {
@@ -146,13 +148,13 @@ function Arrow({
     <button
       type="button"
       onClick={onClick}
-      aria-label={t(side === "left" ? "Scroll left" : "Scroll right")}
+      aria-label={t(side === "start" ? "Previous" : "Next")}
       tabIndex={visible ? 0 : -1}
       className={`absolute top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-edge bg-canvas/95 text-ink shadow-[0_8px_24px_-6px_rgba(0,0,0,0.5)] transition-all hover:scale-105 hover:bg-canvas active:scale-95 ${
-        side === "left" ? "start-1" : "end-1"
+        side === "start" ? "start-1" : "end-1"
       } ${visible ? "opacity-100" : "pointer-events-none opacity-0"}`}
     >
-      {side === "left" ? (
+      {side === "start" ? (
         <ChevronLeft size={20} strokeWidth={2.4} className="dir-icon" />
       ) : (
         <ChevronRight size={20} strokeWidth={2.4} className="dir-icon" />

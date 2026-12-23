@@ -30,6 +30,7 @@ Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harbor
 ### Arabic from the first frame
 - Every text is written in Arabic from the start, so English no longer shows for a moment before it changes.
 - Season and episode numbers, dates, and the filters of the source list are in Arabic.
+- **The programme guide opens at the present hour**, and rows that scroll sideways move the right way, with their arrows. In Arabic the guide opened far from now and some arrows never showed.
 
 ### Fixed
 - The strict source filter compares file names with the English title, so right sources of films with an Arabic name are no longer hidden.

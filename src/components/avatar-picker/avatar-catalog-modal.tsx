@@ -239,7 +239,7 @@ function ScrollEdge({ side, onClick }: { side: "start" | "end"; onClick: () => v
       <button
         type="button"
         onClick={onClick}
-        aria-label={side === "start" ? t("Scroll left") : t("Scroll right")}
+        aria-label={side === "start" ? t("Previous") : t("Next")}
         className="pointer-events-auto flex h-7 w-7 items-center justify-center rounded-full bg-elevated text-ink-muted ring-1 ring-edge-soft transition-colors hover:bg-raised hover:text-ink"
       >
         {side === "start" ? (

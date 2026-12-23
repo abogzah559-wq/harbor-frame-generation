@@ -5,6 +5,7 @@ import { computeTvgIdCounts, epgProgramsForChannel } from "@/lib/iptv/epg-resolv
 import { useEpgMapVersion } from "@/lib/iptv/epg-map";
 import { channelHasCatchup } from "@/lib/iptv/catchup";
 import type { EpgIndex, EpgProgram, IptvChannel } from "@/lib/iptv/types";
+import { isRtl, scrolled, setScrolled } from "@/lib/scroll-dir";
 import { useLazyVisible } from "../hooks/use-lazy-visible";
 import { EpgMatchModal } from "./epg-match-modal";
 import { GuideChannelCell } from "./guide-channel-cell";
@@ -83,7 +84,7 @@ export function GuideView({
   const onResizeMove = (e: React.PointerEvent) => {
     const d = dragRef.current;
     if (!d) return;
-    setColPx(Math.min(COL_MAX, Math.max(COL_MIN, d.startW + (e.clientX - d.startX))));
+    setColPx(Math.min(COL_MAX, Math.max(COL_MIN, d.startW + (isRtl(e.currentTarget) ? -1 : 1) * (e.clientX - d.startX))));
   };
   const onResizeUp = (e: React.PointerEvent) => {
     if (!dragRef.current) return;
@@ -106,25 +107,25 @@ export function GuideView({
     if (!el) return;
     const nowLeftInGrid = (nowMs - windowStart) * PX_PER_MS;
     const viewport = el.clientWidth - colPx;
-    el.scrollLeft = Math.max(0, nowLeftInGrid - viewport / 3);
+    setScrolled(el, Math.max(0, nowLeftInGrid - viewport / 3));
     scrolledRef.current = true;
   }, [channels.length, windowStart, nowMs]);
 
   const nowOffsetPx = (nowMs - windowStart) * PX_PER_MS;
   const showNowLine = nowMs >= windowStart && nowMs < windowEnd;
 
-  const [scrollLeft, setScrollLeft] = useState(0);
+  const [scrollPos, setScrollPos] = useState(0);
   const scrollRafRef = useRef<number | null>(null);
   const onGridScroll = () => {
     if (scrollRafRef.current != null) return;
     scrollRafRef.current = requestAnimationFrame(() => {
       scrollRafRef.current = null;
       const el = scrollRef.current;
-      if (el) setScrollLeft(el.scrollLeft);
+      if (el) setScrollPos(scrolled(el));
     });
   };
-  const nowLineLeft = Math.max(colPx + nowOffsetPx, scrollLeft + colPx);
-  const nowPillLeft = Math.max(colPx + nowOffsetPx - 22, scrollLeft + colPx);
+  const nowLineAt = Math.max(colPx + nowOffsetPx, scrollPos + colPx);
+  const nowPillAt = Math.max(colPx + nowOffsetPx - 22, scrollPos + colPx);
 
   if (!showPrograms) {
     return (
@@ -271,7 +272,7 @@ export function GuideView({
                 aria-hidden
                 className="pointer-events-none absolute z-[10] w-px bg-danger shadow-[0_0_8px_var(--color-danger)]"
                 style={{
-                  left: nowLineLeft,
+                  insetInlineStart: nowLineAt,
                   top: RULER_HEIGHT_PX,
                   bottom: 0,
                 }}
@@ -280,7 +281,7 @@ export function GuideView({
                 aria-hidden
                 className="pointer-events-none absolute z-[10] flex h-5 items-center rounded-md bg-danger px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-canvas"
                 style={{
-                  left: nowPillLeft,
+                  insetInlineStart: nowPillAt,
                   top: RULER_HEIGHT_PX + 4,
                 }}
               >
