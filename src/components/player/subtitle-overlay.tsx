@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useActiveKid } from "@/lib/profiles";
+import { subtitleLineGap } from "@/lib/player/sub-style";
 import { useSettings } from "@/lib/settings";
 import { hasArabicLetters, layoutArabic } from "@/lib/subtitles/ai/lines";
 
@@ -59,8 +60,8 @@ export function SubtitleOverlay({ text, startSec, scale = 1 }: Props) {
     fontFamily: family,
     fontWeight: kid || settings.subBold ? 700 : 400,
     fontSize: `${fontSize}px`,
-    lineHeight: 1.2,
-    letterSpacing: `${(-0.005 + (settings.subLineSpacing ?? 0) * 0.06).toFixed(3)}em`,
+    lineHeight: 1.2 + subtitleLineGap(settings),
+    letterSpacing: "-0.005em",
     whiteSpace: arabic ? "nowrap" : "pre-wrap",
     textAlign: align as "left" | "center" | "right",
   };

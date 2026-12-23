@@ -3,6 +3,7 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { audioDeviceForMpv } from "./audio-device";
 import { createAudioFilters } from "./audio-filters";
 import { announceAudio, audioLogger, type AudioReport } from "./audio-reports";
+import { withSharpen } from "./sharpen";
 import {
   emptySnapshot,
   type PlayerBridge,
@@ -524,7 +525,7 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
     },
     setAnime4kShaders(shaders) {
       const sep = typeof navigator !== "undefined" && navigator.userAgent.toLowerCase().includes("windows") ? ";" : ":";
-      invoke("mpv_set_property", { name: "glsl-shaders", value: shaders.filter(Boolean).join(sep) }).catch(() => {});
+      invoke("mpv_set_property", { name: "glsl-shaders", value: withSharpen(shaders.filter(Boolean)).join(sep) }).catch(() => {});
     },
     async addSubtitle(url, lang, title, select): Promise<boolean> {
       if (destroyed) return false;

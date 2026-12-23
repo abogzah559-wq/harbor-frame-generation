@@ -3,6 +3,7 @@ import { listen } from "@tauri-apps/api/event";
 import { useSyncExternalStore } from "react";
 import { isWindowsDesktop } from "@/lib/platform";
 import { t } from "@/lib/i18n";
+import { applyRtxHdr } from "@/lib/player/rtx-hdr";
 import {
   BOOST_MODELS,
   CONFIG_VERSION,
@@ -154,7 +155,7 @@ export function boostStatus(): Promise<BoostStatus> {
 // Host (player) settings we must restore when switching off
 // ---------------------------------------------------------------------------
 
-type Host = { hwdec: "auto" | "on" | "off"; motionInterp: boolean };
+type Host = { hwdec: "auto" | "on" | "off"; motionInterp: boolean; rtxHdr?: boolean };
 let host: Host = { hwdec: "auto", motionInterp: false };
 
 export function boostSetHost(h: Host) {
@@ -426,6 +427,17 @@ let appliedShader: string | null = null;
 let appliedVf: string | null = null;
 /** How Boost set mpv's timing, null while it is Harbor's own. */
 let appliedTiming: "display" | "audio" | "smooth" | null = null;
+/** RTX Video HDR gave its place in the filter chain to ours. */
+let rtxHeld = false;
+
+/** What Boost rules in mpv at this moment; the player's own options wait. */
+export const boostRules = () => ({ timing: appliedTiming !== null, filters: appliedVf !== null });
+
+async function holdRtx(hold: boolean) {
+  if (hold ? !host.rtxHdr || rtxHeld : !rtxHeld) return;
+  rtxHeld = hold;
+  await applyRtxHdr(!hold && !!host.rtxHdr);
+}
 /** Grows the filter's frame buffer after mpv reported it too small. */
 let bufferGrow = 1;
 let bufferRetryAt = 0;
@@ -435,12 +447,14 @@ const filterPresent = async () => (await mpvGet("vf")).includes("harborfg");
 async function removeFilter() {
   if (!(await filterPresent())) {
     appliedVf = null;
+    await holdRtx(false);
     return;
   }
   await guardPosition();
   await mpvCmd(["vf", "remove", VF_LABEL]).catch(() => {});
   await hwdecForFilter(false);
   appliedVf = null;
+  await holdRtx(false);
 }
 
 /** mpv's clock: `display` locks frames to the screen, `audio` lets a
@@ -539,6 +553,7 @@ async function sync(): Promise<void> {
     if (appliedVf !== filter || !present) {
       await guardPosition();
       if (present) await mpvCmd(["vf", "remove", VF_LABEL]).catch(() => {});
+      await holdRtx(true);
       await hwdecForFilter(true);
       await mpvCmd(["vf", "add", filter]);
       appliedVf = filter;
@@ -794,6 +809,7 @@ function resetPlayer() {
   appliedShader = null;
   appliedVf = null;
   appliedTiming = null;
+  rtxHeld = false;
   video = null;
   clock = [];
   recentGpu = [];

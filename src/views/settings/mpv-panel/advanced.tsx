@@ -21,7 +21,7 @@ export function AdvancedMpvSection() {
         onChange={(e) => update({ mpvExtraOptions: e.target.value })}
         spellCheck={false}
         rows={5}
-        placeholder={"tone-mapping=hable\ninverse-tone-mapping=yes\nbrightness=5\nsub-scale=1.2"}
+        placeholder={"tone-mapping=hable\ninverse-tone-mapping=yes\nbrightness=5\ndeband-iterations=2"}
         className="field field-area w-full resize-y font-mono"
       />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-body">

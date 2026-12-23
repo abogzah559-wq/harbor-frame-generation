@@ -7,6 +7,7 @@ import { useEscape } from "@/lib/use-escape";
 import { ColorPopoverTrigger } from "../color-picker";
 import { ToggleRow } from "../shared";
 import { Slider } from "../slider";
+import { subtitleLineGap } from "@/lib/player/sub-style";
 import { Label, SubField, previewFamily } from "./internals";
 
 export function SubtitleStylePanel() {
@@ -148,7 +149,7 @@ export function SubtitleStylePanel() {
 
       <ToggleRow
         label={t("Show subtitles in Picture-in-Picture")}
-        sub={t("Hide subtitles when the player shrinks into the floating PiP window.")}
+        sub={t("Keep them when the player shrinks into the small floating window. Off hides them there only.")}
         value={settings.subShowInPip}
         onChange={(v) => update({ subShowInPip: v })}
       />
@@ -348,7 +349,7 @@ function SubtitlePreview() {
               fontFamily: family,
               fontWeight: settings.subBold ? 700 : 400,
               fontSize: `${previewSize}px`,
-              lineHeight: 1.2,
+              lineHeight: 1.2 + subtitleLineGap(settings),
               letterSpacing: "-0.005em",
               textShadow,
               textAlign: align as "left" | "center" | "right",

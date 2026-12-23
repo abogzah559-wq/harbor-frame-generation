@@ -38,6 +38,9 @@ function mpvFontFor(id: string): string {
   }
 }
 
+/** Room added between two lines, as a share of the letters' size. */
+export const subtitleLineGap = (s: Pick<Settings, "subLineSpacing">) => clamp(s.subLineSpacing ?? 0, 0, 12) * 0.06;
+
 export type SubRenderContext = {
   assNativeActive: boolean;
   imageNativeActive: boolean;
@@ -70,7 +73,8 @@ export async function applySubStyle(
     ["sub-ass-override", override],
     ["sub-ass-force-margins", assMargins],
     ["sub-use-margins", assMargins],
-    ["sub-spacing", s.subLineSpacing],
+    ["sub-line-spacing", subtitleLineGap(s) * 32],
+    ["sub-ass-line-spacing", subtitleLineGap(s) * 32], // its name before mpv 0.40
     ["sub-bold", s.subBold ? "yes" : "no"],
     ["sub-pos", reposition ? clamp(100 - marginY, 0, 100) : 100],
   ];

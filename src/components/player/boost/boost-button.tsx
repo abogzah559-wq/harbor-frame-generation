@@ -14,6 +14,7 @@ import {
   stepLabel,
 } from "@/lib/boost";
 import { Tooltip } from "../transport/tooltip";
+import { svpActive } from "@/views/settings/conflicts";
 import { BoostSettingsModal } from "./boost-settings-modal";
 
 /**
@@ -33,12 +34,17 @@ export function BoostControl({
   const t = useT();
   const { settings } = useSettings();
   const { on, busy, calibrating, error, notice, progress } = useBoost();
+  const svp = svpActive(settings);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const errTimer = useRef<number | null>(null);
 
   useEffect(() => {
-    boostSetHost({ hwdec: settings.mpvHwdec, motionInterp: settings.playerMotionInterp });
-  }, [settings.mpvHwdec, settings.playerMotionInterp]);
+    boostSetHost({
+      hwdec: settings.mpvHwdec,
+      motionInterp: settings.playerMotionInterp && !svp,
+      rtxHdr: settings.playerRtxHdr && !svp,
+    });
+  }, [settings.mpvHwdec, settings.playerMotionInterp, settings.playerRtxHdr, svp]);
 
   useEffect(() => {
     onMenuOpenChange?.(settingsOpen);
