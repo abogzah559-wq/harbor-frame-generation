@@ -22,6 +22,7 @@ import { Pill } from "@/views/detail/pill";
 import { PlayModeHint } from "@/views/detail/play-mode-hint";
 import { TraktComments } from "@/views/detail/trakt-comments";
 import { stremioIdToTraktTarget } from "@/lib/trakt/ids";
+import { dateLocale } from "@/lib/dates";
 
 export interface EpisodeDetailViewProps {
   seriesId: string;
@@ -126,7 +127,7 @@ export function EpisodeDetailView({
 
   // "Blur episode images": both the banner and the stills, until asked for.
   const [revealed, setRevealed] = useState("");
-  const veiled = settings.blurEpisodes && revealed !== episodeKey;
+  const veiled = settings.hideSpoilers && settings.blurEpisodes && revealed !== episodeKey;
   const background = getImageUrl(episodeData?.stillPath, "original") ?? seriesMeta?.background ?? undefined;
 
   // Episode rating: hosted IMDb → OMDB (via episode IMDb ID) → TMDB vote_average → none
@@ -263,7 +264,7 @@ export function EpisodeDetailView({
                 )}
                 {episodeData.airDate && (
                   <Pill>
-                    {t("Aired {date}", { date: new Date(episodeData.airDate).toLocaleDateString() })}
+                    {t("Aired {date}", { date: new Date(episodeData.airDate).toLocaleDateString(dateLocale()) })}
                   </Pill>
                 )}
                 {episodeData.runtime && episodeData.runtime > 0 && (

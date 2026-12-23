@@ -91,7 +91,7 @@ export function AdvancedMenu() {
               {settings.subStyle === "outline" && (
                 <Row label={t("Thickness")}>
                   <Stepper
-                    value={settings.subBorderSize}
+                    value={Math.max(1, settings.subBorderSize)}
                     onDec={() => update({ subBorderSize: clamp(settings.subBorderSize - 1, 1, 6) })}
                     onInc={() => update({ subBorderSize: clamp(Math.max(1, settings.subBorderSize) + 1, 1, 6) })}
                   />

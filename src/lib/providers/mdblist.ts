@@ -25,6 +25,9 @@ function positive(...vals: (number | null | undefined)[]): number | null {
   return null;
 }
 
+/** Letterboxd counts to 5; lists that give it out of 10 or 100 are brought back to that. */
+export const outOfFive = (v: number | null) => (v == null ? null : v > 10 ? v / 20 : v > 5 ? v / 2 : v);
+
 const cache = new Map<string, MdblistScores | null>();
 const inflight = new Map<string, Promise<MdblistScores | null>>();
 
@@ -38,7 +41,7 @@ function parse(json: ApiShape): MdblistScores {
   const simklVal = val("simkl");
   return {
     score: agg,
-    letterboxd: val("letterboxd"),
+    letterboxd: outOfFive(val("letterboxd")),
     trakt: val("trakt"),
     metacritic: val("metacritic"),
     rtAudience: val("tomatoesaudience") ?? val("audience") ?? val("popcorn"),

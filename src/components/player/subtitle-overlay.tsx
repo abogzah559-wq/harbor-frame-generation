@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useActiveKid } from "@/lib/profiles";
-import { subtitleLineGap } from "@/lib/player/sub-style";
+import { outlineSize, subtitleLineGap } from "@/lib/player/sub-style";
 import { useSettings } from "@/lib/settings";
 import { hasArabicLetters, layoutArabic } from "@/lib/subtitles/ai/lines";
 
@@ -67,7 +67,7 @@ export function SubtitleOverlay({ text, startSec, scale = 1 }: Props) {
   };
 
   if (style === "outline") {
-    const borderSize = Math.max(1, Math.round((clamp(settings.subBorderSize, 1, 6) || 2) * responsive));
+    const borderSize = Math.max(1, Math.round(outlineSize(settings) * responsive));
     const borderColor = settings.subBorderColor || "#000000";
     baseTextStyle.textShadow = buildOutline(borderColor, borderSize);
   } else if (style === "shadow") {

@@ -127,7 +127,7 @@ export function SubtitleStylePanel() {
       )}
 
       {settings.subStyle === "outline" && (
-        <SubField label={t("Outline thickness")} value={`${settings.subBorderSize}px`}>
+        <SubField label={t("Outline thickness")} value={`${Math.max(1, settings.subBorderSize)}px`}>
           <Slider
             min={1}
             max={6}

@@ -596,7 +596,7 @@ function BadgeContent({ badge }: { badge: CardBadge }) {
       return (
         <span className="flex items-center gap-0.5">
           <img src={letterboxdLogo} alt="" className="h-[11px] w-[11px] rounded-[2px] object-cover" />
-          <span>{(badge.value / 2).toFixed(1)}</span>
+          <span>{badge.value.toFixed(1)}</span>
         </span>
       );
     case "mdblist":

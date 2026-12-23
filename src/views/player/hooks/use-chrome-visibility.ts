@@ -43,6 +43,9 @@ export function useChromeVisibility(params: {
     }, wait);
   }, [playing, drawMode, pipMode, setChromeHidden]);
 
+  const wakeRef = useRef(wakeChrome);
+  wakeRef.current = wakeChrome;
+
   const hideForResume = useCallback(() => {
     resumeHideRef.current = true;
   }, []);
@@ -144,9 +147,10 @@ export function useChromeVisibility(params: {
       setChromeVisible(true);
       if (hideTimer.current) window.clearTimeout(hideTimer.current);
     } else {
-      wakeChrome();
+      wakeRef.current();
     }
-  }, [anyMenuOpen, wakeChrome]);
+    // Only when a menu opens or closes: play and pause have their own rule above.
+  }, [anyMenuOpen]);
 
   const cursorStyle: CSSProperties = drawMode
     ? { cursor: "none" }

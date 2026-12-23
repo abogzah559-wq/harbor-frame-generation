@@ -8,6 +8,7 @@ import {
 import { useDebridClients } from "@/lib/debrid/registry";
 import type { PlayerBridge, PlayerSnapshot, TrackInfo } from "@/lib/player/bridge";
 import { getPlaybackPosition } from "@/lib/player/playback-clock";
+import { outlineSize } from "@/lib/player/sub-style";
 import type { Settings } from "@/lib/settings";
 import { finishArabicFile } from "@/lib/subtitles/ai/state";
 import type { PlayerSrc } from "@/lib/view";
@@ -54,7 +55,7 @@ function buildCastSubStyle(s: Settings): CastSubStyle {
     font_size: s.subFontSize,
     font_color: s.subFontColor,
     border_color: s.subBorderColor,
-    border_size: s.subBorderSize,
+    border_size: outlineSize(s),
     margin_y: s.subMarginY,
     align_x: s.subAlignX,
   };

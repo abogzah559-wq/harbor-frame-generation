@@ -249,6 +249,11 @@ export function SeriesEpisodes({
     mwVersion,
     settings,
   });
+  // The grid turns its pages around by itself.
+  const inOrder = useMemo(
+    () => (settings.episodeSort === "newest" ? enrichedEpisodes.slice().reverse() : enrichedEpisodes),
+    [enrichedEpisodes, settings.episodeSort],
+  );
   const markSeason = useMarkSeason({ meta, active, enrichedEpisodes, simklConnected });
 
   return (
@@ -342,7 +347,7 @@ export function SeriesEpisodes({
       {!altActive && loading && <EpisodeGridSkeleton />}
 
       {!altActive && !loading && enrichedEpisodes.length === 0 && (
-        <CinemetaFallback meta={meta} videos={cinemetaVideos} season={active} />
+        <CinemetaFallback meta={meta} videos={cinemetaVideos} season={active} newestFirst={settings.episodeSort === "newest"} />
       )}
 
       {!altActive && !loading && enrichedEpisodes.length > 0 && (
@@ -353,7 +358,7 @@ export function SeriesEpisodes({
               meta={meta}
               seriesImdbId={imdbId}
               cinemetaVideos={cinemetaVideos}
-              episodes={enrichedEpisodes}
+              episodes={settings.episodeLayout === "grid" ? enrichedEpisodes : inOrder}
               progressFor={(ep) =>
                 getEpisodeProgress(
                   meta.id,
@@ -377,7 +382,7 @@ export function SeriesEpisodes({
             />
           ) : (
             <div className="flex flex-col gap-1">
-              {enrichedEpisodes.map((ep) => (
+              {inOrder.map((ep) => (
                 <EpisodeRow
                   key={ep.id}
                   meta={meta}

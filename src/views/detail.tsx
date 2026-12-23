@@ -1076,6 +1076,7 @@ export function DetailView({
                   imdbId={detail?.imdbId ?? (meta.id.startsWith("tt") ? meta.id : null)}
                   mediaType={meta.type === "movie" ? "movie" : "show"}
                   ratingSource={imdbRatingValue != null ? "imdb" : "tmdb"}
+                  tmdbRating={detail?.rating}
                   animeImdbRating={harborImdbRating}
                   onOpenUrl={openUrl}
                 />

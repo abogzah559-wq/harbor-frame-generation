@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { safeFetch as fetch } from "@/lib/safe-fetch";
+import { outOfFive } from "./mdblist";
 
 export type CardScores = {
   rtAudience: number | null;
@@ -124,7 +125,7 @@ async function flush(): Promise<void> {
         remember(`${kind}:${id}`, {
           rtAudience: ratingFrom(item, ["tomatoesaudience", "audience", "popcorn"]),
           metacritic: ratingFrom(item, ["metacritic"]),
-          letterboxd: ratingFrom(item, ["letterboxd"]),
+          letterboxd: outOfFive(ratingFrom(item, ["letterboxd"])),
           trakt: ratingFrom(item, ["trakt"]),
           score: scoreFrom(item),
         });
