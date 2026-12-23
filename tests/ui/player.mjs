@@ -36,10 +36,10 @@ export const SUBS = [
 ];
 
 /** Runs in the page: an mpv that answers, moves on and says what it plays. */
-function startMpv() {
+function startMpv(sent) {
   const w = window.__world;
   const prop = (name, data) => window.__uiEmit("mpv://event", { event: "property-change", name, data });
-  const m = (window.__mpv = { pos: w.at ?? 30, paused: false, aid: 1, sid: null });
+  const m = (window.__mpv = { pos: w.at ?? 30, paused: false, aid: 1, sid: null, shaders: (sent.args ?? sent).anime4kShaders ?? [] });
   const tracks = () =>
     prop("track-list", [
       { type: "video", id: 1, selected: true },
@@ -52,6 +52,7 @@ function startMpv() {
     if (name === "aid" || name === "sid") tracks();
     if (name === "pause") prop("pause", (m.paused = value));
     if (name === "volume") prop("volume", value);
+    if (name === "glsl-shaders") m.shaders = value;
   };
   m.seek = (sec) => prop("time-pos", (m.pos = sec));
   setTimeout(() => {
@@ -74,6 +75,7 @@ function startMpv() {
 const invoke = {
   mpv_probe: { available: true, binary: "libmpv", version: "0.40", error: null },
   mpv_start: startMpv,
+  mpv_get_property: ({ name }) => (name === "glsl-shaders" ? [window.__mpv?.shaders].flat().join(";") : null),
   mpv_set_property: ({ name, value }) => window.__mpv?.set(name, value),
   mpv_command: ({ cmd }) => {
     if (cmd[0] === "seek") window.__mpv.seek(cmd[1]);

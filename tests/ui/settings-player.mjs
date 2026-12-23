@@ -124,6 +124,7 @@ for (const [name, settings, src, test] of [
   });
 }
 
+const BOTH = [{ id: 1, lang: "ara", title: "Arabic", codec: "subrip", external: true, "external-filename": "C:\\subs\\film.ar.srt" }, { id: 2, lang: "ara", title: "Arabic", codec: "ass" }];
 const picked = (r) => ({ aid: r.props.aid ?? 1, sid: r.props.sid ?? null });
 for (const [name, settings, world, want] of [
   ["preferredAudioLangs", { preferredAudioLangs: ["English"] }, {}, { aid: 2 }],
@@ -131,6 +132,9 @@ for (const [name, settings, world, want] of [
   ["trackBlockWords", { preferredAudioLangs: ["English"] }, { audio: [AUDIO[0], AUDIO[2], { ...AUDIO[1], id: 5 }] }, { aid: 5 }],
   ["trackBlockWords empty", { preferredAudioLangs: ["English"], trackBlockWords: [] }, { audio: [AUDIO[0], AUDIO[2], { ...AUDIO[1], id: 5 }] }, { aid: 3 }],
   ["Arabic first in this edition", { preferredSubLangs: ["English"] }, {}, { sid: 2 }],
+  ["subtitlesOffByDefault stays off in this edition", { subtitlesOffByDefault: true }, {}, { sid: 2 }],
+  ["preferEmbeddedSubs", { preferEmbeddedSubs: true }, { subs: BOTH }, { sid: 2 }],
+  ["preferEmbeddedSubs off", {}, { subs: BOTH }, { sid: 1 }],
   ["preferredSubLangs", { preferredSubLangs: ["French"] }, { subs: [SUBS[0], SUBS[2]] }, { sid: 3 }],
   ["forcedSubsWhenNativeAudio", { forcedSubsWhenNativeAudio: true, preferredAudioLangs: ["Arabic"] }, { audio: [{ id: 1, lang: "ara", codec: "aac", selected: true }], subs: [SUBS[1], { id: 4, lang: "ara", title: "Arabic Forced", codec: "subrip", forced: true }] }, { sid: 4 }],
 ]) {
@@ -301,6 +305,21 @@ scenario("what the player draws", async (check) => {
   check("seekDotSize", () => assert.ok(b.html.includes("width: 27px") && !a.html.includes("width: 27px")));
   check("playerVolumeHudPosition", () => assert.ok(hud.plain && hud.changed && hud.changed.y - hud.plain.y > 100, JSON.stringify(hud)));
 });
+
+const bar = (app) => wake(app).then(() => app.page.evaluate(() => document.querySelector("[class*='group/seek']")?.outerHTML ?? ""));
+const drawn = (pattern) => async (app) => pattern.test(await bar(app));
+seen("seekBarColor", { seekBarColor: "#12ab34" }, {}, drawn(/#12ab34|rgb\(18, 171, 52\)/), [false, true]);
+seen("seekDotShape hidden", { seekDotShape: "hidden" }, {}, drawn(/width: 16px/), [true, false]);
+seen("seekDotImage", { seekDotShape: "image", seekDotImage: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" }, {}, drawn(/R0lGODlhAQABAAAAACw=/), [false, true]);
+seen("seekBarImage", { seekBarStyle: "image", seekBarImage: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" }, {}, drawn(/R0lGODlhAQABAAAAACw=/), [false, true]);
+seen("playerAnime4kIndicator", { playerAnime4kIndicator: false }, { src: anime, with: A4K }, (app) => wake(app).then(() => app.page.evaluate(() => [...document.querySelectorAll("[class*='top-[3.25rem]']")].some((e) => e.innerText.includes("Anime4K") && e.checkVisibility({ opacityProperty: true })))), [true, false]);
+seen("seekPreviewEnabled", { seekPreviewEnabled: false }, { src: { ...movie, url: "https://video.example.com/film.mkv" } }, async (app) => {
+  await wake(app);
+  const box = await app.page.locator("[class*='group/seek']").first().boundingBox();
+  await app.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await app.page.waitForTimeout(1500);
+  return [...new Set((await app.told()).calls.map((c) => c.cmd).filter((c) => /trick|thumb/i.test(c)))];
+}, [["thumbs_set_url", "thumbs_spawn_eager", "thumbs_get"], []]);
 
 // The bar with everything on it, in both looks. Two controls wait for more than
 // a layout: drawing needs a room with guests, recording a live channel.

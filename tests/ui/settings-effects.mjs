@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { fakeNetwork } from "./fake-network.mjs";
 import { CURRENT, open, serve } from "./harness.mjs";
-import { film, show, titles } from "./titles.mjs";
+import { film, show, STREAMS, titles } from "./titles.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const only = process.argv[2] ?? "";
@@ -55,6 +55,25 @@ group("home", home, {
   rowTitleScale: [1.25, () => see.style("h3", "fontSize"), "17px", "21px"],
   heroFull: [false, () => see.has(".harbor-hero-full"), true, false],
   useNativeTitleBar: [true, () => see.has(".harbor-win-control"), true, false],
+});
+// The places of the menu are told apart by the pages they open.
+const places = () => see.all("button, a").map((e) => see.text(e) || e.getAttribute("aria-label")).filter((w) => /^(الرئيسية|اكتشف|أفلام|سينما|مسلسلات|أنمي|البث المباشر|قوائم التشغيل|مكتبتي)$/.test(w)).join(" ");
+const menu = { act: (page) => page.locator("button:has(.lucide-menu)").first().click().then(() => page.waitForTimeout(600)) };
+const usual = "الرئيسية اكتشف أفلام مسلسلات أنمي مكتبتي";
+group("the menu", menu, {
+  hideContent: [{ anime: true, liveTv: true, sports: false, adult: true }, places, usual, "الرئيسية اكتشف أفلام مسلسلات مكتبتي"],
+});
+group("the menu with playlists", menu, {
+  showPlaylistsTab: [true, places, usual, "الرئيسية اكتشف أفلام مسلسلات أنمي قوائم التشغيل مكتبتي"],
+});
+group("the menu in its own order", menu, {
+  navCustomization: [{ order: ["shows"], hidden: ["discover"], renamed: { movies: "سينما" } }, places, usual, "مسلسلات الرئيسية سينما أنمي مكتبتي"],
+});
+group("own code and colours", {}, {
+  customCss: ["body{outline-offset:7px}", () => getComputedStyle(document.body).outlineOffset, "0px", "7px"],
+  customHtml: ['<i id="mine"></i>', () => !!document.querySelector("#mine"), false, true],
+  customJs: ["window.mine = 7", () => window.mine ?? 0, 0, 7],
+  theme: [{ preset: "nord" }, () => getComputedStyle(document.documentElement).getPropertyValue("--color-canvas").trim(), "oklch(0.18 0.004 260)", "#2e3440"],
 });
 group("size of the posters", home, {
   posterScale: [1.25, () => see.style("[data-scroll-anchor] .harbor-row-track:has(.line-clamp-2)", "gridAutoColumns"), "148.333px", "196.429px"],
@@ -161,6 +180,24 @@ group("list of sources", picker, {
 });
 group("list of sources in short", picker, {
   pickerLayout: ["condensed", () => see.has("p.whitespace-pre-line"), true, false],
+});
+
+group("names of the sources", { ...picker, with: { pickerLayout: "condensed" } }, {
+  pickerShowFilename: [true, () => see.says("Movie.1.2024.2160p.WEB-DL.DV.HDR.TrueHD.Atmos.7.1.x265-GRP"), false, true],
+});
+const sources = () => see.all("p.whitespace-pre-line").map((e) => see.text(e).match(/^\S*Movie\S*/)?.[0].match(/2160p|FRENCH|BluRay|WEBRip|720p|HDCAM/)?.[0]).filter(Boolean).join(" ");
+const more = {
+  ...picker,
+  answer: (url) => (/torrentio\.strem\.fun\/.*stream\//.test(url) ? { status: 200, contentType: "application/json", body: JSON.stringify({ streams: [
+    ...STREAMS,
+    { name: "Torrentio\n1080p", title: "Movie.1.2024.1080p.FRENCH.WEB.x264-GRP\n👤 60 💾 4 GB ⚙️ YGG\n🇫🇷", infoHash: "6".repeat(40), fileIdx: 0 },
+  ] }) } : null),
+};
+group("order of the sources", more, { streamSort: ["harbor", sources, "2160p BluRay WEBRip 720p HDCAM FRENCH", "2160p BluRay 720p FRENCH WEBRip HDCAM"] });
+group("sources in my languages", { ...more, with: { preferredLanguages: ["Arabic"] } }, { requirePreferredLanguage: [true, sources, "2160p BluRay WEBRip 720p HDCAM FRENCH", "2160p BluRay WEBRip 720p HDCAM"] });
+group("languages of the sources", { ...more, with: { streamSort: "harbor" } }, { preferredLanguages: [["Arabic"], sources, "2160p BluRay 720p FRENCH WEBRip HDCAM", "2160p WEBRip BluRay 720p FRENCH HDCAM"] });
+group("own filter of the sources", picker, {
+  customStreamFilters: [[{ id: "f1", name: "مرشّحي", resolution: ["720p"] }], () => see.says("مرشّحي"), false, true],
 });
 
 const calendar = onPage({ kind: "calendar" });
