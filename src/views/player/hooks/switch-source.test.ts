@@ -1,0 +1,119 @@
+// Another source picked while the film plays, with the real mpv bridge on a stand-in for mpv.
+import { useRef } from "react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { PlayerBridge } from "@/lib/player/bridge";
+import { DEFAULT } from "@/lib/settings/defaults";
+import type { Settings } from "@/lib/settings";
+import type { ScoredStream } from "@/lib/streams/types";
+import { fakeMpv } from "@/lib/testing/fake-mpv";
+import { renderHook } from "@/lib/testing/render-hook";
+import type { PlayerSrc } from "@/lib/view";
+import { useAutoRetry } from "./use-auto-retry";
+import { useBridgeLoad } from "./use-bridge-load";
+import { usePlayerBridge } from "./use-player-bridge";
+import { useStreamSwitcher } from "./use-stream-switcher";
+import { useWakeReconnect } from "./use-wake-reconnect";
+
+const world = vi.hoisted(() => ({ mpv: null as unknown as ReturnType<typeof import("@/lib/testing/fake-mpv").fakeMpv> }));
+vi.mock("@tauri-apps/api/core", () => ({ invoke: (cmd: string, args?: Record<string, unknown>) => world.mpv.invoke(cmd, args) }));
+vi.mock("@tauri-apps/api/event", () => ({ listen: (event: string, cb: (e: { payload: unknown }) => void) => world.mpv.listen(event, cb) }));
+vi.mock("@/lib/settings", async () => {
+  const { DEFAULT } = await import("@/lib/settings/defaults");
+  return { useSettings: () => ({ settings: DEFAULT, update: () => {} }) };
+});
+vi.mock("@/lib/stremio", () => ({ libraryGetOne: async () => null, cloudWriteId: () => "", episodeFromVideoId: () => null }));
+vi.mock("./use-stremio-sync", () => ({ videoIdFor: () => null }));
+vi.mock("@/lib/streams/resolve", () => ({
+  resolveStream: async (s: ScoredStream) => ({ ok: true, data: { url: s.url, subtitles: [], notWebReady: true } }),
+  resolveViaDebrids: async () => ({ ok: false }),
+}));
+vi.mock("mpegts.js", () => ({ default: {} })); // wants a page
+vi.mock("../player-utils", async (original) => {
+  const { createMpvBridge } = await import("@/lib/player/mpv");
+  return { ...(await original<object>()), pickBridge: async () => ({ engine: "mpv", bridge: { ...createMpvBridge(), attach: () => {} } }) };
+});
+
+const film = (id: string, url: string) =>
+  ({ url, title: id, startFromZero: true, headers: { Referer: "https://a.example/" }, meta: { id, type: "movie", name: id }, streamRef: { infoHash: null, resolution: "1080p" } }) as PlayerSrc;
+const other = { url: "https://b.example/film.mkv", resolution: "4K", audio: { codec: "Other" }, cached: {} } as unknown as ScoredStream;
+const openPicker = vi.fn();
+
+function usePlayer({ src, settings }: { src: PlayerSrc; settings: Settings }) {
+  const refs = useRef({
+    bridge: { current: null as PlayerBridge | null },
+    mount: { current: {} as HTMLDivElement },
+    off: { current: false },
+    opened: { current: null as string | null },
+  }).current;
+  const { snap, bridgeReady, bridgeKey } = usePlayerBridge({ bridgeRef: refs.bridge, videoMountRef: refs.mount, src, settings });
+  const { current, onSwitchStream } = useStreamSwitcher({ bridgeRef: refs.bridge, src, snap, debrids: [], openedRef: refs.opened });
+  const { transcodedUrl } = useAutoRetry({ bridgeRef: refs.bridge, src: current, snap, stremioServerTranscode: false, instantPlay: false, inRoom: false, debrids: [], selfFrameReadyRef: refs.off, openPicker, engineFailure: false, isP2pEngine: false, engineStats: null });
+  useWakeReconnect({ bridgeRef: refs.bridge, snap });
+  useBridgeLoad({ bridgeRef: refs.bridge, inRoomRef: refs.off, isHostRef: refs.off, bridgeReady, bridgeKey, src: current, transcodedUrl, openedRef: refs.opened, season: undefined, episode: undefined, authKey: "k" });
+  return { current, onSwitchStream, snap };
+}
+
+const props = { src: film("tt1", "https://a.example/film.mkv"), settings: { ...DEFAULT, playerEngine: "mpv" } as Settings };
+let player: Awaited<ReturnType<typeof renderHook<typeof props, ReturnType<typeof usePlayer>>>>;
+const wait = (sec: number) => player.act(() => vi.advanceTimersByTimeAsync(sec * 1000));
+/** Every address mpv was told to open. */
+const opened = () =>
+  world.mpv.calls.flatMap(({ cmd, args }) =>
+    cmd === "mpv_start" ? [(args.args as { url: string }).url] : cmd === "mpv_command" && (args.cmd as string[])[0] === "loadfile" ? [(args.cmd as string[])[1]] : [],
+  );
+
+beforeEach(async () => {
+  vi.useFakeTimers();
+  for (const level of ["warn", "info", "error"] as const) vi.spyOn(console, level).mockImplementation(() => {});
+  openPicker.mockClear();
+  world.mpv = fakeMpv();
+  player = await renderHook(usePlayer, props);
+  await wait(1);
+  expect(opened()).toEqual([props.src.url]);
+  world.mpv.property("time-pos", 600);
+  await player.act(() => player.result.current.onSwitchStream(other));
+  await wait(1);
+});
+afterEach(async () => {
+  await player.unmount();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+it("opens the picked source once, and it is the one that plays", () => {
+  expect(opened()).toEqual([props.src.url, other.url]);
+  const { current } = player.result.current;
+  expect([current.url, current.headers, current.streamRef?.resolution, current.meta]).toEqual([other.url, undefined, "4K", props.src.meta]);
+});
+
+it("goes back to the picked source after the computer slept", async () => {
+  world.mpv.property("time-pos", 700);
+  vi.setSystemTime(Date.now() + 3_600_000);
+  await wait(3);
+  expect(opened().slice(2)).toEqual([other.url]);
+  expect(player.result.current.snap.source).toMatchObject({ url: other.url, startAtSec: 700 });
+});
+
+it("opens the picked source again when the player is rebuilt for a picture setting", async () => {
+  await player.rerender({ ...props, settings: { ...props.settings, playerHdrToSdr: !props.settings.playerHdrToSdr } });
+  await wait(1);
+  expect(opened().slice(2)).toEqual([other.url]);
+});
+
+it("tries the picked source again when it fails to start", async () => {
+  await wait(5); // the end of the file before is not a failure of this one
+  await player.act(() => {
+    world.mpv.property("time-pos", 0);
+    world.mpv.emit("mpv://event", { event: "end-file", reason: "error", error: "loading failed" });
+  });
+  await wait(1);
+  expect(player.result.current.snap.source?.url).toBe(other.url);
+  expect(opened().slice(2)).toEqual([other.url]);
+});
+
+it("starts the next title with its own source", async () => {
+  const next = film("tt2", "https://a.example/next.mkv");
+  await player.rerender({ ...props, src: next });
+  await wait(1);
+  expect([player.result.current.current, opened().at(-1)]).toEqual([next, next.url]);
+});

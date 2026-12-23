@@ -57,7 +57,7 @@ const found = (lang: string, name: string): SubResult => ({ id: name, lang, url:
 
 function usePlayer({ src, settings }: { src: PlayerSrc; settings: Settings }) {
   const bridgeRef = { current: null as PlayerBridge | null };
-  const refs = useStable(() => ({ bridgeRef, mount: { current: {} as HTMLDivElement }, off: { current: false } }));
+  const refs = useStable(() => ({ bridgeRef, mount: { current: {} as HTMLDivElement }, off: { current: false }, opened: { current: null as string | null } }));
   const season = src.episode?.season;
   const episode = src.episode?.episode;
   const { snap, engine, bridgeReady, bridgeKey } = usePlayerBridge({ bridgeRef: refs.bridgeRef, videoMountRef: refs.mount, src, settings });
@@ -65,7 +65,7 @@ function usePlayer({ src, settings }: { src: PlayerSrc; settings: Settings }) {
   const loaded = useLoadedSource(title, snap.source);
   useTrackAutoload({ bridgeRef: refs.bridgeRef, src, title, loaded, snap, engine, settings, authKey: null });
   useArabicSubtitles({ bridgeRef: refs.bridgeRef, bridgeReady, src, title, loaded, snap, settings, season, episode, subsDrawnByMpv: false });
-  useBridgeLoad({ bridgeRef: refs.bridgeRef, inRoomRef: refs.off, isHostRef: refs.off, bridgeReady, bridgeKey, src, transcodedUrl: null, season, episode, authKey: "k" });
+  useBridgeLoad({ bridgeRef: refs.bridgeRef, inRoomRef: refs.off, isHostRef: refs.off, bridgeReady, bridgeKey, src, transcodedUrl: null, openedRef: refs.opened, season, episode, authKey: "k" });
   const { rememberSubChoice } = usePlaybackControls({ bridgeRef: refs.bridgeRef, snapRef: { current: snap }, metaId: src.meta.id, castDevice: null } as unknown as Parameters<typeof usePlaybackControls>[0]);
   return { bridge: refs.bridgeRef, snap, rememberSubChoice };
 }

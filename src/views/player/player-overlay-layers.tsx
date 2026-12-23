@@ -37,8 +37,6 @@ export type PlayerOverlayLayersProps = {
   snap: PlayerSnapshot;
   engine: "html5" | "mpv";
   src: PlayerSrc;
-  adStreamRef: PlayerSrc["streamRef"];
-  adUrl: string;
   subShowInPip: boolean;
   subAssNative: boolean;
   showStats: boolean;
@@ -273,7 +271,7 @@ export function PlayerOverlayLayers(p: PlayerOverlayLayersProps) {
       {!p.pipMode && !p.drawMode && (
         <AdReportButton
           meta={p.src.meta}
-          src={{ ...p.src, streamRef: p.adStreamRef, url: p.adUrl }}
+          src={p.src}
           visible={p.showChrome}
           skipSegments={p.skipSegments}
           durationSec={p.snap.durationSec}

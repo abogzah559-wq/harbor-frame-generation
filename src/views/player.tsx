@@ -140,19 +140,36 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     src,
     settings,
   });
+  const openedRef = useRef<string | null>(null);
+  const {
+    streamCheckOpen,
+    setStreamCheckOpen,
+    switcherOpen,
+    setSwitcherOpen,
+    swapResolvingKey,
+    current,
+    pickAnother,
+    onSwitchStream,
+  } = useStreamSwitcher({
+    bridgeRef,
+    src,
+    snap,
+    debrids,
+    openedRef,
+  });
   const isP2pEngine =
-    (isBundledEngineUrl(src.url) || isLocalEngineUrl(src.url)) &&
-    !src.url.includes("/hlsv2/") &&
-    !!src.streamRef?.infoHash;
+    (isBundledEngineUrl(current.url) || isLocalEngineUrl(current.url)) &&
+    !current.url.includes("/hlsv2/") &&
+    !!current.streamRef?.infoHash;
   const { stats: engineStats, genuineFailure } = useEngineStats({
-    url: src.url,
-    infoHash: src.streamRef?.infoHash ?? null,
-    fileIdx: src.streamRef?.fileIdx ?? null,
+    url: current.url,
+    infoHash: current.streamRef?.infoHash ?? null,
+    fileIdx: current.streamRef?.fileIdx ?? null,
     active: snap.status !== "ended" && (snap.videoWidth <= 0 || isP2pEngine),
   });
   useEffect(() => {
     const isLive = src.isLive || !!src.meta.id?.startsWith("iptv:");
-    const isHls = src.url.includes("/hlsv2/");
+    const isHls = current.url.includes("/hlsv2/");
     if (isP2pEngine) {
       const len = engineStats?.streamLen ?? 0;
       const prog = engineStats?.streamProgress ?? 0;
@@ -162,18 +179,18 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     } else {
       setPlaybackDownloaded(0);
     }
-  }, [engineStats?.streamProgress, engineStats?.streamLen, src.url, isP2pEngine, src.isLive, src.meta.id]);
+  }, [engineStats?.streamProgress, engineStats?.streamLen, current.url, isP2pEngine, src.isLive, src.meta.id]);
   const shellSnapRef = useRef(snap);
   const snapRef = useRef(snap);
   snapRef.current = snap;
   const [foreignNotice, setForeignNotice] = useState<{ title: string | null; from: string } | null>(null);
   const [hasStarted, setHasStarted] = useState(false);
-  const cast = usePlayerCast({ src, debrids, snapRef, bridgeRef, settings });
+  const cast = usePlayerCast({ src: current, debrids, snapRef, bridgeRef, settings });
   const [now, setNow] = useState(() => Date.now());
   const { pipMode, togglePipMode, exitPip } = usePipMode({ bridgeRef, setChromeHidden });
   const { slowLoad, transcodedUrl } = useAutoRetry({
     bridgeRef,
-    src,
+    src: current,
     snap,
     stremioServerTranscode: settings.stremioServerTranscode,
     instantPlay: settings.instantPlay,
@@ -186,7 +203,7 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     engineStats,
   });
 
-  useWakeReconnect({ bridgeRef, src, snap });
+  useWakeReconnect({ bridgeRef, snap });
 
   useEffect(() => {
     if (roomSnapshot.state !== "joined") return;
@@ -332,29 +349,13 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     playing,
   );
 
-  const {
-    streamCheckOpen,
-    setStreamCheckOpen,
-    switcherOpen,
-    setSwitcherOpen,
-    swapResolvingKey,
-    liveUrl,
-    liveStreamRef,
-    pickAnother,
-    onSwitchStream,
-  } = useStreamSwitcher({
-    bridgeRef,
-    src,
-    snap,
-    debrids,
-  });
   const { hostSourceRef } = useHostSource({
     inRoom,
     isHost,
     hasStarted,
     src,
-    liveUrl,
-    liveStreamRef,
+    liveUrl: current.url,
+    liveStreamRef: current.streamRef,
     snap,
     guestPickRef,
     publishState,
@@ -385,8 +386,8 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     season,
     episode,
     bridgeRef,
-    liveUrl,
-    liveStreamRef,
+    liveUrl: current.url,
+    liveStreamRef: current.streamRef,
     inRoom,
     isHost,
     instantPlay: settings.instantPlay,
@@ -529,7 +530,7 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
 
   // Fast torrent engine: report the playhead once a second (and right
   // after a seek) so the part about to play is always fetched first.
-  const enginePlayhead = useMemo(() => parseEngineStreamUrl(src.url), [src.url]);
+  const enginePlayhead = useMemo(() => parseEngineStreamUrl(current.url), [current.url]);
   const lastReportedRef = useRef(-1);
   useEffect(() => {
     if (!enginePlayhead) return;
@@ -635,8 +636,9 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     isHostRef,
     bridgeReady,
     bridgeKey,
-    src,
+    src: current,
     transcodedUrl,
+    openedRef,
     season,
     episode,
     authKey,
@@ -701,18 +703,16 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     streamCheckOpen,
   });
 
-  const playStreamRef = liveStreamRef ?? src.streamRef;
-  const playUrl = liveUrl ?? src.url;
   useTrickplay({
-    url: playUrl,
+    url: current.url,
     enabled: settings.seekPreviewEnabled,
     isLive: src.meta.id?.startsWith("iptv:") ?? false,
   });
   const adSegments = useAdSegments(
     src.meta.id,
     src.imdbId ?? null,
-    playStreamRef,
-    playUrl,
+    current.streamRef,
+    current.url,
     withinAdWindow(src.meta) || settings.adSkipEnabled,
   );
   const skipSegments = useSkipSegments(
@@ -790,9 +790,7 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
   const overlayProps: PlayerOverlayLayersProps = {
     snap,
     engine,
-    src,
-    adStreamRef: playStreamRef,
-    adUrl: playUrl,
+    src: current,
     subShowInPip: settings.subShowInPip,
     subAssNative,
     showStats,
@@ -833,7 +831,7 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     onLoaderRetry: () => {
       const b = bridgeRef.current;
       if (b) {
-        void b.load({ url: src.url, subtitles: src.subtitles, notWebReady: src.notWebReady, isLive: src.meta.id?.startsWith("iptv:"), headers: src.headers });
+        void b.load(loaded ?? { url: src.url, subtitles: src.subtitles, notWebReady: src.notWebReady, isLive: src.meta.id?.startsWith("iptv:"), headers: src.headers });
       }
     },
     bridgeRef,
@@ -912,10 +910,10 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     onStart: lobby.startHost,
     onPlayWithoutSync: lobby.playWithoutSync,
     guestHostSource,
-    liveUrl,
-    currentInfoHash: playStreamRef?.infoHash ?? null,
-    currentFileIdx: playStreamRef?.fileIdx ?? null,
-    currentRef: playStreamRef ?? null,
+    liveUrl: current.url,
+    currentInfoHash: current.streamRef?.infoHash ?? null,
+    currentFileIdx: current.streamRef?.fileIdx ?? null,
+    currentRef: current.streamRef ?? null,
     switcherOpen,
     foreignNotice,
     onDismissForeign: () => setForeignNotice(null),
@@ -974,7 +972,7 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
         active={hdrStageRequested}
         payload={{
           snap,
-          src,
+          src: current,
           shellId: settings.playerShellId,
           engine,
           visible: showChrome,

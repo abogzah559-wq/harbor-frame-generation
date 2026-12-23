@@ -17,6 +17,8 @@ export function useBridgeLoad(params: {
   bridgeKey: string;
   src: PlayerSrc;
   transcodedUrl: string | null;
+  /** The address the source switcher opened itself. */
+  openedRef: RefObject<string | null>;
   season: number | undefined;
   episode: number | undefined;
   authKey: string | null;
@@ -34,6 +36,7 @@ export function useBridgeLoad(params: {
     bridgeKey,
     src,
     transcodedUrl,
+    openedRef,
     season,
     episode,
     authKey,
@@ -59,6 +62,10 @@ export function useBridgeLoad(params: {
     const loadKey = `${playUrl}|s${season ?? ""}e${episode ?? ""}`;
     if (lastLoadedUrlRef.current === loadKey) return;
     lastLoadedUrlRef.current = loadKey;
+    if (openedRef.current === playUrl) {
+      openedRef.current = null;
+      return;
+    }
     const isFirstLoad = firstLoadRef.current;
     firstLoadRef.current = false;
     const isAutoRetry = (src.attempt ?? 0) > 0;
@@ -164,7 +171,8 @@ export function useBridgeLoad(params: {
 
   useEffect(() => {
     lastLoadedUrlRef.current = null;
-  }, [bridgeKey]);
+    openedRef.current = null;
+  }, [bridgeKey, openedRef]);
 
   const acknowledgeResume = (action: "resume" | "start-over") => {
     ackRef.current?.(action);

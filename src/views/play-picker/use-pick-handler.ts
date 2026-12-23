@@ -19,7 +19,7 @@ import { buildPlayInvite } from "@/lib/together/build-invite";
 import { type PlayEpisode, type PlayerSrc } from "@/lib/view";
 import { openInAppBrowser, openUrl } from "@/lib/window";
 import { enqueueDownload } from "@/lib/download/downloads-store";
-import { formatStreamQuality, humanError, isDebridFailure } from "./picker-utils";
+import { humanError, isDebridFailure, streamRefOf } from "./picker-utils";
 import { t } from "@/lib/i18n";
 import { episodeLabel } from "@/lib/i18n/format";
 
@@ -263,6 +263,7 @@ export function usePickHandler({
         sendInvite(buildPlayInvite(meta, episode));
         inviteSentRef.current = `${meta.id}|${episode?.season ?? ""}|${episode?.episode ?? ""}`;
       }
+      const streamRef = streamRefOf(stream, r.data.fileIdx);
       openPlayer({
         meta,
         imdbId: imdbId ?? undefined,
@@ -278,41 +279,12 @@ export function usePickHandler({
         attempt: attempt ?? 0,
         autoFired: autoPickRef.current,
         resume: !!resume,
-        streamRef: {
-          infoHash: stream.infoHash ?? null,
-          fileIdx: r.data.fileIdx ?? stream.fileIdx ?? null,
-          addonId: stream.addonId ?? null,
-          title: stream.title ?? null,
-          parsedTitle: stream.parsedTitle ?? null,
-          resolution: stream.resolution ?? null,
-          quality: formatStreamQuality(stream),
-          releaseGroup: stream.releaseGroupNormalized ?? null,
-          source: stream.source ?? null,
-          bingeGroup: stream.behaviorHints?.bingeGroup ?? null,
-          size: stream.size ?? null,
-          cachedSlugs: Object.entries(stream.cached ?? {})
-            .filter(([, v]) => v === true)
-            .map(([k]) => k),
-        },
+        streamRef,
       });
       opened = true;
       sameSourceRetryRef.current = 0;
       if (meta.id && !meta.id.startsWith("iptv:")) {
-        const entry = {
-          infoHash: stream.infoHash ?? null,
-          fileIdx: r.data.fileIdx ?? stream.fileIdx ?? null,
-          addonId: stream.addonId ?? null,
-          url: playUrl,
-          title: meta.name,
-          parsedTitle: stream.parsedTitle ?? null,
-          resolution: stream.resolution ?? null,
-          source: stream.source ?? null,
-          size: stream.size ?? null,
-          bingeGroup: stream.behaviorHints?.bingeGroup ?? null,
-          cachedSlugs: Object.entries(stream.cached ?? {})
-            .filter(([, v]) => v === true)
-            .map(([k]) => k),
-        };
+        const entry = { ...streamRef, url: playUrl, title: meta.name };
         savePlayback(meta.id, entry, episode?.season, episode?.episode);
         if (seasonLock && episode && meta.type === "series") {
           saveSeasonLock(meta.id, entry, episode.season ?? null);

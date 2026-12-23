@@ -28,11 +28,7 @@ pub async fn subtitle_extract(
     let map = format!("0:s:{}", stream_index.unwrap_or(0));
     let mut cmd = tokio::process::Command::new(&ffmpeg);
     cmd.arg("-nostdin").arg("-loglevel").arg("error");
-    if let Some(h) = &headers {
-        if let Some(ua) = h.get("User-Agent").or_else(|| h.get("user-agent")) {
-            cmd.arg("-user_agent").arg(ua);
-        }
-    }
+    cmd.args(source_args(&source, &headers.unwrap_or_default()));
     cmd.arg("-i")
         .arg(&source)
         .arg("-map")
@@ -59,6 +55,9 @@ pub async fn subtitle_extract(
             "ffmpeg failed: {}",
             err.chars().take(200).collect::<String>()
         ));
+    }
+    if String::from_utf8_lossy(&output.stderr).lines().any(reading_failed) {
+        return Err("the connection to the source was lost".to_string());
     }
     let mut bytes = output.stdout;
     if bytes.len() > MAX_SRT_BYTES {
@@ -336,27 +335,29 @@ fn reading_failed(message: &str) -> bool {
     message.contains("Error during demuxing") || message.contains("Input/output error")
 }
 
+/// What ffmpeg needs to know before `-i` to read `source`.
+fn source_args(source: &str, headers: &HashMap<String, String>) -> Vec<String> {
+    if !source.starts_with("http://") && !source.starts_with("https://") {
+        return Vec::new();
+    }
+    let is_agent = |name: &str| name.eq_ignore_ascii_case("user-agent");
+    let agent = headers.iter().find(|(k, _)| is_agent(k)).map_or(DEFAULT_UA, |(_, v)| v.as_str());
+    let rest: String = headers.iter().filter(|(k, _)| !is_agent(k)).map(|(k, v)| format!("{}: {}\r\n", k, v)).collect();
+    let mut args = vec!["-user_agent", agent];
+    if !rest.is_empty() {
+        args.extend(["-headers", &rest]);
+    }
+    args.extend(["-reconnect", "1", "-reconnect_delay_max", "5"]);
+    args.into_iter().map(String::from).collect()
+}
+
 /// Lines go to stdout as ASS events, as soon as each is read. The video is not
 /// decoded: its packet times, on stderr, tell how far the file has been read
 /// when nobody is speaking.
 fn ffmpeg_args(job: &Job, from: f64) -> Vec<String> {
-    let mut a: Vec<String> = Vec::new();
+    let mut a: Vec<String> = ["-nostdin", "-hide_banner", "-loglevel", "error"].map(String::from).to_vec();
+    a.extend(source_args(&job.source, &job.headers));
     let mut add = |items: &[&str]| a.extend(items.iter().map(|s| s.to_string()));
-    add(&["-nostdin", "-hide_banner", "-loglevel", "error"]);
-    if job.source.starts_with("http://") || job.source.starts_with("https://") {
-        let ua = job.headers.iter().find(|(k, _)| k.eq_ignore_ascii_case("user-agent")).map(|(_, v)| v.as_str());
-        add(&["-user_agent", ua.unwrap_or(DEFAULT_UA)]);
-        let rest: String = job
-            .headers
-            .iter()
-            .filter(|(k, _)| !k.eq_ignore_ascii_case("user-agent"))
-            .map(|(k, v)| format!("{}: {}\r\n", k, v))
-            .collect();
-        if !rest.is_empty() {
-            add(&["-headers", &rest]);
-        }
-        add(&["-reconnect", "1", "-reconnect_delay_max", "5"]);
-    }
     add(&["-probesize", "2M", "-analyzeduration", "1000000"]);
     // Times of the file itself, counted from its start like the player does.
     add(&["-copyts", "-start_at_zero"]);
@@ -572,6 +573,16 @@ mod tests {
         let Some(film) = film("again") else { return };
         let (end, lines, _) = read_all(&breaking_server(film, true).await).await;
         assert_eq!((end, lines), (Ok(true), 60));
+    }
+
+    #[tokio::test]
+    async fn a_track_read_at_once_is_whole_or_an_error() {
+        let Some(film) = film("whole") else { return };
+        let read = |url| subtitle_extract(url, None, None, None);
+        let whole = read(breaking_server(film.clone(), true).await).await.unwrap();
+        assert_eq!(whole.matches("Line ").count(), 60);
+        let lost = read(breaking_server(film, false).await).await;
+        assert_eq!(lost, Err("the connection to the source was lost".into()));
     }
 
     /// Against real files: SUBS_TEST_URL=http://127.0.0.1:8901/film.mkv

@@ -11,7 +11,7 @@ import type { Rejection } from "@/lib/streams/trust";
 import type { Addon } from "@/lib/addons";
 import type { ScoredStream, Stream, Tier } from "@/lib/streams/types";
 import { hasCachedMarker } from "@/lib/streams/cached";
-import type { PlayEpisode } from "@/lib/view";
+import type { PlayEpisode, PlayerStreamRef } from "@/lib/view";
 import { t } from "@/lib/i18n";
 
 export async function cinemetaImdbFallback(
@@ -526,4 +526,24 @@ export function orderByAddonNative(
     if (ai !== bi) return ai - bi;
     return b.score - a.score;
   });
+}
+
+/** How the player and the history know a source again. */
+export function streamRefOf(stream: ScoredStream, fileIdx: number | null | undefined): PlayerStreamRef {
+  return {
+    infoHash: stream.infoHash ?? null,
+    fileIdx: fileIdx ?? stream.fileIdx ?? null,
+    addonId: stream.addonId ?? null,
+    title: stream.title ?? null,
+    parsedTitle: stream.parsedTitle ?? null,
+    resolution: stream.resolution ?? null,
+    quality: formatStreamQuality(stream),
+    releaseGroup: stream.releaseGroupNormalized ?? null,
+    source: stream.source ?? null,
+    bingeGroup: stream.behaviorHints?.bingeGroup ?? null,
+    size: stream.size ?? null,
+    cachedSlugs: Object.entries(stream.cached ?? {})
+      .filter(([, v]) => v === true)
+      .map(([k]) => k),
+  };
 }

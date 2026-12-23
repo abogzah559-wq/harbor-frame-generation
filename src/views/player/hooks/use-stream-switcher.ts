@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type { PlayerBridge, PlayerSnapshot } from "@/lib/player/bridge";
 import { getPlaybackPosition, usePlaybackFlag } from "@/lib/player/playback-clock";
 import { pinPickerCache, unpinPickerCache } from "@/lib/picker-cache";
@@ -9,17 +9,23 @@ import { resolveStream } from "@/lib/streams/resolve";
 import type { ScoredStream } from "@/lib/streams/types";
 import { registerStreamProxy } from "@/lib/stream-proxy";
 import type { PlayerSrc } from "@/lib/view";
+import { streamRefOf } from "@/views/play-picker/picker-utils";
 import type { DebridStore } from "@/lib/debrid/types";
 
 let checkShownThisSession = false;
+
+/** What another source changes of the title that plays. */
+type Switched = Pick<PlayerSrc, "url" | "subtitles" | "notWebReady" | "headers" | "streamRef">;
 
 export function useStreamSwitcher(params: {
   bridgeRef: RefObject<PlayerBridge | null>;
   src: PlayerSrc;
   snap: PlayerSnapshot;
   debrids: DebridStore[];
+  /** Told the address the switcher opens itself, before it does. */
+  openedRef: RefObject<string | null>;
 }) {
-  const { bridgeRef, src, snap, debrids } = params;
+  const { bridgeRef, src, snap, debrids, openedRef } = params;
   const snapRef = useRef(snap);
   snapRef.current = snap;
 
@@ -48,12 +54,11 @@ export function useStreamSwitcher(params: {
 
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [swapResolvingKey, setSwapResolvingKey] = useState<string | null>(null);
-  const [liveUrl, setLiveUrl] = useState(src.url);
-  const [liveStreamRef, setLiveStreamRef] = useState(src.streamRef);
-  useEffect(() => {
-    setLiveUrl(src.url);
-    setLiveStreamRef(src.streamRef);
-  }, [src.url, src.streamRef]);
+  const title = `${src.meta.id}|${src.url}|${src.episode?.season ?? ""}|${src.episode?.episode ?? ""}`;
+  const [switched, setSwitched] = useState<{ title: string; to: Switched } | null>(null);
+  // Belongs to the title it was picked for: the next one starts with its own source.
+  const to = switched?.title === title ? switched.to : null;
+  const current = useMemo<PlayerSrc>(() => (to ? { ...src, ...to } : src), [src, to]);
 
   const swapAcRef = useRef<AbortController | null>(null);
 
@@ -105,56 +110,26 @@ export function useStreamSwitcher(params: {
         setSwapResolvingKey(null);
         return;
       }
+      const position = getPlaybackPosition();
+      const savedSec = readResumeMs(src.meta.id, src.episode?.season, src.episode?.episode) / 1000;
+      const curDur = snapRef.current.durationSec;
+      const currentIsStub = curDur > 0 && curDur < SHORT_PLAYBACK_SEC;
+      const resumeAt = !currentIsStub && position > 5 ? position : savedSec;
+      const streamRef = streamRefOf(stream, r.data.fileIdx);
+      const next = { url: playUrl, subtitles: r.data.subtitles, notWebReady: r.data.notWebReady };
+      openedRef.current = playUrl;
+      const opening = b.load({ ...next, startAtSec: resumeAt > 5 ? resumeAt : undefined });
+      setSwitched({ title, to: { ...next, headers: undefined, streamRef } });
       try {
-        const current = getPlaybackPosition();
-        const savedSec =
-          readResumeMs(src.meta.id, src.episode?.season, src.episode?.episode) / 1000;
-        const curDur = snapRef.current.durationSec;
-        const currentIsStub = curDur > 0 && curDur < SHORT_PLAYBACK_SEC;
-        const resumeAt = !currentIsStub && current > 5 ? current : savedSec;
-        await b.load({
-          url: playUrl,
-          subtitles: r.data.subtitles,
-          notWebReady: r.data.notWebReady,
-          startAtSec: resumeAt > 5 ? resumeAt : undefined,
-        });
+        await opening;
         await b.play().catch(() => {});
       } catch (e) {
         console.warn("[player] stream swap failed", e);
       }
-      setLiveUrl(playUrl);
-      setLiveStreamRef({
-        infoHash: stream.infoHash ?? null,
-        fileIdx: stream.fileIdx ?? null,
-        addonId: stream.addonId ?? null,
-        title: stream.title ?? null,
-        parsedTitle: stream.parsedTitle ?? null,
-        resolution: stream.resolution ?? null,
-        source: stream.source ?? null,
-        size: stream.size ?? null,
-        bingeGroup: stream.behaviorHints?.bingeGroup ?? null,
-        cachedSlugs: Object.entries(stream.cached ?? {})
-          .filter(([, v]) => v === true)
-          .map(([k]) => k),
-      });
       if (src.meta.id && !src.meta.id.startsWith("iptv:")) {
         savePlayback(
           src.meta.id,
-          {
-            infoHash: stream.infoHash ?? null,
-            fileIdx: stream.fileIdx ?? null,
-            addonId: stream.addonId ?? null,
-            url: playUrl,
-            title: src.meta.name,
-            parsedTitle: stream.parsedTitle ?? null,
-            resolution: stream.resolution ?? null,
-            source: stream.source ?? null,
-            size: stream.size ?? null,
-            bingeGroup: stream.behaviorHints?.bingeGroup ?? null,
-            cachedSlugs: Object.entries(stream.cached ?? {})
-              .filter(([, v]) => v === true)
-              .map(([k]) => k),
-          },
+          { ...streamRef, url: playUrl, title: src.meta.name },
           src.episode?.season,
           src.episode?.episode,
         );
@@ -164,7 +139,7 @@ export function useStreamSwitcher(params: {
       checkShownRef.current = false;
       setStreamCheckOpen(false);
     },
-    [debrids],
+    [debrids, title, src, bridgeRef, openedRef],
   );
 
   useEffect(() => () => swapAcRef.current?.abort(), []);
@@ -175,8 +150,7 @@ export function useStreamSwitcher(params: {
     switcherOpen,
     setSwitcherOpen,
     swapResolvingKey,
-    liveUrl,
-    liveStreamRef,
+    current,
     pickAnother,
     onSwitchStream,
   };

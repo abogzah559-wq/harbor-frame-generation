@@ -180,9 +180,8 @@ export function usePlayerMedia(params: {
 
   useTraktScrobble({ src, snap });
   useSimklScrobble({ src, snap });
-  const download = useVideoDownload({ url: src.url, meta: src.meta, episode: src.episode });
-
   const { url: playingUrl, headers: playingHeaders } = loaded ?? src;
+  const download = useVideoDownload({ url: playingUrl, meta: src.meta, episode: src.episode });
   const doDownloadSubtitle = useCallback(async () => {
     const b = bridgeRef.current;
     if (!b) return;
