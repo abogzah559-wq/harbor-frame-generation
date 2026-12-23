@@ -472,14 +472,23 @@ describe("Boost on a simulated PC", () => {
     expect(pc.scripts).toBe(1);
   });
 
-  it("shows a reason in the viewer's language when mpv refuses", async () => {
+  it("uses Smooth when mpv refuses, gives the rest back, and says why in the viewer's language", async () => {
     const real = pc.invoke;
+    let tries = 0;
     pc.invoke = async (c, a: Record<string, any> = {}) => {
-      if (c === "mpv_command" && a.cmd[0] === "vf" && a.cmd[1] === "add") throw new Error("vkCreateDevice failed -3");
+      if (c === "mpv_command" && a.cmd[0] === "vf" && a.cmd[1] === "add" && a.cmd[2].startsWith("@harborfg")) {
+        tries++;
+        throw new Error("vkCreateDevice failed -3");
+      }
       return real(c, a);
     };
+    pc.rtx = new Set(["@harborrtx", "@harborrtxfmt"]);
+    boost.boostSetHost({ hwdec: "on", motionInterp: false, rtxHdr: true });
     await start();
-    await minutes(0.5);
+    await minutes(5);
+    expect(tries).toBe(3);
+    expect([pc.rtx.size, pc.props.hwdec, pc.props.interpolation]).toEqual([2, "yes", "yes"]);
+    expect(boost.useBoost()).toMatchObject({ on: true, fallback: true });
     expect(boost.useBoost().error ?? "").not.toMatch(/vkCreate/);
   });
 

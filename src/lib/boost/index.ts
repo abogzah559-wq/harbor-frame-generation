@@ -445,14 +445,15 @@ let bufferRetryAt = 0;
 
 const filterPresent = async () => (await mpvGet("vf")).includes("harborfg");
 
+/** How often in a row mpv did not take the filter. */
+let refused = 0;
+const MAX_REFUSALS = 3;
+
 async function removeFilter() {
-  if (!(await filterPresent())) {
-    appliedVf = null;
-    await holdRtx(false);
-    return;
+  if (await filterPresent()) {
+    await guardPosition();
+    await mpvCmd(["vf", "remove", VF_LABEL]).catch(() => {});
   }
-  await guardPosition();
-  await mpvCmd(["vf", "remove", VF_LABEL]).catch(() => {});
   await hwdecForFilter(false);
   appliedVf = null;
   await holdRtx(false);
@@ -556,7 +557,16 @@ async function sync(): Promise<void> {
       if (present) await mpvCmd(["vf", "remove", VF_LABEL]).catch(() => {});
       await holdRtx(true);
       await hwdecForFilter(true);
-      await mpvCmd(["vf", "add", filter]);
+      appliedVf = null;
+      try {
+        await mpvCmd(["vf", "add", filter]);
+      } catch (e) {
+        if (mine !== life || ++refused < MAX_REFUSALS) throw e;
+        refused = 0;
+        failRife(errText(e));
+        return void (syncAgain = true); // to what is used instead
+      }
+      refused = 0;
       appliedVf = filter;
       appliedAt = seconds();
       clock = [];
@@ -565,7 +575,7 @@ async function sync(): Promise<void> {
     }
     await setTiming(video?.sync ?? "display");
   } else {
-    if (appliedVf || (await filterPresent())) await removeFilter();
+    if (appliedVf || rtxHeld || (await filterPresent())) await removeFilter();
     const smooth = p.frameGeneration === "Smooth" || (p.frameGeneration === "RIFE" && rifeFailed);
     await setTiming(smooth ? "smooth" : null);
     if (p.frameGeneration !== "RIFE" || rifeFailed) {
