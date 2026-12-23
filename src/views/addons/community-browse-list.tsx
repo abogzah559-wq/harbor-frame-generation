@@ -7,7 +7,7 @@ import { openInstallerViewport } from "@/components/installer-viewport";
 import { listAddons, risingEntryFor, useRising, type SAAddon } from "@/lib/providers/stremio-addons";
 import { useTopMovers } from "@/lib/providers/stremio-addons-velocity";
 import { openUrl } from "@/lib/window";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber } from "@/lib/i18n";
 
 export type BrowseMode = "top" | "new" | "rising";
 
@@ -332,7 +332,7 @@ function CommunityRow({
           {addon.stars > 0 && (
             <span className="inline-flex h-5 items-center gap-1 rounded-full bg-canvas/70 px-1.5 text-[10.5px] font-bold text-accent ring-1 ring-accent/30 backdrop-blur-sm">
               <Star size={9} strokeWidth={2.6} fill="currentColor" className="harbor-rating-star" />
-              {addon.stars.toLocaleString()}
+              {formatNumber(addon.stars)}
             </span>
           )}
           {showRising && risingDelta != null && (

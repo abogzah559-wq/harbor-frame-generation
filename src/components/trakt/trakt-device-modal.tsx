@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { useTrakt } from "@/lib/trakt/provider";
 import { openUrl } from "@/lib/window";
+import { errorText } from "@/lib/i18n/errors";
 
 export function TraktDeviceModal({ onClose }: { onClose: () => void }) {
   const { connectState, beginConnect, cancelConnect } = useTrakt();
@@ -149,7 +150,7 @@ export function TraktDeviceModal({ onClose }: { onClose: () => void }) {
         {connectState.kind === "error" && (
           <ErrorBox
             title={t("Couldn't reach Trakt")}
-            message={connectState.message}
+            message={errorText(connectState.message)}
             onRetry={beginConnect}
           />
         )}

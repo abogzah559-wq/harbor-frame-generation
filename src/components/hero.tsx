@@ -5,7 +5,7 @@ import { ImdbIcon } from "@/components/icons/imdb-icon";
 import { MetaAwardsCorner } from "@/components/meta-awards-corner";
 import { RtBadge } from "@/components/rt-badge";
 import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
-import { useT } from "@/lib/i18n";
+import { useT, runtimeText } from "@/lib/i18n";
 import { usePicture } from "@/lib/image-cache/use-picture";
 import { omdbPrefetch, useOmdbScores } from "@/lib/providers/omdb";
 import { useImdbRating } from "@/lib/imdb-rating";
@@ -282,7 +282,7 @@ export const Hero = memo(function Hero({
                 <span className="font-semibold text-ink">{omdb.rtCritics}%</span>
               </span>
             )}
-            {meta.runtime && <Stat label={t("Runtime")} value={meta.runtime} />}
+            {meta.runtime && <Stat label={t("Runtime")} value={runtimeText(meta.runtime)} />}
           </div>
           <div
             className="mt-9 flex gap-3"

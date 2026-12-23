@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 export function Dots({
   count,
   active,
@@ -13,7 +14,7 @@ export function Dots({
         <button
           key={i}
           onClick={() => onJump(i)}
-          aria-label={`Step ${i + 1}`}
+          aria-label={t("Step {n}", { n: i + 1 })}
           className={`h-1.5 rounded-full transition-all duration-300 ${
             i === active ? "w-9 bg-ink" : "w-1.5 bg-ink-subtle/40 hover:bg-ink-subtle"
           }`}

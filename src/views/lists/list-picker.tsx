@@ -11,7 +11,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { confirmDialog } from "@/lib/dialog";
 import { sourceLabel, type CustomList } from "@/lib/lists/types";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber } from "@/lib/i18n";
 import { AddListForm } from "./add-list-form";
 import { SOURCE_DOT } from "./source-dot";
 
@@ -93,7 +93,7 @@ export function ListPicker({
         <span className="max-w-[200px] truncate">{active?.name ?? t("No lists yet")}</span>
         {count != null && (
           <span className="rounded-full bg-canvas/70 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-ink-muted">
-            {count.toLocaleString()}
+            {formatNumber(count)}
           </span>
         )}
         <ChevronDown

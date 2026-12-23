@@ -1,6 +1,6 @@
 import { Bookmark, BookmarkCheck, Info, Play, SkipForward, Star, ThumbsDown } from "lucide-react";
 import type { FeedItem } from "@/lib/feed";
-import { useT } from "@/lib/i18n";
+import { useT, runtimeText } from "@/lib/i18n";
 import { useTmdbImdbId } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 import { useLocalizedOverview } from "@/lib/use-localized-overview";
@@ -98,7 +98,7 @@ export function FeedHero({
             {meta.runtime && (
               <>
                 <Dot />
-                <span>{meta.runtime}</span>
+                <span>{runtimeText(meta.runtime)}</span>
               </>
             )}
             {live.value && (

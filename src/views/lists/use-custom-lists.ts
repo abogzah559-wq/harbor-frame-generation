@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSettings } from "@/lib/settings";
 import { detectSource } from "@/lib/lists/detect";
 import { sourceLabel, type CustomList, type ListSource } from "@/lib/lists/types";
+import { t } from "@/lib/i18n";
 
 const ACTIVE_KEY = "harbor.lists.active";
 
@@ -28,7 +29,7 @@ function deriveName(ref: string, source: ListSource): string {
   if (pretty && !/^(ls|ur)\d+$/i.test(pretty) && !/^\d+$/.test(pretty)) {
     return pretty.replace(/\b\w/g, (c) => c.toUpperCase());
   }
-  return `${sourceLabel(source)} list`;
+  return t("{name} list", { name: sourceLabel(source) });
 }
 
 export function useCustomLists() {

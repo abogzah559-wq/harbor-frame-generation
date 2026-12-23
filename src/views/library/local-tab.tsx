@@ -24,6 +24,7 @@ import { type LocalCardProps } from "./local-tab/card-actions";
 import { OwnedCard } from "./local-tab/movie-card";
 import { BulkBar, SortMenu, sortGroups, type LocalSortKey, type SortDir } from "./local-tab/toolbar";
 import { buildNfoEntry, buildTmdbEntry, type ScannedFile } from "./local-tab/scan";
+import { errorText } from "@/lib/i18n/errors";
 
 type PendingScan = { folder: string; files: ScannedFile[]; nfoCount: number };
 type Tr = (key: string, vars?: Record<string, string | number>) => string;
@@ -204,7 +205,7 @@ export function LocalTab() {
         fail === 0
           ? t("Saved .nfo and artwork")
           : ok === 0
-            ? t("Export failed: {reason}", { reason: reason ?? t("unknown error") })
+            ? t("Export failed: {reason}", { reason: errorText(reason, "unknown error") })
             : t("Exported {ok}, {fail} failed", { ok, fail }),
       );
     },
@@ -248,7 +249,7 @@ export function LocalTab() {
       fail === 0
         ? t("Exported {n} titles", { n: ok })
         : ok === 0
-          ? t("Export failed: {reason}", { reason: reason ?? t("unknown error") })
+          ? t("Export failed: {reason}", { reason: errorText(reason, "unknown error") })
           : t("Exported {ok}, {fail} failed", { ok, fail }),
     );
     exitSelect();
@@ -431,7 +432,7 @@ export function LocalTab() {
       </span>
       {error && (
         <p className="rounded-lg bg-danger/15 px-3 py-2 text-[12px] text-danger ring-1 ring-danger/30">
-          {error}
+          {errorText(error)}
         </p>
       )}
       {groups.length === 0 ? (
@@ -490,7 +491,7 @@ function EmptyOwned({
       </button>
       {error && (
         <p className="rounded-lg bg-danger/15 px-3 py-2 text-[12px] text-danger ring-1 ring-danger/30">
-          {error}
+          {errorText(error)}
         </p>
       )}
     </div>

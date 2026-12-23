@@ -11,6 +11,7 @@ import { openInstallerViewport } from "@/components/installer-viewport";
 import { isWeb } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
 import type { Addon } from "@/lib/addons";
+import { errorText } from "@/lib/i18n/errors";
 
 type Mode =
   | { kind: "install"; url: string }
@@ -218,7 +219,7 @@ export function AddonInstallModal({
 
               {error && (
                 <p className="mt-3 rounded-lg bg-danger/15 px-3 py-2 text-[12.5px] text-danger ring-1 ring-danger/30">
-                  {error}
+                  {errorText(error)}
                 </p>
               )}
 

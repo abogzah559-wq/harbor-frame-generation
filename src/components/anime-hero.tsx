@@ -14,6 +14,7 @@ import { observe, usePageVisible } from "@/lib/visibility";
 import { MalLogo } from "./icons/mal-logo";
 import { PickCard } from "./pick-card";
 import { Row } from "./row";
+import { animeAwardTitle, awardCategory } from "@/lib/i18n/awards";
 
 const ROTATE_MS = 14000;
 const FADE_MS = 700;
@@ -308,13 +309,13 @@ function HeroLogo({ title, logo }: { title: string; logo?: string }) {
 }
 
 function CrunchyrollBadge({ name, year }: { name: string; year?: number }) {
+  const t = useT();
   const [hover, setHover] = useState(false);
   const win = findTopAward(name, year);
   if (!win) return null;
   const src = awardSourceMeta(win.source);
-  const label = win.isAOTY
-    ? `${win.year} Anime of the Year`
-    : `${win.year} ${win.categoryName.replace(/^Best\s+/i, "Best ")}`;
+  const category = win.isAOTY ? t("Anime of the Year") : awardCategory(win.categoryName);
+  const label = `${category} ${win.year}`;
   const iconCls = `h-4 w-4 shrink-0 object-contain ${win.source === "animation_kobe" ? "brightness-0 invert" : ""}`;
   const tipIconCls = `h-3.5 w-3.5 object-contain ${win.source === "animation_kobe" ? "brightness-0 invert" : ""}`;
   return (
@@ -343,14 +344,14 @@ function CrunchyrollBadge({ name, year }: { name: string; year?: number }) {
         <div className="flex items-center gap-2">
           <img src={src.iconSmall} alt="" width={14} height={14} className={tipIconCls} draggable={false} />
           <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
-            {src.name}
+            {animeAwardTitle(win.source)}
           </span>
         </div>
         <div className="mt-1 text-[13.5px] font-semibold text-ink">
-          {win.year} {win.categoryName}
+          {category}
         </div>
         <div className="mt-0.5 text-[11.5px] text-ink-muted">
-          {win.year} ceremony · {win.title}
+          {t("{year} ceremony", { year: win.year })} · {win.title}
         </div>
       </div>
     </div>

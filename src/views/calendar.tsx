@@ -28,9 +28,10 @@ import {
   calendarEpisodeHint,
   calendarToMeta,
   FILTERS,
-  MONTH_NAMES,
+  monthTitle,
   normalizeName,
 } from "./calendar/utils";
+import { errorText } from "@/lib/i18n/errors";
 
 export function CalendarView() {
   const t = useT();
@@ -138,7 +139,7 @@ export function CalendarView() {
   } else if (source === "all" && !settings.tmdbKey) {
     body = <NoKeyState onSetup={() => openSettings("library")} />;
   } else if (error) {
-    body = <ErrorState message={error} />;
+    body = <ErrorState message={errorText(error)} />;
   } else if (loading && filtered.length === 0) {
     body = <CalendarSkeleton />;
   } else if (filtered.length === 0) {
@@ -184,7 +185,7 @@ export function CalendarView() {
             </button>
             <div className="flex h-10 min-w-[150px] items-center justify-center gap-2 rounded-full border border-edge-soft px-5 text-[14px] font-semibold text-ink">
               <CalendarIcon size={14} strokeWidth={2} className="text-ink-subtle" />
-              {t(MONTH_NAMES[month])} {year}
+              {monthTitle(year, month)}
             </div>
             <button
               onClick={goNext}

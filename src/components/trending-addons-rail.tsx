@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ArrowedScrollRow } from "@/components/arrowed-scroll-row";
 import { installAddon } from "@/lib/addon-store";
 import { useTopMovers, type MoverEntry } from "@/lib/providers/stremio-addons-velocity";
+import { formatNumber, t } from "@/lib/i18n";
 
 export function TrendingAddonsRail({
   onChange,
@@ -29,8 +30,7 @@ export function TrendingAddonsRail({
               Rising on stremio-addons.net
             </h3>
             <p className="text-[12.5px] text-ink-muted">
-              Most stars gained in the last {windowDays} {windowDays === 1 ? "day" : "days"}.
-              Tracked locally. Your Harbor visits power this.
+              {t("Most stars gained in the last {n} days, counted on this device each time you open Harbor.", { n: windowDays })}
             </p>
           </div>
         </div>
@@ -129,7 +129,7 @@ function MoverCard({
         <div className="mt-auto flex items-center justify-between gap-2">
           <span className="flex items-center gap-1 text-[11px] font-bold text-accent">
             <Star size={10} strokeWidth={2.6} fill="currentColor" />
-            {entry.community.stars.toLocaleString()}
+            {formatNumber(entry.community.stars)}
           </span>
           <button
             type="button"

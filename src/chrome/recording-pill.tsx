@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useDvr } from "@/lib/dvr/provider";
 import { useT } from "@/lib/i18n";
 import type { DvrSession } from "@/lib/dvr/types";
+import { errorText } from "@/lib/i18n/errors";
 
 export function RecordingPill() {
   const { sessions, stop, reveal, dismiss } = useDvr();
@@ -144,7 +145,7 @@ function SessionRow({
         </div>
       )}
       {session.error && (
-        <p className="text-[11.5px] text-amber-300">{session.error}</p>
+        <p className="text-[11.5px] text-amber-300">{errorText(session.error)}</p>
       )}
       <div className="flex items-center gap-2">
         <button

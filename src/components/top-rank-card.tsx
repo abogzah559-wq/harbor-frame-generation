@@ -16,6 +16,7 @@ import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { useInWatchlist } from "@/lib/watchlist";
 import { Poster, usePosterChain } from "./poster";
+import { animeAwardTitle, awardCategory } from "@/lib/i18n/awards";
 
 function AwardDot({ name, year }: { name: string; year?: number }) {
   const win = findTopAward(name, year);
@@ -24,7 +25,7 @@ function AwardDot({ name, year }: { name: string; year?: number }) {
   return (
     <span
       className="pointer-events-none absolute start-1.5 top-1.5 flex h-6 items-center gap-1 rounded-md bg-canvas/90 px-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-ink ring-1 ring-edge-soft/60 backdrop-blur-sm"
-      title={`${src.name} · ${win.categoryName} (${win.year})`}
+      title={`${animeAwardTitle(win.source)} · ${awardCategory(win.categoryName)} (${win.year})`}
     >
       <img
         src={src.iconSmall}

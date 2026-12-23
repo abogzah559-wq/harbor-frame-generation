@@ -375,7 +375,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
           {data && data.cast.length > 0 && (
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between">
-                <span className="text-[10.5px] uppercase tracking-[0.2em] text-ink-subtle">{t("Cast")}</span>
+                <span className="text-[10.5px] uppercase tracking-[0.2em] text-ink-subtle">{t("Actors and crew")}</span>
                 {data.cast.length > 4 && (
                   <div className="flex gap-1">
                     <button

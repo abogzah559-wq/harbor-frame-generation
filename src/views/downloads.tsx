@@ -13,6 +13,8 @@ import {
   useDownloads,
   type DownloadItem,
 } from "@/lib/download/downloads-store";
+import { t } from "@/lib/i18n";
+import { errorText } from "@/lib/i18n/errors";
 
 function fmtBytes(n: number | null): string {
   if (n == null || n <= 0) return "";
@@ -32,9 +34,9 @@ function fmtEta(d: DownloadItem): string {
   const remain = d.totalBytes - d.receivedBytes;
   if (remain <= 0) return "";
   const secs = remain / d.bytesPerSec;
-  if (secs >= 3600) return `${Math.round(secs / 3600)}h left`;
-  if (secs >= 60) return `${Math.round(secs / 60)}m left`;
-  return `${Math.round(secs)}s left`;
+  if (secs >= 3600) return t("{h}h left", { h: Math.round(secs / 3600) });
+  if (secs >= 60) return t("{m}m left", { m: Math.round(secs / 60) });
+  return t("{s}s left", { s: Math.round(secs) });
 }
 
 type DownloadGroup =
@@ -88,14 +90,14 @@ export function DownloadsView() {
     <main className="flex-1 overflow-y-auto bg-canvas px-5 pb-24 pt-24 sm:px-8 lg:px-12 lg:pt-28">
       <div className="mx-auto w-full max-w-3xl">
         <header className="mb-8">
-          <h1 className="text-[28px] font-semibold tracking-tight text-ink">Downloads</h1>
+          <h1 className="text-[28px] font-semibold tracking-tight text-ink">{t("Downloads")}</h1>
           <p className="mt-1.5 text-[13.5px] text-ink-subtle">
             {items.length === 0
-              ? "Saved movies and episodes for offline watching"
+              ? t("Saved movies and episodes for offline watching")
               : [
-                  `${items.length} item${items.length === 1 ? "" : "s"}`,
-                  active > 0 ? `${active} downloading` : null,
-                  savedBytes > 0 ? `${fmtBytes(savedBytes)} saved` : null,
+                  t("{n} items", { n: items.length }),
+                  active > 0 ? t("{count} downloading", { count: active }) : null,
+                  savedBytes > 0 ? t("{size} saved", { size: fmtBytes(savedBytes) }) : null,
                 ]
                   .filter(Boolean)
                   .join("  ·  ")}
@@ -131,9 +133,9 @@ function EmptyState() {
         <DownloadIcon size={26} strokeWidth={1.8} />
       </div>
       <div className="flex flex-col gap-1.5">
-        <p className="text-[15px] font-semibold text-ink">No downloads yet</p>
+        <p className="text-[15px] font-semibold text-ink">{t("No downloads yet")}</p>
         <p className="max-w-[340px] text-[13.5px] leading-relaxed text-ink-muted">
-          Open any movie or show, hover an episode, and click the download icon. Pick the exact source you want and it saves here for offline watching.
+          {t("Open any movie or show, hover an episode, and click the download icon. Pick the exact source you want and it saves here for offline watching.")}
         </p>
       </div>
     </div>
@@ -163,7 +165,7 @@ function ShowGroup({ group }: { group: Extract<DownloadGroup, { kind: "show" }> 
         <div className="flex min-w-0 flex-col">
           <span className="truncate text-[14px] font-semibold text-ink">{group.title}</span>
           <span className="text-[11.5px] text-ink-subtle">
-            {episodes.length} episode{episodes.length === 1 ? "" : "s"}
+            {t("{n} episodes", { n: episodes.length })}
             {totalBytes > 0 ? `  ·  ${fmtBytes(totalBytes)}` : ""}
           </span>
         </div>
@@ -230,7 +232,7 @@ function DownloadRow({ d, compact = false }: { d: DownloadItem; compact?: boolea
             </div>
             <div className="flex flex-wrap items-center gap-x-2 text-[11.5px] tabular-nums text-ink-muted">
               {d.status === "paused" ? (
-                <span className="text-amber-300/85">Paused</span>
+                <span className="text-amber-300/85">{t("Paused")}</span>
               ) : (
                 <>
                   <span>{pct}%</span>
@@ -251,15 +253,15 @@ function DownloadRow({ d, compact = false }: { d: DownloadItem; compact?: boolea
               <>
                 <Check size={13} className="text-accent" strokeWidth={2.6} />
                 <span className="text-ink-muted">
-                  Saved{d.streamLabel ? ` · ${d.streamLabel}` : ""}
+                  {t("Saved")}{d.streamLabel ? ` · ${d.streamLabel}` : ""}
                   {d.totalBytes ? ` · ${fmtBytes(d.totalBytes)}` : ""}
                 </span>
               </>
             )}
-            {d.status === "error" && <span className="text-danger">Failed: {d.error ?? "download error"}</span>}
-            {d.status === "canceled" && <span className="text-ink-subtle">Canceled</span>}
+            {d.status === "error" && <span className="text-danger">{t("Failed: {reason}", { reason: errorText(d.error) })}</span>}
+            {d.status === "canceled" && <span className="text-ink-subtle">{t("Canceled")}</span>}
             {d.status === "interrupted" && (
-              <span className="text-amber-300/85">Interrupted: re-download to finish</span>
+              <span className="text-amber-300/85">{t("Interrupted: re-download to finish")}</span>
             )}
           </span>
         )}
@@ -267,39 +269,39 @@ function DownloadRow({ d, compact = false }: { d: DownloadItem; compact?: boolea
       <div className="flex shrink-0 items-center gap-1">
         {d.status === "downloading" && (
           <>
-            <RowBtn label="Pause download" onClick={() => pauseDownload(d.id)}>
+            <RowBtn label={t("Pause download")} onClick={() => pauseDownload(d.id)}>
               <Pause size={16} strokeWidth={2.2} />
             </RowBtn>
-            <RowBtn label="Cancel download" onClick={() => cancelDownload(d.id)}>
+            <RowBtn label={t("Cancel download")} onClick={() => cancelDownload(d.id)}>
               <X size={16} strokeWidth={2.2} />
             </RowBtn>
           </>
         )}
         {d.status === "paused" && (
           <>
-            <RowBtn label="Resume download" onClick={() => void resumeDownload(d.id)}>
+            <RowBtn label={t("Resume download")} onClick={() => void resumeDownload(d.id)}>
               <Play size={16} strokeWidth={2.2} />
             </RowBtn>
-            <RowBtn label="Cancel download" onClick={() => cancelDownload(d.id)}>
+            <RowBtn label={t("Cancel download")} onClick={() => cancelDownload(d.id)}>
               <X size={16} strokeWidth={2.2} />
             </RowBtn>
           </>
         )}
         {d.status === "done" && (
           <>
-            <RowBtn label="Play" onClick={playLocal}>
+            <RowBtn label={t("Play")} onClick={playLocal}>
               <Play size={16} strokeWidth={2.2} fill="currentColor" />
             </RowBtn>
-            <RowBtn label="Show in folder" onClick={() => void revealDownload(d.id)}>
+            <RowBtn label={t("Show in folder")} onClick={() => void revealDownload(d.id)}>
               <FolderOpen size={16} strokeWidth={2} />
             </RowBtn>
-            <RowBtn label="Delete download and file" onClick={() => removeDownload(d.id)}>
+            <RowBtn label={t("Delete download and file")} onClick={() => removeDownload(d.id)}>
               <Trash2 size={16} strokeWidth={2} />
             </RowBtn>
           </>
         )}
         {(d.status === "canceled" || d.status === "error" || d.status === "interrupted") && (
-          <RowBtn label="Delete download and file" onClick={() => removeDownload(d.id)}>
+          <RowBtn label={t("Delete download and file")} onClick={() => removeDownload(d.id)}>
             <Trash2 size={16} strokeWidth={2} />
           </RowBtn>
         )}

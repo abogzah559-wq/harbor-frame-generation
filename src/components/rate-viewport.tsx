@@ -2,6 +2,7 @@ import { ArrowUpRight, ExternalLink, Loader2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { openUrl } from "@/lib/window";
+import { t } from "@/lib/i18n";
 
 export function RateViewport({
   url,
@@ -101,11 +102,10 @@ export function RateViewport({
         {blocked && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-canvas px-6 text-center">
             <p className="text-[14px] font-semibold text-ink">
-              stremio-addons.net blocks embedding from outside their site.
+              {t("{name} does not open inside other apps.", { name: "stremio-addons.net" })}
             </p>
             <p className="max-w-[40ch] text-[12.5px] text-ink-muted">
-              That&apos;s the correct security posture: it stops other sites from impersonating
-              the rating UI. Use the button below to rate in your browser.
+              {t("That's a normal security setting. Use the button below to rate in your browser.")}
             </p>
             <button
               type="button"
@@ -122,7 +122,7 @@ export function RateViewport({
         )}
         <iframe
           src={url}
-          title={`${title} on stremio-addons.net`}
+          title={`${title} · stremio-addons.net`}
           onLoad={() => setLoaded(true)}
           className="h-full w-full border-0"
           referrerPolicy="strict-origin-when-cross-origin"

@@ -9,14 +9,7 @@ import { CatalogShelf } from "./catalogs/catalog-shelf";
 import { CatalogManageList } from "./catalogs/catalog-manage-list";
 import { AddonFilterSelect } from "./catalogs/addon-filter-select";
 import { useCatalogList } from "./catalogs/use-catalog-list";
-
-const TYPE_LABELS: Record<string, string> = {
-  movie: "Movies",
-  series: "Series",
-  anime: "Anime",
-  tv: "TV",
-  channel: "Channels",
-};
+import { contentType } from "@/lib/i18n/content-type";
 
 export function Catalogs({ active = true }: { active?: boolean }) {
   const t = useT();
@@ -130,7 +123,7 @@ export function Catalogs({ active = true }: { active?: boolean }) {
                   {types.map((ty) => (
                     <Chip
                       key={ty}
-                      label={t(TYPE_LABELS[ty] ?? ty)}
+                      label={contentType(ty)}
                       active={typeFilter === ty}
                       onClick={() => setTypeFilter(ty)}
                     />

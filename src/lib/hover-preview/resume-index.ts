@@ -3,6 +3,7 @@ import { lastPlayedEpisode, readResumeEntry } from "../resume";
 import { tmdbImdbCached } from "../providers/tmdb";
 import { episodeFromVideoId, type LibraryItem } from "../stremio";
 import { FRESH_FRACTION, RESUME_MEMO_TTL_MS } from "./timing";
+import { t } from "@/lib/i18n";
 
 export type PreviewResume = {
   season?: number;
@@ -42,10 +43,10 @@ export function publishResumeStates(items: LibraryItem[]): void {
 
 export function formatRemaining(ms: number): string {
   const minutes = Math.max(0, Math.round(ms / 60000));
-  if (minutes < 60) return `${minutes}m left`;
+  if (minutes < 60) return t("{m}m left", { m: minutes });
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  return m === 0 ? `${h}h left` : `${h}h ${m}m left`;
+  return m === 0 ? t("{h}h left", { h }) : t("{h}h {m}m left", { h, m });
 }
 
 function runtimeMinutes(runtime?: string): number | null {

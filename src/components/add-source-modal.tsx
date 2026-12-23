@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { parseSourceRows, type SourceRow } from "@/lib/custom-sources";
+import { errorText } from "@/lib/i18n/errors";
 
 export function AddSourceModal({
   isOpen,
@@ -118,7 +119,7 @@ export function AddSourceModal({
           />
         )}
 
-        {error && <p className="text-[12.5px] font-medium text-red-400">{error}</p>}
+        {error && <p className="text-[12.5px] font-medium text-red-400">{errorText(error)}</p>}
 
         <div className="mt-2 flex justify-end gap-3">
           <button

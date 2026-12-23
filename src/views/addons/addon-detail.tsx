@@ -10,7 +10,7 @@ import { openInstallerViewport } from "@/components/installer-viewport";
 import { pushActivityHint } from "@/lib/discord/activity-hint";
 import { isWeb } from "@/lib/platform";
 import { openUrl } from "@/lib/window";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber } from "@/lib/i18n";
 import { AddonDescription } from "./addon-description";
 import { AddonDocumentation } from "./addon-documentation";
 import { categoryLabel } from "./addons-types";
@@ -190,7 +190,7 @@ export function AddonDetail({
               className="text-accent harbor-rating-star"
             />
             <span className="text-[32px] font-semibold tabular-nums leading-none text-ink">
-              {community.stars.toLocaleString()}
+              {formatNumber(community.stars)}
             </span>
           </button>
         )}

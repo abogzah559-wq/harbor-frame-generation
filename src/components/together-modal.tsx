@@ -14,6 +14,7 @@ import { InvitePanel } from "./together-modal/invite-panel";
 import { LinkGlyph } from "./together-modal/link-glyph";
 import { ReturnToVideo } from "./together-modal/return-to-video";
 import { TogetherRelayBanner } from "./together-relay-banner";
+import { errorText } from "@/lib/i18n/errors";
 
 export function TogetherPopover({
   placement = "below-right",
@@ -248,7 +249,7 @@ export function TogetherPopover({
 
           {errored && snapshot.lastError && (
             <div className="flex flex-col gap-2 rounded-lg bg-danger/15 px-3 py-2.5">
-              <p className="text-[12px] leading-snug text-danger">{snapshot.lastError}</p>
+              <p className="text-[12px] leading-snug text-danger">{errorText(snapshot.lastError)}</p>
               <button
                 onClick={retrySession}
                 className="self-start rounded-md border border-danger/40 px-2.5 py-1 text-[11.5px] font-medium text-danger transition-colors hover:bg-danger/20"

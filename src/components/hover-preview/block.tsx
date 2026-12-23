@@ -5,6 +5,7 @@ import { tmdbImdbCached } from "@/lib/providers/tmdb";
 import { toggleWatchlist, useInWatchlist } from "@/lib/watchlist";
 import { ImdbIcon } from "../icons/imdb-icon";
 import { MalLogo } from "../icons/mal-logo";
+import { t } from "@/lib/i18n";
 
 function DecisionLine({ data }: { data: PreviewData }) {
   const parts: ReactNode[] = [];
@@ -74,9 +75,9 @@ export function PreviewBlock({ data, onDetails }: { data: PreviewData; onDetails
   const inProgress = !!resume && !resume.external;
   const verb = inProgress
     ? resume.season != null && resume.episode != null
-      ? `Resume S${resume.season} E${resume.episode}`
-      : "Resume"
-    : "Details";
+      ? t("Resume S{s} E{e}", { s: resume.season, e: resume.episode })
+      : t("Resume")
+    : t("Details");
   return (
     <div className="flex flex-col gap-3 px-5 pb-4 pt-4">
       <DecisionLine data={data} />

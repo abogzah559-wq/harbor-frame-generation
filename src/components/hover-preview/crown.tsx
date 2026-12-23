@@ -3,6 +3,7 @@ import type { PreviewArt, PreviewData } from "@/lib/hover-preview/preview-data";
 import { formatRemaining, type PreviewResume } from "@/lib/hover-preview/resume-index";
 import { BAR_MIN_FRACTION, EASE_OUT, LATE_ART_FADE_MS } from "@/lib/hover-preview/timing";
 import { posterPlate } from "../poster";
+import { t } from "@/lib/i18n";
 
 function sameArt(a: PreviewArt, b: PreviewArt): boolean {
   return a.mode === b.mode && a.src === b.src;
@@ -65,9 +66,9 @@ function StateLine({ resume }: { resume: PreviewResume }) {
       ? `S${resume.season} E${resume.episode}`
       : null;
   const status = resume.upNext
-    ? "Up Next"
+    ? t("Up Next")
     : resume.external || resume.remainingMs == null
-      ? "In progress"
+      ? t("In progress")
       : formatRemaining(resume.remainingMs);
   return (
     <div data-stagger="1" className="flex items-baseline pb-3 text-[13px] font-semibold leading-[1.3] tabular-nums">
@@ -96,7 +97,7 @@ export function PreviewCrown({ data, height }: { data: PreviewData; height: numb
           data-stagger="0"
           className="absolute start-3 top-3 rounded-md border border-edge-soft bg-canvas/85 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink backdrop-blur-sm"
         >
-          {data.chip}
+          {t(data.chip)}
         </span>
       )}
       <div className="absolute inset-x-5 bottom-0 flex flex-col">

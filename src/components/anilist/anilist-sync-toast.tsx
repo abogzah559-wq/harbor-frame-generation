@@ -1,6 +1,8 @@
 import { Check, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { subscribeSync, type SyncEvent } from "@/lib/anilist/sync";
+import { t } from "@/lib/i18n";
+import { errorText } from "@/lib/i18n/errors";
 
 export function AnilistSyncToast() {
   const [event, setEvent] = useState<SyncEvent | null>(null);
@@ -58,10 +60,10 @@ export function AnilistSyncToast() {
           </span>
           <span className="max-w-[300px] truncate text-[12.5px] font-semibold text-ink">
             {event.kind === "error"
-              ? event.message
+              ? errorText(event.message)
               : event.kind === "watching"
                 ? event.title
-                : `${event.title} · Episode ${event.episode}`}
+                : `${event.title} · ${t("Episode {n}", { n: event.episode })}`}
           </span>
         </div>
       </div>

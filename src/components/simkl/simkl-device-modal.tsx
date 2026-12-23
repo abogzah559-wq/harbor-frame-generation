@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { useSimkl } from "@/lib/simkl/provider";
 import { openUrl } from "@/lib/window";
+import { errorText } from "@/lib/i18n/errors";
 
 export function SimklDeviceModal({ onClose }: { onClose: () => void }) {
   const { connectState, beginConnect, cancelConnect } = useSimkl();
@@ -137,7 +138,7 @@ export function SimklDeviceModal({ onClose }: { onClose: () => void }) {
         )}
 
         {connectState.kind === "error" && (
-          <ErrorBox title={t("Couldn't reach Simkl")} message={connectState.message} onRetry={beginConnect} />
+          <ErrorBox title={t("Couldn't reach Simkl")} message={errorText(connectState.message)} onRetry={beginConnect} />
         )}
       </div>
     </div>

@@ -2,6 +2,7 @@ import { ArrowRight, X } from "lucide-react";
 import { useTogether } from "@/lib/together/provider";
 import { useView, type View } from "@/lib/view";
 import type { Meta } from "@/lib/cinemeta";
+import { t } from "@/lib/i18n";
 
 export function TogetherSummonToast() {
   const { incomingSummon, dismissSummon } = useTogether();
@@ -40,10 +41,10 @@ export function TogetherSummonToast() {
   };
 
   function viewLabel(v: string): string {
-    if (v === "home") return "Home";
-    if (v === "discover") return "Discover";
-    if (v === "anime") return "Anime";
-    if (v === "queue") return "My Library";
+    if (v === "home") return t("Home");
+    if (v === "discover") return t("Discover");
+    if (v === "anime") return t("Anime");
+    if (v === "queue") return t("My Library");
     return v;
   }
 
@@ -59,7 +60,7 @@ export function TogetherSummonToast() {
 
         <div className="flex min-w-0 flex-col gap-0.5 pe-2">
           <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-accent">
-            {name} wants you here
+            {t("{name} wants you here", { name })}
           </span>
           <span className="max-w-[280px] truncate text-[13.5px] font-semibold text-ink">
             {headline}

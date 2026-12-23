@@ -4,6 +4,7 @@ import stremioLogo from "@/assets/stremio-wordmark.png";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import { openUrl } from "@/lib/window";
+import { errorText } from "@/lib/i18n/errors";
 
 export function StremioStep() {
   const { user, signIn } = useAuth();
@@ -115,7 +116,7 @@ export function StremioStep() {
           />
         </div>
         {error && (
-          <p className="rounded-lg bg-danger/15 px-3 py-2 text-[13px] text-danger">{error}</p>
+          <p className="rounded-lg bg-danger/15 px-3 py-2 text-[13px] text-danger">{errorText(error)}</p>
         )}
         <button
           type="submit"

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTogether } from "@/lib/together/provider";
 import { useView } from "@/lib/view";
+import { t } from "@/lib/i18n";
 
 const PREF_KEY = "harbor.together.followHostExit";
 
@@ -70,7 +71,7 @@ export function TogetherHostLeavingPrompt() {
       <div className="pointer-events-auto flex w-full max-w-md flex-col gap-4 rounded-2xl border border-edge bg-surface p-5 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)] animate-popover-in">
         <div className="flex flex-col gap-1.5">
           <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-accent">
-            {incomingHostLeaving.name} left the video
+            {t("{name} left the video", { name: incomingHostLeaving.name })}
           </span>
           <h3 className="text-[16px] font-semibold text-ink">Follow them out?</h3>
           <p className="text-[13.5px] text-ink-muted">

@@ -9,6 +9,7 @@ import { useArabicMeta } from "@/lib/arabic-meta";
 import { useLiveImdbRating } from "@/lib/live-imdb";
 import { ImdbIcon } from "../icons/imdb-icon";
 import type { LightboxState } from "./types";
+import { t } from "@/lib/i18n";
 
 export function SidePanel({
   meta,
@@ -99,7 +100,7 @@ export function SidePanel({
             <Star className="h-[12px] w-[12px] text-amber-400" fill="currentColor" strokeWidth={0} />
           )}
           <span>{live.value}</span>
-          <span className="text-ink-subtle">· Top Rated</span>
+          <span className="text-ink-subtle">· {t("Top Rated")}</span>
         </div>
       )}
     </aside>
@@ -134,7 +135,7 @@ function Still({
     <button
       type="button"
       onClick={onClick}
-      aria-label={`Expand ${alt} image`}
+      aria-label={t("Enlarge the picture of {name}", { name: alt })}
       className="group/still relative aspect-[16/9] overflow-hidden rounded-md border border-edge-soft transition-colors duration-200 hover:border-ink"
     >
       <img

@@ -122,12 +122,12 @@ export function ContextMenu() {
       const view = topKindToView(topKind);
       if (view) {
         e.preventDefault();
-        open(e, { kind: "view", view, label: VIEW_LABELS[view] });
+        open(e, { kind: "view", view, label: t(VIEW_LABELS[view]) });
       }
     };
     document.addEventListener("contextmenu", handler);
     return () => document.removeEventListener("contextmenu", handler);
-  }, [open, currentMeta, menuMeta, topKind, activeAddon]);
+  }, [open, currentMeta, menuMeta, topKind, activeAddon, t]);
 
   useEffect(() => {
     if (!state) return;
@@ -309,7 +309,7 @@ export function ContextMenu() {
         <Item
           key="bring-page"
           icon={<UserPlus size={14} strokeWidth={2} />}
-          label={`Bring friends to ${label}`}
+          label={t("Bring friends to {place}", { place: label })}
           onClick={handleBringPage}
         />,
       );
@@ -325,7 +325,7 @@ export function ContextMenu() {
         <Item
           key="bring-addon"
           icon={<UserPlus size={14} strokeWidth={2} />}
-          label={`Bring friends to ${label}`}
+          label={t("Bring friends to {place}", { place: label })}
           onClick={handleBringAddon}
         />,
       );

@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import { openUrl } from "@/lib/window";
 import { StremioWebButton } from "./auth-modal/stremio-web-button";
+import { errorText } from "@/lib/i18n/errors";
 
 export function AuthModal({ onClose }: { onClose: () => void }) {
   const { signIn } = useAuth();
@@ -100,7 +101,7 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
         </button>
 
         {error && (
-          <p className="rounded-lg bg-danger/15 px-3 py-2 text-[12.5px] text-danger">{error}</p>
+          <p className="rounded-lg bg-danger/15 px-3 py-2 text-[12.5px] text-danger">{errorText(error)}</p>
         )}
 
         <button

@@ -3,6 +3,7 @@ import { ArrowUpRight, Music } from "lucide-react";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useSettings } from "@/lib/settings";
 import { onSongIdToast, type SongIdToastMsg } from "@/lib/song-id";
+import { t } from "@/lib/i18n";
 
 type SongCardStyle = "compact" | "cinematic";
 
@@ -58,7 +59,7 @@ export function SongIdToast() {
   return (
     <div className="pointer-events-none absolute left-1/2 top-8 z-30 flex -translate-x-1/2 flex-col items-center gap-3">
       <span className="rounded-full bg-black/70 px-4 py-1.5 text-sm font-semibold text-white/90 shadow-lg backdrop-blur">
-        ▶ Now Playing
+        ▶ {t("Now Playing")}
       </span>
 
       {style === "compact" ? (
