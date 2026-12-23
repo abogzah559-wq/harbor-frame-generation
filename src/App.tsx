@@ -608,31 +608,36 @@ function Shell() {
   }, []);
 
   useEffect(() => {
-    let dispose: (() => void) | null = null;
+    let stops: Array<() => void> = [];
+    let gone = false;
+    const own = (stop: () => void) => (gone ? stop() : void stops.push(stop));
     void import("@/lib/deep-link").then(({ startDeepLinkBridge, onDeepLinkInstall, onDeepLinkOpen, onOpenLocalFile }) => {
-      void startDeepLinkBridge().then((stopBridge) => {
-        const stopListener = onDeepLinkInstall(() => {
+      if (gone) return;
+      // Listen first: the bridge hands over the file or link Harbor was opened with.
+      own(
+        onDeepLinkInstall(() => {
           if (window.__harborInstallerOpen) return;
           setView("addons");
-        });
-        const stopOpen = onDeepLinkOpen(({ type, id, videoId }) => {
+        }),
+      );
+      own(
+        onDeepLinkOpen(({ type, id, videoId }) => {
           const hint = parseDeepLinkEpisode(videoId);
           openMeta({ id, type: type as MetaType, name: "" }, hint ? { episodeHint: hint } : undefined);
-        });
-        const stopFile = onOpenLocalFile((path) => {
+        }),
+      );
+      own(
+        onOpenLocalFile((path) => {
           const name = (path.replace(/\\/g, "/").split("/").pop() || "Video").replace(/\.[^.]+$/, "");
           openPlayer({ meta: { id: `local:${path}`, type: "movie", name }, url: path, title: name, notWebReady: true });
-        });
-        dispose = () => {
-          stopBridge();
-          stopListener();
-          stopOpen();
-          stopFile();
-        };
-      });
+        }),
+      );
+      void startDeepLinkBridge().then(own);
     });
     return () => {
-      dispose?.();
+      gone = true;
+      for (const stop of stops) stop();
+      stops = [];
     };
   }, [setView, openMeta, openPlayer]);
 
