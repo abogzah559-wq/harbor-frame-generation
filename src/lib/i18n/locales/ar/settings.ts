@@ -1411,7 +1411,7 @@ const settings: Record<string, string> = {
   "Couldn't install. Double-check the URL and try again.":
     "تعذّر التثبيت. تحقّق من الرابط وحاول مجددًا.",
   "Paste the manifest URL the configure page gave you":
-    "الصق رابط الإضافة اللي عطتك إياه صفحة الإعداد",
+    "الصق رابط الإضافة",
 
   Usenet: "Usenet",
   "View all": "عرض الكل",
