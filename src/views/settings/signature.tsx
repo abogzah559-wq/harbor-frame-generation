@@ -7,17 +7,17 @@ export function Signature() {
   const [open, setOpen] = useState(false);
   return (
     <div className="flex flex-col items-center gap-2 pt-2 pb-1">
-      <p className="flex items-center gap-1.5 text-center text-[12px] tracking-wide text-ink-subtle">
+      <p className="flex items-center gap-1.5 text-center text-body text-ink-muted">
         Made with
         <HeartGlyph />
         by the Harbor team
       </p>
-      <p className="text-center text-[12px] tracking-wide text-ink-subtle">
+      <p className="text-center text-body text-ink-muted">
         {t("The original developers are no longer working on Harbor. This edition is made and maintained by 3zT.")}
       </p>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1 text-[11px] text-ink-subtle/80 transition-colors hover:text-ink-muted"
+        className="flex items-center gap-1 text-body text-ink-muted transition-colors hover:text-ink-muted min-h-10"
       >
         Know more
         <ChevronDown
@@ -26,7 +26,7 @@ export function Signature() {
         />
       </button>
       {open && (
-        <div className="mt-1 max-w-md space-y-3 px-2 text-[12.5px] leading-relaxed text-ink-subtle">
+        <div className="mt-1 max-w-md space-y-3 px-2 text-body text-ink-muted">
           <p>
             Harbor is a completely free and open source project. Harbor is under the MIT License and
             you can repurpose and reuse as you wish. By all means profit off of this, shape it to

@@ -58,9 +58,9 @@ export function SongCardStylePicker() {
                   >
                     {active ? <span className="h-2 w-2 rounded-full bg-accent" /> : null}
                   </span>
-                  <span className="text-[13px] font-semibold text-ink">{o.label}</span>
+                  <span className="text-label font-semibold text-ink">{o.label}</span>
                 </div>
-                <span className="text-[12px] leading-snug text-ink-muted">{o.desc}</span>
+                <span className="text-body text-ink-muted">{o.desc}</span>
               </button>
             );
           })}

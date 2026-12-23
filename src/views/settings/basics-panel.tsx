@@ -111,12 +111,12 @@ function SignInRow({
           <LogIn size={19} strokeWidth={2} />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[15px] font-semibold text-ink">{t("Sign in to Stremio")}</span>
-          <span className="text-[12.5px] leading-snug text-ink-muted">
+          <span className="text-label font-semibold text-ink">{t("Sign in to Stremio")}</span>
+          <span className="text-body text-ink-muted">
             {t("Sync your library, watch progress, and installed addons across every device.")}
           </span>
         </div>
-        <span className="shrink-0 rounded-full bg-accent/15 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-accent">
+        <span className="shrink-0 rounded-full bg-accent/15 px-2.5 py-1 text-caption font-semibold text-accent">
           {t("Recommended")}
         </span>
         <ChevronRight
@@ -133,8 +133,8 @@ function SignInRow({
         <LogIn size={19} strokeWidth={2} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[15px] font-semibold text-ink">{t("Stremio account")}</span>
-        <span className="flex items-center gap-2 text-[12.5px] leading-snug text-ink-muted">
+        <span className="text-label font-semibold text-ink">{t("Stremio account")}</span>
+        <span className="flex items-center gap-2 text-body text-ink-muted">
           <span className="truncate tracking-wide">
             {email ? (reveal ? email : maskEmail(email)) : t("Your library and watch progress sync here.")}
           </span>
@@ -143,7 +143,7 @@ function SignInRow({
               type="button"
               onClick={() => setReveal((r) => !r)}
               aria-label={reveal ? t("Hide email") : t("Show email")}
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-ink-subtle transition-colors hover:bg-canvas/50 hover:text-ink"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-subtle transition-colors hover:bg-canvas/50 hover:text-ink"
             >
               {reveal ? <EyeOff size={14} /> : <Eye size={14} />}
             </button>
@@ -153,7 +153,7 @@ function SignInRow({
       <button
         type="button"
         onClick={onManage}
-        className="group flex shrink-0 items-center gap-1 rounded-full bg-canvas/70 px-3 py-1.5 text-[12px] font-semibold text-ink-muted transition-colors hover:text-ink"
+        className="group flex shrink-0 items-center gap-1 rounded-full bg-canvas/70 px-3 py-1.5 text-body font-semibold text-ink-muted transition-colors hover:text-ink min-h-10"
       >
         {t("Manage")}
         <ChevronRight size={15} className="transition-transform group-hover:translate-x-0.5" />
@@ -191,13 +191,13 @@ function LaunchRow({
         {icon}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[15px] font-semibold text-ink">{title}</span>
-        <span className="text-[12.5px] leading-snug text-ink-muted">{sub}</span>
+        <span className="text-label font-semibold text-ink">{title}</span>
+        <span className="text-body text-ink-muted">{sub}</span>
       </div>
       {status && (
         <span
-          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide ${
-            highlight ? "bg-accent/15 text-accent" : "bg-canvas/70 text-ink-subtle"
+          className={`shrink-0 rounded-full px-2.5 py-1 text-caption font-semibold ${
+            highlight ? "bg-accent/15 text-accent" : "bg-canvas/70 text-ink-muted"
           }`}
         >
           {status}

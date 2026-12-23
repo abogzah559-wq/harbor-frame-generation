@@ -47,7 +47,7 @@ export function CustomEditor({
       <div className="flex items-center justify-between gap-4">
         <button
           onClick={() => onSave(draft)}
-          className="flex items-center gap-2 rounded-full border border-edge-soft px-4 py-2 text-[12.5px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+          className="flex items-center gap-2 rounded-full border border-edge-soft px-4 py-2 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink min-h-10"
         >
           <ArrowLeft size={13} strokeWidth={2.4} className="dir-icon" />
           {t("Done")}
@@ -55,7 +55,7 @@ export function CustomEditor({
         <div className="flex items-center gap-2">
           <button
             onClick={() => setDraft(seed)}
-            className="flex items-center gap-2 rounded-full border border-edge-soft px-4 py-2 text-[12.5px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="flex items-center gap-2 rounded-full border border-edge-soft px-4 py-2 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink min-h-10"
           >
             <RotateCcw size={13} strokeWidth={2.2} />
             {t("Reset")}
@@ -63,7 +63,7 @@ export function CustomEditor({
           {canDelete && (
             <button
               onClick={onDelete}
-              className="flex items-center gap-2 rounded-full border border-rose-300/30 bg-rose-400/10 px-4 py-2 text-[12.5px] font-semibold text-rose-200 transition-colors hover:bg-rose-400/15"
+              className="flex items-center gap-2 rounded-full border border-rose-300/30 bg-rose-400/10 px-4 py-2 text-body font-semibold text-rose-200 transition-colors hover:bg-rose-400/15 min-h-10"
             >
               <Trash2 size={13} strokeWidth={2.2} />
               {t("Delete")}
@@ -71,7 +71,7 @@ export function CustomEditor({
           )}
           <button
             onClick={() => onSave(draft)}
-            className="rounded-full bg-ink px-5 py-2 text-[12.5px] font-semibold text-canvas transition-opacity hover:opacity-90"
+            className="rounded-full bg-ink px-5 py-2 text-body font-semibold text-canvas transition-opacity hover:opacity-90 min-h-10"
           >
             {t("Save")}
           </button>
@@ -81,7 +81,7 @@ export function CustomEditor({
       <div className="flex flex-col gap-5">
         {Object.entries(groups).map(([groupName, fields]) => (
           <div key={groupName} className="flex flex-col gap-3">
-            <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-ink-subtle">
+            <span className="text-label font-bold text-ink-muted">
               {t(groupName)}
             </span>
             <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
@@ -99,7 +99,7 @@ export function CustomEditor({
         ))}
       </div>
 
-      <p className="text-[11.5px] leading-relaxed text-ink-subtle">
+      <p className="text-body text-ink-muted">
         {t("Live preview is on. Done and Save both keep what you've picked as your Custom theme. Reset reverts the editor to the saved palette.")}
       </p>
     </div>
@@ -120,8 +120,8 @@ function ColorRow({
   return (
     <div className="flex items-center justify-between gap-3 rounded-xl border border-edge-soft bg-elevated/15 px-4 py-3 transition-colors hover:border-edge">
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[13px] font-semibold text-ink">{label}</span>
-        <span className="text-[11.5px] text-ink-subtle">{hint}</span>
+        <span className="text-label font-semibold text-ink">{label}</span>
+        <span className="text-body text-ink-muted">{hint}</span>
       </div>
       <ColorPopoverTrigger
         value={value}

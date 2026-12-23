@@ -62,10 +62,10 @@ function OptionCard<T extends string>({
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-edge-soft bg-elevated/40 p-5">
       <div className="flex flex-col gap-1">
-        <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
+        <span className="text-label font-semibold text-ink-muted">
           {title}
         </span>
-        <p className="text-[12px] text-ink-muted">{sub}</p>
+        <p className="text-body text-ink-muted">{sub}</p>
       </div>
       <div className="flex flex-col gap-1.5">
         {options.map((opt) => {
@@ -89,8 +89,8 @@ function OptionCard<T extends string>({
                 {selected && <span className="h-2 w-2 rounded-full bg-ink" />}
               </span>
               <div className="flex flex-col gap-0.5">
-                <span className="text-[13px] font-semibold text-ink">{opt.label}</span>
-                <span className="text-[11.5px] leading-snug text-ink-subtle">{opt.sub}</span>
+                <span className="text-label font-semibold text-ink">{opt.label}</span>
+                <span className="text-body text-ink-muted">{opt.sub}</span>
               </div>
             </button>
           );

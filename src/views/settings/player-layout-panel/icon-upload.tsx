@@ -25,7 +25,7 @@ export function IconUpload({
 }) {
   if (!replaceable) {
     return (
-      <span className="flex h-9 items-center whitespace-nowrap rounded-lg bg-white/4 px-3 text-[10px] uppercase tracking-[0.16em] text-white/35">
+      <span className="flex h-9 items-center whitespace-nowrap rounded-lg bg-white/4 px-3 text-caption text-white/35">
         Icon locked
       </span>
     );
@@ -136,7 +136,7 @@ function MultiStateUpload({
             key={s.id}
             type="button"
             onClick={() => setActiveState(s.id)}
-            className={`flex h-8 items-center gap-1 rounded-md px-2 text-[10.5px] font-medium uppercase tracking-[0.08em] transition-colors ${
+            className={`flex h-10 items-center gap-1 rounded-md px-2 text-label font-medium transition-colors ${
               s.id === active.id ? "bg-white/18 text-white" : "text-white/55 hover:text-white/85"
             }`}
           >
@@ -156,7 +156,7 @@ function MultiStateUpload({
           type="button"
           onClick={() => onApplyToAll(active.url!)}
           title="Use this icon for all states"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white/85 transition-colors hover:bg-white/15 hover:text-white"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white/85 transition-colors hover:bg-white/15 hover:text-white"
         >
           <Layers size={13} strokeWidth={2.3} />
         </button>
@@ -219,7 +219,7 @@ function PickButton({ onPick, busy }: { onPick: (file: File | undefined) => void
         onClick={() => ref.current?.click()}
         title="Upload icon"
         aria-label="Upload icon"
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white/85 transition-colors hover:bg-white/15 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white/85 transition-colors hover:bg-white/15 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
       >
         <Upload size={14} strokeWidth={2.3} />
       </button>
@@ -234,7 +234,7 @@ function ResetButton({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       title="Reset to default"
       aria-label="Reset icon"
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white/85 transition-colors hover:bg-white/15 hover:text-white"
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white/85 transition-colors hover:bg-white/15 hover:text-white"
     >
       <RotateCcw size={13} strokeWidth={2.3} />
     </button>

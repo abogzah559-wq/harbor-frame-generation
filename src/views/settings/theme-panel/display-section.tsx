@@ -4,6 +4,7 @@ import previewPoster from "@/assets/preview/poster1.webp";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { Section, Segmented, ToggleRow } from "../shared";
+import { SliderRow } from "../slider";
 
 export function DisplaySection() {
   const t = useT();
@@ -19,7 +20,7 @@ export function DisplaySection() {
       >
         <div className="flex flex-col gap-8 sm:flex-row sm:items-start">
           <div className="flex shrink-0 flex-col gap-4 rounded-2xl border border-edge-soft bg-canvas/40 p-6 sm:w-[250px]">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">{t("Live preview")}</span>
+            <span className="text-label font-semibold text-ink-muted">{t("Live preview")}</span>
             <div className="flex justify-center py-1">
               <img
                 src={previewPoster}
@@ -29,7 +30,7 @@ export function DisplaySection() {
                 style={{ width: previewW, borderRadius: settings.posterRadius }}
               />
             </div>
-            <div className="flex flex-col gap-2.5 text-[12.5px]">
+            <div className="flex flex-col gap-2.5 text-body">
               <span className="flex items-center justify-between gap-3">
                 <span className="font-medium text-ink">{t("Width")}</span>
                 <PxField
@@ -61,7 +62,7 @@ export function DisplaySection() {
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-5">
             <div className="flex flex-col gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">{t("Size")}</span>
+              <span className="text-label font-semibold text-ink-muted">{t("Size")}</span>
               <Segmented
                 value={posterSizeKey(settings.posterScale)}
                 options={POSTER_SIZES.map((p) => ({ value: p.value, label: p.label }))}
@@ -71,7 +72,7 @@ export function DisplaySection() {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">{t("Corner radius")}</span>
+              <span className="text-label font-semibold text-ink-muted">{t("Corner radius")}</span>
               <Segmented
                 value={radiusKey(settings.posterRadius)}
                 options={POSTER_RADII.map((p) => ({ value: p.value, label: t(p.label) }))}
@@ -79,7 +80,7 @@ export function DisplaySection() {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">{t("Load effect")}</span>
+              <span className="text-label font-semibold text-ink-muted">{t("Load effect")}</span>
               <Segmented
                 value={settings.posterEffect}
                 options={[
@@ -89,7 +90,7 @@ export function DisplaySection() {
                 ]}
                 onChange={(v) => update({ posterEffect: v as "blur" | "fade" | "off" })}
               />
-              <p className="text-[12px] leading-relaxed text-ink-subtle">
+              <p className="text-body text-ink-muted">
                 {t("How posters appear as they load. Blur up looks smoothest; Fade is lighter on older or low-power devices; Instant turns it off.")}
               </p>
             </div>
@@ -123,29 +124,11 @@ export function DisplaySection() {
         title={t("Accessibility")}
         subtitle={t("Make everything bigger and easier to read: sidebar, menus, popups, every page. The whole interface scales live as you drag, so you can see the change right here. Great on 4K and ultrawide monitors, or whenever the text feels small.")}
       >
-        <div className="flex items-center gap-4 px-1 py-1.5">
-          <span className="w-32 shrink-0 text-[13.5px] font-medium text-ink">{t("Interface scale")}</span>
-          <input
-            type="range"
-            min={0.8}
-            max={1.6}
-            step={0.05}
-            value={settings.uiScale}
-            onChange={(e) => update({ uiScale: parseFloat(e.target.value) })}
-            className="h-1 flex-1 appearance-none rounded-full bg-edge-soft accent-ink"
-          />
-          <span className="w-14 shrink-0 text-end text-[13px] tabular-nums text-ink-muted">
-            {Math.round(settings.uiScale * 100)}%
-          </span>
-          {settings.uiScale !== 1 && (
-            <button
-              onClick={() => update({ uiScale: 1 })}
-              className="shrink-0 text-[12.5px] font-medium text-ink-subtle transition-colors hover:text-ink"
-            >
-              {t("Reset")}
-            </button>
-          )}
-        </div>
+        <SizeSlider
+          label={t("Interface scale")}
+          value={settings.uiScale}
+          onChange={(v) => update({ uiScale: v })}
+        />
       </Section>
 
       <Section
@@ -183,29 +166,16 @@ export function DisplaySection() {
         title={t("Home hero shadow")}
         subtitle={t("How dark the gradient behind the featured title on Home is. 100% is the classic look; lower it to let more of the artwork show through.")}
       >
-        <div className="flex items-center gap-4 px-1 py-1.5">
-          <span className="w-32 shrink-0 text-[13.5px] font-medium text-ink">{t("Shadow")}</span>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={5}
-            value={settings.heroShadow}
-            onChange={(e) => update({ heroShadow: parseInt(e.target.value, 10) })}
-            className="h-1 flex-1 appearance-none rounded-full bg-edge-soft accent-ink"
-          />
-          <span className="w-14 shrink-0 text-end text-[13px] tabular-nums text-ink-muted">
-            {settings.heroShadow}%
-          </span>
-          {settings.heroShadow !== 100 && (
-            <button
-              onClick={() => update({ heroShadow: 100 })}
-              className="shrink-0 text-[12.5px] font-medium text-ink-subtle transition-colors hover:text-ink"
-            >
-              {t("Reset")}
-            </button>
-          )}
-        </div>
+        <SliderRow
+          label={t("Shadow")}
+          display={`${settings.heroShadow}%`}
+          min={0}
+          max={100}
+          step={5}
+          value={settings.heroShadow}
+          onChange={(v) => update({ heroShadow: v })}
+          action={settings.heroShadow !== 100 && <ResetButton onClick={() => update({ heroShadow: 100 })} />}
+        />
       </Section>
 
       <Section
@@ -251,31 +221,30 @@ function SizeSlider({
   value: number;
   onChange: (v: number) => void;
 }) {
+  return (
+    <SliderRow
+      label={label}
+      display={`${Math.round(value * 100)}%`}
+      min={0.8}
+      max={1.6}
+      step={0.05}
+      value={value}
+      onChange={onChange}
+      action={value !== 1 && <ResetButton onClick={() => onChange(1)} />}
+    />
+  );
+}
+
+function ResetButton({ onClick }: { onClick: () => void }) {
   const t = useT();
   return (
-    <div className="flex items-center gap-4 px-1 py-1.5">
-      <span className="w-32 shrink-0 text-[13.5px] font-medium text-ink">{label}</span>
-      <input
-        type="range"
-        min={0.8}
-        max={1.6}
-        step={0.05}
-        value={value}
-        onChange={(e) => onChange(parseFloat(e.target.value))}
-        className="h-1 flex-1 appearance-none rounded-full bg-edge-soft accent-ink"
-      />
-      <span className="w-14 shrink-0 text-end text-[13px] tabular-nums text-ink-muted">
-        {Math.round(value * 100)}%
-      </span>
-      {value !== 1 && (
-        <button
-          onClick={() => onChange(1)}
-          className="shrink-0 text-[12.5px] font-medium text-ink-subtle transition-colors hover:text-ink"
-        >
-          {t("Reset")}
-        </button>
-      )}
-    </div>
+    <button
+      type="button"
+      onClick={onClick}
+      className="min-h-10 shrink-0 rounded-lg px-3 text-body font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+    >
+      {t("Reset")}
+    </button>
   );
 }
 
@@ -326,7 +295,7 @@ function PxField({
           if (e.key === "Enter") commit();
           else if (e.key === "Escape") setEditing(false);
         }}
-        className="w-14 rounded-md border border-ink bg-canvas px-1.5 py-0.5 text-[12px] tabular-nums text-ink outline-none"
+        className="field w-24 px-3 text-center tabular-nums"
       />
     );
   }
@@ -335,7 +304,7 @@ function PxField({
       type="button"
       onClick={() => setEditing(true)}
       title="Click to edit"
-      className="rounded px-1 py-0.5 tabular-nums text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+      className="min-h-10 min-w-16 rounded-lg px-2 text-end tabular-nums text-ink-muted transition-colors hover:bg-raised hover:text-ink"
     >
       {value}px
     </button>

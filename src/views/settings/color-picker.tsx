@@ -24,7 +24,7 @@ export function ColorPicker({
   const isPreset = HARBOR_COLOR_SWATCHES.includes(value.toLowerCase());
   return (
     <div className="flex flex-col gap-2 pt-1">
-      <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
+      <span className="text-label font-semibold text-ink-muted">
         Your color
       </span>
       <div className="flex flex-wrap items-center gap-2">
@@ -36,7 +36,7 @@ export function ColorPicker({
               type="button"
               onClick={() => onChange(hex)}
               aria-label={hex}
-              className={`relative h-7 w-7 rounded-full transition-transform ${
+              className={`relative h-10 w-10 rounded-full transition-transform ${
                 selected ? "scale-110 ring-2 ring-ink ring-offset-2 ring-offset-canvas" : "hover:scale-105"
               }`}
               style={{ background: hex }}
@@ -50,7 +50,7 @@ export function ColorPicker({
           highlighted={!isPreset}
         />
       </div>
-      <span className="text-[11.5px] text-ink-subtle">
+      <span className="text-body text-ink-muted">
         Used for your cursor in Watch Together, your draw color, and your name pill in chat.
       </span>
     </div>
@@ -133,7 +133,7 @@ export function ColorPopoverTrigger({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium transition-colors ${
+        className={`flex h-10 items-center gap-1.5 rounded-full border px-2.5 text-body font-medium transition-colors ${
           open || highlighted
             ? "border-ink text-ink"
             : "border-edge-soft text-ink-muted hover:border-edge hover:text-ink"
@@ -308,9 +308,9 @@ function CustomColorPanel({
             setHexDraft(v);
             if (/^#[0-9a-f]{6}$/i.test(v)) onChange(v.toLowerCase());
           }}
-          className="h-8 w-24 rounded-md border border-edge-soft bg-canvas px-2 font-mono text-[12px] text-ink outline-none focus:border-ink"
+          className="field w-24 font-mono"
         />
-        <span className="text-[11px] text-ink-subtle">click swatch or drag</span>
+        <span className="text-body text-ink-muted">click swatch or drag</span>
       </div>
     </div>
   );

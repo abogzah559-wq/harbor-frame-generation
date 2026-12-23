@@ -176,13 +176,13 @@ export function CustomThemesSection() {
       />
 
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-danger/40 bg-danger/10 px-3.5 py-2.5 text-[12.5px] text-danger">
+        <div className="flex items-center gap-2 rounded-xl border border-danger/40 bg-danger/10 px-3.5 py-2.5 text-body text-danger">
           <AlertCircle size={14} strokeWidth={2.2} />
           <span>{error}</span>
           <button
             type="button"
             onClick={() => setError(null)}
-            className="ms-auto rounded px-2 text-[11px] font-semibold uppercase tracking-wider opacity-70 hover:opacity-100"
+            className="ms-auto rounded px-2 text-label font-semibold opacity-70 hover:opacity-100 min-h-10"
           >
             Dismiss
           </button>

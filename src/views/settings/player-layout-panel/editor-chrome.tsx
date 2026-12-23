@@ -68,7 +68,7 @@ export function FauxBackdrop({
       />
       <div className="absolute inset-x-0 top-[28%] flex flex-col items-center gap-3 text-center opacity-[0.07]">
         <span
-          className="font-mono text-[16px] tracking-[0.32em] text-white"
+          className="font-mono text-subtitle text-white"
           style={{ fontFeatureSettings: '"tnum" 1' }}
         >
           {width} × {height} · {sizeLabel.toUpperCase()}
@@ -192,7 +192,7 @@ function LiveSeekRowMock() {
   const { settings } = useSettings();
   return (
     <>
-      <span className="flex shrink-0 items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.22em] text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]">
+      <span className="flex shrink-0 items-center gap-1.5 text-label font-semibold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]">
         <span className="h-2 w-2 rounded-full bg-danger shadow-[0_0_8px_var(--color-danger)]" />
         Live
       </span>
@@ -201,7 +201,7 @@ function LiveSeekRowMock() {
           <SeekBarVisual settings={settings} pct={92} bufferedPct={95} />
         </div>
       </div>
-      <span className="shrink-0 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/85 drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]">
+      <span className="shrink-0 text-label font-semibold text-white/85 drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]">
         Go to live{" "}
         <span className="ms-0.5 font-mono lowercase tracking-normal text-white/55">· 24s</span>
       </span>

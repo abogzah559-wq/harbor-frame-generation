@@ -55,8 +55,8 @@ export function LanguagePanel() {
         onChange={(v) => update({ subtitlePreselect: v })}
       />
       <div className="flex flex-col gap-1.5 pt-1">
-        <p className="text-[13.5px] font-medium text-ink">{t("Never auto-select tracks containing")}</p>
-        <p className="text-[12px] leading-relaxed text-ink-subtle">
+        <p className="text-label font-medium text-ink">{t("Never auto-select tracks containing")}</p>
+        <p className="text-body text-ink-muted">
           {t("Comma-separated words. Audio or subtitle tracks whose name matches any of these are skipped during automatic selection. You can still pick them by hand in the player.")}
         </p>
         <input
@@ -72,7 +72,7 @@ export function LanguagePanel() {
             });
           }}
           placeholder={t("commentary, descriptive")}
-          className="h-11 w-full max-w-[340px] rounded-xl border border-edge-soft bg-canvas/40 px-3.5 text-[13.5px] text-ink outline-none transition-colors focus:border-edge"
+          className="field w-full max-w-[340px]"
         />
       </div>
     </Section>
@@ -121,12 +121,12 @@ export function LanguagePanel() {
         onChange={(v) => update({ requirePreferredLanguage: v })}
       />
       <div className="mt-2 flex flex-col gap-3 rounded-xl border border-edge-soft bg-canvas/30 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[13px] leading-relaxed text-ink-muted sm:max-w-[480px]">
+        <p className="text-body text-ink-muted sm:max-w-[480px]">
           {t("Heads up: Harbor was built in English. Multi-language support is partial, so your addons usually catch what Harbor's own filters miss. If you speak another language and want to help fill the gaps, the source is open.")}
         </p>
         <button
           onClick={() => openUrl("https://github.com/harborstremio/harbor")}
-          className="flex shrink-0 items-center gap-2 self-start rounded-full border border-edge-soft px-4 py-2 text-[12.5px] font-semibold text-ink transition-colors hover:border-edge sm:self-auto"
+          className="flex shrink-0 items-center gap-2 self-start rounded-full border border-edge-soft px-4 py-2 text-body font-semibold text-ink transition-colors hover:border-edge sm:self-auto min-h-10"
         >
           <Github size={13} strokeWidth={2.2} />
           {t("Contribute on GitHub")}

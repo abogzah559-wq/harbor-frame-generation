@@ -99,15 +99,15 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
       >
         <div className="flex items-center gap-2.5 text-ink">
           <BookOpen size={20} strokeWidth={2} />
-          <span className="text-[17px] font-semibold tracking-tight">Cheat sheet</span>
+          <span className="text-subtitle font-semibold">Cheat sheet</span>
         </div>
-        <span className="ms-2 hidden text-[13px] text-ink-muted md:inline">
+        <span className="ms-2 hidden text-body text-ink-muted md:inline">
           Every variable, selector, hook, and recipe for building custom Harbor themes.
         </span>
         <button
           type="button"
           onClick={onClose}
-          className="ms-auto flex h-11 items-center rounded-lg px-5 text-[14.5px] font-semibold text-canvas transition-opacity hover:opacity-90"
+          className="ms-auto flex h-11 items-center rounded-lg px-5 text-body font-semibold text-canvas transition-opacity hover:opacity-90"
           style={{ background: "var(--color-accent)" }}
         >
           Done
@@ -116,7 +116,7 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
 
       <div className="flex flex-1 overflow-hidden">
         <aside className="hidden w-60 shrink-0 border-e border-edge-soft bg-surface px-2.5 py-4 lg:block">
-          <span className="block px-3 pb-2 text-[11px] font-bold uppercase tracking-[0.22em] text-ink-subtle">
+          <span className="block px-3 pb-2 text-label font-bold text-ink-muted">
             Contents
           </span>
           <nav className="flex flex-col gap-0.5">
@@ -125,7 +125,7 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
                 key={s.id}
                 type="button"
                 onClick={() => jump(s.id)}
-                className={`relative rounded-lg px-3 py-2.5 text-start text-[14px] font-medium transition-colors ${
+                className={`relative rounded-lg px-3 py-2.5 text-start text-label font-medium transition-colors ${
                   active === s.id
                     ? "bg-white/[0.06] text-ink"
                     : "text-ink-muted hover:bg-white/[0.03] hover:text-ink"
@@ -157,19 +157,19 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
                   <div key={d.attr} className="rounded-lg border border-edge-soft bg-elevated/15 p-4">
                     <div className="flex flex-wrap items-baseline gap-2">
                       <CopyName text={d.attr} />
-                      <span className="text-[11px] text-ink-subtle">·</span>
+                      <span className="text-body text-ink-muted">·</span>
                       <span className="flex flex-wrap gap-1">
                         {d.values.map((v) => (
                           <code
                             key={v}
-                            className="rounded bg-canvas/70 px-1.5 py-0.5 font-mono text-[11px] text-ink-muted"
+                            className="rounded bg-canvas/70 px-1.5 py-0.5 font-mono text-caption text-ink-muted"
                           >
                             {v}
                           </code>
                         ))}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-[12px] leading-snug text-ink-muted">{d.desc}</p>
+                    <p className="mt-1.5 text-body text-ink-muted">{d.desc}</p>
                     <CodeBlock code={d.example} compact />
                   </div>
                 ))}
@@ -183,8 +183,8 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
                     key={u.class}
                     className="flex items-center justify-between gap-3 rounded-lg border border-edge-soft bg-elevated/15 px-3 py-1.5"
                   >
-                    <code className="font-mono text-[11.5px] font-semibold text-ink">.{u.class}</code>
-                    <code className="truncate text-end font-mono text-[11px] text-ink-subtle">{u.mapsTo}</code>
+                    <code className="font-mono text-body font-semibold text-ink">.{u.class}</code>
+                    <code className="truncate text-end font-mono text-body text-ink-muted">{u.mapsTo}</code>
                   </div>
                 ))}
               </div>
@@ -199,10 +199,10 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
                   >
                     <div className="flex flex-wrap items-baseline gap-3">
                       <CopyName text={s.selector} />
-                      <span className="text-[11.5px] text-ink-muted">{s.where}</span>
+                      <span className="text-body text-ink-muted">{s.where}</span>
                     </div>
                     {s.tip && (
-                      <p className="mt-1 text-[11px] italic text-ink-subtle">{s.tip}</p>
+                      <p className="mt-1 text-body italic text-ink-muted">{s.tip}</p>
                     )}
                   </div>
                 ))}
@@ -216,12 +216,12 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
                     key={l.name}
                     className="flex items-center gap-3 rounded-lg border border-edge-soft bg-elevated/15 px-3.5 py-2"
                   >
-                    <code className="w-12 shrink-0 text-center font-mono text-[12.5px] font-bold text-accent">
+                    <code className="w-12 shrink-0 text-center font-mono text-label font-bold text-accent">
                       {l.z}
                     </code>
                     <div className="flex min-w-0 flex-col">
-                      <span className="text-[12.5px] font-semibold text-ink">{l.name}</span>
-                      <span className="text-[11px] text-ink-subtle">{l.what}</span>
+                      <span className="text-label font-semibold text-ink">{l.name}</span>
+                      <span className="text-body text-ink-muted">{l.what}</span>
                     </div>
                   </div>
                 ))}
@@ -238,12 +238,12 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
                     <div className="flex flex-wrap items-baseline gap-2">
                       <CopyName text={e.name} />
                       {e.payload && (
-                        <code className="rounded bg-canvas/70 px-1.5 py-0.5 font-mono text-[10.5px] text-ink-muted">
+                        <code className="rounded bg-canvas/70 px-1.5 py-0.5 font-mono text-caption text-ink-muted">
                           {e.payload}
                         </code>
                       )}
                     </div>
-                    <p className="mt-1 text-[11.5px] text-ink-muted">{e.when}</p>
+                    <p className="mt-1 text-body text-ink-muted">{e.when}</p>
                   </div>
                 ))}
               </div>
@@ -256,10 +256,10 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
                     key={v.id}
                     className="flex items-center gap-2 rounded-full border border-edge-soft bg-elevated/20 py-1 ps-1.5 pe-3"
                   >
-                    <code className="rounded-full bg-canvas/70 px-2 py-0.5 font-mono text-[11px] text-ink">
+                    <code className="rounded-full bg-canvas/70 px-2 py-0.5 font-mono text-caption text-ink">
                       {v.id}
                     </code>
-                    <span className="text-[11.5px] text-ink-muted">{v.label}</span>
+                    <span className="text-body text-ink-muted">{v.label}</span>
                   </span>
                 ))}
               </div>
@@ -270,12 +270,12 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
                 {RECIPES.map((r) => (
                   <div key={r.title} className="rounded-lg border border-edge-soft bg-elevated/15 p-4">
                     <div className="mb-1 flex items-center gap-2">
-                      <span className="rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-accent">
+                      <span className="rounded bg-accent-soft px-1.5 py-0.5 text-caption font-bold text-accent">
                         {r.lang}
                       </span>
-                      <span className="text-[13px] font-semibold text-ink">{r.title}</span>
+                      <span className="text-label font-semibold text-ink">{r.title}</span>
                     </div>
-                    <p className="mb-2 text-[12.5px] text-ink-muted">{r.why}</p>
+                    <p className="mb-2 text-body text-ink-muted">{r.why}</p>
                     <CodeBlock
                       code={r.code}
                       filename={`${slug(r.title)}.${RECIPE_EXT[r.lang.toLowerCase()] ?? "txt"}`}
@@ -295,7 +295,7 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
               type="button"
               onClick={() => jump(s.id)}
               aria-label={s.label}
-              className="flex h-5 w-5 items-center justify-center"
+              className="flex h-10 w-10 items-center justify-center"
             >
               <span
                 className="block h-2 w-2 rounded-full transition-all"
@@ -317,8 +317,8 @@ function Section({ id, title, sub, children }: { id: string; title: string; sub?
   return (
     <section id={`cs-${id}`} className="flex flex-col gap-4 scroll-mt-4">
       <div className="flex flex-col gap-0.5">
-        <h3 className="text-[21px] font-semibold tracking-tight text-ink">{title}</h3>
-        {sub && <span className="text-[13.5px] leading-snug text-ink-muted">{sub}</span>}
+        <h3 className="text-heading font-semibold text-ink">{title}</h3>
+        {sub && <span className="text-body text-ink-muted">{sub}</span>}
       </div>
       {children}
     </section>
@@ -343,9 +343,9 @@ function TokenTable({ rows, swatch }: { rows: TokenRow[]; swatch?: boolean }) {
           )}
           <div className="flex min-w-0 flex-col">
             <CopyName text={r.name} />
-            <code className="truncate font-mono text-[12px] text-ink-subtle">{r.defaultValue}</code>
+            <code className="truncate font-mono text-body text-ink-muted">{r.defaultValue}</code>
           </div>
-          <span className="text-[13px] leading-snug text-ink-muted">{r.desc}</span>
+          <span className="text-body text-ink-muted">{r.desc}</span>
         </div>
       ))}
     </div>

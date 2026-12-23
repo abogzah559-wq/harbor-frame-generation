@@ -17,11 +17,11 @@ export function SpoilerPreview() {
   return (
     <div className="mt-1 flex flex-col gap-3 rounded-2xl border border-edge-soft bg-canvas/30 p-4">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-ink-subtle">
+        <span className="text-label font-bold text-ink-muted">
           {t("Preview")}
         </span>
         {active && (
-          <span className="flex items-center gap-1.5 text-[11px] text-ink-subtle">
+          <span className="flex items-center gap-1.5 text-body text-ink-muted">
             <span className="h-1.5 w-1.5 rounded-full bg-accent" />
             {t("Hover to peek")}
           </span>
@@ -83,25 +83,25 @@ function PreviewCard({
         <div className={`absolute inset-0 ${mask.thumb ? SPOILER_THUMB_CLASS : ""}`}>
           <img src={img} alt="" draggable={false} className={`h-full w-full object-cover ${imgPos}`} />
         </div>
-        <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-[11px] font-semibold text-ink">
+        <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-caption font-semibold text-ink">
           {n}
         </span>
         <div className="absolute bottom-2 start-2 flex items-center gap-1 rounded-md bg-black/55 px-1.5 py-0.5 backdrop-blur-sm">
-          <span className="text-[10.5px] font-bold tabular-nums text-amber-300">{rating}</span>
+          <span className="text-body font-bold tabular-nums text-amber-300">{rating}</span>
         </div>
-        <span className="absolute bottom-2 end-2 rounded-md bg-canvas/85 px-1.5 py-0.5 text-[10.5px] font-medium text-ink-muted">
+        <span className="absolute bottom-2 end-2 rounded-md bg-canvas/85 px-1.5 py-0.5 text-caption font-medium text-ink-muted">
           {t("{n}m", { n: runtime })}
         </span>
       </div>
       <div className="mt-2.5 flex flex-col gap-0.5 px-0.5">
-        <span className={`text-[13.5px] font-semibold text-ink ${mask.title ? SPOILER_TEXT_CLASS : ""}`}>
+        <span className={`text-label font-semibold text-ink ${mask.title ? SPOILER_TEXT_CLASS : ""}`}>
           {title}
         </span>
-        <span className="text-[11.5px] text-ink-subtle">
+        <span className="text-body text-ink-muted">
           E{n} · {t("{n} min", { n: runtime })}
         </span>
         <p
-          className={`mt-0.5 line-clamp-2 min-h-[40px] text-[12px] leading-relaxed text-ink-muted ${
+          className={`mt-0.5 line-clamp-2 min-h-[40px] text-body text-ink-muted ${
             mask.desc ? SPOILER_TEXT_CLASS : ""
           }`}
         >

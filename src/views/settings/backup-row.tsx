@@ -63,15 +63,15 @@ export function BackupRow() {
 
       <div className="flex flex-col gap-3 rounded-xl border border-edge-soft bg-canvas/40 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[14px] font-medium text-ink">{t("Export everything")}</span>
-          <span className="text-[12.5px] leading-relaxed text-ink-subtle">
+          <span className="text-label font-medium text-ink">{t("Export everything")}</span>
+          <span className="text-body text-ink-muted">
             {t("Saves your whole Harbor setup to one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.")}
           </span>
         </div>
         <button
           type="button"
           onClick={doExport}
-          className={`flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-[12.5px] font-semibold transition-all ${
+          className={`flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-body font-semibold transition-all ${
             exported
               ? "bg-accent/15 text-accent"
               : "bg-ink text-canvas hover:scale-[1.02] active:scale-[0.97]"
@@ -84,22 +84,22 @@ export function BackupRow() {
 
       <div className="flex flex-col gap-3 rounded-xl border border-edge-soft bg-canvas/40 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[14px] font-medium text-ink">{t("Restore from a backup")}</span>
-          <span className="text-[12.5px] leading-relaxed text-ink-subtle">
+          <span className="text-label font-medium text-ink">{t("Restore from a backup")}</span>
+          <span className="text-body text-ink-muted">
             {t("Loads a backup file and replaces your current setup with it. Perfect for a new computer. Your Stremio sign-in on this device stays as is.")}
           </span>
         </div>
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-edge bg-elevated px-3.5 text-[12.5px] font-semibold text-ink transition-all hover:scale-[1.02] hover:border-ink active:scale-[0.97]"
+          className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-edge bg-elevated px-3.5 text-body font-semibold text-ink transition-all hover:scale-[1.02] hover:border-ink active:scale-[0.97]"
         >
           <Upload size={14} strokeWidth={2.4} />
           {t("Restore")}
         </button>
       </div>
 
-      {error && <p className="px-1 text-[12px] text-danger">{error}</p>}
+      {error && <p className="px-1 text-body text-danger">{error}</p>}
 
       {pending && (
         <RestoreConfirm
@@ -138,11 +138,11 @@ function RestoreConfirm({
         aria-modal="true"
         className="modal-panel w-full max-w-md rounded-2xl border border-edge-soft bg-elevated p-6 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]"
       >
-        <h2 className="text-[17px] font-semibold tracking-tight text-ink">{t("Restore this backup?")}</h2>
-        <p className="mt-2.5 text-[13.5px] leading-relaxed text-ink-muted">
+        <h2 className="text-subtitle font-semibold text-ink">{t("Restore this backup?")}</h2>
+        <p className="mt-2.5 text-body text-ink-muted">
           {t("This replaces your current Harbor setup (theme, home layout, settings, addons, profiles, and more) with the {n} saved entries in this file. Your Stremio sign-in stays as is. Harbor reloads when it finishes.", { n: String(backupKeyCount(backup)) })}
         </p>
-        <p className="mt-2 text-[12px] text-ink-subtle">
+        <p className="mt-2 text-body text-ink-muted">
           {t("Saved {when} from Harbor {app}.", { when, app: backup.app })}
         </p>
         <div className="mt-5 flex justify-end gap-2">
@@ -150,7 +150,7 @@ function RestoreConfirm({
             type="button"
             onClick={onCancel}
             disabled={applying}
-            className="h-10 rounded-full px-4 text-[13px] font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink disabled:opacity-50"
+            className="h-10 rounded-full px-4 text-body font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink disabled:opacity-50"
           >
             {t("Cancel")}
           </button>
@@ -158,7 +158,7 @@ function RestoreConfirm({
             type="button"
             onClick={onConfirm}
             disabled={applying}
-            className="h-10 rounded-full bg-accent px-5 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="h-10 rounded-full bg-accent px-5 text-body font-semibold text-canvas transition-opacity hover:opacity-90 disabled:opacity-60"
           >
             {applying ? t("Restoring...") : t("Restore and reload")}
           </button>

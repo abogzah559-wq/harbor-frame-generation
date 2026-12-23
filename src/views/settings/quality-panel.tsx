@@ -47,12 +47,12 @@ export function QualityPanel() {
           options={CROP_PRESETS.map((m) => ({ value: m.id, label: m.label }))}
           onChange={(v) => update({ cropMode: v })}
         />
-        <p className="text-[12.5px] leading-relaxed text-ink-subtle">
+        <p className="text-body text-ink-muted">
           {t("Want to change the ratio mid-playback? The live aspect button is hidden by default to keep the player tidy.")}{" "}
           <button
             type="button"
             onClick={() => setActive("playerLayout")}
-            className="font-semibold text-ink underline-offset-4 transition-colors hover:underline"
+            className="font-semibold text-ink underline-offset-4 transition-colors hover:underline min-h-10"
           >
             {t("Turn it on in Player layout")}
           </button>
@@ -81,7 +81,7 @@ export function QualityPanel() {
             ]}
             onChange={(v) => update({ audioProfile: v })}
           />
-          <p className="mt-2.5 text-[12.5px] leading-relaxed text-ink-subtle">
+          <p className="mt-2.5 text-body text-ink-muted">
             {t("Night mode gently compresses loud moments for late-night watching. Profiles take effect when the next track loads and stack with the normalizer.")}
           </p>
         </div>
@@ -118,7 +118,7 @@ export function QualityPanel() {
         />
         {settings.showSkipButton && (
           <div className="flex flex-col gap-2">
-            <span className="text-[13.5px] font-medium text-ink">{t("Auto-hide the Skip button after")}</span>
+            <span className="text-label font-medium text-ink">{t("Auto-hide the Skip button after")}</span>
             <Segmented
               value={String(settings.skipButtonHideSec)}
               options={[
@@ -130,7 +130,7 @@ export function QualityPanel() {
               ]}
               onChange={(v) => update({ skipButtonHideSec: Number(v) })}
             />
-            <span className="text-[12.5px] leading-relaxed text-ink-subtle">
+            <span className="text-body text-ink-muted">
               {t("Hides the button on its own after a few seconds so a wrong one doesn't sit there the whole episode.")}
             </span>
           </div>

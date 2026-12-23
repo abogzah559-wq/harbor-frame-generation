@@ -14,18 +14,18 @@ export function ActiveBanner({
     return (
       <div className="flex items-center justify-between rounded-2xl border border-edge-soft bg-canvas/40 px-5 py-4">
         <div>
-          <span className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-ink-subtle">
+          <span className="text-label font-bold text-ink-muted">
             Now using
           </span>
-          <h3 className="mt-1 text-[16px] font-semibold text-ink">Custom palette</h3>
-          <p className="mt-0.5 text-[12.5px] text-ink-muted">
+          <h3 className="mt-1 text-subtitle font-semibold text-ink">Custom palette</h3>
+          <p className="mt-0.5 text-body text-ink-muted">
             Hand-tuned colors. Edit them in the section above.
           </p>
         </div>
         <button
           type="button"
           onClick={onCustomize}
-          className="h-9 rounded-full bg-ink px-4 text-[12.5px] font-semibold text-canvas transition-opacity hover:opacity-90"
+          className="h-10 rounded-full bg-ink px-4 text-body font-semibold text-canvas transition-opacity hover:opacity-90"
         >
           Edit colors
         </button>
@@ -61,20 +61,20 @@ export function ActiveBanner({
       <div className="relative flex flex-wrap items-center justify-between gap-4 px-5 py-5" style={{ zIndex: 2 }}>
         <div className="flex min-w-0 flex-col gap-1">
           <div
-            className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.28em]"
+            className="flex items-center gap-1.5 text-label font-bold"
             style={{ color: fgMuted }}
           >
             <Check size={11} strokeWidth={2.6} />
             Now using
           </div>
           <h3
-            className="text-[22px] font-semibold tracking-tight"
+            className="text-display font-semibold"
             style={{ fontFamily: "var(--font-display)", color: fg }}
           >
             {theme.name}
           </h3>
           {theme.blurb && (
-            <p className="line-clamp-2 max-w-[42rem] text-[13px]" style={{ color: fgMuted }}>
+            <p className="line-clamp-2 max-w-[42rem] text-body" style={{ color: fgMuted }}>
               {theme.blurb}
             </p>
           )}
@@ -88,7 +88,7 @@ export function ActiveBanner({
           <button
             type="button"
             onClick={onCustomize}
-            className="flex h-10 items-center gap-1.5 rounded-full border px-4 text-[12.5px] font-semibold backdrop-blur-md transition-all hover:-translate-y-px"
+            className="flex h-10 items-center gap-1.5 rounded-full border px-4 text-body font-semibold backdrop-blur-md transition-all hover:-translate-y-px"
             style={{ borderColor: editBorder, background: editBg, color: fg }}
           >
             Edit colors
@@ -96,7 +96,7 @@ export function ActiveBanner({
           <button
             type="button"
             onClick={onExport}
-            className="flex h-10 items-center gap-1.5 rounded-full px-4 text-[12.5px] font-semibold transition-all hover:-translate-y-px hover:opacity-90"
+            className="flex h-10 items-center gap-1.5 rounded-full px-4 text-body font-semibold transition-all hover:-translate-y-px hover:opacity-90"
             style={{ background: exportBg, color: exportFg }}
           >
             <Copy size={13} strokeWidth={2.2} />
@@ -200,7 +200,7 @@ function Chip({
 }) {
   return (
     <span
-      className="rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] backdrop-blur-sm"
+      className="rounded-full px-2.5 py-0.5 text-caption font-semibold backdrop-blur-sm"
       style={{
         background: bg ?? "rgba(255,255,255,0.12)",
         boxShadow: `inset 0 0 0 1px ${ring ?? "rgba(255,255,255,0.20)"}`,

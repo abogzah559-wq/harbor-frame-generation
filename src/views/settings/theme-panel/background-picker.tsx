@@ -1,5 +1,6 @@
 import { AlertCircle, ImageDown, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Slider } from "../slider";
 import { processBackgroundImage } from "./image-utils";
 
 export function BackgroundPicker({
@@ -80,15 +81,15 @@ export function BackgroundPicker({
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-ink-subtle">
             <ImageDown size={32} strokeWidth={1.6} />
-            <p className="text-[13px]">No background image</p>
+            <p className="text-body">No background image</p>
           </div>
         )}
         <div className="relative z-10 flex h-full flex-col items-start justify-end gap-1 p-5">
-          <p className="text-[10.5px] font-bold uppercase tracking-[0.32em] text-ink-subtle">
+          <p className="text-label font-bold text-ink-muted">
             Live preview
           </p>
-          <p className="font-display text-[26px] font-medium tracking-tight text-ink">Tonight's picks</p>
-          <p className="text-[12px] text-ink-muted">Both serif and body text should stay legible at this dim.</p>
+          <p className="font-display text-display font-medium text-ink">Tonight's picks</p>
+          <p className="text-body text-ink-muted">Both serif and body text should stay legible at this dim.</p>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -106,7 +107,7 @@ export function BackgroundPicker({
         <button
           onClick={() => inputRef.current?.click()}
           disabled={busy}
-          className="flex items-center gap-2 rounded-full bg-ink px-5 py-2 text-[12.5px] font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex items-center gap-2 rounded-full bg-ink px-5 py-2 text-body font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 min-h-10"
         >
           <ImageDown size={14} strokeWidth={2.2} />
           {busy ? "Compressing…" : imageData ? "Replace image" : "Choose image"}
@@ -114,36 +115,34 @@ export function BackgroundPicker({
         {imageData && !busy && (
           <button
             onClick={() => onImageChange(null)}
-            className="flex items-center gap-2 rounded-full border border-edge-soft px-5 py-2 text-[12.5px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="flex items-center gap-2 rounded-full border border-edge-soft px-5 py-2 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink min-h-10"
           >
             <Trash2 size={13} strokeWidth={2.2} />
             Remove
           </button>
         )}
-        <p className="ms-auto text-[11.5px] text-ink-subtle">
+        <p className="ms-auto text-body text-ink-muted">
           JPEG / PNG / WebP. Big files auto-compress to fit.
         </p>
       </div>
       {error && (
-        <div className="flex animate-fade-in items-start gap-2.5 rounded-xl border border-rose-300/30 bg-rose-400/[0.08] px-4 py-3 text-[12.5px] leading-relaxed text-rose-100">
+        <div className="flex animate-fade-in items-start gap-2.5 rounded-xl border border-rose-300/30 bg-rose-400/[0.08] px-4 py-3 text-body text-rose-100">
           <AlertCircle size={15} strokeWidth={2.2} className="mt-0.5 shrink-0 text-rose-300" />
           <span>{error}</span>
         </div>
       )}
       <div className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between">
-          <label className="text-[13px] font-medium text-ink">Dim overlay</label>
-          <span className="text-[12px] tabular-nums text-ink-subtle">{Math.round(dim * 100)}%</span>
+          <label className="text-label font-medium text-ink">Dim overlay</label>
+          <span className="text-body tabular-nums text-ink-muted">{Math.round(dim * 100)}%</span>
         </div>
-        <input
-          type="range"
+        <Slider
           min={0}
           max={100}
           value={Math.round(dim * 100)}
-          onChange={(e) => onDimChange(parseInt(e.currentTarget.value, 10) / 100)}
-          className="w-full accent-[var(--color-accent)]"
+          onChange={(v) => onDimChange(v / 100)}
         />
-        <p className="text-[11.5px] leading-relaxed text-ink-subtle">
+        <p className="text-body text-ink-muted">
           0% shows the raw image. 100% covers it with the theme color. 60-80% is the readable sweet spot.
         </p>
       </div>

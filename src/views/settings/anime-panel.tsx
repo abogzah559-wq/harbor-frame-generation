@@ -15,7 +15,7 @@ export function AnimePanel() {
         title={t("Desktop only")}
         subtitle={t("Anime4K and smooth-motion run on the bundled mpv engine in the Harbor desktop app. They have no effect in the browser.")}
       >
-        <span className="text-[13px] text-ink-subtle">{t("Download the desktop app to use anime enhancements.")}</span>
+        <span className="text-body text-ink-muted">{t("Download the desktop app to use anime enhancements.")}</span>
       </Section>
     );
   }

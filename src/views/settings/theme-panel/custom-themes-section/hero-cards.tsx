@@ -96,11 +96,11 @@ function HeroCard({
         {icon}
       </span>
       <div className="relative flex flex-col gap-1.5">
-        <span className="text-[20px] font-semibold tracking-tight text-ink">{title}</span>
-        <span className="max-w-[28ch] text-[13.5px] leading-relaxed text-ink-muted">{body}</span>
+        <span className="text-heading font-semibold text-ink">{title}</span>
+        <span className="max-w-[28ch] text-body text-ink-muted">{body}</span>
       </div>
       <span
-        className={`relative inline-flex items-center gap-1.5 text-[13px] font-semibold transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 ${
+        className={`relative inline-flex items-center gap-1.5 text-label font-semibold transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 ${
           accent ? "text-accent" : "text-ink"
         }`}
       >
@@ -126,7 +126,7 @@ function ImportBadge({ name }: { name: string }) {
       onMouseLeave={() => setTip(null)}
     >
       <span
-        className="flex h-6 w-6 animate-pulse items-center justify-center rounded-full bg-accent text-[14px] font-bold leading-none text-canvas shadow-[0_3px_10px_-2px_var(--color-accent)] ring-2 ring-[var(--color-surface)]"
+        className="flex h-6 w-6 animate-pulse items-center justify-center rounded-full bg-accent text-label font-bold text-canvas shadow-[0_3px_10px_-2px_var(--color-accent)] ring-2 ring-[var(--color-surface)]"
         aria-label={`${name} imported to your library`}
       >
         !
@@ -135,7 +135,7 @@ function ImportBadge({ name }: { name: string }) {
         createPortal(
           <div
             style={{ position: "fixed", top: tip.top, right: tip.right, zIndex: 9999 }}
-            className="pointer-events-none w-max max-w-[260px] rounded-lg border border-edge bg-elevated px-3 py-2 text-start text-[12.5px] leading-snug text-ink shadow-[0_18px_44px_-16px_rgba(0,0,0,0.75)]"
+            className="pointer-events-none w-max max-w-[260px] rounded-lg border border-edge bg-elevated px-3 py-2 text-start text-body text-ink shadow-[0_18px_44px_-16px_rgba(0,0,0,0.75)]"
           >
             <span className="font-semibold text-accent">{name}</span> imported to your library
           </div>,

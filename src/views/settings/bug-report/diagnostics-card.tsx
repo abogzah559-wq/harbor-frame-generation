@@ -6,7 +6,7 @@ export function DiagnosticsCard({ diag }: { diag: Diagnostics | null }) {
   const [open, setOpen] = useState(false);
   if (!diag) {
     return (
-      <div className="flex items-center gap-2 rounded-xl border border-edge-soft/55 bg-canvas/30 px-4 py-3 text-[12px] text-ink-subtle">
+      <div className="flex items-center gap-2 rounded-xl border border-edge-soft/55 bg-canvas/30 px-4 py-3 text-body text-ink-muted">
         Loading environment details…
       </div>
     );
@@ -23,8 +23,8 @@ export function DiagnosticsCard({ diag }: { diag: Diagnostics | null }) {
           <ShieldCheck size={14} strokeWidth={1.9} />
         </span>
         <div className="flex min-w-0 flex-col">
-          <span className="text-[12px] font-semibold text-ink">What gets sent</span>
-          <span className="truncate text-[11.5px] text-ink-subtle">{compact}</span>
+          <span className="text-label font-semibold text-ink">What gets sent</span>
+          <span className="truncate text-body text-ink-muted">{compact}</span>
         </div>
         <span className="ms-auto text-ink-subtle">
           {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -32,10 +32,10 @@ export function DiagnosticsCard({ diag }: { diag: Diagnostics | null }) {
       </button>
       {open && (
         <div className="border-t border-edge-soft/55 px-4 py-3">
-          <p className="mb-2 text-[11.5px] leading-relaxed text-ink-muted">
+          <p className="mb-2 text-body text-ink-muted">
             Auto-included. No keys, no library, no URLs. Just structural flags so reproductions go faster.
           </p>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11.5px] font-mono text-ink-muted">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-body font-mono text-ink-muted">
             <Pair k="App" v={diag.appVersion} />
             <Pair k="OS" v={`${diag.os} ${diag.osVersion}`} />
             <Pair k="Viewport" v={diag.viewport} />

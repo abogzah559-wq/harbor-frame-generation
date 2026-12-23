@@ -80,8 +80,8 @@ export function LayoutPicker({
             </div>
             <div className="flex items-center justify-between">
               <div className="flex flex-col">
-                <span className="text-[13.5px] font-semibold text-ink">{l.name}</span>
-                <span className="text-[11.5px] text-ink-subtle">{l.blurb}</span>
+                <span className="text-label font-semibold text-ink">{l.name}</span>
+                <span className="text-body text-ink-muted">{l.blurb}</span>
               </div>
               {active && (
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-canvas">

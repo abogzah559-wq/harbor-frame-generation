@@ -66,13 +66,13 @@ export function HotkeysPanel() {
   return (
     <>
       <div className="flex items-center justify-between">
-        <p className="text-[13px] text-ink-subtle">
+        <p className="text-body text-ink-muted">
           {t("Click any binding to rebind it. Press Esc while capturing to cancel. Letters ignore Shift (so K and Shift+K trigger the same action).")}
         </p>
         {overrideCount > 0 && (
           <button
             onClick={resetAll}
-            className="flex shrink-0 items-center gap-1.5 rounded-full border border-edge-soft bg-canvas/80 px-3 py-1.5 text-[12.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="flex shrink-0 items-center gap-1.5 rounded-full border border-edge-soft bg-canvas/80 px-3 py-1.5 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink min-h-10"
           >
             <RotateCcw size={13} strokeWidth={2.2} />
             {t("Reset all ({n})", { n: overrideCount })}
@@ -116,7 +116,7 @@ export function HotkeysPanel() {
             <div className="flex flex-col gap-6">
               {Array.from(subgroups.entries()).map(([groupName, items]) => (
                 <div key={groupName} className="flex flex-col gap-1.5">
-                  <h4 className="px-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
+                  <h4 className="px-1 text-label font-semibold text-ink-muted">
                     {t(groupName)}
                   </h4>
                   {items.map((def) => {
@@ -172,8 +172,8 @@ function SeekStepRow({
   return (
     <div className="grid gap-4 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3 xl:grid-cols-[minmax(220px,1fr)_minmax(0,640px)] xl:items-center">
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-[14px] font-medium text-ink">{t("Seek step")}</span>
-        <span className="text-[12.5px] text-ink-subtle">
+        <span className="text-label font-medium text-ink">{t("Seek step")}</span>
+        <span className="text-body text-ink-muted">
           {t("Choose how far the keyboard arrows and player seek buttons jump.")}
         </span>
       </div>
@@ -196,7 +196,7 @@ function SeekStepPicker({
 }) {
   return (
     <div className="grid min-w-0 grid-cols-[76px_minmax(0,1fr)] items-center gap-2 rounded-lg border border-edge-soft bg-elevated/55 p-1.5">
-      <span className="ps-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+      <span className="ps-2 text-label font-semibold text-ink-muted">
         {label}
       </span>
       <div className="grid min-w-0 grid-cols-6 gap-1 rounded-md bg-canvas/45 p-0.5">
@@ -208,7 +208,7 @@ function SeekStepPicker({
               type="button"
               aria-pressed={selected}
               onClick={() => onChange(seconds)}
-              className={`h-7 min-w-0 rounded-[6px] px-1 font-mono text-[11.5px] font-bold tabular-nums transition-colors ${
+              className={`h-10 min-w-0 rounded-[6px] px-1 font-mono text-body font-bold tabular-nums transition-colors ${
                 selected
                   ? "bg-ink text-canvas shadow-sm"
                   : "text-ink-muted hover:bg-raised hover:text-ink"
@@ -236,10 +236,10 @@ function ReadOnlyHotkeyRow({
   return (
     <div className="flex items-center gap-4 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[14px] font-medium text-ink">{label}</span>
-        <span className="text-[12.5px] text-ink-subtle">{description}</span>
+        <span className="text-label font-medium text-ink">{label}</span>
+        <span className="text-body text-ink-muted">{description}</span>
       </div>
-      <div className="flex h-8 min-w-[128px] items-center justify-center rounded-lg border border-edge bg-elevated px-3 text-[12.5px] font-semibold text-ink">
+      <div className="flex h-8 min-w-[128px] items-center justify-center rounded-lg border border-edge bg-elevated px-3 text-body font-semibold text-ink">
         {binding}
       </div>
       <span className="sr-only">{t("Fixed shortcut")}</span>
@@ -278,29 +278,29 @@ function HotkeyRow({
     >
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex items-center gap-2">
-          <span className="text-[14px] font-medium text-ink">{t(def.label)}</span>
+          <span className="text-label font-medium text-ink">{t(def.label)}</span>
           {isCustom && !isCapturing && (
-            <span className="rounded-full bg-accent/15 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-accent">
+            <span className="rounded-full bg-accent/15 px-1.5 py-0.5 text-caption font-semibold text-accent">
               {t("Custom")}
             </span>
           )}
           {conflict && (
-            <span className="rounded-full bg-danger/15 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-danger">
+            <span className="rounded-full bg-danger/15 px-1.5 py-0.5 text-caption font-semibold text-danger">
               {t("Conflict")}
             </span>
           )}
         </div>
-        <span className="text-[12.5px] text-ink-subtle">{t(def.description)}</span>
+        <span className="text-body text-ink-muted">{t(def.description)}</span>
       </div>
       {isCapturing ? (
         <div className="flex items-center gap-2">
-          <span className="rounded-md border border-accent/60 bg-accent/12 px-3 py-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-accent">
+          <span className="rounded-md border border-accent/60 bg-accent/12 px-3 py-1.5 text-caption font-semibold text-accent">
             <Keyboard size={12} strokeWidth={2.4} className="me-1.5 inline-block" />
             {t("Press a key…")}
           </span>
           <button
             onClick={onStartCapture}
-            className="hidden"
+            className="hidden min-h-10"
             aria-hidden
           />
         </div>
@@ -310,14 +310,14 @@ function HotkeyRow({
             <button
               onClick={onReset}
               title={t("Reset to default")}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
             >
               <X size={14} strokeWidth={2.2} />
             </button>
           )}
           <button
             onClick={onStartCapture}
-            className="flex h-8 min-w-[88px] items-center justify-center rounded-lg border border-edge bg-elevated px-3 text-[12.5px] font-semibold text-ink transition-colors hover:border-ink hover:bg-raised"
+            className="flex h-10 min-w-[88px] items-center justify-center rounded-lg border border-edge bg-elevated px-3 text-body font-semibold text-ink transition-colors hover:border-ink hover:bg-raised"
           >
             {formatBindingForDisplay(binding)}
           </button>

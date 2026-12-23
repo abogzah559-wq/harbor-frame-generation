@@ -1,7 +1,7 @@
 import { isWindowsDesktop } from "@/lib/platform";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
-import { ToggleRow } from "../shared";
+import { ChoiceRow, ToggleRow } from "../shared";
 import { BandwidthInput } from "./bandwidth-section";
 import { DesktopOnlyBlock } from "./internals";
 import { HdrModePicker } from "./hdr-mode";
@@ -39,41 +39,17 @@ export function PlayerEnginePanel() {
     <div className="flex flex-col gap-4">
       <DesktopOnlyBlock>
         <div className="flex flex-col gap-2.5">
-            {choices.map((c) => {
-              const selected = settings.playerEngine === c.id;
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => update({ playerEngine: c.id })}
-                  className={`flex items-start gap-3.5 rounded-2xl border px-5 py-4 text-start transition-colors ${
-                    selected
-                      ? "border-ink bg-elevated"
-                      : "border-edge-soft bg-canvas/40 hover:border-edge hover:bg-canvas/60"
-                  }`}
-                >
-                  <span
-                    className={`mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-                      selected ? "border-ink" : "border-edge"
-                    }`}
-                  >
-                    {selected && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}
-                  </span>
-                  <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[15px] font-semibold text-ink">{c.label}</span>
-                      {c.recommended && (
-                        <span className="rounded-md bg-accent/15 px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-accent">
-                          {t("Recommended")}
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-[12.5px] leading-snug text-ink-muted">{c.sub}</span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+          {choices.map((c) => (
+            <ChoiceRow
+              key={c.id}
+              label={c.label}
+              sub={c.sub}
+              badge={c.recommended ? t("Recommended") : undefined}
+              selected={settings.playerEngine === c.id}
+              onSelect={() => update({ playerEngine: c.id })}
+            />
+          ))}
+        </div>
       </DesktopOnlyBlock>
 
       <DesktopOnlyBlock>

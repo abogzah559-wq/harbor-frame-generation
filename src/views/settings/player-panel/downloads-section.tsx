@@ -62,10 +62,10 @@ export function DownloadsSection() {
       />
       <div className="flex items-center justify-between gap-3 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-[11.5px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
+          <span className="text-label font-semibold text-ink-muted">
             {isCustom ? "Custom location" : "System default"}
           </span>
-          <span className="truncate font-mono text-[13px] text-ink" title={current}>
+          <span className="truncate font-mono text-body text-ink" title={current}>
             {current || "Detecting..."}
           </span>
         </div>
@@ -73,7 +73,7 @@ export function DownloadsSection() {
           <button
             type="button"
             onClick={revealCurrent}
-            className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-edge-soft px-3 text-[12.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-edge-soft px-3 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
           >
             <FolderOpen size={13} strokeWidth={2.2} />
             Open
@@ -84,7 +84,7 @@ export function DownloadsSection() {
         <button
           type="button"
           onClick={pickFolder}
-          className="flex h-10 items-center gap-2 rounded-lg bg-ink px-4 text-[13px] font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97]"
+          className="flex h-10 items-center gap-2 rounded-lg bg-ink px-4 text-body font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97]"
         >
           Choose folder
         </button>
@@ -92,7 +92,7 @@ export function DownloadsSection() {
           <button
             type="button"
             onClick={resetToDefault}
-            className="flex h-10 items-center gap-1.5 rounded-lg border border-edge-soft px-3 text-[12.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="flex h-10 items-center gap-1.5 rounded-lg border border-edge-soft px-3 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
           >
             <RotateCcw size={13} strokeWidth={2.2} />
             Reset to default

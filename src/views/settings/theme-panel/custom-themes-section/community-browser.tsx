@@ -45,7 +45,7 @@ export function CommunityPane() {
           <button
             key={s.id}
             onClick={() => setSort(s.id)}
-            className={`h-8 rounded-full border px-3.5 text-[12px] font-semibold transition-colors ${
+            className={`h-10 rounded-full border px-3.5 text-body font-semibold transition-colors ${
               sort === s.id ? "border-ink bg-ink text-canvas" : "border-edge-soft bg-elevated/40 text-ink-muted hover:border-edge hover:text-ink"
             }`}
           >
@@ -54,17 +54,17 @@ export function CommunityPane() {
         ))}
         <button
           onClick={() => setUploadOpen(true)}
-          className="ms-auto flex h-9 items-center gap-1.5 rounded-full bg-ink px-4 text-[12.5px] font-semibold text-canvas transition-opacity hover:opacity-90"
+          className="ms-auto flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-body font-semibold text-canvas transition-opacity hover:opacity-90"
         >
           <Upload size={14} strokeWidth={2.2} /> Share a theme
         </button>
-        <div className="flex h-9 items-center gap-2 rounded-full border border-edge-soft bg-elevated/40 px-3.5">
+        <div className="field flex items-center gap-2">
           <Search size={15} className="text-ink-subtle" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search themes"
-            className="w-44 bg-transparent text-[13px] text-ink placeholder:text-ink-subtle focus:outline-none"
+            className="field-bare w-44"
           />
         </div>
       </div>
@@ -74,9 +74,9 @@ export function CommunityPane() {
           <Loader2 size={20} className="animate-spin" />
         </div>
       ) : error ? (
-        <div className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-8 text-center text-[13px] text-danger">{error}</div>
+        <div className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-8 text-center text-body text-danger">{error}</div>
       ) : themes.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-edge px-4 py-12 text-center text-[13px] text-ink-subtle">
+        <p className="rounded-xl border border-dashed border-edge px-4 py-12 text-center text-body text-ink-muted">
           {debounced ? "No themes match your search." : "No community themes yet. Be the first to share one."}
         </p>
       ) : (
@@ -132,7 +132,7 @@ function CommunityCard({ theme, onOpen }: { theme: StoreTheme; onOpen: () => voi
       role="button"
       tabIndex={0}
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onOpen()}
-      className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-edge-soft bg-surface text-start transition-all hover:border-edge hover:shadow-[0_18px_36px_-22px_rgba(0,0,0,0.3)]"
+      className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-edge-soft bg-surface text-start transition-all hover:border-edge hover:shadow-[0_18px_36px_-22px_rgba(0,0,0,0.3)] min-h-10"
     >
       <div className="relative h-36 w-full overflow-hidden bg-elevated">
         {t.cover ? (
@@ -149,13 +149,13 @@ function CommunityCard({ theme, onOpen }: { theme: StoreTheme; onOpen: () => voi
             ))}
           </div>
         )}
-        <div className="absolute bottom-2 end-2 flex items-center gap-1 rounded-md bg-black/55 px-1.5 py-0.5 text-[10.5px] font-semibold text-white backdrop-blur-sm transition-opacity group-hover:opacity-0">
+        <div className="absolute bottom-2 end-2 flex items-center gap-1 rounded-md bg-black/55 px-1.5 py-0.5 text-caption font-semibold text-white backdrop-blur-sm transition-opacity group-hover:opacity-0">
           <Star size={10} className="fill-amber-300 text-amber-300" /> {t.ratingAvg || "-"}
         </div>
         <div className="absolute inset-0 flex flex-col justify-end gap-2 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
           <div className="flex items-center justify-center gap-0.5" role="group" aria-label="Rate this theme">
             {[1, 2, 3, 4, 5].map((n) => (
-              <button key={n} onClick={(e) => rate(e, n)} aria-label={`Rate ${n} stars`} className="p-0.5">
+              <button key={n} onClick={(e) => rate(e, n)} aria-label={`Rate ${n} stars`} className="p-0.5 min-h-10">
                 <Star size={15} className={n <= shownRating ? "fill-amber-300 text-amber-300" : "text-white/60"} />
               </button>
             ))}
@@ -163,7 +163,7 @@ function CommunityCard({ theme, onOpen }: { theme: StoreTheme; onOpen: () => voi
           <button
             onClick={download}
             disabled={state === "loading"}
-            className={`flex h-9 items-center justify-center gap-1.5 rounded-lg text-[12.5px] font-semibold transition-colors disabled:opacity-80 ${
+            className={`flex h-10 items-center justify-center gap-1.5 rounded-lg text-body font-semibold transition-colors disabled:opacity-80 ${
               state === "done"
                 ? "bg-emerald-400 text-black"
                 : state === "error"
@@ -190,8 +190,8 @@ function CommunityCard({ theme, onOpen }: { theme: StoreTheme; onOpen: () => voi
         </div>
       </div>
       <div className="flex min-w-0 flex-col px-4 py-3">
-        <span className="truncate text-[14.5px] font-semibold text-ink">{t.name}</span>
-        <span className="truncate text-[11.5px] text-ink-subtle">
+        <span className="truncate text-label font-semibold text-ink">{t.name}</span>
+        <span className="truncate text-body text-ink-muted">
           {t.author} · {t.downloads} downloads
         </span>
       </div>

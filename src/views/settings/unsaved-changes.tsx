@@ -80,7 +80,7 @@ export function SettingsUnsavedChanges({ active }: { active: boolean }) {
         <div className="pointer-events-none fixed bottom-[88px] left-[calc(50%+144px)] z-[190] flex w-full max-w-2xl -translate-x-1/2 justify-center px-4 rtl:left-[calc(50%-144px)]">
           <div className="animate-modal-in pointer-events-auto flex w-full items-center gap-3 rounded-xl border border-edge-soft bg-elevated/95 px-4 py-3 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] backdrop-blur-sm">
             <AlertTriangle size={17} className="shrink-0 text-amber-300" strokeWidth={2.2} />
-            <span className="flex-1 truncate text-[13.5px] text-ink">
+            <span className="flex-1 truncate text-body text-ink">
               {changed.length === 1
                 ? t("Careful — you have 1 unsaved change.")
                 : t("Careful — you have {n} unsaved changes.", { n: changed.length })}
@@ -88,14 +88,14 @@ export function SettingsUnsavedChanges({ active }: { active: boolean }) {
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-ink-muted transition-colors hover:text-ink"
+              className="shrink-0 rounded-full px-3.5 py-1.5 text-body font-semibold text-ink-muted transition-colors hover:text-ink min-h-10"
             >
               {t("Reset")}
             </button>
             <button
               type="button"
               onClick={save}
-              className="shrink-0 rounded-full bg-accent px-4 py-1.5 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90"
+              className="shrink-0 rounded-full bg-accent px-4 py-1.5 text-body font-semibold text-canvas transition-opacity hover:opacity-90 min-h-10"
             >
               {t("Save Changes")}
             </button>
@@ -180,15 +180,15 @@ function ConfirmDialog({
         aria-label={title}
         className="animate-modal-in flex w-[min(92vw,420px)] flex-col gap-3 rounded-2xl border border-edge-soft bg-elevated p-5 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)]"
       >
-        <h2 className="font-display text-[18px] font-medium text-ink">{title}</h2>
-        <p className="text-[13.5px] leading-relaxed text-ink-muted">{body}</p>
+        <h2 className="font-display text-heading font-medium text-ink">{title}</h2>
+        <p className="text-body text-ink-muted">{body}</p>
         <div className="mt-2 flex items-center justify-end gap-2">
           {actions.map((a) => (
             <button
               key={a.label}
               type="button"
               onClick={a.onClick}
-              className={`rounded-full px-4 py-2 text-[13px] font-semibold transition-colors ${tone[a.tone]}`}
+              className={`rounded-full px-4 py-2 text-body font-semibold transition-colors min-h-10 ${tone[a.tone]}`}
             >
               {a.label}
             </button>

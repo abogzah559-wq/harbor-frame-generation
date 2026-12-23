@@ -2,6 +2,7 @@ import { ChevronDown, Code2, Layout as LayoutIcon, Palette } from "lucide-react"
 import { useState, type ReactNode } from "react";
 import type { CodeLang } from "@/components/code-editor";
 import type { ChromeConfig, ThemeButtonStyle, ThemeCardStyle, ThemePreset } from "@/lib/theme";
+import { Switch } from "../../shared";
 import { CardCssPopout } from "./card-css-popout";
 import { CodeSection } from "./code-section";
 import { ColorsGrid } from "./colors-grid";
@@ -50,7 +51,7 @@ export function Inspector({
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`flex h-12 flex-1 items-center justify-center gap-1.5 rounded-lg text-[15px] font-semibold transition-colors ${
+              className={`flex h-12 flex-1 items-center justify-center gap-1.5 rounded-lg text-label font-semibold transition-colors ${
                 active
                   ? "bg-accent-soft text-ink ring-1 ring-inset ring-accent"
                   : "text-ink-muted hover:bg-elevated/50 hover:text-ink"
@@ -164,7 +165,7 @@ function Group({
         onClick={() => setOpen((o) => !o)}
         className="flex h-[52px] w-full items-center gap-2 px-5 text-start transition-colors hover:bg-white/[0.03]"
       >
-        <span className="flex-1 text-[13px] font-bold uppercase tracking-[0.16em] text-ink-muted">
+        <span className="flex-1 text-label font-bold text-ink-muted">
           {title}
         </span>
         <ChevronDown
@@ -177,7 +178,7 @@ function Group({
       </button>
       {open && (
         <div className="flex flex-col gap-3 px-5 pb-5 pt-3">
-          {sub && <p className="text-[13px] leading-snug text-ink-muted">{sub}</p>}
+          {sub && <p className="text-body text-ink-muted">{sub}</p>}
           {children}
         </div>
       )}
@@ -187,26 +188,18 @@ function Group({
 
 function BokehToggle({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="-mx-1 flex cursor-pointer items-center justify-between gap-3 rounded-lg px-1 py-1 transition-colors hover:bg-white/[0.03]">
-      <div className="flex min-w-0 flex-col">
-        <span className="text-[14px] font-semibold text-ink">Bokeh background</span>
-        <span className="text-[13px] text-ink-muted">Floating orbs over the canvas.</span>
-      </div>
-      <span
-        className="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors"
-        style={{ background: value ? "var(--color-accent)" : "var(--color-edge)" }}
-      >
-        <input
-          type="checkbox"
-          checked={value}
-          onChange={(e) => onChange(e.target.checked)}
-          className="sr-only"
-        />
-        <span
-          className="absolute h-5 w-5 rounded-full bg-white shadow-[0_2px_6px_-2px_rgba(0,0,0,0.4)] transition-transform"
-          style={{ transform: value ? "translateX(22px)" : "translateX(2px)" }}
-        />
+    <button
+      type="button"
+      role="switch"
+      aria-checked={value}
+      onClick={() => onChange(!value)}
+      className="flex min-h-10 items-center justify-between gap-3 rounded-lg py-1 text-start"
+    >
+      <span className="flex min-w-0 flex-col">
+        <span className="text-label font-semibold text-ink">Bokeh background</span>
+        <span className="text-body text-ink-muted">Floating orbs over the canvas.</span>
       </span>
-    </label>
+      <Switch on={value} />
+    </button>
   );
 }

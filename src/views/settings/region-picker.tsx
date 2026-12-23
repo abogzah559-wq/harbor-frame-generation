@@ -125,7 +125,7 @@ function FlagChip({ code, size = 24 }: { code: string; size?: number }) {
   if (!src) {
     return (
       <span
-        className="inline-flex items-center justify-center rounded-sm bg-canvas/60 font-mono text-[9px] font-bold text-ink-subtle ring-1 ring-edge-soft"
+        className="inline-flex items-center justify-center rounded-sm bg-canvas/60 font-mono text-body font-bold text-ink-muted ring-1 ring-edge-soft"
         style={{ width: size, height: Math.round(size * 0.75) }}
       >
         {code}
@@ -207,10 +207,10 @@ export function RegionPicker({
       >
         <FlagChip code={current.code} size={36} />
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
+          <span className="text-label font-semibold text-ink-muted">
             {t("Region")}
           </span>
-          <span className="truncate text-[15px] font-medium text-ink">{current.label}</span>
+          <span className="truncate text-label font-medium text-ink">{current.label}</span>
         </span>
         <ChevronDown
           size={16}
@@ -241,12 +241,12 @@ export function RegionPicker({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("Search countries...")}
-              className="h-7 flex-1 bg-transparent text-[14px] text-ink placeholder:text-ink-subtle/60 outline-none"
+              className="field-bare"
             />
           </div>
           <div className="flex-1 overflow-y-auto py-1.5">
             {filtered.length === 0 ? (
-              <div className="px-4 py-6 text-center text-[13px] text-ink-subtle">{t("No matches")}</div>
+              <div className="px-4 py-6 text-center text-body text-ink-muted">{t("No matches")}</div>
             ) : (
               filtered.map((r) => {
                 const selected = r.code === current.code;
@@ -262,8 +262,8 @@ export function RegionPicker({
                     }`}
                   >
                     <FlagChip code={r.code} size={30} />
-                    <span className="flex-1 truncate text-[14px] font-medium">{r.label}</span>
-                    <span className="shrink-0 font-mono text-[10.5px] tracking-wider text-ink-subtle">
+                    <span className="flex-1 truncate text-label font-medium">{r.label}</span>
+                    <span className="shrink-0 font-mono text-body text-ink-muted">
                       {r.code}
                     </span>
                     {selected && <Check size={14} strokeWidth={2.4} className="ms-1 text-ink" />}

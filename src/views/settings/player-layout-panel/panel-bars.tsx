@@ -20,11 +20,11 @@ export function EditLayoutCard({
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-edge-soft bg-canvas/40 p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-col gap-1.5">
-        <h3 className="text-[14.5px] font-semibold text-ink">{t("Player layout")}</h3>
-        <p className="text-[12.5px] leading-relaxed text-ink-muted">
+        <h3 className="text-label font-semibold text-ink">{t("Player layout")}</h3>
+        <p className="text-body text-ink-muted">
           {t("Click any control in the live preview to move, hide, or reorder it.")}
         </p>
-        <p className="text-[11.5px] text-ink-subtle">
+        <p className="text-body text-ink-muted">
           {activeProfileName ? (
             <>
               {t("Profile")} <span className="text-ink-muted">{activeProfileName}</span> · {visibleCount} {t("visible")}
@@ -40,7 +40,7 @@ export function EditLayoutCard({
       <button
         type="button"
         onClick={onOpen}
-        className="flex shrink-0 items-center gap-2 self-start rounded-xl bg-ink px-5 py-3 text-[13.5px] font-semibold text-canvas transition-all duration-150 hover:scale-[1.02] active:scale-[0.97] sm:self-auto"
+        className="flex shrink-0 items-center gap-2 self-start rounded-xl bg-ink px-5 py-3 text-label font-semibold text-canvas transition-all duration-150 hover:scale-[1.02] active:scale-[0.97] sm:self-auto"
       >
         <Pencil size={14} strokeWidth={2.4} />
         {t("Edit player layout")}
@@ -70,8 +70,8 @@ export function ThemeTabs({ value, onChange }: { value: ThemeId; onChange: (v: T
                 : "text-ink-muted hover:bg-elevated/60 hover:text-ink"
             }`}
           >
-            <span className="text-[13.5px] font-semibold">{t.label}</span>
-            <span className={`text-[11.5px] ${selected ? "text-ink-muted" : "text-ink-subtle"}`}>
+            <span className="text-label font-semibold">{t.label}</span>
+            <span className={`text-body ${selected ? "text-ink-muted" : "text-ink-muted"}`}>
               {t.sub}
             </span>
           </button>
@@ -102,7 +102,7 @@ export function FooterBar({
       <button
         type="button"
         onClick={onResetAll}
-        className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12.5px] font-semibold transition-colors ${
+        className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-body font-semibold transition-colors min-h-10 ${
           confirmingReset
             ? "bg-danger text-white"
             : "text-ink-muted hover:bg-raised hover:text-ink"
@@ -117,7 +117,7 @@ export function FooterBar({
           type="button"
           onClick={onDiscard}
           disabled={!dirty}
-          className="flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12.5px] font-semibold text-ink-muted transition-colors hover:bg-raised hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex items-center gap-1.5 rounded-full px-3.5 py-2 text-body font-semibold text-ink-muted transition-colors hover:bg-raised hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 min-h-10"
         >
           <Undo2 size={12.5} strokeWidth={2.4} />
           {t("Discard changes")}
@@ -126,12 +126,12 @@ export function FooterBar({
           type="button"
           onClick={onSave}
           disabled={!dirty}
-          className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-semibold transition-all duration-150 active:scale-[0.97] ${
+          className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-body font-semibold transition-all duration-150 active:scale-[0.97] min-h-10 ${
             justSaved
               ? "bg-accent/15 text-accent"
               : dirty
                 ? "bg-ink text-canvas hover:scale-[1.02]"
-                : "cursor-not-allowed bg-raised text-ink-subtle opacity-60"
+                : "cursor-not-allowed bg-raised text-ink-muted opacity-60"
           }`}
         >
           <Save size={12.5} strokeWidth={2.4} />

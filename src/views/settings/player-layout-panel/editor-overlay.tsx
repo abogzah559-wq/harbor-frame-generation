@@ -218,11 +218,11 @@ export function EditorOverlay({
     <div className="fixed inset-0 z-[300] flex flex-col bg-black text-white">
       <header className="flex shrink-0 items-center justify-between gap-4 border-b border-white/8 px-8 py-4">
         <div className="flex flex-col gap-0.5">
-          <span className="text-[10.5px] font-bold uppercase tracking-[0.32em] text-white/45">
+          <span className="text-label font-bold text-white/45">
             Layout editor · {theme === "stremio" ? "Stremio" : "Default"}
           </span>
           <h2
-            className="text-[22px] font-medium tracking-tight"
+            className="text-display font-medium"
             style={{ fontFamily: '"Fraunces", "Iowan Old Style", "Georgia", serif' }}
           >
             Click any control to edit it.
@@ -245,7 +245,7 @@ export function EditorOverlay({
             type="button"
             onClick={onSave}
             disabled={!dirty && !justSaved}
-            className={`flex h-11 items-center gap-2 rounded-full ps-3.5 pe-4 text-[13px] font-semibold transition-all duration-150 active:scale-[0.97] ${
+            className={`flex h-11 items-center gap-2 rounded-full ps-3.5 pe-4 text-body font-semibold transition-all duration-150 active:scale-[0.97] ${
               justSaved
                 ? "bg-emerald-500/85 text-white"
                 : dirty
@@ -269,7 +269,7 @@ export function EditorOverlay({
             type="button"
             onClick={onClose}
             aria-label="Close editor"
-            className="flex h-11 items-center gap-2 rounded-full border border-white/15 bg-white/8 ps-3 pe-5 text-[13px] font-medium text-white/85 transition-colors hover:bg-white/15 hover:text-white"
+            className="flex h-11 items-center gap-2 rounded-full border border-white/15 bg-white/8 ps-3 pe-5 text-body font-medium text-white/85 transition-colors hover:bg-white/15 hover:text-white"
           >
             <X size={15} strokeWidth={2.4} />
             Close
@@ -369,7 +369,7 @@ function HiddenTray({
   if (hidden.length === 0) return null;
   return (
     <div className="flex shrink-0 items-center gap-3 overflow-x-auto border-b border-white/8 px-8 py-2.5">
-      <span className="shrink-0 text-[10.5px] font-bold uppercase tracking-[0.24em] text-white/40">Hidden</span>
+      <span className="shrink-0 text-label font-bold text-white/40">Hidden</span>
       <div className="flex items-center gap-1.5">
         {hidden.map((c) => (
           <button
@@ -380,7 +380,7 @@ function HiddenTray({
               onSelect(c.id);
             }}
             title={`Show ${CONTROL_META[c.id]?.label ?? c.id}`}
-            className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/12 bg-white/5 py-1.5 ps-2.5 pe-3 text-[12px] font-medium text-white/65 transition-colors hover:border-white/25 hover:bg-white/12 hover:text-white"
+            className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/12 bg-white/5 py-1.5 ps-2.5 pe-3 text-body font-medium text-white/65 transition-colors hover:border-white/25 hover:bg-white/12 hover:text-white min-h-10"
           >
             <Plus size={12} strokeWidth={2.6} />
             <span className="max-w-[160px] truncate">{CONTROL_META[c.id]?.label ?? c.id}</span>
@@ -422,7 +422,7 @@ function ModePill({
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-medium transition-colors ${
+      className={`flex h-10 items-center gap-1.5 rounded-full px-3.5 text-body font-medium transition-colors ${
         active ? "bg-white/15 text-white" : "text-white/55 hover:text-white/85"
       }`}
     >

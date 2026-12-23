@@ -36,7 +36,7 @@ export function SyncedAddonsCard() {
 
   if (!authKey) {
     return (
-      <div className="flex items-center gap-3 rounded-2xl border border-edge-soft bg-canvas/40 p-5 text-[13px] text-ink-subtle">
+      <div className="flex items-center gap-3 rounded-2xl border border-edge-soft bg-canvas/40 p-5 text-body text-ink-muted">
         {t("Sign in to Stremio first. Your installed addons sync from there.")}
       </div>
     );
@@ -53,7 +53,7 @@ export function SyncedAddonsCard() {
             <span className="font-display text-[36px] font-medium leading-none tracking-tight text-ink">
               {count != null ? count : "–"}
             </span>
-            <span className="mt-1 text-[11.5px] uppercase tracking-[0.18em] text-ink-subtle">
+            <span className="mt-1 text-label text-ink-muted">
               {count === 1 ? t("addon synced") : t("addons synced")}
             </span>
           </div>
@@ -65,7 +65,7 @@ export function SyncedAddonsCard() {
           <button
             onClick={sync}
             disabled={busy}
-            className="flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[12.5px] font-semibold text-canvas transition-transform hover:scale-[1.02] disabled:opacity-60"
+            className="flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-body font-semibold text-canvas transition-transform hover:scale-[1.02] disabled:opacity-60"
           >
             {busy ? <Loader2 size={13} className="animate-spin" /> : null}
             {busy ? t("Syncing…") : t("Sync now")}
@@ -75,7 +75,7 @@ export function SyncedAddonsCard() {
               requestAddonsTab("installed");
               setView("addons");
             }}
-            className="flex h-10 items-center gap-1.5 rounded-xl border border-edge-soft px-3 text-[12.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="flex h-10 items-center gap-1.5 rounded-xl border border-edge-soft px-3 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
           >
             {t("Manage")}
             <ArrowRight size={12} strokeWidth={2.2} className="dir-icon" />
@@ -83,7 +83,7 @@ export function SyncedAddonsCard() {
         </div>
       </div>
       {lastSynced && (
-        <p className="border-t border-edge-soft/60 pt-2 text-[11.5px] text-ink-subtle">
+        <p className="border-t border-edge-soft/60 pt-2 text-body text-ink-muted">
           {t("Last synced {n}s ago.", { n: Math.round((Date.now() - lastSynced) / 1000) })}
         </p>
       )}
@@ -129,7 +129,7 @@ function AddonStackPeek({ addons, max }: { addons: Addon[]; max: number }) {
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-label={t("Show {n} more addons", { n: overflow })}
-          className={`flex h-9 min-w-[44px] items-center justify-center rounded-full border px-2.5 text-[12.5px] font-semibold transition-colors ${
+          className={`flex h-10 min-w-[44px] items-center justify-center rounded-full border px-2.5 text-body font-semibold transition-colors ${
             open
               ? "border-edge bg-elevated text-ink"
               : "border-edge-soft bg-canvas/60 text-ink-muted hover:border-edge hover:text-ink"
@@ -148,14 +148,14 @@ function AddonListTooltip({ addons, onClose }: { addons: Addon[]; onClose: () =>
   return (
     <div className="absolute start-0 top-[calc(100%+10px)] z-30 flex w-[320px] flex-col overflow-hidden rounded-2xl border border-edge-soft bg-elevated/95 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] backdrop-blur-md animate-in fade-in slide-in-from-top-1 duration-150">
       <div className="flex items-center justify-between border-b border-edge-soft/70 px-4 py-2.5">
-        <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink-subtle">
+        <span className="text-label font-bold text-ink-muted">
           {t("All addons ({n})", { n: addons.length })}
         </span>
         <button
           type="button"
           onClick={onClose}
           aria-label={t("Close")}
-          className="flex h-6 w-6 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
+          className="flex h-10 w-10 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
         >
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden>
             <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -174,7 +174,7 @@ function AddonListTooltip({ addons, onClose }: { addons: Addon[]; onClose: () =>
               manifestLogo={resolveAddonLogo(a.manifest.logo, a.transportUrl)}
               size="sm"
             />
-            <span className="truncate text-[13px] font-medium text-ink">{a.manifest.name}</span>
+            <span className="truncate text-label font-medium text-ink">{a.manifest.name}</span>
           </div>
         ))}
       </div>

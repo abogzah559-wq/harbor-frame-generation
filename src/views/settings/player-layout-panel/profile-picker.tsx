@@ -138,7 +138,7 @@ export function ProfilePicker({
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex h-11 max-w-[200px] items-center gap-2 rounded-full border border-white/15 bg-white/8 ps-4 pe-3 text-[13px] font-medium text-white/90 transition-colors hover:bg-white/15 hover:text-white"
+        className="flex h-11 max-w-[200px] items-center gap-2 rounded-full border border-white/15 bg-white/8 ps-4 pe-3 text-body font-medium text-white/90 transition-colors hover:bg-white/15 hover:text-white"
       >
         <span className="truncate">{label}</span>
         <ChevronDown size={14} strokeWidth={2.3} className={open ? "rotate-180 transition-transform" : "transition-transform"} />
@@ -146,12 +146,12 @@ export function ProfilePicker({
 
       {open && (
         <div className="absolute end-0 top-[calc(100%+8px)] z-40 w-[280px] overflow-hidden rounded-2xl border border-white/12 bg-black/95 shadow-[0_24px_60px_rgba(0,0,0,0.55)] backdrop-blur-2xl">
-          <div className="px-4 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">
+          <div className="px-4 pt-3 pb-1 text-label font-semibold text-white/45">
             Profiles
           </div>
           <ul className="max-h-[280px] overflow-y-auto px-1.5">
             {profiles.length === 0 ? (
-              <li className="px-3 py-2 text-[12px] text-white/50">No saved profiles yet.</li>
+              <li className="px-3 py-2 text-body text-white/50">No saved profiles yet.</li>
             ) : (
               profiles.map((p) => {
                 const isActive = p.id === activeProfileId;
@@ -163,7 +163,7 @@ export function ProfilePicker({
                         onSwitch(p.id);
                         setOpen(false);
                       }}
-                      className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-[13px] transition-colors ${
+                      className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-body transition-colors min-h-10 ${
                         isActive ? "bg-white/10 text-white" : "text-white/80 hover:bg-white/8 hover:text-white"
                       }`}
                     >
@@ -272,7 +272,7 @@ function LayoutDialog({ dialog, onClose }: { dialog: Dialog; onClose: () => void
         aria-modal="true"
         className="w-full max-w-sm rounded-2xl border border-white/12 bg-[#16161c] p-5 shadow-[0_30px_80px_rgba(0,0,0,0.65)]"
       >
-        <h2 className="text-[16px] font-semibold tracking-tight text-white">{dialog.title}</h2>
+        <h2 className="text-subtitle font-semibold text-white">{dialog.title}</h2>
         {dialog.kind === "input" ? (
           <input
             ref={inputRef}
@@ -285,16 +285,16 @@ function LayoutDialog({ dialog, onClose }: { dialog: Dialog; onClose: () => void
               }
             }}
             placeholder={dialog.placeholder}
-            className="mt-4 h-11 w-full rounded-xl border border-white/15 bg-white/5 px-3.5 text-[14px] text-white placeholder:text-white/35 transition-colors focus:border-white/40 focus:outline-none"
+            className="field mt-4 w-full"
           />
         ) : (
-          <p className="mt-2.5 text-[13.5px] leading-relaxed text-white/65">{dialog.message}</p>
+          <p className="mt-2.5 text-body text-white/65">{dialog.message}</p>
         )}
         <div className="mt-5 flex justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="h-10 rounded-full px-4 text-[13px] font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+            className="h-10 rounded-full px-4 text-body font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white"
           >
             Cancel
           </button>
@@ -302,7 +302,7 @@ function LayoutDialog({ dialog, onClose }: { dialog: Dialog; onClose: () => void
             type="button"
             onClick={confirm}
             disabled={!canConfirm}
-            className={`h-10 rounded-full px-5 text-[13px] font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 ${
+            className={`h-10 rounded-full px-5 text-body font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 ${
               dialog.kind === "confirm" && dialog.danger ? "bg-red-500 text-white" : "bg-white text-black"
             }`}
           >
@@ -333,7 +333,7 @@ function MenuItem({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-[12.5px] transition-colors ${
+      className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-body transition-colors min-h-10 ${
         disabled
           ? "cursor-not-allowed text-white/25"
           : danger

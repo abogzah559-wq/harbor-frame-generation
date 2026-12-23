@@ -21,7 +21,7 @@ export function SettingsScopeCard() {
 
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-edge-soft/60 bg-canvas/30 p-3">
-      <span className="text-[13px] font-medium text-ink">{t("Settings for this profile")}</span>
+      <span className="text-label font-medium text-ink">{t("Settings for this profile")}</span>
       <div className="flex flex-col gap-2">
         {OPTIONS.map(([key, label, desc]) => {
           const active = key === "shared" ? linked : !linked;
@@ -44,8 +44,8 @@ export function SettingsScopeCard() {
                 {active && <span className="h-2 w-2 rounded-full bg-ink" />}
               </span>
               <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-[13px] font-medium text-ink">{t(label)}</span>
-                <span className="text-[11.5px] leading-relaxed text-ink-subtle">{t(desc)}</span>
+                <span className="text-label font-medium text-ink">{t(label)}</span>
+                <span className="text-body text-ink-muted">{t(desc)}</span>
               </span>
             </button>
           );

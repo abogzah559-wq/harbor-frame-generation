@@ -3,6 +3,7 @@ import { Dropdown } from "@/components/dropdown";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { Section, ToggleRow } from "../shared";
+import { Slider, SliderRow } from "../slider";
 
 export function useTweaks() {
   const { settings, update } = useSettings();
@@ -51,38 +52,33 @@ export function TweakSlider({
   const raw = tweaks[mpvKey];
   const value = raw != null && raw !== "" ? parseFloat(raw) : def;
   const active = raw != null && raw !== "" && parseFloat(raw) !== def;
+  const slider = {
+    min,
+    max,
+    step,
+    value,
+    onChange: (v: number) => setTweak(mpvKey, v === def ? null : String(v)),
+  };
+  const display = fmt ? fmt(value) : String(value);
+  const reset = active && (
+    <button
+      type="button"
+      onClick={() => setTweak(mpvKey, null)}
+      className="min-h-10 shrink-0 rounded-lg px-2 text-body font-medium text-ink-muted transition-colors hover:text-ink"
+    >
+      {t("Reset")}
+    </button>
+  );
+  // the compact form is one line, for the small picture menu inside the player
+  if (!compact) return <SliderRow label={label} display={display} action={reset} {...slider} />;
   return (
-    <div className={`flex items-center px-1 py-1.5 ${compact ? "gap-2.5" : "gap-4"}`}>
-      <span className={`shrink-0 font-medium text-ink ${compact ? "w-[76px] text-[12.5px]" : "w-36 text-[13.5px]"}`}>
-        {label}
+    <div className="flex items-center gap-2.5 px-1">
+      <span className="w-[76px] shrink-0 text-label font-medium text-ink">{label}</span>
+      <Slider aria-label={label} aria-valuetext={display} className="flex-1" {...slider} />
+      <span dir="ltr" className={`w-10 shrink-0 text-end text-body tabular-nums ${active ? "text-ink" : "text-ink-muted"}`}>
+        {display}
       </span>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => {
-          const v = parseFloat(e.target.value);
-          setTweak(mpvKey, v === def ? null : String(v));
-        }}
-        className="h-1 min-w-0 flex-1 appearance-none rounded-full bg-edge-soft accent-ink"
-      />
-      <span
-        className={`shrink-0 text-end tabular-nums ${compact ? "w-10 text-[12px]" : "w-16 text-[13px]"} ${active ? "text-ink" : "text-ink-subtle"}`}
-      >
-        {fmt ? fmt(value) : value}
-      </span>
-      {active ? (
-        <button
-          onClick={() => setTweak(mpvKey, null)}
-          className="shrink-0 text-[12.5px] font-medium text-ink-subtle transition-colors hover:text-ink"
-        >
-          {t("Reset")}
-        </button>
-      ) : (
-        <span className={`shrink-0 ${compact ? "w-7" : "w-[34px]"}`} />
-      )}
+      {reset || <span className="w-7 shrink-0" />}
     </div>
   );
 }
@@ -128,7 +124,7 @@ export function PictureDialsSection() {
             type="button"
             title={t(tpl.sub)}
             onClick={() => applyPatch(tpl.patch)}
-            className="rounded-full border border-edge-soft bg-canvas/40 px-3.5 py-1.5 text-[12.5px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="rounded-full border border-edge-soft bg-canvas/40 px-3.5 py-1.5 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink min-h-10"
           >
             {t(tpl.label)}
           </button>
@@ -137,7 +133,7 @@ export function PictureDialsSection() {
           <button
             type="button"
             onClick={() => applyPatch(Object.fromEntries(PICTURE_KEYS.map((k) => [k, null])))}
-            className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-ink-subtle transition-colors hover:text-ink"
+            className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-body font-semibold text-ink-muted transition-colors hover:text-ink min-h-10"
           >
             <RotateCcw size={12} strokeWidth={2.4} />
             {t("Reset picture")}
@@ -174,14 +170,15 @@ export function ColorHdrSection() {
       subtitle={t("How Harbor squeezes HDR movies onto a normal screen. Auto is right for almost everyone; the curves below just change the look (punchy vs soft). Only matters on HDR sources.")}
     >
       <div className="flex flex-col gap-1.5">
-        <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+        <span className="text-label font-semibold text-ink-muted">
           {t("Tone-mapping curve")}
         </span>
         <Dropdown
+          aria-label={t("Tone-mapping curve")}
           value={tweaks["tone-mapping"] ?? ""}
           onChange={(v) => setTweak("tone-mapping", v || null)}
           options={TONEMAP.map((o) => ({ value: o.value, label: t(o.label) }))}
-          className="w-full max-w-[340px]"
+          className="w-full max-w-[420px]"
         />
       </div>
       <ToggleRow

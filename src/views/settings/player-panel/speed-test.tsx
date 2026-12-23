@@ -46,7 +46,7 @@ function SpeedResultBadge({ value }: { value: string }) {
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         onClick={() => setPinned((v) => !v)}
-        className={`flex items-center gap-1.5 rounded-full bg-canvas/60 px-2.5 py-1 text-[13px] font-semibold tabular-nums text-ink ring-1 transition-colors ${
+        className={`flex items-center gap-1.5 rounded-full bg-canvas/60 px-2.5 py-1 text-body font-semibold tabular-nums text-ink ring-1 transition-colors min-h-10 ${
           open ? "ring-edge" : "ring-edge-soft hover:ring-edge"
         }`}
       >
@@ -80,20 +80,20 @@ function SpeedResultBadge({ value }: { value: string }) {
               draggable={false}
               className="h-4 w-4 shrink-0 object-contain"
             />
-            <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+            <span className="text-label font-semibold text-ink-muted">
               How this is measured
             </span>
           </div>
-          <p className="mb-2.5 text-[12.5px] leading-snug text-ink-muted">
+          <p className="mb-2.5 text-body text-ink-muted">
             Harbor opens 4 parallel HTTP streams to{" "}
             <span className="font-medium text-ink">speed.cloudflare.com</span>, runs for 8 seconds,
             and discards the first 1.5s of warmup so TCP slow-start doesn't tank the result.
           </p>
-          <p className="mb-2 text-[12.5px] leading-snug text-ink-muted">
+          <p className="mb-2 text-body text-ink-muted">
             The reported number is your steady-state throughput, which is what fast.com and
             speedtest.net also use.
           </p>
-          <div className="mt-2 flex items-center gap-2 border-t border-edge-soft pt-2 text-[11px] text-ink-subtle">
+          <div className="mt-2 flex items-center gap-2 border-t border-edge-soft pt-2 text-body text-ink-muted">
             <span className="h-1 w-1 rounded-full bg-ink-subtle/60" />
             One test uses ~your speed × 7s of bandwidth
             <span className="h-1 w-1 rounded-full bg-ink-subtle/60" />
@@ -108,7 +108,7 @@ function SpeedResultBadge({ value }: { value: string }) {
 export function SpeedTestButton() {
   if (!isTauri) {
     return (
-      <span className="flex h-8 shrink-0 items-center rounded-full border border-edge-soft px-3 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+      <span className="flex h-8 shrink-0 items-center rounded-full border border-edge-soft px-3 text-caption font-semibold text-ink-muted">
         Desktop only
       </span>
     );
@@ -199,7 +199,7 @@ function SpeedTestButtonInner() {
 
   if (state === "running") {
     return (
-      <span className="flex h-8 shrink-0 items-center gap-2 text-[12.5px] font-semibold tabular-nums text-ink">
+      <span className="flex h-8 shrink-0 items-center gap-2 text-label font-semibold tabular-nums text-ink">
         <Loader2 size={12} strokeWidth={2.4} className="animate-spin text-ink-subtle" />
         {liveMbps != null ? formatMbps(liveMbps) : "warming up…"}
       </span>
@@ -210,7 +210,7 @@ function SpeedTestButtonInner() {
       <button
         type="button"
         onClick={run}
-        className="flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-danger/40 px-3 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-danger transition-colors hover:bg-danger/10"
+        className="flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-danger/40 px-3 text-label font-semibold text-danger transition-colors hover:bg-danger/10"
       >
         Retry
       </button>
@@ -221,7 +221,7 @@ function SpeedTestButtonInner() {
       <button
         type="button"
         onClick={run}
-        className="flex h-8 shrink-0 items-center rounded-full border border-edge-soft px-3 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-ink-muted transition-colors hover:border-edge hover:text-ink"
+        className="flex h-10 shrink-0 items-center rounded-full border border-edge-soft px-3 text-label font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
       >
         Run speed test
       </button>
@@ -235,10 +235,10 @@ function SpeedTestButtonInner() {
         onClick={run}
         disabled={cooling}
         aria-label={cooling ? `Wait ${Math.ceil(cooldownRemaining / 1000)}s` : "Re-test"}
-        className={`flex h-7 items-center justify-center rounded-full text-ink-subtle transition-colors ${
+        className={`flex h-10 items-center justify-center rounded-full text-ink-muted transition-colors ${
           cooling
-            ? "w-auto cursor-not-allowed px-2 text-[10.5px] font-semibold tabular-nums tracking-wide"
-            : "w-7 hover:bg-canvas/40 hover:text-ink"
+            ? "w-auto cursor-not-allowed px-2 text-body font-semibold tabular-nums"
+            : "w-10 hover:bg-canvas/40 hover:text-ink"
         }`}
       >
         {cooling ? (

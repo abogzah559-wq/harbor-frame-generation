@@ -21,9 +21,9 @@ export function AdvancedMpvSection() {
         spellCheck={false}
         rows={5}
         placeholder={"tone-mapping=hable\ninverse-tone-mapping=yes\nbrightness=5\nsub-scale=1.2"}
-        className="w-full resize-y rounded-xl border border-edge-soft bg-canvas/60 px-3.5 py-2.5 font-mono text-[12.5px] leading-relaxed text-ink placeholder:text-ink-subtle outline-none focus:border-edge"
+        className="field field-area w-full resize-y font-mono"
       />
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px]">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-body">
         {check.valid > 0 && (
           <span className="font-medium text-emerald-400">
             {check.valid === 1 ? t("1 option active") : t("{n} options active", { n: check.valid })}
@@ -39,7 +39,7 @@ export function AdvancedMpvSection() {
         )}
       </div>
       {check.risky.length > 0 && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-amber-400/40 bg-amber-400/10 px-3.5 py-3 text-[12px] leading-snug text-ink">
+        <div className="flex items-start gap-2.5 rounded-xl border border-amber-400/40 bg-amber-400/10 px-3.5 py-3 text-body text-ink">
           <AlertTriangle size={14} strokeWidth={2.2} className="mt-0.5 shrink-0 text-amber-300" />
           <span>
             {t("Heads up: {keys} can load outside scripts or open your player to the network. Only keep these if you know exactly what they do.", {
@@ -50,10 +50,10 @@ export function AdvancedMpvSection() {
       )}
       {compiled && (
         <details className="group rounded-xl border border-edge-soft bg-canvas/40 px-3.5 py-2.5">
-          <summary className="cursor-pointer list-none text-[12px] font-semibold text-ink-muted transition-colors hover:text-ink">
+          <summary className="cursor-pointer list-none text-body font-semibold text-ink-muted transition-colors hover:text-ink min-h-10">
             {t("See the mpv.conf your dials above generate")}
           </summary>
-          <pre className="mt-2 overflow-x-auto whitespace-pre-wrap font-mono text-[11.5px] leading-relaxed text-ink-subtle">
+          <pre className="mt-2 overflow-x-auto whitespace-pre-wrap font-mono text-body text-ink-muted">
             {compiled}
           </pre>
         </details>

@@ -141,7 +141,7 @@ export function StreamingSourcesPanel({
           value={settings.streamSort}
           onChange={(v) => update({ streamSort: v })}
         />
-        <p className="mt-3 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3 text-[12.5px] leading-relaxed text-ink-muted">
+        <p className="mt-3 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3 text-body text-ink-muted">
           {t("Using AIOStreams or another aggregator addon? Its own sorting and filtering happen inside the addon before Harbor ever sees the results, then Harbor applies the stream filter and result order above on top. If results look thinner than expected, keep one side permissive: either relax the addon's internal filters or set Harbor's stream filter to Balanced or Off.")}
         </p>
       </Section>
@@ -289,7 +289,7 @@ export function StreamingSourcesPanel({
           ))}
         </div>
         {!settings.tmdbKey && (
-          <p className="mt-3 text-[13px] text-ink-subtle">
+          <p className="mt-3 text-body text-ink-muted">
             {t("Save a TMDB key in Library & metadata to turn on streaming catalogs.")}
           </p>
         )}
@@ -346,8 +346,8 @@ function StreamFilterPicker({
               {selected && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="text-[15px] font-semibold text-ink">{opt.label}</span>
-              <span className="text-[12.5px] leading-snug text-ink-muted">{opt.sub}</span>
+              <span className="text-label font-semibold text-ink">{opt.label}</span>
+              <span className="text-body text-ink-muted">{opt.sub}</span>
             </div>
           </button>
         );
@@ -399,8 +399,8 @@ function PickerLayoutPicker({
               {selected && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="text-[15px] font-semibold text-ink">{opt.label}</span>
-              <span className="text-[12.5px] leading-snug text-ink-muted">{opt.sub}</span>
+              <span className="text-label font-semibold text-ink">{opt.label}</span>
+              <span className="text-body text-ink-muted">{opt.sub}</span>
             </div>
           </button>
         );
@@ -452,8 +452,8 @@ function StreamSortPicker({
               {selected && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="text-[15px] font-semibold text-ink">{opt.label}</span>
-              <span className="text-[12.5px] leading-snug text-ink-muted">{opt.sub}</span>
+              <span className="text-label font-semibold text-ink">{opt.label}</span>
+              <span className="text-body text-ink-muted">{opt.sub}</span>
             </div>
           </button>
         );
@@ -497,7 +497,7 @@ function AioStatusBanner({ snapshot }: { snapshot: AioStatusSnapshot }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`mb-2 flex w-full items-center gap-2.5 rounded-xl border px-3.5 py-2 text-start text-[12px] transition-colors ${
+        className={`mb-2 flex w-full items-center gap-2.5 rounded-xl border px-3.5 py-2 text-start text-body transition-colors min-h-10 ${
           hasWarning
             ? "border-amber-300/40 bg-amber-400/10 text-amber-100 hover:bg-amber-400/15"
             : "border-edge-soft bg-canvas/40 text-ink-muted hover:bg-canvas/60"
@@ -558,7 +558,7 @@ function HealthBadge({
     return health.rawLine.slice(0, 40);
   })();
   return (
-    <span className="flex items-center gap-2 text-[11px] font-medium">
+    <span className="flex items-center gap-2 text-body font-medium">
       <span className={`flex items-center gap-1.5 ${palette}`}>
         <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
         <span>{label}</span>

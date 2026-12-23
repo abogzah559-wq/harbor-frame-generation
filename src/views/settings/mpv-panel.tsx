@@ -16,7 +16,7 @@ export function MpvPanel() {
         title={t("Desktop only")}
         subtitle={t("These tune the bundled mpv engine, which runs in the Harbor desktop app. They have no effect in the browser.")}
       >
-        <span className="text-[13px] text-ink-subtle">{t("Download the desktop app to use video tuning.")}</span>
+        <span className="text-body text-ink-muted">{t("Download the desktop app to use video tuning.")}</span>
       </Section>
     );
   }
@@ -43,7 +43,7 @@ export function MpvPanel() {
           ]}
           onChange={(v) => update({ mpvHwdec: v })}
         />
-        <p className="mt-2.5 text-[12.5px] leading-relaxed text-ink-subtle">
+        <p className="mt-2.5 text-body text-ink-muted">
           {settings.mpvHwdec === "off"
             ? t("The CPU decodes everything. Most compatible, but it runs hot and can stutter on 4K. Use this only if the picture glitches with hardware decoding on.")
             : settings.mpvHwdec === "on"

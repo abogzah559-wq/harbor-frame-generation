@@ -30,7 +30,7 @@ export function FontPicker({
           >
             <div className="flex items-baseline justify-between gap-3">
               <span
-                className="truncate text-[22px] leading-tight"
+                className="truncate text-display"
                 style={{ fontFamily: p.display, fontWeight: 600 }}
               >
                 Harbor
@@ -41,10 +41,10 @@ export function FontPicker({
                 </span>
               )}
             </div>
-            <span className="truncate text-[13.5px] text-ink-muted" style={{ fontFamily: p.sans }}>
+            <span className="truncate text-body text-ink-muted" style={{ fontFamily: p.sans }}>
               Pick up an episode
             </span>
-            <span className="mt-1 text-[12px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
+            <span className="mt-1 text-label font-semibold text-ink-muted">
               {p.name}
             </span>
           </button>

@@ -153,7 +153,7 @@ export function LetterboxdPanel() {
         {lb.enabled && (
           <>
             <div className="flex flex-col gap-2">
-              <label className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+              <label className="text-label font-semibold text-ink-muted">
                 {t("Mode")}
               </label>
               <Segmented
@@ -164,7 +164,7 @@ export function LetterboxdPanel() {
                 ]}
                 onChange={(m) => update({ letterboxd: { ...lb, mode: m } })}
               />
-              <p className="text-[12.5px] leading-relaxed text-ink-subtle">
+              <p className="text-body text-ink-muted">
                 {lb.mode === "public"
                   ? t("Public mode uses just your username: watchlist, liked films, popular and Top 250. No password needed.")
                   : t("Full mode signs in with your Letterboxd password to also unlock your diary, friends activity and your personal ratings. Your password is sent only to Stremboxd to obtain a token — Harbor never stores it.")}
@@ -172,7 +172,7 @@ export function LetterboxdPanel() {
             </div>
 
             <div className="flex flex-col gap-2.5">
-              <label className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+              <label className="text-label font-semibold text-ink-muted">
                 {t("Letterboxd username")}
               </label>
               <input
@@ -185,13 +185,13 @@ export function LetterboxdPanel() {
                 placeholder="e.g. karsten_runquist"
                 spellCheck={false}
                 autoComplete="off"
-                className="h-12 rounded-xl border border-edge-soft bg-elevated px-4 text-[15px] text-ink placeholder:text-ink-subtle/55 outline-none focus:border-ink"
+                className="field"
               />
             </div>
 
             {lb.mode === "full" && (
               <div className="flex flex-col gap-2.5">
-                <label className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+                <label className="text-label font-semibold text-ink-muted">
                   {t("Letterboxd password")}
                 </label>
                 <input
@@ -201,7 +201,7 @@ export function LetterboxdPanel() {
                   placeholder={t("Your Letterboxd password")}
                   spellCheck={false}
                   autoComplete="off"
-                  className="h-12 rounded-xl border border-edge-soft bg-elevated px-4 text-[15px] text-ink placeholder:text-ink-subtle/55 outline-none focus:border-ink"
+                  className="field"
                 />
                 {needs2fa && (
                   <input
@@ -212,11 +212,11 @@ export function LetterboxdPanel() {
                     inputMode="numeric"
                     spellCheck={false}
                     autoComplete="off"
-                    className="h-12 rounded-xl border border-edge-soft bg-elevated px-4 text-[15px] text-ink placeholder:text-ink-subtle/55 outline-none focus:border-ink"
+                    className="field"
                   />
                 )}
                 {loginError && (
-                  <p className="text-[12.5px] text-red-300">{loginError}</p>
+                  <p className="text-body text-red-300">{loginError}</p>
                 )}
               </div>
             )}
@@ -226,7 +226,7 @@ export function LetterboxdPanel() {
                 <button
                   onClick={handleVerify}
                   disabled={busy || username.trim().length === 0}
-                  className="flex h-11 items-center gap-2.5 rounded-xl bg-ink px-5 text-[13.5px] font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97] disabled:opacity-50"
+                  className="flex h-11 items-center gap-2.5 rounded-xl bg-ink px-5 text-body font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97] disabled:opacity-50"
                 >
                   {busy ? <Loader2 size={15} className="animate-spin" /> : <Link2 size={15} strokeWidth={2.2} />}
                   {t("Connect / Verify")}
@@ -235,7 +235,7 @@ export function LetterboxdPanel() {
                 <button
                   onClick={handleLogin}
                   disabled={busy || username.trim().length === 0 || password.length === 0}
-                  className="flex h-11 items-center gap-2.5 rounded-xl bg-ink px-5 text-[13.5px] font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97] disabled:opacity-50"
+                  className="flex h-11 items-center gap-2.5 rounded-xl bg-ink px-5 text-body font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97] disabled:opacity-50"
                 >
                   {busy ? <Loader2 size={15} className="animate-spin" /> : <Link2 size={15} strokeWidth={2.2} />}
                   {needs2fa ? t("Verify & connect") : t("Connect")}
@@ -243,7 +243,7 @@ export function LetterboxdPanel() {
               )}
               <button
                 onClick={() => openUrl("https://stremboxd.com/configure")}
-                className="flex h-11 items-center gap-2 rounded-xl border border-edge-soft px-4 text-[13.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                className="flex h-11 items-center gap-2 rounded-xl border border-edge-soft px-4 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
               >
                 {t("About Stremboxd")}
                 <ExternalLink size={13} strokeWidth={2.2} />
@@ -252,7 +252,7 @@ export function LetterboxdPanel() {
 
             {verify && (
               <div
-                className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-[13px] ${
+                className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-body ${
                   verify.ok
                     ? "border-emerald-400/30 bg-emerald-400/5 text-emerald-200"
                     : "border-red-400/30 bg-red-400/5 text-red-200"
@@ -279,15 +279,15 @@ export function LetterboxdPanel() {
                     <Check size={16} strokeWidth={2.4} />
                   </span>
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-[14px] font-medium text-ink">
+                    <span className="text-label font-medium text-ink">
                       {session.displayName ? `${session.displayName} (@${session.username})` : `@${session.username}`}
                     </span>
-                    <span className="text-[12px] text-ink-subtle">{t("Full mode — diary, friends & ratings enabled")}</span>
+                    <span className="text-body text-ink-muted">{t("Full mode — diary, friends & ratings enabled")}</span>
                   </div>
                 </div>
                 <button
                   onClick={handleDisconnect}
-                  className="flex h-9 items-center gap-1.5 rounded-lg border border-edge-soft px-3 text-[12.5px] font-medium text-ink-muted transition-colors hover:border-red-400/40 hover:text-red-300"
+                  className="flex h-10 items-center gap-1.5 rounded-lg border border-edge-soft px-3 text-body font-medium text-ink-muted transition-colors hover:border-red-400/40 hover:text-red-300"
                 >
                   <LogOut size={12} strokeWidth={2.4} />
                   {t("Disconnect")}
@@ -296,7 +296,7 @@ export function LetterboxdPanel() {
             )}
 
             <div className="flex flex-col gap-2.5">
-              <label className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+              <label className="text-label font-semibold text-ink-muted">
                 {t("Catalogs to show")}
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -308,7 +308,7 @@ export function LetterboxdPanel() {
                       key={opt.id}
                       onClick={() => !locked && toggleCatalog(opt.id, !selected)}
                       disabled={locked}
-                      className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-start text-[13px] transition-colors ${
+                      className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-start text-body transition-colors ${
                         locked
                           ? "cursor-not-allowed border-edge-soft/40 opacity-50"
                           : selected
@@ -325,7 +325,7 @@ export function LetterboxdPanel() {
                       </span>
                       {t(opt.label)}
                       {opt.fullOnly && (
-                        <span className="ms-auto text-[10px] uppercase tracking-wider text-ink-subtle">{t("Full")}</span>
+                        <span className="ms-auto text-label text-ink-muted">{t("Full")}</span>
                       )}
                     </button>
                   );
@@ -334,7 +334,7 @@ export function LetterboxdPanel() {
             </div>
 
             <div className="flex flex-col gap-2.5">
-              <label className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+              <label className="text-label font-semibold text-ink-muted">
                 {t("Custom lists")}
               </label>
               {lb.listRefs.length > 0 && (
@@ -345,15 +345,15 @@ export function LetterboxdPanel() {
                       className="flex items-center justify-between gap-3 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-2.5"
                     >
                       <div className="flex min-w-0 flex-col gap-0.5">
-                        <span className="truncate text-[13.5px] font-medium text-ink">{ref.name}</span>
-                        <span className="text-[11.5px] text-ink-subtle">
+                        <span className="truncate text-label font-medium text-ink">{ref.name}</span>
+                        <span className="text-body text-ink-muted">
                           {ref.owner ? `${ref.owner} · ` : ""}
                           {ref.filmCount != null ? `${ref.filmCount} films` : ""}
                         </span>
                       </div>
                       <button
                         onClick={() => removeList(ref.id)}
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-subtle transition-colors hover:bg-red-400/10 hover:text-red-300"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink-subtle transition-colors hover:bg-red-400/10 hover:text-red-300"
                         aria-label={t("Remove list")}
                       >
                         <Trash2 size={14} />
@@ -370,18 +370,18 @@ export function LetterboxdPanel() {
                   placeholder={t("letterboxd.com/username/list/slug")}
                   spellCheck={false}
                   autoComplete="off"
-                  className="h-11 flex-1 rounded-xl border border-edge-soft bg-elevated px-4 text-[14px] text-ink placeholder:text-ink-subtle/55 outline-none focus:border-ink"
+                  className="field min-w-0 flex-1"
                 />
                 <button
                   onClick={handleAddList}
                   disabled={listBusy || listUrl.trim().length === 0}
-                  className="flex h-11 items-center gap-2 rounded-xl border border-edge-soft px-4 text-[13.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:opacity-50"
+                  className="flex h-11 items-center gap-2 rounded-xl border border-edge-soft px-4 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:opacity-50"
                 >
                   {listBusy ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
                   {t("Add")}
                 </button>
               </div>
-              {listError && <p className="text-[12.5px] text-red-300">{listError}</p>}
+              {listError && <p className="text-body text-red-300">{listError}</p>}
             </div>
 
             <ToggleRow
@@ -400,7 +400,7 @@ export function LetterboxdPanel() {
 
             {lb.hiddenCatalogs.length > 0 && (
               <div className="flex flex-col gap-2">
-                <label className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+                <label className="text-label font-semibold text-ink-muted">
                   {t("Hidden catalogs")}
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -412,10 +412,10 @@ export function LetterboxdPanel() {
                       <button
                         key={id}
                         onClick={() => update({ letterboxd: { ...lb, hiddenCatalogs: lb.hiddenCatalogs.filter((h) => h !== id) } })}
-                        className="flex items-center gap-1.5 rounded-full border border-edge-soft bg-canvas/40 px-3 py-1.5 text-[12px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                        className="flex items-center gap-1.5 rounded-full border border-edge-soft bg-canvas/40 px-3 py-1.5 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink min-h-10"
                       >
                         {label}
-                        <span className="text-[10px] uppercase tracking-wider text-accent">{t("Show")}</span>
+                        <span className="text-label text-accent">{t("Show")}</span>
                       </button>
                     );
                   })}

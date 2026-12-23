@@ -102,20 +102,20 @@ export function LocalEngineSection() {
     <section id={settingsAnchor("Local engine")} className="scroll-mt-28 flex flex-col gap-4 rounded-2xl border border-edge-soft bg-elevated/40 p-7">
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h2 className="text-[19px] font-medium tracking-tight text-ink">{t("Local engine")}</h2>
-          <p className="text-[13.5px] leading-relaxed text-ink-muted">
+          <h2 className="text-heading font-medium text-ink">{t("Local engine")}</h2>
+          <p className="text-body text-ink-muted">
             {t("Built-in peer-to-peer streaming, served from your own machine.")}
           </p>
         </div>
         <span
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider ${pill.chip}`}
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold ${pill.chip}`}
         >
           <span className={`h-1.5 w-1.5 rounded-full ${pill.dot}`} />
           {t(pill.label)}
         </span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12.5px] text-ink-subtle">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-body text-ink-muted">
         <span>
           {t("Port")} <span className="font-mono text-accent">{status?.port ?? "n/a"}</span>
         </span>
@@ -134,8 +134,8 @@ export function LocalEngineSection() {
 
       {status?.last_error && (
         <div className="flex flex-col gap-1.5">
-          <p className="text-[12px] leading-relaxed text-danger">{status.last_error}</p>
-          <p className="text-[12px] leading-relaxed text-ink-subtle">
+          <p className="text-body text-danger">{status.last_error}</p>
+          <p className="text-body text-ink-muted">
             {t("If streams stop loading, hit Clear & restart below to wipe the engine and start it fresh on a new port.")}
           </p>
         </div>
@@ -160,7 +160,7 @@ export function LocalEngineSection() {
           type="button"
           onClick={() => void runTest()}
           disabled={busy || strictRemote}
-          className="flex h-10 items-center gap-2 rounded-lg bg-ink px-4 text-[13px] font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97] disabled:opacity-60 disabled:hover:scale-100"
+          className="flex h-10 items-center gap-2 rounded-lg bg-ink px-4 text-body font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97] disabled:opacity-60 disabled:hover:scale-100"
         >
           {running ? (
             <Loader2 size={15} className="animate-spin" />
@@ -173,7 +173,7 @@ export function LocalEngineSection() {
           type="button"
           onClick={() => void restart()}
           disabled={busy}
-          className="flex h-10 items-center gap-2 rounded-lg border border-edge-soft px-4 text-[13px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:opacity-60"
+          className="flex h-10 items-center gap-2 rounded-lg border border-edge-soft px-4 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:opacity-60"
         >
           {restarting ? (
             <Loader2 size={15} className="animate-spin" />
@@ -186,7 +186,7 @@ export function LocalEngineSection() {
           type="button"
           onClick={() => void clearAll()}
           disabled={busy}
-          className="flex h-10 items-center gap-2 rounded-lg border border-edge-soft px-4 text-[13px] font-semibold text-ink-muted transition-colors hover:border-danger/50 hover:text-danger disabled:opacity-60"
+          className="flex h-10 items-center gap-2 rounded-lg border border-edge-soft px-4 text-body font-semibold text-ink-muted transition-colors hover:border-danger/50 hover:text-danger disabled:opacity-60"
         >
           {clearing ? (
             <Loader2 size={15} className="animate-spin" />
@@ -198,7 +198,7 @@ export function LocalEngineSection() {
       </div>
 
       {strictRemote && (
-        <p className="text-[12px] leading-relaxed text-accent/85">
+        <p className="text-body text-accent/85">
           {t("Self-test is disabled while strict remote streaming is on. It downloads a test torrent over peer-to-peer on this machine.")}
         </p>
       )}
@@ -206,11 +206,11 @@ export function LocalEngineSection() {
       {result && (
         <div className="flex flex-col gap-2.5 rounded-xl border border-edge-soft bg-canvas/40 p-3.5">
           <div className="flex items-center gap-2">
-            <span className="text-[11.5px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
+            <span className="text-label font-semibold text-ink-muted">
               {t("Self-test")}
             </span>
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold ${
                 result.pass ? "bg-emerald-500/15 text-emerald-400" : "bg-danger/15 text-danger"
               }`}
             >
@@ -224,7 +224,7 @@ export function LocalEngineSection() {
           </div>
           <ul className="flex flex-col gap-1.5">
             {result.steps.map((step) => (
-              <li key={step.label} className="flex items-center gap-2.5 text-[12.5px]">
+              <li key={step.label} className="flex items-center gap-2.5 text-body">
                 <span
                   className={`flex h-4 w-4 shrink-0 items-center justify-center ${
                     step.ok ? "text-emerald-400" : step.warn ? "text-amber-400" : "text-danger"
@@ -240,7 +240,7 @@ export function LocalEngineSection() {
                 </span>
                 <span className="font-medium text-ink">{step.label}</span>
                 {step.detail && (
-                  <span className="ms-auto truncate ps-3 text-end font-mono text-[11.5px] text-ink-subtle">
+                  <span className="ms-auto truncate ps-3 text-end font-mono text-body text-ink-muted">
                     {step.detail}
                   </span>
                 )}
@@ -248,7 +248,7 @@ export function LocalEngineSection() {
             ))}
           </ul>
           {udpBlocked && (
-            <p className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[12px] leading-relaxed text-amber-300/90">
+            <p className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-body text-amber-300/90">
               {t("Your network blocks UDP, so DHT is offline, but HTTPS trackers are reachable over TCP. Streams can still find peers, they may just take a little longer to start.")}
             </p>
           )}

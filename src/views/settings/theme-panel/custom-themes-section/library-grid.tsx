@@ -61,11 +61,11 @@ function CreateTile({ onCreate }: { onCreate: () => void }) {
         style={{ background: "var(--color-accent)" }}
       />
       <div className="relative flex flex-col gap-1.5">
-        <span className="inline-flex w-fit items-center rounded-full bg-accent px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em] text-canvas">
+        <span className="inline-flex w-fit items-center rounded-full bg-accent px-2.5 py-0.5 text-caption font-bold text-canvas">
           New
         </span>
-        <span className="text-[18px] font-semibold tracking-tight text-ink">Build a theme</span>
-        <span className="max-w-[24ch] text-[12.5px] leading-snug text-ink-muted">
+        <span className="text-heading font-semibold text-ink">Build a theme</span>
+        <span className="max-w-[24ch] text-body text-ink-muted">
           Pick a layout, set colors and fonts, save it to your library. No code needed.
         </span>
       </div>
@@ -76,7 +76,7 @@ function CreateTile({ onCreate }: { onCreate: () => void }) {
         >
           <Palette size={20} strokeWidth={2} />
         </span>
-        <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-accent transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
+        <span className="inline-flex items-center gap-1 text-label font-semibold text-accent transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
           Open studio →
         </span>
       </div>
@@ -119,11 +119,11 @@ function ImportTile({ onUpload }: { onUpload: (file: File) => void }) {
       aria-label="Import a theme file"
     >
       <div className="relative flex flex-col gap-1.5">
-        <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-ink-subtle">
+        <span className="text-label font-bold text-ink-muted">
           Have a file?
         </span>
-        <span className="text-[18px] font-semibold tracking-tight text-ink">Import a theme</span>
-        <span className="max-w-[24ch] text-[12.5px] leading-snug text-ink-muted">
+        <span className="text-heading font-semibold text-ink">Import a theme</span>
+        <span className="max-w-[24ch] text-body text-ink-muted">
           {dragOver
             ? "Release to add it to your library"
             : "Drop a theme file here or click to browse."}
@@ -139,7 +139,7 @@ function ImportTile({ onUpload }: { onUpload: (file: File) => void }) {
         >
           <FilePlus2 size={20} strokeWidth={2} />
         </span>
-        <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-ink-muted transition-colors group-hover:text-ink">
+        <span className="inline-flex items-center gap-1 text-body font-semibold text-ink-muted transition-colors group-hover:text-ink">
           Browse files →
         </span>
       </div>
@@ -188,7 +188,7 @@ function LibraryCard({
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/0 via-black/0 to-black/35" />
         <CategoryBadge category={category} active={active} />
         {active && (
-          <span className="absolute end-3 top-3 flex h-7 items-center gap-1 rounded-full bg-accent px-2.5 text-[10.5px] font-bold uppercase tracking-[0.18em] text-canvas shadow-[0_4px_12px_-4px_rgba(0,0,0,0.4)]">
+          <span className="absolute end-3 top-3 flex h-7 items-center gap-1 rounded-full bg-accent px-2.5 text-caption font-bold text-canvas shadow-[0_4px_12px_-4px_rgba(0,0,0,0.4)]">
             <Check size={11} strokeWidth={3} /> Active
           </span>
         )}
@@ -196,9 +196,9 @@ function LibraryCard({
       </div>
       <div className="flex min-h-[88px] flex-1 flex-col justify-between gap-2 px-4 pb-3 pt-3">
         <div className="flex min-w-0 flex-col">
-          <span className="truncate text-[14.5px] font-semibold text-ink">{theme.name}</span>
+          <span className="truncate text-label font-semibold text-ink">{theme.name}</span>
           {theme.blurb && (
-            <span className="line-clamp-2 text-[11.5px] leading-snug text-ink-subtle">
+            <span className="line-clamp-2 text-body text-ink-muted">
               {theme.blurb}
             </span>
           )}
@@ -207,7 +207,7 @@ function LibraryCard({
           <button
             type="button"
             onClick={onActivate}
-            className={`h-8 flex-1 rounded-lg text-[12px] font-semibold transition-opacity ${
+            className={`h-10 flex-1 rounded-lg text-body font-semibold transition-opacity ${
               active
                 ? "bg-elevated/70 text-ink ring-1 ring-edge"
                 : "bg-ink text-canvas hover:opacity-90"
@@ -239,7 +239,7 @@ function CategoryBadge({
   const isFeatured = category === "Featured";
   return (
     <span
-      className={`absolute start-3 top-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.2em] backdrop-blur-sm ${
+      className={`absolute start-3 top-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-caption font-bold backdrop-blur-sm ${
         isFeatured
           ? "bg-canvas/65 text-accent ring-1 ring-accent/40"
           : "bg-canvas/65 text-ink/85 ring-1 ring-white/15"
@@ -277,7 +277,7 @@ function ActionBtn({
       aria-label={label}
       title={label}
       onClick={onClick}
-      className={`flex h-8 w-8 items-center justify-center rounded-lg border border-edge-soft text-ink-subtle transition-colors ${
+      className={`flex h-10 w-10 items-center justify-center rounded-lg border border-edge-soft text-ink-subtle transition-colors ${
         danger ? "hover:border-danger/40 hover:text-danger" : "hover:border-edge hover:text-ink"
       }`}
     >

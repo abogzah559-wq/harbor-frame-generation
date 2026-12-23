@@ -118,7 +118,7 @@ function AvatarDockBody() {
       {AVATAR_COLORS.map((c, i) => (
         <span
           key={i}
-          className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-[14px] font-semibold text-black ring-2 ring-white/15"
+          className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-label font-semibold text-black ring-2 ring-white/15"
           style={{ background: c }}
         >
           {["A", "J", "Y"][i]}
@@ -153,7 +153,7 @@ function EpisodesTabBody({ side }: { side: "left" | "right" }) {
         />
       </svg>
       <span
-        className="text-[11px] font-semibold uppercase tracking-[0.28em]"
+        className="text-label font-semibold"
         style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
       >
         Up Next
@@ -165,7 +165,7 @@ function EpisodesTabBody({ side }: { side: "left" | "right" }) {
 function ChatPanelBody() {
   return (
     <div className="pointer-events-none flex w-[280px] flex-col gap-2 rounded-2xl border border-white/12 bg-black/45 p-3 backdrop-blur-xl shadow-[0_18px_50px_-22px_rgba(0,0,0,0.65)]">
-      <div className="flex flex-col gap-1.5 text-[12.5px] leading-snug">
+      <div className="flex flex-col gap-1.5 text-body">
         <p>
           <span className="font-semibold text-amber-300">Alex</span>
           <span className="ms-1.5 text-white/90">this scene is wild</span>
@@ -179,7 +179,7 @@ function ChatPanelBody() {
           <span className="ms-1.5 text-white/90">didn't see that coming</span>
         </p>
       </div>
-      <div className="mt-1 rounded-xl border border-white/10 bg-white/4 px-2.5 py-1.5 text-[12px] text-white/40">
+      <div className="mt-1 rounded-xl border border-white/10 bg-white/4 px-2.5 py-1.5 text-caption text-white/40">
         Press T to chat...
       </div>
     </div>

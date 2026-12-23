@@ -70,10 +70,10 @@ export function CardCssPopout({
       >
         <header className="flex h-14 shrink-0 items-center gap-3 border-b border-edge-soft bg-surface/80 px-5">
           <div className="flex min-w-0 flex-col">
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-ink-subtle">
+            <span className="text-label font-bold text-ink-muted">
               Custom cards
             </span>
-            <span className="truncate text-[14px] font-semibold text-ink">
+            <span className="truncate text-label font-semibold text-ink">
               Write CSS, watch real posters react
             </span>
           </div>
@@ -81,7 +81,7 @@ export function CardCssPopout({
             type="button"
             onClick={onClose}
             aria-label="Done"
-            className="ms-auto flex h-9 items-center rounded-lg px-5 text-[13.5px] font-semibold text-canvas transition-opacity hover:opacity-90"
+            className="ms-auto flex h-10 items-center rounded-lg px-5 text-body font-semibold text-canvas transition-opacity hover:opacity-90"
             style={{ background: "var(--color-accent)" }}
           >
             Done
@@ -91,11 +91,11 @@ export function CardCssPopout({
         <div className="flex min-h-0 flex-1">
           <div className="flex min-w-0 flex-1 flex-col border-e border-edge-soft">
             <div className="flex h-11 shrink-0 items-center gap-2 border-b border-edge-soft px-3">
-              <span className="font-mono text-[12px] text-ink-subtle">styles.css</span>
+              <span className="font-mono text-body text-ink-muted">styles.css</span>
               <button
                 type="button"
                 onClick={() => onChange({ css: css.trim() ? css : STARTER })}
-                className="ms-auto flex h-7 items-center gap-1.5 rounded-md border border-edge-soft px-2.5 text-[12px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                className="ms-auto flex h-10 items-center gap-1.5 rounded-md border border-edge-soft px-2.5 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
               >
                 <Sparkles size={13} strokeWidth={2.2} />
                 Insert starter
@@ -111,7 +111,7 @@ export function CardCssPopout({
               />
               {!css && (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-8 text-center">
-                  <span className="text-[13.5px] leading-relaxed text-ink-subtle">
+                  <span className="text-body text-ink-muted">
                     Style <span className="font-mono text-ink-muted">.your-card</span> and the posters on
                     the right update live. Hit Insert starter for a head start.
                   </span>
@@ -125,7 +125,7 @@ export function CardCssPopout({
               {HOOKS.map((h) => (
                 <span
                   key={h.sel}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-elevated/60 px-2 py-1 text-[11px]"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-elevated/60 px-2 py-1 text-caption"
                   title={h.note}
                 >
                   <code className="font-mono text-ink">{h.sel}</code>
@@ -140,7 +140,7 @@ export function CardCssPopout({
                     key={p.id}
                     type="button"
                     tabIndex={-1}
-                    className="group relative flex w-full min-w-0 cursor-default flex-col gap-2 text-start transition-[z-index] hover:z-10"
+                    className="group relative flex w-full min-w-0 cursor-default flex-col gap-2 text-start transition-[z-index] hover:z-10 min-h-10"
                   >
                     <div className="your-card relative aspect-[2/3] rounded-xl bg-elevated">
                       <div className="harbor-poster absolute inset-0 overflow-hidden rounded-[inherit]">
@@ -153,7 +153,7 @@ export function CardCssPopout({
                         />
                       </div>
                     </div>
-                    <p className="line-clamp-2 text-[12px] font-medium leading-snug text-ink">{p.name}</p>
+                    <p className="line-clamp-2 text-label font-medium text-ink">{p.name}</p>
                   </button>
                 ))}
               </div>
