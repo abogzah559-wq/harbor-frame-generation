@@ -143,3 +143,20 @@ export function usePicture(
   }, [shownUrl]);
   return { shown, onBroken };
 }
+
+/**
+ * A wide picture; the poster, which has to be cropped to fill the same place,
+ * only while none of the wide ones can be had (they keep being tried).
+ */
+export function useWidePicture(
+  wide: Array<string | null | undefined>,
+  poster: string | null | undefined,
+  o: Omit<Options, "onFail">,
+): { shown: Shown | null; onBroken: () => void } {
+  const known = wide.filter((u) => !!u).join("\n");
+  const key = `${o.owner}\n${known}`;
+  const [failed, setFailed] = useState<string | null>(null);
+  const best = usePicture(wide, { ...o, onFail: () => setFailed(key) });
+  const spare = usePicture([!known || failed === key ? poster : undefined], { ...o, hold: o.hold || !!best.shown });
+  return best.shown ? best : spare;
+}
