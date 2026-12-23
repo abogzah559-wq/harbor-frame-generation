@@ -5,6 +5,7 @@ import type { IptvChannel, IptvPlaylistSource } from "@/lib/iptv/types";
 import type { Meta } from "@/lib/cinemeta";
 import type { PlayerSrc } from "@/lib/view";
 import { t } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export function useLiveChannelOverlay(params: {
   src: PlayerSrc;
@@ -64,14 +65,7 @@ export function useLiveChannelOverlay(params: {
     setQuery("");
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  useEscape(open, () => setOpen(false));
 
   const currentChannelId = useMemo(() => {
     if (!isLive) return null;

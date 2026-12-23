@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSettings, type Settings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 function clamp(n: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, n));
@@ -24,6 +25,7 @@ export function AdvancedMenu() {
   const menuRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
 
+  useEscape(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const place = () => {
@@ -36,16 +38,11 @@ export function AdvancedMenu() {
       if (btnRef.current?.contains(target) || menuRef.current?.contains(target)) return;
       setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
     window.addEventListener("resize", place);
     window.addEventListener("mousedown", onDown);
-    window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("resize", place);
       window.removeEventListener("mousedown", onDown);
-      window.removeEventListener("keydown", onKey);
     };
   }, [open]);
 

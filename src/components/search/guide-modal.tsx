@@ -11,6 +11,7 @@ import { useIptvPlaylist } from "@/views/live/hooks/use-iptv-playlist";
 import { GuideView } from "@/views/live/guide/guide-view";
 import { t } from "@/lib/i18n";
 import { Dropdown } from "@/components/dropdown";
+import { useEscape } from "@/lib/use-escape";
 
 function synthChannelMeta(ch: IptvChannel): Meta {
   return {
@@ -51,13 +52,7 @@ export function GuideModal({ onClose }: { onClose: () => void }) {
     };
   }, []);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   const onPlay = (ch: IptvChannel) => {
     openPlayer({

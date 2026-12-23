@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { useAnilist } from "@/lib/anilist/provider";
 import { errorText } from "@/lib/i18n/errors";
+import { useEscape } from "@/lib/use-escape";
 
 export function AnilistConnectModal({ onClose }: { onClose: () => void }) {
   const { connectState, beginConnect, submitCode, cancelConnect } = useAnilist();
@@ -28,11 +29,7 @@ export function AnilistConnectModal({ onClose }: { onClose: () => void }) {
     onClose();
   }, [cancelConnect, onClose]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onCancel]);
+  useEscape(true, onCancel);
 
   const verify = () => {
     if (draftCode.trim()) submitCode(draftCode);

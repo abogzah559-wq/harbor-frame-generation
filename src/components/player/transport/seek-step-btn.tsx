@@ -4,6 +4,7 @@ import { useT } from "@/lib/i18n";
 import { SEEK_STEP_OPTIONS, sanitizeSeekStep } from "@/lib/seek-step";
 import { useSettings } from "@/lib/settings";
 import { Tooltip } from "./tooltip";
+import { useEscape } from "@/lib/use-escape";
 
 export function SeekStepBtn({
   direction,
@@ -27,19 +28,15 @@ export function SeekStepBtn({
   const holdTimerRef = useRef<number | null>(null);
   const claimedRef = useRef(false);
 
+  useEscape(!!pickerOpen, () => setPickerOpen(false));
   useEffect(() => {
     if (!pickerOpen) return;
     const onDoc = (e: PointerEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setPickerOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setPickerOpen(false);
-    };
     window.addEventListener("pointerdown", onDoc);
-    window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("pointerdown", onDoc);
-      window.removeEventListener("keydown", onKey);
     };
   }, [pickerOpen]);
 

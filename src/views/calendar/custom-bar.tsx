@@ -1,10 +1,11 @@
 import { UserPlus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
 import type { SearchPerson } from "@/lib/search";
 import { useT } from "@/lib/i18n";
 import type { CustomCalendar } from "./custom-bar/constants";
 import { CustomManager } from "./custom-bar/custom-manager";
+import { useEscape } from "@/lib/use-escape";
 
 export function CustomCalendarBar({
   tmdbKey,
@@ -20,14 +21,7 @@ export function CustomCalendarBar({
   const t = useT();
   const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+  useEscape(open, () => setOpen(false));
 
   const addPerson = (p: SearchPerson) => {
     if (value.trackedPeople.some((x) => x.id === p.id)) return;

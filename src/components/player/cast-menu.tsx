@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { discoverCastDevices, type CastDeviceInfo } from "@/lib/cast";
 import { useT } from "@/lib/i18n";
 import { CastIcon } from "./cast-icon";
+import { useEscape } from "@/lib/use-escape";
 
 export function CastMenu({
   open,
@@ -45,19 +46,15 @@ export function CastMenu({
     };
   }, [open, scanCount]);
 
+  useEscape(open, onClose);
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) onClose();
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
     window.addEventListener("mousedown", onDown);
-    window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("mousedown", onDown);
-      window.removeEventListener("keydown", onKey);
     };
   }, [open, onClose]);
 

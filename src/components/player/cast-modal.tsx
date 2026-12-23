@@ -12,6 +12,7 @@ import { PersonPanel } from "./cast-modal/person-panel";
 import { QueuePanel } from "./cast-modal/queue-panel";
 import { SearchPanel } from "./cast-modal/search-panel";
 import { TitlePanel } from "./cast-modal/title-panel";
+import { useEscape } from "@/lib/use-escape";
 
 type StackView =
   | { kind: "title"; meta: Meta }
@@ -91,19 +92,11 @@ export function CastModal({
     else setConfirmTarget(m);
   };
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (confirmTarget) setConfirmTarget(null);
-      else if (stack.length > 1) back();
-      else onClose();
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [open, stack.length, onClose, confirmTarget]);
+  useEscape(open, () => {
+    if (confirmTarget) setConfirmTarget(null);
+    else if (stack.length > 1) back();
+    else onClose();
+  });
 
   const headerRef = useRef<HTMLElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);

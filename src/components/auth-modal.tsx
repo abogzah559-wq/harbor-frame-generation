@@ -1,11 +1,12 @@
 import { Check, ExternalLink, Eye, EyeOff, Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import { openUrl } from "@/lib/window";
 import { StremioWebButton } from "./auth-modal/stremio-web-button";
 import { errorText } from "@/lib/i18n/errors";
+import { useEscape } from "@/lib/use-escape";
 
 export function AuthModal({ onClose }: { onClose: () => void }) {
   const { signIn } = useAuth();
@@ -16,11 +17,7 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

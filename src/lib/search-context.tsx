@@ -8,6 +8,7 @@ import { gatherCatalogAddons, type Addon } from "@/lib/addons";
 import { useAuth } from "@/lib/auth";
 import { useSettings } from "@/lib/settings";
 import { googleTranslate, hasArabic } from "@/lib/arabic-meta";
+import { useEscape } from "@/lib/use-escape";
 
 type SearchState = {
   open: boolean;
@@ -173,16 +174,13 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       if ((e.metaKey || e.ctrlKey) && k === "k") {
         e.preventDefault();
         setOpen((o) => !o);
-        return;
-      }
-      if (e.key === "Escape" && open) {
-        e.preventDefault();
-        setOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, []);
+
+  useEscape(open, () => setOpen(false));
 
   const setQuery = useCallback((q: string) => setQueryState(q), []);
 

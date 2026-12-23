@@ -5,6 +5,8 @@ import { franchiseTags, type FranchiseEntry } from "@/lib/providers/anime-detail
 import { useT } from "@/lib/i18n";
 import { useView } from "@/lib/view";
 import { UpcomingBadge } from "../badges";
+import { useEscape } from "@/lib/use-escape";
+import { menuRight } from "@/lib/menu-right";
 
 export function AnimeSeasonPicker({
   franchise,
@@ -23,23 +25,19 @@ export function AnimeSeasonPicker({
   const currentIdx = matchIdx >= 0 ? matchIdx : franchise.findIndex((f) => f.isCurrent);
   const current = franchise[currentIdx];
 
+  useEscape(!!menu, () => setMenu(null));
   useEffect(() => {
     if (!menu) return;
     const close = () => setMenu(null);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
     const onScroll = (e: Event) => {
       if (menuRef.current?.contains(e.target as Node)) return;
       close();
     };
     window.addEventListener("mousedown", close);
-    window.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", close);
     return () => {
       window.removeEventListener("mousedown", close);
-      window.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", close);
     };
@@ -53,7 +51,7 @@ export function AnimeSeasonPicker({
     const above = r.top - margin;
     const up = below < 260 && above > below;
     const maxH = Math.max(160, Math.min(0.6 * window.innerHeight, up ? above : below));
-    const right = Math.max(margin, window.innerWidth - r.right);
+    const right = menuRight(r, 360, margin);
     setMenu(
       up
         ? { right, bottom: window.innerHeight - r.top + 8, maxH }

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Tv } from "lucide-react";
 import { useView } from "@/lib/view";
 import { t } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export function TogetherLeaveForLiveModal() {
   const { pendingLiveSrc, confirmLeavePartyForLive, cancelLeavePartyForLive } = useView();
@@ -9,12 +10,13 @@ export function TogetherLeaveForLiveModal() {
   useEffect(() => {
     if (!pendingLiveSrc) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") cancelLeavePartyForLive();
       if (e.key === "Enter") confirmLeavePartyForLive();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [pendingLiveSrc, cancelLeavePartyForLive, confirmLeavePartyForLive]);
+  }, [pendingLiveSrc, confirmLeavePartyForLive]);
+
+  useEscape(!!pendingLiveSrc, cancelLeavePartyForLive);
 
   if (!pendingLiveSrc) return null;
   const name = pendingLiveSrc.title || "this channel";

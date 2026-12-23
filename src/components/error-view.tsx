@@ -4,6 +4,7 @@ import { HarborMark } from "@/components/icons/harbor-mark";
 import { submitErrorReport } from "@/lib/bug-report";
 import { t } from "@/lib/i18n";
 import { errorText } from "@/lib/i18n/errors";
+import { useEscape } from "@/lib/use-escape";
 
 export type HarborError = {
   code: string;
@@ -95,16 +96,10 @@ export function ErrorView() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!error) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (error?.fatal) window.location.reload();
-      else setError(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [error]);
+  useEscape(!!error, () => {
+    if (error?.fatal) window.location.reload();
+    else setError(null);
+  });
 
   const dismiss = useCallback(() => {
     setError(null);

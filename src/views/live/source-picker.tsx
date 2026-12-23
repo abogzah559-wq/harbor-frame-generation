@@ -5,6 +5,7 @@ import { confirmDialog } from "@/lib/dialog";
 import { useT, formatNumber, timeAgo } from "@/lib/i18n";
 import type { IptvPlaylistSource } from "@/lib/iptv/types";
 import { EMPTY_FORM, PlaylistForm, type PlaylistFormValue } from "./source-picker/playlist-form";
+import { useEscape } from "@/lib/use-escape";
 
 type ActionsState = { id: string; copied: boolean };
 
@@ -51,20 +52,17 @@ export function SourcePicker({
     const onDown = (e: MouseEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) close();
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (actions) setActions(null);
-        else if (mode !== "list") setMode("list");
-        else close();
-      }
-    };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
     };
   }, [open, mode, actions]);
+
+  useEscape(open, () => {
+    if (actions) setActions(null);
+    else if (mode !== "list") setMode("list");
+    else close();
+  });
 
   const close = () => {
     setOpen(false);

@@ -1,10 +1,10 @@
-import { useEffect } from "react";
 import { X } from "lucide-react";
 import { Poster, usePosterChain } from "@/components/poster";
 import type { CalendarItem } from "@/lib/calendar";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { formatDateLong } from "./utils";
+import { useEscape } from "@/lib/use-escape";
 
 export function DayModal({
   dateISO,
@@ -18,13 +18,7 @@ export function DayModal({
   onOpenItem: (item: CalendarItem) => void;
 }) {
   const t = useT();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   return (
     <div

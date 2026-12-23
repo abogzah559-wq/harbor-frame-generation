@@ -5,6 +5,8 @@ import { useT } from "@/lib/i18n";
 import type { Season } from "@/lib/providers/tmdb";
 import { NewBadge } from "../badges";
 import { isNewSeason } from "../helpers";
+import { useEscape } from "@/lib/use-escape";
+import { menuRight } from "@/lib/menu-right";
 
 type MenuPos = { right: number; top?: number; bottom?: number; maxH: number };
 
@@ -28,23 +30,19 @@ export function SeasonPicker({
   const open = menu != null;
   const hasUnseenNew = !open && seasons.some((s) => isNew(s) && s.seasonNumber !== active);
 
+  useEscape(!!menu, () => setMenu(null));
   useEffect(() => {
     if (!menu) return;
     const close = () => setMenu(null);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
     const onScroll = (e: Event) => {
       if (menuRef.current?.contains(e.target as Node)) return;
       close();
     };
     window.addEventListener("mousedown", close);
-    window.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", close);
     return () => {
       window.removeEventListener("mousedown", close);
-      window.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", close);
     };
@@ -58,7 +56,7 @@ export function SeasonPicker({
     const above = r.top - margin;
     const up = below < 240 && above > below;
     const maxH = Math.max(160, Math.min(0.6 * window.innerHeight, up ? above : below));
-    const right = Math.max(margin, window.innerWidth - r.right);
+    const right = menuRight(r, 256, margin);
     setMenu(
       up
         ? { right, bottom: window.innerHeight - r.top + 8, maxH }

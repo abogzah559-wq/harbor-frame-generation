@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, ImagePlus, X } from "lucide-react";
 import { t } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export function MediaLightbox({
   images,
@@ -30,13 +31,14 @@ export function MediaLightbox({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowRight") go(1);
+      if (e.key === "ArrowRight") go(1);
       else if (e.key === "ArrowLeft") go(-1);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [go, onClose]);
+  }, [go]);
+
+  useEscape(true, onClose);
 
   const multi = images.length > 1;
 

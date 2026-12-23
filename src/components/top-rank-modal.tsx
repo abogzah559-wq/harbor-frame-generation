@@ -12,6 +12,7 @@ import { useT } from "@/lib/i18n";
 import { openUrl } from "@/lib/window";
 import { pushActivityHint } from "@/lib/discord/activity-hint";
 import type { Meta } from "@/lib/cinemeta";
+import { useEscape } from "@/lib/use-escape";
 
 const DEPT_LABELS: Record<TopRankDept, { title: string; subtitle: string }> = {
   Acting: { title: "Top 100 Actors", subtitle: "Most popular performers right now" },
@@ -30,14 +31,7 @@ export function TopRankModal() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showTop, setShowTop] = useState(false);
 
-  useEffect(() => {
-    if (!openDept) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [openDept, close]);
+  useEscape(!!openDept, close);
 
   useEffect(() => {
     if (!openDept) return;

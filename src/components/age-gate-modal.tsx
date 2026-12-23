@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useT, useUiLanguage } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 type Question = {
   q: string;
@@ -533,14 +534,7 @@ export function AgeGateModal({
     setSeed(Date.now() % 1_000_000);
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  useEscape(open, onClose);
 
   if (!open) return null;
 

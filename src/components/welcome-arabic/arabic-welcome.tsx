@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useMedia } from "@/components/hover-preview/scene";
 import { useSettings } from "@/lib/settings";
@@ -12,6 +11,7 @@ import {
   HEADLINE_AR,
   TRANSLITERATION,
 } from "./copy";
+import { useEscape } from "@/lib/use-escape";
 
 export default function ArabicWelcome({ onFeedback }: { onFeedback?: () => void }) {
   const { settings, update } = useSettings();
@@ -20,14 +20,7 @@ export default function ArabicWelcome({ onFeedback }: { onFeedback?: () => void 
 
   const dismiss = () => update({ arabicWelcomeSeen: true });
 
-  useEffect(() => {
-    if (!show) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") dismiss();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [show]);
+  useEscape(!!show, dismiss);
 
   if (!show) return null;
 

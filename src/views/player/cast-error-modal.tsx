@@ -1,6 +1,6 @@
-import { useEffect } from "react";
 import { useT } from "@/lib/i18n";
 import { errorText } from "@/lib/i18n/errors";
+import { useEscape } from "@/lib/use-escape";
 
 export type CastErrorInfo = {
   title: string;
@@ -17,14 +17,7 @@ export function CastErrorModal({
   onDismiss: () => void;
 }) {
   const t = useT();
-  useEffect(() => {
-    if (!error) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onDismiss();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [error, onDismiss]);
+  useEscape(!!error, onDismiss);
 
   if (!error) return null;
 

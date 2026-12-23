@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
 import { GENRE } from "@/lib/providers/jikan";
+import { useEscape } from "@/lib/use-escape";
 
 const OPTIONS: Array<{ id: number; label: string }> = [
   { id: GENRE.Action, label: "Action" },
@@ -35,16 +36,12 @@ export function AnimeGenrePicker({
   const t = useT();
   const [selected, setSelected] = useState<Set<number>>(() => new Set(initial));
 
+  useEscape(true, onClose);
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
     };
   }, [onClose]);
 

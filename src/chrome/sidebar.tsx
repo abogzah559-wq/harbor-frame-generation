@@ -11,6 +11,7 @@ import { useActiveKid } from "@/lib/profiles";
 import { useView, type View } from "@/lib/view";
 import { KidsSidebarDoodles } from "./kids-sidebar-doodles";
 import { NAV_ITEMS, applyNavCustomization, type NavItem } from "@/chrome/nav-items";
+import { useEscape } from "@/lib/use-escape";
 
 const PRIMARY_IDS = new Set(["home", "discover", "catalogs", "hub", "movies", "shows", "kids", "anime", "live", "vod"]);
 
@@ -30,14 +31,7 @@ export function Sidebar() {
   // the labels; picking a page or clicking outside closes it again.
   const [open, setOpen] = useState(false);
   const collapsed = !open;
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  useEscape(open, () => setOpen(false));
   const go = (v: View) => {
     setOpen(false);
     setView(v);

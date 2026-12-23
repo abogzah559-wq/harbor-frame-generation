@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export function EditFolderImagesModal({
   isOpen,
@@ -27,14 +28,7 @@ export function EditFolderImagesModal({
     }
   }, [isOpen, initialCover, initialGif]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [isOpen, onClose]);
+  useEscape(isOpen, onClose);
 
   if (!isOpen) return null;
 

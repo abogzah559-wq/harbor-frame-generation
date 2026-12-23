@@ -25,6 +25,7 @@ import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { CurrentChannelInfo } from "./current-channel-info";
 import { InlineSourceSwitcher } from "./inline-source-switcher";
+import { useEscape } from "@/lib/use-escape";
 
 export function LiveChannelOverlay({
   source,
@@ -186,13 +187,7 @@ export function LiveChannelOverlay({
     });
   };
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   useScrollMemory(`live-overlay:${source.id}`, scrollRef, true);

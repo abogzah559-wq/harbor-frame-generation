@@ -7,6 +7,7 @@ import type { EpgIndex, IptvChannel, IptvPlaylist, IptvPlaylistSource } from "@/
 import type { SlotChannel } from "@/lib/multiview/store";
 import { ChannelCard } from "@/views/live/channel-card";
 import { formatNumber, t } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 const ALL = "__ALL__";
 const FAVS = "__FAVS__";
@@ -47,11 +48,7 @@ export function ChannelPicker({
 
   const tvgIdCounts = useMemo(() => computeTvgIdCounts(scopedChannels), [scopedChannels]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   const groups = useMemo(() => {
     const seen = new Set<string>();

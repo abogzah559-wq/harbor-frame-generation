@@ -12,6 +12,7 @@ import {
   subscribeLocalEpisodes,
   type LocalEpisodesPayload,
 } from "@/lib/player/local-episodes-modal";
+import { useEscape } from "@/lib/use-escape";
 
 export function LocalEpisodesModal() {
   const state = useSyncExternalStore(subscribeLocalEpisodes, getLocalEpisodes);
@@ -163,16 +164,7 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
         ? t("Descending")
         : t("Ascending");
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        closeLocalEpisodes();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  useEscape(true, closeLocalEpisodes);
 
   const play = (ep: LocalEntry) => {
     const fn = payload.onPlayLocal;

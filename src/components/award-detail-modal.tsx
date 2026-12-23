@@ -8,6 +8,7 @@ import { useView } from "@/lib/view";
 import { meta as cinemetaMeta, type Meta } from "@/lib/cinemeta";
 import { awardCategory, awardTitle } from "@/lib/i18n/awards";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 const TOOLTIP_WIDTH = 360;
 const TOOLTIP_MAX_HEIGHT = 420;
@@ -28,10 +29,8 @@ export function AwardDetailModal({
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number; place: "below" | "above" } | null>(null);
 
+  useEscape(true, onClose);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
     const onDown = (e: MouseEvent) => {
       if (!ref.current?.contains(e.target as Node)) onClose();
     };
@@ -40,12 +39,10 @@ export function AwardDetailModal({
       onClose();
     };
     const onResize = () => onClose();
-    window.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", onDown);
     document.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", onResize);
     return () => {
-      window.removeEventListener("keydown", onKey);
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", onResize);

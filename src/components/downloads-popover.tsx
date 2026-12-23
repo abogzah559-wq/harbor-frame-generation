@@ -12,6 +12,7 @@ import {
 } from "@/lib/download/downloads-store";
 import { useT } from "@/lib/i18n";
 import { useView } from "@/lib/view";
+import { useEscape } from "@/lib/use-escape";
 
 type T = (key: string) => string;
 
@@ -23,19 +24,15 @@ export function DownloadsButton() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const activeCount = downloads.filter((d) => d.status === "downloading").length;
 
+  useEscape(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
     };
   }, [open]);
 

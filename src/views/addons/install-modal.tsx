@@ -12,6 +12,7 @@ import { isWeb } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
 import type { Addon } from "@/lib/addons";
 import { errorText } from "@/lib/i18n/errors";
+import { useEscape } from "@/lib/use-escape";
 
 type Mode =
   | { kind: "install"; url: string }
@@ -47,16 +48,7 @@ export function AddonInstallModal({
   const [installStage, setInstallStage] = useState<InstallStage[] | null>(null);
   const [done, setDone] = useState<{ replaced: boolean; manifest: Addon["manifest"] } | null>(null);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   const tryResolve = async (rawUrl: string) => {
     setLoading(true);

@@ -12,6 +12,7 @@ import { useSettings, type StreamingService } from "@/lib/settings";
 import { useScrollMemory } from "@/lib/view";
 import { useT } from "@/lib/i18n";
 import { REGIONS } from "@/views/settings/region-picker";
+import { useEscape } from "@/lib/use-escape";
 
 type Category = {
   id: string;
@@ -363,20 +364,16 @@ function CategoryFab({
   const t = useT();
   const [open, setOpen] = useState(false);
 
+  useEscape(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       const t = e.target as HTMLElement;
       if (!t.closest("[data-filter-fab]")) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
     };
   }, [open]);
 

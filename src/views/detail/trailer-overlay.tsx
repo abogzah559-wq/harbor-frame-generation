@@ -9,6 +9,7 @@ import { useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
 import { NativeTrailerPlayer } from "./native-trailer-player";
 import { Tooltip } from "./tooltip";
+import { useEscape } from "@/lib/use-escape";
 
 export function TrailerOverlay({
   id,
@@ -66,13 +67,7 @@ export function TrailerOverlay({
     setTimeout(onClose, 280);
   }, [onClose]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") dismiss();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [dismiss]);
+  useEscape(true, dismiss);
 
   return createPortal(
     <div

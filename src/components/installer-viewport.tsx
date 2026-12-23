@@ -11,6 +11,7 @@ import { HarborLoader } from "@/components/harbor-loader";
 import { InstallOverlay } from "./installer-viewport/install-overlay";
 import { errorText } from "@/lib/i18n/errors";
 import { t } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 const EVENT = "harbor:open-installer";
 
@@ -120,13 +121,9 @@ function InstallerViewport({
     return pushActivityHint({ details: label, state: "Addon setup", largeImage, largeText: title });
   }, [url, title, logo, phase.kind]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && phase.kind !== "installing") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose, phase.kind]);
+  useEscape(true, () => {
+    if (phase.kind !== "installing") onClose();
+  });
 
   useEffect(() => {
     blockedTimerRef.current = window.setTimeout(() => {

@@ -6,6 +6,7 @@ import { Grid } from "./multiview/grid";
 import { ChannelPicker } from "./multiview/channel-picker";
 import { pushActivityHint } from "@/lib/discord/activity-hint";
 import { t } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 const LAYOUTS: { id: Layout; label: string }[] = [
   { id: "1", label: "Single" },
@@ -66,14 +67,7 @@ export function MultiviewView({
     [],
   );
 
-  useEffect(() => {
-    if (!collapsed) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setCollapsed(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [collapsed]);
+  useEscape(active && collapsed, () => setCollapsed(false));
 
   useEffect(() => {
     if (active) return;

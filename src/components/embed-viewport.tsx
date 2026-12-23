@@ -2,6 +2,7 @@ import { ArrowUpRight, ExternalLink, Loader2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { t } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 const EVENT = "harbor:open-embed-viewport";
 
@@ -54,13 +55,7 @@ function EmbedViewport({
     };
   }, []);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   useEffect(() => {
     timerRef.current = window.setTimeout(() => {

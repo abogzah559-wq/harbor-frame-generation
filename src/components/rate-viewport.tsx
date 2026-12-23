@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { openUrl } from "@/lib/window";
 import { t } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export function RateViewport({
   url,
@@ -26,13 +27,7 @@ export function RateViewport({
     };
   }, []);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   useEffect(() => {
     timerRef.current = window.setTimeout(() => {

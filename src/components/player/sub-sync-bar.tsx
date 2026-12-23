@@ -7,6 +7,7 @@ import { Check, RotateCcw, Type, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { closeSyncBar, useSyncBarOpen } from "@/lib/player/sub-sync";
+import { useEscape } from "@/lib/use-escape";
 
 const IDLE_MS = 12000;
 const round = (v: number) => Math.round(v * 100) / 100;
@@ -53,14 +54,7 @@ export function SubSyncBar({ delaySec, onDelay, onEnterSync, syncAvailable }: Pr
   }, [open]);
 
   // Escape to close
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeSyncBar();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  useEscape(open, closeSyncBar);
 
   // Apply delay to player live
   const applyDelay = (sec: number) => {

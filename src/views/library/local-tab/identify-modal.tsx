@@ -5,6 +5,7 @@ import { get, IMG } from "@/lib/providers/tmdb/tmdb-client";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import type { LocalEntry } from "@/lib/local-library";
+import { useEscape } from "@/lib/use-escape";
 
 type Candidate = {
   tmdbId: number;
@@ -91,14 +92,7 @@ export function IdentifyModal({
     setResults([]);
   }, [head?.id]);
 
-  useEffect(() => {
-    if (!head) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [head, onClose]);
+  useEscape(!!head, onClose);
 
   useEffect(() => {
     if (!head || !key) return;

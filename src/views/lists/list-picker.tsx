@@ -14,6 +14,7 @@ import { sourceLabel, type CustomList } from "@/lib/lists/types";
 import { useT, formatNumber } from "@/lib/i18n";
 import { AddListForm } from "./add-list-form";
 import { SOURCE_DOT } from "./source-dot";
+import { useEscape } from "@/lib/use-escape";
 
 type Mode = "list" | "add" | "edit";
 type ActionsState = { id: string; copied: boolean };
@@ -54,19 +55,17 @@ export function ListPicker({
     const onDown = (e: MouseEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) close();
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (actions) setActions(null);
-      else if (mode !== "list") setMode("list");
-      else close();
-    };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
     };
   }, [open, mode, actions]);
+
+  useEscape(open, () => {
+    if (actions) setActions(null);
+    else if (mode !== "list") setMode("list");
+    else close();
+  });
 
   const active = lists.find((l) => l.id === activeId) ?? null;
   const editing = editingId ? lists.find((l) => l.id === editingId) ?? null : null;

@@ -1,10 +1,11 @@
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { deleteList, renameList, type CustomList } from "@/lib/custom-lists";
 import { useT } from "@/lib/i18n";
 import { AnchoredMenu } from "@/components/anchored-menu";
 import { emitListToast } from "@/components/lists/list-toast";
+import { useEscape } from "@/lib/use-escape";
 
 export function ListSettingsMenu({
   list,
@@ -117,11 +118,7 @@ function RenameModal({
   const t = useT();
   const [name, setName] = useState(initial);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -184,11 +181,7 @@ function ConfirmDelete({
 }) {
   const t = useT();
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   return createPortal(
     <div

@@ -8,6 +8,7 @@ import type { PlayEpisode, PlayerSrc } from "@/lib/view";
 import { useWindowFullscreen } from "@/lib/use-window-fullscreen";
 import { BackdropLayer } from "./backdrop-layer";
 import { useSubtitleChoices } from "./hooks/use-subtitle-choices";
+import { useEscape } from "@/lib/use-escape";
 
 type Selection = string | "off" | null;
 
@@ -39,13 +40,8 @@ export function SubtitleSelectStep({
     }
   }, [loading, bestId, groups]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCancel();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onCancel]);
+  const pageRef = useRef<HTMLElement>(null);
+  useEscape(true, onCancel, pageRef);
 
   const start = () => {
     if (selected === "off") {
@@ -69,7 +65,7 @@ export function SubtitleSelectStep({
   const total = results?.length ?? 0;
 
   return (
-    <main className="absolute inset-0 z-50 flex flex-col overflow-hidden bg-canvas">
+    <main ref={pageRef} className="absolute inset-0 z-50 flex flex-col overflow-hidden bg-canvas">
       <BackdropLayer src={src.episode?.still || src.meta.background || src.meta.poster} />
       <div aria-hidden data-tauri-drag-region={fs ? "false" : "true"} className="absolute inset-x-0 top-0 z-10 h-20" />
 
