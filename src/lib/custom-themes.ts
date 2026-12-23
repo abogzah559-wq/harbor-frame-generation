@@ -1,4 +1,5 @@
 import { FONT_PAIRS, type ChromeConfig, type ChromeNavId, type FontPairId, type ThemePreset, type ThemeButtonStyle, type ThemeCardStyle, type ThemeLayout } from "./theme";
+import { t } from "@/lib/i18n";
 
 const STORAGE_KEY = "harbor.custom-themes.v1";
 const PREFIX = "user:";
@@ -291,8 +292,8 @@ export function exportThemeJson(theme: ThemePreset | CustomTheme): string {
 export function getStarterTemplate(): string {
   return JSON.stringify(
     {
-      name: "My theme",
-      blurb: "A short tagline shown in the picker.",
+      name: t("My theme"),
+      blurb: t("A short tagline shown in the picker."),
       swatch: ["#0a0d14", "#181d28", "#7b5cff"],
       tokens: {
         "--color-canvas": "#0a0d14",

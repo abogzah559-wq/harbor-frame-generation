@@ -5,7 +5,6 @@ import { tmdbDiscover } from "@/lib/providers/tmdb";
 export type ArabicRowDef = {
   id: string;
   titleKey: string;
-  english: string;
   type: "movie" | "series";
   fetch: (key: string, page: number) => Promise<Meta[]>;
 };
@@ -82,7 +81,6 @@ async function fetchTrending(key: string, page: number): Promise<Meta[]> {
 export const ARABIC_RAMADAN: ArabicRowDef = {
   id: "ramadan",
   titleKey: "arabic.row.ramadan",
-  english: "Ramadan 2026 Series",
   type: "series",
   fetch: fetchRamadan,
 };
@@ -90,7 +88,6 @@ export const ARABIC_RAMADAN: ArabicRowDef = {
 export const ARABIC_DRAMA: ArabicRowDef = {
   id: "drama",
   titleKey: "arabic.row.drama",
-  english: "Arabic Drama",
   type: "series",
   fetch: fetchDrama,
 };
@@ -98,7 +95,6 @@ export const ARABIC_DRAMA: ArabicRowDef = {
 export const ARABIC_MOVIES: ArabicRowDef = {
   id: "movies",
   titleKey: "arabic.row.movies",
-  english: "Arabic Movies",
   type: "movie",
   fetch: fetchMovies,
 };
@@ -106,7 +102,6 @@ export const ARABIC_MOVIES: ArabicRowDef = {
 export const ARABIC_KHALEEJI: ArabicRowDef = {
   id: "khaleeji",
   titleKey: "arabic.row.khaleeji",
-  english: "Gulf / Khaleeji",
   type: "series",
   fetch: fetchKhaleeji,
 };
@@ -114,7 +109,6 @@ export const ARABIC_KHALEEJI: ArabicRowDef = {
 export const ARABIC_COMEDY: ArabicRowDef = {
   id: "comedy",
   titleKey: "arabic.row.comedy",
-  english: "Arabic Comedy",
   type: "movie",
   fetch: fetchComedy,
 };
@@ -122,7 +116,6 @@ export const ARABIC_COMEDY: ArabicRowDef = {
 export const ARABIC_TRENDING: ArabicRowDef = {
   id: "trending",
   titleKey: "arabic.row.trending",
-  english: "Trending in Arabic",
   type: "movie",
   fetch: fetchTrending,
 };

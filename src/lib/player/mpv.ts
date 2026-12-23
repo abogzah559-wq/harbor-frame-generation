@@ -11,6 +11,7 @@ import {
   type PlayerSource,
   type TrackInfo,
 } from "./bridge";
+import { t } from "@/lib/i18n";
 
 export type MpvProbe = {
   available: boolean;
@@ -295,7 +296,7 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
         placeholder.style.color = "rgba(255,255,255,0.45)";
         placeholder.style.fontFamily = "Inter, system-ui, sans-serif";
         placeholder.style.fontSize = "13px";
-        placeholder.textContent = "mpv plays in its own window. Controls remain here.";
+        placeholder.textContent = t("mpv plays in its own window. Controls remain here.");
       }
       h.appendChild(placeholder);
     },

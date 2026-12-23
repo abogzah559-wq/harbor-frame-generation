@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSettings } from "@/lib/settings";
-import { useT } from "@/lib/i18n";
+import { useT, t as tr } from "@/lib/i18n";
 import { getLocalCache, syncWatchlistCache, type SimklCacheItem, type SimklCache } from "@/lib/simkl/activities";
 import {
   groupAnimeByFranchise,
@@ -61,7 +61,7 @@ function cacheItemToMeta(item: SimklCacheItem, cache: SimklCache): Meta | null {
   return {
     id,
     type: item.type === "movie" ? "movie" : "series",
-    name: item.title || "Unknown Title",
+    name: item.title || tr("Unknown Title"),
     releaseInfo: item.year ? String(item.year) : undefined,
     poster: item.poster ? `https://simkl.in/posters/${item.poster}_m.jpg` : undefined,
   };

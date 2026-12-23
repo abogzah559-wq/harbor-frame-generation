@@ -82,7 +82,7 @@ export function useLiveActions(params: {
       try {
         const target = await saveDialog({
           defaultPath: filename,
-          filters: [{ name: "M3U Playlist", extensions: ["m3u", "m3u8"] }],
+          filters: [{ name: t("M3U playlist"), extensions: ["m3u", "m3u8"] }],
         });
         if (!target) return;
         await writeTextFile(target, buildM3u(playlist.channels, playlist.epgUrl));

@@ -43,7 +43,7 @@ export function ArabicHub({ active = true }: { active?: boolean }) {
           {ARABIC_ROWS.map((def) => (
             <LazyMount key={def.id} minHeight={340}>
               <FeedShelf
-                shelf={{ id: def.id, title: t(def.titleKey), kicker: def.english }}
+                shelf={{ id: def.id, title: t(def.titleKey), kicker: def.type === "movie" ? t("Movies") : t("TV Shows") }}
                 items={rows[def.id] ?? null}
                 scrollKey={`arabic:${def.id}`}
                 onEndReached={() => loadMore(def.id)}

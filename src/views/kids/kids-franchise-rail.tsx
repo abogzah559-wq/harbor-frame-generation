@@ -26,9 +26,9 @@ function FranchiseTile({ franchise, tmdbKey }: { franchise: Franchise; tmdbKey: 
   const open = () => {
     const fetch = franchiseFetcher(tmdbKey, franchise);
     openGrid({
-      title: franchise.name,
+      title: t(franchise.name),
       fetcher: (page) => fetch(page).then(dropUnreleased),
-      kidsHero: { grad: franchise.grad, art: `/kids/cta/${franchise.key}.webp`, name: franchise.name },
+      kidsHero: { grad: franchise.grad, art: `/kids/cta/${franchise.key}.webp`, name: t(franchise.name) },
     });
   };
   return (
@@ -51,7 +51,7 @@ function FranchiseTile({ franchise, tmdbKey }: { franchise: Franchise; tmdbKey: 
       <div className="absolute inset-0 bg-gradient-to-r from-black/45 via-black/10 to-transparent" />
       <div className="absolute inset-x-3.5 bottom-3 max-w-[52%] text-start">
         <div className="font-display text-[19px] font-semibold leading-[1.05] tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
-          {franchise.name}
+          {t(franchise.name)}
         </div>
         <div className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-white/90">
           <span>{t("Explore")}</span>

@@ -1,6 +1,7 @@
 import { safeFetch as fetch } from "@/lib/safe-fetch";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
 import { tmdbImdbId } from "./providers/tmdb";
+import { t } from "@/lib/i18n";
 
 const TMDB = "https://api.themoviedb.org/3";
 const IMG = "https://image.tmdb.org/t/p";
@@ -493,7 +494,7 @@ export async function fireWebhook(
         thumbnail: i.poster ? { url: i.poster } : undefined,
         fields: [
           {
-            name: "Release",
+            name: t("Release"),
             value: i.releaseDate,
             inline: true,
           },

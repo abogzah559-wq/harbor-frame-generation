@@ -205,6 +205,43 @@ const problems: Record<string, string> = {
   "No active Chromecast session": "ما فيه عرض شغّال على Chromecast",
   "Receiver did not return session info": "الجهاز ما رد ببيانات العرض",
 
+  "Harbor's peer-to-peer engine is warming up. This clears on its own in a few seconds, then Play works.":
+    "محرك التورنت يجهّز نفسه. ثواني ويخلص، وبعدها يشتغل زر التشغيل.",
+  "This stream isn't cached on your debrid yet. Try a different one from the list.": "هذا المصدر لسا ما جهز في الديبريد. اختر غيره من القائمة.",
+  "Your debrid is still adding this torrent. Give it 30-60s and hit Play again, or pick a cached source from the list.":
+    "الديبريد لسا يضيف هذا التورنت. انتظر 30 إلى 60 ثانية وشغّل مرة ثانية، أو اختر مصدر جاهز.",
+  "Your debrid took too long to respond. Hit Play again, or try another stream.": "الديبريد تأخر في الرد. شغّل مرة ثانية أو جرّب مصدر ثاني.",
+  "Your debrid couldn't fetch this torrent (no seeders). Pick a different source.": "الديبريد ما قدر يجيب هذا التورنت لأن ما فيه مشاركين. اختر مصدر ثاني.",
+  "Your debrid hit an error on this torrent. Pick a different source.": "صار خطأ في الديبريد مع هذا التورنت. اختر مصدر ثاني.",
+  "Your debrid served a placeholder/error video instead of the real file. Pick another stream.": "الديبريد عطانا فيديو خطأ بدل الملف الأصلي. اختر مصدر ثاني.",
+  "None of your debrid services could deliver a working file. Pick another stream.": "ولا خدمة ديبريد عندك جابت ملف شغّال. اختر مصدر ثاني.",
+  "None of your debrid services could resolve this stream. Try a different one.": "ولا خدمة ديبريد عندك قدرت تجهّز هذا المصدر. جرّب غيره.",
+  "Add a debrid provider in Settings first.": "أضف خدمة ديبريد من الإعدادات أول.",
+  "Remote streaming server unreachable. Strict mode is on, so local fallback is disabled.":
+    "ما قدرنا نوصل لسيرفر التشغيل البعيد. الوضع الصارم شغّال، فما نرجع للمحرك المحلي.",
+  "Remote streaming server unreachable. Check the address in Settings > P2P & servers and that the server machine is online.":
+    "ما قدرنا نوصل لسيرفر التشغيل البعيد. راجع عنوانه في إعدادات التورنت والسيرفرات، وتأكد إن جهازه شغّال.",
+  "Couldn't reach any peers for this torrent. If this keeps happening, your network or ISP is likely blocking torrents (the local port doesn't matter) - use a debrid service or a VPN.":
+    "ما لقينا أي مشارك لهذا التورنت. إذا تكرر، فغالبًا شبكتك أو مزوّد الإنترنت يحجب التورنت. استخدم خدمة ديبريد أو VPN.",
+  "Direct torrent streaming is turned off. Turn it on in Settings > P2P & servers to stream torrents without a debrid.":
+    "تشغيل التورنت المباشر مقفّل. شغّله من إعدادات التورنت والسيرفرات عشان يشتغل بدون ديبريد.",
+  "This stream has no playable source.": "هذا المصدر ما فيه شي يشتغل.",
+  "This addon isn't fully configured. Open its setup page and finish the wizard.": "هذي الإضافة ما اكتمل إعدادها. افتح صفحة الإعداد وكمّل الخطوات.",
+  "This source only opens in an external browser, not in Harbor's player.": "هذا المصدر يفتح في المتصفح بس، مو في مشغّل Harbor.",
+  "This is a YouTube link, not a video file. Open it in a browser instead.": "هذا رابط YouTube مو ملف فيديو. افتحه في المتصفح.",
+  "This is a raw NZB file. It needs SABnzbd or NZBGet to download first, then play.": "هذا ملف NZB خام. يحتاج SABnzbd أو NZBGet ينزّله أول، بعدها يشتغل.",
+  "Your debrid key was rejected. Check it in Settings.": "الديبريد رفض مفتاحك. راجعه في الإعدادات.",
+  "Your debrid subscription has expired.": "اشتراكك في الديبريد انتهى.",
+  "The debrid service is rate-limiting us. Try again in a moment.": "الطلبات على الديبريد كثيرة. جرّب بعد شوي.",
+  "Cancelled.": "انلغى.",
+  "RuntimeError": "صار خطأ في البرنامج",
+  "Unhandled promise rejection.": "خطأ داخلي ما له تفاصيل.",
+  "Codec not supported in WebView2. Falling back is required, or pick a different stream.": "ترميز هذا الفيديو غير مدعوم هنا. اختر مصدر ثاني.",
+  "This format isn't playable here. Try a different stream or wait for the mpv backend.": "هذي الصيغة ما تشتغل هنا. جرّب مصدر ثاني.",
+  "Network error while loading the video.": "انقطع الاتصال وإحنا نحمّل الفيديو.",
+  "Playback failed.": "ما اشتغل الفيديو.",
+  "mpv plays in its own window. Controls remain here.": "الفيديو في نافذة mpv لحاله، وأزرار التحكم هنا.",
+
   // watching together
   "The watch together relay is over its daily limit right now. Try again later, or point it at another relay in Settings.":
     "مُرحّل المشاهدة الجماعية وصل حده اليومي. جرّب بعدين، أو حط مُرحّل ثاني من الإعدادات.",
@@ -212,6 +249,8 @@ const problems: Record<string, string> = {
     "المُرحّل شغّال بس رفض الغرفة، وغالبًا وصل حده اليومي. جرّب بعدين، أو غيّر المُرحّل من الإعدادات.",
   "The watch together relay is unreachable. Check the relay URL in Settings or your connection.":
     "ما قدرنا نوصل لمُرحّل المشاهدة الجماعية. تأكد من رابطه في الإعدادات ومن اتصالك.",
+  "Relay deploy is only available in the Harbor desktop app. Open Harbor outside the browser to continue.":
+    "نشر المُرحّل متاح في برنامج سطح المكتب بس. افتح Harbor برّا المتصفح عشان تكمّل.",
   "Could not reach the relay.": "ما قدرنا نوصل للمُرحّل.",
   "This Cloudflare account doesn't have a workers.dev subdomain yet.": "حساب Cloudflare هذا ما عنده نطاق workers.dev.",
   "Cloudflare request failed": "ما نجح الطلب من Cloudflare",

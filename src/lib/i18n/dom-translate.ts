@@ -1,9 +1,9 @@
 /**
  * Arabic for text written straight into the markup (not through t()).
  *
- * Used on the Settings page: every English text node, placeholder, tooltip
- * and aria-label that has an Arabic entry in the dictionary is swapped in
- * place, and kept swapped as React re-renders.
+ * Runs over the whole page of every window: each English text node,
+ * placeholder, tooltip and aria-label that has an Arabic entry in the
+ * dictionary is swapped in place, and kept swapped as React re-renders.
  */
 import ar from "./locales/ar";
 import { getUiLanguage } from "./store";

@@ -73,9 +73,11 @@ createRoot(document.getElementById("root")!).render(
   </StrictMode>,
 );
 
+// Arabic for text written straight into the markup, in every window: the small
+// player, the dialogs over the video and the HDR controls are windows of their own.
+void import("@/lib/i18n/dom-translate").then((m) => m.keepTranslated(document.body));
+
 if (!isPip && !isModal && !isHdrOverlay) {
-  // Arabic for text written straight into the markup, everywhere in the app.
-  void import("@/lib/i18n/dom-translate").then((m) => m.keepTranslated(document.body));
   void import("@/lib/smooth-wheel").then((m) => m.installSmoothWheel());
 }
 
