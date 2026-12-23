@@ -7,6 +7,7 @@ import {
   type PanelId,
   type PlayerChromeConfig,
 } from "@/lib/player-chrome";
+import { t } from "@/lib/i18n";
 
 type Props = {
   config: PlayerChromeConfig;
@@ -167,16 +168,16 @@ function ChatPanelBody() {
     <div className="pointer-events-none flex w-[280px] flex-col gap-2 rounded-2xl border border-white/12 bg-black/45 p-3 backdrop-blur-xl shadow-[0_18px_50px_-22px_rgba(0,0,0,0.65)]">
       <div className="flex flex-col gap-1.5 text-body">
         <p>
-          <span className="font-semibold text-amber-300">Alex</span>
-          <span className="ms-1.5 text-white/90">this scene is wild</span>
+          <span className="font-semibold text-amber-300">{t("Alex")}</span>
+          <span className="ms-1.5 text-white/90">{t("this scene is wild")}</span>
         </p>
         <p>
-          <span className="font-semibold text-cyan-300">Jamie</span>
-          <span className="ms-1.5 text-white/90">no way 😂</span>
+          <span className="font-semibold text-cyan-300">{t("Jamie")}</span>
+          <span className="ms-1.5 text-white/90">{t("no way 😂")}</span>
         </p>
         <p>
           <span className="font-semibold text-violet-300">You</span>
-          <span className="ms-1.5 text-white/90">didn't see that coming</span>
+          <span className="ms-1.5 text-white/90">{t("didn't see that coming")}</span>
         </p>
       </div>
       <div className="mt-1 rounded-xl border border-white/10 bg-white/4 px-2.5 py-1.5 text-caption text-white/40">

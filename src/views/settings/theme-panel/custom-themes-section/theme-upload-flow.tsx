@@ -7,6 +7,7 @@ import { useEscape } from "@/lib/use-escape";
 import { CoverCropper } from "./theme-upload/cover-cropper";
 import { ListingPreview } from "./theme-upload/listing-preview";
 import { scaleToBlob } from "./theme-upload/upload-utils";
+import { errorText } from "@/lib/i18n/errors";
 
 const STEPS = ["Theme", "Cover", "Screenshots", "Details"];
 
@@ -138,7 +139,7 @@ export function ThemeUploadFlow({ onClose }: { onClose: () => void }) {
                 <ListingPreview name={name} author={author} blurb={blurb} swatch={swatch} coverUrl={coverUrl} />
               </div>
             </div>
-            {error && <p className="text-body text-danger">{error}</p>}
+            {error && <p className="text-body text-danger">{errorText(error)}</p>}
           </div>
         </div>
       )}

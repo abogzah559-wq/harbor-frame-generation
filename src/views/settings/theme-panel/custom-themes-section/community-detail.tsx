@@ -3,6 +3,8 @@ import { createPortal } from "react-dom";
 import { Check, Download, Loader2, Share2, Star, X } from "lucide-react";
 import { downloadTheme, rateTheme, type StoreTheme } from "@/lib/theme-store";
 import { useEscape } from "@/lib/use-escape";
+import { errorText } from "@/lib/i18n/errors";
+import { t as tr } from "@/lib/i18n";
 
 export function CommunityDetail({
   theme,
@@ -71,7 +73,7 @@ export function CommunityDetail({
               </div>
               <h2 className="mt-2 font-display text-display font-medium text-ink">{t.name}</h2>
               <p className="text-body text-ink-muted">
-                by {t.author} · {t.downloads} downloads · {t.ratingAvg || "-"}/5 ({t.ratingCount})
+                {tr("by {name}", { name: t.author })} · {tr("{n} downloads", { n: t.downloads })} · {t.ratingAvg || "-"}/5 ({t.ratingCount})
               </p>
             </div>
             {t.blurb && <p className="text-body text-ink-muted">{t.blurb}</p>}
@@ -95,13 +97,13 @@ export function CommunityDetail({
               </button>
               <div className="ms-auto flex items-center gap-0.5" role="group" aria-label="Rate this theme">
                 {[1, 2, 3, 4, 5].map((n) => (
-                  <button key={n} onClick={() => rate(n)} aria-label={`Rate ${n} stars`} className="p-0.5 min-h-10">
+                  <button key={n} onClick={() => rate(n)} aria-label={tr("Rate {n} stars", { n })} className="p-0.5 min-h-10">
                     <Star size={20} className={n <= shownRating ? "fill-amber-300 text-amber-300" : "text-ink-subtle"} />
                   </button>
                 ))}
               </div>
             </div>
-            {error && <p className="text-body text-danger">{error}</p>}
+            {error && <p className="text-body text-danger">{errorText(error)}</p>}
 
             {t.screenshots.length > 0 && (
               <div className="flex flex-col gap-2.5">

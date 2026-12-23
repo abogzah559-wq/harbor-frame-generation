@@ -1,5 +1,6 @@
 import { ImagePlus, X } from "lucide-react";
 import { useRef, useState } from "react";
+import { t } from "@/lib/i18n";
 
 const ACCEPT = "image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime";
 const MAX_BYTES = 100 * 1024 * 1024;
@@ -28,15 +29,15 @@ export function FileDrop({
     const next: File[] = [...files];
     for (const f of list) {
       if (next.length >= MAX_FILES) {
-        setReject(`Max ${MAX_FILES} files.`);
+        setReject(t("At most {n} files.", { n: MAX_FILES }));
         break;
       }
       if (f.size > MAX_BYTES) {
-        setReject(`${f.name} is over 100 MB.`);
+        setReject(t("{name} is over 100 MB.", { name: f.name }));
         continue;
       }
       if (!f.type.startsWith("image/") && !f.type.startsWith("video/")) {
-        setReject(`${f.name} is not an image or video.`);
+        setReject(t("{name} is not an image or video.", { name: f.name }));
         continue;
       }
       next.push(f);
@@ -72,7 +73,7 @@ export function FileDrop({
           Drop screenshots or screen recordings, or click to browse
         </span>
         <span className="text-body text-ink-muted">
-          PNG, JPG, WebP, GIF, MP4, WebM, MOV. Up to {MAX_FILES} files, 100 MB each.
+          {t("PNG, JPG, WebP, GIF, MP4, WebM or MOV. Up to {n} files, 100 MB each.", { n: MAX_FILES })}
         </span>
       </button>
       <input

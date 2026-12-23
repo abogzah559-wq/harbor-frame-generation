@@ -9,6 +9,7 @@ import { useEscape } from "@/lib/use-escape";
 import { CommunityPane } from "./community-browser";
 import type { LibraryEntry } from "./library-grid";
 import { fileToPreviewDataUrl } from "./theme-upload/upload-utils";
+import { t } from "@/lib/i18n";
 
 export function LibraryBrowser({
   entries,
@@ -69,7 +70,7 @@ export function LibraryBrowser({
           <div data-tauri-drag-region className="flex flex-col">
             <h1 className="pointer-events-none text-display font-semibold text-ink">Theme Library</h1>
             <p className="pointer-events-none text-body text-ink-muted">
-              {entries.length} themes. Click Apply on any card to use it.
+              {t("{n} themes. Click Apply on any card to use it.", { n: entries.length })}
             </p>
           </div>
         </div>

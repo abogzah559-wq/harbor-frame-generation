@@ -40,7 +40,7 @@ import flagZa from "@/assets/regions/za.svg";
 import { searchable } from "@/components/dropdown-keys";
 import { useEscape } from "@/lib/use-escape";
 
-const REGIONS: Array<{ code: string; label: string }> = [
+export const REGIONS: Array<{ code: string; label: string }> = [
   { code: "US", label: "United States" },
   { code: "CA", label: "Canada" },
   { code: "GB", label: "United Kingdom" },

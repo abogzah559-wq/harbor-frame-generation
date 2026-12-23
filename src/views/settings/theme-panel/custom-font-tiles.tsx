@@ -1,6 +1,8 @@
 import { Check, Loader2, Trash2, Upload } from "lucide-react";
 import { useRef, type ChangeEvent } from "react";
 import { useCustomFonts } from "@/lib/custom-fonts";
+import { errorText } from "@/lib/i18n/errors";
+import { t } from "@/lib/i18n";
 
 export function CustomFontTiles({
   activeId,
@@ -85,7 +87,7 @@ export function CustomFontTiles({
               <button
                 type="button"
                 onClick={() => remove(f.id)}
-                aria-label={`Remove ${f.name}`}
+                aria-label={t("Remove {name}", { name: f.name })}
                 className="hidden h-10 w-10 items-center justify-center rounded-full bg-canvas/70 text-ink-subtle transition-colors hover:bg-danger/20 hover:text-danger group-hover/font:flex"
               >
                 <Trash2 size={13} strokeWidth={2.2} />
@@ -120,7 +122,7 @@ export function CustomFontTiles({
         {!busy && <span className="text-body text-ink-muted">TTF, OTF, WOFF or WOFF2</span>}
       </button>
 
-      {error && <p className="col-span-full text-label font-medium text-danger">{error}</p>}
+      {error && <p className="col-span-full text-label font-medium text-danger">{errorText(error)}</p>}
 
       <input
         ref={inputRef}

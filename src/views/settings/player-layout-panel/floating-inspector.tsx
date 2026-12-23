@@ -17,6 +17,7 @@ import {
 import { panelConfig } from "./editor-panels";
 import { IconUpload } from "./icon-upload";
 import { slotLimit, SLOT_LABEL, visibleInSlot } from "./panel-utils";
+import { t } from "@/lib/i18n";
 
 type Props = {
   config: PlayerChromeConfig;
@@ -208,7 +209,7 @@ export function FloatingInspector({
 
       {crowded && (
         <div className="pointer-events-auto rounded-full border border-amber-300/30 bg-amber-300/10 px-3.5 py-1.5 text-body font-medium text-amber-200/90 backdrop-blur-xl">
-          Slot is getting crowded ({peers.length}/{limit}). May overflow on narrow screens.
+          {t("This spot is getting crowded ({n} of {limit}). It may not fit on narrow screens.", { n: peers.length, limit })}
         </div>
       )}
     </div>

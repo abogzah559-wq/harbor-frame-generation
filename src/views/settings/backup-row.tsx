@@ -2,8 +2,9 @@ import { Check, Download, Upload } from "lucide-react";
 import { useRef, useState, type ChangeEvent } from "react";
 import { createPortal } from "react-dom";
 import { applyBackup, backupKeyCount, downloadBackup, parseBackup, type Backup } from "@/lib/backup";
-import { useT } from "@/lib/i18n";
+import { useT, formatDate } from "@/lib/i18n";
 import { useEscape } from "@/lib/use-escape";
+import { errorText } from "@/lib/i18n/errors";
 
 export function BackupRow() {
   const t = useT();
@@ -100,7 +101,7 @@ export function BackupRow() {
         </button>
       </div>
 
-      {error && <p className="px-1 text-body text-danger">{error}</p>}
+      {error && <p className="px-1 text-body text-danger">{errorText(error)}</p>}
 
       {pending && (
         <RestoreConfirm
@@ -127,7 +128,7 @@ function RestoreConfirm({
 }) {
   const t = useT();
   useEscape(!applying, onCancel);
-  const when = backup.exportedAt ? new Date(backup.exportedAt).toLocaleString() : t("an unknown date");
+  const when = backup.exportedAt ? formatDate(backup.exportedAt, { dateStyle: "medium", timeStyle: "short" }) : t("an unknown date");
   return createPortal(
     <div
       className="fixed inset-0 z-[400] flex items-center justify-center bg-black/60 p-6 backdrop-blur-sm"

@@ -17,6 +17,7 @@ import { DiagnosticsCard } from "./bug-report/diagnostics-card";
 import { FileDrop } from "./bug-report/file-drop";
 import { SeverityPicker } from "./bug-report/severity-picker";
 import { SuccessCard } from "./bug-report/success-card";
+import { errorText } from "@/lib/i18n/errors";
 
 export function BugReportPanel() {
   const t = useT();
@@ -222,7 +223,7 @@ export function BugReportPanel() {
 
       {error && (
         <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-body text-danger">
-          {t("Could not send: {error}", { error })}
+          {t("Could not send: {error}", { error: errorText(error) })}
         </div>
       )}
 
@@ -257,7 +258,7 @@ function ExportLogButton() {
       setDetail(t("Saved to Downloads as harbor-mpv-log.txt"));
     } catch (e) {
       setState("error");
-      setDetail(e instanceof Error ? e.message : String(e));
+      setDetail(errorText(e));
     }
   };
 

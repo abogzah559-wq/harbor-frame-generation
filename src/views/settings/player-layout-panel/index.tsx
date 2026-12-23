@@ -42,6 +42,7 @@ import { EditLayoutCard, FooterBar, ThemeTabs } from "./panel-bars";
 import { ToggleRow } from "../shared";
 import { pushActivityHint } from "@/lib/discord/activity-hint";
 import { useT } from "@/lib/i18n";
+import { errorText } from "@/lib/i18n/errors";
 
 const THEME_BASELINES: Record<ThemeId, PlayerChromeConfig> = {
   default: DEFAULT_DEFAULT_CONFIG,
@@ -212,7 +213,7 @@ export function PlayerLayoutPanel() {
   const onSave = useCallback(() => {
     const res = writePlayerChromeConfig(theme, draft);
     if (!res.ok) {
-      void alertDialog(t("Couldn't save your layout. {error}", { error: res.error }));
+      void alertDialog(t("Couldn't save your layout. {error}", { error: errorText(res.error) }));
       return;
     }
     setSaved(draft);
@@ -232,7 +233,7 @@ export function PlayerLayoutPanel() {
       }
       const res = setActiveProfile(theme, id);
       if (!res.ok) {
-        void alertDialog(t("Couldn't switch profile. {error}", { error: res.error }));
+        void alertDialog(t("Couldn't switch profile. {error}", { error: errorText(res.error) }));
         return;
       }
       bumpProfiles();
@@ -245,7 +246,7 @@ export function PlayerLayoutPanel() {
     (name: string) => {
       const res = createProfile(theme, name, draft);
       if (!res.ok) {
-        void alertDialog(t("Couldn't create the profile. {error}", { error: res.error }));
+        void alertDialog(t("Couldn't create the profile. {error}", { error: errorText(res.error) }));
         return;
       }
       bumpProfiles();
@@ -261,7 +262,7 @@ export function PlayerLayoutPanel() {
       if (!activeProfileId) return;
       const res = renameProfileApi(activeProfileId, newName);
       if (!res.ok) {
-        void alertDialog(t("Couldn't rename the profile. {error}", { error: res.error }));
+        void alertDialog(t("Couldn't rename the profile. {error}", { error: errorText(res.error) }));
         return;
       }
       bumpProfiles();
@@ -275,7 +276,7 @@ export function PlayerLayoutPanel() {
     if (!ok) return;
     const res = deleteProfileApi(activeProfileId);
     if (!res.ok) {
-      void alertDialog(t("Couldn't delete the profile. {error}", { error: res.error }));
+      void alertDialog(t("Couldn't delete the profile. {error}", { error: errorText(res.error) }));
       return;
     }
     bumpProfiles();
@@ -303,7 +304,7 @@ export function PlayerLayoutPanel() {
     (text: string) => {
       const res = importProfileJson(text);
       if (!res.ok) {
-        void alertDialog(t("Couldn't import that file. {error}", { error: res.error }));
+        void alertDialog(t("Couldn't import that file. {error}", { error: errorText(res.error) }));
         return;
       }
       bumpProfiles();

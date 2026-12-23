@@ -24,6 +24,7 @@ import { EditorPanels } from "./editor-panels";
 import { FloatingInspector } from "./floating-inspector";
 import { ProfilePicker } from "./profile-picker";
 import { usePreviewBackdrop } from "./use-preview-backdrop";
+import { t } from "@/lib/i18n";
 
 type Props = {
   theme: ThemeId;
@@ -214,7 +215,7 @@ export function EditorOverlay({
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-white/8 px-8 py-4 max-[1000px]:px-4 max-[1000px]:py-2">
         <div className="flex flex-col gap-0.5">
           <span className="text-label font-bold text-white/45 max-[1000px]:hidden">
-            Layout editor · {theme === "stremio" ? "Stremio" : "Default"}
+            {t("Layout editor")} · {theme === "stremio" ? "Stremio" : t("Default")}
           </span>
           <h2
             className="text-display font-medium max-[1000px]:text-subtitle"
@@ -374,7 +375,7 @@ function HiddenTray({
               onUnhide(c.id);
               onSelect(c.id);
             }}
-            title={`Show ${CONTROL_META[c.id]?.label ?? c.id}`}
+            title={t("Show {name}", { name: t(CONTROL_META[c.id]?.label ?? c.id) })}
             className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/12 bg-white/5 py-1.5 ps-2.5 pe-3 text-body font-medium text-white/65 transition-colors hover:border-white/25 hover:bg-white/12 hover:text-white min-h-10"
           >
             <Plus size={12} strokeWidth={2.6} />

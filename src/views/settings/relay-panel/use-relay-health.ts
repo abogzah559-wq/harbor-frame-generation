@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetch as tauriFetchImpl } from "@tauri-apps/plugin-http";
 import { relayOutdated } from "@/lib/together/relay-version";
+import { t as tr } from "@/lib/i18n";
+import { errorText } from "@/lib/i18n/errors";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 const safeFetch: typeof fetch = (input, init) =>
@@ -79,14 +81,14 @@ export function useRelayHealth(relayUrl: string): {
       const { healthMs, version } = await fetchRelayVersion(relayUrl);
       const needsUpdate = relayOutdated(version);
       const updateNote = needsUpdate
-        ? ` Your relay is running an older version (v${version ?? "?"}). Redeploy to pick up the latest worker.`
+        ? ` ${tr("Your relay is running an older version (v{version}). Redeploy to pick up the latest worker.", { version: version ?? "?" })}`
         : "";
       setTestResult({
         ok: true,
         healthMs,
         workerVersion: version,
         needsUpdate,
-        message: `Worker reachable in ${healthMs}ms.${updateNote}`,
+        message: `${tr("Relay reachable in {n} ms.", { n: healthMs })}${updateNote}`,
       });
       setPassive({ version, needsUpdate });
     } catch (e) {
@@ -95,7 +97,7 @@ export function useRelayHealth(relayUrl: string): {
         healthMs: null,
         workerVersion: null,
         needsUpdate: false,
-        message: e instanceof Error ? e.message : String(e),
+        message: errorText(e, "Could not reach the relay."),
       });
     } finally {
       setTesting(false);

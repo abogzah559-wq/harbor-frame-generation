@@ -1,6 +1,7 @@
 import { DEFAULT_CUSTOM_COLORS, type ThemePreset } from "@/lib/theme";
 import { DEFAULT_CHROME } from "./chrome-config";
 import type { Draft } from "./studio-types";
+import { t as tr } from "@/lib/i18n";
 
 export function cssColorToHex(input: string): string {
   const s = input.trim();
@@ -49,7 +50,7 @@ export function emptyDraft(seed?: ThemePreset): Draft {
     customFontId?: string | null;
   };
   return {
-    name: `${seed.name} copy`,
+    name: tr("{name} copy", { name: tr(seed.name) }),
     blurb: seed.blurb ?? "",
     layout: seed.layout ?? "sidebar",
     cardStyle: seed.cardStyle ?? "flat",

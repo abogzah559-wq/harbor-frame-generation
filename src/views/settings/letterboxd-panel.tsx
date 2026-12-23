@@ -13,6 +13,7 @@ import { openUrl } from "@/lib/window";
 import { useT } from "@/lib/i18n";
 import { Section, Segmented, ToggleRow } from "./shared";
 import type { LetterboxdSettings } from "@/lib/settings/types";
+import { errorText } from "@/lib/i18n/errors";
 
 type CatalogOption = { id: string; label: string; fullOnly?: boolean };
 
@@ -266,7 +267,7 @@ export function LetterboxdPanel() {
                 ) : (
                   <>
                     <X size={15} strokeWidth={2.4} />
-                    {verify.message}
+                    {errorText(verify.message)}
                   </>
                 )}
               </div>
@@ -348,7 +349,7 @@ export function LetterboxdPanel() {
                         <span className="truncate text-label font-medium text-ink">{ref.name}</span>
                         <span className="text-body text-ink-muted">
                           {ref.owner ? `${ref.owner} · ` : ""}
-                          {ref.filmCount != null ? `${ref.filmCount} films` : ""}
+                          {ref.filmCount != null ? t("{n} films", { n: ref.filmCount }) : ""}
                         </span>
                       </div>
                       <button

@@ -13,6 +13,7 @@ import { openUrl } from "@/lib/window";
 import { useT } from "@/lib/i18n";
 import { DocsCode } from "../relay-docs";
 import { ExtLink } from "../shared";
+import { errorText } from "@/lib/i18n/errors";
 
 function TraktBadge() {
   return (
@@ -234,7 +235,7 @@ export function TraktConnectCard() {
       </div>
       {error && (
         <div className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-caption text-danger">
-          {error}
+          {errorText(error)}
         </div>
       )}
       {phase === "configuring" && !connected && (

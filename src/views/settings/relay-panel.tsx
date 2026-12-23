@@ -8,6 +8,7 @@ import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { downloadText } from "@/lib/download-text";
 import { useRelayHealth } from "./relay-panel/use-relay-health";
+import { errorText } from "@/lib/i18n/errors";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -241,7 +242,7 @@ export function TogetherRelayPanel({
                   <span className={`text-label font-medium ${testResult.ok ? "text-ink" : "text-danger"}`}>
                     {testResult.ok ? t("Relay verified end-to-end") : t("Relay test failed")}
                   </span>
-                  <span className="text-body text-ink-muted">{testResult.message}</span>
+                  <span className="text-body text-ink-muted">{errorText(testResult.message)}</span>
                 </div>
               </div>
               {testResult.needsUpdate && !isPubRelay && (

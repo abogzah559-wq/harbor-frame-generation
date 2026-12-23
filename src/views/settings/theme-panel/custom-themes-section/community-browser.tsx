@@ -3,6 +3,8 @@ import { AlertCircle, Check, Download, Loader2, Search, Star, Upload } from "luc
 import { browseThemes, downloadTheme, rateTheme, type StoreTheme } from "@/lib/theme-store";
 import { CommunityDetail } from "./community-detail";
 import { ThemeUploadFlow } from "./theme-upload-flow";
+import { errorText } from "@/lib/i18n/errors";
+import { t as tr } from "@/lib/i18n";
 
 const SORTS = [
   { id: "top", label: "Top rated" },
@@ -74,7 +76,7 @@ export function CommunityPane() {
           <Loader2 size={20} className="animate-spin" />
         </div>
       ) : error ? (
-        <div className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-8 text-center text-body text-danger">{error}</div>
+        <div className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-8 text-center text-body text-danger">{errorText(error)}</div>
       ) : themes.length === 0 ? (
         <p className="rounded-xl border border-dashed border-edge px-4 py-12 text-center text-body text-ink-muted">
           {debounced ? "No themes match your search." : "No community themes yet. Be the first to share one."}
@@ -155,7 +157,7 @@ function CommunityCard({ theme, onOpen }: { theme: StoreTheme; onOpen: () => voi
         <div className="absolute inset-0 flex flex-col justify-end gap-2 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
           <div className="flex items-center justify-center gap-0.5" role="group" aria-label="Rate this theme">
             {[1, 2, 3, 4, 5].map((n) => (
-              <button key={n} onClick={(e) => rate(e, n)} aria-label={`Rate ${n} stars`} className="p-0.5 min-h-10">
+              <button key={n} onClick={(e) => rate(e, n)} aria-label={tr("Rate {n} stars", { n })} className="p-0.5 min-h-10">
                 <Star size={15} className={n <= shownRating ? "fill-amber-300 text-amber-300" : "text-white/60"} />
               </button>
             ))}
@@ -192,7 +194,7 @@ function CommunityCard({ theme, onOpen }: { theme: StoreTheme; onOpen: () => voi
       <div className="flex min-w-0 flex-col px-4 py-3">
         <span className="truncate text-label font-semibold text-ink">{t.name}</span>
         <span className="truncate text-body text-ink-muted">
-          {t.author} · {t.downloads} downloads
+          {t.author} · {tr("{n} downloads", { n: t.downloads })}
         </span>
       </div>
     </div>

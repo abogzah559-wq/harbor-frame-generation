@@ -2,6 +2,7 @@ import { AlertCircle, ImageDown, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Slider } from "../slider";
 import { processBackgroundImage } from "./image-utils";
+import { errorText } from "@/lib/i18n/errors";
 
 export function BackgroundPicker({
   imageData,
@@ -128,7 +129,7 @@ export function BackgroundPicker({
       {error && (
         <div className="flex animate-fade-in items-start gap-2.5 rounded-xl border border-rose-300/30 bg-rose-400/[0.08] px-4 py-3 text-body text-rose-100">
           <AlertCircle size={15} strokeWidth={2.2} className="mt-0.5 shrink-0 text-rose-300" />
-          <span>{error}</span>
+          <span>{errorText(error)}</span>
         </div>
       )}
       <div className="flex flex-col gap-2">

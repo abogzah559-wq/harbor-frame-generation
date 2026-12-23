@@ -3,6 +3,7 @@ import { useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { downloadText } from "@/lib/download-text";
 import { SUITE_CHROME } from "./suite-theme";
+import { t } from "@/lib/i18n";
 
 export function HoverTip({
   label,
@@ -72,7 +73,7 @@ export function CopyName({ text }: { text: string }) {
       <button
         type="button"
         onClick={copy}
-        aria-label={`Copy ${text}`}
+        aria-label={t("Copy {name}", { name: text })}
         className="group/cn relative inline-grid cursor-pointer justify-items-start text-start [perspective:600px] min-h-10"
       >
         <code

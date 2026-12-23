@@ -1,6 +1,8 @@
 import { ArrowRight, FileDown, Library, Palette } from "lucide-react";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { t } from "@/lib/i18n";
+import { Interpolate } from "@/components/interpolate";
 
 export function HeroCards({
   onOpenLibrary,
@@ -20,7 +22,7 @@ export function HeroCards({
       <HeroCard
         icon={<Library size={28} strokeWidth={2} />}
         title="Theme Library"
-        body={`Browse all ${libraryCount} themes. Apply with one click.`}
+        body={t("Browse all {n} themes. Apply with one click.", { n: libraryCount })}
         cta="Open library"
         onClick={onOpenLibrary}
         accent
@@ -127,7 +129,7 @@ function ImportBadge({ name }: { name: string }) {
     >
       <span
         className="flex h-6 w-6 animate-pulse items-center justify-center rounded-full bg-accent text-label font-bold text-canvas shadow-[0_3px_10px_-2px_var(--color-accent)] ring-2 ring-[var(--color-surface)]"
-        aria-label={`${name} imported to your library`}
+        aria-label={t("{name} imported to your library", { name })}
       >
         !
       </span>
@@ -137,7 +139,7 @@ function ImportBadge({ name }: { name: string }) {
             style={{ position: "fixed", top: tip.top, right: tip.right, zIndex: 9999 }}
             className="pointer-events-none w-max max-w-[260px] rounded-lg border border-edge bg-elevated px-3 py-2 text-start text-body text-ink shadow-[0_18px_44px_-16px_rgba(0,0,0,0.75)]"
           >
-            <span className="font-semibold text-accent">{name}</span> imported to your library
+            <Interpolate text={t("{name} imported to your library")} values={{ name: <span className="font-semibold text-accent">{name}</span> }} />
           </div>,
           document.body,
         )}

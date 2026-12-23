@@ -6,6 +6,7 @@ import { CheatSheet } from "./cheat-sheet";
 import { FileTree } from "./code-popout/file-tree";
 import { IDE, THEME_FILES } from "./code-popout/files";
 import { StatusBar } from "./code-popout/status-bar";
+import { t } from "@/lib/i18n";
 
 export function CodePopout({
   css,
@@ -204,7 +205,7 @@ export function CodePopout({
             {!value && (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                 <span className="text-body" style={{ color: IDE.textFaint }}>
-                  {meta.name} is empty. Start typing to restyle Harbor.
+                  {t("{name} is empty. Start typing to restyle Harbor.", { name: meta.name })}
                 </span>
               </div>
             )}

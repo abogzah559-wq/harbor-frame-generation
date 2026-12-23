@@ -12,6 +12,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { createPortal } from "react-dom";
 import type { LayoutProfile } from "@/lib/player-chrome-profiles";
 import { useEscape } from "@/lib/use-escape";
+import { t } from "@/lib/i18n";
 
 type Dialog =
   | { kind: "input"; title: string; placeholder: string; initial: string; confirmLabel: string; onConfirm: (value: string) => void }
@@ -68,7 +69,7 @@ export function ProfilePicker({
     reader.onload = () => {
       if (typeof reader.result === "string") onImport(reader.result);
     };
-    reader.onerror = () => window.alert("Could not read the file.");
+    reader.onerror = () => window.alert(t("Could not read the file."));
     reader.readAsText(file);
   };
 
@@ -103,7 +104,7 @@ export function ProfilePicker({
     setDialog({
       kind: "confirm",
       title: "Delete profile",
-      message: `Delete "${active.name}"? This can't be undone.`,
+      message: t("Delete \"{name}\"? This can't be undone.", { name: active.name }),
       confirmLabel: "Delete",
       danger: true,
       onConfirm: onDelete,

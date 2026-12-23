@@ -31,7 +31,9 @@ import { RowIcon, Section, ToggleRow } from "./shared";
 import { Signature } from "./signature";
 import { CustomCodeCard, DownloadsSection } from "./player-panel";
 import { DesktopOnlyBlock } from "./player-panel/internals";
-import { useT } from "@/lib/i18n";
+import { useT, t } from "@/lib/i18n";
+import { errorText } from "@/lib/i18n/errors";
+import { Interpolate } from "@/components/interpolate";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 const DOWNLOAD_URL = "https://harbor.site/download";
@@ -148,15 +150,13 @@ function LegalDisclaimer() {
         Legal
       </span>
       <p className="mt-2 text-body text-ink-muted">
-        Harbor is an independent, open-source desktop and web client. It is{" "}
-        <span className="font-semibold text-ink">not affiliated with, endorsed by, sponsored by, or in any way associated with Stremio Ltd.</span>,{" "}
-        the maker of <span className="font-semibold text-ink">Stremio</span>, or with any company,
-        addon author, or trademark holder referenced inside the app.
-        &quot;Stremio&quot;, &quot;Cinemeta&quot;, &quot;OpenSubtitles&quot;, &quot;Real-Debrid&quot;,
-        &quot;Premiumize&quot;, &quot;AllDebrid&quot;, &quot;TorBox&quot;, &quot;DebridLink&quot;,
-        &quot;TMDB&quot;, &quot;Trakt&quot;, &quot;IMDb&quot;, &quot;Netflix&quot;, &quot;Disney+&quot;,
-        and all other names, logos, and brand references are property of their respective owners
-        and are used here only for compatibility and identification.
+        <Interpolate
+          text={t("Harbor is an independent, open-source desktop and web client. It is {no}, the maker of {stremio}, or with any company, addon author, or trademark holder referenced inside the app. Stremio, Cinemeta, OpenSubtitles, Real-Debrid, Premiumize, AllDebrid, TorBox, DebridLink, TMDB, Trakt, IMDb, Netflix, Disney+, and all other names, logos, and brand references are property of their respective owners and are used here only for compatibility and identification.")}
+          values={{
+            no: <span className="font-semibold text-ink">{t("not affiliated with, endorsed by, sponsored by, or in any way associated with Stremio Ltd.")}</span>,
+            stremio: <span className="font-semibold text-ink">Stremio</span>,
+          }}
+        />
       </p>
       <p className="mt-2 text-body text-ink-muted">
         Harbor itself does not host, distribute, or index any media. All streams come from
@@ -555,7 +555,7 @@ function LibraryRepairRow() {
   }
 
   const statusLine = (() => {
-    if (error) return t("Failed: {error}", { error });
+    if (error) return t("Failed: {error}", { error: errorText(error) });
     if (result) {
       if (result.total === 0) return t("Library is empty. Nothing to repair.");
       return (
@@ -642,7 +642,7 @@ function AnimeRepairRow() {
   const showRemove = phase === "scanned" && found.length > 0;
   const busy = phase === "scanning" || phase === "removing";
   const sub = (() => {
-    if (error) return t("Failed: {error}", { error });
+    if (error) return t("Failed: {error}", { error: errorText(error) });
     if (phase === "scanning") return t("Scanning your library…");
     if (phase === "scanned")
       return found.length === 0

@@ -8,6 +8,7 @@ import { ColorPopoverTrigger } from "../color-picker";
 import { ToggleRow } from "../shared";
 import { Slider } from "../slider";
 import { Label, SubField, previewFamily } from "./internals";
+import { errorText } from "@/lib/i18n/errors";
 
 export function SubtitleStylePanel() {
   const { settings, update } = useSettings();
@@ -390,7 +391,7 @@ function FontPicker() {
   const onFile = async (file: File) => {
     setError(null);
     if (file.size > MAX_FONT_BYTES) {
-      setError(`That font is ${(file.size / (1024 * 1024)).toFixed(1)} MB. Max is 4 MB.`);
+      setError(t("That font is {size} MB. Max is 4 MB.", { size: (file.size / (1024 * 1024)).toFixed(1) }));
       return;
     }
     const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
@@ -401,7 +402,7 @@ function FontPicker() {
       woff2: "woff2",
     };
     if (!formatMap[ext]) {
-      setError(`Unsupported font type ".${ext}". Use TTF, OTF, WOFF, or WOFF2.`);
+      setError(t("Unsupported font type {ext}. Use TTF, OTF, WOFF, or WOFF2.", { ext: `.${ext}` }));
       return;
     }
     try {
@@ -415,7 +416,7 @@ function FontPicker() {
       const baseName = file.name.replace(/\.(ttf|otf|woff2?|ttc)$/i, "");
       const next = [
         ...customFonts,
-        { id, name: baseName || `Custom ${customFonts.length + 1}`, dataUrl, format: formatMap[ext] },
+        { id, name: baseName || t("Custom {n}", { n: customFonts.length + 1 }), dataUrl, format: formatMap[ext] },
       ];
       update({ customFonts: next, subFontFamily: `custom:${id}` });
     } catch (e) {
@@ -507,7 +508,7 @@ function FontPicker() {
       />
       {error && (
         <p className="rounded-lg bg-danger/15 px-2.5 py-2 text-body text-danger ring-1 ring-danger/30">
-          {error}
+          {errorText(error)}
         </p>
       )}
       {confirmFont && (
