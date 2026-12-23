@@ -1,7 +1,9 @@
 const DB_NAME = "harbor-theme";
 const DB_VERSION = 1;
 const STORE = "kv";
+/** The picture of the shared settings, and of a profile that chose none of its own. */
 const BG_KEY = "bg";
+const OWN_PREFIX = "bg:";
 const LEGACY_LOCALSTORAGE_KEY = "harbor.theme.bg";
 
 let dbPromise: Promise<IDBDatabase | null> | null = null;
@@ -26,16 +28,24 @@ function openDB(): Promise<IDBDatabase | null> {
   return dbPromise;
 }
 
-export async function loadBgImage(): Promise<string | null> {
+function read(db: IDBDatabase, key: string): Promise<string | null> {
+  return new Promise((resolve) => {
+    const req = db.transaction(STORE, "readonly").objectStore(STORE).get(key);
+    req.onsuccess = () => resolve(typeof req.result === "string" ? req.result : null);
+    req.onerror = () => resolve(null);
+  });
+}
+
+/** `own`: the profile whose settings are not shared with the others. */
+export async function loadBgImage(own?: string): Promise<string | null> {
   const db = await openDB();
   if (!db) return readLegacy();
   try {
-    const fromIDB = await new Promise<string | null>((resolve) => {
-      const tx = db.transaction(STORE, "readonly");
-      const req = tx.objectStore(STORE).get(BG_KEY);
-      req.onsuccess = () => resolve(typeof req.result === "string" ? req.result : null);
-      req.onerror = () => resolve(null);
-    });
+    if (own) {
+      const mine = await read(db, OWN_PREFIX + own);
+      if (mine != null) return mine || null;
+    }
+    const fromIDB = await read(db, BG_KEY);
     if (fromIDB) return fromIDB;
     const legacy = readLegacy();
     if (legacy) {
@@ -53,14 +63,15 @@ export async function loadBgImage(): Promise<string | null> {
   }
 }
 
-export async function saveBgImage(data: string | null): Promise<boolean> {
+export async function saveBgImage(data: string | null, own?: string): Promise<boolean> {
   const db = await openDB();
   if (!db) return false;
   return new Promise((resolve) => {
     try {
       const tx = db.transaction(STORE, "readwrite");
       const store = tx.objectStore(STORE);
-      const req = data == null ? store.delete(BG_KEY) : store.put(data, BG_KEY);
+      // Empty means "no picture" for a profile: nothing there would mean "the shared one".
+      const req = own ? store.put(data ?? "", OWN_PREFIX + own) : data == null ? store.delete(BG_KEY) : store.put(data, BG_KEY);
       req.onsuccess = () => resolve(true);
       req.onerror = () => resolve(false);
       tx.onerror = () => resolve(false);
@@ -68,6 +79,24 @@ export async function saveBgImage(data: string | null): Promise<boolean> {
     } catch {
       resolve(false);
     }
+  });
+}
+
+/** The pictures of profiles with settings of their own, for a backup. */
+export async function loadOwnBgImages(): Promise<Record<string, string>> {
+  const db = await openDB();
+  if (!db) return {};
+  return new Promise((resolve) => {
+    const out: Record<string, string> = {};
+    const req = db.transaction(STORE, "readonly").objectStore(STORE).openCursor();
+    req.onsuccess = () => {
+      const at = req.result;
+      if (!at) return resolve(out);
+      const key = String(at.key);
+      if (key.startsWith(OWN_PREFIX) && typeof at.value === "string") out[key.slice(OWN_PREFIX.length)] = at.value;
+      at.continue();
+    };
+    req.onerror = () => resolve(out);
   });
 }
 

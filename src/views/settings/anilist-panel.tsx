@@ -2,6 +2,8 @@ import { Check, ExternalLink, Link2, LogOut, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { AnilistConnectModal } from "@/components/anilist/anilist-connect-modal";
 import { useAnilist } from "@/lib/anilist/provider";
+import { avatarFrom } from "@/lib/avatar-source";
+import { useProfiles } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
 import { openUrl } from "@/lib/window";
 import { useT } from "@/lib/i18n";
@@ -11,8 +13,19 @@ export function AnilistPanel() {
   const t = useT();
   const { isConnected, userName, disconnect, session, avatar } = useAnilist();
   const { settings, update } = useSettings();
+  const { activeProfile, updateProfile } = useProfiles();
   const [modalOpen, setModalOpen] = useState(false);
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
+
+  const toggleAvatar = (on: boolean) => {
+    if (on) {
+      update(avatarFrom("anilist"));
+      return;
+    }
+    const showing = !!avatar && activeProfile?.avatar === avatar;
+    update({ useAnilistAvatar: false, ...(showing ? { harborAvatar: null } : {}) });
+    if (showing) updateProfile(activeProfile.id, { avatar: null });
+  };
 
   return (
     <>
@@ -92,7 +105,7 @@ export function AnilistPanel() {
             label={t("Use my AniList avatar as my Harbor avatar")}
             sub={t("Show your AniList profile picture as your Harbor avatar.")}
             value={settings.useAnilistAvatar}
-            onChange={(v) => update({ useAnilistAvatar: v })}
+            onChange={toggleAvatar}
           />
           <ToggleRow
             label={t("Show AniList comments")}

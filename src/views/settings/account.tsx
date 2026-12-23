@@ -3,6 +3,7 @@ import stremioWordmark from "@/assets/stremio-wordmark.png";
 import { AuthModal } from "@/components/auth-modal";
 import { useAuth } from "@/lib/auth";
 import { useProfiles } from "@/lib/profiles";
+import { avatarFrom } from "@/lib/avatar-source";
 import { useSettings } from "@/lib/settings";
 import { useTogether } from "@/lib/together/provider";
 import { useT } from "@/lib/i18n";
@@ -25,7 +26,8 @@ export function AccountStub() {
   const { displayName, setDisplayName } = useTogether();
   const { activeProfile, updateProfile } = useProfiles();
   const pushIdentity = (patch: { harborColor?: string; harborAvatar?: string | null }) => {
-    update(patch);
+    // A picture chosen here would be replaced right away by the one of an account.
+    update(patch.harborAvatar === undefined ? patch : { ...patch, ...avatarFrom(null) });
     if (!activeProfile) return;
     const profilePatch: { color?: string; avatar?: string | null } = {};
     if (patch.harborColor !== undefined) profilePatch.color = patch.harborColor;

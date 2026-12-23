@@ -14,7 +14,6 @@ import {
   loadEffective,
   persistEffective,
   seedSharedFromLegacy,
-  sourceKeyFor,
 } from "./settings/profile-store";
 import type { Settings, StreamingService } from "./settings/types";
 
@@ -35,6 +34,9 @@ type SettingsValue = {
 };
 
 type SettingsSource = { profileId: string; linked: boolean };
+
+const ownerOf = (s: SettingsSource) => (s.linked ? undefined : s.profileId);
+const sameSource = (a: SettingsSource, b: SettingsSource) => ownerOf(a) === ownerOf(b);
 
 function readActiveSource(): SettingsSource {
   try {
@@ -103,16 +105,15 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   setTmdbLanguage(settings.tmdbLanguage);
   setArabicMetaKey(settings.tmdbKey);
 
-  useEffect(() => {
-    let cancelled = false;
-    void loadBgImage().then((img) => {
-      if (cancelled || !img) return;
+  /** The picture is kept apart from the other settings, one per profile that has its own. */
+  const showSavedImage = useCallback(() => {
+    const source = sourceRef.current;
+    void loadBgImage(ownerOf(source)).then((img) => {
+      if (!img || !sameSource(source, sourceRef.current)) return;
       setSettings((s) => (s.theme.backgroundImage ? s : { ...s, theme: { ...s.theme, backgroundImage: img } }));
     });
-    return () => {
-      cancelled = true;
-    };
   }, []);
+  useEffect(showSavedImage, [showSavedImage]);
 
   useEffect(() => {
     if (localStorage.getItem(STORAGE_KEY)) return;
@@ -135,7 +136,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     const img = settings.theme.backgroundImage;
     if (img === lastSavedImageRef.current) return;
     lastSavedImageRef.current = img;
-    void saveBgImage(img);
+    void saveBgImage(img, ownerOf(sourceRef.current));
   }, [settings.theme.backgroundImage]);
 
   const fileTimerRef = useRef(0);
@@ -265,6 +266,16 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, [settings.cwSnapshotRetentionDays]);
 
   useEffect(() => {
+    if (!("__TAURI_INTERNALS__" in window)) return;
+    const t = window.setTimeout(() => {
+      void import("@/lib/torrent/local-engine").then(({ applyStreamCacheOptions }) =>
+        applyStreamCacheOptions(settings.streamCacheDir, settings.streamCacheRetentionHours, settings.streamCacheMaxGb),
+      );
+    }, 500);
+    return () => window.clearTimeout(t);
+  }, [settings.streamCacheDir, settings.streamCacheRetentionHours, settings.streamCacheMaxGb]);
+
+  useEffect(() => {
     window.__harborStremioDeeplink = settings.stremioDeeplinkInstall;
     if (!("__TAURI_INTERNALS__" in window)) return;
     void import("@tauri-apps/api/core").then(({ invoke }) => {
@@ -365,7 +376,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   const switchProfile = useCallback((profileId: string, linked: boolean) => {
     const cur = sourceRef.current;
-    if (sourceKeyFor(cur.profileId, cur.linked) === sourceKeyFor(profileId, linked)) {
+    if (sameSource(cur, { profileId, linked })) {
       sourceRef.current = { profileId, linked };
       return;
     }
@@ -378,14 +389,20 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     sourceRef.current = { profileId, linked };
     persistEffective(next, profileId, linked);
     settingsRef.current = next;
+    // Another picture, not a removed one.
+    lastSavedImageRef.current = null;
     setSettings(next);
-  }, []);
+    showSavedImage();
+  }, [showSavedImage]);
 
   const setSettingsLinked = useCallback(
     (linked: boolean) => {
       const cur = sourceRef.current;
       if (cur.linked === linked) return;
-      if (!linked) forkToProfile(cur.profileId);
+      if (!linked) {
+        forkToProfile(cur.profileId);
+        void saveBgImage(settingsRef.current.theme.backgroundImage, cur.profileId);
+      }
       switchProfile(cur.profileId, linked);
     },
     [switchProfile],

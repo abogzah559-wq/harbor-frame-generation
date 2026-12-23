@@ -34,6 +34,7 @@ import { fetchAnilistAvatar } from "@/lib/anilist/profile";
 import { useAnilist } from "@/lib/anilist/provider";
 import { fetchSimklAvatar } from "@/lib/simkl/profile";
 import { useSimkl } from "@/lib/simkl/provider";
+import { avatarFrom } from "@/lib/avatar-source";
 import { useSettings } from "@/lib/settings";
 import { AvatarRing } from "@/views/settings/account/avatar-ring";
 import { resizeAvatar } from "@/views/settings/account/avatar-utils";
@@ -213,11 +214,8 @@ export function EditorView({
       selectProfile(p.id);
     }
     if (avatarSource && (isOwnProfile || mode.kind === "create")) {
-      update({
-        useAnilistAvatar: avatarSource === "anilist",
-        useTraktAvatar: avatarSource === "trakt",
-        useSimklAvatar: avatarSource === "simkl",
-      });
+      const own = avatarSource === "upload" || avatarSource === "builtin" || avatarSource === "removed";
+      update(avatarFrom(own ? null : avatarSource));
     }
     onDone();
   };

@@ -4,6 +4,7 @@ import { MalConnectModal } from "@/components/mal/mal-connect-modal";
 import { fetchMalAvatar } from "@/lib/mal/profile";
 import { useMal } from "@/lib/mal/provider";
 import { useProfiles } from "@/lib/profiles";
+import { avatarFrom } from "@/lib/avatar-source";
 import { useSettings } from "@/lib/settings";
 import { openUrl } from "@/lib/window";
 import { useT } from "@/lib/i18n";
@@ -46,7 +47,7 @@ export function MalPanel() {
   const toggleMalAvatar = (on: boolean) => {
     if (on) {
       if (malAvatar) pushAvatar(malAvatar);
-      update({ useMalAvatar: true });
+      update(avatarFrom("mal"));
     } else {
       update({ useMalAvatar: false });
       if (settings.harborAvatar === malAvatar) pushAvatar(null);

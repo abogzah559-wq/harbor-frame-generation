@@ -2,6 +2,7 @@ import { Check, ExternalLink, Link2, LogOut, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { TraktDeviceModal } from "@/components/trakt/trakt-device-modal";
 import { useProfiles } from "@/lib/profiles";
+import { avatarFrom } from "@/lib/avatar-source";
 import { useSettings } from "@/lib/settings";
 import { fetchTraktAvatar } from "@/lib/trakt/profile";
 import { useTrakt } from "@/lib/trakt/provider";
@@ -47,7 +48,7 @@ export function TraktPanel() {
   const toggleTraktAvatar = (on: boolean) => {
     if (on) {
       if (traktAvatar) pushAvatar(traktAvatar);
-      update({ useTraktAvatar: true });
+      update(avatarFrom("trakt"));
     } else {
       update({ useTraktAvatar: false });
       if (settings.harborAvatar === traktAvatar) pushAvatar(null);

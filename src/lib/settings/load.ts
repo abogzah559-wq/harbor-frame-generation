@@ -8,7 +8,9 @@ import {
 import { languageName } from "@/lib/subtitles/language";
 import { sanitizeSeekStep } from "@/lib/seek-step";
 import { migrateModelId } from "@/lib/ai-models";
+import { oneAvatar } from "@/lib/avatar-source";
 import { DEFAULT, STORAGE_KEY } from "./defaults";
+import { sanitizeSettings } from "./sanitize";
 import type { Settings } from "./types";
 
 const HEX_RE = /^#[0-9a-f]{6}$/i;
@@ -49,7 +51,7 @@ function sanitizeCustomColors(c: unknown): CustomColors | null {
 }
 
 export function sanitizeTheme(t: Partial<ThemeSettings> | undefined): ThemeSettings {
-  if (!t) return DEFAULT_THEME;
+  if (!t || typeof t !== "object") return DEFAULT_THEME;
   const isBuiltIn = typeof t.preset === "string" && t.preset !== "custom" && isKnownPreset(t.preset);
   const isUserPreset = typeof t.preset === "string" && t.preset.startsWith("user:");
   const isPreset = isBuiltIn || isUserPreset;
@@ -85,189 +87,102 @@ export function storedSettings(): Readonly<Settings> {
   return read.settings;
 }
 
+/** Defaults that changed once for everybody. Each one is applied to settings
+ *  saved before it and then marked as done, so a later choice stays. */
+type Flags = {
+  _subStyleV2?: boolean;
+  _heroFullV1?: boolean;
+  _nuvioLayoutV1?: boolean;
+  _mpvEmbedV3?: boolean;
+  _mpvEmbedV4?: boolean;
+  _anime4kIndicatorOffV1?: boolean;
+  _pickerLayoutStremio?: boolean;
+  _pickerLayoutStremioV2?: boolean;
+  _stremioDeeplinkOnByDefault?: boolean;
+  _anilistSyncOnV1?: boolean;
+  _rememberLastStreamOnV1?: boolean;
+  _streamSortAddonV1?: boolean;
+};
+
+/** Nothing to change on a new install: without these, the second start would
+ *  undo what was chosen during the first. */
+const DONE: Required<Flags> = {
+  _subStyleV2: true,
+  _heroFullV1: true,
+  _nuvioLayoutV1: true,
+  _mpvEmbedV3: true,
+  _mpvEmbedV4: true,
+  _anime4kIndicatorOffV1: true,
+  _pickerLayoutStremio: true,
+  _pickerLayoutStremioV2: true,
+  _stremioDeeplinkOnByDefault: true,
+  _anilistSyncOnV1: true,
+  _rememberLastStreamOnV1: true,
+  _streamSortAddonV1: true,
+};
+
+function freshSettings(): Settings {
+  return {
+    ...DEFAULT,
+    ...DONE,
+    seekBackStepSec: sanitizeSeekStep(legacySeekStep("back"), DEFAULT.seekBackStepSec),
+    seekForwardStepSec: sanitizeSeekStep(legacySeekStep("forward"), DEFAULT.seekForwardStepSec),
+  };
+}
+
+function parseStored(raw: string): (Partial<Settings> & Flags) | null {
+  try {
+    const v: unknown = JSON.parse(raw);
+    return v && typeof v === "object" && !Array.isArray(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function migrate(parsed: Partial<Settings> & Flags): void {
+  if (!parsed._pickerLayoutStremioV2 && parsed.pickerLayout === "condensed") parsed.pickerLayout = "stremio";
+  if (!parsed._stremioDeeplinkOnByDefault) parsed.stremioDeeplinkInstall = true;
+  if (!parsed._anilistSyncOnV1) parsed.anilistAutoSync = true;
+  if (!parsed._rememberLastStreamOnV1) parsed.rememberLastStream = true;
+  if (!parsed._streamSortAddonV1 && parsed.streamSort === "harbor") parsed.streamSort = "addon";
+  if (!parsed._mpvEmbedV3 || !parsed._mpvEmbedV4) parsed.playerMpvEmbed = true;
+  if (!parsed._anime4kIndicatorOffV1) parsed.playerAnime4kIndicator = false;
+  // new home layout (built-in collections between rows, Arabic rows last):
+  // a saved manual order would pin the old arrangement, so start fresh
+  if (!parsed._nuvioLayoutV1 && parsed.homeRows) parsed.homeRows = { ...parsed.homeRows, order: [] };
+  // the home banner now runs edge to edge by default
+  if (!parsed._heroFullV1) parsed.heroFull = true;
+  if (!parsed._subStyleV2) {
+    if (parsed.subFontSize === 55) parsed.subFontSize = DEFAULT.subFontSize;
+    if (parsed.subBorderSize === 3) parsed.subBorderSize = DEFAULT.subBorderSize;
+    if (parsed.subMarginY === 22) parsed.subMarginY = DEFAULT.subMarginY;
+  }
+  Object.assign(parsed, DONE);
+}
+
 export function loadStoredSettings(rawKey: string = STORAGE_KEY): Settings {
   const raw = localStorage.getItem(rawKey);
-  if (!raw) {
-    return {
-      ...DEFAULT,
-      seekBackStepSec: sanitizeSeekStep(legacySeekStep("back"), DEFAULT.seekBackStepSec),
-      seekForwardStepSec: sanitizeSeekStep(legacySeekStep("forward"), DEFAULT.seekForwardStepSec),
-    };
-  }
-  try {
-    const parsed = JSON.parse(raw) as Partial<Settings> & {
-      _subStyleV2?: boolean;
-      _heroFullV1?: boolean;
-      _nuvioLayoutV1?: boolean;
-      _subAssForceV1?: boolean;
-      _subAssRespectV2?: boolean;
-      _mpvEmbedV2?: boolean;
-      _mpvEmbedV3?: boolean;
-      _mpvEmbedV4?: boolean;
-      _anime4kIndicatorOffV1?: boolean;
-      _pickerLayoutStremio?: boolean;
-      _pickerLayoutStremioV2?: boolean;
-      _stremioDeeplinkOnByDefault?: boolean;
-      _anilistSyncOnV1?: boolean;
-      _rememberLastStreamOnV1?: boolean;
-      _streamSortAddonV1?: boolean;
-      scrapers?: unknown;
-      scrapersAcknowledged?: boolean;
-      _scrapersV2?: boolean;
-    };
-    if (!parsed._pickerLayoutStremioV2) {
-      if (parsed.pickerLayout === "condensed") parsed.pickerLayout = "stremio";
-      parsed._pickerLayoutStremio = true;
-      parsed._pickerLayoutStremioV2 = true;
-    }
-    if (!parsed._stremioDeeplinkOnByDefault) {
-      parsed.stremioDeeplinkInstall = true;
-      parsed._stremioDeeplinkOnByDefault = true;
-    }
-    if (!parsed._anilistSyncOnV1) {
-      parsed.anilistAutoSync = true;
-      parsed._anilistSyncOnV1 = true;
-    }
-    if (!parsed._rememberLastStreamOnV1) {
-      parsed.rememberLastStream = true;
-      parsed._rememberLastStreamOnV1 = true;
-    }
-    if (!parsed._streamSortAddonV1) {
-      if (parsed.streamSort === "harbor") parsed.streamSort = "addon";
-      parsed._streamSortAddonV1 = true;
-    }
-    if (parsed.aiSearchModel) parsed.aiSearchModel = migrateModelId(parsed.aiSearchModel);
-    if (!parsed._mpvEmbedV3) {
-      parsed.playerMpvEmbed = true;
-      parsed._mpvEmbedV3 = true;
-    }
-    if (!parsed._mpvEmbedV4) {
-      parsed.playerMpvEmbed = true;
-      parsed._mpvEmbedV4 = true;
-    }
-    if (!parsed._anime4kIndicatorOffV1) {
-      parsed.playerAnime4kIndicator = false;
-      parsed._anime4kIndicatorOffV1 = true;
-    }
-    if (!parsed._nuvioLayoutV1) {
-      // new home layout (built-in collections between rows, Arabic rows last):
-      // a saved manual order would pin the old arrangement, so start fresh
-      if (parsed.homeRows) parsed.homeRows = { ...parsed.homeRows, order: [] };
-      parsed._nuvioLayoutV1 = true;
-    }
-    if (!parsed._heroFullV1) {
-      // the home banner now runs edge to edge by default
-      parsed.heroFull = true;
-      parsed._heroFullV1 = true;
-    }
-    if (!parsed._subStyleV2) {
-      if (parsed.subFontSize === 55) parsed.subFontSize = DEFAULT.subFontSize;
-      if (parsed.subBorderSize === 3) parsed.subBorderSize = DEFAULT.subBorderSize;
-      if (parsed.subMarginY === 22) parsed.subMarginY = DEFAULT.subMarginY;
-      parsed._subStyleV2 = true;
-    }
-    delete parsed.scrapers;
-    delete parsed.scrapersAcknowledged;
-    delete parsed._scrapersV2;
-    return {
-      ...DEFAULT,
-      ...parsed,
-      streaming: { ...DEFAULT.streaming, ...(parsed.streaming ?? {}) },
-      subProvidersEnabled: {
-        ...DEFAULT.subProvidersEnabled,
-        ...(parsed.subProvidersEnabled ?? {}),
-        wyzie: false,
-        opensubtitles: true,
-      },
-      hideContent: {
-        ...DEFAULT.hideContent,
-        ...(parsed.hideContent ?? {}),
-      },
-      homeRows: {
-        ...DEFAULT.homeRows,
-        ...(parsed.homeRows ?? {}),
-      },
-      navCustomization: {
-        ...DEFAULT.navCustomization,
-        ...(parsed.navCustomization ?? {}),
-      },
-      letterboxd: {
-        ...DEFAULT.letterboxd,
-        ...(parsed.letterboxd ?? {}),
-      },
-      preferredSubLangs: (parsed.preferredSubLangs ?? DEFAULT.preferredSubLangs).map(languageName),
-      preferredAudioLangs: (parsed.preferredAudioLangs ?? DEFAULT.preferredAudioLangs).map(
-        languageName,
-      ),
-      castAlwaysTranscode: parsed.castAlwaysTranscode ?? DEFAULT.castAlwaysTranscode,
-      showMalBadge: parsed.showMalBadge ?? DEFAULT.showMalBadge,
-      badgePlacement:
-        parsed.badgePlacement === "top" || parsed.badgePlacement === "bottom"
-          ? parsed.badgePlacement
-          : DEFAULT.badgePlacement,
-      harborColor:
-        typeof parsed.harborColor === "string" && HEX_RE.test(parsed.harborColor)
-          ? parsed.harborColor
-          : DEFAULT.harborColor,
-      traktClientId: parsed.traktClientId ?? DEFAULT.traktClientId,
-      traktClientSecret: parsed.traktClientSecret ?? DEFAULT.traktClientSecret,
-      traktAccessToken: parsed.traktAccessToken ?? DEFAULT.traktAccessToken,
-      traktRefreshToken: parsed.traktRefreshToken ?? DEFAULT.traktRefreshToken,
-      traktExpiresAt: parsed.traktExpiresAt ?? DEFAULT.traktExpiresAt,
-      traktUsername: parsed.traktUsername ?? DEFAULT.traktUsername,
-      seekBackStepSec: sanitizeSeekStep(
-        parsed.seekBackStepSec ?? legacySeekStep("back"),
-        DEFAULT.seekBackStepSec,
-      ),
-      seekForwardStepSec: sanitizeSeekStep(
-        parsed.seekForwardStepSec ?? legacySeekStep("forward"),
-        DEFAULT.seekForwardStepSec,
-      ),
-      theme: sanitizeTheme(parsed.theme),
-      webhooks: {
-        ...DEFAULT.webhooks,
-        ...(parsed.webhooks ?? {}),
-        sources: {
-          ...DEFAULT.webhooks.sources,
-          ...(parsed.webhooks?.sources ?? {}),
-        },
-      },
-      customCalendar: {
-        ...DEFAULT.customCalendar,
-        ...(parsed.customCalendar ?? {}),
-        trackedPeople: Array.isArray(parsed.customCalendar?.trackedPeople)
-          ? parsed.customCalendar.trackedPeople
-          : [],
-        genres: Array.isArray(parsed.customCalendar?.genres) ? parsed.customCalendar.genres : [],
-        watchProviders: Array.isArray(parsed.customCalendar?.watchProviders)
-          ? parsed.customCalendar.watchProviders
-          : [],
-        originCountries: Array.isArray(parsed.customCalendar?.originCountries)
-          ? parsed.customCalendar.originCountries
-          : [],
-        mediaTypes: {
-          movie: parsed.customCalendar?.mediaTypes?.movie !== false,
-          tv: parsed.customCalendar?.mediaTypes?.tv !== false,
-          anime: parsed.customCalendar?.mediaTypes?.anime !== false,
-        },
-      },
-      webhookRules: Array.isArray(parsed.webhookRules) ? parsed.webhookRules : [],
-      customStreamFilters: Array.isArray(parsed.customStreamFilters) ? parsed.customStreamFilters : DEFAULT.customStreamFilters,
-      animeFavoriteGenres: Array.isArray(parsed.animeFavoriteGenres)
-        ? parsed.animeFavoriteGenres.filter((g): g is number => typeof g === "number")
-        : DEFAULT.animeFavoriteGenres,
-      animePicksDismissedAt:
-        typeof parsed.animePicksDismissedAt === "number"
-          ? parsed.animePicksDismissedAt
-          : DEFAULT.animePicksDismissedAt,
-      animeAnilistRowsHidden: Array.isArray(parsed.animeAnilistRowsHidden)
-        ? parsed.animeAnilistRowsHidden.filter((k): k is string => typeof k === "string")
-        : DEFAULT.animeAnilistRowsHidden,
-      tmdbImageLangs: Array.isArray(parsed.tmdbImageLangs)
-        ? parsed.tmdbImageLangs.filter((l): l is string => typeof l === "string")
-        : DEFAULT.tmdbImageLangs,
-    };
-  } catch {
-    return DEFAULT;
-  }
+  const parsed = raw ? parseStored(raw) : null;
+  if (!parsed) return freshSettings();
+  migrate(parsed);
+  const kept: Record<string, unknown> = { ...parsed };
+  for (const gone of ["scrapers", "scrapersAcknowledged", "_scrapersV2"]) delete kept[gone];
+  const s = sanitizeSettings(parsed);
+  return {
+    // Marks of finished migrations, and settings of a newer version.
+    ...kept,
+    ...s,
+    ...oneAvatar(s),
+    aiSearchModel: s.aiSearchModel && migrateModelId(s.aiSearchModel),
+    subProvidersEnabled: { ...s.subProvidersEnabled, wyzie: false, opensubtitles: true },
+    preferredSubLangs: s.preferredSubLangs.map(languageName),
+    preferredAudioLangs: s.preferredAudioLangs.map(languageName),
+    harborColor: HEX_RE.test(s.harborColor) ? s.harborColor : DEFAULT.harborColor,
+    seekBackStepSec: sanitizeSeekStep(parsed.seekBackStepSec ?? legacySeekStep("back"), DEFAULT.seekBackStepSec),
+    seekForwardStepSec: sanitizeSeekStep(
+      parsed.seekForwardStepSec ?? legacySeekStep("forward"),
+      DEFAULT.seekForwardStepSec,
+    ),
+    theme: sanitizeTheme(parsed.theme),
+  };
 }
