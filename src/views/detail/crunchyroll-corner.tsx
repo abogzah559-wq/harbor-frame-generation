@@ -5,6 +5,7 @@ import {
   type AwardSourceId,
 } from "@/lib/anime-awards";
 import { useT } from "@/lib/i18n";
+import { animeAwardTitle, awardCategory } from "@/lib/i18n/awards";
 
 const MAX_LINES = 3;
 
@@ -27,11 +28,11 @@ export function CrunchyrollAwardsCorner({
 
   const lines: string[] = [];
   for (const w of top.wins.slice(0, MAX_LINES)) {
-    lines.push(formatLine(t, w.year, w.categoryName, w.categoryKey === "anime_of_the_year"));
+    lines.push(`${w.year} · ${awardCategory(w.categoryName)}`);
   }
   const overflow = top.wins.length - lines.length;
 
-  const tooltip = wins.map((w) => `${awardSourceMeta(w.source).shortName} ${w.year} ${w.categoryName}`).join("\n");
+  const tooltip = wins.map((w) => `${animeAwardTitle(w.source)} ${w.year} · ${awardCategory(w.categoryName)}`).join("\n");
 
   return (
     <button
@@ -51,7 +52,7 @@ export function CrunchyrollAwardsCorner({
       <div className="flex items-center gap-3.5 rounded-2xl px-3 py-2 transition-colors duration-200 group-hover:bg-canvas/45">
         <img
           src={topSource.icon}
-          alt={topSource.name}
+          alt={animeAwardTitle(top.source)}
           className={`h-10 shrink-0 ${needsInvert(top.source) ? "invert hue-rotate-180" : ""} ${
             top.source === "animation_kobe" ? "w-10 brightness-0 invert" : "w-auto max-w-[120px]"
           }`}
@@ -59,7 +60,7 @@ export function CrunchyrollAwardsCorner({
         />
         <div className="flex flex-col gap-1">
           <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-ink/55">
-            {topSource.name} · {t("Winner")}
+            {animeAwardTitle(top.source)} · {t("Winner")}
           </span>
           <div className="flex flex-col gap-0.5 text-[13px] font-medium leading-snug text-ink/75">
             {lines.map((l, i) => (
@@ -80,7 +81,7 @@ export function CrunchyrollAwardsCorner({
               <span
                 key={g.source}
                 className="font-semibold text-ink/70"
-                title={`${meta.name}: ${g.wins.length === 1 ? t("{n} award", { n: g.wins.length }) : t("{n} awards", { n: g.wins.length })}`}
+                title={`${animeAwardTitle(g.source)}: ${t("{n} awards", { n: g.wins.length })}`}
               >
                 {meta.shortName}
                 {g.wins.length > 1 ? ` ×${g.wins.length}` : ""}
@@ -95,14 +96,4 @@ export function CrunchyrollAwardsCorner({
 
 function needsInvert(source: AwardSourceId): boolean {
   return source === "taaf" || source === "crunchyroll";
-}
-
-function formatLine(
-  t: (key: string, vars?: Record<string, string | number>) => string,
-  year: number,
-  categoryName: string,
-  isAOTY: boolean,
-): string {
-  const cat = isAOTY ? t("Anime of the Year") : categoryName.replace(/^Best\s+/i, "Best ");
-  return `${year} ${cat}`;
 }

@@ -5,6 +5,7 @@ import { useContextMenu } from "@/lib/context-menu";
 import { creditToMeta, type PersonCredit } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
+import { roleText } from "@/lib/i18n/roles";
 
 export function FilmRow({
   title,
@@ -28,7 +29,7 @@ function FilmCard({ credit, showRole }: { credit: PersonCredit; showRole: boolea
   const { openMeta } = useView();
   const { open: openContextMenu } = useContextMenu();
   const { settings } = useSettings();
-  const role = credit.character?.trim() || credit.job?.trim() || "";
+  const role = roleText(credit);
   const meta = useMemo(() => creditToMeta(credit), [credit]);
   const poster = usePosterChain(
     settings.rpdbKey,

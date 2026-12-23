@@ -8,7 +8,7 @@ import {
   type LetterboxdReview,
 } from "@/lib/stremboxd/client";
 import { openUrl } from "@/lib/window";
-import { useT } from "@/lib/i18n";
+import { useT, formatDate } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 
 class ReviewsBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -271,7 +271,7 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
                   )}
                   {review.date && (
                     <span className="ms-auto text-[11px] text-ink-subtle">
-                      {new Date(review.date).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}
+                      {formatDate(review.date, { year: "numeric", month: "short", day: "numeric" })}
                     </span>
                   )}
                 </div>

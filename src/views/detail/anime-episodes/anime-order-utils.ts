@@ -1,6 +1,7 @@
 import type { KitsuEpisode } from "@/lib/providers/kitsu";
 import { seasonDateRange, type TvdbOrder } from "@/lib/providers/tvdb-order";
 import type { PickerItem } from "../series-episodes/season-arc-picker";
+import { t } from "@/lib/i18n";
 
 export type AnimeOrderBuild = { items: PickerItem[]; subsetByKey: Map<string, KitsuEpisode[]> };
 
@@ -41,7 +42,7 @@ export function buildAnimeOrder(
         id: -e.id,
         number: e.episodeNumber,
         seasonNumber: e.seasonNumber,
-        title: e.name || `Episode ${e.episodeNumber}`,
+        title: e.name || t("Episode {n}", { n: e.episodeNumber }),
         synopsis: e.overview ?? "",
         thumbnail: img ?? null,
         airdate: e.airDate ?? null,

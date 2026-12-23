@@ -3,6 +3,7 @@ import { RankBadge } from "@/components/rank-badge";
 import type { CastEntry } from "@/lib/providers/tmdb";
 import { useRankings } from "@/lib/rankings";
 import { useView } from "@/lib/view";
+import { characterText } from "@/lib/i18n/roles";
 
 export function CastCard({ cast }: { cast: CastEntry }) {
   const { openPerson } = useView();
@@ -38,7 +39,7 @@ export function CastCard({ cast }: { cast: CastEntry }) {
       <div className="flex flex-col gap-0.5">
         <p className="line-clamp-1 text-[13px] font-medium text-ink">{cast.name}</p>
         {cast.character && (
-          <p className="line-clamp-2 text-[12px] leading-tight text-ink-subtle">{cast.character}</p>
+          <p className="line-clamp-2 text-[12px] leading-tight text-ink-subtle">{characterText(cast.character)}</p>
         )}
       </div>
     </Wrap>

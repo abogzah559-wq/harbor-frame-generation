@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useId } from "react";
 import { Heart, MessageCircle, ChevronDown, Settings, Loader2, Send, AlertCircle, Trash2 } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { useT, timeAgo } from "@/lib/i18n";
 import {
   fetchComments,
   fetchReplies,
@@ -18,19 +18,7 @@ import { getSession, subscribeSession } from "@/lib/trakt/session";
 import { useView } from "@/lib/view";
 import { useSettings } from "@/lib/settings";
 import { openUrl } from "@/lib/window";
-
-function timeAgo(dateStr: string): string {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 30) return `${days}d ago`;
-  const months = Math.floor(days / 30);
-  return `${months}mo ago`;
-}
+import { errorText } from "@/lib/i18n/errors";
 
 function UserAvatar({ username, size = "sm" }: { username?: string | null; size?: "sm" | "md" }) {
   const [error, setError] = useState(false);
@@ -196,7 +184,7 @@ function CommentCard({
           <span className="text-[13px] font-semibold text-ink">
             {comment.user.name ?? comment.user.username}
           </span>
-          <span className="text-[11px] text-ink-muted">{timeAgo(comment.createdAt)}</span>
+          <span className="text-[11px] text-ink-muted">{timeAgo(Date.parse(comment.createdAt))}</span>
           {comment.userRating != null && (
             <span className="ms-auto">
               <StarRow value={comment.userRating} interactive={false} />
@@ -299,7 +287,7 @@ function CommentCard({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     <span className="text-[11px] font-semibold text-ink">{r.user.name ?? r.user.username}</span>
-                    <span className="text-[10px] text-ink-muted">{timeAgo(r.createdAt)}</span>
+                    <span className="text-[10px] text-ink-muted">{timeAgo(Date.parse(r.createdAt))}</span>
                   </div>
                   {r.spoiler ? (
                     <SpoilerLabel comment={r} />
@@ -692,7 +680,7 @@ export function TraktComments({ resolution }: { resolution: IdResolution | null 
           {postError && (
             <div className="mt-2 flex items-center gap-1.5 rounded-lg bg-red-500/10 px-3 py-2 text-[12px] text-red-400">
               <AlertCircle size={12} />
-              {postError}
+              {errorText(postError, "Failed to post comment")}
             </div>
           )}
         </div>

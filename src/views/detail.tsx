@@ -53,7 +53,7 @@ import { profileFromDetail, trackEvent } from "@/lib/discover";
 import { MOVIE_GENRES, TV_GENRES } from "@/lib/feed/tags";
 import { useScrollMemory, useView, type PlayEpisode } from "@/lib/view";
 import { prefetchSegments } from "@/lib/skip-intro";
-import { useT } from "@/lib/i18n";
+import { useT, runtimeText } from "@/lib/i18n";
 import { AddToListMenu } from "@/components/lists/add-to-list-menu";
 import type { ListItemInput } from "@/lib/custom-lists";
 import { AddToAnilistButton } from "./detail/add-to-anilist-button";
@@ -1094,7 +1094,7 @@ export function DetailView({
                       }
                     }}
                   >
-                    {runtime}
+                    {runtimeText(runtime)}
                   </Pill>
                 )}
                 {showSeasonPill && (
@@ -1445,7 +1445,7 @@ export function DetailView({
           if (detail && detail.cast.length > 0) {
             railSections.push({
               key: "cast",
-              label: t("Cast"),
+              label: t("Actors and crew"),
               minHeight: 240,
               node: (
                 <Row title={t("Cast · {n}", { n: detail.cast.length })} min={128}>

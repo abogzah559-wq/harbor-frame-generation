@@ -1,7 +1,7 @@
 import { MOVIE_GENRES, TV_GENRES } from "@/lib/feed/tags";
 import type { TmdbDetail } from "@/lib/providers/tmdb";
 import { useView } from "@/lib/view";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber } from "@/lib/i18n";
 
 const ANIME_ROW_BY_GENRE: Record<string, string> = {
   Action: "genre-action",
@@ -112,7 +112,7 @@ export function InfoBlock({ detail, isAnime = false }: { detail: TmdbDetail; isA
       ? {
           label: t("Rating"),
           kind: "text",
-          value: `${detail.rating} · ${t("{n} votes", { n: detail.voteCount.toLocaleString() })}`,
+          value: `${detail.rating} · ${t("{n} votes", { n: formatNumber(detail.voteCount) })}`,
         }
       : null,
   ];

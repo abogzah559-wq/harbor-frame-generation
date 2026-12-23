@@ -2,12 +2,11 @@ import { Check, Play } from "lucide-react";
 import { Poster } from "@/components/poster";
 import type { Meta } from "@/lib/cinemeta";
 import { formatAirDate } from "@/lib/dates";
-import { formatRelativeWatched } from "@/lib/episode-progress";
 import type { KitsuEpisode } from "@/lib/providers/kitsu";
 import { useSettings } from "@/lib/settings";
 import { SPOILER_TEXT_CLASS, SPOILER_THUMB_CLASS, type SpoilerMask } from "@/lib/spoilers";
 import { useView } from "@/lib/view";
-import { useT } from "@/lib/i18n";
+import { useT, timeAgo } from "@/lib/i18n";
 import { FillerBadge, UpcomingBadge } from "../badges";
 import { EpisodeRatingBadge } from "../episode-rating-badge";
 import { EpisodeDownloadButton } from "../episode-download-button";
@@ -38,7 +37,7 @@ export function AnimeEpisodeRow({
   const { openPicker } = useView();
   const { settings } = useSettings();
   const epMeta = metaForEp ? metaForEp(ep) : meta;
-  const watchedAgo = progress.startedAt > 0 ? formatRelativeWatched(progress.startedAt) : "";
+  const watchedAgo = progress.startedAt > 0 ? timeAgo(progress.startedAt) : "";
   const playEpisode = {
     season: ep.seasonNumber || 1,
     episode: ep.number,
@@ -103,7 +102,7 @@ export function AnimeEpisodeRow({
             <span>
               {[
                 `E${ep.number}`,
-                ep.absoluteNumber && ep.absoluteNumber !== ep.number ? `Abs E${ep.absoluteNumber}` : null,
+                ep.absoluteNumber && ep.absoluteNumber !== ep.number ? t("number {n} overall", { n: ep.absoluteNumber }) : null,
                 ep.length ? t("{n} min", { n: ep.length }) : null,
                 formatAirDate(ep.airdate) || null,
               ]

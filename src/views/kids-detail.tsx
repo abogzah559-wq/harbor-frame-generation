@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { PickCard } from "@/components/pick-card";
 import { Row } from "@/components/row";
 import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
-import { useT } from "@/lib/i18n";
+import { useT, runtimeText } from "@/lib/i18n";
 import { tmdbDetails, type TmdbDetail } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
@@ -87,7 +87,7 @@ export function KidsDetailView({
           )}
           <div className="flex flex-wrap items-center gap-2">
             {year && <Chip>{year}</Chip>}
-            {runtime && <Chip>{runtime}</Chip>}
+            {runtime && <Chip>{runtimeText(runtime)}</Chip>}
             {genres.slice(0, 2).map((g) => (
               <Chip key={g}>{t(g)}</Chip>
             ))}
