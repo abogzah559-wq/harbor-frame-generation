@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { openInOrder } from "./in-order";
 import { discardPicture, isPlaying, onDisk, openPicture, peekPicture, storeReady, type OpenOptions, type Picture } from "./index";
 
 export type Shown = { url: string; src: string; /** no need to fade it in */ instant: boolean };
@@ -100,11 +101,7 @@ export function usePicture(
       // address comes before it in the list and still has to be downloaded.
       if (urls.length > 1 && onDisk(urls[0]) === undefined) await Promise.race([storeReady, new Promise((r) => setTimeout(r, 600))]);
       const here = urls.findIndex((u) => peekPicture(u) || onDisk(u));
-      if (here > 0 && (await open(urls[here])) && steady) return;
-      for (let i = 0; i < urls.length && alive; i++) {
-        if (i === here && here > 0) return;
-        if (await open(urls[i])) return;
-      }
+      if (await openInOrder(urls.length, here, steady, async (i) => !alive || open(urls[i]))) return;
       if (!alive) return;
       if (round === 0) onFail.current?.();
       later();
