@@ -2,9 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { observe, usePageVisible } from "@/lib/visibility";
 import { isRtl, useT, useUiLanguage } from "@/lib/i18n";
 import { Hero } from "./hero";
-import type { Meta } from "@/lib/cinemeta";
-
-export type Slide = { meta: Meta; rank: { label: string; position: number } };
+import { keepShown, type Slide } from "@/views/home/hero-slides";
 
 const EASE_OUT = "cubic-bezier(0.32, 0.72, 0.24, 1)";
 const DRAG_BUDGE = 6;
@@ -14,8 +12,13 @@ const SLIDE_GAP_PX = 22;
 /** How long each slide stays; the active dot fills up over this time. */
 const SLIDE_MS = 13000;
 
-export function HeroCarousel({ slides, full = false, fullQuality = false }: { slides: Slide[]; full?: boolean; fullQuality?: boolean }) {
-  const [active, setActive] = useState(0);
+export function HeroCarousel({ slides: given, full = false, fullQuality = false }: { slides: Slide[]; full?: boolean; fullQuality?: boolean }) {
+  // A new list replaces the slides around the one on screen, which stays.
+  const [shown, setShown] = useState({ given, slides: given, active: 0 });
+  if (shown.given !== given) setShown({ given, ...keepShown(shown.slides, shown.active, given) });
+  const { slides, active } = shown;
+  const setActive = (next: number | ((a: number) => number)) =>
+    setShown((s) => ({ ...s, active: typeof next === "function" ? next(s.active) : next }));
   const [paused, setPaused] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [offset, setOffset] = useState(0);
@@ -156,7 +159,7 @@ export function HeroCarousel({ slides, full = false, fullQuality = false }: { sl
             const shouldMount = distance <= 1 || dragging;
             return (
               <div
-                key={`${s.meta.id}-${i}`}
+                key={s.meta.id}
                 dir={rtl ? "rtl" : "ltr"}
                 aria-hidden={!isActive}
                 className="w-full shrink-0"
@@ -171,8 +174,9 @@ export function HeroCarousel({ slides, full = false, fullQuality = false }: { sl
                   <Hero
                     meta={s.meta}
                     rank={s.rank}
+                    noLogo={s.noLogo}
                     active={isActive}
-                    loadBackdrop={distance === 0}
+                    loadBackdrop={distance <= 1}
                     full={full}
                     fullQuality={fullQuality}
                   />

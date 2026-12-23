@@ -1,24 +1,54 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { Check, Play, Plus, TrendingUp } from "lucide-react";
+import { HeroPicture } from "@/components/hero-picture";
 import { ImdbIcon } from "@/components/icons/imdb-icon";
 import { MetaAwardsCorner } from "@/components/meta-awards-corner";
 import { RtBadge } from "@/components/rt-badge";
 import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
+import { usePicture } from "@/lib/image-cache/use-picture";
 import { omdbPrefetch, useOmdbScores } from "@/lib/providers/omdb";
 import { useImdbRating } from "@/lib/imdb-rating";
 import { tmdbImdbId, tmdbLogo, tmdbMovieImages, tmdbTrailerList, useTmdbImdbId } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 import { useLocalizedOverview } from "@/lib/use-localized-overview";
-import { useArabicMeta } from "@/lib/arabic-meta";
+import { hasArabic, useArabicMeta } from "@/lib/arabic-meta";
+import { effectiveTmdbLanguage } from "@/lib/providers/tmdb/tmdb-client";
 import { fetchTrailer, prefetchTrailer, trailerSrc, type TrailerInfo } from "@/lib/trailer";
 import { useView } from "@/lib/view";
 import { usePageVisible } from "@/lib/visibility";
 import { toggleWatchlist, useInWatchlist } from "@/lib/watchlist";
 
+/** A name that is still waiting for its logo is written out after this long. */
+const LOGO_WAIT_MS = 700;
+/** A story in another language is held back this long for its Arabic version. */
+const STORY_WAIT_MS = 5000;
+
+/** False until `ms` after `on` became true. */
+function useElapsed(on: boolean, ms: number): boolean {
+  const [elapsed, setElapsed] = useState(false);
+  useEffect(() => {
+    setElapsed(false);
+    if (!on) return;
+    const timer = window.setTimeout(() => setElapsed(true), ms);
+    return () => window.clearTimeout(timer);
+  }, [on, ms]);
+  return elapsed;
+}
+
+/** The story to show, and whether a better one is still on its way. */
+function useStory(meta: Meta): { story: string | undefined; pending: boolean } {
+  const localized = useLocalizedOverview(meta);
+  const foreign = effectiveTmdbLanguage().toLowerCase().startsWith("ar") && !!localized && !hasArabic(localized);
+  const waited = useElapsed(foreign, STORY_WAIT_MS);
+  if (hasArabic(meta.description)) return { story: meta.description, pending: false };
+  return foreign && !waited ? { story: undefined, pending: true } : { story: localized, pending: false };
+}
+
 export const Hero = memo(function Hero({
   meta,
   rank,
+  noLogo = false,
   playTrailer = false,
   active = true,
   loadBackdrop = true,
@@ -27,6 +57,7 @@ export const Hero = memo(function Hero({
 }: {
   meta: Meta;
   rank?: { label: string; position: number };
+  noLogo?: boolean;
   playTrailer?: boolean;
   active?: boolean;
   loadBackdrop?: boolean;
@@ -36,20 +67,19 @@ export const Hero = memo(function Hero({
   const { settings } = useSettings();
   const { openMeta } = useView();
   const t = useT();
-  const description = useLocalizedOverview(meta);
+  const { story, pending: storyPending } = useStory(meta);
   const arTitle = useArabicMeta(meta).name;
   const resolvedImdb = useTmdbImdbId(meta.id);
   const inWatchlist = useInWatchlist(meta.id, [resolvedImdb]);
   const [bgUrl, setBgUrl] = useState<string | undefined>(meta.background);
   const [bgResolved, setBgResolved] = useState<boolean>(!!meta.background);
-  const bg = bgUrl ? upsizeTmdb(bgUrl, fullQuality) : bgResolved ? meta.poster : undefined;
+  const bg = bgUrl ?? (bgResolved ? meta.poster : undefined);
   const [trailerCandidates, setTrailerCandidates] = useState<string[]>([]);
   const [trailerInfo, setTrailerInfo] = useState<TrailerInfo | null>(null);
   const [videoReady, setVideoReady] = useState(false);
   const [overControls, setOverControls] = useState(false);
   const [logo, setLogo] = useState<string | undefined>(meta.logo);
-  const [logoLoaded, setLogoLoaded] = useState(false);
-  const [logoResolved, setLogoResolved] = useState<boolean>(!!meta.logo);
+  const [logoResolved, setLogoResolved] = useState<boolean>(!!meta.logo || noLogo);
   const videoRef = useRef<HTMLVideoElement>(null);
   const omdb = useOmdbScores(resolvedImdb ?? undefined);
   const imdbRating = useImdbRating(meta, resolvedImdb);
@@ -87,11 +117,10 @@ export const Hero = memo(function Hero({
 
   useEffect(() => {
     setLogo(meta.logo);
-    setLogoLoaded(false);
-    setLogoResolved(!!meta.logo);
+    setLogoResolved(!!meta.logo || noLogo);
     setBgUrl(meta.background);
     setBgResolved(!!meta.background);
-  }, [meta.id, meta.logo, meta.background]);
+  }, [meta.id, meta.logo, meta.background, noLogo]);
 
   useEffect(() => {
     if (logoResolved && bgResolved) return;
@@ -183,13 +212,13 @@ export const Hero = memo(function Hero({
       style={{ isolation: "isolate" }}
     >
       {bg && loadBackdrop && (
-        <img
-          src={bg}
-          alt=""
-          decoding="async"
-          fetchPriority={active ? "high" : "low"}
-          className={`absolute object-cover transition-opacity duration-500 ${full ? "inset-0 h-full w-full rounded-none object-[50%_22%]" : "inset-[2px] h-[calc(100%-4px)] w-[calc(100%-4px)] rounded-[26px]"}`}
-          style={{ opacity: wantsPlayback && videoReady ? 0 : 1 }}
+        <HeroPicture
+          owner={meta.id}
+          url={bg}
+          fallback={meta.poster}
+          fullQuality={fullQuality}
+          hidden={wantsPlayback && videoReady}
+          className={`absolute ${full ? "inset-0 rounded-none object-[50%_22%]" : "inset-[2px] rounded-[26px]"}`}
         />
       )}
       {trailerInfo && (
@@ -229,10 +258,14 @@ export const Hero = memo(function Hero({
               </span>
             </div>
           )}
-          <HeroTitlePlate name={arTitle} logo={logo} loaded={logoLoaded} resolved={logoResolved} onLoad={() => setLogoLoaded(true)} onError={() => { setLogo(undefined); setLogoResolved(true); }} />
-          {description && (
-            <p className="mt-6 line-clamp-3 max-w-xl text-[16px] leading-relaxed text-ink-muted">
-              {description}
+          <HeroTitlePlate key={meta.id} name={arTitle} logo={logo} resolved={logoResolved} active={active} />
+          {(story || storyPending) && (
+            <p
+              className="mt-6 line-clamp-3 max-w-xl text-[16px] leading-relaxed text-ink-muted"
+              // room for the three lines that are coming, so nothing moves when they do
+              style={storyPending ? { minHeight: "3lh" } : undefined}
+            >
+              {story}
             </p>
           )}
           <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-2 text-[14px]">
@@ -289,43 +322,48 @@ export const Hero = memo(function Hero({
   );
 });
 
+/** The title's logo, or its name when there is no logo or it is slow to come.
+ *  Once the name is written out it stays while the slide is on screen. */
 function HeroTitlePlate({
   name,
   logo,
-  loaded,
   resolved,
-  onLoad,
-  onError,
+  active,
 }: {
   name: string;
   logo?: string;
-  loaded: boolean;
   resolved: boolean;
-  onLoad: () => void;
-  onError: () => void;
+  active: boolean;
 }) {
+  const [failed, setFailed] = useState(false);
+  const { shown, onBroken } = usePicture([logo], { owner: logo ?? "", urgent: true, onFail: () => setFailed(true) });
+  const waited = useElapsed(active, LOGO_WAIT_MS);
+  const [written, setWritten] = useState(false);
+  const none = failed || (resolved && !logo);
+  const late = active && waited && !shown;
+  useEffect(() => {
+    if (!active) setWritten(false);
+    else if (late) setWritten(true);
+  }, [active, late]);
+  const asText = none || late || (active && written);
   return (
     <div className="relative flex min-h-[112px] items-end">
-      {logo ? (
-        <img
-          src={logo}
-          alt={name}
-          decoding="async"
-          onLoad={onLoad}
-          onError={onError}
-          className="max-h-[120px] w-auto max-w-[460px] object-contain object-left rtl:object-right drop-shadow-[0_6px_22px_rgba(0,0,0,0.45)]"
-          style={{
-            opacity: loaded ? 1 : 0,
-            transition: "opacity 360ms cubic-bezier(0.32, 0.72, 0.24, 1)",
-          }}
-        />
-      ) : resolved ? (
+      {asText ? (
         <h2
           className="font-display text-[68px] font-medium leading-[0.98] tracking-tight text-ink"
           style={{ animation: "harbor-fade-in 420ms cubic-bezier(0.32, 0.72, 0.24, 1) both" }}
         >
           {name}
         </h2>
+      ) : shown ? (
+        <img
+          src={shown.src}
+          alt={name}
+          decoding="async"
+          onError={onBroken}
+          className="max-h-[120px] w-auto max-w-[460px] object-contain object-left rtl:object-right drop-shadow-[0_6px_22px_rgba(0,0,0,0.45)]"
+          style={shown.instant ? undefined : { animation: "harbor-fade-in 360ms cubic-bezier(0.32, 0.72, 0.24, 1) both" }}
+        />
       ) : null}
     </div>
   );
@@ -338,10 +376,4 @@ function Stat({ label, value }: { label: string; value: string }) {
       <span className="text-ink">{value}</span>
     </span>
   );
-}
-
-function upsizeTmdb(url?: string, full = false): string | undefined {
-  if (!url) return url;
-  const size = full ? "original" : "w1280";
-  return url.replace("/t/p/w780/", `/t/p/${size}/`);
 }

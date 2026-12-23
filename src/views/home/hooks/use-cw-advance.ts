@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { fetchEpisodeList, nextUnwatchedAfter } from "@/lib/series-episodes";
 import type { Meta } from "@/lib/cinemeta";
 import type { PlayEpisode } from "@/lib/view";
@@ -88,7 +88,13 @@ function sameList(a: LibraryItem[], b: LibraryItem[]): boolean {
   return true;
 }
 
-export function useCwAdvance(
+export function useCwAdvance(...args: Parameters<typeof useCwAdvanceState>): LibraryItem[] {
+  return useCwAdvanceState(...args).items;
+}
+
+/** `settled`: the list is final for the given items (every next episode has been
+ *  looked up). */
+export function useCwAdvanceState(
   items: LibraryItem[],
   tmdbKey: string,
   enabled: boolean,
@@ -100,11 +106,18 @@ export function useCwAdvance(
   anilistWatched: Map<string, Set<string>> = EMPTY_ANILIST_WATCHED,
   simklStatus: Map<string, WatchlistStatus> = EMPTY_SIMKL_STATUS,
   animeVersion = 0,
-): LibraryItem[] {
+): { items: LibraryItem[]; settled: boolean } {
   const [advanced, setAdvanced] = useState<Map<string, LibraryItem>>(new Map());
   const [extra, setExtra] = useState<LibraryItem[]>([]);
   const [removed, setRemoved] = useState<Set<string>>(new Set());
   const listCacheRef = useRef<Map<string, PlayEpisode[]>>(new Map());
+  // One object per set of inputs, to know which of them the state above is for.
+  const inputs = useMemo(
+    () => ({}),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [items, tmdbKey, enabled, library, animeMode, watchedVersion, traktWatched, simklWatched, anilistWatched, simklStatus, animeVersion],
+  );
+  const [doneFor, setDoneFor] = useState<object | null>(null);
 
   useEffect(() => {
     if (!enabled) {
@@ -206,21 +219,24 @@ export function useCwAdvance(
         setAdvanced((prev) => (sameMap(prev, next) ? prev : next));
         setExtra((prev) => (sameList(prev, extraItems) ? prev : extraItems));
         setRemoved((prev) => (sameSet(prev, remove) ? prev : remove));
+        setDoneFor(inputs);
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [items, tmdbKey, enabled, library, animeMode, watchedVersion, traktWatched, simklWatched, anilistWatched, simklStatus, animeVersion]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inputs]);
 
-  if (!enabled) return items;
+  if (!enabled) return { items, settled: true };
+  const settled = doneFor === inputs;
   const base =
     advanced.size === 0 && removed.size === 0
       ? items
       : items.map((i) => advanced.get(i._id) ?? i).filter((i) => !removed.has(i._id));
-  if (extra.length === 0) return base;
+  if (extra.length === 0) return { items: base, settled };
   const keyOf = (i: LibraryItem) => `${i.type}|${(i.name ?? "").trim().toLowerCase()}`;
   const baseKeys = new Set(base.map(keyOf));
   const dedupExtra = extra.filter((i) => !baseKeys.has(keyOf(i)));
-  return dedupExtra.length === 0 ? base : base.concat(dedupExtra);
+  return { items: dedupExtra.length === 0 ? base : base.concat(dedupExtra), settled };
 }
