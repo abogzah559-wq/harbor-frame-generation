@@ -60,7 +60,7 @@ import { CWSection } from "./home/cw-section";
 import { useCwAdvanceState } from "./home/hooks/use-cw-advance";
 import { useHomeHero } from "./home/hooks/use-home-hero";
 import { useSavedRows } from "./home/hooks/use-saved-rows";
-import { withLostRows } from "./home/saved-rows";
+import { isOwnRow, withLostRows } from "./home/saved-rows";
 import { useSteadyCw } from "./home/hooks/use-steady-cw";
 import { useOwned } from "./home/hooks/use-owned";
 import { usePinnedRows } from "./home/hooks/use-pinned-rows";
@@ -219,10 +219,16 @@ export function Home({ active = true }: { active?: boolean }) {
 
       const addons = wanted(await addonRows);
       if (cancelled) return;
-      const finalRows = withLostRows(mergeRows(built.rows, addons, { dedup: dedupRows }), cached?.rows ?? [], lost);
+      const noOwn = !isClassic && built.rows.length === 0;
+      const finalRows = withLostRows(
+        mergeRows(built.rows, addons, { dedup: dedupRows }),
+        cached?.rows ?? [],
+        (row) => lost.has(row.key) || (isOwnRow(row) ? noOwn : lost.has("*")),
+        { dedup: dedupRows },
+      );
       if (finalRows.length > 0 || !cached) {
         setRows(finalRows);
-        writeHomeCache(cacheKey, finalRows, built.hero);
+        writeHomeCache(cacheKey, finalRows, built.hero.length > 0 ? built.hero : (cached?.hero ?? []));
       }
 
       if (authKey) {

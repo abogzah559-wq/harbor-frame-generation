@@ -27,16 +27,23 @@ const list = (n: number) => films(n).map((movie) => ({ type: "movie", listed_at:
 describe("withLostRows", () => {
   const saved = ["a", "b", "c", "d"].map((k) => row(k, "saved"));
   const show = (rows: HomeRow[]) => rows.map((r) => (r.name === "saved" ? r.key.toUpperCase() : r.key)).join("");
+  const lost = (...keys: string[]) => (r: HomeRow) => keys.includes(r.key);
   it("keeps the saved copy of a lost row in its place", () => {
-    expect(show(withLostRows([row("a"), row("c")], saved, new Set(["b", "d"])))).toBe("aBcD");
-    expect(show(withLostRows([], saved, new Set(["a", "b", "c", "d"])))).toBe("ABCD");
+    expect(show(withLostRows([row("a"), row("c")], saved, lost("b", "d")))).toBe("aBcD");
+    expect(show(withLostRows([], saved, lost("a", "b", "c", "d")))).toBe("ABCD");
   });
   it("lets go of a row that is empty now", () => {
-    expect(show(withLostRows([row("a")], saved, new Set(["d"])))).toBe("aD");
-    expect(show(withLostRows([], saved, new Set()))).toBe("");
+    expect(show(withLostRows([row("a")], saved, lost("d")))).toBe("aD");
+    expect(show(withLostRows([], saved, lost()))).toBe("");
+  });
+  it("shows no name twice", () => {
+    const old = [row("a", "أفلام"), row("b", "Popular Movies"), row("c", "Popular")];
+    const now = [row("b", "Popular Movies")];
+    expect(withLostRows(now, old, lost("a", "c"), { dedup: true }).map((r) => r.key)).toEqual(["a", "b"]);
+    expect(withLostRows(now, old, lost("a", "c")).map((r) => r.key)).toEqual(["a", "b", "c"]);
   });
   it("follows a new order", () => {
-    expect(show(withLostRows([row("c"), row("a")], saved, new Set(["b"])))).toBe("caB");
+    expect(show(withLostRows([row("c"), row("a")], saved, lost("b")))).toBe("caB");
   });
 });
 

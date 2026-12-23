@@ -31,7 +31,7 @@ export function useSavedRows(
       .current((row) => lost.add(row))
       .then((fresh) => {
         if (cancelled) return;
-        const rows = withLostRows(fresh, saved?.rows ?? [], lost);
+        const rows = withLostRows(fresh, saved?.rows ?? [], (r) => lost.has(r.key));
         setState({ scope, rows });
         if (rows.length > 0) writeHomeCache(key, rows, [], scope);
         else if (saved) localStorage.removeItem(key);

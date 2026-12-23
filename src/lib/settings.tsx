@@ -8,7 +8,7 @@ import { setMdblistBatchKey } from "@/lib/providers/mdblist-batch";
 import { setUiLanguage } from "@/lib/i18n";
 import { setArabicMetaKey } from "@/lib/arabic-meta";
 import { STORAGE_KEY } from "./settings/defaults";
-import { readSettingsFile, writeSettingsFile } from "./settings/file-store";
+import { hasSettingsFile, readSettingsFile, writeSettingsFile } from "./settings/file-store";
 import {
   forkToProfile,
   loadEffective,
@@ -115,21 +115,27 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(showSavedImage, [showSavedImage]);
 
+  /** The browser's copy is gone: nothing is saved until the file was read,
+   *  or the defaults would take its place. */
+  const [restoring, setRestoring] = useState(() => hasSettingsFile && !localStorage.getItem(STORAGE_KEY));
   useEffect(() => {
-    if (localStorage.getItem(STORAGE_KEY)) return;
+    if (!restoring) return;
     let cancelled = false;
     void readSettingsFile().then((raw) => {
-      if (cancelled || !raw || localStorage.getItem(STORAGE_KEY)) return;
-      try {
-        localStorage.setItem(STORAGE_KEY, raw);
-        seedSharedFromLegacy();
-        setSettings(arabicOnly(loadEffective(sourceRef.current.profileId, sourceRef.current.linked)));
-      } catch {}
+      if (cancelled) return;
+      if (raw) {
+        try {
+          localStorage.setItem(STORAGE_KEY, raw);
+          seedSharedFromLegacy();
+          setSettings(arabicOnly(loadEffective(sourceRef.current.profileId, sourceRef.current.linked)));
+        } catch {}
+      }
+      setRestoring(false);
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [restoring]);
 
   const lastSavedImageRef = useRef<string | null>(null);
   useEffect(() => {
@@ -141,6 +147,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   const fileTimerRef = useRef(0);
   useEffect(() => {
+    if (restoring) return;
     try {
       const json = persistEffective(settings, sourceRef.current.profileId, sourceRef.current.linked);
       window.clearTimeout(fileTimerRef.current);
@@ -153,7 +160,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         }
       }
     }
-  }, [settings]);
+  }, [settings, restoring]);
 
   const tmdbLangRef = useRef<string | null>(null);
   useEffect(() => {

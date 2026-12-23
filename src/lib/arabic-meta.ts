@@ -19,6 +19,7 @@ import type { Meta } from "@/lib/cinemeta";
 import { get as tmdbGet } from "@/lib/providers/tmdb/tmdb-client";
 import { externalToKitsu, kitsuToImdb } from "@/lib/providers/anime-mapping";
 import { safeFetch } from "@/lib/safe-fetch";
+import { whenIdle } from "@/lib/when-idle";
 
 /** n: Arabic name, d: Arabic story, s: story already tried (none to be had), at: when it was looked up. */
 type Entry = { n?: string; d?: string; s?: boolean; at: number };
@@ -37,7 +38,7 @@ export function hasArabic(text: string | undefined | null): boolean {
 
 let cache: Map<string, Entry> | null = null;
 let saveTimer = 0;
-const listeners = new Map<string, Set<() => void>>();
+const listeners = new Map<string, Set<(withStory: boolean) => void>>();
 const inflight = new Map<string, Promise<void>>();
 const queue: Array<() => Promise<void>> = [];
 let running = 0;
@@ -66,7 +67,7 @@ const old = (e: Entry | undefined): boolean => !e || Date.now() - e.at >= TTL_MS
 
 function scheduleSave(): void {
   if (saveTimer) return;
-  saveTimer = window.setTimeout(() => requestIdleCallback(save, { timeout: 2000 }), 1500);
+  saveTimer = window.setTimeout(() => whenIdle(save), 1500);
 }
 
 function save(): void {
@@ -84,9 +85,9 @@ function save(): void {
   }
 }
 
-function notify(key: string): void {
+function notify(key: string, withStory: boolean): void {
   const set = listeners.get(key);
-  if (set) for (const l of set) l();
+  if (set) for (const l of set) l(withStory);
 }
 
 function pump(): void {
@@ -128,7 +129,8 @@ export async function googleTranslate(text: string, target: "ar" | "en"): Promis
 
 type TmdbHit = { title?: string; name?: string; overview?: string };
 
-async function tmdbArabic(meta: Meta): Promise<{ n?: string; d?: string } | null> {
+/** null: not on TMDB. undefined: TMDB did not answer. */
+async function tmdbArabic(meta: Meta): Promise<{ n?: string; d?: string } | null | undefined> {
   if (!tmdbKey) return null;
   const lang = { language: "ar-SA" };
   const id = meta.id;
@@ -136,7 +138,7 @@ async function tmdbArabic(meta: Meta): Promise<{ n?: string; d?: string } | null
   if (tm) {
     const path = meta.type === "series" ? `tv/${tm[1]}` : `movie/${tm[1]}`;
     const r = await tmdbGet<TmdbHit>(tmdbKey, path, lang).catch(() => null);
-    return r ? { n: r.title ?? r.name, d: r.overview } : null;
+    return r ? { n: r.title ?? r.name, d: r.overview } : undefined;
   }
   let imdb: string | null = id.match(/^(tt\d+)/)?.[1] ?? null;
   if (!imdb) {
@@ -153,10 +155,11 @@ async function tmdbArabic(meta: Meta): Promise<{ n?: string; d?: string } | null
     `find/${imdb}`,
     { external_source: "imdb_id", ...lang },
   ).catch(() => null);
+  if (!found) return undefined;
   const hit =
     meta.type === "series"
-      ? found?.tv_results?.[0] ?? found?.movie_results?.[0]
-      : found?.movie_results?.[0] ?? found?.tv_results?.[0];
+      ? found.tv_results?.[0] ?? found.movie_results?.[0]
+      : found.movie_results?.[0] ?? found.tv_results?.[0];
   return hit ? { n: hit.title ?? hit.name, d: hit.overview } : null;
 }
 
@@ -206,12 +209,13 @@ function resolve(meta: Meta, wantStory: boolean): Promise<void> {
       try {
         const prev = load().get(key);
         const entry: Entry = { ...(prev ?? {}), at: Date.now() };
+        let unreachable = false;
         if (old(prev)) {
-          const fromTmdb = await tmdbArabic(meta).catch(() => null);
+          const fromTmdb = await tmdbArabic(meta).catch(() => undefined);
+          if (fromTmdb === undefined) unreachable = true;
           if (hasArabic(fromTmdb?.n)) entry.n = fromTmdb!.n!.trim();
           if (hasArabic(fromTmdb?.d)) entry.d = fromTmdb!.d!.trim();
         }
-        let unreachable = false;
         if (!entry.n && meta.name && !hasArabic(meta.name)) {
           const n = await translateNameBatched(meta.name);
           if (hasArabic(n)) entry.n = n!;
@@ -223,14 +227,14 @@ function resolve(meta: Meta, wantStory: boolean): Promise<void> {
           else if (d == null) unreachable = true;
           else entry.s = true;
         }
-        // Translation service busy or offline: try again in ten minutes instead
-        // of keeping English for a month.
+        // TMDB or the translation service busy or offline: try again in ten
+        // minutes, not in a month.
         if (unreachable) entry.at = Date.now() - TTL_MS + RETRY_MS;
         load().set(key, entry);
         scheduleSave();
-        notify(key);
       } finally {
         inflight.delete(key);
+        notify(key, wantStory);
         done();
       }
     });
@@ -272,10 +276,10 @@ export function useArabicMeta<T extends Meta | null | undefined>(meta: T, withSt
       const e = load().get(id);
       return withStory && !!meta.description && !hasArabic(meta.description) && !e?.d && !e?.s;
     };
-    const onChange = () => {
+    const onChange = (withStory: boolean) => {
       bump((n) => n + 1);
-      // A name-only lookup for the same title may have finished first.
-      if (needStory() && !inflight.has(id)) void resolve(meta, true);
+      // That was a card asking for the name only.
+      if (!withStory && needStory()) void resolve(meta, true);
     };
     let set = listeners.get(id);
     if (!set) {

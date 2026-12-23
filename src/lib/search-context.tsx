@@ -8,6 +8,7 @@ import { gatherCatalogAddons, type Addon } from "@/lib/addons";
 import { useAuth } from "@/lib/auth";
 import { useSettings } from "@/lib/settings";
 import { googleTranslate, hasArabic } from "@/lib/arabic-meta";
+import { eventToBinding } from "@/lib/hotkeys";
 import { useEscape } from "@/lib/use-escape";
 
 type SearchState = {
@@ -170,8 +171,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const k = (e.key ?? "").toLowerCase();
-      if ((e.metaKey || e.ctrlKey) && k === "k") {
+      if (["ctrl+k", "meta+k"].includes(eventToBinding(e))) {
         e.preventDefault();
         setOpen((o) => !o);
       }

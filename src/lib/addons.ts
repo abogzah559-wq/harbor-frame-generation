@@ -150,15 +150,17 @@ export function normalizeName(name: string, type: string): string {
   for (const w of STRIP_WORDS) {
     n = n.replace(new RegExp(`\\b${w}\\b`, "g"), "");
   }
-  n = n.replace(/[^a-z0-9]+/g, " ").trim();
+  n = n.replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   return `${n}::${type ?? ""}`;
 }
 
-async function fetchWithTimeout(url: string, timeoutMs = 8000): Promise<Response | null> {
+/** null when the answer is not there, whole, within `timeoutMs`. */
+async function fetchJson<T>(url: string, timeoutMs = 8000): Promise<T | null> {
   const ac = new AbortController();
   const t = setTimeout(() => ac.abort(), timeoutMs);
   try {
-    return await fetch(url, { signal: ac.signal });
+    const res = await fetch(url, { signal: ac.signal });
+    return res.ok ? ((await res.json()) as T) : null;
   } catch {
     return null;
   } finally {
@@ -232,8 +234,11 @@ export function withDebridKeys(addons: Addon[], keys: DebridKeySet): Addon[] {
   });
 }
 
-export async function gatherCatalogAddons(authKey: string | null): Promise<Addon[]> {
-  const stremioRaw = authKey ? await userAddons(authKey).catch(() => [] as Addon[]) : [];
+/** `onNoAccount`: the account's own addons could not be asked for. */
+export async function gatherCatalogAddons(authKey: string | null, onNoAccount?: () => void): Promise<Addon[]> {
+  const ofAccount = authKey ? await getUserAddonsRaw(authKey) : [];
+  if (!ofAccount) onNoAccount?.();
+  const stremioRaw = ofAccount ?? [];
   const stremio = filterEnabled(stremioRaw);
   const seen = new Set(stremio.map((a) => a.transportUrl));
   const localOnly = filterEnabled(loadInstalled()).filter((l) => !seen.has(l.transportUrl));
@@ -272,7 +277,8 @@ function catalogRequestUrl(base: string, cat: CatalogDef): string | null {
 /**
  * One row for every catalog of every addon, all asked at once, in the order of
  * the addons. `onPartial` gets what has answered so far, so a slow addon holds
- * back only its own rows; `onLost` names a row whose addon did not answer.
+ * back only its own rows; `onLost` names a row whose addon did not answer, or
+ * "*" when it is not known which addons the account has.
  */
 export async function loadAddonRows(
   authKey: string | null,
@@ -280,7 +286,7 @@ export async function loadAddonRows(
 ): Promise<AddonRow[]> {
   const dedup = opts.dedup ?? true;
   const cap = opts.cap ?? (dedup ? MAX_ROWS : 200);
-  const addons = await gatherCatalogAddons(authKey);
+  const addons = await gatherCatalogAddons(authKey, () => opts.onLost?.("*"));
   const tasks = addons.flatMap((addon) =>
     (addon.manifest.catalogs ?? [])
       .filter((c) => c && c.name && c.type && c.id && !NON_CONTENT_TYPES.has(c.type.toLowerCase()))
@@ -289,29 +295,22 @@ export async function loadAddonRows(
         const url = catalogRequestUrl(base, cat);
         if (!url) return null;
         const key = `${addon.manifest.id}-${cat.type}-${cat.id}`;
-        const res = await fetchWithTimeout(url);
-        if (!res || !res.ok) return opts.onLost?.(key), null;
-        try {
-          const json = await res.json();
-          const raw: Meta[] = json.metas ?? [];
-          if (raw.length === 0) return null;
-          const origin = {
-            id: addon.manifest.id,
-            name: addon.manifest.name,
-            logo: addon.manifest.logo,
-            base,
-          };
-          const metas: Meta[] = raw.map((m) => ({ ...m, addonOrigin: origin }));
-          return {
-            key,
-            type: cat.type,
-            name: cat.name,
-            metas,
-            more: { base, type: cat.type, id: cat.id, extras: requiredCatalogExtras(cat) ?? undefined },
-          };
-        } catch {
-          return opts.onLost?.(key), null;
-        }
+        const json = await fetchJson<{ metas?: Meta[] }>(url);
+        if (!json) return opts.onLost?.(key), null;
+        if (!Array.isArray(json.metas) || json.metas.length === 0) return null;
+        const origin = {
+          id: addon.manifest.id,
+          name: addon.manifest.name,
+          logo: addon.manifest.logo,
+          base,
+        };
+        return {
+          key,
+          type: cat.type,
+          name: cat.name,
+          metas: json.metas.map((m) => ({ ...m, addonOrigin: origin })),
+          more: { base, type: cat.type, id: cat.id, extras: requiredCatalogExtras(cat) ?? undefined },
+        };
       }),
   );
   const results: Array<AddonRow | null> = tasks.map(() => null);
@@ -338,14 +337,8 @@ export async function loadAddonRows(
 }
 
 export async function fetchAddonMeta(base: string, type: string, id: string): Promise<Meta | null> {
-  const res = await fetchWithTimeout(`${base}/meta/${type}/${encodeURIComponent(id)}.json`);
-  if (!res || !res.ok) return null;
-  try {
-    const json = await res.json();
-    return (json.meta ?? null) as Meta | null;
-  } catch {
-    return null;
-  }
+  const json = await fetchJson<{ meta?: Meta }>(`${base}/meta/${type}/${encodeURIComponent(id)}.json`);
+  return json?.meta ?? null;
 }
 
 export async function fetchAddonCatalogPage(
@@ -359,14 +352,8 @@ export async function fetchAddonCatalogPage(
   for (const e of extras ?? []) parts.push(`${encodeURIComponent(e.name)}=${encodeURIComponent(e.value)}`);
   if (skip > 0) parts.push(`skip=${skip}`);
   const seg = parts.length ? `/${parts.join("&")}` : "";
-  const res = await fetchWithTimeout(`${base}/catalog/${type}/${id}${seg}.json`);
-  if (!res || !res.ok) return [];
-  try {
-    const json = await res.json();
-    return (json.metas ?? []) as Meta[];
-  } catch {
-    return [];
-  }
+  const json = await fetchJson<{ metas?: Meta[] }>(`${base}/catalog/${type}/${id}${seg}.json`);
+  return json?.metas ?? [];
 }
 
 const DEFAULT_CATALOG_PAGE_SIZE = 20;

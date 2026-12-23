@@ -1,4 +1,5 @@
 import { lazy, useState, type ComponentType } from "react";
+import { whenIdle } from "@/lib/when-idle";
 
 /**
  * `React.lazy` for a whole screen. React shows the fallback even when the code
@@ -27,7 +28,7 @@ export function alsoWhenIdle(load: () => Promise<unknown>): void {
 /** Fetch the code of every screen, one at a time, whenever nothing else is going on. */
 export function loadViewsWhenIdle(): () => void {
   let stopped = false;
-  const wait = () => new Promise<void>((ok) => requestIdleCallback(() => ok(), { timeout: 4000 }));
+  const wait = () => new Promise<void>((ok) => whenIdle(ok, 4000));
   void (async () => {
     for (const load of loaders) {
       await wait();

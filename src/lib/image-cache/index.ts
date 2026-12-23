@@ -4,6 +4,7 @@
  * drawn, so nothing on screen has to be emptied while another one loads.
  */
 import { registerCache } from "@/lib/memory-profiler";
+import { whenIdle } from "@/lib/when-idle";
 import { download, isRemote, neverChanges, viaRust } from "./download";
 import { ageOnDisk, dropPictures, onDisk, readPicture, storeReady, writePicture } from "./store";
 
@@ -158,11 +159,6 @@ function pump(): void {
       whenIdle(pump);
     });
   }
-}
-
-function whenIdle(fn: () => void): void {
-  if (typeof requestIdleCallback === "function") requestIdleCallback(fn, { timeout: 2000 });
-  else setTimeout(fn, 200);
 }
 
 function keep(url: string, blob: Blob | null, keepWidth?: number): void {
