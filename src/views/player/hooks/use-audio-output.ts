@@ -4,6 +4,7 @@ import {
   audioDevicePatch,
   hasChosenDevice,
   listAudioDevices,
+  onDevicePick,
   resolveAudioDevice,
 } from "@/lib/player/audio-device";
 import { onAudioReport } from "@/lib/player/audio-reports";
@@ -70,6 +71,15 @@ export function useAudioOutput(params: {
       cancelled = true;
     };
   }, [engine, bridgeReady, src.url, audioDevice, audioDeviceName, audioDeviceAway, bridgeRef, tell, update]);
+
+  useEffect(
+    () =>
+      onDevicePick((saved) => {
+        toldRef.current.delete("device");
+        bridgeRef.current?.setAudioDevice?.(saved, true);
+      }),
+    [bridgeRef],
+  );
 
   useEffect(
     () =>

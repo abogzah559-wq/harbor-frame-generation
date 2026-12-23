@@ -89,7 +89,7 @@ export function StageOverlays({
       )}
       {subDropToast && !pipMode && (
         <div
-          dir="auto"
+          dir="rtl"
           role="status"
           className={`pointer-events-none absolute left-1/2 z-30 w-max max-w-[80%] -translate-x-1/2 rounded-2xl bg-canvas/90 px-4 py-2 text-center text-[14px] font-medium text-ink backdrop-blur-md ${
             chromeVisible ? "bottom-40" : "bottom-28"

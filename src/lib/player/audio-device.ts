@@ -110,6 +110,20 @@ export async function prepareAudioDevice(saved: SavedAudioDevice, maxWaitMs = 60
   clearTimeout(timer);
 }
 
+const PICKED = "harbor:audio-device-picked";
+
+/** Call when a person picks a device. Picking the one that is already set leaves
+ *  the settings as they are, but still means: try it again. */
+export function announceDevicePick(saved: SavedAudioDevice): void {
+  window.dispatchEvent(new CustomEvent<SavedAudioDevice>(PICKED, { detail: saved }));
+}
+
+export function onDevicePick(listener: (saved: SavedAudioDevice) => void): () => void {
+  const handler = (e: Event) => listener((e as CustomEvent<SavedAudioDevice>).detail);
+  window.addEventListener(PICKED, handler);
+  return () => window.removeEventListener(PICKED, handler);
+}
+
 /** The value for mpv's `audio-device`, checked against the last known list. */
 export function audioDeviceForMpv(saved: SavedAudioDevice): string {
   return resolveAudioDevice(saved, connected).id;
