@@ -7,8 +7,6 @@ import { translateSynopsisToArabic } from "@/lib/subtitles/ai-translate";
 
 /** Only titles first released within this window make the home banner. */
 export const HERO_MAX_AGE_DAYS = 730; // 2 years
-/** The banner list is rebuilt this often while Harbor stays open. */
-export const HERO_REFRESH_MS = 6 * 60 * 60 * 1000;
 /** Backdrops narrower than this look soft on the full-width banner. */
 const HERO_MIN_WIDTH = 1920;
 /** Enough qualified titles of each kind for the banner (it shows 8). */
@@ -80,42 +78,12 @@ export function interleaveHero(general: Meta[], anime: Meta[], count: number): M
 /** Recent popular films and series plus recent anime from TMDB, each shuffled
  *  (a new order every build). `done`: every title has a sharp, text-free backdrop
  *  of at least 1920 px and a synopsis. Before that the list is a first look, made
- *  of what TMDB's lists already say about each title. */
+ *  of what TMDB's lists already say about each title. A mix that is done and has
+ *  no titles means that the lists could not be had so far. */
 export type HeroMix = { general: Meta[]; anime: Meta[]; done: boolean };
 
-type Build = { at: number; latest: HeroMix | null; subs: Set<(mix: HeroMix) => void> };
-const builds = new Map<string, Build>();
-
-/** Calls back with the mix now and whenever it improves; returns the way to stop.
- *  Built once and reused (coming back home keeps the same banner) until it is
- *  HERO_REFRESH_MS old; then the next call builds a fresh one. */
-export function watchHeroMix(
-  key: string | undefined,
-  withAnime: boolean,
-  geminiKey: string,
-  onMix: (mix: HeroMix) => void,
-): () => void {
-  const k = `${key ?? ""}|${withAnime}|${geminiKey ? 1 : 0}|${effectiveTmdbLanguage()}`;
-  let build = builds.get(k);
-  if (!build || Date.now() - build.at >= HERO_REFRESH_MS) {
-    const fresh: Build = { at: Date.now(), latest: null, subs: new Set() };
-    builds.set(k, fresh);
-    build = fresh;
-    const publish = (mix: HeroMix) => {
-      fresh.latest = mix;
-      for (const s of [...fresh.subs]) s(mix);
-    };
-    void buildHeroMix(key, withAnime, geminiKey, publish)
-      .catch(() => publish({ general: [], anime: [], done: true }))
-      .then(() => {
-        const last = fresh.latest;
-        if (!last?.general.length && !last?.anime.length) builds.delete(k); // retry later
-      });
-  }
-  const { subs, latest } = build;
-  subs.add(onMix);
-  if (latest) onMix(latest);
-  return () => void subs.delete(onMix);
+export function hasTitles(mix: HeroMix | null | undefined): boolean {
+  return !!mix && mix.general.length + mix.anime.length > 0;
 }
 
 type RawBackdrop = { file_path: string; width?: number; height?: number; iso_639_1?: string | null; vote_average?: number };
@@ -211,27 +179,33 @@ async function qualify(key: string, list: Meta[], want: number, anime: boolean, 
   return out.filter((m): m is Meta => !!m);
 }
 
-/** Limits for a slow network: per list, per title, and for checking them all. */
+/** Limits for a slow network: for the lists, per title, and for checking them all. */
 const LISTS_MS = 6000;
+/** When no list came in time: how long the others get after the first late one. */
+const LATE_MS = 1500;
 const TITLE_MS = 8000;
 const CHECK_MS = 20_000;
 
-async function buildHeroMix(
-  key: string | undefined,
+/** Publishes a mix whenever there is a better one; settles when there is nothing
+ *  more to come. */
+export async function buildHeroMix(
+  key: string,
   withAnime: boolean,
   geminiKey: string,
   publish: (mix: HeroMix) => void,
 ): Promise<void> {
-  if (!key) return publish({ general: [], anime: [], done: true });
   const since = isoDay(Date.now() - HERO_MAX_AGE_DAYS * DAY);
   let general: Meta[] = [];
   let anime: Meta[] = [];
   let looked = false;
+  let arrived = () => {};
+  const firstTitles = new Promise<void>((r) => (arrived = r));
   const usable = (m: Meta) => !!m.background && !!m.name && isRecent(m);
   const take = async (list: Promise<Meta[]>, isAnime: boolean) => {
     const got = (await list).filter(usable);
     if (isAnime) anime = uniq([...anime, ...got]);
     else general = uniq([...general, ...got.filter((m) => !looksAnime(m))]);
+    if (general.length || anime.length) arrived();
     if (looked || !general.length) return;
     looked = true;
     publish(firstLook());
@@ -249,18 +223,23 @@ async function buildHeroMix(
       "vote_count.gte": "10",
       sort_by: "popularity.desc",
     });
-  await Promise.all(
-    [
-      take(tmdbTrending(key, "movie", "week", 1), false),
-      take(tmdbTrending(key, "tv", "week", 1), false),
-      take(tmdbTrending(key, "movie", "week", 2), false),
-      take(tmdbTrending(key, "tv", "week", 2), false),
-      ...(withAnime
-        ? [take(animeSearch("tv", "first_air_date"), true), take(animeSearch("movie", "primary_release_date"), true)]
-        : []),
-    ].map((p) => within(p, LISTS_MS)),
-  );
-  if (!general.length && !anime.length) return publish({ general: [], anime: [], done: true });
+  const lists = Promise.allSettled([
+    take(tmdbTrending(key, "movie", "week", 1), false),
+    take(tmdbTrending(key, "tv", "week", 1), false),
+    take(tmdbTrending(key, "movie", "week", 2), false),
+    take(tmdbTrending(key, "tv", "week", 2), false),
+    ...(withAnime
+      ? [take(animeSearch("tv", "first_air_date"), true), take(animeSearch("movie", "primary_release_date"), true)]
+      : []),
+  ]);
+  await within(lists, LISTS_MS);
+  if (!general.length && !anime.length) {
+    // The home screen need not wait any longer, but a late list still counts.
+    publish({ general, anime, done: true });
+    await Promise.race([firstTitles, lists]);
+    await within(lists, LATE_MS);
+    if (!general.length && !anime.length) return;
+  }
   const first = firstLook();
   publish(first);
 

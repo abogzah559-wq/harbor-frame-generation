@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import type { Settings } from "@/lib/settings";
 import { heroCacheKey, readHero, saveHero } from "../hero-cache";
-import { HERO_REFRESH_MS, interleaveHero, isRecent, launchOrder, looksAnime, watchHeroMix, type HeroMix } from "../hero-mix";
+import { hasTitles, interleaveHero, isRecent, launchOrder, looksAnime, type HeroMix } from "../hero-mix";
 import type { Slide } from "../hero-slides";
+import { HERO_REFRESH_MS, watchHeroMix } from "../hero-watch";
 import type { HomeRow } from "../home-types";
 
 const HERO_COUNT = 8;
@@ -40,7 +41,7 @@ export function useHomeHero(settings: Settings, { pool, rows, animeRows, sourceR
       stop = watchHeroMix(tmdbKey, !hideAnime, geminiKey, (next) =>
         setGot((prev) =>
           // a refresh that failed, or is only a first look, keeps the banner showing
-          prev?.key === key && prev.mix.done && (!next.done || !(next.general.length || next.anime.length))
+          prev?.key === key && prev.mix.done && hasTitles(prev.mix) && (!next.done || !hasTitles(next))
             ? prev
             : { key, mix: next },
         ),
@@ -99,8 +100,10 @@ export function useHomeHero(settings: Settings, { pool, rows, animeRows, sourceR
     return out;
   }, [pool, sourceRow, mixed, tmdbKey, mix?.done]);
 
-  // Until the new banner is complete the saved one is the better one.
-  const final = !!mix?.done && fresh.length > 0;
+  // Until the new banner is complete the saved one is the better one, and it
+  // stays when TMDB's lists cannot be had.
+  const failed = !!tmdbKey && !hasTitles(mix);
+  const final = !!mix?.done && fresh.length > 0 && !(failed && saved.length > 0);
   const slides = saved.length > 0 && !final ? saved : fresh;
 
   useEffect(() => {
