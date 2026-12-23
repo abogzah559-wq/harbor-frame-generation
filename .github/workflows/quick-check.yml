@@ -1,0 +1,45 @@
+name: quick-check
+on:
+  push:
+    branches: ["check-14-probe"]
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download -R "${{ github.repository }}" -p "*.exe" -O setup.exe
+          powershell -NoProfile -Command "Start-Process -Wait -FilePath ./setup.exe -ArgumentList '/S'"
+      - name: Probe
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "resolution: $_" }
+          $exe = (Get-ChildItem $env:LOCALAPPDATA -Recurse -Depth 2 -Filter harbor.exe | Select-Object -First 1).FullName
+          $exe
+          $arg = "--remote-debugging-port=9333 --remote-allow-origins=*"
+          function Try-It($name) {
+            $p = Start-Process $exe -PassThru
+            Start-Sleep 20
+            "=== $name"
+            Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object { $_.CommandLine -notmatch '--type=' } | ForEach-Object { $_.CommandLine }
+            try { (Invoke-WebRequest http://127.0.0.1:9333/json/version -TimeoutSec 5).Content } catch { "port: $_" }
+            Get-NetTCPConnection -State Listen | Where-Object LocalPort -eq 9333 | Format-Table | Out-String
+            Stop-Process -Id $p.Id -Force
+            Start-Sleep 4
+          }
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = $arg
+          Try-It "environment"
+          Remove-Item Env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS
+          foreach ($hive in "HKCU", "HKLM") {
+            $k = "${hive}:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments"
+            New-Item $k -Force | Out-Null
+            New-ItemProperty $k -Name "harbor.exe" -Value $arg -Force | Out-Null
+            Try-It $hive
+            Remove-Item $k -Recurse
+          }
