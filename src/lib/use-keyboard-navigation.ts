@@ -233,6 +233,9 @@ export function useKeyboardNavigation(options: TVNavigationOptions = {}) {
 
       const target = e.target instanceof HTMLElement ? e.target : null;
 
+      // an open drop-down list uses these keys itself, Escape included
+      if (target?.matches('[role="combobox"][aria-expanded="true"]')) return;
+
       if (isBackKey(e)) {
         e.preventDefault();
         e.stopPropagation();
