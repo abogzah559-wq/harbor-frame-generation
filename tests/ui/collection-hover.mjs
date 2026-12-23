@@ -258,6 +258,36 @@ async function tile(app, title, n = 1) {
 }
 
 {
+  // Rows that stand close together: the one above reaches down past its cards,
+  // but the title below it, which opens all of its list, takes the mouse.
+  const app = await start(0);
+  await app.goto("kids");
+  const titles = app.page.locator(".harbor-row-track:visible").locator("xpath=../preceding-sibling::*//h3/button");
+  await titles.nth(1).waitFor();
+  await app.page.waitForTimeout(1500);
+  const n = await titles.count();
+  let covered = 0;
+  for (let i = 0; i < n; i++) {
+    covered += await titles.nth(i).evaluate((b) => {
+      b.scrollIntoView({ block: "center" });
+      const r = b.getBoundingClientRect();
+      let missed = 0;
+      for (let y = r.top + 1; y < r.bottom; y += 2) if (!b.contains(document.elementFromPoint(r.left + r.width / 2, y))) missed += 2;
+      return missed;
+    });
+  }
+  check("titles of close rows are free over their whole height", n >= 2 && covered === 0, `${n} titles, ${covered} px covered`);
+  const box = await titles.nth(1).boundingBox();
+  const name = await titles.nth(1).evaluate((b) => b.firstChild.textContent);
+  await app.page.mouse.click(box.x + box.width / 2, box.y + 3);
+  const opened = await app.page
+    .waitForFunction((name) => [...document.querySelectorAll("main h1, main h2")].some((h) => h.textContent === name && h.checkVisibility()), name, { timeout: 5000 })
+    .then(() => true, () => false);
+  check("a click on the title's upper edge opens its list", opened);
+  await app.close();
+}
+
+{
   const app = await start(120, { reducedMotion: true });
   judge("less motion: tile", await hover(app, await tile(app, "التصنيفات"), FACE), 1);
   await app.close();

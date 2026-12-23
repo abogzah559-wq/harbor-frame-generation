@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { pickEvictions, type Entry } from "./evict";
 import { firstOf } from "./first-of";
+import { openInOrder } from "./in-order";
 import { bannerSize, tmdbSized } from "./tmdb-size";
 
 const cache = (n: number, size: number) =>
@@ -57,6 +58,29 @@ describe("firstOf", () => {
     const results = Promise.allSettled([all, never]);
     await vi.advanceTimersByTimeAsync(6000);
     expect((await results).map((r) => r.status)).toEqual(["rejected", "rejected"]);
+  });
+});
+
+describe("openInOrder", () => {
+  /** Tries addresses 0, 1, 2; only the ones in `works` open. */
+  const run = async (works: number[], here: number, steady = false) => {
+    const tried: number[] = [];
+    const ok = await openInOrder(3, here, steady, async (i) => (tried.push(i), works.includes(i)));
+    return [ok, tried.join("")];
+  };
+  it("takes the first that works", async () => {
+    expect(await run([1, 2], -1)).toEqual([true, "01"]);
+    expect(await run([0, 1], 0)).toEqual([true, "0"]);
+  });
+  it("draws the one that is here, then a better one", async () => {
+    expect(await run([0, 1, 2], 1)).toEqual([true, "10"]);
+    expect(await run([1, 2], 1)).toEqual([true, "10"]);
+    expect(await run([0, 1, 2], 1, true)).toEqual([true, "1"]);
+  });
+  it("goes on to the others, once each, when the one that is here is damaged", async () => {
+    expect(await run([2], 1)).toEqual([true, "102"]);
+    expect(await run([2], 1, true)).toEqual([true, "102"]);
+    expect(await run([], 1)).toEqual([false, "102"]);
   });
 });
 

@@ -1,5 +1,5 @@
 import { bannerSize, isTmdbPicture, tmdbSized, windowPixels } from "@/lib/image-cache/tmdb-size";
-import { usePicture } from "@/lib/image-cache/use-picture";
+import { usePicture, useWidePicture } from "@/lib/image-cache/use-picture";
 import { useState } from "react";
 
 /**
@@ -24,7 +24,7 @@ export function HeroPicture({
 }) {
   // Decided once per picture: resizing the window does not download it again.
   const [size] = useState(() => bannerSize(windowPixels(), fullQuality));
-  const sharp = usePicture([tmdbSized(url, size), fallback], { owner: `${owner}|${url}`, urgent: true });
+  const sharp = useWidePicture([tmdbSized(url, size)], fallback, { owner: `${owner}|${url}`, urgent: true });
   const small = usePicture([tmdbSized(url, "w300")], {
     owner: `${owner}|${url}`,
     hold: !isTmdbPicture(url) || !!sharp.shown,
