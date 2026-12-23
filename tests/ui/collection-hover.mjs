@@ -135,7 +135,7 @@ function judge(name, { rest, frames }, grow = 1.045) {
   const total = widths.at(-1) - rest.width;
   const steps = widths.map((w, i) => w - (i ? widths[i - 1] : rest.width));
   const smooth = grow === 1 ? Math.abs(total) < 0.5 : steps.every((s) => s > -0.05 && s < total * 0.35);
-  check(`${name}: grows smoothly to ${grow}`, smooth && Math.abs(widths.at(-1) / rest.width - grow) < 0.004, `×${(widths.at(-1) / rest.width).toFixed(3)}, largest step ${Math.round((Math.max(...steps) / (total || 1)) * 100)}%`);
+  if (grow !== null) check(`${name}: grows smoothly to ${grow}`, smooth && Math.abs(widths.at(-1) / rest.width - grow) < 0.004, `×${(widths.at(-1) / rest.width).toFixed(3)}, largest step ${Math.round((Math.max(...steps) / (total || 1)) * 100)}%`);
   check(`${name}: does not touch its neighbours, nothing cuts it`, frames.every((f) => !f.hit && f.room >= 0), `room ${Math.round(Math.min(...frames.map((f) => f.room)))} px`);
 }
 
@@ -215,6 +215,9 @@ async function tile(app, title, n = 1) {
 
   judge("continue watching", await hover(app, page.locator('[data-scroll-anchor="cw"] .harbor-poster').nth(1), '[data-scroll-anchor="cw"] .harbor-poster'));
   judge("poster", await hover(app, page.locator('[data-scroll-anchor^="row:"] .harbor-lift > .harbor-poster').nth(2), '[data-scroll-anchor^="row:"] .harbor-lift > .harbor-poster'));
+
+  // Top 10 posters also turn toward their number, so their outline has its own size.
+  judge("top 10 poster", await hover(app, page.locator('[data-scroll-anchor="top10"] .harbor-rank-poster').nth(2), '[data-scroll-anchor="top10"] .harbor-rank-poster'), null);
 
   // At the very edge of a card the mouse stays on it: no jumping back and forth.
   await page.evaluate(() => (window.__at = () => {}));

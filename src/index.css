@@ -1839,9 +1839,8 @@ header .harbor-win-control.harbor-win-solid.harbor-win-close:hover {
 .harbor-rank-poster {
   --rank-slide: 16%;
   --rank-tilt: -7deg;
-  --poster-radius: 0.75rem;
+  --card-radius: var(--radius-xl);
   transform: perspective(1000px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
-  transform-origin: 50% 100%;
   transition: transform var(--card-time) var(--card-ease);
   will-change: transform;
 }
@@ -1859,12 +1858,12 @@ header .harbor-win-control.harbor-win-solid.harbor-win-close:hover {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-xl);
   pointer-events: none;
   background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.2) 44%, transparent 68%);
   box-shadow:
     0 0 0 1.5px color-mix(in srgb, var(--color-accent) 70%, transparent),
-    0 0 34px -6px color-mix(in srgb, var(--color-accent) 55%, transparent);
+    0 0 20px -6px color-mix(in srgb, var(--color-accent) 55%, transparent);
   opacity: 0;
   transition: opacity var(--card-time) var(--card-ease);
 }
@@ -1873,6 +1872,10 @@ header .harbor-win-control.harbor-win-solid.harbor-win-close:hover {
   opacity: 1;
 }
 .harbor-rank-fill {
+  /* the colour is cut to the box, which the tight letter spacing makes narrower
+     than the digits */
+  padding-inline: 0.08em;
+  margin-inline: -0.08em;
   background-image: linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--color-accent) 65%, #ffffff) 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -1924,7 +1927,7 @@ header .harbor-win-control.harbor-win-solid.harbor-win-close:hover {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: var(--poster-radius, 12px);
+  border-radius: var(--card-radius, var(--poster-radius, 12px));
   box-shadow: var(--card-shadow);
   opacity: 0;
   pointer-events: none;
