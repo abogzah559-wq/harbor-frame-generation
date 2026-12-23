@@ -309,7 +309,7 @@ function PeekSlide({
                   e.stopPropagation();
                   openMeta(meta);
                 }}
-                className="flex h-10 items-center gap-2 rounded-full border border-white/30 bg-white/10 px-5 text-[13px] font-medium text-white backdrop-blur-md transition-colors hover:bg-white/20"
+                className="flex h-10 items-center gap-2 rounded-full border border-white/30 bg-black/55 px-5 text-[13px] font-medium text-white transition-colors hover:bg-white/20"
               >
                 {t("Episodes")}
               </button>

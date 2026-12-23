@@ -171,7 +171,7 @@ function YouTubeEmbed({ id, title }: { id: string; title: string }) {
           e.stopPropagation();
           openUrl(`https://www.youtube.com/watch?v=${id}`);
         }}
-        className="absolute bottom-4 end-4 z-10 flex items-center gap-1.5 rounded-full bg-canvas/90 px-3.5 py-2 text-[12.5px] font-semibold text-ink shadow-[0_8px_22px_rgba(0,0,0,0.4)] backdrop-blur-sm transition-colors hover:bg-canvas"
+        className="absolute bottom-4 end-4 z-10 flex items-center gap-1.5 rounded-full bg-canvas/90 px-3.5 py-2 text-[12.5px] font-semibold text-ink shadow-[0_8px_22px_rgba(0,0,0,0.4)] transition-colors hover:bg-canvas"
       >
         {t("Watch on YouTube")}
       </button>

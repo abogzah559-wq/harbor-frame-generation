@@ -15,7 +15,7 @@ export function ExitConfirm({
   const [remember, setRemember] = useState(false);
 
   return (
-    <div className="w-full max-w-sm rounded-2xl bg-neutral-900/90 p-6 ring-1 ring-white/12 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)] backdrop-blur-2xl animate-in zoom-in-95 fade-in duration-150">
+    <div className="w-full max-w-sm rounded-2xl bg-neutral-900/90 p-6 ring-1 ring-white/12 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)] animate-in zoom-in-95 fade-in duration-150">
       <h3 className="text-[17px] font-semibold text-white">{t("Exit this video?")}</h3>
       <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/60">
         {t("You'll leave the player and open the full details page.")}

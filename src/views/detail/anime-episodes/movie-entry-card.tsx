@@ -56,7 +56,7 @@ export function MovieEntryCard({
         {t("Play movie")}
       </span>
       {watched && (
-        <span className="absolute end-4 top-4 flex items-center gap-1.5 rounded-full bg-emerald-400/22 px-2.5 py-1 text-[12px] font-semibold text-emerald-200 ring-1 ring-emerald-400/40 backdrop-blur-sm">
+        <span className="absolute end-4 top-4 flex items-center gap-1.5 rounded-full bg-emerald-950/80 px-2.5 py-1 text-[12px] font-semibold text-emerald-200 ring-1 ring-emerald-400/40">
           <Check size={13} strokeWidth={3} />
           {t("Watched")}
         </span>

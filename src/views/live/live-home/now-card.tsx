@@ -60,7 +60,7 @@ export function NowCard({
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/35 to-transparent" />
 
-      <span className="absolute start-3 top-3 flex h-[22px] items-center gap-1.5 rounded-full bg-canvas/90 px-2.5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-danger backdrop-blur">
+      <span className="absolute start-3 top-3 flex h-[22px] items-center gap-1.5 rounded-full bg-canvas/90 px-2.5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-danger">
         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-danger" />
         {t("Live")}
       </span>

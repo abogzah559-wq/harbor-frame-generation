@@ -52,7 +52,7 @@ function Ctl({
       title={label}
       onClick={onClick}
       data-tauri-drag-region="false"
-      className={`flex h-9 w-9 items-center justify-center rounded-full bg-elevated/85 text-ink-muted ring-1 ring-edge-soft/60 backdrop-blur-md transition-colors hover:text-ink ${
+      className={`flex h-9 w-9 items-center justify-center rounded-full bg-elevated/85 text-ink-muted ring-1 ring-edge-soft/60 transition-colors hover:text-ink ${
         danger ? "hover:bg-danger hover:text-white" : "hover:bg-raised"
       }`}
     >

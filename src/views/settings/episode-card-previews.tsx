@@ -61,7 +61,7 @@ function EpiCard({
           </span>
           {showRating && (
             <span
-              className={`absolute bottom-1.5 end-1.5 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-1 backdrop-blur-sm ${
+              className={`absolute bottom-1.5 end-1.5 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-1 ${
                 glowRating ? "ring-1 ring-amber-300/70" : ""
               }`}
             >

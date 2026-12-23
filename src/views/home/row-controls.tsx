@@ -61,7 +61,7 @@ export function RowControls({
 
   if (kids) {
     return (
-      <div className="mb-3 flex items-center gap-2 rounded-2xl bg-white/75 p-2.5 ring-1 ring-[#1f8f88]/15 backdrop-blur-sm">
+      <div className="mb-3 flex items-center gap-2 rounded-2xl bg-white/75 p-2.5 ring-1 ring-[#1f8f88]/15">
         {editing ? (
           <input
             ref={inputRef}

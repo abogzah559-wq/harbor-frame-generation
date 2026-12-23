@@ -46,7 +46,7 @@ export function Sidebar() {
         onClick={() => setOpen(true)}
         aria-label={t("Expand sidebar")}
         title={t("Expand sidebar")}
-        className={`harbor-menu-fab fixed start-4 top-4 z-[58] flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/45 text-white shadow-[0_6px_24px_rgba(0,0,0,0.45)] backdrop-blur-md transition-[opacity,background-color] duration-300 hover:bg-black/65 ${
+        className={`harbor-menu-fab fixed start-4 top-4 z-[58] flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/70 text-white shadow-[0_6px_24px_rgba(0,0,0,0.45)] transition-[opacity,background-color] duration-300 hover:bg-black/88 ${
           open || chromeHidden ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
       >

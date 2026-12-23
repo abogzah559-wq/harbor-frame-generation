@@ -68,7 +68,7 @@ export function TopDock() {
             {active && (
               <span
                 aria-hidden
-                className="absolute inset-0 -z-10 rounded-full bg-white/15 ring-1 ring-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_12px_-2px_rgba(0,0,0,0.3)] backdrop-blur-md"
+                className="absolute inset-0 -z-10 rounded-full bg-white/15 ring-1 ring-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_12px_-2px_rgba(0,0,0,0.3)]"
               />
             )}
             {label}
@@ -87,7 +87,7 @@ export function TopDock() {
       >
         <div
           data-tauri-drag-region
-          className="pointer-events-auto flex h-14 w-full items-center gap-2 rounded-full border border-white/20 bg-black/55 ps-4 pe-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_18px_60px_-20px_rgba(0,0,0,0.75)] backdrop-blur-md"
+          className="pointer-events-auto flex h-14 w-full items-center gap-2 rounded-full border border-white/20 bg-black/70 ps-4 pe-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_18px_60px_-20px_rgba(0,0,0,0.75)]"
         >
           <button
             type="button"
@@ -272,7 +272,7 @@ function ProfileChipCompact({
         <span data-no-translate className="hidden max-w-[8rem] truncate sm:inline">{name}</span>
       </button>
       {open && (
-        <div className="harbor-profile-dropdown absolute end-0 top-[calc(100%+8px)] z-40 w-60 overflow-hidden rounded-2xl border border-white/15 bg-canvas/95 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8)] backdrop-blur-2xl">
+        <div className="harbor-profile-dropdown absolute end-0 top-[calc(100%+8px)] z-40 w-60 overflow-hidden rounded-2xl border border-white/15 bg-canvas/95 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8)]">
           <div className="border-b border-white/10 px-4 py-3">
             <div data-no-translate className="text-[13.5px] font-semibold text-ink">{name}</div>
             {user?.email && (

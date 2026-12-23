@@ -106,7 +106,7 @@ export function ShowGroupCard({
           className="h-full w-full transition-transform duration-200 group-hover:scale-[1.02]"
         />
         <LocalBadge label={t("local")} className="absolute start-2 top-2" />
-        <span className="absolute bottom-2 end-2 inline-flex items-center gap-1 rounded-md bg-canvas/85 px-2 py-0.5 text-[10.5px] font-semibold text-ink backdrop-blur-sm">
+        <span className="absolute bottom-2 end-2 inline-flex items-center gap-1 rounded-md bg-canvas/85 px-2 py-0.5 text-[10.5px] font-semibold text-ink">
           <ListVideo size={11} strokeWidth={2.2} />
           {episodes.length}
         </span>
@@ -160,7 +160,7 @@ export function ShowGroupCard({
                 className={`flex h-7 w-7 items-center justify-center rounded-full text-white shadow-[0_2px_8px_rgba(0,0,0,0.4)] transition-all duration-200 ${
                   confirm
                     ? "bg-danger"
-                    : "bg-canvas/70 opacity-0 backdrop-blur-sm hover:bg-canvas/90 group-hover:opacity-100"
+                    : "bg-canvas/70 opacity-0 hover:bg-canvas/90 group-hover:opacity-100"
                 }`}
                 aria-label={confirm ? t("Confirm remove") : t("Remove from library")}
               >

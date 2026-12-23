@@ -355,8 +355,6 @@ body {
 aside[data-harbor-sidebar] {
   background-color: var(--ef-drawer-glass) !important;
   background-image: none !important;
-  backdrop-filter: blur(14px) saturate(120%);
-  -webkit-backdrop-filter: blur(14px) saturate(120%);
   border-inline-end: var(--ef-border-w) solid var(--ef-hairline) !important;
   border-radius: 0 !important;
   position: fixed !important;
@@ -437,12 +435,10 @@ header.fixed.inset-x-0.top-0 > div {
   padding-inline-start: 4.25rem !important;
 }
 .harbor-search-pill {
-  background-color: color-mix(in srgb, var(--color-raised) 45%, transparent) !important;
+  background-color: color-mix(in srgb, var(--color-raised) 92%, transparent) !important;
   background-image: none !important;
   border: var(--ef-border-w) solid color-mix(in srgb, #ffffff 16%, transparent) !important;
   border-radius: 4em !important;
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
   opacity: 1 !important;
   transition: background-color 125ms ease, border-color 125ms ease !important;
 }
@@ -525,11 +521,9 @@ h3.truncate.font-medium.tracking-tight {
   color: var(--color-accent) !important;
 }
 .harbor-row-arrow {
-  background-color: color-mix(in srgb, var(--color-canvas) 82%, transparent) !important;
+  background-color: color-mix(in srgb, var(--color-canvas) 92%, transparent) !important;
   border: var(--ef-border-w) solid color-mix(in srgb, var(--ef-hairline) 70%, transparent) !important;
   box-shadow: var(--ef-shadow) !important;
-  backdrop-filter: blur(10px) saturate(120%);
-  -webkit-backdrop-filter: blur(10px) saturate(120%);
   transition: transform 125ms ease, background-color 125ms ease !important;
 }
 .harbor-row-arrow:hover {
@@ -592,8 +586,6 @@ button.group > p.line-clamp-2 {
 }
 .harbor-poster > .absolute.rounded-md.bg-canvas\/95 {
   background-color: color-mix(in srgb, var(--ef-panel-glass) 95%, transparent) !important;
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
 }
 .harbor-cinema-badge {
   color: var(--color-accent) !important;
@@ -637,10 +629,8 @@ div.mt-9.flex.items-center.gap-3 > button:first-child:hover {
   transform: scale(1.03) !important;
 }
 div.mt-9.flex.items-center.gap-3 > button:not(:first-child) {
-  background-color: color-mix(in srgb, var(--color-elevated) 78%, transparent) !important;
+  background-color: color-mix(in srgb, var(--color-elevated) 92%, transparent) !important;
   border: var(--ef-border-w) solid color-mix(in srgb, var(--ef-hairline) 85%, transparent) !important;
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
   box-shadow: var(--ef-shadow) !important;
   transition: background-color 125ms ease, border-color 125ms ease, transform 125ms ease !important;
 }
@@ -662,10 +652,6 @@ main.absolute .border-b {
   background-image: none !important;
   border-color: color-mix(in srgb, var(--ef-hairline) 70%, transparent) !important;
   box-shadow: var(--ef-shadow) !important;
-}
-.glass-card {
-  backdrop-filter: blur(10px) saturate(130%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(130%) !important;
 }
 .absolute.bg-elevated:not(button),
 .fixed.bg-elevated:not(button),
@@ -691,11 +677,9 @@ main.absolute .border-b {
 }
 .harbor-chat-toast,
 .harbor-together-pill {
-  background-color: color-mix(in srgb, var(--ef-panel-glass) 90%, transparent) !important;
+  background-color: color-mix(in srgb, var(--ef-panel-glass) 92%, transparent) !important;
   background-image: none !important;
   border-color: color-mix(in srgb, var(--ef-hairline) 80%, transparent) !important;
-  backdrop-filter: blur(10px) saturate(130%);
-  -webkit-backdrop-filter: blur(10px) saturate(130%);
 }
 
 /* ==========================================================================
@@ -932,8 +916,6 @@ main.absolute.inset-0 .rounded-xl.border.bg-elevated\\/70 {
    ========================================================================== */
 .group.relative.cursor-pointer.overflow-hidden.rounded-xl.bg-elevated {
   background-color: var(--ef-panel-glass) !important;
-  backdrop-filter: blur(18px) saturate(125%);
-  -webkit-backdrop-filter: blur(18px) saturate(125%);
 }`;
 
 const elegantFinHtml = `<div id="ef-topleft">

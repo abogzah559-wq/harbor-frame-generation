@@ -62,7 +62,7 @@ export function PersonHoverCard({
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
       style={{ left, top, width: CARD_W }}
-      className="fixed z-[150] overflow-hidden rounded-2xl border border-edge bg-elevated/95 shadow-[0_24px_64px_-18px_rgba(0,0,0,0.8)] backdrop-blur-xl animate-popover-in"
+      className="fixed z-[150] overflow-hidden rounded-2xl border border-edge bg-elevated/95 shadow-[0_24px_64px_-18px_rgba(0,0,0,0.8)] animate-popover-in"
     >
       <div className="flex gap-3.5 p-4">
         {photo ? (

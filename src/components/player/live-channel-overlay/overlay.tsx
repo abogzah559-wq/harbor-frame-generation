@@ -198,7 +198,7 @@ export function LiveChannelOverlay({
         <button
           onClick={onClose}
           aria-label={t("Close guide")}
-          className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-edge-soft/60 bg-canvas/80 ps-3 pe-4 text-[13.5px] font-medium text-ink-muted backdrop-blur transition-colors hover:bg-canvas hover:text-ink"
+          className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-edge-soft/60 bg-canvas/80 ps-3 pe-4 text-[13.5px] font-medium text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
         >
           <X size={15} strokeWidth={2.2} />
           {t("Close")}

@@ -92,7 +92,7 @@ export function SkipPill({
       <button
         type="button"
         onClick={action}
-        className={`pointer-events-auto inline-flex items-center gap-2 rounded-full border bg-black/75 px-5 py-2.5 text-[14px] font-semibold text-white shadow-[0_18px_50px_-15px_rgba(0,0,0,0.85)] backdrop-blur-md transition-[background-color,transform] hover:bg-black/90 active:scale-[0.97] ${
+        className={`pointer-events-auto inline-flex items-center gap-2 rounded-full border bg-black/75 px-5 py-2.5 text-[14px] font-semibold text-white shadow-[0_18px_50px_-15px_rgba(0,0,0,0.85)] transition-[background-color,transform] hover:bg-black/90 active:scale-[0.97] ${
           isAd ? "border-rose-400/50" : "border-white/20"
         }`}
       >
@@ -105,7 +105,7 @@ export function SkipPill({
           onClick={onDismiss}
           aria-label={t("Hide this Skip button")}
           title={t("Hide this Skip button")}
-          className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white/70 shadow-[0_18px_50px_-15px_rgba(0,0,0,0.85)] backdrop-blur-md transition-colors hover:bg-black/90 hover:text-white active:scale-[0.97]"
+          className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white/70 shadow-[0_18px_50px_-15px_rgba(0,0,0,0.85)] transition-colors hover:bg-black/90 hover:text-white active:scale-[0.97]"
         >
           <X size={16} strokeWidth={2.4} />
         </button>
@@ -149,7 +149,7 @@ function UpNextCard({
           : "bottom-40 opacity-0 translate-y-2"
       }`}
     >
-      <div className="pointer-events-auto relative flex w-[360px] overflow-hidden rounded-2xl border border-white/15 bg-black/80 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.9)] backdrop-blur-md">
+      <div className="pointer-events-auto relative flex w-[360px] overflow-hidden rounded-2xl border border-white/15 bg-black/80 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.9)]">
         <div className="relative aspect-[16/10] w-[148px] shrink-0 overflow-hidden bg-white/5">
           {ep.still && !hideStill ? (
             <img

@@ -129,7 +129,7 @@ export function ChatOverlay({
             e.preventDefault();
             submit();
           }}
-          className="pointer-events-auto mt-3 flex items-center gap-2 rounded-full border border-white/15 bg-black/65 px-3.5 py-2 backdrop-blur-xl shadow-[0_18px_45px_-20px_rgba(0,0,0,0.7)]"
+          className="pointer-events-auto mt-3 flex items-center gap-2 rounded-full border border-white/15 bg-black/70 px-3.5 py-2 shadow-[0_18px_45px_-20px_rgba(0,0,0,0.7)]"
         >
           <MessageCircle size={14} strokeWidth={2.2} className="text-white/55" />
           <input
@@ -154,7 +154,7 @@ export function ChatOverlay({
             setComposing(true);
             setTimeout(() => inputRef.current?.focus(), 30);
           }}
-          className="pointer-events-auto mt-3 inline-flex w-fit items-center gap-1.5 rounded-full border border-white/12 bg-black/45 px-3 py-1.5 text-[11.5px] font-semibold uppercase tracking-[0.18em] text-white/65 backdrop-blur-md transition-colors hover:bg-black/65 hover:text-white"
+          className="pointer-events-auto mt-3 inline-flex w-fit items-center gap-1.5 rounded-full border border-white/12 bg-black/70 px-3 py-1.5 text-[11.5px] font-semibold uppercase tracking-[0.18em] text-white/65 transition-colors hover:bg-black/88 hover:text-white"
         >
           <MessageCircle size={11} strokeWidth={2.4} />
           {t("Press T")}
@@ -184,7 +184,7 @@ function Bubble({
         className={`pointer-events-auto flex max-w-full ${isSelf ? "self-end" : ""}`}
         style={{ marginTop: 2, paddingInlineStart: isSelf ? 0 : 32 }}
       >
-        <span className="break-words rounded-2xl border border-white/10 bg-black/55 px-3 py-1.5 text-[13.5px] leading-snug text-white backdrop-blur-xl">
+        <span className="break-words rounded-2xl border border-white/10 bg-black/70 px-3 py-1.5 text-[13.5px] leading-snug text-white">
           {message.text}
         </span>
       </div>
@@ -192,7 +192,7 @@ function Bubble({
   }
   return (
     <div
-      className={`pointer-events-auto mt-1.5 flex max-w-full items-start gap-2 rounded-2xl border border-white/10 bg-black/55 px-3 py-1.5 backdrop-blur-xl ${
+      className={`pointer-events-auto mt-1.5 flex max-w-full items-start gap-2 rounded-2xl border border-white/10 bg-black/70 px-3 py-1.5 ${
         isSelf ? "self-end" : ""
       }`}
     >

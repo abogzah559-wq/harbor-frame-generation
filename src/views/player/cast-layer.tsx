@@ -37,7 +37,7 @@ export function CastLayer({
         <div
           role="status"
           dir="rtl"
-          className="pointer-events-auto absolute left-1/2 top-20 z-30 flex -translate-x-1/2 items-center gap-3 rounded-full border border-edge bg-elevated/95 px-4 py-2.5 text-[12.5px] font-medium text-ink shadow-[0_18px_40px_-14px_rgba(0,0,0,0.7)] backdrop-blur-md"
+          className="pointer-events-auto absolute left-1/2 top-20 z-30 flex -translate-x-1/2 items-center gap-3 rounded-full border border-edge bg-elevated/95 px-4 py-2.5 text-[12.5px] font-medium text-ink shadow-[0_18px_40px_-14px_rgba(0,0,0,0.7)]"
         >
           <Loader2 size={14} strokeWidth={2.2} className="animate-spin" />
           <span>{t("Getting ready to cast to {device}…", { device: cast.castPreparing.name })}</span>
@@ -89,7 +89,7 @@ export function CastLayer({
       )}
       <CastErrorModal error={cast.castErrorInfo} onDismiss={cast.dismissCastErrorInfo} />
       {cast.castIncompatError && (
-        <div dir="rtl" className="pointer-events-auto absolute left-1/2 top-20 z-30 flex max-w-[520px] -translate-x-1/2 items-start gap-3 rounded-2xl border border-amber-300/40 bg-amber-400/15 px-4 py-3 text-[12.5px] leading-relaxed text-amber-50 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)] backdrop-blur-md">
+        <div dir="rtl" className="pointer-events-auto absolute left-1/2 top-20 z-30 flex max-w-[520px] -translate-x-1/2 items-start gap-3 rounded-2xl border border-amber-300/40 bg-amber-400/15 px-4 py-3 text-[12.5px] leading-relaxed text-amber-50 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)]">
           <span className="flex-1">{cast.castIncompatError}</span>
           <button
             type="button"

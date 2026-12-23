@@ -1011,8 +1011,6 @@ html[data-theme-card="glass"] .modal-panel {
 }
 
 html[data-theme-card="glass"] .glass-card {
-  backdrop-filter: blur(16px) saturate(135%);
-  -webkit-backdrop-filter: blur(16px) saturate(135%);
   background-image:
     linear-gradient(180deg, color-mix(in srgb, var(--color-ink) 7%, transparent), color-mix(in srgb, var(--color-ink) 0%, transparent));
   border-color: color-mix(in srgb, var(--color-ink) 14%, transparent);
@@ -1179,11 +1177,9 @@ html[data-theme-layout="stremio"] [data-harbor-player] {
 
 html[data-theme-layout="stremio"] .harbor-chat-toast,
 html[data-theme-layout="stremio"] .harbor-together-pill {
-  background-color: color-mix(in srgb, var(--color-canvas) 85%, transparent) !important;
+  background-color: color-mix(in srgb, var(--color-canvas) 92%, transparent) !important;
   background-image: none !important;
   border-color: color-mix(in srgb, var(--color-ink) 12%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
 }
 
 html[data-theme-layout="minui"] {
@@ -1244,8 +1240,6 @@ html[data-theme-layout="minui"] .harbor-together-pill {
   background-image: none !important;
   border-color: var(--color-edge) !important;
   color: var(--color-ink) !important;
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
   box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--color-canvas) 28%, transparent);
 }
 
@@ -1385,8 +1379,6 @@ html[data-theme-card="crunch"] .harbor-together-pill {
   background-color: var(--color-elevated) !important;
   background-image: none !important;
   border-color: var(--color-accent-soft) !important;
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
 }
 
 html[data-theme-card="crunch"] .harbor-search-backdrop {
@@ -1736,8 +1728,6 @@ html[data-theme-card="glass"] .harbor-together-pill {
   background-color: color-mix(in srgb, var(--color-canvas) 88%, white) !important;
   background-image: none !important;
   border-color: color-mix(in srgb, var(--color-ink) 14%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
 }
 
 .dir-icon {
@@ -1911,11 +1901,9 @@ html[data-theme-card="crunch"][dir="rtl"] .harbor-profile-dropdown {
    backing so they stay readable over any image, whatever the theme. The
    extra selectors outrank theme rules that make them transparent. */
 header .harbor-search-pill.harbor-search-solid {
-  background-color: rgba(0, 0, 0, 0.55) !important;
+  background-color: rgba(0, 0, 0, 0.72) !important;
   background-image: none !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  backdrop-filter: blur(14px) saturate(1.2) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(1.2) !important;
   opacity: 1 !important;
 }
 header .harbor-search-pill.harbor-search-solid:hover {
@@ -1927,10 +1915,8 @@ header .harbor-search-pill.harbor-search-solid svg {
   color: rgba(255, 255, 255, 0.82) !important;
 }
 header .harbor-win-control.harbor-win-solid {
-  background-color: rgba(0, 0, 0, 0.55) !important;
+  background-color: rgba(0, 0, 0, 0.72) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  backdrop-filter: blur(14px) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
   color: rgba(255, 255, 255, 0.9) !important;
 }
 header .harbor-win-control.harbor-win-solid:hover {

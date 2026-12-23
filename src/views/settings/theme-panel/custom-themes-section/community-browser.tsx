@@ -151,7 +151,7 @@ function CommunityCard({ theme, onOpen }: { theme: StoreTheme; onOpen: () => voi
             ))}
           </div>
         )}
-        <div className="absolute bottom-2 end-2 flex items-center gap-1 rounded-md bg-black/55 px-1.5 py-0.5 text-caption font-semibold text-white backdrop-blur-sm transition-opacity group-hover:opacity-0">
+        <div className="absolute bottom-2 end-2 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-caption font-semibold text-white transition-opacity group-hover:opacity-0">
           <Star size={10} className="fill-amber-300 text-amber-300" /> {t.ratingAvg || "-"}
         </div>
         <div className="absolute inset-0 flex flex-col justify-end gap-2 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100">

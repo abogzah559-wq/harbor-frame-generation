@@ -13,7 +13,7 @@ export function BetaThemesCard({ count, onClick }: { count: number; onClick: () 
     >
       <div className="relative flex h-40 w-full items-center justify-center overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_28%_18%,#3574fc_0%,transparent_55%),radial-gradient(ellipse_70%_60%_at_82%_92%,#775bf4_0%,transparent_60%),linear-gradient(135deg,#0c0c0c,#111827)]" />
-        <span className="relative flex items-center gap-1.5 rounded-full border border-white/20 bg-black/35 px-3 py-1 text-caption font-bold text-white backdrop-blur-sm">
+        <span className="relative flex items-center gap-1.5 rounded-full border border-white/20 bg-black/70 px-3 py-1 text-caption font-bold text-white">
           <FlaskConical size={12} strokeWidth={2.4} /> {uiText("Beta")}
         </span>
         <div className="absolute bottom-0 left-0 right-0 flex h-2">

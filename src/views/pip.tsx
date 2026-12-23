@@ -294,7 +294,7 @@ export function PipApp() {
           <button
             type="button"
             onClick={closeWithState}
-            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-3 py-1.5 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-white/90 backdrop-blur-md transition-colors hover:bg-black/80"
+            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/70 px-3 py-1.5 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-white/90 transition-colors hover:bg-black/80"
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 9V5a2 2 0 0 1 2-2h4" />

@@ -24,7 +24,7 @@ export function FavoriteButton({
       aria-pressed={active}
       className={
         variant === "overlay"
-          ? `flex h-7 w-7 items-center justify-center rounded-full backdrop-blur-md transition-colors ${
+          ? `flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
               active
                 ? "bg-canvas/55 text-accent hover:bg-canvas/75"
                 : "bg-canvas/55 text-ink-muted opacity-0 group-hover:opacity-100 hover:bg-canvas/75 hover:text-ink"

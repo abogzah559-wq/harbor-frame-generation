@@ -17,7 +17,7 @@ export function TmdbNudge({ suppress }: { suppress?: boolean } = {}) {
   if (settings.tmdbKey || isDismissed(KEY) || suppress) return null;
 
   return (
-    <div className="group animate-nudge-in flex items-center gap-4 rounded-2xl border border-edge-soft bg-elevated/95 px-5 py-4 backdrop-blur-md shadow-[0_18px_50px_-20px_rgba(0,0,0,0.6)]">
+    <div className="group animate-nudge-in flex items-center gap-4 rounded-2xl border border-edge-soft bg-elevated/95 px-5 py-4 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.6)]">
       <img
         src={tmdbLogo}
         alt="TMDB"
@@ -64,7 +64,7 @@ export function ThmanyahNudge({ suppress }: { suppress?: boolean } = {}) {
   if (installed || isDismissed(FONT_KEY) || suppress) return null;
 
   return (
-    <div className="group animate-nudge-in flex items-center gap-4 rounded-2xl border border-edge-soft bg-elevated/95 px-5 py-4 backdrop-blur-md shadow-[0_18px_50px_-20px_rgba(0,0,0,0.6)]">
+    <div className="group animate-nudge-in flex items-center gap-4 rounded-2xl border border-edge-soft bg-elevated/95 px-5 py-4 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.6)]">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
         <Type size={18} strokeWidth={2.2} />
       </span>

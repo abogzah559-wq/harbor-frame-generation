@@ -240,7 +240,7 @@ function CategoryBadge({
   const isFeatured = category === "Featured";
   return (
     <span
-      className={`absolute start-3 top-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-caption font-bold backdrop-blur-sm ${
+      className={`absolute start-3 top-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-caption font-bold ${
         isFeatured
           ? "bg-canvas/65 text-accent ring-1 ring-accent/40"
           : "bg-canvas/65 text-ink/85 ring-1 ring-white/15"

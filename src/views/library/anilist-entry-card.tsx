@@ -79,7 +79,7 @@ export function AnilistEntryCard({
             e.stopPropagation();
             if (!busy) onRemove();
           }}
-          className="absolute end-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-canvas/85 text-ink-muted opacity-0 ring-1 ring-edge-soft backdrop-blur-sm transition-opacity hover:text-danger group-hover:opacity-100"
+          className="absolute end-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-canvas/85 text-ink-muted opacity-0 ring-1 ring-edge-soft transition-opacity hover:text-danger group-hover:opacity-100"
         >
           <Trash2 size={13} />
         </span>

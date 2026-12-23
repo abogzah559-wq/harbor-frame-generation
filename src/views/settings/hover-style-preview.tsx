@@ -197,7 +197,7 @@ function CustomTile({
 function DefaultModalPreview({ meta }: { meta: Meta }) {
   const t = useT();
   return (
-    <div aria-hidden className="absolute inset-x-2 top-1/2 z-10 -translate-y-1/2 overflow-hidden rounded-lg bg-canvas/95 shadow-[0_16px_36px_-12px_rgba(0,0,0,0.8)] ring-1 ring-edge-soft/60 backdrop-blur-md">
+    <div aria-hidden className="absolute inset-x-2 top-1/2 z-10 -translate-y-1/2 overflow-hidden rounded-lg bg-canvas/95 shadow-[0_16px_36px_-12px_rgba(0,0,0,0.8)] ring-1 ring-edge-soft/60">
       <div
         className="h-10 w-full bg-cover bg-center"
         style={{ backgroundImage: `url(${meta.background ?? meta.poster ?? ""})` }}

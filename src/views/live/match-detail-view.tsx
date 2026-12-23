@@ -52,7 +52,7 @@ export function MatchDetailView({ game }: { game: SportsGame }) {
           </div>
           <div className="flex w-full items-center justify-center gap-4 md:gap-12">
             <div className="flex flex-1 flex-col items-center gap-4 text-center">
-              <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-elevated/40 p-3 shadow-xl ring-1 ring-edge-soft/50 backdrop-blur-sm md:h-32 md:w-32 md:p-5">
+              <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-elevated/70 p-3 shadow-xl ring-1 ring-edge-soft/50 md:h-32 md:w-32 md:p-5">
                 {game.home.logo ? <img src={game.home.logo} className="h-full w-full object-contain drop-shadow-md" alt="" /> : <div className="h-full w-full rounded-full bg-canvas" />}
               </div>
               <div className="flex flex-col items-center gap-2">
@@ -66,7 +66,7 @@ export function MatchDetailView({ game }: { game: SportsGame }) {
               </div>
             </div>
             <div className="flex flex-col items-center gap-4">
-              <div className="flex items-center justify-center gap-4 rounded-[2rem] border border-edge-soft/30 bg-elevated/50 px-6 py-4 shadow-2xl ring-1 ring-inset ring-white/5 backdrop-blur-xl md:px-8 md:py-5">
+              <div className="flex items-center justify-center gap-4 rounded-[2rem] border border-edge-soft/30 bg-elevated/70 px-6 py-4 shadow-2xl ring-1 ring-inset ring-white/5 md:px-8 md:py-5">
                 <span className="text-5xl font-black tabular-nums tracking-tighter text-ink drop-shadow-sm md:text-7xl">{game.home.score || "0"}</span>
                 <span className="text-3xl font-black text-ink-subtle md:text-5xl">-</span>
                 <span className="text-5xl font-black tabular-nums tracking-tighter text-ink drop-shadow-sm md:text-7xl">{game.away.score || "0"}</span>
@@ -76,7 +76,7 @@ export function MatchDetailView({ game }: { game: SportsGame }) {
               </div>
             </div>
             <div className="flex flex-1 flex-col items-center gap-4 text-center">
-              <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-elevated/40 p-3 shadow-xl ring-1 ring-edge-soft/50 backdrop-blur-sm md:h-32 md:w-32 md:p-5">
+              <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-elevated/70 p-3 shadow-xl ring-1 ring-edge-soft/50 md:h-32 md:w-32 md:p-5">
                 {game.away.logo ? <img src={game.away.logo} className="h-full w-full object-contain drop-shadow-md" alt="" /> : <div className="h-full w-full rounded-full bg-canvas" />}
               </div>
               <div className="flex flex-col items-center gap-2">

@@ -84,7 +84,7 @@ export function FontMenu({
             />
             <div
               ref={menuRef}
-              className="fixed z-[320] max-h-[min(60vh,380px)] w-[208px] overflow-y-auto rounded-[14px] border border-edge bg-elevated p-1.5 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.8)] backdrop-blur-md [scrollbar-width:thin]"
+              className="fixed z-[320] max-h-[min(60vh,380px)] w-[208px] overflow-y-auto rounded-[14px] border border-edge bg-elevated p-1.5 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.8)] [scrollbar-width:thin]"
               style={{ top: pos.top, left: pos.left }}
             >
               {items.map((it) => {

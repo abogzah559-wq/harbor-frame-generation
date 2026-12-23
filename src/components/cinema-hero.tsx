@@ -395,7 +395,7 @@ function CinemaSlide({
             </button>
             <button
               onClick={() => openMeta(meta)}
-              className="flex h-12 items-center gap-2.5 rounded-md border border-edge bg-canvas/50 px-6 text-[14.5px] font-medium text-ink backdrop-blur-sm transition-colors duration-200 hover:bg-canvas/70"
+              className="flex h-12 items-center gap-2.5 rounded-md border border-edge bg-canvas/70 px-6 text-[14.5px] font-medium text-ink transition-colors duration-200 hover:bg-canvas/88"
             >
               <Info size={16} strokeWidth={2} />
               {t("More info")}

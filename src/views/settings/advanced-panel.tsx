@@ -178,7 +178,7 @@ function WebBuildBanner() {
           className="h-full w-full select-none transition-[filter] duration-[280ms] ease-out will-change-[filter] group-hover:blur-[7px] group-hover:brightness-[0.55]"
         />
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <span className="flex h-14 w-14 scale-90 items-center justify-center rounded-full border border-white/20 bg-canvas/40 text-ink opacity-0 backdrop-blur-md transition-[opacity,transform] duration-[280ms] ease-out group-hover:scale-100 group-hover:opacity-100">
+          <span className="flex h-14 w-14 scale-90 items-center justify-center rounded-full border border-white/20 bg-canvas/70 text-ink opacity-0 transition-[opacity,transform] duration-[280ms] ease-out group-hover:scale-100 group-hover:opacity-100">
             <Lock size={22} strokeWidth={2.1} />
           </span>
         </div>

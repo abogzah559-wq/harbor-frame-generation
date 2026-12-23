@@ -29,14 +29,14 @@ export function MinimalShell({
       <div className="pointer-events-auto flex items-center gap-4">
         <button
           onClick={onBack}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md transition-colors hover:bg-black/85"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white transition-colors hover:bg-black/85"
           aria-label={t("Back")}
         >
           <ChevronLeft size={18} strokeWidth={2.2} />
         </button>
         <button
           onClick={onPlayPause}
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md transition-colors hover:bg-white/25"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-black/55 text-white transition-colors hover:bg-white/25"
           aria-label={playing ? t("Pause") : t("Play")}
         >
           {playing ? (
@@ -53,7 +53,7 @@ export function MinimalShell({
         </div>
         <button
           onClick={onFullscreen}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md transition-colors hover:bg-black/85"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white transition-colors hover:bg-black/85"
           aria-label={fullscreen ? t("Exit fullscreen") : t("Fullscreen")}
         >
           {fullscreen ? <Minimize size={16} strokeWidth={2.2} /> : <Maximize size={16} strokeWidth={2.2} />}

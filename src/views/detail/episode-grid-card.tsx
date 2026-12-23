@@ -94,7 +94,7 @@ export function EpisodeGridCard({
           )}
           <StatusTag watched={watched} minsLeft={minsLeft} runtime={g.runtime} t={t} />
           {settings.showEpisodeRating && g.rating && g.rating > 0 && (
-            <div className="pointer-events-none absolute bottom-2 start-2 z-[5] flex items-center gap-1.5 rounded-md bg-black/55 px-1.5 py-0.5 drop-shadow-md backdrop-blur-sm">
+            <div className="pointer-events-none absolute bottom-2 start-2 z-[5] flex items-center gap-1.5 rounded-md bg-black/70 px-1.5 py-0.5 drop-shadow-md">
               <EpisodeRatingBadge value={g.rating} isImdb={!!g.ratingIsImdb} />
             </div>
           )}

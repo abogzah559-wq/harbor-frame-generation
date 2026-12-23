@@ -76,7 +76,7 @@ export function SubtitleSelectStep({
             type="button"
             onClick={onCancel}
             aria-label={t("Back")}
-            className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-elevated/70 text-ink-muted ring-1 ring-edge-soft backdrop-blur transition-colors hover:bg-raised hover:text-ink"
+            className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-elevated/70 text-ink-muted ring-1 ring-edge-soft transition-colors hover:bg-raised hover:text-ink"
           >
             <ArrowLeft size={20} strokeWidth={2.2} />
           </button>
@@ -89,7 +89,7 @@ export function SubtitleSelectStep({
           </div>
         </header>
 
-        <div className="flex min-h-0 flex-1 overflow-hidden rounded-3xl border border-edge-soft bg-elevated/50 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)] backdrop-blur-xl">
+        <div className="flex min-h-0 flex-1 overflow-hidden rounded-3xl border border-edge-soft bg-elevated/70 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]">
           {loading ? (
             <LoadingSkeleton />
           ) : (

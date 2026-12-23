@@ -138,7 +138,7 @@ export function KidsDetailView({
 
 function Chip({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded-full bg-white/75 px-3.5 py-1.5 text-[13.5px] font-bold text-[#0e3a43] ring-1 ring-white/60 backdrop-blur-sm">
+    <span className="rounded-full bg-white/75 px-3.5 py-1.5 text-[13.5px] font-bold text-[#0e3a43] ring-1 ring-white/60">
       {children}
     </span>
   );

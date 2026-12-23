@@ -60,6 +60,7 @@ import { CWSection } from "./home/cw-section";
 import { useCwAdvanceState } from "./home/hooks/use-cw-advance";
 import { useHomeHero } from "./home/hooks/use-home-hero";
 import { useSavedRows } from "./home/hooks/use-saved-rows";
+import { withLostRows } from "./home/saved-rows";
 import { useSteadyCw } from "./home/hooks/use-steady-cw";
 import { useOwned } from "./home/hooks/use-owned";
 import { usePinnedRows } from "./home/hooks/use-pinned-rows";
@@ -177,13 +178,33 @@ export function Home({ active = true }: { active?: boolean }) {
     }
     (async () => {
       const isClassic = settings.homeMode === "classic";
+      const dedupRows = isClassic ? false : !settings.homeShowAllAddonRows;
+      const wanted = (rows: AddonRow[]) => (isClassic ? rows : rows.filter((a) => !isAnimeRow(a) && !isStreamingServiceRow(a.name)));
 
       let built: { rows: HomeRow[]; hero: Meta[] } = { rows: [], hero: [] };
+      let fromAddons: AddonRow[] = [];
+      // First start: show what we have now. With a cache on screen, wait for
+      // the full set below so rows do not disappear and pop back in.
+      // Harbor's own rows go first: an addon that answers before them waits.
+      let own = isClassic;
+      const showSoFar = () => {
+        if (own && !cancelled && !cached) setRows(mergeRows(built.rows, fromAddons, { dedup: dedupRows }));
+      };
+      // Asked at the same time as the rows below, not after them.
+      const lost = new Set<string>();
+      const addonRows = loadAddonRows(authKey, {
+        dedup: dedupRows,
+        onPartial: (rows) => ((fromAddons = wanted(rows)), showSoFar()),
+        onLost: (key) => lost.add(key),
+      }).catch(() => [] as AddonRow[]);
+
       if (!isClassic) {
         built = settings.tmdbKey
           ? await buildTmdbRows(settings, (partial) => {
               if (cancelled || cached) return;
-              setRows(mergeRows(partial.rows, []));
+              built = partial;
+              own = true;
+              showSoFar();
               setHeroPool(partial.hero);
             }).catch(() => ({ rows: [] as HomeRow[], hero: [] as Meta[] }))
           : await buildCinemetaRows().catch(() => ({ rows: [] as HomeRow[], hero: [] as Meta[] }));
@@ -192,22 +213,13 @@ export function Home({ active = true }: { active?: boolean }) {
         }
       }
       if (cancelled) return;
-      if (!cached) {
-        // First start: show what we have now. With a cache on screen, wait for
-        // the full set below so rows do not disappear and pop back in.
-        setRows(mergeRows(built.rows, []));
-      }
+      own = true;
+      showSoFar();
       if (built.hero.length > 0 || !cached) setHeroPool(built.hero);
 
-      const dedupRows = isClassic ? false : !settings.homeShowAllAddonRows;
-      const addons = await loadAddonRows(authKey, { dedup: dedupRows }).catch(
-        () => [] as AddonRow[],
-      );
+      const addons = wanted(await addonRows);
       if (cancelled) return;
-      const filtered = isClassic
-        ? addons
-        : addons.filter((a) => !isAnimeRow(a) && !isStreamingServiceRow(a.name));
-      const finalRows = mergeRows(built.rows, filtered, { dedup: dedupRows });
+      const finalRows = withLostRows(mergeRows(built.rows, addons, { dedup: dedupRows }), cached?.rows ?? [], lost);
       if (finalRows.length > 0 || !cached) {
         setRows(finalRows);
         writeHomeCache(cacheKey, finalRows, built.hero);
@@ -783,7 +795,7 @@ export function Home({ active = true }: { active?: boolean }) {
           </div>
           {editMode && (
             <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
-              <div className="pointer-events-auto rounded-xl border border-edge-soft bg-canvas/95 px-3 py-2 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.75)] backdrop-blur-md">
+              <div className="pointer-events-auto rounded-xl border border-edge-soft bg-canvas/95 px-3 py-2 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.75)]">
                 <CustomizeBar
                   editMode={editMode}
                   customization={homeRowsCustom}

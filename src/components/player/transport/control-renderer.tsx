@@ -152,7 +152,7 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
           <button
             onClick={ctx.onBack}
             aria-label={t("Back")}
-            className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md transition-colors hover:bg-black/80"
+            className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full bg-black/70 text-white transition-colors hover:bg-black/80"
           >
             <ChevronLeft size={26} strokeWidth={2.2} />
           </button>
@@ -296,7 +296,7 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
         <Tooltip label={ctx.playing ? t("Pause") : t("Play")}>
           <button
             onClick={ctx.onPlayPause}
-            className={`flex items-center justify-center rounded-full bg-white/12 text-white backdrop-blur-md transition-[background-color,transform] hover:bg-white/22 active:scale-95 ${
+            className={`flex items-center justify-center rounded-full bg-black/55 text-white transition-[background-color,transform] hover:bg-white/22 active:scale-95 ${
               ctx.tight ? "h-12 w-12" : ctx.compact ? "h-14 w-14" : "h-16 w-16"
             }`}
             aria-label={ctx.playing ? t("Pause") : t("Play")}

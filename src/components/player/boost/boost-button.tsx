@@ -142,7 +142,7 @@ export function BoostControl({
         <div
           role="alert"
           onClick={() => boostClearError()}
-          className="pointer-events-auto absolute bottom-[calc(100%+10px)] end-0 w-[320px] cursor-pointer rounded-xl border border-red-400/30 bg-black/85 px-3 py-2 text-[12.5px] leading-snug text-red-200 shadow-xl backdrop-blur-md"
+          className="pointer-events-auto absolute bottom-[calc(100%+10px)] end-0 w-[320px] cursor-pointer rounded-xl border border-red-400/30 bg-black/85 px-3 py-2 text-[12.5px] leading-snug text-red-200 shadow-xl"
         >
           {errorText(error)}
         </div>
@@ -151,7 +151,7 @@ export function BoostControl({
         <div
           role="status"
           onClick={() => boostClearNotice()}
-          className="pointer-events-auto absolute bottom-[calc(100%+10px)] end-0 w-[320px] cursor-pointer rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-[12.5px] leading-snug text-white/90 shadow-xl backdrop-blur-md"
+          className="pointer-events-auto absolute bottom-[calc(100%+10px)] end-0 w-[320px] cursor-pointer rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-[12.5px] leading-snug text-white/90 shadow-xl"
         >
           {notice}
         </div>

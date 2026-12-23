@@ -97,7 +97,7 @@ export function AwardLaurelStrip({
         type="button"
         onClick={() => scrollBy(-1)}
         aria-label={tr("Scroll awards left")}
-        className={`absolute start-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-edge-soft/40 bg-canvas/70 text-ink-muted backdrop-blur-md transition-opacity duration-200 hover:bg-canvas hover:text-ink ${
+        className={`absolute start-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-edge-soft/40 bg-canvas/70 text-ink-muted transition-opacity duration-200 hover:bg-canvas hover:text-ink ${
           atStart ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
       >
@@ -107,7 +107,7 @@ export function AwardLaurelStrip({
         type="button"
         onClick={() => scrollBy(1)}
         aria-label={tr("Scroll awards right")}
-        className={`absolute end-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-edge-soft/40 bg-canvas/70 text-ink-muted backdrop-blur-md transition-opacity duration-200 hover:bg-canvas hover:text-ink ${
+        className={`absolute end-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-edge-soft/40 bg-canvas/70 text-ink-muted transition-opacity duration-200 hover:bg-canvas hover:text-ink ${
           atEnd ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
       >

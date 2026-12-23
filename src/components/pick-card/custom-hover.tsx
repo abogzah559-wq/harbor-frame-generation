@@ -70,7 +70,7 @@ export function CustomHoverOverlay({
     return (
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 overflow-hidden rounded-b-[var(--poster-radius,12px)]">
         <div
-          className={`flex items-end justify-between gap-2 border-t border-white/15 bg-black/35 px-3 pb-3 pt-2.5 backdrop-blur-md transition-[transform,opacity] duration-300 ${
+          className={`flex items-end justify-between gap-2 border-t border-white/15 bg-black/70 px-3 pb-3 pt-2.5 transition-[transform,opacity] duration-300 ${
             preview
               ? "translate-y-0 opacity-100"
               : "translate-y-full opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"

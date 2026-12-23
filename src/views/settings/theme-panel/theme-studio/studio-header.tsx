@@ -21,7 +21,7 @@ export function StudioHeader({
   return (
     <header
       data-tauri-drag-region
-      className="flex h-14 shrink-0 items-center gap-1 border-b border-edge-soft bg-surface/80 px-2.5 backdrop-blur-md"
+      className="flex h-14 shrink-0 items-center gap-1 border-b border-edge-soft bg-surface/80 px-2.5"
     >
       <button
         type="button"

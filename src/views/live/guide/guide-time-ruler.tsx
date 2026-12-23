@@ -21,7 +21,7 @@ export function GuideTimeRuler({
   }
   return (
     <div
-      className="sticky top-0 z-30 flex border-b border-edge-soft/60 bg-surface/95 backdrop-blur"
+      className="sticky top-0 z-30 flex border-b border-edge-soft/60 bg-surface/95"
       style={{ height: RULER_HEIGHT_PX }}
     >
       {slots.map((slot) => (

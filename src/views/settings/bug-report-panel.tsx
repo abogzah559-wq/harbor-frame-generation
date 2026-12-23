@@ -227,7 +227,7 @@ export function BugReportPanel() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-edge-soft bg-elevated/85 px-5 py-3 backdrop-blur">
+      <div className="flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-edge-soft bg-elevated/85 px-5 py-3">
         <span className="me-auto text-body text-ink-muted">
           {canSubmit ? t("Ready to send") : summary.trim().length < 6 ? t("Summary needs at least 6 characters") : t("Preparing…")}
         </span>

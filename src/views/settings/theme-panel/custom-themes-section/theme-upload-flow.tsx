@@ -252,7 +252,7 @@ function ShotsStep({ shots, onAdd, onRemove }: { shots: { url: string }[]; onAdd
             <button
               onClick={() => onRemove(i)}
               aria-label={uiText("Remove")}
-              className="absolute end-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur-sm transition-opacity hover:bg-black/75 group-hover:opacity-100"
+              className="absolute end-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition-opacity hover:bg-black/88 group-hover:opacity-100"
             >
               <Trash2 size={13} />
             </button>

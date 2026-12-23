@@ -277,7 +277,7 @@ function PendingAddonsPill({
     <div className="pointer-events-none sticky bottom-3 z-10 mt-3 flex justify-center">
       <div
         key={current?.manifest?.id ?? "fallback"}
-        className="pointer-events-auto inline-flex items-center gap-2.5 rounded-full border border-edge-soft bg-elevated/95 px-3 py-1.5 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6)] backdrop-blur-md animate-in fade-in slide-in-from-bottom-1 duration-200"
+        className="pointer-events-auto inline-flex items-center gap-2.5 rounded-full border border-edge-soft bg-elevated/95 px-3 py-1.5 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6)] animate-in fade-in slide-in-from-bottom-1 duration-200"
       >
         <Spinner />
         {current ? (

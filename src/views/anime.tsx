@@ -490,7 +490,7 @@ export function AnimeView({ active = true }: { active?: boolean }) {
                 type="button"
                 onClick={() => setShowPicker(true)}
                 title={t("Tune your Top Picks")}
-                className="absolute end-4 top-4 z-10 flex h-9 items-center gap-1.5 rounded-full border border-edge-soft/60 bg-canvas/80 px-3 text-[12px] font-semibold text-ink-muted shadow-[0_8px_24px_-8px_rgba(0,0,0,0.6)] backdrop-blur-md transition-colors hover:border-accent/50 hover:text-accent"
+                className="absolute end-4 top-4 z-10 flex h-9 items-center gap-1.5 rounded-full border border-edge-soft/60 bg-canvas/80 px-3 text-[12px] font-semibold text-ink-muted shadow-[0_8px_24px_-8px_rgba(0,0,0,0.6)] transition-colors hover:border-accent/50 hover:text-accent"
               >
                 <Sparkles size={13} strokeWidth={2.1} />
                 {t("Tune picks")}

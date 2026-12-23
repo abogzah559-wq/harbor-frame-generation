@@ -24,7 +24,7 @@ function AwardDot({ name, year }: { name: string; year?: number }) {
   const src = awardSourceMeta(win.source);
   return (
     <span
-      className="pointer-events-none absolute start-1.5 top-1.5 flex h-6 items-center gap-1 rounded-md bg-canvas/90 px-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-ink ring-1 ring-edge-soft/60 backdrop-blur-sm"
+      className="pointer-events-none absolute start-1.5 top-1.5 flex h-6 items-center gap-1 rounded-md bg-canvas/90 px-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-ink ring-1 ring-edge-soft/60"
       title={`${animeAwardTitle(win.source)} · ${awardCategory(win.categoryName)} (${win.year})`}
     >
       <img
@@ -44,7 +44,7 @@ function WatchlistDot() {
   const t = useT();
   return (
     <span
-      className="pointer-events-none absolute end-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-canvas/85 text-ink ring-1 ring-edge-soft/70 backdrop-blur-sm"
+      className="pointer-events-none absolute end-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-canvas/85 text-ink ring-1 ring-edge-soft/70"
       title={t("In your watchlist")}
       aria-label={t("In watchlist")}
     >

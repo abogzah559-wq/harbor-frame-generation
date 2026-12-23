@@ -59,7 +59,7 @@ export function CommunityDetail({
     <div className="fixed inset-0 z-[230] flex items-center justify-center p-6">
       <button aria-label={uiText("Close")} onClick={onClose} className="absolute inset-0 cursor-default bg-canvas/70 backdrop-blur-sm" />
       <div className="modal-panel relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-edge-soft bg-elevated shadow-[0_30px_90px_-30px_rgba(0,0,0,0.8)]">
-        <button onClick={onClose} className="absolute end-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-canvas/80 text-ink-muted backdrop-blur-md transition-colors hover:text-ink">
+        <button onClick={onClose} className="absolute end-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-canvas/80 text-ink-muted transition-colors hover:text-ink">
           <X size={16} />
         </button>
         <div className="overflow-y-auto [scrollbar-width:thin]">

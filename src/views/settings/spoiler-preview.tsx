@@ -86,7 +86,7 @@ function PreviewCard({
         <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-caption font-semibold text-ink">
           {n}
         </span>
-        <div className="absolute bottom-2 start-2 flex items-center gap-1 rounded-md bg-black/55 px-1.5 py-0.5 backdrop-blur-sm">
+        <div className="absolute bottom-2 start-2 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5">
           <span className="text-body font-bold tabular-nums text-amber-300">{rating}</span>
         </div>
         <span className="absolute bottom-2 end-2 rounded-md bg-canvas/85 px-1.5 py-0.5 text-caption font-medium text-ink-muted">

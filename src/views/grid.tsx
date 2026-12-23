@@ -61,7 +61,7 @@ function FolderHeader({ grid, onBack }: { grid: GridSpec; onBack: () => void }) 
         <button
           onClick={onBack}
           aria-label={t("Back")}
-          className="absolute start-12 top-24 flex h-10 w-10 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/65"
+          className="absolute start-12 top-24 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white transition-colors hover:bg-black/88"
         >
           <ArrowLeft size={18} strokeWidth={2.2} className="dir-icon" />
         </button>
@@ -308,7 +308,7 @@ function GridPane({ grid, scrollKey, tabBar }: { grid: GridSpec; scrollKey?: str
               <button
                 onClick={goBack}
                 aria-label={t("Back")}
-                className="absolute start-12 top-24 flex h-10 w-10 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/65"
+                className="absolute start-12 top-24 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white transition-colors hover:bg-black/88"
               >
                 <ArrowLeft size={18} strokeWidth={2.2} className="dir-icon" />
               </button>

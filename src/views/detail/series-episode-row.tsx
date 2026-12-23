@@ -114,12 +114,12 @@ export function EpisodeRow({
             {ep.episodeNumber}
           </span>
           {progress.watched && (
-            <span className="absolute end-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400/22 text-emerald-200 ring-1 ring-emerald-400/40 backdrop-blur-sm">
+            <span className="absolute end-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-950/80 text-emerald-200 ring-1 ring-emerald-400/40">
               <Check size={12} strokeWidth={3} />
             </span>
           )}
           {settings.showEpisodeRating && ratingValue != null && ratingValue > 0 && (
-            <div className="pointer-events-none absolute bottom-2 start-2 z-[5] flex items-center gap-1.5 rounded-md bg-black/55 px-1.5 py-0.5 drop-shadow-md backdrop-blur-sm">
+            <div className="pointer-events-none absolute bottom-2 start-2 z-[5] flex items-center gap-1.5 rounded-md bg-black/70 px-1.5 py-0.5 drop-shadow-md">
               <EpisodeRatingBadge value={ratingValue} isImdb={ratingIsImdb} />
             </div>
           )}

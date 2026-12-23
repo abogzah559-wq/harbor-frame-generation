@@ -25,7 +25,7 @@ export function CustomizeBar({
       {editMode && hasChanges && (
         <button
           onClick={onReset}
-          className="flex h-8 items-center gap-1.5 rounded-md border border-edge-soft/40 bg-canvas/80 px-2.5 text-[12px] font-medium text-ink-muted backdrop-blur-md transition-colors hover:bg-canvas hover:text-ink"
+          className="flex h-8 items-center gap-1.5 rounded-md border border-edge-soft/40 bg-canvas/80 px-2.5 text-[12px] font-medium text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
         >
           <RotateCcw size={12} strokeWidth={2.2} />
           {t("Reset")}
@@ -34,7 +34,7 @@ export function CustomizeBar({
       {editMode && onAddSource && (
         <button
           onClick={onAddSource}
-          className="flex h-8 items-center gap-1.5 rounded-md border border-edge-soft/40 bg-canvas/80 px-2.5 text-[12px] font-medium text-ink-muted backdrop-blur-md transition-colors hover:bg-canvas hover:text-ink"
+          className="flex h-8 items-center gap-1.5 rounded-md border border-edge-soft/40 bg-canvas/80 px-2.5 text-[12px] font-medium text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
         >
           <Plus size={12} strokeWidth={2.2} />
           {t("Add Source")}
@@ -42,7 +42,7 @@ export function CustomizeBar({
       )}
       <button
         onClick={onToggleEdit}
-        className={`flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-[12px] font-medium backdrop-blur-md transition-colors ${
+        className={`flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-[12px] font-medium transition-colors ${
           editMode
             ? "border-ink bg-ink text-canvas hover:opacity-90"
             : "border-edge-soft/40 bg-canvas/80 text-ink-muted hover:bg-canvas hover:text-ink"

@@ -76,7 +76,7 @@ export function FloatingInspector({
 
   return (
     <div className="pointer-events-none absolute inset-x-0 top-6 z-30 flex flex-col items-center gap-2 px-6">
-      <div className="pointer-events-auto flex max-w-full items-stretch gap-1 overflow-x-auto rounded-2xl border border-white/12 bg-black/85 p-2 shadow-[0_24px_60px_rgba(0,0,0,0.55)] backdrop-blur-2xl">
+      <div className="pointer-events-auto flex max-w-full items-stretch gap-1 overflow-x-auto rounded-2xl border border-white/12 bg-black/85 p-2 shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
         <div className="flex shrink-0 flex-col items-start justify-center px-3 py-1">
           <span className="text-label font-semibold text-white/40">
             {meta.group}
@@ -208,7 +208,7 @@ export function FloatingInspector({
       </div>
 
       {crowded && (
-        <div className="pointer-events-auto rounded-full border border-amber-300/30 bg-amber-300/10 px-3.5 py-1.5 text-body font-medium text-amber-200/90 backdrop-blur-xl">
+        <div className="pointer-events-auto rounded-full border border-amber-300/30 bg-amber-300/10 px-3.5 py-1.5 text-body font-medium text-amber-200/90">
           {t("This spot is getting crowded ({n} of {limit}). It may not fit on narrow screens.", { n: peers.length, limit })}
         </div>
       )}
@@ -310,7 +310,7 @@ function PanelInspector({
   const eyebrow = panelId === "episodes" ? "Series tab" : "Watch Together panel";
   return (
     <div className="pointer-events-none absolute inset-x-0 top-6 z-40 flex flex-col items-center gap-2 px-6">
-      <div className="pointer-events-auto flex max-w-full items-stretch gap-1 overflow-x-auto rounded-2xl border border-white/12 bg-black/85 p-2 shadow-[0_24px_60px_rgba(0,0,0,0.55)] backdrop-blur-2xl">
+      <div className="pointer-events-auto flex max-w-full items-stretch gap-1 overflow-x-auto rounded-2xl border border-white/12 bg-black/85 p-2 shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
         <div className="flex shrink-0 flex-col items-start justify-center px-3 py-1">
           <span className="text-label font-semibold text-white/40">
             {t(eyebrow)}

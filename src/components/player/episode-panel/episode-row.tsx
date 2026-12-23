@@ -68,7 +68,7 @@ export function EpisodeRow({
           {watched && !isCurrent && (
             <span
               title={t("Watched")}
-              className="absolute end-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/55 text-emerald-400 ring-1 ring-white/15 backdrop-blur-sm"
+              className="absolute end-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-emerald-400 ring-1 ring-white/15"
             >
               <Check size={12} strokeWidth={3} />
             </span>

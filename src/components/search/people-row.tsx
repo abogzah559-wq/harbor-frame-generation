@@ -118,7 +118,7 @@ function ArrowButton({
       onClick={onClick}
       className={`absolute top-[55px] z-10 -translate-y-1/2 ${
         side === "left" ? "start-1" : "end-1"
-      } flex h-10 w-10 items-center justify-center rounded-full bg-canvas/85 text-ink backdrop-blur-md transition-opacity duration-200 hover:bg-canvas focus:outline-none ${
+      } flex h-10 w-10 items-center justify-center rounded-full bg-canvas/85 text-ink transition-opacity duration-200 hover:bg-canvas focus:outline-none ${
         visible
           ? "opacity-0 group-hover/people:opacity-100 pointer-events-auto"
           : "pointer-events-none opacity-0"

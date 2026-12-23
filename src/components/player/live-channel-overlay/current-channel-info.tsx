@@ -28,7 +28,7 @@ export function CurrentChannelInfo({
   const hydrated = channel ? hydrations.get(channel.name) ?? null : null;
   if (!channel) return null;
   return (
-    <div className="flex h-[140px] w-full overflow-hidden rounded-2xl border border-edge-soft/60 bg-canvas/85 backdrop-blur">
+    <div className="flex h-[140px] w-full overflow-hidden rounded-2xl border border-edge-soft/60 bg-canvas/85">
       <Backdrop hydrated={hydrated} logo={channel.logo} />
       <div className="relative flex min-w-0 flex-1 items-center gap-5 px-5 py-4">
         <ChannelLogo channel={channel} hydrated={hydrated} />

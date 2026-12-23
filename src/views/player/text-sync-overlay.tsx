@@ -58,7 +58,7 @@ export function TextSyncOverlay({
       <aside
         role="dialog"
         aria-label={t("Sync subtitles")}
-        className="pointer-events-auto absolute end-0 top-0 flex h-full w-full max-w-[480px] flex-col overflow-hidden border-s border-edge-soft/70 bg-surface/85 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.85)] backdrop-blur-2xl duration-300 animate-in slide-in-from-right"
+        className="pointer-events-auto absolute end-0 top-0 flex h-full w-full max-w-[480px] flex-col overflow-hidden border-s border-edge-soft/70 bg-surface/85 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.85)] duration-300 animate-in slide-in-from-right"
       >
         <header className="flex items-center justify-between gap-3 px-6 pb-4 pt-7">
           <div className="min-w-0">

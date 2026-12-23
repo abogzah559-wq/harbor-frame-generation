@@ -147,7 +147,7 @@ function ChannelBug({ logo }: { logo: string }) {
   const [err, setErr] = useState(false);
   if (err) return null;
   return (
-    <div className="absolute start-6 top-6 z-10 flex h-12 items-center rounded-lg bg-canvas/85 px-3 backdrop-blur">
+    <div className="absolute start-6 top-6 z-10 flex h-12 items-center rounded-lg bg-canvas/85 px-3">
       <img
         src={logo}
         alt=""

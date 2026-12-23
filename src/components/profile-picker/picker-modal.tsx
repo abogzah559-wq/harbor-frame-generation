@@ -56,7 +56,7 @@ export function ProfilePickerModal() {
             type="button"
             onClick={closePicker}
             aria-label={t("common.close")}
-            className="absolute end-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-canvas/70 text-ink-muted ring-1 ring-edge-soft backdrop-blur transition-colors hover:bg-elevated hover:text-ink"
+            className="absolute end-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-canvas/70 text-ink-muted ring-1 ring-edge-soft transition-colors hover:bg-elevated hover:text-ink"
           >
             <X size={16} strokeWidth={2.4} />
           </button>
@@ -110,7 +110,7 @@ export function ProfilePickerModal() {
                 scrollRef.current?.scrollBy({ top: scrollRef.current.clientHeight * 0.8, behavior: "smooth" })
               }
               aria-label={t("Scroll down")}
-              className="absolute bottom-3 left-1/2 z-20 flex h-8 w-8 -translate-x-1/2 animate-bounce items-center justify-center rounded-full bg-canvas/80 text-ink-muted ring-1 ring-edge-soft backdrop-blur transition-colors hover:text-ink"
+              className="absolute bottom-3 left-1/2 z-20 flex h-8 w-8 -translate-x-1/2 animate-bounce items-center justify-center rounded-full bg-canvas/80 text-ink-muted ring-1 ring-edge-soft transition-colors hover:text-ink"
             >
               <ChevronDown size={16} strokeWidth={2.4} />
             </button>

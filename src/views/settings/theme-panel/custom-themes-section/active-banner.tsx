@@ -89,7 +89,7 @@ export function ActiveBanner({
           <button
             type="button"
             onClick={onCustomize}
-            className="flex h-10 items-center gap-1.5 rounded-full border px-4 text-body font-semibold backdrop-blur-md transition-all hover:-translate-y-px"
+            className="flex h-10 items-center gap-1.5 rounded-full border px-4 text-body font-semibold transition-all hover:-translate-y-px"
             style={{ borderColor: editBorder, background: editBg, color: fg }}
           >
             {t("Edit colors")}
@@ -201,7 +201,7 @@ function Chip({
 }) {
   return (
     <span
-      className="rounded-full px-2.5 py-0.5 text-caption font-semibold backdrop-blur-sm"
+      className="rounded-full px-2.5 py-0.5 text-caption font-semibold"
       style={{
         background: bg ?? "rgba(255,255,255,0.12)",
         boxShadow: `inset 0 0 0 1px ${ring ?? "rgba(255,255,255,0.20)"}`,

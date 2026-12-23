@@ -94,7 +94,7 @@ export function WatchlistCard({ meta, onRemove }: { meta: Meta; onRemove?: () =>
           }}
         />
         {inList && (
-          <span className="absolute start-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-ink/80 text-canvas backdrop-blur-sm">
+          <span className="absolute start-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-ink/80 text-canvas">
             <Bookmark size={12} strokeWidth={2.6} fill="currentColor" />
           </span>
         )}
@@ -113,7 +113,7 @@ export function WatchlistCard({ meta, onRemove }: { meta: Meta; onRemove?: () =>
             className={`absolute end-2 top-2 flex h-7 items-center justify-center gap-1 rounded-full text-white shadow-[0_2px_8px_rgba(0,0,0,0.4)] transition-all duration-200 ${
               confirm
                 ? "bg-danger px-2.5 text-[11px] font-semibold"
-                : "w-7 bg-canvas/70 opacity-0 backdrop-blur-sm hover:bg-canvas/90 group-hover:opacity-100"
+                : "w-7 bg-canvas/70 opacity-0 hover:bg-canvas/90 group-hover:opacity-100"
             }`}
             aria-label={confirm ? t("Confirm remove from library") : t("Remove from library")}
           >

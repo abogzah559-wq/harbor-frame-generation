@@ -330,7 +330,7 @@ function CommunityRow({
         <div className="flex flex-wrap items-center gap-2">
           <span data-no-translate className="truncate text-[16px] font-semibold text-ink">{name}</span>
           {addon.stars > 0 && (
-            <span className="inline-flex h-5 items-center gap-1 rounded-full bg-canvas/70 px-1.5 text-[10.5px] font-bold text-accent ring-1 ring-accent/30 backdrop-blur-sm">
+            <span className="inline-flex h-5 items-center gap-1 rounded-full bg-canvas/70 px-1.5 text-[10.5px] font-bold text-accent ring-1 ring-accent/30">
               <Star size={9} strokeWidth={2.6} fill="currentColor" className="harbor-rating-star" />
               {formatNumber(addon.stars)}
             </span>

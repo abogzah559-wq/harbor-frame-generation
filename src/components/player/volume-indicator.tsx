@@ -55,7 +55,7 @@ export function VolumeIndicator({
 
   return (
     <div
-      className={`pointer-events-none absolute z-30 flex min-w-[16rem] items-center gap-3.5 rounded-[20px] border border-white/14 bg-black/82 py-3 ps-3 pe-4 text-white shadow-[0_22px_58px_-22px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-2xl transition-[opacity,transform] duration-200 ease-out ${pos.base} ${
+      className={`pointer-events-none absolute z-30 flex min-w-[16rem] items-center gap-3.5 rounded-[20px] border border-white/14 bg-black/82 py-3 ps-3 pe-4 text-white shadow-[0_22px_58px_-22px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.08)] transition-[opacity,transform] duration-200 ease-out ${pos.base} ${
         state.visible ? pos.shown : pos.hidden
       }`}
     >

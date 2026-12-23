@@ -52,7 +52,7 @@ export function ListDetail({ listId, onBack }: { listId: string; onBack: () => v
                 type="button"
                 aria-label={t("Remove from list")}
                 onClick={() => removeFromList(list.id, it.id)}
-                className="absolute end-1.5 top-1.5 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-canvas/85 text-ink opacity-0 ring-1 ring-edge-soft/70 backdrop-blur-sm transition-opacity hover:bg-canvas hover:text-danger group-hover/item:opacity-100 focus:opacity-100"
+                className="absolute end-1.5 top-1.5 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-canvas/85 text-ink opacity-0 ring-1 ring-edge-soft/70 transition-opacity hover:bg-canvas hover:text-danger group-hover/item:opacity-100 focus:opacity-100"
               >
                 <X size={14} strokeWidth={2.4} />
               </button>

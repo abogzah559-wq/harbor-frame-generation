@@ -25,7 +25,7 @@ function BarButtons({ editMode, hasChanges, onToggleEdit, onReset, kids }: Props
         ) : (
           <button
             onClick={onReset}
-            className="flex h-8 items-center gap-1.5 rounded-md border border-edge-soft/40 bg-canvas/80 px-2.5 text-[12px] font-medium text-ink-muted backdrop-blur-md transition-colors hover:bg-canvas hover:text-ink"
+            className="flex h-8 items-center gap-1.5 rounded-md border border-edge-soft/40 bg-canvas/80 px-2.5 text-[12px] font-medium text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
           >
             <RotateCcw size={12} strokeWidth={2.2} />
             {t("Reset")}
@@ -61,7 +61,7 @@ function BarButtons({ editMode, hasChanges, onToggleEdit, onReset, kids }: Props
       ) : (
         <button
           onClick={onToggleEdit}
-          className={`flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-[12px] font-medium backdrop-blur-md transition-colors ${
+          className={`flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-[12px] font-medium transition-colors ${
             editMode
               ? "border-ink bg-ink text-canvas hover:opacity-90"
               : "border-edge-soft/40 bg-canvas/80 text-ink-muted hover:bg-canvas hover:text-ink"
@@ -83,7 +83,7 @@ export function CatalogCustomizeBar(props: Props) {
       </div>
       {props.editMode && (
         <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
-          <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-edge-soft bg-canvas/95 px-3 py-2 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.75)] backdrop-blur-md">
+          <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-edge-soft bg-canvas/95 px-3 py-2 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.75)]">
             <BarButtons {...props} />
           </div>
         </div>

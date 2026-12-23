@@ -287,9 +287,14 @@ function catalogRequestUrl(base: string, cat: CatalogDef): string | null {
   return `${base}/catalog/${cat.type}/${cat.id}/${parts.join("&")}.json`;
 }
 
+/**
+ * One row for every catalog of every addon, all asked at once, in the order of
+ * the addons. `onPartial` gets what has answered so far, so a slow addon holds
+ * back only its own rows; `onLost` names a row whose addon did not answer.
+ */
 export async function loadAddonRows(
   authKey: string | null,
-  opts: { dedup?: boolean; cap?: number } = {},
+  opts: { dedup?: boolean; cap?: number; onPartial?: (rows: AddonRow[]) => void; onLost?: (key: string) => void } = {},
 ): Promise<AddonRow[]> {
   const dedup = opts.dedup ?? true;
   const cap = opts.cap ?? (dedup ? MAX_ROWS : 200);
@@ -301,8 +306,9 @@ export async function loadAddonRows(
         const base = addon.transportUrl.replace(/\/manifest\.json$/, "");
         const url = catalogRequestUrl(base, cat);
         if (!url) return null;
+        const key = `${addon.manifest.id}-${cat.type}-${cat.id}`;
         const res = await fetchWithTimeout(url);
-        if (!res || !res.ok) return null;
+        if (!res || !res.ok) return opts.onLost?.(key), null;
         try {
           const json = await res.json();
           const raw: Meta[] = json.metas ?? [];
@@ -315,35 +321,38 @@ export async function loadAddonRows(
           };
           const metas: Meta[] = raw.map((m) => ({ ...m, addonOrigin: origin }));
           return {
-            key: `${addon.manifest.id}-${cat.type}-${cat.id}`,
+            key,
             type: cat.type,
             name: cat.name,
             metas,
             more: { base, type: cat.type, id: cat.id, extras: requiredCatalogExtras(cat) ?? undefined },
           };
         } catch {
-          return null;
+          return opts.onLost?.(key), null;
         }
       }),
   );
-  const results = await Promise.all(tasks);
-  if (!dedup) {
-    const out: AddonRow[] = [];
-    for (const r of results) {
-      if (r) out.push(r);
-    }
-    return out.slice(0, cap);
-  }
-  const seen = new Set<string>();
-  const deduped: AddonRow[] = [];
-  for (const r of results) {
-    if (!r) continue;
-    const key = normalizeName(r.name, r.type);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    deduped.push(r);
-  }
-  return deduped.slice(0, cap);
+  const results: Array<AddonRow | null> = tasks.map(() => null);
+  const soFar = (): AddonRow[] => {
+    const seen = new Set<string>();
+    return results
+      .filter((r): r is AddonRow => {
+        if (!r) return false;
+        const key = dedup ? normalizeName(r.name, r.type) : r.key;
+        return !dedup || (!seen.has(key) && !!seen.add(key));
+      })
+      .slice(0, cap);
+  };
+  let waiting: ReturnType<typeof setTimeout> | null = null;
+  await Promise.all(
+    tasks.map(async (task, i) => {
+      results[i] = await task;
+      // answers that come together are handed over together
+      if (results[i] && opts.onPartial) waiting ??= setTimeout(() => ((waiting = null), opts.onPartial?.(soFar())), 100);
+    }),
+  );
+  if (waiting) clearTimeout(waiting);
+  return soFar();
 }
 
 export async function fetchAddonMeta(base: string, type: string, id: string): Promise<Meta | null> {

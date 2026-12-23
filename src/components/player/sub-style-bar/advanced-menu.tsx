@@ -75,7 +75,7 @@ export function AdvancedMenu() {
             />
             <div
               ref={menuRef}
-              className="fixed z-[320] w-[260px] rounded-[16px] border border-edge bg-elevated p-2 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.8)] backdrop-blur-md"
+              className="fixed z-[320] w-[260px] rounded-[16px] border border-edge bg-elevated p-2 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.8)]"
               style={{ top: pos.top, left: pos.left }}
             >
               <Row label={t("Edge")}>

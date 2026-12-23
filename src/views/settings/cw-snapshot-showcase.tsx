@@ -15,7 +15,7 @@ export function CwSnapshotShowcase() {
           <div className="absolute inset-0 bg-gradient-to-br from-elevated to-canvas" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
-        <span className="absolute start-2 top-2 flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.08em] text-white backdrop-blur-sm">
+        <span className="absolute start-2 top-2 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.08em] text-white">
           <Camera size={9} strokeWidth={2.4} /> {t("Saved frame")}
         </span>
         <div className="absolute inset-x-2 bottom-2.5">

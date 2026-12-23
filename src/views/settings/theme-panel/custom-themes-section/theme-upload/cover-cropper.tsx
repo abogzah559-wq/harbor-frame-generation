@@ -121,7 +121,7 @@ export function CoverCropper({ onChange }: { onChange: (blob: Blob | null) => vo
                 <div key={i} className="border border-white/15" />
               ))}
             </div>
-            <div className="pointer-events-none absolute bottom-2 start-2 flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-caption font-medium text-white/80 backdrop-blur-sm">
+            <div className="pointer-events-none absolute bottom-2 start-2 flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-1 text-caption font-medium text-white/80">
               <Move size={11} /> {t("drag to position")}
             </div>
           </>

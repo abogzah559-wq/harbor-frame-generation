@@ -9,7 +9,7 @@ export function DesktopOnlyBlock({ children }: { children: ReactNode }) {
     <div className="relative">
       <div className="pointer-events-none select-none opacity-40">{children}</div>
       <div className="pointer-events-none absolute inset-0 flex items-start justify-center pt-3">
-        <span className="rounded-full border border-edge-soft bg-elevated/95 px-3 py-1 text-caption font-semibold text-ink-muted backdrop-blur-sm">
+        <span className="rounded-full border border-edge-soft bg-elevated/95 px-3 py-1 text-caption font-semibold text-ink-muted">
           {t("Desktop only")}
         </span>
       </div>

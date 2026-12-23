@@ -96,7 +96,7 @@ export function PreviewCrown({ data, height }: { data: PreviewData; height: numb
       {data.chip && (
         <span
           data-stagger="0"
-          className="absolute start-3 top-3 rounded-md border border-edge-soft bg-canvas/85 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink backdrop-blur-sm"
+          className="absolute start-3 top-3 rounded-md border border-edge-soft bg-canvas/85 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink"
         >
           {t(data.chip)}
         </span>

@@ -58,7 +58,7 @@ export function SongIdToast() {
 
   return (
     <div className="pointer-events-none absolute left-1/2 top-8 z-30 flex -translate-x-1/2 flex-col items-center gap-3">
-      <span className="rounded-full bg-black/70 px-4 py-1.5 text-sm font-semibold text-white/90 shadow-lg backdrop-blur">
+      <span className="rounded-full bg-black/70 px-4 py-1.5 text-sm font-semibold text-white/90 shadow-lg">
         ▶ {t("Now Playing")}
       </span>
 
@@ -67,7 +67,7 @@ export function SongIdToast() {
           role={isResult ? "button" : undefined}
           onClick={isResult ? open : undefined}
           className={[
-            "group flex items-center gap-4 rounded-3xl bg-black/85 p-4 text-white shadow-2xl ring-1 ring-white/10 backdrop-blur-xl",
+            "group flex items-center gap-4 rounded-3xl bg-black/85 p-4 text-white shadow-2xl ring-1 ring-white/10",
             isResult ? "w-[min(88vw,440px)]" : "w-[min(80vw,340px)]",
             anim,
           ].join(" ")}
@@ -89,7 +89,7 @@ export function SongIdToast() {
           role={isResult ? "button" : undefined}
           onClick={isResult ? open : undefined}
           className={[
-            "group flex flex-col items-center gap-4 rounded-3xl bg-black/90 p-6 text-center text-white shadow-2xl ring-1 ring-white/10 backdrop-blur-xl",
+            "group flex flex-col items-center gap-4 rounded-3xl bg-black/90 p-6 text-center text-white shadow-2xl ring-1 ring-white/10",
             isResult ? "w-[min(82vw,360px)]" : "w-[min(80vw,320px)]",
             anim,
           ].join(" ")}

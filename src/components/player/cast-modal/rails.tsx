@@ -74,7 +74,7 @@ function RailArrow({ dir, onClick }: { dir: "left" | "right"; onClick: () => voi
       type="button"
       onClick={onClick}
       aria-label={dir === "left" ? t("Scroll left") : t("Scroll right")}
-      className={`absolute top-[42%] z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/75 text-white opacity-0 ring-1 ring-white/15 backdrop-blur-sm transition-opacity duration-150 hover:bg-black/95 group-hover/rail:opacity-100 ${dir === "left" ? "left-0" : "right-0"}`}
+      className={`absolute top-[42%] z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/75 text-white opacity-0 ring-1 ring-white/15 transition-opacity duration-150 hover:bg-black/95 group-hover/rail:opacity-100 ${dir === "left" ? "left-0" : "right-0"}`}
     >
       <Icon size={20} strokeWidth={2.5} />
     </button>
@@ -182,12 +182,12 @@ function PosterCard({
           </div>
         )}
         {imdb ? (
-          <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-[10.5px] font-bold text-white backdrop-blur-sm">
+          <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-[10.5px] font-bold text-white">
             <ImdbIcon className="h-[11px] w-auto rounded-[2px]" />
             {imdb}
           </span>
         ) : meta.imdbRating ? (
-          <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/70 px-1.5 py-0.5 text-[10.5px] font-bold text-amber-300 backdrop-blur-sm">
+          <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/70 px-1.5 py-0.5 text-[10.5px] font-bold text-amber-300">
             {meta.imdbRating}
           </span>
         ) : null}

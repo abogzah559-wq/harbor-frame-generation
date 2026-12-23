@@ -27,7 +27,7 @@ export function PlayModeHint({ children }: { children: React.ReactNode }) {
         // One line in the free strip under the button: above it are the title and the facts.
         <div
           ref={popoverRef}
-          className="animate-nudge-in absolute start-0 top-full z-30 mt-2 flex h-10 w-max max-w-[calc(100vw-6rem)] items-center gap-2.5 rounded-full border border-edge-soft bg-elevated/95 pe-1.5 ps-4 backdrop-blur-md shadow-[0_18px_50px_-20px_rgba(0,0,0,0.65)]"
+          className="animate-nudge-in absolute start-0 top-full z-30 mt-2 flex h-10 w-max max-w-[calc(100vw-6rem)] items-center gap-2.5 rounded-full border border-edge-soft bg-elevated/95 pe-1.5 ps-4 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.65)]"
         >
           <div className="absolute bottom-full start-10 -mb-1.5 h-3 w-3 rotate-45 border-s border-t border-edge-soft bg-elevated rtl:border-e rtl:border-s-0" />
           <p className="shrink-0 whitespace-nowrap text-[13px] font-semibold text-ink">{t("Auto-loading the best stream")}</p>

@@ -107,7 +107,7 @@ export function MediaLightbox({
             go(-1);
           }}
           aria-label={t("Previous")}
-          className="absolute start-7 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-canvas/85 text-ink backdrop-blur-md transition-transform hover:scale-105 active:scale-95"
+          className="absolute start-7 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-canvas/85 text-ink transition-transform hover:scale-105 active:scale-95"
         >
           <ChevronLeft size={24} strokeWidth={2.2} className="dir-icon" />
         </button>
@@ -134,7 +134,7 @@ export function MediaLightbox({
             go(1);
           }}
           aria-label={t("Next")}
-          className="absolute end-7 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-canvas/85 text-ink backdrop-blur-md transition-transform hover:scale-105 active:scale-95"
+          className="absolute end-7 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-canvas/85 text-ink transition-transform hover:scale-105 active:scale-95"
         >
           <ChevronRight size={24} strokeWidth={2.2} className="dir-icon" />
         </button>

@@ -50,7 +50,7 @@ export function renderCustomIconControl(
           <button
             onClick={ctx.onBack}
             aria-label={t("Back")}
-            className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md transition-colors hover:bg-black/80"
+            className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full bg-black/70 text-white transition-colors hover:bg-black/80"
           >
             <CustomIcon url={iconUrl} size={24} />
           </button>
@@ -65,7 +65,7 @@ export function renderCustomIconControl(
           <button
             onClick={ctx.onPlayPause}
             aria-label={ctx.playing ? t("Pause") : t("Play")}
-            className={`flex items-center justify-center rounded-full bg-white/12 text-white backdrop-blur-md transition-[background-color,transform] hover:bg-white/22 active:scale-95 ${boxSize}`}
+            className={`flex items-center justify-center rounded-full bg-black/55 text-white transition-[background-color,transform] hover:bg-white/22 active:scale-95 ${boxSize}`}
           >
             <CustomIcon url={iconUrl} size={iconSize} />
           </button>
