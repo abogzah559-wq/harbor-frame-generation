@@ -68,6 +68,16 @@ const labels: Record<string, string> = {
   "Animated Movies": "أفلام رسوم متحركة",
   "Family Movies": "أفلام عائلية",
 
+  // genres only IMDb has
+  "Biography": "سيرة ذاتية",
+  "Sport": "رياضة",
+  "Musical": "غنائي",
+  "Short": "فيلم قصير",
+  "Film-Noir": "نوار",
+  "Reality-TV": "تلفزيون الواقع",
+  "Game-Show": "مسابقات",
+  "Talk-Show": "حوارات",
+
   // channels
   "Broadcast networks": "القنوات العامة",
   "News": "أخبار",

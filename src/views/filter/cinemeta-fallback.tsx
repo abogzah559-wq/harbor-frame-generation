@@ -114,14 +114,14 @@ export function CinemetaFallback({ filter }: { filter: MetaFilter }) {
       {exhausted && items.length > 0 && (
         <p className="pt-1 text-center text-[11.5px] text-ink-subtle">
           {t("That's everything Cinemeta has for {genre}. Add a TMDB key for deeper rails.", {
-            genre: genre ?? "",
+            genre: genre ? t(genre) : "",
           })}
         </p>
       )}
       {exhausted && items.length === 0 && (
         <p className="rounded-xl border border-dashed border-edge bg-canvas/30 px-5 py-6 text-center text-[12.5px] text-ink-subtle">
           {t("Cinemeta didn't return anything for {genre}. Try a different genre or add a TMDB key.", {
-            genre: genre ?? "",
+            genre: genre ? t(genre) : "",
           })}
         </p>
       )}

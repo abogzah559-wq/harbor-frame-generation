@@ -87,8 +87,11 @@ async function call<T>(path: string, body: object, onUnreachable?: () => void): 
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    if (res.status === 429 || res.status >= 500) onUnreachable?.();
-    if (!res.ok) return null;
+    // Its refusals come with status 200: anything else is from something in between.
+    if (!res.ok) {
+      onUnreachable?.();
+      return null;
+    }
     const json = await res.json();
     return (json.result ?? null) as T | null;
   } catch {

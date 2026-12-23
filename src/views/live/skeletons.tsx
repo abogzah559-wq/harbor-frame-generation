@@ -111,7 +111,7 @@ function ProgramBlocksRow({ seed }: { seed: number }) {
             key={i}
             className="absolute top-2 bottom-2 animate-pulse rounded-lg bg-elevated/50"
             style={{
-              left,
+              insetInlineStart: left,
               width: w,
               animationDelay: `${seed * 80 + i * 60}ms`,
             }}

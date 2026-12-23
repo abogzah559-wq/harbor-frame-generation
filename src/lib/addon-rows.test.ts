@@ -37,6 +37,7 @@ it("the saved rows are only kept when the account could not be reached", async (
   };
   expect(await ask(async () => Promise.reject(new Error("offline")))).toEqual(["*"]);
   expect(await ask(async () => ({ ok: false, status: 503 }))).toEqual(["*"]);
+  expect(await ask(async () => ({ ok: false, status: 403 }))).toEqual(["*"]);
   expect(await ask(async () => ({ ok: true, status: 200, json: async () => ({ error: { message: "Session does not exist" } }) }))).toEqual([]);
   expect(await ask(async () => ({ ok: true, status: 200, json: async () => ({ result: { addons: [] } }) }))).toEqual([]);
 });

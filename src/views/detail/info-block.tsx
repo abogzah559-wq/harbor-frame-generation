@@ -60,15 +60,15 @@ export function InfoBlock({ detail, isAnime = false }: { detail: TmdbDetail; isA
           if (anchor) window.setTimeout(() => focusAnimeRow(anchor), 60);
         },
       }))
-    : genresOf(mediaType, detail).flatMap(({ id, name }) =>
-        id == null
-          ? []
-          : { label: t(name), onClick: () => openFilter({ kind: "genre", mediaType, name: genreById(mediaType, id) ?? name, id }) },
-      );
+    : genresOf(mediaType, detail).map(({ id, name }) => ({
+        label: t(name),
+        // A genre TMDB does not have ("Biography") has no page to open.
+        onClick: id == null ? undefined : () => openFilter({ kind: "genre", mediaType, name: genreById(mediaType, id) ?? name, id }),
+      }));
 
   type Row = { label: string } & (
     | { kind: "text"; value: string }
-    | { kind: "chips"; chips: Array<{ label: string; onClick: () => void }> }
+    | { kind: "chips"; chips: Array<{ label: string; onClick?: () => void }> }
   );
 
   const rows: Array<Row | null> = [
@@ -128,13 +128,17 @@ export function InfoBlock({ detail, isAnime = false }: { detail: TmdbDetail; isA
                 ? row.value
                 : row.chips.map((c, i) => (
                     <span key={c.label} className="flex items-center">
-                      <button
-                        type="button"
-                        onClick={c.onClick}
-                        className="rounded-md text-ink underline-offset-4 transition-colors hover:text-accent hover:underline"
-                      >
-                        {c.label}
-                      </button>
+                      {c.onClick ? (
+                        <button
+                          type="button"
+                          onClick={c.onClick}
+                          className="rounded-md text-ink underline-offset-4 transition-colors hover:text-accent hover:underline"
+                        >
+                          {c.label}
+                        </button>
+                      ) : (
+                        c.label
+                      )}
                       {i < row.chips.length - 1 && (
                         <span className="ms-1.5 text-ink-subtle">·</span>
                       )}

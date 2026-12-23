@@ -74,7 +74,7 @@ function RailArrow({ side, onClick }: { side: "start" | "end"; onClick: () => vo
       aria-label={side === "start" ? t("Previous") : t("Next")}
       className={`absolute top-[42%] z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/75 text-white opacity-0 ring-1 ring-white/15 transition-opacity duration-150 hover:bg-black/95 group-hover/rail:opacity-100 ${side === "start" ? "start-0" : "end-0"}`}
     >
-      <Icon size={20} strokeWidth={2.5} className="dir-icon" />
+      <Icon size={20} strokeWidth={2.5} />
     </button>
   );
 }

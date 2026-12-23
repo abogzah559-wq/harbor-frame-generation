@@ -39,13 +39,13 @@ export function genreById(mediaType: "movie" | "tv", id: number): string | null 
 }
 
 /** A title's genres with their numbers; details that did not come from TMDB have
- *  English names only. */
+ *  English names only, and call "Action" what TMDB calls "Action & Adventure" for series. */
 export function genresOf(
   mediaType: "movie" | "tv",
   detail: { genres: string[]; genresRich?: Array<{ id: number; name: string }> },
 ): Array<{ name: string; id?: number }> {
-  const known = mediaType === "tv" ? TV_GENRES : MOVIE_GENRES;
-  return detail.genresRich ?? detail.genres.map((name) => ({ name, id: known[name] }));
+  const number = (name: string) => (mediaType === "tv" ? (TV_GENRES[name] ?? GENRE_MOVIE_TO_TV[MOVIE_GENRES[name]]) : MOVIE_GENRES[name]);
+  return detail.genresRich ?? detail.genres.map((name) => ({ name, id: number(name) }));
 }
 
 export const GENRE_MOVIE_TO_TV: Record<number, number> = {
