@@ -15,8 +15,14 @@ class Pc {
   real = 60;
   calib = { gen720: 102.85, gen1080: 41.75, gen1080Uhd: 36, threads: 2, gpu: "RTX test 1.2.3" };
   calibrations = 0;
+  /** Set to make a measurement take as long as this promise. */
+  measuring: Promise<void> | null = null;
+  vfWhileMeasuring: string[] = [];
+  battery = false;
   gpu: (i: number) => number = () => 60;
   reads = 0;
+  scripts = 0;
+  seeks: number[] = [];
   private pos = 100;
   private at = 0;
 
@@ -25,12 +31,12 @@ class Pc {
     const m = this.vf?.match(/(\d+)of(\d+)at(\d+)/);
     if (!m) return 1;
     const [num, den, rows] = m.slice(1).map(Number);
-    const need = ((23.976 * num) / den) * (1 - 1 / num);
+    const need = Number(this.props["container-fps"]) * Number(this.props.speed) * (num / den - 1 / den);
     return Math.min(1, (this.real * Math.pow(1080 / (rows || 1080), 2.2)) / need);
   }
   position() {
     const now = performance.now() / 1000;
-    if (this.props.pause !== "yes") this.pos += (now - this.at) * this.rate();
+    if (this.props.pause !== "yes") this.pos += (now - this.at) * this.rate() * Number(this.props.speed);
     this.at = now;
     return this.pos;
   }
@@ -51,9 +57,14 @@ class Pc {
         return;
       case "mpv_command":
         this.position();
+        if (a.cmd[0] === "seek") {
+          this.seeks.push(a.cmd[1]);
+          this.pos = a.cmd[1];
+        }
         if (a.cmd[0] === "vf") {
           this.vf = a.cmd[1] === "add" ? a.cmd[2] : null;
           if (a.cmd[1] === "add") this.adds.push(a.cmd[2]);
+          this.vfWhileMeasuring.push(a.cmd[1]);
         }
         return;
       case "boost_status":
@@ -62,13 +73,16 @@ class Pc {
         return null;
       case "boost_calibrate":
         this.calibrations++;
+        this.vfWhileMeasuring = [];
+        if (this.measuring) await this.measuring;
         return this.calib;
       case "boost_framegen_script":
+        this.scripts++;
         return `C:\\Users\\Me\\x\\${a.opts.num}of${a.opts.den}at${a.opts.maxHeight}.vpy`;
       case "boost_shader":
         return "C:\\x\\FSR.glsl";
       case "boost_screen":
-        return { id: "\\\\.\\DISPLAY1", width: 2560, height: 1440, hz: 240, hdr: false, adapter: "" };
+        return { id: "\\\\.\\DISPLAY1", width: 2560, height: 1440, hz: 240, hdr: false, adapter: "", battery: this.battery };
       case "boost_sample":
         return { props: Object.fromEntries(a.names.map((n: string) => [n, get(n)])), gpu: this.gpu(this.reads++), vramMb: 3000 };
       case "boost_report":
@@ -113,6 +127,7 @@ beforeEach(async () => {
   );
   vi.doMock("@tauri-apps/api/core", () => ({ invoke: (c: string, a: Record<string, unknown>) => pc.invoke(c, a) }));
   vi.doMock("@tauri-apps/api/event", () => ({ listen: async () => () => {} }));
+  vi.doMock("react", () => ({ useSyncExternalStore: (_: unknown, state: () => unknown) => state() }));
   vi.doMock("@/lib/platform", () => ({ isWindowsDesktop: () => true }));
   vi.doMock("@/lib/i18n", () => ({ t: (k: string) => k }));
   vi.doMock("@/lib/selfupdate", () => ({ HARBOR_BUILD: 14 }));
@@ -231,6 +246,143 @@ describe("Boost on a simulated PC", () => {
     await boost.boostSetOn(true);
     await minutes(0.1);
     expect(pc.vf).not.toBeNull();
+  });
+
+  it("plans for the playback speed, and learns nothing wrong from it", async () => {
+    pc.real = 45;
+    await start();
+    await minutes(4);
+    pc.props.speed = 2; // 48 frames of film a second: nothing left to double at 1080p
+    await minutes(2);
+    expect(pc.rate()).toBe(1);
+    pc.props.speed = 1;
+    await minutes(2);
+    expect(plan()).toBe("2of1at0");
+    pc.path = "https://srv.example.com/e2.mkv";
+    await minutes(4);
+    expect(plan()).toBe("2of1at0");
+    expect(pc.log.join("\n")).not.toContain("overload");
+  });
+
+  it("does not reload for a speed that is only passing through", async () => {
+    await start();
+    for (const speed of [1.25, 1.5, 1.75, 1]) {
+      pc.props.speed = speed;
+      await minutes(0.03);
+    }
+    await minutes(1);
+    pc.props.speed = 1.25; // the same speed again, long after
+    await minutes(0.04);
+    pc.props.speed = 1;
+    await minutes(1);
+    expect(pc.adds).toHaveLength(1);
+  });
+
+  it("measures an idle card: the filter stays out until the result is in", async () => {
+    await start();
+    let finish = () => {};
+    pc.measuring = new Promise((r) => (finish = r));
+    const measured = boost.boostRecalibrate();
+    await minutes(0.3); // the 2.5 s timer runs meanwhile
+    expect(pc.vf).toBeNull();
+    expect(pc.vfWhileMeasuring).toEqual([]);
+    finish();
+    await measured;
+    await minutes(0.1);
+    expect(pc.vf).not.toBeNull();
+    expect(pc.calibrations).toBe(2);
+  });
+
+  it("says nothing when the player closes in the middle of a measurement", async () => {
+    let finish = () => {};
+    pc.measuring = new Promise((r) => (finish = r));
+    const detach = boost.boostAttach();
+    void boost.boostSetOn(true);
+    await minutes(0.1);
+    detach();
+    pc.invoke = async (c) => {
+      if (c.startsWith("mpv_")) throw new Error("mpv not started");
+      return null;
+    };
+    finish();
+    await minutes(0.1);
+    expect(boost.useBoost().error).toBeNull();
+    expect(boost.useBoost().fallback).toBe(false);
+  });
+
+  it("gives every new video its chance after some were too heavy", async () => {
+    const good = pc.calib;
+    pc.calib = { ...good, gen1080Uhd: 2 };
+    Object.assign(pc.props, { width: 3840, height: 2160 });
+    await start();
+    for (let e = 2; e < 5; e++) {
+      pc.path = `https://srv.example.com/uhd${e}.mkv`;
+      await minutes(1);
+      expect(pc.vf).toBeNull();
+      expect(boost.useBoost().fallback).toBe(true);
+    }
+    Object.assign(pc.props, { width: 1920, height: 1080 });
+    pc.path = "https://srv.example.com/hd.mkv";
+    await minutes(1);
+    expect(plan()).toBe("2of1at0");
+    expect(boost.useBoost()).toMatchObject({ fallback: false, error: null });
+  });
+
+  it("goes straight to a step the card can hold when it slows down a lot", async () => {
+    await start();
+    await minutes(4);
+    pc.real = 9;
+    await minutes(2);
+    expect(pc.adds).toHaveLength(2);
+    expect(pc.rate()).toBeGreaterThan(0.95);
+  });
+
+  it("does not hold a card down for a week because the power was out", async () => {
+    await start();
+    await minutes(4);
+    pc.battery = true;
+    pc.real = 9;
+    await minutes(5);
+    expect(plan()).not.toBe("2of1at0");
+    pc.battery = false;
+    pc.real = 60;
+    vi.setSystemTime(new Date("2026-12-24T12:00:00"));
+    pc.path = "https://srv.example.com/e2.mkv";
+    await minutes(5);
+    expect(plan()).toBe("2of1at0");
+  });
+
+  it("puts the viewer back when mpv restarts from the top, but leaves their own seeks alone", async () => {
+    await start();
+    const reload = async (then: number) => {
+      pc.seek(2000);
+      await minutes(0.1);
+      await boost.boostSetOn(false);
+      await boost.boostSetOn(true);
+      pc.seek(then);
+      pc.seeks = [];
+      await minutes(0.3);
+      return pc.seeks;
+    };
+    expect(await reload(0)).toEqual([expect.closeTo(2006, 0)]);
+    expect(await reload(300)).toEqual([]);
+  });
+
+  it("asks for the script once per plan", async () => {
+    await start();
+    await minutes(20);
+    expect(pc.scripts).toBe(1);
+  });
+
+  it("shows a reason in the viewer's language when mpv refuses", async () => {
+    const real = pc.invoke;
+    pc.invoke = async (c, a: Record<string, any> = {}) => {
+      if (c === "mpv_command" && a.cmd[0] === "vf" && a.cmd[1] === "add") throw new Error("vkCreateDevice failed -3");
+      return real(c, a);
+    };
+    await start();
+    await minutes(0.5);
+    expect(boost.useBoost().error ?? "").not.toMatch(/vkCreate/);
   });
 
   it("lets a variable-refresh screen follow the video, without a reload", async () => {

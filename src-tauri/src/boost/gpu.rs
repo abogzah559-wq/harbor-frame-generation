@@ -30,6 +30,8 @@ pub struct Screen {
     pub hz: u32,
     pub hdr: bool,
     pub adapter: String,
+    /// The PC runs on its battery, where graphics cards are held back.
+    pub battery: bool,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize)]
@@ -81,11 +83,22 @@ pub fn parse_ncnn_devices(stderr: &str) -> Vec<(i32, String)> {
     out
 }
 
-/// The card frame generation should run on: a dedicated one, preferably the
-/// one the screen is connected to, then the one with the most memory.
+/// Graphics built into an AMD processor. They report the memory set aside for
+/// them, up to several GB, so their size does not give them away. ("Radeon
+/// 780M Graphics", "Radeon RX Vega 11 Graphics", but not "Radeon RX 480 Graphics".)
+fn built_in(name: &str) -> bool {
+    let n = name.to_ascii_lowercase();
+    let model = n.split("rx ").nth(1).is_some_and(|m| m.starts_with(|c: char| c.is_ascii_digit()));
+    n.contains("radeon") && n.contains("graphics") && !model
+}
+
+/// The card frame generation should run on: a dedicated one that is not far
+/// smaller than the largest, among those the one the screen is connected to,
+/// then the one with the most memory.
 /// `None` leaves the choice to ncnn.
 pub fn pick(devices: &[(i32, String)], adapters: &[Adapter]) -> Option<(i32, Adapter)> {
     let mut seen: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
+    let most = adapters.iter().map(|a| a.vram_mb).max().unwrap_or(0);
     devices
         .iter()
         .filter_map(|(index, name)| {
@@ -95,7 +108,7 @@ pub fn pick(devices: &[(i32, String)], adapters: &[Adapter]) -> Option<(i32, Ada
             *nth += 1;
             found.map(|a| (*index, a.clone()))
         })
-        .max_by_key(|(index, a)| (a.vram_mb >= 2048, a.drives_display, a.vram_mb, -*index))
+        .max_by_key(|(index, a)| (!built_in(&a.name) && a.vram_mb * 5 >= most * 2, a.drives_display, a.vram_mb, -*index))
 }
 
 #[cfg(windows)]
@@ -116,6 +129,7 @@ mod win {
         PdhAddEnglishCounterW, PdhCloseQuery, PdhCollectQueryData, PdhGetFormattedCounterArrayW, PdhOpenQueryW,
         PDH_FMT_COUNTERVALUE_ITEM_W, PDH_FMT_DOUBLE, PDH_HCOUNTER, PDH_HQUERY, PDH_MORE_DATA,
     };
+    use windows::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
     use windows::Win32::System::Registry::{RegGetValueW, HKEY_LOCAL_MACHINE, RRF_RT_REG_DWORD, RRF_RT_REG_SZ};
 
     fn text(wide: &[u16]) -> String {
@@ -175,6 +189,7 @@ mod win {
             hz: mode.dmDisplayFrequency,
             hdr,
             adapter: adapter.to_string(),
+            battery: on_battery(),
         })
     }
 
@@ -187,6 +202,11 @@ mod win {
             GetMonitorInfoW(monitor, &mut info as *mut MONITORINFOEXW as *mut MONITORINFO).ok().ok()?;
         }
         screen(&info.szDevice, false, "")
+    }
+
+    pub fn on_battery() -> bool {
+        let mut s = SYSTEM_POWER_STATUS::default();
+        unsafe { GetSystemPowerStatus(&mut s) }.is_ok() && s.ACLineStatus == 0
     }
 
     fn reg_dword(key: PCWSTR, value: PCWSTR) -> Option<u32> {
@@ -332,13 +352,16 @@ mod win {
 }
 
 #[cfg(windows)]
-pub use win::{adapters, cpu, hags, load, screen_of, stop, windows_version};
+pub use win::{adapters, cpu, hags, load, on_battery, screen_of, stop, windows_version};
 
 #[cfg(not(windows))]
 mod other {
     use super::{Adapter, Load, Screen};
     pub fn adapters() -> (Vec<Adapter>, Vec<Screen>) {
         (Vec::new(), Vec::new())
+    }
+    pub fn on_battery() -> bool {
+        false
     }
     pub fn windows_version() -> String {
         std::env::consts::OS.to_string()
@@ -397,6 +420,16 @@ mod tests {
         assert_eq!(pick(&devices, &cards).unwrap().0, 1);
         // Laptop: the screen hangs on the integrated GPU, the work goes to the other.
         assert_eq!(pick(&devices[..2], &[cards[0].clone(), card("NVIDIA GeForce RTX 4060 Ti", 8000, false)]).unwrap().0, 1);
+        // The same with memory set aside for the integrated GPU in the BIOS.
+        let devices = parse_ncnn_devices("[0 AMD Radeon 780M Graphics]  q\n[1 NVIDIA GeForce RTX 4070 Laptop GPU]  q\n");
+        for reserved in [512, 2048, 4096, 8192] {
+            let cards = [
+                card("AMD Radeon 780M Graphics", reserved, true),
+                card("NVIDIA GeForce RTX 4070 Laptop GPU", 7957, false),
+            ];
+            assert_eq!(pick(&devices, &cards).unwrap().0, 1, "{reserved} MB");
+        }
+        assert!(built_in("AMD Radeon RX Vega 11 Graphics") && !built_in("Radeon (TM) RX 480 Graphics"));
         assert!(pick(&devices, &[]).is_none());
         assert!(parse_ncnn_devices("nothing here\n[x y]").is_empty());
     }

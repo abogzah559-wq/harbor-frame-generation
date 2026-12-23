@@ -23,6 +23,8 @@ import {
   learn,
   planAt,
   stepDown,
+  BASE_LOAD,
+  FACTOR_MIN,
   MIN_GAIN,
   type Calib,
   type Media,
@@ -169,19 +171,26 @@ async function hwdecForFilter(on: boolean) {
 // ---------------------------------------------------------------------------
 
 const calibs = new Map<string, Calib>();
-let calibrating: Promise<Calib> | null = null;
+let calibrating: { key: string; done: Promise<Calib> } | null = null;
+/** Grows when a player opens or closes: work begun for another one stops. */
+let life = 0;
+const GONE = new Error("the player closed");
 
 const calibArgs = (p: BoostProfile) => ({ model: p.model, gpuId: p.gpuId, threads: p.gpuThreads, flowScale: p.flowScale });
-const calibKey = (p: BoostProfile) => [p.model, p.gpuId, p.gpuThreads, p.flowScale < 75 ? "half" : "full"].join("|");
-/** What was learned belongs to this card and driver as well. */
-const learnedKey = (p: BoostProfile, c: Calib) => `${calibKey(p)}|${(c as { gpu?: string }).gpu ?? ""}`;
+const profileKey = (p: BoostProfile) => [p.model, p.gpuId, p.gpuThreads, p.flowScale < 75 ? "half" : "full"].join("|");
+const calibKey = (p: BoostProfile) => profileKey(p) + (screen?.battery ? "|battery" : "");
+/** What was learned belongs to this card, driver and power source as well. */
+const learnedKey = (p: BoostProfile, c: Calib) => `${profileKey(p)}|${(c as { gpu?: string }).gpu ?? ""}`;
 
 async function calibrate(p: BoostProfile, force = false): Promise<Calib> {
   const key = calibKey(p);
   const hit = calibs.get(key);
   if (hit && !force) return hit;
-  if (calibrating) return calibrating;
-  calibrating = (async () => {
+  while (calibrating) {
+    if (calibrating.key === key) return calibrating.done;
+    await calibrating.done.catch(() => {});
+  }
+  const done = (async () => {
     const args = calibArgs(p);
     const cached = force ? null : await invoke<Calib | null>("boost_calibration_cached", args).catch(() => null);
     if (cached && cached.gen1080 > 0) {
@@ -192,6 +201,7 @@ async function calibrate(p: BoostProfile, force = false): Promise<Calib> {
     // Measure on an idle GPU: drop our filter and pause for the few seconds
     // it takes, otherwise a running RIFE cuts the result to a third.
     setState({ calibrating: true });
+    const mine = life;
     const wasPaused = (await mpvGet("pause")) === "yes";
     try {
       await removeFilter();
@@ -203,23 +213,33 @@ async function calibrate(p: BoostProfile, force = false): Promise<Calib> {
       forget(learnedKey(p, c));
       return c;
     } finally {
-      if (!wasPaused) await mpvSet("pause", false).catch(() => {});
+      if (!wasPaused && mine === life) await mpvSet("pause", false).catch(() => {});
       setState({ calibrating: false });
     }
   })().finally(() => {
     calibrating = null;
   });
-  return calibrating;
+  calibrating = { key, done };
+  return done;
 }
 
 /** Measure this GPU again (e.g. after a driver or graphics card change). */
 export async function boostRecalibrate(): Promise<void> {
-  try {
-    await calibrate(state.config.profile, true);
-  } catch (e) {
-    failRife(errText(e));
-  }
-  video = null;
+  // In the place of a sync, so that none puts the filter back meanwhile.
+  while (syncing) await syncing;
+  syncing = (async () => {
+    try {
+      await calibrate(state.config.profile, true);
+      video = null;
+      failures = 0;
+      retryRife();
+    } catch (e) {
+      failRife(errText(e));
+    }
+  })().finally(() => {
+    syncing = null;
+  });
+  await syncing;
   if (state.on) await runSync();
 }
 
@@ -236,14 +256,19 @@ type Video = {
   plan: Plan;
   /** The rate setting in effect for this plan. */
   sync: SyncMode;
+  /** Playback speed it was planned for. */
+  speed: number;
+  battery: boolean;
 };
 let video: Video | null = null;
+/** The file playing now, known before it has a plan. */
+let playing = "";
 let watch = newController();
 let appliedAt = Number.NEGATIVE_INFINITY;
 let screen: Screen | null = null;
 
 const settingsOf = (p: BoostProfile) =>
-  JSON.stringify([calibKey(p), p.fgMode, p.multiplier, p.target, p.procRes, p.maxGpu, p.sync]);
+  JSON.stringify([profileKey(p), p.fgMode, p.multiplier, p.target, p.procRes, p.maxGpu, p.sync]);
 
 const REFRESH_RATES = [50, 60, 75, 90, 100, 120, 144, 155, 160, 165, 170, 175, 180, 200, 240, 280, 300, 360, 480];
 
@@ -264,20 +289,34 @@ function syncFor(p: BoostProfile): SyncMode {
   return screen && isVariable(screen.id) ? "audio" : "display";
 }
 
-async function readMedia(p: BoostProfile): Promise<Media | null> {
-  const [srcHeight, srcWidth, fps, refresh] = await Promise.all([
+let newSpeed = { speed: 1, at: 0 };
+
+/** The speed to plan for. A new plan reloads the filter, so a changed speed
+ *  counts only once it has held for some seconds. */
+function heldSpeed(now: number): number {
+  const speed = now > 0 ? now : 1;
+  if (!video) return speed;
+  if (newSpeed.speed !== speed) newSpeed = { speed, at: seconds() };
+  return seconds() - newSpeed.at >= SPEED_HOLD_SECONDS ? speed : video.speed;
+}
+
+async function readMedia(p: BoostProfile): Promise<(Media & { speed: number }) | null> {
+  const [srcHeight, srcWidth, fps, rate, refresh] = await Promise.all([
     mpvNum("height"),
     mpvNum("width"),
     mpvNum("container-fps"),
+    mpvNum("speed"),
     readRefresh(),
   ]);
   if (!(srcHeight > 0)) return null;
+  const speed = heldSpeed(rate);
   return {
     srcHeight,
     srcWidth: srcWidth > 0 ? srcWidth : undefined,
-    srcFps: fps > 1 ? Math.round(fps * 1000) / 1000 : 23.976,
+    srcFps: Math.round((fps > 1 ? fps : 23.976) * speed * 1000) / 1000,
     refresh,
     sync: syncFor(p),
+    speed,
   };
 }
 
@@ -287,21 +326,24 @@ async function planVideo(p: BoostProfile): Promise<Video | null> {
   const path = await mpvGet("path");
   const media = await readMedia(p);
   if (!media || !path) return null;
+  playing = path;
   const settings = settingsOf(p);
   const before = video;
   const sameFile = before?.path === path && before.media.srcHeight === media.srcHeight;
-  if (before && sameFile && before.settings === settings && before.media.refresh === media.refresh) return before;
+  if (before && sameFile && before.settings === settings && before.speed === media.speed && before.media.refresh === media.refresh) return before;
 
+  const mine = life;
   const c = await calibrate(p);
+  if (mine !== life) throw GONE;
   const key = learnedKey(p, c);
   if (!sameFile) keepWhatUseShowed();
   const plan = choosePlan(p, c, media, factorOf(key), failedSteps(key, p.maxGpu));
-  const why = !before ? "first video" : !sameFile ? "new video" : before.settings !== settings ? "settings changed" : "screen changed";
+  const why = !before ? "first video" : !sameFile ? "new video" : before.settings !== settings ? "settings changed" : before.speed !== media.speed ? "speed changed" : "screen changed";
   watch = newController();
-  video = { path, settings, media, calib: c, plan, sync: media.sync ?? "display" };
+  video = { path, settings, media, calib: c, plan, sync: media.sync ?? "display", speed: media.speed, battery: !!screen?.battery };
   const codec = await mpvGet("video-codec-name");
   const hdr = await mpvGet("video-params/gamma");
-  report("video", `${media.srcWidth ?? "?"}x${media.srcHeight} ${media.srcFps} fps ${codec} ${hdr} on ${media.refresh} Hz ${media.sync}${screen?.hdr ? " HDR" : ""}`);
+  report("video", `${media.srcWidth ?? "?"}x${media.srcHeight} ${media.srcFps} fps${media.speed === 1 ? "" : ` (speed x${media.speed})`} ${codec} ${hdr} on ${media.refresh} Hz ${media.sync}${screen?.hdr ? " HDR" : ""}${screen?.battery ? ", on battery" : ""}`);
   report("plan", `${describePlan(plan)} | why: ${why}, correction ${factorOf(key).toFixed(2)}, limit ${p.maxGpu}%`);
   setState({ plan });
   if (plan.overBudget && !plan.idle && before?.settings !== settings) {
@@ -344,15 +386,22 @@ async function changeTo(index: number, why: string) {
 // When RIFE can't run
 // ---------------------------------------------------------------------------
 
-/** Failures since the player opened; RIFE gets one more chance per video. */
+/** Times RIFE broke. It gets one more chance per video, twice in all. */
 let failures = 0;
 let rifeFailed = false;
+let failedFile = "";
+let tooSlow = false;
 
-/** Give the viewer smooth playback and a reason instead of a broken picture. */
+const TOO_SLOW = "This graphics card is too slow for AI frames with this model.";
+
+/** Give the viewer smooth playback and a reason instead of a broken picture.
+ *  A video too heavy for the card says nothing about the next one. */
 function failRife(detail: string, reason = explainFailure(detail)) {
   if (rifeFailed) return;
   rifeFailed = true;
-  failures++;
+  failedFile = playing;
+  tooSlow = reason === TOO_SLOW;
+  if (!tooSlow) failures++;
   console.warn("[boost] frame generation failed", detail);
   report("failed", `${detail || "no detail"} | ${reason} | using Smooth instead`);
   setState({
@@ -363,8 +412,10 @@ function failRife(detail: string, reason = explainFailure(detail)) {
 
 function retryRife() {
   rifeFailed = false;
-  if (state.fallback) setState({ fallback: false });
+  if (state.fallback) setState({ fallback: false, error: null });
 }
+
+const mayRetry = () => tooSlow || failures < 2;
 
 // ---------------------------------------------------------------------------
 // Making mpv match
@@ -420,6 +471,16 @@ async function syncShader(p: BoostProfile | null) {
   appliedShader = want;
 }
 
+/** The script on disk for these options, so that a look every few seconds
+ *  does not go through Rust for the same answer. */
+let script = { key: "", path: "" };
+
+async function scriptFor(opts: Record<string, unknown>): Promise<string> {
+  const key = JSON.stringify(opts);
+  if (script.key !== key) script = { key, path: await invoke<string>("boost_framegen_script", { opts }) };
+  return script.path;
+}
+
 /** The filter this video needs: null for none, undefined while no video plays. */
 async function wantedFilter(p: BoostProfile): Promise<string | null | undefined> {
   const v = await planVideo(p);
@@ -427,21 +488,19 @@ async function wantedFilter(p: BoostProfile): Promise<string | null | undefined>
   const { plan } = v;
   if (plan.idle) return null;
   if (plan.gpu >= 100 && plan.overBudget) {
-    failRife(`needs ${Math.round(plan.share * 100)}% of this card at the lightest step`, "This graphics card is too slow for AI frames with this model.");
+    failRife(`needs ${Math.round(plan.share * 100)}% of this card at the lightest step`, TOO_SLOW);
     return null;
   }
   const threads = p.gpuThreads || v.calib.threads || 2;
-  const path = await invoke<string>("boost_framegen_script", {
-    opts: {
-      model: p.model,
-      num: plan.num,
-      den: plan.den,
-      flowScale: p.flowScale,
-      sceneDetect: p.sceneDetect,
-      gpuId: p.gpuId,
-      gpuThreads: threads,
-      maxHeight: plan.maxHeight,
-    },
+  const path = await scriptFor({
+    model: p.model,
+    num: plan.num,
+    den: plan.den,
+    flowScale: p.flowScale,
+    sceneDetect: p.sceneDetect,
+    gpuId: p.gpuId,
+    gpuThreads: threads,
+    maxHeight: plan.maxHeight,
   });
   const { conc, buffered } = filterSizes(p.lookahead, threads, plan, bufferGrow);
   return `${VF_LABEL}:vapoursynth=file=[${path.replace(/\\/g, "/")}]:buffered-frames=${buffered}:concurrent-frames=${conc}`;
@@ -456,18 +515,25 @@ async function sync(): Promise<void> {
     if (state.plan) setState({ plan: null, gpuNow: null });
     return;
   }
+  const mine = life;
   const p = state.config.profile;
   await syncShader(p);
 
+  if (rifeFailed && p.frameGeneration === "RIFE" && mayRetry()) {
+    const file = await mpvGet("path");
+    if (file && file !== failedFile) retryRife();
+  }
   let filter: string | null | undefined = null;
   if (p.frameGeneration === "RIFE" && !rifeFailed) {
     try {
       filter = await wantedFilter(p);
     } catch (e) {
+      if (e === GONE || mine !== life) throw GONE;
       failRife(errText(e));
     }
     if (filter === undefined) return; // no video yet: keep whatever is there
   }
+  if (mine !== life) throw GONE;
   if (filter) {
     const present = await filterPresent();
     if (appliedVf !== filter || !present) {
@@ -503,7 +569,12 @@ function runSync(): Promise<void> {
   syncing = (async () => {
     do {
       syncAgain = false;
-      await sync().catch((e) => setState({ error: errText(e) }));
+      const mine = life;
+      await sync().catch((e) => {
+        if (e === GONE || mine !== life) return;
+        report("error", errText(e));
+        if (!rifeFailed) setState({ error: t(explainFailure(errText(e))) });
+      });
     } while (syncAgain);
   })().finally(() => {
     syncing = null;
@@ -526,6 +597,7 @@ const WATCH_PROPS = [
   "vsync-jitter",
 ];
 const VARIABLE_JITTER = 0.3;
+const SPEED_HOLD_SECONDS = 4;
 
 let clock: Pace = [];
 let recentGpu: number[] = [];
@@ -534,6 +606,8 @@ let ticks = 0;
 let watching = false;
 let wasPaused = false;
 let ramMb: number | null = null;
+
+const stopSampling = () => void invoke("boost_sample_stop").catch(() => {});
 
 async function look() {
   const p = state.config.profile;
@@ -544,6 +618,7 @@ async function look() {
     names: full ? [...WATCH_PROPS, ...LINE_PROPS] : WATCH_PROPS,
     gpuId: p.gpuId,
   });
+  if (!state.on) stopSampling(); // switched off while this reading was on its way
   if (v !== video) return;
   const now = seconds();
   const pos = Number(s.props["time-pos"] ?? 0);
@@ -554,7 +629,7 @@ async function look() {
   const waiting = paused || starving || s.props.seeking === "yes";
   if (waiting) clock = [];
   const { ratio, jumped } = waiting ? { ratio: null, jumped: false } : pace(clock, now, pos, Number(s.props.speed ?? 1));
-  const valid = !waiting && !jumped && now - appliedAt > SETTLE_SECONDS;
+  const valid = !waiting && !jumped && Number(s.props.speed ?? 1) === v.speed && now - appliedAt > SETTLE_SECONDS;
 
   if (s.gpu != null) recentGpu = [...recentGpu.slice(-4), s.gpu];
   const shown = median(recentGpu);
@@ -573,17 +648,20 @@ async function look() {
     const { plan } = v;
     const use = verdict.gpu;
     const over = verdict.reason === "overload";
-    setFactor(key, learn(factorOf(key), over ? plan.share * verdict.ratio : factorFromUse(plan, use ?? 100)));
-    markFailed(key, plan, over ? null : p.maxGpu);
+    // Far below what was measured: a game took the card, or the power did.
+    const passing = over && (verdict.ratio < FACTOR_MIN || v.battery !== !!screen?.battery);
+    if (!passing) setFactor(key, learn(factorOf(key), over ? plan.share * verdict.ratio : factorFromUse(plan, use ?? 100)));
+    markFailed(key, plan, over ? null : p.maxGpu, passing);
     const why = over
       ? `only ${Math.round(verdict.ratio * 100)}% of the frames arrived in time, GPU ${use == null ? "unknown" : `${Math.round(use)}%`}`
       : `GPU ${Math.round(use ?? 0)}% stayed over the ${p.maxGpu}% limit`;
-    const next = stepDown(plan);
+    const fits = over ? verdict.ratio : (p.maxGpu - BASE_LOAD) / Math.max(1, (use ?? 100) - BASE_LOAD);
+    const next = stepDown(plan, plan.share * fits);
     if (next >= 0) {
       setState({ notice: t("Boost lowered its load to keep playback smooth.") });
       await changeTo(next, why);
     } else if (over) {
-      failRife(`${why}, nothing lighter left`, "This graphics card is too slow for AI frames with this model.");
+      failRife(`${why}, nothing lighter left`, TOO_SLOW);
       await runSync();
     }
     return;
@@ -649,7 +727,7 @@ export async function boostSetOn(on: boolean): Promise<void> {
     setState({ on });
     persistOn(on);
     report("boost", on ? "on" : "off");
-    if (!on) void invoke("boost_sample_stop").catch(() => {});
+    if (!on) stopSampling();
     await runSync();
   } catch (e) {
     setState({ on: false, error: errText(e) });
@@ -699,6 +777,8 @@ export function boostClearNotice() {
 /** A new player knows none of our filters yet. */
 function resetPlayer() {
   keepWhatUseShowed();
+  life++;
+  script = { key: "", path: "" };
   appliedShader = null;
   appliedVf = null;
   appliedTiming = null;
@@ -734,7 +814,7 @@ function onVsError(e: Event) {
 export function boostAttach(): () => void {
   if (!boostSupported()) return () => {};
   resetPlayer();
-  if (failures < 2) retryRife();
+  if (mayRetry()) retryRife();
   window.addEventListener("harbor:vapoursynth-error", onVsError);
   if (state.on) void reportSystem().then(() => reportSettings(state.config.profile));
 
@@ -779,7 +859,7 @@ export function boostAttach(): () => void {
     window.removeEventListener("harbor:vapoursynth-error", onVsError);
     window.clearInterval(keep);
     window.clearInterval(eye);
-    void invoke("boost_sample_stop").catch(() => {});
+    stopSampling();
     resetPlayer();
     if (!state.config.remember && state.on) {
       setState({ on: false });
