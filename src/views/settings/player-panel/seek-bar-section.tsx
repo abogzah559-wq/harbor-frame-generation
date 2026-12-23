@@ -1,6 +1,6 @@
 import { RotateCcw } from "lucide-react";
 import { useRef, useState } from "react";
-import seekPreviewBg from "@/assets/preview/seek-preview.png";
+import seekPreviewBg from "@/assets/preview/seek-preview.webp";
 import { SeekBarVisual } from "@/components/player/transport/seek-bar-visual";
 import { useSettings, type Settings } from "@/lib/settings";
 import { ColorPopoverTrigger } from "../color-picker";

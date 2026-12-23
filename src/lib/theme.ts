@@ -1,14 +1,14 @@
-import auroraPreview from "@/assets/theme-previews/aurora.png";
-import crunchPreview from "@/assets/theme-previews/crunchy.png";
-import draculaPreview from "@/assets/theme-previews/dracula.png";
-import forestPreview from "@/assets/theme-previews/forest.png";
-import harborPreview from "@/assets/theme-previews/harbor.png";
-import minuiPreview from "@/assets/theme-previews/minui.png";
-import noirPreview from "@/assets/theme-previews/noir.png";
-import nordPreview from "@/assets/theme-previews/nord.png";
-import royalPreview from "@/assets/theme-previews/royal.png";
-import stremioPreview from "@/assets/theme-previews/stremio.png";
-import velvetPreview from "@/assets/theme-previews/velvet.png";
+import auroraPreview from "@/assets/theme-previews/aurora.webp";
+import crunchPreview from "@/assets/theme-previews/crunchy.webp";
+import draculaPreview from "@/assets/theme-previews/dracula.webp";
+import forestPreview from "@/assets/theme-previews/forest.webp";
+import harborPreview from "@/assets/theme-previews/harbor.webp";
+import minuiPreview from "@/assets/theme-previews/minui.webp";
+import noirPreview from "@/assets/theme-previews/noir.webp";
+import nordPreview from "@/assets/theme-previews/nord.webp";
+import royalPreview from "@/assets/theme-previews/royal.webp";
+import stremioPreview from "@/assets/theme-previews/stremio.webp";
+import velvetPreview from "@/assets/theme-previews/velvet.webp";
 import { getCustomThemes } from "./custom-themes";
 
 export type ThemePresetId =

@@ -1,5 +1,5 @@
-import harborStyleImg from "@/assets/onboarding/harborstyle.png";
-import traditionalStyleImg from "@/assets/onboarding/traditional.png";
+import harborStyleImg from "@/assets/onboarding/harborstyle.webp";
+import traditionalStyleImg from "@/assets/onboarding/traditional.webp";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 

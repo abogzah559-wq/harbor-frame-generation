@@ -1,5 +1,5 @@
 import still1 from "@/assets/preview/blur1.png";
-import still2 from "@/assets/preview/blur2.png";
+import still2 from "@/assets/preview/blur2.webp";
 import {
   SPOILER_TEXT_CLASS,
   SPOILER_THUMB_CLASS,

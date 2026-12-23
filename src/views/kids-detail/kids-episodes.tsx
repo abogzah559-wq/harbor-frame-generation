@@ -196,7 +196,7 @@ function EpisodeCard({
         </span>
         {rating && (
           <span className="pointer-events-none absolute bottom-1.5 end-1.5 grid h-9 w-9 place-items-center">
-            <img src="/kids/starbadge.svg" alt="" draggable={false} className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.3)]" />
+            <img src="/kids/starbadge.webp" alt="" draggable={false} className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.3)]" />
             <span className="relative translate-y-[1px] text-[9px] font-extrabold leading-none text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]">
               {rating}
             </span>

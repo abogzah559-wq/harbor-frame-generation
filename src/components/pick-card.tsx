@@ -677,7 +677,7 @@ function KidsStarBadge({ value, placement = "bottom" }: { value: string; placeme
       }`}
     >
       <img
-        src="/kids/starbadge.svg"
+        src="/kids/starbadge.webp"
         alt=""
         draggable={false}
         className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.3)]"
