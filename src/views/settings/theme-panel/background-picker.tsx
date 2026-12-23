@@ -107,7 +107,7 @@ export function BackgroundPicker({
         <button
           onClick={() => inputRef.current?.click()}
           disabled={busy}
-          className="flex items-center gap-2 rounded-full bg-ink px-5 py-2 text-body font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 min-h-10"
+          className="flex items-center gap-2 rounded-full bg-ink px-5 py-2 text-label font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 min-h-10"
         >
           <ImageDown size={14} strokeWidth={2.2} />
           {busy ? "Compressing…" : imageData ? "Replace image" : "Choose image"}

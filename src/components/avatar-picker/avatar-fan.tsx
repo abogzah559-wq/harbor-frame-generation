@@ -47,7 +47,7 @@ export function AvatarFan({
                   <img src={avatarUrl(id)} alt="" draggable={false} className="h-full w-full object-cover" />
                 </span>
                 {last && (
-                  <span className="absolute -bottom-1 -end-1.5 z-10 rounded-full bg-ink px-1.5 py-px text-[9.5px] font-bold leading-tight text-canvas ring-2 ring-canvas">
+                  <span className="absolute -bottom-1 -end-1.5 z-10 rounded-full bg-ink px-1.5 py-px text-caption font-bold leading-tight text-canvas ring-2 ring-canvas">
                     {ALL_IDS.length}
                   </span>
                 )}
@@ -55,7 +55,7 @@ export function AvatarFan({
             );
           })}
         </span>
-        <span className="text-start text-[12.5px] font-medium leading-tight text-ink-muted transition-colors group-hover:text-ink">
+        <span className="text-start text-body font-medium text-ink-muted transition-colors group-hover:text-ink">
           {label ?? t("or use one of our avatars")}
         </span>
       </button>

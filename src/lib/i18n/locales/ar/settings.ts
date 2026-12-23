@@ -1230,7 +1230,7 @@ const settings: Record<string, string> = {
   "Fresh tomato for 60%+, splat for under.":
     "طماطم طازجة لـ 60% فأكثر، ورشّة لما دون ذلك.",
   "RPDB key above, https://btttr.cc, or a {imdbId} template":
-    "مفتاح RPDB أعلاه، أو https://btttr.cc، أو قالب {imdbId}",
+    "مفتاح RPDB، أو رابط، أو قالب {imdbId}",
   "Hide titles under posters": "إخفاء العناوين أسفل الملصقات",
   "Cleaner grid when your poster service already prints the title on the artwork.":
     "شبكة أنظف عندما تطبع خدمة الملصقات لديك العنوان على العمل الفنّي بالفعل.",
@@ -1442,7 +1442,7 @@ const settings: Record<string, string> = {
   "Couldn't install. Double-check the URL and try again.":
     "تعذّر التثبيت. تحقّق من الرابط وحاول مجددًا.",
   "Paste the manifest URL the configure page gave you":
-    "الصق رابط البيان الذي أعطته إياك صفحة الإعداد",
+    "الصق رابط البيان هنا",
 
   Usenet: "Usenet",
   "View all": "عرض الكل",

@@ -1,5 +1,7 @@
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
+import { boostSupported } from "@/lib/boost";
+import { motionConflict } from "./conflicts";
 import { Section, ToggleRow } from "./shared";
 import { isTauri } from "./player-panel/internals";
 import { Anime4kShaderList } from "./player-panel/anime4k-shader-list";
@@ -8,6 +10,7 @@ import { SvpSection } from "./anime-panel/svp-section";
 export function AnimePanel() {
   const { settings, update } = useSettings();
   const t = useT();
+  const motion = motionConflict(settings, boostSupported());
 
   if (!isTauri) {
     return (
@@ -53,11 +56,8 @@ export function AnimePanel() {
           sub={t("Harbor's built-in frame interpolation. Smooths panning, best on anime. Needs a display refresh rate above the video's frame rate, and can stutter on weak GPUs. Lighter than SVP.")}
           value={settings.playerMotionInterp}
           onChange={(v) => update({ playerMotionInterp: v })}
-          lockReason={
-            settings.playerSvp && !!settings.svpVpyPath
-              ? t("SVP is already handling frame interpolation. Turn off SVP below to use this instead. Running both delays the audio.")
-              : undefined
-          }
+          lockReason={motion.lock && t(motion.lock)}
+          note={motion.note && t(motion.note)}
         />
       </Section>
 

@@ -155,7 +155,7 @@ export function LocalEngineSection() {
         onChange={(v) => update({ torrentFullDownload: v })}
       />
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => void runTest()}

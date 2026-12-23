@@ -101,7 +101,7 @@ function PreviewCard({
           E{n} · {t("{n} min", { n: runtime })}
         </span>
         <p
-          className={`mt-0.5 line-clamp-2 min-h-[40px] text-body text-ink-muted ${
+          className={`mt-0.5 min-h-[40px] text-body text-ink-muted ${
             mask.desc ? SPOILER_TEXT_CLASS : ""
           }`}
         >

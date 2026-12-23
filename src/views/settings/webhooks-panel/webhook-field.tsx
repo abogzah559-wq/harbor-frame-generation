@@ -35,7 +35,7 @@ export function WebhookField({
         </span>
         <StatusBadge status={status} />
       </div>
-      <div className="flex items-stretch gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <input
           type="text"
           value={value}
@@ -43,7 +43,7 @@ export function WebhookField({
           placeholder={placeholder}
           spellCheck={false}
           autoComplete="off"
-          className="field min-w-0 flex-1 font-mono"
+          className="field min-w-0 flex-[1_1_20rem] text-start placeholder:text-start"
         />
         <button
           onClick={onTest}

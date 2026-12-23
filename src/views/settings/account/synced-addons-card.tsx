@@ -50,7 +50,7 @@ export function SyncedAddonsCard() {
       <div className="flex items-end justify-between gap-3">
         <div className="flex items-end gap-5">
           <div className="flex flex-col">
-            <span className="font-display text-[36px] font-medium leading-none tracking-tight text-ink">
+            <span className="font-display text-page font-medium text-ink">
               {count != null ? count : "–"}
             </span>
             <span className="mt-1 text-label text-ink-muted">

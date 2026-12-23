@@ -83,7 +83,7 @@ export function StreamFilterPreview({ level }: { level: Level }) {
           return (
             <div
               key={s.name}
-              className={`flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors ${off ? "bg-canvas/40" : ""}`}
+              className={`flex flex-wrap items-center gap-2 rounded-lg px-2 py-1.5 transition-colors ${off ? "bg-canvas/40" : ""}`}
             >
               <img
                 src={s.logo}
@@ -97,7 +97,8 @@ export function StreamFilterPreview({ level }: { level: Level }) {
                 ))}
               </span>
               <span
-                className={`min-w-0 flex-1 truncate font-mono text-body ${
+                dir="ltr"
+                className={`min-w-0 flex-[1_1_15rem] break-all text-end font-mono text-body ${
                   off ? "text-ink-muted line-through" : "text-ink-muted"
                 }`}
               >

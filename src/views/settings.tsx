@@ -148,14 +148,14 @@ export function Settings({ active: activeView = true }: { active?: boolean }) {
     (settingsSectionRequest.section as SectionId | null) ?? "account",
   );
   const [relayMode, setRelayMode] = useState<RelayMode>("panel");
-  const [pendingAnchor, setPendingAnchor] = useState<string | null>(null);
+  const [pendingAnchor, setPendingAnchor] = useState<readonly string[] | null>(null);
   const scrollRef = useRef<HTMLElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const uiLang = useUiLanguage();
   // labels written straight into the markup get their Arabic too
   useEffect(() => (rootRef.current ? keepTranslated(rootRef.current) : undefined), [uiLang]);
 
-  const handleNav = (id: SectionId, anchor?: string) => {
+  const handleNav = (id: SectionId, anchor?: readonly string[]) => {
     setActive(id);
     setPendingAnchor(anchor ?? null);
   };
@@ -168,7 +168,7 @@ export function Settings({ active: activeView = true }: { active?: boolean }) {
     if (active !== "relay") setRelayMode("panel");
   }, [active]);
 
-  const pendingAnchorRef = useRef<string | null>(null);
+  const pendingAnchorRef = useRef<readonly string[] | null>(null);
   pendingAnchorRef.current = pendingAnchor;
 
   useEffect(() => {
@@ -178,19 +178,23 @@ export function Settings({ active: activeView = true }: { active?: boolean }) {
 
   useEffect(() => {
     if (!pendingAnchor) return;
-    const target = pendingAnchor;
+    const targets = pendingAnchor;
     let tries = 0;
     let timer = 0;
     const findTarget = (): HTMLElement | null => {
-      const exact = document.getElementById(target);
-      if (exact) return exact;
+      for (const id of targets) {
+        const exact = document.getElementById(id);
+        if (exact) return exact;
+      }
       const root = scrollRef.current;
       if (!root) return null;
-      const sections = Array.from(root.querySelectorAll<HTMLElement>('section[id^="set-"]'));
       let best: HTMLElement | null = null;
-      for (const s of sections) {
-        if (!(s.id.startsWith(target) || target.startsWith(s.id))) continue;
-        if (best == null || Math.abs(s.id.length - target.length) < Math.abs(best.id.length - target.length)) {
+      let distance = Infinity;
+      for (const s of root.querySelectorAll<HTMLElement>('section[id^="set-"]')) {
+        for (const id of targets) {
+          if (!(s.id.startsWith(id) || id.startsWith(s.id))) continue;
+          if (Math.abs(s.id.length - id.length) >= distance) continue;
+          distance = Math.abs(s.id.length - id.length);
           best = s;
         }
       }
@@ -244,17 +248,15 @@ export function Settings({ active: activeView = true }: { active?: boolean }) {
     <SettingsActiveContext.Provider value={{ setActive }}>
     <div ref={rootRef} className="flex h-full bg-canvas">
       <SettingsNav active={active} onChange={handleNav} />
-      <main
-        ref={scrollRef}
-        className="flex-1 overflow-y-auto pt-28 pb-16"
-      >
-        <div data-tauri-drag-region className="mx-auto flex max-w-3xl flex-col gap-10 px-12">
+      <div className="relative min-w-0 flex-1">
+      <main ref={scrollRef} className="h-full overflow-y-auto pt-28 pb-28">
+        <div data-tauri-drag-region className="mx-auto flex max-w-[900px] flex-col gap-8 px-12 max-[1000px]:px-6">
           {!(active === "relay" && relayMode !== "panel") && (
             <header className="flex flex-col gap-2">
-              <h1 className="font-display text-[44px] font-medium leading-[1.05] tracking-tight text-ink">
+              <h1 className="font-display text-page font-medium text-ink max-[1000px]:text-[32px]">
                 {t(SECTION_META[active].label)}
               </h1>
-              <p className="text-[15px] text-ink-muted">{t(SECTION_META[active].sub)}</p>
+              <p className="text-field text-ink-muted">{t(SECTION_META[active].sub)}</p>
             </header>
           )}
 
@@ -335,8 +337,9 @@ export function Settings({ active: activeView = true }: { active?: boolean }) {
           {active === "advanced" && <AdvancedPanel />}
         </div>
       </main>
-      <BackToTop scrollRef={scrollRef} />
       <SettingsJumpBar scrollRef={scrollRef} activeSection={active} />
+      </div>
+      <BackToTop scrollRef={scrollRef} />
       <SettingsUnsavedChanges active={activeView} />
     </div>
     </SettingsActiveContext.Provider>

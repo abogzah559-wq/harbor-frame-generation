@@ -120,7 +120,7 @@ export function TogetherRelayPanel({
               <span className="text-label text-ink-muted">
                 {isManaged ? t("Your relay is live") : t("Connected to relay")}
               </span>
-              <span className="truncate font-mono text-body text-ink">{settings.togetherRelayUrl}</span>
+              <span dir="ltr" className="break-all text-end font-mono text-body text-ink">{settings.togetherRelayUrl}</span>
             </div>
             <button
               onClick={copy}

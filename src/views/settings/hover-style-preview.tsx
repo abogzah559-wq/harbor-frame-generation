@@ -74,7 +74,7 @@ export function HoverStyleGallery({
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-raised">
             <Plus size={18} strokeWidth={2.4} />
           </span>
-          <span className="text-[12px] font-semibold">{t("Custom")}</span>
+          <span className="text-label font-semibold">{t("Custom")}</span>
         </button>
       </div>
       {editing && (
@@ -117,6 +117,7 @@ function Tile({
       }`}
     >
       <div
+        data-preview
         className={`relative aspect-[2/3] w-full overflow-hidden rounded-lg bg-elevated ring-1 ring-edge-soft/60 ${cardHoverPosterClass(
           style,
           true,
@@ -135,9 +136,9 @@ function Tile({
         {meta && style === "default" && <DefaultModalPreview meta={meta} />}
         {meta && inCard && <CardHoverOverlay meta={meta} style={style} onPlay={() => {}} preview />}
       </div>
-      <div className="flex items-center justify-between px-0.5">
-        <span className={`text-[12px] font-semibold ${selected ? "text-accent" : "text-ink"}`}>{label}</span>
-        <span className="hidden text-[10px] text-ink-subtle sm:inline">{sub}</span>
+      <div className="flex flex-col px-0.5">
+        <span className={`text-label font-semibold ${selected ? "text-accent" : "text-ink"}`}>{label}</span>
+        <span className="text-body text-ink-muted">{sub}</span>
       </div>
     </button>
   );
@@ -181,13 +182,13 @@ function CustomTile({
             onEdit();
           }}
           aria-label={t("Edit")}
-          className="absolute end-1.5 top-1.5 z-30 flex h-6 w-6 items-center justify-center rounded-md bg-black/55 text-white opacity-0 transition-opacity hover:bg-black/80 group-hover/tile:opacity-100"
+          className="absolute end-1.5 top-1.5 z-30 flex h-10 w-10 items-center justify-center rounded-lg bg-black/55 text-white opacity-0 transition-opacity hover:bg-black/80 focus-visible:opacity-100 group-hover/tile:opacity-100"
         >
-          <Pencil size={12} />
+          <Pencil size={16} />
         </button>
       </div>
       <div className="flex items-center justify-between px-0.5">
-        <span className={`line-clamp-1 text-[12px] font-semibold ${selected ? "text-accent" : "text-ink"}`}>{config.name}</span>
+        <span className={`text-label font-semibold [overflow-wrap:anywhere] ${selected ? "text-accent" : "text-ink"}`}>{config.name}</span>
       </div>
     </div>
   );
@@ -196,7 +197,7 @@ function CustomTile({
 function DefaultModalPreview({ meta }: { meta: Meta }) {
   const t = useT();
   return (
-    <div className="absolute inset-x-2 top-1/2 z-10 -translate-y-1/2 overflow-hidden rounded-lg bg-canvas/95 shadow-[0_16px_36px_-12px_rgba(0,0,0,0.8)] ring-1 ring-edge-soft/60 backdrop-blur-md">
+    <div aria-hidden className="absolute inset-x-2 top-1/2 z-10 -translate-y-1/2 overflow-hidden rounded-lg bg-canvas/95 shadow-[0_16px_36px_-12px_rgba(0,0,0,0.8)] ring-1 ring-edge-soft/60 backdrop-blur-md">
       <div
         className="h-10 w-full bg-cover bg-center"
         style={{ backgroundImage: `url(${meta.background ?? meta.poster ?? ""})` }}

@@ -218,7 +218,7 @@ export function FloatingInspector({
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex shrink-0 flex-col items-center gap-1 px-1.5 py-1">
-      <span className="text-[8.5px] font-semibold uppercase tracking-[0.18em] text-white/35">
+      <span className="text-caption font-semibold text-white/60">
         {label}
       </span>
       <div className="flex items-center gap-1">{children}</div>
@@ -322,7 +322,7 @@ function PanelInspector({
         <Divider />
 
         <div className="flex shrink-0 flex-col items-center gap-1 px-1.5 py-1">
-          <span className="text-[8.5px] font-semibold uppercase tracking-[0.18em] text-white/35">
+          <span className="text-caption font-semibold text-white/60">
             {meta.placementMode === "side" ? "Side" : "Corner"}
           </span>
           <div className="flex items-center gap-1">

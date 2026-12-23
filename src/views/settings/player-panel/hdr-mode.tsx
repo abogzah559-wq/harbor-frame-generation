@@ -1,6 +1,7 @@
 import { useSettings } from "@/lib/settings";
 import { isWindowsDesktop } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
+import { rtxConflict } from "../conflicts";
 import { ChoiceRow, ToggleRow } from "../shared";
 import { DisplayPanelSelector } from "./display-panel-selector";
 
@@ -28,6 +29,7 @@ export function HdrModePicker() {
   const { settings, update } = useSettings();
   const t = useT();
   const current = deriveMode(settings);
+  const rtx = rtxConflict(settings);
 
   const options: Array<{
     id: HdrMode;
@@ -79,6 +81,8 @@ export function HdrModePicker() {
           label={t("RTX Video HDR")}
           badge={t("Nvidia only")}
           sub={t("Upconverts SDR video to HDR on an Nvidia RTX GPU (turn on RTX Video HDR in the Nvidia app; needs GPU decode). Experimental. Off if you use SVP.")}
+          lockReason={rtx.lock && t(rtx.lock)}
+          note={settings.playerRtxHdr && rtx.note ? t(rtx.note) : undefined}
           value={settings.playerRtxHdr}
           onChange={(v) => update({ playerRtxHdr: v })}
         />

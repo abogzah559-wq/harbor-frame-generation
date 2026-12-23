@@ -132,9 +132,10 @@ export function BugReportPanel() {
           />
         </Field>
 
-        <Field label={t("Severity")}>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-label font-semibold text-ink-muted">{t("Severity")}</span>
           <SeverityPicker value={severity} onChange={setSeverity} />
-        </Field>
+        </div>
 
         <Field label={t("Steps to reproduce")}>
           <TextArea
@@ -225,7 +226,7 @@ export function BugReportPanel() {
         </div>
       )}
 
-      <div className="sticky bottom-3 z-10 flex items-center justify-end gap-3 rounded-2xl border border-edge-soft bg-elevated/85 px-5 py-3 backdrop-blur">
+      <div className="flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-edge-soft bg-elevated/85 px-5 py-3 backdrop-blur">
         <span className="me-auto text-body text-ink-muted">
           {canSubmit ? t("Ready to send") : summary.trim().length < 6 ? t("Summary needs at least 6 characters") : t("Preparing…")}
         </span>

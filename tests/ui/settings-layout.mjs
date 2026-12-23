@@ -66,7 +66,7 @@ const route = async ({ resource }) =>
 
 /** Runs in the page: measures what is on screen now. */
 function measure(LIMITS) {
-  const root = document.querySelector("nav.bg-surface")?.parentElement ?? document.querySelector("[data-settings]");
+  const root = document.querySelector("nav.bg-surface").parentElement;
   const main = root.querySelector("main");
   const nav = root.querySelector("nav");
   const found = [];
@@ -125,7 +125,7 @@ function measure(LIMITS) {
     texts.push({ el, text, r, rects, drawing: drawing(el) });
   }
   const seen = new Set();
-  for (const { el, text, r, rects, drawing: drawn } of texts) {
+  for (const { el, text, r, drawing: drawn } of texts) {
     if (drawn) continue;
     const s = css(el);
     const size = parseFloat(s.fontSize);
@@ -163,8 +163,9 @@ function measure(LIMITS) {
     let box = el;
     for (; box && box !== main && box !== nav; box = box.parentElement) {
       const b = css(box);
+      if (scrolls(b.overflowX) || (scrolls(b.overflowY) && box !== el)) { box = null; break; }
       if (parseFloat(b.borderTopWidth) > 0 || !/rgba?\(0, 0, 0, 0\)|transparent/.test(b.backgroundColor)) break;
-      if (b.position === "absolute" || scrolls(b.overflowX)) { box = null; break; }
+      if (b.position === "absolute") { box = null; break; }
     }
     if (box && box !== main && box !== nav && css(box).display !== "inline") {
       const b = box.getBoundingClientRect();
@@ -217,6 +218,7 @@ function measure(LIMITS) {
       continue;
     }
     if (el.matches("a, button") && css(el).display.startsWith("inline") && el.parentElement.textContent.trim().length > el.textContent.trim().length + 12 && el.closest("p, [data-prose]")) continue;
+    if (css(el).cursor === "help") continue; // focusable only to show its tooltip
     if (Math.min(full.width, full.height) < LIMITS.target - 0.5) say("small-target", el, el.getAttribute("aria-label") || el.textContent || el.type, `${px(full.width)}×${px(full.height)}px, needs ${LIMITS.target}`);
   }
   for (let i = 0; i < controls.length; i++) {
@@ -244,9 +246,12 @@ function measure(LIMITS) {
 
 /** Runs in the page, at the end of the scroll: the last control must not be stuck under a floating bar. */
 function buried() {
-  const main = document.querySelector("nav.bg-surface + main");
+  const root = document.querySelector("nav.bg-surface").parentElement;
+  const main = root.querySelector("main");
   main.scrollTo({ top: main.scrollHeight, behavior: "instant" });
-  const bars = [...main.parentElement.children].filter((el) => el !== main && getComputedStyle(el).position === "fixed").flatMap((el) => [...el.children]);
+  const bars = [...root.children, ...main.parentElement.children]
+    .filter((el) => el !== main && /fixed|absolute/.test(getComputedStyle(el).position))
+    .flatMap((el) => (el.children.length ? [...el.children] : [el]));
   const out = [];
   for (const el of main.querySelectorAll("button, input, textarea, [role=combobox]")) {
     if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
@@ -284,7 +289,7 @@ async function check(combo, { server, browser, shots, only }) {
         const dir = join(shots, combo.name);
         await mkdir(dir, { recursive: true });
         const view = page.viewportSize();
-        const tall = await page.evaluate(() => document.querySelector("nav.bg-surface + main").scrollHeight);
+        const tall = await page.evaluate(() => document.querySelector("nav.bg-surface").parentElement.querySelector("main").scrollHeight);
         await page.setViewportSize({ width: view.width, height: Math.min(Math.max(tall, view.height), 12_000) });
         await page.waitForTimeout(150);
         await page.screenshot({ path: join(dir, `${String(i).padStart(2, "0")}.png`) });

@@ -128,10 +128,10 @@ function LocaleConfirm({
             </span>
             <div className="flex flex-col">
               <h2 className="font-display text-heading font-medium text-ink">
-                {t("Switch Harbor to {language}?", { language: label })}
+                {t("Put {language} first?", { language: label })}
               </h2>
               <p className="text-body text-ink-muted">
-                {t("This sets the interface, metadata, subtitle, and audio languages to match.")}
+                {t("Sets it as the first language for streams and audio. The interface, titles and first subtitle language stay Arabic.")}
               </p>
             </div>
           </div>

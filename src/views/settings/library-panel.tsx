@@ -473,7 +473,7 @@ export function LibraryPanel({
         />
         <ToggleRow
           label={t("Translate subtitles to Arabic automatically")}
-          sub={t("When a title has no Arabic subtitle, the selected subtitle is translated with Gemini as soon as playback starts.")}
+          sub={t("When a title has no Arabic subtitle, the selected one is translated once playback starts: with Gemini if you added a key, or with Google for free.")}
           value={settings.aiAutoTranslate}
           onChange={(v) => update({ aiAutoTranslate: v })}
         />
@@ -820,7 +820,7 @@ export function LibraryPanel({
                   onClick={() => update({ cardBadgeLimit: n })}
                   className={`h-10 w-10 rounded-lg border text-body font-semibold transition-colors ${
                     disabled
-                      ? "cursor-not-allowed border-edge-soft/40 bg-canvas/30 text-ink-muted"
+                      ? "cursor-not-allowed border-edge-soft/40 bg-canvas/30 text-ink-muted opacity-50"
                       : effLimit === n
                         ? "border-accent bg-accent/15 text-accent"
                         : "border-edge-soft bg-canvas/60 text-ink-muted hover:border-edge hover:text-ink"
@@ -935,7 +935,7 @@ export function LibraryPanel({
             ]}
           />
         </div>
-        <div className="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
           <ExportSizeField
             label={t("Poster size")}
             value={settings.nfoPosterSize}
@@ -994,7 +994,7 @@ function ExportSizeField({
       <span className="text-label font-semibold text-ink-muted">
         {label}
       </span>
-      <Dropdown value={value} options={options} onChange={onChange} />
+      <Dropdown aria-label={label} value={value} options={options} onChange={onChange} />
     </div>
   );
 }
@@ -1150,7 +1150,7 @@ function PreviewBadgeRow({
   return (
     <div
       style={scale < 1 ? { transform: `scale(${scale})`, transformOrigin: "right" } : undefined}
-      className={`absolute end-1.5 flex items-center gap-1 whitespace-nowrap rounded-md bg-canvas/95 px-1.5 py-0.5 text-caption font-semibold text-ink transition-opacity duration-700 ease-in-out ${badgePos} ${
+      className={`absolute end-1.5 flex items-center gap-1 whitespace-nowrap rounded-md bg-canvas/95 px-1.5 py-0.5 text-[9px] font-semibold text-ink transition-opacity duration-700 ease-in-out ${badgePos} ${
         visible ? "opacity-100" : "opacity-0"
       }`}
     >
@@ -1226,7 +1226,7 @@ function PreviewCard({
   const cap = Math.max(1, limit);
   const badgePos = position === "top" ? "top-1.5" : "bottom-1.5";
   return (
-    <div className="relative aspect-[2/3] w-full overflow-hidden rounded-lg shadow-[0_4px_14px_rgba(0,0,0,0.45)]">
+    <div aria-hidden data-preview className="relative aspect-[2/3] w-full overflow-hidden rounded-lg shadow-[0_4px_14px_rgba(0,0,0,0.45)]">
       <img
         src={normalPoster}
         alt=""

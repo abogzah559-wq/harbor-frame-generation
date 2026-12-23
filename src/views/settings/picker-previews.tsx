@@ -147,10 +147,10 @@ function SourceRow({ src, filename }: { src: (typeof SOURCES)[number]; filename?
         <AddonLogo addonId={src.addonId} addonName={src.addonName} size="xl" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
-        <p className="truncate text-label font-semibold text-ink">{src.headline}</p>
+        <p dir="ltr" className="text-end text-label font-semibold text-ink">{src.headline}</p>
         <p className="truncate text-body text-ink-muted">{src.desc}</p>
         {filename && (
-          <p className="truncate font-mono text-body text-ink-muted">{src.file}</p>
+          <p dir="ltr" className="break-all text-end font-mono text-body text-ink-muted">{src.file}</p>
         )}
         <div className="flex flex-wrap items-center gap-1.5">
           {src.badges.map((k) => (

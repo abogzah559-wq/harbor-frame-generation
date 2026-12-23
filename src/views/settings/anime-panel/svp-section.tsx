@@ -4,6 +4,8 @@ import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { openUrl } from "@/lib/window";
 import { svpApply, svpLaunch, svpStatus, type SvpStatus } from "@/lib/svp";
+import { boostSupported } from "@/lib/boost";
+import { svpNote } from "../conflicts";
 import { Section, ToggleRow, Segmented } from "../shared";
 
 export function SvpSection() {
@@ -17,6 +19,7 @@ export function SvpSection() {
     svpStatus().then(setStatus).catch(() => {});
   }, []);
 
+  const boostNote = svpNote(settings, boostSupported());
   const installed = status?.installed ?? false;
   const ready = status?.ready ?? false;
   const loadFailed = ready && status?.loadable === false;
@@ -90,6 +93,7 @@ export function SvpSection() {
             ? t("Harbor's player applies the interpolation itself, embedded like normal playback, and starts SVP Manager in the tray for licensing. Restart playback to apply. If video goes black or won't start, turn this off.")
             : t("Finish the install above first. Flipping this on now won't do anything until Harbor can find SVP's engine.")
         }
+        note={boostNote && t(boostNote)}
         value={settings.playerSvp}
         onChange={(v) => void onToggle(v)}
       />

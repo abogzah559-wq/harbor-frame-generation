@@ -1,7 +1,9 @@
-import { Check, Download, ExternalLink, Key, Loader2, Search, Trash2, X, Zap } from "lucide-react";
+import { Check, Download, ExternalLink, Key, Loader2, Lock, Search, Trash2, X, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AddonLogo } from "@/components/addon-logo";
+import { searchable } from "@/components/dropdown-keys";
 import { Flag } from "@/components/flag";
+import { useT } from "@/lib/i18n";
 import { ALL_LANGUAGE_NAMES } from "@/lib/subtitles/language";
 import { ServiceLogo } from "@/components/service-logo";
 import {
@@ -13,6 +15,7 @@ import {
 } from "@/lib/addon-store";
 import { openUrl } from "@/lib/window";
 import { useSettings, type StreamingService } from "@/lib/settings";
+import { Why } from "./shared";
 
 export function pickDebridForAddon(s: ReturnType<typeof useSettings>["settings"]):
   | { service: string; key: string; label: string }
@@ -244,12 +247,16 @@ export function LanguagesPicker({
   onChange,
   options = LANGUAGE_OPTIONS,
   placeholder = "Search languages (Tamil, Telugu, ...)",
+  pinned,
 }: {
   value: string[];
   onChange: (next: string[]) => void;
   options?: string[];
   placeholder?: string;
+  /** A language that always stays first and can't be taken off the list. */
+  pinned?: string;
 }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const selected = new Set(value);
   const toggle = (lang: string) => {
@@ -258,70 +265,81 @@ export function LanguagesPicker({
     else next.add(lang);
     onChange([...next]);
   };
-  const q = query.trim().toLowerCase();
+  const q = searchable(query.trim());
   const available = options.filter((l) => !selected.has(l));
-  const matches = q ? available.filter((l) => l.toLowerCase().includes(q)) : available;
+  const matches = q ? available.filter((l) => searchable(l).includes(q) || searchable(t(l)).includes(q)) : available;
   const COMMON = 24;
   const shown = q ? matches : matches.slice(0, COMMON);
   const moreCount = q ? 0 : matches.length - shown.length;
+  const chip = "inline-flex min-h-10 items-center gap-2 rounded-full border border-accent/40 bg-accent/15 px-4 py-1.5 text-body font-semibold text-accent";
 
   return (
     <div className="flex flex-col gap-3">
       {value.length > 0 && (
-        <div className="flex flex-wrap gap-2 rounded-xl border border-edge-soft bg-canvas/40 px-3 py-2.5">
-          {value.map((lang) => (
-            <button
-              key={lang}
-              onClick={() => toggle(lang)}
-              className="group inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/15 px-3 py-1.5 text-body font-semibold text-accent transition-colors hover:bg-accent/25 min-h-10"
-            >
-              <Flag language={lang} size="sm" showLabel={false} />
-              <span>{lang}</span>
-              <X size={11} strokeWidth={2.4} className="opacity-70 group-hover:opacity-100" />
-            </button>
-          ))}
+        <div className="flex flex-col gap-1 rounded-xl border border-edge-soft bg-canvas/40 px-3 py-3">
+          <div className="flex flex-wrap gap-2">
+            {value.map((lang) =>
+              lang === pinned ? (
+                <span key={lang} className={chip}>
+                  <Flag language={lang} size="sm" showLabel={false} />
+                  <span>{t(lang)}</span>
+                  <Lock size={13} strokeWidth={2.4} aria-hidden className="opacity-70" />
+                </span>
+              ) : (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => toggle(lang)}
+                  className={`group transition-colors hover:bg-accent/25 ${chip}`}
+                >
+                  <Flag language={lang} size="sm" showLabel={false} />
+                  <span>{t(lang)}</span>
+                  <X size={13} strokeWidth={2.4} className="opacity-70 group-hover:opacity-100" />
+                </button>
+              ),
+            )}
+          </div>
+          {pinned === "Arabic" && (
+            <Why icon="lock">{t("Arabic is always first. The other languages are used when a title has no Arabic subtitle.")}</Why>
+          )}
         </div>
       )}
-      <div className="relative">
-        <Search
-          size={15}
-          strokeWidth={2.2}
-          className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-ink-subtle"
-        />
+      <div className="field flex items-center gap-2.5">
+        <Search size={17} strokeWidth={2.2} className="shrink-0 text-ink-muted" />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={placeholder}
+          placeholder={t(placeholder)}
           spellCheck={false}
-          className="field w-full ps-9 pe-3"
+          className="field-bare"
         />
       </div>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-2">
         {shown.map((lang) => (
           <button
             key={lang}
+            type="button"
             onClick={() => toggle(lang)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-edge-soft bg-canvas/30 px-2.5 py-1.5 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink min-h-10"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full border border-edge-soft bg-canvas/30 px-3.5 py-1.5 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
           >
             <Flag language={lang} size="sm" showLabel={false} />
-            <span>{lang}</span>
+            <span>{t(lang)}</span>
           </button>
         ))}
         {moreCount > 0 && (
           <span className="inline-flex items-center px-2 py-1.5 text-body text-ink-muted">
-            +{moreCount} more, search to find yours
+            {t("+{n} more, search to find yours", { n: moreCount })}
           </span>
         )}
         {q.length > 0 && matches.length === 0 && (
           <span className="inline-flex items-center px-2 py-1.5 text-body text-ink-muted">
-            No language matches that search.
+            {t("No language matches that search.")}
           </span>
         )}
       </div>
     </div>
   );
 }
-
 
 export function ServiceCard({
   service,

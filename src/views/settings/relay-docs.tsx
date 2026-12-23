@@ -42,7 +42,7 @@ export function RelayDocs({ onBack }: { onBack: () => void }) {
         <p className="text-label font-semibold text-accent">
           {t("Self-host")}
         </p>
-        <h2 className="font-display text-[32px] font-medium leading-tight tracking-tight text-ink">
+        <h2 className="font-display text-display font-medium text-ink">
           {t("Run your own Harbor Relay")}
         </h2>
         <p className="text-body text-ink-muted">
