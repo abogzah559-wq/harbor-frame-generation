@@ -199,8 +199,9 @@ export const PickCard = memo(function PickCard({
     ((posterNeedsImdb && resolvedImdb === undefined) ||
       (wantTmdbPoster && resolvedTmdb === undefined));
   const posterCandidates = useMemo(() => {
-    if (posterPending) return [];
     const base = localizedPoster ?? meta.poster;
+    // The poster we have is shown while the better one is looked up.
+    if (posterPending) return base ? [base] : [];
     const seen = new Set<string>();
     const out: string[] = [];
     for (const u of [
@@ -446,6 +447,7 @@ export const PickCard = memo(function PickCard({
       >
         <Poster
           src={posterSrc}
+          fallbacks={posterCandidates}
           seed={meta.id}
           lowResImdb={imdbId}
           ratio="portrait"

@@ -16,8 +16,8 @@ import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 
 const GAP = 20;
-const EAGER_COUNT = 6;
-const NEAR_MARGIN = "300px";
+/** Cards past the visible ones that are drawn ahead, on both sides. */
+const AHEAD = 2;
 
 export type RowShape = "portrait" | "landscape" | "service" | "rank" | "tile";
 
@@ -27,18 +27,26 @@ export const ScrollRootContext = createContext<HTMLElement | null>(null);
 function LazyChild({
   children,
   eager,
+  ahead,
   shape,
   span,
 }: {
   children: ReactNode;
+  /** in the part of the row that is on screen at first: drawn with the row */
   eager: boolean;
+  /** pixels past the row's edges that count as on screen */
+  ahead: number;
   shape: RowShape;
   span?: string;
 }) {
   const root = useContext(RowTrackContext);
-  const [visible, setVisible] = useState(eager);
+  const [reached, setReached] = useState(eager);
+  const visible = reached || eager;
   const ref = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    if (eager) setReached(true);
+  }, [eager]);
   useEffect(() => {
     if (visible) return;
     if (!root) return;
@@ -46,27 +54,27 @@ function LazyChild({
     if (!el) return;
     const io = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) setVisible(true);
+        if (entries[0]?.isIntersecting) setReached(true);
       },
-      { root, rootMargin: NEAR_MARGIN },
+      { root, rootMargin: `${ahead}px` },
     );
     io.observe(el);
     const recheck = window.setTimeout(() => {
       const rect = el.getBoundingClientRect();
       const rr = root.getBoundingClientRect();
-      const near = 300;
+      const near = ahead;
       const within =
         rect.right > rr.left - near &&
         rect.left < rr.right + near &&
         rect.bottom > rr.top - near &&
         rect.top < rr.bottom + near;
-      if (within) setVisible(true);
+      if (within) setReached(true);
     }, 400);
     return () => {
       io.disconnect();
       window.clearTimeout(recheck);
     };
-  }, [root, visible]);
+  }, [root, visible, ahead]);
 
   return (
     <div
@@ -151,6 +159,7 @@ export function Row({
     setTrackEl(el);
   }, []);
   const [cellWidth, setCellWidth] = useState<number | null>(null);
+  const [fits, setFits] = useState(6);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
   const onEndRef = useRef(onEndReached);
@@ -163,8 +172,9 @@ export function Row({
     if (!container) return;
     const available = container.clientWidth;
     if (available <= 0) return;
-    const fits = Math.max(1, Math.floor((available + GAP) / (effMin + GAP)));
-    setCellWidth((available - (fits - 1) * GAP) / fits);
+    const count = Math.max(1, Math.floor((available + GAP) / (effMin + GAP)));
+    setCellWidth((available - (count - 1) * GAP) / count);
+    setFits(count);
   };
 
   const isRtlTrack = (el: HTMLDivElement) => getComputedStyle(el).direction === "rtl";
@@ -499,7 +509,12 @@ export function Row({
                 ? (child.props as { style?: { gridColumn?: string } }).style?.gridColumn
                 : undefined;
               return (
-                <LazyChild eager={i < EAGER_COUNT} shape={shape} span={span}>
+                <LazyChild
+                  eager={i < fits + AHEAD}
+                  ahead={AHEAD * ((cellWidth ?? effMin) + GAP)}
+                  shape={shape}
+                  span={span}
+                >
                   {child}
                 </LazyChild>
               );

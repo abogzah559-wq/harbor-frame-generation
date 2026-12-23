@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { usePicture } from "@/lib/image-cache/use-picture";
+import { savedPoster, savePoster } from "@/lib/localized-posters";
 import { needsImdbForPoster, needsTmdbForPoster, rpdbPoster } from "@/lib/providers/rpdb";
 import {
   tmdbIdFromImdb,
@@ -7,6 +9,7 @@ import {
   useTmdbImdbId,
 } from "@/lib/providers/tmdb/tmdb-imdb-resolve";
 import { useSettings } from "@/lib/settings";
+import { whenNear } from "@/lib/visibility";
 import { externalToKitsu, kitsuToImdb, kitsuToTvdb } from "@/lib/providers/anime-mapping";
 import { tmdbLocalizedPoster } from "@/lib/providers/tmdb/tmdb-images";
 import { shouldLocalizePosters } from "@/lib/providers/tmdb/tmdb-image-lang";
@@ -15,19 +18,24 @@ type Ratio = "portrait" | "landscape" | "wide";
 
 export function useLocalizedPoster(metaId: string): string | undefined {
   const { settings } = useSettings();
-  const [url, setUrl] = useState<string | undefined>(undefined);
+  const wanted = !!settings.tmdbKey && metaId.startsWith("tmdb:") && shouldLocalizePosters();
+  const saved = wanted ? savedPoster(metaId) : null;
+  const [found, setFound] = useState<{ id: string; url: string } | undefined>(undefined);
+  const upToDate = !!saved?.fresh;
   useEffect(() => {
-    setUrl(undefined);
-    if (!settings.tmdbKey || !metaId.startsWith("tmdb:") || !shouldLocalizePosters()) return;
+    if (!wanted || upToDate) return;
     let alive = true;
-    void tmdbLocalizedPoster(settings.tmdbKey, metaId).then((u) => {
-      if (alive && u) setUrl(u);
+    void tmdbLocalizedPoster(settings.tmdbKey, metaId).then((url) => {
+      if (!url) return;
+      savePoster(metaId, url);
+      if (alive) setFound({ id: metaId, url });
     });
     return () => {
       alive = false;
     };
-  }, [metaId, settings.tmdbKey]);
-  return url;
+  }, [metaId, settings.tmdbKey, wanted, upToDate]);
+  if (!wanted) return undefined;
+  return saved?.url ?? (found?.id === metaId ? found.url : undefined);
 }
 
 export function useRpdbAltId(
@@ -157,9 +165,21 @@ const ASPECT_PAD: Record<Ratio, string> = {
   wide: "43.75%", // 7 / 16
 };
 
+/** A picture that waits until it is near the screen (long grids). */
+function useNear(el: React.RefObject<Element | null>, wait: boolean): boolean {
+  const [near, setNear] = useState(!wait);
+  useEffect(() => {
+    if (near) return;
+    if (!wait || !el.current) return setNear(true);
+    return whenNear(el.current, () => setNear(true));
+  }, [near, wait, el]);
+  return near;
+}
+
 export function Poster({
   src,
   seed,
+  lowResImdb,
   ratio = "portrait",
   className = "",
   children,
@@ -169,6 +189,7 @@ export function Poster({
 }: {
   src?: string;
   seed: string;
+  /** IMDb id of the title: its Cinemeta poster stands in when nothing else loads */
   lowResImdb?: string;
   ratio?: Ratio;
   className?: string;
@@ -178,126 +199,44 @@ export function Poster({
   fallbacks?: Array<string | null | undefined>;
 }) {
   const { settings } = useSettings();
-  const effect = settings.posterEffect;
-  const candidates = [src, ...(fallbacks ?? [])].filter((u): u is string => !!u);
-  const sig = candidates.join("|");
-  const [idx, setIdx] = useState(0);
-  const [loaded, setLoaded] = useState(false);
-  const [displayed, setDisplayed] = useState<string | undefined>(undefined);
-  const [retry, setRetry] = useState(0);
-  const failedRef = useRef<Set<string>>(new Set());
-  const firedRef = useRef(false);
-  const failBurstRef = useRef<{ t: number; n: number }>({ t: 0, n: 0 });
-  const onErrorRef = useRef(onError);
-  onErrorRef.current = onError;
-  useEffect(() => {
-    setIdx(0);
-    setLoaded(false);
-    setRetry(0);
-    failedRef.current = new Set();
-    firedRef.current = false;
-  }, [sig]);
-
-  let cursor = idx;
-  while (cursor < candidates.length && failedRef.current.has(candidates[cursor])) cursor++;
-  const current: string | undefined = candidates[cursor];
-  const exhausted = candidates.length > 0 && cursor >= candidates.length;
-
-  useEffect(() => {
-    if (exhausted && !firedRef.current) {
-      firedRef.current = true;
-      onErrorRef.current?.();
-    }
-  }, [exhausted]);
-
-  useEffect(() => {
-    if (!exhausted) return;
-    const retryNow = () => {
-      failedRef.current = new Set();
-      firedRef.current = false;
-      setIdx(0);
-      setRetry((r) => r + 1);
-    };
-    window.addEventListener("online", retryNow);
-    const timer = retry < 4 ? window.setTimeout(retryNow, 1200 * 2 ** retry) : undefined;
-    return () => {
-      window.removeEventListener("online", retryNow);
-      if (timer) window.clearTimeout(timer);
-    };
-  }, [exhausted, retry]);
-
-  const fail = useCallback((url: string) => {
-    const now = Date.now();
-    const b = failBurstRef.current;
-    if (now - b.t > 1000) {
-      b.t = now;
-      b.n = 0;
-    }
-    if (++b.n > 24) return;
-    if (failedRef.current.has(url)) return;
-    failedRef.current.add(url);
-    setLoaded(false);
-    setIdx((i) => i + 1);
-  }, []);
-  const currentRef = useRef(current);
-  currentRef.current = current;
-  const imgElRef = useRef<HTMLImageElement | null>(null);
-  const handleImgRef = useCallback(
-    (el: HTMLImageElement | null) => {
-      imgElRef.current = el;
-      if (!el || !el.complete) return;
-      if (el.naturalWidth > 0) {
-        setLoaded(true);
-        setDisplayed(currentRef.current);
-      } else if (currentRef.current) fail(currentRef.current);
-    },
-    [fail],
-  );
-  useEffect(() => {
-    if (loaded || !current) return;
-    const el = imgElRef.current;
-    if (el && el.complete && el.naturalWidth > 0) {
-      setLoaded(true);
-      setDisplayed(current);
-    }
-  }, [loaded, current, sig]);
-  const showPlate = !displayed && (!current || !loaded);
-  const hue = hash(seed) % 360;
+  const fade = settings.posterEffect !== "off";
+  const box = useRef<HTMLDivElement>(null);
+  const near = useNear(box, lazy);
+  const standIn =
+    src && lowResImdb?.startsWith("tt") && ratio === "portrait"
+      ? `https://images.metahub.space/poster/small/${lowResImdb}/img`
+      : undefined;
+  const { shown, onBroken } = usePicture([src, ...(fallbacks ?? []), standIn], {
+    owner: seed,
+    el: box,
+    hold: !near,
+    onFail: onError,
+  });
+  // The picture that is really painted stays underneath until its replacement is.
+  const [painted, setPainted] = useState<{ seed: string; src: string } | null>(null);
+  const under = painted?.seed === seed ? painted.src : undefined;
+  const ready = !!shown && under === shown.src;
 
   return (
     <div
+      ref={box}
       className={`harbor-poster your-card relative w-full overflow-hidden rounded-[var(--poster-radius,12px)] ${className}`}
-      style={showPlate ? { background: gradient(hue) } : undefined}
+      style={under ? undefined : { background: gradient(hash(seed) % 360) }}
     >
       <div aria-hidden style={{ paddingTop: ASPECT_PAD[ratio] }} />
-      {displayed && displayed !== current && (
-        <img
-          src={displayed}
-          alt=""
-          aria-hidden
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
+      {under && !ready && (
+        <img src={under} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
       )}
-      {current && (
+      {shown && (
         <img
-          key={current}
-          ref={handleImgRef}
-          src={current}
+          key={shown.src}
+          src={shown.src}
           alt=""
           decoding="async"
-          loading={lazy ? "lazy" : undefined}
-          onLoad={() => {
-            setLoaded(true);
-            setDisplayed(current);
-          }}
-          onError={() => fail(current)}
+          onLoad={() => setPainted({ seed, src: shown.src })}
+          onError={onBroken}
           className="absolute inset-0 h-full w-full object-cover"
-          style={
-            effect === "off"
-              ? { opacity: 1 }
-              : { opacity: loaded ? 1 : 0, transition: "opacity 300ms ease-out" }
-          }
+          style={fade && !shown.instant ? { opacity: ready ? 1 : 0, transition: "opacity 300ms ease-out" } : undefined}
         />
       )}
       {children}

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { whenNear } from "@/lib/visibility";
 
 export function LazyMount({
   children,
   fallback,
-  rootMargin = "600px",
+  rootMargin = "900px",
   minHeight = 240,
 }: {
   children: ReactNode;
@@ -18,23 +19,10 @@ export function LazyMount({
     if (shown) return;
     const el = ref.current;
     if (!el) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setShown(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin },
-    );
-    io.observe(el);
+    const stop = whenNear(el, () => setShown(true), rootMargin);
     const safety = window.setTimeout(() => setShown(true), 800);
     return () => {
-      io.disconnect();
+      stop();
       window.clearTimeout(safety);
     };
   }, [shown, rootMargin]);
