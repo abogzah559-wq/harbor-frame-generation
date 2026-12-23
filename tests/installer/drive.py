@@ -53,7 +53,7 @@ PROTOCOLS = ["harbor", "stremio"]
 INSTALL, UPDATE, OPTIONS, BACK = "تثبيت", "تحديث", "خيارات", "رجوع"
 CLOSE_APP, RUN, CLOSE = "إغلاق هاربور والمتابعة", "تشغيل هاربور", "إغلاق"
 REMOVE, CANCEL, DATA = "إزالة", "إلغاء", "حذف بياناتي وإعداداتي أيضًا"
-TERMS = "شروط الاستخدام"
+TERMS, CHANGE, FOLDER = "شروط الاستخدام", "تغيير", "مجلد التثبيت"
 DESKTOP, REMOVE_FIRST = "اختصار على سطح المكتب", "إزالة النسخة الحالية قبل التثبيت"
 RUNNING_TITLE, FAILED_TITLE = "هاربور مفتوح الآن", "ما اكتمل التثبيت"
 DONE_TITLE, REMOVED_TITLE = "هاربور جاهز", "تمت إزالة هاربور"
@@ -401,6 +401,17 @@ def look(setup, out, tag):
     edit = [c for c in children(installer_window()) if class_of(c) == "Edit"][0]
     good = edit_text(edit)
     check(good == str(APP_DIR), f"the folder is {good}")
+    click(CHANGE)
+    box = wait(lambda: next((h for h in windows() if text_of(h) == FOLDER and class_of(h) == "#32770"), None), 20)
+    if check(box is not None, "Windows' folder window opens"):
+        time.sleep(1)
+        cam.take("choose-folder", window=box)
+        name = [c for c in children(box) if class_of(c) == "Edit" and user32.IsWindowVisible(c)][-1]
+        edit_text(name, os.environ["PUBLIC"])
+        click_on(user32.GetDlgItem(box, 1))
+        wait(lambda: not user32.IsWindow(box), 10)
+        picked = edit_text(edit)
+        check(picked == os.environ["PUBLIC"] + "\\Harbor", f"a folder of its own inside the picked one: {picked}")
     edit_text(edit, "Q:\\Harbor")
     click(INSTALL)
     cam.take("bad-folder")
