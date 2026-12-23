@@ -50,7 +50,7 @@ import { markMovieWatched } from "@/lib/mark-watched";
 import { useIsFavorite, useMediaFavorites } from "@/lib/media-favorites";
 import { openUrl } from "@/lib/window";
 import { profileFromDetail, trackEvent } from "@/lib/discover";
-import { genreById, MOVIE_GENRES, TV_GENRES } from "@/lib/feed/tags";
+import { genreById, genresOf } from "@/lib/feed/tags";
 import { useScrollMemory, useView, type PlayEpisode } from "@/lib/view";
 import { prefetchSegments } from "@/lib/skip-intro";
 import { useT, runtimeText, t as uiText } from "@/lib/i18n";
@@ -732,8 +732,7 @@ export function DetailView({
     ? detail.kind === "tv"
     : meta.type === "series";
   const genreType = isSeries ? "tv" : "movie";
-  const genres: Array<{ name: string; id?: number }> =
-    detail?.genresRich ?? (detail?.genres ?? meta.genres ?? []).map((name) => ({ name, id: (isSeries ? TV_GENRES : MOVIE_GENRES)[name] }));
+  const genres = genresOf(genreType, detail ?? { genres: meta.genres ?? [] });
   const traktResolution = useMemo((): IdResolution => {
     if (isAnime) return { ok: false, reason: "anime" };
     const imdbId = detail?.imdbId ?? (meta.id.startsWith("tt") ? meta.id : null);

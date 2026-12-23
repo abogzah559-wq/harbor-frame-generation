@@ -79,17 +79,20 @@ export function addonAccepts(addon: Addon, resource: string, type: string, id: s
   return true;
 }
 
-async function call<T>(path: string, body: object): Promise<T | null> {
+/** `onUnreachable`: there was no answer, which is not the same as a refusal. */
+async function call<T>(path: string, body: object, onUnreachable?: () => void): Promise<T | null> {
   try {
     const res = await fetch(`${STREMIO_API}/${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
+    if (res.status === 429 || res.status >= 500) onUnreachable?.();
     if (!res.ok) return null;
     const json = await res.json();
     return (json.result ?? null) as T | null;
   } catch {
+    onUnreachable?.();
     return null;
   }
 }
@@ -123,12 +126,9 @@ export async function setUserAddons(authKey: string, addons: Addon[]): Promise<b
   return result != null;
 }
 
-export async function getUserAddonsRaw(authKey: string): Promise<Addon[] | null> {
-  const result = await call<{ addons: Addon[] }>("addonCollectionGet", {
-    authKey,
-    type: "user",
-    update: false,
-  });
+export async function getUserAddonsRaw(authKey: string, onUnreachable?: () => void): Promise<Addon[] | null> {
+  const body = { authKey, type: "user", update: false };
+  const result = await call<{ addons: Addon[] }>("addonCollectionGet", body, onUnreachable);
   if (!result || !Array.isArray(result.addons)) return null;
   return result.addons;
 }
@@ -235,10 +235,8 @@ export function withDebridKeys(addons: Addon[], keys: DebridKeySet): Addon[] {
 }
 
 /** `onNoAccount`: the account's own addons could not be asked for. */
-export async function gatherCatalogAddons(authKey: string | null, onNoAccount?: () => void): Promise<Addon[]> {
-  const ofAccount = authKey ? await getUserAddonsRaw(authKey) : [];
-  if (!ofAccount) onNoAccount?.();
-  const stremioRaw = ofAccount ?? [];
+export async function gatherCatalogAddons(authKey: string | null, onUnreachable?: () => void): Promise<Addon[]> {
+  const stremioRaw = (authKey && (await getUserAddonsRaw(authKey, onUnreachable))) || [];
   const stremio = filterEnabled(stremioRaw);
   const seen = new Set(stremio.map((a) => a.transportUrl));
   const localOnly = filterEnabled(loadInstalled()).filter((l) => !seen.has(l.transportUrl));

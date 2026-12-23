@@ -1,4 +1,5 @@
 import { normalizeName } from "@/lib/addons";
+import { loadDisabledAddons } from "@/lib/addon-store";
 import type { HomeRow } from "./home-types";
 
 /** The fresh rows, and in its old place the saved copy of every row that could
@@ -16,10 +17,18 @@ export function withLostRows(
   for (const row of saved) {
     const there = out.findIndex((r) => r.key === row.key);
     if (there >= 0) next = there + 1;
-    else if (lost(row) && !names.has(name(row))) out.splice(next++, 0, row);
+    else if (lost(row) && !names.has(name(row))) {
+      out.splice(next++, 0, row);
+      if (opts.dedup) names.add(name(row));
+    }
   }
   return out;
 }
 
-/** Rows of Harbor itself; the others belong to addons. */
-export const isOwnRow = (row: HomeRow): boolean => /^(tmdb|cm)-/.test(row.key);
+const baseOf = (row: HomeRow) => row.metas[0]?.addonOrigin?.base;
+
+/** Rows of Harbor itself; the titles of the others name their addon. */
+export const isOwnRow = (row: HomeRow): boolean => !baseOf(row);
+
+/** Whether the addon behind this row was turned off here. */
+export const isOffRow = (row: HomeRow): boolean => loadDisabledAddons().has(`${baseOf(row)}/manifest.json`);

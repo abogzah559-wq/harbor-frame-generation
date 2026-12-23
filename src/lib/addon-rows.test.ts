@@ -26,3 +26,17 @@ it("a slow addon holds back only its own row, and one that fails is named", asyn
   expect(names(all)).toEqual(["Top of slow", "Top of quick"]);
   expect(lost).toEqual(["broken-movie-top"]);
 });
+
+it("the saved rows are only kept when the account could not be reached", async () => {
+  const { loadAddonRows } = await import("./addons");
+  const ask = async (answer: () => Promise<object>) => {
+    vi.stubGlobal("fetch", async (url: string) => (url.includes("addonCollectionGet") ? answer() : film(url)));
+    const lost: string[] = [];
+    await loadAddonRows("key", { onLost: (k) => lost.push(k) });
+    return lost;
+  };
+  expect(await ask(async () => Promise.reject(new Error("offline")))).toEqual(["*"]);
+  expect(await ask(async () => ({ ok: false, status: 503 }))).toEqual(["*"]);
+  expect(await ask(async () => ({ ok: true, status: 200, json: async () => ({ error: { message: "Session does not exist" } }) }))).toEqual([]);
+  expect(await ask(async () => ({ ok: true, status: 200, json: async () => ({ result: { addons: [] } }) }))).toEqual([]);
+});

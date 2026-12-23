@@ -38,6 +38,16 @@ export function genreById(mediaType: "movie" | "tv", id: number): string | null 
   return Object.keys(genres).find((name) => genres[name] === id) ?? null;
 }
 
+/** A title's genres with their numbers; details that did not come from TMDB have
+ *  English names only. */
+export function genresOf(
+  mediaType: "movie" | "tv",
+  detail: { genres: string[]; genresRich?: Array<{ id: number; name: string }> },
+): Array<{ name: string; id?: number }> {
+  const known = mediaType === "tv" ? TV_GENRES : MOVIE_GENRES;
+  return detail.genresRich ?? detail.genres.map((name) => ({ name, id: known[name] }));
+}
+
 export const GENRE_MOVIE_TO_TV: Record<number, number> = {
   28: 10759,
   12: 10759,

@@ -1,4 +1,4 @@
-import { genreById } from "@/lib/feed/tags";
+import { genreById, genresOf } from "@/lib/feed/tags";
 import type { TmdbDetail } from "@/lib/providers/tmdb";
 import { useView } from "@/lib/view";
 import { useT, formatNumber } from "@/lib/i18n";
@@ -60,10 +60,11 @@ export function InfoBlock({ detail, isAnime = false }: { detail: TmdbDetail; isA
           if (anchor) window.setTimeout(() => focusAnimeRow(anchor), 60);
         },
       }))
-    : (detail.genresRich ?? []).map(({ id, name }) => ({
-        label: t(name),
-        onClick: () => openFilter({ kind: "genre", mediaType, name: genreById(mediaType, id) ?? name, id }),
-      }));
+    : genresOf(mediaType, detail).flatMap(({ id, name }) =>
+        id == null
+          ? []
+          : { label: t(name), onClick: () => openFilter({ kind: "genre", mediaType, name: genreById(mediaType, id) ?? name, id }) },
+      );
 
   type Row = { label: string } & (
     | { kind: "text"; value: string }
@@ -105,7 +106,7 @@ export function InfoBlock({ detail, isAnime = false }: { detail: TmdbDetail; isA
       ? {
           label: t("Rating"),
           kind: "text",
-          value: `${detail.rating} · ${t("{n} votes", { n: formatNumber(detail.voteCount) })}`,
+          value: detail.voteCount > 0 ? `${detail.rating} · ${t("{n} votes", { n: formatNumber(detail.voteCount) })}` : `${detail.rating}`,
         }
       : null,
   ];

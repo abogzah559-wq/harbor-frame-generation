@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Settings } from "@/lib/settings";
 import type { HomeRow } from "./home-types";
-import { withLostRows } from "./saved-rows";
+import { isOwnRow, withLostRows } from "./saved-rows";
 
 /** What the services answer; an address without an answer cannot be reached. */
 const net = vi.hoisted(() => ({ answers: {} as Record<string, unknown>, titles: true }));
@@ -41,6 +41,14 @@ describe("withLostRows", () => {
     const now = [row("b", "Popular Movies")];
     expect(withLostRows(now, old, lost("a", "c"), { dedup: true }).map((r) => r.key)).toEqual(["a", "b"]);
     expect(withLostRows(now, old, lost("a", "c")).map((r) => r.key)).toEqual(["a", "b", "c"]);
+  });
+  it("shows no saved name twice", () => {
+    const old = [row("a", "Popular"), row("b", "Popular")];
+    expect(withLostRows([], old, lost("a", "b"), { dedup: true }).map((r) => r.key)).toEqual(["a"]);
+  });
+  it("tells Harbor's own rows from an addon's", () => {
+    const of = (key: string, base?: string) => ({ ...row(key), metas: [{ id: "tt1", type: "movie", name: "x", addonOrigin: base && { id: "x", name: "x", base } }] }) as HomeRow;
+    expect([of("tmdb-popular-movies"), of("tmdb-addon-movie-top", "https://a.test")].map(isOwnRow)).toEqual([true, false]);
   });
   it("follows a new order", () => {
     expect(show(withLostRows([row("c"), row("a")], saved, lost("b")))).toBe("caB");

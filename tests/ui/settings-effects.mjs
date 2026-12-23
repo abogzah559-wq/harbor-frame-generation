@@ -57,7 +57,7 @@ group("home", home, {
   useNativeTitleBar: [true, () => see.has(".harbor-win-control"), true, false],
 });
 // The places of the menu are told apart by the pages they open.
-const places = () => see.all("button, a").map((e) => see.text(e) || e.getAttribute("aria-label")).filter((w) => /^(الرئيسية|اكتشف|أفلام|سينما|مسلسلات|أنمي|البث المباشر|قوائم التشغيل|مكتبتي)$/.test(w)).join(" ");
+const places = () => see.all("aside button, aside a").map((e) => see.text(e) || e.getAttribute("aria-label")).filter((w) => /^(الرئيسية|اكتشف|أفلام|سينما|مسلسلات|أنمي|البث المباشر|قوائم التشغيل|مكتبتي)$/.test(w)).join(" ");
 const menu = { act: (page) => page.locator("button:has(.lucide-menu)").first().click().then(() => page.waitForTimeout(600)) };
 const usual = "الرئيسية اكتشف أفلام مسلسلات أنمي مكتبتي";
 group("the menu", menu, {

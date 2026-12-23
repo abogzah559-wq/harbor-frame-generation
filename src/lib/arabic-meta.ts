@@ -16,7 +16,7 @@
  */
 import { useEffect, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
-import { get as tmdbGet } from "@/lib/providers/tmdb/tmdb-client";
+import { ask } from "@/lib/providers/tmdb/tmdb-client";
 import { externalToKitsu, kitsuToImdb } from "@/lib/providers/anime-mapping";
 import { safeFetch } from "@/lib/safe-fetch";
 import { whenIdle } from "@/lib/when-idle";
@@ -137,8 +137,8 @@ async function tmdbArabic(meta: Meta): Promise<{ n?: string; d?: string } | null
   const tm = id.match(/^tmdb:(\d+)/);
   if (tm) {
     const path = meta.type === "series" ? `tv/${tm[1]}` : `movie/${tm[1]}`;
-    const r = await tmdbGet<TmdbHit>(tmdbKey, path, lang).catch(() => null);
-    return r ? { n: r.title ?? r.name, d: r.overview } : undefined;
+    const r = await ask<TmdbHit>(tmdbKey, path, lang).catch(() => undefined);
+    return r && { n: r.title ?? r.name, d: r.overview };
   }
   let imdb: string | null = id.match(/^(tt\d+)/)?.[1] ?? null;
   if (!imdb) {
@@ -150,12 +150,12 @@ async function tmdbArabic(meta: Meta): Promise<{ n?: string; d?: string } | null
     }
   }
   if (!imdb) return null;
-  const found = await tmdbGet<{ movie_results?: TmdbHit[]; tv_results?: TmdbHit[] }>(
+  const found = await ask<{ movie_results?: TmdbHit[]; tv_results?: TmdbHit[] }>(
     tmdbKey,
     `find/${imdb}`,
     { external_source: "imdb_id", ...lang },
-  ).catch(() => null);
-  if (!found) return undefined;
+  ).catch(() => undefined);
+  if (!found) return found;
   const hit =
     meta.type === "series"
       ? found.tv_results?.[0] ?? found.movie_results?.[0]
@@ -208,7 +208,7 @@ function resolve(meta: Meta, wantStory: boolean): Promise<void> {
     queue.push(async () => {
       try {
         const prev = load().get(key);
-        const entry: Entry = { ...(prev ?? {}), at: Date.now() };
+        const entry: Entry = { ...prev, at: old(prev) ? Date.now() : prev!.at };
         let unreachable = false;
         if (old(prev)) {
           const fromTmdb = await tmdbArabic(meta).catch(() => undefined);

@@ -127,7 +127,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         try {
           localStorage.setItem(STORAGE_KEY, raw);
           seedSharedFromLegacy();
-          setSettings(arabicOnly(loadEffective(sourceRef.current.profileId, sourceRef.current.linked)));
+          const fromFile = arabicOnly(loadEffective(sourceRef.current.profileId, sourceRef.current.linked));
+          // The picture is not in the file, and may be on screen by now.
+          setSettings((s) => ({ ...fromFile, theme: { ...fromFile.theme, backgroundImage: fromFile.theme.backgroundImage ?? s.theme.backgroundImage } }));
         } catch {}
       }
       setRestoring(false);

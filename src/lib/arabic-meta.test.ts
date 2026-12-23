@@ -6,7 +6,7 @@ let answer = "";
 let online = true;
 let translate = async () => ({ ok: false }) as { ok: boolean; json?: () => Promise<unknown> };
 vi.mock("@/lib/providers/tmdb/tmdb-client", () => ({
-  get: async (_key: string, path: string) => (calls.push(path), online ? { title: answer } : null),
+  ask: async (_key: string, path: string) => (calls.push(path), online ? { title: answer } : undefined),
 }));
 vi.mock("@/lib/providers/anime-mapping", () => ({ externalToKitsu: async () => null, kitsuToImdb: async () => null }));
 vi.mock("@/lib/safe-fetch", () => ({ safeFetch: () => translate() }));
@@ -21,7 +21,7 @@ vi.stubGlobal("requestIdleCallback", (run: () => void) => run());
 const DAY = 24 * 3600 * 1000;
 const film = { id: "tmdb:7", type: "movie" as const, name: "The Film" };
 const saved = (age: number) => disk.set("harbor.ar-meta.v1", JSON.stringify({ "movie:tmdb:7": { n: "الفيلم", at: Date.now() - age } }));
-const quiet = () => new Promise((ok) => setTimeout(ok, 20));
+const quiet = (ms = 20) => new Promise((ok) => setTimeout(ok, ms));
 
 beforeEach(() => {
   vi.resetModules();
@@ -82,6 +82,25 @@ it("a page opened while its card is looked up still gets its story, and asks onc
   await quiet();
   expect(open.result.current).toMatchObject({ name: "الفيلم الجديد", description: "قصة طويلة." });
   expect(asked).toBe(1);
+});
+
+it("a name nobody could look up is asked for again soon, even when its story was found", async () => {
+  online = false;
+  let names = true;
+  translate = async () => (names ? { ok: false } : { ok: true, json: async () => [[["قصة طويلة."]]] });
+  const page = { ...film, description: "A long story." };
+  const m = await import("./arabic-meta");
+  m.setArabicMetaKey("key");
+  const open = async () => (await renderHook((p: { meta: typeof page }) => m.useArabicMeta(p.meta, true), { meta: page }), quiet(200)); // names wait for each other
+  await renderHook((p: { meta: typeof page }) => m.useArabicMeta(p.meta), { meta: page });
+  await quiet(200);
+  names = false;
+  await open();
+  online = true;
+  vi.useFakeTimers({ now: Date.now() + 11 * 60_000, toFake: ["Date"] });
+  await open();
+  vi.useRealTimers();
+  expect(calls).toEqual(["movie/7", "movie/7"]);
 });
 
 it("a story nobody translates is not asked for over and over", async () => {
