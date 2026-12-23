@@ -62,8 +62,9 @@ export function InfoBlock({ detail, isAnime = false }: { detail: TmdbDetail; isA
       }))
     : genresOf(mediaType, detail).map(({ id, name }) => ({
         label: t(name),
-        // A genre TMDB does not have ("Biography") has no page to open.
-        onClick: id == null ? undefined : () => openFilter({ kind: "genre", mediaType, name: genreById(mediaType, id) ?? name, id }),
+        // A genre TMDB does not have ("Biography") has no page to open. Names that did not
+        // come from TMDB are Cinemeta's own, and its lists go by them.
+        onClick: id == null ? undefined : () => openFilter({ kind: "genre", mediaType, name: (detail.genresRich && genreById(mediaType, id)) ?? name, id }),
       }));
 
   type Row = { label: string } & (

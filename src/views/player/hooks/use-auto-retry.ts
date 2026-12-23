@@ -63,9 +63,16 @@ export function useAutoRetry(params: {
   }, [src.url, snap.durationSec, hasProgress, isLocal]);
 
   const autoRetriedRef = useRef(false);
-  // An answer about a source the user has left since must not touch the new one.
-  const urlRef = useRef(src.url);
-  urlRef.current = src.url;
+  // An answer that comes after the user has left this source, or after it plays
+  // after all, must not touch what is on now.
+  const urlRef = useRef<string | null>(null);
+  useEffect(() => {
+    urlRef.current = src.url;
+    return () => {
+      urlRef.current = null;
+    };
+  }, [src.url]);
+  const tooLate = () => urlRef.current !== src.url || snapRef.current.errorCode == null;
   const transcodedTriedRef = useRef(false);
   const sameUrlRetriedRef = useRef(false);
   const debridFailoverTriedRef = useRef(false);
@@ -175,7 +182,7 @@ export function useAutoRetry(params: {
       void resolveViaDebrids(failoverHash, src.streamRef?.fileIdx ?? undefined, cached, debrids, ac.signal, false, {}, hint).then(
         async (r) => {
           const b = bridgeRef.current;
-          if (urlRef.current !== src.url) return;
+          if (tooLate()) return;
           if (r.ok && b) {
             let url = r.data.url;
             if (r.data.headers && Object.keys(r.data.headers).length > 0) {
@@ -185,7 +192,7 @@ export function useAutoRetry(params: {
                 /* fall back to the raw debrid url */
               }
             }
-            if (urlRef.current !== src.url) return;
+            if (tooLate()) return;
             console.warn(`[player] debrid failover via ${r.via}`);
             void b.load({ url, subtitles: src.subtitles, notWebReady: r.data.notWebReady ?? src.notWebReady, startAtSec });
           } else {
@@ -220,7 +227,7 @@ export function useAutoRetry(params: {
     ) {
       transcodedTriedRef.current = true;
       void probeStremioServer().then((ok) => {
-        if (urlRef.current !== src.url) return;
+        if (tooLate()) return;
         if (ok) {
           console.warn("[player] decode error — retrying via p2p transcoding");
           setTranscoded({ of: src.url, url: buildTranscodedUrl(src.url) });
