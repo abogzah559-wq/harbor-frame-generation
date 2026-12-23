@@ -68,6 +68,7 @@ export function SourceFolderCard({
         onBlur={() => setHover(false)}
         disabled={loading}
         title={isLogo ? folder.title : undefined}
+        aria-label={showTitle ? undefined : folder.title}
         faceClassName={isLogo ? "bg-gradient-to-br from-white/[0.07] to-white/[0.02]" : "bg-surface"}
       >
         {isLogo ? (
@@ -76,7 +77,9 @@ export function SourceFolderCard({
           <FolderContentArt folder={folder} />
         ) : (
           <>
-            {folder.coverImageUrl && <TilePicture owner={folder.id} url={folder.coverImageUrl} style={crop} />}
+            {folder.coverImageUrl && (
+              <TilePicture owner={folder.id} url={folder.coverImageUrl} style={crop} missing={!showTitle && <FolderName folder={folder} />} />
+            )}
             {folder.focusGifUrl && <TileHoverPicture url={folder.focusGifUrl} active={hover} style={crop} />}
             {showTitle && (
               <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
@@ -247,11 +250,17 @@ function FolderLogoArt({ folder }: { folder: SourceFolder }) {
             style={entry.dark ? { filter: "brightness(0) invert(1) drop-shadow(0 4px 16px rgba(0,0,0,0.7))" } : undefined}
           />
         ) : (
-          <span className="text-center font-display text-[20px] font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-            {entry && (!entry.url || noLogo) ? folder.title : ""}
-          </span>
+          entry && (!entry.url || noLogo) && <FolderName folder={folder} />
         )}
       </span>
+    </span>
+  );
+}
+
+function FolderName({ folder }: { folder: SourceFolder }) {
+  return (
+    <span className="absolute inset-0 flex items-center justify-center p-4 text-center font-display text-[20px] font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+      {folder.title}
     </span>
   );
 }

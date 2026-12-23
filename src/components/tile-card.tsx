@@ -46,23 +46,28 @@ export function TileCard({
 const KEEP_WIDTH = 960;
 
 /** The tile's picture, from disk when it was shown before. Once drawn it stays
- *  drawn: hovering puts things above it and never hides it. */
+ *  drawn: hovering puts things above it and never hides it. `missing` stands in
+ *  when it cannot be had, for pictures that carry the name of the tile. */
 export function TilePicture({
   owner,
   url,
   className = "",
   style,
+  missing,
 }: {
   owner: string;
   url: string;
+  missing?: ReactNode;
   className?: string;
   style?: CSSProperties;
 }) {
   const box = useRef<HTMLSpanElement>(null);
-  const { shown, onBroken } = usePicture([url], { owner, el: box, keepWidth: KEEP_WIDTH });
+  const [failed, setFailed] = useState<string | null>(null);
+  const { shown, onBroken } = usePicture([url], { owner, el: box, keepWidth: KEEP_WIDTH, onFail: () => setFailed(url) });
   const [drawn, setDrawn] = useState<string | null>(null);
   return (
     <span ref={box} className="absolute inset-0 block">
+      {!shown && failed === url && missing}
       {shown && (
         <img
           src={shown.src}

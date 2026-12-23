@@ -1,10 +1,43 @@
-# Harbor Frame Generation boost-14
+# Harbor Frame Generation boost-15
 
 Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harborstremio/harbor), a desktop app for watching films and series through Stremio addons, with **Boost** added to its built-in mpv player: AI frame generation, GPU upscaling and a GPU budget that keeps playback smooth. Everything runs inside Harbor; no other program is needed.
 
 > If you are on boost-11 or older, install this release once by hand; from boost-12 on, updates install by themselves.
 
-## New in boost-14
+## New in boost-15
+
+### Faster and lighter
+- **Pages open at once.** Library, calendar, settings and addons open in about 0.04 seconds instead of 0.34 in our tests, also the first time.
+- **A lighter start.** Harbor reads a third less code before the first screen; the rest loads when it is needed.
+- **Less work for the graphics card.** Blurred glass is now used only behind dialogs. Everywhere else a solid background takes its place, so scrolling is lighter and Boost has more of the card for itself.
+- **One slow addon no longer holds the others.** All addons are asked at the same time, and the rows of an addon that does not answer stay as you saw them last.
+- **Pictures at the size they are shown**, and Arabic names appear at once from the last visit.
+- **A much smaller app.** Unused files are gone and heavy pictures were packed better, with no visible difference.
+
+### Every setting checked
+- All 322 settings were gone through one by one. **36 that did nothing, or not what they said, now work**: among them episode order, the TMDB score on posters, the poster effect, quality badges, quiet pause, and several picture and subtitle settings that never reached the player.
+- Settings that need another one switched on now say so.
+- Damaged values, a restart or a change of profile no longer lose settings.
+- **Shortcuts work with the Arabic keyboard on**, with Shift too.
+- **Escape closes one thing at a time**: the menu or window on top, not the page behind it.
+
+### Player
+- **The source you picked stays.** After switching to another source, Harbor went back to the first one when the PC woke from sleep, when the player restarted for a picture setting, when a source failed, and when casting or downloading. It now always uses the one you picked.
+- **Whole subtitles.** A connection lost in the middle no longer passes for the end of a subtitle.
+- Every button and option of the player bar works in both layouts.
+- RTX HDR switched on while Boost runs comes on when Boost stops.
+
+### Arabic from the first frame
+- Every text is written in Arabic from the start, so English no longer shows for a moment before it changes.
+- Season and episode numbers, dates, and the filters of the source list are in Arabic.
+
+### Fixed
+- The strict source filter compares file names with the English title, so right sources of films with an Arabic name are no longer hidden.
+- The language of a source is no longer guessed from its size ("GB" was read as British English).
+- A collection card whose picture cannot be loaded shows its name instead of an empty box.
+- The Letterboxd ratings switch also counts when you are signed in.
+
+## boost-14
 
 ### Sound
 - **No more silent videos.** When the sound device you picked in Settings is unplugged, renamed or switched off, Harbor now plays through the Windows default, tells you once, and returns to your device when it is back. Before, the video played without sound.
