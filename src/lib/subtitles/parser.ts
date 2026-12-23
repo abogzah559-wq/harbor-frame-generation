@@ -4,6 +4,8 @@ export type SubCue = {
   start: number;
   end: number;
   text: string;
+  /** ASS only: tells dialogue from signs and songs. */
+  style?: string;
 };
 
 export type SubFormat = "srt" | "vtt" | "ass" | "ssa" | "sub";
@@ -107,9 +109,10 @@ function parseAss(text: string): SubCue[] {
     const start = parseAssTime(parts[startIdx]);
     const end = parseAssTime(parts[endIdx]);
     if (Number.isNaN(start) || Number.isNaN(end)) continue;
+    if (/\\p[1-9]/.test(parts[textIdx])) continue; // a drawing, not words
     const body = stripAssTags(parts[textIdx]);
     if (body.length === 0) continue;
-    cues.push({ start, end, text: body });
+    cues.push({ start, end, text: body, style: parts[format.indexOf("style")] });
   }
   return cues.sort((a, b) => a.start - b.start);
 }
