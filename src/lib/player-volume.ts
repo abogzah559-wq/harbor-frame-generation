@@ -5,33 +5,65 @@ export type PlayerVolumePrefs = {
   muted: boolean;
 };
 
-const DEFAULT: PlayerVolumePrefs = { volume: 1, muted: false };
+type Stored = PlayerVolumePrefs & {
+  /** The last volume that could be heard. */
+  audible: number;
+};
 
-export function readPlayerVolume(): PlayerVolumePrefs {
+const MAX = 6;
+/** One step of the volume keys; anything below is as good as silent. */
+const AUDIBLE = 0.05;
+
+const DEFAULT: Stored = { volume: 1, muted: false, audible: 1 };
+
+const inRange = (v: unknown): v is number => typeof v === "number" && v >= 0 && v <= MAX;
+const isAudible = (v: unknown): v is number => inRange(v) && v >= AUDIBLE - 1e-6;
+
+function readStored(): Stored {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT;
-    const parsed = JSON.parse(raw) as Partial<PlayerVolumePrefs>;
-    const volume =
-      typeof parsed.volume === "number" && parsed.volume >= 0 && parsed.volume <= 6
-        ? parsed.volume
-        : DEFAULT.volume;
-    const muted = parsed.muted === true;
-    return { volume, muted };
+    const parsed = JSON.parse(raw) as Partial<Stored> | null;
+    const volume = inRange(parsed?.volume) ? parsed.volume : DEFAULT.volume;
+    const audible = isAudible(volume) ? volume : isAudible(parsed?.audible) ? parsed.audible : DEFAULT.audible;
+    return { volume, muted: parsed?.muted === true, audible };
   } catch {
     return DEFAULT;
   }
 }
 
-export function writePlayerVolume(prefs: Partial<PlayerVolumePrefs>): void {
+function store(next: Stored): void {
   try {
-    const prev = readPlayerVolume();
-    const next: PlayerVolumePrefs = {
-      volume: typeof prefs.volume === "number" ? prefs.volume : prev.volume,
-      muted: typeof prefs.muted === "boolean" ? prefs.muted : prev.muted,
-    };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   } catch {
     /* ignore */
   }
+}
+
+let restored = false;
+
+/** The volume to start playback with. Mute and zero volume last from one episode
+ *  to the next, but not from one run of Harbor to the next: the first playback
+ *  after a start is always heard, at the last volume that could be. */
+export function readPlayerVolume(): PlayerVolumePrefs {
+  const stored = readStored();
+  if (!restored) {
+    restored = true;
+    if (stored.muted || !isAudible(stored.volume)) {
+      const heard = { volume: stored.audible, muted: false, audible: stored.audible };
+      store(heard);
+      return { volume: heard.volume, muted: false };
+    }
+  }
+  return { volume: stored.volume, muted: stored.muted };
+}
+
+export function writePlayerVolume(prefs: Partial<PlayerVolumePrefs>): void {
+  const prev = readStored();
+  const volume = inRange(prefs.volume) ? prefs.volume : prev.volume;
+  store({
+    volume,
+    muted: typeof prefs.muted === "boolean" ? prefs.muted : prev.muted,
+    audible: isAudible(volume) ? volume : prev.audible,
+  });
 }

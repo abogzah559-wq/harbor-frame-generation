@@ -1,4 +1,5 @@
 import { Anime4kIndicator } from "@/components/player/anime4k-indicator";
+import { MutedBadge } from "@/components/player/muted-badge";
 import { SvpIndicator } from "@/components/player/svp-indicator";
 import { StatsOverlay } from "@/components/player/stats-overlay";
 import { SubStyleBar } from "@/components/player/sub-style-bar";
@@ -71,13 +72,20 @@ export function StageOverlays({
           position={volumeHudPosition}
         />
       )}
+      {!pipMode && <MutedBadge snap={snap} hidden={chromeVisible || showVolumeIndicator} />}
       {videoFillPill && !holdSpeedActive && !pipMode && !(showVolumeIndicator && volumeHudPosition === "top") && (
         <div className="pointer-events-none absolute left-1/2 top-8 z-30 -translate-x-1/2 rounded-full bg-canvas/85 px-3.5 py-1.5 text-[13px] font-semibold text-ink backdrop-blur-md">
           {videoFillPill}
         </div>
       )}
       {subDropToast && !pipMode && (
-        <div className="pointer-events-none absolute bottom-28 left-1/2 z-30 -translate-x-1/2 rounded-full bg-canvas/90 px-4 py-2 text-[13px] font-medium text-ink backdrop-blur-md">
+        <div
+          dir="auto"
+          role="status"
+          className={`pointer-events-none absolute left-1/2 z-30 w-max max-w-[80%] -translate-x-1/2 rounded-2xl bg-canvas/90 px-4 py-2 text-center text-[14px] font-medium text-ink backdrop-blur-md ${
+            chromeVisible ? "bottom-40" : "bottom-28"
+          }`}
+        >
           {subDropToast}
         </div>
       )}
