@@ -72,7 +72,7 @@ jobs:
           url() { grep -oE "https://[^\"]*$1" src-tauri/src/boost.rs | head -1; }
           curl -sSfL "$(url 'embed-amd64.zip')" -o py.zip
           curl -sSfL "$(url 'Portable-R[0-9]+.zip')" -o vs.zip
-          mkdir -p rt/Lib/site-packages
+          mkdir -p rt/Lib/site-packages rife/models
           7z x -y py.zip -ort > /dev/null && 7z x -y vs.zip -ostg > /dev/null
           printf 'Lib\\site-packages\r\n' >> rt/python312._pth
           7z x -y stg/wheel/*.whl -ort/Lib/site-packages > /dev/null
