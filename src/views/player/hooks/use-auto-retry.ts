@@ -68,7 +68,8 @@ export function useAutoRetry(params: {
   const debridFailoverTriedRef = useRef(false);
   const liveRetryCountRef = useRef(0);
   const livePlayedRef = useRef(false);
-  const [transcodedUrl, setTranscodedUrl] = useState<string | null>(null);
+  const [transcoded, setTranscoded] = useState<{ of: string; url: string } | null>(null);
+  const transcodedUrl = transcoded?.of === src.url ? transcoded.url : null;
   useEffect(() => {
     autoRetriedRef.current = false;
     transcodedTriedRef.current = false;
@@ -77,7 +78,7 @@ export function useAutoRetry(params: {
     liveRetryCountRef.current = 0;
     livePlayedRef.current = false;
     dlRef.current = { bytes: 0, at: Date.now() };
-    setTranscodedUrl(null);
+    setTranscoded(null);
   }, [src.url]);
 
   useEffect(() => {
@@ -157,6 +158,8 @@ export function useAutoRetry(params: {
     }
     if (getPlaybackPosition() > 5) return;
     if (isP2pEngine && !engineFailure && Date.now() - urlAtRef.current < ENGINE_FIRST_FRAME_GRACE_MS) return;
+    // Still the error of the original: the transcoded copy is about to open.
+    if (transcodedUrl != null && snap.source?.url === src.url) return;
     const startAtSec = snap.source?.startAtSec; // where the failed start was going
     const failoverHash = src.streamRef?.infoHash;
     if (failoverHash && debrids.length > 0 && !debridFailoverTriedRef.current) {
@@ -214,7 +217,7 @@ export function useAutoRetry(params: {
       void probeStremioServer().then((ok) => {
         if (ok) {
           console.warn("[player] decode error — retrying via p2p transcoding");
-          setTranscodedUrl(buildTranscodedUrl(src.url));
+          setTranscoded({ of: src.url, url: buildTranscodedUrl(src.url) });
         } else {
           triggerAutoRetry(`playback error "${snap.errorCode}"`);
         }
