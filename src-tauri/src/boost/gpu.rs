@@ -43,6 +43,7 @@ pub struct Load {
 
 /// Which engine and card an instance belongs to:
 /// `pid_12_luid_0x0_0x1_phys_0_eng_3_engtype_3D` → (`0x0_0x1`, `luid_…`).
+#[cfg(any(windows, test))]
 fn engine_of(instance: &str) -> Option<(String, String)> {
     let i = instance.to_ascii_lowercase();
     let engine = &i[i.find("luid_")?..];
@@ -51,6 +52,7 @@ fn engine_of(instance: &str) -> Option<(String, String)> {
 }
 
 /// Busiest engine, summed over processes, of one card (or of any card).
+#[cfg(any(windows, test))]
 pub fn busiest(readings: &[(String, f64)], luid: Option<&str>) -> Option<f64> {
     let mut engines: std::collections::HashMap<String, f64> = std::collections::HashMap::new();
     for (name, value) in readings {

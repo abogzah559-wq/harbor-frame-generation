@@ -7,6 +7,10 @@ on:
         description: "Publish a public release with this tag (e.g. boost-2). Leave empty for a test build."
         required: false
         default: ""
+      prerelease:
+        description: "Publish it as a pre-release: people can download it, installed copies do not update to it."
+        type: boolean
+        default: false
   push:
     branches: [main, frame-gen]
     # Pushing a tag like "boost-2" also publishes a public GitHub Release.
@@ -172,6 +176,7 @@ jobs:
           tag_name: ${{ inputs.release_tag || github.ref_name }}
           target_commitish: ${{ github.sha }}
           name: Harbor Frame Generation ${{ inputs.release_tag || github.ref_name }}
+          prerelease: ${{ inputs.prerelease || contains(inputs.release_tag || github.ref_name, '-rc') }}
           body_path: docs/RELEASE-NOTES.md
           files: |
             src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe

@@ -282,7 +282,7 @@ async fn install_runtime(app: &tauri::AppHandle, r: &Path, c: &reqwest::Client) 
         .map_err(|_| "VapourSynth wheel not found in portable package".to_string())?
         .flatten()
         .map(|e| e.path())
-        .find(|p| p.extension().map_or(false, |x| x.eq_ignore_ascii_case("whl")))
+        .find(|p| p.extension().is_some_and(|x| x.eq_ignore_ascii_case("whl")))
         .ok_or("VapourSynth wheel not found in portable package")?;
     // A wheel is a zip laid out for site-packages: installing = extracting.
     extract(&wheel, &vs.join("Lib").join("site-packages"))?;
@@ -438,15 +438,9 @@ pub fn boost_framegen_script(opts: FrameGenOpts) -> Result<String, String> {
     if !runtime_ready(&r) || !rife_ready(&r) || !model_ready(&r, &opts.model) {
         return Err("Frame generation is not installed yet".into());
     }
-    if let Some(Ok(())) = PRIMED.lock().ok().and_then(|g| g.clone()) {
-    } else if !prime_env() {
-        let msg = PRIMED
-            .lock()
-            .ok()
-            .and_then(|g| g.clone())
-            .and_then(|r| r.err())
-            .unwrap_or_else(|| "VapourSynth could not be loaded".into());
-        return Err(msg);
+    let primed = || PRIMED.lock().ok().and_then(|g| g.clone());
+    if !matches!(primed(), Some(Ok(()))) && !prime_env() {
+        return Err(primed().and_then(|r| r.err()).unwrap_or_else(|| "VapourSynth could not be loaded".into()));
     }
     let script = chain(&r, &opts.model, opts.flow_scale, opts.scene_detect, resolve_gpu(&r, opts.gpu_id).0)
         .replace("__NUM__", &opts.num.clamp(1, 1000).to_string())
@@ -573,7 +567,9 @@ fn remember(r: &Path, key: String, value: serde_json::Value) {
 /// The card frame generation runs on: (number for ncnn, the card). A PC with
 /// one card needs no question; with more, ncnn is asked once for its order.
 fn resolve_gpu(r: &Path, requested: i32) -> (i32, Option<gpu::Adapter>) {
-    static CHOSEN: Mutex<Option<(String, Vec<(i32, String)>)>> = Mutex::new(None);
+    /// The cards present when ncnn was asked, and its numbers for them.
+    type Order = (String, Vec<(i32, String)>);
+    static CHOSEN: Mutex<Option<Order>> = Mutex::new(None);
     let (cards, _) = gpu::adapters();
     if cards.len() <= 1 {
         return (requested.clamp(-1, 16), cards.into_iter().next());

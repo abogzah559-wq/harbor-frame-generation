@@ -1,0 +1,41 @@
+name: smoke-test
+
+# Installs a published release (or pre-release) on a clean Windows machine and
+# uses it: opens, plays a clip with sound and subtitles, turns Boost on.
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release to test, e.g. boost-14-rc1"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release download "$TAG" -R "${{ github.repository }}" -p "*.exe" -O setup.exe
+          powershell -NoProfile -Command "Start-Process -Wait -FilePath ./setup.exe -ArgumentList '/S'"
+          npm i --prefix ../pw playwright-core@1.63.0 > /dev/null
+      - name: Use it
+        shell: bash
+        run: |
+          app="$(dirname "$(find "$LOCALAPPDATA" -maxdepth 3 -iname 'harbor.exe' | head -1)")"
+          export NODE_PATH="$(cygpath -w "$PWD/../pw/node_modules")"
+          node tests/smoke/smoke.mjs "$(cygpath -w "$app")" smoke-out
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke
+          path: smoke-out
+          retention-days: 14

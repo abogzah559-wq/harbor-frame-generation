@@ -305,7 +305,7 @@ impl AudioWatch {
                 ..Self::default()
             };
         }
-        if self.due.map_or(true, |due| Instant::now() < due) {
+        if self.due.is_none_or(|due| Instant::now() < due) {
             return None;
         }
         self.due = None;
