@@ -1,0 +1,21 @@
+name: binaries-probe
+on:
+  push:
+    branches: ["check-binaries"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python .github/scripts/binaries.py --update
+          python .github/scripts/binaries.py
+          ls -la src-tauri/binaries src-tauri/binaries/*-deps
+          msg=$(sed 's/%/%25/g' .github/scripts/binaries.json | awk '{printf "%s%%0A", $0}')
+          echo "::notice title=pins::$msg"
