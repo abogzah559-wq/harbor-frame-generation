@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Play } from "lucide-react";
+import { ArrowLeft, Eye, Play } from "lucide-react";
 import type { Meta } from "@/lib/cinemeta";
 import type { EpisodeDetail } from "@/lib/providers/tmdb/tmdb-episode-types";
 import type { CastEntry } from "@/lib/providers/tmdb";
@@ -124,6 +124,9 @@ export function EpisodeDetailView({
     return `https://image.tmdb.org/t/p/${size}${path}`;
   };
 
+  // "Blur episode images": both the banner and the stills, until asked for.
+  const [revealed, setRevealed] = useState("");
+  const veiled = settings.blurEpisodes && revealed !== episodeKey;
   const background = getImageUrl(episodeData?.stillPath, "original") ?? seriesMeta?.background ?? undefined;
 
   // Episode rating: hosted IMDb → OMDB (via episode IMDb ID) → TMDB vote_average → none
@@ -226,7 +229,7 @@ export function EpisodeDetailView({
               alt=""
               decoding="async"
               fetchPriority="high"
-              className="absolute inset-0 h-full w-full object-cover"
+              className={`absolute inset-0 h-full w-full object-cover ${veiled ? "scale-110 blur-[48px]" : ""}`}
             />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/55 via-45% to-transparent" />
@@ -248,6 +251,16 @@ export function EpisodeDetailView({
               />
 
               <div className="mt-6 flex flex-wrap items-center gap-3 text-[13px] font-medium text-ink-muted">
+                {veiled && (
+                  <button
+                    type="button"
+                    onClick={() => setRevealed(episodeKey)}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full bg-ink px-3.5 font-semibold text-canvas transition-opacity hover:opacity-90"
+                  >
+                    <Eye size={15} />
+                    {t("Show the pictures")}
+                  </button>
+                )}
                 {episodeData.airDate && (
                   <Pill>
                     {t("Aired {date}", { date: new Date(episodeData.airDate).toLocaleDateString() })}
@@ -320,7 +333,7 @@ export function EpisodeDetailView({
                     src={getImageUrl(still.filePath, "w780")}
                     alt={`${episodeData.name} — ${t("Still {n}", { n: idx + 1 })}`}
                     loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    className={`h-full w-full object-cover transition-transform duration-300 ${veiled ? "scale-110 blur-[22px]" : "group-hover:scale-105"}`}
                   />
                 </div>
               ))}

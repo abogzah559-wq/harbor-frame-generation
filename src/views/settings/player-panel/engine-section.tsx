@@ -82,8 +82,8 @@ export function PlayerEnginePanel() {
             />
           )}
           <ToggleRow
-            label={t("Always re-encode when casting (recommended)")}
-            sub={t("On by default. Pipes every cast through ffmpeg as H.264 + AAC + MPEG-TS so Samsung, LG, Sony, and other DLNA TVs accept the stream regardless of source codec. Turn off only if you have a beefy receiver that handles raw HEVC/DTS and want max quality. Requires ffmpeg in PATH.")}
+            label={t("Convert for the TV when casting (recommended)")}
+            sub={t("When your TV can't play the picture or sound format, Harbor converts it on the fly. Off always sends the original file: only for receivers that play everything, such as HEVC and DTS.")}
             value={settings.castAlwaysTranscode}
             onChange={(v) => update({ castAlwaysTranscode: v })}
           />

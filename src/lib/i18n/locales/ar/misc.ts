@@ -178,6 +178,7 @@ const misc: Record<string, string> = {
   "Connected": "متصل",
   "Email": "البريد الإلكتروني",
   "Reveal": "إظهار",
+  "Show the pictures": "أظهر الصور",
   "Reveal comments": "إظهار التعليقات",
   "Comments are hidden": "التعليقات مخفية",
   "You haven't commented yet": "لم تعلق بعد",

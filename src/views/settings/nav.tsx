@@ -840,7 +840,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
   { label: "HDR-to-SDR tonemapping", section: "player", anchorTitle: "Player engine", keywords: ["hdr sdr", "tonemapping toggle", "bt2446a", "sdr displays", "washed out fix"] },
   { label: "Display panel", section: "player", anchorTitle: "Player engine", keywords: ["oled", "lcd", "panel type", "shadow detail", "black levels", "perfect black"] },
   { label: "Line-free video mode", section: "player", anchorTitle: "Player engine", keywords: ["bright line", "edge line", "monitor artifact", "d3d11", "compatibility present mode", "thin line fix"] },
-  { label: "Always re-encode when casting (recommended)", section: "player", anchorTitle: "Player engine", keywords: ["transcode cast", "ffmpeg", "dlna", "samsung tv", "lg tv", "chromecast", "h264", "casting compatibility"] },
+  { label: "Convert for the TV when casting (recommended)", section: "player", anchorTitle: "Player engine", keywords: ["transcode cast", "ffmpeg", "dlna", "samsung tv", "lg tv", "chromecast", "h264", "casting compatibility"] },
   { label: "Internet speed", section: "player", anchorTitle: "Player engine", keywords: ["bandwidth cap", "mbps", "speed test", "connection speed", "bitrate limit", "slow internet", "no limit"] },
   { label: "Stream quality in player", section: "player", anchorTitle: "Stream quality in player", keywords: ["quality info", "now playing info", "resolution under title", "stream details"] },
   { label: "Show stream quality under the title", section: "player", anchorTitle: "Stream quality in player", keywords: ["resolution display", "dolby vision label", "audio format", "4k badge", "stream info", "what am i watching"] },

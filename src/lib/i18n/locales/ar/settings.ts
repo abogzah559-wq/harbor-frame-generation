@@ -1036,9 +1036,9 @@ const settings: Record<string, string> = {
   "Use Harbor's built-in engine (beta)": "استخدام محرك Harbor المدمج (تجريبي)",
   "Stream torrents through Harbor's own Rust peer-to-peer engine instead of the bundled Stremio Server. Falls back automatically if it can't connect. Status and a self-test live in the Local engine card below.":
     "ابثّ التورنت عبر محرك Harbor الخاص بلغة Rust للنظير إلى النظير بدلًا من خادم Stremio المضمّن. يرجع تلقائيًا إن تعذّر الاتصال. الحالة واختبار ذاتي موجودان في بطاقة المحرك المحلي أدناه.",
-  "Always re-encode when casting (recommended)": "إعادة الترميز دائمًا عند البثّ (موصى به)",
-  "On by default. Pipes every cast through ffmpeg as H.264 + AAC + MPEG-TS so Samsung, LG, Sony, and other DLNA TVs accept the stream regardless of source codec. Turn off only if you have a beefy receiver that handles raw HEVC/DTS and want max quality. Requires ffmpeg in PATH.":
-    "مفعّل افتراضيًا. يمرّر كل بثّ عبر ffmpeg كـ H.264 + AAC + MPEG-TS لتقبل تلفزيونات Samsung وLG وSony وغيرها من تلفزيونات DLNA البثّ بغض النظر عن ترميز المصدر. عطّله فقط إن كان لديك مستقبِل قوي يتعامل مع HEVC/DTS الخام وتريد أقصى جودة. يتطلب ffmpeg في PATH.",
+  "Convert for the TV when casting (recommended)": "حوّل المقطع ليناسب التلفزيون عند البث (موصى به)",
+  "When your TV can't play the picture or sound format, Harbor converts it on the fly. Off always sends the original file: only for receivers that play everything, such as HEVC and DTS.":
+    "لو تلفزيونك ما يشغّل صيغة الصورة أو الصوت، هاربور يحوّلها أثناء البث. لو قفلته يرسل الملف الأصلي دائمًا: مناسب فقط لجهاز يشغّل كل الصيغ مثل HEVC وDTS.",
   "Sharper lines and cleaner gradients on anime, in real time. One-tap setup below.":
     "خطوط أحدّ وتدرّجات أنظف على الأنمي، في الوقت الفعلي. إعداد بنقرة واحدة أدناه.",
   "Disabled while strict remote streaming is on": "معطّل أثناء تفعيل البثّ البعيد الصارم",
