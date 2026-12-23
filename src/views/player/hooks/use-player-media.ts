@@ -3,6 +3,8 @@ import { useAuth } from "@/lib/auth";
 import { downloadText } from "@/lib/download-text";
 import { getCuesAnySource } from "@/lib/subtitles/extract";
 import { toSrt } from "@/lib/subtitles/serialize";
+import { useArabicOwnsScreen } from "@/lib/subtitles/ai/live";
+import { finishArabicFile } from "@/lib/subtitles/ai/state";
 import { isWindowsDesktop } from "@/lib/platform";
 import { isAssTrack, isImageSubTrack } from "@/lib/player/sub-format";
 import { clearImportedSubs } from "@/lib/player/imported-subs";
@@ -121,10 +123,12 @@ export function usePlayerMedia(params: {
   const subAssOverridden = settings.subAssOverride !== "no" && settings.subAssOverride !== "scale";
   const selectedAssSub = isAssTrack(selectedSubTrack);
   const selectedImageSub = isImageSubTrack(selectedSubTrack);
+  // While Arabic is on its way the player draws no other subtitle.
+  const arabicOnScreen = useArabicOwnsScreen();
   const subAssNative =
-    subEmbed && selectedAssSub && (!subAssOverridden || !selectedSubTrack?.external);
+    !arabicOnScreen && subEmbed && selectedAssSub && (!subAssOverridden || !selectedSubTrack?.external);
   const subNativeRender =
-    hdrNativeSurface || subAssNative || (subEmbed && selectedImageSub);
+    hdrNativeSurface || subAssNative || (subEmbed && selectedImageSub && !arabicOnScreen);
   const assNativeActive = selectedAssSub && (subNativeRender || !subEmbed);
   const imageNativeActive = selectedImageSub && (subNativeRender || !subEmbed);
   const mpvMediaReadyForStyle =
@@ -175,6 +179,7 @@ export function usePlayerMedia(params: {
       ? `${src.meta.name ?? "Subtitle"} S${src.episode.season}E${src.episode.episode}`
       : src.meta.name ?? "Subtitle";
     const fileName = `${base.replace(/[\\/:*?"<>|]+/g, " ").trim() || "Subtitle"}.srt`;
+    await finishArabicFile(45_000);
     const res = await getCuesAnySource(b, src.url, src.headers);
     if (res.ok && res.source.cues.length > 0) {
       await downloadText(fileName, toSrt(res.source.cues), ["srt"], "Subtitle");
@@ -210,5 +215,8 @@ export function usePlayerMedia(params: {
     });
   }, [engine, src.url, src.meta.name, src.meta.poster, src.episode, snap.durationSec]);
 
-  return { resolvedImdbId, subAssNative: suppressHtmlSubs, captureExitSnapshot, download, subDropToast };
+  /** mpv shows subtitle files itself, not through the interface. */
+  const subsDrawnByMpv = hdrNativeSurface || (engine === "mpv" && !subEmbed);
+
+  return { resolvedImdbId, subAssNative: suppressHtmlSubs, subsDrawnByMpv, captureExitSnapshot, download, subDropToast };
 }

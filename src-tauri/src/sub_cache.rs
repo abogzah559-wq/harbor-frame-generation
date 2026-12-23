@@ -5,7 +5,7 @@ use std::time::SystemTime;
 
 use tauri::{AppHandle, Manager};
 
-const MAX_FILES: usize = 400;
+const MAX_FILES: usize = 1000;
 
 fn folder(app: &AppHandle) -> Result<PathBuf, String> {
     let dir = app.path().app_cache_dir().map_err(|e| e.to_string())?.join("ai-subs");

@@ -9,6 +9,7 @@ import { useDebridClients } from "@/lib/debrid/registry";
 import type { PlayerBridge, PlayerSnapshot, TrackInfo } from "@/lib/player/bridge";
 import { getPlaybackPosition } from "@/lib/player/playback-clock";
 import type { Settings } from "@/lib/settings";
+import { finishArabicFile } from "@/lib/subtitles/ai/state";
 import type { PlayerSrc } from "@/lib/view";
 import { resolveCompatibleCastUrl } from "../cast-resolve";
 import type { useCastSession } from "./use-cast-session";
@@ -134,6 +135,7 @@ export function useCastPick(params: {
         );
       }
       const isLiveIptv = src.meta.id?.startsWith("iptv:") ?? false;
+      if (burnSubsOnTv) await finishArabicFile(20_000);
       const burnSub = burnSubsOnTv ? buildCastSub(snap.subtitleTracks) : null;
       const forceTranscode = resolved.kind === "transcode" || isLiveIptv || burnSub != null;
       const profile = forceTranscode ? UNIVERSAL_SAFE_PROFILE : undefined;

@@ -7,6 +7,7 @@ import type { Settings } from "@/lib/settings";
 import { fetchAndParse, type SubCue } from "@/lib/subtitles/parser";
 import { applySync } from "@/lib/subtitles/text-sync";
 import { toSrt, toVtt } from "@/lib/subtitles/serialize";
+import { isOurTrack } from "@/lib/subtitles/ai/tracks";
 import { estimateSubtitleOffset, type AutoSyncResult } from "@/lib/subtitles/auto-sync";
 
 export type AutoSyncStatus = "idle" | "analyzing" | "synced" | "declined" | "error";
@@ -27,7 +28,8 @@ export function useAutoSync(params: {
     if (isLoopback(src.url)) return;
     if (snap.durationSec < 60) return;
     const selected = snap.subtitleTracks.find((t) => t.selected);
-    if (!selected || !selected.external) return;
+    // Our translation follows the timing of its source, corrected in its own session.
+    if (!selected || !selected.external || isOurTrack(selected)) return;
     const key = `${src.url}|${selected.id}`;
     if (doneKeyRef.current === key) return;
     doneKeyRef.current = key;
@@ -75,7 +77,7 @@ export function useAutoSync(params: {
   return status;
 }
 
-function isLoopback(url: string): boolean {
+export function isLoopback(url: string): boolean {
   return /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])[:/]/i.test(url);
 }
 

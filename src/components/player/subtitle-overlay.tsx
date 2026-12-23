@@ -1,12 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useActiveKid } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
+import { hasArabicLetters, layoutArabic } from "@/lib/subtitles/ai/lines";
 
 type Props = {
   text: string;
   startSec: number;
   scale?: number;
 };
+
+const ARABIC_WIDTH = 0.8;
+const SMALLEST_FIT = 0.55;
 
 export function SubtitleOverlay({ text, startSec, scale = 1 }: Props) {
   const { settings } = useSettings();
@@ -22,17 +26,31 @@ export function SubtitleOverlay({ text, startSec, scale = 1 }: Props) {
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
   }, [text]);
-  if (!text) return null;
+  const arabic = hasArabicLetters(text);
+  const shown = arabic ? layoutArabic(text) : text;
+  // Arabic stays on two lines at most: a long line gets smaller, not a third line.
+  const textRef = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState(1);
+  useLayoutEffect(() => {
+    const el = textRef.current;
+    if (!arabic || !el) return setFit(1);
+    const room = (wrapRef.current?.clientWidth ?? 0) * ARABIC_WIDTH;
+    setFit((now) => {
+      const width = el.offsetWidth / now;
+      return room > 0 && width > room ? Math.max(SMALLEST_FIT, room / width) : 1;
+    });
+  }, [arabic, shown, boxH, settings.subFontSize, settings.subFontFamily, settings.subBold, settings.subLineSpacing]);
+  if (!shown) return null;
 
   const responsive = boxH > 0 ? Math.max(0.3, Math.min(2.5, boxH / 1080)) : scale;
   const baseFont = kid ? Math.max(54, clamp(settings.subFontSize, 16, 120)) : clamp(settings.subFontSize, 16, 120);
-  const fontSize = Math.round(baseFont * responsive);
+  const fontSize = Math.round(baseFont * responsive * fit);
   const marginY = clamp(settings.subMarginY, 0, 100);
   const fontColor = settings.subFontColor || "#FFFFFF";
   const align = settings.subAlignX || "center";
   const family = fontFamilyFor(settings.subFontFamily);
   const style = kid ? "shadow" : settings.subStyle ?? "shadow";
-  const lines = text.split("\n");
+  const lines = shown.split("\n");
 
   const justify = align === "left" ? "justify-start" : align === "right" ? "justify-end" : "justify-center";
 
@@ -43,7 +61,7 @@ export function SubtitleOverlay({ text, startSec, scale = 1 }: Props) {
     fontSize: `${fontSize}px`,
     lineHeight: 1.2,
     letterSpacing: `${(-0.005 + (settings.subLineSpacing ?? 0) * 0.06).toFixed(3)}em`,
-    whiteSpace: "pre-wrap",
+    whiteSpace: arabic ? "nowrap" : "pre-wrap",
     textAlign: align as "left" | "center" | "right",
   };
 
@@ -74,13 +92,16 @@ export function SubtitleOverlay({ text, startSec, scale = 1 }: Props) {
     <div
       key={startSec}
       ref={wrapRef}
+      data-subtitle=""
       className={`pointer-events-none absolute inset-x-0 z-10 flex ${justify} px-[6%]`}
       style={{ bottom: `${marginY}%`, opacity }}
     >
-      <div className="max-w-[80%]" style={boxStyle}>
-        <div style={baseTextStyle}>
+      <div className={arabic ? "shrink-0" : "max-w-[80%]"} style={boxStyle}>
+        <div ref={textRef} style={baseTextStyle}>
           {lines.map((line, i) => (
-            <div key={i}>{line}</div>
+            <div key={i} dir={arabic ? "rtl" : undefined}>
+              {line}
+            </div>
           ))}
         </div>
       </div>
