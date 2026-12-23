@@ -237,12 +237,12 @@ export function Home({ active = true }: { active?: boolean }) {
   const arabicRows = useSavedRows(
     "arabic",
     uiLang !== "ar" || settings.homeMode === "classic" || !settings.tmdbKey ? null : lang,
-    () => buildArabicHomeRows(settings.tmdbKey),
+    (onLost) => buildArabicHomeRows(settings.tmdbKey, onLost),
   );
   const traktRows = useSavedRows(
     "trakt",
     traktConnected ? `${profileId}|${traktName ?? ""}|${lang}|${settings.tmdbKey ? "t" : "-"}` : null,
-    () => buildTraktHomeRows(settings.tmdbKey),
+    (onLost) => buildTraktHomeRows(settings.tmdbKey, onLost),
   );
   const simklRows = useSavedRows(
     "simkl",
@@ -258,7 +258,7 @@ export function Home({ active = true }: { active?: boolean }) {
           JSON.stringify(settings.simklGranularFilters),
         ].join("|")
       : null,
-    () => buildSimklHomeRows(settings),
+    (onLost) => buildSimklHomeRows(settings, onLost),
   );
 
   useEffect(() => {
@@ -336,15 +336,18 @@ export function Home({ active = true }: { active?: boolean }) {
           letterboxd.listRefs?.map((l) => [l.id, l.name]),
         ])
       : null,
-    () =>
-      buildLetterboxdHomeRows({
-        configSegment: letterboxd.configSegment,
-        selectedCatalogs: letterboxd.selectedCatalogs,
-        hiddenCatalogs: letterboxd.hiddenCatalogs,
-        catalogOrder: letterboxd.catalogOrder,
-        session: letterboxd.session,
-        listRefs: letterboxd.listRefs,
-      }),
+    (onLost) =>
+      buildLetterboxdHomeRows(
+        {
+          configSegment: letterboxd.configSegment,
+          selectedCatalogs: letterboxd.selectedCatalogs,
+          hiddenCatalogs: letterboxd.hiddenCatalogs,
+          catalogOrder: letterboxd.catalogOrder,
+          session: letterboxd.session,
+          listRefs: letterboxd.listRefs,
+        },
+        onLost,
+      ),
   );
 
   const trackedRef = useRef<Set<string>>(new Set());

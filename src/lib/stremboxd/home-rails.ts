@@ -88,14 +88,12 @@ export type BuildLetterboxdRowsArgs = {
   listRefs?: LetterboxdListRef[];
 };
 
-export async function buildLetterboxdHomeRows({
-  configSegment,
-  selectedCatalogs,
-  hiddenCatalogs = [],
-  catalogOrder = [],
-  session,
-  listRefs,
-}: BuildLetterboxdRowsArgs): Promise<HomeRow[]> {
+/** `onLost`: the key of a row that is missing because its list could not be had,
+ *  and not because there is too little on it. */
+export async function buildLetterboxdHomeRows(
+  { configSegment, selectedCatalogs, hiddenCatalogs = [], catalogOrder = [], session, listRefs }: BuildLetterboxdRowsArgs,
+  onLost?: (key: string) => void,
+): Promise<HomeRow[]> {
   if (selectedCatalogs.length === 0) return [];
 
   // Filter out hidden catalogs
@@ -160,6 +158,7 @@ export async function buildLetterboxdHomeRows({
         ? await fetchFullModeCatalog(session!.userId, realCatalogId, 0)
         : await fetchStremboxdCatalog(configSegment, realCatalogId, 0);
     } catch {
+      onLost?.(`letterboxd-${catalogId}`);
       continue;
     }
     if (firstPage.metas.length < MIN_ROW_METAS) continue;

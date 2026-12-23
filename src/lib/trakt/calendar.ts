@@ -9,7 +9,7 @@ export type CalendarEpisode = TraktItem & {
   episodeTitle?: string;
 };
 
-export async function fetchUpcomingEpisodes(days = 14): Promise<CalendarEpisode[]> {
+export async function fetchUpcomingEpisodes(days = 14, onError?: () => void): Promise<CalendarEpisode[]> {
   type Raw = {
     first_aired: string;
     episode: { season: number; number: number; title?: string; ids: { imdb?: string; tmdb?: number; tvdb?: number } };
@@ -18,7 +18,10 @@ export async function fetchUpcomingEpisodes(days = 14): Promise<CalendarEpisode[
   const today = new Date().toISOString().slice(0, 10);
   const rows = await traktRequest<Raw[]>(
     `/calendars/my/shows/${today}/${days}`,
-  ).catch(() => [] as Raw[]);
+  ).catch(() => {
+    onError?.();
+    return [] as Raw[];
+  });
   return rows.map((r) => ({
     type: "show" as const,
     title: r.show.title,
