@@ -139,8 +139,19 @@ const saving = new Map<string, Promise<void>>();
 const waiting: Array<() => Promise<void>> = [];
 let busy = 0;
 
+/** While something plays, the network belongs to it: copies wait, and pictures
+ *  behind the player are not tried again (`usePicture`). */
+let playing = false;
+
+export function picturesWhilePlaying(on: boolean): void {
+  playing = on;
+  if (!on) whenIdle(pump);
+}
+
+export const isPlaying = () => playing;
+
 function pump(): void {
-  while (busy < 2 && waiting.length > 0) {
+  while (!playing && busy < 2 && waiting.length > 0) {
     busy++;
     void waiting.shift()!().finally(() => {
       busy--;

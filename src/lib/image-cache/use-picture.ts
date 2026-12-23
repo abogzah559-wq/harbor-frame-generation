@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { discardPicture, onDisk, openPicture, peekPicture, storeReady, type OpenOptions, type Picture } from "./index";
+import { discardPicture, isPlaying, onDisk, openPicture, peekPicture, storeReady, type OpenOptions, type Picture } from "./index";
 
 export type Shown = { url: string; src: string; /** no need to fade it in */ instant: boolean };
 
@@ -24,6 +24,7 @@ const RETRY_S = [1.2, 2.5, 5, 10, 15, 15, 15, 30, 60];
 
 function nearScreen(el: Element | null | undefined): boolean {
   if (document.visibilityState !== "visible") return false;
+  if (isPlaying() && !el?.checkVisibility({ visibilityProperty: true })) return false;
   if (!el) return true;
   const r = el.getBoundingClientRect();
   const h = window.innerHeight;
