@@ -3,7 +3,7 @@ name: scene-cut-test
 on:
   workflow_dispatch:
   push:
-    branches: [frame-gen]
+    branches: [frame-gen, "check-*"]
     paths: ["src-tauri/src/boost/**", "src-tauri/src/boost.rs", "tests/boost/**", ".github/scripts/sc_*.py", ".github/workflows/sc-test.yml"]
 
 jobs:
@@ -19,11 +19,11 @@ jobs:
         run: |
           curl -sSL https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip -o py.zip
           curl -sSL https://github.com/vapoursynth/vapoursynth/releases/download/R79/VapourSynth64-Portable-R79.zip -o vs.zip
-          mkdir rt stg && unzip -q py.zip -d rt && unzip -q vs.zip -d stg
+          7z x -y py.zip -ort > /dev/null && 7z x -y vs.zip -ostg > /dev/null
           printf 'Lib\\site-packages\r\n' >> rt/python312._pth
           cat rt/python312._pth
           mkdir -p rt/Lib/site-packages
-          unzip -q -o stg/wheel/*.whl -d rt/Lib/site-packages
+          7z x -y stg/wheel/*.whl -ort/Lib/site-packages > /dev/null
           python -m pip install numpy --target rt/Lib/site-packages -q
           ./rt/python.exe -c "import vapoursynth as vs, numpy; print(vs.core.version())"
       - name: Videos
@@ -72,9 +72,10 @@ jobs:
           url() { grep -oE "https://[^\"]*$1" src-tauri/src/boost.rs | head -1; }
           curl -sSfL "$(url 'embed-amd64.zip')" -o py.zip
           curl -sSfL "$(url 'Portable-R[0-9]+.zip')" -o vs.zip
-          mkdir -p rt/Lib/site-packages stg rife/models vk && unzip -q py.zip -d rt && unzip -q vs.zip -d stg
+          mkdir -p rt/Lib/site-packages
+          7z x -y py.zip -ort > /dev/null && 7z x -y vs.zip -ostg > /dev/null
           printf 'Lib\\site-packages\r\n' >> rt/python312._pth
-          unzip -q -o stg/wheel/*.whl -d rt/Lib/site-packages
+          7z x -y stg/wheel/*.whl -ort/Lib/site-packages > /dev/null
           curl -sSfL "$(url 'librife_windows_x86-64.dll')" -o rife/librife.dll
           models="$(grep -oE 'https://raw[^"]*/models' src-tauri/src/boost.rs)"
           m=rife-v4.6_ensembleFalse; mkdir -p rife/models/$m
@@ -82,7 +83,7 @@ jobs:
           gh release download -R pal1000/mesa-dist-win -p 'mesa3d-*-release-msvc.7z' -O mesa.7z
           7z x -y mesa.7z -omesa > /dev/null
           curl -sSfL https://sdk.lunarg.com/sdk/download/latest/windows/vulkan-runtime-components.zip -o rt.zip
-          unzip -q rt.zip -d vkrt && cp "$(find vkrt -path '*x64*' -name vulkan-1.dll | head -1)" rt/
+          7z x -y rt.zip -ovkrt > /dev/null && cp "$(find vkrt -path '*x64*' -name vulkan-1.dll | head -1)" rt/
           icd="$(find mesa -path '*x64*' -name 'lvp_icd*.json' | head -1)"; echo "$icd"
           echo "VK_DRIVER_FILES=$(cygpath -w "$PWD/$icd")" >> "$GITHUB_ENV"
           echo "VK_ICD_FILENAMES=$(cygpath -w "$PWD/$icd")" >> "$GITHUB_ENV"

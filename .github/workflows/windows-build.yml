@@ -124,8 +124,8 @@ jobs:
           # one set of DLLs, instead of two ~170 MB static copies. This keeps
           # the installer (and every update download) much smaller.
           curl -L "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl-shared.zip" -o ffmpeg.zip
-          mkdir -p ffx ffmpeg-deps
-          unzip -q ffmpeg.zip -d ffx
+          mkdir -p ffmpeg-deps
+          7z x -y ffmpeg.zip -offx > /dev/null
           bin="$(dirname "$(find ffx -name ffmpeg.exe | head -1)")"
           cp "$bin/ffmpeg.exe" "ffmpeg-$T.exe"
           cp "$bin/ffprobe.exe" "ffprobe-$T.exe"
