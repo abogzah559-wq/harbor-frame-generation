@@ -19,103 +19,6 @@ ManifestDPIAwareness PerMonitorV2
 !include WordFunc.nsh
 !include "utils.nsh"
 
-; ---------------------------------------------------------------------------
-; Black theme: black background, white text on every page.
-; ---------------------------------------------------------------------------
-!define MUI_BGCOLOR 000000
-!define MUI_TEXTCOLOR FFFFFF
-!define DARK_BG 000000
-!define DARK_FG FFFFFF
-
-; Colour every child of the window on the stack. Push buttons keep the
-; system look; check boxes, radio buttons and group boxes lose their visual
-; style, because a themed one ignores the text colour (black on black).
-!macro DARK_FUNCTIONS UN
-Function ${UN}DarkChildren
-  Exch $R9
-  Push $R8
-  Push $R7
-  Push $R6
-  SetCtlColors $R9 ${DARK_FG} ${DARK_BG}
-  StrCpy $R8 0
-  dark_loop:
-    FindWindow $R8 "" "" $R9 $R8
-    IntCmp $R8 0 dark_done
-    System::Call 'user32::GetClassNameW(p R8, w .R7, i 64) i'
-    StrCmp $R7 "Button" dark_button
-    StrCmp $R7 "SysListView32" dark_list
-    StrCmp $R7 "msctls_progress32" dark_progress
-    StrCmp $R7 "RichEdit20W" dark_rich
-    SetCtlColors $R8 ${DARK_FG} ${DARK_BG}
-    Goto dark_loop
-  dark_button:
-    System::Call 'user32::GetWindowLongW(p R8, i -16) i .R6'
-    IntOp $R6 $R6 & 0xF
-    IntCmp $R6 1 dark_push dark_push
-    System::Call 'uxtheme::SetWindowTheme(p R8, w "", w "")'
-    SetCtlColors $R8 ${DARK_FG} ${DARK_BG}
-    Goto dark_loop
-  dark_push:
-    ; Windows' own dark buttons (dark face, white text)
-    System::Call 'uxtheme::#133(p R8, i 1)'
-    System::Call 'uxtheme::SetWindowTheme(p R8, w "DarkMode_Explorer", p 0)'
-    Goto dark_loop
-  dark_list:
-    SendMessage $R8 0x1001 0 0x000000
-    SendMessage $R8 0x1026 0 0x000000
-    SendMessage $R8 0x1024 0 0xFFFFFF
-    Goto dark_loop
-  dark_progress:
-    System::Call 'uxtheme::SetWindowTheme(p R8, w "", w "")'
-    SendMessage $R8 0x2001 0 0x262626
-    SendMessage $R8 0x0409 0 0xFFFFFF
-    Goto dark_loop
-  dark_rich:
-    System::Call 'uxtheme::#133(p R8, i 1)'
-    System::Call 'uxtheme::SetWindowTheme(p R8, w "DarkMode_Explorer", p 0)'
-    ; EM_SETBKGNDCOLOR, then EM_SETCHARFORMAT(SCF_ALL) with CFM_COLOR white
-    SendMessage $R8 0x0443 0 0x000000
-    System::Call '*(i 92, i 0x40000000, i 0, i 0, i 0, i 0xFFFFFF, &i68) p .R6'
-    System::Call 'user32::SendMessageW(p R8, i 0x0444, i 4, p R6)'
-    System::Free $R6
-    Goto dark_loop
-  dark_done:
-  Pop $R6
-  Pop $R7
-  Pop $R8
-  Pop $R9
-FunctionEnd
-
-Function ${UN}DarkShow
-  Push $0
-  ; dark mode for this process, black title bar with white caption
-  System::Call 'uxtheme::#135(i 2)'
-  System::Call 'uxtheme::#133(p $HWNDPARENT, i 1)'
-  System::Call '*(i 1) p .r0'
-  System::Call 'dwmapi::DwmSetWindowAttribute(p $HWNDPARENT, i 20, p r0, i 4)'
-  System::Free $0
-  System::Call '*(i 0x000000) p .r0'
-  System::Call 'dwmapi::DwmSetWindowAttribute(p $HWNDPARENT, i 35, p r0, i 4)'
-  System::Free $0
-  System::Call '*(i 0xFFFFFF) p .r0'
-  System::Call 'dwmapi::DwmSetWindowAttribute(p $HWNDPARENT, i 36, p r0, i 4)'
-  System::Free $0
-  Push $HWNDPARENT
-  Call ${UN}DarkChildren
-  ; every page dialog (welcome and finish pages use their own full-size one)
-  StrCpy $0 0
-  dark_pages:
-    FindWindow $0 "#32770" "" $HWNDPARENT $0
-    IntCmp $0 0 dark_pages_done
-    Push $0
-    Call ${UN}DarkChildren
-    Goto dark_pages
-  dark_pages_done:
-  Pop $0
-FunctionEnd
-!macroend
-!insertmacro DARK_FUNCTIONS ""
-!insertmacro DARK_FUNCTIONS "un."
 !include "FileAssociation.nsh"
 !include "Win\COM.nsh"
 !include "Win\Propkey.nsh"
@@ -160,6 +63,10 @@ ${StrLoc}
 !define ESTIMATEDSIZE "{{estimated_size}}"
 !define STARTMENUFOLDER "{{start_menu_folder}}"
 
+; The window, its drawn controls and the logo. installer-hooks.nsh says where
+; this folder is: the bundler renders this file into its own output folder.
+!include /CHARSET=UTF8 "${INSTALLERDIR}\ui.nsh"
+
 Var PassiveMode
 Var UpdateMode
 Var NoShortcutMode
@@ -167,7 +74,13 @@ Var WixMode
 Var OldMainBinaryName
 
 Name "${PRODUCTNAME}"
-BrandingText "Harbor Frame Generation"
+Caption "$(uiInstallCaption)"
+UninstallCaption "$(uiUninstallCaption)"
+BrandingText " "
+; The only button of the classic wizard that is ever seen: it closes the window
+; after a failed install.
+MiscButtonText "<" ">" "$(uiClose)" "$(uiClose)"
+FileErrorText "$(uiFileError)" "$(uiFileError)"
 OutFile "${OUTFILE}"
 
 ; We don't actually use this value as default install path,
@@ -222,46 +135,110 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
   !define MUI_ICON "${INSTALLERICON}"
 !endif
 
-; Installer sidebar image
-!if "${SIDEBARIMAGE}" != ""
-  !define MUI_WELCOMEFINISHPAGE_BITMAP "${SIDEBARIMAGE}"
-!endif
-
-; Installer header image
-!if "${HEADERIMAGE}" != ""
-  !define MUI_HEADERIMAGE
-  !define MUI_HEADERIMAGE_BITMAP  "${HEADERIMAGE}"
-!endif
+; The outer window and the colours are taken over by ui.nsh
+!define MUI_BGCOLOR ${UI_BLACK}
+!define MUI_TEXTCOLOR ${UI_INK}
+!define MUI_CUSTOMFUNCTION_GUIINIT UiInit
+!define MUI_CUSTOMFUNCTION_UNGUIINIT un.UiInit
+!define MUI_CUSTOMFUNCTION_ABORT WindowClosed
+!define MUI_CUSTOMFUNCTION_UNABORT un.WindowClosed
 
 ; Define registry key to store installer language
 !define MUI_LANGDLL_REGISTRY_ROOT "HKCU"
 !define MUI_LANGDLL_REGISTRY_KEY "${MANUPRODUCTKEY}"
 !define MUI_LANGDLL_REGISTRY_VALUENAME "Installer Language"
 
+; ---------------------------------------------------------------------------
 ; Installer pages, must be ordered as they appear
-; 1. Welcome Page
-!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
-!define MUI_PAGE_CUSTOMFUNCTION_SHOW DarkShow
-!insertmacro MUI_PAGE_WELCOME
+; ---------------------------------------------------------------------------
+Var Installed          ; 1 when Harbor is already on this computer
+Var InstalledCompare   ; our version against it: 0 same, 1 newer, -1 older
+Var InstalledWixKey    ; registry key of an install made by the .msi
+Var RemoveFirst        ; option: uninstall the old copy before installing
+Var DesktopShortcut    ; option: shortcut on the desktop
+Var Asking             ; 1 while the page asks to close a running Harbor
+Var Finished           ; 1 on the last page: closing the window is not a cancel
+Var Proceed            ; 1 once a page is done with its questions
+Var FolderRefused      ; 1 while the page says what is wrong with the folder
 
-; 2. License Page (if defined)
-!if "${LICENSE}" != ""
-  !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
-  !define MUI_PAGE_CUSTOMFUNCTION_SHOW DarkShow
-  !insertmacro MUI_PAGE_LICENSE "${LICENSE}"
-!endif
+Var InstallButton
+Var OptionsButton
+Var OptionsCard
+Var FolderLabel
+Var FolderField
+Var FolderEdit
+Var FolderButton
+Var DesktopSwitch
+Var RemoveSwitch
+Var TermsLabel
+Var TermsLink
 
-; 3. Install mode (if it is set to `both`)
+; Text under the title of the progress page, from inside a section.
+!macro UI_STATUS TEXT
+  ${If} $UiSub <> 0
+    !insertmacro UI_SETTEXT $UiSub "${TEXT}"
+  ${EndIf}
+!macroend
+
+; Is Harbor open? Leaves 1 or 0 in OUT.
+!macro IS_APP_RUNNING OUT
+  !if "${INSTALLMODE}" == "currentUser"
+    nsis_tauri_utils::FindProcessCurrentUser "${MAINBINARYNAME}.exe"
+  !else
+    nsis_tauri_utils::FindProcess "${MAINBINARYNAME}.exe"
+  !endif
+  Pop ${OUT}
+  ${If} ${OUT} = 0
+    StrCpy ${OUT} 1
+  ${Else}
+    StrCpy ${OUT} 0
+  ${EndIf}
+!macroend
+
+!macro CLOSE_APP
+  !if "${INSTALLMODE}" == "currentUser"
+    nsis_tauri_utils::KillProcessCurrentUser "${MAINBINARYNAME}.exe"
+  !else
+    nsis_tauri_utils::KillProcess "${MAINBINARYNAME}.exe"
+  !endif
+  Pop $0
+  Sleep 500
+!macroend
+
+; Leave a page from inside one of its callbacks: the window does it once the
+; callback is over.
+!macro UI_GO_NEXT
+  StrCpy $Proceed 1
+  System::Call 'user32::PostMessageW(p $HWNDPARENT, i ${UI_NEXT_PAGE}, p 1, p 0)'
+!macroend
+
+; First thing in the leave function of a page. Enter also reaches the hidden
+; Next button of the window, which knows nothing of what the page asks: it then
+; stands for the button that has the keyboard, or else for the main one.
+!macro UI_ONLY_WHEN_ASKED
+  ${If} $Proceed <> 1
+    System::Call 'user32::GetFocus() p .r0'
+    System::Call 'user32::SendMessageW(p r0, i ${WM_GETDLGCODE}, p 0, p 0) i .r1'
+    IntOp $1 $1 & 0x2030 ; DLGC_BUTTON|DLGC_DEFPUSHBUTTON|DLGC_UNDEFPUSHBUTTON
+    ${IfThen} $1 = 0 ${|} StrCpy $0 $InstallButton ${|}
+    System::Call 'user32::PostMessageW(p r0, i ${BM_CLICK}, p 0, p 0)'
+    Abort
+  ${EndIf}
+  StrCpy $Proceed 0
+!macroend
+
+; 1. Install mode (if it is set to `both`)
 !if "${INSTALLMODE}" == "both"
   !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
   !insertmacro MULTIUSER_PAGE_INSTALLMODE
 !endif
 
-; 4. Custom page to ask user if he wants to reinstall/uninstall
-;    only if a previous installation was detected
-Var ReinstallPageCheck
-Page custom PageReinstall PageLeaveReinstall
-Function PageReinstall
+; 2. The one page before installing: install button, options, terms
+Page custom PageHome PageLeaveHome " "
+
+; Looks for an existing installation: fills $Installed, $InstalledCompare and,
+; for one made by the .msi, $WixMode and $InstalledWixKey.
+Function FindInstalled
   ; Uninstall previous WiX installation if exists.
   ;
   ; A WiX installer stores the installation info in registry
@@ -273,6 +250,7 @@ Function PageReinstall
   ; our ${PRODUCTNAME} and ${MANUFACTURER} but wasn't installed by our WiX installer,
   ; however, this should be fine since the user will have to confirm the uninstallation
   ; and they can chose to abort it if doesn't make sense.
+  StrCpy $Installed 0
   StrCpy $0 0
   wix_loop:
     EnumRegKey $1 HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" $0
@@ -286,187 +264,507 @@ Function PageReinstall
     ${StrLoc} $R0 $R1 "msiexec" ">"
     StrCmp $R0 0 0 wix_loop_done
     StrCpy $WixMode 1
-    StrCpy $R6 "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$1"
+    StrCpy $InstalledWixKey "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$1"
     Goto compare_version
   wix_loop_done:
 
-  ; Check if there is an existing installation, if not, abort the reinstall page
   ReadRegStr $R0 SHCTX "${UNINSTKEY}" ""
   ReadRegStr $R1 SHCTX "${UNINSTKEY}" "UninstallString"
-  ${IfThen} "$R0$R1" == "" ${|} Abort ${|}
+  ${IfThen} "$R0$R1" == "" ${|} Return ${|}
 
-  ; Compare this installar version with the existing installation
-  ; and modify the messages presented to the user accordingly
   compare_version:
-  StrCpy $R4 "$(older)"
   ${If} $WixMode = 1
-    ReadRegStr $R0 HKLM "$R6" "DisplayVersion"
+    ReadRegStr $R0 HKLM "$InstalledWixKey" "DisplayVersion"
   ${Else}
     ReadRegStr $R0 SHCTX "${UNINSTKEY}" "DisplayVersion"
   ${EndIf}
-  ${IfThen} $R0 == "" ${|} StrCpy $R4 "$(unknown)" ${|}
-
   nsis_tauri_utils::SemverCompare "${VERSION}" $R0
-  Pop $R0
-  ; Reinstalling the same version
-  ${If} $R0 = 0
-    StrCpy $R1 "$(alreadyInstalledLong)"
-    StrCpy $R2 "$(addOrReinstall)"
-    StrCpy $R3 "$(uninstallApp)"
-    !insertmacro MUI_HEADER_TEXT "$(alreadyInstalled)" "$(chooseMaintenanceOption)"
-  ; Upgrading
-  ${ElseIf} $R0 = 1
-    StrCpy $R1 "$(olderOrUnknownVersionInstalled)"
-    StrCpy $R2 "$(uninstallBeforeInstalling)"
-    StrCpy $R3 "$(dontUninstall)"
-    !insertmacro MUI_HEADER_TEXT "$(alreadyInstalled)" "$(choowHowToInstall)"
-  ; Downgrading
-  ${ElseIf} $R0 = -1
-    StrCpy $R1 "$(newerVersionInstalled)"
-    StrCpy $R2 "$(uninstallBeforeInstalling)"
-    !if "${ALLOWDOWNGRADES}" == "true"
-      StrCpy $R3 "$(dontUninstall)"
-    !else
-      StrCpy $R3 "$(dontUninstallDowngrade)"
-    !endif
-    !insertmacro MUI_HEADER_TEXT "$(alreadyInstalled)" "$(choowHowToInstall)"
-  ${Else}
-    Abort
-  ${EndIf}
-
-  ; Skip showing the page if passive
-  ;
-  ; Note that we don't call this earlier at the begining
-  ; of this function because we need to populate some variables
-  ; related to current installed version if detected and whether
-  ; we are downgrading or not.
-  ${If} $PassiveMode = 1
-    Call PageLeaveReinstall
-  ${Else}
-    nsDialogs::Create 1018
-    Pop $R4
-    ${IfThen} $(^RTL) = 1 ${|} nsDialogs::SetRTL $(^RTL) ${|}
-
-    ${NSD_CreateLabel} 0 0 100% 24u $R1
-    Pop $R1
-
-    ${NSD_CreateRadioButton} 30u 50u -30u 8u $R2
-    Pop $R2
-    ${NSD_OnClick} $R2 PageReinstallUpdateSelection
-
-    ${NSD_CreateRadioButton} 30u 70u -30u 8u $R3
-    Pop $R3
-    ; Disable this radio button if downgrading and downgrades are disabled
-    !if "${ALLOWDOWNGRADES}" == "false"
-      ${IfThen} $R0 = -1 ${|} EnableWindow $R3 0 ${|}
-    !endif
-    ${NSD_OnClick} $R3 PageReinstallUpdateSelection
-
-    ; Check the first radio button if this the first time
-    ; we enter this page or if the second button wasn't
-    ; selected the last time we were on this page
-    ${If} $ReinstallPageCheck <> 2
-      SendMessage $R2 ${BM_SETCHECK} ${BST_CHECKED} 0
-    ${Else}
-      SendMessage $R3 ${BM_SETCHECK} ${BST_CHECKED} 0
-    ${EndIf}
-
-    ${NSD_SetFocus} $R2
-    Call DarkShow
-    nsDialogs::Show
-  ${EndIf}
+  Pop $InstalledCompare
+  StrCpy $Installed 1
 FunctionEnd
-Function PageReinstallUpdateSelection
-  ${NSD_GetState} $R2 $R1
-  ${If} $R1 == ${BST_CHECKED}
-    StrCpy $ReinstallPageCheck 1
-  ${Else}
-    StrCpy $ReinstallPageCheck 2
-  ${EndIf}
-FunctionEnd
-Function PageLeaveReinstall
-  ${NSD_GetState} $R2 $R1
+
+; Uninstalls the existing copy first when that was chosen, or is needed.
+Function RemoveInstalled
+  ${IfThen} $Installed <> 1 ${|} Return ${|}
 
   ; If migrating from Wix, always uninstall
+  ${If} $WixMode <> 1
+    ; In update mode, always proceeds without uninstalling
+    ${IfThen} $UpdateMode = 1 ${|} Return ${|}
+
+    ; Passive mode replaces a copy of the same version and installs over any
+    ; other one; with the window open it is the user's choice.
+    ${If} $PassiveMode = 1
+    ${AndIf} $InstalledCompare = 0
+      StrCpy $RemoveFirst 1
+    ${EndIf}
+    ${IfThen} $RemoveFirst <> 1 ${|} Return ${|}
+  ${EndIf}
+
+  HideWindow
+  ClearErrors
+
   ${If} $WixMode = 1
-    Goto reinst_uninstall
+    ReadRegStr $R1 HKLM "$InstalledWixKey" "UninstallString"
+    ExecWait '$R1' $0
+  ${Else}
+    ReadRegStr $4 SHCTX "${MANUPRODUCTKEY}" ""
+    ReadRegStr $R1 SHCTX "${UNINSTKEY}" "UninstallString"
+    ${IfThen} $UpdateMode = 1 ${|} StrCpy $R1 "$R1 /UPDATE" ${|} ; append /UPDATE
+    ${IfThen} $PassiveMode = 1 ${|} StrCpy $R1 "$R1 /P" ${|} ; append /P
+    StrCpy $R1 "$R1 _?=$4" ; append uninstall directory
+    ExecWait '$R1' $0
   ${EndIf}
 
-  ; In update mode, always proceeds without uninstalling
-  ${If} $UpdateMode = 1
-    Goto reinst_done
-  ${EndIf}
+  BringToFront
 
-  ; $R0 holds whether same(0)/upgrading(1)/downgrading(-1) version
-  ; $R1 holds the radio buttons state:
-  ;   1 => first choice was selected
-  ;   0 => second choice was selected
-  ${If} $R0 = 0 ; Same version, proceed
-    ${If} $R1 = 1              ; User chose to add/reinstall
-      Goto reinst_done
-    ${Else}                    ; User chose to uninstall
-      Goto reinst_uninstall
-    ${EndIf}
-  ${ElseIf} $R0 = 1 ; Upgrading
-    ${If} $R1 = 1              ; User chose to uninstall
-      Goto reinst_uninstall
-    ${Else}
-      Goto reinst_done         ; User chose NOT to uninstall
-    ${EndIf}
-  ${ElseIf} $R0 = -1 ; Downgrading
-    ${If} $R1 = 1              ; User chose to uninstall
-      Goto reinst_uninstall
-    ${Else}
-      Goto reinst_done         ; User chose NOT to uninstall
-    ${EndIf}
-  ${EndIf}
+  ${IfThen} ${Errors} ${|} StrCpy $0 2 ${|} ; ExecWait failed, set fake exit code
 
-  reinst_uninstall:
-    HideWindow
-    ClearErrors
-
+  ${If} $0 <> 0
+  ${OrIf} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
+    ; User cancelled wix uninstaller? return to the page
     ${If} $WixMode = 1
-      ReadRegStr $R1 HKLM "$R6" "UninstallString"
-      ExecWait '$R1' $0
-    ${Else}
-      ReadRegStr $4 SHCTX "${MANUPRODUCTKEY}" ""
-      ReadRegStr $R1 SHCTX "${UNINSTKEY}" "UninstallString"
-      ${IfThen} $UpdateMode = 1 ${|} StrCpy $R1 "$R1 /UPDATE" ${|} ; append /UPDATE
-      ${IfThen} $PassiveMode = 1 ${|} StrCpy $R1 "$R1 /P" ${|} ; append /P
-      StrCpy $R1 "$R1 _?=$4" ; append uninstall directory
-      ExecWait '$R1' $0
-    ${EndIf}
-
-    BringToFront
-
-    ${IfThen} ${Errors} ${|} StrCpy $0 2 ${|} ; ExecWait failed, set fake exit code
-
-    ${If} $0 <> 0
-    ${OrIf} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
-      ; User cancelled wix uninstaller? return to select un/reinstall page
-      ${If} $WixMode = 1
-      ${AndIf} $0 = 1602
-        Abort
-      ${EndIf}
-
-      ; User cancelled NSIS uninstaller? return to select un/reinstall page
-      ${If} $0 = 1
-        Abort
-      ${EndIf}
-
-      ; Other erros? show generic error message and return to select un/reinstall page
-      MessageBox MB_ICONEXCLAMATION "$(unableToUninstall)"
+    ${AndIf} $0 = 1602
       Abort
     ${EndIf}
-  reinst_done:
+
+    ; User cancelled NSIS uninstaller? return to the page
+    ${If} $0 = 1
+      Abort
+    ${EndIf}
+
+    ; Other erros? show generic error message and return to the page
+    MessageBox MB_ICONEXCLAMATION "$(unableToUninstall)"
+    Abort
+  ${EndIf}
 FunctionEnd
 
-; 5. Choose install directory page
-!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
-!define MUI_PAGE_CUSTOMFUNCTION_SHOW DarkShow
-!insertmacro MUI_PAGE_DIRECTORY
+Function PageHome
+  Call FindInstalled
+  ${If} $PassiveMode = 1
+    Call RemoveInstalled
+    Return
+  ${EndIf}
 
-; 6. Start menu shortcut page
+  ; Without this, installing an older version has to remove the newer one first
+  !if "${ALLOWDOWNGRADES}" == "false"
+    ${If} $Installed = 1
+    ${AndIf} $InstalledCompare = -1
+      StrCpy $RemoveFirst 1
+    ${EndIf}
+  !endif
+
+  Call UiHideNative
+  !insertmacro UI_PAGE
+  !insertmacro UI_LABEL $UiTitle ${SS_CENTER} "" ${UI_INK} ${UI_BLACK}
+  !insertmacro UI_LABEL $UiSub ${SS_CENTER} "" ${UI_MUTED} ${UI_BLACK}
+
+  !insertmacro UI_BUTTON "" $InstallButton "primary" "" ${WS_TABSTOP} HomeInstall
+  !insertmacro UI_BUTTON "" $OptionsButton "options" "" ${WS_TABSTOP} HomeOptions
+
+  ; Controls made first are in front of later ones: the card comes last.
+  nsDialogs::CreateControl EDIT ${UI_CHILD}|${WS_TABSTOP}|${ES_AUTOHSCROLL} 0 0 0 0 0 "$INSTDIR"
+  Pop $FolderEdit
+  SetCtlColors $FolderEdit ${UI_INK} ${UI_FIELD}
+  ${NSD_OnChange} $FolderEdit HomeFolderEdited
+  !insertmacro UI_BUTTON "" $FolderButton "small" "$(uiChange)" ${WS_TABSTOP} HomeChooseFolder
+  !insertmacro UI_BUTTON "" $DesktopSwitch "switch" "$(createDesktop)" ${WS_TABSTOP}|${BS_AUTOCHECKBOX} HomeDesktop
+  !insertmacro UI_BUTTON "" $RemoveSwitch "switch" "$(uninstallBeforeInstalling)" ${WS_TABSTOP}|${BS_AUTOCHECKBOX} HomeRemove
+  !insertmacro UI_LABEL $FolderLabel ${SS_RIGHT} "$(uiFolder)" ${UI_MUTED} ${UI_CARD}
+  !insertmacro UI_BUTTON "" $FolderField "field" "" ${WS_DISABLED} ""
+  !insertmacro UI_BUTTON "" $OptionsCard "card" "" ${WS_DISABLED} ""
+  SendMessage $DesktopSwitch ${BM_SETCHECK} $DesktopShortcut 0
+  SendMessage $RemoveSwitch ${BM_SETCHECK} $RemoveFirst 0
+  !if "${ALLOWDOWNGRADES}" == "false"
+    ${If} $InstalledCompare = -1
+      EnableWindow $RemoveSwitch 0
+    ${EndIf}
+  !endif
+
+  !insertmacro UI_LABEL $TermsLabel ${SS_CENTER} "$(uiTermsLead)" 6E6E76 ${UI_BLACK}
+  nsDialogs::CreateControl LINK ${UI_CHILD}|${WS_TABSTOP}|${BS_OWNERDRAW} 0 0 0 0 0 "$(uiTerms)"
+  Pop $TermsLink
+  SetCtlColors $TermsLink ${UI_MUTED} ${UI_BLACK}
+  ${NSD_OnClick} $TermsLink HomeTerms
+
+  Call HomeText
+  Call UiCheckDpi
+  Pop $0
+  Call HomeHeight
+  StrCpy $UiClientH $0
+  Call HomeLayout
+  Call HomeVisible
+  ${NSD_CreateTimer} HomeTick 250
+  ${NSD_SetFocus} $InstallButton
+  nsDialogs::Show
+  ${NSD_KillTimer} HomeTick
+  StrCpy $UiPage 0
+  StrCpy $UiTitle 0
+  StrCpy $UiSub 0
+FunctionEnd
+
+; What the page says right now.
+Function HomeText
+  ${If} $Asking = 1
+    !insertmacro UI_SETTEXT $UiTitle "$(uiRunningTitle)"
+    !insertmacro UI_SETTEXT $UiSub "$(uiRunningLine)"
+    !insertmacro UI_SETTEXT $InstallButton "$(uiCloseAndContinue)"
+    !insertmacro UI_SETTEXT $OptionsButton "$(uiBack)"
+    nsDialogs::SetUserData $OptionsButton "quiet"
+  ${Else}
+    ${If} $Installed = 1
+      !insertmacro UI_SETTEXT $UiTitle "$(uiUpdateTitle)"
+      !insertmacro UI_SETTEXT $UiSub "$(uiUpdateLine)"
+      !insertmacro UI_SETTEXT $InstallButton "$(uiUpdate)"
+    ${Else}
+      !insertmacro UI_SETTEXT $UiTitle "$(uiInstallTitle)"
+      !insertmacro UI_SETTEXT $UiSub "$(uiInstallLine)"
+      !insertmacro UI_SETTEXT $InstallButton "$(uiInstall)"
+    ${EndIf}
+    !insertmacro UI_SETTEXT $OptionsButton "$(uiOptions)"
+    nsDialogs::SetUserData $OptionsButton "options"
+  ${EndIf}
+  SetCtlColors $UiSub ${UI_MUTED} ${UI_BLACK}
+  System::Call 'user32::InvalidateRect(p $UiPage, p 0, i 1)'
+FunctionEnd
+
+; Height of the options card -> $1, of the window for the present state -> $0.
+Function HomeHeight
+  StrCpy $1 134
+  ${If} $Installed = 1
+    IntOp $1 $1 + 42
+  ${EndIf}
+  StrCpy $0 392
+  ${If} $UiExpanded = 1
+    IntOp $0 $0 + $1
+    IntOp $0 $0 + 8
+  ${EndIf}
+FunctionEnd
+
+Function HomeLayout
+  System::Store S
+  Call UiSizeWindow
+  Call UiPlaceTitle
+  !insertmacro UI_SETFONT $FolderLabel $UiFontSmall
+  !insertmacro UI_SETFONT $FolderEdit $UiFontBody
+  !insertmacro UI_SETFONT $TermsLabel $UiFontSmall
+  !insertmacro UI_SETFONT $TermsLink $UiFontSmall
+  !insertmacro UI_PLACE $InstallButton 137 76 286 54
+  !insertmacro UI_PLACE $OptionsButton 215 134 130 34
+
+  Call HomeHeight
+  StrCpy $9 $1
+  !insertmacro UI_PLACE $OptionsCard 40 176 480 $9
+  !insertmacro UI_PLACE $FolderLabel 60 188 440 18
+  !insertmacro UI_PLACE $FolderField 142 210 360 38
+  !insertmacro UI_PLACE $FolderEdit 154 219 336 20
+  !insertmacro UI_PLACE $FolderButton 55 207 84 44
+  !insertmacro UI_PLACE $DesktopSwitch 55 262 450 38
+  !insertmacro UI_PLACE $RemoveSwitch 55 304 450 38
+  Call HomeFooter
+  System::Store L
+FunctionEnd
+
+; The terms sit at the bottom: "by installing you accept the [terms]", centred
+; as one sentence that reads from the right.
+Function HomeFooter
+  System::Store S
+  Push "$(uiTermsLead)"
+  Push $UiFontSmall
+  Call UiTextWidth
+  Pop $1
+  Push "$(uiTerms)"
+  Push $UiFontSmall
+  Call UiTextWidth
+  Pop $2
+  !insertmacro UI_PX $3 4
+  IntOp $1 $1 + $3
+  IntOp $2 $2 + $3
+  !insertmacro UI_PX $4 ${UI_W}
+  IntOp $4 $4 - $1
+  IntOp $4 $4 - $2
+  IntOp $4 $4 / 2      ; left edge of the link
+  IntOp $5 $4 + $2     ; left edge of the text
+  IntOp $6 $UiClientH - ${UI_TOP}
+  IntOp $6 $6 - 36
+  !insertmacro UI_PX $6 $6
+  !insertmacro UI_PX $7 18
+  System::Call 'user32::SetWindowPos(p $TermsLink, p 0, i r4, i r6, i r2, i r7, i 0x14)'
+  System::Call 'user32::SetWindowPos(p $TermsLabel, p 0, i r5, i r6, i r1, i r7, i 0x14)'
+  System::Store L
+FunctionEnd
+
+Function HomeVisible
+  Push $0
+  StrCpy $0 ${SW_HIDE}
+  ${IfThen} $UiExpanded = 1 ${|} StrCpy $0 ${SW_SHOWNA} ${|}
+  ShowWindow $FolderLabel $0
+  ShowWindow $FolderEdit $0
+  ShowWindow $FolderButton $0
+  ShowWindow $FolderField $0
+  ShowWindow $DesktopSwitch $0
+  ShowWindow $OptionsCard $0
+  ${IfThen} $Installed <> 1 ${|} StrCpy $0 ${SW_HIDE} ${|}
+  ShowWindow $RemoveSwitch $0
+  StrCpy $0 ${SW_SHOWNA}
+  !if "${LICENSE}" == ""
+    StrCpy $0 ${SW_HIDE}
+  !endif
+  ${IfThen} $Asking = 1 ${|} StrCpy $0 ${SW_HIDE} ${|}
+  ShowWindow $TermsLabel $0
+  ShowWindow $TermsLink $0
+  Pop $0
+FunctionEnd
+
+; Moved to a screen with another DPI?
+Function HomeTick
+  Push $0
+  Call UiCheckDpi
+  Pop $0
+  ${If} $0 = 1
+    Call HomeLayout
+  ${EndIf}
+  Pop $0
+FunctionEnd
+
+; Slide the window open or shut.
+Function HomeResize
+  System::Store S
+  StrCpy $2 $UiClientH
+  Call HomeHeight
+  StrCpy $3 $0          ; where to
+  IntOp $4 $3 - $2      ; how far
+  ${If} $UiExpanded <> 1
+    Call HomeVisible
+  ${EndIf}
+  StrCpy $5 7
+  ${Do}
+    ; what is left shrinks with the square of the steps left
+    IntOp $6 $5 * $5
+    IntOp $6 $6 * $4
+    IntOp $6 $6 / 64
+    IntOp $UiClientH $3 - $6
+    Call UiSizeWindow
+    Call HomeFooter
+    ${If} $5 = 7
+    ${AndIf} $UiExpanded = 1
+      Call HomeVisible
+    ${EndIf}
+    System::Call 'user32::RedrawWindow(p $HWNDPARENT, p 0, p 0, i 0x180)'
+    ${If} $5 = 0
+      ${ExitDo}
+    ${EndIf}
+    IntOp $5 $5 - 1
+    Sleep 12
+  ${Loop}
+  System::Store L
+FunctionEnd
+
+Function HomeOptions
+  Pop $0
+  ${If} $Asking = 1 ; the button says "back"
+    StrCpy $Asking 0
+    Call HomeText
+    Call HomeVisible
+    Return
+  ${EndIf}
+  ${If} $UiExpanded = 1
+    StrCpy $UiExpanded 0
+  ${Else}
+    StrCpy $UiExpanded 1
+  ${EndIf}
+  System::Call 'user32::InvalidateRect(p $OptionsButton, p 0, i 0)'
+  Call HomeResize
+FunctionEnd
+
+Function HomeDesktop
+  Pop $0
+  SendMessage $DesktopSwitch ${BM_GETCHECK} 0 0 $DesktopShortcut
+FunctionEnd
+
+Function HomeRemove
+  Pop $0
+  SendMessage $RemoveSwitch ${BM_GETCHECK} 0 0 $RemoveFirst
+FunctionEnd
+
+Function HomeFolderEdited
+  Pop $0
+  ${If} $FolderRefused = 1
+    StrCpy $FolderRefused 0
+    Call HomeText
+  ${EndIf}
+FunctionEnd
+
+; Windows' own folder window. The product's folder is added to what is picked,
+; so that the uninstaller never owns a folder with other things in it.
+Function HomeChooseFolder
+  System::Store S
+  Pop $0
+  ${NSD_GetText} $FolderEdit $1
+  StrCpy $2 "" ; result
+  System::Call 'ole32::CoCreateInstance(g "{DC1C5A9C-E88A-4DDE-A5A1-60F82A20AEF7}", p 0, i 1, g "{D57C7288-D4AD-4768-BE02-9D969532D960}", *p .r3) i .r0'
+  ${If} $0 = 0
+    System::Call '$3->10(*i .r4)'           ; GetOptions
+    IntOp $4 $4 | 0x60                      ; FOS_PICKFOLDERS|FOS_FORCEFILESYSTEM
+    System::Call '$3->9(i r4)'              ; SetOptions
+    System::Call '$3->17(w "$(uiFolder)")'  ; SetTitle
+    ${GetParent} $1 $5
+    ${If} ${FileExists} "$5\*.*"
+      System::Call 'shell32::SHCreateItemFromParsingName(w r5, p 0, g "{43826D1E-E718-42EE-BC55-A1E261C37BFE}", *p .r6) i .r0'
+      ${If} $0 = 0
+        System::Call '$3->12(p r6)'         ; SetFolder
+        System::Call '$6->2()'
+      ${EndIf}
+    ${EndIf}
+    System::Call '$3->3(p $HWNDPARENT) i .r0' ; Show
+    ${If} $0 = 0
+      System::Call '$3->20(*p .r6) i .r0'   ; GetResult
+      ${If} $0 = 0
+        System::Call '$6->5(i 0x80058000, *p .r7) i .r0' ; GetDisplayName, a path
+        ${If} $0 = 0
+          System::Call '*$7(&w1024 .r2)'
+          System::Call 'ole32::CoTaskMemFree(p r7)'
+        ${EndIf}
+        System::Call '$6->2()'
+      ${EndIf}
+    ${EndIf}
+    System::Call '$3->2()'
+  ${Else}
+    nsDialogs::SelectFolderDialog "$(uiFolder)" "$1"
+    Pop $2
+    ${IfThen} $2 == "error" ${|} StrCpy $2 "" ${|}
+  ${EndIf}
+
+  ${If} $2 != ""
+    StrCpy $4 $2 1 -1
+    ${IfThen} $4 == "\" ${|} StrCpy $2 $2 -1 ${|}
+    ${GetFileName} $2 $4
+    ${If} $4 != "${PRODUCTNAME}"
+      StrCpy $2 "$2\${PRODUCTNAME}"
+    ${EndIf}
+    ${NSD_SetText} $FolderEdit $2
+  ${EndIf}
+  System::Store L
+FunctionEnd
+
+; Take the folder from the options. Pushes "" when Harbor can go there, or
+; what is wrong with it.
+Function CheckFolder
+  System::Store S
+  ${NSD_GetText} $FolderEdit $1
+  StrCpy $9 "$(uiBadFolder)"
+  StrCpy $2 $1 2 1
+  StrCpy $3 $1 2
+  ${If} $2 == ":\"
+  ${OrIf} $3 == "\\"
+    ${If} $1 == $INSTDIR
+    ${AndIf} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
+      StrCpy $9 "" ; it is there already
+    ${Else}
+      ${IfNot} ${FileExists} "$1\*.*"
+        StrCpy $4 1 ; ours to take away again
+      ${EndIf}
+      ClearErrors
+      CreateDirectory "$1"
+      GetTempFileName $5 "$1"
+      ${IfNot} ${Errors}
+      ${AndIf} ${FileExists} "$5"
+        Delete "$5"
+        StrCpy $9 ""
+      ${EndIf}
+      System::Call 'kernel32::GetDiskFreeSpaceExW(w r1, *l .r6, p 0, p 0) i .r0'
+      ${If} $4 = 1
+        RMDir "$1"
+      ${EndIf}
+      ${If} $9 == ""
+      ${AndIf} $0 <> 0
+        System::Int64Op $6 / 1048576
+        Pop $6
+        IntOp $7 ${ESTIMATEDSIZE} / 1024
+        IntOp $7 $7 + 1
+        System::Int64Op $6 < $7
+        Pop $8
+        ${If} $8 = 1
+          StrCpy $9 "$(uiNoSpace)"
+        ${EndIf}
+      ${EndIf}
+    ${EndIf}
+  ${EndIf}
+  ${If} $9 == ""
+    StrCpy $INSTDIR $1
+  ${EndIf}
+  Push $9
+  System::Store L
+FunctionEnd
+
+Function HomeInstall
+  Pop $0
+  ${If} $Asking = 1
+    !insertmacro CLOSE_APP
+  ${Else}
+    Call CheckFolder
+    Pop $0
+    ${If} $0 != ""
+      StrCpy $FolderRefused 1
+      SetCtlColors $UiSub ${UI_WARN} ${UI_BLACK}
+      !insertmacro UI_SETTEXT $UiSub $0
+      System::Call 'user32::InvalidateRect(p $UiSub, p 0, i 1)'
+      ${If} $UiExpanded <> 1
+        StrCpy $UiExpanded 1
+        System::Call 'user32::InvalidateRect(p $OptionsButton, p 0, i 0)'
+        Call HomeResize
+      ${EndIf}
+      ${NSD_SetFocus} $FolderEdit
+      Return
+    ${EndIf}
+    !insertmacro IS_APP_RUNNING $0
+    ${If} $0 = 1
+      StrCpy $Asking 1
+      ${If} $UiExpanded = 1
+        StrCpy $UiExpanded 0
+        Call HomeResize
+      ${EndIf}
+      Call HomeText
+      Call HomeVisible
+      Return
+    ${EndIf}
+  ${EndIf}
+  !insertmacro UI_GO_NEXT
+FunctionEnd
+
+Function PageLeaveHome
+  !insertmacro UI_ONLY_WHEN_ASKED
+  StrCpy $Asking 0
+  Call RemoveInstalled
+FunctionEnd
+
+; The terms open in the browser, from the licence file that came along.
+Function HomeTerms
+  Pop $0
+  !if "${LICENSE}" != ""
+    System::Store S
+    File "/oname=$PLUGINSDIR\terms.txt" "${LICENSE}"
+    File "/oname=$PLUGINSDIR\terms.html" "${INSTALLERDIR}\terms.html"
+    FileOpen $0 "$PLUGINSDIR\terms.txt" r
+    FileOpen $1 "$PLUGINSDIR\terms.html" a
+    FileSeek $1 0 END
+    FileSeek $0 3 ; the byte order mark
+    ClearErrors
+    ${Do}
+      FileReadByte $0 $2
+      ${If} ${Errors}
+        ${ExitDo}
+      ${EndIf}
+      FileWriteByte $1 $2
+    ${Loop}
+    FileClose $0
+    FileClose $1
+    ExecShell "open" "$PLUGINSDIR\terms.html"
+    System::Store L
+  !endif
+FunctionEnd
+
+; 3. Start menu shortcut page
 Var AppStartMenuFolder
 !if "${STARTMENUFOLDER}" != ""
   !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
@@ -476,76 +774,284 @@ Var AppStartMenuFolder
 !endif
 !insertmacro MUI_PAGE_STARTMENU Application $AppStartMenuFolder
 
-; 7. Installation page
-!define MUI_PAGE_CUSTOMFUNCTION_SHOW DarkShow
+; 4. Installation page
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW ProgressShow
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE ProgressLeave
 !insertmacro MUI_PAGE_INSTFILES
 
-; 8. Finish page
-;
-; Don't auto jump to finish page after installation page,
-; because the installation page has useful info that can be used debug any issues with the installer.
-!define MUI_FINISHPAGE_NOAUTOCLOSE
-; Use show readme button in the finish page as a button create a desktop shortcut
-!define MUI_FINISHPAGE_SHOWREADME
-!define MUI_FINISHPAGE_SHOWREADME_TEXT "$(createDesktop)"
-!define MUI_FINISHPAGE_SHOWREADME_FUNCTION CreateOrUpdateDesktopShortcut
-; Show run app after installation.
-!define MUI_FINISHPAGE_RUN
-!define MUI_FINISHPAGE_RUN_FUNCTION RunMainBinary
-!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
-!define MUI_PAGE_CUSTOMFUNCTION_SHOW DarkShow
-!insertmacro MUI_PAGE_FINISH
+Function ProgressShow
+  StrCpy $UiClientH 392
+  Push "$(uiInstallingTitle)"
+  Push "$(uiInstallingLine)"
+  Call UiProgress
+FunctionEnd
+
+Function ProgressLeave
+  ${If} ${Abort}
+    Push "$(uiFailedTitle)"
+    Push "$(uiFailedLine)"
+    Call UiFailed
+  ${Else}
+    StrCpy $UiPage 0
+    StrCpy $UiTitle 0
+    StrCpy $UiSub 0
+  ${EndIf}
+FunctionEnd
+
+; 5. Finish page
+Page custom PageDone PageLeaveDone " "
+
+Function PageLeaveDone
+  !insertmacro UI_ONLY_WHEN_ASKED
+FunctionEnd
+
+Function PageDone
+  ${IfThen} $PassiveMode = 1 ${|} Return ${|}
+  StrCpy $Finished 1
+  Call UiHideNative
+  !insertmacro UI_PAGE
+  !insertmacro UI_LABEL $UiTitle ${SS_CENTER} "$(uiDoneTitle)" ${UI_INK} ${UI_BLACK}
+  !insertmacro UI_LABEL $UiSub ${SS_CENTER} "$(uiDoneLine)" ${UI_MUTED} ${UI_BLACK}
+  !insertmacro UI_BUTTON "" $InstallButton "primary" "$(uiRun)" ${WS_TABSTOP} DoneRun
+  !insertmacro UI_BUTTON "" $OptionsButton "quiet" "$(uiClose)" ${WS_TABSTOP} DoneClose
+  Call UiCheckDpi
+  Pop $0
+  Call DoneLayout
+  Call AllowClose
+  ${NSD_CreateTimer} DoneTick 250
+  ${NSD_SetFocus} $InstallButton
+  nsDialogs::Show
+  ${NSD_KillTimer} DoneTick
+FunctionEnd
+
+Function DoneLayout
+  System::Store S
+  StrCpy $UiClientH 392
+  Call UiSizeWindow
+  Call UiPlaceTitle
+  !insertmacro UI_PLACE $InstallButton 137 76 286 54
+  !insertmacro UI_PLACE $OptionsButton 215 134 130 34
+  System::Store L
+FunctionEnd
+
+Function DoneTick
+  Push $0
+  Call UiCheckDpi
+  Pop $0
+  ${If} $0 = 1
+    Call DoneLayout
+  ${EndIf}
+  Pop $0
+FunctionEnd
+
+Function DoneRun
+  Pop $0
+  Call RunMainBinary
+  !insertmacro UI_GO_NEXT
+FunctionEnd
+
+Function DoneClose
+  Pop $0
+  !insertmacro UI_GO_NEXT
+FunctionEnd
 
 Function RunMainBinary
   nsis_tauri_utils::RunAsUser "$INSTDIR\${MAINBINARYNAME}.exe" ""
 FunctionEnd
 
+!macro CLOSE_FUNCTIONS UN
+; NSIS switches the X off once the work is done; on the last page it means
+; "close", and must not report a cancelled run.
+Function ${UN}AllowClose
+  Push $0
+  GetDlgItem $0 $HWNDPARENT 2
+  EnableWindow $0 1
+  System::Call 'user32::GetSystemMenu(p $HWNDPARENT, i 0) p .r0'
+  System::Call 'user32::EnableMenuItem(p r0, i 0xF060, i 0)'
+  Pop $0
+FunctionEnd
+
+Function ${UN}WindowClosed
+  ${If} $Finished = 1
+    !insertmacro UI_GO_NEXT
+    Abort
+  ${EndIf}
+FunctionEnd
+!macroend
+!insertmacro CLOSE_FUNCTIONS ""
+!insertmacro CLOSE_FUNCTIONS "un."
+
+; ---------------------------------------------------------------------------
 ; Uninstaller Pages
-; 1. Confirm uninstall page
+; ---------------------------------------------------------------------------
 Var DeleteAppDataCheckbox
 Var DeleteAppDataCheckboxState
-!define /ifndef WS_EX_LAYOUTRTL         0x00400000
-!define MUI_PAGE_CUSTOMFUNCTION_SHOW un.ConfirmShow
-Function un.ConfirmShow ; Add add a `Delete app data` check box
-  ; $1 inner dialog HWND
-  ; $2 window DPI
-  ; $3 style
-  ; $4 x
-  ; $5 y
-  ; $6 width
-  ; $7 height
-  FindWindow $1 "#32770" "" $HWNDPARENT ; Find inner dialog
-  System::Call "user32::GetDpiForWindow(p r1) i .r2"
-  ${If} $(^RTL) = 1
-    StrCpy $3 "${__NSD_CheckBox_EXSTYLE} | ${WS_EX_LAYOUTRTL}"
-    IntOp $4 50 * $2
-  ${Else}
-    StrCpy $3 "${__NSD_CheckBox_EXSTYLE}"
-    IntOp $4 0 * $2
-  ${EndIf}
-  IntOp $5 100 * $2
-  IntOp $6 400 * $2
-  IntOp $7 25 * $2
-  IntOp $4 $4 / 96
-  IntOp $5 $5 / 96
-  IntOp $6 $6 / 96
-  IntOp $7 $7 / 96
-  System::Call 'user32::CreateWindowEx(i r3, w "${__NSD_CheckBox_CLASS}", w "$(deleteAppData)", i ${__NSD_CheckBox_STYLE}, i r4, i r5, i r6, i r7, p r1, i0, i0, i0) i .s'
-  Pop $DeleteAppDataCheckbox
-  SendMessage $HWNDPARENT ${WM_GETFONT} 0 0 $1
-  SendMessage $DeleteAppDataCheckbox ${WM_SETFONT} $1 1
-  Call un.DarkShow
+
+; 1. Confirm uninstall page
+UninstPage custom un.PageConfirm un.PageLeaveConfirm " "
+
+Function un.PageLeaveConfirm
+  !insertmacro UI_ONLY_WHEN_ASKED
 FunctionEnd
-!define MUI_PAGE_CUSTOMFUNCTION_LEAVE un.ConfirmLeave
-Function un.ConfirmLeave
+
+Function un.PageConfirm
+  ${IfThen} $PassiveMode = 1 ${|} Return ${|}
+  Call un.UiHideNative
+  !insertmacro UI_PAGE
+  !insertmacro UI_LABEL $UiTitle ${SS_CENTER} "" ${UI_INK} ${UI_BLACK}
+  !insertmacro UI_LABEL $UiSub ${SS_CENTER} "" ${UI_MUTED} ${UI_BLACK}
+  !insertmacro UI_BUTTON "un." $DeleteAppDataCheckbox "switch" "$(deleteAppData)" ${WS_TABSTOP}|${BS_AUTOCHECKBOX} un.ConfirmData
+  !insertmacro UI_BUTTON "un." $OptionsCard "card" "" ${WS_DISABLED} ""
+  !insertmacro UI_BUTTON "un." $InstallButton "danger" "" ${WS_TABSTOP} un.ConfirmRemove
+  !insertmacro UI_BUTTON "un." $OptionsButton "quiet" "" ${WS_TABSTOP} un.ConfirmCancel
+  Call un.ConfirmText
+  Call un.UiCheckDpi
+  Pop $0
+  Call un.ConfirmLayout
+  ${NSD_CreateTimer} un.ConfirmTick 250
+  ${NSD_SetFocus} $OptionsButton
+  nsDialogs::Show
+  ${NSD_KillTimer} un.ConfirmTick
+FunctionEnd
+
+Function un.ConfirmText
+  ${If} $Asking = 1
+    !insertmacro UI_SETTEXT $UiTitle "$(uiRunningTitle)"
+    !insertmacro UI_SETTEXT $UiSub "$(uiRunningLine)"
+    !insertmacro UI_SETTEXT $InstallButton "$(uiCloseAndContinue)"
+    !insertmacro UI_SETTEXT $OptionsButton "$(uiBack)"
+  ${Else}
+    !insertmacro UI_SETTEXT $UiTitle "$(uiRemoveTitle)"
+    !insertmacro UI_SETTEXT $UiSub "$(uiRemoveLine)"
+    !insertmacro UI_SETTEXT $InstallButton "$(uiRemove)"
+    !insertmacro UI_SETTEXT $OptionsButton "$(uiCancel)"
+  ${EndIf}
+  System::Call 'user32::InvalidateRect(p $UiPage, p 0, i 1)'
+FunctionEnd
+
+Function un.ConfirmLayout
+  System::Store S
+  StrCpy $UiClientH 430
+  Call un.UiSizeWindow
+  Call un.UiPlaceTitle
+  !insertmacro UI_PLACE $OptionsCard 100 78 360 54
+  !insertmacro UI_PLACE $DeleteAppDataCheckbox 112 86 336 38
+  !insertmacro UI_PLACE $InstallButton 137 146 286 54
+  !insertmacro UI_PLACE $OptionsButton 215 204 130 34
+  System::Store L
+FunctionEnd
+
+Function un.ConfirmTick
+  Push $0
+  Call un.UiCheckDpi
+  Pop $0
+  ${If} $0 = 1
+    Call un.ConfirmLayout
+  ${EndIf}
+  Pop $0
+FunctionEnd
+
+Function un.ConfirmData
+  Pop $0
   SendMessage $DeleteAppDataCheckbox ${BM_GETCHECK} 0 0 $DeleteAppDataCheckboxState
 FunctionEnd
-!define MUI_PAGE_CUSTOMFUNCTION_PRE un.SkipIfPassive
-!insertmacro MUI_UNPAGE_CONFIRM
+
+Function un.ConfirmRemove
+  Pop $0
+  ${If} $Asking = 1
+    !insertmacro CLOSE_APP
+  ${Else}
+    !insertmacro IS_APP_RUNNING $0
+    ${If} $0 = 1
+      StrCpy $Asking 1
+      Call un.ConfirmText
+      Return
+    ${EndIf}
+  ${EndIf}
+  !insertmacro UI_GO_NEXT
+FunctionEnd
+
+Function un.ConfirmCancel
+  Pop $0
+  ${If} $Asking = 1
+    StrCpy $Asking 0
+    Call un.ConfirmText
+    Return
+  ${EndIf}
+  System::Call 'user32::PostMessageW(p $HWNDPARENT, i ${WM_CLOSE}, p 0, p 0)'
+FunctionEnd
 
 ; 2. Uninstalling Page
-!define MUI_PAGE_CUSTOMFUNCTION_SHOW un.DarkShow
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW un.ProgressShow
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE un.ProgressLeave
 !insertmacro MUI_UNPAGE_INSTFILES
+
+Function un.ProgressShow
+  StrCpy $UiClientH 392
+  Push "$(uiRemovingTitle)"
+  Push "$(uiRemovingLine)"
+  Call un.UiProgress
+FunctionEnd
+
+Function un.ProgressLeave
+  ${If} ${Abort}
+    Push "$(uiRemoveFailedTitle)"
+    Push "$(uiFailedLine)"
+    Call un.UiFailed
+  ${EndIf}
+FunctionEnd
+
+; 3. Uninstalled page
+UninstPage custom un.PageDone un.PageLeaveDone " "
+
+Function un.PageLeaveDone
+  !insertmacro UI_ONLY_WHEN_ASKED
+FunctionEnd
+
+Function un.PageDone
+  ${If} $PassiveMode = 1
+  ${OrIf} $UpdateMode = 1
+    Return
+  ${EndIf}
+  StrCpy $Finished 1
+  Call un.UiHideNative
+  !insertmacro UI_PAGE
+  !insertmacro UI_LABEL $UiTitle ${SS_CENTER} "$(uiRemovedTitle)" ${UI_INK} ${UI_BLACK}
+  !insertmacro UI_LABEL $UiSub ${SS_CENTER} "$(uiRemovedLine)" ${UI_MUTED} ${UI_BLACK}
+  !insertmacro UI_BUTTON "un." $InstallButton "neutral" "$(uiClose)" ${WS_TABSTOP} un.DoneClose
+  Call un.UiCheckDpi
+  Pop $0
+  Call un.DoneLayout
+  Call un.AllowClose
+  ${NSD_CreateTimer} un.DoneTick 250
+  ${NSD_SetFocus} $InstallButton
+  nsDialogs::Show
+  ${NSD_KillTimer} un.DoneTick
+FunctionEnd
+
+Function un.DoneLayout
+  System::Store S
+  StrCpy $UiClientH 392
+  Call un.UiSizeWindow
+  Call un.UiPlaceTitle
+  !insertmacro UI_PLACE $InstallButton 187 84 186 50
+  System::Store L
+FunctionEnd
+
+Function un.DoneTick
+  Push $0
+  Call un.UiCheckDpi
+  Pop $0
+  ${If} $0 = 1
+    Call un.DoneLayout
+  ${EndIf}
+  Pop $0
+FunctionEnd
+
+Function un.DoneClose
+  Pop $0
+  !insertmacro UI_GO_NEXT
+FunctionEnd
 
 ;Languages
 {{#each languages}}
@@ -570,6 +1076,12 @@ Function .onInit
   ${GetOptions} $CMDLINE "/UPDATE" $UpdateMode
   ${IfNot} ${Errors}
     StrCpy $UpdateMode 1
+  ${EndIf}
+
+  ; The desktop shortcut is on unless it is switched off in the options
+  StrCpy $DesktopShortcut 1
+  ${If} $NoShortcutMode = 1
+    StrCpy $DesktopShortcut 0
   ${EndIf}
 
   !if "${DISPLAYLANGUAGESELECTOR}" == "true"
@@ -644,7 +1156,8 @@ Section WebView2
       !if "${INSTALLWEBVIEW2MODE}" == "downloadBootstrapper"
         Delete "$TEMP\MicrosoftEdgeWebview2Setup.exe"
         DetailPrint "$(webview2Downloading)"
-        NSISdl::download "https://go.microsoft.com/fwlink/p/?LinkId=2124703" "$TEMP\MicrosoftEdgeWebview2Setup.exe"
+        !insertmacro UI_STATUS "$(webview2Downloading)"
+        NSISdl::download_quiet "https://go.microsoft.com/fwlink/p/?LinkId=2124703" "$TEMP\MicrosoftEdgeWebview2Setup.exe"
         Pop $0
         ${If} $0 == "success"
           DetailPrint "$(webview2DownloadSuccess)"
@@ -676,6 +1189,7 @@ Section WebView2
 
       install_webview2:
         DetailPrint "$(installingWebview2)"
+        !insertmacro UI_STATUS "$(installingWebview2)"
         ; $6 holds the path to the webview2 installer
         ExecWait "$6 ${WEBVIEW2INSTALLERARGS} /install" $1
         ${If} $1 = 0
@@ -692,6 +1206,7 @@ Section WebView2
       ${If} $R0 = 1
         update_webview:
           DetailPrint "$(installingWebview2)"
+          !insertmacro UI_STATUS "$(installingWebview2)"
           ${If} ${RunningX64}
             ReadRegStr $R1 HKLM "SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate" "path"
           ${Else}
@@ -718,6 +1233,7 @@ Section WebView2
 SectionEnd
 
 Section Install
+  !insertmacro UI_STATUS "$(uiInstallingLine)"
   SetOutPath $INSTDIR
 
   !ifmacrodef NSIS_HOOK_PREINSTALL
@@ -805,10 +1321,11 @@ Section Install
     Call CreateOrUpdateStartMenuShortcut
   !insertmacro MUI_STARTMENU_WRITE_END
 
-  ; Create desktop shortcut for silent and passive installers
-  ; because finish page will be skipped
+  ; Create desktop shortcut for silent and passive installers, and when it was
+  ; left switched on in the options
   ${If} $PassiveMode = 1
   ${OrIf} ${Silent}
+  ${OrIf} $DesktopShortcut = 1
     Call CreateOrUpdateDesktopShortcut
   ${EndIf}
 
@@ -816,10 +1333,9 @@ Section Install
     !insertmacro NSIS_HOOK_POSTINSTALL
   !endif
 
-  ; Auto close this page for passive mode
-  ${If} $PassiveMode = 1
-    SetAutoClose true
-  ${EndIf}
+  ; Go on to the last page, or close in passive mode. A failed install never
+  ; gets here and keeps its page, with the reason on it.
+  SetAutoClose true
 SectionEnd
 
 Function .onInstSuccess
@@ -969,11 +1485,8 @@ Section Uninstall
     !insertmacro NSIS_HOOK_POSTUNINSTALL
   !endif
 
-  ; Auto close if passive mode or updating
-  ${If} $PassiveMode = 1
-  ${OrIf} $UpdateMode = 1
-    SetAutoClose true
-  ${EndIf}
+  ; Go on to the last page, or close if passive mode or updating
+  SetAutoClose true
 SectionEnd
 
 Function RestorePreviousInstallLocation
@@ -982,16 +1495,19 @@ Function RestorePreviousInstallLocation
     StrCpy $INSTDIR $4
 FunctionEnd
 
-Function Skip
-  Abort
-FunctionEnd
+!if "${STARTMENUFOLDER}" == ""
+  Function Skip
+    Abort
+  FunctionEnd
+!endif
 
-Function SkipIfPassive
-  ${IfThen} $PassiveMode = 1  ${|} Abort ${|}
-FunctionEnd
-Function un.SkipIfPassive
-  ${IfThen} $PassiveMode = 1  ${|} Abort ${|}
-FunctionEnd
+!if "${INSTALLMODE}${STARTMENUFOLDER}" != "currentUser"
+!if "${INSTALLMODE}${STARTMENUFOLDER}" != "perMachine"
+  Function SkipIfPassive
+    ${IfThen} $PassiveMode = 1  ${|} Abort ${|}
+  FunctionEnd
+!endif
+!endif
 
 Function CreateOrUpdateStartMenuShortcut
   ; We used to use product name as MAINBINARYNAME
