@@ -1,0 +1,113 @@
+name: installer-test
+
+# Builds the installer around a tiny stand-in for harbor.exe and uses it on a
+# Windows desktop: every page in pictures, silent and passive runs, and an
+# upgrade over a published release. Harbor itself is not built here.
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Published release to upgrade from"
+        default: "boost-13"
+  push:
+    branches: [check-installer]
+
+permissions:
+  contents: read
+
+env:
+  # What the Tauri CLI in windows-build.yml uses to make the real installer.
+  BUNDLER_URL: https://static.crates.io/crates/tauri-bundler/tauri-bundler-2.8.1.crate
+  BUNDLER_SHA256: f0406e4f78c2caa61e312c2f98d4f9e97f11d0e3de55ced8f10cb3e34517c249
+  NSIS_URL: https://github.com/tauri-apps/binary-releases/releases/download/nsis-3.11/nsis-3.11.zip
+  NSIS_SHA256: c7d27f780ddb6cffb4730138cd1591e841f4b7edb155856901cdf5f214394fa1
+  UTILS_URL: https://github.com/tauri-apps/nsis-tauri-utils/releases/download/nsis_tauri_utils-v0.5.3/nsis_tauri_utils.dll
+  UTILS_SHA256: 5ba143b5db4a87d32d6e7802e033330aae56cbceabe0d1e3ba41948385ad4709
+  PYTHONUTF8: "1"
+  RELEASE_TAG: ${{ inputs.release_tag || 'boost-13' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools
+        run: |
+          mkdir -p ../kit/utils && cd ../kit
+          get() { curl -sSfL --retry 3 -o "$2" "$1" && echo "$3  $2" | sha256sum -c; }
+          get "$BUNDLER_URL" bundler.tar.gz "$BUNDLER_SHA256"
+          get "$NSIS_URL" nsis.zip "$NSIS_SHA256"
+          get "$UTILS_URL" utils/nsis_tauri_utils.dll "$UTILS_SHA256"
+          tar xzf bundler.tar.gz
+          7z x -y nsis.zip > /dev/null
+          npm i --silent --prefix . handlebars@4.7.8
+          pip install --quiet pillow==11.1.0
+
+      - name: Build the installer
+        run: |
+          cd ../kit
+          printf '%s\n' '#include <windows.h>' \
+            'int WINAPI WinMain(HINSTANCE a, HINSTANCE b, LPSTR c, int d) { Sleep(600000); return 0; }' > stub.c
+          gcc -O2 -s -mwindows -o stub.exe stub.c
+          NODE_PATH="$(cygpath -w "$PWD/node_modules")" node "$GITHUB_WORKSPACE/tests/installer/render.mjs" build \
+            --bundler tauri-bundler-2.8.1 --utils utils --app stub.exe --payload-mb 64
+          nsis-3.11/makensis.exe -V2 -INPUTCHARSET UTF8 -OUTPUTCHARSET UTF8 build/installer.nsi
+          mv build/nsis-output.exe setup.exe
+          ls -l setup.exe
+
+      - name: Desktop
+        run: |
+          mkdir -p out
+          python tests/installer/drive.py screen 1920 1080
+
+      - name: Every page at 100 %
+        run: |
+          python tests/installer/drive.py dpi 100
+          python tests/installer/drive.py look ../kit/setup.exe out/pages 100
+
+      - name: Every page at 125 %
+        if: always()
+        run: |
+          python tests/installer/drive.py dpi 125
+          python tests/installer/drive.py look ../kit/setup.exe out/pages 125
+
+      - name: Every page at 150 %
+        if: always()
+        run: |
+          python tests/installer/drive.py dpi 150
+          python tests/installer/drive.py look ../kit/setup.exe out/pages 150
+
+      - name: Every page at 200 %
+        if: always()
+        run: |
+          python tests/installer/drive.py dpi 200
+          python tests/installer/drive.py look ../kit/setup.exe out/pages 200
+
+      - name: Silent and passive
+        if: always()
+        run: |
+          python tests/installer/drive.py dpi 100
+          python tests/installer/drive.py silent ../kit/setup.exe out/silent
+
+      - name: Upgrade over a published release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" -p "*.exe" -O ../kit/release.exe
+          python tests/installer/drive.py upgrade ../kit/release.exe ../kit/setup.exe out/upgrade
+
+      - if: always()
+        run: cp stuck.png timeout.png out/ 2> /dev/null || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-test
+          path: out
+          retention-days: 14
