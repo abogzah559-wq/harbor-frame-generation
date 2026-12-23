@@ -118,8 +118,11 @@ export function useCastSession(bridgeRef?: RefObject<PlayerBridge | null>) {
   castActiveRef.current = castDevice != null;
   const castPlayingRef = useRef<boolean>(true);
 
+  const closedRef = useRef(false);
   useEffect(() => {
+    closedRef.current = false;
     return () => {
+      closedRef.current = true;
       if (castDeviceRef.current) void castStop();
     };
   }, []);
@@ -148,16 +151,21 @@ export function useCastSession(bridgeRef?: RefObject<PlayerBridge | null>) {
         controlUrl: device.control_url,
         ...params,
       });
+      if (closedRef.current) {
+        if (res.ok) void castStop(); // the player was closed while the TV was starting
+        return;
+      }
       if (res.ok) {
         setCastDevice(device);
         setPendingCastDevice(null);
       } else {
         setPendingCastDevice(null);
-        const err = res.error ?? t("Could not cast to {device}.", { device: device.name });
+        const err = res.error ?? "";
         const actionable = buildActionableCastError(err, device.name, device.kind);
         if (actionable) {
           setCastErrorInfo(actionable);
         } else {
+          console.warn("[cast] load failed", err);
           setCastError(errorText(err, "Casting didn't work. Try again."));
           setTimeout(() => setCastError(null), 8000);
           bridgeRef?.current?.play().catch(() => {});

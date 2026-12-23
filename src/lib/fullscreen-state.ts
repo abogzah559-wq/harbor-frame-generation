@@ -1,4 +1,4 @@
-import { loadStoredSettings } from "@/lib/settings/load";
+import { storedSettings } from "@/lib/settings/load";
 
 let windowFullscreen = false;
 let suppressNextExit = false;
@@ -78,7 +78,7 @@ export async function exitWindowFullscreen(): Promise<void> {
     try {
       const { invoke } = await import("@tauri-apps/api/core");
       await invoke("window_fullscreen_exit", {
-        restorePosition: loadStoredSettings().fullscreenRestorePosition !== false,
+        restorePosition: storedSettings().fullscreenRestorePosition !== false,
       });
     } catch {
       /* ignore */
@@ -89,7 +89,7 @@ export async function exitWindowFullscreen(): Promise<void> {
 }
 
 export async function exitWindowFullscreenOnPlayerClose(): Promise<void> {
-  if (loadStoredSettings().keepFullscreenOnExit) return;
+  if (storedSettings().keepFullscreenOnExit) return;
   await exitWindowFullscreen();
 }
 

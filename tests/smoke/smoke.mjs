@@ -122,6 +122,8 @@ try {
   check("picture", (await mpv(app.page, "width")) === 128, `${await mpv(app.page, "current-vo")} ${await mpv(app.page, "hwdec-current")}`);
   check("sound track selected", Number(await mpv(app.page, "aid")) > 0, `aid ${await mpv(app.page, "aid")} ao ${await mpv(app.page, "current-ao")} device ${await mpv(app.page, "audio-device")}`);
   check("a missing audio device is not kept", !String(await mpv(app.page, "audio-device")).includes("dead-beef"));
+  const fellBack = "[player] audio device not connected, using the system default";
+  check("the log says why another device is used", await until("the log line", () => read("player-log.txt").includes(fellBack), 20));
   check("not muted", (await mpv(app.page, "mute")) !== "yes" && Number(await mpv(app.page, "volume")) > 0, `volume ${await mpv(app.page, "volume")}`);
   check("subtitle track found", JSON.stringify(await mpv(app.page, "track-list")).includes("sub"));
   await sleep(1500);

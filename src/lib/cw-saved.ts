@@ -1,5 +1,6 @@
 /** Continue Watching as it was last shown, so the next start draws it at once,
  *  complete, instead of building it up while the library loads. */
+import { cwNameKey } from "@/lib/cw-eligible";
 import type { LibraryItem } from "@/lib/stremio";
 
 const LIST_PREFIX = "harbor.home.cw.v1:";
@@ -26,12 +27,13 @@ export function writeCw(scope: string, items: LibraryItem[]): void {
   }
 }
 
-/** The saved list with what was watched on this machine since it was saved. */
+/** The saved list with what was watched on this machine since it was saved
+ *  (`local`: only titles that belong in the list). */
 export function withNewer(saved: SavedList, local: LibraryItem[]): LibraryItem[] {
   const newer = local.filter((i) => Date.parse(i._mtime) > saved.at);
   if (newer.length === 0) return saved.items;
-  const ids = new Set(newer.map((i) => i._id));
-  return [...newer, ...saved.items.filter((i) => !ids.has(i._id))];
+  const seen = new Set(newer.flatMap((i) => [i._id, cwNameKey(i)]));
+  return [...newer, ...saved.items.filter((i) => !seen.has(i._id) && !seen.has(cwNameKey(i) || i._id))];
 }
 
 /** What a card looked like once everything about its title was known. */

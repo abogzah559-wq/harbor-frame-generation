@@ -1,10 +1,46 @@
-# Harbor Frame Generation boost-13
+# Harbor Frame Generation boost-14
 
 Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harborstremio/harbor), a desktop app for watching films and series through Stremio addons, with **Boost** added to its built-in mpv player: AI frame generation, GPU upscaling and a GPU budget that keeps playback smooth. Everything runs inside Harbor; no other program is needed.
 
 > If you are on boost-11 or older, install this release once by hand; from boost-12 on, updates install by themselves.
 
-## New in boost-13
+## New in boost-14
+
+### Sound
+- **No more silent videos.** When the sound device you picked in Settings is unplugged, renamed or switched off, Harbor now plays through the Windows default, tells you once, and returns to your device when it is back. Before, the video played without sound.
+- **Lost sound comes back.** If Windows drops the sound output in the middle of a video, Harbor opens it again and carries on from the same place.
+- **Mute is visible.** While the sound is muted the player shows it, and a mute no longer stays for the next start.
+- A sound test in **Settings → Player** plays through the device you pick.
+
+### Boost
+- **Steady picture.** Boost chooses the best size and frame rate for your graphics card once, when the video starts, and keeps it. It only goes down after several seconds of real trouble, and goes up only where you cannot notice it. Before, short peaks made it change again and again.
+- **1080p stays 1080p.** The card is measured with the same steps playback uses, so a card that can do full 1080p is no longer held at 540p or 720p.
+- **Your GPU limit means something.** At 80 % Boost uses up to 80 % for a better picture and stays under it. The panel shows the measured use next to your limit.
+- **Smoother on G-Sync and FreeSync screens**, and on films in 24 frames shown on 60, 120, 144 and 240 Hz.
+- **The right graphics card** is chosen on PCs and laptops with two.
+- **A clear reason instead of a broken picture.** If frame generation cannot run, the light Smooth mode takes over and the panel says why.
+- A small text log (boost-log.txt, opened from the Boost panel) explains every decision. It holds no names, links or keys.
+
+### Arabic subtitles
+- **Arabic from the first line.** When a video has no Arabic subtitles, the lines are translated while it plays, from the subtitles inside the file, starting where you are. The first Arabic line usually shows within a second.
+- **A ready Arabic subtitle always wins**, and a track you pick yourself is never replaced. "Off" stays off.
+- **Better Arabic.** Names stay the same through the film, two speakers get two lines, long lines are split where a reader would pause, and punctuation sits on the right side. Finished translations are kept, so watching again needs no translation.
+
+### Home
+- **Opens with pictures.** The banner, Continue Watching and posters you saw last time appear at once, also on a slow connection, and are refreshed quietly behind them.
+- **Posters load by themselves.** A poster that failed to load tries again without touching it.
+- **Collection cards no longer blink.** The cover stays until the moving picture is ready.
+
+### Settings
+- **Bigger and clearer.** Larger text, fields and buttons in every section, with nothing cut or overlapping from a small window up to 4K.
+- New drop-down lists that work with the mouse, the keyboard and a remote.
+- When one setting switches another off, both now say so.
+- "Save video clip" moved from the **C** key to **K**: C also switches the second subtitle, so the clip was never saved.
+
+### Fixed
+- Opening a video or a stremio:// link while Harbor is closed now plays it. Before, Harbor only opened the home page.
+
+## boost-13
 
 ### A cleaner source list
 - **Only real sources.** Rows that are not videos are gone: recommendation lists ("Watch Next"), rating summaries, "join our Discord", "sync your debrid library", subscription notices, and links that only open a web page or YouTube.

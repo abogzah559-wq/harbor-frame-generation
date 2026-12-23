@@ -1,5 +1,5 @@
 import { ArrowRight, Check, Copy, ExternalLink, Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import cfTokenTutorial from "@/assets/cf-token-tutorial.png";
 import cloudflareLogoPng from "@/assets/cloudflare.png";
 import { useT } from "@/lib/i18n";
@@ -15,6 +15,7 @@ type Phase = "intro" | "token" | "account" | "deploying" | "done" | "error";
 export function TogetherDeployModal({ onClose, inline = false }: { onClose: () => void; inline?: boolean }) {
   const t = useT();
   const { settings, update } = useSettings();
+  const page = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>(settings.togetherCfToken ? "deploying" : "intro");
   const [token, setToken] = useState(settings.togetherCfToken);
   const [accounts, setAccounts] = useState<CfAccount[]>([]);
@@ -37,7 +38,7 @@ export function TogetherDeployModal({ onClose, inline = false }: { onClose: () =
 
   useEscape(true, () => {
     if (phase !== "deploying") onClose();
-  });
+  }, inline ? page : undefined);
 
   useEffect(() => {
     if (phase !== "deploying") return;
@@ -312,7 +313,7 @@ export function TogetherDeployModal({ onClose, inline = false }: { onClose: () =
   );
 
   if (inline) {
-    return <div className="flex flex-col gap-5">{body}</div>;
+    return <div ref={page} className="flex flex-col gap-5">{body}</div>;
   }
 
   return (

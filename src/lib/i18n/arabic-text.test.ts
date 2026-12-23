@@ -66,7 +66,10 @@ describe("text that services write in English", () => {
     for (const event of [{ type: "goal", text: "Goal - Header" }, { type: "other", text: "Kickoff" }, { type: "other", text: "Something New" }] as Parameters<typeof matchEventText>[0][]) {
       expect(matchEventText(event)).not.toMatch(ENGLISH);
     }
-    for (const { tag } of LEAGUES) expect(leagueName(tag)).toMatch(ARABIC);
+    // Leagues known everywhere by their letters (NBA, UFC) keep them.
+    const named = LEAGUES.map((l) => leagueName(l.tag)).filter((name) => !/^[A-Z0-9 /]{2,9}$/.test(name));
+    expect(named.length).toBeGreaterThan(10);
+    for (const name of named) expect(name).toMatch(ARABIC);
     expect(bodySize(`6' 2"`)).toContain("188");
   });
 });

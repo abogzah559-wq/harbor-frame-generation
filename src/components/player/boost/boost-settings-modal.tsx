@@ -14,6 +14,7 @@ import {
   type BoostPlan,
   type BoostProfile,
   type BoostStatus,
+  stepLabel,
 } from "@/lib/boost";
 
 /*
@@ -608,7 +609,7 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
               <div className="flex flex-col gap-1.5">
                 <div className="flex justify-between text-[12px] text-ink-muted">
                   <span>
-                    {t("Downloading")} {progress.step}…
+                    {stepLabel(progress.step)}…
                   </span>
                   <span className="tabular-nums">
                     {progress.total ? `${mb(progress.done)} / ${mb(progress.total)}` : mb(progress.done)}

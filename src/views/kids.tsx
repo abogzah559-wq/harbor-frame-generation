@@ -128,7 +128,7 @@ export function Kids({ active = true }: { active?: boolean }) {
               ...r,
               metas: reachedCap ? combined.slice(0, MAX_PER_ROW) : combined,
               page: next,
-              hasMore: !reachedCap && more.length > 0,
+              hasMore: !reachedCap && fresh.length > 0,
             };
           }),
         );

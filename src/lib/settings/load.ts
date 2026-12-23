@@ -73,6 +73,18 @@ export function sanitizeTheme(t: Partial<ThemeSettings> | undefined): ThemeSetti
   };
 }
 
+let read: { raw: string; settings: Readonly<Settings> } | null = null;
+
+/** The settings of now, for code outside React. They can hold a background
+ *  picture of several megabytes and are asked for once per card, so they are
+ *  parsed once per change. Shared by all callers: not to be modified. */
+export function storedSettings(): Readonly<Settings> {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return loadStoredSettings();
+  if (read?.raw !== raw) read = { raw, settings: loadStoredSettings() };
+  return read.settings;
+}
+
 export function loadStoredSettings(rawKey: string = STORAGE_KEY): Settings {
   const raw = localStorage.getItem(rawKey);
   if (!raw) {

@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
 import type { Meta } from "@/lib/cinemeta";
-import type { PlayerBridge, PlayerSnapshot } from "@/lib/player/bridge";
+import type { PlayerBridge, PlayerSnapshot, TrackInfo } from "@/lib/player/bridge";
+import { pickedTrack } from "@/lib/subtitles/ai/tracks";
 import { getPlayerShell, type PlayerShellProps } from "@/lib/player-shells/registry";
 import { writePlayerPrefs } from "@/lib/player-prefs";
 import { writePlayerVolume } from "@/lib/player-volume";
@@ -80,7 +81,7 @@ export function ShellLayer({
   onPlayPause: () => void;
   onSeek: (sec: number) => void;
   onSeekStep: (delta: number) => void;
-  rememberSubChoice: (t: { lang?: string } | null | undefined) => void;
+  rememberSubChoice: (t: Partial<TrackInfo> | null | undefined) => void;
   onEnterSync?: () => void;
   cropMode?: string;
   onCropMode?: (id: string) => void;
@@ -155,7 +156,7 @@ export function ShellLayer({
       }}
       onSubtitle={(id) => {
         bridgeRef.current?.setSubtitleTrack(id);
-        rememberSubChoice(snapRef.current.subtitleTracks.find((x) => x.id === id));
+        rememberSubChoice(pickedTrack(snapRef.current.subtitleTracks, id));
       }}
       onSubDelay={(s) => {
         bridgeRef.current?.setSubDelay(s);

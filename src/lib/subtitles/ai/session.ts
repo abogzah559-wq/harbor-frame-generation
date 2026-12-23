@@ -30,6 +30,8 @@ export type SessionStart = {
   auto: boolean;
   /** What the viewer chose for this title before: none, or a language of their own. */
   choice: "off" | "other" | null;
+  /** "Translate to Arabic" was pressed before the player opened another file. */
+  forced?: boolean;
   /** Addons have already answered. */
   searched: boolean;
 };
@@ -64,6 +66,12 @@ const GIVE_UP_MS = 40_000;
 /** Sources that failed are tried again: a torrent may just be starting. */
 const RETRY_FAILED_MS = 20_000;
 const MAX_RETRIES = 8;
+/** After this, the subtitles that belong to an opened file are all listed. */
+export const LIST_SETTLED_MS = 400;
+/** Our track is not in the player's list: load it again after this. */
+const ADD_AGAIN_MS = 5_000;
+/** A loaded track shows up in the player's list within this time. */
+const LISTED_MS = 1_500;
 const FILE_MS = 2_000;
 const NATIVE_FILE_MS = 6_000;
 const SAVE_MS = 2_000;
@@ -74,12 +82,16 @@ export class ArabicSession {
   private saved: Saved | null = null;
   private loaded = false;
   private source: TrackInfo | null = null;
+  /** Its number among the subtitles inside the file. */
+  private sourceIndex = -1;
   private sourceSince = 0;
   private sourceRead = false;
   private failed = new Set<string>();
   private failedAt = 0;
   private retries = 0;
   private seen: Set<string> | null = null;
+  private openSince: number | null = null;
+  private listEmpty = true;
   private choice: SessionStart["choice"];
   private forced = false;
   private searching = true;
@@ -89,9 +101,15 @@ export class ArabicSession {
   private stuck = false;
   /** The subtitle on screen when "Translate to Arabic" was pressed. */
   private preferred: string | null = null;
-  private shownAny = false;
+  /** The latest Arabic lines, once there are any. */
+  private shown: ArabicCue[] | null = null;
+  /** Our track is in the player's list. */
+  private listed = false;
   private ownSelected = false;
   private adding = false;
+  private addedAt = -Infinity;
+  /** The file our track was last loaded from. */
+  private path: string | null = null;
   private variant = 0;
   private originalId: string | null = null;
   private closed = false;
@@ -99,6 +117,8 @@ export class ArabicSession {
   private readonly keep: ReturnType<typeof throttle<Saved>>;
   private readonly file: ReturnType<typeof throttle<ArabicCue[]>>;
   private readonly nativeFile: ReturnType<typeof throttle<ArabicCue[]>>;
+  /** The end of the last change to the subtitle file. */
+  private writing: Promise<unknown> = Promise.resolve();
 
   constructor(
     private deps: SessionDeps,
@@ -106,10 +126,11 @@ export class ArabicSession {
   ) {
     this.born = deps.now();
     this.choice = start.choice;
+    this.forced = start.forced === true;
     this.searching = !start.searched;
     this.keep = throttle(SAVE_MS, (d) => deps.save(d));
-    this.file = throttle(FILE_MS, (c) => void deps.writeFile(c, this.variant));
-    this.nativeFile = throttle(NATIVE_FILE_MS, (c) => void this.replaceTrack(c));
+    this.file = throttle(FILE_MS, (c) => this.inTurn(() => deps.writeFile(c, this.variant)));
+    this.nativeFile = throttle(NATIVE_FILE_MS, () => this.inTurn(() => this.replaceTrack()));
     // Before the first frame: a built-in English subtitle may be on by default.
     if (this.wanted()) deps.setMode("pending");
     void deps.load().then((s) => {
@@ -118,6 +139,11 @@ export class ArabicSession {
       this.loaded = true;
       this.update();
     });
+  }
+
+  /** What the viewer decided, for a session that goes on from this one. */
+  get decision(): Pick<SessionStart, "choice" | "forced"> {
+    return { choice: this.choice, forced: this.forced };
   }
 
   private wanted(): boolean {
@@ -132,12 +158,16 @@ export class ArabicSession {
       const current = this.view.tracks.find((t) => t.selected);
       this.forced = true;
       this.choice = null;
+      this.addedAt = -Infinity;
       this.gaveUp = this.released = false;
       this.failed.clear();
       if (current && !isOurTrack(current) && !isArabicTrack(current) && current.id !== this.source?.id) this.preferred = current.id;
     } else {
       this.choice = s.off ? "off" : s.ours ? null : "other";
-      if (s.ours) this.gaveUp = this.released = false;
+      if (s.ours) {
+        this.forced = true; // also when a ready Arabic subtitle is there
+        this.gaveUp = this.released = false;
+      }
     }
     this.update();
   }
@@ -147,6 +177,7 @@ export class ArabicSession {
     this.view = { ...this.view, ...next };
     const { tracks } = this.view;
     const selected = tracks.find((t) => t.selected) ?? null;
+    this.noticeReload(tracks);
     this.noticeChoice(tracks, selected);
     if (this.searching && this.deps.now() - this.born > SEARCH_LIMIT_MS) this.searching = false;
 
@@ -169,14 +200,45 @@ export class ArabicSession {
       }
     }
     this.translate(usable);
+    // A finished translation has no new lines that would bring our track back.
+    if (this.shown && this.view.open && !this.listed && !this.adding && this.deps.now() - this.addedAt > ADD_AGAIN_MS) this.addTrack();
     this.holdScreen(tracks, selected);
     this.engine?.setActive(true);
     this.engine?.tick();
   }
 
+  /**
+   * The player empties its list whenever it opens a file, the same one again
+   * too: the PC woke up, the connection was lost. Our track is gone then, but
+   * nobody turned it off.
+   */
+  private noticeReload(tracks: TrackInfo[]): void {
+    const empty = tracks.length === 0;
+    const listed = tracks.some(isOurTrack);
+    if ((empty && !this.listEmpty) || (this.listed && !listed)) {
+      this.seen = null;
+      this.ownSelected = this.adding = false;
+      this.addedAt = -Infinity;
+      this.failed.clear();
+      this.released = this.gaveUp = false;
+      this.originalId = null;
+    }
+    this.listEmpty = empty;
+    this.listed = listed;
+    // Tracks of the film before can still be listed at first.
+    const s = this.source;
+    if (!s || s.external || empty) return;
+    if (embeddedIndex(tracks, s.id) === this.sourceIndex && tracks.find((t) => t.id === s.id)?.lang === s.lang) return;
+    this.engine?.stop();
+    this.engine = this.source = this.shown = null;
+    this.deps.setCues([]);
+  }
+
   private noticeChoice(tracks: TrackInfo[], selected: TrackInfo | null): void {
     const seen = this.seen;
-    if (tracks.length > 0) this.seen = new Set([...(seen ?? []), ...tracks.map((t) => t.id)]);
+    this.openSince = this.view.open ? (this.openSince ?? this.deps.now()) : null;
+    const settled = this.openSince !== null && this.deps.now() - this.openSince > LIST_SETTLED_MS;
+    if (settled) this.seen = new Set([...(seen ?? []), ...tracks.map((t) => t.id)]);
     if (this.choice !== null) return;
     if (selected && isOurTrack(selected)) {
       this.ownSelected = true;
@@ -184,7 +246,8 @@ export class ArabicSession {
       return;
     }
     // A file dropped on the player or found by search is selected as it is added.
-    if (seen && selected?.external && !seen.has(selected.id)) this.choice = "other";
+    // An Arabic one is what this looks for anyway.
+    if (seen && selected?.external && !seen.has(selected.id) && (this.forced || !isArabicTrack(selected))) this.choice = "other";
     else if (this.ownSelected && !this.adding) this.choice = selected ? "other" : "off";
     if (this.choice !== null) this.ownSelected = false;
   }
@@ -201,7 +264,7 @@ export class ArabicSession {
     }
     this.deps.setMode("pending");
     const ours = tracks.find(isOurTrack);
-    if (ours && this.shownAny) this.deps.select(ours.id);
+    if (ours && this.shown) this.deps.select(ours.id);
     else if (selected) {
       this.originalId ??= selected.id;
       this.deps.select(null);
@@ -250,7 +313,7 @@ export class ArabicSession {
       }
     }
     if (this.engine) this.engine.geminiAllowed = this.forced || !this.searching || now - this.born > GEMINI_WAIT_MS;
-    const stuck = this.source && !this.shownAny && this.stuck && now - this.sourceSince > GIVE_UP_MS;
+    const stuck = this.source && !this.shown && this.stuck && now - this.sourceSince > GIVE_UP_MS;
     if (stuck && !this.gaveUp) {
       this.gaveUp = true;
       this.deps.log("no translator answers, showing the original");
@@ -267,7 +330,10 @@ export class ArabicSession {
         google: this.deps.google,
         gemini: this.deps.gemini,
         log: this.deps.log,
-        save: (d) => this.keep.call(d),
+        save: (d) => {
+          this.saved = d; // the next engine goes on from here
+          this.keep.call(d);
+        },
         publish: (cues) => this.publish(cues),
         status: (s) => {
           this.stuck = s.phase === "waiting";
@@ -288,6 +354,7 @@ export class ArabicSession {
     }
     const engine = this.engine;
     this.source = track;
+    this.sourceIndex = embeddedIndex(this.view.tracks, track.id);
     this.sourceSince = this.deps.now();
     this.sourceRead = false;
     const lang = normalizeLang(track.lang);
@@ -296,7 +363,7 @@ export class ArabicSession {
     this.deps.setState({ phase: "reading" });
     const mine = () => this.source === track && this.engine === engine && !this.closed;
     if (!track.external) {
-      engine.feed = this.deps.openEmbedded(embeddedIndex(this.view.tracks, track.id), {
+      engine.feed = this.deps.openEmbedded(this.sourceIndex, {
         add: (cues, from, to) => {
           if (!mine()) return;
           this.sourceWorks();
@@ -345,14 +412,11 @@ export class ArabicSession {
 
   private publish(cues: ArabicCue[]): void {
     this.deps.setCues(cues);
-    if (!this.shownAny) {
-      this.shownAny = true;
-      this.gaveUp = false;
-      this.adding = true;
-      void this.addFile(cues);
-      return;
-    }
-    if (this.view.native) this.nativeFile.call(cues);
+    const first = !this.shown;
+    this.shown = cues;
+    if (first) this.gaveUp = false;
+    if (first && !this.listed) this.addTrack();
+    else if (this.view.native) this.nativeFile.call(cues);
     else this.file.call(cues);
   }
 
@@ -360,21 +424,37 @@ export class ArabicSession {
     return `العربية (${this.deps.gemini ? "Gemini" : "Google"})`;
   }
 
-  private async addFile(cues: ArabicCue[]): Promise<void> {
-    const path = await this.deps.writeFile(cues, this.variant);
-    if (this.closed) return;
-    const ok = path != null && (await this.deps.addTrack(path, this.trackTitle()));
-    if (!ok) this.adding = false;
+  /** Changes to the subtitle file, one after the other. */
+  private inTurn(change: () => Promise<unknown>): void {
+    this.writing = this.writing.then(change);
+  }
+
+  private addTrack(): void {
+    this.adding = true;
+    this.addedAt = this.deps.now();
+    this.inTurn(() => this.addFile());
+  }
+
+  /** False when our track was not loaded. */
+  private async addFile(): Promise<boolean> {
+    const cues = this.shown;
+    // The viewer may choose something else while the file is being written.
+    const stop = () => this.closed || this.choice !== null;
+    const path = cues && !stop() ? await this.deps.writeFile(cues, this.variant) : null;
+    const ok = path != null && !stop() && (await this.deps.addTrack(path, this.trackTitle()));
+    if (ok) this.path = path;
+    else this.adding = false;
+    return ok;
   }
 
   /** Players that draw the file themselves only see new lines in a new file. */
-  private async replaceTrack(cues: ArabicCue[]): Promise<void> {
+  private async replaceTrack(): Promise<void> {
     if (this.closed || this.choice !== null) return;
     const old = this.view.tracks.filter(isOurTrack);
     this.variant = 1 - this.variant;
     this.adding = true;
-    await this.addFile(cues);
-    if (!this.closed) for (const t of old) this.deps.removeTrack(t.id);
+    if (!(await this.addFile())) this.variant = 1 - this.variant;
+    else if (!this.closed) for (const t of old) this.deps.removeTrack(t.id);
   }
 
   /** The whole file in Arabic, when ours is the one on screen. */
@@ -382,7 +462,15 @@ export class ArabicSession {
     if (this.closed || !this.ownSelected || !this.engine) return;
     await this.engine.finishAll(limitMs);
     this.file.flush();
-    await new Promise((r) => setTimeout(r, 200));
+    this.nativeFile.flush();
+    let written = false;
+    void this.writing.then(() => (written = true));
+    // Whoever asked reads the name of the file from the player's list.
+    const until = this.deps.now() + LISTED_MS;
+    const onScreen = () => this.view.tracks.some((t) => t.selected && (t.url ?? t.externalFilename) === this.path);
+    while (!this.closed && this.deps.now() < until && !(written && (onScreen() || this.choice !== null))) {
+      await new Promise((r) => setTimeout(r, 50));
+    }
   }
 
   close(): void {

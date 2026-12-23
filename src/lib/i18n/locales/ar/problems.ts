@@ -163,8 +163,6 @@ const problems: Record<string, string> = {
   "This Xtream account is disabled by the provider.": "المزوّد موقف حساب Xtream هذا.",
 
   // playing
-  "Casting requires the desktop build.": "العرض على التلفزيون يحتاج برنامج سطح المكتب.",
-  "Casting didn't work. Try again.": "ما نجح العرض على التلفزيون. جرّب مرة ثانية.",
   "The bundled streaming engine is not running. Direct torrent play needs the desktop app.":
     "محرك التشغيل متوقف. تشغيل التورنت مباشرة يحتاج برنامج سطح المكتب.",
   "Could not start the local stream proxy. Pick another stream.": "ما قدرنا نجهّز هذا المصدر. اختر مصدر ثاني.",

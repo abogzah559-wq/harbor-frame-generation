@@ -126,7 +126,7 @@ export function AnimeView({ active = true }: { active?: boolean }) {
               ...cur,
               metas: [...cur.metas, ...fresh],
               page: next,
-              hasMore: more.length >= ROW_MIN_VISIBLE && cur.metas.length + fresh.length < 80,
+              hasMore: fresh.length > 0 && more.length >= ROW_MIN_VISIBLE && cur.metas.length + fresh.length < 80,
             },
           };
         });

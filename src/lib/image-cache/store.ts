@@ -31,7 +31,11 @@ function openDb(): Promise<IDBDatabase | null> {
       };
       req.onsuccess = () => {
         const d = req.result;
-        d.onversionchange = () => d.close();
+        // Closed by another window or by the webview: opened again when needed.
+        d.onversionchange = () => {
+          d.close();
+          db = null;
+        };
         d.onclose = () => {
           db = null;
         };
@@ -72,7 +76,7 @@ function result<T>(req: IDBRequest<T>): Promise<T> {
 function done(tx: IDBTransaction): Promise<void> {
   return new Promise((ok, no) => {
     tx.oncomplete = () => ok();
-    tx.onerror = () => no(tx.error);
+    // A failed request aborts its transaction; the reason is only known then.
     tx.onabort = () => no(tx.error);
   });
 }
@@ -121,8 +125,9 @@ export async function writePicture(url: string, blob: Blob): Promise<void> {
   };
   try {
     await put();
-  } catch {
-    // Most likely the disk is full: make room once, then do without.
+  } catch (e) {
+    if ((e as DOMException | null)?.name !== "QuotaExceededError") return;
+    // The disk is full: make room once, then do without.
     let bytes = 0;
     for (const e of index.values()) bytes += e.size;
     await dropPictures(pickEvictions(index, bytes / 2, MAX_ENTRIES));

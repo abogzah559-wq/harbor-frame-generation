@@ -2,11 +2,11 @@ import type { SimklCache } from "../activities";
 import type { SimklItem, SimklIds } from "../types";
 import { fetchCdnCalendarCombined } from "./cdn";
 
-export async function computeUpNextShows(cache: SimklCache): Promise<SimklItem[]> {
+export async function computeUpNextShows(cache: SimklCache, onError?: () => void): Promise<SimklItem[]> {
   const upcomingShows: SimklItem[] = [];
 
   try {
-    const calendarItems = await fetchCdnCalendarCombined();
+    const calendarItems = await fetchCdnCalendarCombined(onError);
     calendarItems.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
     const today = new Date();
@@ -93,6 +93,7 @@ export async function computeUpNextShows(cache: SimklCache): Promise<SimklItem[]
     }
   } catch (e) {
     console.error("Failed to compute Up Next shows on SIMKL", e);
+    onError?.();
   }
 
   return upcomingShows;

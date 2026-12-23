@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import {
   guessContentType,
   type CastDeviceInfo,
@@ -76,6 +76,15 @@ export function useCastPick(params: {
     params;
   const [castIncompatError, setCastIncompatError] = useState<string | null>(null);
   const [castTranscoding, setCastTranscoding] = useState(false);
+  /** Finding a stream it can play and finishing the subtitle can take a while. */
+  const [castPreparing, setCastPreparing] = useState<CastDeviceInfo | null>(null);
+  const runRef = useRef(0);
+  const cancelCastPreparing = useCallback(() => {
+    runRef.current++;
+    setCastPreparing(null);
+  }, []);
+  // Also when the player is closed or goes on to something else.
+  useEffect(() => cancelCastPreparing, [src.url, src.episode?.season, src.episode?.episode, cancelCastPreparing]);
 
   useEffect(() => {
     if (!castIncompatError) return;
@@ -85,6 +94,9 @@ export function useCastPick(params: {
 
   const onPickDevice = useCallback(
     async (device: CastDeviceInfo) => {
+      cancelCastPreparing();
+      const run = runRef.current;
+      const cancelled = () => runRef.current !== run;
       if (device.audio_only) {
         setCastIncompatError(
           tr("{device} only plays audio. Pick a TV, a Chromecast or another device with a screen to play video.", { device: device.name }),
@@ -92,18 +104,26 @@ export function useCastPick(params: {
         closeCastMenu();
         return;
       }
-      const snap = snapRef.current;
-      const resolved = await resolveCompatibleCastUrl(src, device, debrids, {
-        width: snap.videoWidth,
-        height: snap.videoHeight,
+      closeCastMenu();
+      setCastPreparing(device);
+      const { videoWidth: width, videoHeight: height } = snapRef.current;
+      const resolved = await resolveCompatibleCastUrl(src, device, debrids, { width, height }).catch((e) => {
+        console.warn("[cast] preparing failed", e);
+        return null;
       });
+      if (cancelled()) return;
+      if (!resolved) {
+        setCastPreparing(null);
+        setCastIncompatError(tr("Casting didn't work. Try again."));
+        return;
+      }
       if (resolved.kind === "incompatible") {
         const hint =
           resolved.candidatesChecked === 0
             ? tr("{device} can't play this stream ({reasons}). Click “Pick another” first to load alternatives, then try casting again.", { device: tr(resolved.caps.label), reasons: resolved.reasons.join("، ") })
             : tr("{device} can't play this stream ({reasons}), and none of the other {n} sources suit it.", { device: tr(resolved.caps.label), reasons: resolved.reasons.join("، "), n: resolved.candidatesChecked });
+        setCastPreparing(null);
         setCastIncompatError(hint);
-        closeCastMenu();
         return;
       }
       if (resolved.kind === "needs-ffmpeg") {
@@ -122,7 +142,7 @@ export function useCastPick(params: {
           ],
           deviceName: device.name,
         });
-        closeCastMenu();
+        setCastPreparing(null);
         return;
       }
       if (resolved.kind === "swapped") {
@@ -137,7 +157,9 @@ export function useCastPick(params: {
       }
       const isLiveIptv = src.meta.id?.startsWith("iptv:") ?? false;
       if (burnSubsOnTv) await finishArabicFile(20_000);
-      const burnSub = burnSubsOnTv ? buildCastSub(snap.subtitleTracks) : null;
+      if (cancelled()) return;
+      setCastPreparing(null);
+      const burnSub = burnSubsOnTv ? buildCastSub(snapRef.current.subtitleTracks) : null;
       const forceTranscode = resolved.kind === "transcode" || isLiveIptv || burnSub != null;
       const profile = forceTranscode ? UNIVERSAL_SAFE_PROFILE : undefined;
       setCastTranscoding(forceTranscode);
@@ -162,8 +184,8 @@ export function useCastPick(params: {
         () => bridgeRef.current?.pause(),
       );
     },
-    [src, debrids, snapRef, bridgeRef, settings, burnSubsOnTv, closeCastMenu, pickCastDevice, setCastErrorInfo],
+    [src, debrids, snapRef, bridgeRef, settings, burnSubsOnTv, closeCastMenu, pickCastDevice, setCastErrorInfo, cancelCastPreparing],
   );
 
-  return { castIncompatError, setCastIncompatError, castTranscoding, setCastTranscoding, onPickDevice };
+  return { castIncompatError, setCastIncompatError, castTranscoding, setCastTranscoding, castPreparing, cancelCastPreparing, onPickDevice };
 }

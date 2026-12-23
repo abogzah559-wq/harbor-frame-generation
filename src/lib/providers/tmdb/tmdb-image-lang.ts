@@ -1,8 +1,8 @@
-import { loadStoredSettings } from "@/lib/settings/load";
+import { storedSettings } from "@/lib/settings/load";
 import { normalizeLang } from "@/lib/subtitles/language";
 
 export function imageLangPriority(): (string | null)[] {
-  const names = loadStoredSettings().tmdbImageLangs ?? [];
+  const names = storedSettings().tmdbImageLangs ?? [];
   const out: (string | null)[] = [];
   for (const name of names) {
     if (/^original$/i.test(name.trim())) {

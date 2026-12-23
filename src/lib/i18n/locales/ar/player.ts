@@ -384,6 +384,47 @@ const player: Record<string, string> = {
   "{start} to {end} · {dur}": "{start} إلى {end} · {dur}",
   "{s}s ago": "قبل {s}ث",
   "{watched} of {total} watched ({pct}%).": "تمت مشاهدة {watched} من {total} ({pct}%).",
+  // casting
+  "{device} only plays audio. Pick a TV, a Chromecast or another device with a screen to play video.":
+    "\u2068{device}\u2069 يشغّل الصوت بس. اختر تلفزيون أو Chromecast أو أي جهاز له شاشة.",
+  "{device} can't play this stream ({reasons}). Click “Pick another” first to load alternatives, then try casting again.":
+    "\u2068{device}\u2069 ما يشغّل هذا المصدر ({reasons}). اضغط «اختر غيره» أول عشان تتحمل البدائل، بعدها جرّب العرض.",
+  "{device} can't play this stream ({reasons}), and none of the other {n} sources suit it.":
+    "\u2068{device}\u2069 ما يشغّل هذا المصدر ({reasons})، ولا واحد من المصادر الثانية ({n}) يناسبه.",
+  "{device} can't play this stream as it is ({reasons}). Harbor uses ffmpeg to convert it into a format your TV understands.":
+    "\u2068{device}\u2069 ما يشغّل هذا المصدر مثل ما هو ({reasons}). Harbor يستخدم ffmpeg عشان يحوّله لصيغة يفهمها تلفزيونك.",
+  "Install ffmpeg": "ركّب ffmpeg",
+  "Harbor uses ffmpeg to convert streams into formats TVs can play. It's a one-time install and Harbor will pick it up automatically.":
+    "Harbor يستخدم ffmpeg عشان يحوّل الفيديو لصيغ يشغّلها التلفزيون. تركّبه مرة وحدة وHarbor يلقاه لحاله.",
+  "Open a terminal and run: {command}": "افتح موجّه الأوامر واكتب: {command}",
+  "Restart Harbor after the install completes.": "أعد تشغيل Harbor بعد ما يخلص التركيب.",
+  "Open the cast menu and try this device again.": "افتح قائمة العرض وجرّب الجهاز مرة ثانية.",
+  "Enable Roku Network Access": "اسمح لـ Roku بالتحكم من الشبكة",
+  "Your Roku is set to block control requests from apps on your network, so Harbor can't reach it. This is a one-time setting on the Roku.":
+    "جهاز Roku مضبوط إنه يرفض التحكم من برامج الشبكة، فما يوصل له Harbor. تغيّره مرة وحدة من الجهاز نفسه.",
+  "On your Roku remote, press Home.": "اضغط زر البيت (Home) في ريموت Roku.",
+  "Open Settings, then System, then Advanced system settings.": "افتح Settings، ثم System، ثم Advanced system settings.",
+  "Select \"Control by mobile apps\" and set Network access to \"Default\".":
+    "اختر Control by mobile apps، وخلّ Network access على Default.",
+  "Come back to Harbor and try casting again.": "ارجع لـ Harbor وجرّب العرض مرة ثانية.",
+  "Couldn't reach this Roku": "ما قدرنا نوصل لجهاز Roku هذا",
+  "Harbor found something at this address that looked like a Roku, but it didn't respond like one. The device may be offline or another product picked up the same broadcast.":
+    "لقينا شي يشبه Roku على هذا العنوان بس ما رد مثله. يمكن الجهاز مطفي، أو جهاز ثاني هو اللي رد.",
+  "Make sure the Roku is powered on and on the same Wi-Fi as your computer.": "تأكد إن Roku شغّال وعلى نفس شبكة الواي فاي.",
+  "Close the cast menu and reopen it to rescan the network.": "سكّر قائمة العرض وافتحها عشان نبحث من جديد.",
+  "If multiple Rokus appear, pick the one matching your TV's name.": "إذا طلع أكثر من Roku، اختر اللي باسم تلفزيونك.",
+  "Install Media Assistant": "ركّب Media Assistant",
+  "Roku changed its OS to block the built-in Media Player from accepting video from other apps. Media Assistant is a free channel built to take over that job. One-time install on your Roku and casting works.":
+    "تحديث Roku منع مشغّله من استقبال الفيديو من البرامج الثانية. قناة Media Assistant المجانية تسوي هذا الشغل. ركّبها مرة وحدة ويشتغل العرض.",
+  "On your Roku, open Streaming Channels from the home screen.": "في Roku، افتح Streaming Channels من الشاشة الرئيسية.",
+  "Search for \"Media Assistant\" (channel ID 782875, free).": "ابحث عن Media Assistant (قناة مجانية رقمها 782875).",
+  "Install it.": "ركّبها.",
+  "Casting requires the desktop build.": "العرض على التلفزيون يحتاج برنامج سطح المكتب.",
+  "Casting didn't work. Try again.": "ما نجح العرض على التلفزيون. جرّب مرة ثانية.",
+  "Getting ready to cast to {device}…": "نجهّز العرض على \u2068{device}\u2069…",
+  "{res}p is above the {max}p this device can show": "دقته {res}p وهذا الجهاز يعرض لحد {max}p",
+  "no {format} support": "ما يدعم {format}",
+  "the audio has to be converted": "الصوت يحتاج تحويل",
 };
 
 export default player;

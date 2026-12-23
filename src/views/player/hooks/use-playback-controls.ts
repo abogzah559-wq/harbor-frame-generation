@@ -38,12 +38,12 @@ export function usePlaybackControls(params: {
   } = params;
 
   const rememberSubChoice = useCallback(
-    (t: { lang?: string } | TrackInfo | null | undefined) => {
-      const ours = !!t && "id" in t && isOurTrack(t);
+    (t: Partial<TrackInfo> | null | undefined) => {
+      const ours = isOurTrack(t);
       const ownSubLang = !!t && !ours && normalizeLang(t.lang) !== "ar";
       if (t) writePlayerPrefs(metaId, t.lang ? { subLang: t.lang, subsOff: false, ownSubLang } : { subsOff: false, ownSubLang });
       else writePlayerPrefs(metaId, { subsOff: true });
-      sendSubsSignal({ type: "picked", off: !t, ours });
+      sendSubsSignal({ type: "picked", off: !t, ours, id: t?.id });
     },
     [metaId],
   );

@@ -5,9 +5,9 @@ import type { ArabicCue } from "./engine";
 import { createGoogle } from "./google";
 import type { RawCue } from "./lines";
 import type { LiveMode } from "./live";
-import { ArabicSession, type SessionStart } from "./session";
+import { ArabicSession, type SessionDeps, type SessionStart } from "./session";
 import type { SubsState } from "./state";
-import { isOurTrack, pickSource } from "./tracks";
+import { isOurTrack, pickedTrack, pickSource } from "./tracks";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -22,7 +22,7 @@ const track = (id: string, lang: string, more: Partial<TrackInfo> = {}): TrackIn
 const lines: RawCue[] = [{ start: 1, end: 3, text: "Hello." }, { start: 5, end: 6, text: "Go." }];
 
 /** A player with tracks, and everything the session is given. */
-function setup(tracks: TrackInfo[], start: Partial<SessionStart> = {}, opts: { googleDown?: boolean; native?: boolean } = {}) {
+function setup(tracks: TrackInfo[], start: Partial<SessionStart> = {}, opts: { googleDown?: boolean; native?: boolean; gemini?: SessionDeps["gemini"] } = {}) {
   const w = {
     tracks,
     mode: "off" as LiveMode,
@@ -35,18 +35,28 @@ function setup(tracks: TrackInfo[], start: Partial<SessionStart> = {}, opts: { g
     googleDown: opts.googleDown ?? false,
     audioLang: "en" as string | undefined,
     open: true,
+    /** What each written file holds. */
+    written: new Map<string, string[]>(),
+    /** How long writing a file takes. */
+    writeMs: 0,
+    translated: 0,
+    closedFeeds: 0,
+    addFails: false,
   };
   const session = new ArabicSession(
     {
       now: Date.now,
       position: () => 0,
-      gemini: null,
-      google: createGoogle(async (_u, form) =>
-        w.googleDown ? { status: 429, body: "" } : { status: 200, body: JSON.stringify(new URLSearchParams(form).getAll("q").map((q) => [`ع ${q}`, "en"])) },
-      ),
+      gemini: opts.gemini ?? null,
+      google: createGoogle(async (_u, form) => {
+        const texts = new URLSearchParams(form).getAll("q");
+        if (!w.googleDown) w.translated += texts.length;
+        return w.googleDown ? { status: 429, body: "" } : { status: 200, body: JSON.stringify(texts.map((q) => [`ع ${q}`, "en"])) };
+      }),
       log: () => {},
       select: (id) => (w.tracks = w.tracks.map((t) => ({ ...t, selected: t.id === id }))),
       addTrack: async (path) => {
+        if (w.addFails) return false;
         w.tracks = [...w.tracks.map((t) => ({ ...t, selected: false })), track(`n${w.files.length}`, "ar", { external: true, externalFilename: path, selected: true })];
         return true;
       },
@@ -55,9 +65,15 @@ function setup(tracks: TrackInfo[], start: Partial<SessionStart> = {}, opts: { g
       original: (t) => t[0]?.id ?? null,
       load: async () => null,
       save: () => {},
-      writeFile: async (_c, variant) => (w.files.push(`v${variant}`), `/cache/ai-subs/x${variant}.srt`),
+      writeFile: async (cues, variant) => {
+        if (w.writeMs) await new Promise((r) => setTimeout(r, w.writeMs));
+        const path = `/cache/ai-subs/x${variant}.srt`;
+        w.files.push(`v${variant}`);
+        w.written.set(path, cues.map((c) => c.text));
+        return path;
+      },
       readExternal: async (url) => (w.external.push(url), url === "bad" ? [] : lines),
-      openEmbedded: (index, events) => ((w.embedded = { index, events }), { follow() {}, pause() {}, stop() {} }),
+      openEmbedded: (index, events) => ((w.embedded = { index, events }), { follow() {}, pause() {}, stop: () => void w.closedFeeds++ }),
       setMode: (m) => (m !== w.mode && w.modes.push(m), (w.mode = m)),
       setCues: (c) => (w.cues = c),
       setState: (s) => (w.state = s ? { ...w.state, ...s } : {}),
@@ -92,6 +108,13 @@ describe("which subtitle is translated", () => {
     expect(id(pickSource(without("en", "sdh", "ja", "ext", "fr"), "ja", false, none))).toBe("images");
     expect(id(pickSource([], "ja", false, none))).toBe("nothing");
   });
+});
+
+it("takes only the entry for none as turning subtitles off", () => {
+  const tracks = [track("1", "eng")];
+  expect(pickedTrack(tracks, "1")).toBe(tracks[0]);
+  expect(pickedTrack([], "1")).toEqual({ id: "1" });
+  expect(pickedTrack(tracks, null)).toBeNull();
 });
 
 describe("session", () => {
@@ -246,5 +269,152 @@ describe("session", () => {
     expect(ours).toHaveLength(1);
     expect(ours[0]).toMatchObject({ selected: true, externalFilename: "/cache/ai-subs/x1.srt" });
     expect(w.mode).toBe("on");
+  });
+
+  /** The player opens a file: its list is empty for a moment. */
+  const reopen = async ({ w, run }: ReturnType<typeof setup>, tracks: TrackInfo[]) => {
+    w.tracks = [];
+    w.open = false;
+    await run(1);
+    w.tracks = tracks;
+    w.open = true;
+  };
+
+  it("brings Arabic back when the player opens the file again", async () => {
+    const world = setup([track("1", "jpn"), track("2", "eng", { selected: true })], { searched: true });
+    const { w, run, selected } = world;
+    await run(1);
+    const feed = w.embedded;
+    w.embedded!.events.add(lines, 0, Infinity);
+    await run(4);
+    expect(w.mode).toBe("on");
+    await reopen(world, [track("1", "jpn"), track("2", "eng", { selected: true })]);
+    await run(2);
+    expect(w.mode).toBe("on");
+    expect(w.tracks.filter(isOurTrack)).toHaveLength(1);
+    expect(isOurTrack(w.tracks.find((t) => t.id === selected()))).toBe(true);
+    expect([w.embedded, w.translated]).toEqual([feed, 2]); // nothing is read or sent twice
+
+    // The two lists can also come as one change.
+    w.tracks = [track("1", "jpn"), track("2", "eng", { selected: true })];
+    await run(2);
+    expect([w.mode, w.tracks.filter(isOurTrack).length]).toEqual(["on", 1]);
+  });
+
+  it("keeps the viewer's choice when the player opens the file again", async () => {
+    for (const off of [true, false]) {
+      const world = setup([track("1", "eng"), track("2", "fre")]);
+      const { w, session, run, selected } = world;
+      await run(1);
+      w.embedded!.events.add(lines, 0, 60);
+      await run(2);
+      w.tracks = w.tracks.map((t) => ({ ...t, selected: !off && t.id === "2" }));
+      session.signal({ type: "picked", off, ours: false });
+      await run(1);
+      await reopen(world, [track("1", "eng"), track("2", "fre", { selected: !off })]);
+      await run(8);
+      expect([w.mode, selected(), w.tracks.length]).toEqual(["off", off ? null : "2", 2]);
+    }
+  });
+
+  it("does not take the subtitles of the film before for its own", async () => {
+    const before = [track("1", "eng"), track("2", "ar", { external: true, externalFilename: "C:\\x\\ai-subs\\ep1.srt", selected: true })];
+    const world = setup(before);
+    const { w, run } = world;
+    await run(1);
+    await reopen(world, [track("1", "ita", { selected: true }), track("2", "eng")]);
+    await run(1);
+    expect([w.mode, w.embedded!.index, w.closedFeeds]).toEqual(["pending", 1, 1]);
+    w.embedded!.events.add(lines, 0, 60);
+    await run(2);
+    expect(w.mode).toBe("on");
+  });
+
+  it("tries again when the player did not take the subtitle", async () => {
+    const { w, run } = setup([track("1", "eng")]);
+    w.addFails = true;
+    await run(1);
+    w.embedded!.events.add(lines, 0, Infinity);
+    await run(4);
+    expect([w.mode, w.files.length]).toEqual(["pending", 1]);
+    w.addFails = false;
+    await run(4);
+    expect([w.mode, w.tracks.filter(isOurTrack).length]).toEqual(["on", 1]);
+  });
+
+  it("leaves a choice alone that is made while the file is written", async () => {
+    for (const off of [true, false]) {
+      const { w, session, run, selected } = setup([track("1", "eng"), track("2", "fre")]);
+      w.writeMs = 700;
+      await run(1);
+      w.embedded!.events.add(lines, 0, 60);
+      await run(0.5);
+      expect(w.files).toEqual([]);
+      w.tracks = w.tracks.map((t) => ({ ...t, selected: !off && t.id === "2" }));
+      session.signal({ type: "picked", off, ours: false });
+      await run(3);
+      expect([w.mode, selected(), w.tracks.length]).toEqual(["off", off ? null : "2", 2]);
+      session.signal({ type: "translate" });
+      await run(3);
+      expect([w.mode, w.tracks.filter(isOurTrack).length]).toEqual(["on", 1]);
+    }
+  });
+
+  it("leaves a file alone that is added to a film without subtitles", async () => {
+    const { w, run, selected } = setup([], { searched: true });
+    await run(4);
+    w.tracks = [track("5", "en", { external: true, externalFilename: "/films/mine.srt", selected: true })];
+    await run(3);
+    expect([w.mode, selected()]).toEqual(["off", "5"]);
+  });
+
+  it("shows our translation next to a ready one when the viewer asks for it", async () => {
+    const { w, session, run, selected } = setup([track("1", "eng")]);
+    await run(1);
+    w.embedded!.events.add(lines, 0, 60);
+    await run(2);
+    const ours = selected()!;
+    w.tracks = [...w.tracks, track("9", "ar", { external: true, url: "https://x/ar.srt" })];
+    await run(1);
+    expect(selected()).toBe("9");
+    w.tracks = w.tracks.map((t) => ({ ...t, selected: t.id === ours }));
+    session.signal({ type: "picked", off: false, ours: true });
+    await run(3);
+    expect([w.mode, selected()]).toEqual(["on", ours]);
+  });
+
+  it("goes on from what is translated when another subtitle is translated", async () => {
+    const { w, session, run } = setup([track("1", "eng"), track("2", "fre")]);
+    await run(1);
+    w.embedded!.events.add(lines, 0, Infinity);
+    await run(3);
+    expect(w.translated).toBe(2);
+    w.tracks = w.tracks.map((t) => ({ ...t, selected: t.id === "2" }));
+    session.signal({ type: "picked", off: false, ours: false });
+    await run(1);
+    session.signal({ type: "translate" });
+    await run(1);
+    expect(w.embedded!.index).toBe(1);
+    w.embedded!.events.add([...lines, { start: 8, end: 9, text: "Allez." }], 0, Infinity);
+    await run(4);
+    expect(w.translated).toBe(3);
+    expect(w.cues.map((c) => c.text)).toEqual(["ع Hello.", "ع Go.", "ع Allez."]);
+  });
+
+  it("has the whole file on screen before it is used elsewhere", async () => {
+    for (const native of [false, true]) {
+      const { w, session, run, selected } = setup([track("1", "eng")], {}, { native });
+      w.writeMs = 100;
+      await run(1);
+      const many = Array.from({ length: 900 }, (_, i) => ({ start: i * 4, end: i * 4 + 2, text: `Line ${i}.` }));
+      w.embedded!.events.add(many, 0, Infinity);
+      await run(1);
+      let done = false;
+      void session.finish(20_000).then(() => (done = true));
+      for (let i = 0; i < 60 && !done; i++) await run(0.5);
+      expect(done).toBe(true);
+      const onScreen = w.tracks.find((t) => t.id === selected())!;
+      expect(w.written.get(onScreen.externalFilename!)).toHaveLength(900);
+    }
   });
 });

@@ -665,6 +665,10 @@ function Shell() {
   const playerActive = !!player;
   useEffect(() => setNativeMemoryActive(playerActive), [playerActive]);
   useEffect(() => picturesWhilePlaying(playerActive), [playerActive]);
+  // A file opened from Windows while the search is open would play behind it.
+  useEffect(() => {
+    if (playerActive) setSearchOpen(false);
+  }, [playerActive, setSearchOpen]);
   useEffect(() => {
     if (!playerActive) void exitWindowFullscreenOnPlayerClose();
   }, [playerActive]);

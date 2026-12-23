@@ -411,6 +411,7 @@ export function createHtml5Bridge(): PlayerBridge {
           });
         }
       }
+      snap.source = { ...src };
       snap.subtitleTracks = readCustomSubtitleTracks();
       snap.status = "loading";
       snap.errorCode = null;

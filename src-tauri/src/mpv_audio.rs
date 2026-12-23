@@ -7,7 +7,7 @@
 //! loop, notices the silence, removes one possible cause at a time and brings
 //! the track back.
 
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -158,9 +158,16 @@ fn track_to_restore(tracks: &[Track], wanted: Option<&str>, last: Option<&str>) 
 pub struct AudioRequests {
     track: Mutex<Option<String>>,
     device_changes: AtomicU64,
+    watch_devices: AtomicBool,
 }
 
 impl AudioRequests {
+    /// The interface waits for its device to come back: from now on it is told
+    /// when devices come or go.
+    pub fn watch_devices(&self) {
+        self.watch_devices.store(true, Ordering::Relaxed);
+    }
+
     /// Call before a property set by the interface reaches mpv.
     pub fn note(&self, mpv: &Mpv, name: &str, value: &str) {
         match name {
@@ -246,7 +253,7 @@ fn mixer_silent(mpv: &Mpv) -> bool {
 }
 
 /// Whether mpv reports devices that come and go. It is only asked to once the
-/// sound is gone, as it has to list all devices for it.
+/// sound is gone or the chosen device is, as it has to list all devices for it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum DeviceListWatch {
     #[default]
@@ -274,6 +281,8 @@ pub struct AudioWatch {
     /// Where a file that is started again has to go on.
     resume_at: Option<f64>,
     device_list: DeviceListWatch,
+    /// When to tell the interface that the devices changed.
+    tell_devices: Option<Instant>,
     seen_changes: u64,
 }
 
@@ -296,6 +305,7 @@ impl AudioWatch {
                 *self = Self {
                     seen_changes: self.seen_changes,
                     device_list: self.device_list,
+                    tell_devices: self.tell_devices,
                     ..Self::default()
                 };
             }
@@ -310,7 +320,7 @@ impl AudioWatch {
                 self.position = Some(*at);
             }
             Event::PropertyChange { name, .. } if *name == DEVICE_LIST => {
-                self.device_list_reported();
+                self.device_list_reported(requests.watch_devices.load(Ordering::Relaxed));
             }
             Event::PlaybackRestart => {
                 self.due.get_or_insert_with(|| Instant::now() + START_GRACE);
@@ -335,13 +345,29 @@ impl AudioWatch {
 
     /// A device that comes back is tried at once, and then more often again: it
     /// can be listed a while before it opens.
-    fn device_list_reported(&mut self) {
+    fn device_list_reported(&mut self, wanted: bool) {
+        if wanted {
+            self.tell_devices = Some(Instant::now() + AFTER_DEVICE_CHANGE);
+        }
         if self.device_list == DeviceListWatch::Starting {
             self.device_list = DeviceListWatch::On;
         } else if self.retries > 0 {
             self.retries = 1;
             self.due = Some(Instant::now() + AFTER_DEVICE_CHANGE);
         }
+    }
+
+    fn observe_devices(&mut self, events: &EventContext) {
+        if self.device_list == DeviceListWatch::Off
+            && events.observe_property(DEVICE_LIST, Format::Node, 0).is_ok()
+        {
+            self.device_list = DeviceListWatch::Starting;
+        }
+    }
+
+    fn devices_changed(&mut self, now: Instant) -> Option<Value> {
+        self.tell_devices.take_if(|at| *at <= now)?;
+        Some(json!({ "event": "audio", "state": "devices-changed" }))
     }
 
     /// Does the pending check, if its time has come. Returns an event for the
@@ -360,10 +386,17 @@ impl AudioWatch {
                 position: self.position,
                 resume_at: self.resume_at,
                 device_list: self.device_list,
+                tell_devices: self.tell_devices,
                 fresh_device: true,
                 due: Some(Instant::now() + AFTER_ERROR),
                 ..Self::default()
             };
+        }
+        if requests.watch_devices.load(Ordering::Relaxed) {
+            self.observe_devices(events);
+        }
+        if let Some(report) = self.devices_changed(Instant::now()) {
+            return Some(report);
         }
         if self.due.is_none_or(|due| Instant::now() < due) {
             return None;
@@ -437,11 +470,7 @@ impl AudioWatch {
         self.due = Some(Instant::now() + retry_delay(self.retries));
         self.retries += 1;
         self.reselect(mpv, requests, tracks);
-        if self.device_list == DeviceListWatch::Off
-            && events.observe_property(DEVICE_LIST, Format::Node, 0).is_ok()
-        {
-            self.device_list = DeviceListWatch::Starting;
-        }
+        self.observe_devices(events);
         if self.retries > 1 && !self.lost_reported {
             self.lost_reported = true;
             return Some(json!({ "event": "audio", "state": "lost" }));
@@ -675,15 +704,32 @@ mod tests {
             device_list: DeviceListWatch::Starting,
             ..AudioWatch::default()
         };
-        watch.device_list_reported();
+        watch.device_list_reported(false);
         assert_eq!(watch.retries, 9, "the first report is no change");
-        watch.device_list_reported();
+        watch.device_list_reported(false);
         assert!(watch.due.unwrap() <= Instant::now() + AFTER_DEVICE_CHANGE);
         assert_eq!(watch.retries, 1);
 
         let mut heard = AudioWatch { device_list: DeviceListWatch::On, ..AudioWatch::default() };
-        heard.device_list_reported();
+        heard.device_list_reported(false);
         assert!(heard.due.is_none(), "sound that plays is left alone");
+        assert!(heard.tell_devices.is_none(), "nobody asked");
+    }
+
+    #[test]
+    fn the_interface_hears_of_devices_while_it_waits_for_one() {
+        // The sound plays through the default device. The list as it stands
+        // counts too: the device can be back before the watch began.
+        for device_list in [DeviceListWatch::Starting, DeviceListWatch::On] {
+            let mut watch = AudioWatch { device_list, ..AudioWatch::default() };
+            watch.device_list_reported(true);
+            watch.device_list_reported(true);
+            assert!(watch.due.is_none(), "sound that plays is left alone");
+            assert_eq!(watch.devices_changed(Instant::now()), None, "the list is still changing");
+            let later = Instant::now() + AFTER_DEVICE_CHANGE;
+            assert_eq!(watch.devices_changed(later).unwrap()["state"], "devices-changed");
+            assert_eq!(watch.devices_changed(later), None, "said once");
+        }
     }
 
     #[test]

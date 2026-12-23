@@ -352,6 +352,49 @@ describe("Boost on a simulated PC", () => {
     expect(plan()).toBe("2of1at0");
   });
 
+  it("takes the evening's game for what it is: free again the next day", async () => {
+    await start();
+    await minutes(4);
+    const before = plan();
+    // a game fills the card, but the frames still arrive in time
+    pc.gpu = () => 99;
+    pc.real = 400;
+    await minutes(30);
+    expect(plan()).not.toBe(before);
+    // nothing lighter left: no more verdicts are stored
+    let stored = 0;
+    const set = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = (k: string, v: string) => (k.includes("learned") && stored++, set(k, v));
+    await minutes(5);
+    expect(stored).toBe(0);
+
+    vi.setSystemTime(new Date("2026-12-24T20:00:00"));
+    pc.gpu = () => 45;
+    for (const e of [2, 3]) {
+      pc.path = `https://srv.example.com/e${e}.mkv`;
+      await minutes(24);
+    }
+    expect(plan()).toBe(before);
+  });
+
+  it("shows nothing old once it is off, and explains a failed download", async () => {
+    await start();
+    window.dispatchEvent(new CustomEvent("harbor:vapoursynth-error", { detail: "vkAllocateMemory failed -2" }));
+    await minutes(0.2);
+    expect(boost.useBoost().fallback).toBe(true);
+    await boost.boostSetOn(false);
+    expect(boost.useBoost()).toMatchObject({ on: false, fallback: false, gpuNow: null, plan: null, error: null });
+
+    const real = pc.invoke;
+    pc.invoke = async (cmd, a) => {
+      if (cmd === "boost_status") return { supported: true, runtime: false, rife: false, models: [], shaders: false, primed: false, primeError: null };
+      if (cmd === "boost_install") throw "Python: error sending request for url (https://example.com/x.zip)";
+      return real(cmd, a);
+    };
+    await boost.boostSetOn(true);
+    expect(boost.useBoost()).toMatchObject({ on: false, error: expect.stringContaining("could not be downloaded") });
+  });
+
   it("puts the viewer back when mpv restarts from the top, but leaves their own seeks alone", async () => {
     await start();
     const reload = async (then: number) => {

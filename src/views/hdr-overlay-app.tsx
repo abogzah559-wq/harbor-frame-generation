@@ -149,7 +149,7 @@ function HdrOverlayChrome() {
         onPlayPause={() => act("hdr-stage://play-pause")}
         onSeek={(sec) => act("hdr-stage://seek", { sec })}
         onSeekStep={(delta) => act("hdr-stage://seek-step", { delta })}
-        rememberSubChoice={(t) => act("hdr-stage://remember-sub", { lang: t?.lang ?? null })}
+        rememberSubChoice={(t) => act("hdr-stage://remember-sub", { track: t ?? null })}
         onPiP={() => act("hdr-stage://pip")}
         onFullscreen={() => act("hdr-stage://fullscreen")}
         openCastMenu={() => act("hdr-stage://cast")}

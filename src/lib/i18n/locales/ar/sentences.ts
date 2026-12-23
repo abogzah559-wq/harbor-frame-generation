@@ -224,9 +224,6 @@ const sentences: Record<string, string> = {
   "size unknown": "الحجم غير معروف",
   "Each row's resolution badge is whatever the addon claimed. Some addons mislabel files: a 1080p or 4K tag on a brand-new theatrical release is often a CAM or TS rebadged. Harbor pushes obvious mismatches down the ranking, but if a top result looks suspicious, scroll the source list or pick the Theater Capture tier instead.":
     "الدقة المكتوبة على كل مصدر هي كلام الإضافة. بعض الإضافات تغلط: إذا الفلم لسا في السينما ومكتوب عليه 1080p أو 4K فغالبًا هو مصوّر من السينما. Harbor ينزّل الواضح منها، بس إذا شكّيت في أول نتيجة، شوف القائمة أو اختر «تصوير السينما».",
-  "{res}p is above the {max}p this device can show": "دقته {res}p وهذا الجهاز يعرض لحد {max}p",
-  "no {format} support": "ما يدعم {format}",
-  "the audio has to be converted": "الصوت يحتاج تحويل",
 
   // watching together
   "Bring friends to {place}": "جيب أصحابك إلى {place}",
@@ -278,41 +275,7 @@ const sentences: Record<string, string> = {
   "GIF saved to downloads": "انحفظت صورة GIF في التنزيلات",
 
   // playing on the television
-  "{device} only plays audio. Pick a TV, a Chromecast or another device with a screen to play video.":
-    "{device} يشغّل الصوت بس. اختر تلفزيون أو Chromecast أو أي جهاز له شاشة.",
-  "{device} can't play this stream ({reasons}). Click “Pick another” first to load alternatives, then try casting again.":
-    "{device} ما يشغّل هذا المصدر ({reasons}). اضغط «اختر غيره» أول عشان تتحمل البدائل، بعدها جرّب العرض.",
-  "{device} can't play this stream ({reasons}), and none of the other {n} sources suit it.":
-    "{device} ما يشغّل هذا المصدر ({reasons})، ولا واحد من المصادر الثانية ({n}) يناسبه.",
-  "{device} can't play this stream as it is ({reasons}). Harbor uses ffmpeg to convert it into a format your TV understands.":
-    "{device} ما يشغّل هذا المصدر مثل ما هو ({reasons}). Harbor يستخدم ffmpeg عشان يحوّله لصيغة يفهمها تلفزيونك.",
   "Could not cast to {device}.": "ما قدرنا نعرض على {device}.",
-  "Install ffmpeg": "ركّب ffmpeg",
-  "Harbor uses ffmpeg to convert streams into formats TVs can play. It's a one-time install and Harbor will pick it up automatically.":
-    "Harbor يستخدم ffmpeg عشان يحوّل الفيديو لصيغ يشغّلها التلفزيون. تركّبه مرة وحدة وHarbor يلقاه لحاله.",
-  "Open a terminal and run: {command}": "افتح موجّه الأوامر واكتب: {command}",
-  "Restart Harbor after the install completes.": "أعد تشغيل Harbor بعد ما يخلص التركيب.",
-  "Open the cast menu and try this device again.": "افتح قائمة العرض وجرّب الجهاز مرة ثانية.",
-  "Enable Roku Network Access": "اسمح لـ Roku بالتحكم من الشبكة",
-  "Your Roku is set to block control requests from apps on your network, so Harbor can't reach it. This is a one-time setting on the Roku.":
-    "جهاز Roku مضبوط إنه يرفض التحكم من برامج الشبكة، فما يوصل له Harbor. تغيّره مرة وحدة من الجهاز نفسه.",
-  "On your Roku remote, press Home.": "اضغط زر البيت (Home) في ريموت Roku.",
-  "Open Settings, then System, then Advanced system settings.": "افتح Settings، ثم System، ثم Advanced system settings.",
-  "Select \"Control by mobile apps\" and set Network access to \"Default\".":
-    "اختر Control by mobile apps، وخلّ Network access على Default.",
-  "Come back to Harbor and try casting again.": "ارجع لـ Harbor وجرّب العرض مرة ثانية.",
-  "Couldn't reach this Roku": "ما قدرنا نوصل لجهاز Roku هذا",
-  "Harbor found something at this address that looked like a Roku, but it didn't respond like one. The device may be offline or another product picked up the same broadcast.":
-    "لقينا شي يشبه Roku على هذا العنوان بس ما رد مثله. يمكن الجهاز مطفي، أو جهاز ثاني هو اللي رد.",
-  "Make sure the Roku is powered on and on the same Wi-Fi as your computer.": "تأكد إن Roku شغّال وعلى نفس شبكة الواي فاي.",
-  "Close the cast menu and reopen it to rescan the network.": "سكّر قائمة العرض وافتحها عشان نبحث من جديد.",
-  "If multiple Rokus appear, pick the one matching your TV's name.": "إذا طلع أكثر من Roku، اختر اللي باسم تلفزيونك.",
-  "Install Media Assistant": "ركّب Media Assistant",
-  "Roku changed its OS to block the built-in Media Player from accepting video from other apps. Media Assistant is a free channel built to take over that job. One-time install on your Roku and casting works.":
-    "تحديث Roku منع مشغّله من استقبال الفيديو من البرامج الثانية. قناة Media Assistant المجانية تسوي هذا الشغل. ركّبها مرة وحدة ويشتغل العرض.",
-  "On your Roku, open Streaming Channels from the home screen.": "في Roku، افتح Streaming Channels من الشاشة الرئيسية.",
-  "Search for \"Media Assistant\" (channel ID 782875, free).": "ابحث عن Media Assistant (قناة مجانية رقمها 782875).",
-  "Install it.": "ركّبها.",
 
   // files you add
   "Failed: {reason}": "ما نجح: {reason}",

@@ -124,7 +124,12 @@ export function onDevicePick(listener: (saved: SavedAudioDevice) => void): () =>
   return () => window.removeEventListener(PICKED, handler);
 }
 
-/** The value for mpv's `audio-device`, checked against the last known list. */
+/** The chosen device, checked against the last known list. */
+export function knownAudioDevice(saved: SavedAudioDevice): ResolvedAudioDevice {
+  return resolveAudioDevice(saved, connected);
+}
+
+/** The value for mpv's `audio-device`. */
 export function audioDeviceForMpv(saved: SavedAudioDevice): string {
-  return resolveAudioDevice(saved, connected).id;
+  return knownAudioDevice(saved).id;
 }

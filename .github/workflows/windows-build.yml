@@ -27,6 +27,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The updater compares HARBOR_BUILD with the release's number: a release
+      # that carries another number would install itself again and again.
+      - name: Check the release number
+        if: startsWith(github.ref, 'refs/tags/boost-') || inputs.release_tag != ''
+        shell: bash
+        env:
+          TAG: ${{ inputs.release_tag || github.ref_name }}
+        run: |
+          build=$(grep -oE 'HARBOR_BUILD = [0-9]+' src/lib/selfupdate.ts | grep -oE '[0-9]+')
+          if [[ ! "$TAG" =~ ^boost-${build}(-rc[0-9]+)?$ ]]; then
+            echo "::error::The tag is $TAG but HARBOR_BUILD is $build"; exit 1
+          fi
+          grep -qx "# Harbor Frame Generation boost-${build}" docs/RELEASE-NOTES.md || {
+            echo "::error::docs/RELEASE-NOTES.md is not about boost-${build}"; exit 1; }
+          if [[ "$TAG" == *-rc* ]]; then echo "VITE_HARBOR_RC=1" >> "$GITHUB_ENV"; fi
+
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-pc-windows-msvc
