@@ -7,5 +7,4 @@ export { LocalEngineSection } from "./player-panel/local-engine-section";
 export { P2PAdvancedSection } from "./player-panel/p2p-advanced-section";
 export { RemoteServerSection } from "./player-panel/remote-server-section";
 export { ServerAddressSection } from "./player-panel/server-address-section";
-export { ShellSection } from "./player-panel/shell-section";
 export { CustomCodeCard, CustomCodePanel } from "./player-panel/custom-code-section";

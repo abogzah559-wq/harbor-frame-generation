@@ -88,10 +88,6 @@ export function recentChannels(limit: number, sourceId?: string): ChannelStat[] 
   return all.slice(0, limit);
 }
 
-export function clearChannelStats(): void {
-  persist({});
-}
-
 export function removeStatsForSource(sourceId: string): void {
   if (!sourceId) return;
   const map = load();

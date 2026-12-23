@@ -13,10 +13,6 @@ export async function hdrOverlayHide(): Promise<void> {
   await invoke("hdr_overlay_hide").catch(() => {});
 }
 
-export async function hdrOverlaySync(): Promise<void> {
-  await invoke("hdr_overlay_sync").catch(() => {});
-}
-
 export async function hdrOverlayEmitProps(payload: unknown): Promise<void> {
   await invoke("hdr_overlay_emit_props", { payload }).catch(() => {});
 }

@@ -20,9 +20,6 @@ const downloads: Record<string, string> = {
   "Download failed  ·  click to retry": "فشل التنزيل  ·  انقر لإعادة المحاولة",
   "Downloading...": "جارٍ التنزيل...",
   "Downloading {pct}%, click to cancel": "جارٍ التنزيل {pct}%، انقر للإلغاء",
-  "Downloading {pct} percent, click to cancel": "جارٍ التنزيل {pct} بالمئة، انقر للإلغاء",
-  "Downloading {pct}%  ·  cancel": "جارٍ التنزيل {pct}%  ·  إلغاء",
-  "Downloading {pct}%  ·  click to cancel": "جارٍ التنزيل {pct}%  ·  انقر للإلغاء",
   "click to cancel": "انقر للإلغاء",
   "Cancel autoplay": "إلغاء التشغيل التلقائي",
 

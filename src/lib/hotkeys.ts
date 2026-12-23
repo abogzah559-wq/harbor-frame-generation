@@ -151,10 +151,6 @@ export function isTypingTarget(e: KeyboardEvent): boolean {
   return role === "textbox" || role === "searchbox" || role === "combobox";
 }
 
-export function matchesBinding(e: KeyboardEvent, binding: string): boolean {
-  return eventToBinding(e) === binding;
-}
-
 export function effectiveBinding(id: HotkeyId, overrides: Record<string, string>): string {
   const ov = overrides[id];
   // Chosen on the Arabic layout before those keys were read as Latin letters.

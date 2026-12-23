@@ -32,10 +32,6 @@ async function gcNativeSessions(): Promise<void> {
   } catch {}
 }
 
-export function purgeNow(): void {
-  runMaintenance(true);
-}
-
 const INTERVAL_MS = 5 * 60 * 1000;
 const HIDDEN_GRACE_MS = 30 * 1000;
 const AGGRESSIVE_HEAP_DELTA_MB = 350;
@@ -100,10 +96,6 @@ export function subscribeMemoryPressure(cb: PressureListener): () => void {
   return () => {
     pressureListeners.delete(cb);
   };
-}
-
-export function isMemoryPressureHigh(): boolean {
-  return pressureHigh;
 }
 
 let started = false;

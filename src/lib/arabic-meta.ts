@@ -258,14 +258,6 @@ export function arabicMetaNow(meta: Meta): Meta {
   return name === meta.name ? { ...meta, description } : { ...meta, name, releaseTitle: meta.releaseTitle ?? meta.name, description };
 }
 
-/** Arabic text for a story shown on its own (detail pages, hero). */
-export async function arabicOverview(meta: Meta): Promise<string | undefined> {
-  if (!needsWork(meta)) return meta.description;
-  const e = load().get(cacheId(meta));
-  if (!e || (!e.d && !e.s)) await resolve(meta, true);
-  return arabicMetaNow(meta).description;
-}
-
 /**
  * The meta with its Arabic name (and Arabic story when `withStory`), updating
  * the component once the lookup finishes. Cards only show names, so they

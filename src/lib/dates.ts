@@ -12,18 +12,6 @@ export function formatAirDate(value: string | null | undefined): string {
   });
 }
 
-export function formatAirDateShort(value: string | null | undefined): string {
-  if (!value) return "";
-  const trimmed = value.length === 10 ? `${value}T00:00:00Z` : value;
-  const d = new Date(trimmed);
-  if (Number.isNaN(d.getTime())) return "";
-  return formatDate(d, {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-}
-
 const DAY_MS = 86400000;
 
 export function daysFromTodayLocal(value: string | null | undefined): number | null {

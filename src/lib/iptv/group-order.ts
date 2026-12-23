@@ -49,10 +49,6 @@ export function toggleGroupHidden(sourceId: string, group: string): void {
   }));
 }
 
-export function clearGroupPrefs(sourceId: string): void {
-  update(sourceId, () => ({ pinned: [], hidden: [] }));
-}
-
 export function removeGroupPrefs(sourceId: string): void {
   if (!sourceId) return;
   const map = load();

@@ -274,18 +274,6 @@ export async function enhanceGroupsWithRelations(
   return result;
 }
 
-export function computeFranchiseAverageRating(
-  franchise: AnimeFranchise,
-  getRating: (simklId: number) => number | null,
-): number | null {
-  const ratings = franchise.simklIds
-    .map((id) => getRating(id))
-    .filter((r): r is number => r != null && r > 0);
-
-  if (ratings.length === 0) return null;
-  return ratings.reduce((sum, r) => sum + r, 0) / ratings.length;
-}
-
 export function formatYearRange(start: number | null, end: number | null): string {
   if (start == null && end == null) return "";
   if (start === end) return start != null ? String(start) : "";

@@ -29,10 +29,6 @@ function persist(next: Set<string>): void {
   for (const fn of subs) fn();
 }
 
-export function isWatchedFlagged(metaId: string): boolean {
-  return load().has(metaId);
-}
-
 export function setWatchedFlag(metaId: string, watched: boolean): void {
   const cur = load();
   if (cur.has(metaId) === watched) return;

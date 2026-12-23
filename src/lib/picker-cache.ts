@@ -105,11 +105,6 @@ export function peekPickerCache(meta: Meta, episode?: PlayEpisode): Entry | null
   return cache.get(entryKey(meta, episode)) ?? null;
 }
 
-export function clearPickerCache(): void {
-  cache.clear();
-  notify();
-}
-
 export function clearOnePickerCache(meta: Meta, episode?: PlayEpisode): void {
   if (cache.delete(entryKey(meta, episode))) notify();
 }
@@ -117,14 +112,6 @@ export function clearOnePickerCache(meta: Meta, episode?: PlayEpisode): void {
 export function subscribePickerCache(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
-}
-
-export function pickerCacheCount(): number {
-  return cache.size;
-}
-
-export function pickerCacheMatches(meta: Meta, episode?: PlayEpisode): boolean {
-  return cache.has(entryKey(meta, episode));
 }
 
 // Bumped whenever trust filter / parser / scoring logic changes in a way that

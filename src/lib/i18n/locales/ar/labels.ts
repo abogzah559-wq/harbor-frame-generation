@@ -106,13 +106,8 @@ const labels: Record<string, string> = {
 
   // themes
   "My theme": "مظهري",
-  "A short tagline shown in the picker.": "وصف قصير يظهر عند الاختيار.",
   "Imported Kodi skin palette": "ألوان مستوردة من Kodi",
   "Imported Spicetify scheme": "ألوان مستوردة من Spicetify",
-  "On Custom, the builder makes a sidebar or top bar with no code. Wire items to window.harbor.navigate().":
-    "في التخطيط الخاص، تبني شريط جانبي أو علوي بدون كود. اربط العناصر بـ window.harbor.navigate().",
-  "Open the code editor for raw CSS, HTML and JS layered over the whole app. Everything below is fair to target.":
-    "افتح محرر الكود واكتب CSS وHTML وJS فوق التطبيق كله. كل اللي تحت تقدر تعدّله.",
   "Switch the app to a view. Pass a view id below, e.g. window.harbor.navigate('movies').":
     "ينقل التطبيق إلى صفحة. مرّر معرّف الصفحة من القائمة تحت، مثل window.harbor.navigate('movies').",
   "Present on <html> while the player, play picker, or immersive Live TV is active. Use it to hide custom chrome during playback.":
@@ -122,13 +117,8 @@ const labels: Record<string, string> = {
   "Modal stack (auth, profiles, etc.)": "النوافذ (الدخول، الملفات الشخصية، وغيرها)",
   "Code editor (full screen)": "محرر الكود (ملء الشاشة)",
   "sidebar, topdock, rail, stremio, minui, or custom.": "sidebar أو topdock أو rail أو stremio أو minui أو custom.",
-  "flat, glass, stremio, minui, crunch, noir, or custom.": "flat أو glass أو stremio أو minui أو crunch أو noir أو custom.",
-  "flat, glossy, minui, crunch, noir, or custom.": "flat أو glossy أو minui أو crunch أو noir أو custom.",
-  "A font-pair id (see Typography in the studio).": "معرّف زوج الخطوط (شوف قسم الخطوط في الاستوديو).",
   "true or false. Floating orbs over the canvas.": "true أو false. كرات ضوء عائمة فوق الخلفية.",
   "Custom sidebar (replaces built-in chrome)": "شريط جانبي خاص (بدل الواجهة الأساسية)",
-  "Neon Noir (drop-in .harborstyle)": "نيون نوار (ملف .harborstyle جاهز)",
-  "Custom chrome theme (full sidebar)": "مظهر بواجهة خاصة (شريط جانبي كامل)",
 };
 
 export default labels;

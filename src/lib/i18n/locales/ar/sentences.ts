@@ -81,7 +81,6 @@ const sentences: Record<string, string> = {
   "No items found in this section.": "ما فيه شي في هذا القسم.",
   "Enlarge the picture of {name}": "كبّر صورة {name}",
   "{label} details": "تفاصيل {label}",
-  "{from} to {to} minutes": "من {from} إلى {to} دقيقة",
   "{a} and {b}": "{a} و{b}",
 
   // people and awards
@@ -103,8 +102,6 @@ const sentences: Record<string, string> = {
   "{name} does not open inside other apps.": "{name} ما يفتح داخل البرامج الثانية.",
   "That's a normal security setting. Use the button below to open it in your browser instead.":
     "هذا إعداد أمان عادي. افتحه في متصفحك من الزر تحت.",
-  "That's a normal security setting. Use the button below to rate in your browser.":
-    "هذا إعداد أمان عادي. قيّم من متصفحك بالزر تحت.",
   "Copy to clipboard": "انسخ",
   "Setup · {name}": "إعداد {name}",
   "{name} won't load inside Harbor.": "{name} ما يفتح داخل Harbor.",
@@ -265,7 +262,6 @@ const sentences: Record<string, string> = {
 
   // the player
   "frames per second": "فريم في الثانية",
-  "Auto-sync subtitles to the audio (experimental)": "ضبط توقيت الترجمة على الصوت تلقائيًا (تجريبي)",
   "Auto-sync subtitles": "ضبط توقيت الترجمة",
   "Show total length": "اعرض المدة كاملة",
   "Show time left": "اعرض الوقت الباقي",
@@ -275,9 +271,6 @@ const sentences: Record<string, string> = {
   "Screenshot saved to downloads": "انحفظت اللقطة في التنزيلات",
   "GIF saved to Pictures/Harbor": "انحفظت صورة GIF في مجلد الصور/Harbor",
   "GIF saved to downloads": "انحفظت صورة GIF في التنزيلات",
-
-  // playing on the television
-  "Could not cast to {device}.": "ما قدرنا نعرض على {device}.",
 
   // files you add
   "Failed: {reason}": "ما نجح: {reason}",

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import torrentioBannerLogo from "@/assets/addon-logos/torrentio.png";
+import torrentioBannerLogo from "@/assets/addon-logos/torrentio.webp";
 import {
   getCinemetaPosterCache,
   loadCinemetaPosters,

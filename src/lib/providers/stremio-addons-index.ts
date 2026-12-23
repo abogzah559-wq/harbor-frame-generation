@@ -49,11 +49,6 @@ export function communityFor(manifestId: string | undefined | null): SACommunity
   return cached.byManifestId.get(manifestId) ?? null;
 }
 
-export function communityBySlug(slug: string): SACommunity | null {
-  if (!cached) return null;
-  return cached.bySlug.get(slug) ?? null;
-}
-
 function buildEntry(a: SAAddon): SACommunity {
   const m = a.manifest as
     | {
@@ -129,15 +124,6 @@ export function subscribeCommunityIndex(fn: () => void): () => void {
   return () => {
     subscribers.delete(fn);
   };
-}
-
-export function useCommunityIndex(): { ready: boolean; total: number } {
-  const [, force] = useState(0);
-  useEffect(() => {
-    void ensureCommunityIndex();
-    return subscribeCommunityIndex(() => force((n) => n + 1));
-  }, []);
-  return { ready: cached !== null, total: cached?.totalAddons ?? 0 };
 }
 
 export function useCommunity(manifestId: string | undefined | null): SACommunity | null {

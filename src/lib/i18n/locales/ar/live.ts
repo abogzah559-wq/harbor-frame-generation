@@ -46,11 +46,7 @@ const live: Record<string, string> = {
     "محفوظ بصيغة .ts (يعمل في mpv وVLC وffmpeg)",
   "mpv is required for recording. Install mpv and restart Harbor.":
     "محرك mpv مطلوب للتسجيل. ثبّت mpv وأعد تشغيل Harbor.",
-
-  // New Additions:
-  "Loading more channels ({n1} of {n2})": "جاري تحميل المزيد من القنوات ({n1} من {n2})",
   "Showing first {n1} of {n2} channels. Use search or a category to narrow down.": "عرض أول {n1} من أصل {n2} قناة. استخدم البحث أو الفئة لتضييق النطاق.",
-  "All {n} channels loaded": "تم تحميل جميع القنوات ({n})",
   "Try again": "حاول مرة أخرى",
   "Copy error": "نسخ الخطأ",
   "Copied": "تم النسخ",
@@ -244,7 +240,6 @@ const live: Record<string, string> = {
   "Technical Fouls": "أخطاء فنية",
   "Total Technical Fouls": "إجمالي الأخطاء الفنية",
   "Flagrant Fouls": "أخطاء متعمدة",
-  "Points Conceded Off Turnovers": "نقاط من فقدان الكرة",
   "Fast Break Points": "نقاط الهجوم المرتد",
   "Points in Paint": "نقاط من المنطقة الملونة",
   "Largest Lead": "أكبر فارق تقدم",

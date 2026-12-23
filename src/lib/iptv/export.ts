@@ -50,36 +50,3 @@ export function suggestExportFilename(playlistName: string): string {
   const stamp = new Date().toISOString().slice(0, 10);
   return `${safe}-${stamp}.m3u`;
 }
-
-export type XtreamCreds = {
-  host: string;
-  port?: string;
-  username: string | null;
-  password: string | null;
-  type: string | null;
-  output: string | null;
-  fullUrl: string;
-};
-
-export function parseXtreamCreds(url: string): XtreamCreds | null {
-  try {
-    const u = new URL(url);
-    const params = u.searchParams;
-    const username = params.get("username");
-    const password = params.get("password");
-    const type = params.get("type");
-    const output = params.get("output");
-    if (!username && !password && !u.pathname.includes("get.php") && !u.pathname.includes("/live/")) return null;
-    return {
-      host: `${u.protocol}//${u.hostname}`,
-      port: u.port || undefined,
-      username,
-      password,
-      type,
-      output,
-      fullUrl: url,
-    };
-  } catch {
-    return null;
-  }
-}

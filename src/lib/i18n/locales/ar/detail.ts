@@ -82,7 +82,6 @@ const detail: Record<string, string> = {
   "View Series": "عرض المسلسل",
   "Play Episode": "تشغيل الحلقة",
   "min": "دقيقة",
-  "Unable to load series information": "غير قادر على تحميل معلومات المسلسل",
   "An unexpected error occurred": "حدث خطأ غير متوقع",
 
   Backdrops: "الخلفيات",

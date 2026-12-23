@@ -81,10 +81,6 @@ export async function fetchAddonStreams(
   return dedupeStreams(accumulated);
 }
 
-export function addonSupportsStream(addon: Addon, req: StreamRequest): boolean {
-  return pickId(addon, req.type, req.ids) != null;
-}
-
 const PREFIX_PRIORITY = ["kitsu", "mal", "anidb", "anilist", "tt", "tmdb"];
 
 function idPriority(id: string): number {
@@ -92,14 +88,6 @@ function idPriority(id: string): number {
     if (id.startsWith(PREFIX_PRIORITY[i])) return i;
   }
   return 999;
-}
-
-function pickId(addon: Addon, type: string, ids: string[]): string | null {
-  const sorted = [...ids].sort((a, b) => idPriority(a) - idPriority(b));
-  for (const id of sorted) {
-    if (addonAcceptsId(addon, type, id)) return id;
-  }
-  return null;
 }
 
 const ANIME_SCHEMES = ["kitsu", "mal", "anidb", "anilist"];

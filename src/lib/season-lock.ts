@@ -58,10 +58,3 @@ export function readSeasonLock(metaId: string, season?: number | null): SeasonLo
   const perSeason = season != null ? all[`${metaId}|s${season}`] : null;
   return perSeason ?? all[`${metaId}|all`] ?? null;
 }
-
-export function clearSeasonLock(metaId: string, season?: number | null): void {
-  const all = readAll();
-  if (season != null) delete all[`${metaId}|s${season}`];
-  delete all[`${metaId}|all`];
-  writeAll(all);
-}

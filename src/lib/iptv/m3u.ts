@@ -193,22 +193,6 @@ function captureKodiProp(rest: string, attrs: Record<string, string>): void {
   else if (key === "inputstream.adaptive.license_key") attrs["kodiprop-license-key"] = val;
 }
 
-export function groupChannels(channels: IptvChannel[]): Map<string, IptvChannel[]> {
-  const map = new Map<string, IptvChannel[]>();
-  for (const ch of channels) {
-    const key = ch.group || "Uncategorized";
-    const arr = map.get(key);
-    if (arr) arr.push(ch);
-    else map.set(key, [ch]);
-  }
-  return map;
-}
-
-export function deriveEpgFromGetPhp(playlistUrl: string): string | null {
-  const urls = deriveEpgUrls(playlistUrl);
-  return urls[0] ?? null;
-}
-
 export function deriveEpgUrls(playlistUrl: string): string[] {
   try {
     const u = new URL(playlistUrl);

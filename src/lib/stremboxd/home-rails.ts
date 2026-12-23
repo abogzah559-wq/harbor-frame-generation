@@ -4,16 +4,6 @@ import type { LetterboxdListRef, LetterboxdSession } from "./types";
 import type { Meta } from "@/lib/cinemeta";
 import type { HomeRow } from "@/views/home/home-types";
 
-export const LETTERBOXD_CATALOG_IDS = [
-  "letterboxd-watchlist",
-  "letterboxd-diary",
-  "letterboxd-liked",
-  "letterboxd-friends",
-  "letterboxd-recommended",
-  "letterboxd-popular",
-  "letterboxd-top250",
-] as const;
-
 export const FULL_MODE_CATALOG_IDS = new Set<string>([
   "letterboxd-diary",
   "letterboxd-friends",

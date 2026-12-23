@@ -62,8 +62,6 @@ const catalog: Record<string, string> = {
   "How the Home page assembles its rails.": "كيف تُرتّب صفحة الرئيسية صفوفها.",
   "Card overlays": "تراكبات البطاقات",
   "Hover preview": "معاينة عند التمرير",
-  "Rest the cursor on a poster to peek at the rating, runtime, and story without opening it.":
-    "أبقِ المؤشر على الملصق لإلقاء نظرة على التقييم والمدة والقصة دون فتحه.",
   "Cleaner grid when your poster service already prints the title on the artwork.":
     "شبكة أنظف عندما تطبع خدمة الملصقات لديك العنوان على الصورة بالفعل.",
   "Hide titles under posters": "إخفاء العناوين أسفل الملصقات",

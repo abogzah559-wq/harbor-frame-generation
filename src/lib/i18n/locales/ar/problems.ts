@@ -100,7 +100,6 @@ const problems: Record<string, string> = {
   "Download failed.": "ما نجح التنزيل.",
   "Could not save your rating.": "ما قدرنا نحفظ تقييمك.",
   "Upload failed.": "ما نجح الرفع.",
-  "Could not change visibility.": "ما قدرنا نغيّر الظهور.",
   "Could not delete.": "ما قدرنا نحذف.",
   "Could not serialize profile (a value may be circular).": "ما قدرنا نحفظ الترتيب لأن فيه قيمة غير صالحة.",
   "Your browser's storage is full. Remove custom icons or delete profiles to free up space, then try again.":

@@ -1,6 +1,5 @@
 import { safeFetch as fetch } from "@/lib/safe-fetch";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
-import { tmdbImdbId } from "./providers/tmdb";
 import { t } from "@/lib/i18n";
 
 const TMDB = "https://api.themoviedb.org/3";
@@ -545,16 +544,6 @@ export async function fireWebhook(
 function extractTelegramChatId(url: string): string {
   const m = url.match(/[?&]chat_id=([^&]+)/);
   return m ? decodeURIComponent(m[1]) : "";
-}
-
-export async function resolveImdbForItem(
-  apiKey: string,
-  item: CalendarItem,
-): Promise<string | null> {
-  if (!apiKey) return null;
-  const m = item.id.match(/^tmdb:(movie|tv):(\d+)$/);
-  if (!m) return null;
-  return tmdbImdbId(apiKey, item.id);
 }
 
 const LAST_FIRED_KEY = "harbor.calendar.webhook.last";

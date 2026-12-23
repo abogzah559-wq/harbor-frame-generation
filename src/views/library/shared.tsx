@@ -5,7 +5,7 @@ import { useT, t } from "@/lib/i18n";
 import { WatchlistCard } from "./watchlist-card";
 
 export { WatchlistCard } from "./watchlist-card";
-export { hydrateLibraryMeta, loadLocalIds } from "./hydrate-meta";
+export { hydrateLibraryMeta } from "./hydrate-meta";
 
 export type Tab = "watchlist" | "history" | "local" | "lists" | "trakt" | "anilist" | "simkl" | "letterboxd" | "mal";
 

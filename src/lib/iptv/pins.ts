@@ -31,14 +31,6 @@ export function togglePin(channelId: string): void {
   else persist([...cur, channelId]);
 }
 
-export function isPinned(channelId: string): boolean {
-  return load().includes(channelId);
-}
-
-export function clearPins(): void {
-  persist([]);
-}
-
 export function removePinsForSource(sourceId: string): void {
   if (!sourceId) return;
   const cur = load();

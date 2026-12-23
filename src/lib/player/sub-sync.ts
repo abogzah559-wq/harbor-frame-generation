@@ -17,11 +17,6 @@ export function closeSyncBar(): void {
   listeners.forEach((l) => l());
 }
 
-export function toggleSyncBar(): void {
-  if (barOpen) closeSyncBar();
-  else openSyncBar();
-}
-
 export function useSyncBarOpen(): boolean {
   return useSyncExternalStore(
     (cb) => {

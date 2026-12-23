@@ -63,26 +63,3 @@ export function cacheEpisode(
   // Use LRU set to handle eviction automatically
   lruSet(episodeCache, key, entry, MAX_CACHE_SIZE);
 }
-
-/**
- * Clear all cached episode data
- * Useful for testing or when user wants to refresh all data
- */
-export function clearEpisodeCache(): void {
-  episodeCache.clear();
-}
-
-/**
- * Get current cache statistics (for debugging/monitoring)
- */
-export function getEpisodeCacheStats(): {
-  size: number;
-  maxSize: number;
-  ttlMs: number;
-} {
-  return {
-    size: episodeCache.size,
-    maxSize: MAX_CACHE_SIZE,
-    ttlMs: CACHE_DURATION_MS,
-  };
-}

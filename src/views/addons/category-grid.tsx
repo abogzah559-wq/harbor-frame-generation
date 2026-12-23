@@ -1,9 +1,9 @@
-import streamsIcon from "@/assets/category/streams.svg";
-import catalogsIcon from "@/assets/category/catalogs.svg";
-import subtitlesIcon from "@/assets/category/subtitles.svg";
-import animeIcon from "@/assets/category/anime.svg";
-import sportsIcon from "@/assets/category/sports.svg";
-import livetvIcon from "@/assets/category/livetv.svg";
+import streamsIcon from "@/assets/category/streams.webp";
+import catalogsIcon from "@/assets/category/catalogs.webp";
+import subtitlesIcon from "@/assets/category/subtitles.webp";
+import animeIcon from "@/assets/category/anime.webp";
+import sportsIcon from "@/assets/category/sports.webp";
+import livetvIcon from "@/assets/category/livetv.webp";
 import { useT } from "@/lib/i18n";
 
 const CATEGORY_TILES: Array<{

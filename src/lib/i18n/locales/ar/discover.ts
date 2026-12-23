@@ -3,7 +3,6 @@ const discover: Record<string, string> = {
   "What people are watching": "ما يشاهده الناس",
   "Showing now": "يُعرض الآن",
   "Critically Loved": "محبوب نقديًا",
-  "Vote average ≥ 8.0": "متوسط التقييم 8.0 فأعلى",
   "Highly Rated, Quietly Loved": "عالي التقييم، محبوب بهدوء",
   "High score, low fanfare": "تقييم عالٍ دون ضجيج",
   "Cult Classics": "كلاسيكيات أسطورية",

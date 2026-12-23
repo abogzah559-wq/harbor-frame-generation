@@ -10,7 +10,6 @@ export type SyncEvent =
   | { kind: "error"; title: string; message: string };
 
 const listeners = new Set<(e: SyncEvent) => void>();
-let last: SyncEvent | null = null;
 
 export function subscribeSync(fn: (e: SyncEvent) => void): () => void {
   listeners.add(fn);
@@ -19,12 +18,7 @@ export function subscribeSync(fn: (e: SyncEvent) => void): () => void {
   };
 }
 
-export function getLastSync(): SyncEvent | null {
-  return last;
-}
-
 function emit(e: SyncEvent): void {
-  last = e;
   for (const fn of listeners) fn(e);
 }
 

@@ -295,15 +295,6 @@ export function useOmdbScores(imdbId?: string): OmdbScores | null {
   return v;
 }
 
-export function useOmdbBudget(): OmdbBudget {
-  const [b, setB] = useState<OmdbBudget>(() => omdbBudget());
-  useEffect(() => {
-    setB(omdbBudget());
-    return subscribeOmdbBudget(setB);
-  }, []);
-  return b;
-}
-
 async function performFetch(key: string, imdbId: string, type?: string): Promise<OmdbScores | null> {
   try {
     let url = `https://www.omdbapi.com/?i=${encodeURIComponent(imdbId)}&apikey=${encodeURIComponent(key)}`;

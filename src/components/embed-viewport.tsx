@@ -8,11 +8,6 @@ const EVENT = "harbor:open-embed-viewport";
 
 type EmbedDetail = { url: string; title?: string };
 
-export function openEmbedViewport(url: string, title?: string): void {
-  if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent<EmbedDetail>(EVENT, { detail: { url, title } }));
-}
-
 export function EmbedViewportRoot() {
   const [request, setRequest] = useState<EmbedDetail | null>(null);
 

@@ -80,10 +80,6 @@ const addons: Record<string, string> = {
   "Install addon": "تثبيت إضافة",
   "Add from URL": "إضافة من رابط",
   "Configure on the addon's setup page": "التهيئة في صفحة إعداد الإضافة",
-  "Click to open {name}'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
-    "انقر لفتح صفحة إعداد {name}. اختر خياراتك، ثم انسخ رابط التثبيت الذي تمنحك إياه والصقه أدناه لتحديث الإضافة.",
-  "Click to open {name}'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
-    "انقر لفتح صفحة إعداد {name} في متصفّح Harbor المدمج. اختر خياراتك. عند النقر على تثبيت في صفحتها، يلتقط Harbor الرابط تلقائيًا ويحدّث الإضافة.",
   "Open setup page": "فتح صفحة الإعداد",
   "Heads-up: a few addons (like AIOStatus) don't pre-fill from the URL. If the form loads blank, paste the existing manifest URL into their \"Import from URL\" field to restore your settings.":
     "تنبيه: بعض الإضافات (مثل AIOStatus) ما تنعبّى من الرابط. إذا طلع النموذج فاضي، الصق رابط إضافتك الحالي في خانة الاستيراد من رابط عشان ترجع إعداداتك.",

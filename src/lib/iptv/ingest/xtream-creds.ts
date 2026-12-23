@@ -10,7 +10,3 @@ export function credsFromSource(src: IptvPlaylistSource): XtreamCreds | null {
   }
   return parseXtreamUrl(src.url);
 }
-
-export function looksLikeXtreamUrl(url: string): boolean {
-  return parseXtreamUrl(url) != null;
-}

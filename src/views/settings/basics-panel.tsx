@@ -23,7 +23,7 @@ export function BasicsPanel() {
   ).length;
   const langs = settings.preferredLanguages;
   const langLabel =
-    langs.length === 0 ? t("Any") : langs.length === 1 ? langs[0] : t("{n} languages", { n: langs.length });
+    langs.length === 0 ? t("Any") : langs.length === 1 ? t(langs[0]) : t("{n} languages", { n: langs.length });
 
   return (
     <>

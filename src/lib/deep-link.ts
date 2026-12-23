@@ -18,10 +18,6 @@ export function consumePendingDeepLink(): string | null {
   return url;
 }
 
-export function peekPendingDeepLink(): string | null {
-  return pendingUrl;
-}
-
 export function clearPendingDeepLink(): void {
   pendingUrl = null;
 }

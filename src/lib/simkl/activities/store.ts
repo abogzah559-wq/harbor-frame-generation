@@ -74,21 +74,6 @@ export function saveLocalCache(cache: SimklCache) {
   }, 1000);
 }
 
-export function clearLocalCache() {
-  memoryCache = null;
-  memoryCacheLoaded = true;
-  if (writeTimeout !== null) {
-    window.clearTimeout(writeTimeout);
-    writeTimeout = null;
-  }
-  if (typeof window === "undefined" || typeof localStorage === "undefined") return;
-  try {
-    localStorage.removeItem(cacheKey());
-  } catch (e) {
-    console.error("Failed to clear SIMKL cache", e);
-  }
-}
-
 export function resetForProfile() {
   memoryCache = null;
   memoryCacheLoaded = false;

@@ -122,10 +122,3 @@ export async function tmdbSearchCollections(
     }));
   return { hits, totalPages: Math.min(raw?.total_pages ?? 0, 500) };
 }
-
-export function tmdbCollectionsFeed(
-  key: string,
-  page: number,
-): Promise<{ hits: CollectionHit[]; totalPages: number }> {
-  return tmdbSearchCollections(key, "collection", page);
-}

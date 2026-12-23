@@ -78,13 +78,3 @@ export function subscribe(fn: () => void): () => void {
     subs.delete(fn);
   };
 }
-
-export function clearStore() {
-  mem = { events: [], affinity: freshAffinity() };
-  try {
-    localStorage.removeItem(KEY);
-  } catch {
-    /* ignore */
-  }
-  notify();
-}

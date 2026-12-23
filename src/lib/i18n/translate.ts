@@ -2,7 +2,7 @@ import en from "./locales/en";
 import ar from "./locales/ar";
 import arNames from "./locales/ar-names";
 import { getUiLanguage, useUiLanguage } from "./store";
-import { isRtl, LANGUAGES, type UiLanguage } from "./languages";
+import { isRtl, type UiLanguage } from "./languages";
 import { fillPlurals } from "./plural";
 
 type Vars = Record<string, string | number>;
@@ -32,4 +32,4 @@ export function useT(): (key: string, vars?: Vars) => string {
   return (key: string, vars?: Vars) => interpolate(resolve(lang, key), vars);
 }
 
-export { useUiLanguage, isRtl, LANGUAGES };
+export { useUiLanguage, isRtl };

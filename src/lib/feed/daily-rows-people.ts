@@ -98,7 +98,3 @@ export const PEOPLE_TEMPLATES: CatalogEntry[] = [
         }),
   },
 ];
-
-export function setPersonLabels(labels: Map<number, string>): void {
-  for (const [id, name] of labels) personCache.set(id, name);
-}

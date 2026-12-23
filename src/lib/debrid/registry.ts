@@ -5,7 +5,7 @@ import { createDebridLink } from "./debridlink";
 import { createPremiumize } from "./premiumize";
 import { createRealDebrid } from "./realdebrid";
 import { createTorbox } from "./torbox";
-import type { DebridSlug, DebridStore } from "./types";
+import type { DebridStore } from "./types";
 
 export type DebridKeys = {
   rdKey: string;
@@ -38,9 +38,4 @@ export function useDebridClients(): DebridStore[] {
       }),
     [settings.rdKey, settings.tbKey, settings.adKey, settings.pmKey, settings.dlKey],
   );
-}
-
-export function useDebridSlugs(): DebridSlug[] {
-  const clients = useDebridClients();
-  return useMemo(() => clients.map((c) => c.slug), [clients]);
 }

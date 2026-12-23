@@ -66,19 +66,6 @@ function mapCdnItem(item: SimklCdnItem, type: "tv" | "movie", isAnime: boolean):
   };
 }
 
-export async function fetchSimklCdnRolling(catalog: "tv" | "anime" | "movie"): Promise<CalendarItem[]> {
-  const filename = catalog === "movie" ? "movie_release.json" : `${catalog}.json`;
-  try {
-    const res = await fetch(cdnUrl(filename), { headers: { "User-Agent": UA } });
-    if (!res.ok) return [];
-    const data = (await res.json()) as SimklCdnItem[];
-    const type = catalog === "movie" ? "movie" : "tv";
-    return data.map((item) => mapCdnItem(item, type, catalog === "anime"));
-  } catch {
-    return [];
-  }
-}
-
 export async function fetchSimklCdnArchive(
   year: number,
   month: number,

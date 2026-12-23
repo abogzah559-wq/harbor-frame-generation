@@ -72,14 +72,6 @@ const LABEL_SIZE: Record<FlagSize, number> = {
   lg: 15,
 };
 
-export function languageHasFlag(language: string): boolean {
-  return language in FLAG;
-}
-
-export function flagSrc(language: string): string | null {
-  return FLAG[language] ?? null;
-}
-
 export function Flag({
   language,
   size = "md",

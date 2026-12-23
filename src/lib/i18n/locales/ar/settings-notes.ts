@@ -131,9 +131,7 @@ const settingsNotes: Record<string, string> = {
   "Episode titles, alternate names, network info, and the arc/DVD/absolute orderings. Layered on TMDB so the better source wins per field. Free for personal use at":
     "عناوين الحلقات والأسماء البديلة ومعلومات القناة وترتيب الآركات و DVD والترقيم المتسلسل. يشتغل مع TMDB وياخذ الأفضل من كل واحد. مجاني للاستخدام الشخصي من",
   ". Choose the \"Less than $50k per year\" tier.": ". اختر فئة \"Less than $50k per year\".",
-  "Register a Trakt app at": "سجّل تطبيق Trakt من",
   "Installed via": "مركّب عن طريق",
-  "PNG, JPG, WebP, GIF, MP4, WebM, MOV. Up to": "PNG أو JPG أو WebP أو GIF أو MP4 أو WebM أو MOV. بالكثير",
   "files, 100 MB each.": "ملفات، كل واحد 100 ميجا.",
   "Harbor opens 4 parallel HTTP streams to": "هاربور يفتح 4 اتصالات مع بعض إلى",
   "Processing": "جارٍ التجهيز",
@@ -144,8 +142,6 @@ const settingsNotes: Record<string, string> = {
   "Harbor is an independent, open-source desktop and web client. It is":
     "هاربور تطبيق مستقل مفتوح المصدر لسطح المكتب والويب. وهو",
   "the maker of": "صاحبة",
-  ", or with any company, addon author, or trademark holder referenced inside the app. \"Stremio\", \"Cinemeta\", \"OpenSubtitles\", \"Real-Debrid\", \"Premiumize\", \"AllDebrid\", \"TorBox\", \"DebridLink\", \"TMDB\", \"Trakt\", \"IMDb\", \"Netflix\", \"Disney+\", and all other names, logos, and brand references are property of their respective owners and are used here only for compatibility and identification.":
-    "، ولا لأي شركة أو مطوّر إضافة أو صاحب علامة تجارية مذكورة داخل التطبيق. \"Stremio\" و\"Cinemeta\" و\"OpenSubtitles\" و\"Real-Debrid\" و\"Premiumize\" و\"AllDebrid\" و\"TorBox\" و\"DebridLink\" و\"TMDB\" و\"Trakt\" و\"IMDb\" و\"Netflix\" و\"Disney+\" وكل الأسماء والشعارات الثانية ملك لأصحابها، ومذكورة هنا للتوافق والتعريف بس.",
   "Harbor's original team has since stopped working on it. This edition, Harbor Frame Generation, keeps it going with Boost (frame generation, upscaling and a GPU budget in the player), automatic updates and continued fixes. It is made and maintained by 3zT. All credit for Harbor itself goes to its original team.":
     "فريق هاربور الأصلي وقّف العمل عليه. هذي النسخة، Harbor Frame Generation، تكمّل المشوار مع Boost (توليد الفريمات ورفع الدقة وضبط حمل كرت الشاشة داخل المشغّل) والتحديثات التلقائية والإصلاحات المستمرة. يصنعها ويطوّرها 3zT. والفضل في هاربور نفسه يرجع لفريقه الأصلي.",
 
@@ -192,7 +188,6 @@ const settingsNotes: Record<string, string> = {
   "Template": "قالب",
   "Layout editor ·": "محرر التخطيط ·",
   "Slot is getting crowded (": "المكان بدأ يزدحم (",
-  "). May overflow on narrow screens.": "). ممكن ما تكفي الشاشات الضيقة.",
 
   // themes and fonts
   "Harbor default": "هاربور الأصلي",
@@ -219,7 +214,6 @@ const settingsNotes: Record<string, string> = {
   "Noir": "أسود",
   "Velvet": "مخملي",
   "Aurora": "شفق",
-  "Browse all 11 themes. Apply with one click.": "تصفّح الـ 11 سمة كلها، وطبّق اللي يعجبك بضغطة.",
   "Default. Humanist serif, warm sans.": "الافتراضي. خط كلاسيكي مع خط بسيط دافي.",
   "Classic. Was Harbor's original pair.": "كلاسيكي. كان خط هاربور الأول.",
   "Clean modern. Sans across the board.": "حديث ومرتّب، بدون زوايد في كل النصوص.",
@@ -231,7 +225,6 @@ const settingsNotes: Record<string, string> = {
   "Whatever your OS uses.": "الخط اللي يستخدمه جهازك.",
   "System UI": "خط النظام",
   "themes. Click Apply on any card to use it.": "سمة. اضغط «تطبيق» على أي بطاقة عشان تستخدمها.",
-  "experimental 1:1 ports. Click to explore.": "سمات تجريبية منقولة طبق الأصل. اضغط وشوفها.",
   "downloads": "تنزيل",
   "downloads ·": "تنزيل ·",
   "· 0 downloads": "· 0 تنزيل",

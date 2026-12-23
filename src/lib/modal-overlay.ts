@@ -41,7 +41,3 @@ export function onModalState(handler: (p: ModalPayload) => void): Promise<Unlist
 export function onModalShow(handler: (p: ModalPayload) => void): Promise<UnlistenFn> {
   return listen<ModalPayload>("modal://show", (e) => handler(e.payload));
 }
-
-export function onModalClosedFromOverlay(handler: () => void): Promise<UnlistenFn> {
-  return listen("modal://closed", () => handler());
-}

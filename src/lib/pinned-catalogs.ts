@@ -56,10 +56,6 @@ export function isPinned(id: string): boolean {
   return cache.some((c) => c.id === id);
 }
 
-export function pinnedCount(): number {
-  return cache.length;
-}
-
 export function pinCatalog(desc: PinnedCatalog): boolean {
   if (isPinned(desc.id)) return true;
   if (cache.length >= CAP) return false;
@@ -98,9 +94,3 @@ export function useIsPinned(id: string): boolean {
     () => isPinned(id),
   );
 }
-
-export function isPinCapReached(): boolean {
-  return cache.length >= CAP;
-}
-
-export const PINNED_CATALOGS_CAP = CAP;

@@ -52,9 +52,3 @@ export type TraktUserMe = {
   name?: string;
   vip?: boolean;
 };
-
-export type TraktError = {
-  status: number;
-  body: string;
-  message: string;
-};

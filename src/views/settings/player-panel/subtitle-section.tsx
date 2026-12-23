@@ -1,6 +1,6 @@
 import { Plus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import godfatherStill from "@/assets/godfather-offer.svg";
+import godfatherStill from "@/assets/godfather-offer.webp";
 import { useSettings } from "@/lib/settings";
 import { useT, t as uiText } from "@/lib/i18n";
 import { useEscape } from "@/lib/use-escape";

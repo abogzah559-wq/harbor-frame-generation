@@ -1,5 +1,3 @@
-export type StremboxdCatalogKind = "public" | "full";
-
 export type StremboxdCatalog = {
   type: string;
   id: string;
@@ -47,46 +45,12 @@ export type LetterboxdListRef = {
   filmCount?: number;
 };
 
-export type LetterboxdUsernameValidation = {
-  valid: boolean;
-  memberId?: string;
-  displayName?: string;
-  username?: string;
-  lists?: LetterboxdListRef[];
-};
-
 export type LetterboxdLoginResponse = {
   userToken: string;
   manifestUrl: string;
   user: { id: string; username: string; displayName: string | null };
   lists?: LetterboxdListRef[];
   preferences?: Record<string, unknown> | null;
-};
-
-export type LetterboxdLoginError = {
-  error: string;
-  code?: "2FA_REQUIRED" | "INVALID_CREDENTIALS" | string;
-};
-
-export type LetterboxdFilm = {
-  id: string;
-  name: string;
-  releaseYear?: number;
-  imdbId?: string;
-  tmdbId?: string;
-};
-
-export type LetterboxdFilmRating = {
-  filmId?: string;
-  rating?: number | null;
-  userRating?: number | null;
-  watched?: boolean;
-  liked?: boolean;
-  inWatchlist?: boolean;
-  communityRating?: number | null;
-  globalRating?: number | null;
-  communityRatings?: number;
-  watchCount?: number;
 };
 
 export type LetterboxdSession = {

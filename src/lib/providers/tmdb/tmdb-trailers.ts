@@ -38,11 +38,3 @@ export async function tmdbTrailerList(
   const data = await get<{ results?: Video[] }>(key, `${kind}/${id}/videos`);
   return pickTrailers(data?.results ?? []);
 }
-
-export async function tmdbTrailer(
-  key: string,
-  metaId: string,
-): Promise<string | null> {
-  const list = await tmdbTrailerList(key, metaId);
-  return list[0] ?? null;
-}

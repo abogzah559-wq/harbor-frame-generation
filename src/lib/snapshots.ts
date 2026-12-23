@@ -197,17 +197,6 @@ export function snapshotCount(): number {
   return readIndex().length;
 }
 
-export function getSnapshotRetentionDays(): number {
-  try {
-    const raw = localStorage.getItem(RETENTION_KEY);
-    const n = raw ? Number(raw) : NaN;
-    if (Number.isFinite(n) && n > 0) return Math.round(n);
-  } catch {
-    /* noop */
-  }
-  return DEFAULT_RETENTION_DAYS;
-}
-
 const THUMB_WIDTH = 320;
 const THUMB_QUALITY = 0.65;
 const FULL_WIDTH = 1280;

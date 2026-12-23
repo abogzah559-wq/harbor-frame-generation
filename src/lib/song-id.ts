@@ -36,10 +36,6 @@ function youtubeSearchUrl(artist: string, title: string): string {
 
 let busy = false;
 
-export function isIdentifying(): boolean {
-  return busy;
-}
-
 export async function identifyNowPlaying(apiToken: string): Promise<void> {
   if (busy) return;
   const token = (apiToken ?? "").trim();

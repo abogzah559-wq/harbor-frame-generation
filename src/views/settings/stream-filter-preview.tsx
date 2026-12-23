@@ -1,9 +1,9 @@
 import { Check, ShieldCheck } from "lucide-react";
-import cometLogo from "@/assets/addon-logos/comet.png";
+import cometLogo from "@/assets/addon-logos/comet.webp";
 import eztvLogo from "@/assets/addon-logos/eztv.png";
 import mediafusionLogo from "@/assets/addon-logos/mediafusion.png";
 import tpbLogo from "@/assets/addon-logos/thepiratebay.png";
-import torrentioLogo from "@/assets/addon-logos/torrentio.png";
+import torrentioLogo from "@/assets/addon-logos/torrentio.webp";
 import ytsLogo from "@/assets/addon-logos/yts.png";
 import { useT } from "@/lib/i18n";
 

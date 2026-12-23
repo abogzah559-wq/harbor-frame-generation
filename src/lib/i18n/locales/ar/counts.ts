@@ -37,8 +37,6 @@ const counts: Record<string, string> = {
   "{length} before": "قبلها بمدة {length}",
   "{n} min lead": "تنبيه قبلها بـ {n|دقيقة|دقيقتين|# دقائق|# دقيقة}",
   "Last synced {n}s ago.": "آخر مزامنة قبل {n|ثانية|ثانيتين|# ثواني|# ثانية}.",
-  "Most stars gained in the last {n} days, counted on this device each time you open Harbor.":
-    "أكثر الإضافات اللي زادت نجومها في آخر {n|يوم|يومين|# أيام|# يوم}، والحساب على جهازك كل ما فتحت Harbor.",
 
   // titles and episodes
   "{n} items": "{n|عنصر واحد|عنصرين|# عناصر|# عنصر}",
@@ -84,8 +82,6 @@ const counts: Record<string, string> = {
     "ما فيه شي ينرسل. كل اللي في قائمة المشاهدة ({n}) أنمي، وTrakt ما يتابع الأنمي.",
   "{n} anime titles will be left out (Trakt has no IDs for them).":
     "{n|أنمي واحد ينترك|أنميين تنترك|# أنميات تنترك|# أنمي ينترك} (Trakt ما عنده معرّفات لها).",
-  "{count} frames stored. Wiping rebuilds them next time you watch.":
-    "محفوظ {count|لقطة وحدة|لقطتين|# لقطات|# لقطة}. لو مسحتها تنبني من جديد لما تشاهد.",
   "{n} frames stored. Wiping rebuilds them next time you watch.":
     "محفوظ {n|لقطة وحدة|لقطتين|# لقطات|# لقطة}. لو مسحتها تنبني من جديد لما تشاهد.",
 
@@ -110,7 +106,6 @@ const counts: Record<string, string> = {
   "{n} providers": "{n|مزوّد واحد|مزوّدين|# مزوّدين|# مزوّد}",
   "{n} services need attention": "{n|خدمة وحدة تحتاج انتباه|خدمتين تحتاج انتباه|# خدمات تحتاج انتباه|# خدمة تحتاج انتباه}",
   "{n} service needs attention": "{n|خدمة وحدة تحتاج انتباه|خدمتين تحتاج انتباه|# خدمات تحتاج انتباه|# خدمة تحتاج انتباه}",
-  "Health for {n} services below": "حالة {n|الخدمة|الخدمتين|الـ # خدمات|الـ # خدمة} تحت",
   "Health for {n} service": "حالة {n|خدمة وحدة|خدمتين|# خدمات|# خدمة}",
   "Health for {n} services": "حالة {n|خدمة وحدة|خدمتين|# خدمات|# خدمة}",
   "Harbor dropped {n} suspicious or mismatched results.":
@@ -150,7 +145,6 @@ const counts: Record<string, string> = {
   "{n} recorded winners": "{n|فائز واحد مسجّل|فائزين مسجّلين|# فائزين مسجّلين|# فائز مسجّل}",
   "{n} categories": "{n|فئة وحدة|فئتين|# فئات|# فئة}",
   "View all {n} winners": "شوف كل الفائزين ({n})",
-  "Any of your {n} tracked people": "أي واحد من اللي تتابعهم ({n})",
   "Any of the {n} people you follow": "أي واحد من اللي تتابعهم ({n})",
   "Rate {n} stars": "قيّم بـ {n|نجمة وحدة|نجمتين|# نجوم|# نجمة}",
   "{from} to {to} stars": "من {from} إلى {to} نجوم",
@@ -174,10 +168,6 @@ const counts: Record<string, string> = {
   "{n} settings will be restored to what they were when you opened Settings.":
     "{n|إعداد واحد بيرجع مثل ما كان|إعدادين بترجع مثل ما كانت|# إعدادات بترجع مثل ما كانت|# إعداد بيرجع مثل ما كان} لما فتحت الإعدادات.",
   "{n} section fixes. Reset all": "{n|تصحيح واحد|تصحيحين|# تصحيحات|# تصحيح}. صفّر الكل",
-  "{n} tracker request blocked this session. Harbor itself sends zero telemetry.":
-    "انحجب {n|طلب تتبع واحد|طلبين تتبع|# طلبات تتبع|# طلب تتبع} في هذي الجلسة. Harbor نفسه ما يرسل أي بيانات عنك.",
-  "{n} tracker requests blocked this session. Harbor itself sends zero telemetry.":
-    "انحجب {n|طلب تتبع واحد|طلبين تتبع|# طلبات تتبع|# طلب تتبع} في هذي الجلسة. Harbor نفسه ما يرسل أي بيانات عنك.",
   "{count} tracker request blocked this session. Harbor itself sends zero telemetry.":
     "انحجب {count|طلب تتبع واحد|طلبين تتبع|# طلبات تتبع|# طلب تتبع} في هذي الجلسة. Harbor نفسه ما يرسل أي بيانات عنك.",
   "{used} / {limit} requests today.": "{used} من {limit|طلب|طلبين|# طلبات|# طلب} اليوم.",

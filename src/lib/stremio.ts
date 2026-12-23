@@ -118,10 +118,6 @@ export function getUser(authKey: string) {
   return call<User>("getUser", { authKey });
 }
 
-export function logout(authKey: string) {
-  return call<unknown>("logout", { authKey });
-}
-
 export async function library(authKey: string): Promise<LibraryItem[]> {
   const ids = await call<Array<[string, string]>>("datastoreMeta", {
     authKey,

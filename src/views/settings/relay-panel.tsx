@@ -1,7 +1,7 @@
 import { BookOpen, Check, Copy, Download, Loader2, Power, Radio, ShieldCheck, Wifi, X } from "lucide-react";
 import { useState } from "react";
 import cloudflareLogo from "@/assets/cloudflare.webp";
-import pubRelaySvg from "@/assets/pubrelay.svg";
+import pubRelayPicture from "@/assets/pubrelay.webp";
 import { deleteRelay } from "@/lib/together/cf-deploy";
 import { HARBOR_PUBLIC_RELAY, isPublicRelay } from "@/lib/together/relay-version";
 import { useSettings } from "@/lib/settings";
@@ -99,7 +99,7 @@ export function TogetherRelayPanel({
           <div className="flex items-center gap-3 rounded-xl border border-edge bg-canvas/60 p-4">
             {isPubRelay ? (
               <img
-                src={pubRelaySvg}
+                src={pubRelayPicture}
                 alt={t("Harbor public relay")}
                 className="h-14 w-14 shrink-0 object-contain"
                 draggable={false}

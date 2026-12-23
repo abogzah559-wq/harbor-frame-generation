@@ -1,6 +1,6 @@
 import { Check, Download, Github, Link2, Loader2, Lock, RotateCw, Wrench } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import cornerSvg from "@/assets/corner.svg";
+import cornerPicture from "@/assets/corner.webp";
 import harborDiscord from "@/assets/harbor-discord.svg";
 import { useAuth } from "@/lib/auth";
 import { useOnboarding } from "@/lib/onboarding";
@@ -171,7 +171,7 @@ function WebBuildBanner() {
     <section className="relative overflow-hidden rounded-2xl border border-edge bg-elevated/60 p-7">
       <div className="group absolute -end-6 bottom-0 aspect-square h-[82%] cursor-default">
         <img
-          src={cornerSvg}
+          src={cornerPicture}
           alt=""
           aria-hidden
           draggable={false}

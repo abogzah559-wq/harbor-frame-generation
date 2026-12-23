@@ -29,7 +29,3 @@ export function changedSettingKeys(a: Settings, b: Settings): string[] {
   }
   return out;
 }
-
-export function settingsEqual(a: Settings, b: Settings): boolean {
-  return a === b || changedSettingKeys(a, b).length === 0;
-}

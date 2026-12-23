@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { getCachedEpg, loadEpg, subscribeEpg } from "@/lib/iptv/epg-store";
 import { deriveEpgUrls } from "@/lib/iptv/m3u";
-import { findCurrent } from "@/lib/iptv/xmltv";
-import type { EpgIndex, EpgProgram, IptvPlaylistSource } from "@/lib/iptv/types";
+import type { EpgIndex, IptvPlaylistSource } from "@/lib/iptv/types";
 
 export function useEpg(
   source: IptvPlaylistSource | null,
@@ -66,14 +65,4 @@ export function useNowTick(intervalMs = 30_000): number {
     return () => window.clearInterval(t);
   }, [intervalMs]);
   return now;
-}
-
-export function nowOn(
-  index: EpgIndex | null,
-  tvgId: string | null,
-  now: number,
-): { current: EpgProgram | null; next: EpgProgram | null } {
-  if (!index || !tvgId) return { current: null, next: null };
-  const arr = index.byChannel.get(tvgId);
-  return findCurrent(arr, now);
 }

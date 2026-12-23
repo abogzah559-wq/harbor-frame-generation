@@ -167,11 +167,6 @@ export async function kitsuToImdb(kitsuId: number): Promise<string | null> {
   return maps.imdb[String(arm.anidb)] ?? null;
 }
 
-export async function kitsuToAnidb(kitsuId: number): Promise<number | null> {
-  const arm = await armFromKitsu(kitsuId);
-  return arm?.anidb ?? null;
-}
-
 export async function kitsuToAnilist(kitsuId: number): Promise<number | null> {
   const arm = await armFromKitsu(kitsuId);
   if (arm?.anilist != null) return arm.anilist;

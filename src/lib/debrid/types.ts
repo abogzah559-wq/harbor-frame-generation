@@ -37,14 +37,6 @@ export type DebridFile = {
   url?: string;
 };
 
-export type Transfer = {
-  id: string;
-  hash: string;
-  name?: string;
-  ready: boolean;
-  files: DebridFile[];
-};
-
 export type LibraryFile = {
   id: string;
   name: string;

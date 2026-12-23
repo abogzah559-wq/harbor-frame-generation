@@ -14,7 +14,3 @@ export async function registerStreamProxy(
   });
   return { sessionId: r.session_id, url: r.url };
 }
-
-export async function unregisterStreamProxy(sessionId: string): Promise<void> {
-  await invoke("proxy_unregister", { sessionId });
-}

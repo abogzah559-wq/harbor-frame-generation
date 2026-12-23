@@ -145,13 +145,6 @@ export function watchlistAllIds(): string[] {
   return Array.from(out);
 }
 
-export function addToWatchlist(input: string | WatchlistInput): void {
-  const map = read();
-  const entry = toEntry(input);
-  map.set(entry.id, entry);
-  write(map);
-}
-
 export function removeFromWatchlist(id: string): void {
   const map = read();
   map.delete(id);

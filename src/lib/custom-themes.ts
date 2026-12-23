@@ -1,5 +1,4 @@
 import { FONT_PAIRS, type ChromeConfig, type ChromeNavId, type FontPairId, type ThemePreset, type ThemeButtonStyle, type ThemeCardStyle, type ThemeLayout } from "./theme";
-import { t } from "@/lib/i18n";
 
 const STORAGE_KEY = "harbor.custom-themes.v1";
 const PREFIX = "user:";
@@ -287,46 +286,4 @@ export function exportThemeJson(theme: ThemePreset | CustomTheme): string {
   if (ext.js) out.js = ext.js;
   if (ext.html) out.html = ext.html;
   return JSON.stringify(out, null, 2);
-}
-
-export function getStarterTemplate(): string {
-  return JSON.stringify(
-    {
-      name: t("My theme"),
-      blurb: t("A short tagline shown in the picker."),
-      swatch: ["#0a0d14", "#181d28", "#7b5cff"],
-      tokens: {
-        "--color-canvas": "#0a0d14",
-        "--color-surface": "#11151e",
-        "--color-elevated": "#181d28",
-        "--color-raised": "#232936",
-        "--color-ink": "#e8ebf2",
-        "--color-ink-muted": "#98a0b3",
-        "--color-ink-subtle": "#5f6779",
-        "--color-edge": "#2c3344a0",
-        "--color-edge-soft": "#2c33444d",
-        "--color-accent": "#7b5cff",
-        "--color-accent-soft": "#7b5cff2e",
-        "--color-danger": "#ef5a5a",
-      },
-      layout: "sidebar",
-      cardStyle: "flat",
-      buttonStyle: "flat",
-      fontPair: "sentient-switzer",
-      bokeh: false,
-      background: {
-        image: "linear-gradient(180deg, #0a0d14 0%, #181d28 100%)",
-        dim: 0,
-      },
-      logo: {
-        wordmark: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMjQiPjx0ZXh0IHg9IjAiIHk9IjE4IiBmb250LWZhbWlseT0iJ0ZyYXVuY2VzJyxzZXJpZiIgZm9udC1zaXplPSIyMiIgZmlsbD0iI2U4ZWJmMiI+TXkgVGhlbWU8L3RleHQ+PC9zdmc+",
-        mark: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTAiIGZpbGw9IiM3YjVjZmYiLz48L3N2Zz4=",
-      },
-      css: "/* Optional: extra CSS layered on top. Targets work like a regular stylesheet. */\n.harbor-cinema-badge { color: #7b5cff; border-color: rgba(123,92,255,0.35); }",
-      js: "/* Optional: runs once when this theme is applied. Wrap async with an IIFE. */\nconsole.info('[my-theme] hello from custom JS');",
-      html: "<!-- Optional: HTML injected into a fixed overlay. Useful for watermark widgets. -->\n<!-- <div style='position:fixed;bottom:8px;right:8px;font-size:11px;opacity:.4;color:#fff'>built with my theme</div> -->",
-    },
-    null,
-    2,
-  );
 }

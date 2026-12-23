@@ -15,10 +15,6 @@ export type PreflightResult = PreflightOk | PreflightFail;
 const memo = new Map<string, PreflightResult>();
 const inflight = new Map<string, Promise<PreflightResult>>();
 
-export function readPreflightMemo(url: string): PreflightResult | null {
-  return memo.get(url) ?? null;
-}
-
 export function preflightCheck(url: string, signal?: AbortSignal): Promise<PreflightResult> {
   const cached = memo.get(url);
   if (cached) return Promise.resolve(cached);

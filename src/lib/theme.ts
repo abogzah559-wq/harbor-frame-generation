@@ -1722,11 +1722,6 @@ export function layoutHasGlobalBack(): boolean {
   return TOPBAR_BACK_LAYOUTS.has(l);
 }
 
-export function activeBokeh(theme: ThemeSettings): boolean {
-  const preset = theme.preset !== "custom" ? getThemeById(theme.preset) : null;
-  return !!preset?.bokeh;
-}
-
 export function applyCustomColorsPreview(c: CustomColors, fontPair: FontPairId): void {
   applyTheme({
     preset: "custom",

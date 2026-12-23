@@ -54,21 +54,6 @@ export type TvdbEpisode = {
   imdbId?: string;
 };
 
-export type TvdbSeries = {
-  id: number;
-  name: string;
-  slug?: string;
-  overview?: string;
-  network?: string;
-  status?: string;
-  firstAired?: string;
-  lastAired?: string;
-  averageRuntime?: number;
-  aliases: string[];
-  originalLanguage?: string;
-  originalCountry?: string;
-};
-
 let tokenInflight: Promise<string | null> | null = null;
 let cachedToken: TokenCache | null = null;
 
@@ -190,29 +175,6 @@ export async function tvdbSeriesByRemote(apiKey: string, remoteId: string): Prom
   const data = await getJson<SearchHit[]>(apiKey, `/search/remoteid/${remoteId}`);
   if (!data) return null;
   return seriesIdFromRemote(data);
-}
-
-export async function tvdbSeries(apiKey: string, seriesId: number): Promise<TvdbSeries | null> {
-  if (!apiKey || !seriesId) return null;
-  const data = await getJson<any>(apiKey, `/series/${seriesId}/extended?meta=translations&short=false`);
-  if (!data) return null;
-  const aliases: string[] = Array.from(
-    new Set((data.aliases ?? []).map((a: any) => a?.name).filter(Boolean) as string[]),
-  );
-  return {
-    id: data.id,
-    name: data.name,
-    slug: data.slug,
-    overview: data.overview,
-    network: data.originalNetwork?.name ?? data.latestNetwork?.name,
-    status: data.status?.name,
-    firstAired: data.firstAired,
-    lastAired: data.lastAired,
-    averageRuntime: data.averageRuntime,
-    aliases,
-    originalLanguage: data.originalLanguage,
-    originalCountry: data.originalCountry,
-  };
 }
 
 export type TvdbOrderType = "aired" | "dvd" | "absolute" | "alternate" | "regional";

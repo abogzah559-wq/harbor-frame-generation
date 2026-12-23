@@ -352,8 +352,3 @@ export function pickTranscodeProfile(
 
   return { max_height, force_h264, force_aac, force_stereo, max_video_kbps };
 }
-
-export function needsTranscode(stream: StreamLike, caps: DeviceCaps): boolean {
-  const v = checkStreamCompat(stream, caps);
-  return !v.ok;
-}

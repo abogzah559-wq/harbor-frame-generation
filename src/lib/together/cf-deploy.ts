@@ -35,8 +35,3 @@ export function deleteRelay(apiToken: string, accountId: string): Promise<void> 
   ensureNative();
   return invoke("cf_delete_relay", { apiToken, accountId });
 }
-
-export function relayStatus(apiToken: string, accountId: string): Promise<boolean> {
-  ensureNative();
-  return invoke<boolean>("cf_relay_status", { apiToken, accountId });
-}

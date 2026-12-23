@@ -1,5 +1,3 @@
-import type { ScoredStream } from "./streams/types";
-
 type StreamLike = {
   infoHash?: string | null;
   fileIdx?: number | null;
@@ -103,20 +101,4 @@ export function shouldFlagAsStub(opts: {
   if (isAnime && (runtimeSec == null || runtimeSec < 600)) return false;
   if (bytesAdvertised != null && bytesAdvertised < 100 * 1024 * 1024) return false;
   return true;
-}
-
-export function filterDead<T extends StreamLike>(
-  streams: T[],
-): T[] {
-  return streams.filter((s) => !isStreamDead(s));
-}
-
-export function clearDeadStreams(): void {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch {}
-}
-
-export function _typeAssertScored(s: ScoredStream): boolean {
-  return !!s.url || !!s.infoHash;
 }

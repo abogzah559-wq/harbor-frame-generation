@@ -10,7 +10,6 @@ import { LAMBDA, movieGenre, relax, rng, type CatalogEntry, type ExpandedRow } f
 import { t } from "@/lib/i18n";
 
 export type { CatalogEntry, ExpandedRow } from "./daily-rows-types";
-export { setPersonLabels } from "./daily-rows-people";
 
 function genreNames(affinity: Affinity, base: number, n: number): string[] {
   return weightedPickWithoutReplacement(

@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useState } from "react";
 
 type Callback = (visible: boolean) => void;
 
@@ -45,19 +45,6 @@ export function whenNear(el: Element, cb: () => void, margin = "900px"): () => v
   }, init);
   io.observe(el);
   return () => io.disconnect();
-}
-
-export function useInViewport(
-  ref: RefObject<Element | null>,
-  initial = false,
-): boolean {
-  const [inView, setInView] = useState(initial);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    return observe(el, setInView);
-  }, [ref]);
-  return inView;
 }
 
 export function usePageVisible(): boolean {

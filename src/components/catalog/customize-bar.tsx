@@ -47,7 +47,7 @@ function BarButtons({ editMode, hasChanges, onToggleEdit, onReset, kids }: Props
             className="relative inline-flex transition-transform duration-200 hover:scale-[1.05] active:scale-[0.96]"
           >
             <img
-              src="/kids/buttonkids2.svg"
+              src="/kids/buttonkids2.webp"
               alt=""
               draggable={false}
               className="block h-10 w-auto select-none"

@@ -477,16 +477,6 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
 ];
 
-export function curatedById(id: string): CuratedEntry | undefined {
-  return CURATED_ADDONS.find((e) => e.id === id);
-}
-
-export function railEntries(railId: string): CuratedEntry[] {
-  return CURATED_ADDONS.filter((e) => e.rails.includes(railId)).sort(
-    (a, b) => (b.recommended ?? 0) - (a.recommended ?? 0),
-  );
-}
-
 export function heroEntry(): CuratedEntry | undefined {
   return CURATED_ADDONS.find((e) => e.hero != null);
 }

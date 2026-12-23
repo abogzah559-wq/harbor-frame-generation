@@ -1,5 +1,4 @@
 import { activeProfileId, activeProfileIsPrimary } from "@/lib/active-profile-id";
-import { REFRESH_THRESHOLD_SEC } from "./config";
 import type { TraktSession } from "./types";
 
 const BASE_KEY = "harbor.trakt.session.v1";
@@ -98,24 +97,4 @@ export function subscribeSession(fn: () => void): () => void {
   return () => {
     subscribers.delete(fn);
   };
-}
-
-export function isAuthenticated(): boolean {
-  const s = getSession();
-  if (!s) return false;
-  return Date.now() / 1000 < s.createdAt + s.expiresIn + REFRESH_THRESHOLD_SEC;
-}
-
-export function shouldRefresh(): boolean {
-  const s = getSession();
-  if (!s) return false;
-  const expiresAt = s.createdAt + s.expiresIn;
-  const now = Date.now() / 1000;
-  return now > expiresAt - REFRESH_THRESHOLD_SEC;
-}
-
-export function isAccessTokenStillValid(): boolean {
-  const s = getSession();
-  if (!s) return false;
-  return Date.now() / 1000 < s.createdAt + s.expiresIn;
 }

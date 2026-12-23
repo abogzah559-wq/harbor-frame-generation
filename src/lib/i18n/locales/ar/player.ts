@@ -133,9 +133,6 @@ const player: Record<string, string> = {
   "DLNA TV": "تلفاز DLNA",
 
   "About this title": "عن هذا العنوان",
-  "Add a TMDB key in Settings to see the cast for every title.":
-    "أضف مفتاح TMDB في الإعدادات لرؤية طاقم العمل لكل عنوان.",
-  "Cast information isn't available for this title.": "معلومات طاقم العمل غير متوفّرة لهذا العنوان.",
   " (you)": " (أنت)",
   " · away": " · غائب",
   " · host": " · المضيف",
@@ -249,7 +246,6 @@ const player: Record<string, string> = {
   "Manual mode: clicking Play opens the source picker here.": "الوضع اليدوي: النقر على تشغيل يفتح مُنتقي المصادر هنا.",
   "Movie": "فيلم",
   "Movie's too new": "الفيلم جديد جدًا",
-  "Name your first template": "سمِّ قالبك الأول",
   "New template name": "اسم القالب الجديد",
   "Next Episode": "الحلقة التالية",
   "Next episode": "الحلقة التالية",
@@ -365,7 +361,6 @@ const player: Record<string, string> = {
   "Wrong channel or source?": "قناة أو مصدر خاطئ؟",
   "Wrong episode or quality?": "حلقة أو جودة خاطئة؟",
   "Your copy runs {guest}, host's runs {host}. Sync may drift.": "نسختك مدتها {guest}، ونسخة المضيف {host}. قد تنحرف المزامنة.",
-  "Your style is overriding the embedded subtitle's own styling": "تنسيقك يتجاوز التنسيق الخاص بالترجمة المدمجة",
   "Yours": "خاصتك",
   "Zoom {pct}%": "تكبير {pct}%",
   "click to cancel": "انقر للإلغاء",
