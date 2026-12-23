@@ -143,6 +143,10 @@ Function ${UN}UiInit
   System::Call 'dwmapi::DwmSetWindowAttribute(p $HWNDPARENT, i 35, *i 0x00000000, i 4)' ; caption
   System::Call 'dwmapi::DwmSetWindowAttribute(p $HWNDPARENT, i 36, *i 0x00A8A1A1, i 4)' ; title
 
+  ; The page says what this is: no second title and icon in the title bar. The
+  ; taskbar keeps them.
+  System::Call 'uxtheme::SetWindowThemeAttribute(p $HWNDPARENT, i 1, *l 0x0000000300000003, i 8)'
+
   ; The layout below follows the DPI by itself.
   System::Call 'user32::SetDialogDpiChangeBehavior(p $HWNDPARENT, i 1, i 1)'
 
@@ -204,7 +208,7 @@ Function ${UN}UiCheckDpi
     Return
   ${EndIf}
   StrCpy $UiDpi $0
-  !insertmacro UI_FONT $UiFontTitle 21 600 "Segoe UI Semibold"
+  !insertmacro UI_FONT $UiFontTitle 23 600 "Segoe UI Semibold"
   !insertmacro UI_FONT $UiFontBody 14 400 "Segoe UI"
   !insertmacro UI_FONT $UiFontSmall 12 400 "Segoe UI"
   !insertmacro UI_FONT $UiFontButton 15 600 "Segoe UI Semibold"
@@ -326,7 +330,7 @@ Function ${UN}UiPlaceTitle
   !insertmacro UI_SETFONT $UiTitle $UiFontTitle
   !insertmacro UI_SETFONT $UiSub $UiFontBody
   IntOp $0 ${UI_W} - 48
-  !insertmacro UI_PLACE $UiTitle 24 4 $0 32
+  !insertmacro UI_PLACE $UiTitle 24 0 $0 36
   !insertmacro UI_PLACE $UiSub 24 38 $0 22
   System::Store L
 FunctionEnd

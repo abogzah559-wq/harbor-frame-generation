@@ -1258,10 +1258,17 @@ Section Install
     File /a "/oname={{this}}" "{{no-escape @key}}"
   {{/each}}
 
-  ; Create file associations
+  ; Create file associations. An update finds Harbor's own class there and must
+  ; not remember that one as the program to give the files back to.
   {{#each file_associations as |association| ~}}
     {{#each association.ext as |ext| ~}}
+       ReadRegStr $R1 SHCTX "Software\Classes\.{{ext}}" ""
+       ReadRegStr $R2 SHCTX "Software\Classes\.{{ext}}" "{{or association.name ext}}_backup"
        !insertmacro APP_ASSOCIATE "{{ext}}" "{{or association.name ext}}" "{{association-description association.description ext}}" "$INSTDIR\${MAINBINARYNAME}.exe,0" "Open with ${PRODUCTNAME}" "$INSTDIR\${MAINBINARYNAME}.exe $\"%1$\""
+       ${If} $R1 == "{{or association.name ext}}"
+         ${IfThen} $R2 == $R1 ${|} StrCpy $R2 "" ${|}
+         WriteRegStr SHCTX "Software\Classes\.{{ext}}" "{{or association.name ext}}_backup" $R2
+       ${EndIf}
     {{/each}}
   {{/each}}
 

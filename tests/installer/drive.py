@@ -34,6 +34,9 @@ user32.PostMessageW.argtypes = [w.HWND, w.UINT, w.WPARAM, w.LPARAM]
 for name in ("IsWindow", "IsWindowVisible", "IsWindowEnabled", "SetForegroundWindow", "GetDpiForWindow"):
     getattr(user32, name).argtypes = [w.HWND]
 user32.GetWindowTextW.argtypes = user32.GetClassNameW.argtypes = [w.HWND, w.LPWSTR, ctypes.c_int]
+user32.GetWindowThreadProcessId.argtypes = [w.HWND, ctypes.POINTER(w.DWORD)]
+user32.GetDlgItem.argtypes = [w.HWND, ctypes.c_int]
+user32.GetDlgItem.restype = w.HWND
 user32.GetWindowRect.argtypes = [w.HWND, ctypes.POINTER(w.RECT)]
 
 LOCAL = Path(os.environ["LOCALAPPDATA"])
@@ -50,6 +53,7 @@ PROTOCOLS = ["harbor", "stremio"]
 INSTALL, UPDATE, OPTIONS, BACK = "تثبيت", "تحديث", "خيارات", "رجوع"
 CLOSE_APP, RUN, CLOSE = "إغلاق هاربور والمتابعة", "تشغيل هاربور", "إغلاق"
 REMOVE, CANCEL, DATA = "إزالة", "إلغاء", "حذف بياناتي وإعداداتي أيضًا"
+TERMS = "شروط الاستخدام"
 DESKTOP, REMOVE_FIRST = "اختصار على سطح المكتب", "إزالة النسخة الحالية قبل التثبيت"
 RUNNING_TITLE, FAILED_TITLE = "هاربور مفتوح الآن", "ما اكتمل التثبيت"
 DONE_TITLE, REMOVED_TITLE = "هاربور جاهز", "تمت إزالة هاربور"
@@ -120,14 +124,14 @@ def children(h):
 def installer_window():
     for h in windows():
         if class_of(h) == "#32770" and text_of(h).strip().startswith(CAPTIONS):
-            if any(user32.IsWindowVisible(c) for c in children(h)):
+            if any(class_of(c) == "#32770" for c in children(h)):  # the frame of a page
                 return h
     return None
 
 
 def message_box():
     for h in windows():
-        if class_of(h) == "#32770" and not any(class_of(c) == "#32770" for c in children(h)):
+        if class_of(h) == "#32770" and text_of(h).startswith(CAPTIONS) and not any(class_of(c) == "#32770" for c in children(h)):
             return h
     return None
 
@@ -164,6 +168,10 @@ def move_to(h):
 def click(text):
     h = control(text)
     need(h is not None, f"there is a «{text}» button")
+    click_on(h)
+
+
+def click_on(h):
     move_to(h)
     user32.mouse_event(2, 0, 0, 0, 0)
     time.sleep(0.05)
@@ -275,8 +283,8 @@ def snapshot():
     """Everything the installer owns on this computer, without the user's name."""
     state = {
         "files": sorted(
-            f"{p.relative_to(APP_DIR).as_posix()} {'' if p.name == 'uninstall.exe' else p.stat().st_size}".strip()
-            for p in APP_DIR.rglob("*") if p.is_file()
+            f"{p.relative_to(APP_DIR).as_posix()}{'/' if p.is_dir() else f' {p.stat().st_size}'}"
+            for p in APP_DIR.rglob("*") if p.name != "uninstall.exe"
         ) if APP_DIR.exists() else None,
         "uninstall": registry(UNINSTALL_KEY),
         "product": registry(PRODUCT_KEY),
@@ -299,6 +307,11 @@ def save(out, name, state):
 def wipe():
     """Back to a computer that never had Harbor."""
     kill_app()
+    while h := installer_window() or message_box():  # left by a run that got stuck
+        pid = w.DWORD()
+        user32.GetWindowThreadProcessId(h, ctypes.byref(pid))
+        subprocess.run(["taskkill", "/f", "/t", "/pid", str(pid.value)], capture_output=True)
+        time.sleep(0.5)
     if (APP_DIR / "uninstall.exe").exists():
         run(APP_DIR / "uninstall.exe", "/S", f"_?={APP_DIR}")
     subprocess.run(f'rmdir /s /q "{APP_DIR}"', shell=True, capture_output=True)
@@ -312,7 +325,7 @@ def wipe():
 
 def installed(state, what, desktop=True):
     files = " ".join(state["files"] or [])
-    check("harbor.exe" in files and "uninstall.exe" in files and "fonts/" in files, f"{what}: the files are there")
+    check("harbor.exe" in files and "fonts/" in files and (APP_DIR / "uninstall.exe").exists(), f"{what}: the files are there")
     check((state["uninstall"] or {}).get("InstallLocation") == '"~\\AppData\\Local\\Harbor"', f"{what}: listed in Installed apps")
     check((state["product"] or {}).get("(default)") == "~\\AppData\\Local\\Harbor", f"{what}: remembers its folder")
     check(all((state["classes"][f".{e}"] or {}).get("(default)") == "HarborVideo" for e in EXTENSIONS), f"{what}: opens video files")
@@ -337,7 +350,8 @@ def removed(state, what):
     check(state["files"] is None, f"{what}: no files left {state['files']}")
     check(state["uninstall"] is None, f"{what}: gone from Installed apps")
     check(state["desktop"] is None and state["start menu"] is None, f"{what}: no shortcuts left")
-    check(state["classes"]["HarborVideo"] is None, f"{what}: no file type left")
+    left = [e for e in EXTENSIONS if (state["classes"][f".{e}"] or {}).get("(default)") == "HarborVideo"]
+    check(state["classes"]["HarborVideo"] is None and not left, f"{what}: no file type left {left or ''}".strip())
     check(all(state["classes"][p] is None for p in PROTOCOLS), f"{what}: no protocol left")
 
 
@@ -429,6 +443,21 @@ def look(setup, out, tag):
     check(wait(app_running, 15), "«run Harbor» starts it")
     kill_app()
 
+    # taking the old copy away first is a choice in the options
+    p = start(setup)
+    click(OPTIONS)
+    click(REMOVE_FIRST)
+    cam.take("remove-first")
+    click(UPDATE)
+    click(REMOVE)
+    shows(REMOVED_TITLE, 60)
+    check(not (APP_DIR / APP).exists(), "the old copy is gone before the new one comes")
+    click(CLOSE)
+    shows(DONE_TITLE, 120)
+    installed(snapshot(), "after removing first")
+    click(CLOSE)
+    finish(p, 0, "removing first and installing")
+
     # a file that cannot be replaced: the reason stays on the page
     lock = ctypes.windll.kernel32.CreateFileW(str(APP_DIR / "mpv.exe"), 0x80000000, 1, None, 3, 0, None)
     p = start(setup)
@@ -437,7 +466,7 @@ def look(setup, out, tag):
     if check(box is not None, "a locked file is reported"):
         time.sleep(0.4)
         cam.take("locked-file", window=box)
-        user32.PostMessageW(box, 0x0111, 3, 0)
+        click_on(user32.GetDlgItem(box, 3))  # abort
         shows(FAILED_TITLE)
         time.sleep(0.4)
         cam.take("failed")
@@ -474,6 +503,19 @@ def look(setup, out, tag):
     click(CLOSE)
     check(wait(lambda: installer_window() is None, 15), "the uninstaller closes")
     uninstalled("after the uninstaller")
+
+    # the terms open in the browser; the X then leaves without installing
+    p = start(setup)
+    h = installer_window()
+    click(TERMS)
+    page = lambda: list(Path(os.environ["TEMP"]).glob("ns*.tmp/terms.html"))
+    check(wait(page, 10) and "Harbor" in page()[0].read_text("utf-8"), "the terms are written out for the browser")
+    time.sleep(8)
+    ImageGrab.grab().save(cam.out / f"{tag}-terms.png")
+    subprocess.run(["taskkill", "/f", "/im", "msedge.exe"], capture_output=True)
+    user32.PostMessageW(h, 0x10, 0, 0)
+    finish(p, 1, "closing the window cancels")
+    check(not APP_DIR.exists(), "nothing was installed")
 
 
 def silent(setup, out):
@@ -595,6 +637,8 @@ def dpi(percent):
     r = user32.DisplayConfigGetDeviceInfo(ctypes.byref(g))
     recommended = -g.low
     print(f"scales up to {SCALES[recommended + g.high]} %, now {SCALES[recommended + g.now]} % ({r})")
+    if not check(SCALES[recommended + g.high] >= percent, f"this screen can be set to {percent} %"):
+        return
     s = Set(-4, ctypes.sizeof(Set))
     ctypes.memmove(s.source, source, 12)
     s.scale = SCALES.index(percent) - recommended

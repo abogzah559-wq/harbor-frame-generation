@@ -57,9 +57,11 @@ jobs:
           gcc -O2 -s -mwindows -o stub.exe stub.c
           NODE_PATH="$(cygpath -w "$PWD/node_modules")" node "$GITHUB_WORKSPACE/tests/installer/render.mjs" build \
             --bundler tauri-bundler-2.8.1 --utils utils --app stub.exe --payload-mb 64
-          nsis-3.11/makensis.exe -V2 -INPUTCHARSET UTF8 -OUTPUTCHARSET UTF8 build/installer.nsi
-          mv build/nsis-output.exe setup.exe
-          ls -l setup.exe
+          make() { nsis-3.11/makensis.exe -V2 -INPUTCHARSET UTF8 -OUTPUTCHARSET UTF8 "$@" build/installer.nsi; }
+          # The screen here goes up to 175 %: this copy takes 200 % for granted.
+          make -DUI_TEST_DPI=192 && mv build/nsis-output.exe setup-200.exe
+          make && mv build/nsis-output.exe setup.exe
+          ls -l setup*.exe
 
       - name: Desktop
         run: |
@@ -83,16 +85,21 @@ jobs:
           python tests/installer/drive.py dpi 150
           python tests/installer/drive.py look ../kit/setup.exe out/pages 150
 
-      - name: Every page at 200 %
+      - name: Every page at 175 %
         if: always()
         run: |
-          python tests/installer/drive.py dpi 200
-          python tests/installer/drive.py look ../kit/setup.exe out/pages 200
+          python tests/installer/drive.py dpi 175
+          python tests/installer/drive.py look ../kit/setup.exe out/pages 175
+
+      - name: Every page laid out for 200 %
+        if: always()
+        run: |
+          python tests/installer/drive.py dpi 100
+          python tests/installer/drive.py look ../kit/setup-200.exe out/pages 200
 
       - name: Silent and passive
         if: always()
         run: |
-          python tests/installer/drive.py dpi 100
           python tests/installer/drive.py silent ../kit/setup.exe out/silent
 
       - name: Upgrade over a published release
