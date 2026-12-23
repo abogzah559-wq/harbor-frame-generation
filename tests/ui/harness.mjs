@@ -5,6 +5,9 @@
 //   const app = await open({ width: 1920, height: 1080, settings: { uiScale: 1 } });
 //   await app.goto("settings"); await app.page.screenshot({ path: "x.png" }); await app.close();
 //
+// Needs Playwright with its Chromium, installed globally or in the project
+// (npm i -g playwright && playwright install chromium); it is not a dependency.
+//
 // Serves dist/ (run `pnpm build` first) or HARBOR_UI_URL when set. Every
 // network answer is kept in HARBOR_UI_CACHE (default: ~/.cache/harbor-ui), so a
 // second run is fast and shows the same data.

@@ -88,7 +88,7 @@ export function AudioOutputRow() {
             {t("Send audio to specific speakers, headphones or a receiver. System default follows Windows.")}
           </span>
         </div>
-        <Dropdown value={current} options={options} onChange={choose} className="w-72 max-w-full shrink-0" />
+        <Dropdown value={current} options={options} onChange={choose} aria-label={t("Output device")} className="w-72 max-w-full shrink-0" />
       </div>
 
       {found.state === "missing" && devices && (
