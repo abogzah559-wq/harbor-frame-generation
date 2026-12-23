@@ -327,6 +327,9 @@ const settingsNotes: Record<string, string> = {
   "{n} noms": "{n} ترشيح",
   "· {n} nom": "· {n} ترشيح",
   "· {n} noms": "· {n} ترشيح",
+  "Create a folder by movie or series name": "كل فيلم أو مسلسل في مجلد باسمه",
+  "Show time left": "أظهر الوقت المتبقي",
+  "Show total length": "أظهر المدة الكاملة",
 };
 
 export default settingsNotes;
