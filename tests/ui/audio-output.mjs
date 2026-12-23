@@ -9,6 +9,8 @@ import { open, serve } from "./harness.mjs";
 const shots = process.argv[2];
 const SPEAKERS = { name: "wasapi/{aaaa}", description: "Speakers (Realtek(R) Audio)" };
 const HEADSET = { name: "wasapi/{bbbb}", description: "Headphones (USB Audio)" };
+/** Latin names are kept apart from the direction of the Arabic around them. */
+const apart = (name) => `\u2068${name}\u2069`;
 const DEAD = "wasapi/{18a8f417-dead}";
 
 const server = await serve();
@@ -61,7 +63,7 @@ const openRow = async (app) => {
 await run("a saved device that is gone is replaced by the default", { settings: { audioDevice: DEAD } }, async (app) => {
   const row = await openRow(app);
   await sees(app, /الجهاز اللي اخترته قبل ما عاد موجود/);
-  await sees(app, `الصوت طالع من: ${SPEAKERS.description}`);
+  await sees(app, `الصوت طالع من: ${apart(SPEAKERS.description)}`);
   assert.equal(await row.getByRole("button").first().innerText(), "افتراضي النظام");
   assert.ok(!(await row.innerText()).includes("18a8f417"), "the raw id is not shown");
   assert.equal(await unsaved(app), 0, "a correction is not the viewer's unsaved edit");
@@ -76,7 +78,7 @@ await run(
   { settings: { audioDevice: DEAD, audioDeviceName: HEADSET.description } },
   async (app) => {
     await openRow(app);
-    await sees(app, `الصوت طالع من: ${HEADSET.description}`);
+    await sees(app, `الصوت طالع من: ${apart(HEADSET.description)}`);
     assert.equal(await unsaved(app), 0);
   },
 );
@@ -90,13 +92,13 @@ await run(
   async (app) => {
     await app.page.evaluate(([s, h]) => Object.assign(window, { __speakers: s, __headset: h }), [SPEAKERS, HEADSET]);
     await openRow(app);
-    await sees(app, /«Headphones \(USB Audio\)» مو موصول الحين/);
+    await sees(app, `«${apart(HEADSET.description)}» مو موصول الحين`);
     await shot(app, "row-unplugged-device");
     await app.page.evaluate(() => {
       window.__plugged = true;
       window.dispatchEvent(new Event("focus"));
     });
-    await sees(app, `الصوت طالع من: ${HEADSET.description}`);
+    await sees(app, `الصوت طالع من: ${apart(HEADSET.description)}`);
     assert.equal(await app.page.getByText(/مو موصول الحين/).count(), 0);
     assert.deepEqual(await savedDevice(app), [HEADSET.name, HEADSET.description, ""]);
     assert.equal(await unsaved(app), 0);
@@ -139,6 +141,25 @@ await run(
     await shot(app, "row-test-failed");
     const calls = await app.calls("mpv_audio_test");
     assert.deepEqual(calls.map((c) => [c.args.device, c.args.unmute]), [["auto", false], ["auto", true], [HEADSET.name, false]]);
+  },
+);
+
+await run(
+  "picking the device that is already set asks for another try",
+  { settings: { audioDevice: HEADSET.name, audioDeviceName: HEADSET.description } },
+  async (app) => {
+    const row = await openRow(app);
+    await app.page.evaluate(() =>
+      window.addEventListener("harbor:audio-device-picked", (e) => (window.__picked = e.detail)),
+    );
+    await row.getByRole("button").first().click();
+    await app.page.getByRole("option", { name: HEADSET.description }).click();
+    assert.deepEqual(await app.page.evaluate(() => window.__picked), {
+      audioDevice: HEADSET.name,
+      audioDeviceName: HEADSET.description,
+      audioDeviceAway: "",
+    });
+    assert.equal(await unsaved(app), 0);
   },
 );
 
@@ -221,6 +242,45 @@ await run(
     await app.page.waitForTimeout(400);
     assert.equal((await setTo(app, "audio-device")).at(-1), "auto");
     assert.deepEqual(await savedDevice(app), [HEADSET.name, HEADSET.description, ""]);
+
+    // Until it is picked again, although that changes nothing in the settings.
+    const notice = app.page.getByText(/جهاز الصوت اللي اخترته ما اشتغل/);
+    await notice.waitFor({ state: "detached", timeout: 12000 });
+    await app.page.evaluate(
+      (detail) => window.dispatchEvent(new CustomEvent("harbor:audio-device-picked", { detail })),
+      { audioDevice: HEADSET.name, audioDeviceName: HEADSET.description, audioDeviceAway: "" },
+    );
+    await app.page.waitForTimeout(200);
+    assert.equal((await setTo(app, "audio-device")).at(-1), HEADSET.name);
+    await app.emit("mpv://event", { event: "audio", state: "recovered", steps: ["default-device"], device: HEADSET.name });
+    await notice.waitFor({ timeout: 4000 });
+  },
+);
+
+await run(
+  "a notice that begins with a Latin device name reads from the right",
+  {
+    settings: { audioDevice: HEADSET.name, audioDeviceName: HEADSET.description },
+    invoke: { mpv_audio_devices: [SPEAKERS] },
+  },
+  async (app) => {
+    await play(app);
+    const notice = app.page.getByText(`«${apart(HEADSET.description)}» مو موصول`);
+    await notice.waitFor({ timeout: 8000 });
+    await shot(app, "player-latin-name");
+    const [name, bracket, rest, stop] = await notice.evaluate((el, parts) => {
+      const text = el.firstChild;
+      return parts.map((part) => {
+        const range = document.createRange();
+        const at = text.data.lastIndexOf(part);
+        range.setStart(text, at);
+        range.setEnd(text, at + part.length);
+        return range.getBoundingClientRect().left;
+      });
+    }, ["Headphones", ")", "مو موصول", "."]);
+    assert.ok(name < bracket, "the name itself reads from the left");
+    assert.ok(rest < name, "the sentence goes on to the left of the name");
+    assert.ok(stop < rest, "and ends there");
   },
 );
 

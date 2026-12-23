@@ -87,7 +87,8 @@ export type PlayerBridge = {
   getSelectedTrackUrl: () => string | null;
   setAudioNormalize: (on: boolean) => void;
   setAudioProfile?: (profile: string) => void;
-  setAudioDevice?: (saved: SavedAudioDevice) => void;
+  /** `picked`: a person just chose it, so a device that failed before is tried again. */
+  setAudioDevice?: (saved: SavedAudioDevice, picked?: boolean) => void;
   setMediaInfo?: (info: { title: string; artist?: string; artwork?: string }) => void;
   screenshot: (path: string) => Promise<{ ok: boolean; path?: string; error?: string }>;
   setAbLoop: (a: number | null, b: number | null) => void;

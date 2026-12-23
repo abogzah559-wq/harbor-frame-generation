@@ -698,13 +698,13 @@ fn spawn_event_loop(
         #[cfg(not(target_os = "macos"))]
         let _ = mac_edr;
         loop {
-            if let Some(p) = audio_watch.tick(&mpv_keepalive, &audio) {
+            if let Some(p) = audio_watch.tick(&mpv_keepalive, &ctx, &audio) {
                 let _ = app.emit("mpv://event", p);
             }
             let res = ctx.wait_event(audio_watch.wait());
             match res {
                 Some(Ok(event)) => {
-                    audio_watch.on_event(&event, &audio);
+                    audio_watch.on_event(&event, &mpv_keepalive, &audio);
                     let mut shutdown = false;
                     if matches!(event, Event::Shutdown) {
                         shutdown = true;

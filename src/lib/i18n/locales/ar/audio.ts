@@ -1,5 +1,7 @@
+/** Device names are Latin inside Arabic: \u2068…\u2069 keeps each one together, its
+ *  brackets included, and out of the direction of the sentence. */
 const audio: Record<string, string> = {
-  "“{name}” isn't connected, so the sound now comes from the system default.": "«{name}» مو موصول، فحوّلنا الصوت لجهاز ويندوز الافتراضي.",
+  "“{name}” isn't connected, so the sound now comes from the system default.": "«\u2068{name}\u2069» مو موصول، فحوّلنا الصوت لجهاز ويندوز الافتراضي.",
   "The saved audio device no longer exists, so the sound now comes from the system default.": "جهاز الصوت المحفوظ ما عاد موجود، فحوّلنا الصوت لجهاز ويندوز الافتراضي.",
   "The chosen audio device didn't open, so the sound now comes from the system default.": "جهاز الصوت اللي اخترته ما اشتغل، فحوّلنا الصوت لجهاز ويندوز الافتراضي.",
   "A sound effect didn't work and was turned off so the sound keeps playing.": "مؤثر الصوت ما اشتغل، فوقّفناه عشان يستمر الصوت.",
@@ -8,10 +10,10 @@ const audio: Record<string, string> = {
   "Harbor is muted in the Windows volume mixer. Settings, then Output device, can unmute it.": "هاربور مكتوم في خالط الصوت حق ويندوز. تقدر تلغي الكتم من الإعدادات، عند «جهاز الإخراج».",
   "Sound is muted": "الصوت مكتوم",
   "Saved device": "الجهاز المحفوظ",
-  "“{name}” isn't connected right now. The sound comes from the system default and goes back to it once it's connected.": "«{name}» مو موصول الحين. الصوت طالع من الجهاز الافتراضي، ويرجع له لحاله إذا وصلته.",
+  "“{name}” isn't connected right now. The sound comes from the system default and goes back to it once it's connected.": "«\u2068{name}\u2069» مو موصول الحين. الصوت طالع من الجهاز الافتراضي، ويرجع له لحاله إذا وصلته.",
   "The device you picked before no longer exists, which happens after a Windows or driver update. The sound comes from the system default; pick another device if you want one.": "الجهاز اللي اخترته قبل ما عاد موجود، وهذا يصير بعد تحديث ويندوز أو تعريف الصوت. الصوت طالع من الجهاز الافتراضي، وإذا تبي جهاز ثاني اختره من القائمة.",
   "Stay on system default": "خلّه على الافتراضي",
-  "Playing through: {name}": "الصوت طالع من: {name}",
+  "Playing through: {name}": "الصوت طالع من: \u2068{name}\u2069",
   "Test sound": "اختبار الصوت",
   "Playing the tone…": "تشتغل النغمة…",
   "The tone played. If you didn't hear it, turn up the speaker or pick another device from the list.": "اشتغلت النغمة. إذا ما سمعتها، ارفع صوت السماعة أو اختر جهاز ثاني من القائمة.",

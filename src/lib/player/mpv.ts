@@ -106,7 +106,8 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
   let snap: PlayerSnapshot = { ...emptySnapshot };
   const audioFilters = createAudioFilters();
   let logAudio = audioLogger();
-  /** A connected device that would not open; left alone for this playback. */
+  /** A connected device that would not open; left alone for this playback,
+   *  unless it is picked again. */
   let refusedAudioDevice: string | null = null;
   const handleAudioReport = (report: AudioReport) => {
     if (report.state === "recovered") {
@@ -582,7 +583,8 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
     setAudioProfile(profile) {
       audioFilters.set({ profile });
     },
-    setAudioDevice(saved) {
+    setAudioDevice(saved, picked) {
+      if (picked) refusedAudioDevice = null;
       const id = audioDeviceForMpv(saved);
       const value = id === refusedAudioDevice ? "auto" : id;
       invoke("mpv_set_property", { name: "audio-device", value }).catch(() => {});

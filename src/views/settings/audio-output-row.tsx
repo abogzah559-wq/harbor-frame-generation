@@ -4,10 +4,12 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Dropdown } from "@/components/dropdown";
 import { useT } from "@/lib/i18n";
 import {
+  announceDevicePick,
   audioDeviceForMpv,
   listAudioDevices,
   resolveAudioDevice,
   type AudioDevice,
+  type SavedAudioDevice,
 } from "@/lib/player/audio-device";
 import { mergeMpvOptions } from "@/lib/player/mpv-tuning";
 import { useSettings } from "@/lib/settings";
@@ -42,7 +44,13 @@ export function AudioOutputRow() {
   const choose = (id: string) => {
     setTone("idle");
     const device = devices?.find((d) => d.name === id);
-    update({ audioDevice: id, audioDeviceName: device?.description ?? "", audioDeviceAway: "" });
+    const picked: SavedAudioDevice = {
+      audioDevice: id,
+      audioDeviceName: device?.description ?? "",
+      audioDeviceAway: "",
+    };
+    update(picked);
+    announceDevicePick(picked);
   };
 
   const playTone = async (unmute = false) => {
