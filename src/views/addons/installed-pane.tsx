@@ -143,7 +143,7 @@ function InstalledRow({
         />
       </div>
       <div className={`flex min-w-0 flex-1 flex-col gap-0.5 ${enabled ? "" : "opacity-55"}`}>
-        <span className="truncate text-[14px] font-medium text-ink">{nameOf(r)}</span>
+        <span data-no-translate className="truncate text-[14px] font-medium text-ink">{nameOf(r)}</span>
         <span className="truncate text-[11.5px] text-ink-subtle">
           {enabled ? subtitleFromManifest(r) : t("Off · catalogs and streams hidden")}
         </span>

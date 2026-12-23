@@ -119,7 +119,7 @@ function MoverCard({
       </div>
       <div className="flex min-h-[110px] flex-1 flex-col gap-2 px-3.5 py-3">
         <div className="flex min-w-0 flex-col">
-          <span className="truncate text-[14px] font-semibold leading-tight text-ink">{name}</span>
+          <span data-no-translate className="truncate text-[14px] font-semibold leading-tight text-ink">{name}</span>
           {desc && (
             <span className="mt-0.5 line-clamp-2 text-[11.5px] leading-snug text-ink-subtle">
               {desc}

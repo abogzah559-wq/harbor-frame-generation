@@ -339,7 +339,7 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
                     {episodeNames.get(`${ep.season}x${ep.episode}`) ?? ep.filename}
                   </span>
                   {episodeNames.has(`${ep.season}x${ep.episode}`) && (
-                    <span className="truncate text-[11px] text-ink-subtle" title={ep.filename}>
+                    <span data-no-translate className="truncate text-[11px] text-ink-subtle" title={ep.filename}>
                       {ep.filename}
                     </span>
                   )}

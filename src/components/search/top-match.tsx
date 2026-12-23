@@ -57,7 +57,7 @@ export function TopMatch({
           <span className="text-[11.5px] font-semibold uppercase tracking-[0.22em] text-accent">
             Top match
           </span>
-          <h2
+          <h2 data-no-translate
             className="mt-1.5 text-[clamp(32px,3.4vw,52px)] font-medium leading-[1.02] tracking-tight text-ink"
             style={{ fontFamily: "var(--font-display, 'Fraunces')" }}
           >

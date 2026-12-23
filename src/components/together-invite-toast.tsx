@@ -98,7 +98,7 @@ export function TogetherInviteToast() {
             {guestPick ? t("Pick your source") : t("{name} started watching", { name })}
           </span>
           <span className="flex items-center gap-2 truncate text-[13.5px] font-semibold text-ink">
-            <span className="max-w-[280px] truncate">{invite.mediaTitle}</span>
+            <span data-no-translate className="max-w-[280px] truncate">{invite.mediaTitle}</span>
             {subtitle && (
               <span className="font-mono text-[11px] tracking-[0.1em] text-ink-subtle">{subtitle}</span>
             )}

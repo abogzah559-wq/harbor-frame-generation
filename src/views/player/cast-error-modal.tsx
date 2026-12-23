@@ -51,7 +51,7 @@ export function CastErrorModal({
               {error.title}
             </h2>
             {error.deviceName && (
-              <p className="mt-1 text-[12px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
+              <p data-no-translate className="mt-1 text-[12px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
                 {error.deviceName}
               </p>
             )}

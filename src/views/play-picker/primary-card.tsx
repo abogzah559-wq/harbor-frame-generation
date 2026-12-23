@@ -142,7 +142,7 @@ export function PrimaryCard({
               {title}
             </p>
             {fname && fname !== title && (
-              <p className="break-all font-mono text-[12.5px] leading-relaxed text-ink-subtle/80">
+              <p data-no-translate className="break-all font-mono text-[12.5px] leading-relaxed text-ink-subtle/80">
                 {fname}
               </p>
             )}

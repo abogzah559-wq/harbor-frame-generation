@@ -263,7 +263,7 @@ function CommunityCard({
       </div>
       <div className="flex min-h-[120px] flex-1 flex-col gap-2 px-3.5 py-3">
         <div className="flex min-w-0 flex-col">
-          <button
+          <button data-no-translate
             type="button"
             onClick={(e) => {
               e.stopPropagation();

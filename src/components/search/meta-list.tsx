@@ -25,7 +25,7 @@ function MetaRow({ m, onClose, index }: { m: Meta; onClose: () => void; index?: 
         <ResultPoster id={m.id} poster={m.poster} className="block h-full w-full" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="truncate text-[16px] font-semibold text-ink">{arTitle}</span>
+        <span data-no-translate className="truncate text-[16px] font-semibold text-ink">{arTitle}</span>
         <div className="flex items-center gap-2 text-[12.5px] text-ink-muted">
           {m.releaseInfo && <span>{m.releaseInfo}</span>}
           {m.releaseInfo && m.imdbRating && (

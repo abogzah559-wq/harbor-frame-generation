@@ -67,7 +67,7 @@ export function PipChrome({
       >
         <div className="pointer-events-none flex max-w-[55%] flex-col gap-0.5 truncate text-start text-white/85">
           {hoverTitle && (
-            <span className="truncate text-[12px] font-semibold leading-tight drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
+            <span data-no-translate className="truncate text-[12px] font-semibold leading-tight drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
               {hoverTitle}
             </span>
           )}

@@ -21,7 +21,7 @@ export function LocalStreamCard({ entry, onPlay }: { entry: LocalEntry; onPlay: 
             <span className="rounded-full bg-accent/15 px-1.5 py-0.5 text-[10px] tracking-normal">{ep}</span>
           )}
         </span>
-        <span className="truncate text-[14.5px] font-semibold text-ink">{entry.filename}</span>
+        <span data-no-translate className="truncate text-[14.5px] font-semibold text-ink">{entry.filename}</span>
       </span>
       <span className="flex h-10 shrink-0 items-center gap-2 rounded-full bg-accent px-4 text-[13.5px] font-semibold text-canvas transition-opacity group-hover:opacity-90">
         <Play size={15} fill="currentColor" />

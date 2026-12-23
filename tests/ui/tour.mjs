@@ -29,14 +29,16 @@ const SCREENS = {
   person: { kind: "person", id: 500 }, collection: { kind: "collection", id: 77 },
   filter: { kind: "filter", filter: { kind: "genre", mediaType: "movie", name: "أكشن", id: 28 } },
   award: { kind: "award", awardType: "oscar" }, "anime-award": { kind: "anime-award", sourceId: "crunchyroll" },
-  match: { kind: "match-detail", game: { id: "1", league: "eng.1", state: "post", detail: "FT", home: team("الهلال"), away: team("النصر"), startMs: Date.now() } },
+  match: { kind: "match-detail", game: { id: "1", league: "EPL", state: "post", detail: "FT", home: team("الهلال"), away: team("النصر"), startMs: Date.now() } },
   picker: { kind: "picker", meta: film, intent: "play" },
   search: "search",
   player: "player",
 };
-/** Names of products, units and formats stay as they are in Arabic text too. */
+/** Names of products, units and formats stay as they are in Arabic text too.
+ *  Names of films, people and addons are marked in the page. */
 const NAMES =
-  /^(harbor|boost|stremio|torrentio|cinemeta|tmdb|imdb|trakt|simkl|anilist|mal|myanimelist|letterboxd|mdblist|letterboxd|rpdb|omdb|fanart|tvdb|gemini|google|claude|netflix|disney|hulu|prime|video|apple|max|hbo|paramount|peacock|crunchyroll|discord|telegram|github|youtube|vulkan|nvidia|rtx|rife|mpv|ffmpeg|webview|windows|hdr|sdr|dolby|vision|atmos|dts|bluray|remux|web|dl|uhd|fps|hz|mb|gb|kb|ms|ctrl|shift|alt|esc|tab|enter|space|del|url|api|json|m3u|m3u8|epg|iptv|p2p|vpn|socks5|wireguard|dlna|chromecast|airplay|real|debrid|alldebrid|premiumize|torbox|link|pg|tv|ma|nc|ft|mkv|mp4|srt|ass|vtt|opensubtitles|subdl|jikan|kitsu|wikidata|metacritic|rotten|tomatoes|popcornmeter|tomatometer|rt|cam|ts|imax|sync|id|ip|oscar|emmy|bafta|sag|taaf|jmaf|vip|pro|plus|n|x|k)$/i;
+  /^(harbor|harb|boost|stremio|torrentio|cinemeta|tmdb|imdb|trakt|simkl|anilist|mal|myanimelist|letterboxd|mdblist|letterboxd|rpdb|omdb|fanart|tvdb|gemini|google|claude|netflix|disney|hulu|prime|video|apple|max|hbo|paramount|peacock|crunchyroll|discord|telegram|github|youtube|vulkan|nvidia|rtx|rife|mpv|ffmpeg|webview|windows|hdr|sdr|dolby|vision|atmos|dts|bluray|remux|web|dl|uhd|fps|hz|mb|gb|kb|ms|ctrl|shift|alt|esc|tab|enter|space|del|url|api|json|m3u|m3u8|epg|iptv|p2p|vpn|socks5|wireguard|dlna|chromecast|airplay|real|debrid|alldebrid|premiumize|torbox|link|pg|tv|ma|nc|ft|mkv|mp4|srt|ass|vtt|opensubtitles|subdl|jikan|kitsu|wikidata|metacritic|rotten|tomatoes|popcornmeter|tomatometer|rt|cam|ts|imax|sync|id|ip|oscar|emmy|bafta|sag|taaf|jmaf|vip|pro|plus|n|x|k|libmpv|hevc|truehd|pin)$/i;
+const ADDRESS = /\b[\w-]+(\.[\w-]+)+\b|#[0-9a-f]{6}\b/gi;
 
 function measure() {
   const found = [];
@@ -87,7 +89,7 @@ function measure() {
   const words = texts.map(({ el, text }) => ({ el, text })).concat(
     [...document.querySelectorAll("[placeholder], [title], button[aria-label], a[aria-label], [role=dialog][aria-label]")].filter(shown).flatMap((el) => ["placeholder", "title", "aria-label"].map((k) => ({ el, text: el.getAttribute(k) ?? "" }))),
   );
-  return { found, words: words.filter((w) => /[A-Za-z]{2,}/.test(w.text)).map((w) => ({ text: w.text.trim().slice(0, 120), where: w.el.tagName.toLowerCase() })) };
+  return { found, words: words.filter((w) => /[A-Za-z]{2,}/.test(w.text) && !w.el.closest("[data-no-translate]")).map((w) => ({ text: w.text.trim().slice(0, 120), where: w.el.tagName.toLowerCase() })) };
 }
 
 const shots = arg("shots");
@@ -148,7 +150,7 @@ async function tour([width, height]) {
     if (busy > 100) add(`busy: ${name} never comes to rest`, `${at} (${busy} reads of the storage in 0.4 s)`);
     for (const f of found) add(`${f.kind}: ${f.text}  [${f.where}]`, at);
     for (const w of words) {
-      const left = (w.text.match(/[A-Za-z][A-Za-z']+/g) ?? []).filter((x) => !NAMES.test(x));
+      const left = (w.text.replace(ADDRESS, "").match(/[A-Za-z][A-Za-z']+/g) ?? []).filter((x) => !NAMES.test(x));
       if (left.length) add(`english: ${w.text}  [${w.where}]`, at);
     }
     for (const e of app.errors.slice(before)) if (!/Failed to load resource/.test(e)) add(`error: ${e.slice(0, 300)}`, at);

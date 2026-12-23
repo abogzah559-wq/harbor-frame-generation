@@ -237,7 +237,7 @@ function WinnerRow({
       </span>
       <div className="flex min-w-0 flex-col gap-1">
         {workClickable ? (
-          <button
+          <button data-no-translate
             type="button"
             onClick={onWorkClick}
             className="self-start text-start text-[16px] font-medium leading-tight text-ink transition-colors hover:text-accent"
@@ -245,7 +245,7 @@ function WinnerRow({
             {entry.workTitle}
           </button>
         ) : (
-          <span className="text-[16px] font-medium leading-tight text-ink">{entry.workTitle}</span>
+          <span data-no-translate className="text-[16px] font-medium leading-tight text-ink">{entry.workTitle}</span>
         )}
         {entry.recipients.length > 0 && (
           <span className="self-start text-[13px] leading-tight text-ink-muted">

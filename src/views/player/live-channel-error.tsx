@@ -23,7 +23,7 @@ export function LiveChannelError({
           <h2 className="font-display text-[24px] font-semibold text-white">
             {t("This channel isn't responding")}
           </h2>
-          <p className="text-[13.5px] leading-relaxed text-white/70">{channelName}</p>
+          <p data-no-translate className="text-[13.5px] leading-relaxed text-white/70">{channelName}</p>
           <p className="mx-auto max-w-md text-[13px] leading-relaxed text-white/55">
             {t("It looks offline right now. Free playlists often include channels that have gone dark, so another one is usually a click away.")}
           </p>

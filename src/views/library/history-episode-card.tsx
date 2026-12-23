@@ -136,7 +136,7 @@ export function HistoryEpisodeCard({
               <p data-no-translate className="truncate text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
                 {entry.meta.name || entry.meta.id}
               </p>
-              <p className="truncate text-[13px] font-medium text-ink">
+              <p data-no-translate className="truncate text-[13px] font-medium text-ink">
                 S{entry.season} E{entry.episode}
                 {epTitle ? ` - ${epTitle}` : ""}
               </p>

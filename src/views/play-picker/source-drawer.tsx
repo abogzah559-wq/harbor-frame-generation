@@ -191,7 +191,7 @@ function SourceRow({
             <EditionChip stream={stream} />
           </div>
           {fname && fname !== title && (
-            <p className="min-w-0 break-all font-mono text-[11px] leading-snug text-ink-subtle/75 line-clamp-2">
+            <p data-no-translate className="min-w-0 break-all font-mono text-[11px] leading-snug text-ink-subtle/75 line-clamp-2">
               {fname}
             </p>
           )}

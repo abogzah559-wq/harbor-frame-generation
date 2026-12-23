@@ -28,7 +28,7 @@ export function ActiveView({
             <span className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-ink-subtle">
               {isDone ? t("Recording finished") : t("Recording now")}
             </span>
-            <span className="truncate text-[14.5px] font-semibold text-ink">
+            <span data-no-translate className="truncate text-[14.5px] font-semibold text-ink">
               {session.programTitle ?? session.channelName}
             </span>
           </div>

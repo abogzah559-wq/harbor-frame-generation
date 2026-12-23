@@ -23,7 +23,7 @@ export function ReturnToVideo({ media, onReturn }: { media: SyncState; onReturn:
         <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
           Now watching
         </span>
-        <span className="truncate text-[13px] font-semibold text-ink">
+        <span data-no-translate className="truncate text-[13px] font-semibold text-ink">
           {media.mediaTitle ?? "Untitled"}
         </span>
         {media.episode && (

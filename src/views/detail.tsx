@@ -1110,7 +1110,7 @@ export function DetailView({
                   </button>
                 )}
                 {meta.addonOrigin ? (
-                  <span className="flex items-center gap-2 rounded-full border border-edge bg-canvas/80 py-1 ps-1.5 pe-3 text-[12.5px] font-medium text-ink-muted">
+                  <span data-no-translate className="flex items-center gap-2 rounded-full border border-edge bg-canvas/80 py-1 ps-1.5 pe-3 text-[12.5px] font-medium text-ink-muted">
                     {meta.addonOrigin.logo ? (
                       <img
                         src={meta.addonOrigin.logo}

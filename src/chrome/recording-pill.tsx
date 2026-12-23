@@ -130,7 +130,7 @@ function SessionRow({
         />
         <div className="flex min-w-0 flex-1 flex-col">
           <span data-no-translate className="truncate text-[13px] font-semibold text-ink">{title}</span>
-          <span className="truncate text-[11.5px] text-ink-muted">{session.channelName}</span>
+          <span data-no-translate className="truncate text-[11.5px] text-ink-muted">{session.channelName}</span>
         </div>
         <span className="font-mono text-[11px] tabular-nums text-ink-subtle">
           {isActive ? formatRemaining(remaining) : formatBytes(session.bytesWritten)}

@@ -526,7 +526,7 @@ export const PickCard = memo(function PickCard({
         </div>
       </div>
       {!settings.hidePosterTitles && (
-        <p
+        <p data-no-translate
           className={
             kids
               ? "line-clamp-2 min-h-9 text-[15px] font-bold leading-snug text-[#0e3a43]"

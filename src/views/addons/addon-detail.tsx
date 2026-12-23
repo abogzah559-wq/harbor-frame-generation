@@ -200,7 +200,7 @@ export function AddonDetail({
             {categoryLabel(c?.category ?? categorizeAddon(resolved)) ?? t("Addon")}
             {m?.id && <> · <span className="font-mono normal-case tracking-normal">{m.id}</span></>}
           </span>
-          <h1 className="font-display text-[36px] font-medium leading-tight tracking-tight text-ink">
+          <h1 data-no-translate className="font-display text-[36px] font-medium leading-tight tracking-tight text-ink">
             {nameOf(resolved)}
           </h1>
           {risingEntry && (

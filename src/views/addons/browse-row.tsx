@@ -24,7 +24,7 @@ export function BrowseRow({ resolved, onOpen }: { resolved: ResolvedAddon; onOpe
       />
       <div className="relative flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="truncate text-[16px] font-semibold text-ink">{nameOf(resolved)}</span>
+          <span data-no-translate className="truncate text-[16px] font-semibold text-ink">{nameOf(resolved)}</span>
           <AddonStarBadge manifestId={resolved.manifest?.id} size="sm" />
         </div>
         <p className="line-clamp-3 text-[13.5px] leading-relaxed text-ink-muted">

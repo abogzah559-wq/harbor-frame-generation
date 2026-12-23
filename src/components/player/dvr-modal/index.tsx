@@ -100,7 +100,7 @@ function Header({
           {t("Record from live TV")}
         </span>
         <HoverTooltip label={channelName} className="min-w-0">
-          <span className="block truncate text-[18px] font-semibold leading-tight tracking-[-0.005em] text-ink">
+          <span data-no-translate className="block truncate text-[18px] font-semibold leading-tight tracking-[-0.005em] text-ink">
             {channelName}
           </span>
         </HoverTooltip>

@@ -371,7 +371,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
             ) : episodeTitle ? (
               <>
                 {sub && <span className="shrink-0 text-ink-subtle">·</span>}
-                <span className="min-w-0 truncate text-ink-muted">{episodeTitle}</span>
+                <span data-no-translate className="min-w-0 truncate text-ink-muted">{episodeTitle}</span>
               </>
             ) : (
               remaining && (
@@ -405,7 +405,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
         </div>
       </div>
       </div>
-      <p className="truncate text-[13px] font-medium text-ink">
+      <p data-no-translate className="truncate text-[13px] font-medium text-ink">
         {arTitle}
       </p>
       </button>
