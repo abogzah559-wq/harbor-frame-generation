@@ -5,6 +5,7 @@ import { AWARD_CATALOG } from "@/lib/awards-catalog";
 import type { Meta } from "@/lib/cinemeta";
 import type { AwardType } from "@/lib/providers/wikidata";
 import { useT } from "@/lib/i18n";
+import { awardTitle } from "@/lib/i18n/awards";
 
 const SLOTS = 10;
 
@@ -64,10 +65,10 @@ export function AwardHero({ type, tint, films }: { type: AwardType; tint: string
       <div className="relative z-10 mx-auto flex w-full max-w-[1180px] items-end justify-between gap-12 px-12">
         <div className="flex max-w-2xl flex-col gap-5">
           <span className="text-[11px] font-bold uppercase tracking-[0.36em] text-ink-subtle">
-            {meta.shorthand}
+            {t("Film & TV awards")}
           </span>
           <h1 className="font-display text-[68px] font-medium leading-[0.96] tracking-tight text-ink drop-shadow-[0_2px_24px_rgba(0,0,0,0.45)]">
-            {meta.title}
+            {awardTitle(type)}
           </h1>
           {meta.founded > 0 && (
             <p className="text-[13.5px] font-medium tabular-nums text-ink-muted">

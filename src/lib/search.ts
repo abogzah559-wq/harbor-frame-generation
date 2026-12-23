@@ -8,6 +8,7 @@ import { getCachedPlaylist } from "@/lib/iptv/store";
 import { arabicAwareMatch } from "@/lib/iptv/rtl";
 import type { Settings } from "@/lib/settings";
 import { safeFetch } from "@/lib/safe-fetch";
+import { t } from "@/lib/i18n";
 
 export type SearchPerson = {
   id: number;
@@ -323,18 +324,18 @@ export function detectIntent(query: string): SearchIntent {
   const yearMatch = q.match(/^(19|20)\d{2}$/);
   if (yearMatch) {
     const year = parseInt(q, 10);
-    return { kind: "year", year, label: `Movies from ${year}` };
+    return { kind: "year", year, label: t("Movies from {year}", { year }) };
   }
 
   const lower = q.toLowerCase();
   for (const [name] of Object.entries(MOVIE_GENRES)) {
     if (lower === name.toLowerCase() || lower === `${name.toLowerCase()} movies`) {
-      return { kind: "genre", genre: name, mediaType: "movie", label: `${name} movies` };
+      return { kind: "genre", genre: name, mediaType: "movie", label: t("{genre} movies", { genre: t(name) }) };
     }
   }
   for (const [name] of Object.entries(TV_GENRES)) {
     if (lower === name.toLowerCase() || lower === `${name.toLowerCase()} shows`) {
-      return { kind: "genre", genre: name, mediaType: "tv", label: `${name} shows` };
+      return { kind: "genre", genre: name, mediaType: "tv", label: t("{genre} shows", { genre: t(name) }) };
     }
   }
 

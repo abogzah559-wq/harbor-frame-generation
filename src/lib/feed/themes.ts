@@ -2,6 +2,7 @@ import type { Meta } from "@/lib/cinemeta";
 import { topMovies, topSeries } from "@/lib/cinemeta";
 import { tmdbDiscover, tmdbMovieRow, tmdbSeriesRow, tmdbTrending } from "@/lib/providers/tmdb";
 import { DECADES, LANGUAGES, MOVIE_GENRES, dailySeed, pickRandom, shuffle } from "./tags";
+import { t } from "@/lib/i18n";
 
 export type Shelf = {
   id: string;
@@ -91,7 +92,7 @@ function tmdbShelves(key: string, n: number): Shelf[] {
   for (const g of genres) {
     all.push({
       id: `genre_${g}`,
-      title: `Top Rated ${g}`,
+      title: t("Top Rated {genre} Movies", { genre: t(g) }),
       fetch: (page = 1) =>
         tmdbDiscover(key, "movie", {
           with_genres: String(MOVIE_GENRES[g]),
@@ -107,8 +108,8 @@ function tmdbShelves(key: string, n: number): Shelf[] {
   for (const d of decades) {
     all.push({
       id: `decade_${d.label}`,
-      title: `Hidden Gems · ${d.label}`,
-      kicker: `From the ${d.label}`,
+      title: t("Hidden Gems from the {decade}", { decade: t(d.label) }),
+      kicker: t("Quietly great"),
       fetch: (page = 1) =>
         tmdbDiscover(key, "movie", {
           "primary_release_date.gte": d.from,
@@ -165,7 +166,7 @@ export function fallbackShelves(): Shelf[] {
     { id: "cinemeta_series", title: "Top Series", fetch: () => topSeries() },
     ...picked.map((g) => ({
       id: `cinemeta_${g}`,
-      title: `Top ${g}`,
+      title: t("Top {genre} Movies", { genre: t(g) }),
       fetch: () => topMovies(g),
     })),
   ];

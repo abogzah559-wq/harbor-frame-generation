@@ -1,4 +1,5 @@
 import type { AnyRail } from "./rails-config";
+import { t } from "@/lib/i18n";
 
 type GenreRail = [label: string, id: string];
 
@@ -47,7 +48,8 @@ function recentDate(): string {
   return new Date(Date.now() - 730 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
-export function languageRails(iso: string, name: string): AnyRail[] {
+export function languageRails(iso: string, language: string): AnyRail[] {
+  const name = t(language);
   const rails: AnyRail[] = [];
   const add = (
     id: string,
@@ -68,56 +70,56 @@ export function languageRails(iso: string, name: string): AnyRail[] {
     });
   };
 
-  add("pop-movies", `Popular ${name} Movies`, "Most watched right now", "movie", {
+  add("pop-movies", t("Popular Movies in {language}", { language: name }), "Most watched right now", "movie", {
     sort_by: "popularity.desc",
     "vote_count.gte": "40",
   });
-  add("pop-series", `Popular ${name} Series`, "Trending shows", "tv", {
+  add("pop-series", t("Popular Series in {language}", { language: name }), "Trending shows", "tv", {
     sort_by: "popularity.desc",
     "vote_count.gte": "25",
   });
-  add("top-movies", `Top Rated ${name} Movies`, "Critic and audience favorites", "movie", {
+  add("top-movies", t("Top Rated Movies in {language}", { language: name }), "Critic and audience favorites", "movie", {
     sort_by: "vote_average.desc",
     "vote_count.gte": "120",
   });
-  add("top-series", `Top Rated ${name} Series`, "Acclaimed shows", "tv", {
+  add("top-series", t("Top Rated Series in {language}", { language: name }), "Acclaimed shows", "tv", {
     sort_by: "vote_average.desc",
     "vote_count.gte": "80",
   });
-  add("new-movies", `New ${name} Movies`, "Fresh releases", "movie", {
+  add("new-movies", t("New Movies in {language}", { language: name }), "Fresh releases", "movie", {
     "primary_release_date.gte": recentDate(),
     sort_by: "popularity.desc",
     "vote_count.gte": "10",
   });
-  add("new-series", `New ${name} Series`, "Just premiered", "tv", {
+  add("new-series", t("New Series in {language}", { language: name }), "Just premiered", "tv", {
     "first_air_date.gte": recentDate(),
     sort_by: "popularity.desc",
     "vote_count.gte": "8",
   });
 
   for (const [label, gid] of MOVIE_GENRE_RAILS) {
-    add(`mg-${gid}`, `${name} ${label}`, "Movies", "movie", {
+    add(`mg-${gid}`, t("{genre} Movies in {language}", { genre: t(label), language: name }), "Movies", "movie", {
       with_genres: gid,
       sort_by: "popularity.desc",
       "vote_count.gte": "20",
     }, true);
   }
   for (const [label, gid] of TV_GENRE_RAILS) {
-    add(`tg-${gid}`, `${name} ${label}`, "Series", "tv", {
+    add(`tg-${gid}`, t("{genre} Series in {language}", { genre: t(label), language: name }), "Series", "tv", {
       with_genres: gid,
       sort_by: "popularity.desc",
       "vote_count.gte": "12",
     }, true);
   }
   for (const [label, gte, lte] of DECADES) {
-    add(`dec-${gte}`, `${name} Movies: ${label}`, "By the decade", "movie", {
+    add(`dec-${gte}`, t("{language} Movies from the {decade}", { language: name, decade: t(label) }), "By the decade", "movie", {
       "primary_release_date.gte": gte,
       "primary_release_date.lte": lte,
       sort_by: "vote_average.desc",
       "vote_count.gte": "20",
     }, true);
   }
-  add("gems", `Hidden ${name} Gems`, "Loved, lesser known", "movie", {
+  add("gems", t("Hidden Gems in {language}", { language: name }), "Loved, lesser known", "movie", {
     sort_by: "vote_average.desc",
     "vote_count.gte": "30",
     "vote_count.lte": "1500",

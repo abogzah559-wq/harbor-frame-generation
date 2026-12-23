@@ -6,9 +6,10 @@ import { Row } from "@/components/row";
 import { useFolderLogo } from "@/lib/nuvio/logos";
 import { useSettings } from "@/lib/settings";
 import type { Meta } from "@/lib/cinemeta";
-import { useT } from "@/lib/i18n";
+import { useT, t } from "@/lib/i18n";
 import { layoutHasGlobalBack } from "@/lib/theme";
 import { useScrollMemory, useView, type GridSpec } from "@/lib/view";
+import { errorText } from "@/lib/i18n/errors";
 
 const PAGE_CAP = 40;
 
@@ -59,7 +60,7 @@ function FolderHeader({ grid, onBack }: { grid: GridSpec; onBack: () => void }) 
       {!layoutHasGlobalBack() && (
         <button
           onClick={onBack}
-          aria-label="Back"
+          aria-label={t("Back")}
           className="absolute start-12 top-24 flex h-10 w-10 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/65"
         >
           <ArrowLeft size={18} strokeWidth={2.2} className="dir-icon" />
@@ -160,7 +161,7 @@ function LazyFolderRow({
         </div>
       ) : metas.length === 0 ? (
         <p className="text-[13px] text-ink-subtle">
-          {title}: {emptyLabel} {error ? `(${error})` : ""}
+          {title}: {emptyLabel} {error ? `(${errorText(error)})` : ""}
         </p>
       ) : (
         <Row
@@ -256,7 +257,7 @@ function GridPane({ grid, scrollKey, tabBar }: { grid: GridSpec; scrollKey?: str
           </div>
         ) : (
           <p className="py-20 text-center text-[14px] text-ink-subtle">
-            {t("Nothing here yet.")} {error ? `(${error})` : ""}
+            {t("Nothing here yet.")} {error ? `(${errorText(error)})` : ""}
           </p>
         ))}
     </>
@@ -306,7 +307,7 @@ function GridPane({ grid, scrollKey, tabBar }: { grid: GridSpec; scrollKey?: str
             {!layoutHasGlobalBack() && (
               <button
                 onClick={goBack}
-                aria-label="Back"
+                aria-label={t("Back")}
                 className="absolute start-12 top-24 flex h-10 w-10 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/65"
               >
                 <ArrowLeft size={18} strokeWidth={2.2} className="dir-icon" />
@@ -338,7 +339,7 @@ function GridPane({ grid, scrollKey, tabBar }: { grid: GridSpec; scrollKey?: str
             {!layoutHasGlobalBack() && (
               <button
                 onClick={goBack}
-                aria-label="Back"
+                aria-label={t("Back")}
                 className="flex h-10 w-10 items-center justify-center rounded-full bg-elevated text-ink-muted transition-colors hover:text-ink"
               >
                 <ArrowLeft size={18} strokeWidth={2.2} />
@@ -347,7 +348,7 @@ function GridPane({ grid, scrollKey, tabBar }: { grid: GridSpec; scrollKey?: str
             <h1 className="font-display text-[30px] font-medium leading-none tracking-tight text-ink">
               {grid.title}
             </h1>
-            <span className="text-[14px] text-ink-subtle">{metas.length} titles</span>
+            <span className="text-[14px] text-ink-subtle">{t("{n} titles", { n: metas.length })}</span>
           </div>
           {tabBar}
           {body}

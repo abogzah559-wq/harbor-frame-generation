@@ -2,6 +2,7 @@ import { Radio, Tv } from "lucide-react";
 import type { LiveTvHit } from "@/lib/search";
 import { useView } from "@/lib/view";
 import type { Meta } from "@/lib/cinemeta";
+import { t } from "@/lib/i18n";
 
 export function LiveTvRow({ items, onClose }: { items: LiveTvHit[]; onClose: () => void }) {
   const { openPlayer } = useView();
@@ -14,15 +15,15 @@ export function LiveTvRow({ items, onClose }: { items: LiveTvHit[]; onClose: () 
       poster: hit.logo ?? undefined,
       logo: hit.logo ?? undefined,
       background: hit.logo ?? undefined,
-      description: hit.group ? `Live channel · ${hit.group}` : "Live channel",
-      releaseInfo: "Live",
+      description: hit.group ? `${t("Live channel")} · ${hit.group}` : t("Live channel"),
+      releaseInfo: t("Live"),
     };
     onClose();
     openPlayer({
       meta,
       url: hit.url,
       title: hit.name,
-      subtitle: hit.group ?? "Live",
+      subtitle: hit.group ?? t("Live"),
       notWebReady: true,
     });
   };

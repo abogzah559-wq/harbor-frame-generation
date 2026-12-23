@@ -7,6 +7,7 @@ import type { AwardType } from "@/lib/providers/wikidata";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
+import { awardCategory } from "@/lib/i18n/awards";
 
 export function AwardList({ awardType, tint }: { awardType: AwardType; tint: string }) {
   const t = useT();
@@ -174,12 +175,10 @@ function CategorySection({ group, tint }: { group: CategoryHistory; tint: string
     <section className="flex flex-col gap-6">
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="font-display text-[28px] font-medium leading-tight tracking-tight text-ink">
-          {group.category.name}
+          {awardCategory(group.category.name)}
         </h2>
         <span className="text-[12px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
-          {group.entries.length === 1
-            ? t("{n} year", { n: group.entries.length })
-            : t("{n} years", { n: group.entries.length })}
+          {t("{n} years", { n: group.entries.length })}
         </span>
       </div>
       <ol className="flex flex-col">

@@ -305,8 +305,9 @@ export function EmptyState({ onClose, onOpenGuide }: { onClose: () => void; onOp
           </div>
         ) : items.length === 0 ? (
           <p className="rounded-xl border border-dashed border-edge px-4 py-8 text-center text-[13px] text-ink-subtle">
-            {t("No titles found for {genre}", { genre: genreBrowse })}
-            {isServiceTab ? ` on ${SERVICES[filterTab as StreamingService].name}` : ""}.{" "}
+            {isServiceTab
+              ? t("No {genre} titles found on {service}.", { genre: t(genreBrowse), service: SERVICES[filterTab as StreamingService].name })
+              : t("No titles found for {genre}", { genre: t(genreBrowse) })}{" "}
             {!settings.tmdbKey && isServiceTab && t("Service-specific browsing needs a TMDB key. Pick All / Movies / Shows to browse via Cinemeta.")}
           </p>
         ) : (
