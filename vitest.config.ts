@@ -8,7 +8,7 @@ export default defineConfig({
     __IS_FORK_BUILD__: "true",
   },
   test: {
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "tests/**/*.test.ts"],
     // Type checks without a test suite: `tsc -b` covers them.
     exclude: ["src/lib/providers/tmdb/tmdb-episode-*.test.ts"],
     environment: "node",
