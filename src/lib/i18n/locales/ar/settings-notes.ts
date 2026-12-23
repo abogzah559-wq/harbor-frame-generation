@@ -299,6 +299,34 @@ const settingsNotes: Record<string, string> = {
   "Yoruba": "اليوروبا",
   "Igbo": "الإيغبو",
   "Zulu": "الزولو",
+
+  // Filters of the source list
+  "Filter": "فلتر",
+  "Create a custom filter": "سوّ فلتر خاص فيك",
+  "Reset": "إعادة ضبط",
+  "{n}+ seeds": "{n}+ سيدرز",
+  "up to {n} GB": "إلى {n} جيجا",
+
+  // Days, months and how long ago
+  "January": "يناير", "February": "فبراير", "March": "مارس", "April": "أبريل", "May": "مايو", "June": "يونيو",
+  "July": "يوليو", "August": "أغسطس", "September": "سبتمبر", "October": "أكتوبر", "November": "نوفمبر", "December": "ديسمبر",
+  "Sun": "الأحد", "Mon": "الاثنين", "Tue": "الثلاثاء", "Wed": "الأربعاء", "Thu": "الخميس", "Fri": "الجمعة", "Sat": "السبت",
+  "{w}w ago": "قبل {w} أسبوع",
+  "{mo}mo ago": "قبل {mo} شهر",
+  "{y}y ago": "قبل {y} سنة",
+
+  // Lists of the linked services, and the awards of a person
+  "Couldn't reach Letterboxd. Try refreshing.": "ما قدرنا نوصل لـ Letterboxd. جرّب التحديث.",
+  "Your Letterboxd watchlist is empty.": "قائمة مشاهدتك في Letterboxd فاضية.",
+  "No items found in this section.": "ما فيه شيء في هذا القسم.",
+  "Scroll awards left": "حرّك الجوائز يسار",
+  "Scroll awards right": "حرّك الجوائز يمين",
+  "{label} details": "تفاصيل {label}",
+  "{n} win": "{n} فوز",
+  "{n} nom": "{n} ترشيح",
+  "{n} noms": "{n} ترشيح",
+  "· {n} nom": "· {n} ترشيح",
+  "· {n} noms": "· {n} ترشيح",
 };
 
 export default settingsNotes;

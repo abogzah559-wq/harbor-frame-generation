@@ -150,7 +150,7 @@ const settingsExtra: Record<string, string> = {
   "Color & HDR tone-mapping": "الألوان وتحويل HDR",
   "Comfort": "مريح",
   "Comments": "التعليقات",
-  "Comments are blurred until you reveal them, even if they are not tagged as spoilers.": "التعليقات مموهة حتى تكشفها، حتى لو لم تُعلَّم كحرق.",
+  "Comments and Letterboxd reviews are blurred until you reveal them, even if they are not tagged as spoilers.": "التعليقات ومراجعات Letterboxd مموهة حتى تكشفها، حتى لو لم تُعلَّم كحرق.",
   "Community comments from Trakt that appear on movie and show pages.": "تعليقات مجتمع Trakt التي تظهر في صفحات الأفلام والمسلسلات.",
   "Connect": "اتصال",
   "Connect MyAnimeList": "اربط MyAnimeList",

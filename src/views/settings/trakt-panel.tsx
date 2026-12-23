@@ -199,14 +199,12 @@ export function TraktPanel() {
           value={settings.showTraktComments === true}
           onChange={(on) => update({ showTraktComments: on })}
         />
-        {settings.showTraktComments === true && (
-          <ToggleRow
-            label={t("Blur comments by default")}
-            sub={t("Comments are blurred until you reveal them, even if they are not tagged as spoilers.")}
-            value={!!settings.blurComments}
-            onChange={(on) => update({ blurComments: on })}
-          />
-        )}
+        <ToggleRow
+          label={t("Blur comments by default")}
+          sub={t("Comments and Letterboxd reviews are blurred until you reveal them, even if they are not tagged as spoilers.")}
+          value={!!settings.blurComments}
+          onChange={(on) => update({ blurComments: on })}
+        />
       </Section>
 
       {modalOpen && <TraktDeviceModal onClose={() => setModalOpen(false)} />}

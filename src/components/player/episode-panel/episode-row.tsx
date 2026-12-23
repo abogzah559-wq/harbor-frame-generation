@@ -5,11 +5,12 @@ import type { PlayEpisode } from "@/lib/view";
 import { useSettings } from "@/lib/settings";
 import { EpisodeRatingBadge } from "@/views/detail/episode-rating-badge";
 import { useT } from "@/lib/i18n";
+import { dateLocale } from "@/lib/dates";
 
 function formatAirDate(d: string): string {
   const date = new Date(d.length <= 10 ? `${d}T00:00:00` : d);
   if (Number.isNaN(date.getTime())) return d;
-  return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  return date.toLocaleDateString(dateLocale(), { year: "numeric", month: "short", day: "numeric" });
 }
 
 export function EpisodeRow({

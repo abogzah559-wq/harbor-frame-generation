@@ -1,3 +1,5 @@
+import { dateLocale } from "@/lib/dates";
+
 export const PX_PER_MIN = 5;
 export const PX_PER_MS = PX_PER_MIN / 60_000;
 export const CHANNEL_COL_PX = 200;
@@ -12,7 +14,7 @@ export function startOfWindow(nowMs: number, paddingBeforeMinutes = 60): number 
   return aligned;
 }
 
-export function formatTimeLabel(ms: number, locale?: string): string {
+export function formatTimeLabel(ms: number, locale = dateLocale()): string {
   const d = new Date(ms);
   return new Intl.DateTimeFormat(locale, {
     hour: "numeric",
@@ -31,7 +33,7 @@ export function formatDayLabel(ms: number, todayMs: number): string {
   const diff = Math.round((startOfDay(d).getTime() - startOfDay(today).getTime()) / 86_400_000);
   if (diff === 1) return "Tomorrow";
   if (diff === -1) return "Yesterday";
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(dateLocale(), {
     weekday: "short",
     month: "short",
     day: "numeric",

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { TvdbSeasonTypeOption } from "@/lib/providers/tvdb";
 import { useT } from "@/lib/i18n";
+import { dateLocale } from "@/lib/dates";
 import type { PickerItem } from "./season-arc-picker";
 
 type MenuPos = { right: number; top?: number; bottom?: number; maxH: number };
@@ -11,7 +12,7 @@ function fmtMonth(d?: string): string {
   if (!d) return "";
   const date = new Date(d.length <= 10 ? `${d}T00:00:00` : d);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString(undefined, { month: "short", year: "numeric" });
+  return date.toLocaleDateString(dateLocale(), { month: "short", year: "numeric" });
 }
 
 function isOngoing(to?: string): boolean {

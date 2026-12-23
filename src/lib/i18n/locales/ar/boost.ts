@@ -44,7 +44,6 @@ const boost: Record<string, string> = {
   Multiplier: "مضاعِف",
   "Target FPS": "فريمات مستهدفة",
   "Processing resolution": "دقة المعالجة",
-  Source: "الأصلية",
   "Full quality, and steps down to 1440p or 1080p by itself if your GPU can't keep up (useful for 4K).":
     "جودة كاملة، وينزل لحاله إلى 1440p أو 1080p لو كرتك ما لحق (مفيد مع أفلام 4K).",
   "Always works at the video's own size. 4K needs a very strong GPU.":

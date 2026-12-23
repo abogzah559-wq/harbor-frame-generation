@@ -10,6 +10,7 @@ import {
 import { openUrl } from "@/lib/window";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
+import { dateLocale } from "@/lib/dates";
 
 class ReviewsBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -271,7 +272,7 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
                   )}
                   {review.date && (
                     <span className="ms-auto text-[11px] text-ink-subtle">
-                      {new Date(review.date).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}
+                      {new Date(review.date).toLocaleDateString(dateLocale(), { year: "numeric", month: "short", day: "numeric" })}
                     </span>
                   )}
                 </div>

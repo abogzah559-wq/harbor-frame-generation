@@ -1,4 +1,5 @@
 import type { PersonCredit } from "@/lib/providers/tmdb";
+import { dateLocale } from "@/lib/dates";
 
 export const WRITER_JOBS = new Set([
   "Writer",
@@ -77,7 +78,7 @@ export function calcAge(birth: string, death: string | null): number | null {
 export function fmtDate(s: string): string {
   const d = parseFlexibleDate(s);
   if (!d) return s;
-  return d.toLocaleDateString(undefined, {
+  return d.toLocaleDateString(dateLocale(), {
     year: "numeric",
     month: "long",
     day: "numeric",
