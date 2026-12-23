@@ -14,6 +14,7 @@ import { prefetchSegments } from "@/lib/skip-intro";
 import { NewBadge, UpcomingBadge } from "./badges";
 import { EpisodeDownloadButton } from "./episode-download-button";
 import { isNewEpisode, isUpcomingEpisode } from "./helpers";
+import { episodeLabel } from "@/lib/i18n/format";
 
 export function EpisodeRow({
   meta,
@@ -141,7 +142,7 @@ export function EpisodeRow({
           <p className="flex flex-wrap items-center gap-x-2 text-[12px] text-ink-subtle">
             <span>
               {[
-                `S${ep.seasonNumber} E${ep.episodeNumber}`,
+                episodeLabel(ep.seasonNumber, ep.episodeNumber),
                 ep.runtime ? t("{n} min", { n: ep.runtime }) : null,
                 formatAirDate(ep.airDate) || null,
               ]

@@ -320,6 +320,15 @@ const sentences: Record<string, string> = {
   "Relay reachable in {n} ms.": "المُرحّل شغّال، ورد خلال {n} ملي ثانية.",
   "Your changes to this theme aren't saved yet. They'll be lost if you leave now.":
     "تعديلاتك على هذا المظهر ما انحفظت، وبتروح لو طلعت الحين.",
+  // where a film or a series is, as TMDB says it
+  "Rumored": "إشاعة",
+  "Planned": "مخطط له",
+  "In Production": "قيد التصوير",
+  "Post Production": "في المونتاج",
+  "Released": "معروض",
+  "Canceled": "ملغي",
+  "Returning Series": "مستمر",
+  "Pilot": "حلقة تجريبية",
   "I'm gonna make him an offer he can't refuse.": "سأقدّم له عرضًا لا يمكنه رفضه.",
 };
 

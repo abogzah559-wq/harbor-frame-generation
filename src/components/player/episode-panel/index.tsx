@@ -18,6 +18,7 @@ import { EpisodeRow } from "./episode-row";
 import { SeasonPicker } from "./season-picker";
 import { StreamsView } from "./streams-view";
 import { useSeasonBrowser } from "./use-season-browser";
+import { episodeLabel } from "@/lib/i18n/format";
 
 function sameEpisode(a: PlayEpisode, b: PlayEpisode): boolean {
   if (a.kitsuStreamId && b.kitsuStreamId) return a.kitsuStreamId === b.kitsuStreamId;
@@ -162,7 +163,7 @@ export function EpisodePanel({
           <HarborLoader size="md" caption={t("Connecting")} />
           <p className="text-[13px] text-white/75">
             {t("Loading {label}", {
-              label: `S${resolvingFor.imdbSeason ?? resolvingFor.season} · E${String(resolvingFor.imdbEpisode ?? resolvingFor.episode).padStart(2, "0")}${
+              label: `${episodeLabel(resolvingFor.imdbSeason ?? resolvingFor.season, resolvingFor.imdbEpisode ?? resolvingFor.episode)}${
                 resolvingFor.name ? ` · ${resolvingFor.name}` : ""
               }`,
             })}
@@ -221,7 +222,7 @@ export function EpisodePanel({
               {currentEpisode ? (
                 <p className="min-w-0 truncate text-[12.5px] text-ink-subtle">
                   {t("Now playing: {label}", {
-                    label: `S${currentEpisode.imdbSeason ?? currentEpisode.season} · E${String(currentEpisode.imdbEpisode ?? currentEpisode.episode).padStart(2, "0")}${
+                    label: `${episodeLabel(currentEpisode.imdbSeason ?? currentEpisode.season, currentEpisode.imdbEpisode ?? currentEpisode.episode)}${
                       currentEpisode.name ? ` · ${currentEpisode.name}` : ""
                     }`,
                   })}

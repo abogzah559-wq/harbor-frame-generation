@@ -5,6 +5,7 @@ import type { PlayEpisode } from "@/lib/view";
 import { useSettings } from "@/lib/settings";
 import { EpisodeRatingBadge } from "@/views/detail/episode-rating-badge";
 import { useT, formatDate } from "@/lib/i18n";
+import { episodeLabel } from "@/lib/i18n/format";
 
 function formatAirDate(d: string): string {
   const date = new Date(d.length <= 10 ? `${d}T00:00:00` : d);
@@ -32,7 +33,7 @@ export function EpisodeRow({
   const t = useT();
   const { settings } = useSettings();
   const hasMeta = episode.rating != null || !!episode.airDate || episode.runtime != null;
-  const epLabel = `S${episode.imdbSeason ?? episode.season} · E${String(episode.imdbEpisode ?? episode.episode).padStart(2, "0")}`;
+  const epLabel = episodeLabel(episode.imdbSeason ?? episode.season, episode.imdbEpisode ?? episode.episode);
   const hasStill = !!episode.still;
   const [imgFailed, setImgFailed] = useState(false);
   return (

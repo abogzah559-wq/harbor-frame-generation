@@ -14,6 +14,7 @@ import { SeriesDetail } from "./playlist-vod/series-detail";
 import { useVodSources } from "./playlist-vod/use-vod-sources";
 import { VodCard } from "./playlist-vod/vod-card";
 import { errorText } from "@/lib/i18n/errors";
+import { episodeLabel } from "@/lib/i18n/format";
 
 type Tab = "movies" | "series";
 
@@ -82,7 +83,7 @@ export function PlaylistVodView({ active }: { active: boolean }) {
         episode: { season: ep.season, episode: ep.episode, name: ep.title },
         url: ep.url,
         title: ep.title,
-        subtitle: `${s.title} · S${ep.season} · E${ep.episode}`,
+        subtitle: `${s.title} · ${episodeLabel(ep.season, ep.episode)}`,
         notWebReady: true,
       });
     },

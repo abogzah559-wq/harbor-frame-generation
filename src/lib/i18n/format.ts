@@ -60,3 +60,8 @@ export function runtimeText(raw: string | number | null | undefined): string {
   const length = formatDuration(Number(time[1] ?? 0) * 60 + Number(time[2] ?? 0));
   return time[3] ? t("Episode: {length}", { length }) : length;
 }
+
+/** "م1 ح4": where an episode belongs, short enough for a card or a list row. */
+export function episodeLabel(season: number, episode: number): string {
+  return t("S{s} E{e}", { s: season, e: episode });
+}

@@ -7,6 +7,7 @@ import { emptySnapshot, type PlayerSnapshot } from "@/lib/player/bridge";
 import { createForwardingMpvBridge } from "@/lib/player/mpv-forward";
 import { hdrOverlayEmitAction, onHdrStageProps } from "@/lib/hdr-overlay";
 import type { PlayerSrc } from "@/lib/view";
+import { episodeLabel } from "@/lib/i18n/format";
 
 export type HdrStagePayload = {
   snap: PlayerSnapshot;
@@ -164,7 +165,7 @@ function HdrOverlayChrome() {
         hoverTitle={src.meta.name}
         hoverSub={
           src.episode
-            ? `S${src.episode.imdbSeason ?? src.episode.season} · E${String(src.episode.imdbEpisode ?? src.episode.episode).padStart(2, "0")}`
+            ? episodeLabel(src.episode.imdbSeason ?? src.episode.season, src.episode.imdbEpisode ?? src.episode.episode)
             : undefined
         }
         hasPrevEp={payload.hasPrevEp}

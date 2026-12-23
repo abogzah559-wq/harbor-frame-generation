@@ -16,6 +16,7 @@ import {
   type QueueItem,
 } from "@/lib/queue";
 import type { PlayEpisode } from "@/lib/view";
+import { episodeLabel as label } from "@/lib/i18n/format";
 
 function runtimeMinutes(item: QueueItem): number {
   if (item.episode?.runtime) return item.episode.runtime;
@@ -33,7 +34,7 @@ function fmtTotal(mins: number): string {
 
 function episodeLabel(ep?: PlayEpisode): string | null {
   if (!ep) return null;
-  return `S${ep.imdbSeason ?? ep.season} · E${String(ep.imdbEpisode ?? ep.episode).padStart(2, "0")}`;
+  return label(ep.imdbSeason ?? ep.season, ep.imdbEpisode ?? ep.episode);
 }
 
 function cwMeta(c: CwCard): Meta {
@@ -57,7 +58,7 @@ function CwSuggestionRow({
   const episode = cwEpisode(card);
   const queued = useIsQueued(meta, episode);
   const pct = Math.round(card.progress * 100);
-  const epLabel = episode ? `S${episode.season} · E${String(episode.episode).padStart(2, "0")}` : null;
+  const epLabel = episode ? label(episode.season, episode.episode) : null;
   return (
     <div className="group flex items-center gap-3 rounded-xl bg-white/[0.04] p-2 transition-colors hover:bg-white/[0.07]">
       <button

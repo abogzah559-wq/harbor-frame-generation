@@ -28,6 +28,7 @@ import { useAutoSync } from "./use-auto-sync";
 import { useAudioOutput } from "./use-audio-output";
 import { useVideoDownload } from "./use-video-download";
 import { useWebviewMemory } from "./use-webview-memory";
+import { episodeLabel } from "@/lib/i18n/format";
 
 const HDR_NATIVE_GAMMAS = new Set(["pq", "hlg"]);
 
@@ -216,7 +217,7 @@ export function usePlayerMedia(params: {
   useEffect(() => {
     const name = src.meta.name ?? "";
     const mediaTitle = src.episode
-      ? `${name} · S${src.episode.imdbSeason ?? src.episode.season}E${src.episode.imdbEpisode ?? src.episode.episode}${src.episode.name ? ` · ${src.episode.name}` : ""}`
+      ? `${name} · ${episodeLabel(src.episode.imdbSeason ?? src.episode.season, src.episode.imdbEpisode ?? src.episode.episode)}${src.episode.name ? ` · ${src.episode.name}` : ""}`
       : name;
     if (!mediaTitle) return;
     bridgeRef.current?.setMediaInfo?.({

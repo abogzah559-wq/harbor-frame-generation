@@ -15,6 +15,7 @@ import { usePipelineResult } from "@/views/play-picker/use-pipeline-result";
 import { useStreamIds } from "@/views/play-picker/use-stream-ids";
 import { useT } from "@/lib/i18n";
 import { AddonGroup } from "./addon-group";
+import { episodeLabel } from "@/lib/i18n/format";
 
 export function StreamsView({
   meta,
@@ -87,7 +88,7 @@ export function StreamsView({
   }, [result, addons, isCached]);
 
   const totalStreams = result?.picker.all.length ?? 0;
-  const epLabel = `S${episode.imdbSeason ?? episode.season} · E${String(episode.imdbEpisode ?? episode.episode).padStart(2, "0")}`;
+  const epLabel = episodeLabel(episode.imdbSeason ?? episode.season, episode.imdbEpisode ?? episode.episode);
 
   return (
     <>

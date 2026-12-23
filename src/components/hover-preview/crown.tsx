@@ -4,6 +4,7 @@ import { formatRemaining, type PreviewResume } from "@/lib/hover-preview/resume-
 import { BAR_MIN_FRACTION, EASE_OUT, LATE_ART_FADE_MS } from "@/lib/hover-preview/timing";
 import { posterPlate } from "../poster";
 import { t } from "@/lib/i18n";
+import { episodeLabel } from "@/lib/i18n/format";
 
 function sameArt(a: PreviewArt, b: PreviewArt): boolean {
   return a.mode === b.mode && a.src === b.src;
@@ -63,7 +64,7 @@ function CrownArt({ art, seed }: { art: PreviewArt; seed: string }) {
 function StateLine({ resume }: { resume: PreviewResume }) {
   const epLabel =
     resume.season != null && resume.episode != null
-      ? `S${resume.season} E${resume.episode}`
+      ? episodeLabel(resume.season, resume.episode)
       : null;
   const status = resume.upNext
     ? t("Up Next")

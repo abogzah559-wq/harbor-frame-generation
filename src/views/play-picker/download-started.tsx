@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import { useEffect } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { type PlayEpisode } from "@/lib/view";
+import { episodeLabel } from "@/lib/i18n/format";
 
 export function DownloadStarted({
   meta,
@@ -20,7 +21,7 @@ export function DownloadStarted({
     return () => window.clearTimeout(t);
   }, [onDone]);
   const title = episode
-    ? `${meta.name}  ·  S${episode.imdbSeason ?? episode.season} E${String(episode.imdbEpisode ?? episode.episode).padStart(2, "0")}`
+    ? `${meta.name}  ·  ${episodeLabel(episode.imdbSeason ?? episode.season, episode.imdbEpisode ?? episode.episode)}`
     : meta.name;
   return (
     <main className="fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-black">

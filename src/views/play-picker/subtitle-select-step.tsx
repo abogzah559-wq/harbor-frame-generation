@@ -9,6 +9,7 @@ import { useWindowFullscreen } from "@/lib/use-window-fullscreen";
 import { BackdropLayer } from "./backdrop-layer";
 import { useSubtitleChoices } from "./hooks/use-subtitle-choices";
 import { useEscape } from "@/lib/use-escape";
+import { episodeLabel } from "@/lib/i18n/format";
 
 type Selection = string | "off" | null;
 
@@ -178,7 +179,7 @@ export function SubtitleSelectStep({
 
 function episodeContext(episode: PlayEpisode | undefined, name: string): string {
   if (!episode) return name;
-  const label = `S${episode.imdbSeason ?? episode.season} · E${episode.imdbEpisode ?? episode.episode}`;
+  const label = episodeLabel(episode.imdbSeason ?? episode.season, episode.imdbEpisode ?? episode.episode);
   return episode.name ? `${name} · ${label} · ${episode.name}` : `${name} · ${label}`;
 }
 

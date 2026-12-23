@@ -6,6 +6,7 @@ import type { Meta } from "@/lib/cinemeta";
 import type { PlayEpisode } from "@/lib/view";
 import { buildDefaultFilename, sanitizeName } from "./filename";
 import { startDownload, type DownloadHandle } from "./video-download";
+import { episodeLabel } from "@/lib/i18n/format";
 
 export type DownloadItem = {
   id: string;
@@ -169,7 +170,7 @@ export async function enqueueDownload(args: EnqueueArgs): Promise<string> {
     metaId: meta.id,
     title: meta.name ?? "Download",
     subtitle: episode
-      ? `S${episode.imdbSeason ?? episode.season} · E${String(episode.imdbEpisode ?? episode.episode).padStart(2, "0")}${episode.name ? ` · ${episode.name}` : ""}`
+      ? `${episodeLabel(episode.imdbSeason ?? episode.season, episode.imdbEpisode ?? episode.episode)}${episode.name ? ` · ${episode.name}` : ""}`
       : (meta.releaseInfo ?? null),
     poster: meta.poster ?? null,
     season: episode?.season ?? null,

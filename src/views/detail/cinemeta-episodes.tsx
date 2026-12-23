@@ -13,6 +13,7 @@ import { useT, formatDate } from "@/lib/i18n";
 import { EpisodeDownloadButton } from "./episode-download-button";
 import { useEscape } from "@/lib/use-escape";
 import { menuRight } from "@/lib/menu-right";
+import { episodeLabel } from "@/lib/i18n/format";
 
 type Translator = (key: string, vars?: Record<string, string | number>) => string;
 
@@ -216,7 +217,7 @@ export function CinemetaEpisodeRow({
             {ep.name || ep.title || formatAired(aired) || t("Episode {n}", { n: epNumber })}
           </h4>
           <p className="text-[12px] text-ink-subtle">
-            {[ep.season != null ? `S${ep.season} E${epNumber}` : null, formatAired(aired)]
+            {[ep.season != null ? episodeLabel(ep.season, epNumber) : null, formatAired(aired)]
               .filter(Boolean)
               .join("  ·  ")}
           </p>

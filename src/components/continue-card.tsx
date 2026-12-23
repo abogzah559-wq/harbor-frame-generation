@@ -23,6 +23,7 @@ import { playLocalAware } from "@/lib/local-library/playback";
 import { localPlayerSrc } from "@/lib/local-library/player-src";
 import { fetchSeasonEpisodes } from "@/lib/series-episodes";
 import { whenNear } from "@/lib/visibility";
+import { episodeLabel } from "@/lib/i18n/format";
 
 /** A title seen for the first time is drawn once its picture and logo are known,
  *  or after this long with what the library says about it. */
@@ -72,9 +73,9 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
       : null;
   const sub =
     animeEp && Number.isFinite(animeEp) && animeEp > 0
-      ? `Ep ${animeEp}`
+      ? t("Episode {n}", { n: animeEp })
       : ep
-        ? `S${ep.season}E${ep.episode}`
+        ? episodeLabel(ep.season, ep.episode)
         : "";
   const [hydratedMeta, setHydratedMeta] = useState<Meta | null>(null);
   const [kitsuVideo, setKitsuVideo] = useState<AnimeKitsuVideo | null>(null);

@@ -23,6 +23,7 @@ import { PlayModeHint } from "@/views/detail/play-mode-hint";
 import { TraktComments } from "@/views/detail/trakt-comments";
 import { stremioIdToTraktTarget } from "@/lib/trakt/ids";
 import { errorText } from "@/lib/i18n/errors";
+import { episodeLabel } from "@/lib/i18n/format";
 
 export interface EpisodeDetailViewProps {
   seriesId: string;
@@ -244,7 +245,7 @@ export function EpisodeDetailView({
               </button>
 
               <TitlePlate
-                title={`S${episodeData.seasonNumber}E${episodeData.episodeNumber} — ${episodeData.name}`}
+                title={`${episodeLabel(episodeData.seasonNumber, episodeData.episodeNumber)} — ${episodeData.name}`}
                 loading={false}
               />
 

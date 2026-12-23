@@ -5,6 +5,7 @@ import type { SkipSegment } from "@/lib/skip-intro";
 import type { SpoilerMask } from "@/lib/spoilers";
 import type { PlayEpisode } from "@/lib/view";
 import { useT } from "@/lib/i18n";
+import { episodeLabel } from "@/lib/i18n/format";
 
 export function SkipPill({
   segment,
@@ -135,7 +136,7 @@ function UpNextCard({
   const progress = Math.min(1, Math.max(0, 1 - seconds / leadSec));
   const epLabel =
     typeof ep.season === "number" && typeof ep.episode === "number"
-      ? `S${ep.imdbSeason ?? ep.season} · E${ep.imdbEpisode ?? ep.episode}`
+      ? episodeLabel(ep.imdbSeason ?? ep.season, ep.imdbEpisode ?? ep.episode)
       : t("Up Next");
   const title = mask?.title ? epLabel : ep.name?.trim() || epLabel;
   const hideStill = mask?.thumb === true;

@@ -2,6 +2,7 @@ import type { Meta } from "@/lib/cinemeta";
 import { useView, type PlayEpisode } from "@/lib/view";
 import { openUrl } from "@/lib/window";
 import { t } from "@/lib/i18n";
+import { episodeLabel } from "@/lib/i18n/format";
 
 export function AutoExhaustedModal({
   meta,
@@ -17,7 +18,7 @@ export function AutoExhaustedModal({
   const { goBack } = useView();
   const title = meta.name ?? "this title";
   const epSuffix = episode
-    ? ` S${episode.imdbSeason ?? episode.season}E${String(episode.imdbEpisode ?? episode.episode).padStart(2, "0")}`
+    ? ` ${episodeLabel(episode.imdbSeason ?? episode.season, episode.imdbEpisode ?? episode.episode)}`
     : "";
   const subject = `Harbor: no working stream for ${title}${epSuffix}`;
   const body =
