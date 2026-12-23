@@ -111,9 +111,18 @@ export const HOTKEY_MAP: Record<HotkeyId, HotkeyDef> = Object.fromEntries(
   HOTKEYS.map((h) => [h.id, h]),
 ) as Record<HotkeyId, HotkeyDef>;
 
+/** What each key types while Windows is on its Arabic layout, by the key's
+ *  Latin letter. Shortcuts are named after the Latin letter. */
+const ARABIC_KEYS: Record<string, string> = {
+  "ض": "q", "ص": "w", "ث": "e", "ق": "r", "ف": "t", "غ": "y", "ع": "u", "ه": "i", "خ": "o", "ح": "p", "ج": "[", "د": "]",
+  "ش": "a", "س": "s", "ي": "d", "ب": "f", "ل": "g", "ا": "h", "ت": "j", "ن": "k", "م": "l", "ك": ";", "ط": "'",
+  "ئ": "z", "ء": "x", "ؤ": "c", "ر": "v", "لا": "b", "ى": "n", "ة": "m", "و": ",", "ز": ".", "ظ": "/", "ذ": "`",
+  "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4", "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9",
+};
+
 export function eventToBinding(e: KeyboardEvent): string {
   const mods: string[] = [];
-  let key = e.key;
+  let key = ARABIC_KEYS[e.key] ?? e.key;
   const isLetter = key.length === 1 && /[a-zA-Z]/.test(key);
   if (e.ctrlKey) mods.push("ctrl");
   if (e.shiftKey && !isLetter) mods.push("shift");
@@ -144,8 +153,18 @@ export function matchesBinding(e: KeyboardEvent, binding: string): boolean {
 
 export function effectiveBinding(id: HotkeyId, overrides: Record<string, string>): string {
   const ov = overrides[id];
-  if (typeof ov === "string" && ov.length > 0) return ov;
+  // Chosen on the Arabic layout before those keys were read as Latin letters.
+  if (typeof ov === "string" && ov.length > 0) return ov.replace(/[^+]+$/, (key) => ARABIC_KEYS[key] ?? key);
   return HOTKEY_MAP[id].defaultBinding;
+}
+
+/** For shortcuts where holding Shift changes the size of the step: the same
+ *  key with Shift, unless another shortcut of the player owns that. */
+export function matchesWithShift(e: KeyboardEvent, id: HotkeyId, overrides: Record<string, string>): boolean {
+  const binding = eventToBinding(e);
+  const own = effectiveBinding(id, overrides);
+  if (binding === own) return true;
+  return e.shiftKey && binding.replace("shift+", "") === own && !findHotkeyMatch(e, overrides, HOTKEY_MAP[id].scope);
 }
 
 /** Shortcuts of the same scope on one key: only one of them can ever run. */
