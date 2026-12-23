@@ -45,7 +45,7 @@ describe("dates and lengths", () => {
 });
 
 describe("what is only for the viewer stays out of the data", () => {
-  const item = { id: "tt1:premiere", imdbId: "tt1", type: "tv", name: `Severance (${t("premiere")})`, releaseDate: "2026-01-01", overview: "" };
+  const item = { id: "tt1:premiere", imdbId: "tt1", type: "tv", name: `Severance (${t("premiere")})`, show: "Severance", releaseDate: "2026-01-01", overview: "" };
 
   it("opens a premiere from the calendar under its own name", () => {
     expect(calendarToMeta(item as Parameters<typeof calendarToMeta>[0]).name).toBe("Severance");

@@ -1,4 +1,3 @@
-import { t } from "@/lib/i18n";
 import type { CalendarFilter, CalendarItem } from "@/lib/calendar";
 import { type LibraryItem } from "@/lib/stremio";
 import type { Meta } from "@/lib/cinemeta";
@@ -27,7 +26,7 @@ export function calendarToMeta(item: CalendarItem): Meta {
   return {
     id: calendarBaseId(item.id),
     type: item.type === "tv" ? "series" : "movie",
-    name: calendarBaseName(item.name),
+    name: item.show ?? item.name,
     poster: item.poster ?? undefined,
     background: item.background ?? undefined,
     description: item.overview,
@@ -44,12 +43,6 @@ export function calendarEpisodeHint(item: CalendarItem): { season: number; episo
 
 function calendarBaseId(id: string): string {
   return id.replace(/:(\d+):(\d+)$/, "").replace(/:premiere$/, "");
-}
-
-function calendarBaseName(name: string): string {
-  const mark = ` (${t("premiere")})`;
-  const plain = name.replace(/ S\d{2,}E\d{2,}.*$/, "");
-  return plain.endsWith(mark) ? plain.slice(0, -mark.length) : plain;
 }
 
 export function normalizeName(s: string): string {

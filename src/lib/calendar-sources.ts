@@ -177,6 +177,9 @@ export async function fetchTraktCalendar(
       name: ep.episodeTitle
         ? `${ep.title} ${epLabel}: ${ep.episodeTitle}`
         : `${ep.title} ${epLabel}`,
+      show: ep.title,
+      season: ep.season,
+      episode: ep.number,
       poster: vid?.thumbnail ?? meta?.poster ?? null,
       background: meta?.background ?? null,
       releaseDate: date,
@@ -239,6 +242,7 @@ export async function fetchAnticipatedCalendar(
       imdbId: s.ids.imdb ?? null,
       type: "tv",
       name: `${s.title} (${t("premiere")})`,
+      show: s.title,
       poster: meta?.poster ?? s.poster,
       background: meta?.background ?? null,
       releaseDate: s.firstAired,

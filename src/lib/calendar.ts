@@ -10,7 +10,12 @@ export type CalendarItem = {
   id: string;
   imdbId?: string | null;
   type: "movie" | "tv";
+  /** As it is shown: an episode's has its number and title in it. */
   name: string;
+  /** The series alone, when `name` is an episode or a premiere of it. */
+  show?: string;
+  season?: number;
+  episode?: number;
   poster: string | null;
   background: string | null;
   releaseDate: string;

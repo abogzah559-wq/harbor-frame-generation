@@ -42,10 +42,8 @@ function mapCdnItem(item: SimklCdnItem, type: "tv" | "movie", isAnime: boolean):
         : `tmdb:tv:${tmdbId}`
       : `simkl:${item.ids?.simkl_id}`);
 
-  let name = item.title;
-  if (type === "tv" && item.episode?.season !== undefined && item.episode?.episode !== undefined) {
-    name = `${item.title} ${episodeLabel(item.episode.season, item.episode.episode)}`;
-  }
+  const { season, episode } = item.episode ?? {};
+  const one = type === "tv" && season !== undefined && episode !== undefined;
 
   const poster = item.poster ? `https://simkl.in/posters/${item.poster}_m.jpg` : null;
 
@@ -53,7 +51,8 @@ function mapCdnItem(item: SimklCdnItem, type: "tv" | "movie", isAnime: boolean):
     id,
     imdbId: item.ids?.imdb ?? null,
     type,
-    name,
+    name: one ? `${item.title} ${episodeLabel(season, episode)}` : item.title,
+    ...(one && { show: item.title, season, episode }),
     poster,
     background: null,
     releaseDate: (item.date ?? "").slice(0, 10),

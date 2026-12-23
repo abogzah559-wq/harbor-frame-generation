@@ -368,6 +368,9 @@ export async function resolveSavedCalendar(
         imdbId: c.id.startsWith("tt") ? c.id.split(":")[0] : null,
         type: "tv",
         name: ep.name ? `${showName} ${epLabel}: ${ep.name}` : `${showName} ${epLabel}`,
+        show: showName,
+        season: ep.season,
+        episode: ep.number,
         poster: ep.image ?? r.poster ?? null,
         background: null,
         releaseDate: ep.airDate,
@@ -384,11 +387,9 @@ export async function resolveSavedCalendar(
   const seen = new Set<string>();
   const deduped: CalendarItem[] = [];
   for (const item of out) {
-    const ep = item.name.match(/\sS(\d+)E(\d+)/i);
-    const show = ep ? item.name.slice(0, item.name.indexOf(ep[0])) : item.name;
-    const norm = titleKey(show);
-    const key = ep
-      ? `tv|${norm}|s${Number(ep[1])}e${Number(ep[2])}|${item.releaseDate}`
+    const norm = titleKey(item.show ?? item.name);
+    const key = item.show
+      ? `tv|${norm}|s${item.season}e${item.episode}|${item.releaseDate}`
       : `movie|${norm}|${item.releaseDate}`;
     if (seen.has(key)) continue;
     seen.add(key);
