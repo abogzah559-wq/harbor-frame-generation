@@ -1,5 +1,5 @@
 import { ArrowLeft, Search, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { BackToTop } from "@/components/back-to-top";
 import { CollectionCard } from "@/components/collection-card";
 import { HarborLoader } from "@/components/harbor-loader";
@@ -16,6 +16,10 @@ const FEED_QUERY = "collection";
 function stripSuffix(name: string): string {
   return name.replace(/\s*[-:]?\s*(?:the\s+)?collection$/i, "").trim() || name;
 }
+
+/** Skipped while off screen. That clips the cell, so it leaves room around the
+ *  card for it to grow and cast its shadow under the mouse. */
+const CELL: CSSProperties = { contentVisibility: "auto", containIntrinsicSize: "auto 220px", overflowClipMargin: "40px" };
 
 export function CollectionsView() {
   const t = useT();
@@ -225,7 +229,7 @@ export function CollectionsView() {
                 {curated.map((c) => (
                   <div
                     key={`${c.id}-${c.name}`}
-                    style={{ contentVisibility: "auto", containIntrinsicSize: "auto 220px" }}
+                    style={CELL}
                   >
                     <CollectionCard id={c.id} name={c.name} />
                   </div>
@@ -242,7 +246,7 @@ export function CollectionsView() {
                   {catFeed.hits.map((h) => (
                     <div
                       key={h.id}
-                      style={{ contentVisibility: "auto", containIntrinsicSize: "auto 220px" }}
+                      style={CELL}
                     >
                       <CollectionCard
                         id={h.id}
@@ -283,7 +287,7 @@ export function CollectionsView() {
                 {hits.map((h) => (
                   <div
                     key={h.id}
-                    style={{ contentVisibility: "auto", containIntrinsicSize: "auto 220px" }}
+                    style={CELL}
                   >
                     <CollectionCard
                       id={h.id}

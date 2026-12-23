@@ -299,7 +299,8 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
         onContextMenu={(e) => openContextMenu(e, { kind: "meta", meta })}
         className="flex w-full min-w-0 flex-col gap-2.5 text-start"
       >
-      <div className="harbor-poster relative aspect-[16/9] overflow-hidden rounded-xl bg-elevated shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.06)] will-change-transform [transform:translate3d(0,0,0)] transition-transform duration-[220ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.02]">
+      <div className="harbor-lift relative w-full [--poster-radius:0.75rem]">
+      <div className="harbor-poster relative aspect-[16/9] overflow-hidden rounded-xl bg-elevated shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.06)]">
         <div className="absolute inset-0 bg-gradient-to-br from-raised via-elevated to-surface" />
         {src && (
           <img
@@ -402,11 +403,12 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
           <div className="h-full bg-accent" style={{ width: `${progress * 100}%` }} />
         </div>
       </div>
+      </div>
       <p className="truncate text-[13px] font-medium text-ink">
         {arTitle}
       </p>
       </button>
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex aspect-[16/9] items-center justify-center opacity-0 transition-opacity duration-[220ms] group-hover:opacity-100 group-focus-within:opacity-100">
+      <div className="harbor-lift-along pointer-events-none absolute inset-x-0 top-0 z-10 flex aspect-[16/9] items-center justify-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
         <button
           type="button"
           onClick={onPlay}
@@ -425,7 +427,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
             onDismiss(item);
           }}
           aria-label={t("Remove from Continue Watching")}
-          className="group/x absolute end-0.5 top-0.5 z-10 flex h-11 w-11 items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-visible:opacity-100"
+          className="harbor-lift-along group/x absolute end-0.5 top-0.5 z-10 flex h-11 w-11 items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
         >
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-canvas/85 text-ink-muted ring-1 ring-white/12 backdrop-blur-sm transition-colors group-hover/x:bg-canvas group-hover/x:text-ink">
             <X size={20} strokeWidth={2.4} />

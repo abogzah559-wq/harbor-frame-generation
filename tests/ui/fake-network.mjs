@@ -104,6 +104,8 @@ function tmdb(url) {
     "discover/tv": () => page((i) => series(i, ja), 1),
   };
   if (lists[path]) return json(lists[path]());
+  const set = path.match(/^collection\/(\d+)$/);
+  if (set) return json({ id: Number(set[1]), name: `سلسلة ${set[1]}`, backdrop_path: `/b${set[1]}.png`, parts: [movie(1), movie(2), movie(3)] });
   const one = path.match(/^(movie|tv)\/(\d+)(\/images|\/external_ids)?$/);
   if (!one) return json({ results: [] });
   const id = Number(one[2]);

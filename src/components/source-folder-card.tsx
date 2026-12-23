@@ -7,8 +7,12 @@ import { useFolderBackdrop, useFolderLogo } from "@/lib/nuvio/logos";
 import { Pencil, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { EditFolderImagesModal } from "./edit-folder-images-modal";
+import { TileCard, TileHoverPicture, TilePicture } from "./tile-card";
 import { useT } from "@/lib/i18n";
+import { tmdbSized } from "@/lib/image-cache/tmdb-size";
+import { usePicture } from "@/lib/image-cache/use-picture";
 import { useSettings } from "@/lib/settings";
+import { whenNear } from "@/lib/visibility";
 
 export function SourceFolderCard({
   folder,
@@ -26,10 +30,6 @@ export function SourceFolderCard({
   const { openGrid } = useView();
   const { authKey } = useAuth();
   const [hover, setHover] = useState(false);
-  // The animated hover picture only replaces the cover once it has loaded;
-  // swapping before that showed a black card for a moment (a "blink").
-  const [gifReady, setGifReady] = useState(false);
-  const showGif = hover && !!folder.focusGifUrl && gifReady;
   const [loading, setLoading] = useState(false);
   const [errorAddon, setErrorAddon] = useState<string | null>(null);
   const [missingTmdbKey, setMissingTmdbKey] = useState<false | "tmdb" | "mdblist">(false);
@@ -54,13 +54,13 @@ export function SourceFolderCard({
 
   const isLogo = !!folder.logo;
   const isPoster = !isLogo && folder.tileShape === "POSTER";
-  const aspectRatio = isPoster ? "aspect-[2/3]" : "aspect-[16/9]";
+  const crop = folder.coverCrop ? { transform: "scale(1.8)", transformOrigin: "100% 0%" } : undefined;
   const showTitle = !folder.hideTitle && !isLogo;
 
   return (
     <>
-      <button
-        type="button"
+      <TileCard
+        portrait={isPoster}
         onClick={handleClick}
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
@@ -68,9 +68,7 @@ export function SourceFolderCard({
         onBlur={() => setHover(false)}
         disabled={loading}
         title={isLogo ? folder.title : undefined}
-        className={`harbor-folder-card group/card relative ${aspectRatio} w-full flex-shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-edge-soft text-start shadow-[0_4px_18px_-10px_rgba(0,0,0,0.5)] ring-1 ring-inset ring-white/0 hover:border-edge hover:ring-white/20 focus-visible:border-edge focus-visible:ring-white/20 ${
-          isLogo ? "bg-gradient-to-br from-white/[0.07] to-white/[0.02]" : "bg-surface"
-        }`}
+        faceClassName={isLogo ? "bg-gradient-to-br from-white/[0.07] to-white/[0.02]" : "bg-surface"}
       >
         {isLogo ? (
           <FolderLogoArt folder={folder} />
@@ -78,43 +76,17 @@ export function SourceFolderCard({
           <FolderContentArt folder={folder} />
         ) : (
           <>
-            {folder.coverImageUrl && (
-              <img
-                src={folder.coverImageUrl}
-                alt=""
-                loading="lazy"
-                draggable={false}
-                style={folder.coverCrop ? { transform: "scale(1.8)", transformOrigin: "100% 0%" } : undefined}
-                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
-                  folder.coverCrop ? "" : "harbor-folder-art"
-                } ${showGif ? "opacity-0" : "opacity-100"}`}
-              />
-            )}
-            {folder.focusGifUrl && (
-              <img
-                src={folder.focusGifUrl}
-                alt=""
-                loading="lazy"
-                draggable={false}
-                onLoad={() => setGifReady(true)}
-                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
-                  showGif ? "opacity-100" : "opacity-0"
-                }`}
-              />
-            )}
+            {folder.coverImageUrl && <TilePicture owner={folder.id} url={folder.coverImageUrl} style={crop} />}
+            {folder.focusGifUrl && <TileHoverPicture url={folder.focusGifUrl} active={hover} style={crop} />}
             {showTitle && (
-              <>
-                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover/card:opacity-100 group-focus-visible/card:opacity-100" />
-              </>
+              <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
             )}
           </>
         )}
-        <div aria-hidden className="absolute inset-0 bg-black/10 transition-colors duration-300 group-hover/card:bg-black/0" />
 
         {showTitle && (
-          <div className="absolute bottom-4 start-5 end-5 flex flex-col gap-1 border-s-[3px] border-white/85 ps-3 text-start drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)] transition-transform duration-300 ease-out group-hover/card:-translate-y-1.5 group-focus-visible/card:-translate-y-1.5">
-            <h3 className="font-display text-[27px] font-extrabold leading-[1.1] text-white/95 transition-colors duration-300 group-hover/card:text-white">{folder.title}</h3>
+          <div className="harbor-tile-title absolute bottom-4 start-5 end-5 flex flex-col gap-1 border-s-[3px] border-white/85 ps-3 text-start drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)]">
+            <h3 className="font-display text-[27px] font-extrabold leading-[1.1] text-white">{folder.title}</h3>
             {folder.subtitle && <p className="text-[12.5px] font-medium leading-snug text-white/85">{folder.subtitle}</p>}
           </div>
         )}
@@ -137,7 +109,7 @@ export function SourceFolderCard({
             </div>
           </div>
         )}
-      </button>
+      </TileCard>
 
     {errorAddon && createPortal(
       <div
@@ -238,11 +210,15 @@ function FolderLogoArt({ folder }: { folder: SourceFolder }) {
   useEffect(() => {
     const el = ref.current;
     if (!el || near) return;
-    const io = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && setNear(true), { rootMargin: "400px" });
-    io.observe(el);
-    return () => io.disconnect();
+    return whenNear(el, () => setNear(true));
   }, [near]);
   const entry = useFolderLogo(settings.tmdbKey, folder.logo, near);
+  const [noLogo, setNoLogo] = useState(false);
+  const { shown: logo, onBroken: onBrokenLogo } = usePicture([entry?.url], {
+    owner: `${folder.id}|logo`,
+    el: ref,
+    onFail: () => setNoLogo(true),
+  });
   const bg = useFolderBackdrop(
     `bg:${folder.id}`,
     async () => {
@@ -257,29 +233,22 @@ function FolderLogoArt({ folder }: { folder: SourceFolder }) {
   return (
     <span ref={ref} className="absolute inset-0">
       {bg && (
-        <img
-          src={bg}
-          alt=""
-          loading="lazy"
-          draggable={false}
-          className="absolute inset-0 h-full w-full object-cover opacity-0 brightness-[0.38] saturate-[0.85] transition-[opacity,transform] duration-500 group-hover/card:scale-105 data-[on=true]:opacity-100"
-          onLoad={(e) => e.currentTarget.setAttribute("data-on", "true")}
-        />
+        <TilePicture owner={folder.id} url={tmdbSized(bg, "w780")} className="brightness-[0.38] saturate-[0.85]" />
       )}
       <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-black/25" />
       <span className="absolute inset-0 flex items-center justify-center p-[16%]">
-        {entry?.url ? (
+        {entry?.url && logo ? (
           <img
-            src={entry.url}
+            src={logo.src}
             alt={folder.title}
-            loading="lazy"
             draggable={false}
-            className="max-h-full max-w-full object-contain drop-shadow-[0_4px_16px_rgba(0,0,0,0.7)] transition-transform duration-300 group-hover/card:scale-105"
+            onError={onBrokenLogo}
+            className="max-h-full max-w-full object-contain drop-shadow-[0_4px_16px_rgba(0,0,0,0.7)]"
             style={entry.dark ? { filter: "brightness(0) invert(1) drop-shadow(0 4px 16px rgba(0,0,0,0.7))" } : undefined}
           />
         ) : (
           <span className="text-center font-display text-[20px] font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-            {entry ? folder.title : ""}
+            {entry && (!entry.url || noLogo) ? folder.title : ""}
           </span>
         )}
       </span>
@@ -297,9 +266,7 @@ function FolderContentArt({ folder }: { folder: SourceFolder }) {
   useEffect(() => {
     const el = ref.current;
     if (!el || near) return;
-    const io = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && setNear(true), { rootMargin: "400px" });
-    io.observe(el);
-    return () => io.disconnect();
+    return whenNear(el, () => setNear(true));
   }, [near]);
   const bg = useFolderBackdrop(
     `art:${folder.id}`,
@@ -322,14 +289,7 @@ function FolderContentArt({ folder }: { folder: SourceFolder }) {
   return (
     <span ref={ref} className="absolute inset-0 bg-gradient-to-br from-white/[0.06] to-transparent">
       {bg && (
-        <img
-          src={bg.replace("/t/p/w780/", "/t/p/w1280/")}
-          alt=""
-          loading="lazy"
-          draggable={false}
-          className="absolute inset-0 h-full w-full object-cover opacity-0 transition-[opacity,transform] duration-500 group-hover/card:scale-105 data-[on=true]:opacity-100"
-          onLoad={(e) => e.currentTarget.setAttribute("data-on", "true")}
-        />
+        <TilePicture owner={folder.id} url={tmdbSized(bg, "w780")} />
       )}
       <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
       <span aria-hidden className="absolute inset-0 bg-gradient-to-l from-black/35 via-transparent to-transparent rtl:bg-gradient-to-r" />
