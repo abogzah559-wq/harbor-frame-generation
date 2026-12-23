@@ -46,6 +46,10 @@ const settingsNotes: Record<string, string> = {
     "«احتفظ بالملفات المؤقتة لمدة» مطفّي، فكل ملف ينحذف أصلًا أول ما تطلع من المشغّل.",
   "Turn on “Show Simkl rails on Home” above first.": "شغّل «اعرض صفوف Simkl في الرئيسية» من فوق أول.",
 
+  // languages of sources
+  "Hides sources that name a language other than yours. The ones that don't say, and multi-audio ones, stay. If nothing is left, all of them show.":
+    "يخفي المصادر المكتوب فيها لغة غير لغاتك. اللي ما كتبت لغتها، واللي فيها أكثر من صوت، تبقى. وإذا ما بقي شي، تظهر كلها.",
+
   // automatic subtitles
   "Keep them when the player shrinks into the small floating window. Off hides them there only.":
     "تبقى الترجمة لما يصغر المشغّل في النافذة العايمة. إذا طفّيته تختفي هناك بس.",

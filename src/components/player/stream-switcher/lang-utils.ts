@@ -1,3 +1,5 @@
+import type { Meta } from "@/lib/cinemeta";
+import type { Settings } from "@/lib/settings";
 import type { ScoredStream } from "@/lib/streams/types";
 
 export function abbreviateLanguages(langs: string[]): string {
@@ -59,6 +61,18 @@ export function langCode(name: string): string {
     Ukrainian: "UK",
   };
   return map[name] ?? name.slice(0, 2).toUpperCase();
+}
+
+/** The languages the viewer watches in: chosen for sources, then for audio. Japanese counts for anime only. */
+export function wantedLangs(settings: Settings, meta: Pick<Meta, "id">): string[] {
+  const anime = /^(kitsu|mal):/.test(meta.id ?? "");
+  const all = [...(settings.preferredLanguages ?? []), ...(settings.preferredAudioLangs ?? []), ...(anime ? ["Japanese"] : [])];
+  const byCode = new Map<string, string>();
+  for (const lang of all) {
+    const code = normalizeLangCode(lang);
+    if ((anime || code !== "ja") && !byCode.has(code)) byCode.set(code, lang);
+  }
+  return [...byCode.values()];
 }
 
 export function streamMatchesLangs(s: ScoredStream, prefs: string[]): boolean {

@@ -125,7 +125,7 @@ export function LanguagePanel() {
       />
       <ToggleRow
         label={t("Only show streams in my languages")}
-        sub={t("Hides streams with no detected preferred language. Multi-audio releases count as a match.")}
+        sub={t("Hides sources that name a language other than yours. The ones that don't say, and multi-audio ones, stay. If nothing is left, all of them show.")}
         value={settings.requirePreferredLanguage}
         onChange={(v) => update({ requirePreferredLanguage: v })}
       />

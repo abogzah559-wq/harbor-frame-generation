@@ -20,7 +20,7 @@ import { useActiveKid } from "@/lib/profiles";
 import { AddonFilterMenu, QualityFilterMenu, SourceFilterMenu } from "./stream-switcher/filter-dropdowns";
 import { sourceGroup } from "@/views/play-picker/quality-filter";
 import { KidsStreamSwitcher } from "./stream-switcher/kids-switcher";
-import { abbreviateLanguages, normalizeLangCode, streamMatchesLangs } from "./stream-switcher/lang-utils";
+import { abbreviateLanguages, streamMatchesLangs, wantedLangs } from "./stream-switcher/lang-utils";
 import { QUALITY_BADGE, QUALITY_LABEL, QUALITY_ORDER, qualityKey, type QualityKey } from "./stream-switcher/quality";
 import { isCurrentStream, streamKey, SwitcherRow } from "./stream-switcher/switcher-row";
 import { useSwitcherRefresh } from "./stream-switcher/use-switcher-refresh";
@@ -64,24 +64,7 @@ export function StreamSwitcher({
   const kid = useActiveKid();
   const { authKey } = useAuth();
   const { settings } = useSettings();
-  const baseLangs = settings.preferredLanguages ?? [];
-  const isAnimeRequest =
-    typeof meta.id === "string" && (meta.id.startsWith("kitsu:") || meta.id.startsWith("mal:"));
-  const preferredLangs = useMemo(() => {
-    const codes = settings.preferredAudioLangs ?? [];
-    const animeAdd = isAnimeRequest ? ["Japanese"] : [];
-    const all = [...baseLangs, ...codes, ...animeAdd];
-    const seen = new Set<string>();
-    const out: string[] = [];
-    for (const lang of all) {
-      const code = normalizeLangCode(lang);
-      if (!isAnimeRequest && code === "ja") continue;
-      if (seen.has(code)) continue;
-      seen.add(code);
-      out.push(lang);
-    }
-    return out;
-  }, [baseLangs, settings.preferredAudioLangs, isAnimeRequest]);
+  const preferredLangs = useMemo(() => wantedLangs(settings, meta), [settings.preferredLanguages, settings.preferredAudioLangs, meta.id]);
   const [cache, setCache] = useState(() => peekPickerCache(meta, episode));
   const [addonLogos, setAddonLogos] = useState<Map<string, string | null>>(new Map());
   const [filterToPreferred, setFilterToPreferred] = useState(

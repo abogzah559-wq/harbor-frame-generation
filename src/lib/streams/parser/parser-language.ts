@@ -150,11 +150,18 @@ const ISO_PAIR_TO_LANGUAGE: Record<string, string> = {
   IR: "Persian", FA: "Persian",
 };
 
-export function parseLanguages(text: string): string[] {
+/** Codes that are also words and names ("Spider-Man", "Dan", "Fin"): only a language in capitals. */
+const ALSO_WORDS = new Set(["MAN", "DAN", "FIN", "SPA", "ROM", "RON", "TEL", "LAT", "POL", "CHI", "TAM", "HIN"]);
+/** "9.1 GB" is a size, not a country. */
+const SIZE_RX = /\d\s?GB\b/g;
+
+export function parseLanguages(source: string): string[] {
+  const text = source.replace(SIZE_RX, " ");
   const out = new Set<string>();
   const tokens = text.match(LANG_RX) ?? [];
   for (const raw of tokens) {
     const upper = raw.toUpperCase();
+    if (raw !== upper && ALSO_WORDS.has(upper)) continue;
     const mapped = LANG_TOKENS[upper];
     if (mapped) out.add(mapped);
     else if (upper === "MULTI" || upper === "DUAL") out.add("Multi");

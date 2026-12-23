@@ -14,6 +14,7 @@ import { useImdbId } from "@/views/play-picker/use-imdb-id";
 import { usePipelineResult } from "@/views/play-picker/use-pipeline-result";
 import { useStreamIds } from "@/views/play-picker/use-stream-ids";
 import { useT } from "@/lib/i18n";
+import { streamMatchesLangs, wantedLangs } from "../stream-switcher/lang-utils";
 import { AddonGroup } from "./addon-group";
 
 export function StreamsView({
@@ -56,13 +57,20 @@ export function StreamsView({
     [debrids],
   );
 
+  // Like the source list before playback: other languages only when there is nothing else.
+  const streams = useMemo(() => {
+    const all = result?.picker.all ?? [];
+    const langs = settings.requirePreferredLanguage && settings.preferredLanguages.length > 0 ? wantedLangs(settings, meta) : [];
+    const mine = langs.length > 0 ? all.filter((s) => streamMatchesLangs(s, langs)) : [];
+    return mine.length > 0 ? mine : all;
+  }, [result, settings, meta]);
+
   const groups = useMemo(() => {
-    if (!result) return [];
     const byAddon = new Map<
       string,
       { addonId: string; addonName: string; addonLogo: string | null; streams: ScoredStream[] }
     >();
-    for (const stream of result.picker.all) {
+    for (const stream of streams) {
       const existing = byAddon.get(stream.addonId);
       if (existing) {
         existing.streams.push(stream);
@@ -84,9 +92,9 @@ export function StreamsView({
       return b.streams.length - a.streams.length;
     });
     return arr;
-  }, [result, addons, isCached]);
+  }, [streams, addons, isCached]);
 
-  const totalStreams = result?.picker.all.length ?? 0;
+  const totalStreams = streams.length;
   const epLabel = `S${episode.imdbSeason ?? episode.season} · E${String(episode.imdbEpisode ?? episode.episode).padStart(2, "0")}`;
 
   return (

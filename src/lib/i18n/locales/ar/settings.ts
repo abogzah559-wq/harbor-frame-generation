@@ -108,8 +108,6 @@ const settings: Record<string, string> = {
   "Only show streams in my languages": "إظهار البثوث بلغاتي فقط",
   "Show {langs} only": "إظهار {langs} فقط",
   "{langs} only · {n} hidden": "{langs} فقط · {n} مخفي",
-  "Hides streams with no detected preferred language. Multi-audio releases count as a match.":
-    "يخفي البثوث التي لا توجد بها لغة مفضّلة مكتشفة. وتُحتسب الإصدارات متعددة الصوت كمطابقة.",
   "Streams in these languages rank first. Toggle below to drop everything else.":
     "تأتي البثوث بهذه اللغات أولًا. بدّل أدناه لإسقاط كل ما عداها.",
   "When playback starts, Harbor automatically finds and loads a subtitle in one of these languages, so you never have to search by hand. The first available match wins, so put your main language first.":
