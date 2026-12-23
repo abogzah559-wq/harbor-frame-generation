@@ -1,9 +1,9 @@
 import { Check, ShieldCheck } from "lucide-react";
-import cometLogo from "@/assets/addon-logos/comet.png";
+import cometLogo from "@/assets/addon-logos/comet.webp";
 import eztvLogo from "@/assets/addon-logos/eztv.png";
 import mediafusionLogo from "@/assets/addon-logos/mediafusion.png";
 import tpbLogo from "@/assets/addon-logos/thepiratebay.png";
-import torrentioLogo from "@/assets/addon-logos/torrentio.png";
+import torrentioLogo from "@/assets/addon-logos/torrentio.webp";
 import ytsLogo from "@/assets/addon-logos/yts.png";
 import { useT } from "@/lib/i18n";
 
@@ -50,7 +50,7 @@ function Badge({ label }: { label: string }) {
             ? "bg-fuchsia-500/15 text-fuchsia-300 ring-fuchsia-500/30"
             : "bg-elevated text-ink-muted ring-edge-soft";
   return (
-    <span className={`flex h-5 shrink-0 items-center rounded-[5px] px-1.5 text-[9.5px] font-bold tracking-wide ring-1 ${tone}`}>
+    <span className={`flex h-5 shrink-0 items-center rounded-[5px] px-1.5 text-caption font-bold ring-1 ${tone}`}>
       {label}
     </span>
   );
@@ -61,16 +61,16 @@ export function StreamFilterPreview({ level }: { level: Level }) {
   const blocked = STREAMS.filter((s) => isBlocked(s.reason, level)).length;
   const shown = STREAMS.length - blocked;
   return (
-    <div className="mt-1 flex flex-col gap-3 rounded-2xl border border-edge-soft bg-canvas/30 p-4">
+    <div className="mt-1 flex flex-col gap-3 rounded-xl bg-surface p-4">
       <div className="flex items-center justify-between gap-2">
-        <span className="flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.16em] text-ink-subtle">
+        <span className="flex items-center gap-2 text-label font-bold text-ink-muted">
           <ShieldCheck size={14} className={level === "off" ? "text-ink-subtle" : "text-accent"} />
           {t("What gets through")}
         </span>
         {level === "off" ? (
-          <span className="text-[11px] text-amber-400/90">{t("No filtering")}</span>
+          <span className="text-body text-amber-400/90">{t("No filtering")}</span>
         ) : (
-          <span className="flex items-center gap-1.5 text-[11px] tabular-nums text-ink-subtle">
+          <span className="flex items-center gap-1.5 text-body tabular-nums text-ink-muted">
             <span className="font-semibold text-ink">{blocked}</span> {t("blocked")}
             <span className="text-edge">·</span>
             <span className="font-semibold text-ink">{shown}</span> {t("shown")}
@@ -83,7 +83,7 @@ export function StreamFilterPreview({ level }: { level: Level }) {
           return (
             <div
               key={s.name}
-              className={`flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors ${off ? "bg-canvas/40" : ""}`}
+              className={`flex flex-wrap items-center gap-2 rounded-lg px-2 py-1.5 transition-colors ${off ? "bg-canvas/40" : ""}`}
             >
               <img
                 src={s.logo}
@@ -97,14 +97,15 @@ export function StreamFilterPreview({ level }: { level: Level }) {
                 ))}
               </span>
               <span
-                className={`min-w-0 flex-1 truncate font-mono text-[11px] ${
-                  off ? "text-ink-subtle/70 line-through" : "text-ink-muted"
+                dir="ltr"
+                className={`min-w-0 flex-[1_1_15rem] break-all text-end font-mono text-body ${
+                  off ? "text-ink-muted line-through" : "text-ink-muted"
                 }`}
               >
                 {s.name}
               </span>
               {off ? (
-                <span className="shrink-0 rounded-md bg-danger/15 px-1.5 py-0.5 text-[9.5px] font-semibold text-danger ring-1 ring-danger/25">
+                <span className="shrink-0 rounded-md bg-danger/15 px-1.5 py-0.5 text-caption font-semibold text-danger ring-1 ring-danger/25">
                   {t(REASON_LABEL[s.reason as Exclude<Reason, "clean">])}
                 </span>
               ) : (

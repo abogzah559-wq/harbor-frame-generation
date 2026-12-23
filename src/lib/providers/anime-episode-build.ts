@@ -1,6 +1,7 @@
 import { pickEpisodeTitle, type AniZipMapping } from "@/lib/providers/anizip";
 import type { AnimeKitsuMeta } from "@/lib/providers/anime-kitsu-addon";
 import type { KitsuEpisode } from "@/lib/providers/kitsu";
+import { t } from "@/lib/i18n";
 
 export function buildKitsuEpisodes(
   addonMeta: AnimeKitsuMeta | null,
@@ -15,7 +16,7 @@ export function buildKitsuEpisodes(
       id: k?.id ?? v.episode,
       number: v.episode,
       seasonNumber: v.season ?? 1,
-      title: v.title || k?.title || `Episode ${v.episode}`,
+      title: v.title || k?.title || t("Episode {n}", { n: v.episode }),
       synopsis: v.overview ?? k?.synopsis ?? "",
       thumbnail: v.thumbnail ?? k?.thumbnail ?? null,
       airdate: v.released ?? k?.airdate ?? null,
@@ -35,7 +36,7 @@ export function mergeAniZipEpisodes(episodes: KitsuEpisode[], aniZip: AniZipMapp
     const az = aniZip.episodes[String(ep.number)];
     if (!az) continue;
     const enrichedTitle = pickEpisodeTitle(az);
-    if (enrichedTitle && (!ep.title || ep.title === `Episode ${ep.number}`)) {
+    if (enrichedTitle && (!ep.title || ep.title === `Episode ${ep.number}` || ep.title === t("Episode {n}", { n: ep.number }))) {
       ep.title = enrichedTitle;
     }
     if (az.overview && !ep.synopsis) ep.synopsis = az.overview;

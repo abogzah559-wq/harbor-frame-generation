@@ -17,12 +17,14 @@ import {
   type StremioRenderCtx,
 } from "@/components/player/transport/control-renderer-stremio";
 import { setPlaybackClock } from "@/lib/player/playback-clock";
+import { useEscape } from "@/lib/use-escape";
 import { DefaultLayout, FauxBackdrop, StremioLayout, TopRow } from "./editor-chrome";
 import { buildDefaultCtx, buildStremioCtx, type PlayerMode } from "./editor-mock-ctx";
 import { EditorPanels } from "./editor-panels";
 import { FloatingInspector } from "./floating-inspector";
 import { ProfilePicker } from "./profile-picker";
 import { usePreviewBackdrop } from "./use-preview-backdrop";
+import { t } from "@/lib/i18n";
 
 type Props = {
   theme: ThemeId;
@@ -113,13 +115,7 @@ export function EditorOverlay({
     };
   }, []);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   useEffect(() => {
     const onResize = () => setWinSize({ w: window.innerWidth, h: window.innerHeight });
@@ -216,19 +212,19 @@ export function EditorOverlay({
 
   return createPortal(
     <div className="fixed inset-0 z-[300] flex flex-col bg-black text-white">
-      <header className="flex shrink-0 items-center justify-between gap-4 border-b border-white/8 px-8 py-4">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-white/8 px-8 py-4 max-[1000px]:px-4 max-[1000px]:py-2">
         <div className="flex flex-col gap-0.5">
-          <span className="text-[10.5px] font-bold uppercase tracking-[0.32em] text-white/45">
-            Layout editor · {theme === "stremio" ? "Stremio" : "Default"}
+          <span className="text-label font-bold text-white/45 max-[1000px]:hidden">
+            {t("Layout editor")} · {theme === "stremio" ? "Stremio" : t("Default")}
           </span>
           <h2
-            className="text-[22px] font-medium tracking-tight"
+            className="text-display font-medium max-[1000px]:text-subtitle"
             style={{ fontFamily: '"Fraunces", "Iowan Old Style", "Georgia", serif' }}
           >
-            Click any control to edit it.
+            {t("Click any control to edit it.")}
           </h2>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex min-w-0 items-center gap-2.5 whitespace-nowrap max-[1000px]:gap-1.5">
           <ModeSwitch mode={mode} onChange={handleSetMode} />
           <ProfilePicker
             profiles={profiles}
@@ -245,7 +241,7 @@ export function EditorOverlay({
             type="button"
             onClick={onSave}
             disabled={!dirty && !justSaved}
-            className={`flex h-11 items-center gap-2 rounded-full ps-3.5 pe-4 text-[13px] font-semibold transition-all duration-150 active:scale-[0.97] ${
+            className={`flex h-11 items-center gap-2 rounded-full ps-3.5 pe-4 text-body font-semibold transition-all duration-150 active:scale-[0.97] ${
               justSaved
                 ? "bg-emerald-500/85 text-white"
                 : dirty
@@ -254,13 +250,13 @@ export function EditorOverlay({
             }`}
           >
             <Save size={14} strokeWidth={2.4} />
-            {justSaved ? "Saved" : "Save"}
+            {justSaved ? t("Saved") : t("Save")}
           </button>
           <button
             type="button"
             onClick={toggleFullscreen}
-            aria-label={isFs ? "Exit fullscreen" : "Enter fullscreen"}
-            title={isFs ? "Exit fullscreen" : "Enter fullscreen"}
+            aria-label={isFs ? t("Exit fullscreen") : t("Enter fullscreen")}
+            title={isFs ? t("Exit fullscreen") : t("Enter fullscreen")}
             className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/8 text-white/85 transition-colors hover:bg-white/15 hover:text-white"
           >
             {isFs ? <Minimize size={14} strokeWidth={2.4} /> : <Maximize size={14} strokeWidth={2.4} />}
@@ -268,11 +264,11 @@ export function EditorOverlay({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close editor"
-            className="flex h-11 items-center gap-2 rounded-full border border-white/15 bg-white/8 ps-3 pe-5 text-[13px] font-medium text-white/85 transition-colors hover:bg-white/15 hover:text-white"
+            aria-label={t("Close editor")}
+            className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/8 ps-3 pe-5 text-body font-medium text-white/85 transition-colors hover:bg-white/15 hover:text-white max-[1000px]:px-0"
           >
             <X size={15} strokeWidth={2.4} />
-            Close
+            <span className="max-[1000px]:hidden">{t("Close")}</span>
           </button>
         </div>
       </header>
@@ -368,8 +364,8 @@ function HiddenTray({
   const hidden = config.controls.filter((c) => c.hidden);
   if (hidden.length === 0) return null;
   return (
-    <div className="flex shrink-0 items-center gap-3 overflow-x-auto border-b border-white/8 px-8 py-2.5">
-      <span className="shrink-0 text-[10.5px] font-bold uppercase tracking-[0.24em] text-white/40">Hidden</span>
+    <div className="flex shrink-0 items-center gap-3 overflow-x-auto border-b border-white/8 px-8 py-2.5 max-[1000px]:px-4 max-[1000px]:py-1.5">
+      <span className="shrink-0 text-label font-bold text-white/40">{t("Hidden")}</span>
       <div className="flex items-center gap-1.5">
         {hidden.map((c) => (
           <button
@@ -379,11 +375,11 @@ function HiddenTray({
               onUnhide(c.id);
               onSelect(c.id);
             }}
-            title={`Show ${CONTROL_META[c.id]?.label ?? c.id}`}
-            className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/12 bg-white/5 py-1.5 ps-2.5 pe-3 text-[12px] font-medium text-white/65 transition-colors hover:border-white/25 hover:bg-white/12 hover:text-white"
+            title={t("Show {name}", { name: t(CONTROL_META[c.id]?.label ?? c.id) })}
+            className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/12 bg-white/5 py-1.5 ps-2.5 pe-3 text-body font-medium text-white/65 transition-colors hover:border-white/25 hover:bg-white/12 hover:text-white min-h-10"
           >
             <Plus size={12} strokeWidth={2.6} />
-            <span className="max-w-[160px] truncate">{CONTROL_META[c.id]?.label ?? c.id}</span>
+            <span className="max-w-[260px] truncate">{t(CONTROL_META[c.id]?.label) ?? c.id}</span>
           </button>
         ))}
       </div>
@@ -395,13 +391,13 @@ function ModeSwitch({ mode, onChange }: { mode: PlayerMode; onChange: (m: Player
   return (
     <div className="flex h-11 items-center gap-0.5 rounded-full border border-white/10 bg-white/4 p-1">
       <ModePill active={mode === "normal"} onClick={() => onChange("normal")} icon={<Film size={13} strokeWidth={2.4} />}>
-        Normal
+        {t("Normal")}
       </ModePill>
       <ModePill active={mode === "live"} onClick={() => onChange("live")} icon={<Tv size={13} strokeWidth={2.4} />}>
-        Live TV
+        {t("Live TV")}
       </ModePill>
       <ModePill active={mode === "together"} onClick={() => onChange("together")} icon={<Users size={13} strokeWidth={2.4} />}>
-        Together
+        {t("Together")}
       </ModePill>
     </div>
   );
@@ -422,7 +418,7 @@ function ModePill({
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-medium transition-colors ${
+      className={`flex h-10 items-center gap-1.5 rounded-full px-3.5 text-body font-medium transition-colors ${
         active ? "bg-white/15 text-white" : "text-white/55 hover:text-white/85"
       }`}
     >

@@ -4,10 +4,13 @@ import type { TraktItem } from "./types";
 type RawMovie = { title: string; year: number | null; ids: { imdb?: string; tmdb?: number; trakt?: number } };
 type RawShow = { title: string; year: number | null; ids: { imdb?: string; tmdb?: number; tvdb?: number; trakt?: number } };
 
-export async function fetchMovieRecommendations(): Promise<TraktItem[]> {
+export async function fetchMovieRecommendations(onError?: () => void): Promise<TraktItem[]> {
   const rows = await traktRequest<RawMovie[]>(
     "/recommendations/movies?limit=40&ignore_collected=true",
-  ).catch(() => [] as RawMovie[]);
+  ).catch(() => {
+    onError?.();
+    return [] as RawMovie[];
+  });
   return rows.map((m) => ({
     type: "movie" as const,
     title: m.title,
@@ -16,10 +19,13 @@ export async function fetchMovieRecommendations(): Promise<TraktItem[]> {
   }));
 }
 
-export async function fetchShowRecommendations(): Promise<TraktItem[]> {
+export async function fetchShowRecommendations(onError?: () => void): Promise<TraktItem[]> {
   const rows = await traktRequest<RawShow[]>(
     "/recommendations/shows?limit=40&ignore_collected=true",
-  ).catch(() => [] as RawShow[]);
+  ).catch(() => {
+    onError?.();
+    return [] as RawShow[];
+  });
   return rows.map((s) => ({
     type: "show" as const,
     title: s.title,

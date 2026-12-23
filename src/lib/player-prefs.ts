@@ -7,6 +7,8 @@ export type PerShowPrefs = {
   audioLang?: string;
   subLang?: string;
   subsOff?: boolean;
+  /** `subLang` was chosen instead of Arabic: no automatic translation. */
+  ownSubLang?: boolean;
   updatedAt: number;
 };
 

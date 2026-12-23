@@ -1,12 +1,21 @@
-import { useEffect, useRef, useState } from "react";
-import { Settings2 } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { CalendarX2, Settings2 } from "lucide-react";
 import { useT, useUiLanguage } from "@/lib/i18n";
 import { liveCount, getLeagueLabel, type LeagueDef, type SportsGame } from "@/lib/sports/espn";
+import { hiddenEnds, scrollOn } from "@/lib/scroll-dir";
+import { LiveBadge } from "../../live-badge";
 import { SportsCard } from "./sports-card";
 import { SportsCustomizeModal } from "./sports-customize-modal";
 
+/** Whole cards only: the row never ends in the middle of one, and a few cards
+ *  (`--have`) share all of it. */
+const CARDS =
+  "grid grid-flow-col gap-4 [--n:2] md:[--n:3] xl:[--n:4] min-[106rem]:[--n:5] min-[144rem]:[--n:6] auto-cols-[calc((100%-(min(var(--n),var(--have))-1)*16px)/min(var(--n),var(--have)))]";
+const have = (n: number) => ({ "--have": Math.max(4, n) }) as CSSProperties;
+
 export function SportsMarquee({
   games,
+  loading,
   leagues,
   selected,
   selectedLeagues,
@@ -15,6 +24,7 @@ export function SportsMarquee({
   onSelect,
 }: {
   games: SportsGame[];
+  loading: boolean;
   leagues: LeagueDef[];
   selected: string;
   selectedLeagues: string[];
@@ -35,36 +45,27 @@ export function SportsMarquee({
     const id = window.setInterval(() => {
       const el = trackRef.current;
       if (!el || pausedRef.current) return;
-      const max = el.scrollWidth - el.clientWidth;
-      if (el.scrollLeft >= max - 4) el.scrollTo({ left: 0, behavior: "smooth" });
-      else el.scrollBy({ left: 276, behavior: "smooth" });
+      const card = el.firstElementChild?.getBoundingClientRect().width ?? 0;
+      if (hiddenEnds(el).after) scrollOn(el, card + 16);
+      else el.scrollTo({ left: 0, behavior: "smooth" });
     }, 6000);
     return () => window.clearInterval(id);
   }, [games.length]);
 
   return (
     <>
-      <div className="flex flex-col gap-2.5 ps-[9px]">
-        <div className="flex items-center justify-between pe-[9px]">
-          <div className="flex items-center gap-2.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
-            {t("Live & Upcoming")}
-            {live > 0 && (
-              <span className="flex h-[18px] items-center gap-1 rounded bg-danger px-1.5 text-[10px] font-bold tracking-[0.06em] text-white">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
-                {t("{n} LIVE", { n: live })}
-              </span>
-            )}
+      <section className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <h2 className="section-title">{t("Live & Upcoming")}</h2>
+            {live > 0 && <LiveBadge text={t("{n} LIVE", { n: live })} />}
           </div>
-          <button
-            onClick={() => setShowCustomize(true)}
-            title={t("sports.customize")}
-            className="flex items-center gap-1.5 rounded-full border border-edge-soft/50 bg-elevated px-2.5 py-1 text-[11.5px] font-medium text-ink-muted transition-all hover:border-edge hover:bg-elevated hover:text-ink"
-          >
-            <Settings2 size={13} />
-            <span>{t("sports.customize")}</span>
+          <button onClick={() => setShowCustomize(true)} className="btn btn-sm">
+            <Settings2 size={18} />
+            {t("sports.customize")}
           </button>
         </div>
-        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <LeagueChip active={selected === "all"} onClick={() => onLeague("all")} label={t("All")} />
           {leagues.filter((l) => selectedLeagues.includes(l.key)).map((l) => (
             <LeagueChip
@@ -79,20 +80,33 @@ export function SportsMarquee({
         {games.length > 0 ? (
           <div
             ref={trackRef}
+            style={have(games.length)}
             onMouseEnter={() => { pausedRef.current = true; }}
             onMouseLeave={() => { pausedRef.current = false; }}
-            className="flex gap-4 overflow-x-auto pb-1 [scroll-snap-type:x_mandatory] [&>*]:[scroll-snap-align:start] [&::-webkit-scrollbar]:hidden [scrollbar-width:none]"
+            className={`${CARDS} -mx-px overflow-x-auto scroll-px-px px-px [scroll-snap-type:x_mandatory] [&>*]:[scroll-snap-align:start] [&::-webkit-scrollbar]:hidden [scrollbar-width:none]`}
           >
             {games.map((g) => (
               <SportsCard key={g.id} game={g} onSelect={onSelect} />
             ))}
           </div>
+        ) : loading ? (
+          <div aria-hidden style={have(6)} className={`${CARDS} overflow-hidden`}>
+            {Array.from({ length: 6 }, (_, i) => (
+              <div key={i} className="h-36 animate-pulse rounded-xl bg-elevated" />
+            ))}
+          </div>
         ) : (
-          <div className="flex h-[60px] items-center rounded-xl border border-edge-soft/45 bg-elevated/40 px-5 text-[13px] text-ink-subtle">
-            {t("No live or upcoming games right now.")}
+          <div className="flex h-36 items-center gap-5 rounded-xl border border-edge-soft bg-surface px-6">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-raised text-ink-muted">
+              <CalendarX2 size={26} strokeWidth={1.6} />
+            </span>
+            <div className="min-w-0">
+              <h3 className="text-subtitle font-bold text-ink">{t("No live or upcoming games right now.")}</h3>
+              <p className="text-field text-ink-muted">{t("Matches of the leagues you picked show up here on their day.")}</p>
+            </div>
           </div>
         )}
-      </div>
+      </section>
       {showCustomize && (
         <SportsCustomizeModal
           selected={selectedLeagues}
@@ -121,13 +135,13 @@ function LeagueChip({
   return (
     <button
       onClick={onClick}
-      className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full border ps-1.5 pe-3.5 text-[12.5px] font-medium transition-colors ${
+      className={`flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-label font-medium transition-colors ${
         active
           ? "border-transparent bg-ink text-canvas"
           : "border-edge-soft/60 bg-elevated text-ink-muted hover:border-edge hover:text-ink"
       }`}
     >
-      {logo && !err ? (
+      {logo && !err && (
         <img
           src={logo}
           alt=""
@@ -135,8 +149,6 @@ function LeagueChip({
           onError={() => setErr(true)}
           className="h-6 w-6 shrink-0 object-contain"
         />
-      ) : (
-        <span className="w-1.5" />
       )}
       <span className="truncate">{label}</span>
     </button>

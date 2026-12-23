@@ -58,7 +58,7 @@ export function MediaGallery({ detail, title, logo }: { detail: TmdbDetail; titl
   const downloadVideo = useCallback(
     (v: GalleryVideo) => {
       flash(t("Downloading..."));
-      saveTrailerToDisk(v.ytId, resolveTrailerQuality(settings.trailerQuality), `${slug}-${baseName(v.name)}`)
+      saveTrailerToDisk(v.ytId, resolveTrailerQuality(settings.trailerQuality), `${slug}-${baseName(v.name || v.type)}`)
         .then((r) => flash(r.saved ? t("Saved to disk") : t("Download failed")))
         .catch(() => flash(t("Download failed")));
     },
@@ -76,23 +76,19 @@ export function MediaGallery({ detail, title, logo }: { detail: TmdbDetail; titl
   if (tabs.length === 0) return null;
 
   return (
-    <section className="flex flex-col gap-5 ps-[9px]">
-      <div className="flex items-center gap-2.5 pe-1">
-        <h3 className="text-[17px] font-medium tracking-tight text-ink">{t("Media")}</h3>
-        <div className="flex flex-wrap items-center gap-1.5">
+    <section className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <h3 className="section-title">{t("Media")}</h3>
+        <div className="flex flex-wrap items-center gap-2">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActive(tab.id)}
-              className={`flex h-7 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold transition-colors ${
-                current === tab.id
-                  ? "bg-elevated text-ink ring-1 ring-edge"
-                  : "text-ink-muted hover:bg-elevated/60 hover:text-ink"
-              }`}
+              className={`chip chip-quiet ${current === tab.id ? "chip-on" : ""}`}
             >
               {tab.label}
-              <span className="text-[11px] tabular-nums text-ink-subtle">{tab.count}</span>
+              <span className="font-normal opacity-70">{tab.count}</span>
             </button>
           ))}
         </div>
@@ -161,11 +157,11 @@ export function MediaGallery({ detail, title, logo }: { detail: TmdbDetail; titl
       {toast &&
         createPortal(
           <div className="pointer-events-none fixed bottom-6 left-1/2 z-[160] -translate-x-1/2 animate-popover-in">
-            <div className="flex items-center gap-2.5 rounded-full border border-edge-soft bg-elevated/95 py-1.5 ps-1.5 pe-4 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.7)] backdrop-blur-md">
+            <div className="flex items-center gap-2.5 rounded-full border border-edge-soft bg-elevated/95 py-1.5 ps-1.5 pe-4 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.7)]">
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent/15 text-accent">
                 <Check size={13} strokeWidth={2.6} />
               </span>
-              <span className="text-[12.5px] font-medium text-ink">{toast}</span>
+              <span className="text-body font-medium text-ink">{toast}</span>
             </div>
           </div>,
           document.body,
@@ -180,7 +176,7 @@ function collectVideos(detail: TmdbDetail): GalleryVideo[] {
   for (const id of detail.trailerCandidates) {
     if (seen.has(id)) continue;
     seen.add(id);
-    out.push({ ytId: id, name: "Trailer", type: "Trailer" });
+    out.push({ ytId: id, name: "", type: "Trailer" });
   }
   for (const v of detail.extraVideos) {
     if (seen.has(v.ytId)) continue;

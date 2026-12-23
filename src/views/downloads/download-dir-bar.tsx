@@ -37,18 +37,18 @@ export function DownloadDirBar() {
   };
 
   return (
-    <div className="mb-6 flex flex-col gap-3">
-      <div className="flex items-center gap-3 rounded-2xl border border-edge-soft bg-elevated/40 px-4 py-3">
-        <FolderOpen size={17} strokeWidth={2} className="shrink-0 text-ink-subtle" />
+    <div className="mb-6 grid gap-4 lg:grid-cols-2">
+      <div className="flex items-center gap-4 rounded-xl border border-edge-soft bg-elevated px-5 py-4">
+        <FolderOpen size={20} className="shrink-0 text-ink-muted" />
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+          <span className="text-field font-medium text-ink">
             {isCustom ? t("Saving to") : t("Saving to system default")}
           </span>
           <button
             type="button"
             onClick={() => current && void revealItemInDir(current)}
             title={current ? t("{path} (open folder)", { path: current }) : undefined}
-            className="truncate text-start font-mono text-[12.5px] text-ink-muted transition-colors hover:text-ink"
+            className="truncate text-start font-mono text-body text-ink-muted transition-colors hover:text-ink"
           >
             {current || t("Detecting...")}
           </button>
@@ -56,7 +56,7 @@ export function DownloadDirBar() {
         <button
           type="button"
           onClick={pick}
-          className="shrink-0 rounded-lg border border-edge-soft px-3.5 py-2 text-[12.5px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+          className="btn btn-sm"
         >
           {t("Change")}
         </button>
@@ -66,15 +66,15 @@ export function DownloadDirBar() {
             onClick={() => update({ downloadDir: "" })}
             aria-label={t("Reset to default folder")}
             title={t("Reset to default")}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-subtle transition-colors hover:bg-ink/10 hover:text-ink"
+            className="btn btn-sm btn-icon btn-quiet"
           >
-            <RotateCcw size={15} strokeWidth={2.2} />
+            <RotateCcw size={18} strokeWidth={2} />
           </button>
         )}
       </div>
       <ToggleRow
-        label="Organize downloads into folders"
-        note="Create a folder by movie or series name"
+        label={t("Organize downloads into folders")}
+        sub={t("Create a folder by movie or series name")}
         value={settings.downloadCreateFolders}
         onChange={(v) => update({ downloadCreateFolders: v })}
       />

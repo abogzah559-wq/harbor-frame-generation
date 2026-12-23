@@ -221,6 +221,7 @@ export function Transport({
         onBack={onBack}
         onPlayPause={onPlayPause}
         onSeek={onSeek}
+        onSeekStep={onSeekStep}
         onMute={onMute}
         onVolume={onVolume}
         onAudio={onAudio}
@@ -247,7 +248,7 @@ export function Transport({
         title={title}
         subtitle={subtitle}
         resolution={resolution}
-        quality={quality}
+        quality={settings.showQualityInfo ? quality : null}
         hasPrevEp={hasPrevEp}
         hasNextEp={hasNextEp}
         onPrevEp={onPrevEp}
@@ -355,6 +356,7 @@ export function Transport({
     title,
     subtitle,
     titleClickable,
+    quality: settings.showQualityInfo ? quality : null,
     titleScale: settings.playerTitleScale,
     titleSeriesFirst: settings.playerTitleSeriesFirst,
     onBack,
@@ -410,7 +412,7 @@ export function Transport({
       <SongIdToast />
       <div
         data-tauri-drag-region={fullscreen ? undefined : ""}
-        className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between bg-gradient-to-b from-black/55 via-black/15 to-transparent px-7 pt-4 pb-8 transition-opacity duration-300 ${
+        className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between bg-gradient-to-b from-black/60 via-black/20 to-transparent px-7 pb-10 pt-5 transition-opacity duration-300 ${
           visible ? "opacity-100" : "opacity-0"
         }`}
       >
@@ -458,7 +460,9 @@ export function Transport({
             </>
           )}
         </div>
-        <div className={`pointer-events-auto grid items-center ${
+        {/* The icons sit in 48px buttons: pulled out by the empty rim, the first and
+            the last one end exactly under the times above them. */}
+        <div className={`pointer-events-auto -mx-[13px] grid items-center ${
           compact ? "grid-cols-[auto_1fr_auto] gap-2" : "grid-cols-[1fr_auto_1fr] gap-4"
         }`}>
           <div className="flex min-w-0 items-center gap-2 justify-self-start">

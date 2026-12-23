@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Blocks, Star } from "lucide-react";
 import type { AddonResultGroup } from "@/lib/search-addons";
 import type { Meta } from "@/lib/cinemeta";
@@ -9,9 +10,8 @@ export function AddonResults({ groups, onClose }: { groups: AddonResultGroup[]; 
   if (groups.length === 0) return null;
   return (
     <section className="flex flex-col gap-6">
-      <h3 className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.2em] text-ink-subtle">
-        <Blocks size={11} strokeWidth={2.2} />
-        From your addons
+      <h3 className="mb-3 text-heading font-bold text-ink">
+        {t("From your addons")}
       </h3>
       {groups.map((g) => (
         <AddonGroup key={g.id} group={g} onClose={onClose} />
@@ -37,7 +37,7 @@ function AddonGroup({ group, onClose }: { group: AddonResultGroup; onClose: () =
             <Blocks size={12} strokeWidth={2} />
           </span>
         )}
-        <span className="truncate text-[13.5px] font-semibold text-ink-muted">{group.name}</span>
+        <span className="truncate text-label font-semibold text-ink-muted">{group.name}</span>
       </div>
       <div className="grid gap-1">
         {group.metas.map((m) => (
@@ -63,9 +63,9 @@ function AddonResultRow({ meta, onClose }: { meta: Meta; onClose: () => void }) 
         openMeta(meta);
         onClose();
       }}
-      className="group flex items-center gap-4 rounded-2xl border border-transparent px-3 py-2.5 text-start transition-colors hover:border-edge-soft hover:bg-elevated/50 active:scale-[0.997]"
+      className="group -mx-3 flex items-center gap-4 rounded-lg px-3 py-2.5 text-start transition-colors hover:bg-elevated"
     >
-      <div className="h-[96px] w-[64px] shrink-0 overflow-hidden rounded-xl shadow-[0_6px_16px_-8px_rgba(0,0,0,0.55)] ring-1 ring-edge-soft">
+      <div className="h-[96px] w-[64px] shrink-0 overflow-hidden rounded-md ring-1 ring-edge-soft">
         <Poster
           src={poster.src}
           onError={poster.onError}
@@ -75,21 +75,21 @@ function AddonResultRow({ meta, onClose }: { meta: Meta; onClose: () => void }) 
         />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="truncate text-[16px] font-semibold text-ink">{meta.name}</span>
-        <div className="flex items-center gap-2 text-[12.5px] text-ink-muted">
+        <span data-no-translate className="truncate text-subtitle font-semibold text-ink">{meta.name}</span>
+        <div className="flex items-center gap-2 text-body text-ink-muted">
           {meta.releaseInfo && <span>{meta.releaseInfo}</span>}
           {meta.releaseInfo && meta.imdbRating && (
             <span aria-hidden className="h-1 w-1 rounded-full bg-ink-subtle" />
           )}
           {meta.imdbRating && (
             <span className="flex items-center gap-1 text-ink">
-              <Star size={11} className="fill-accent text-accent" />
+              <Star size={13} className="fill-accent text-accent" />
               {meta.imdbRating}
             </span>
           )}
         </div>
         {meta.description && (
-          <span className="line-clamp-2 text-[12.5px] leading-snug text-ink-subtle">
+          <span className="line-clamp-2 text-body text-ink-muted">
             {meta.description}
           </span>
         )}

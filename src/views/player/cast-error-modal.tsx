@@ -1,5 +1,6 @@
-import { useEffect } from "react";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
+import { errorText } from "@/lib/i18n/errors";
+import { useEscape } from "@/lib/use-escape";
 
 export type CastErrorInfo = {
   title: string;
@@ -16,25 +17,19 @@ export function CastErrorModal({
   onDismiss: () => void;
 }) {
   const t = useT();
-  useEffect(() => {
-    if (!error) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onDismiss();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [error, onDismiss]);
+  useEscape(!!error, onDismiss);
 
   if (!error) return null;
 
   return (
     <div className="pointer-events-auto fixed inset-0 z-50 flex animate-[harbor-cast-err-in_180ms_ease-out] items-center justify-center bg-canvas/85 backdrop-blur-md">
       <div
-        className="relative mx-6 w-full max-w-[440px] rounded-[20px] border border-edge bg-elevated p-7 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]"
+        dir="rtl"
+        className="relative mx-6 w-full max-w-[440px] rounded-2xl border border-edge bg-elevated p-7 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-5 flex items-start gap-4">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-400/15 text-rose-200">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-400/15 text-rose-200">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="8" x2="12" y2="12" />
@@ -43,27 +38,27 @@ export function CastErrorModal({
           </span>
           <div className="flex-1">
             <h2
-              className="text-[20px] font-semibold leading-tight text-ink"
+              className="text-heading font-semibold leading-tight text-ink"
               style={{ fontFamily: "Fraunces, serif" }}
             >
               {error.title}
             </h2>
             {error.deviceName && (
-              <p className="mt-1 text-[12px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
+              <p data-no-translate className="mt-1 text-body font-medium uppercase text-ink-subtle">
                 {error.deviceName}
               </p>
             )}
           </div>
         </div>
-        <p className="text-[14px] leading-relaxed text-ink-muted">{error.message}</p>
+        <p className="text-label leading-relaxed text-ink-muted">{errorText(error.message)}</p>
         {error.steps && error.steps.length > 0 && (
           <ol className="mt-5 space-y-2.5">
             {error.steps.map((step, i) => (
-              <li key={i} className="flex gap-3 text-[13.5px] leading-relaxed text-ink">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/20 text-[11.5px] font-semibold text-accent">
+              <li key={i} className="flex gap-3 text-label leading-relaxed text-ink">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/20 text-caption font-semibold text-accent">
                   {i + 1}
                 </span>
-                <span className="flex-1 pt-0.5">{step}</span>
+                <span className="flex-1 pt-0.5">{uiText(step)}</span>
               </li>
             ))}
           </ol>
@@ -72,7 +67,7 @@ export function CastErrorModal({
           <button
             type="button"
             onClick={onDismiss}
-            className="rounded-full bg-accent px-5 py-2 text-[13px] font-semibold text-canvas transition-colors hover:bg-accent/85"
+            className="rounded-full bg-accent px-5 py-2 text-label font-semibold text-canvas transition-colors hover:bg-accent/85"
             autoFocus
           >
             {t("Got it")}

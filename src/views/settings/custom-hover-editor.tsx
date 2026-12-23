@@ -3,10 +3,11 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { topMovies, type Meta } from "@/lib/cinemeta";
 import { CustomHoverOverlay, customHoverPosterProps } from "@/components/pick-card/custom-hover";
+import { Switch } from "./shared";
+import { SliderRow } from "./slider";
 import {
   DEFAULT_CUSTOM,
   deleteCustomHover,
-  listCustomHovers,
   newCustomHoverId,
   scopeHoverCss,
   upsertCustomHover,
@@ -16,6 +17,7 @@ import {
 const PREVIEW_SCOPE = "harbor-ch-editing";
 const EDITOR_STYLE_ID = "harbor-ch-editor-css";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export function CustomHoverEditor({
   initial,
@@ -42,11 +44,7 @@ export function CustomHoverEditor({
       alive = false;
     };
   }, []);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   useEffect(() => {
     const css = (draft.css ?? "").trim();
@@ -69,7 +67,7 @@ export function CustomHoverEditor({
   const set = (patch: Partial<CustomHoverConfig>) => setDraft((d) => ({ ...d, ...patch }));
   const save = () => {
     const name = draft.name.trim() || t("Custom style");
-    const id = draft.id || newCustomHoverId(name, listCustomHovers().length);
+    const id = draft.id || newCustomHoverId(name);
     upsertCustomHover({ ...draft, id, name });
     onSaved(id);
     onClose();
@@ -90,13 +88,13 @@ export function CustomHoverEditor({
               {sample && <CustomHoverOverlay config={draft} meta={sample} onPlay={() => {}} preview />}
             </div>
           </div>
-          <span className="text-[11px] text-ink-subtle">{t("Live preview")}</span>
+          <span className="text-body text-ink-muted">{t("Live preview")}</span>
         </div>
 
         <div className="flex flex-1 flex-col overflow-y-auto p-5 [scrollbar-width:thin]">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-[17px] font-semibold text-ink">{initial ? t("Edit hover style") : t("New hover style")}</h2>
-            <button onClick={onClose} aria-label={t("Close")} className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-subtle transition-colors hover:bg-raised hover:text-ink">
+            <h2 className="text-subtitle font-semibold text-ink">{initial ? t("Edit hover style") : t("New hover style")}</h2>
+            <button onClick={onClose} aria-label={t("Close")} className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-subtle transition-colors hover:bg-raised hover:text-ink">
               <X size={18} />
             </button>
           </div>
@@ -105,13 +103,13 @@ export function CustomHoverEditor({
             value={draft.name}
             onChange={(e) => set({ name: e.target.value })}
             placeholder={t("Style name")}
-            className="mb-4 h-10 w-full rounded-lg border border-edge-soft bg-canvas px-3 text-[14px] text-ink outline-none focus:border-ink-subtle"
+            className="field mb-4 w-full"
           />
 
           <div className="flex flex-col gap-3.5">
-            <Slider label={t("Zoom")} value={draft.scale} min={100} max={122} suffix="%" onChange={(v) => set({ scale: v })} />
-            <Slider label={t("Blur")} value={draft.blur} min={0} max={14} suffix="px" onChange={(v) => set({ blur: v })} />
-            <Slider label={t("Dim")} value={draft.dim} min={0} max={70} suffix="%" onChange={(v) => set({ dim: v })} />
+            <SliderRow label={t("Zoom")} display={`${draft.scale}%`} value={draft.scale} min={100} max={122} onChange={(v) => set({ scale: v })} />
+            <SliderRow label={t("Blur")} display={`${draft.blur}px`} value={draft.blur} min={0} max={14} onChange={(v) => set({ blur: v })} />
+            <SliderRow label={t("Dim")} display={`${draft.dim}%`} value={draft.dim} min={0} max={70} onChange={(v) => set({ dim: v })} />
             <Toggle label={t("Accent glow")} value={draft.glow} onChange={(v) => set({ glow: v })} />
             <Segmented
               label={t("Overlay")}
@@ -129,8 +127,8 @@ export function CustomHoverEditor({
           </div>
 
           <div className="mt-4 flex flex-col gap-1.5">
-            <span className="text-[13px] text-ink">{t("Custom CSS")}</span>
-            <span className="text-[11px] leading-snug text-ink-subtle">
+            <span className="text-body text-ink">{t("Custom CSS")}</span>
+            <span className="text-body text-ink-muted">
               {t("Advanced. Target .harbor-custom-hover for the poster, .group:hover for the hover state. Shows live in the preview.")}
             </span>
             <textarea
@@ -139,7 +137,7 @@ export function CustomHoverEditor({
               spellCheck={false}
               rows={5}
               placeholder={".group:hover .harbor-custom-hover img { transform: rotate(2deg) scale(1.08); }"}
-              className="mt-1 w-full rounded-lg border border-edge-soft bg-canvas p-2.5 font-mono text-[11.5px] leading-relaxed text-ink outline-none focus:border-ink-subtle [scrollbar-width:thin]"
+              className="field field-area mt-1 w-full font-mono [scrollbar-width:thin]"
             />
           </div>
 
@@ -151,7 +149,7 @@ export function CustomHoverEditor({
                   onDeleted();
                   onClose();
                 }}
-                className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold text-danger transition-colors hover:bg-danger/10"
+                className="btn btn-sm btn-quiet text-danger hover:bg-danger/10"
               >
                 <Trash2 size={14} />
                 {t("Delete")}
@@ -160,10 +158,10 @@ export function CustomHoverEditor({
               <span />
             )}
             <div className="flex items-center gap-2">
-              <button onClick={onClose} className="h-9 rounded-lg px-3.5 text-[13px] font-semibold text-ink-muted transition-colors hover:bg-raised hover:text-ink">
+              <button onClick={onClose} className="btn btn-sm btn-quiet">
                 {t("Cancel")}
               </button>
-              <button onClick={save} className="h-9 rounded-lg bg-accent px-4 text-[13px] font-bold text-canvas transition-[filter] hover:brightness-110">
+              <button onClick={save} className="btn btn-sm btn-accent">
                 {t("Save")}
               </button>
             </div>
@@ -175,49 +173,11 @@ export function CustomHoverEditor({
   );
 }
 
-function Slider({
-  label,
-  value,
-  min,
-  max,
-  suffix,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  suffix: string;
-  onChange: (v: number) => void;
-}) {
-  return (
-    <label className="flex flex-col gap-1.5">
-      <span className="flex items-center justify-between text-[13px] text-ink">
-        {label}
-        <span className="font-mono text-[12px] tabular-nums text-ink-muted">
-          {value}
-          {suffix}
-        </span>
-      </span>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-raised accent-accent"
-      />
-    </label>
-  );
-}
-
 function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
-    <button type="button" onClick={() => onChange(!value)} className="flex items-center justify-between text-start">
-      <span className="text-[13px] text-ink">{label}</span>
-      <span className={`flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors ${value ? "bg-accent" : "bg-edge"}`}>
-        <span className={`h-4 w-4 rounded-full bg-white transition-transform ${value ? "translate-x-4" : ""}`} />
-      </span>
+    <button type="button" role="switch" aria-checked={value} onClick={() => onChange(!value)} className="flex min-h-10 items-center justify-between gap-3 text-start">
+      <span className="text-body text-ink">{label}</span>
+      <Switch on={value} />
     </button>
   );
 }
@@ -235,15 +195,15 @@ function Segmented({
 }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-[13px] text-ink">{label}</span>
+      <span className="text-body text-ink">{label}</span>
       <div className="flex items-center rounded-lg bg-raised p-0.5">
         {options.map((o) => (
           <button
             key={o.v}
             type="button"
             onClick={() => onChange(o.v)}
-            className={`rounded-md px-2.5 py-1 text-[12px] font-semibold transition-colors ${
-              value === o.v ? "bg-elevated text-ink shadow-sm" : "text-ink-subtle hover:text-ink"
+            className={`rounded-md px-2.5 py-1 text-body font-semibold transition-colors min-h-10 ${
+              value === o.v ? "bg-elevated text-ink shadow-sm" : "text-ink-muted hover:text-ink"
             }`}
           >
             {o.label}

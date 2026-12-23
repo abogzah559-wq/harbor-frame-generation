@@ -1,3 +1,4 @@
+import { ArabicSubsBadge } from "@/components/player/arabic-subs-badge";
 import { Anime4kIndicator } from "@/components/player/anime4k-indicator";
 import { MutedBadge } from "@/components/player/muted-badge";
 import { SvpIndicator } from "@/components/player/svp-indicator";
@@ -14,6 +15,7 @@ import type { PlayerSnapshot } from "@/lib/player/bridge";
 import type { ParentalCategory } from "@/lib/providers/harbor-imdb";
 import { ContentAdvisoryToast } from "@/components/player/content-advisory-toast";
 import { useT } from "@/lib/i18n";
+import { useLiveArabic } from "@/lib/subtitles/ai/live";
 
 export function StageOverlays({
   snap,
@@ -49,18 +51,25 @@ export function StageOverlays({
   chromeVisible: boolean;
 }) {
   const t = useT();
+  const arabic = useLiveArabic();
+  const own = arabic.mode === "off";
   const showVolumeIndicator = volumeIndicator.visible;
   const topVolumeShowing = showVolumeIndicator && volumeHudPosition === "top";
   return (
     <>
       {(!pipMode || subShowInPip) && !subAssNative && (
-        <SubtitleOverlay text={snap.subText} startSec={snap.subStartSec} scale={pipMode ? 0.45 : 1} />
+        <SubtitleOverlay
+          text={own ? snap.subText : arabic.text}
+          startSec={own ? snap.subStartSec : arabic.startSec}
+          scale={pipMode ? 0.45 : 1}
+        />
       )}
+      {!pipMode && <ArabicSubsBadge chromeVisible={chromeVisible} />}
       {showStats && !pipMode && <StatsOverlay snap={snap} engine={engine} />}
       {!pipMode && <Anime4kIndicator engine={engine} chromeVisible={chromeVisible} suppressed={topVolumeShowing} />}
       {!pipMode && <SvpIndicator engine={engine} chromeVisible={chromeVisible} suppressed={topVolumeShowing} />}
       {holdSpeedActive && !pipMode && (
-        <div className="pointer-events-none absolute left-1/2 top-8 z-30 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-canvas/85 px-3.5 py-1.5 text-[13px] font-semibold text-ink backdrop-blur-md">
+        <div className="pointer-events-none absolute left-1/2 top-8 z-30 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-canvas/85 px-3.5 py-1.5 text-label font-semibold text-ink">
           {snap.rate}x
           <span className="font-normal text-ink-muted">{t("speed")}</span>
         </div>
@@ -74,15 +83,15 @@ export function StageOverlays({
       )}
       {!pipMode && <MutedBadge snap={snap} hidden={chromeVisible || showVolumeIndicator} />}
       {videoFillPill && !holdSpeedActive && !pipMode && !(showVolumeIndicator && volumeHudPosition === "top") && (
-        <div className="pointer-events-none absolute left-1/2 top-8 z-30 -translate-x-1/2 rounded-full bg-canvas/85 px-3.5 py-1.5 text-[13px] font-semibold text-ink backdrop-blur-md">
+        <div className="pointer-events-none absolute left-1/2 top-8 z-30 -translate-x-1/2 rounded-full bg-canvas/85 px-3.5 py-1.5 text-label font-semibold text-ink">
           {videoFillPill}
         </div>
       )}
       {subDropToast && !pipMode && (
         <div
-          dir="auto"
+          dir="rtl"
           role="status"
-          className={`pointer-events-none absolute left-1/2 z-30 w-max max-w-[80%] -translate-x-1/2 rounded-2xl bg-canvas/90 px-4 py-2 text-center text-[14px] font-medium text-ink backdrop-blur-md ${
+          className={`pointer-events-none absolute left-1/2 z-30 w-max max-w-[80%] -translate-x-1/2 rounded-xl bg-canvas/90 px-4 py-2 text-center text-label font-medium text-ink ${
             chromeVisible ? "bottom-40" : "bottom-28"
           }`}
         >

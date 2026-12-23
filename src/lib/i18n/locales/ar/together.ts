@@ -53,9 +53,6 @@ const together: Record<string, string> = {
   "Increase progress": "زيادة التقدّم",
   "Show elapsed time": "إظهار الوقت المنقضي",
   "Show remaining time": "إظهار الوقت المتبقي",
-  "{word} {n} seconds": "{word} {n} ثانية",
-  "{word} {n} seconds. Hold for options": "{word} {n} ثانية. اضغط مطوّلًا للخيارات",
-  "{word} {n}s · hold for options": "{word} {n} ثانية · اضغط مطوّلًا للخيارات",
   "Cast to a device": "البثّ إلى جهاز",
   "Dismiss episode panel": "إخفاء لوحة الحلقات",
   "Advance Continue Watching to the next episode": "تقديم متابعة المشاهدة إلى الحلقة التالية",
@@ -74,11 +71,10 @@ const together: Record<string, string> = {
   "or paste an invite link": "أو الصق رابط دعوة",
   "Try again": "حاول مرة أخرى",
   "Room code": "رمز الغرفة",
-  "{n} watching": "{n} يشاهدون",
   "Show cursors": "إظهار المؤشرات",
   "Leave room": "مغادرة الغرفة",
-  "Watch Together needs a relay.": "المشاهدة معاً تتطلب اتصالاً وسيطاً (Relay).",
-  "A relay is a tiny Cloudflare Worker that passes play/pause/seek messages between you and your friends. No video data ever touches it. Deploy your own in one click (free tier is plenty), or paste a friend's invite link to use theirs.": "الوسيط هو عبارة عن أداة Cloudflare Worker صغيرة تقوم بتمرير رسائل التشغيل/الإيقاف/التقديم بينك وبين أصدقائك. لا تمر أي بيانات فيديو من خلاله أبداً. قم بنشر الوسيط الخاص بك بنقرة واحدة (الخطة المجانية كافية)، أو الصق رابط دعوة من صديق لاستخدام الوسيط الخاص به.",
+  "Watch Together needs a relay.": "المشاهدة الجماعية تحتاج مُرحّلًا.",
+  "A relay is a tiny Cloudflare Worker that passes play/pause/seek messages between you and your friends. No video data ever touches it. Deploy your own in one click (free tier is plenty), or paste a friend's invite link to use theirs.": "المُرحّل برنامج Cloudflare Worker صغير ينقل أوامر التشغيل والإيقاف والتقديم بينك وبين أصدقائك، والفيديو نفسه ما يمر منه أبدًا. انشر مُرحّلك بضغطة وحدة (الخطة المجانية تكفي)، أو الصق رابط دعوة من صديقك وتستخدم مُرحّله.",
   "Watch Together": "المشاهدة معاً",
 };
 

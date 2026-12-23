@@ -31,22 +31,6 @@ export function groupByLang(tracks: TrackInfo[]): Group[] {
   return [...map.values()];
 }
 
-export function variantTitle(t: TrackInfo): string {
-  if (t.title && t.title.trim() && t.title !== t.lang) return t.title;
-  if (t.external) return "External";
-  return "Embedded";
-}
-
-export function variantSubtitle(t: TrackInfo): string {
-  const parts: string[] = [];
-  parts.push(t.external ? "External" : "Embedded");
-  if (t.codec) parts.push(t.codec);
-  if (t.forced) parts.push("Forced");
-  if (t.hearingImpaired) parts.push("SDH");
-  if (t.default) parts.push("Default");
-  return parts.join(" · ");
-}
-
 export function isVeryNewRelease(date?: string | null): boolean {
   if (!date) return false;
   const t = Date.parse(date);

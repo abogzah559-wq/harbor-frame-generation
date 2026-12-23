@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { PanelRightClose, Redo2, Undo2, X } from "lucide-react";
 
 export function StudioHeader({
@@ -20,23 +21,23 @@ export function StudioHeader({
   return (
     <header
       data-tauri-drag-region
-      className="flex h-14 shrink-0 items-center gap-1 border-b border-edge-soft bg-surface/80 px-2.5 backdrop-blur-md"
+      className="flex h-14 shrink-0 items-center gap-1 border-b border-edge-soft bg-surface/80 px-2.5"
     >
       <button
         type="button"
         onClick={onHidePanel}
-        aria-label="Minimize panel"
-        title="Minimize to preview (Esc)"
+        aria-label={t("Minimize panel")}
+        title={t("Minimize to preview")}
         className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
       >
         <PanelRightClose size={18} strokeWidth={2.2} className="dir-icon" />
       </button>
       <div className="flex min-w-0 flex-1 flex-col px-1">
-        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-ink-subtle">
-          Theme studio
+        <span className="text-label font-bold text-ink-muted">
+          {t("Theme studio")}
         </span>
-        <span className="truncate text-[14px] font-semibold text-ink">
-          {name || "Untitled theme"}
+        <span className="truncate text-label font-semibold text-ink">
+          {name || t("Untitled theme")}
         </span>
       </div>
       <div className="flex items-center">
@@ -44,9 +45,9 @@ export function StudioHeader({
           type="button"
           onClick={onUndo}
           disabled={!canUndo}
-          aria-label="Undo"
-          title="Undo (Ctrl/Cmd + Z)"
-          className="flex h-10 w-9 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:pointer-events-none disabled:opacity-30"
+          aria-label={t("Undo")}
+          title={t("Undo (Ctrl/Cmd + Z)")}
+          className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:pointer-events-none disabled:opacity-30"
         >
           <Undo2 size={17} strokeWidth={2.2} />
         </button>
@@ -54,9 +55,9 @@ export function StudioHeader({
           type="button"
           onClick={onRedo}
           disabled={!canRedo}
-          aria-label="Redo"
-          title="Redo (Ctrl/Cmd + Shift + Z)"
-          className="flex h-10 w-9 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:pointer-events-none disabled:opacity-30"
+          aria-label={t("Redo")}
+          title={t("Redo (Ctrl/Cmd + Shift + Z)")}
+          className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:pointer-events-none disabled:opacity-30"
         >
           <Redo2 size={17} strokeWidth={2.2} />
         </button>
@@ -65,8 +66,8 @@ export function StudioHeader({
       <button
         type="button"
         onClick={onCancel}
-        aria-label="Close studio"
-        title="Close"
+        aria-label={t("Close studio")}
+        title={t("Close")}
         className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-danger/12 hover:text-danger"
       >
         <X size={18} strokeWidth={2.4} />

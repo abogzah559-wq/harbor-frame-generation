@@ -1,8 +1,11 @@
 import { useCallback, type RefObject } from "react";
 import type { CastDeviceInfo } from "@/lib/cast";
-import type { PlayerBridge, PlayerSnapshot } from "@/lib/player/bridge";
+import type { PlayerBridge, PlayerSnapshot, TrackInfo } from "@/lib/player/bridge";
 import { getPlaybackPosition } from "@/lib/player/playback-clock";
 import { writePlayerPrefs } from "@/lib/player-prefs";
+import { sendSubsSignal } from "@/lib/subtitles/ai/state";
+import { isOurTrack } from "@/lib/subtitles/ai/tracks";
+import { normalizeLang } from "@/lib/subtitles/language";
 import type { RoomCommand } from "@/lib/together/protocol";
 
 export function usePlaybackControls(params: {
@@ -35,9 +38,12 @@ export function usePlaybackControls(params: {
   } = params;
 
   const rememberSubChoice = useCallback(
-    (t: { lang?: string } | null | undefined) => {
-      if (t) writePlayerPrefs(metaId, t.lang ? { subLang: t.lang, subsOff: false } : { subsOff: false });
+    (t: Partial<TrackInfo> | null | undefined) => {
+      const ours = isOurTrack(t);
+      const ownSubLang = !!t && !ours && normalizeLang(t.lang) !== "ar";
+      if (t) writePlayerPrefs(metaId, t.lang ? { subLang: t.lang, subsOff: false, ownSubLang } : { subsOff: false, ownSubLang });
       else writePlayerPrefs(metaId, { subsOff: true });
+      sendSubsSignal({ type: "picked", off: !t, ours, id: t?.id });
     },
     [metaId],
   );

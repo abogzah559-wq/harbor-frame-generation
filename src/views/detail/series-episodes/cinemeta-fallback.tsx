@@ -7,10 +7,12 @@ export function CinemetaFallback({
   meta,
   videos,
   season,
+  newestFirst = false,
 }: {
   meta: Meta;
   videos: NonNullable<Meta["videos"]> | undefined;
   season: number;
+  newestFirst?: boolean;
 }) {
   const t = useT();
   const eps = useMemo(() => {
@@ -18,10 +20,10 @@ export function CinemetaFallback({
     return videos
       .filter((v) => v.season === season && v.episode != null)
       .slice()
-      .sort((a, b) => (a.episode ?? 0) - (b.episode ?? 0));
-  }, [videos, season]);
+      .sort((a, b) => ((a.episode ?? 0) - (b.episode ?? 0)) * (newestFirst ? -1 : 1));
+  }, [videos, season, newestFirst]);
   if (eps.length === 0) {
-    return <p className="text-[14px] text-ink-subtle">{t("No episodes available for this season.")}</p>;
+    return <p className="text-label text-ink-subtle">{t("No episodes available for this season.")}</p>;
   }
   return (
     <div className="flex flex-col gap-1">

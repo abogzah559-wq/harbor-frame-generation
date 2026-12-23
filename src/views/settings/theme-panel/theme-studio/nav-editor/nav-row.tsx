@@ -1,6 +1,8 @@
 import { Eye, EyeOff, GripVertical } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { NavItem } from "@/chrome/nav-items";
+import { t } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export function NavRow({
   item,
@@ -35,6 +37,14 @@ export function NavRow({
 }) {
   const [draft, setDraft] = useState(name);
   useEffect(() => setDraft(name), [name]);
+  const field = useRef<HTMLInputElement>(null);
+  const [editing, setEditing] = useState(false);
+  const cancelled = useRef(false);
+  useEscape(editing, () => {
+    cancelled.current = true;
+    setDraft(name);
+    field.current?.blur();
+  });
 
   const posFrom = (e: { clientY: number; currentTarget: HTMLElement }): "before" | "after" => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -69,7 +79,7 @@ export function NavRow({
           onDragStart();
         }}
         onDragEnd={onDragEnd}
-        aria-label="Drag to reorder"
+        aria-label={t("Drag to reorder")}
         className="flex h-8 w-5 shrink-0 cursor-grab items-center justify-center text-ink-subtle transition-colors hover:text-ink active:cursor-grabbing"
       >
         <GripVertical size={16} strokeWidth={2} />
@@ -81,24 +91,23 @@ export function NavRow({
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          onBlur={commit}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              commit();
-              e.currentTarget.blur();
-            }
-            if (e.key === "Escape") {
-              setDraft(name);
-              e.currentTarget.blur();
-            }
+          ref={field}
+          onFocus={() => setEditing(true)}
+          onBlur={() => {
+            setEditing(false);
+            if (!cancelled.current) commit();
+            cancelled.current = false;
           }}
-          aria-label={`Rename ${name}`}
-          className="min-w-0 flex-1 rounded-md bg-transparent px-1.5 py-1 text-[15px] font-medium text-ink outline-none transition-colors hover:bg-canvas/40 focus:bg-canvas/55"
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.currentTarget.blur();
+          }}
+          aria-label={t("Rename {name}", { name })}
+          className="field min-w-0 flex-1 font-medium"
         />
       ) : (
         <span
-          title="This layout shows icons only, so labels are not displayed."
-          className="min-w-0 flex-1 truncate px-1.5 py-1 text-[15px] font-medium text-ink-muted"
+          title={t("This layout shows icons only, so labels are not displayed.")}
+          className="min-w-0 flex-1 truncate px-1.5 py-1 text-label font-medium text-ink-muted"
         >
           {name}
         </span>
@@ -107,18 +116,18 @@ export function NavRow({
         <button
           type="button"
           onClick={() => onRename("")}
-          title="Reset to default name"
-          className="shrink-0 rounded-md bg-accent/15 px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-accent transition-colors hover:bg-accent/25"
+          title={t("Reset to default name")}
+          className="btn btn-sm btn-quiet shrink-0"
         >
-          Renamed
+          {t("Renamed")}
         </button>
       )}
       <button
         type="button"
         onClick={onToggleHidden}
-        title={hidden ? "Show in nav" : "Hide from nav"}
+        title={hidden ? t("Show in nav") : t("Hide from nav")}
         aria-pressed={hidden}
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors ${
           hidden
             ? "bg-danger/15 text-danger hover:bg-danger/25"
             : "text-ink-subtle hover:bg-raised hover:text-ink"

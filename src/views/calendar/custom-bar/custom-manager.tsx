@@ -93,13 +93,13 @@ export function CustomManager({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[86vh] w-full max-w-[1040px] flex-col overflow-hidden rounded-3xl border border-edge-soft bg-elevated shadow-[0_40px_100px_-24px_rgba(0,0,0,0.75)]">
+      <div className="flex max-h-[86vh] w-full max-w-[1040px] flex-col overflow-hidden rounded-2xl border border-edge-soft bg-elevated shadow-[0_40px_100px_-24px_rgba(0,0,0,0.75)]">
         <header className="flex shrink-0 items-start justify-between gap-4 border-b border-edge-soft px-8 py-6">
           <div className="flex flex-col gap-1.5">
-            <h2 className="font-display text-[24px] font-medium leading-none tracking-tight text-ink">
+            <h2 className="font-display text-title font-medium leading-[1.2] tracking-tight text-ink">
               {t("Custom calendar")}
             </h2>
-            <p className="max-w-[620px] text-[13.5px] leading-relaxed text-ink-muted">
+            <p className="max-w-[620px] text-label leading-relaxed text-ink-muted">
               {t(
                 "Pick what you want in your calendar. Mix and match: tracked people, genres, streamers, countries, Trakt lists.",
               )}
@@ -221,7 +221,7 @@ export function CustomManager({
                   tmdbKey ? t("Search actors, directors…") : t("Add a TMDB key in settings first")
                 }
                 disabled={!tmdbKey}
-                className="h-full flex-1 bg-transparent text-[14px] text-ink placeholder:text-ink-subtle outline-none"
+                className="h-full flex-1 bg-transparent text-label text-ink placeholder:text-ink-subtle outline-none"
               />
               {busy && <Loader2 size={15} className="animate-spin text-ink-subtle" />}
             </div>
@@ -239,7 +239,7 @@ export function CustomManager({
                         setQuery("");
                         setResults([]);
                       }}
-                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start text-[13px] hover:bg-elevated disabled:opacity-50"
+                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start text-label hover:bg-elevated disabled:opacity-50"
                     >
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-elevated text-ink-subtle">
                         {p.profile ? (
@@ -255,10 +255,10 @@ export function CustomManager({
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-ink">{p.name}</span>
-                        <span className="block truncate text-[11.5px] text-ink-subtle">{p.knownFor}</span>
+                        <span className="block truncate text-caption text-ink-subtle">{p.knownFor}</span>
                       </span>
                       {tracked ? (
-                        <span className="text-[10.5px] uppercase tracking-[0.14em] text-ink-subtle">
+                        <span className="text-caption text-ink-subtle">
                           {t("added")}
                         </span>
                       ) : (
@@ -288,7 +288,7 @@ export function CustomManager({
                         <User size={14} strokeWidth={1.8} />
                       )}
                     </span>
-                    <span className="flex-1 truncate text-[13.5px] text-ink">{p.name}</span>
+                    <span className="flex-1 truncate text-label text-ink">{p.name}</span>
                     <button
                       type="button"
                       onClick={() => onRemovePerson(p.id)}
@@ -309,14 +309,14 @@ export function CustomManager({
             type="button"
             onClick={onClearAll}
             disabled={activeCount === 0}
-            className="rounded-full px-3 py-2 text-[13px] font-medium text-ink-subtle transition-colors hover:text-ink disabled:pointer-events-none disabled:opacity-40"
+            className="rounded-full px-3 py-2 text-label font-medium text-ink-subtle transition-colors hover:text-ink disabled:pointer-events-none disabled:opacity-40"
           >
             {t("Clear all")}
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-11 items-center rounded-full bg-ink px-8 text-[14px] font-semibold text-canvas transition-colors hover:bg-ink/90"
+            className="btn btn-primary"
           >
             {t("Done")}
           </button>

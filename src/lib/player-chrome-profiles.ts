@@ -15,6 +15,7 @@ import {
   type PlayerControlId,
   type ThemeId,
 } from "./player-chrome";
+import { t } from "@/lib/i18n";
 
 export type LayoutProfile = {
   id: string;
@@ -33,8 +34,6 @@ export type ProfileDb = {
 export const PROFILE_DB_KEY = "harbor.player.chrome.profiles.v1";
 const LEGACY_KEY_DEFAULT = "harbor.player.chrome.default.v1";
 const LEGACY_KEY_STREMIO = "harbor.player.chrome.stremio.v1";
-
-const ASSUMED_QUOTA_BYTES = 5 * 1024 * 1024;
 const SAFE_PAYLOAD_BYTES = 4_800_000;
 
 export type SaveResult = { ok: true } | { ok: false; error: string };
@@ -53,6 +52,8 @@ function baselineFor(theme: ThemeId): PlayerChromeConfig {
   return theme === "stremio" ? DEFAULT_STREMIO_CONFIG : DEFAULT_DEFAULT_CONFIG;
 }
 
+const NEW_IN_STREMIO: PlayerControlId[] = ["seek-back", "seek-forward", "time-end"];
+
 function newId(): string {
   return `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
 }
@@ -65,7 +66,9 @@ function sanitizeConfig(input: unknown, theme: ThemeId): PlayerChromeConfig {
     (c): c is PlayerControlConfig => !!c && typeof c.id === "string" && c.id in CONTROL_META,
   );
   const present = new Set(incoming.map((c) => c.id));
-  const merged: PlayerControlConfig[] = [...incoming];
+  // Older Stremio layouts list these as shown, though nothing drew them.
+  const undrawn = theme === "stremio" && partial.rev !== 2 ? NEW_IN_STREMIO : [];
+  const merged = incoming.map((c) => (undrawn.includes(c.id) ? { ...c, hidden: true } : c));
   for (const base of baseline.controls) {
     if (!present.has(base.id)) merged.push(base);
   }
@@ -91,6 +94,7 @@ function sanitizeConfig(input: unknown, theme: ThemeId): PlayerChromeConfig {
     panels[pid] = { corner, hidden: !!stored?.hidden };
   }
   return {
+    ...(theme === "stremio" && { rev: 2 as const }),
     controls: merged,
     customIcons,
     panels,
@@ -118,21 +122,6 @@ function readDbRaw(): ProfileDb {
     return parsed;
   } catch {
     return emptyDb();
-  }
-}
-
-function estimateStorageBytes(): number {
-  try {
-    let total = 0;
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (!k) continue;
-      const v = localStorage.getItem(k) ?? "";
-      total += (k.length + v.length) * 2;
-    }
-    return total;
-  } catch {
-    return 0;
   }
 }
 
@@ -185,7 +174,7 @@ function migrateLegacyOnce(db: ProfileDb): ProfileDb {
       const cfg = sanitizeConfig(parsed, themeId);
       const profile: LayoutProfile = {
         id: newId(),
-        name: "My layout",
+        name: t("My layout"),
         themeId,
         config: cfg,
         createdAt: now,
@@ -213,7 +202,7 @@ export function getActiveProfile(theme: ThemeId): LayoutProfile | null {
   const db = readProfileDb();
   const id = db.active[theme];
   if (!id) return null;
-  return db.profiles.find((p) => p.id === id) ?? null;
+  return db.profiles.find((p) => p.id === id && p.themeId === theme) ?? null;
 }
 
 export function setActiveProfile(theme: ThemeId, profileId: string): SaveResult {
@@ -304,11 +293,6 @@ export function deleteProfile(profileId: string): SaveResult {
     else delete db.active[removed.themeId];
   }
   return writeDb(db);
-}
-
-export function storageUsageBytes(): { used: number; quota: number; pct: number } {
-  const used = estimateStorageBytes();
-  return { used, quota: ASSUMED_QUOTA_BYTES, pct: Math.min(1, used / ASSUMED_QUOTA_BYTES) };
 }
 
 export function exportProfileJson(profileId: string): string | null {

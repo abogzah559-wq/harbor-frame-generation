@@ -35,7 +35,9 @@ mod song_id;
 mod stream_proxy;
 mod streams;
 mod stremio_auth;
+mod sub_cache;
 mod sub_extract;
+mod sub_index;
 mod selfupdate;
 mod subsync;
 mod svp;
@@ -465,6 +467,9 @@ pub fn run() {
             .unwrap()
     });
 
+    let app_builder = app_builder
+        .register_uri_scheme_protocol("harborfont", |ctx, request| fonts::serve(ctx.app_handle(), request.uri().path()));
+
     app_builder
         .setup(move |app| {
             #[cfg(any(windows, target_os = "linux"))]
@@ -475,9 +480,9 @@ pub fn run() {
                 }
             }
             #[cfg(windows)]
-            make_main_transparent(&app.handle());
+            make_main_transparent(app.handle());
             #[cfg(windows)]
-            install_maximize_guard(&app.handle());
+            install_maximize_guard(app.handle());
             #[cfg(windows)]
             {
                 use tauri::Manager;
@@ -488,7 +493,7 @@ pub fn run() {
                     }
                 }
             }
-            ensure_window_on_screen(&app.handle());
+            ensure_window_on_screen(app.handle());
             #[cfg(target_os = "macos")]
             {
                 use tauri::Manager;
@@ -504,14 +509,14 @@ pub fn run() {
                     }
                 }
             }
-            cast_server::ensure_started_on_setup(&app.handle());
-            torrent_engine::ensure_started_on_setup(&app.handle());
+            cast_server::ensure_started_on_setup(app.handle());
+            torrent_engine::ensure_started_on_setup(app.handle());
             {
                 let handle = app.handle().clone();
                 std::thread::spawn(move || discord_rp::run_loop(handle));
             }
             #[cfg(desktop)]
-            if let Err(e) = tray::build(&app.handle()) {
+            if let Err(e) = tray::build(app.handle()) {
                 eprintln!("[harbor::tray] build failed: {:?}", e);
             }
             Ok(())
@@ -574,6 +579,10 @@ pub fn run() {
             subsync::moviehash::compute_moviehash,
             subsync::sync_subtitle,
             sub_extract::subtitle_extract,
+            sub_extract::subtitle_stream_start,
+            sub_extract::subtitle_stream_stop,
+            sub_cache::subtitle_cache_read,
+            sub_cache::subtitle_cache_write,
             cast_server::stop_stremio_sidecar,
             cast_server::cast_server_stop,
             web_server::web_serve_start,
@@ -618,6 +627,7 @@ pub fn run() {
             mpv::mpv_get_property,
             mpv::mpv_audio_devices,
             mpv::mpv_audio_default_device,
+            mpv::mpv_watch_audio_devices,
             mpv::mpv_audio_test,
             mpv::mpv_set_geometry,
             mpv::mpv_force_below,

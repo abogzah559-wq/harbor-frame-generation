@@ -1,6 +1,6 @@
 import { safeFetch as fetch } from "@/lib/safe-fetch";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
-import { tmdbImdbId } from "./providers/tmdb";
+import { t } from "@/lib/i18n";
 
 const TMDB = "https://api.themoviedb.org/3";
 const IMG = "https://image.tmdb.org/t/p";
@@ -10,7 +10,12 @@ export type CalendarItem = {
   id: string;
   imdbId?: string | null;
   type: "movie" | "tv";
+  /** As it is shown: an episode's has its number and title in it. */
   name: string;
+  /** The series alone, when `name` is an episode or a premiere of it. */
+  show?: string;
+  season?: number;
+  episode?: number;
   poster: string | null;
   background: string | null;
   releaseDate: string;
@@ -152,7 +157,7 @@ export async function fetchCalendarRange(
       id: `tmdb:movie:${m.id}`,
       imdbId: null,
       type: "movie" as const,
-      name: m.title || m.original_title || "Untitled",
+      name: m.title || m.original_title || t("Untitled"),
       poster: POSTER(m.poster_path),
       background: BACKDROP(m.backdrop_path),
       releaseDate: (m.release_date ?? "").slice(0, 10),
@@ -166,7 +171,7 @@ export async function fetchCalendarRange(
       id: `tmdb:tv:${s.id}`,
       imdbId: null,
       type: "tv" as const,
-      name: s.name || s.original_name || "Untitled",
+      name: s.name || s.original_name || t("Untitled"),
       poster: POSTER(s.poster_path),
       background: BACKDROP(s.backdrop_path),
       releaseDate: (s.first_air_date ?? "").slice(0, 10),
@@ -273,7 +278,7 @@ export async function fetchPersonUpcoming(
       id,
       imdbId: null,
       type: "movie",
-      name: m.title || m.original_title || "Untitled",
+      name: m.title || m.original_title || t("Untitled"),
       poster: POSTER(m.poster_path),
       background: BACKDROP(m.backdrop_path),
       releaseDate: (m.release_date ?? "").slice(0, 10),
@@ -291,7 +296,7 @@ export async function fetchPersonUpcoming(
       id,
       imdbId: null,
       type: "tv",
-      name: s.name || s.original_name || "Untitled",
+      name: s.name || s.original_name || t("Untitled"),
       poster: POSTER(s.poster_path),
       background: BACKDROP(s.backdrop_path),
       releaseDate: (s.first_air_date ?? "").slice(0, 10),
@@ -348,7 +353,7 @@ async function discoverFiltered(opts: {
           id: `tmdb:movie:${m.id}`,
           imdbId: null,
           type: "movie" as const,
-          name: m.title || m.original_title || "Untitled",
+          name: m.title || m.original_title || t("Untitled"),
           poster: POSTER(m.poster_path),
           background: BACKDROP(m.backdrop_path),
           releaseDate: (m.release_date ?? "").slice(0, 10),
@@ -362,7 +367,7 @@ async function discoverFiltered(opts: {
         id: `tmdb:tv:${s.id}`,
         imdbId: null,
         type: "tv" as const,
-        name: s.name || s.original_name || "Untitled",
+        name: s.name || s.original_name || t("Untitled"),
         poster: POSTER(s.poster_path),
         background: BACKDROP(s.backdrop_path),
         releaseDate: (s.first_air_date ?? "").slice(0, 10),
@@ -493,7 +498,7 @@ export async function fireWebhook(
         thumbnail: i.poster ? { url: i.poster } : undefined,
         fields: [
           {
-            name: "Release",
+            name: t("Release"),
             value: i.releaseDate,
             inline: true,
           },
@@ -544,16 +549,6 @@ export async function fireWebhook(
 function extractTelegramChatId(url: string): string {
   const m = url.match(/[?&]chat_id=([^&]+)/);
   return m ? decodeURIComponent(m[1]) : "";
-}
-
-export async function resolveImdbForItem(
-  apiKey: string,
-  item: CalendarItem,
-): Promise<string | null> {
-  if (!apiKey) return null;
-  const m = item.id.match(/^tmdb:(movie|tv):(\d+)$/);
-  if (!m) return null;
-  return tmdbImdbId(apiKey, item.id);
 }
 
 const LAST_FIRED_KEY = "harbor.calendar.webhook.last";

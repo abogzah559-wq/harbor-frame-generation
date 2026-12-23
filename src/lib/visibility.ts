@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useState } from "react";
 
 type Callback = (visible: boolean) => void;
 
@@ -29,17 +29,22 @@ export function observe(el: Element, cb: Callback): () => void {
   };
 }
 
-export function useInViewport(
-  ref: RefObject<Element | null>,
-  initial = false,
-): boolean {
-  const [inView, setInView] = useState(initial);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    return observe(el, setInView);
-  }, [ref]);
-  return inView;
+/** Calls back once, when the element comes within `margin` of the screen. The
+ *  margin also counts inside scrolling areas (`scrollMargin`); without it an
+ *  element in one is only noticed when it is already in view. */
+export function whenNear(el: Element, cb: () => void, margin = "900px"): () => void {
+  if (typeof IntersectionObserver === "undefined") {
+    cb();
+    return () => {};
+  }
+  const init: IntersectionObserverInit & { scrollMargin?: string } = { rootMargin: margin, scrollMargin: margin };
+  const io = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    cb();
+  }, init);
+  io.observe(el);
+  return () => io.disconnect();
 }
 
 export function usePageVisible(): boolean {

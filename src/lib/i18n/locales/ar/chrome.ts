@@ -14,24 +14,14 @@ const chrome: Record<string, string> = {
   "nav.downloads": "التنزيلات",
   "nav.addons": "الإضافات",
   "nav.settings": "الإعدادات",
-  "nav.collections": "المجموعات",
-  "nav.arabic": "العربية",
 
   "common.search": "بحث",
   "common.back": "رجوع",
-  "common.play": "تشغيل",
   "common.close": "إغلاق",
   "common.save": "حفظ",
   "common.cancel": "إلغاء",
   "common.confirm": "تأكيد",
   "common.remove": "إزالة",
-  "common.delete": "حذف",
-  "common.edit": "تعديل",
-  "common.done": "تم",
-  "common.next": "التالي",
-  "common.previous": "السابق",
-  "common.loading": "جارٍ التحميل",
-  "common.retry": "إعادة المحاولة",
   "common.more": "المزيد",
 
   "search.placeholder": "ابحث عن أفلام ومسلسلات وأشخاص…",
@@ -57,12 +47,6 @@ const chrome: Record<string, string> = {
   "profile.primary": "أساسي",
   "profile.signedIn": "تم تسجيل الدخول إلى Stremio",
   "profile.fallback": "ملف شخصي",
-
-  "welcome.title": "مرحبًا بك في Harbor",
-  "welcome.subtitle": "الواجهة الآن باللغة العربية. يمكنك التبديل في أي وقت من الإعدادات.",
-  "welcome.dismiss": "ابدأ الآن",
-
-  "arabic.hub.title": "العربية",
   "arabic.row.ramadan": "مسلسلات رمضان 2026",
   "arabic.row.drama": "دراما عربية",
   "arabic.row.movies": "أفلام عربية",
@@ -78,6 +62,7 @@ const chrome: Record<string, string> = {
   "Downloads": "التنزيلات",
   "Addons": "الإضافات",
   "Settings": "الإعدادات",
+  "Menu": "القائمة",
 
   "Who's watching?": "من يشاهد؟",
   "Pick a profile to continue.": "اختر ملفًا شخصيًا للمتابعة.",
@@ -132,7 +117,6 @@ const chrome: Record<string, string> = {
   "PIN on": "رمز PIN مفعّل",
   "PIN off": "رمز PIN معطّل",
   "no tab locks": "لا أقفال على التبويبات",
-  "{n} tabs locked": "{n} تبويبات مقفلة",
   "Security": "الأمان",
   "Profile security": "أمان الملف الشخصي",
   "PIN & sidebar locks": "رمز PIN وأقفال الشريط الجانبي",
@@ -144,8 +128,6 @@ const chrome: Record<string, string> = {
   "Sidebar access": "الوصول إلى الشريط الجانبي",
   "No locks. All sidebar tabs open without a PIN.":
     "لا أقفال. تُفتح جميع تبويبات الشريط الجانبي دون رمز PIN.",
-  "{n} tabs require this profile's PIN.":
-    "{n} تبويبات تتطلب رمز PIN لهذا الملف الشخصي.",
   "Lock sidebar tabs": "قفل تبويبات الشريط الجانبي",
   "Locks only activate once a PIN is set.": "تُفعَّل الأقفال فقط بعد تعيين رمز PIN.",
   "No tabs selected": "لم يتم تحديد أي تبويبات",

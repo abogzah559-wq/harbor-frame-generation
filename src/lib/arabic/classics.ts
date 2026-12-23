@@ -33,7 +33,6 @@ export async function fetchEgyptianClassics(key: string): Promise<Meta[]> {
 export const ARABIC_CLASSICS: ArabicRowDef = {
   id: "classics",
   titleKey: "arabic.row.classics",
-  english: "Egyptian Cinema Classics",
   type: "movie",
   fetch: (key, page) => (page > 1 ? Promise.resolve([]) : fetchEgyptianClassics(key)),
 };

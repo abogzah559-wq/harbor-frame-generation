@@ -24,7 +24,6 @@ const catalog: Record<string, string> = {
   Upcoming: "قادم",
   "Up next": "التالي",
   "Up Next": "التالي",
-  "Up next in {s}s": "التالي خلال {s} ثانية",
   "Movies · {n}": "أفلام · {n}",
   "Series · {n}": "مسلسلات · {n}",
   "TV Shows · {n}": "مسلسلات تلفزيونية · {n}",
@@ -40,7 +39,9 @@ const catalog: Record<string, string> = {
   "More Like This": "أعمال مشابهة",
   "You Might Also Like": "قد يعجبك أيضًا",
   "Top {n}": "أفضل {n}",
-  "Top 10 {name}": "أفضل 10 {name}",
+  "Top 10 {name}": "أفضل 10: {name}",
+  "Top 10 Airing on MAL": "أفضل 10 تُعرض الآن على MAL",
+  "Top 10 Series on MAL": "أفضل 10 مسلسلات على MAL",
   "Top 10 Movies Today": "أفضل 10 أفلام اليوم",
   "Top 10 Series Today": "أفضل 10 مسلسلات اليوم",
   "Top 10 Trending This Week": "أفضل 10 رائجة هذا الأسبوع",
@@ -63,8 +64,6 @@ const catalog: Record<string, string> = {
   "How the Home page assembles its rails.": "كيف تُرتّب صفحة الرئيسية صفوفها.",
   "Card overlays": "تراكبات البطاقات",
   "Hover preview": "معاينة عند التمرير",
-  "Rest the cursor on a poster to peek at the rating, runtime, and story without opening it.":
-    "أبقِ المؤشر على الملصق لإلقاء نظرة على التقييم والمدة والقصة دون فتحه.",
   "Cleaner grid when your poster service already prints the title on the artwork.":
     "شبكة أنظف عندما تطبع خدمة الملصقات لديك العنوان على الصورة بالفعل.",
   "Hide titles under posters": "إخفاء العناوين أسفل الملصقات",
@@ -78,7 +77,7 @@ const catalog: Record<string, string> = {
   "Year, runtime, language, and country filters need TMDB. Genre browsing falls back to Cinemeta automatically.":
     "تحتاج مرشّحات السنة والمدة واللغة والدولة إلى TMDB. يعود تصفّح الأنواع إلى Cinemeta تلقائيًا.",
   "The best {genre} {media}, layered by mood. Browse trending, dive into a director's run, sort by decade, find quiet gems.":
-    "أفضل {media} {genre}، مرتّبة حسب المزاج. تصفّح الرائج، وتعمّق في أعمال مخرج، ورتّب حسب العقد، واكتشف الجواهر الهادئة.",
+    "أفضل {media} من نوع {genre}، مرتّبة حسب المزاج. تصفّح الرائج، وتعمّق في أعمال مخرج، ورتّب حسب العقد، واكتشف الجواهر الهادئة.",
 };
 
 export default catalog;

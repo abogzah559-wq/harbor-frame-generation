@@ -25,15 +25,15 @@ export function StartupDefaults() {
   const intervalLabel = t(INTERVALS.find(([v]) => v === interval)?.[1] ?? "Every launch");
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-edge-soft/60 bg-canvas/30 p-3">
+    <div className="flex flex-col gap-3 rounded-xl bg-surface p-3">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center justify-between gap-3 text-start"
+        className="flex items-center justify-between gap-3 text-start min-h-10"
       >
         <div className="flex min-w-0 flex-col">
-          <span className="text-[13px] font-medium text-ink">{t("Startup & default")}</span>
-          <span className="truncate text-[11.5px] text-ink-subtle">
+          <span className="text-label font-medium text-ink">{t("Startup & default")}</span>
+          <span className="truncate text-body text-ink-muted">
             {t("Who's watching: {a} · Default: {b}", { a: intervalLabel, b: defaultName })}
           </span>
         </div>
@@ -45,7 +45,7 @@ export function StartupDefaults() {
       {open && (
         <div className="flex flex-col gap-4 pt-1">
           <div className="flex flex-col gap-2">
-            <span className="text-[12.5px] text-ink-muted">
+            <span className="text-body text-ink-muted">
               {t("How often the profile screen appears when you have more than one profile.")}
             </span>
             <div className="flex flex-wrap gap-2">
@@ -56,11 +56,7 @@ export function StartupDefaults() {
                     key={val}
                     type="button"
                     onClick={() => update({ profilePromptInterval: val })}
-                    className={`h-9 rounded-full border px-4 text-[13px] font-medium transition-colors ${
-                      active
-                        ? "border-ink bg-ink text-canvas"
-                        : "border-edge-soft bg-canvas/60 text-ink-muted hover:border-ink-subtle hover:text-ink"
-                    }`}
+                    className={`chip ${active ? "chip-on" : ""}`}
                   >
                     {t(label)}
                   </button>
@@ -70,7 +66,7 @@ export function StartupDefaults() {
           </div>
           {profiles.length > 1 && (
             <div className="flex flex-col gap-2">
-              <span className="text-[12.5px] text-ink-muted">
+              <span className="text-body text-ink-muted">
                 {t("Skip Who's watching and always start as this profile. PIN-locked profiles can't be a default.")}
               </span>
               <div className="flex flex-wrap gap-2">
@@ -84,13 +80,9 @@ export function StartupDefaults() {
                       key={id || "ask"}
                       type="button"
                       onClick={() => update({ defaultProfileId: id })}
-                      className={`h-9 rounded-full border px-4 text-[13px] font-medium transition-colors ${
-                        active
-                          ? "border-ink bg-ink text-canvas"
-                          : "border-edge-soft bg-canvas/60 text-ink-muted hover:border-ink-subtle hover:text-ink"
-                      }`}
+                      className={`chip ${active ? "chip-on" : ""}`}
                     >
-                      {label}
+                      {t(label)}
                     </button>
                   );
                 })}

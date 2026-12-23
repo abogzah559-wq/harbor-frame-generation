@@ -1,11 +1,19 @@
 import { ChevronDown, Plus, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState, type ComponentProps } from "react";
 import { createPortal } from "react-dom";
+import { lazyView } from "@/lib/lazy-view";
 import { useT } from "@/lib/i18n";
 import { useProfiles } from "@/lib/profiles";
-import { EditorView } from "./editor-view";
 import { PasswordPrompt } from "./password-prompt";
 import { ProfileTile } from "./profile-tile";
+import { useEscape } from "@/lib/use-escape";
+
+const Editor = lazyView(() => import("./editor-view").then((m) => m.EditorView));
+const EditorView = (p: ComponentProps<typeof Editor>) => (
+  <Suspense fallback={null}>
+    <Editor {...p} />
+  </Suspense>
+);
 
 export function ProfilePickerModal() {
   const { profiles, pickerOpen, pickerView, setPickerView, selectProfile, closePicker } = useProfiles();
@@ -28,10 +36,14 @@ export function ProfilePickerModal() {
     };
   }, [pickerView.kind, pickerOpen]);
 
+  const showClose = pickerView.kind === "create" || pickerView.kind === "edit";
+  useEscape(pickerOpen, () => {
+    if (showClose) closePicker();
+  });
+
   if (!pickerOpen) return null;
 
   const goList = () => setPickerView({ kind: "list" });
-  const showClose = pickerView.kind === "create" || pickerView.kind === "edit";
 
   return createPortal(
     <div
@@ -44,7 +56,7 @@ export function ProfilePickerModal() {
             type="button"
             onClick={closePicker}
             aria-label={t("common.close")}
-            className="absolute end-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-canvas/70 text-ink-muted ring-1 ring-edge-soft backdrop-blur transition-colors hover:bg-elevated hover:text-ink"
+            className="btn btn-sm btn-icon btn-glass absolute end-3 top-3 z-20"
           >
             <X size={16} strokeWidth={2.4} />
           </button>
@@ -98,7 +110,7 @@ export function ProfilePickerModal() {
                 scrollRef.current?.scrollBy({ top: scrollRef.current.clientHeight * 0.8, behavior: "smooth" })
               }
               aria-label={t("Scroll down")}
-              className="absolute bottom-3 left-1/2 z-20 flex h-8 w-8 -translate-x-1/2 animate-bounce items-center justify-center rounded-full bg-canvas/80 text-ink-muted ring-1 ring-edge-soft backdrop-blur transition-colors hover:text-ink"
+              className="btn btn-sm btn-icon btn-glass absolute bottom-3 z-20 animate-bounce"
             >
               <ChevronDown size={16} strokeWidth={2.4} />
             </button>
@@ -125,10 +137,10 @@ function ListView({
   return (
     <div className="flex flex-col items-center gap-10">
       <div className="flex flex-col items-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
-        <h1 className="font-display text-[40px] font-medium tracking-tight text-ink">
+        <h1 className="font-display text-page font-medium tracking-tight text-ink">
           {t("Who's watching?")}
         </h1>
-        <p className="text-[14px] text-ink-muted">{t("Pick a profile to continue.")}</p>
+        <p className="text-label text-ink-muted">{t("Pick a profile to continue.")}</p>
       </div>
       <div className="flex flex-wrap items-start justify-center gap-x-10 gap-y-8">
         {profiles.map((p, i) => {
@@ -172,7 +184,7 @@ function AddProfileButton({ onClick }: { onClick: () => void }) {
       <span className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-dashed border-edge text-ink-subtle transition-all duration-200 group-hover:scale-[1.04] group-hover:border-ink group-hover:text-ink">
         <Plus size={28} strokeWidth={2.2} />
       </span>
-      <span className="text-[14px] font-medium text-ink-muted transition-colors group-hover:text-ink">
+      <span className="text-label font-medium text-ink-muted transition-colors group-hover:text-ink">
         {t("Add profile")}
       </span>
     </button>
@@ -183,11 +195,11 @@ function NotFoundFallback({ onBack }: { onBack: () => void }) {
   const t = useT();
   return (
     <div className="flex flex-col items-center gap-4">
-      <p className="text-[14px] text-ink-muted">{t("Profile not found.")}</p>
+      <p className="text-label text-ink-muted">{t("Profile not found.")}</p>
       <button
         type="button"
         onClick={onBack}
-        className="h-10 rounded-xl bg-ink px-5 text-[13px] font-semibold text-canvas"
+        className="btn btn-sm btn-primary"
       >
         {t("common.back")}
       </button>

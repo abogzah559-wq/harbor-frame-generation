@@ -6,6 +6,7 @@ import { tmdbLiteMeta } from "../providers/tmdb/tmdb-lite";
 import { resolveResume, type PreviewResume } from "./resume-index";
 import { previewMeta } from "./synopsis-cache";
 import { LATE_ART_SWAP_WINDOW_MS } from "./timing";
+import { runtimeText, t } from "@/lib/i18n";
 
 export type PreviewArt = { mode: "backdrop" | "poster" | "plate"; src?: string };
 
@@ -94,9 +95,9 @@ function deriveLength(meta: Meta): string | null {
       if (typeof v.season === "number" && v.season >= 1) seasons.add(v.season);
     }
     if (seasons.size === 0) return null;
-    return seasons.size === 1 ? "1 season" : `${seasons.size} seasons`;
+    return t("{n} seasons", { n: seasons.size });
   }
-  return meta.runtime?.trim() ? meta.runtime.trim() : null;
+  return runtimeText(meta.runtime) || null;
 }
 
 function deriveRating(meta: Meta, isAnime: boolean): PreviewData["rating"] {

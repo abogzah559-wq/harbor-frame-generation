@@ -1,8 +1,8 @@
 const library: Record<string, string> = {
   "My library": "مكتبتي",
-  "Your collection.": "مجموعتك.",
+  "Your collection.": "مجموعتك",
   "Watchlist is what you've saved for later. History is everything you've watched. Local is files on your computer.": "قائمة المشاهدة هي ما حفظته لوقت لاحق. السجل هو كل ما شاهدته. المحلّي هي الملفات الموجودة على جهازك.",
-  History: "السجل",
+  "library.history": "السجل",
   Local: "المحلّي",
   Watchlist: "قائمة المشاهدة",
   "Watchlist only": "قائمة المشاهدة فقط",
@@ -93,8 +93,6 @@ const library: Record<string, string> = {
 
   "Simkl plan to watch": "خطة المشاهدة على Simkl",
   "Simkl history": "سجلّ Simkl",
-  "Nothing on your Simkl plan-to-watch yet.": "لا شيء في خطة المشاهدة على Simkl بعد.",
-  "No Simkl history yet.": "لا يوجد سجلّ Simkl بعد.",
   "Couldn't reach Simkl. Try refreshing.": "تعذّر الوصول إلى Simkl. حاول التحديث.",
 
   Sun: "أحد",
@@ -115,8 +113,6 @@ const library: Record<string, string> = {
   "Upcoming episodes and movies from your Trakt watchlist":
     "الحلقات والأفلام القادمة من قائمة مشاهدة Trakt لديك",
   "The most anticipated upcoming releases on Trakt": "أكثر الإصدارات القادمة ترقبًا على Trakt",
-  "Upcoming episodes and movies from your Simkl plan-to-watch list":
-    "الحلقات والأفلام القادمة من قائمة خطة المشاهدة على Simkl لديك",
   "New shows and anime premiering this month, from Simkl":
     "المسلسلات والأنمي الجديدة التي تُعرض لأول مرة هذا الشهر، من Simkl",
   "Build your own feed from actors, directors, and Trakt lists":

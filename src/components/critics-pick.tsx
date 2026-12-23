@@ -6,10 +6,11 @@ import { peekCachedLogo, resolveLogo } from "@/lib/logo";
 import { useOmdbScores } from "@/lib/providers/omdb";
 import { rpdbPoster } from "@/lib/providers/rpdb";
 import { tmdbCriticData, tmdbMovieImages, useTmdbImdbId, type CriticData, type CriticReview } from "@/lib/providers/tmdb";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { openUrl } from "@/lib/window";
+import { scrolled, scrollOn, setScrolled } from "@/lib/scroll-dir";
 import { CastChip } from "./critics-pick/cast-chip";
 import { Lightbox } from "./critics-pick/lightbox";
 import { LinkedReview } from "./critics-pick/linked-review";
@@ -169,7 +170,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
     const el = castScrollRef.current;
     if (!el) return;
     if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-      el.scrollLeft += e.deltaY;
+      setScrolled(el, scrolled(el) + e.deltaY);
     }
   };
 
@@ -181,24 +182,24 @@ export function CriticsPick({ meta }: { meta: Meta }) {
   const scrollCast = (dir: -1 | 1) => {
     const el = castScrollRef.current;
     if (!el) return;
-    el.scrollBy({ left: dir * Math.max(160, el.clientWidth * 0.7), behavior: "smooth" });
+    scrollOn(el, dir * Math.max(160, el.clientWidth * 0.7));
   };
 
   return (
     <section className="flex flex-col gap-5">
       <div className="flex items-baseline justify-between">
-        <h2 className="font-display text-[28px] font-medium leading-tight tracking-tight text-ink">
-          Critics' Pick
+        <h2 className="font-display text-display font-medium leading-tight tracking-tight text-ink">
+          {uiText("Critics' Pick")}
         </h2>
-        <span className="text-[12px] uppercase tracking-[0.22em] text-ink-subtle">
-          Loved by reviewers today
+        <span className="text-body text-ink-subtle">
+          {uiText("Loved by reviewers today")}
         </span>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_360px] items-stretch gap-4">
         <button
           type="button"
           onClick={() => openMeta({ ...meta, logo: logo ?? meta.logo })}
-          className="group relative min-h-[520px] overflow-hidden rounded-2xl border border-edge-soft bg-canvas text-start transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] hover:-translate-y-1"
+          className="group relative min-h-[520px] overflow-hidden rounded-xl border border-edge-soft bg-canvas text-start transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] hover:-translate-y-1"
           style={{ isolation: "isolate" }}
         >
           {(() => {
@@ -247,12 +248,12 @@ export function CriticsPick({ meta }: { meta: Meta }) {
                   }}
                 />
               ) : (
-                <h3 className="font-display text-[36px] font-medium leading-[1.0] tracking-tight text-ink drop-shadow-[0_2px_22px_rgba(0,0,0,0.55)]">
+                <h3 data-no-translate className="font-display text-page font-medium leading-[1.2] tracking-tight text-ink drop-shadow-[0_2px_22px_rgba(0,0,0,0.55)]">
                   {meta.name}
                 </h3>
               )}
             </div>
-            <div className="flex items-center gap-2.5 text-[13px] text-ink/80">
+            <div className="flex items-center gap-2.5 text-label text-ink/80">
               {meta.releaseInfo && <span>{meta.releaseInfo}</span>}
               {meta.imdbRating && (
                 <>
@@ -266,15 +267,15 @@ export function CriticsPick({ meta }: { meta: Meta }) {
             </div>
           </div>
         </button>
-        <aside className="flex min-h-0 flex-col gap-4 overflow-hidden rounded-2xl border border-edge-soft bg-elevated/35 p-5">
+        <aside className="flex min-h-0 flex-col gap-4 overflow-hidden rounded-xl border border-edge-soft bg-elevated/35 p-5">
           <div className="flex flex-col gap-2">
             <Quote size={22} className="shrink-0 text-accent" />
-            <p className="font-display text-[15px] italic leading-[1.5] text-ink/90 line-clamp-[5]">
+            <p className="font-display text-field italic leading-[1.5] text-ink/90 line-clamp-[5]">
               <LinkedReview text={quote} people={linkablePeople} onPersonClick={handlePersonClick} />
             </p>
             {activeReview ? (
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-ink-subtle">
+                <div className="flex items-center gap-1.5 text-caption text-ink-subtle">
                   <span className="text-ink-muted">{activeReview.author}</span>
                   {typeof activeReview.rating === "number" && activeReview.rating > 0 && (
                     <span>· {activeReview.rating}/10</span>
@@ -304,7 +305,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
                       >
                         <ChevronLeft size={12} className="dir-icon" />
                       </button>
-                      <span className="font-mono text-[10px] text-ink-subtle">
+                      <span className="text-micro text-ink-subtle">
                         {reviewIdx + 1}/{reviews.length}
                       </span>
                       <button
@@ -320,14 +321,14 @@ export function CriticsPick({ meta }: { meta: Meta }) {
                   <button
                     type="button"
                     onClick={() => setOverviewOpen(true)}
-                    className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-accent transition-opacity hover:opacity-80"
+                    className="text-caption font-semibold text-accent transition-opacity hover:opacity-80"
                   >
                     {t("Read full")}
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="flex items-center justify-between gap-3 text-[11.5px] text-ink-muted">
+              <div className="flex items-center justify-between gap-3 text-caption text-ink-muted">
                 <div className="flex items-center gap-3">
                   {meta.imdbRating && (
                     <span className="inline-flex items-center gap-1.5">
@@ -343,7 +344,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
                   )}
                   {omdb?.metascore != null && (
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="rounded-[3px] bg-[#ffcc33] px-1 text-[9.5px] font-bold tracking-wider text-black">M</span>
+                      <span className="rounded-[3px] bg-[#ffcc33] px-1 text-micro font-bold text-black">M</span>
                       {omdb.metascore}
                     </span>
                   )}
@@ -352,7 +353,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
                   <button
                     type="button"
                     onClick={() => setOverviewOpen(true)}
-                    className="shrink-0 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-accent transition-opacity hover:opacity-80"
+                    className="shrink-0 text-caption font-semibold text-accent transition-opacity hover:opacity-80"
                   >
                     {t("Read full")}
                   </button>
@@ -375,13 +376,13 @@ export function CriticsPick({ meta }: { meta: Meta }) {
           {data && data.cast.length > 0 && (
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between">
-                <span className="text-[10.5px] uppercase tracking-[0.2em] text-ink-subtle">{t("Cast")}</span>
+                <span className="text-caption text-ink-subtle">{t("Actors and crew")}</span>
                 {data.cast.length > 4 && (
                   <div className="flex gap-1">
                     <button
                       type="button"
                       onClick={() => scrollCast(-1)}
-                      aria-label={t("Scroll cast left")}
+                      aria-label={t("Previous")}
                       className="flex h-6 w-6 items-center justify-center rounded-full border border-edge-soft text-ink-muted transition-colors duration-150 hover:bg-elevated hover:text-ink"
                     >
                       <ChevronLeft size={14} className="dir-icon" />
@@ -389,7 +390,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
                     <button
                       type="button"
                       onClick={() => scrollCast(1)}
-                      aria-label={t("Scroll cast right")}
+                      aria-label={t("Next")}
                       className="flex h-6 w-6 items-center justify-center rounded-full border border-edge-soft text-ink-muted transition-colors duration-150 hover:bg-elevated hover:text-ink"
                     >
                       <ChevronRight size={14} className="dir-icon" />
@@ -412,11 +413,11 @@ export function CriticsPick({ meta }: { meta: Meta }) {
           )}
 
           {data && (data.director || data.genres.length > 0) && (
-            <div className="flex flex-col gap-2 text-[12.5px]">
+            <div className="flex flex-col gap-2 text-body">
               {data.director && (
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-[10.5px] uppercase tracking-[0.2em] text-ink-subtle">{t("Director")}</span>
-                  <button
+                  <span className="text-caption text-ink-subtle">{t("Director")}</span>
+                  <button data-no-translate
                     type="button"
                     onClick={() => openPerson(data.director!.id)}
                     className="truncate text-ink underline-offset-2 transition-colors hover:underline"
@@ -430,9 +431,9 @@ export function CriticsPick({ meta }: { meta: Meta }) {
                   {data.genres.slice(0, 3).map((g) => (
                     <span
                       key={g}
-                      className="rounded-full border border-edge-soft px-2.5 py-0.5 text-[11px] text-ink-muted"
+                      className="rounded-full border border-edge-soft px-2.5 py-0.5 text-caption text-ink-muted"
                     >
-                      {g}
+                      {uiText(g)}
                     </span>
                   ))}
                 </div>
@@ -447,9 +448,9 @@ export function CriticsPick({ meta }: { meta: Meta }) {
                 e.stopPropagation();
                 openPicker(meta);
               }}
-              className="rounded-full bg-ink px-6 py-2 text-[13px] font-semibold text-canvas transition-colors duration-200 hover:bg-ink/90"
+              className="rounded-full bg-ink px-6 py-2 text-label font-semibold text-canvas transition-colors duration-200 hover:bg-ink/90"
             >
-              Play
+              {uiText("Play")}
             </button>
           </div>
         </aside>

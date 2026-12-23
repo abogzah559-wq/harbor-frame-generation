@@ -1,4 +1,5 @@
 import type { CastDeviceInfo, TranscodeProfile } from "@/lib/cast";
+import { t } from "@/lib/i18n";
 
 export type DeviceCaps = {
   label: string;
@@ -284,17 +285,17 @@ export function checkStreamCompat(stream: StreamLike, caps: DeviceCaps): CompatV
   const hay = `${stream.parsedTitle ?? ""} ${stream.title ?? ""} ${stream.resolution ?? ""}`.toLowerCase();
   const reasons: string[] = [];
   const res = detectResolution(stream);
-  if (res > caps.maxResolution) reasons.push(`${res}p above device max ${caps.maxResolution}p`);
-  if (/dolby\s*vision|\bdv\b|\bdvhdr\b/.test(hay) && !caps.dolbyVision) reasons.push("Dolby Vision unsupported");
-  if (/\bhdr10\+?\b|hdr10plus/.test(hay) && !caps.hdr10) reasons.push("HDR10 unsupported");
-  if (/\bav1\b/.test(hay) && !caps.av1) reasons.push("AV1 unsupported");
-  if (/\b(hevc|h\.?265|x265)\b/.test(hay) && !caps.hevc) reasons.push("HEVC unsupported");
-  if (/\btruehd\b/.test(hay) && !caps.passthroughTruehd) reasons.push("TrueHD audio unsupported");
-  if (/\bdts(-?hd|-?ma)?\b/.test(hay) && !caps.passthroughDts) reasons.push("DTS audio unsupported");
-  if (/\beac3|e-?ac-?3|ddp\b/.test(hay) && !caps.passthroughEac3) reasons.push("E-AC-3 unsupported");
-  if (/\bac-?3|dd5|\bdolby\s*digital\b/.test(hay) && !caps.passthroughAc3) reasons.push("AC-3 audio unsupported");
-  if (/\b(mkv|matroska)\b/.test(hay) && !caps.containerMkv) reasons.push("MKV container unsupported");
-  if (noAudioPassthrough(caps) && !NATIVE_AUDIO_RX.test(hay)) reasons.push("audio must be re-encoded");
+  if (res > caps.maxResolution) reasons.push(t("{res}p is above the {max}p this device can show", { res, max: caps.maxResolution }));
+  if (/dolby\s*vision|\bdv\b|\bdvhdr\b/.test(hay) && !caps.dolbyVision) reasons.push(t("no {format} support", { format: "Dolby Vision" }));
+  if (/\bhdr10\+?\b|hdr10plus/.test(hay) && !caps.hdr10) reasons.push(t("no {format} support", { format: "HDR10" }));
+  if (/\bav1\b/.test(hay) && !caps.av1) reasons.push(t("no {format} support", { format: "AV1" }));
+  if (/\b(hevc|h\.?265|x265)\b/.test(hay) && !caps.hevc) reasons.push(t("no {format} support", { format: "HEVC" }));
+  if (/\btruehd\b/.test(hay) && !caps.passthroughTruehd) reasons.push(t("no {format} support", { format: "TrueHD" }));
+  if (/\bdts(-?hd|-?ma)?\b/.test(hay) && !caps.passthroughDts) reasons.push(t("no {format} support", { format: "DTS" }));
+  if (/\beac3|e-?ac-?3|ddp\b/.test(hay) && !caps.passthroughEac3) reasons.push(t("no {format} support", { format: "E-AC-3" }));
+  if (/\bac-?3|dd5|\bdolby\s*digital\b/.test(hay) && !caps.passthroughAc3) reasons.push(t("no {format} support", { format: "AC-3" }));
+  if (/\b(mkv|matroska)\b/.test(hay) && !caps.containerMkv) reasons.push(t("no {format} support", { format: "MKV" }));
+  if (noAudioPassthrough(caps) && !NATIVE_AUDIO_RX.test(hay)) reasons.push(t("the audio has to be converted"));
   return { ok: reasons.length === 0, reasons };
 }
 
@@ -350,9 +351,4 @@ export function pickTranscodeProfile(
     max_height >= 2160 ? 18000 : max_height >= 1080 ? 8000 : 3500;
 
   return { max_height, force_h264, force_aac, force_stereo, max_video_kbps };
-}
-
-export function needsTranscode(stream: StreamLike, caps: DeviceCaps): boolean {
-  const v = checkStreamCompat(stream, caps);
-  return !v.ok;
 }

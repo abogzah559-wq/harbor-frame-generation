@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { Meta } from "@/lib/cinemeta";
 import { PickCard } from "./pick-card";
 import { Row } from "./row";
@@ -52,9 +53,9 @@ export function FeedShelf({
 function ShelfTitle({ shelf }: { shelf: ShelfMeta }) {
   return (
     <span className="flex flex-col gap-0.5">
-      <span className="text-[17px] font-medium tracking-tight text-ink">{shelf.title}</span>
+      <span className="text-subtitle font-medium tracking-tight text-ink">{t(shelf.title)}</span>
       {shelf.kicker && (
-        <span className="text-[12px] font-medium text-ink-subtle">{shelf.kicker}</span>
+        <span className="text-body font-medium text-ink-subtle">{t(shelf.kicker)}</span>
       )}
     </span>
   );

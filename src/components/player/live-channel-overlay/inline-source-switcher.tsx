@@ -2,6 +2,7 @@ import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { IptvPlaylistSource } from "@/lib/iptv/types";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export function InlineSourceSwitcher({
   sources,
@@ -16,19 +17,15 @@ export function InlineSourceSwitcher({
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
+  useEscape(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
@@ -39,10 +36,10 @@ export function InlineSourceSwitcher({
     <div ref={wrapRef} className="relative shrink-0">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex h-11 items-center gap-2.5 rounded-xl border border-edge-soft/55 bg-elevated px-3.5 pe-3 text-[13.5px] font-medium text-ink transition-colors hover:bg-raised"
+        className="btn"
       >
         <span className="flex h-2 w-2 shrink-0 rounded-full bg-danger" />
-        <span className="max-w-[200px] truncate">{active?.name ?? t("Pick playlist")}</span>
+        <span data-no-translate className="max-w-[200px] truncate">{active?.name ?? t("Pick playlist")}</span>
         <ChevronDown
           size={15}
           strokeWidth={2}
@@ -50,8 +47,8 @@ export function InlineSourceSwitcher({
         />
       </button>
       {open && (
-        <div className="absolute start-0 top-[calc(100%+8px)] z-[100] w-[300px] overflow-hidden rounded-2xl border border-edge-soft bg-elevated shadow-[0_18px_50px_-15px_rgba(0,0,0,0.6)]">
-          <div className="border-b border-edge-soft/55 px-3.5 py-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
+        <div className="absolute start-0 top-[calc(100%+8px)] z-[100] w-[300px] overflow-hidden rounded-lg border border-edge-soft bg-elevated shadow-[0_18px_50px_-15px_rgba(0,0,0,0.6)]">
+          <div className="border-b border-edge-soft/55 px-4 py-2.5 text-body font-semibold text-ink-muted">
             {t("Browse provider")}
           </div>
           <div className="max-h-[320px] overflow-y-auto py-1.5">
@@ -64,7 +61,7 @@ export function InlineSourceSwitcher({
                     onSelect(s.id);
                     setOpen(false);
                   }}
-                  className={`flex w-full items-center gap-2.5 px-3.5 py-2.5 text-start text-[13.5px] transition-colors ${
+                  className={`flex w-full items-center min-h-11 gap-2.5 px-4 py-2 text-start text-label transition-colors ${
                     isActive ? "bg-raised text-ink" : "text-ink-muted hover:bg-raised hover:text-ink"
                   }`}
                 >
@@ -73,7 +70,7 @@ export function InlineSourceSwitcher({
                       isActive ? "bg-danger" : "bg-ink-subtle/45"
                     }`}
                   />
-                  <span className="truncate">{s.name}</span>
+                  <span data-no-translate className="truncate">{s.name}</span>
                 </button>
               );
             })}

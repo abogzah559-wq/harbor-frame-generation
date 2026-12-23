@@ -55,23 +55,23 @@ export function VolumeIndicator({
 
   return (
     <div
-      className={`pointer-events-none absolute z-30 flex min-w-[16rem] items-center gap-3.5 rounded-[20px] border border-white/14 bg-black/82 py-3 ps-3 pe-4 text-white shadow-[0_22px_58px_-22px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-2xl transition-[opacity,transform] duration-200 ease-out ${pos.base} ${
+      className={`pointer-events-none absolute z-30 flex min-w-[16rem] items-center gap-3.5 rounded-lg border border-white/14 bg-black/82 py-3 ps-3 pe-4 text-white shadow-[0_22px_58px_-22px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.08)] transition-[opacity,transform] duration-200 ease-out ${pos.base} ${
         state.visible ? pos.shown : pos.hidden
       }`}
     >
       <span
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px] bg-white/12 ring-1 ring-white/10"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/12 ring-1 ring-white/10"
         style={{ color: boosting ? color : "rgba(255,255,255,0.95)" }}
       >
         <Icon size={24} strokeWidth={2.1} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-2.5">
         <span className="flex items-center justify-between gap-4">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/58">
+          <span className="text-caption font-semibold text-white/58">
             {t("Volume")}
           </span>
           <span
-            className="font-mono text-[22px] font-bold tabular-nums leading-none"
+            className="text-title font-bold tabular-nums leading-none"
             style={{ color: boosting ? color : "rgba(255,255,255,0.92)" }}
           >
             {muted ? t("Muted") : `${pct}%`}

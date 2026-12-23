@@ -1,5 +1,5 @@
+import { t } from "@/lib/i18n";
 import { anilistRequest } from "./client";
-import { getSession } from "./session";
 
 export type AnilistUser = {
   id: number;
@@ -64,7 +64,7 @@ type RawThreadComment = {
 function mapUser(raw: RawUser | null): AnilistUser {
   return {
     id: raw?.id ?? 0,
-    name: raw?.name ?? "Unknown",
+    name: raw?.name ?? t("Unknown"),
     avatar: raw?.avatar?.medium ?? raw?.avatar?.large ?? null,
   };
 }
@@ -227,10 +227,4 @@ export async function deleteThreadComment(commentId: number): Promise<void> {
     DELETE_COMMENT_MUTATION,
     { id: commentId },
   );
-}
-
-export function isAnilistConnected(): boolean {
-  const s = getSession();
-  if (!s) return false;
-  return Date.now() < s.expiresAt;
 }

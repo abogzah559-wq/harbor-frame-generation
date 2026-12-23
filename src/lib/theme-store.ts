@@ -138,10 +138,6 @@ export function recordUpload(u: MyUpload): void {
   saveMyUploads([u, ...getMyUploads().filter((x) => x.id !== u.id)]);
 }
 
-export function forgetUpload(id: string): void {
-  saveMyUploads(getMyUploads().filter((x) => x.id !== id));
-}
-
 export async function uploadTheme(
   themeJson: string,
   cover: Blob,
@@ -157,22 +153,4 @@ export async function uploadTheme(
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || "Upload failed.");
   return d;
-}
-
-export async function setVisibility(id: string, ownerToken: string, visibility: "public" | "unlisted"): Promise<void> {
-  const r = await fetch(`${API}/themes/${id}/visibility`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${ownerToken}` },
-    body: JSON.stringify({ visibility }),
-  });
-  if (!r.ok) throw new Error("Could not change visibility.");
-}
-
-export async function deleteUpload(id: string, ownerToken: string): Promise<void> {
-  const r = await fetch(`${API}/themes/${id}/delete`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${ownerToken}` },
-  });
-  if (!r.ok) throw new Error("Could not delete.");
-  forgetUpload(id);
 }

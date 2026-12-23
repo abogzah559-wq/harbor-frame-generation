@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { Settings } from "@/lib/settings";
+import { subFontMpv } from "./sub-font";
 
 function clamp(n: number, lo: number, hi: number): number {
   if (!Number.isFinite(n)) return lo;
@@ -15,28 +16,12 @@ function mpvColor(hex: string, opacity: number): string {
   return `#${a}${rgb}`;
 }
 
-/** Thmanyah (or whichever font applyUserFont found) when installed on this PC. */
-function installedUserFont(): string | null {
-  if (typeof document === "undefined") return null;
-  return document.documentElement.getAttribute("data-user-font");
-}
+/** Room added between two lines, as a share of the letters' size. */
+export const subtitleLineGap = (s: Pick<Settings, "subLineSpacing">) => clamp(s.subLineSpacing ?? 0, 0, 12) * 0.06;
 
-function mpvFontFor(id: string): string {
-  const user = installedUserFont();
-  if (user && !id.startsWith("custom:")) return user;
-  switch (id) {
-    case "arabic":
-      return "Noto Sans Arabic";
-    case "system":
-      return "Segoe UI";
-    case "serif":
-      return "Times New Roman";
-    case "rounded":
-      return "Segoe UI";
-    default:
-      return "Inter";
-  }
-}
+/** The thickness counts for the outline style alone, and an outline is never thinner than 1. */
+export const outlineSize = (s: Pick<Settings, "subStyle" | "subBorderSize">) =>
+  s.subStyle === "outline" ? clamp(Number(s.subBorderSize) || 1, 1, 6) : 0;
 
 export type SubRenderContext = {
   assNativeActive: boolean;
@@ -57,11 +42,11 @@ export async function applySubStyle(
   const reposition = !context.assNativeActive || override !== "no";
   const props: Array<[string, unknown]> = [
     ["sub-font-size", 32],
-    ["sub-font", mpvFontFor(s.subFontFamily)],
+    ["sub-font", subFontMpv(s.subFontFamily)],
     ["sub-scale", Math.min(4, Math.max(0.4, (Number(s.subFontSize) || 32) / 32))],
     ["sub-color", mpvColor(s.subFontColor, opacity)],
     ["sub-border-color", mpvColor(s.subBorderColor, opacity)],
-    ["sub-border-size", s.subBorderSize],
+    ["sub-border-size", outlineSize(s)],
     ["sub-back-color", isBox ? mpvColor(s.subBoxColor, boxOpacity * opacity) : "#00000000"],
     ["sub-shadow-color", mpvColor("#000000", opacity)],
     ["sub-shadow-offset", isShadow ? 1.4 : 0],
@@ -70,7 +55,8 @@ export async function applySubStyle(
     ["sub-ass-override", override],
     ["sub-ass-force-margins", assMargins],
     ["sub-use-margins", assMargins],
-    ["sub-spacing", s.subLineSpacing],
+    ["sub-line-spacing", subtitleLineGap(s) * 32],
+    ["sub-ass-line-spacing", subtitleLineGap(s) * 32], // its name before mpv 0.40
     ["sub-bold", s.subBold ? "yes" : "no"],
     ["sub-pos", reposition ? clamp(100 - marginY, 0, 100) : 100],
   ];

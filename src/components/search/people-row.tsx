@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { useT } from "@/lib/i18n";
 import type { SearchPerson } from "@/lib/search";
 import { useView } from "@/lib/view";
+import { hiddenEnds, scrollOn } from "@/lib/scroll-dir";
 
 const CARD_WIDTH = 132;
 const GAP = 18;
@@ -11,19 +12,11 @@ export function PeopleRow({ people, onClose }: { people: SearchPerson[]; onClose
   const { openPerson } = useView();
   const t = useT();
   const trackRef = useRef<HTMLDivElement>(null);
-  const [scrollState, setScrollState] = useState({ canLeft: false, canRight: false });
+  const [scrollState, setScrollState] = useState({ before: false, after: false });
 
   const recompute = useCallback(() => {
     const el = trackRef.current;
-    if (!el) {
-      setScrollState({ canLeft: false, canRight: false });
-      return;
-    }
-    const maxScroll = el.scrollWidth - el.clientWidth;
-    setScrollState({
-      canLeft: el.scrollLeft > 4,
-      canRight: el.scrollLeft < maxScroll - 4,
-    });
+    setScrollState(el ? hiddenEnds(el) : { before: false, after: false });
   }, []);
 
   useLayoutEffect(() => {
@@ -47,7 +40,7 @@ export function PeopleRow({ people, onClose }: { people: SearchPerson[]; onClose
     if (!el) return;
     const step = CARD_WIDTH + GAP;
     const visible = Math.max(1, Math.floor(el.clientWidth / step));
-    el.scrollBy({ left: dir * step * visible, behavior: "smooth" });
+    scrollOn(el, dir * step * visible);
   };
 
   if (people.length === 0) return null;
@@ -88,14 +81,14 @@ export function PeopleRow({ people, onClose }: { people: SearchPerson[]; onClose
                 )}
               </div>
               <div className="flex w-full flex-col px-1">
-                <span className="truncate text-[14px] font-semibold text-ink">{p.name}</span>
-                <span className="truncate text-[12px] text-ink-subtle">{p.knownFor}</span>
+                <span data-no-translate className="truncate text-label font-semibold text-ink">{p.name}</span>
+                <span className="truncate text-body text-ink-subtle">{p.knownFor}</span>
               </div>
             </button>
           ))}
         </div>
-        <ArrowButton side="left" visible={scrollState.canLeft} onClick={() => page(-1)} />
-        <ArrowButton side="right" visible={scrollState.canRight} onClick={() => page(1)} />
+        <ArrowButton side="start" visible={scrollState.before} onClick={() => page(-1)} />
+        <ArrowButton side="end" visible={scrollState.after} onClick={() => page(1)} />
       </div>
     </section>
   );
@@ -106,7 +99,7 @@ function ArrowButton({
   visible,
   onClick,
 }: {
-  side: "left" | "right";
+  side: "start" | "end";
   visible: boolean;
   onClick: () => void;
 }) {
@@ -114,17 +107,17 @@ function ArrowButton({
   return (
     <button
       type="button"
-      aria-label={t(side === "left" ? "Scroll left" : "Scroll right")}
+      aria-label={t(side === "start" ? "Previous" : "Next")}
       onClick={onClick}
       className={`absolute top-[55px] z-10 -translate-y-1/2 ${
-        side === "left" ? "start-1" : "end-1"
-      } flex h-10 w-10 items-center justify-center rounded-full bg-canvas/85 text-ink backdrop-blur-md transition-opacity duration-200 hover:bg-canvas focus:outline-none ${
+        side === "start" ? "start-1" : "end-1"
+      } flex h-10 w-10 items-center justify-center rounded-full bg-canvas/85 text-ink transition-opacity duration-200 hover:bg-canvas focus:outline-none ${
         visible
           ? "opacity-0 group-hover/people:opacity-100 pointer-events-auto"
           : "pointer-events-none opacity-0"
       }`}
     >
-      {side === "left" ? (
+      {side === "start" ? (
         <ChevronLeft size={18} strokeWidth={2.4} className="dir-icon" />
       ) : (
         <ChevronRight size={18} strokeWidth={2.4} className="dir-icon" />
@@ -135,7 +128,7 @@ function ArrowButton({
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-[0.2em] text-ink-subtle">
+    <h3 className="mb-3 text-heading font-bold text-ink">
       {children}
     </h3>
   );

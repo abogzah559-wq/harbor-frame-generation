@@ -8,6 +8,7 @@ import { getCachedPlaylist } from "@/lib/iptv/store";
 import { arabicAwareMatch } from "@/lib/iptv/rtl";
 import type { Settings } from "@/lib/settings";
 import { safeFetch } from "@/lib/safe-fetch";
+import { t } from "@/lib/i18n";
 
 export type SearchPerson = {
   id: number;
@@ -45,6 +46,8 @@ export type AnimeHit = {
   malId: number;
   kitsuId?: number;
   name: string;
+  /** every name the title is known by, for matching */
+  names: string[];
   year: string | null;
   poster: string | null;
   background: string | null;
@@ -124,10 +127,11 @@ export async function searchAnime(query: string, limit = 8): Promise<AnimeHit[]>
     const data = (await res.json()) as { data?: JikanAnime[] };
     return (data.data ?? []).map((a) => {
       const year = a.year ?? (a.aired?.from ? Number(a.aired.from.slice(0, 4)) : null);
-      const name = a.title_english?.trim() || a.title?.trim() || "Untitled";
+      const name = a.title_english?.trim() || a.title?.trim() || t("Untitled");
       return {
         malId: a.mal_id,
         name,
+        names: [a.title_english, a.title].filter((n): n is string => !!n),
         year: year ? String(year) : null,
         poster: a.images?.jpg?.large_image_url ?? a.images?.jpg?.image_url ?? null,
         background: a.trailer?.images?.maximum_image_url ?? null,
@@ -213,7 +217,7 @@ export async function searchAll(
         id: r.id,
         name: r.name,
         profile: r.profile_path ?? null,
-        knownFor: known || (r.known_for_department ?? "Cast"),
+        knownFor: known || t(r.known_for_department ?? "Acting"),
         popularity: r.popularity ?? 0,
       });
     }
@@ -311,7 +315,7 @@ async function fuzzyPeopleFallback(
       id: r.id,
       name: r.name,
       profile: r.profile_path ?? null,
-      knownFor: known || (r.known_for_department ?? "Cast"),
+      knownFor: known || t(r.known_for_department ?? "Acting"),
       popularity: r.popularity ?? 0,
     });
   }
@@ -323,18 +327,18 @@ export function detectIntent(query: string): SearchIntent {
   const yearMatch = q.match(/^(19|20)\d{2}$/);
   if (yearMatch) {
     const year = parseInt(q, 10);
-    return { kind: "year", year, label: `Movies from ${year}` };
+    return { kind: "year", year, label: t("Movies from {year}", { year }) };
   }
 
   const lower = q.toLowerCase();
   for (const [name] of Object.entries(MOVIE_GENRES)) {
     if (lower === name.toLowerCase() || lower === `${name.toLowerCase()} movies`) {
-      return { kind: "genre", genre: name, mediaType: "movie", label: `${name} movies` };
+      return { kind: "genre", genre: name, mediaType: "movie", label: t("{genre} movies", { genre: t(name) }) };
     }
   }
   for (const [name] of Object.entries(TV_GENRES)) {
     if (lower === name.toLowerCase() || lower === `${name.toLowerCase()} shows`) {
-      return { kind: "genre", genre: name, mediaType: "tv", label: `${name} shows` };
+      return { kind: "genre", genre: name, mediaType: "tv", label: t("{genre} shows", { genre: t(name) }) };
     }
   }
 

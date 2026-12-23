@@ -2,7 +2,7 @@ import { Clock, Gauge, Plus, Settings2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SLEEP_PRESETS, type SleepMode, type SleepTimerState } from "@/views/player/hooks/use-sleep-timer";
 import { useSettings } from "@/lib/settings";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { useMenuSide } from "../menu-side";
 import { Tooltip } from "./tooltip";
 
@@ -82,7 +82,7 @@ export function SpeedMenu({
     return [...minuteRows, ...episodeRows];
   }, [settings.customSleepMinutes, t]);
 
-  const current = Math.abs(rate - 1) < 0.01 ? "1×" : `${rate}×`;
+  const current = Math.abs(rate - 1) < 0.01 ? "1x" : `${rate}x`;
   const sleepActive = sleep != null && sleep.mode.kind !== "off";
   const accent = open || Math.abs(rate - 1) > 0.01 || sleepActive;
   const sleepLabel = (() => {
@@ -120,6 +120,7 @@ export function SpeedMenu({
             if (!open) measure();
             setOpen((o) => !o);
           }}
+          aria-expanded={open}
           aria-label={t("Speed and sleep timer")}
           className={`flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 transition-[background-color,color] ${
             accent ? "bg-white/22 text-white hover:bg-white/30" : "text-white/85 hover:bg-white/10 hover:text-white"
@@ -127,18 +128,18 @@ export function SpeedMenu({
         >
           <Gauge size={22} strokeWidth={1.9} />
           {sleepActive && sleepLabel ? (
-            <span className="flex items-center gap-0.5 text-[11px] font-bold tabular-nums tracking-wider">
+            <span className="flex items-center gap-0.5 text-caption font-bold tabular-nums">
               <Clock size={11} strokeWidth={2.4} />
               {sleepLabel}
             </span>
           ) : Math.abs(rate - 1) > 0.01 ? (
-            <span className="text-[11px] font-bold tabular-nums tracking-wider">{current}</span>
+            <span className="text-caption font-bold tabular-nums">{current}</span>
           ) : null}
         </button>
       </Tooltip>
       {open && (
-        <div
-          className={`absolute bottom-[calc(100%+10px)] ${side === "start" ? "start-0" : "end-0"} w-[400px] max-w-[calc(100vw-32px)] overflow-hidden rounded-2xl border border-edge bg-elevated shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)] backdrop-blur-xl`}
+        <div dir="rtl"
+          className={`absolute bottom-[calc(100%+14px)] ${side === "start" ? "left-0" : "right-0"} w-[400px] max-w-[calc(100vw-32px)] overflow-hidden rounded-lg border border-edge bg-elevated shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)]`}
         >
           <div className={`grid ${sleep ? "grid-cols-2" : "grid-cols-1"}`}>
             <Section title={t("Playback speed")}>
@@ -146,7 +147,7 @@ export function SpeedMenu({
                 <Row
                   key={s.value}
                   selected={Math.abs(s.value - rate) < 0.01}
-                  label={s.value === 1 ? t("Normal") : `${s.value}×`}
+                  label={s.value === 1 ? t("Normal") : `${s.value}x`}
                   hint={s.value === 1 ? t("default") : undefined}
                   onRemove={editing && s.custom ? () => removeSpeed(s.value) : undefined}
                   onClick={() => {
@@ -155,7 +156,7 @@ export function SpeedMenu({
                   }}
                 />
               ))}
-              {editing && <AddPresetInput placeholder={t("e.g. 1.35")} suffix="×" onAdd={addSpeed} />}
+              {editing && <AddPresetInput placeholder={t("e.g. 1.35")} suffix="x" onAdd={addSpeed} />}
             </Section>
             {sleep && (
               <Section title={t("Sleep timer")} leftBorder>
@@ -197,7 +198,7 @@ export function SpeedMenu({
                       sleep.cancel();
                       setOpen(false);
                     }}
-                    className="mt-1 flex h-10 w-full items-center rounded-lg px-3 text-start text-[14px] font-medium text-danger transition-colors hover:bg-danger/10"
+                    className="mt-1 flex h-10 w-full items-center rounded-lg px-3 text-start text-label font-medium text-danger transition-colors hover:bg-danger/10"
                   >
                     {t("Cancel timer")}
                   </button>
@@ -205,14 +206,12 @@ export function SpeedMenu({
               </Section>
             )}
           </div>
-          <div className="flex items-center justify-end border-t border-edge-soft px-3 py-2">
+          <div className="flex items-center border-t border-edge-soft p-2">
             <button
               onClick={() => setEditing((e) => !e)}
-              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition-colors ${
-                editing ? "bg-canvas/55 text-ink" : "text-ink-subtle hover:bg-canvas/55 hover:text-ink"
-              }`}
+              className={`btn btn-sm ${editing ? "btn-primary" : "btn-quiet"}`}
             >
-              <Settings2 size={13} strokeWidth={2} />
+              <Settings2 size={16} strokeWidth={2} />
               {editing ? t("Done") : t("Customize")}
             </button>
           </div>
@@ -233,7 +232,7 @@ function Section({
 }) {
   return (
     <div className={`p-2 ${leftBorder ? "border-s border-edge-soft" : ""}`}>
-      <div className="px-3 pb-1.5 pt-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
+      <div className="px-3 pb-2 pt-2 text-body font-semibold text-ink-muted">
         {title}
       </div>
       <div className="flex flex-col gap-0.5">{children}</div>
@@ -258,13 +257,13 @@ function Row({
     <div className="relative flex items-center">
       <button
         onClick={onClick}
-        className={`flex h-10 w-full items-center justify-between rounded-lg px-3 text-start text-[14px] transition-colors ${
-          selected ? "bg-elevated text-ink ring-1 ring-edge" : "text-ink-muted hover:bg-canvas/55 hover:text-ink"
+        className={`flex h-11 w-full items-center justify-between rounded-lg px-3 text-start text-label transition-colors ${
+          selected ? "bg-raised text-ink" : "text-ink-muted hover:bg-raised/60 hover:text-ink"
         } ${onRemove ? "pe-10" : ""}`}
       >
-        <span className={selected ? "font-medium" : ""}>{label}</span>
+        <span dir="auto" className={selected ? "font-semibold" : ""}>{label}</span>
         {hint && !onRemove && (
-          <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">{hint}</span>
+          <span className="text-body text-ink-muted">{hint}</span>
         )}
       </button>
       {onRemove && (
@@ -273,7 +272,7 @@ function Row({
             e.stopPropagation();
             onRemove();
           }}
-          aria-label="Remove preset"
+          aria-label={uiText("Remove preset")}
           className="absolute end-2 flex h-6 w-6 items-center justify-center rounded-md text-ink-subtle transition-colors hover:bg-danger/15 hover:text-danger"
         >
           <X size={13} strokeWidth={2.4} />
@@ -312,7 +311,7 @@ function AddPresetInput({
         }}
         placeholder={placeholder}
         inputMode="decimal"
-        className="min-w-0 flex-1 bg-transparent text-[14px] text-ink placeholder:text-ink-subtle focus:outline-none"
+        className="min-w-0 flex-1 bg-transparent text-label text-ink placeholder:text-ink-subtle focus:outline-none"
       />
       {units ? (
         <div className="flex items-center rounded-md bg-canvas/55 p-0.5">
@@ -320,20 +319,20 @@ function AddPresetInput({
             <button
               key={u}
               onClick={() => setUnit(i)}
-              className={`rounded px-1.5 py-0.5 text-[11px] font-semibold transition-colors ${
+              className={`rounded px-1.5 py-0.5 text-caption font-semibold transition-colors ${
                 unit === i ? "bg-raised text-ink" : "text-ink-subtle hover:text-ink"
               }`}
             >
-              {u}
+              {uiText(u)}
             </button>
           ))}
         </div>
       ) : (
-        <span className="text-[12px] font-medium text-ink-subtle">{suffix}</span>
+        <span className="text-body font-medium text-ink-subtle">{suffix}</span>
       )}
       <button
         onClick={submit}
-        aria-label="Add preset"
+        aria-label={uiText("Add preset")}
         className="flex h-7 w-7 items-center justify-center rounded-md bg-raised text-ink-muted transition-colors hover:bg-canvas/55 hover:text-ink"
       >
         <Plus size={15} strokeWidth={2.4} />

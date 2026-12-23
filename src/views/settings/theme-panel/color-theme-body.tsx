@@ -7,7 +7,7 @@ import {
   type ActiveThemeId,
   type FontPairId,
 } from "@/lib/theme";
-import { useT } from "@/lib/i18n";
+import { useT, t } from "@/lib/i18n";
 import { CustomEditor } from "./custom-editor";
 
 const LAYOUT_PRESET_IDS = new Set(["crunch"]);
@@ -67,7 +67,7 @@ export function ColorThemeBody({
           <button
             key={p.id}
             onClick={() => onSelect(p.id)}
-            className={`group relative flex h-[150px] flex-col justify-end overflow-hidden rounded-2xl border p-4 text-start transition-all ${
+            className={`group relative flex h-[150px] flex-col justify-end overflow-hidden rounded-xl border p-4 text-start transition-all ${
               active ? "border-ink" : "border-edge-soft hover:border-edge"
             }`}
             style={{ background: p.swatch[0] }}
@@ -85,11 +85,11 @@ export function ColorThemeBody({
               {active && <Check size={14} strokeWidth={3} style={{ color: p.swatch[0] }} />}
             </div>
             <div className="relative">
-              <p className="text-[14.5px] font-semibold" style={{ color: p.swatch[2] }}>
-                {p.name}
+              <p className="text-label font-semibold" style={{ color: p.swatch[2] }}>
+                {t(p.name)}
               </p>
-              <p className="mt-0.5 text-[11.5px]" style={{ color: p.swatch[2], opacity: 0.6 }}>
-                {p.blurb}
+              <p className="mt-0.5 text-body" style={{ color: p.swatch[2], opacity: 0.85 }}>
+                {t(p.blurb)}
               </p>
             </div>
           </button>
@@ -124,19 +124,19 @@ function CustomTile({
     return (
       <button
         onClick={onApply}
-        className="group flex h-[150px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-edge bg-elevated/20 p-4 text-ink-muted transition-all hover:border-edge hover:bg-elevated/40 hover:text-ink"
+        className="group flex h-[150px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-edge bg-elevated/20 p-4 text-ink-muted transition-all hover:border-edge hover:bg-elevated/40 hover:text-ink"
       >
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-elevated/60">
           <Plus size={18} strokeWidth={2.2} />
         </span>
-        <p className="text-[14px] font-semibold">{t("Custom")}</p>
-        <p className="text-[11.5px] text-ink-subtle">{t("Build your own palette")}</p>
+        <p className="text-label font-semibold">{t("Custom")}</p>
+        <p className="text-body text-ink-muted">{t("Build your own palette")}</p>
       </button>
     );
   }
   return (
     <div
-      className={`group relative flex h-[150px] flex-col justify-end overflow-hidden rounded-2xl border p-4 text-start transition-all ${
+      className={`group relative flex h-[150px] flex-col justify-end overflow-hidden rounded-xl border p-4 text-start transition-all ${
         active ? "border-ink" : "border-edge-soft hover:border-edge"
       }`}
       style={{ background: custom.canvas }}
@@ -161,7 +161,7 @@ function CustomTile({
           e.stopPropagation();
           onEdit();
         }}
-        className="absolute end-3 bottom-3 z-10 flex h-7 w-7 items-center justify-center rounded-full border transition-colors"
+        className="absolute end-3 bottom-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border transition-colors"
         style={{
           background: custom.elevated,
           borderColor: custom.edge + "8c",
@@ -172,7 +172,7 @@ function CustomTile({
         <Pencil size={12} strokeWidth={2.2} />
       </button>
       <div className="relative">
-        <p className="text-[14.5px] font-semibold" style={{ color: custom.ink }}>
+        <p className="text-label font-semibold" style={{ color: custom.ink }}>
           {t("Custom")}
         </p>
       </div>

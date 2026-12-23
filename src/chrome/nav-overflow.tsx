@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export type NavEntry = {
   key: string;
@@ -100,19 +101,15 @@ function MoreMenu({ entries, buttonClassName }: { entries: NavEntry[]; buttonCla
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
+  useEscape(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       if (!ref.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
@@ -122,7 +119,7 @@ function MoreMenu({ entries, buttonClassName }: { entries: NavEntry[]; buttonCla
     <div ref={ref} className="relative shrink-0">
       <MoreButton className={buttonClassName} open={open} active={anyActive} onClick={() => setOpen((o) => !o)} />
       {open && (
-        <div className="absolute start-0 top-[calc(100%+8px)] z-50 flex min-w-[184px] flex-col overflow-hidden rounded-xl border border-edge bg-canvas/95 p-1 shadow-[0_18px_50px_-15px_rgba(0,0,0,0.7)] backdrop-blur-2xl">
+        <div className="absolute start-0 top-[calc(100%+8px)] z-50 flex min-w-[184px] flex-col overflow-hidden rounded-xl border border-edge bg-canvas/95 p-1 shadow-[0_18px_50px_-15px_rgba(0,0,0,0.7)]">
           {entries.map((e) => (
             <button
               key={e.key}
@@ -131,7 +128,7 @@ function MoreMenu({ entries, buttonClassName }: { entries: NavEntry[]; buttonCla
                 e.onSelect();
                 setOpen(false);
               }}
-              className={`flex h-9 items-center rounded-lg px-3 text-start text-[13px] font-medium transition-colors hover:bg-raised ${
+              className={`flex h-9 items-center rounded-lg px-3 text-start text-label font-medium transition-colors hover:bg-raised ${
                 e.active ? "text-ink" : "text-ink-muted hover:text-ink"
               }`}
             >

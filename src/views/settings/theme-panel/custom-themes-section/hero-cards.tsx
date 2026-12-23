@@ -1,6 +1,8 @@
 import { ArrowRight, FileDown, Library, Palette } from "lucide-react";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { t } from "@/lib/i18n";
+import { Interpolate } from "@/components/interpolate";
 
 export function HeroCards({
   onOpenLibrary,
@@ -19,8 +21,8 @@ export function HeroCards({
     <div className="grid gap-4 md:grid-cols-3">
       <HeroCard
         icon={<Library size={28} strokeWidth={2} />}
-        title="Theme Library"
-        body={`Browse all ${libraryCount} themes. Apply with one click.`}
+        title={t("Theme Library")}
+        body={t("Browse all {n} themes. Apply with one click.", { n: libraryCount })}
         cta="Open library"
         onClick={onOpenLibrary}
         accent
@@ -28,14 +30,14 @@ export function HeroCards({
       />
       <HeroCard
         icon={<Palette size={28} strokeWidth={2} />}
-        title="Build a Theme"
+        title={t("Build a Theme")}
         body="Pick a layout, set colors and fonts. No code needed."
         cta="Open studio"
         onClick={onOpenStudio}
       />
       <HeroCard
         icon={<FileDown size={28} strokeWidth={2} />}
-        title="Import a Theme"
+        title={t("Import a Theme")}
         body="Got a theme a friend shared? Drop it in."
         cta="Choose file"
         onClick={onImport}
@@ -65,7 +67,7 @@ function HeroCard({
     <button
       type="button"
       onClick={onClick}
-      className={`group relative flex h-full min-h-[200px] flex-col items-start justify-between overflow-hidden rounded-2xl border p-6 text-start transition-all hover:-translate-y-0.5 ${
+      className={`group relative flex h-full min-h-[200px] flex-col items-start justify-between overflow-hidden rounded-xl border p-6 text-start transition-all hover:-translate-y-0.5 ${
         accent
           ? "border-accent/40 hover:border-accent"
           : "border-edge-soft bg-surface hover:border-edge hover:bg-canvas/55"
@@ -88,23 +90,23 @@ function HeroCard({
       )}
       {badge && <ImportBadge name={badge} />}
       <span
-        className={`relative flex h-14 w-14 items-center justify-center rounded-2xl ${
-          accent ? "text-canvas" : "border border-edge-soft bg-canvas/40 text-ink-muted"
+        className={`relative flex h-14 w-14 items-center justify-center rounded-xl ${
+          accent ? "text-canvas" : "bg-surface text-ink-muted"
         }`}
         style={accent ? { background: "var(--color-accent)" } : undefined}
       >
         {icon}
       </span>
       <div className="relative flex flex-col gap-1.5">
-        <span className="text-[20px] font-semibold tracking-tight text-ink">{title}</span>
-        <span className="max-w-[28ch] text-[13.5px] leading-relaxed text-ink-muted">{body}</span>
+        <span className="text-heading font-semibold text-ink">{title}</span>
+        <span className="max-w-[28ch] text-body text-ink-muted">{t(body)}</span>
       </div>
       <span
-        className={`relative inline-flex items-center gap-1.5 text-[13px] font-semibold transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 ${
+        className={`relative inline-flex items-center gap-1.5 text-label font-semibold transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 ${
           accent ? "text-accent" : "text-ink"
         }`}
       >
-        {cta}
+        {t(cta)}
         <ArrowRight size={14} strokeWidth={2.2} className="dir-icon" />
       </span>
     </button>
@@ -126,8 +128,8 @@ function ImportBadge({ name }: { name: string }) {
       onMouseLeave={() => setTip(null)}
     >
       <span
-        className="flex h-6 w-6 animate-pulse items-center justify-center rounded-full bg-accent text-[14px] font-bold leading-none text-canvas shadow-[0_3px_10px_-2px_var(--color-accent)] ring-2 ring-[var(--color-surface)]"
-        aria-label={`${name} imported to your library`}
+        className="flex h-6 w-6 animate-pulse items-center justify-center rounded-full bg-accent text-label font-bold text-canvas shadow-[0_3px_10px_-2px_var(--color-accent)] ring-2 ring-[var(--color-surface)]"
+        aria-label={t("{name} imported to your library", { name })}
       >
         !
       </span>
@@ -135,9 +137,9 @@ function ImportBadge({ name }: { name: string }) {
         createPortal(
           <div
             style={{ position: "fixed", top: tip.top, right: tip.right, zIndex: 9999 }}
-            className="pointer-events-none w-max max-w-[260px] rounded-lg border border-edge bg-elevated px-3 py-2 text-start text-[12.5px] leading-snug text-ink shadow-[0_18px_44px_-16px_rgba(0,0,0,0.75)]"
+            className="pointer-events-none w-max max-w-[260px] rounded-lg border border-edge bg-elevated px-3 py-2 text-start text-body text-ink shadow-[0_18px_44px_-16px_rgba(0,0,0,0.75)]"
           >
-            <span className="font-semibold text-accent">{name}</span> imported to your library
+            <Interpolate text={t("{name} imported to your library")} values={{ name: <span className="font-semibold text-accent">{t(name)}</span> }} />
           </div>,
           document.body,
         )}

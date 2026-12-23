@@ -29,19 +29,40 @@ export function buildTmdbSpecs(settings: Settings): RowSpec[] {
   ];
 }
 
-export async function buildTmdbRows(settings: Settings) {
+type BuiltRows = { rows: HomeRow[]; hero: Meta[] };
+
+/** One slow list does not hold the others back for longer than this. */
+const LISTS_WAIT_MS = 2500;
+
+/** `onPartial` gets the rows that have arrived when some are slow. */
+export async function buildTmdbRows(settings: Settings, onPartial?: (built: BuiltRows) => void): Promise<BuiltRows> {
   const specs = buildTmdbSpecs(settings);
-  const firstPages = await Promise.all(
-    specs.map((s) => s.fetcher(1).catch(() => [] as Meta[])),
+  const pages: Meta[][] = specs.map(() => []);
+  const all = Promise.all(
+    specs.map(async (s, i) => {
+      pages[i] = await s.fetcher(1).catch(() => [] as Meta[]);
+    }),
   );
+  if (onPartial) {
+    const timer = setTimeout(() => {
+      const built = tmdbRowsFrom(specs, pages);
+      if (built.rows.length > 0) onPartial(built);
+    }, LISTS_WAIT_MS);
+    void all.then(() => clearTimeout(timer));
+  }
+  await all;
+  return tmdbRowsFrom(specs, pages);
+}
+
+function tmdbRowsFrom(specs: RowSpec[], pages: Meta[][]): BuiltRows {
   const rows: HomeRow[] = specs
     .map((spec, i) => ({
       key: spec.key,
       type: spec.type,
       name: spec.name,
-      metas: firstPages[i],
+      metas: pages[i],
       page: 1,
-      hasMore: firstPages[i].length > 0,
+      hasMore: pages[i].length > 0,
       noDedup: spec.noDedup,
       fetcher: spec.fetcher,
     }))
@@ -312,19 +333,20 @@ const HOME_CACHE_PREFIX = "harbor.home.rows.v1";
 const HOME_CACHE_MAX_PER_ROW = 24;
 
 type CachedHomeRow = Pick<HomeRow, "key" | "type" | "name" | "noDedup"> & { metas: Meta[] };
-type CachedHome = { rows: CachedHomeRow[]; hero: Meta[]; at: number };
+type CachedHome = { rows: CachedHomeRow[]; hero: Meta[]; at: number; scope?: string };
 
 export function homeCacheKey(settings: Settings, authKey: string | null): string {
   const lang = settings.tmdbLanguage || "ar";
   return `${HOME_CACHE_PREFIX}:${settings.homeMode}:${lang}:${settings.region}:${authKey ? "a" : "-"}:${settings.tmdbKey ? "t" : "-"}`;
 }
 
-export function readHomeCache(key: string, specs: RowSpec[]): { rows: HomeRow[]; hero: Meta[] } | null {
+/** `scope`: whose rows these are; rows saved for another one are not returned. */
+export function readHomeCache(key: string, specs: RowSpec[], scope?: string): { rows: HomeRow[]; hero: Meta[] } | null {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
     const data = JSON.parse(raw) as CachedHome;
-    if (!data || !Array.isArray(data.rows) || data.rows.length === 0) return null;
+    if (!data || !Array.isArray(data.rows) || data.rows.length === 0 || data.scope !== scope) return null;
     const fetchers = new Map(specs.map((s) => [s.key, s.fetcher]));
     const rows: HomeRow[] = data.rows
       .filter((r) => r && typeof r.key === "string" && Array.isArray(r.metas) && r.metas.length > 0)
@@ -338,7 +360,7 @@ export function readHomeCache(key: string, specs: RowSpec[]): { rows: HomeRow[];
   }
 }
 
-export function writeHomeCache(key: string, rows: HomeRow[], hero: Meta[]): void {
+export function writeHomeCache(key: string, rows: HomeRow[], hero: Meta[], scope?: string): void {
   if (rows.length === 0) return;
   const data: CachedHome = {
     rows: rows
@@ -352,6 +374,7 @@ export function writeHomeCache(key: string, rows: HomeRow[], hero: Meta[]): void
       })),
     hero: hero.slice(0, 8),
     at: Date.now(),
+    scope,
   };
   try {
     localStorage.setItem(key, JSON.stringify(data));

@@ -140,11 +140,11 @@ async fn run_yt_dlp(
         .map_err(|_| format!("yt-dlp {label} timed out"))?
         .map_err(|e| format!("yt-dlp {label}: {}", e))?;
 
-        return Ok(YtDlpOutput {
+        Ok(YtDlpOutput {
             success: output.status.success(),
             stdout: output.stdout,
             stderr: output.stderr,
-        });
+        })
     }
 }
 

@@ -10,7 +10,7 @@ export function LoaderLogoOrText({
   const [failed, setFailed] = useState(false);
   if (!logo || failed) {
     return (
-      <p className="animate-loader-pulse font-display text-[64px] font-medium leading-[0.96] tracking-tight text-white drop-shadow-[0_18px_45px_rgba(0,0,0,0.7)]">
+      <p className="animate-loader-pulse font-display text-[64px] font-medium leading-[1.2] tracking-tight text-white drop-shadow-[0_18px_45px_rgba(0,0,0,0.7)]">
         {fallbackText}
       </p>
     );

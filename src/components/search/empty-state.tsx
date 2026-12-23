@@ -1,4 +1,4 @@
-import { ArrowLeft, Clock, Compass, ListTree, Loader2, Shuffle, Sparkles, X } from "lucide-react";
+import { ArrowLeft, ListTree, Loader2, Shuffle, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AddonsIcon } from "@/components/icons/addons-icon";
 import { AnimeIcon } from "@/components/icons/anime-icon";
@@ -258,15 +258,15 @@ export function EmptyState({ onClose, onOpenGuide }: { onClose: () => void; onOp
               setItems([]);
               setFilterTab("all");
             }}
-            className="flex h-9 items-center gap-1.5 rounded-full border border-edge-soft px-3 text-[12.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="btn btn-sm"
           >
             <ArrowLeft size={13} strokeWidth={2.4} className="dir-icon" />
             {t("Back")}
           </button>
-          <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-ink-subtle">
+          <span className="text-caption font-bold text-ink-subtle">
             {t("Browsing")}
           </span>
-          <h3 className="font-display text-[22px] font-medium tracking-tight text-ink">
+          <h3 className="text-title font-bold text-ink">
             {genreBrowse}
           </h3>
         </div>
@@ -293,7 +293,7 @@ export function EmptyState({ onClose, onOpenGuide }: { onClose: () => void; onOp
                 onClick={() => setFilterTab(s)}
                 accent={svc.tint}
               >
-                {svc.name}
+                {t(svc.name)}
               </FilterPill>
             );
           })}
@@ -304,14 +304,15 @@ export function EmptyState({ onClose, onOpenGuide }: { onClose: () => void; onOp
             <Loader2 size={20} className="animate-spin" />
           </div>
         ) : items.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-edge px-4 py-8 text-center text-[13px] text-ink-subtle">
-            {t("No titles found for {genre}", { genre: genreBrowse })}
-            {isServiceTab ? ` on ${SERVICES[filterTab as StreamingService].name}` : ""}.{" "}
+          <p className="empty-note">
+            {isServiceTab
+              ? t("No {genre} titles found on {service}.", { genre: t(genreBrowse), service: SERVICES[filterTab as StreamingService].name })
+              : t("No titles found for {genre}", { genre: t(genreBrowse) })}{" "}
             {!settings.tmdbKey && isServiceTab && t("Service-specific browsing needs a TMDB key. Pick All / Movies / Shows to browse via Cinemeta.")}
           </p>
         ) : (
           <>
-            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
+            <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
               {items.map((m) => (
                 <button
                   key={m.id}
@@ -333,7 +334,7 @@ export function EmptyState({ onClose, onOpenGuide }: { onClose: () => void; onOp
               </div>
             )}
             {exhausted && (
-              <p className="pt-2 text-center text-[11.5px] text-ink-subtle">
+              <p className="pt-2 text-center text-caption text-ink-subtle">
                 {t("You've reached the end · {count} titles", { count: items.length })}
               </p>
             )}
@@ -344,18 +345,17 @@ export function EmptyState({ onClose, onOpenGuide }: { onClose: () => void; onOp
   }
 
   return (
-    <div className="flex flex-col gap-9">
+    <div className="flex flex-col gap-11">
       {recent.length > 0 && (
         <section>
           <div className="mb-3 flex items-center justify-between gap-3">
-            <h3 className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.2em] text-ink-subtle">
-              <span className="text-ink-muted"><Clock size={13} strokeWidth={2.2} /></span>
+            <h3 className="text-heading font-bold text-ink">
               {t("Recent searches")}
             </h3>
             <button
               type="button"
               onClick={clearRecent}
-              className="text-[11.5px] font-medium uppercase tracking-[0.14em] text-ink-subtle transition-colors hover:text-ink"
+              className="btn btn-sm btn-quiet"
             >
               {t("Clear history")}
             </button>
@@ -364,7 +364,7 @@ export function EmptyState({ onClose, onOpenGuide }: { onClose: () => void; onOp
             {recent.map((q) => (
               <span
                 key={q}
-                className="group inline-flex items-center gap-1 rounded-full border border-edge-soft bg-elevated/60 ps-3.5 pe-1.5 text-[13.5px] text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                className="group inline-flex items-center gap-1 rounded-full bg-elevated ps-4 pe-1.5 text-label text-ink transition-colors hover:bg-raised"
               >
                 <button onClick={() => setQuery(q)} className="h-10 py-2 pe-1">
                   {q}
@@ -386,7 +386,7 @@ export function EmptyState({ onClose, onOpenGuide }: { onClose: () => void; onOp
       )}
 
       <section>
-        <Title icon={<Compass size={13} strokeWidth={2.2} />}>{t("Jump to")}</Title>
+        <Title>{t("Jump to")}</Title>
         <div className="flex flex-wrap gap-2">
           {visibleJumps.map((j) => (
             <button
@@ -395,18 +395,18 @@ export function EmptyState({ onClose, onOpenGuide }: { onClose: () => void; onOp
                 setView(j.view);
                 onClose();
               }}
-              className="flex h-12 items-center gap-2.5 rounded-full border border-edge-soft bg-elevated/50 px-5 text-[14.5px] font-semibold text-ink transition-all hover:border-edge hover:bg-elevated active:scale-[0.97]"
+              className="btn btn-lg"
             >
-              <span className="flex h-5 w-5 items-center justify-center text-ink-muted">{j.icon}</span>
+              <span className="flex h-5 w-5 items-center justify-center text-ink-muted [&_svg]:h-5 [&_svg]:w-5">{j.icon}</span>
               {t(j.label)}
             </button>
           ))}
           {!hiddenTabs.liveTv && (
             <button
               onClick={() => onOpenGuide()}
-              className="flex h-12 items-center gap-2.5 rounded-full border border-edge-soft bg-elevated/50 px-5 text-[14.5px] font-semibold text-ink transition-all hover:border-edge hover:bg-elevated active:scale-[0.97]"
+              className="btn btn-lg"
             >
-              <span className="flex h-5 w-5 items-center justify-center text-ink-muted">
+              <span className="flex h-5 w-5 items-center justify-center text-ink-muted [&_svg]:h-5 [&_svg]:w-5">
                 <ListTree size={16} strokeWidth={2} />
               </span>
               {t("TV Guide")}
@@ -416,33 +416,33 @@ export function EmptyState({ onClose, onOpenGuide }: { onClose: () => void; onOp
       </section>
 
       <section>
-        <Title icon={<Sparkles size={13} strokeWidth={2.2} />}>{t("Try a genre")}</Title>
+        <Title>{t("Try a genre")}</Title>
         <div className="flex flex-wrap gap-2">
           {visibleGenres.map((name) => (
             <button
-              key={name}
+              key={t(name)}
               onClick={() => setGenreBrowse(name)}
-              className="h-10 rounded-full border border-edge-soft bg-elevated/40 px-4 text-[13.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+              className="btn"
             >
-              {name}
+              {t(name)}
             </button>
           ))}
         </div>
       </section>
 
-      <section className="flex justify-center pt-2">
+      <section className="flex pt-1">
         <button
           type="button"
           onClick={onSurprise}
           disabled={surpriseBusy}
-          className="group inline-flex items-center gap-2 text-[13.5px] font-medium text-ink-subtle transition-colors hover:text-ink disabled:opacity-60"
+          className="btn btn-lg group"
         >
           <Shuffle
-            size={14}
+            size={20}
             strokeWidth={1.9}
             className={`transition-transform duration-300 ${surpriseBusy ? "animate-spin" : "group-hover:rotate-[18deg]"}`}
           />
-          <span className="underline decoration-edge-soft underline-offset-4 transition-colors group-hover:decoration-edge">
+          <span>
             {surpriseBusy ? t("Picking…") : t("Surprise me")}
           </span>
         </button>
@@ -466,11 +466,7 @@ function FilterPill({
     <button
       type="button"
       onClick={onClick}
-      className={`h-8 rounded-full border px-3.5 text-[12px] font-semibold transition-all ${
-        active
-          ? "border-ink bg-ink text-canvas"
-          : "border-edge-soft bg-elevated/40 text-ink-muted hover:border-edge hover:text-ink"
-      }`}
+      className={`chip ${active ? "chip-on" : ""}`}
       style={active && accent ? { background: accent, borderColor: accent, color: "white" } : undefined}
     >
       {children}
@@ -478,11 +474,6 @@ function FilterPill({
   );
 }
 
-function Title({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <h3 className="mb-3 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.2em] text-ink-subtle">
-      <span className="text-ink-muted">{icon}</span>
-      {children}
-    </h3>
-  );
+function Title({ children }: { children: React.ReactNode }) {
+  return <h3 className="mb-4 text-heading font-bold text-ink">{children}</h3>;
 }

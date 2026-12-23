@@ -1,5 +1,6 @@
 import { downloadText } from "@/lib/download-text";
-import { loadBgImage, saveBgImage } from "@/lib/theme-storage";
+import { loadBgImage, loadOwnBgImages, saveBgImage } from "@/lib/theme-storage";
+import { t } from "@/lib/i18n";
 
 declare const __APP_VERSION__: string;
 
@@ -13,6 +14,8 @@ export type Backup = {
   exportedAt: string;
   data: Record<string, string>;
   bgImage?: string | null;
+  /** By profile, for those with settings of their own. */
+  ownBgImages?: Record<string, string>;
 };
 
 function isPortable(key: string): boolean {
@@ -31,6 +34,7 @@ export async function buildBackup(): Promise<Backup> {
     if (value != null) data[key] = value;
   }
   const bgImage = await loadBgImage();
+  const ownBgImages = await loadOwnBgImages();
   return {
     format: FORMAT,
     version: VERSION,
@@ -38,6 +42,7 @@ export async function buildBackup(): Promise<Backup> {
     exportedAt: new Date().toISOString(),
     data,
     ...(bgImage ? { bgImage } : {}),
+    ...(Object.keys(ownBgImages).length > 0 ? { ownBgImages } : {}),
   };
 }
 
@@ -45,7 +50,7 @@ export async function downloadBackup(): Promise<boolean> {
   const backup = await buildBackup();
   const text = JSON.stringify(backup, null, 2);
   const stamp = new Date().toISOString().slice(0, 10);
-  return downloadText(`harbor-backup-${stamp}.harbx`, text, ["harbx"], "Harbor backup");
+  return downloadText(`harbor-backup-${stamp}.harbx`, text, ["harbx"], t("Harbor backup"));
 }
 
 export type ParsedBackup = { ok: true; backup: Backup } | { ok: false; error: string };
@@ -83,6 +88,9 @@ export function parseBackup(text: string): ParsedBackup {
       exportedAt: typeof b.exportedAt === "string" ? b.exportedAt : "",
       data,
       ...(typeof b.bgImage === "string" || b.bgImage === null ? { bgImage: b.bgImage } : {}),
+      ...(b.ownBgImages && typeof b.ownBgImages === "object"
+        ? { ownBgImages: Object.fromEntries(Object.entries(b.ownBgImages).filter(([, v]) => typeof v === "string")) }
+        : {}),
     },
   };
 }
@@ -112,5 +120,8 @@ export async function applyBackup(backup: Backup): Promise<void> {
     } catch {
       /* background restore is best-effort */
     }
+  }
+  for (const [profile, img] of Object.entries(backup.ownBgImages ?? {})) {
+    await saveBgImage(img, profile).catch(() => false);
   }
 }

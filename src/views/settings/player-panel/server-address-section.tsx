@@ -7,6 +7,7 @@ import { openUrl } from "@/lib/window";
 import { ToggleRow, settingsAnchor } from "../shared";
 import { isTauri } from "./internals";
 import { useT } from "@/lib/i18n";
+import { errorText } from "@/lib/i18n/errors";
 
 const WEB_PORT = 11471;
 
@@ -49,15 +50,15 @@ function AddressRow({ label, url, openable }: { label: string; url: string; open
   };
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[11.5px] font-semibold uppercase tracking-wider text-ink-subtle">{label}</span>
+      <span className="text-label font-semibold text-ink-muted">{label}</span>
       <div className="flex items-center gap-2">
-        <span className="h-10 flex-1 truncate rounded-xl border border-edge-soft bg-canvas px-3.5 font-mono text-[13px] leading-10 text-ink">
+        <span className="h-10 flex-1 truncate rounded-xl border border-edge-soft bg-canvas px-3.5 font-mono text-body leading-10 text-ink">
           {url}
         </span>
         <button
           type="button"
           onClick={copy}
-          className={`flex h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3.5 text-[12.5px] font-medium transition-colors ${
+          className={`flex h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3.5 text-body font-medium transition-colors ${
             copied
               ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
               : "border-edge text-ink-muted hover:bg-elevated hover:text-ink"
@@ -70,7 +71,7 @@ function AddressRow({ label, url, openable }: { label: string; url: string; open
           <button
             type="button"
             onClick={() => openUrl(url)}
-            className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-edge px-3.5 text-[12.5px] font-medium text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+            className="btn btn-sm shrink-0"
           >
             <ExternalLink size={13} strokeWidth={1.9} />
             {t("Open")}
@@ -97,7 +98,7 @@ function ControlButton({
       type="button"
       disabled={busy}
       onClick={onClick}
-      className="flex h-9 items-center gap-1.5 rounded-lg border border-edge px-3 text-[12.5px] font-medium text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:opacity-60"
+      className="btn btn-sm"
     >
       {busy ? <Loader2 size={13} strokeWidth={1.9} className="animate-spin" /> : icon}
       {label}
@@ -180,15 +181,15 @@ export function ServerAddressSection() {
   };
 
   return (
-    <section id={settingsAnchor("Your streaming server address")} className="scroll-mt-28 flex flex-col gap-4 rounded-2xl border border-edge-soft bg-elevated/40 p-7">
+    <section id={settingsAnchor("Your streaming server address")} className="scroll-mt-28 flex flex-col gap-4 rounded-xl bg-surface p-7">
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h2 className="text-[19px] font-medium tracking-tight text-ink">{t("Your streaming server address")}</h2>
-          <p className="text-[13.5px] leading-relaxed text-ink-muted">
+          <h2 className="text-heading font-medium text-ink">{t("Your streaming server address")}</h2>
+          <p className="text-body text-ink-muted">
             {t("Harbor runs a small streaming server right on this computer. This is where it lives. To stream from this machine on another device, copy the Wi-Fi address and paste it into Remote streaming server in Harbor over there.")}
           </p>
         </div>
-        <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider ${pill.chip}`}>
+        <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold ${pill.chip}`}>
           <span className={`h-1.5 w-1.5 rounded-full ${pill.dot}`} />
           {pillLabel}
         </span>
@@ -197,8 +198,8 @@ export function ServerAddressSection() {
       <AddressRow label={t("On this computer")} url={BUNDLED_SERVER_URL} openable={running} />
       {lanIp && <AddressRow label={t("From other devices on your Wi-Fi")} url={`http://${lanIp}:11470`} />}
       {engine === "stopped" && lastError && (
-        <div className="rounded-xl border border-danger/30 bg-danger/8 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-danger">
-          <span className="font-semibold">{t("Server couldn't start:")}</span> {lastError}
+        <div className="rounded-xl border border-danger/30 bg-danger/8 px-3.5 py-2.5 text-body text-danger">
+          <span className="font-semibold">{t("Server couldn't start:")}</span> {errorText(lastError)}
           {/not bundled/i.test(lastError) && (
             <span className="mt-1.5 block text-ink-muted">
               {t("This usually means antivirus removed the server file (stremio-server.exe). Add Harbor's install folder to your antivirus exclusions, then reinstall.")}
@@ -246,7 +247,7 @@ export function ServerAddressSection() {
           <AddressRow label={t("On this computer")} url={`http://127.0.0.1:${WEB_PORT}`} openable />
           {lanIp && <AddressRow label={t("From any browser on your Wi-Fi")} url={`http://${lanIp}:${WEB_PORT}`} />}
           {webError && (
-            <span className="text-[12px] text-danger">
+            <span className="text-body text-danger">
               {t("Couldn't start on port {WEB_PORT}. Another app may be using it; toggle off and on to retry.", { WEB_PORT: String(WEB_PORT) })}
             </span>
           )}

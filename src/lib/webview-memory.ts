@@ -12,18 +12,3 @@ export function pulseWebviewMemoryLow(settleMs = 1500): void {
   setWebviewMemoryLow(true);
   window.setTimeout(() => setWebviewMemoryLow(false), settleMs);
 }
-
-export function setWebviewVisible(visible: boolean): void {
-  if (!isTauri) return;
-  void invoke("harbor_set_webview_visible", { visible }).catch(() => {});
-}
-
-export function trySuspendWebview(): void {
-  if (!isTauri) return;
-  void invoke("harbor_try_suspend_webview").catch(() => {});
-}
-
-export function resumeWebview(): void {
-  if (!isTauri) return;
-  void invoke("harbor_resume_webview").catch(() => {});
-}

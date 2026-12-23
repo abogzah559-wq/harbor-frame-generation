@@ -147,7 +147,7 @@ function LetterboxdPanelInner({ meta, imdbId }: { meta: Meta; imdbId: string | n
 
   if (unavailable) {
     return (
-      <section className="flex items-center gap-2 rounded-2xl border border-edge-soft bg-elevated/30 px-5 py-4 text-[13px] text-ink-subtle">
+      <section className="flex items-center gap-2 rounded-xl border border-edge-soft bg-elevated/30 px-5 py-4 text-label text-ink-subtle">
         <Star size={14} className="text-ink-subtle" />
         {t("Letterboxd unavailable right now.")}
       </section>
@@ -206,16 +206,16 @@ function LetterboxdPanelInner({ meta, imdbId }: { meta: Meta; imdbId: string | n
   };
 
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-edge-soft bg-elevated/40 p-5">
+    <section className="flex flex-col gap-3 rounded-xl border border-edge-soft bg-elevated/40 p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Star size={16} className="text-amber-300" fill="currentColor" />
-          <h3 className="text-[15px] font-semibold tracking-tight text-ink">{t("Letterboxd")}</h3>
+          <h3 className="text-field font-semibold tracking-tight text-ink">{t("Letterboxd")}</h3>
         </div>
         {filmUrl && (
           <button
             onClick={() => openUrl(filmUrl)}
-            className="flex items-center gap-1.5 rounded-lg border border-edge-soft px-3 py-1.5 text-[12.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="flex items-center gap-1.5 rounded-lg border border-edge-soft px-3 py-1.5 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
           >
             {t("Open on Letterboxd")}
             <ExternalLink size={11} strokeWidth={2.2} />
@@ -224,7 +224,7 @@ function LetterboxdPanelInner({ meta, imdbId }: { meta: Meta; imdbId: string | n
       </div>
 
       {loading ? (
-        <div className="flex items-center gap-2 text-[13px] text-ink-subtle">
+        <div className="flex items-center gap-2 text-label text-ink-subtle">
           <Loader2 size={14} className="animate-spin" />
           {t("Loading Letterboxd…")}
         </div>
@@ -285,7 +285,7 @@ function LetterboxdPanelInner({ meta, imdbId }: { meta: Meta; imdbId: string | n
           {showRater && (
             <div className="flex flex-col gap-4 rounded-xl border border-edge-soft bg-canvas/60 p-5">
               <div className="flex items-center justify-between">
-                <span className="text-[13px] font-medium text-ink">{t("Rate this film")}</span>
+                <span className="text-label font-medium text-ink">{t("Rate this film")}</span>
                 <button
                   onClick={() => { setShowRater(false); setPendingRating(yourRating); }}
                   className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-subtle transition-colors hover:bg-canvas/40 hover:text-ink"
@@ -322,7 +322,7 @@ function LetterboxdPanelInner({ meta, imdbId }: { meta: Meta; imdbId: string | n
                         setPendingRating((prev) => (prev === next ? prev : next));
                       }}
                       className="group/star relative flex h-11 w-11 items-center justify-center rounded-xl transition-all duration-150 hover:scale-110 hover:bg-amber-400/10 active:scale-95"
-                      aria-label={`${(starIndex - 0.5).toFixed(1)} to ${starIndex}.0 stars`}
+                      aria-label={t("{from} to {to} stars", { from: (starIndex - 0.5).toFixed(1), to: starIndex })}
                     >
                       {isFull ? (
                         <Star
@@ -350,17 +350,17 @@ function LetterboxdPanelInner({ meta, imdbId }: { meta: Meta; imdbId: string | n
               {/* Live rating display */}
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-[20px] font-bold text-amber-300 tabular-nums">
+                  <span className="text-heading font-bold text-amber-300 tabular-nums">
                     {pendingRating != null ? pendingRating.toFixed(1) : yourRating != null ? yourRating.toFixed(1) : "—"}
                   </span>
-                  <span className="text-[12px] text-ink-subtle">{t("out of 5")}</span>
+                  <span className="text-body text-ink-subtle">{t("out of 5")}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   {yourRating != null && (
                     <button
                       onClick={() => performRate("remove")}
                       disabled={!!actionBusy}
-                      className="rounded-lg px-3 py-1.5 text-[12px] font-medium text-ink-subtle transition-colors hover:text-red-300 disabled:opacity-50"
+                      className="rounded-lg px-3 py-1.5 text-body font-medium text-ink-subtle transition-colors hover:text-red-300 disabled:opacity-50"
                     >
                       {t("Remove rating")}
                     </button>
@@ -368,7 +368,7 @@ function LetterboxdPanelInner({ meta, imdbId }: { meta: Meta; imdbId: string | n
                   <button
                     onClick={() => pendingRating != null && performRate(pendingRating)}
                     disabled={!!actionBusy || pendingRating == null}
-                    className="flex items-center gap-1.5 rounded-lg bg-amber-400/90 px-4 py-2 text-[12.5px] font-semibold text-canvas transition-all hover:bg-amber-400 active:scale-95 disabled:opacity-40"
+                    className="flex items-center gap-1.5 rounded-lg bg-amber-400/90 px-4 py-2 text-body font-semibold text-canvas transition-all hover:bg-amber-400 active:scale-95 disabled:opacity-40"
                   >
                     {actionBusy === "rate" ? <Loader2 size={13} className="animate-spin" /> : <Star size={13} fill="currentColor" />}
                     {t("Submit")}
@@ -401,7 +401,7 @@ function Badge({
           ? "border-amber-400/30 bg-amber-400/10 text-amber-200"
           : "border-edge-soft bg-canvas/40 text-ink-muted";
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-medium ${toneClass}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-body font-medium ${toneClass}`}>
       {icon}
       {children}
     </span>
@@ -433,7 +433,7 @@ function ActionButton({
     <button
       onClick={onClick}
       disabled={busy}
-      className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-[12.5px] font-medium transition-colors disabled:opacity-50 ${toneClass}`}
+      className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-body font-medium transition-colors disabled:opacity-50 ${toneClass}`}
     >
       {busy ? <Loader2 size={14} className="animate-spin" /> : icon}
       {label}

@@ -22,7 +22,7 @@ export function GifRecordPill({
   if (state === "idle") return null;
   return (
     <div className="pointer-events-none absolute left-1/2 top-24 z-40 -translate-x-1/2 animate-[harbor-fade-in_200ms_ease-out]">
-      <div className="pointer-events-auto flex items-center gap-2.5 rounded-full border border-white/15 bg-black/80 py-1.5 ps-3.5 pe-1.5 text-[12.5px] font-medium text-white backdrop-blur-md">
+      <div className="pointer-events-auto flex items-center gap-2.5 rounded-full border border-white/15 bg-black/80 py-1.5 ps-3.5 pe-1.5 text-body font-medium text-white">
         {state === "recording" ? (
           <>
             <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-red-500" />
@@ -32,7 +32,7 @@ export function GifRecordPill({
             <button
               type="button"
               onClick={onStop}
-              className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-white/15 px-3 text-[12px] font-semibold text-white transition-colors hover:bg-white/25"
+              className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-white/15 px-3 text-body font-semibold text-white transition-colors hover:bg-white/25"
             >
               <Square size={11} strokeWidth={2.4} fill="currentColor" />
               {t("Stop")}

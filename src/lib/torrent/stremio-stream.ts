@@ -1,4 +1,5 @@
 import { getStremioServerUrl, remoteStreamServerUrl } from "@/lib/stremio-server";
+import { t } from "@/lib/i18n";
 
 export type TorrentFile = {
   idx: number;
@@ -106,7 +107,7 @@ function fileName(f: RawFile): string {
     const parts = f.path.split(/[\\/]/);
     return parts[parts.length - 1] || f.path;
   }
-  return "Unknown file";
+  return t("Unknown file");
 }
 
 export function localTorrentAllowed(): boolean {

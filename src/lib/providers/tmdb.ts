@@ -39,10 +39,7 @@ export {
   tmdbLogo,
 } from "./tmdb/tmdb-images";
 
-export {
-  tmdbTrailerList,
-  tmdbTrailer,
-} from "./tmdb/tmdb-trailers";
+export { tmdbTrailerList } from "./tmdb/tmdb-trailers";
 
 export {
   tmdbAnimeMatch,
@@ -66,15 +63,7 @@ export {
   type TmdbDetail,
 } from "./tmdb/tmdb-details";
 
-export {
-  tmdbCollection,
-  tmdbCollectionsFeed,
-  tmdbSearchCollectionId,
-  tmdbSearchCollections,
-  collectionNameMatches,
-  type CollectionHit,
-  type TmdbCollection,
-} from "./tmdb/tmdb-collection";
+export { tmdbCollection, tmdbSearchCollectionId, tmdbSearchCollections, collectionNameMatches, type CollectionHit, type TmdbCollection } from "./tmdb/tmdb-collection";
 
 export {
   tmdbWatchProviders,

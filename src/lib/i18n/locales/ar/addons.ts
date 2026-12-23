@@ -31,9 +31,8 @@ const addons: Record<string, string> = {
   "Search addons": "ابحث عن الإضافات",
   "No addons installed yet": "لا توجد إضافات مثبّتة بعد",
   "Head to Discover. Cinemeta and OpenSubtitles cover the basics; Torrentio + a debrid key cover almost everything else.":
-    "توجّه إلى الاكتشاف. تغطّي Cinemeta وOpenSubtitles الأساسيات؛ وتغطّي Torrentio مع مفتاح debrid كل شيء آخر تقريبًا.",
+    "روح لصفحة الاكتشاف. Cinemeta وOpenSubtitles يغطون الأساسيات، وTorrentio مع مفتاح ديبريد يغطي الباقي تقريبًا.",
   "No installed addon matches that.": "لا توجد إضافة مثبّتة تطابق ذلك.",
-  "Clear the search to see all {n} installed.": "امسح البحث لرؤية كل الإضافات المثبّتة البالغ عددها {n}.",
   Reorder: "إعادة ترتيب",
   "Change the order addons are tried in": "غيّر الترتيب الذي تُجرّب به الإضافات",
   "Off · catalogs and streams hidden": "متوقّفة · الكتالوجات والبثوث مخفية",
@@ -48,7 +47,6 @@ const addons: Record<string, string> = {
   "Sign in to sync your addons across devices": "سجّل الدخول لمزامنة إضافاتك عبر الأجهزة",
   "Anything you install in Harbor pushes back to your Stremio account so it shows up on mobile too. Sign in via the avatar in the bottom-left of the sidebar.":
     "أي شيء تثبّته في Harbor يُدفع إلى حساب Stremio الخاص بك ليظهر على الجوال أيضًا. سجّل الدخول عبر الصورة الرمزية أسفل الشريط الجانبي.",
-  Starters: "البدايات",
   "Common picks for a fresh setup.": "اختيارات شائعة لإعداد جديد.",
 
   "Browse by category": "تصفّح حسب الفئة",
@@ -62,8 +60,8 @@ const addons: Record<string, string> = {
   "Captions in your language": "ترجمات بلغتك",
   "Kitsu, MAL, season-aware": "Kitsu وMAL، مدركة للمواسم",
   Torrents: "التورنت",
-  "P2P sources, debrid-ready": "مصادر P2P، جاهزة لـ debrid",
-  "Live TV": "البث التلفزيوني المباشر",
+  "P2P sources, debrid-ready": "مصادر من المشاركين، وتشتغل مع الديبريد",
+  "Live TV": "البث المباشر",
   "OTA channels + IPTV": "قنوات البث الهوائي + IPTV",
 
   Get: "احصل عليها",
@@ -73,7 +71,7 @@ const addons: Record<string, string> = {
   Official: "رسمية",
   Free: "مجانية",
   Paid: "مدفوعة",
-  "Debrid required": "تتطلب debrid",
+  "Debrid required": "تحتاج خدمة ديبريد",
   Configurable: "قابلة للتهيئة",
   Usenet: "Usenet",
 
@@ -81,20 +79,16 @@ const addons: Record<string, string> = {
   "Install addon": "تثبيت إضافة",
   "Add from URL": "إضافة من رابط",
   "Configure on the addon's setup page": "التهيئة في صفحة إعداد الإضافة",
-  "Click to open {name}'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
-    "انقر لفتح صفحة إعداد {name}. اختر خياراتك، ثم انسخ رابط التثبيت الذي تمنحك إياه والصقه أدناه لتحديث الإضافة.",
-  "Click to open {name}'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
-    "انقر لفتح صفحة إعداد {name} في متصفّح Harbor المدمج. اختر خياراتك. عند النقر على تثبيت في صفحتها، يلتقط Harbor الرابط تلقائيًا ويحدّث الإضافة.",
   "Open setup page": "فتح صفحة الإعداد",
   "Heads-up: a few addons (like AIOStatus) don't pre-fill from the URL. If the form loads blank, paste the existing manifest URL into their \"Import from URL\" field to restore your settings.":
-    "تنبيه: بعض الإضافات (مثل AIOStatus) لا تُملأ مسبقًا من الرابط. إذا حُمّل النموذج فارغًا، فالصق رابط الـ manifest الحالي في حقل \"الاستيراد من رابط\" لاستعادة إعداداتك.",
+    "تنبيه: بعض الإضافات (مثل AIOStatus) ما تنعبّى من الرابط. إذا طلع النموذج فاضي، الصق رابط إضافتك الحالي في خانة الاستيراد من رابط عشان ترجع إعداداتك.",
   "Or paste the install link manually": "أو الصق رابط التثبيت يدويًا",
   Read: "قراءة",
   Continue: "متابعة",
   Reading: "جارٍ القراءة",
   "Couldn't read that addon URL.": "تعذّرت قراءة رابط الإضافة هذا.",
-  "Reading manifest": "قراءة الـ manifest",
-  "Reading new manifest": "قراءة manifest الجديد",
+  "Reading manifest": "أقرأ بيانات الإضافة",
+  "Reading new manifest": "أقرأ بيانات الإضافة الجديدة",
   "Saving to library": "الحفظ في المكتبة",
   "Swapping configuration": "تبديل التهيئة",
   "Syncing to Stremio": "المزامنة مع Stremio",
@@ -113,39 +107,37 @@ const addons: Record<string, string> = {
     "فتح stremio-addons.net في متصفّحك لتسجيل الدخول والتقييم",
   Community: "مجتمعية",
   Addon: "إضافة",
-  "Rising · +{n} star in 24h": "صاعدة · +{n} نجمة خلال 24 ساعة",
-  "Rising · +{n} stars in 24h": "صاعدة · +{n} نجوم خلال 24 ساعة",
   Removing: "جارٍ الإزالة",
   "Configure & install": "التهيئة والتثبيت",
   "Install default": "تثبيت الافتراضي",
   Reconfigure: "إعادة التهيئة",
   "Stremio link copied": "تم نسخ رابط Stremio",
-  "Manifest URL copied": "تم نسخ رابط الـ manifest",
+  "Manifest URL copied": "نسخنا رابط الإضافة",
   "Couldn't copy. Select the URL manually.": "تعذّر النسخ. حدّد الرابط يدويًا.",
   "stremio:// link": "رابط //:stremio",
   Rate: "تقييم",
   "On Stremio-Addons": "على Stremio-Addons",
   "Worth knowing": "جدير بالمعرفة",
   "Project information": "معلومات المشروع",
-  "Pulled from manifest": "مأخوذة من الـ manifest",
+  "Pulled from manifest": "مأخوذة من بيانات الإضافة",
   Version: "الإصدار",
   Resources: "الموارد",
   Types: "الأنواع",
   "ID prefixes": "بادئات المعرّف",
-  P2P: "P2P",
+  P2P: "مشاركين (P2P)",
   Yes: "نعم",
   No: "لا",
-  "Manifest URL": "رابط الـ manifest",
+  "Manifest URL": "رابط الإضافة",
   Copy: "نسخ",
   Reveal: "إظهار",
   "Hide the full URL": "إخفاء الرابط الكامل",
   "URLs can carry debrid keys or tokens; reveal when you need to copy":
-    "قد تحمل الروابط مفاتيح debrid أو رموزًا؛ أظهرها عندما تحتاج إلى النسخ",
+    "الروابط ممكن يكون فيها مفاتيحك، فأظهرها وقت النسخ بس",
   "Hidden by default. Manifest paths often carry API keys (debrid tokens, OMDB keys, etc.) you don't want over a shoulder.":
-    "مخفي افتراضيًا. غالبًا ما تحمل مسارات الـ manifest مفاتيح API (رموز debrid، مفاتيح OMDB، إلخ) لا تريد أن تُرى من فوق كتفك.",
+    "مخفي من البداية. روابط الإضافات كثير يكون فيها مفاتيحك (الديبريد وOMDb وغيرها)، وما تبي أحد يشوفها.",
   "Stremio addon, packaged into Harbor's catalog.": "إضافة Stremio، مُدمجة في كتالوج Harbor.",
   "Version and capabilities come straight from the addon's manifest. Ratings and categories come from the":
-    "يأتي الإصدار والإمكانات مباشرة من manifest الإضافة. وتأتي التقييمات والفئات من",
+    "الإصدار والإمكانيات من الإضافة نفسها. والتقييمات والتصنيفات من",
   "community API. Star, browse, and contribute on their site.":
     "واجهة برمجة المجتمع. قيّم وتصفّح وساهم على موقعهم.",
   "More like this": "أعمال مشابهة",
@@ -161,7 +153,6 @@ const addons: Record<string, string> = {
   "Show full documentation": "عرض الوثائق كاملة",
   "View more": "عرض المزيد",
 
-  "You've reached the end · {n} addons": "لقد وصلت إلى النهاية · {n} إضافة",
   "No velocity data yet": "لا توجد بيانات سرعة بعد",
   "Trending tracks star growth across your Harbor visits. Open the addons page again tomorrow and the top risers will appear here.":
     "يتتبّع الرائج نمو النجوم عبر زياراتك لـ Harbor. افتح صفحة الإضافات مرة أخرى غدًا وستظهر هنا أكثر الإضافات صعودًا.",
@@ -206,7 +197,6 @@ const addons: Record<string, string> = {
     "يتحقّق Harbor مرتين مع Stremio بعد الحفظ، حتى لا يتسلّل ترتيب مكتوب جزئيًا.",
 
   "{n} addon": "إضافة واحدة",
-  "{n} addons": "{n} إضافة",
   "Drag to reorder": "اسحب لإعادة الترتيب",
   "Move to top": "نقل إلى الأعلى",
 
@@ -250,9 +240,9 @@ const addons: Record<string, string> = {
   Anime: "أنمي",
   "Loading…": "جارٍ التحميل…",
   "Untitled addon": "إضافة بلا عنوان",
-  "Paste manifest URL or stremio:// link": "الصق رابط الـ manifest أو رابط //:stremio",
+  "Paste manifest URL or stremio:// link": "الصق رابط الإضافة أو رابط stremio://",
   "Install from URL: paste any manifest or stremio:// link":
-    "التثبيت من رابط: الصق أي manifest أو رابط //:stremio",
+    "ركّب من رابط: الصق رابط أي إضافة أو رابط stremio://",
   "Click below to open {name}'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
     "انقر أدناه لفتح صفحة إعداد {name}. اختر خياراتك، ثم انسخ رابط التثبيت الذي تمنحك إياه والصقه أدناه لتحديث الإضافة.",
   "Click below to open {name}'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
@@ -260,17 +250,17 @@ const addons: Record<string, string> = {
 
   "Essential addons": "إضافات أساسية",
   "Start here. The ones almost everyone has.": "ابدأ من هنا. الإضافات التي لدى الجميع تقريبًا.",
-  "Best for debrid": "الأفضل مع debrid",
+  "Best for debrid": "الأفضل مع الديبريد",
   "Cached on Real-Debrid, TorBox, AllDebrid. Instant play.":
-    "مخزّنة مؤقتًا على Real-Debrid وTorBox وAllDebrid. تشغيل فوري.",
+    "جاهزة على Real-Debrid وTorBox وAllDebrid. تشتغل فورًا.",
   "Free torrent + usenet": "تورنت + Usenet مجاني",
   "No subscription needed. Quality varies.": "لا يتطلب اشتراكًا. تتفاوت الجودة.",
-  "Anime done right": "أنمي بشكل صحيح",
+  "Anime done right": "أفضل إضافات الأنمي",
   "Kitsu IDs, fansub-friendly, season-aware.": "معرّفات Kitsu، متوافقة مع ترجمات المعجبين، مدركة للمواسم.",
   "Proper search across providers, foreign-language coverage.":
     "بحث دقيق عبر المزوّدين، وتغطية للّغات الأجنبية.",
   "Better posters, ratings, episode info.": "ملصقات وتقييمات ومعلومات حلقات أفضل.",
-  "Sports & live TV": "الرياضة والبث التلفزيوني المباشر",
+  "Sports & live TV": "الرياضة والبث المباشر",
   "Live streams that actually work.": "بثوث مباشرة تعمل فعلًا.",
   "Power tools": "أدوات احترافية",
   "Quality-of-life upgrades. Sync, ratings, trailers.": "تحسينات لجودة الاستخدام. مزامنة وتقييمات ومقاطع دعائية.",

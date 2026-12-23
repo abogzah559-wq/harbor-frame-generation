@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { isRtl, scrolled, scrollRoom, setScrolled } from "@/lib/scroll-dir";
 
 export function useDragScroll<T extends HTMLElement>(opts: { stride?: number } = {}) {
   const ref = useRef<T | null>(null);
@@ -82,21 +83,21 @@ export function useDragScroll<T extends HTMLElement>(opts: { stride?: number } =
     }
     const friction = 0.004;
     const v = d.vel;
-    const projection = -((v * Math.abs(v)) / (2 * friction));
-    const max = el.scrollWidth - el.clientWidth;
-    const projected = el.scrollLeft + projection;
+    const projection = -((v * Math.abs(v)) / (2 * friction)) * (isRtl(el) ? -1 : 1);
+    const max = scrollRoom(el);
+    const projected = scrolled(el) + projection;
     const target =
       opts.stride && opts.stride > 0
         ? Math.max(0, Math.min(Math.round(projected / opts.stride) * opts.stride, max))
         : Math.max(0, Math.min(projected, max));
-    const start = el.scrollLeft;
+    const start = scrolled(el);
     const distance = target - start;
     const startTime = performance.now();
     const duration = Math.max(280, Math.min(620, 260 + Math.abs(distance) * 0.45));
     const tick = (now: number) => {
       const t = Math.min(1, (now - startTime) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
-      el.scrollLeft = start + distance * eased;
+      setScrolled(el, start + distance * eased);
       if (t < 1) {
         rafId.current = requestAnimationFrame(tick);
       } else {

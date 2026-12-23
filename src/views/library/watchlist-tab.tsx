@@ -7,7 +7,8 @@ import { fetchWatchlist } from "@/lib/trakt/watchlist";
 import { useTrakt } from "@/lib/trakt/provider";
 import { traktItemToMeta } from "@/lib/trakt/to-meta";
 import type { TraktItem } from "@/lib/trakt/types";
-import { readLocalEntries, removeFromWatchlist, setWatchlistAggregate, subscribeWatchlist, type LocalEntry } from "@/lib/watchlist";
+import { readLocalEntries, removeFromWatchlist, subscribeWatchlist, type LocalEntry } from "@/lib/watchlist";
+import { titleKey } from "@/lib/title-key";
 import { useT } from "@/lib/i18n";
 import {
   applyFilter,
@@ -62,12 +63,11 @@ export function WatchlistTab() {
   const handleRemove = useCallback(
     async (stremioId: string) => {
       if (!authKey) return;
-      const wasLocal = readLocalEntries().some((e) => e.id === stremioId);
       setStremio((prev) => prev.filter((i) => i._id !== stremioId));
       setRawCount((c) => Math.max(0, c - 1));
       try {
         await removeStremioLibraryItem(authKey, stremioId);
-        if (wasLocal) removeFromWatchlist(stremioId);
+        removeFromWatchlist(stremioId);
       } catch {
         library(authKey)
           .then((items) => {
@@ -107,19 +107,6 @@ export function WatchlistTab() {
     () => mergeWatchlist(localEntries, stremio, trakt),
     [localEntries, stremio, trakt],
   );
-
-  useEffect(() => {
-    const ids = new Set<string>();
-    for (const it of stremio) ids.add(it._id);
-    for (const t of trakt) {
-      if (t.ids.imdb) ids.add(t.ids.imdb);
-      if (t.ids.tmdb) {
-        ids.add(t.type === "movie" ? `tmdb:movie:${t.ids.tmdb}` : `tmdb:tv:${t.ids.tmdb}`);
-      }
-    }
-    for (const e of localEntries) ids.add(e.id);
-    setWatchlistAggregate(ids);
-  }, [stremio, trakt, localEntries]);
 
   const [type, setType] = useState<TypeKey>("all");
   const [query, setQuery] = useState("");
@@ -168,12 +155,12 @@ export function WatchlistTab() {
         />
       )}
       <div className="flex items-center justify-between">
-        <span className="text-[12px] text-ink-muted">{subtitle}</span>
+        <span className="text-body text-ink-muted">{subtitle}</span>
       </div>
       {merged.length === 0 ? (
         <EmptyWatchlist connected={traktConnected} />
       ) : visible.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-edge-soft bg-canvas/30 px-6 py-10 text-center text-[13px] text-ink-muted">
+        <p className="empty-note">
           {tr("No matches for these filters.")}
         </p>
       ) : settings.librarySort !== "recent" ? (
@@ -196,17 +183,13 @@ function ViewModeToggle({ flat, onToggle }: { flat: boolean; onToggle: () => voi
     <div className="flex items-center gap-1 rounded-full bg-elevated/40 p-0.5 ring-1 ring-edge-soft/60">
       <button
         onClick={() => flat && onToggle()}
-        className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
-          !flat ? "bg-ink text-canvas" : "text-ink-muted hover:bg-raised hover:text-ink"
-        }`}
+        className={`chip chip-quiet ${!flat ? "chip-on" : ""}`}
       >
         {t("Grouped")}
       </button>
       <button
         onClick={() => !flat && onToggle()}
-        className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
-          flat ? "bg-ink text-canvas" : "text-ink-muted hover:bg-raised hover:text-ink"
-        }`}
+        className={`chip chip-quiet ${flat ? "chip-on" : ""}`}
       >
         {t("One list")}
       </button>
@@ -229,7 +212,6 @@ function mergeWatchlist(
   stremio: LibraryItem[],
   trakt: TraktItem[],
 ): WatchlistMerged[] {
-  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "").trim();
   const byKey = new Map<string, WatchlistMerged>();
   const setOrUpgrade = (key: string, entry: WatchlistMerged) => {
     const existing = byKey.get(key);
@@ -251,13 +233,13 @@ function mergeWatchlist(
       poster: item.poster,
       background: item.background,
     };
-    const dedupKey = `${item.type}:${norm(item.name ?? "")}`;
+    const dedupKey = `${item.type}:${titleKey(item.name ?? "")}`;
     setOrUpgrade(dedupKey, { key: item._id, meta, date: parseTs(item._mtime), stremioId: item._id });
   }
   for (const t of trakt) {
     const m = traktItemToMeta(t);
     if (!m) continue;
-    const dedupKey = `${m.type}:${norm(m.name ?? "")}`;
+    const dedupKey = `${m.type}:${titleKey(m.name ?? "")}`;
     if (byKey.has(dedupKey)) continue;
     byKey.set(dedupKey, { key: m.id, meta: m, date: parseTs(t.contextDate) });
   }
@@ -267,7 +249,7 @@ function mergeWatchlist(
       if (v.meta.id === e.id) { dupById = true; break; }
     }
     if (dupById) continue;
-    const nameKey = e.name ? `${e.type}:${norm(e.name)}` : null;
+    const nameKey = e.name ? `${e.type}:${titleKey(e.name)}` : null;
     if (nameKey && byKey.has(nameKey)) continue;
     byKey.set(nameKey ?? `local:${e.id}`, {
       key: e.id,

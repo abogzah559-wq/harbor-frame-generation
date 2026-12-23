@@ -38,8 +38,9 @@ export function isExternalPlaylistId(id: string): boolean {
   return id.startsWith("iptv:") || id.startsWith("vod:");
 }
 
+/** Part of the id of a series: letters without capitals (Arabic, Chinese…) stay in it. */
 function norm(s: string): string {
-  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return s.toLowerCase().replace(/[^a-z0-9\p{Lo}]+/gu, "-").replace(/^-|-$/g, "");
 }
 
 function numberFallbackEpisodes(episodes: VodEpisode[]): void {

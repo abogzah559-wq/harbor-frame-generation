@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { PickCard } from "@/components/pick-card";
 import { Row } from "@/components/row";
 import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
-import { useT } from "@/lib/i18n";
+import { useT, runtimeText } from "@/lib/i18n";
 import { tmdbDetails, type TmdbDetail } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
@@ -70,9 +70,9 @@ export function KidsDetailView({
           />
         )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-canvas via-canvas/35 to-transparent" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/30 via-transparent to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-black/30 via-transparent to-transparent" />
 
-        <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-5 px-12 pb-9">
+        <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-5 px-gutter pb-9">
           {logo ? (
             <img
               src={logo}
@@ -81,13 +81,13 @@ export function KidsDetailView({
               className="max-h-32 w-auto max-w-[60%] object-contain drop-shadow-[0_4px_14px_rgba(0,0,0,0.5)]"
             />
           ) : (
-            <h1 className="font-display text-[clamp(34px,5vw,60px)] font-semibold leading-none tracking-tight text-white drop-shadow-[0_3px_12px_rgba(0,0,0,0.55)]">
+            <h1 data-no-translate className="font-display text-[clamp(34px,5vw,60px)] font-semibold leading-[1.2] tracking-tight text-white drop-shadow-[0_3px_12px_rgba(0,0,0,0.55)]">
               {meta.name}
             </h1>
           )}
           <div className="flex flex-wrap items-center gap-2">
             {year && <Chip>{year}</Chip>}
-            {runtime && <Chip>{runtime}</Chip>}
+            {runtime && <Chip>{runtimeText(runtime)}</Chip>}
             {genres.slice(0, 2).map((g) => (
               <Chip key={g}>{t(g)}</Chip>
             ))}
@@ -100,14 +100,14 @@ export function KidsDetailView({
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/25 transition-transform duration-200 group-hover:rotate-6">
               <Play size={26} strokeWidth={0} fill="currentColor" className="ms-0.5" />
             </span>
-            <span className="font-display text-[22px] font-extrabold tracking-tight">{t("Play")}</span>
+            <span className="font-display text-title font-extrabold tracking-tight">{t("Play")}</span>
           </button>
         </div>
       </section>
 
-      <div className="flex flex-col gap-10 px-12 pb-32 pt-3">
+      <div className="flex flex-col gap-10 px-gutter pb-32 pt-3">
         {overview && (
-          <p className="max-w-3xl text-[17px] font-medium leading-relaxed text-ink">{overview}</p>
+          <p className="max-w-3xl text-subtitle font-medium leading-relaxed text-ink">{overview}</p>
         )}
         {meta.type === "series" && detail && detail.seasons.length > 0 && (
           <KidsEpisodes meta={meta} tvId={detail.id} seasons={detail.seasons} />
@@ -138,7 +138,7 @@ export function KidsDetailView({
 
 function Chip({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded-full bg-white/75 px-3.5 py-1.5 text-[13.5px] font-bold text-[#0e3a43] ring-1 ring-white/60 backdrop-blur-sm">
+    <span className="rounded-full bg-white/75 px-3.5 py-1.5 text-label font-bold text-[#0e3a43] ring-1 ring-white/60">
       {children}
     </span>
   );

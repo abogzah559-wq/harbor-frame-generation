@@ -4,16 +4,6 @@ import type { LetterboxdListRef, LetterboxdSession } from "./types";
 import type { Meta } from "@/lib/cinemeta";
 import type { HomeRow } from "@/views/home/home-types";
 
-export const LETTERBOXD_CATALOG_IDS = [
-  "letterboxd-watchlist",
-  "letterboxd-diary",
-  "letterboxd-liked",
-  "letterboxd-friends",
-  "letterboxd-recommended",
-  "letterboxd-popular",
-  "letterboxd-top250",
-] as const;
-
 export const FULL_MODE_CATALOG_IDS = new Set<string>([
   "letterboxd-diary",
   "letterboxd-friends",
@@ -88,14 +78,12 @@ export type BuildLetterboxdRowsArgs = {
   listRefs?: LetterboxdListRef[];
 };
 
-export async function buildLetterboxdHomeRows({
-  configSegment,
-  selectedCatalogs,
-  hiddenCatalogs = [],
-  catalogOrder = [],
-  session,
-  listRefs,
-}: BuildLetterboxdRowsArgs): Promise<HomeRow[]> {
+/** `onLost`: the key of a row that is missing because its list could not be had,
+ *  and not because there is too little on it. */
+export async function buildLetterboxdHomeRows(
+  { configSegment, selectedCatalogs, hiddenCatalogs = [], catalogOrder = [], session, listRefs }: BuildLetterboxdRowsArgs,
+  onLost?: (key: string) => void,
+): Promise<HomeRow[]> {
   if (selectedCatalogs.length === 0) return [];
 
   // Filter out hidden catalogs
@@ -160,6 +148,7 @@ export async function buildLetterboxdHomeRows({
         ? await fetchFullModeCatalog(session!.userId, realCatalogId, 0)
         : await fetchStremboxdCatalog(configSegment, realCatalogId, 0);
     } catch {
+      onLost?.(`letterboxd-${catalogId}`);
       continue;
     }
     if (firstPage.metas.length < MIN_ROW_METAS) continue;

@@ -1,7 +1,7 @@
 import type { Meta } from "@/lib/cinemeta";
 import type { FeedItem } from "@/lib/feed";
 import { getStore } from "@/lib/discover/store";
-import { loadStoredSettings } from "@/lib/settings/load";
+import { storedSettings } from "@/lib/settings/load";
 import { localeWeights } from "./locale";
 
 type Affinity = ReturnType<typeof getStore>["affinity"];
@@ -51,7 +51,7 @@ function scoreItem(item: FeedItem, affinity: Affinity, locale: Locale): number {
 
 export function rankByAffinity(items: FeedItem[]): FeedItem[] {
   const { affinity } = getStore();
-  const locale = localeWeights(loadStoredSettings());
+  const locale = localeWeights(storedSettings());
   if (affinity.totalEvents < 1 && locale.penalty === 0) return items;
   const scored = items.map((item, idx) => ({
     item,

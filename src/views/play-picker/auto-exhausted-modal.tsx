@@ -1,6 +1,8 @@
 import type { Meta } from "@/lib/cinemeta";
 import { useView, type PlayEpisode } from "@/lib/view";
 import { openUrl } from "@/lib/window";
+import { t } from "@/lib/i18n";
+import { episodeLabel } from "@/lib/i18n/format";
 
 export function AutoExhaustedModal({
   meta,
@@ -16,7 +18,7 @@ export function AutoExhaustedModal({
   const { goBack } = useView();
   const title = meta.name ?? "this title";
   const epSuffix = episode
-    ? ` S${episode.imdbSeason ?? episode.season}E${String(episode.imdbEpisode ?? episode.episode).padStart(2, "0")}`
+    ? ` ${episodeLabel(episode.imdbSeason ?? episode.season, episode.imdbEpisode ?? episode.episode)}`
     : "";
   const subject = `Harbor: no working stream for ${title}${epSuffix}`;
   const body =
@@ -28,40 +30,39 @@ export function AutoExhaustedModal({
   const mailto = `mailto:bugs@harbor.site?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   return (
     <main className="fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-black px-6">
-      <div className="w-full max-w-md rounded-2xl bg-elevated p-8 ring-1 ring-edge-soft">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-ink-subtle">
-          Harbor
+      <div className="w-full max-w-md rounded-xl bg-elevated p-8 ring-1 ring-edge-soft">
+        <p className="text-caption font-semibold text-ink-subtle">
+          {t("Harbor")}
         </p>
-        <h2 className="mt-3 text-start text-[24px] font-semibold leading-tight text-ink" dir="auto">
-          We could not find a working stream
+        <h2 className="mt-3 text-start text-title font-semibold leading-tight text-ink" dir="auto">
+          {t("We could not find a working stream")}
         </h2>
-        <p className="mt-3 text-start text-[14px] leading-relaxed text-ink-muted" dir="auto">
-          Harbor checked every available source for {title}{epSuffix} and none of them played.
-          The most common reasons:
+        <p className="mt-3 text-start text-label leading-relaxed text-ink-muted" dir="auto">
+          {t("Harbor checked every available source for {name} and none of them played. The most common reasons:", { name: `${title}${epSuffix}` })}
         </p>
-        <ul className="mt-3 space-y-1.5 text-start text-[13.5px] leading-relaxed text-ink-muted" dir="auto">
-          <li dir="auto">· A debrid key (TorBox, Real-Debrid, etc.) is missing or expired.</li>
-          <li dir="auto">· No stream addon is installed yet (Torrentio, MediaFusion, Comet).</li>
-          <li dir="auto">· This title is too new and no source has it cached yet.</li>
+        <ul className="mt-3 space-y-1.5 text-start text-label leading-relaxed text-ink-muted" dir="auto">
+          <li dir="auto">· {t("A debrid key (TorBox, Real-Debrid, etc.) is missing or expired.")}</li>
+          <li dir="auto">· {t("No stream addon is installed yet (Torrentio, MediaFusion, Comet).")}</li>
+          <li dir="auto">· {t("This title is too new and no source has it cached yet.")}</li>
         </ul>
         <div className="mt-7 flex flex-col gap-2.5">
           <button
             onClick={onBrowseManually}
-            className="flex h-11 items-center justify-center rounded-full bg-ink text-[14px] font-semibold text-canvas transition-opacity hover:opacity-90"
+            className="btn btn-primary"
           >
-            Browse streams manually
+            {t("Browse streams manually")}
           </button>
           <button
             onClick={() => openUrl(mailto)}
-            className="flex h-11 items-center justify-center rounded-full bg-elevated text-[13.5px] font-medium text-ink ring-1 ring-edge-soft transition-colors hover:bg-raised"
+            className="btn"
           >
-            Send a bug report
+            {t("Send a bug report")}
           </button>
           <button
             onClick={goBack}
-            className="mt-1 text-[12.5px] text-ink-subtle transition-colors hover:text-ink-muted"
+            className="mt-1 text-body text-ink-subtle transition-colors hover:text-ink-muted"
           >
-            Back
+            {t("Back")}
           </button>
         </div>
       </div>

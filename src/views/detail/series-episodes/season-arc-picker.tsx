@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
 import { NewBadge } from "../badges";
+import { useEscape } from "@/lib/use-escape";
+import { menuRight } from "@/lib/menu-right";
 
 export type PickerItem = {
   key: string;
@@ -36,27 +38,24 @@ export function SeasonArcPicker({
   const menuRef = useRef<HTMLDivElement>(null);
   const current = items.find((i) => i.key === activeKey) ?? items[0];
   const open = menu != null;
-  const hasUnseenNew = !open && items.some((i) => i.isNew && i.key !== activeKey);
+  // The badge of the season on show already says it.
+  const hasUnseenNew = !open && !current?.isNew && items.some((i) => i.isNew && i.key !== activeKey);
   const mainItems = items.filter((i) => !i.extra);
   const extraItems = items.filter((i) => i.extra);
 
+  useEscape(!!menu, () => setMenu(null));
   useEffect(() => {
     if (!menu) return;
     const close = () => setMenu(null);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
     const onScroll = (e: Event) => {
       if (menuRef.current?.contains(e.target as Node)) return;
       close();
     };
     window.addEventListener("mousedown", close);
-    window.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", close);
     return () => {
       window.removeEventListener("mousedown", close);
-      window.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", close);
     };
@@ -70,7 +69,7 @@ export function SeasonArcPicker({
     const above = r.top - margin;
     const up = below < 240 && above > below;
     const maxH = Math.min(0.6 * window.innerHeight, up ? above : below);
-    const right = Math.max(margin, window.innerWidth - r.right);
+    const right = menuRight(r, 288, margin);
     setMenu(
       up
         ? { right, bottom: window.innerHeight - r.top + 8, maxH }
@@ -92,15 +91,15 @@ export function SeasonArcPicker({
         }`}
       >
         <div className="flex min-w-0 flex-col">
-          <span className="flex items-center gap-2 text-[13.5px] font-medium">
+          <span className="flex items-center gap-2 text-label font-medium">
             <span className="truncate">{item.name}</span>
             {item.isNew && <NewBadge />}
           </span>
-          <span className="text-[11.5px] text-ink-subtle">
+          <span className="text-caption text-ink-subtle">
             {item.count === 1
               ? t("{n} episode", { n: item.count })
               : t("{n} episodes", { n: item.count })}
-            {item.year && ` · ${item.year}`}
+            {item.year &&` · ${item.year}`}
           </span>
         </div>
       </button>
@@ -113,7 +112,7 @@ export function SeasonArcPicker({
         ref={btnRef}
         onMouseDown={(e) => e.stopPropagation()}
         onClick={() => (menu ? setMenu(null) : openMenu())}
-        className="relative flex h-10 items-center gap-2 rounded-full border border-edge-soft bg-canvas/90 ps-4 pe-3 text-[13.5px] font-medium text-ink transition-colors hover:bg-canvas/100"
+        className="relative flex h-10 items-center gap-2 rounded-full border border-edge-soft bg-canvas/90 ps-4 pe-3 text-label font-medium text-ink transition-colors hover:bg-canvas/100"
       >
         <span className="max-w-[220px] truncate">{current?.name ?? t("Seasons")}</span>
         {current?.isNew && <NewBadge />}
@@ -134,7 +133,7 @@ export function SeasonArcPicker({
             ref={menuRef}
             onMouseDown={(e) => e.stopPropagation()}
             style={{ right: menu.right, top: menu.top, bottom: menu.bottom }}
-            className="animate-fade-in fixed z-[200] w-72 overflow-hidden rounded-2xl border border-edge-soft bg-canvas py-1.5 shadow-2xl"
+            className="animate-fade-in fixed z-[200] w-72 overflow-hidden rounded-xl border border-edge-soft bg-canvas py-1.5 shadow-2xl"
           >
             {mode && onModeChange && (
               <div className="flex items-center gap-1 border-b border-edge-soft/60 px-2 pb-2 pt-1">
@@ -142,7 +141,7 @@ export function SeasonArcPicker({
                   <button
                     key={m}
                     onClick={() => onModeChange(m)}
-                    className={`h-8 flex-1 rounded-full px-3 text-[13px] font-medium transition-colors ${
+                    className={`h-8 flex-1 rounded-full px-3 text-label font-medium transition-colors ${
                       mode === m ? "bg-ink text-canvas" : "text-ink-muted hover:text-ink"
                     }`}
                   >
@@ -154,7 +153,7 @@ export function SeasonArcPicker({
             <div className="overflow-y-auto" style={{ maxHeight: menu.maxH }}>
               {mainItems.map(renderRow)}
               {extraItems.length > 0 && (
-                <div className="mt-1 border-t border-edge-soft/60 px-4 pb-1.5 pt-2.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+                <div className="mt-1 border-t border-edge-soft/60 px-4 pb-1.5 pt-2.5 text-caption font-semibold text-ink-subtle">
                   {t("Movies & Specials")}
                 </div>
               )}

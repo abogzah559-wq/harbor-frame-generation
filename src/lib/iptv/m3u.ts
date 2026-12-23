@@ -1,4 +1,5 @@
 import type { IptvChannel } from "./types";
+import { t } from "@/lib/i18n";
 
 const EXTINF = "#EXTINF:";
 const EXTGRP = "#EXTGRP:";
@@ -44,7 +45,7 @@ export function parseM3u(text: string, baseId: string): IptvChannel[] {
       };
     }
     if (pipe >= 0) capturePipeOpts(line.slice(pipe + 1), pending.attrs);
-    const displayName = pending.attrs["tvg-name"] || pending.title || `Channel ${autoIndex}`;
+    const displayName = pending.attrs["tvg-name"] || pending.title || t("Channel {n}", { n: autoIndex });
     if (isDecorativeRow(displayName)) {
       pending = null;
       continue;
@@ -190,22 +191,6 @@ function captureKodiProp(rest: string, attrs: Record<string, string>): void {
   if (!val) return;
   if (key === "inputstream.adaptive.license_type") attrs["kodiprop-license-type"] = val;
   else if (key === "inputstream.adaptive.license_key") attrs["kodiprop-license-key"] = val;
-}
-
-export function groupChannels(channels: IptvChannel[]): Map<string, IptvChannel[]> {
-  const map = new Map<string, IptvChannel[]>();
-  for (const ch of channels) {
-    const key = ch.group || "Uncategorized";
-    const arr = map.get(key);
-    if (arr) arr.push(ch);
-    else map.set(key, [ch]);
-  }
-  return map;
-}
-
-export function deriveEpgFromGetPhp(playlistUrl: string): string | null {
-  const urls = deriveEpgUrls(playlistUrl);
-  return urls[0] ?? null;
 }
 
 export function deriveEpgUrls(playlistUrl: string): string[] {

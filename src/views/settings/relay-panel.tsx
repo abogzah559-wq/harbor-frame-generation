@@ -1,13 +1,14 @@
 import { BookOpen, Check, Copy, Download, Loader2, Power, Radio, ShieldCheck, Wifi, X } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import cloudflareLogo from "@/assets/cloudflare.webp";
-import pubRelaySvg from "@/assets/pubrelay.svg";
+import pubRelayPicture from "@/assets/pubrelay.webp";
 import { deleteRelay } from "@/lib/together/cf-deploy";
 import { HARBOR_PUBLIC_RELAY, isPublicRelay } from "@/lib/together/relay-version";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { downloadText } from "@/lib/download-text";
 import { useRelayHealth } from "./relay-panel/use-relay-health";
+import { errorText } from "@/lib/i18n/errors";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -98,8 +99,8 @@ export function TogetherRelayPanel({
           <div className="flex items-center gap-3 rounded-xl border border-edge bg-canvas/60 p-4">
             {isPubRelay ? (
               <img
-                src={pubRelaySvg}
-                alt="Harbor public relay"
+                src={pubRelayPicture}
+                alt={t("Harbor public relay")}
                 className="h-14 w-14 shrink-0 object-contain"
                 draggable={false}
               />
@@ -117,44 +118,44 @@ export function TogetherRelayPanel({
               </span>
             )}
             <div className="flex min-w-0 flex-1 flex-col">
-              <span className="text-[11px] uppercase tracking-wider text-ink-subtle">
+              <span className="text-label text-ink-muted">
                 {isManaged ? t("Your relay is live") : t("Connected to relay")}
               </span>
-              <span className="truncate font-mono text-[13px] text-ink">{settings.togetherRelayUrl}</span>
+              <span dir="ltr" className="break-all text-end font-mono text-body text-ink">{settings.togetherRelayUrl}</span>
             </div>
             <button
               onClick={copy}
-              className="flex h-10 items-center gap-1.5 rounded-lg border border-edge px-3 text-[13px] text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+              className="btn btn-sm"
             >
               {copied ? <Check size={14} strokeWidth={2.2} /> : <Copy size={14} strokeWidth={1.8} />}
               {copied ? t("Copied") : t("Copy")}
             </button>
           </div>
 
-          <div className="flex flex-col gap-1 rounded-xl border border-edge-soft bg-canvas/40 p-1">
+          <div className="flex flex-col gap-1 rounded-xl bg-surface p-1">
             <div className="flex items-center justify-between gap-3 rounded-lg px-3 py-2.5">
               <div className="flex flex-col">
-                <span className="text-[13px] font-medium text-ink">{t("Watch Together")}</span>
-                <span className="text-[11.5px] text-ink-subtle">
+                <span className="text-label font-medium text-ink">{t("Watch Together")}</span>
+                <span className="text-body text-ink-muted">
                   {t("Synchronizes playback state between participants in the same room.")}
                 </span>
               </div>
-              <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[10.5px] font-medium uppercase tracking-wider text-accent">
+              <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-caption font-medium text-accent">
                 {t("Active")}
               </span>
             </div>
             <div className="h-px bg-edge-soft/60" />
             <div className="flex items-center justify-between gap-3 rounded-lg px-3 py-2.5">
               <div className="flex min-w-0 flex-col">
-                <span className="text-[13px] font-medium text-ink">{t("Test connection")}</span>
-                <span className="text-[11.5px] text-ink-subtle">
+                <span className="text-label font-medium text-ink">{t("Test connection")}</span>
+                <span className="text-body text-ink-muted">
                   {t("Pings your Worker at /health to confirm it's reachable from this device.")}
                 </span>
               </div>
               <button
                 onClick={runTest}
                 disabled={testing}
-                className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-edge px-3 text-[12.5px] text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:opacity-60"
+                className="btn btn-sm shrink-0"
               >
                 {testing ? <Loader2 size={13} strokeWidth={1.9} className="animate-spin" /> : <Wifi size={13} strokeWidth={1.9} />}
                 {testing ? t("Testing…") : t("Run test")}
@@ -173,12 +174,12 @@ export function TogetherRelayPanel({
                       <ShieldCheck size={13} strokeWidth={2} />
                     </span>
                     <div className="flex min-w-0 flex-col">
-                      <span className="text-[13px] font-medium text-ink">
+                      <span className="text-label font-medium text-ink">
                         {passive.needsUpdate
                           ? t("Relay version {version}. Update available.", { version: passive.version ?? t("unknown") })
                           : t("Relay is current (v{version}).", { version: passive.version ?? "" })}
                       </span>
-                      <span className="text-[11.5px] text-ink-subtle">
+                      <span className="text-body text-ink-muted">
                         {passive.needsUpdate
                           ? isPubRelay
                             ? t("Harbor's public relay updates automatically; nothing to do.")
@@ -190,7 +191,7 @@ export function TogetherRelayPanel({
                   {passive.needsUpdate && !isPubRelay && (
                     <button
                       onClick={() => (isManaged ? setShowDeploy(true) : setShowDocs(true))}
-                      className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-edge px-3 text-[12.5px] text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+                      className="btn btn-sm shrink-0"
                     >
                       {isManaged ? <Power size={13} strokeWidth={2} /> : <BookOpen size={13} strokeWidth={1.9} />}
                       {isManaged ? t("Redeploy") : t("Redeploy instructions")}
@@ -204,14 +205,14 @@ export function TogetherRelayPanel({
                 <div className="h-px bg-edge-soft/60" />
                 <div className="flex items-center justify-between gap-3 rounded-lg px-3 py-2.5">
                   <div className="flex min-w-0 flex-col">
-                    <span className="text-[13px] font-medium text-ink">{t("Backup credentials")}</span>
-                    <span className="text-[11.5px] text-ink-subtle">
+                    <span className="text-label font-medium text-ink">{t("Backup credentials")}</span>
+                    <span className="text-body text-ink-muted">
                       {t("Cloudflare shows API tokens only once. Save a copy now or you'll lose the ability to stop or redeploy this relay from Harbor.")}
                     </span>
                   </div>
                   <button
                     onClick={exportBackup}
-                    className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-edge px-3 text-[12.5px] text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+                    className="btn btn-sm shrink-0"
                   >
                     <Download size={13} strokeWidth={1.9} />
                     {t("Export")}
@@ -238,16 +239,16 @@ export function TogetherRelayPanel({
                   {testResult.ok ? <Check size={12} strokeWidth={2.4} /> : <X size={12} strokeWidth={2.4} />}
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className={`text-[12.5px] font-medium ${testResult.ok ? "text-ink" : "text-danger"}`}>
+                  <span className={`text-label font-medium ${testResult.ok ? "text-ink" : "text-danger"}`}>
                     {testResult.ok ? t("Relay verified end-to-end") : t("Relay test failed")}
                   </span>
-                  <span className="text-[11.5px] text-ink-subtle">{testResult.message}</span>
+                  <span className="text-body text-ink-muted">{errorText(testResult.message)}</span>
                 </div>
               </div>
               {testResult.needsUpdate && !isPubRelay && (
                 <button
                   onClick={() => (isManaged ? setShowDeploy(true) : setShowDocs(true))}
-                  className="ms-7 flex h-8 w-fit items-center gap-1.5 rounded-lg bg-ink px-3 text-[11.5px] font-medium text-canvas transition-transform hover:scale-[1.02]"
+                  className="btn btn-primary ms-7"
                 >
                   <Power size={12} strokeWidth={2} />
                   {isManaged ? t("Redeploy relay") : t("Redeploy instructions")}
@@ -261,14 +262,14 @@ export function TogetherRelayPanel({
               <button
                 onClick={stop}
                 disabled={stopping}
-                className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-danger/40 text-[13px] text-danger transition-colors hover:bg-danger/10 disabled:opacity-50 disabled:hover:bg-transparent"
+                className="btn flex-1 text-danger hover:bg-danger/10"
               >
                 {stopping ? <Loader2 size={14} strokeWidth={1.9} className="animate-spin" /> : <Power size={14} strokeWidth={1.9} />}
                 {stopping ? t("Stopping…") : t("Stop relay")}
               </button>
               <button
                 onClick={() => update({ togetherRelayUrl: "" })}
-                className="h-11 rounded-xl border border-edge px-4 text-[13px] text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+                className="btn"
               >
                 {t("Forget URL")}
               </button>
@@ -277,13 +278,13 @@ export function TogetherRelayPanel({
             <div className="flex items-center gap-2">
               <button
                 onClick={() => update({ togetherRelayUrl: "" })}
-                className="h-11 flex-1 rounded-xl border border-edge text-[13px] text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+                className="btn flex-1"
               >
                 {t("Use a different URL")}
               </button>
               <button
                 onClick={() => setShowDeploy(true)}
-                className="h-11 flex-1 rounded-xl bg-ink text-[13px] font-medium text-canvas transition-transform hover:scale-[1.01]"
+                className="btn btn-primary flex-1"
               >
                 {t("Deploy mine instead")}
               </button>
@@ -291,36 +292,34 @@ export function TogetherRelayPanel({
           )}
 
           {stopError && (
-            <p className="rounded-lg bg-danger/15 px-3 py-2 text-[12px] text-danger">{stopError}</p>
+            <p className="rounded-lg bg-danger/15 px-3 py-2 text-body text-danger">{stopError}</p>
           )}
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          {isTauri ? (
-            <button
-              onClick={() => setShowDeploy(true)}
-              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-ink text-[14px] font-medium text-canvas transition-transform hover:scale-[1.01]"
-            >
-              <Power size={15} strokeWidth={1.9} />
-              {t("Deploy a relay")}
-            </button>
-          ) : (
-            <div className="flex flex-col gap-2 rounded-xl border border-edge-soft bg-canvas/40 p-4">
-              <div className="flex items-center gap-2">
-                <Power size={14} strokeWidth={1.9} className="text-ink-subtle" />
-                <span className="text-[13px] font-medium text-ink">{t("Deploy a relay (desktop only)")}</span>
-              </div>
-              <p className="text-[12px] leading-snug text-ink-muted">
-                {t("Relay deployment requires the Cloudflare API, which is unavailable to browser clients. Use the desktop build to deploy a Worker, then enter the resulting URL below.")}
-              </p>
-            </div>
-          )}
-          <p className="text-center text-[12px] text-ink-subtle">
-            {t("Enter an existing relay URL:")}
-          </p>
-          <div className="flex items-center gap-2">
+          <Choice
+            title={isTauri ? t("Deploy a relay") : t("Deploy a relay (desktop only)")}
+            sub={
+              isTauri
+                ? undefined
+                : t("Relay deployment requires the Cloudflare API, which is unavailable to browser clients. Use the desktop build to deploy a Worker, then enter the resulting URL below.")
+            }
+          >
+            {isTauri && (
+              <button onClick={() => setShowDeploy(true)} className="btn btn-primary">
+                <Power size={16} />
+                {t("Deploy a relay")}
+              </button>
+            )}
+          </Choice>
+          <Choice
+            title={t("Enter an existing relay URL:")}
+            sub={t("Only enter URLs for relays you operate or trust. A relay only carries Watch Together sync messages (play, pause, seek). Nothing else passes through it.")}
+            below
+          >
             <input
               type="text"
+              dir="ltr"
               value={draftUrl}
               onChange={(e) => setDraftUrl(e.target.value)}
               onKeyDown={(e) => {
@@ -328,53 +327,26 @@ export function TogetherRelayPanel({
               }}
               onBlur={commitDraftUrl}
               placeholder="wss://your-relay.workers.dev"
-              className="h-11 flex-1 rounded-xl border border-edge bg-canvas px-3.5 text-[13px] text-ink transition-colors focus:border-accent"
+              className="field min-w-0 flex-1"
             />
-            <button
-              onClick={commitDraftUrl}
-              disabled={!draftUrl.trim()}
-              className="h-11 rounded-xl bg-ink px-4 text-[13px] font-medium text-canvas transition-transform hover:scale-[1.01] disabled:opacity-40 disabled:hover:scale-100"
-            >
+            <button onClick={commitDraftUrl} disabled={!draftUrl.trim()} className="btn btn-primary">
               {t("Save")}
             </button>
-          </div>
-          <p className="text-[11.5px] leading-relaxed text-ink-subtle">
-            {t("Only enter URLs for relays you operate or trust. A relay only carries Watch Together sync messages (play, pause, seek). Nothing else passes through it.")}
-          </p>
-          <div className="flex flex-col gap-2 rounded-xl border border-edge-soft bg-canvas/40 px-3.5 py-3">
-            <span className="text-[12px] text-ink-muted">
-              {t("Hit your daily quota? Use Harbor's public relay, or host your own.")}
-            </span>
-            <button
-              onClick={() => update({ togetherRelayUrl: HARBOR_PUBLIC_RELAY })}
-              className="flex h-9 w-fit items-center gap-1.5 rounded-lg border border-edge px-3 text-[12.5px] text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
-            >
-              <Radio size={13} strokeWidth={1.9} />
+          </Choice>
+          <Choice
+            title={t("Harbor public relay")}
+            sub={t("Hit your daily quota? Use Harbor's public relay, or host your own.")}
+          >
+            <button onClick={() => update({ togetherRelayUrl: HARBOR_PUBLIC_RELAY })} className="btn">
+              <Radio size={16} />
               {t("Use Harbor's public relay")}
             </button>
-          </div>
+          </Choice>
         </div>
       )}
 
-      <button
-        onClick={() => setShowDocs(true)}
-        className="flex items-center gap-2 self-start text-[12.5px] font-medium text-ink-subtle transition-colors hover:text-ink"
-      >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
-          <path
-            d="M5 4h10l4 4v12H5z"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M15 4v4h4M9 12h6M9 16h4"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+      <button onClick={() => setShowDocs(true)} className="btn btn-quiet -ms-5 self-start">
+        <BookOpen size={16} />
         {t("Documentation: run your own relay")}
       </button>
 
@@ -382,4 +354,15 @@ export function TogetherRelayPanel({
   );
 }
 
-
+/** One way to get a relay: what it is, with its button beside it or its field under it. */
+function Choice({ title, sub, below = false, children }: { title: string; sub?: string; below?: boolean; children?: ReactNode }) {
+  return (
+    <div className={`flex gap-4 rounded-lg bg-surface p-5 ${below ? "flex-col" : "items-center justify-between"}`}>
+      <div className="flex min-w-0 flex-col gap-1">
+        <span className="text-field font-medium text-ink">{title.replace(/[:：]$/, "")}</span>
+        {sub && <span className="text-body text-ink-muted">{sub}</span>}
+      </div>
+      {children && <div className="flex shrink-0 items-center gap-3">{children}</div>}
+    </div>
+  );
+}

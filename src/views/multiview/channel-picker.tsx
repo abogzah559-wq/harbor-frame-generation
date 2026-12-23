@@ -6,6 +6,8 @@ import { findCurrent } from "@/lib/iptv/xmltv";
 import type { EpgIndex, IptvChannel, IptvPlaylist, IptvPlaylistSource } from "@/lib/iptv/types";
 import type { SlotChannel } from "@/lib/multiview/store";
 import { ChannelCard } from "@/views/live/channel-card";
+import { formatNumber, t } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 const ALL = "__ALL__";
 const FAVS = "__FAVS__";
@@ -46,11 +48,7 @@ export function ChannelPicker({
 
   const tvgIdCounts = useMemo(() => computeTvgIdCounts(scopedChannels), [scopedChannels]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   const groups = useMemo(() => {
     const seen = new Set<string>();
@@ -81,7 +79,7 @@ export function ChannelPicker({
   const submitManual = () => {
     const v = manual.trim();
     if (!/^https?:\/\//i.test(v)) return;
-    onPick({ name: "Custom stream", url: v });
+    onPick({ name: t("Custom stream"), url: v });
   };
 
   const showLoading = loading && scopedChannels.length === 0;
@@ -89,10 +87,8 @@ export function ChannelPicker({
   return (
     <div className="fixed inset-0 z-[300] flex animate-[mvpicker-in_180ms_ease-out] flex-col bg-canvas">
       <style>{MVPICKER_KEYFRAMES}</style>
-      <header className="flex shrink-0 items-center gap-3 border-b border-edge-soft/60 px-7 py-4">
-        <span className="font-display text-[18px] font-medium tracking-tight text-ink">
-          Add to tile {slot + 1}
-        </span>
+      <header className="flex shrink-0 items-center gap-3 border-b border-edge-soft px-gutter py-4">
+        <h2 className="section-title me-3">{t("Add to tile {n}", { n: slot + 1 })}</h2>
         {sources.length > 1 && (
           <PlaylistDropdown
             sources={sources}
@@ -101,39 +97,39 @@ export function ChannelPicker({
             onChange={setPlaylistId}
           />
         )}
-        <div className="flex h-11 min-w-[260px] flex-1 items-center gap-2.5 rounded-xl border border-edge-soft/55 bg-elevated px-4">
-          <Search size={15} strokeWidth={2} className="text-ink-subtle" />
+        <div className="field flex min-w-[260px] max-w-[560px] flex-1 items-center gap-3 rounded-full!">
+          <Search size={18} strokeWidth={2} className="shrink-0 text-ink-subtle" />
           <input
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={
               showLoading
-                ? "Loading channels…"
-                : `Search ${scopedChannels.length.toLocaleString()} channels`
+                ? t("Loading channels…")
+                : t("Search {n} channels", { n: formatNumber(scopedChannels.length) })
             }
-            className="flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-subtle/60"
+            className="field-bare"
           />
           {showLoading && <Loader2 size={14} className="animate-spin text-ink-subtle" />}
         </div>
         <button
           onClick={onClose}
-          aria-label="Close"
-          className="flex h-10 w-10 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-elevated hover:text-ink"
+          aria-label={t("Close")}
+          className="btn btn-icon ms-auto"
         >
-          <X size={18} />
+          <X size={20} />
         </button>
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <aside className="w-60 shrink-0 overflow-y-auto border-e border-edge-soft/40 p-3">
+        <aside className="ms-gutter flex w-[232px] shrink-0 flex-col gap-1 overflow-y-auto pb-6 pt-5">
           {showLoading ? (
             <RailSkeleton />
           ) : (
             <>
               <RailItem
                 k={FAVS}
-                label="★ Favorites"
+                label={`★ ${t("Favorites")}`}
                 count={favorites.count}
                 active={groupKey === FAVS}
                 onClick={() => setGroupKey(FAVS)}
@@ -145,7 +141,7 @@ export function ChannelPicker({
                 active={groupKey === ALL}
                 onClick={() => setGroupKey(ALL)}
               />
-              <div className="my-2 h-px bg-edge-soft/40" />
+              <div className="my-2 h-px shrink-0 bg-edge-soft" />
               {groups.map((g) => (
                 <RailItem
                   key={g}
@@ -159,26 +155,21 @@ export function ChannelPicker({
           )}
         </aside>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+        <div className="min-h-0 flex-1 overflow-y-auto pb-6 pe-gutter ps-6 pt-5">
           {showLoading ? (
             <CardGridSkeleton />
           ) : shown.length === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center gap-3 text-ink-muted">
-              {groupKey === FAVS ? (
-                <>
-                  <Star size={26} className="text-ink-subtle" />
-                  <p className="text-[13.5px]">No favorites yet. Star channels to pin them here.</p>
-                </>
-              ) : (
-                <>
-                  <Tv size={26} className="text-ink-subtle" />
-                  <p className="text-[13.5px]">No channels match. Try another group or paste a URL.</p>
-                </>
-              )}
+            <div className="empty-state h-full">
+              {groupKey === FAVS ? <Star /> : <Tv />}
+              <p>
+                {groupKey === FAVS
+                  ? t("No favorites yet. Star channels to pin them here.")
+                  : t("No channels match. Try another group or paste a URL.")}
+              </p>
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(clamp(212px,12vw,280px),1fr))] gap-4">
                 {shown.map((ch) => {
                   const programs = epgProgramsForChannel(ch, epg, tvgIdCounts);
                   const { current } = findCurrent(programs, now);
@@ -188,14 +179,15 @@ export function ChannelPicker({
                       channel={ch}
                       current={current}
                       now={now}
+                      inGuide={!!epg && epg.byChannel.size > 0}
                       onPlay={(c) => onPick({ name: c.name, url: c.url })}
                     />
                   );
                 })}
               </div>
               {filtered.length > RENDER_CAP && (
-                <p className="mt-6 text-center text-[12.5px] text-ink-subtle">
-                  Showing {RENDER_CAP} of {filtered.length}. Refine the search to see more.
+                <p className="mt-6 text-center text-body text-ink-subtle">
+                  {t("Showing {shown} of {total}. Refine the search to see more.", { shown: RENDER_CAP, total: formatNumber(filtered.length) })}
                 </p>
               )}
             </>
@@ -203,22 +195,22 @@ export function ChannelPicker({
         </div>
       </div>
 
-      <footer className="flex shrink-0 items-center gap-2 border-t border-edge-soft/60 px-7 py-3">
-        <Link2 size={15} className="shrink-0 text-ink-subtle" />
+      <footer className="flex shrink-0 items-center gap-2 border-t border-edge-soft px-gutter py-4">
+        <Link2 size={18} className="shrink-0 text-ink-subtle" />
         <input
           value={manual}
           onChange={(e) => setManual(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && submitManual()}
-          placeholder="Or paste a stream URL"
+          placeholder={t("Or paste a stream URL")}
           spellCheck={false}
-          className="h-9 flex-1 bg-transparent text-[13.5px] text-ink outline-none placeholder:text-ink-subtle/60"
+          className="field-bare"
         />
         <button
           onClick={submitManual}
           disabled={!/^https?:\/\//i.test(manual.trim())}
-          className="rounded-full bg-ink px-4 py-1.5 text-[12.5px] font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          className="btn btn-primary"
         >
-          Add
+          {t("Add")}
         </button>
       </footer>
     </div>
@@ -240,16 +232,14 @@ function RailItem({
   return (
     <button
       onClick={onClick}
-      className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-[13px] transition-colors ${
-        active ? "bg-ink text-canvas" : "text-ink-muted hover:bg-elevated hover:text-ink"
+      className={`flex w-full shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-start text-label font-medium transition-colors ${
+        active ? "bg-ink/10 text-ink" : "text-ink-muted hover:bg-elevated hover:text-ink"
       }`}
     >
-      <span className="truncate">{label}</span>
+      <span className="truncate">{t(label)}</span>
       {count != null && (
         <span
-          className={`ms-auto shrink-0 rounded-full px-1.5 py-px text-[10.5px] tabular-nums ${
-            active ? "bg-canvas/15 text-canvas" : "bg-edge/60 text-ink-subtle"
-          }`}
+          className={`ms-auto shrink-0 text-body ${active ? "text-ink-muted" : "text-ink-subtle"}`}
         >
           {count}
         </span>
@@ -291,9 +281,9 @@ function PlaylistDropdown({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex h-11 items-center gap-2 rounded-xl border border-edge-soft/55 bg-elevated px-3.5 text-[13px] font-medium text-ink transition-colors hover:bg-raised"
+        className="btn"
       >
-        <span className="max-w-[160px] truncate">{activeLabel}</span>
+        <span className="max-w-[160px] truncate">{t(activeLabel)}</span>
         <ChevronDown
           size={14}
           strokeWidth={2}
@@ -304,7 +294,7 @@ function PlaylistDropdown({
         <div className="absolute start-0 top-[calc(100%+6px)] z-[310] w-[240px] overflow-hidden rounded-xl border border-edge-soft bg-elevated shadow-[0_18px_50px_-15px_rgba(0,0,0,0.6)]">
           <PlaylistOption
             label="All playlists"
-            sub={`${sumChannels(playlists)} channels`}
+            sub={t("{n} channels", { n: sumChannels(playlists) })}
             active={value === ALL_PLAYLISTS}
             onClick={() => {
               onChange(ALL_PLAYLISTS);
@@ -318,7 +308,7 @@ function PlaylistDropdown({
               <PlaylistOption
                 key={s.id}
                 label={s.name}
-                sub={pl ? `${pl.channels.length.toLocaleString()} channels` : "Loading…"}
+                sub={pl ? t("{n} channels", { n: formatNumber(pl.channels.length) }) : t("Loading…")}
                 active={value === s.id}
                 onClick={() => {
                   onChange(s.id);
@@ -349,11 +339,11 @@ function PlaylistOption({
       type="button"
       onClick={onClick}
       className={`flex w-full flex-col gap-0.5 px-3.5 py-2.5 text-start transition-colors ${
-        active ? "bg-raised text-ink" : "text-ink-muted hover:bg-raised hover:text-ink"
+        active ? "bg-ink/10 text-ink" : "text-ink-muted hover:bg-raised hover:text-ink"
       }`}
     >
-      <span className="truncate text-[13px] font-medium">{label}</span>
-      <span className="text-[11px] text-ink-subtle">{sub}</span>
+      <span className="truncate text-label font-medium">{t(label)}</span>
+      <span className="text-caption text-ink-subtle">{sub}</span>
     </button>
   );
 }
@@ -361,7 +351,7 @@ function PlaylistOption({
 function sumChannels(playlists: Map<string, IptvPlaylist>): string {
   let total = 0;
   for (const p of playlists.values()) total += p.channels.length;
-  return total.toLocaleString();
+  return formatNumber(total);
 }
 
 function RailSkeleton() {
@@ -370,7 +360,7 @@ function RailSkeleton() {
       {Array.from({ length: 9 }).map((_, i) => (
         <div
           key={i}
-          className="h-9 animate-[mvshimmer_1.2s_ease-in-out_infinite] rounded-lg bg-elevated/60"
+          className="h-9 animate-[mvshimmer_1.2s_ease-in-out_infinite] rounded-lg bg-elevated"
           style={{ animationDelay: `${i * 60}ms` }}
         />
       ))}
@@ -380,16 +370,16 @@ function RailSkeleton() {
 
 function CardGridSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(clamp(212px,12vw,280px),1fr))] gap-4">
       {Array.from({ length: 15 }).map((_, i) => (
         <div
           key={i}
           className="flex animate-[mvshimmer_1.2s_ease-in-out_infinite] flex-col gap-2"
           style={{ animationDelay: `${i * 40}ms` }}
         >
-          <div className="aspect-video w-full rounded-xl bg-elevated/60" />
-          <div className="h-3 w-3/4 rounded bg-elevated/60" />
-          <div className="h-2.5 w-1/2 rounded bg-elevated/40" />
+          <div className="aspect-video w-full rounded-xl bg-elevated" />
+          <div className="h-3 w-3/4 rounded bg-elevated" />
+          <div className="h-2.5 w-1/2 rounded bg-elevated" />
         </div>
       ))}
     </div>

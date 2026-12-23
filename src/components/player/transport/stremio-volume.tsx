@@ -117,7 +117,7 @@ export function StremioVolume({
         >
           <Minus size={18} strokeWidth={2.3} />
         </button>
-        <span className="min-w-[2.5rem] text-center font-mono text-[13px] tabular-nums text-white/85">
+        <span className="min-w-[2.5rem] text-center text-label tabular-nums text-white/85">
           {pct}%
         </span>
         <button
@@ -165,7 +165,7 @@ export function StremioVolume({
       )}
       <div
         aria-hidden={!showPopup}
-        className={`absolute bottom-full left-1/2 flex origin-bottom -translate-x-1/2 flex-col items-center rounded-[20px] border border-white/12 bg-black/85 px-3 py-4 shadow-[0_18px_50px_rgba(0,0,0,0.7)] backdrop-blur-md transition-[opacity,transform] duration-200 ease-out ${
+        className={`absolute bottom-full left-1/2 flex origin-bottom -translate-x-1/2 flex-col items-center rounded-lg border border-white/12 bg-black/85 px-3 py-4 shadow-[0_18px_50px_rgba(0,0,0,0.7)] transition-[opacity,transform] duration-200 ease-out ${
           showPopup ? "scale-100 opacity-100" : "pointer-events-none scale-90 opacity-0"
         }`}
       >
@@ -199,7 +199,7 @@ export function StremioVolume({
           </div>
         </div>
         <div
-          className="mt-2 text-[11.5px] font-semibold leading-none tabular-nums transition-colors"
+          className="mt-2 text-caption font-semibold leading-none tabular-nums transition-colors"
           style={{ color: boosting ? boostColor(v) : "rgba(255,255,255,0.92)" }}
         >
           {pct}%

@@ -34,10 +34,13 @@ export function mapIds(ids: RawIds | undefined): SimklIds {
   };
 }
 
-async function fetchByStatus(status: string): Promise<SimklItem[]> {
-  const data = await simklRequest<RawAllItems>(`/sync/all-items/all/${status}`).catch(
-    () => ({}) as RawAllItems,
-  );
+async function fetchByStatus(status: string, onError?: () => void): Promise<SimklItem[]> {
+  // Simkl answers with null when there is nothing on the list.
+  const data =
+    (await simklRequest<RawAllItems | null>(`/sync/all-items/all/${status}`).catch(() => {
+      onError?.();
+      return null;
+    })) ?? {};
   const out: SimklItem[] = [];
   for (const e of data.movies ?? []) {
     const m = e.movie;
@@ -64,12 +67,13 @@ async function fetchByStatus(status: string): Promise<SimklItem[]> {
   return out;
 }
 
-export async function fetchWatchlist(): Promise<SimklItem[]> {
-  return fetchByStatus("plantowatch");
+/** `onError`: the list could not be had (it is not empty). */
+export async function fetchWatchlist(onError?: () => void): Promise<SimklItem[]> {
+  return fetchByStatus("plantowatch", onError);
 }
 
-export async function fetchWatchingItems(): Promise<SimklItem[]> {
-  return fetchByStatus("watching");
+export async function fetchWatchingItems(onError?: () => void): Promise<SimklItem[]> {
+  return fetchByStatus("watching", onError);
 }
 
 export async function addToWatchlist(target: SimklTarget): Promise<boolean> {

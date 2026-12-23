@@ -1,5 +1,6 @@
 const en: Record<string, string> = {
   "nav.home": "Home",
+  "library.history": "History",
   "nav.discover": "Discover",
   "nav.catalogs": "Catalogs",
   "nav.hub": "Collections",
@@ -14,24 +15,14 @@ const en: Record<string, string> = {
   "nav.downloads": "Downloads",
   "nav.addons": "Addons",
   "nav.settings": "Settings",
-  "nav.collections": "Collections",
-  "nav.arabic": "العربية",
 
   "common.search": "Search",
   "common.back": "Back",
-  "common.play": "Play",
   "common.close": "Close",
   "common.save": "Save",
   "common.cancel": "Cancel",
   "common.confirm": "Confirm",
   "common.remove": "Remove",
-  "common.delete": "Delete",
-  "common.edit": "Edit",
-  "common.done": "Done",
-  "common.next": "Next",
-  "common.previous": "Previous",
-  "common.loading": "Loading",
-  "common.retry": "Retry",
   "common.more": "More",
 
   "search.placeholder": "Search movies, shows, people…",
@@ -57,12 +48,6 @@ const en: Record<string, string> = {
   "profile.primary": "Primary",
   "profile.signedIn": "Signed in to Stremio",
   "profile.fallback": "Profile",
-
-  "welcome.title": "Welcome to Harbor",
-  "welcome.subtitle": "The interface is now in Arabic. You can switch back anytime from Settings.",
-  "welcome.dismiss": "Get started",
-
-  "arabic.hub.title": "Arabic",
   "arabic.row.ramadan": "Ramadan 2026 Series",
   "arabic.row.drama": "Arabic Drama",
   "arabic.row.movies": "Arabic Movies",
@@ -89,7 +74,6 @@ const en: Record<string, string> = {
   "min": "min",
   "Episode {n}": "Episode {n}",
   "{n} min": "{n} min",
-  "Unable to load series information": "Unable to load series information",
   "An unexpected error occurred": "An unexpected error occurred",
   "TMDB Rating": "TMDB Rating",
   "Votes": "Votes",
@@ -128,8 +112,6 @@ const en: Record<string, string> = {
     "Comments on anime pages are blurred until you reveal them, even if they are not tagged as spoilers.",
 
   "Blur comments by default": "Blur comments by default",
-  "Comments on episode/show pages are blurred until you reveal them, even if they are not tagged as spoilers.":
-    "Comments on episode/show pages are blurred until you reveal them, even if they are not tagged as spoilers.",
   "Blur episode images on detail page": "Blur episode images on detail page",
   "Blurs the hero image and stills on the episode detail page until you click reveal.":
     "Blurs the hero image and stills on the episode detail page until you click reveal.",

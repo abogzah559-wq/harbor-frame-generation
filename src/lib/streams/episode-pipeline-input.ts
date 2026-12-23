@@ -1,6 +1,6 @@
 import type { Addon } from "@/lib/addons";
 import { isAddonNativeMeta, type Meta } from "@/lib/cinemeta";
-import type { DebridStore } from "@/lib/debrid/types";
+import type { DebridSlug, DebridStore } from "@/lib/debrid/types";
 import { readPlayback } from "@/lib/playback-history";
 import type { Settings } from "@/lib/settings";
 import type { PlayEpisode } from "@/lib/view";
@@ -47,11 +47,12 @@ export function buildEpisodePipelineInput(params: {
   streamIds: string[];
   addons: Addon[];
   debrids: DebridStore[];
+  stoppedDebrids?: DebridSlug[];
   settings: Settings;
   strictMode: boolean;
   filterDisabled: boolean;
 }): PipelineInput {
-  const { meta, episode, imdbId, streamIds, addons, debrids, settings, strictMode, filterDisabled } = params;
+  const { meta, episode, imdbId, streamIds, addons, debrids, stoppedDebrids, settings, strictMode, filterDisabled } = params;
   const embedded = embeddedStreams(meta, episode);
   const addonNative = isAddonNativeMeta(meta);
   const requestType = addonNative
@@ -76,18 +77,20 @@ export function buildEpisodePipelineInput(params: {
     query: {
       type: episode ? "series" : meta.type === "series" ? "series" : "movie",
       imdbId: imdbId ?? "",
-      title: meta.name,
+      title: meta.releaseTitle ?? meta.name,
       year: parseInt(meta.releaseInfo ?? "", 10) || undefined,
       season: animeReq && episode?.imdbSeason == null ? undefined : effSeason,
       episode: animeReq && episode?.imdbEpisode == null ? episode?.episode : effEpisode,
     },
     addons,
     debrids,
+    stoppedDebrids,
+    originalLanguage: meta.originalLanguage,
     isAnime: animeReq,
     presetStreams: embedded.length > 0 ? embedded : undefined,
     trust: {
       kind: episode ? "series" : meta.type === "series" ? "series" : "movie",
-      expectedTitle: meta.name,
+      expectedTitle: meta.releaseTitle ?? meta.name,
       releaseDate: meta.releaseDate ?? null,
       expectedYear: parseInt(meta.releaseInfo ?? "", 10) || null,
       expectedSeason: effSeason ?? null,

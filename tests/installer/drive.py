@@ -416,6 +416,9 @@ def look(setup, out, tag):
     click(INSTALL)
     cam.take("bad-folder")
     check(control(INSTALL, 1) is not None, "a folder that cannot be used is refused")
+    edit_text(edit, "Q:\\")
+    click(INSTALL)
+    check(wait(lambda: edit_text(edit) == "Q:\\Harbor", 5), f"a whole drive becomes a folder on it: {edit_text(edit)}")
     edit_text(edit, good)
     check(control("أفلامك ومسلسلاتك كلها في مكان واحد", 2) is not None, "the message goes away with the next edit")
     click(DESKTOP)
@@ -441,6 +444,7 @@ def look(setup, out, tag):
     shows(REMOVE_FIRST)
     time.sleep(0.4)
     cam.take("update-options")
+    click(DESKTOP)  # was left out the first time, and stays so until asked for
     click(UPDATE)
     shows(RUNNING_TITLE)
     cam.take("running")
@@ -488,6 +492,25 @@ def look(setup, out, tag):
         click(CLOSE)
         finish(p, 2, "a failed install says so")
     ctypes.windll.kernel32.CloseHandle(lock)
+
+    # a folder with other things in it, typed by hand
+    check(run(APP_DIR / "uninstall.exe", "/S") == 0, "uninstall before choosing another folder")
+    wait(lambda: not APP_DIR.exists(), 30)
+    p = start(setup)
+    click(OPTIONS)
+    edit = [c for c in children(installer_window()) if class_of(c) == "Edit"][0]
+    edit_text(edit, os.environ["PUBLIC"] + "\\")
+    click(INSTALL)
+    shows(DONE_TITLE, 120)
+    click(CLOSE)
+    finish(p, 0, "installing in a folder that was typed")
+    typed = Path(os.environ["PUBLIC"]) / "Harbor"
+    check((typed / APP).exists(), f"Harbor has a folder of its own there: {typed}")
+    check(run(typed / "uninstall.exe", "/S") == 0, "uninstall from that folder")
+    wait(lambda: not typed.exists(), 30)
+    check(not typed.exists() and Path(os.environ["PUBLIC"]).exists(), "only Harbor's folder is gone")
+    wipe()
+    check(run(setup, "/S") == 0, "/S for the uninstaller's turn")
 
     # the uninstaller
     uninstaller = APP_DIR / "uninstall.exe"
@@ -549,6 +572,11 @@ def silent(setup, out):
     installed(snapshot(), "/S /R")
     check(wait(app_running, 15), "/S /R opens Harbor again")
     kill_app()
+
+    DESKTOP_LINK.unlink()
+    check(run(setup, "/S") == 0, "/S after the desktop shortcut was thrown away")
+    check(snapshot()["desktop"] is None, "a shortcut that was thrown away stays away")
+    check(snapshot()["start menu"] is not None, "the Start menu keeps its own")
 
     data = ROAMING / "app.harbor" / "test.txt"
     data.parent.mkdir(exist_ok=True)

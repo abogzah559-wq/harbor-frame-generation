@@ -1,14 +1,5 @@
-const RTL_RANGE = /[֐-׿؀-ۿݐ-ݿࢠ-ࣿיִ-﷿ﹰ-﻿]/;
 const ARABIC_RANGE = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
 const HARAKAT = /[ً-ْٰـ]/g;
-
-export function isRtl(s: string): boolean {
-  return RTL_RANGE.test(s);
-}
-
-export function dirOf(s: string): "rtl" | "ltr" {
-  return RTL_RANGE.test(s) ? "rtl" : "ltr";
-}
 
 export function hasArabic(s: string): boolean {
   return ARABIC_RANGE.test(s);

@@ -42,17 +42,3 @@ export function encodeStremboxdConfig(config: StremboxdPublicConfig): string {
   for (let i = 0; i < utf8.length; i++) binary += String.fromCharCode(utf8[i]);
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
-
-export function decodeStremboxdConfig(encoded: string): StremboxdPublicConfig | null {
-  try {
-    const padded = encoded.replace(/-/g, "+").replace(/_/g, "/");
-    const binary = atob(padded);
-    const bytes = Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
-    const json = new TextDecoder().decode(bytes);
-    const parsed = JSON.parse(json) as StremboxdPublicConfig;
-    if (typeof parsed !== "object" || !parsed.c || !Array.isArray(parsed.l)) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}

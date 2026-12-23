@@ -73,7 +73,7 @@ function ChatBubble({
   const fallbackColor = color ?? `oklch(0.78 0.13 ${nameHue(msg.name)})`;
 
   return (
-    <div className="harbor-chat-toast animate-slide-from-right rtl:animate-slide-from-left pointer-events-auto flex w-full max-w-[320px] items-start gap-2.5 rounded-xl border border-edge-soft/70 bg-elevated/80 px-3.5 py-2.5 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.55)] backdrop-blur-sm">
+    <div className="harbor-chat-toast animate-slide-from-right rtl:animate-slide-from-left pointer-events-auto flex w-full max-w-[320px] items-start gap-2.5 rounded-xl border border-edge-soft/70 bg-elevated/80 px-3.5 py-2.5 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.55)]">
       {avatar && !avatarFailed ? (
         <img
           src={avatar}
@@ -86,20 +86,20 @@ function ChatBubble({
       ) : (
         <span
           aria-hidden
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10.5px] font-semibold text-canvas"
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-caption font-semibold text-canvas"
           style={{ backgroundColor: fallbackColor }}
         >
           {initial}
         </span>
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span
-          className="text-[11px] font-medium"
+        <span data-no-translate
+          className="text-caption font-medium"
           style={{ color: color ?? undefined }}
         >
           {msg.name}
         </span>
-        <p className="break-words text-[12.5px] leading-snug text-ink">{msg.text}</p>
+        <p className="break-words text-body leading-snug text-ink">{msg.text}</p>
       </div>
     </div>
   );

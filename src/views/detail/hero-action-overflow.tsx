@@ -7,10 +7,12 @@ import { useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
 import { AddToListMenu } from "@/components/lists/add-to-list-menu";
 import type { ListItemInput } from "@/lib/custom-lists";
-import { AnilistMenuItems, SimklMenuItems, TraktMenuItems } from "./overflow-sync-items";
+import { AnilistMenuItems, MalMenuItems, SimklMenuItems, TraktMenuItems } from "./overflow-sync-items";
 import { PreviewIcon } from "./preview-icon";
+import { useEscape } from "@/lib/use-escape";
 
 const CIRCLES_SAVED_ESTIMATE = 132;
+const EDGE = 40;
 
 export function useHeroActionOverflow(rowRef: RefObject<HTMLDivElement | null>, deps: unknown[]) {
   const [stage, setStage] = useState(0);
@@ -25,14 +27,19 @@ export function useHeroActionOverflow(rowRef: RefObject<HTMLDivElement | null>, 
       const r = rowRef.current;
       const sec = r?.closest("section");
       if (!r || !sec) return;
-      const rowRect = r.getBoundingClientRect();
-      const corner = sec.querySelector("[data-hero-awards]");
-      const secRect = sec.getBoundingClientRect();
-      const rightLimit = corner ? corner.getBoundingClientRect().left : secRect.right - 40;
-      const available = rightLimit - rowRect.left - 16;
+      const row = r.getBoundingClientRect();
+      const awards = sec.querySelector("[data-hero-awards]")?.getBoundingClientRect();
+      const page = sec.getBoundingClientRect();
+      const rtl = getComputedStyle(r).direction === "rtl";
+      // From where the buttons begin to the awards, or to the page's other margin.
+      const available = rtl
+        ? row.right - (awards ? awards.right : page.left + EDGE) - 16
+        : (awards ? awards.left : page.right - EDGE) - row.left - 16;
+      const boxes = [...r.children].map((c) => c.getBoundingClientRect()).filter((b) => b.width > 0);
+      const taken = boxes.length ? Math.max(...boxes.map((b) => b.right)) - Math.min(...boxes.map((b) => b.left)) : 0;
       const cur = stageRef.current;
-      if (cur === 0) widthsRef.current[0] = r.scrollWidth;
-      if (cur === 1) widthsRef.current[1] = r.scrollWidth;
+      if (cur === 0) widthsRef.current[0] = taken;
+      if (cur === 1) widthsRef.current[1] = taken;
       const w0 = widthsRef.current[0];
       const w1 = widthsRef.current[1] || (w0 ? Math.max(0, w0 - CIRCLES_SAVED_ESTIMATE) : 0);
       const next = w0 === 0 || w0 <= available ? 0 : w1 <= available ? 1 : 2;
@@ -74,6 +81,7 @@ export function HeroActionOverflow({
   listItem = null,
   simkl = null,
   anilist = null,
+  mal = null,
 }: {
   meta: Meta;
   isFav: boolean;
@@ -90,11 +98,13 @@ export function HeroActionOverflow({
   listItem?: ListItemInput | null;
   simkl?: { harborId: string; type: "movie" | "series" } | null;
   anilist?: { harborId: string } | null;
+  mal?: { harborId: string } | null;
 }) {
   const t = useT();
   const { openPicker } = useView();
   useDownloads();
   const btnRef = useRef<HTMLButtonElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const [listMenu, setListMenu] = useState(false);
 
@@ -105,19 +115,19 @@ export function HeroActionOverflow({
   const failed = dl?.status === "error";
   const pct = Math.round((dl?.ratio ?? 0) * 100);
 
+  useEscape(!!menu, () => setMenu(null));
   useEffect(() => {
     if (!menu) return;
     const close = () => setMenu(null);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
+    // the page moving away from under the menu, not the menu's own list
+    const onScroll = (e: Event) => {
+      if (e.target !== menuRef.current) close();
     };
     window.addEventListener("mousedown", close);
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("scroll", close, true);
+    window.addEventListener("scroll", onScroll, true);
     return () => {
       window.removeEventListener("mousedown", close);
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("scroll", onScroll, true);
     };
   }, [menu]);
 
@@ -125,10 +135,18 @@ export function HeroActionOverflow({
     const r = btnRef.current?.getBoundingClientRect();
     if (!r) return;
     setMenu({
-      x: Math.max(8, Math.min(r.left, window.innerWidth - 240)),
-      y: Math.min(r.bottom + 8, window.innerHeight - 160),
+      x: Math.max(8, Math.min(document.dir === "rtl" ? window.innerWidth - r.right : r.left, window.innerWidth - 280)),
+      y: r.bottom + 8,
     });
   };
+  // Its height is known once it is drawn: with no room below the button it opens above it.
+  useLayoutEffect(() => {
+    const btn = btnRef.current?.getBoundingClientRect();
+    const height = menuRef.current?.offsetHeight ?? 0;
+    if (!menu || !btn || menu.y + height <= window.innerHeight - 12) return;
+    const y = Math.max(12, Math.min(btn.top - 8 - height, window.innerHeight - 12 - height));
+    if (y !== menu.y) setMenu({ x: menu.x, y });
+  }, [menu]);
 
   return (
     <>
@@ -139,7 +157,7 @@ export function HeroActionOverflow({
         title={t("More")}
         onMouseDown={(e) => e.stopPropagation()}
         onClick={() => (menu ? setMenu(null) : openMenu())}
-        className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-edge bg-canvas/80 text-ink transition-[transform,background-color,border-color] duration-200 hover:border-ink-subtle hover:bg-canvas/95 active:scale-[0.94]"
+        className="btn btn-lg btn-icon btn-glass relative"
       >
         <MoreHorizontal size={20} strokeWidth={1.9} />
         {isFav && <span className="absolute end-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-accent" />}
@@ -147,10 +165,11 @@ export function HeroActionOverflow({
       {menu &&
         createPortal(
           <div
+            ref={menuRef}
             role="menu"
-            style={{ left: menu.x, top: menu.y }}
+            style={{ insetInlineStart: menu.x, top: menu.y }}
             onMouseDown={(e) => e.stopPropagation()}
-            className="fixed z-[320] flex max-h-[min(70vh,480px)] w-[224px] flex-col overflow-y-auto rounded-xl border border-edge bg-elevated p-1 shadow-[0_18px_50px_-15px_rgba(0,0,0,0.7)] animate-popover-in"
+            className="fixed z-[320] flex max-h-[min(70vh,480px)] w-max min-w-[224px] max-w-[272px] flex-col overflow-y-auto rounded-xl border border-edge bg-elevated p-1 shadow-[0_18px_50px_-15px_rgba(0,0,0,0.7)] animate-popover-in"
           >
             {showSync && (
               <>
@@ -179,6 +198,7 @@ export function HeroActionOverflow({
                 {anilist && (
                   <AnilistMenuItems harborId={anilist.harborId} onAction={() => setMenu(null)} />
                 )}
+                {mal && <MalMenuItems harborId={mal.harborId} onAction={() => setMenu(null)} />}
                 <TraktMenuItems
                   harborId={meta.id}
                   type={meta.type === "series" ? "series" : "movie"}
@@ -330,7 +350,7 @@ function Item({
     <button
       role="menuitem"
       onClick={onClick}
-      className={`flex h-9 items-center gap-2.5 rounded-lg px-3 text-start text-[13px] transition-colors hover:bg-raised ${
+      className={`flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-start text-label transition-colors hover:bg-raised ${
         active ? "text-accent" : "text-ink"
       }`}
     >

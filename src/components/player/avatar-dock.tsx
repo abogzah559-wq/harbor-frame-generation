@@ -60,7 +60,7 @@ export function AvatarDock({
         surface ? "pointer-events-none opacity-100" : "pointer-events-none opacity-0"
       }`}
     >
-      <div className={`flex flex-col gap-1.5 rounded-2xl border border-white/12 bg-black/35 px-2.5 py-2 backdrop-blur-xl shadow-[0_18px_50px_-22px_rgba(0,0,0,0.65)] ${alignRight ? "items-end" : "items-start"}`}>
+      <div className={`flex flex-col gap-1.5 rounded-xl border border-white/12 bg-black/70 px-2.5 py-2 shadow-[0_18px_50px_-22px_rgba(0,0,0,0.65)] ${alignRight ? "items-end" : "items-start"}`}>
         {participants.map((p) => {
           const lastSeen = p.id === selfId ? now : presenceMap.get(p.id) ?? p.joinedAt;
           const stale = now - lastSeen > ACTIVE_THRESHOLD_MS;
@@ -110,7 +110,7 @@ function Avatar({
   const dim = isPauser || isStale || leftPlayer || !participant.ready;
   return (
     <div className="group/avatar pointer-events-auto flex items-center gap-2">
-      <span className="hidden whitespace-nowrap rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-medium text-white/90 backdrop-blur-md group-hover/avatar:inline-flex">
+      <span data-no-translate className="hidden whitespace-nowrap rounded-full bg-black/70 px-2.5 py-1 text-caption font-medium text-white/90 group-hover/avatar:inline-flex">
         {participant.name}
         {isSelf && t(" · you")}
         {isHost && t(" · host")}
@@ -125,7 +125,7 @@ function Avatar({
         }`}
       >
         <span
-          className="inline-flex h-full w-full items-center justify-center overflow-hidden rounded-full text-[14px] font-semibold text-black ring-2 ring-white/15"
+          className="inline-flex h-full w-full items-center justify-center overflow-hidden rounded-full text-label font-semibold text-black ring-2 ring-white/15"
           style={{
             background: tint,
             boxShadow: `inset 0 0 0 2px ${tint}`,

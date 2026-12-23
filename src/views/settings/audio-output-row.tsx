@@ -4,10 +4,12 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Dropdown } from "@/components/dropdown";
 import { useT } from "@/lib/i18n";
 import {
+  announceDevicePick,
   audioDeviceForMpv,
   listAudioDevices,
   resolveAudioDevice,
   type AudioDevice,
+  type SavedAudioDevice,
 } from "@/lib/player/audio-device";
 import { mergeMpvOptions } from "@/lib/player/mpv-tuning";
 import { useSettings } from "@/lib/settings";
@@ -42,7 +44,13 @@ export function AudioOutputRow() {
   const choose = (id: string) => {
     setTone("idle");
     const device = devices?.find((d) => d.name === id);
-    update({ audioDevice: id, audioDeviceName: device?.description ?? "", audioDeviceAway: "" });
+    const picked: SavedAudioDevice = {
+      audioDevice: id,
+      audioDeviceName: device?.description ?? "",
+      audioDeviceAway: "",
+    };
+    update(picked);
+    announceDevicePick(picked);
   };
 
   const playTone = async (unmute = false) => {
@@ -75,12 +83,12 @@ export function AudioOutputRow() {
     <div className="flex flex-col gap-3 border-t border-edge-soft pt-4">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
-          <span className="text-[15px] font-medium text-ink">{t("Output device")}</span>
-          <span className="text-[14px] leading-relaxed text-ink-subtle">
+          <span className="text-field font-medium text-ink">{t("Output device")}</span>
+          <span className="text-label leading-relaxed text-ink-subtle">
             {t("Send audio to specific speakers, headphones or a receiver. System default follows Windows.")}
           </span>
         </div>
-        <Dropdown value={current} options={options} onChange={choose} className="w-72 max-w-full shrink-0" />
+        <Dropdown value={current} options={options} onChange={choose} aria-label={t("Output device")} className="w-72 max-w-full shrink-0" />
       </div>
 
       {found.state === "missing" && devices && (
@@ -97,14 +105,14 @@ export function AudioOutputRow() {
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <span className="min-w-0 flex-1 basis-64 text-[14px] leading-relaxed text-ink-muted">
+        <span className="min-w-0 flex-1 basis-64 text-label leading-relaxed text-ink-muted">
           {devices === null ? t("Detecting devices...") : t("Playing through: {name}", { name: inUse || systemDefault })}
         </span>
         <button
           type="button"
           onClick={() => void playTone()}
           disabled={tone === "playing"}
-          className="flex h-11 shrink-0 items-center gap-2 rounded-xl border border-edge bg-raised px-4 text-[15px] font-medium text-ink transition-colors hover:border-ink disabled:opacity-60"
+          className="btn shrink-0"
         >
           <Volume2 size={18} strokeWidth={2} />
           {tone === "playing" ? t("Playing the tone…") : t("Test sound")}
@@ -136,8 +144,8 @@ export function AudioOutputRow() {
 function Note({ icon, tone, children }: { icon: ReactNode; tone?: "warn"; children: ReactNode }) {
   return (
     <div
-      className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-[14px] leading-relaxed text-ink ${
-        tone === "warn" ? "border-amber-400/40 bg-amber-400/10" : "border-edge-soft bg-canvas/40"
+      className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-label leading-relaxed text-ink ${
+        tone === "warn" ? "border-amber-400/40 bg-amber-400/10" : "border-transparent bg-surface"
       }`}
     >
       <span className="mt-0.5 shrink-0">{icon}</span>
@@ -151,7 +159,7 @@ function NoteButton({ onClick, children }: { onClick: () => void; children: Reac
     <button
       type="button"
       onClick={onClick}
-      className="h-10 shrink-0 rounded-lg border border-edge bg-raised px-3.5 text-[14px] font-medium text-ink transition-colors hover:border-ink"
+      className="btn btn-sm shrink-0"
     >
       {children}
     </button>

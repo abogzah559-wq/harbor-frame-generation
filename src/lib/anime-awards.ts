@@ -97,10 +97,6 @@ export function awardSourceMeta(id: AwardSourceId) {
   return SOURCE_META[id];
 }
 
-export function allAwardSources(): AwardSourceId[] {
-  return Object.keys(SOURCE_META) as AwardSourceId[];
-}
-
 export type AnimeAwardCategory = {
   key: string;
   name: string;

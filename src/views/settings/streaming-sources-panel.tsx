@@ -20,7 +20,10 @@ import { AioStatusModal } from "./aiostatus-modal";
 import { StreamFilterPreview } from "./stream-filter-preview";
 import { PickerLayoutPreview, StreamDescriptionPreview, TorrentNamePreview } from "./picker-previews";
 import { AdSkipShowcase } from "./ad-skip-showcase";
-import { useT } from "@/lib/i18n";
+import { useDebridStatuses, type DebridState } from "@/lib/debrid/status";
+import { statusFor } from "@/lib/debrid/registry";
+import { useT, t as uiText } from "@/lib/i18n";
+import { shortDate } from "@/lib/i18n/format";
 
 export type DebridKey = "rd" | "tb" | "ad" | "pm" | "dl";
 
@@ -135,13 +138,13 @@ export function StreamingSourcesPanel({
 
       <Section
         title={t("Result order")}
-        subtitle={t("Harbor ranking puts the best-scoring sources first. Addon order follows your addon priority (organize it in Addons, Installed tab, Reorder) and keeps each addon's results in the order it returned them, like the Stremio and Vidi apps.")}
+        subtitle={t("Harbor ranking puts the best-scoring sources first. Addon order follows your addon priority (organize it in Addons, Installed tab, Reorder) and keeps each addon's results in the order it returned them, like the Stremio and Vidi apps. Copies that speak only Spanish always go last, unless the title is Spanish or Spanish is one of your languages.")}
       >
         <StreamSortPicker
           value={settings.streamSort}
           onChange={(v) => update({ streamSort: v })}
         />
-        <p className="mt-3 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3 text-[12.5px] leading-relaxed text-ink-muted">
+        <p className="mt-3 rounded-xl bg-surface px-4 py-3 text-body text-ink-muted">
           {t("Using AIOStreams or another aggregator addon? Its own sorting and filtering happen inside the addon before Harbor ever sees the results, then Harbor applies the stream filter and result order above on top. If results look thinner than expected, keep one side permissive: either relax the addon's internal filters or set Harbor's stream filter to Balanced or Off.")}
         </p>
       </Section>
@@ -161,17 +164,11 @@ export function StreamingSourcesPanel({
           iconSrc={realDebridLogo}
           help={
             <>
-              Get yours at{" "}
-              <ExtLink href="https://real-debrid.com/apitoken">real-debrid.com/apitoken</ExtLink>.
-              Used to check cache and unrestrict links. Harbor never adds or removes torrents on
-              its own.
+              {uiText("Get yours at")}{" "}
+              <ExtLink href="https://real-debrid.com/apitoken">real-debrid.com/apitoken</ExtLink>{uiText(". Used to check cache and unrestrict links. Harbor never adds or removes torrents on its own.")}
             </>
           }
-          headerExtra={
-            aioHealth?.health.has("rd") ? (
-              <HealthBadge health={aioHealth.health.get("rd")} logo={aioHealth.addonLogo} />
-            ) : undefined
-          }
+          headerExtra={<KeyHealth slug="rd" saved={settings.rdKey} aio={aioHealth} />}
         />
         <KeyField
           label={t("TorBox API key")}
@@ -183,17 +180,11 @@ export function StreamingSourcesPanel({
           iconSrc={torboxLogo}
           help={
             <>
-              Get yours at{" "}
-              <ExtLink href="https://torbox.app/settings">torbox.app/settings</ExtLink>. Same
-              read-only usage as Real-Debrid. Also lets you queue uncached torrents from the play
-              picker.
+              {uiText("Get yours at")}{" "}
+              <ExtLink href="https://torbox.app/settings">torbox.app/settings</ExtLink>{uiText(". Same read-only usage as Real-Debrid. Also lets you queue uncached torrents from the play picker.")}
             </>
           }
-          headerExtra={
-            aioHealth?.health.has("tb") ? (
-              <HealthBadge health={aioHealth.health.get("tb")} logo={aioHealth.addonLogo} />
-            ) : undefined
-          }
+          headerExtra={<KeyHealth slug="tb" saved={settings.tbKey} aio={aioHealth} />}
         />
         <KeyField
           label={t("AllDebrid API key")}
@@ -205,17 +196,11 @@ export function StreamingSourcesPanel({
           iconSrc={allDebridLogo}
           help={
             <>
-              Get yours at{" "}
-              <ExtLink href="https://alldebrid.com/apikeys/">alldebrid.com/apikeys</ExtLink>.
-              AllDebrid deprecated their cache-check endpoint, so streams may show as unknown
-              until you actually hit Play.
+              {uiText("Get yours at")}{" "}
+              <ExtLink href="https://alldebrid.com/apikeys/">alldebrid.com/apikeys</ExtLink>{uiText(". AllDebrid deprecated their cache-check endpoint, so streams may show as unknown until you actually hit Play.")}
             </>
           }
-          headerExtra={
-            aioHealth?.health.has("ad") ? (
-              <HealthBadge health={aioHealth.health.get("ad")} logo={aioHealth.addonLogo} />
-            ) : undefined
-          }
+          headerExtra={<KeyHealth slug="ad" saved={settings.adKey} aio={aioHealth} />}
         />
         <KeyField
           label={t("Premiumize API key")}
@@ -227,16 +212,11 @@ export function StreamingSourcesPanel({
           iconSrc={premiumizeLogo}
           help={
             <>
-              Get yours at{" "}
-              <ExtLink href="https://www.premiumize.me/account">premiumize.me/account</ExtLink>.
-              Uses the directdl endpoint, which skips queueing for anything already cached.
+              {uiText("Get yours at")}{" "}
+              <ExtLink href="https://www.premiumize.me/account">premiumize.me/account</ExtLink>{uiText(". Uses the directdl endpoint, which skips queueing for anything already cached.")}
             </>
           }
-          headerExtra={
-            aioHealth?.health.has("pm") ? (
-              <HealthBadge health={aioHealth.health.get("pm")} logo={aioHealth.addonLogo} />
-            ) : undefined
-          }
+          headerExtra={<KeyHealth slug="pm" saved={settings.pmKey} aio={aioHealth} />}
         />
         <KeyField
           label={t("Debrid-Link API key")}
@@ -248,18 +228,14 @@ export function StreamingSourcesPanel({
           iconSrc={debridLinkLogo}
           help={
             <>
-              Get yours at{" "}
+              {uiText("Get yours at")}{" "}
               <ExtLink href="https://debrid-link.com/webapp/apikey">
                 debrid-link.com/webapp/apikey
               </ExtLink>
-              . EU-hosted, fast cache check. Same read-only usage as the others.
+              {uiText(". EU-hosted, fast cache check. Same read-only usage as the others.")}
             </>
           }
-          headerExtra={
-            aioHealth?.health.has("dl") ? (
-              <HealthBadge health={aioHealth.health.get("dl")} logo={aioHealth.addonLogo} />
-            ) : undefined
-          }
+          headerExtra={<KeyHealth slug="dl" saved={settings.dlKey} aio={aioHealth} />}
         />
       </Section>
 
@@ -289,7 +265,7 @@ export function StreamingSourcesPanel({
           ))}
         </div>
         {!settings.tmdbKey && (
-          <p className="mt-3 text-[13px] text-ink-subtle">
+          <p className="mt-3 text-body text-ink-muted">
             {t("Save a TMDB key in Library & metadata to turn on streaming catalogs.")}
           </p>
         )}
@@ -332,10 +308,10 @@ function StreamFilterPicker({
             key={opt.id}
             type="button"
             onClick={() => onChange(opt.id)}
-            className={`flex items-start gap-3.5 rounded-2xl border px-5 py-4 text-start transition-colors ${
+            className={`flex items-start gap-3.5 rounded-xl border px-5 py-4 text-start transition-colors ${
               selected
                 ? "border-ink bg-elevated"
-                : "border-edge-soft bg-canvas/40 hover:border-edge hover:bg-canvas/60"
+                : "border-transparent bg-surface hover:bg-elevated"
             }`}
           >
             <span
@@ -346,8 +322,8 @@ function StreamFilterPicker({
               {selected && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="text-[15px] font-semibold text-ink">{opt.label}</span>
-              <span className="text-[12.5px] leading-snug text-ink-muted">{opt.sub}</span>
+              <span className="text-label font-semibold text-ink">{opt.label}</span>
+              <span className="text-body text-ink-muted">{opt.sub}</span>
             </div>
           </button>
         );
@@ -385,10 +361,10 @@ function PickerLayoutPicker({
             key={opt.id}
             type="button"
             onClick={() => onChange(opt.id)}
-            className={`flex items-start gap-3.5 rounded-2xl border px-5 py-4 text-start transition-colors ${
+            className={`flex items-start gap-3.5 rounded-xl border px-5 py-4 text-start transition-colors ${
               selected
                 ? "border-ink bg-elevated"
-                : "border-edge-soft bg-canvas/40 hover:border-edge hover:bg-canvas/60"
+                : "border-transparent bg-surface hover:bg-elevated"
             }`}
           >
             <span
@@ -399,8 +375,8 @@ function PickerLayoutPicker({
               {selected && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="text-[15px] font-semibold text-ink">{opt.label}</span>
-              <span className="text-[12.5px] leading-snug text-ink-muted">{opt.sub}</span>
+              <span className="text-label font-semibold text-ink">{opt.label}</span>
+              <span className="text-body text-ink-muted">{opt.sub}</span>
             </div>
           </button>
         );
@@ -438,10 +414,10 @@ function StreamSortPicker({
             key={opt.id}
             type="button"
             onClick={() => onChange(opt.id)}
-            className={`flex items-start gap-3.5 rounded-2xl border px-5 py-4 text-start transition-colors ${
+            className={`flex items-start gap-3.5 rounded-xl border px-5 py-4 text-start transition-colors ${
               selected
                 ? "border-ink bg-elevated"
-                : "border-edge-soft bg-canvas/40 hover:border-edge hover:bg-canvas/60"
+                : "border-transparent bg-surface hover:bg-elevated"
             }`}
           >
             <span
@@ -452,8 +428,8 @@ function StreamSortPicker({
               {selected && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="text-[15px] font-semibold text-ink">{opt.label}</span>
-              <span className="text-[12.5px] leading-snug text-ink-muted">{opt.sub}</span>
+              <span className="text-label font-semibold text-ink">{opt.label}</span>
+              <span className="text-body text-ink-muted">{opt.sub}</span>
             </div>
           </button>
         );
@@ -497,13 +473,13 @@ function AioStatusBanner({ snapshot }: { snapshot: AioStatusSnapshot }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`mb-2 flex w-full items-center gap-2.5 rounded-xl border px-3.5 py-2 text-start text-[12px] transition-colors ${
+        className={`mb-2 flex w-full items-center gap-2.5 rounded-xl border px-3.5 py-2 text-start text-body transition-colors min-h-10 ${
           hasWarning
             ? "border-amber-300/40 bg-amber-400/10 text-amber-100 hover:bg-amber-400/15"
             : "border-edge-soft bg-canvas/40 text-ink-muted hover:bg-canvas/60"
         }`}
       >
-        <span className="shrink-0 font-semibold tracking-wide">{snapshot.addonName}</span>
+        <span className="shrink-0 font-semibold">{snapshot.addonName}</span>
         <span className="text-ink-subtle">·</span>
         <span className="min-w-0 flex-1 truncate">
           {hasWarning
@@ -521,6 +497,38 @@ function AioStatusBanner({ snapshot }: { snapshot: AioStatusSnapshot }) {
       </button>
       {open && <AioStatusModal snapshot={snapshot} onClose={() => setOpen(false)} />}
     </>
+  );
+}
+
+/** Whether the subscription behind a saved key runs, not just that a key is there. */
+function KeyHealth({
+  slug,
+  saved,
+  aio,
+}: {
+  slug: DebridKey;
+  saved: string;
+  aio: { health: Map<string, ServiceHealth>; addonLogo: string | null } | null;
+}) {
+  const t = useT();
+  const status = statusFor(useDebridStatuses()[slug], saved);
+  if (aio?.health.has(slug)) return <HealthBadge health={aio.health.get(slug)} logo={aio.addonLogo} />;
+  if (!saved) return null;
+  const { state, until } = status ?? { state: "unknown" as DebridState, until: undefined };
+  const date = until ? shortDate(until * 1000) : "";
+  const label = {
+    active: date ? t("Active until {date}", { date }) : t("Active"),
+    expired: date ? t("Ended on {date}", { date }) : t("Expired"),
+    none: t("No subscription"),
+    badKey: t("The key is not accepted"),
+    unknown: t("Saved"),
+  }[state];
+  const color = state === "active" ? "text-accent" : state === "unknown" ? "text-ink-muted" : "text-rose-200";
+  return (
+    <span className={`flex items-center gap-1.5 text-body font-medium ${color}`}>
+      <span className="h-1.5 w-1.5 rounded-full bg-current" />
+      {label}
+    </span>
   );
 }
 
@@ -558,7 +566,7 @@ function HealthBadge({
     return health.rawLine.slice(0, 40);
   })();
   return (
-    <span className="flex items-center gap-2 text-[11px] font-medium">
+    <span className="flex items-center gap-2 text-body font-medium">
       <span className={`flex items-center gap-1.5 ${palette}`}>
         <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
         <span>{label}</span>

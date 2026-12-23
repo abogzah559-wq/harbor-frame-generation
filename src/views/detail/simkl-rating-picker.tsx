@@ -4,7 +4,7 @@ import { stremioIdToSimklTarget } from "@/lib/simkl/ids";
 import { kitsuToMal } from "@/lib/providers/anime-mapping";
 import type { SimklTarget } from "@/lib/simkl/types";
 import { addSimklRating, removeSimklRating, getCachedRatingByTarget } from "@/lib/simkl/ratings";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 
 export function SimklRatingPicker({
   harborId,
@@ -80,7 +80,7 @@ export function SimklRatingPicker({
 
   return (
     <div className="flex items-center gap-3">
-      <div className="flex items-center gap-1.5" role="group" aria-label="SIMKL rating picker">
+      <div className="flex items-center gap-1.5" role="group" aria-label={uiText("SIMKL rating picker")}>
         {[1, 2, 3, 4, 5].map((n) => {
           const isFilled = 2 * n <= activeRating;
           const isHalf = 2 * n - 1 === activeRating;
@@ -117,7 +117,7 @@ export function SimklRatingPicker({
           );
         })}
       </div>
-      <div className="flex items-center gap-1 text-[13px] font-semibold text-ink-muted">
+      <div className="flex items-center gap-1 text-label font-semibold text-ink-muted">
         {loading ? (
           <Loader2 size={13} className="animate-spin text-ink-subtle" />
         ) : currentRating !== null ? (

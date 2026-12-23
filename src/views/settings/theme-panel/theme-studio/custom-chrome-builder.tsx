@@ -1,3 +1,4 @@
+import { t, t as uiText } from "@/lib/i18n";
 import { ChevronDown, ChevronUp, Code2, PanelLeft, PanelTop, Plus, RotateCcw, Shapes, X } from "lucide-react";
 import { useState } from "react";
 import type { ChromeConfig, ChromeNavId } from "@/lib/theme";
@@ -42,11 +43,11 @@ export function CustomChromeBuilder({
   return (
     <div className="flex flex-col gap-4 px-5 pb-5 pt-4">
       <div className="flex flex-col gap-0.5">
-        <span className="text-[15px] font-semibold text-ink">Your navigation</span>
-        <span className="text-[13px] leading-snug text-ink-subtle">
+        <span className="text-label font-semibold text-ink">{t("Your navigation")}</span>
+        <span className="text-body text-ink-muted">
           {dirty
-            ? "You're editing the chrome by hand, so the visual builder stays out of your way."
-            : "Pick a position, name it, then choose your menu items."}
+            ? t("You're editing the chrome by hand, so the visual builder stays out of your way.")
+            : t("Pick a position, name it, then choose your menu items.")}
         </span>
       </div>
 
@@ -74,8 +75,8 @@ export function CustomChromeBuilder({
           type="text"
           value={config.brand}
           onChange={(e) => onChange({ ...config, brand: e.target.value })}
-          placeholder="Harbor"
-          className="h-12 rounded-lg border border-edge-soft bg-canvas/60 px-3.5 text-[15px] text-ink placeholder:text-ink-subtle transition-colors focus:border-accent/70 focus:bg-canvas/80 focus:outline-none"
+          placeholder={t("Harbor")}
+          className="field"
         />
       </Field>
 
@@ -96,7 +97,7 @@ export function CustomChromeBuilder({
             />
           ))}
           {enabled.length === 0 && (
-            <p className="px-1 text-[12px] text-ink-subtle">Add at least one item below.</p>
+            <p className="px-1 text-body text-ink-muted">{t("Add at least one item below.")}</p>
           )}
         </div>
         {available.length > 0 && (
@@ -106,10 +107,10 @@ export function CustomChromeBuilder({
                 key={id}
                 type="button"
                 onClick={() => onChange({ ...config, items: [...enabled, id] })}
-                className="flex h-10 items-center gap-1 rounded-md border border-edge-soft bg-canvas/40 px-3 text-[13.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                className="btn btn-sm"
               >
                 <Plus size={12} strokeWidth={2.4} />
-                {NAV_LABELS[id]}
+                {uiText(NAV_LABELS[id])}
               </button>
             ))}
           </div>
@@ -121,20 +122,20 @@ export function CustomChromeBuilder({
       <button
         type="button"
         onClick={onOpenCode}
-        className="flex h-12 items-center justify-center gap-2 rounded-lg border border-edge-soft text-[15px] font-semibold text-ink-muted transition-colors hover:border-edge hover:bg-white/[0.03] hover:text-ink"
+        className="flex h-12 items-center justify-center gap-2 rounded-lg border border-edge-soft text-label font-semibold text-ink-muted transition-colors hover:border-edge hover:bg-white/[0.03] hover:text-ink"
       >
         <Code2 size={16} strokeWidth={2.2} />
-        Edit the HTML and CSS by hand
+        {t("Edit the HTML and CSS by hand")}
       </button>
 
       {dirty && (
         <button
           type="button"
           onClick={onRegenerate}
-          className="flex h-8 items-center justify-center gap-1.5 text-[12px] font-medium text-ink-subtle transition-colors hover:text-ink-muted"
+          className="flex h-10 items-center justify-center gap-1.5 text-body font-medium text-ink-muted transition-colors hover:text-ink-muted"
         >
           <RotateCcw size={12} strokeWidth={2.2} />
-          Rebuild from the visual builder
+          {t("Rebuild from the visual builder")}
         </button>
       )}
     </div>
@@ -168,13 +169,13 @@ function MenuItemRow({
   const hasIcon = isImage || !!CurrentIcon;
 
   return (
-    <div className="flex flex-col rounded-lg border border-edge-soft bg-canvas/50">
+    <div className="flex flex-col rounded-lg bg-surface">
       <div className="flex items-center gap-1 px-2.5 py-2">
         <button
           type="button"
           onClick={() => setPicking((v) => !v)}
-          aria-label="Choose icon"
-          className={`flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border transition-colors ${
+          aria-label={t("Choose icon")}
+          className={`flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border transition-colors ${
             picking
               ? "border-accent/70 text-ink"
               : hasIcon
@@ -193,8 +194,8 @@ function MenuItemRow({
         <input
           value={label}
           onChange={(e) => onRename(e.target.value)}
-          aria-label="Rename item"
-          className="min-w-0 flex-1 rounded-md bg-transparent px-1.5 py-1 text-[15px] font-medium text-ink outline-none transition-colors hover:bg-canvas/40 focus:bg-canvas/55"
+          aria-label={t("Rename item")}
+          className="field min-w-0 flex-1 font-medium"
         />
         <IconBtn label="Move up" disabled={isFirst} onClick={onMoveUp}>
           <ChevronUp size={14} strokeWidth={2.4} />
@@ -222,8 +223,8 @@ function MenuItemRow({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
-        {label}
+      <span className="text-label font-semibold text-ink-muted">
+        {t(label)}
       </span>
       {children}
     </div>
@@ -245,14 +246,14 @@ function PosButton({
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-16 flex-col items-center justify-center gap-1.5 rounded-lg border text-[13px] font-semibold transition-all ${
+      className={`flex h-16 flex-col items-center justify-center gap-1.5 rounded-lg border text-label font-semibold transition-all ${
         active
           ? "border-accent/80 bg-canvas/40 text-ink"
-          : "border-edge-soft bg-canvas/30 text-ink-muted hover:border-edge hover:text-ink"
+          : "border-transparent bg-surface text-ink-muted hover:bg-elevated hover:text-ink"
       }`}
     >
       {icon}
-      {label}
+      {t(label)}
     </button>
   );
 }
@@ -273,8 +274,8 @@ function IconBtn({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={label}
-      className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-subtle transition-colors hover:bg-raised hover:text-ink disabled:opacity-25 disabled:hover:bg-transparent"
+      aria-label={t(label)}
+      className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-subtle transition-colors hover:bg-raised hover:text-ink disabled:opacity-25 disabled:hover:bg-transparent"
     >
       {children}
     </button>

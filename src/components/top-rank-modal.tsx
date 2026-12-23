@@ -12,6 +12,7 @@ import { useT } from "@/lib/i18n";
 import { openUrl } from "@/lib/window";
 import { pushActivityHint } from "@/lib/discord/activity-hint";
 import type { Meta } from "@/lib/cinemeta";
+import { useEscape } from "@/lib/use-escape";
 
 const DEPT_LABELS: Record<TopRankDept, { title: string; subtitle: string }> = {
   Acting: { title: "Top 100 Actors", subtitle: "Most popular performers right now" },
@@ -30,14 +31,7 @@ export function TopRankModal() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showTop, setShowTop] = useState(false);
 
-  useEffect(() => {
-    if (!openDept) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [openDept, close]);
+  useEscape(!!openDept, close);
 
   useEffect(() => {
     if (!openDept) return;
@@ -90,14 +84,14 @@ export function TopRankModal() {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative m-6 flex max-h-[calc(100vh-3rem)] w-full max-w-[1240px] flex-col overflow-hidden rounded-3xl border border-edge-soft bg-surface shadow-[0_30px_120px_-30px_rgba(0,0,0,0.85)] animate-popover-in"
+        className="relative m-6 flex max-h-[calc(100vh-3rem)] w-full max-w-[1240px] flex-col overflow-hidden rounded-2xl border border-edge-soft bg-surface shadow-[0_30px_120px_-30px_rgba(0,0,0,0.85)] animate-popover-in"
       >
         <header className="flex items-center justify-between gap-4 border-b border-edge-soft px-7 py-5">
           <div>
-            <h2 className="font-display text-[24px] font-medium leading-tight tracking-tight text-ink">
+            <h2 className="font-display text-title font-medium leading-tight tracking-tight text-ink">
               {t(meta.title)}
             </h2>
-            <p className="flex items-center gap-1.5 text-[12.5px] text-ink-muted">
+            <p className="flex items-center gap-1.5 text-body text-ink-muted">
               {t("{subtitle} · ranked by current popularity", { subtitle: t(meta.subtitle) })}
               <span className="ms-1 inline-flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full bg-canvas ring-1 ring-edge-soft">
                 <img src={tmdbLogo} alt="" className="h-3.5 w-3.5 object-contain" />
@@ -113,7 +107,7 @@ export function TopRankModal() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("Filter by name or title")}
                 spellCheck={false}
-                className="h-full w-56 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-subtle/60"
+                className="h-full w-56 bg-transparent text-label text-ink outline-none placeholder:text-ink-subtle/60"
               />
             </div>
             <button
@@ -128,7 +122,7 @@ export function TopRankModal() {
 
         <div ref={scrollRef} className="flex-1 overflow-y-auto px-7 py-6">
           {filtered.length === 0 ? (
-            <div className="flex h-40 items-center justify-center text-[13.5px] text-ink-muted">
+            <div className="flex h-40 items-center justify-center text-label text-ink-muted">
               {list.length === 0 ? t("Loading…") : t("No matches.")}
             </div>
           ) : (
@@ -185,7 +179,7 @@ function PersonRow({
   const handleImdb = useImdbOpener(person.id, tmdbKey);
 
   return (
-    <div className="group flex h-full gap-4 rounded-2xl border border-edge-soft bg-canvas/40 p-4 transition-colors hover:border-edge hover:bg-canvas/65">
+    <div className="group flex h-full gap-4 rounded-xl border border-edge-soft bg-canvas/40 p-4 transition-colors hover:border-edge hover:bg-canvas/65">
       <button
         onClick={() => onOpenPerson(person.id)}
         className="relative h-full w-[120px] shrink-0 overflow-hidden rounded-xl bg-elevated/60 ring-1 ring-edge-soft/60"
@@ -196,30 +190,30 @@ function PersonRow({
         ) : (
           <Poster src={undefined} seed={String(person.id)} ratio="portrait" className="absolute inset-0" />
         )}
-        <span className="absolute start-1.5 top-1.5 flex items-center gap-0.5 rounded-md bg-canvas/95 px-1.5 py-0.5 text-[10px] font-bold">
-          <span className="text-[8.5px] uppercase tracking-[0.18em] text-ink-subtle">#</span>
+        <span className="absolute start-1.5 top-1.5 flex items-center gap-0.5 rounded-md bg-canvas/95 px-1.5 py-0.5 text-micro font-bold">
+          <span className="text-micro text-ink-subtle">#</span>
           <span className="text-accent">{person.rank}</span>
         </span>
       </button>
 
       <div className="flex min-w-0 flex-1 flex-col gap-2 overflow-hidden">
-        <button
+        <button data-no-translate
           onClick={() => onOpenPerson(person.id)}
-          className="truncate text-start text-[15px] font-semibold leading-tight text-ink transition-colors hover:text-accent"
+          className="truncate text-start text-field font-semibold leading-tight text-ink transition-colors hover:text-accent"
         >
           {person.name}
         </button>
-        <p className="text-[10.5px] uppercase tracking-[0.18em] text-ink-subtle">{t("Best known for")}</p>
+        <p className="text-caption text-ink-subtle">{t("Best known for")}</p>
         <div className="flex max-h-[68px] flex-wrap gap-1.5 overflow-hidden">
           {bestKnown.map((k) => (
             <KnownChip key={`${k.mediaType}:${k.id}`} entry={k} onClick={() => onOpenMedia(toMeta(k))} />
           ))}
-          {bestKnown.length === 0 && <span className="text-[12px] text-ink-subtle">{t("No credits available")}</span>}
+          {bestKnown.length === 0 && <span className="text-body text-ink-subtle">{t("No credits available")}</span>}
         </div>
         <div className="mt-auto flex items-center gap-2 pt-1">
           <button
             onClick={() => onOpenPerson(person.id)}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-ink px-3 text-[12px] font-semibold text-canvas transition-transform hover:scale-[1.04]"
+            className="btn btn-sm btn-primary"
           >
             {t("View profile")}
             <ExternalLink size={11} strokeWidth={2.4} />
@@ -227,7 +221,7 @@ function PersonRow({
           <button
             onClick={handleImdb.open}
             disabled={handleImdb.loading}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-edge px-3 text-[12px] text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:opacity-60"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-edge px-3 text-body text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:opacity-60"
             aria-label={t("Open on IMDb")}
           >
             <ImdbIcon className="h-[12px] w-auto rounded-[2px]" />
@@ -261,11 +255,11 @@ function KnownChip({ entry, onClick }: { entry: KnownForEntry; onClick: () => vo
           <span className="block h-full w-full bg-gradient-to-br from-canvas to-elevated" />
         )}
       </span>
-      <span className="truncate text-[11.5px] font-medium text-ink group-hover/chip:text-accent">
+      <span data-no-translate className="truncate text-caption font-medium text-ink group-hover/chip:text-accent">
         {entry.title}
       </span>
       {entry.releaseInfo && (
-        <span className="font-mono text-[10px] text-ink-subtle">{entry.releaseInfo}</span>
+        <span className="text-micro text-ink-subtle">{entry.releaseInfo}</span>
       )}
     </button>
   );

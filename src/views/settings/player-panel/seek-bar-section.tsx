@@ -1,11 +1,12 @@
 import { RotateCcw } from "lucide-react";
 import { useRef, useState } from "react";
-import seekPreviewBg from "@/assets/preview/seek-preview.png";
+import seekPreviewBg from "@/assets/preview/seek-preview.webp";
 import { SeekBarVisual } from "@/components/player/transport/seek-bar-visual";
 import { useSettings, type Settings } from "@/lib/settings";
 import { ColorPopoverTrigger } from "../color-picker";
 import { SubField } from "./internals";
 import { ToggleRow } from "../shared";
+import { Slider } from "../slider";
 import { SeekImageUpload, openSeekImageDialog } from "./seek-image-upload";
 import { useT } from "@/lib/i18n";
 
@@ -69,21 +70,19 @@ export function SeekBarPanel() {
           ))}
         </div>
         {currentStyle === "image" && (
-          <p className="mt-1 text-[11px] text-ink-subtle">
+          <p className="mt-1 text-body text-ink-muted">
             {t("Image bar active. Pick a style above to switch back, or clear the image below.")}
           </p>
         )}
       </SubField>
 
       <SubField label={t("Bar height")} value={`${heightVal}px`}>
-        <input
-          type="range"
+        <Slider
           min={3}
           max={14}
           step={1}
           value={heightVal}
-          onChange={(e) => update({ seekBarHeight: Number(e.target.value) })}
-          className="w-full accent-ink"
+          onChange={(v) => update({ seekBarHeight: v })}
         />
       </SubField>
 
@@ -97,7 +96,7 @@ export function SeekBarPanel() {
                 key={c || "default"}
                 type="button"
                 onClick={() => update({ seekBarColor: c })}
-                className={`flex h-8 w-8 items-center justify-center rounded-full ring-2 transition-all ${
+                className={`flex h-10 w-10 items-center justify-center rounded-full ring-2 transition-all ${
                   isSel ? "ring-ink scale-110" : "ring-edge-soft hover:ring-edge"
                 }`}
                 style={{
@@ -120,7 +119,7 @@ export function SeekBarPanel() {
             <button
               type="button"
               onClick={() => update({ seekBarColor: "" })}
-              className="flex h-8 items-center gap-1 rounded-full bg-raised px-3 text-[11.5px] font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+              className="btn btn-sm"
             >
               <RotateCcw size={11} strokeWidth={2.4} />
               {t("Default")}
@@ -157,15 +156,13 @@ export function SeekBarPanel() {
         label={t("Buffer fill brightness")}
         value={`${Math.round((settings.seekBarFillOpacity ?? 0.35) * 100)}%`}
       >
-        <input
-          type="range"
+        <Slider
           min={5}
           max={100}
           step={5}
           value={Math.round((settings.seekBarFillOpacity ?? 0.35) * 100)}
-          onChange={(e) => update({ seekBarFillOpacity: Number(e.target.value) / 100 })}
+          onChange={(v) => update({ seekBarFillOpacity: v / 100 })}
           disabled={settings.seekBarFill === false}
-          className="w-full accent-ink disabled:opacity-40"
         />
       </SubField>
 
@@ -191,15 +188,13 @@ export function SeekBarPanel() {
       </SubField>
 
       <SubField label={currentShape === "image" ? t("Image size") : t("Dot size")} value={`${dotVal}px`}>
-        <input
-          type="range"
+        <Slider
           min={8}
           max={currentShape === "image" ? 200 : 64}
           step={1}
           value={dotVal}
-          onChange={(e) => update({ seekDotSize: Number(e.target.value) })}
+          onChange={(v) => update({ seekDotSize: v })}
           disabled={currentShape === "hidden"}
-          className="w-full accent-ink disabled:opacity-40"
         />
       </SubField>
 
@@ -240,11 +235,11 @@ function PickTile({
       className={`flex flex-col gap-0.5 rounded-xl border px-3 py-2.5 text-start transition-all duration-150 ${
         selected
           ? "border-ink bg-elevated text-ink ring-2 ring-ink/30 shadow-[0_0_0_3px_rgba(255,255,255,0.05)]"
-          : "border-edge-soft bg-canvas/30 text-ink-muted hover:border-edge hover:text-ink"
+          : "border-transparent bg-surface text-ink-muted hover:bg-elevated hover:text-ink"
       }`}
     >
-      <span className={`text-[12.5px] font-semibold ${selected ? "text-ink" : ""}`}>{label}</span>
-      <span className={`text-[10.5px] leading-snug ${selected ? "text-ink-muted" : "text-ink-subtle"}`}>
+      <span className={`text-label font-semibold ${selected ? "text-ink" : ""}`}>{label}</span>
+      <span className={`text-body ${selected ? "text-ink-muted" : "text-ink-muted"}`}>
         {sub}
       </span>
     </button>
@@ -264,7 +259,7 @@ function Preview({ settings }: { settings: Settings }) {
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-edge shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+    <div className="relative overflow-hidden rounded-xl border border-edge shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
       <img src={seekPreviewBg} alt="" className="block h-auto w-full select-none" draggable={false} />
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent px-7 pb-3 pt-6">
         <div

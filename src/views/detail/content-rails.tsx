@@ -28,7 +28,7 @@ export function ContentRails({
   const order = orderedSectionKeys(available, custom);
   const byKey = new Map(sections.map((s) => [s.key, s]));
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-14">
       {order.map((key, idx) => {
         const s = byKey.get(key);
         if (!s) return null;
@@ -74,8 +74,8 @@ function RailControls({
 }) {
   const t = useT();
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-edge-soft bg-elevated/40 px-3 py-2">
-      <span className={`flex-1 truncate text-[13px] font-semibold ${hidden ? "text-ink-subtle" : "text-ink"}`}>
+    <div className="flex items-center gap-2 rounded-lg border border-edge-soft bg-elevated py-1.5 pe-1.5 ps-4">
+      <span className={`flex-1 truncate text-label font-semibold ${hidden ? "text-ink-subtle" : "text-ink"}`}>
         {label}
       </span>
       <button
@@ -84,7 +84,7 @@ function RailControls({
         disabled={!canUp}
         aria-label={t("Move up")}
         title={t("Move up")}
-        className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-raised hover:text-ink disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
+        className="btn btn-sm btn-icon btn-quiet"
       >
         <ChevronUp size={16} strokeWidth={2.2} />
       </button>
@@ -94,7 +94,7 @@ function RailControls({
         disabled={!canDown}
         aria-label={t("Move down")}
         title={t("Move down")}
-        className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-raised hover:text-ink disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
+        className="btn btn-sm btn-icon btn-quiet"
       >
         <ChevronDown size={16} strokeWidth={2.2} />
       </button>
@@ -103,9 +103,7 @@ function RailControls({
         onClick={onToggleHidden}
         aria-label={hidden ? t("Show") : t("Hide")}
         title={hidden ? t("Show") : t("Hide")}
-        className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-raised ${
-          hidden ? "text-ink-subtle hover:text-ink" : "text-ink-muted hover:text-ink"
-        }`}
+        className="btn btn-sm btn-icon btn-quiet"
       >
         {hidden ? <EyeOff size={16} strokeWidth={2.2} /> : <Eye size={16} strokeWidth={2.2} />}
       </button>

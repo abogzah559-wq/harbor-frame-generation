@@ -1,12 +1,15 @@
 /**
  * What playback on this PC has shown about a measured speed: a correction
- * factor, and the steps that failed. Forgotten after a week, so one bad
+ * factor, and the loads that failed. Forgotten after a week, so one bad
  * evening (a game in the background, a hot room) never holds a card down, and
  * tied to card, driver and model, so a change of any starts fresh.
  */
-import { FACTOR_MAX, FACTOR_MIN, stepKey, type Step } from "./planner";
+import { FACTOR_MAX, FACTOR_MIN, type Step } from "./planner";
 
 const WEEK_MS = 7 * 24 * 3600 * 1000;
+/** Something else had the card (a game, a power cut), or it only went over the
+ *  user's limit: no reason to hold it down for a week. */
+const EVENING_MS = 3 * 3600 * 1000;
 const KEY = "harbor.boost.learned.v1";
 /** Corrections of the old controller; they only ever went down. */
 const OLD_KEYS = ["harbor.boost.speedscale.v2", "harbor.boost.speedscale.v3", "harbor.boost.speedscale.v4"];
@@ -14,9 +17,11 @@ const OLD_KEYS = ["harbor.boost.speedscale.v2", "harbor.boost.speedscale.v3", "h
 type Entry = {
   factor: number;
   at: number;
-  /** Failed steps → when, and under which GPU limit (null = could not keep up). */
-  failed: Record<string, { at: number; limit: number | null }>;
+  failed: Failed[];
 };
+/** A share of the card that was too much, until when that counts, and under
+ *  which GPU limit (null = the card could not keep up). */
+type Failed = { share: number; until: number; limit: number | null };
 type Store = Record<string, Entry>;
 
 let store: Store | null = null;
@@ -53,24 +58,25 @@ export function factorOf(key: string, now = Date.now()): number {
 }
 
 export function setFactor(key: string, factor: number, now = Date.now()) {
-  all()[key] = { failed: {}, ...entry(key, now), factor, at: now };
+  all()[key] = { failed: [], ...entry(key, now), factor, at: now };
   save();
 }
 
-export function markFailed(key: string, step: Step, limit: number | null, now = Date.now()) {
-  const e = entry(key, now) ?? { factor: 1, at: now, failed: {} };
-  all()[key] = { ...e, failed: { ...e.failed, [stepKey(step)]: { at: now, limit } } };
+export function markFailed(key: string, step: Step, limit: number | null, passing = false, now = Date.now()) {
+  const e = entry(key, now) ?? { factor: 1, at: now, failed: [] };
+  const until = now + (passing ? EVENING_MS : WEEK_MS);
+  all()[key] = { ...e, failed: [...running(e, now), { share: step.share, until, limit }].slice(-8) };
   save();
 }
 
-/** Steps that failed here in the last week. One that only went over the GPU
- *  limit is free again when the user raises the limit. */
+const running = (e: Entry | null, now: number) =>
+  Array.isArray(e?.failed) ? e.failed.filter((f) => f.share > 0 && f.until > now) : [];
+
+/** Steps as heavy as one that failed here lately. One that only went over the
+ *  GPU limit is free again when the user raises the limit. */
 export function failedSteps(key: string, limit: number, now = Date.now()): (s: Step) => boolean {
-  const failed = entry(key, now)?.failed ?? {};
-  return (s) => {
-    const f = failed[stepKey(s)];
-    return !!f && now - f.at < WEEK_MS && (f.limit == null || limit <= f.limit);
-  };
+  const failed = running(entry(key, now), now);
+  return (s) => failed.some((f) => s.share >= f.share * 0.98 && (f.limit == null || limit <= f.limit));
 }
 
 export function forget(key: string) {

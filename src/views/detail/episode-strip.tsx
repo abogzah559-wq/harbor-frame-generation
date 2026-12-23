@@ -1,3 +1,4 @@
+import { useArabicEpisode } from "@/lib/arabic-text";
 import { Check, Eye } from "lucide-react";
 import { EpisodeRatingBadge } from "./episode-rating-badge";
 import { useEffect, useMemo, useState } from "react";
@@ -119,7 +120,7 @@ export function EpisodeStrip({
 
 function EpisodeStripCard({
   meta,
-  ep,
+  ep: given,
   progress,
   thumbnail,
   spoiler,
@@ -136,6 +137,7 @@ function EpisodeStripCard({
   seriesImdbId?: string | null;
   cinemetaVideos?: Meta["videos"];
 }) {
+  const ep = useArabicEpisode(given);
   const t = useT();
   const { openEpisodeDetail } = useView();
   const playLocalAware = useLocalAwareSeriesPlay();
@@ -196,23 +198,23 @@ function EpisodeStripCard({
         </div>
         
         {settings.showEpisodeRating && ratingValue != null && ratingValue > 0 && (
-          <div className="pointer-events-none absolute start-2 top-2 z-[6] flex items-center gap-1.5 rounded-md bg-black/55 px-1.5 py-0.5 opacity-0 drop-shadow-md backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100">
+          <div className="pointer-events-none absolute start-2 top-2 z-[6] flex items-center gap-1.5 rounded-md bg-black/70 px-1.5 py-0.5 opacity-0 drop-shadow-md transition-opacity duration-200 group-hover:opacity-100">
             <EpisodeRatingBadge value={ratingValue} isImdb={ratingIsImdb} />
           </div>
         )}
         {settings.showEpisodeDescription && ep.overview && (
           <div className="absolute inset-x-0 bottom-0 flex flex-col justify-end bg-gradient-to-t from-black/92 via-black/55 to-transparent p-2 pt-10 text-start pointer-events-none opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-            <p className="line-clamp-5 text-[9.5px] leading-[1.35] text-white/95 drop-shadow-md">
+            <p className="line-clamp-5 text-micro leading-[1.35] text-white/95 drop-shadow-md">
               {ep.overview}
             </p>
           </div>
         )}
 
-        <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-[11px] font-semibold text-ink transition-opacity group-hover:opacity-0">
+        <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-caption font-semibold text-ink transition-opacity group-hover:opacity-0">
           {ep.episodeNumber}
         </span>
         {progress.watched && (
-          <span className="absolute end-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400/22 text-emerald-200 ring-1 ring-emerald-400/40 backdrop-blur-sm transition-opacity group-hover:opacity-0">
+          <span className="absolute end-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-950/80 text-emerald-200 ring-1 ring-emerald-400/40 transition-opacity group-hover:opacity-0">
             <Check size={12} strokeWidth={3} />
           </span>
         )}
@@ -228,10 +230,10 @@ function EpisodeStripCard({
           onClick={handlePlayClick}
           className="flex min-w-0 flex-1 flex-col gap-0.5 text-start focus-visible:outline-none"
         >
-          <span className={`truncate text-[13.5px] font-semibold text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
+          <span data-no-translate className={`truncate text-label font-semibold text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
             {ep.name || t("Episode {n}", { n: ep.episodeNumber })}
           </span>
-          <span className="text-[11.5px] text-ink-subtle">
+          <span className="text-caption text-ink-subtle">
             S{ep.seasonNumber} E{ep.episodeNumber}
             {ep.runtime ? ` · ${t("{n} min", { n: ep.runtime })}` : ""}
           </span>

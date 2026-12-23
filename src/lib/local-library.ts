@@ -45,10 +45,6 @@ function write(entries: LocalEntry[]): void {
   for (const s of subs) s();
 }
 
-export function readLocalLibrary(): LocalEntry[] {
-  return read();
-}
-
 export function localShowEpisodes(show: { imdbId?: string | null; title?: string | null }): LocalEntry[] {
   const wantImdb = show.imdbId ?? null;
   const wantTitle = (show.title ?? "").trim().toLowerCase();
@@ -97,10 +93,6 @@ export function updateLocalEntries(ids: string[], patch: Partial<LocalEntry>): v
     return { ...e, ...patch };
   });
   if (changed) write(next);
-}
-
-export function clearLocalLibrary(): void {
-  write([]);
 }
 
 export function findLocalMovie(
@@ -212,15 +204,6 @@ export function useInLocalLibrary(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [candidates.join("|")]);
   return has;
-}
-
-const VIDEO_EXTS = new Set([
-  "mkv", "mp4", "m4v", "mov", "avi", "wmv", "webm", "ts", "m2ts", "mpg", "mpeg", "flv", "ogv",
-]);
-
-export function isVideoFile(name: string): boolean {
-  const ext = name.split(".").pop()?.toLowerCase() ?? "";
-  return VIDEO_EXTS.has(ext);
 }
 
 const NOISE = [

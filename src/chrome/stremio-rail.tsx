@@ -44,7 +44,7 @@ export function StremioRail() {
       >
         <div
           data-tauri-drag-region
-          className="flex h-[5.5rem] shrink-0 items-center justify-center text-white/90"
+          className="flex h-[5.5rem] shrink-0 items-center justify-center text-ink"
         >
           {customMark ? (
             <img
@@ -76,9 +76,9 @@ export function StremioRail() {
         </nav>
         <div className="shrink-0 px-1 pb-3 pt-1">
           {locked ? (
-            <div className="flex h-16 flex-col items-center justify-center gap-1 rounded-xl text-white/35">
+            <div className="flex h-16 flex-col items-center justify-center gap-1 rounded-xl text-ink-subtle">
               <Lock size={16} />
-              <span className="text-[10px] font-semibold uppercase tracking-[0.14em]">
+              <span className="text-micro font-semibold">
                 {t("chrome.locked")}
               </span>
             </div>
@@ -120,9 +120,10 @@ function RailAvatar() {
     <button
       type="button"
       onClick={() => openPicker({ kind: "list" })}
+      data-no-translate
       aria-label={label}
       title={label}
-      className="group flex h-16 w-full flex-col items-center justify-center gap-1 rounded-xl text-white/55 transition-colors hover:bg-white/[0.05] hover:text-white/85"
+      className="group flex h-16 w-full flex-col items-center justify-center gap-1 rounded-xl text-ink-muted transition-colors hover:bg-white/[0.06] hover:text-ink"
     >
       <span
         className="h-9 w-9 shrink-0 overflow-hidden rounded-full bg-elevated"
@@ -139,7 +140,7 @@ function RailAvatar() {
           <CatAvatar className="h-full w-full" />
         )}
       </span>
-      <span className="max-w-[5rem] truncate text-[10px] font-semibold leading-none opacity-0 transition-opacity group-hover:opacity-100">
+      <span className="max-w-[5rem] truncate text-micro font-semibold leading-none opacity-0 transition-opacity group-hover:opacity-100">
         {label}
       </span>
     </button>
@@ -173,20 +174,20 @@ function RailTab({
       className={`group flex h-[4.5rem] w-full flex-col items-center justify-center gap-1.5 rounded-xl transition-colors duration-150 ${
         active
           ? "text-accent"
-          : "text-white/35 hover:bg-white/[0.05] hover:text-white/85"
+          : "text-ink-subtle hover:bg-white/[0.06] hover:text-ink"
       }`}
     >
       <span className={`relative flex h-7 w-7 items-center justify-center ${gated ? "opacity-70" : ""}`}>
         {render(hovered)}
         {gated && (
-          <span className="absolute -bottom-1 -end-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-canvas text-white/55 ring-1 ring-white/15">
+          <span className="absolute -bottom-1 -end-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-canvas text-ink-muted ring-1 ring-white/15">
             <Lock size={8} strokeWidth={2.4} />
           </span>
         )}
       </span>
       <span
-        className={`text-[10.5px] font-semibold leading-none tracking-[0.02em] transition-opacity duration-150 ${
-          active ? "opacity-100" : "opacity-0 group-hover:opacity-60"
+        className={`text-caption font-semibold leading-none transition-opacity duration-150 ${
+          active ? "opacity-100" : "opacity-0 group-hover:opacity-100"
         }`}
       >
         {translated}

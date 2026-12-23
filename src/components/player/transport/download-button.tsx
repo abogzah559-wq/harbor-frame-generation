@@ -4,6 +4,7 @@ import type { DownloadStatus } from "@/views/player/hooks/use-video-download";
 import { useT } from "@/lib/i18n";
 import { BigButton } from "./big-button";
 import { Tooltip } from "./tooltip";
+import { errorText } from "@/lib/i18n/errors";
 
 type Props = {
   status: DownloadStatus;
@@ -80,7 +81,7 @@ export function DownloadButton({
       <BigButton
         onClick={onReset}
         ariaLabel={t("Download failed")}
-        tooltip={t("Failed: {message}", { message: status.message })}
+        tooltip={t("Failed: {message}", { message: errorText(status.message) })}
       >
         <TriangleAlert size={22} strokeWidth={1.9} className="text-red-300" />
       </BigButton>

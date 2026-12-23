@@ -1,5 +1,7 @@
+import { t as uiText } from "@/lib/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useEscape } from "@/lib/use-escape";
 
 export const HARBOR_COLOR_SWATCHES = [
   "#7dd3fc",
@@ -24,8 +26,8 @@ export function ColorPicker({
   const isPreset = HARBOR_COLOR_SWATCHES.includes(value.toLowerCase());
   return (
     <div className="flex flex-col gap-2 pt-1">
-      <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
-        Your color
+      <span className="text-label font-semibold text-ink-muted">
+        {uiText("Your color")}
       </span>
       <div className="flex flex-wrap items-center gap-2">
         {HARBOR_COLOR_SWATCHES.map((hex) => {
@@ -36,7 +38,7 @@ export function ColorPicker({
               type="button"
               onClick={() => onChange(hex)}
               aria-label={hex}
-              className={`relative h-7 w-7 rounded-full transition-transform ${
+              className={`relative h-10 w-10 rounded-full transition-transform ${
                 selected ? "scale-110 ring-2 ring-ink ring-offset-2 ring-offset-canvas" : "hover:scale-105"
               }`}
               style={{ background: hex }}
@@ -50,8 +52,8 @@ export function ColorPicker({
           highlighted={!isPreset}
         />
       </div>
-      <span className="text-[11.5px] text-ink-subtle">
-        Used for your cursor in Watch Together, your draw color, and your name pill in chat.
+      <span className="text-body text-ink-muted">
+        {uiText("Used for your cursor in Watch Together, your draw color, and your name pill in chat.")}
       </span>
     </div>
   );
@@ -64,7 +66,6 @@ export function ColorPopoverTrigger({
   highlighted,
   align = "left",
   direction = "down",
-  portal = false,
 }: {
   value: string;
   onChange: (hex: string) => void;
@@ -72,13 +73,13 @@ export function ColorPopoverTrigger({
   highlighted?: boolean;
   align?: "left" | "right";
   direction?: "up" | "down";
-  portal?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
 
+  useEscape(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => {
@@ -86,29 +87,27 @@ export function ColorPopoverTrigger({
       if (wrapRef.current?.contains(t) || panelRef.current?.contains(t)) return;
       setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
     window.addEventListener("mousedown", close);
-    window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("mousedown", close);
-      window.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
   useEffect(() => {
-    if (!open || !portal) return;
+    if (!open) return;
     const place = () => {
       const r = wrapRef.current?.getBoundingClientRect();
-      if (!r) return;
-      const width = 280;
-      const left =
-        align === "right"
-          ? Math.max(8, r.right - width)
-          : Math.min(Math.max(8, r.left), window.innerWidth - width - 8);
-      const top = direction === "up" ? r.top - 8 : r.bottom + 8;
-      setPos({ top, left });
+      const panel = panelRef.current;
+      if (!r || !panel) return;
+      const { offsetWidth: width, offsetHeight: height } = panel;
+      const above = r.top - height - 8;
+      const below = r.bottom + 8;
+      const fits = direction === "up" ? above >= 8 : below + height <= window.innerHeight - 8;
+      const top = (direction === "up") === fits ? above : below;
+      setPos({
+        top: Math.max(8, Math.min(top, window.innerHeight - height - 8)),
+        left: Math.max(8, Math.min(align === "right" ? r.right - width : r.left, window.innerWidth - width - 8)),
+      });
     };
     place();
     window.addEventListener("resize", place);
@@ -117,23 +116,14 @@ export function ColorPopoverTrigger({
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
     };
-  }, [open, portal, align, direction]);
-
-  const panel = (
-    <div
-      ref={panelRef}
-      className="animate-nudge-in w-[280px] rounded-2xl border border-edge bg-elevated/95 p-3 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] backdrop-blur-md"
-    >
-      <CustomColorPanel value={value} onChange={onChange} />
-    </div>
-  );
+  }, [open, align, direction]);
 
   return (
     <div ref={wrapRef} className="relative">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium transition-colors ${
+        className={`flex h-10 items-center gap-1.5 rounded-full border px-2.5 text-body font-medium transition-colors ${
           open || highlighted
             ? "border-ink text-ink"
             : "border-edge-soft text-ink-muted hover:border-edge hover:text-ink"
@@ -144,29 +134,9 @@ export function ColorPopoverTrigger({
           className="h-3 w-3 rounded-full ring-1 ring-black/30"
           style={{ background: value }}
         />
-        {label}
+        <bdi>{uiText(label)}</bdi>
       </button>
-      {open && !portal && (
-        <>
-          <div
-            className="fixed inset-0 z-20"
-            onMouseDown={(e) => {
-              e.stopPropagation();
-              setOpen(false);
-            }}
-          />
-          <div
-            className={`absolute z-30 ${
-              direction === "up" ? "bottom-[calc(100%+8px)]" : "top-[calc(100%+8px)]"
-            } ${align === "right" ? "end-0" : "start-0"}`}
-          >
-            {panel}
-          </div>
-        </>
-      )}
       {open &&
-        portal &&
-        pos &&
         createPortal(
           <>
             <div
@@ -177,14 +147,11 @@ export function ColorPopoverTrigger({
               }}
             />
             <div
-              className="fixed z-[320]"
-              style={{
-                top: pos.top,
-                left: pos.left,
-                ...(direction === "up" ? { transform: "translateY(-100%)" } : null),
-              }}
+              ref={panelRef}
+              className="animate-nudge-in fixed z-[320] w-[280px] rounded-xl border border-edge bg-elevated p-3 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)]"
+              style={pos ?? { top: 0, left: 0, visibility: "hidden" }}
             >
-              {panel}
+              <CustomColorPanel value={value} onChange={onChange} />
             </div>
           </>,
           document.body,
@@ -308,9 +275,9 @@ function CustomColorPanel({
             setHexDraft(v);
             if (/^#[0-9a-f]{6}$/i.test(v)) onChange(v.toLowerCase());
           }}
-          className="h-8 w-24 rounded-md border border-edge-soft bg-canvas px-2 font-mono text-[12px] text-ink outline-none focus:border-ink"
+          className="field w-24 font-mono"
         />
-        <span className="text-[11px] text-ink-subtle">click swatch or drag</span>
+        <span className="text-body text-ink-muted">{uiText("click swatch or drag")}</span>
       </div>
     </div>
   );

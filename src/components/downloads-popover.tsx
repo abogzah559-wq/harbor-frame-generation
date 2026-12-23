@@ -10,8 +10,9 @@ import {
   useDownloads,
   type DownloadItem,
 } from "@/lib/download/downloads-store";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { useView } from "@/lib/view";
+import { useEscape } from "@/lib/use-escape";
 
 type T = (key: string) => string;
 
@@ -23,19 +24,15 @@ export function DownloadsButton() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const activeCount = downloads.filter((d) => d.status === "downloading").length;
 
+  useEscape(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
@@ -60,21 +57,21 @@ export function DownloadsButton() {
       >
         <Download size={17} strokeWidth={1.9} />
         {activeCount > 0 && (
-          <span className="absolute -top-1 -end-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold leading-none text-canvas">
+          <span className="absolute -top-1 -end-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 text-micro font-bold leading-none text-canvas">
             {activeCount}
           </span>
         )}
       </button>
       {open && (
-        <div className="absolute end-0 top-[calc(100%+8px)] z-50 w-[20rem] overflow-hidden rounded-2xl border border-edge bg-elevated shadow-[0_18px_50px_-15px_rgba(0,0,0,0.7)] animate-popover-in">
+        <div className="absolute end-0 top-[calc(100%+8px)] z-50 w-[20rem] overflow-hidden rounded-lg border border-edge bg-elevated shadow-[0_18px_50px_-15px_rgba(0,0,0,0.7)] animate-popover-in">
           <div className="flex items-center justify-between px-4 pb-2 pt-3">
-            <span className="text-[13.5px] font-semibold text-ink">{t("Downloads")}</span>
+            <span className="text-label font-semibold text-ink">{t("Downloads")}</span>
             <button
               onClick={() => {
                 setOpen(false);
                 setView("downloads");
               }}
-              className="text-[12px] font-medium text-ink-subtle transition-colors hover:text-ink"
+              className="text-body font-medium text-ink-subtle transition-colors hover:text-ink"
             >
               {t("See all")}
             </button>
@@ -106,20 +103,20 @@ function DownloadRow({ d, t, onOpen }: { d: DownloadItem; t: T; onOpen: () => vo
           {d.poster && <img src={d.poster} alt="" className="h-full w-full object-cover" />}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="truncate text-[13px] font-medium text-ink">{d.title}</span>
-          {d.subtitle && <span className="truncate text-[11px] text-ink-subtle">{d.subtitle}</span>}
+          <span data-no-translate className="truncate text-label font-medium text-ink">{d.title}</span>
+          {d.subtitle && <span className="truncate text-caption text-ink-subtle">{d.subtitle}</span>}
           {active ? (
             <span className="mt-0.5 flex items-center gap-2">
               <span className="h-1 flex-1 overflow-hidden rounded-full bg-canvas">
                 <span className="block h-full rounded-full bg-accent transition-[width]" style={{ width: `${pct}%` }} />
               </span>
-              <span className="shrink-0 text-[10.5px] tabular-nums text-ink-subtle">
+              <span className="shrink-0 text-caption tabular-nums text-ink-subtle">
                 {d.status === "paused" ? t("Paused") : `${pct}%`}
               </span>
             </span>
           ) : (
             <span
-              className={`text-[10.5px] ${
+              className={`text-caption ${
                 d.status === "done"
                   ? "text-accent"
                   : d.status === "error"
@@ -130,7 +127,7 @@ function DownloadRow({ d, t, onOpen }: { d: DownloadItem; t: T; onOpen: () => vo
               {d.status === "done"
                 ? t("Completed")
                 : d.status === "error"
-                  ? d.error ?? t("Failed")
+                  ? (d.error && uiText(d.error)) ?? t("Failed")
                   : d.status === "interrupted"
                     ? t("Interrupted")
                     : t("Canceled")}

@@ -1,8 +1,8 @@
 import { PanelTop } from "lucide-react";
 import { useSettings } from "@/lib/settings";
-import { type ThemeSettings } from "@/lib/theme";
+import { pickedFont, type ThemeSettings } from "@/lib/theme";
 import { useT } from "@/lib/i18n";
-import { Section } from "./shared";
+import { RowIcon, Section, ToggleRow } from "./shared";
 import { SeekBarPanel } from "./player-panel";
 import { BackgroundPicker } from "./theme-panel/background-picker";
 import { ColorThemeBody } from "./theme-panel/color-theme-body";
@@ -59,10 +59,16 @@ export function ThemePanel() {
         subtitle={t("Pick a display and body pairing, or upload your own font to use across Harbor.")}
       >
         <FontGrid
-          pairValue={theme.fontPair}
+          pairValue={pickedFont(theme) ?? "thmanyah"}
           customValue={theme.customFontId ?? null}
-          onPickPair={(f) => setTheme({ fontPair: f, customFontId: null })}
+          onPickPair={(f) => setTheme({ fontPair: f, fontPicked: true, customFontId: null })}
           onPickCustom={(id) => setTheme({ customFontId: id })}
+        />
+        <ToggleRow
+          label={t("Drawn-out titles")}
+          sub={t("Lengthens a letter in page, row and button titles, the way Thmanyah writes them. Only with the Thmanyah font.")}
+          value={settings.titleKashida}
+          onChange={(v) => update({ titleKashida: v })}
         />
       </Section>
 
@@ -99,35 +105,16 @@ function NativeTitleBarRow() {
   const { settings, update } = useSettings();
   const on = settings.useNativeTitleBar;
   return (
-    <div className="flex items-start gap-3 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3.5">
-      <span
-        className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-          on ? "bg-accent/15 text-accent" : "bg-raised text-ink-subtle"
-        }`}
-      >
-        <PanelTop size={15} strokeWidth={2.2} />
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-[14px] font-medium text-ink">{t("Use the native window title bar")}</span>
-        <p className="text-[12.5px] leading-relaxed text-ink-subtle">
-          {t("Show your operating system's own title bar with its minimize, maximize, and close buttons. They stay reachable everywhere, including while a video is playing. Turn this off to use Harbor's built-in window buttons.")}
-        </p>
-      </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={on}
-        onClick={() => update({ useNativeTitleBar: !on })}
-        className={`mt-1 flex h-6 w-11 shrink-0 items-center rounded-full px-0.5 transition-colors ${
-          on ? "bg-accent" : "bg-raised"
-        }`}
-      >
-        <span
-          className={`h-5 w-5 rounded-full bg-canvas shadow-sm transition-transform ${
-            on ? "translate-x-5 rtl:-translate-x-5" : "translate-x-0"
-          }`}
-        />
-      </button>
-    </div>
+    <ToggleRow
+      label={t("Use the native window title bar")}
+      sub={t("Show your operating system's own title bar with its minimize, maximize, and close buttons. They stay reachable everywhere, including while a video is playing. Turn this off to use Harbor's built-in window buttons.")}
+      leading={
+        <RowIcon on={on}>
+          <PanelTop size={18} strokeWidth={2.2} />
+        </RowIcon>
+      }
+      value={on}
+      onChange={(v) => update({ useNativeTitleBar: v })}
+    />
   );
 }

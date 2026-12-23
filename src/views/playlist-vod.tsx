@@ -1,7 +1,7 @@
 import { Film, Search, Tv } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber } from "@/lib/i18n";
 import { getCachedPlaylist } from "@/lib/iptv/store";
 import type { IptvPlaylistSource } from "@/lib/iptv/types";
 import { buildVodLibrary, type VodEpisode, type VodMovie, type VodSeries } from "@/lib/iptv/vod";
@@ -13,6 +13,8 @@ import { useIptvPlaylist } from "./live/hooks/use-iptv-playlist";
 import { SeriesDetail } from "./playlist-vod/series-detail";
 import { useVodSources } from "./playlist-vod/use-vod-sources";
 import { VodCard } from "./playlist-vod/vod-card";
+import { errorText } from "@/lib/i18n/errors";
+import { episodeLabel } from "@/lib/i18n/format";
 
 type Tab = "movies" | "series";
 
@@ -81,7 +83,7 @@ export function PlaylistVodView({ active }: { active: boolean }) {
         episode: { season: ep.season, episode: ep.episode, name: ep.title },
         url: ep.url,
         title: ep.title,
-        subtitle: `${s.title} · S${ep.season} · E${ep.episode}`,
+        subtitle: `${s.title} · ${episodeLabel(ep.season, ep.episode)}`,
         notWebReady: true,
       });
     },
@@ -131,10 +133,10 @@ export function PlaylistVodView({ active }: { active: boolean }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={tab === "movies" ? t("Search movies") : t("Search shows")}
-            className="flex-1 bg-transparent text-[14px] text-ink placeholder:text-ink-subtle focus:outline-none"
+            className="flex-1 bg-transparent text-label text-ink placeholder:text-ink-subtle focus:outline-none"
           />
           {query && (
-            <button onClick={() => setQuery("")} className="text-[12.5px] font-medium text-ink-subtle transition-colors hover:text-ink">
+            <button onClick={() => setQuery("")} className="text-body font-medium text-ink-subtle transition-colors hover:text-ink">
               {t("Clear")}
             </button>
           )}
@@ -143,7 +145,7 @@ export function PlaylistVodView({ active }: { active: boolean }) {
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 pt-6 pb-16">
         {state.kind === "error" ? (
-          <Notice text={state.message} onRetry={refresh} />
+          <Notice text={errorText(state.message)} onRetry={refresh} />
         ) : state.kind === "loading" && !playlist ? (
           <Notice text={t("Loading playlist...")} />
         ) : selected ? (
@@ -226,15 +228,15 @@ function TabButton({ active, onClick, icon, label, count }: { active: boolean; o
   return (
     <button
       onClick={onClick}
-      className={`flex h-full items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold transition-colors ${
+      className={`flex h-full items-center gap-1.5 rounded-lg px-3 text-label font-semibold transition-colors ${
         active ? "bg-ink text-canvas" : "text-ink-muted hover:bg-raised hover:text-ink"
       }`}
     >
       {icon}
       {label}
       {count > 0 && (
-        <span className={`rounded-full px-1.5 text-[10.5px] tabular-nums ${active ? "bg-canvas/25" : "bg-canvas/70 text-ink-subtle"}`}>
-          {count.toLocaleString()}
+        <span className={`rounded-full px-1.5 text-caption tabular-nums ${active ? "bg-canvas/25" : "bg-canvas/70 text-ink-subtle"}`}>
+          {formatNumber(count)}
         </span>
       )}
     </button>
@@ -247,23 +249,23 @@ function CapNote({ shown, total, kind }: { shown: number; total: number; kind: "
   const text =
     kind === "movies"
       ? t("Showing {shown} of {total} movies. Search to find the rest.", {
-          shown: shown.toLocaleString(),
-          total: total.toLocaleString(),
+          shown: formatNumber(shown),
+          total: formatNumber(total),
         })
       : t("Showing {shown} of {total} shows. Search to find the rest.", {
-          shown: shown.toLocaleString(),
-          total: total.toLocaleString(),
+          shown: formatNumber(shown),
+          total: formatNumber(total),
         });
-  return <p className="mb-4 text-[12.5px] text-ink-subtle">{text}</p>;
+  return <p className="mb-4 text-body text-ink-subtle">{text}</p>;
 }
 
 function Notice({ text, onRetry }: { text: string; onRetry?: () => void }) {
   const t = useT();
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-edge px-6 py-16 text-center">
-      <p className="max-w-[520px] text-[14.5px] leading-relaxed text-ink-muted">{text}</p>
+    <div className="empty-state">
+      <p className="max-w-[520px] text-field leading-relaxed text-ink-muted">{text}</p>
       {onRetry && (
-        <button onClick={onRetry} className="h-9 rounded-lg bg-elevated px-4 text-[13px] font-semibold text-ink transition-colors hover:bg-raised">
+        <button onClick={onRetry} className="btn btn-sm">
           {t("Try again")}
         </button>
       )}

@@ -17,7 +17,7 @@ function AddonMark({ addon, size = 20 }: { addon: AddonRef; size?: number }) {
   return (
     <span
       style={{ width: size, height: size }}
-      className="flex shrink-0 items-center justify-center rounded-[5px] bg-canvas text-[10px] font-bold text-ink-subtle ring-1 ring-edge-soft"
+      className="flex shrink-0 items-center justify-center rounded-[5px] bg-canvas text-micro font-bold text-ink-subtle ring-1 ring-edge-soft"
     >
       {addon.name.charAt(0).toUpperCase()}
     </span>
@@ -50,7 +50,7 @@ export function AddonFilterSelect({
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((v) => !v)}
-        className={`flex h-11 items-center gap-2.5 rounded-full border ps-3 pe-3.5 text-[13.5px] font-semibold transition-colors ${
+        className={`flex h-11 items-center gap-2.5 rounded-full border ps-3 pe-3.5 text-label font-semibold transition-colors ${
           open || value !== "all"
             ? "border-edge bg-elevated text-ink"
             : "border-edge-soft bg-elevated/40 text-ink-muted hover:bg-elevated hover:text-ink"
@@ -65,7 +65,7 @@ export function AddonFilterSelect({
         <ChevronDown size={15} className={`shrink-0 text-ink-subtle transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="absolute start-0 top-[calc(100%+6px)] z-40 flex max-h-[380px] w-[280px] flex-col overflow-y-auto rounded-2xl border border-edge bg-canvas p-1.5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.7)] backdrop-blur-xl">
+        <div className="absolute start-0 top-[calc(100%+6px)] z-40 flex max-h-[380px] w-[280px] flex-col overflow-y-auto rounded-lg border border-edge bg-canvas p-1.5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.7)]">
           <Row
             active={value === "all"}
             onClick={() => {
@@ -90,7 +90,7 @@ export function AddonFilterSelect({
             >
               <AddonMark addon={a} size={20} />
               <span className="flex-1 truncate text-ink">{a.name}</span>
-              <span className="shrink-0 text-[11.5px] text-ink-subtle">{a.count}</span>
+              <span className="shrink-0 text-caption text-ink-subtle">{a.count}</span>
             </Row>
           ))}
         </div>
@@ -111,7 +111,7 @@ function Row({
   return (
     <button
       onClick={onClick}
-      className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-start text-[13.5px] font-medium transition-colors ${
+      className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-start text-label font-medium transition-colors ${
         active ? "bg-elevated" : "hover:bg-elevated/60"
       }`}
     >

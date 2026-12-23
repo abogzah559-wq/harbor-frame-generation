@@ -1,9 +1,4 @@
 export type { SimklCacheItem, SimklCache } from "./activities/store";
-export { getLocalCache, saveLocalCache, clearLocalCache } from "./activities/store";
-export { syncWatchlistCache, getCachedSimklData } from "./activities/sync";
-export {
-  updateCachedStatus,
-  updateCachedStatusByTarget,
-  updateCachedRatingByTarget,
-  getCachedRatingByTarget,
-} from "./activities/targets";
+export { getLocalCache, saveLocalCache } from "./activities/store";
+export { syncWatchlistCache } from "./activities/sync";
+export { updateCachedRatingByTarget, getCachedRatingByTarget } from "./activities/targets";

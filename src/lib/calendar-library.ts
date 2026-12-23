@@ -1,5 +1,6 @@
 import { meta as cinemetaMeta } from "./cinemeta";
 import { library, type LibraryItem } from "./stremio";
+import { titleKey } from "./title-key";
 import { readLocalEntries } from "./watchlist";
 import { fetchWatchlist as fetchTraktWatchlist } from "./trakt/watchlist";
 import { tvmazeUpcoming } from "./providers/tvmaze";
@@ -10,6 +11,7 @@ import {
 } from "./providers/tmdb/tmdb-calendar";
 import { aniZipByAnilist, aniZipByKitsu, aniZipByMal, pickEpisodeTitle } from "./providers/anizip";
 import type { CalendarItem } from "./calendar";
+import { episodeLabel } from "@/lib/i18n/format";
 
 const SERIES_LIMIT = 80;
 const MOVIE_LIMIT = 80;
@@ -55,10 +57,6 @@ function wideWindow(): (iso: string) => boolean {
     const t = Date.parse(iso);
     return Number.isFinite(t) && t >= lo && t <= hi;
   };
-}
-
-function pad(n: number): string {
-  return String(n).padStart(2, "0");
 }
 
 function inMonthFactory(year: number, month: number): (iso: string) => boolean {
@@ -364,12 +362,15 @@ export async function resolveSavedCalendar(
     for (const ep of r.episodes) {
       if (ep.season === 0 && ep.number === 0) continue;
       if (!inMonth(ep.airDate)) continue;
-      const epLabel = `S${pad(ep.season)}E${pad(ep.number)}`;
+      const epLabel = episodeLabel(ep.season, ep.number);
       out.push({
         id: `${c.id}:${ep.season}:${ep.number}`,
         imdbId: c.id.startsWith("tt") ? c.id.split(":")[0] : null,
         type: "tv",
         name: ep.name ? `${showName} ${epLabel}: ${ep.name}` : `${showName} ${epLabel}`,
+        show: showName,
+        season: ep.season,
+        episode: ep.number,
         poster: ep.image ?? r.poster ?? null,
         background: null,
         releaseDate: ep.airDate,
@@ -386,11 +387,9 @@ export async function resolveSavedCalendar(
   const seen = new Set<string>();
   const deduped: CalendarItem[] = [];
   for (const item of out) {
-    const ep = item.name.match(/\sS(\d+)E(\d+)/i);
-    const show = ep ? item.name.slice(0, item.name.indexOf(ep[0])) : item.name;
-    const norm = show.toLowerCase().replace(/[^a-z0-9]+/g, "");
-    const key = ep
-      ? `tv|${norm}|s${Number(ep[1])}e${Number(ep[2])}|${item.releaseDate}`
+    const norm = titleKey(item.show ?? item.name);
+    const key = item.show
+      ? `tv|${norm}|s${item.season}e${item.episode}|${item.releaseDate}`
       : `movie|${norm}|${item.releaseDate}`;
     if (seen.has(key)) continue;
     seen.add(key);

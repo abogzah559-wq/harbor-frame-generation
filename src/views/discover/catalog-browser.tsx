@@ -4,18 +4,7 @@ import { useAuth } from "@/lib/auth";
 import { browseFetcher, listBrowseCatalogs, type BrowseCatalog } from "@/lib/catalog-browse";
 import { useT } from "@/lib/i18n";
 import { useView } from "@/lib/view";
-
-const TYPE_LABELS: Record<string, string> = {
-  movie: "Movies",
-  series: "Series",
-  anime: "Anime",
-  tv: "TV",
-  channel: "Channels",
-};
-
-function typeLabel(ty: string): string {
-  return TYPE_LABELS[ty] ?? ty.charAt(0).toUpperCase() + ty.slice(1);
-}
+import { contentType } from "@/lib/i18n/content-type";
 
 type Option = { value: string; label: string; sub?: string; logo?: string };
 
@@ -30,7 +19,7 @@ function OptionIcon({ logo, label }: { logo?: string; label: string }) {
       />
     );
   return (
-    <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] bg-elevated text-[10px] font-bold text-ink-subtle ring-1 ring-edge-soft">
+    <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] bg-elevated text-micro font-bold text-ink-subtle ring-1 ring-edge-soft">
       {label.charAt(0).toUpperCase()}
     </span>
   );
@@ -80,15 +69,15 @@ function PillSelect({
             : "border-edge-soft bg-canvas/50 hover:border-edge hover:bg-canvas/70"
         }`}
       >
-        <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
+        <span className="text-caption font-semibold text-ink-subtle">
           {label}
         </span>
         {hasLogos && <OptionIcon logo={valueLogo} label={value} />}
-        <span className="max-w-[180px] truncate text-[13.5px] font-medium text-ink">{value}</span>
+        <span className="max-w-[180px] truncate text-label font-medium text-ink">{value}</span>
         <ChevronDown size={14} className={`text-ink-muted transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="absolute start-0 top-[calc(100%+8px)] z-30 flex max-h-[340px] w-[300px] max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-2xl border border-edge bg-canvas shadow-[0_24px_60px_-18px_rgba(0,0,0,0.7)] backdrop-blur-xl">
+        <div className="absolute start-0 top-[calc(100%+8px)] z-30 flex max-h-[340px] w-[300px] max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-lg border border-edge bg-canvas shadow-[0_24px_60px_-18px_rgba(0,0,0,0.7)]">
           {searchable && options.length > 6 && (
             <div className="flex items-center gap-2 border-b border-edge-soft px-3.5 py-2.5">
               <Search size={14} className="text-ink-subtle" />
@@ -97,13 +86,13 @@ function PillSelect({
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={t("Search")}
-                className="h-6 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-subtle"
+                className="h-6 flex-1 bg-transparent text-label text-ink outline-none placeholder:text-ink-subtle"
               />
             </div>
           )}
           <div className="flex flex-col overflow-y-auto py-1.5">
             {filtered.length === 0 && (
-              <span className="px-4 py-3 text-[12.5px] text-ink-subtle">{t("No matches")}</span>
+              <span className="px-4 py-3 text-body text-ink-subtle">{t("No matches")}</span>
             )}
             {filtered.map((o) => {
               const sel = o.label === value;
@@ -120,8 +109,8 @@ function PillSelect({
                 >
                   {hasLogos && <OptionIcon logo={o.logo} label={o.label} />}
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className={`truncate text-[13.5px] ${sel ? "font-semibold" : ""}`}>{o.label}</span>
-                    {o.sub && <span className="truncate text-[11px] text-ink-subtle">{o.sub}</span>}
+                    <span className={`truncate text-label ${sel ? "font-semibold" : ""}`}>{o.label}</span>
+                    {o.sub && <span className="truncate text-caption text-ink-subtle">{o.sub}</span>}
                   </span>
                 </button>
               );
@@ -183,27 +172,27 @@ export function CatalogBrowser() {
   const browse = () => {
     if (!selected) return;
     openGrid({
-      title: genre ? `${selected.name} · ${genre}` : selected.name,
+      title: genre ? `${t(selected.name)} · ${t(genre)}` : t(selected.name),
       fetcher: browseFetcher(selected, genre),
     });
   };
 
   return (
     <div className="flex shrink-0 flex-col gap-3">
-      <h2 className="text-[15px] font-semibold tracking-tight text-ink">{t("Browse your catalogs")}</h2>
-      <div className="flex w-fit max-w-full flex-wrap items-center gap-2 rounded-2xl bg-elevated/30 p-2 ring-1 ring-edge-soft/50">
+      <h2 className="text-field font-semibold tracking-tight text-ink">{t("Browse your catalogs")}</h2>
+      <div className="flex w-fit max-w-full flex-wrap items-center gap-2 rounded-xl bg-elevated/30 p-2 ring-1 ring-edge-soft/50">
         <PillSelect
           label={t("Type")}
-          value={typeLabel(type)}
-          options={types.map((ty) => ({ value: ty, label: typeLabel(ty) }))}
+          value={contentType(type)}
+          options={types.map((ty) => ({ value: ty, label: contentType(ty) }))}
           onChange={(v) => setType(v)}
         />
         <PillSelect
           label={t("Catalog")}
-          value={selected?.name ?? "—"}
+          value={selected ? t(selected.name) : "—"}
           valueLogo={selected?.addonLogo}
           hasLogos
-          options={ofType.map((c) => ({ value: c.key, label: c.name, sub: c.addonName, logo: c.addonLogo }))}
+          options={ofType.map((c) => ({ value: c.key, label: t(c.name), sub: c.addonName, logo: c.addonLogo }))}
           onChange={(v) => {
             setCatKey(v);
             setGenre(null);
@@ -213,10 +202,10 @@ export function CatalogBrowser() {
         {selected && selected.genres.length > 0 && (
           <PillSelect
             label={t("Genre")}
-            value={genre ?? t("All genres")}
+            value={t(genre ?? "All genres")}
             options={[
               { value: "", label: t("All genres") },
-              ...selected.genres.map((g) => ({ value: g, label: g })),
+              ...selected.genres.map((g) => ({ value: g, label: t(g) })),
             ]}
             onChange={(v) => setGenre(v || null)}
             searchable
@@ -224,7 +213,7 @@ export function CatalogBrowser() {
         )}
         <button
           onClick={browse}
-          className="flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-[13.5px] font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97]"
+          className="btn btn-primary"
         >
           {t("Browse")}
         </button>

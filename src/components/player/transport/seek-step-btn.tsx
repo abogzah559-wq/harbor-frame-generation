@@ -4,6 +4,7 @@ import { useT } from "@/lib/i18n";
 import { SEEK_STEP_OPTIONS, sanitizeSeekStep } from "@/lib/seek-step";
 import { useSettings } from "@/lib/settings";
 import { Tooltip } from "./tooltip";
+import { useEscape } from "@/lib/use-escape";
 
 export function SeekStepBtn({
   direction,
@@ -27,19 +28,15 @@ export function SeekStepBtn({
   const holdTimerRef = useRef<number | null>(null);
   const claimedRef = useRef(false);
 
+  useEscape(!!pickerOpen, () => setPickerOpen(false));
   useEffect(() => {
     if (!pickerOpen) return;
     const onDoc = (e: PointerEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setPickerOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setPickerOpen(false);
-    };
     window.addEventListener("pointerdown", onDoc);
-    window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("pointerdown", onDoc);
-      window.removeEventListener("keydown", onKey);
     };
   }, [pickerOpen]);
 
@@ -102,14 +99,14 @@ export function SeekStepBtn({
           }`}
         >
           <Icon size={32} strokeWidth={1.8} />
-          <span className="absolute font-mono text-[10.5px] font-bold tabular-nums leading-none">
+          <span className="absolute text-caption font-bold tabular-nums leading-none">
             {seconds}
           </span>
         </button>
       </Tooltip>
       {pickerOpen && (
-        <div className="absolute bottom-[calc(100%+12px)] left-1/2 z-30 -translate-x-1/2 overflow-hidden rounded-2xl border border-edge bg-elevated p-1.5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)] backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150">
-          <div className="border-b border-edge-soft px-2.5 pb-2 pt-1.5 text-center text-[10.5px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
+        <div className="absolute bottom-[calc(100%+12px)] left-1/2 z-30 -translate-x-1/2 overflow-hidden rounded-lg border border-edge bg-elevated p-1.5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)] animate-in fade-in zoom-in-95 duration-150">
+          <div className="border-b border-edge-soft px-2.5 pb-2 pt-1.5 text-center text-caption font-semibold text-ink-subtle">
             {word}
           </div>
           <div className="flex flex-col-reverse gap-1 pt-1.5">
@@ -120,7 +117,7 @@ export function SeekStepBtn({
                   key={s}
                   type="button"
                   onClick={() => commitChoice(s)}
-                  className={`flex h-10 w-12 items-center justify-center rounded-full font-mono text-[12px] font-bold tabular-nums transition-colors ${
+                  className={`flex h-10 w-12 items-center justify-center rounded-full text-body font-bold tabular-nums transition-colors ${
                     isSel
                       ? "bg-elevated text-ink ring-1 ring-edge"
                       : "text-ink-muted hover:bg-canvas/55 hover:text-ink"

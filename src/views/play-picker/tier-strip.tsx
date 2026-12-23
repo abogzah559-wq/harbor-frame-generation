@@ -5,6 +5,7 @@ import { FormatBadge } from "@/components/format-badge";
 import { useDebridClients } from "@/lib/debrid/registry";
 import type { ScoredStream, Tier } from "@/lib/streams/types";
 import { formatSize, hasCachedMarker, hasUncachedMarker, streamLeadBadge, streamLeadLabel } from "./picker-utils";
+import { t, t as uiText } from "@/lib/i18n";
 
 export function TierStrip({
   tiers,
@@ -24,29 +25,29 @@ export function TierStrip({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2">
-        <p className="text-[12px] font-bold uppercase tracking-[0.32em] text-ink-subtle">
-          Switch quality
+        <p className="text-body font-bold text-ink-subtle">
+          {uiText("Switch quality")}
         </p>
         <QualityDisclaimer />
         {langFilterSlot}
       </div>
       <div className="flex flex-wrap gap-2.5">
-        {tiers.map((t) => {
-          const stream = byTier[t]!;
-          const isActive = selected === t;
+        {tiers.map((tier) => {
+          const stream = byTier[tier]!;
+          const isActive = selected === tier;
           const cachedHere =
             debrids.some((d) => stream.cached[d.slug]) || hasCachedMarker(stream);
           const trulyInstantHere =
             (stream.url != null && !stream.infoHash && !hasUncachedMarker(stream)) ||
             debrids.some((d) => stream.inLibrary[d.slug]);
           const sizeStr = stream.size != null ? formatSize(stream.size) : null;
-          const badgeKind = streamLeadBadge(stream, t);
-          const accent = streamLeadLabel(stream, t);
+          const badgeKind = streamLeadBadge(stream, tier);
+          const accent = streamLeadLabel(stream, tier);
           const statusLabel = trulyInstantHere ? "Instant" : cachedHere ? "Cached" : "Cache";
           return (
             <button
-              key={t}
-              onClick={() => onSelect(t)}
+              key={tier}
+              onClick={() => onSelect(tier)}
               className={`group flex min-h-[56px] items-center gap-3 rounded-[14px] border px-4 py-2.5 text-start transition-[border-color,background-color,opacity] duration-200 ${
                 isActive
                   ? "border-ink/35 bg-ink/[0.05]"
@@ -56,19 +57,19 @@ export function TierStrip({
               <FormatBadge kind={badgeKind} size="lg" />
               <div className="flex flex-col items-start gap-0.5">
                 <span
-                  className={`flex items-center gap-1.5 text-[12.5px] font-bold uppercase tracking-[0.16em] ${
+                  className={`flex items-center gap-1.5 text-body font-bold ${
                     isActive ? "text-ink" : "text-ink-muted group-hover:text-ink"
                   }`}
                 >
-                  {accent}
+                  {uiText(accent)}
                 </span>
-                <span className="flex items-center gap-1.5 text-[12px] font-semibold tracking-[0.04em] text-ink-subtle">
+                <span className="flex items-center gap-1.5 text-body font-semibold text-ink-subtle">
                   {trulyInstantHere ? (
                     <Zap size={10} fill="currentColor" strokeWidth={0} className="text-accent/80" />
                   ) : cachedHere ? (
                     <Zap size={10} strokeWidth={2} className="text-ink-muted/70" />
                   ) : null}
-                  {statusLabel} · {sizeStr ?? "size unknown"}
+                  {t(statusLabel)} · {sizeStr ?? t("size unknown")}
                 </span>
               </div>
             </button>
@@ -124,12 +125,12 @@ function QualityDisclaimer() {
             style={{ top: pos.top, left: pos.left, width: 320 }}
             className="pointer-events-none fixed z-[145] flex flex-col gap-2 rounded-xl border border-edge bg-elevated/97 px-4 py-3.5 text-start shadow-[0_18px_50px_-15px_rgba(0,0,0,0.7)] animate-popover-in"
           >
-            <span className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-accent">
+            <span className="flex items-center gap-1.5 text-caption font-semibold text-accent">
               <Info size={11} strokeWidth={2.4} />
-              Quality labels come from addons
+              {uiText("Quality labels come from addons")}
             </span>
-            <p className="text-[12.5px] leading-snug text-ink-muted">
-              Each row's resolution badge is whatever the addon claimed. Some addons mislabel files: a 1080p or 4K tag on a brand-new theatrical release is often a CAM or TS rebadged. Harbor pushes obvious mismatches down the ranking, but if a top result looks suspicious, scroll the source list or pick the Theater Capture tier instead.
+            <p className="text-body leading-snug text-ink-muted">
+              {t("Each row's resolution badge is whatever the addon claimed. Some addons mislabel files: a 1080p or 4K tag on a brand-new theatrical release is often a CAM or TS rebadged. Harbor pushes obvious mismatches down the ranking, but if a top result looks suspicious, scroll the source list or pick the Theater Capture tier instead.")}
             </p>
           </div>,
           document.body,

@@ -1,7 +1,7 @@
 import { ArrowRight, Loader2, Play } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
-import { useT } from "@/lib/i18n";
+import { useT, runtimeText } from "@/lib/i18n";
 import { Check, Plus } from "lucide-react";
 import { openInAppBrowser } from "@/lib/window";
 import { queueToggle, useIsQueued } from "@/lib/queue";
@@ -17,6 +17,7 @@ import type { PersonRef } from "@/lib/providers/tmdb/tmdb-people";
 import { PeopleRail, PosterRail, RailSection, RailSkeleton, type Person } from "./rails";
 import { useModalRatings } from "./use-modal-ratings";
 import { useTitleDetail } from "./use-title-detail";
+import { characterText } from "@/lib/i18n/roles";
 
 function isAnimeId(id: string): boolean {
   return id.startsWith("kitsu:") || id.startsWith("mal:") || id.startsWith("anilist:");
@@ -85,7 +86,7 @@ export function TitlePanel({
   const cast: Person[] = (detail?.cast ?? []).slice(0, 30).map((c) => ({
     id: c.id,
     name: c.name,
-    role: c.character,
+    role: c.character ? characterText(c.character) : c.character,
     profilePath: c.profilePath,
   }));
   const recs = detail?.recommendations?.length ? detail.recommendations : (detail?.similar ?? []);
@@ -129,13 +130,13 @@ export function TitlePanel({
           </div>
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-          <h2 className="text-[30px] font-semibold leading-[1.08] text-white">{title}</h2>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] font-medium text-white/65">
+          <h2 data-no-translate className="text-display font-semibold leading-[1.2] text-white">{title}</h2>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-field font-medium text-white/65">
             {year && <span>{year}</span>}
-            {runtime && <span>{runtime}</span>}
+            {runtime && <span>{runtimeText(runtime)}</span>}
           </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-label font-medium text-white">
           <HeroRatings
-            bare
             rating={primaryRating}
             tmdbRating={tmdbRating}
             isAnime={anime}
@@ -146,6 +147,7 @@ export function TitlePanel({
             ratingSource={ratingSource}
             onOpenUrl={(url) => openInAppBrowser(url, title)}
           />
+          </div>
           {genrePills.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {genrePills.slice(0, 5).map((g) => (
@@ -156,9 +158,9 @@ export function TitlePanel({
                     g.id > 0 && onOpenGenre?.(g.name, g.id, mediaType === "show" ? "tv" : "movie")
                   }
                   disabled={!onOpenGenre || !tmdbKey || g.id <= 0}
-                  className="rounded-full bg-white/[0.08] px-3 py-1.5 text-[13px] font-medium text-white/75 ring-1 ring-white/10 transition-colors enabled:hover:bg-white/[0.16] enabled:hover:text-white disabled:cursor-default"
+                  className="rounded-full bg-white/[0.08] px-3 py-1.5 text-label font-medium text-white/75 ring-1 ring-white/10 transition-colors enabled:hover:bg-white/[0.16] enabled:hover:text-white disabled:cursor-default"
                 >
-                  {g.name}
+                  {t(g.name)}
                 </button>
               ))}
             </div>
@@ -169,7 +171,7 @@ export function TitlePanel({
                   <button
                     type="button"
                     onClick={() => onOpenEpisodes(meta, imdbId)}
-                    className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[15px] font-semibold text-black transition-transform hover:scale-[1.03]"
+                    className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-field font-semibold text-black transition-transform hover:scale-[1.03]"
                   >
                     <Play size={17} strokeWidth={2.4} fill="currentColor" />
                     {t("Episodes")}
@@ -182,7 +184,7 @@ export function TitlePanel({
                   <button
                     type="button"
                     onClick={() => onPlay(meta)}
-                    className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[15px] font-semibold text-black transition-transform hover:scale-[1.03]"
+                    className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-field font-semibold text-black transition-transform hover:scale-[1.03]"
                   >
                     <Play size={17} strokeWidth={2.4} fill="currentColor" />
                     {t("Play")}
@@ -191,7 +193,7 @@ export function TitlePanel({
             <button
               type="button"
               onClick={() => onOpenDetail(meta)}
-              className="inline-flex w-fit items-center gap-2 rounded-full bg-white/[0.12] px-5 py-2.5 text-[15px] font-semibold text-white ring-1 ring-white/15 transition-colors hover:bg-white/20"
+              className="inline-flex w-fit items-center gap-2 rounded-full bg-white/[0.12] px-5 py-2.5 text-field font-semibold text-white ring-1 ring-white/15 transition-colors hover:bg-white/20"
             >
               {isSeries ? t("All episodes & details") : t("Full details")}
               <ArrowRight size={17} strokeWidth={2.4} />
@@ -199,7 +201,7 @@ export function TitlePanel({
             <button
               type="button"
               onClick={() => queueToggle(meta)}
-              className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-semibold ring-1 transition-colors ${
+              className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-field font-semibold ring-1 transition-colors ${
                 queued
                   ? "bg-emerald-400/15 text-emerald-200 ring-emerald-400/30"
                   : "bg-white/[0.12] text-white ring-white/15 hover:bg-white/20"
@@ -216,7 +218,7 @@ export function TitlePanel({
         <div className="max-w-3xl px-0.5">
           <p
             ref={overviewRef}
-            className={`text-[15.5px] leading-relaxed text-white/78 ${expanded ? "" : "line-clamp-3"}`}
+            className={`text-field leading-relaxed text-white/78 ${expanded ? "" : "line-clamp-3"}`}
           >
             {overview}
           </p>
@@ -224,7 +226,7 @@ export function TitlePanel({
             <button
               type="button"
               onClick={() => setExpanded((v) => !v)}
-              className="mt-1 text-[12.5px] font-semibold text-white/55 transition-colors hover:text-white/90"
+              className="mt-1 text-body font-semibold text-white/55 transition-colors hover:text-white/90"
             >
               {expanded ? t("Show less") : t("Read more")}
             </button>
@@ -235,14 +237,14 @@ export function TitlePanel({
       {crewGroups.length > 0 && (
         <div className="flex flex-col gap-2 px-0.5">
           {crewGroups.map((g) => (
-            <div key={g.label} className="flex items-baseline gap-3 text-[13.5px]">
-              <span className="w-16 shrink-0 text-[10.5px] font-bold uppercase tracking-[0.16em] text-white/40">
+            <div key={g.label} className="flex items-baseline gap-3 text-label">
+              <span className="w-16 shrink-0 text-caption font-bold text-white/40">
                 {g.label}
               </span>
               <span className="flex flex-wrap gap-x-1.5 text-white/85">
                 {g.people.map((p, i) => (
                   <span key={`${p.id}-${i}`}>
-                    <button
+                    <button data-no-translate
                       type="button"
                       onClick={() => onOpenPerson(p.id, p.name)}
                       disabled={p.id <= 0 || !tmdbKey}
@@ -260,18 +262,18 @@ export function TitlePanel({
       )}
 
       {loading && cast.length === 0 ? (
-        <RailSection label={t("Cast")}>
+        <RailSection label={t("Actors and crew")}>
           <RailSkeleton portrait />
         </RailSection>
       ) : cast.length > 0 ? (
-        <RailSection label={t("Cast")} count={detail?.cast.length}>
+        <RailSection label={t("Actors and crew")} count={detail?.cast.length}>
           <PeopleRail
             people={cast}
             onOpen={tmdbKey ? (p) => onOpenPerson(p.id, p.name) : undefined}
           />
         </RailSection>
       ) : needsKey ? (
-        <p className="px-1 text-[13.5px] leading-relaxed text-white/55">
+        <p className="px-1 text-label leading-relaxed text-white/55">
           {t("Add a TMDB key in Settings to see the cast, crew and recommendations for every title.")}
         </p>
       ) : null}

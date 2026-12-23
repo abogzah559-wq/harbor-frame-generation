@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Check } from "lucide-react";
 import { FONT_PAIRS, type FontPairId } from "@/lib/theme";
 import { CustomFontTiles } from "../custom-font-tiles";
@@ -25,15 +26,16 @@ export function FontPicker({
             className={`relative flex flex-col gap-1.5 rounded-lg border p-3.5 text-start transition-colors ${
               active
                 ? "border-accent/80 bg-accent-soft"
-                : "border-edge-soft bg-canvas/40 hover:border-edge hover:bg-white/[0.04]"
+                : "border-transparent bg-surface hover:bg-elevated"
             }`}
           >
             <div className="flex items-baseline justify-between gap-3">
               <span
-                className="truncate text-[22px] leading-tight"
+                className="truncate text-display"
+                data-own-font
                 style={{ fontFamily: p.display, fontWeight: 600 }}
               >
-                Harbor
+                {t("Harbor")}
               </span>
               {active && (
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-canvas">
@@ -41,11 +43,11 @@ export function FontPicker({
                 </span>
               )}
             </div>
-            <span className="truncate text-[13.5px] text-ink-muted" style={{ fontFamily: p.sans }}>
-              Pick up an episode
+            <span className="truncate text-body text-ink-muted" data-own-font style={{ fontFamily: p.sans }}>
+              {t("Pick up an episode")}
             </span>
-            <span className="mt-1 text-[12px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
-              {p.name}
+            <span className="mt-1 text-label font-semibold text-ink-muted">
+              {t(p.name)}
             </span>
           </button>
         );

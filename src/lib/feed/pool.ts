@@ -1,6 +1,7 @@
 import { topMovies, topSeries, type Meta } from "@/lib/cinemeta";
 import { tmdbDiscover, tmdbMovieRow, tmdbSeriesRow, tmdbTrending } from "@/lib/providers/tmdb";
 import { DECADES, LANGUAGES, MOVIE_GENRES, dailySeed, pickRandom, shuffle } from "./tags";
+import { t } from "@/lib/i18n";
 
 export type FeedItem = {
   meta: Meta;
@@ -58,7 +59,7 @@ export async function extendPool(tmdbKey: string, page: number): Promise<FeedIte
     ),
     ...decades.map((d) =>
       tmdbDiscover(tmdbKey, "movie", { ...decadeParams(d.from, d.to), page: String(page) }).then((m) =>
-        label(m, `From the ${d.label}`, `decade_${d.label}`),
+        label(m, t("From the {decade}", { decade: t(d.label) }), `decade_${d.label}`),
       ),
     ),
   ];
@@ -94,7 +95,7 @@ async function buildTmdbPool(key: string): Promise<FeedItem[]> {
     ),
     ...decades.map((d) =>
       tmdbDiscover(key, "movie", decadeParams(d.from, d.to)).then((m) =>
-        label(m, `From the ${d.label}`, `decade_${d.label}`),
+        label(m, t("From the {decade}", { decade: t(d.label) }), `decade_${d.label}`),
       ),
     ),
     ...languages.map((l) =>

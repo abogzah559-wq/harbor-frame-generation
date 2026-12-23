@@ -27,10 +27,6 @@ export function getPlaybackBuffered(): number {
   return bufferedSec;
 }
 
-export function getPlaybackDownloaded(): number {
-  return downloadedFraction;
-}
-
 export function subscribePlaybackClock(cb: () => void): () => void {
   listeners.add(cb);
   return () => {

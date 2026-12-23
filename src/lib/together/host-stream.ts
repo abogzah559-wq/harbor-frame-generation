@@ -2,6 +2,7 @@ import { parseStream } from "@/lib/streams/parser/parser-stream";
 import { directStreamAvailable } from "@/lib/torrent/stremio-stream";
 import type { ScoredStream, Tier } from "@/lib/streams/types";
 import type { SourceDescriptor } from "@/lib/together/protocol";
+import { t } from "@/lib/i18n";
 
 function tierForResolution(res: string): Tier {
   if (res === "4K") return "4K";
@@ -13,7 +14,7 @@ function tierForResolution(res: string): Tier {
 export function hostSourceStream(d: SourceDescriptor): ScoredStream | null {
   if (!d.infoHash) return null;
   if (!directStreamAvailable({ infoHash: d.infoHash })) return null;
-  const title = [d.title, d.resolution].filter(Boolean).join(" ") || "Host stream";
+  const title = [d.title, d.resolution].filter(Boolean).join(" ") || t("Host stream");
   const parsed = parseStream({
     name: "Watch Together",
     title,

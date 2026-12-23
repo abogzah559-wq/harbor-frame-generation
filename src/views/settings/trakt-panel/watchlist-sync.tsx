@@ -42,7 +42,7 @@ export function WatchlistSync() {
 
   if (!authKey) {
     return (
-      <p className="text-[13px] leading-relaxed text-ink-subtle">
+      <p className="text-body text-ink-muted">
         {t("Sign in to Stremio first so Harbor knows which watchlist to sync.")}
       </p>
     );
@@ -125,13 +125,13 @@ export function WatchlistSync() {
         : phase.items.length;
     return (
       <div className="flex flex-col gap-3 rounded-xl border border-edge bg-canvas/50 p-4">
-        <p className="text-[13.5px] leading-relaxed text-ink">
+        <p className="text-body text-ink">
           {isExport
             ? t("Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.", { n: count })
             : t("Add {n} titles from your Trakt watchlist to Harbor?", { n: count })}
         </p>
         {phase.kind === "confirm-export" && phase.plan.skippedAnime > 0 && (
-          <p className="text-[12px] text-ink-subtle">
+          <p className="text-body text-ink-muted">
             {t("{n} anime titles will be left out (Trakt has no IDs for them).", { n: phase.plan.skippedAnime })}
           </p>
         )}
@@ -140,14 +140,14 @@ export function WatchlistSync() {
             onClick={() =>
               phase.kind === "confirm-export" ? confirmExport(phase.plan) : confirmImport(phase.items)
             }
-            className="flex h-10 items-center gap-2 rounded-lg bg-ink px-4 text-[13px] font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97]"
+            className="btn btn-primary"
           >
             {isExport ? <Upload size={14} strokeWidth={2.2} /> : <Download size={14} strokeWidth={2.2} />}
             {t("Continue")}
           </button>
           <button
             onClick={() => setPhase({ kind: "idle" })}
-            className="h-10 rounded-lg px-3.5 text-[13px] font-medium text-ink-muted transition-colors hover:text-ink"
+            className="btn btn-sm btn-quiet"
           >
             {t("Cancel")}
           </button>
@@ -158,7 +158,7 @@ export function WatchlistSync() {
 
   if (phase.kind === "running") {
     return (
-      <div className="flex items-center gap-2.5 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3 text-[13px] text-ink-muted">
+      <div className="flex items-center gap-2.5 rounded-xl bg-surface px-4 py-3 text-body text-ink-muted">
         <Loader2 size={15} className="animate-spin" />
         {phase.label}
       </div>
@@ -169,7 +169,7 @@ export function WatchlistSync() {
     return (
       <div className="flex flex-col gap-3">
         <div
-          className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-[13px] ${
+          className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-body ${
             phase.tone === "ok"
               ? "border-emerald-400/30 bg-emerald-400/8 text-emerald-200"
               : "border-amber-400/30 bg-amber-400/8 text-amber-200"
@@ -180,7 +180,7 @@ export function WatchlistSync() {
         </div>
         <button
           onClick={() => setPhase({ kind: "idle" })}
-          className="h-9 self-start rounded-lg px-2 text-[12.5px] font-medium text-ink-subtle transition-colors hover:text-ink"
+          className="btn btn-sm btn-quiet self-start"
         >
           {t("Done")}
         </button>
@@ -194,7 +194,7 @@ export function WatchlistSync() {
       <button
         onClick={startExport}
         disabled={phase.kind === "loading"}
-        className="flex h-11 items-center gap-2 rounded-xl bg-ink px-5 text-[13.5px] font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97] disabled:opacity-50"
+        className="btn btn-primary"
       >
         {loadingDir === "export" ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} strokeWidth={2.2} />}
         {t("Export to Trakt")}
@@ -202,7 +202,7 @@ export function WatchlistSync() {
       <button
         onClick={startImport}
         disabled={phase.kind === "loading"}
-        className="flex h-11 items-center gap-2 rounded-xl border border-edge-soft px-4 text-[13.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:opacity-50"
+        className="btn"
       >
         {loadingDir === "import" ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} strokeWidth={2.2} />}
         {t("Import from Trakt")}

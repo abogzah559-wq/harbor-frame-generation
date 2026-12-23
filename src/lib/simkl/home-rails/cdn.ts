@@ -112,25 +112,29 @@ let cachedCalendar: SimklCdnItem[] | null = null;
 let cachedCalendarTime = 0;
 const CALENDAR_CACHE_DURATION = 30 * 60 * 1000;
 
-export async function fetchCdnCalendarCombined(): Promise<SimklCdnItem[]> {
+/** `onError`: a part of the calendar could not be had. */
+export async function fetchCdnCalendarCombined(onError?: () => void): Promise<SimklCdnItem[]> {
   const now = Date.now();
   if (cachedCalendar && now - cachedCalendarTime < CALENDAR_CACHE_DURATION) {
     return cachedCalendar;
   }
 
-  const fetchCatalog = async (catalog: "tv" | "anime"): Promise<SimklCdnItem[]> => {
+  const fetchCatalog = async (catalog: "tv" | "anime"): Promise<SimklCdnItem[] | null> => {
     const url = `https://data.simkl.in/calendar/${catalog}.json?${APP_QS}`;
     try {
       const res = await safeFetch(url, { headers: { "User-Agent": UA } });
-      if (!res.ok) return [];
-      return (await res.json()) as SimklCdnItem[];
+      return res.ok ? ((await res.json()) as SimklCdnItem[]) : null;
     } catch {
-      return [];
+      return null;
     }
   };
 
   const [tv, anime] = await Promise.all([fetchCatalog("tv"), fetchCatalog("anime")]);
-  const combined = [...tv, ...anime];
+  const combined = [...(tv ?? []), ...(anime ?? [])];
+  if (!tv || !anime) {
+    onError?.();
+    return combined;
+  }
   cachedCalendar = combined;
   cachedCalendarTime = now;
   return combined;

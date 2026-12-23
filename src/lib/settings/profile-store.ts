@@ -84,11 +84,3 @@ export function forkToProfile(profileId: string): void {
     return;
   }
 }
-
-export function dropProfileBlob(profileId: string): void {
-  try {
-    localStorage.removeItem(profileKey(profileId));
-  } catch {
-    return;
-  }
-}

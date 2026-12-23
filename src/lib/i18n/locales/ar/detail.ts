@@ -1,5 +1,5 @@
 const detail: Record<string, string> = {
-  Cast: "طاقم العمل",
+  Cast: "عرض على التلفزيون",
   Creator: "صانع العمل",
   Creators: "صنّاع العمل",
   Director: "المخرج",
@@ -30,7 +30,7 @@ const detail: Record<string, string> = {
   "Award Winner": "حائز على جائزة",
   "Award Nominee": "مرشّح لجائزة",
   "Award Winning Anime": "أنمي حائز على جوائز",
-  "Anime of the Year": "أنمي العام",
+  "Anime of the Year": "أنمي السنة",
   Winner: "فائز",
   Nominee: "مرشّح",
   "Also won": "كما فاز بـ",
@@ -82,7 +82,6 @@ const detail: Record<string, string> = {
   "View Series": "عرض المسلسل",
   "Play Episode": "تشغيل الحلقة",
   "min": "دقيقة",
-  "Unable to load series information": "غير قادر على تحميل معلومات المسلسل",
   "An unexpected error occurred": "حدث خطأ غير متوقع",
 
   Backdrops: "الخلفيات",
@@ -158,7 +157,6 @@ const detail: Record<string, string> = {
   "Mark season as watched": "تعليم الموسم كمُشاهَد",
   "Mark season as unwatched": "تعليم الموسم كغير مُشاهَد",
   "Watch again": "إعادة المشاهدة",
-  "{n}m left": "{n}د متبقية",
   "{n}m": "{n}د",
   "First page": "الصفحة الأولى",
   "Last page": "الصفحة الأخيرة",

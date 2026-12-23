@@ -1,3 +1,4 @@
+import { EpisodeName } from "@/components/episode-name";
 import { Check, ChevronDown, Play } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
@@ -13,6 +14,7 @@ import { useArcGroups } from "@/views/detail/series-episodes/use-arc-groups";
 import { useEpisodeOrder } from "@/views/detail/series-episodes/use-episode-order";
 import { useSeriesTvdbStills } from "@/views/detail/series-episodes/use-series-tvdb-stills";
 import { useWatchedSets } from "@/views/detail/series-episodes/use-watched-sets";
+import { formatAirDate } from "@/lib/dates";
 
 type DropOption = { key: string; label: string };
 
@@ -40,13 +42,13 @@ function SeasonDropdown({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 rounded-full bg-white/[0.09] px-4 py-2 text-[14px] font-semibold text-white ring-1 ring-white/12 transition-colors hover:bg-white/15"
+        className="flex items-center gap-2 rounded-full bg-white/[0.09] px-4 py-2 text-label font-semibold text-white ring-1 ring-white/12 transition-colors hover:bg-white/15"
       >
         {activeLabel}
         <ChevronDown size={16} strokeWidth={2.4} className={`transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="absolute left-0 top-full z-30 mt-1.5 max-h-72 w-56 overflow-y-auto rounded-xl bg-neutral-900/95 p-1.5 ring-1 ring-white/12 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.9)] backdrop-blur-xl [scrollbar-width:thin]">
+        <div className="absolute left-0 top-full z-30 mt-1.5 max-h-72 w-56 overflow-y-auto rounded-xl bg-neutral-900/95 p-1.5 ring-1 ring-white/12 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.9)] [scrollbar-width:thin]">
           {options.map((o) => (
             <button
               key={o.key}
@@ -55,7 +57,7 @@ function SeasonDropdown({
                 onSelect(o.key);
                 setOpen(false);
               }}
-              className={`flex w-full items-center rounded-lg px-3 py-2 text-start text-[13.5px] transition-colors ${
+              className={`flex w-full items-center rounded-lg px-3 py-2 text-start text-label transition-colors ${
                 o.key === activeKey ? "bg-white/15 font-semibold text-white" : "text-white/70 hover:bg-white/10"
               }`}
             >
@@ -216,17 +218,17 @@ export function EpisodePicker({
       {loadingNow ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="aspect-video w-full animate-pulse rounded-xl bg-white/[0.06]" />
+            <div key={i} className="harbor-loading aspect-video w-full rounded-xl" />
           ))}
         </div>
       ) : activeEpisodes.length === 0 ? (
-        <p className="px-1 text-[13.5px] text-white/50">{t("No episodes found.")}</p>
+        <p className="px-1 text-label text-white/50">{t("No episodes found.")}</p>
       ) : (
         <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3">
           {activeEpisodes.map((ep) => {
             const thumb = thumbFor(ep);
             const prog = progressFor(ep);
-            const sub = [ep.airDate?.slice(0, 10), ep.runtime ? `${ep.runtime}m` : null]
+            const sub = [formatAirDate(ep.airDate), ep.runtime ? t("{n} min", { n: ep.runtime }) : null]
               .filter(Boolean)
               .join(" · ");
             return (
@@ -245,7 +247,7 @@ export function EpisodePicker({
                       className={`h-full w-full object-cover ${prog.watched ? "opacity-55" : ""}`}
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-[13px] text-white/40">
+                    <div className="flex h-full w-full items-center justify-center text-label text-white/40">
                       {t("Episode {n}", { n: ep.episode })}
                     </div>
                   )}
@@ -254,7 +256,7 @@ export function EpisodePicker({
                       <Play size={20} fill="currentColor" className="ml-0.5" />
                     </span>
                   </div>
-                  <span className="absolute left-1.5 top-1.5 rounded-md bg-black/70 px-1.5 py-0.5 text-[11px] font-bold text-white">
+                  <span className="absolute left-1.5 top-1.5 rounded-md bg-black/70 px-1.5 py-0.5 text-caption font-bold text-white">
                     {ep.episode}
                   </span>
                   {prog.watched && (
@@ -269,10 +271,10 @@ export function EpisodePicker({
                   )}
                 </div>
                 <div className="flex flex-col gap-0.5 px-0.5">
-                  <span className={`line-clamp-1 text-[13px] font-semibold ${prog.watched ? "text-white/55" : "text-white/90"}`}>
-                    {ep.name || t("Episode {n}", { n: ep.episode })}
+                  <span data-no-translate className={`line-clamp-1 text-label font-semibold ${prog.watched ? "text-white/55" : "text-white/90"}`}>
+                    <EpisodeName name={ep.name} number={ep.episode} />
                   </span>
-                  {sub && <span className="text-[11.5px] text-white/45">{sub}</span>}
+                  {sub && <span className="text-caption text-white/45">{sub}</span>}
                 </div>
               </button>
             );

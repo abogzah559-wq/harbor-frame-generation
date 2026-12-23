@@ -1,36 +1,41 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import type { PlayerBridge } from "@/lib/player/bridge";
-import type { PlayerSnapshot } from "@/lib/player/bridge";
-import type { PlayerSrc } from "@/lib/view";
+import type { PlayerSnapshot, PlayerSource } from "@/lib/player/bridge";
 import type { Settings } from "@/lib/settings";
 import { fetchAndParse, type SubCue } from "@/lib/subtitles/parser";
 import { applySync } from "@/lib/subtitles/text-sync";
 import { toSrt, toVtt } from "@/lib/subtitles/serialize";
+import { isOurTrack } from "@/lib/subtitles/ai/tracks";
 import { estimateSubtitleOffset, type AutoSyncResult } from "@/lib/subtitles/auto-sync";
+import { t as tr } from "@/lib/i18n";
+
+/** The file written here in place of a subtitle that was off. */
+export const isAutoSynced = (path: string | undefined) => /[\\/]harbor-subs[\\/]autosync-/.test(path ?? "");
 
 export type AutoSyncStatus = "idle" | "analyzing" | "synced" | "declined" | "error";
 
 export function useAutoSync(params: {
   bridgeRef: RefObject<PlayerBridge | null>;
-  src: PlayerSrc;
+  loaded: PlayerSource | null;
   snap: PlayerSnapshot;
   engine: "html5" | "mpv";
   settings: Settings;
 }) {
-  const { bridgeRef, src, snap, engine, settings } = params;
+  const { bridgeRef, loaded, snap, engine, settings } = params;
   const [status, setStatus] = useState<AutoSyncStatus>("idle");
-  const doneKeyRef = useRef<string | null>(null);
+  const doneRef = useRef<{ file: PlayerSource; id: string } | null>(null);
 
   useEffect(() => {
     if (!settings.subtitleAutoSync || engine !== "mpv") return;
-    if (isLoopback(src.url)) return;
+    if (!loaded || isLoopback(loaded.url)) return;
     if (snap.durationSec < 60) return;
     const selected = snap.subtitleTracks.find((t) => t.selected);
-    if (!selected || !selected.external) return;
-    const key = `${src.url}|${selected.id}`;
-    if (doneKeyRef.current === key) return;
-    doneKeyRef.current = key;
+    // Our translation follows the timing of its source, corrected in its own session.
+    if (!selected || !selected.external || isOurTrack(selected)) return;
+    const done = doneRef.current;
+    if (done?.file === loaded && done.id === selected.id) return;
+    doneRef.current = { file: loaded, id: selected.id };
 
     let cancelled = false;
     void (async () => {
@@ -41,8 +46,8 @@ export function useAutoSync(params: {
       setStatus("analyzing");
       try {
         const result = await estimateSubtitleOffset({
-          mediaUrl: src.url,
-          headers: src.headers,
+          mediaUrl: loaded.url,
+          headers: loaded.headers,
           cues: cues.map((c) => [c.start, c.end] as [number, number]),
           durationSec: snap.durationSec,
           infoHash: null,
@@ -52,7 +57,7 @@ export function useAutoSync(params: {
           setStatus("declined");
           return;
         }
-        await applyResult(b, cues, result, formatOf(b));
+        await applyResult(b, cues, result, formatOf(b), selected.lang);
         if (!cancelled) setStatus("synced");
       } catch (e) {
         console.warn("[auto-sync] failed", e);
@@ -65,8 +70,7 @@ export function useAutoSync(params: {
   }, [
     settings.subtitleAutoSync,
     engine,
-    src.url,
-    src.headers,
+    loaded,
     snap.subtitleTracks,
     snap.durationSec,
     bridgeRef,
@@ -75,7 +79,7 @@ export function useAutoSync(params: {
   return status;
 }
 
-function isLoopback(url: string): boolean {
+export function isLoopback(url: string): boolean {
   return /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])[:/]/i.test(url);
 }
 
@@ -114,6 +118,7 @@ async function applyResult(
   cues: SubCue[],
   r: AutoSyncResult,
   fmt: "srt" | "vtt",
+  lang: string | undefined,
 ) {
   if (Math.abs(r.offsetSec) < 0.25 && Math.abs(r.ratio - 1) < 0.003) return;
   const shift = (t: number) => r.offsetSec + (r.ratio - 1) * t;
@@ -123,6 +128,6 @@ async function applyResult(
   const dir = await pathMod.join(await pathMod.tempDir(), "harbor-subs");
   const filePath = await pathMod.join(dir, `autosync-${Date.now()}.${fmt}`);
   await invoke("save_text_file", { path: filePath, contents: text });
-  await b.addSubtitle(filePath, undefined, `Synced (${fmt.toUpperCase()})`, true);
+  await b.addSubtitle(filePath, lang, `${tr("Synced")} (${fmt.toUpperCase()})`, true);
   b.setSubDelay(0);
 }

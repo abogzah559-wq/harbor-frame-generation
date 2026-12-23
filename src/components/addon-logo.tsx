@@ -3,12 +3,12 @@ import aioStreamsLogo from "@/assets/addon-logos/aiostreams.png";
 import allDebridLogo from "@/assets/addon-logos/alldebrid.webp";
 import animeKitsuLogo from "@/assets/addon-logos/anime-kitsu.png";
 import bitsearchLogo from "@/assets/addon-logos/bitsearch.png";
-import cometLogo from "@/assets/addon-logos/comet.png";
+import cometLogo from "@/assets/addon-logos/comet.webp";
 import debridLinkLogo from "@/assets/addon-logos/debridlink.png";
 import easynewsLogo from "@/assets/addon-logos/easynews.png";
 import eztvLogo from "@/assets/addon-logos/eztv.png";
-import knabenLogo from "@/assets/addon-logos/knaben.ico";
-import localFilesLogo from "@/assets/addon-logos/local-files.png";
+import knabenLogo from "@/assets/addon-logos/knaben.webp";
+import localFilesLogo from "@/assets/addon-logos/local-files.webp";
 import mediafusionLogo from "@/assets/addon-logos/mediafusion.png";
 import nyaaLogo from "@/assets/addon-logos/nyaa.png";
 import opensubtitlesLogo from "@/assets/addon-logos/opensubtitles.png";
@@ -18,7 +18,7 @@ import rutorLogo from "@/assets/addon-logos/rutor.ico";
 import streamingCatalogsLogo from "@/assets/addon-logos/streaming-catalogs.png";
 import thepiratebayLogo from "@/assets/addon-logos/thepiratebay.png";
 import torboxLogo from "@/assets/addon-logos/torbox.png";
-import torrentioLogo from "@/assets/addon-logos/torrentio.png";
+import torrentioLogo from "@/assets/addon-logos/torrentio.webp";
 import x1337Logo from "@/assets/addon-logos/x1337.jpg";
 import ytsLogo from "@/assets/addon-logos/yts.png";
 
@@ -158,6 +158,7 @@ export function AddonLogo({
   if (src) {
     return (
       <img
+        data-no-translate
         src={src}
         alt={addonName}
         title={addonName}

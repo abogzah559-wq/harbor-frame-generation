@@ -1,6 +1,7 @@
+import { realEpisodeName } from "@/lib/arabic-text";
 import type { Meta } from "../../cinemeta";
 import { get, IMG, effectiveTmdbLanguage } from "./tmdb-client";
-import { loadStoredSettings } from "@/lib/settings/load";
+import { storedSettings } from "@/lib/settings/load";
 import { pickLogo, fetchMovieAssets } from "./tmdb-images";
 import { imageLangParam, imageLangRank } from "./tmdb-image-lang";
 import { pickTrailers, type Video } from "./tmdb-trailers";
@@ -191,7 +192,7 @@ export async function tmdbDetails(key: string, meta: Meta): Promise<TmdbDetail |
     return null;
   }
 
-  const settings = loadStoredSettings();
+  const settings = storedSettings();
   const metaLang = effectiveTmdbLanguage() || "en";
   const raw = await get<any>(key, `${kind}/${id}`, {
     append_to_response: "credits,aggregate_credits,recommendations,similar,videos,external_ids,images,keywords,translations",
@@ -291,6 +292,7 @@ export async function tmdbDetails(key: string, meta: Meta): Promise<TmdbDetail |
       airDate: s.air_date ?? null,
     }));
 
+  // Data, not text for the viewer: `runtimeText` writes it out where it is shown.
   const runtime = kind === "movie"
     ? raw.runtime
       ? `${raw.runtime} min`
@@ -401,16 +403,22 @@ export async function tmdbSeasonEpisodes(
   seasonNumber: number,
 ): Promise<Episode[]> {
   if (!key) return [];
-  const data = await get<any>(key, `tv/${tvId}/season/${seasonNumber}`, {
-    language: effectiveTmdbLanguage() || "en",
-  });
+  const path = `tv/${tvId}/season/${seasonNumber}`;
+  const language = effectiveTmdbLanguage() || "en";
+  const [data, english] = await Promise.all([
+    get<any>(key, path, { language }),
+    language.startsWith("en") ? null : get<any>(key, path, { language: "en" }).catch(() => null),
+  ]);
   if (!data?.episodes) return [];
+  // Few episodes have a name or a story in Arabic there: the English ones are
+  // translated where they are shown.
+  const inEnglish = new Map<number, any>((english?.episodes ?? []).map((e: any) => [e.episode_number, e]));
   return data.episodes.map((e: any) => ({
     id: e.id,
     episodeNumber: e.episode_number,
     seasonNumber: e.season_number,
-    name: e.name ?? "",
-    overview: e.overview ?? "",
+    name: realEpisodeName(e.name) || realEpisodeName(inEnglish.get(e.episode_number)?.name),
+    overview: e.overview || inEnglish.get(e.episode_number)?.overview || "",
     stillPath: e.still_path ?? null,
     airDate: e.air_date ?? null,
     runtime: e.runtime ?? null,

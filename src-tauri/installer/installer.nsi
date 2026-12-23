@@ -302,6 +302,11 @@ Function RemoveInstalled
   ${EndIf}
 
   HideWindow
+  ${If} $PassiveMode <> 1
+    ; for when the removal is cancelled and the page comes back
+    Call HomeText
+    Call HomeVisible
+  ${EndIf}
   ClearErrors
 
   ${If} $WixMode = 1
@@ -652,6 +657,23 @@ FunctionEnd
 Function CheckFolder
   System::Store S
   ${NSD_GetText} $FolderEdit $1
+  StrCpy $2 $1 1 -1
+  ${IfThen} $2 == "\" ${|} StrCpy $1 $1 -1 ${|}
+  ; A folder that was typed gets one of Harbor's own inside it as well, when it
+  ; is a whole drive or has other things in it: Harbor closes and removes what
+  ; is in its folder.
+  StrLen $2 $1
+  ${DirState} "$1" $3
+  ${If} $2 = 2
+  ${OrIf} $3 = 1
+    ${GetFileName} $1 $4
+    ${If} $4 != "${PRODUCTNAME}"
+    ${AndIfNot} ${FileExists} "$1\${MAINBINARYNAME}.exe"
+      StrCpy $1 "$1\${PRODUCTNAME}"
+      ${NSD_SetText} $FolderEdit $1
+    ${EndIf}
+  ${EndIf}
+  StrCpy $4 0
   StrCpy $9 "$(uiBadFolder)"
   StrCpy $2 $1 2 1
   StrCpy $3 $1 2
@@ -1115,6 +1137,13 @@ Function .onInit
   !if "${INSTALLMODE}" == "both"
     !insertmacro MULTIUSER_INIT
   !endif
+
+  ; A desktop shortcut that was thrown away does not come back with an update
+  ReadRegStr $0 SHCTX "${UNINSTKEY}" "UninstallString"
+  ${If} $0 != ""
+  ${AndIfNot} ${FileExists} "$DESKTOP\${PRODUCTNAME}.lnk"
+    StrCpy $DesktopShortcut 0
+  ${EndIf}
 FunctionEnd
 
 
@@ -1328,11 +1357,11 @@ Section Install
     Call CreateOrUpdateStartMenuShortcut
   !insertmacro MUI_STARTMENU_WRITE_END
 
-  ; Create desktop shortcut for silent and passive installers, and when it was
-  ; left switched on in the options
-  ${If} $PassiveMode = 1
-  ${OrIf} ${Silent}
-  ${OrIf} $DesktopShortcut = 1
+  ; Create desktop shortcut, unless it is switched off in the options or was
+  ; taken away since the last install
+  ${If} $DesktopShortcut = 1
+  ${OrIf} $NoShortcutMode = 1 ; only looks after a shortcut that is there
+  ${OrIf} $WixMode = 1
     Call CreateOrUpdateDesktopShortcut
   ${EndIf}
 

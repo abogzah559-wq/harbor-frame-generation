@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, SlidersHorizontal } from "lucide-react";
+import { ChevronLeft, ChevronRight, SlidersHorizontal, SearchX } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { BackToTop } from "@/components/back-to-top";
 import { PickCard } from "@/components/pick-card";
@@ -11,6 +11,9 @@ import { safeFetch } from "@/lib/safe-fetch";
 import { useSettings, type StreamingService } from "@/lib/settings";
 import { useScrollMemory } from "@/lib/view";
 import { useT } from "@/lib/i18n";
+import { REGIONS } from "@/views/settings/region-picker";
+import { useEscape } from "@/lib/use-escape";
+import { hiddenEnds, scrollOn } from "@/lib/scroll-dir";
 
 type Category = {
   id: string;
@@ -107,6 +110,16 @@ export function ServiceView({ service }: { service: StreamingService }) {
     return () => el.removeEventListener("scroll", onScroll);
   }, [fetching, loading, hasMore]);
 
+  const pillsRef = useRef<HTMLDivElement>(null);
+  const [pillsGone, setPillsGone] = useState(false);
+  useEffect(() => {
+    const el = pillsRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setPillsGone(!e.isIntersecting), { root: scrollRef.current, rootMargin: "-80px 0px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   const merged = useMemo(() => {
     const all = [...bucket.movies, ...bucket.series];
     const seen = new Set<string>();
@@ -115,7 +128,7 @@ export function ServiceView({ service }: { service: StreamingService }) {
 
   return (
     <main ref={scrollRef} className="absolute inset-0 overflow-y-auto pb-14">
-      <div className="relative px-12 pt-28 pb-12">
+      <div className="relative px-gutter pb-8 pt-24 lg:pt-28">
         <div
           aria-hidden
           className="harbor-bleed-stremio pointer-events-none absolute inset-0"
@@ -125,27 +138,29 @@ export function ServiceView({ service }: { service: StreamingService }) {
         />
         <div className="relative flex items-end justify-between gap-8">
           <div className="flex flex-col gap-3">
-            <span className="text-[12.5px] font-medium uppercase tracking-[0.18em] text-ink-subtle">
+            <span className="text-field font-medium text-ink-muted">
               {t("Popular on")}
             </span>
             <div className="flex h-16 items-center">
               <ServiceLogo service={service} height={56} />
             </div>
-            <p className="max-w-xl text-[14.5px] leading-relaxed text-ink-muted">
-              {t("The most-watched movies and series on {name} right now in {region}.", { name: meta.name, region: settings.region })}
+            <p className="max-w-[70ch] text-pretty text-field text-ink-muted">
+              {t("The most-watched movies and series on {name} right now in {region}.", { name: meta.name, region: t(REGIONS.find((r) => r.code === settings.region)?.label ?? settings.region) })}
             </p>
           </div>
         </div>
       </div>
 
-      <CategoryPills active={category} onChange={setCategory} />
-      <CategoryFab active={category} onChange={setCategory} />
+      <div ref={pillsRef}>
+        <CategoryPills active={category} onChange={setCategory} />
+      </div>
+      {pillsGone && <CategoryFab active={category} onChange={setCategory} />}
 
-      <div className="px-12 pt-10">
+      <div className="px-gutter pt-10">
         {loading && (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-5 gap-y-9">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-x-4 gap-y-8">
             {Array.from({ length: 18 }).map((_, i) => (
-              <div key={i} className="aspect-[2/3] animate-pulse rounded-xl border border-edge-soft bg-elevated/30" />
+              <div key={i} className="harbor-loading aspect-[2/3] rounded-[var(--poster-radius,12px)]" />
             ))}
           </div>
         )}
@@ -208,7 +223,7 @@ export function ServiceView({ service }: { service: StreamingService }) {
         {!loading && category.id !== "all" && (
           <>
             {merged.length > 0 ? (
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-5 gap-y-9">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-x-4 gap-y-8">
                 {merged.map((m) => (
                   <PickCard key={m.id} meta={m} />
                 ))}
@@ -233,19 +248,11 @@ function CategoryPills({
 }) {
   const t = useT();
   const trackRef = useRef<HTMLDivElement>(null);
-  const [scrollState, setScrollState] = useState({ canLeft: false, canRight: false });
+  const [scrollState, setScrollState] = useState({ before: false, after: false });
 
   const recompute = useCallback(() => {
     const el = trackRef.current;
-    if (!el) {
-      setScrollState({ canLeft: false, canRight: false });
-      return;
-    }
-    const maxScroll = el.scrollWidth - el.clientWidth;
-    setScrollState({
-      canLeft: el.scrollLeft > 4,
-      canRight: maxScroll > 4 && el.scrollLeft < maxScroll - 4,
-    });
+    setScrollState(el ? hiddenEnds(el) : { before: false, after: false });
   }, []);
 
   useLayoutEffect(() => {
@@ -276,11 +283,11 @@ function CategoryPills({
   const page = (dir: -1 | 1) => {
     const el = trackRef.current;
     if (!el) return;
-    el.scrollBy({ left: dir * Math.max(220, el.clientWidth * 0.6), behavior: "smooth" });
+    scrollOn(el, dir * Math.max(220, el.clientWidth * 0.6));
   };
 
   return (
-    <div className="px-12 pt-8">
+    <div className="px-gutter">
       <div className="group/pills relative">
         <div
           ref={trackRef}
@@ -293,21 +300,17 @@ function CategoryPills({
                 key={c.id}
                 data-cat={c.id}
                 onClick={() => onChange(c)}
-                className={`shrink-0 rounded-full px-4 py-1.5 text-[13.5px] font-medium transition-colors [scroll-snap-align:start] ${
-                  isActive
-                    ? "bg-ink text-canvas"
-                    : "border border-edge-soft bg-canvas/40 text-ink-muted hover:bg-elevated hover:text-ink"
-                }`}
+                className={`chip [scroll-snap-align:start] ${isActive ? "chip-on" : ""}`}
               >
                 {t(c.label)}
               </button>
             );
           })}
         </div>
-        <EdgeFade side="left" visible={scrollState.canLeft} />
-        <EdgeFade side="right" visible={scrollState.canRight} />
-        <ScrollArrow side="left" visible={scrollState.canLeft} onClick={() => page(-1)} />
-        <ScrollArrow side="right" visible={scrollState.canRight} onClick={() => page(1)} />
+        <EdgeFade side="start" visible={scrollState.before} />
+        <EdgeFade side="end" visible={scrollState.after} />
+        <ScrollArrow side="start" visible={scrollState.before} onClick={() => page(-1)} />
+        <ScrollArrow side="end" visible={scrollState.after} onClick={() => page(1)} />
       </div>
     </div>
   );
@@ -318,7 +321,7 @@ function ScrollArrow({
   visible,
   onClick,
 }: {
-  side: "left" | "right";
+  side: "start" | "end";
   visible: boolean;
   onClick: () => void;
 }) {
@@ -326,27 +329,27 @@ function ScrollArrow({
   return (
     <button
       type="button"
-      aria-label={side === "left" ? t("Scroll filters left") : t("Scroll filters right")}
+      aria-label={side === "start" ? t("Previous") : t("Next")}
       onClick={onClick}
-      className={`absolute top-1/2 -translate-y-1/2 ${side === "left" ? "left-0 -translate-x-1/3" : "right-0 translate-x-1/3"} z-20 flex h-9 w-9 items-center justify-center rounded-full bg-canvas/85 text-ink shadow-[0_8px_24px_-6px_rgba(0,0,0,0.6)] backdrop-blur-md transition-all duration-200 hover:bg-canvas focus:outline-none ${
+      className={`absolute top-1/2 -translate-y-1/2 ${side === "start" ? "start-0 -translate-x-1/3 rtl:translate-x-1/3" : "end-0 translate-x-1/3 rtl:-translate-x-1/3"} z-20 flex h-9 w-9 items-center justify-center rounded-full bg-canvas/85 text-ink shadow-[0_8px_24px_-6px_rgba(0,0,0,0.6)] transition-all duration-200 hover:bg-canvas focus:outline-none ${
         visible
           ? "opacity-0 group-hover/pills:opacity-100 pointer-events-auto"
           : "pointer-events-none opacity-0"
       }`}
     >
-      {side === "left" ? <ChevronLeft size={16} strokeWidth={2.4} /> : <ChevronRight size={16} strokeWidth={2.4} />}
+      {side === "start" ? <ChevronLeft size={16} strokeWidth={2.4} className="dir-icon" /> : <ChevronRight size={16} strokeWidth={2.4} className="dir-icon" />}
     </button>
   );
 }
 
-function EdgeFade({ side, visible }: { side: "left" | "right"; visible: boolean }) {
+function EdgeFade({ side, visible }: { side: "start" | "end"; visible: boolean }) {
   return (
     <div
       aria-hidden
       className={`pointer-events-none absolute inset-y-0 z-10 w-12 transition-opacity duration-200 ${
-        side === "left"
-          ? "left-0 bg-gradient-to-r from-canvas to-transparent"
-          : "right-0 bg-gradient-to-l from-canvas to-transparent"
+        side === "start"
+          ? "start-0 bg-gradient-to-r from-canvas to-transparent rtl:bg-gradient-to-l"
+          : "end-0 bg-gradient-to-l from-canvas to-transparent rtl:bg-gradient-to-r"
       } ${visible ? "opacity-100" : "opacity-0"}`}
     />
   );
@@ -362,27 +365,23 @@ function CategoryFab({
   const t = useT();
   const [open, setOpen] = useState(false);
 
+  useEscape(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       const t = e.target as HTMLElement;
       if (!t.closest("[data-filter-fab]")) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
   return (
-    <div data-filter-fab className="fixed bottom-16 end-5 z-40">
+    <div data-filter-fab className="fixed bottom-10 start-1/2 z-40 -translate-x-1/2 rtl:translate-x-1/2">
       {open && (
-        <div className="absolute bottom-full end-0 mb-2 max-h-[60vh] w-44 overflow-y-auto rounded-2xl border border-edge-soft/60 bg-canvas py-1.5 shadow-2xl">
+        <div className="absolute bottom-full start-1/2 mb-2 max-h-[60vh] w-52 -translate-x-1/2 overflow-y-auto rounded-xl border border-edge bg-elevated p-1.5 shadow-2xl rtl:translate-x-1/2">
           {CATEGORIES.map((c) => (
             <button
               key={c.id}
@@ -390,10 +389,10 @@ function CategoryFab({
                 onChange(c);
                 setOpen(false);
               }}
-              className={`block w-full px-4 py-2 text-start text-[13.5px] transition-colors ${
+              className={`block h-10 w-full rounded-md px-3 text-start text-label transition-colors ${
                 c.id === active.id
                   ? "bg-ink/10 text-ink"
-                  : "text-ink-muted hover:bg-elevated/60 hover:text-ink"
+                  : "text-ink-muted hover:bg-ink/6 hover:text-ink"
               }`}
             >
               {t(c.label)}
@@ -403,9 +402,9 @@ function CategoryFab({
       )}
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex h-8 items-center gap-1.5 rounded-md border border-edge-soft/40 bg-canvas/90 px-2.5 text-[12px] font-medium text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
+        className="btn shadow-[0_12px_32px_-8px_rgba(0,0,0,0.8)]"
       >
-        <SlidersHorizontal size={12} strokeWidth={2.2} />
+        <SlidersHorizontal size={18} strokeWidth={2} />
         {t(active.label)}
       </button>
     </div>
@@ -415,10 +414,13 @@ function CategoryFab({
 function EmptyState({ hasKey }: { hasKey: boolean }) {
   const t = useT();
   return (
-    <div className="rounded-2xl border border-dashed border-edge px-6 py-16 text-center text-[14px] text-ink-muted">
-      {hasKey
-        ? t("Nothing matched this filter. Try another category or change your region in Settings.")
-        : t("Add a TMDB key in Settings → Library to power this view.")}
+    <div className="empty-state">
+      <SearchX size={44} strokeWidth={1.5} aria-hidden />
+      <h2>
+        {hasKey
+          ? t("Nothing matched this filter. Try another category or change your region in Settings.")
+          : t("Add a TMDB key in Settings → Library to power this view.")}
+      </h2>
     </div>
   );
 }

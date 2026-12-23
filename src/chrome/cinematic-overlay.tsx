@@ -3,7 +3,7 @@ import { Search } from "lucide-react";
 import { HarborMark } from "@/components/icons/harbor-mark";
 import { RecordingPill } from "@/chrome/recording-pill";
 import { TogetherButton } from "@/chrome/topbar";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { useSearch } from "@/lib/search-context";
 import { useSettings } from "@/lib/settings";
 import { getThemeById } from "@/lib/theme";
@@ -65,14 +65,14 @@ export function CinematicOverlay() {
           <button
             type="button"
             onClick={() => navigate(item)}
-            className={`relative h-9 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium transition-colors ${
+            className={`relative h-9 whitespace-nowrap rounded-full px-3 text-body font-medium transition-colors ${
               active ? "text-ink" : "text-ink-muted hover:text-ink"
             }`}
           >
             {active && (
               <span
                 aria-hidden
-                className="absolute inset-0 -z-10 rounded-full bg-white/15 ring-1 ring-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_12px_-2px_rgba(0,0,0,0.3)] backdrop-blur-md"
+                className="absolute inset-0 -z-10 rounded-full bg-white/15 ring-1 ring-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_12px_-2px_rgba(0,0,0,0.3)]"
               />
             )}
             {label}
@@ -111,8 +111,8 @@ export function CinematicOverlay() {
               <HarborMark className="h-7 w-7" />
             )}
             {themePreset?.id === "crunch" && (
-              <span className="font-display text-[22px] font-bold leading-none text-ink">
-                Harbor
+              <span className="font-display text-title font-bold leading-none text-ink">
+                {uiText("Harbor")}
               </span>
             )}
           </button>
@@ -123,7 +123,7 @@ export function CinematicOverlay() {
             entries={navEntries}
             gapPx={2}
             className="flex-1"
-            moreClassName="relative flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium text-ink-muted transition-colors hover:text-ink"
+            moreClassName="relative flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3 text-body font-medium text-ink-muted transition-colors hover:text-ink"
           />
 
           <div className="ms-2 flex shrink-0 items-center gap-1">

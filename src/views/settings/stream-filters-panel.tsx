@@ -34,12 +34,12 @@ export function StreamFiltersPanel() {
 
   return (
     <Section
+      untitled
       title={t("Saved stream filters")}
-      subtitle={t("Build a named filter once, then apply it in the source picker to hide everything that doesn't match. Each filter ANDs its dimensions and ignores any you leave blank.")}
     >
-      <div className="flex flex-col gap-3 rounded-xl border border-edge-soft bg-canvas/40 p-5">
+      <div className="flex flex-col gap-3 rounded-xl bg-surface p-5">
         <div className="flex items-center justify-between gap-3">
-          <span className="flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-[0.16em] text-ink-subtle">
+          <span className="flex items-center gap-1.5 text-label font-bold text-ink-muted">
             <Filter size={11} strokeWidth={2.3} />
             {t("YOUR FILTERS")}
           </span>
@@ -49,7 +49,7 @@ export function StreamFiltersPanel() {
               setEditing(null);
               setBuilding(true);
             }}
-            className="flex h-9 items-center gap-1.5 rounded-full bg-ink px-3.5 text-[12.5px] font-semibold text-canvas transition-opacity hover:opacity-90"
+            className="btn btn-primary"
           >
             <Plus size={13} strokeWidth={2.4} />
             {t("New filter")}
@@ -57,7 +57,7 @@ export function StreamFiltersPanel() {
         </div>
 
         {filters.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-edge-soft/60 bg-canvas/20 px-3 py-6 text-center text-[12.5px] text-ink-subtle">
+          <div className="rounded-lg border border-dashed border-edge-soft/60 bg-canvas/20 px-3 py-6 text-center text-body text-ink-muted">
             {t("No saved filters yet. Hit New filter to build one.")}
           </div>
         ) : (
@@ -65,7 +65,7 @@ export function StreamFiltersPanel() {
             {filters.map((f) => (
               <li
                 key={f.id}
-                className="flex items-center gap-3 rounded-lg border border-edge-soft bg-elevated/40 px-3.5 py-2.5"
+                className="flex items-center gap-3 rounded-lg bg-surface px-3.5 py-2.5"
               >
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <input
@@ -75,9 +75,9 @@ export function StreamFiltersPanel() {
                     placeholder={t("Untitled filter")}
                     maxLength={60}
                     spellCheck={false}
-                    className="w-full max-w-[280px] bg-transparent text-[13px] font-semibold text-ink outline-none placeholder:text-ink-subtle/70"
+                    className="field w-full max-w-[380px] font-semibold"
                   />
-                  <span className="w-fit max-w-full truncate rounded-full bg-canvas/70 px-2 py-0.5 text-[11px] font-medium text-ink-muted ring-1 ring-edge-soft/60">
+                  <span className="w-fit max-w-full truncate rounded-full bg-canvas/70 px-2 py-0.5 text-caption font-medium text-ink-muted ring-1 ring-edge-soft/60">
                     {summarizeFilter(f)}
                   </span>
                 </div>
@@ -88,7 +88,7 @@ export function StreamFiltersPanel() {
                     setEditing(f);
                   }}
                   aria-label={t("Edit filter")}
-                  className="flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-medium text-ink-muted transition-colors hover:bg-canvas/60 hover:text-ink"
+                  className="btn btn-sm btn-quiet"
                 >
                   <Pencil size={12} strokeWidth={2} />
                   {t("Edit")}
@@ -97,7 +97,7 @@ export function StreamFiltersPanel() {
                   type="button"
                   onClick={() => remove(f.id)}
                   aria-label={t("Delete filter")}
-                  className="flex h-7 w-7 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-danger/15 hover:text-danger"
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-danger/15 hover:text-danger"
                 >
                   <Trash2 size={12} strokeWidth={1.9} />
                 </button>

@@ -1,6 +1,7 @@
 import { Ban, Search, Upload } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { CHROME_ICONS } from "./chrome-icons";
+import { t } from "@/lib/i18n";
 
 export function IconPicker({
   value,
@@ -30,18 +31,18 @@ export function IconPicker({
         ? "Upload your own image"
         : hover
           ? hover.replace(/-/g, " ")
-          : `${CHROME_ICONS.length} icons, or upload your own`;
+          : t("{n} icons, or upload your own", { n: CHROME_ICONS.length });
 
   return (
     <div className="flex flex-col gap-2 border-t border-edge-soft px-2.5 py-2.5">
       <div className="flex items-center gap-1.5">
-        <div className="flex h-8 flex-1 items-center gap-1.5 rounded-md border border-edge-soft bg-canvas/50 px-2 transition-colors focus-within:border-accent/60">
+        <div className="field flex min-w-0 flex-1 items-center gap-1.5">
           <Search size={13} className="shrink-0 text-ink-subtle" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search icons"
-            className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-subtle"
+            placeholder={t("Search icons")}
+            className="field-bare"
           />
         </div>
         <button
@@ -49,10 +50,10 @@ export function IconPicker({
           onClick={() => fileRef.current?.click()}
           onMouseEnter={() => setHover("__upload")}
           onMouseLeave={() => setHover(null)}
-          className="flex h-8 shrink-0 items-center gap-1 rounded-md border border-edge-soft px-2.5 text-[12px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+          className="btn btn-sm shrink-0"
         >
           <Upload size={13} strokeWidth={2} />
-          Upload
+          {t("Upload")}
         </button>
         <input
           ref={fileRef}
@@ -86,14 +87,14 @@ export function IconPicker({
           </Tile>
         ))}
         {filtered.length === 0 && (
-          <p className="col-span-7 px-1 py-3 text-center text-[12px] text-ink-subtle">
-            No icons match that search. Try Upload.
+          <p className="col-span-7 px-1 py-3 text-center text-body text-ink-muted">
+            {t("No icons match that search. Try Upload.")}
           </p>
         )}
       </div>
 
-      <div className="flex h-5 items-center px-0.5 text-[11.5px] capitalize text-ink-subtle">
-        {caption}
+      <div className="flex h-5 items-center px-0.5 text-body capitalize text-ink-muted">
+        {t(caption)}
       </div>
     </div>
   );

@@ -9,6 +9,8 @@ import {
 } from "@/lib/player/capture-path";
 import type { FrameGrabToast } from "./use-frame-grab";
 import type { PlayerSrc } from "@/lib/view";
+import { t } from "@/lib/i18n";
+import { errorText } from "@/lib/i18n/errors";
 
 export type GifState = "idle" | "recording" | "encoding";
 
@@ -55,11 +57,11 @@ export function useGifRecorder(params: { src: PlayerSrc }): {
       setToast({
         id: Date.now(),
         kind: "ok",
-        text: `GIF saved to ${dir ? "Pictures/Harbor" : "downloads"}`,
+        text: t(dir ? "GIF saved to Pictures/Harbor" : "GIF saved to downloads"),
         path: result.path,
       });
     } catch (e) {
-      setToast({ id: Date.now(), kind: "error", text: typeof e === "string" ? e : "GIF export failed" });
+      setToast({ id: Date.now(), kind: "error", text: errorText(e, "GIF export failed") });
     } finally {
       setPhase("idle");
       setElapsedSec(0);

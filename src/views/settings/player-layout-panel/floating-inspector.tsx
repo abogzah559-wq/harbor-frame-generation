@@ -17,6 +17,7 @@ import {
 import { panelConfig } from "./editor-panels";
 import { IconUpload } from "./icon-upload";
 import { slotLimit, SLOT_LABEL, visibleInSlot } from "./panel-utils";
+import { t, t as uiText } from "@/lib/i18n";
 
 type Props = {
   config: PlayerChromeConfig;
@@ -75,13 +76,13 @@ export function FloatingInspector({
 
   return (
     <div className="pointer-events-none absolute inset-x-0 top-6 z-30 flex flex-col items-center gap-2 px-6">
-      <div className="pointer-events-auto flex max-w-full items-stretch gap-1 overflow-x-auto rounded-2xl border border-white/12 bg-black/85 p-2 shadow-[0_24px_60px_rgba(0,0,0,0.55)] backdrop-blur-2xl">
+      <div className="pointer-events-auto flex max-w-full items-stretch gap-1 overflow-x-auto rounded-2xl border border-white/12 bg-black/85 p-2 shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
         <div className="flex shrink-0 flex-col items-start justify-center px-3 py-1">
-          <span className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-white/40">
-            {meta.group}
+          <span className="text-label font-semibold text-white/40">
+            {t(`group.${meta.group}`)}
           </span>
-          <span className="whitespace-nowrap text-[13px] font-semibold text-white">
-            {meta.label}
+          <span className="whitespace-nowrap text-label font-semibold text-white">
+            {t(meta.label)}
           </span>
         </div>
 
@@ -91,13 +92,13 @@ export function FloatingInspector({
           <IconBtn
             icon={<ArrowLeft size={14} strokeWidth={2.3} />}
             onClick={() => onMoveSlot(-1)}
-            title="Move to previous slot"
+            title={t("Move to previous slot")}
           />
-          <Chip>{SLOT_LABEL[control.slot]}</Chip>
+          <Chip>{uiText(SLOT_LABEL[control.slot])}</Chip>
           <IconBtn
             icon={<ArrowRight size={14} strokeWidth={2.3} />}
             onClick={() => onMoveSlot(1)}
-            title="Move to next slot"
+            title={t("Move to next slot")}
           />
         </Group>
 
@@ -108,7 +109,7 @@ export function FloatingInspector({
             icon={<ArrowUp size={14} strokeWidth={2.3} />}
             onClick={() => onMoveOrder(-1)}
             disabled={peers.length <= 1 || indexInSlot <= 0}
-            title="Move up"
+            title={t("Move up")}
           />
           <Chip mono>
             {indexInSlot + 1} / {peers.length}
@@ -117,7 +118,7 @@ export function FloatingInspector({
             icon={<ArrowDown size={14} strokeWidth={2.3} />}
             onClick={() => onMoveOrder(1)}
             disabled={peers.length <= 1 || indexInSlot >= peers.length - 1}
-            title="Move down"
+            title={t("Move down")}
           />
         </Group>
 
@@ -133,11 +134,11 @@ export function FloatingInspector({
                       key={s}
                       type="button"
                       onClick={() => onSetPreviewState(selectedId, s)}
-                      className={`h-8 whitespace-nowrap rounded-md px-2.5 text-[11px] font-medium transition-colors ${
+                      className={`h-10 whitespace-nowrap rounded-md px-2.5 text-body font-medium transition-colors ${
                         active ? "bg-white/18 text-white" : "text-white/55 hover:text-white/85"
                       }`}
                     >
-                      {STATE_LABEL[s] ?? s}
+                      {t(STATE_LABEL[s] ?? s)}
                     </button>
                   );
                 })}
@@ -169,7 +170,7 @@ export function FloatingInspector({
               if (list.length === 0) return undefined;
               return list.map((s) => ({
                 id: s,
-                label: STATE_LABEL[s] ?? s,
+                label: t(STATE_LABEL[s] ?? s),
                 url: config.customIcons?.[iconKey(selectedId, s)],
               }));
             })()}
@@ -188,12 +189,12 @@ export function FloatingInspector({
             icon={control.hidden ? <EyeOff size={14} strokeWidth={2.3} /> : <Eye size={14} strokeWidth={2.3} />}
             onClick={onToggleHidden}
             variant={control.hidden ? "active" : "default"}
-            title={control.hidden ? "Show this control" : "Hide this control"}
+            title={control.hidden ? t("Show this control") : t("Hide this control")}
           />
           <IconBtn
             icon={<RotateCcw size={13} strokeWidth={2.3} />}
             onClick={onResetControl}
-            title="Reset to default"
+            title={t("Reset to default")}
           />
         </Group>
 
@@ -202,13 +203,13 @@ export function FloatingInspector({
         <IconBtn
           icon={<X size={14} strokeWidth={2.3} />}
           onClick={() => onSelect(null)}
-          title="Deselect"
+          title={t("Deselect")}
         />
       </div>
 
       {crowded && (
-        <div className="pointer-events-auto rounded-full border border-amber-300/30 bg-amber-300/10 px-3.5 py-1.5 text-[11px] font-medium text-amber-200/90 backdrop-blur-xl">
-          Slot is getting crowded ({peers.length}/{limit}). May overflow on narrow screens.
+        <div className="pointer-events-auto rounded-full border border-amber-300/30 bg-amber-300/10 px-3.5 py-1.5 text-body font-medium text-amber-200/90">
+          {t("This spot is getting crowded ({n} of {limit}). It may not fit on narrow screens.", { n: peers.length, limit })}
         </div>
       )}
     </div>
@@ -218,8 +219,8 @@ export function FloatingInspector({
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex shrink-0 flex-col items-center gap-1 px-1.5 py-1">
-      <span className="text-[8.5px] font-semibold uppercase tracking-[0.18em] text-white/35">
-        {label}
+      <span className="text-caption font-semibold text-white/60">
+        {t(label)}
       </span>
       <div className="flex items-center gap-1">{children}</div>
     </div>
@@ -250,7 +251,7 @@ function IconBtn({
       disabled={disabled}
       title={title}
       aria-label={title}
-      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-all duration-150 active:scale-[0.94] ${
+      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-all duration-150 active:scale-[0.94] ${
         disabled ? "cursor-not-allowed text-white/25" : tone
       }`}
     >
@@ -262,8 +263,8 @@ function IconBtn({
 function Chip({ children, mono }: { children: React.ReactNode; mono?: boolean }) {
   return (
     <span
-      className={`flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg bg-white/10 px-3 text-[11.5px] text-white/90 ${
-        mono ? "font-mono tabular-nums" : "font-medium"
+      className={`flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg bg-white/10 px-3 text-caption text-white/90 ${
+        mono ? "tabular-nums" : "font-medium"
       }`}
     >
       {children}
@@ -309,21 +310,21 @@ function PanelInspector({
   const eyebrow = panelId === "episodes" ? "Series tab" : "Watch Together panel";
   return (
     <div className="pointer-events-none absolute inset-x-0 top-6 z-40 flex flex-col items-center gap-2 px-6">
-      <div className="pointer-events-auto flex max-w-full items-stretch gap-1 overflow-x-auto rounded-2xl border border-white/12 bg-black/85 p-2 shadow-[0_24px_60px_rgba(0,0,0,0.55)] backdrop-blur-2xl">
+      <div className="pointer-events-auto flex max-w-full items-stretch gap-1 overflow-x-auto rounded-2xl border border-white/12 bg-black/85 p-2 shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
         <div className="flex shrink-0 flex-col items-start justify-center px-3 py-1">
-          <span className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-white/40">
-            {eyebrow}
+          <span className="text-label font-semibold text-white/40">
+            {t(eyebrow)}
           </span>
-          <span className="whitespace-nowrap text-[13px] font-semibold text-white">
-            {meta.label}
+          <span className="whitespace-nowrap text-label font-semibold text-white">
+            {t(meta.label)}
           </span>
         </div>
 
         <Divider />
 
         <div className="flex shrink-0 flex-col items-center gap-1 px-1.5 py-1">
-          <span className="text-[8.5px] font-semibold uppercase tracking-[0.18em] text-white/35">
-            {meta.placementMode === "side" ? "Side" : "Corner"}
+          <span className="text-caption font-semibold text-white/60">
+            {meta.placementMode === "side" ? t("Side") : t("Corner")}
           </span>
           <div className="flex items-center gap-1">
             {meta.placementMode === "side"
@@ -335,12 +336,12 @@ function PanelInspector({
                       key={side}
                       type="button"
                       onClick={() => onSetCorner(panelId, targetCorner)}
-                      title={SIDE_LABEL[side]}
-                      className={`flex h-9 items-center whitespace-nowrap rounded-lg px-2.5 text-[11.5px] font-medium transition-colors ${
+                      title={t(SIDE_LABEL[side])}
+                      className={`flex h-10 items-center whitespace-nowrap rounded-lg px-2.5 text-body font-medium transition-colors ${
                         active ? "bg-white/18 text-white" : "text-white/55 hover:text-white/85"
                       }`}
                     >
-                      {SIDE_LABEL[side]}
+                      {t(SIDE_LABEL[side])}
                     </button>
                   );
                 })
@@ -351,12 +352,12 @@ function PanelInspector({
                       key={c}
                       type="button"
                       onClick={() => onSetCorner(panelId, c)}
-                      title={CORNER_LABEL[c]}
-                      className={`flex h-9 items-center whitespace-nowrap rounded-lg px-2.5 text-[11.5px] font-medium transition-colors ${
+                      title={t(CORNER_LABEL[c])}
+                      className={`flex h-10 items-center whitespace-nowrap rounded-lg px-2.5 text-body font-medium transition-colors ${
                         active ? "bg-white/18 text-white" : "text-white/55 hover:text-white/85"
                       }`}
                     >
-                      {CORNER_LABEL[c]}
+                      {t(CORNER_LABEL[c])}
                     </button>
                   );
                 })}
@@ -370,7 +371,7 @@ function PanelInspector({
             icon={cfg.hidden ? <EyeOff size={14} strokeWidth={2.3} /> : <Eye size={14} strokeWidth={2.3} />}
             onClick={() => onToggleHidden(panelId)}
             variant={cfg.hidden ? "active" : "default"}
-            title={cfg.hidden ? "Show this panel" : "Hide this panel"}
+            title={cfg.hidden ? t("Show this panel") : t("Hide this panel")}
           />
         </Group>
 
@@ -379,7 +380,7 @@ function PanelInspector({
         <IconBtn
           icon={<X size={14} strokeWidth={2.3} />}
           onClick={() => onSelect(null)}
-          title="Deselect"
+          title={t("Deselect")}
         />
       </div>
     </div>
@@ -408,11 +409,11 @@ function VariantPicker({
             key={opt.value}
             type="button"
             onClick={() => onChange(opt.value)}
-            className={`h-8 whitespace-nowrap rounded-md px-2.5 text-[11px] font-medium transition-colors ${
+            className={`h-10 whitespace-nowrap rounded-md px-2.5 text-body font-medium transition-colors ${
               active ? "bg-white/18 text-white" : "text-white/55 hover:text-white/85"
             }`}
           >
-            {opt.label}
+            {t(opt.label)}
           </button>
         );
       })}

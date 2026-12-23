@@ -35,10 +35,6 @@ export function applyHomeRowCustomization(
   return ordered;
 }
 
-export function isRowHidden(custom: HomeRowCustomization, key: string): boolean {
-  return custom.hidden.includes(key);
-}
-
 export function effectiveOrder(rows: HomeRow[], custom: HomeRowCustomization): string[] {
   const live = rows.map((r) => r.key);
   const liveSet = new Set(live);

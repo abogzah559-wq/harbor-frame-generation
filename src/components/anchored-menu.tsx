@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
+import { useEscape } from "@/lib/use-escape";
 
 export function AnchoredMenu({
   anchorRef,
@@ -17,6 +18,7 @@ export function AnchoredMenu({
   const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
+  useEscape(open, onClose);
   useEffect(() => {
     if (!open) return;
     const place = () => {
@@ -32,17 +34,12 @@ export function AnchoredMenu({
     };
     place();
     const raf = requestAnimationFrame(place);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
-    window.addEventListener("keydown", onKey);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
-      window.removeEventListener("keydown", onKey);
     };
   }, [open, anchorRef, width, onClose]);
 

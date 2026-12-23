@@ -14,6 +14,7 @@ import {
   type BoostPlan,
   type BoostProfile,
   type BoostStatus,
+  stepLabel,
 } from "@/lib/boost";
 
 /*
@@ -27,9 +28,9 @@ type Opt<V extends string | number> = { value: V; label: string; hint?: string }
 
 function Section({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-edge-soft bg-canvas/40 p-4">
+    <section className="flex flex-col gap-3 rounded-xl border border-edge-soft bg-canvas/40 p-4">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-subtle">{title}</h3>
+        <h3 className="text-caption font-semibold text-ink-subtle">{title}</h3>
         {aside}
       </div>
       {children}
@@ -41,8 +42,8 @@ function Field({ label, hint, children }: { label: string; hint?: ReactNode; chi
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-col gap-0.5">
-        <span className="text-[13.5px] font-medium text-ink">{label}</span>
-        {hint && <span className="text-[12px] leading-snug text-ink-muted">{hint}</span>}
+        <span className="text-label font-medium text-ink">{label}</span>
+        {hint && <span className="text-body leading-snug text-ink-muted">{hint}</span>}
       </div>
       {children}
     </div>
@@ -59,14 +60,14 @@ function Pills<V extends string | number>({
   onChange: (v: V) => void;
 }) {
   return (
-    <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-2xl bg-elevated/50 p-1 ring-1 ring-edge-soft/60">
+    <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl bg-elevated/50 p-1 ring-1 ring-edge-soft/60">
       {options.map((o) => (
         <button
           key={String(o.value)}
           type="button"
           onClick={() => onChange(o.value)}
           title={o.hint}
-          className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
+          className={`rounded-full px-3.5 py-1.5 text-body font-semibold transition-colors ${
             value === o.value ? "bg-ink text-canvas" : "text-ink-muted hover:bg-raised hover:text-ink"
           }`}
         >
@@ -87,8 +88,8 @@ function Switch({ label, hint, on, onChange }: { label: string; hint?: string; o
       className="flex items-center justify-between gap-4 rounded-xl px-1 py-1 text-start"
     >
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-[13.5px] font-medium text-ink">{label}</span>
-        {hint && <span className="text-[12px] leading-snug text-ink-muted">{hint}</span>}
+        <span className="text-label font-medium text-ink">{label}</span>
+        {hint && <span className="text-body leading-snug text-ink-muted">{hint}</span>}
       </span>
       <span aria-hidden className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${on ? "bg-ink" : "bg-edge"}`}>
         <span
@@ -127,7 +128,7 @@ function Stepper({
       >
         <Minus size={14} />
       </button>
-      <span className="min-w-[64px] text-center text-[13px] font-semibold tabular-nums text-ink">
+      <span className="min-w-[64px] text-center text-label font-semibold tabular-nums text-ink">
         {value}
         {suffix}
       </span>
@@ -173,7 +174,7 @@ function Range({
           background: `linear-gradient(to var(--hb-dir, right), var(--color-accent) ${pct}%, var(--color-edge) ${pct}%)`,
         }}
       />
-      <span className="w-10 text-end text-[12.5px] font-semibold tabular-nums text-ink-muted">
+      <span className="w-10 text-end text-body font-semibold tabular-nums text-ink-muted">
         {value}
         {suffix}
       </span>
@@ -196,8 +197,8 @@ function ModelList({ value, onChange, t }: { value: BoostProfile["model"]; onCha
             }`}
           >
             <span className="flex min-w-0 flex-col">
-              <span className="text-[13px] font-semibold text-ink">{m.label}</span>
-              <span className="text-[11.5px] text-ink-muted">{t(m.note)}</span>
+              <span className="text-label font-semibold text-ink">{m.label}</span>
+              <span className="text-caption text-ink-muted">{t(m.note)}</span>
             </span>
             {active && <Check size={15} className="shrink-0 text-accent" />}
           </button>
@@ -237,7 +238,7 @@ function NowPlaying({
   } else if (plan) {
     title = (
       <span dir="ltr">
-        {plan.srcHeight}p {plan.height < plan.srcHeight ? `→ ${plan.height}p ` : ""}· {Math.round(plan.srcFps)} → {Math.round(plan.outFps)} fps
+        {plan.srcHeight}p {plan.height < plan.srcHeight ? `→ ${plan.height}p ` : ""}· {Math.round(plan.srcFps)} → {Math.round(plan.outFps)} {t("frames per second")}
       </span>
     );
     detail =
@@ -253,15 +254,15 @@ function NowPlaying({
         <Gauge size={18} className="shrink-0 text-accent" />
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[13px] font-semibold text-ink">{title}</span>
-        {detail && <span className="text-[11.5px] text-ink-muted">{detail}</span>}
+        <span className="text-label font-semibold text-ink">{title}</span>
+        {detail && <span className="text-caption text-ink-muted">{detail}</span>}
       </div>
       {plan && !plan.idle && !calibrating && gpuNow != null && (
         <div className="flex shrink-0 flex-col items-end">
-          <span className={`text-[13px] font-semibold tabular-nums ${gpuNow > limit + 5 ? "text-danger" : "text-ink"}`} dir="ltr">
+          <span className={`text-label font-semibold tabular-nums ${gpuNow > limit + 5 ? "text-danger" : "text-ink"}`} dir="ltr">
             {gpuNow}% / {limit}%
           </span>
-          <span className="text-[11.5px] text-ink-muted">{t("GPU use")}</span>
+          <span className="text-caption text-ink-muted">{t("GPU use")}</span>
         </div>
       )}
     </div>
@@ -366,35 +367,35 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
         [dir="rtl"] .hb-range{--hb-dir:left}
         .hb-scroll::-webkit-scrollbar{width:8px}.hb-scroll::-webkit-scrollbar-thumb{background:var(--color-edge);border-radius:8px}
       `}</style>
-      <div className="flex max-h-[92vh] w-[620px] max-w-full flex-col overflow-hidden rounded-[28px] border border-edge bg-elevated text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)]">
-        <header className="flex items-center gap-3 px-5 pb-3 pt-4">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-            <Sparkles size={19} />
+      <div className="flex max-h-[92vh] w-[620px] max-w-full flex-col overflow-hidden rounded-2xl border border-edge bg-elevated text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)]">
+        <header className="flex items-center gap-3 px-6 pb-4 pt-5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
+            <Sparkles size={20} />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="text-[16px] font-semibold text-ink">{t("Harbor Boost")}</h2>
-            <p className="truncate text-[12.5px] text-ink-muted">{t("Runs inside Harbor's player. No other program needed.")}</p>
+            <h2 className="text-heading font-bold text-ink">{t("Harbor Boost")}</h2>
+            <p className="truncate text-body text-ink-muted">{t("Runs inside Harbor's player. No other program needed.")}</p>
           </div>
           <button
             type="button"
             onClick={() => setCfg(DEFAULT_BOOST_CONFIG)}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted hover:bg-raised hover:text-ink"
+            className="btn btn-icon btn-quiet"
             title={t("Reset to defaults")}
             aria-label={t("Reset to defaults")}
           >
-            <RotateCcw size={15} />
+            <RotateCcw size={18} />
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted hover:bg-raised hover:text-ink"
+            className="btn btn-icon btn-quiet"
             aria-label={t("Close")}
           >
-            <X size={18} />
+            <X size={20} />
           </button>
         </header>
 
-        <div className="hb-scroll flex flex-1 flex-col gap-3 overflow-y-auto px-5 pb-4">
+        <div className="hb-scroll flex flex-1 flex-col gap-3 overflow-y-auto px-6 pb-8">
           <Section title={t("Frame generation")}>
             <Field label={t("Type")} hint={fgHint}>
               <Pills value={p.frameGeneration} options={fgOptions} onChange={(v) => set({ frameGeneration: v })} />
@@ -425,9 +426,9 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
                       <Pills
                         value={p.multiplier}
                         options={[
-                          { value: 2, label: "×2" },
-                          { value: 3, label: "×3" },
-                          { value: 4, label: "×4" },
+                          { value: 2, label: "2x" },
+                          { value: 3, label: "3x" },
+                          { value: 4, label: "4x" },
                         ]}
                         onChange={(v) => set({ multiplier: v })}
                       />
@@ -462,7 +463,7 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
                 >
                   <Range value={p.maxGpu} min={50} max={95} step={5} suffix="%" onChange={(v) => set({ maxGpu: v })} />
                   {gpuNow != null && (
-                    <span className="text-[12px] text-ink-muted">{t("Measured now: {n}%", { n: gpuNow })}</span>
+                    <span className="text-body text-ink-muted">{t("Measured now: {n}%", { n: gpuNow })}</span>
                   )}
                 </Field>
 
@@ -510,7 +511,7 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
                 <button
                   type="button"
                   onClick={() => setAdvanced((v) => !v)}
-                  className="flex items-center gap-1 rounded-full px-2 py-1 text-[12px] font-semibold text-ink-muted hover:bg-raised hover:text-ink"
+                  className="flex items-center gap-1 rounded-full px-2 py-1 text-body font-semibold text-ink-muted hover:bg-raised hover:text-ink"
                 >
                   {advanced ? t("Hide") : t("Show")}
                   <ChevronDown size={14} className={`transition-transform ${advanced ? "rotate-180" : ""}`} />
@@ -539,7 +540,7 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
                       type="button"
                       disabled={calibrating}
                       onClick={() => void boostRecalibrate()}
-                      className="flex h-9 w-fit items-center gap-2 rounded-full bg-elevated/50 px-4 text-[12.5px] font-semibold text-ink ring-1 ring-edge-soft/60 hover:bg-raised disabled:opacity-60"
+                      className="flex h-9 w-fit items-center gap-2 rounded-full bg-elevated/50 px-4 text-body font-semibold text-ink ring-1 ring-edge-soft/60 hover:bg-raised disabled:opacity-60"
                     >
                       {calibrating ? <Loader2 size={14} className="animate-spin" /> : <Gauge size={14} />}
                       {t("Measure now")}
@@ -573,13 +574,13 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
 
           <Section title={t("Boost log")}>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="min-w-0 flex-1 text-[12px] leading-snug text-ink-muted">
+              <p className="min-w-0 flex-1 text-body leading-snug text-ink-muted">
                 {t("A text file about how Boost runs on this PC. It stays here and is never sent; share it yourself if you need help.")}
               </p>
               <button
                 type="button"
                 onClick={() => void openBoostLog().catch(() => {})}
-                className="flex h-9 shrink-0 items-center gap-2 rounded-full bg-elevated/50 px-4 text-[12.5px] font-semibold text-ink ring-1 ring-edge-soft/60 hover:bg-raised"
+                className="flex h-9 shrink-0 items-center gap-2 rounded-full bg-elevated/50 px-4 text-body font-semibold text-ink ring-1 ring-edge-soft/60 hover:bg-raised"
               >
                 <FolderOpen size={14} />
                 {t("Open the log file")}
@@ -594,7 +595,7 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
                 .map((c) => (
                   <span
                     key={c.label}
-                    className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium ring-1 ${
+                    className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-body font-medium ring-1 ${
                       c.ok ? "text-success ring-success/35" : "text-ink-muted ring-edge-soft"
                     }`}
                   >
@@ -606,9 +607,9 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
             </div>
             {progress ? (
               <div className="flex flex-col gap-1.5">
-                <div className="flex justify-between text-[12px] text-ink-muted">
+                <div className="flex justify-between text-body text-ink-muted">
                   <span>
-                    {t("Downloading")} {progress.step}…
+                    {stepLabel(progress.step)}…
                   </span>
                   <span className="tabular-nums">
                     {progress.total ? `${mb(progress.done)} / ${mb(progress.total)}` : mb(progress.done)}
@@ -622,7 +623,7 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
                 </div>
               </div>
             ) : needsDownload ? (
-              <div className="flex items-center gap-2 text-[12px] text-ink-muted">
+              <div className="flex items-center gap-2 text-body text-ink-muted">
                 <Download size={14} />
                 {p.frameGeneration === "RIFE"
                   ? t("About 60 MB downloads once, the first time you turn it on.")
@@ -632,9 +633,9 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
           </Section>
         </div>
 
-        <footer className="flex items-center gap-2 border-t border-edge-soft px-5 py-3">
+        <footer className="relative flex items-center gap-2 border-t border-edge-soft px-6 py-3 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-10 before:bg-gradient-to-t before:from-elevated before:to-transparent">
           <div
-            className={`min-w-0 flex-1 truncate text-[12px] ${error ? "text-danger" : "text-ink-muted"}`}
+            className={`min-w-0 flex-1 truncate text-body ${error ? "text-danger" : "text-ink-muted"}`}
             title={error ?? notice ?? ""}
           >
             {error ?? status?.primeError ?? notice ?? ""}
@@ -642,7 +643,7 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={onClose}
-            className="h-9 rounded-full px-4 text-[13px] font-semibold text-ink-muted hover:bg-raised hover:text-ink"
+            className="btn btn-quiet"
           >
             {t("Cancel")}
           </button>
@@ -650,7 +651,7 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
             type="button"
             onClick={save}
             disabled={saving}
-            className="h-9 rounded-full bg-ink px-5 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="btn btn-primary"
           >
             {saving ? t("Applying…") : t("Save")}
           </button>

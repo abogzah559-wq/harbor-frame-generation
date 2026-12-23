@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { searchable } from "@/components/dropdown-keys";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { activeLayout } from "@/lib/theme";
@@ -839,7 +840,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
   { label: "HDR-to-SDR tonemapping", section: "player", anchorTitle: "Player engine", keywords: ["hdr sdr", "tonemapping toggle", "bt2446a", "sdr displays", "washed out fix"] },
   { label: "Display panel", section: "player", anchorTitle: "Player engine", keywords: ["oled", "lcd", "panel type", "shadow detail", "black levels", "perfect black"] },
   { label: "Line-free video mode", section: "player", anchorTitle: "Player engine", keywords: ["bright line", "edge line", "monitor artifact", "d3d11", "compatibility present mode", "thin line fix"] },
-  { label: "Always re-encode when casting (recommended)", section: "player", anchorTitle: "Player engine", keywords: ["transcode cast", "ffmpeg", "dlna", "samsung tv", "lg tv", "chromecast", "h264", "casting compatibility"] },
+  { label: "Convert for the TV when casting (recommended)", section: "player", anchorTitle: "Player engine", keywords: ["transcode cast", "ffmpeg", "dlna", "samsung tv", "lg tv", "chromecast", "h264", "casting compatibility"] },
   { label: "Internet speed", section: "player", anchorTitle: "Player engine", keywords: ["bandwidth cap", "mbps", "speed test", "connection speed", "bitrate limit", "slow internet", "no limit"] },
   { label: "Stream quality in player", section: "player", anchorTitle: "Stream quality in player", keywords: ["quality info", "now playing info", "resolution under title", "stream details"] },
   { label: "Show stream quality under the title", section: "player", anchorTitle: "Stream quality in player", keywords: ["resolution display", "dolby vision label", "audio format", "4k badge", "stream info", "what am i watching"] },
@@ -1063,49 +1064,47 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
   { label: "Source code", section: "advanced", keywords: ["github repo", "open source", "source", "code repository"] },
 ];
 
+function NavChip({ lit = false, children }: { lit?: boolean; children: React.ReactNode }) {
+  return (
+    <span className={`rounded-md px-1.5 py-0.5 text-caption font-semibold ${lit ? "bg-accent/15 text-accent" : "bg-canvas/70 text-ink-muted"}`}>
+      {children}
+    </span>
+  );
+}
+
 export function SettingsNav({
   active,
   onChange,
 }: {
   active: SectionId;
-  onChange: (id: SectionId, anchor?: string) => void;
+  onChange: (id: SectionId, anchors?: readonly string[]) => void;
 }) {
   const { settings } = useSettings();
   const { goBack, canGoBack, setView } = useView();
   const t = useT();
   const isNew = useSettingsNew();
   const navLayout = activeLayout(settings.theme);
-  const showBack = navLayout === "custom" || navLayout === "minui";
+  // MinUI's top bar has a back button of its own once there is a page to go back to.
+  const showBack = navLayout === "custom" || (navLayout === "minui" && !canGoBack);
   const [query, setQuery] = useState("");
   const trimmed = query.trim().toLowerCase();
+  // found by its Arabic name as well as by the English one
+  const hits = (text: string) => text.toLowerCase().includes(trimmed) || searchable(t(text)).includes(searchable(trimmed));
   const sectionLabel = useMemo(() => {
     const m = new Map<SectionId, string>();
     for (const group of NAV_GROUPS) for (const item of group.items) m.set(item.id, item.label);
     return m;
   }, []);
-  const matches = useMemo<NavItem[] | null>(() => {
-    if (!trimmed) return null;
-    const out: NavItem[] = [];
-    for (const group of NAV_GROUPS) {
-      const groupHit = group.heading?.toLowerCase().includes(trimmed) ?? false;
-      for (const item of group.items) {
-        const hit =
-          groupHit ||
-          item.label.toLowerCase().includes(trimmed) ||
-          (item.keywords ?? []).some((k) => k.toLowerCase().includes(trimmed));
-        if (hit) out.push(item);
-      }
-    }
-    return out;
-  }, [trimmed]);
-  const optionMatches = useMemo<SettingsOption[] | null>(() => {
-    if (!trimmed) return null;
-    return SETTINGS_OPTIONS.filter(
-      (o) =>
-        o.label.toLowerCase().includes(trimmed) ||
-        (o.keywords ?? []).some((k) => k.toLowerCase().includes(trimmed)),
-    );
-  }, [trimmed]);
+  const matches = trimmed
+    ? NAV_GROUPS.flatMap((group) =>
+        group.items.filter((item) => (group.heading && hits(group.heading)) || hits(item.label) || item.keywords?.some(hits)),
+      )
+    : null;
+  const optionMatches = trimmed ? SETTINGS_OPTIONS.filter((o) => hits(o.label) || o.keywords?.some(hits)) : null;
+  const openOption = (o: SettingsOption) => {
+    onChange(o.section, o.anchorTitle ? [settingsAnchor(t(o.anchorTitle)), settingsAnchor(o.anchorTitle)] : undefined);
+    setQuery("");
+  };
 
   const libraryKeys = [
     settings.tmdbKey,
@@ -1127,12 +1126,7 @@ export function SettingsNav({
 
   const relayLive = settings.togetherRelayUrl ? "live" : null;
   const langChip =
-    settings.preferredLanguages.length === 0
-      ? null
-      : settings.preferredLanguages.length > 1
-      ? "MULTI"
-      : LANG_ABBR[settings.preferredLanguages[0]] ??
-        settings.preferredLanguages[0].slice(0, 3).toUpperCase();
+    settings.preferredSubLangs.length > 1 ? "Multiple" : LANG_ABBR[settings.preferredSubLangs[0]] ?? null;
 
   const webhookActive =
     (settings.webhooks.discordUrl || settings.webhooks.telegramUrl) &&
@@ -1146,15 +1140,15 @@ export function SettingsNav({
     anilist: null,
     mal: null,
     simkl: null,
-    letterboxd: settings.letterboxd.enabled ? (settings.letterboxd.mode === "full" ? "FULL" : "ON") : null,
+    letterboxd: settings.letterboxd.enabled ? (settings.letterboxd.mode === "full" ? "Full" : "On") : null,
     relay: relayLive,
     streaming: debridChip,
     streamFilters: settings.customStreamFilters?.length ? String(settings.customStreamFilters.length) : null,
     p2p: null,
     language: langChip,
     player: settings.playerEngine === "auto" ? null : settings.playerEngine,
-    mpv: (settings.mpvQuality ?? "balanced") === "balanced" ? null : settings.mpvQuality === "performance" ? "lite" : "max",
-    anime: settings.playerAnime4k ? "on" : null,
+    mpv: (settings.mpvQuality ?? "balanced") === "balanced" ? null : settings.mpvQuality === "performance" ? "Light" : "High",
+    anime: settings.playerAnime4k ? "On" : null,
     playerLayout: null,
     theme: settings.theme.preset === "cool-grey" && settings.theme.fontPair === "sentient-switzer" ? null : "•",
     webhooks: webhookActive ? "live" : null,
@@ -1166,63 +1160,51 @@ export function SettingsNav({
   const renderItem = ({ id, label, Icon }: NavItem) => {
     const isActive = id === active;
     const chip = status[id];
-    const debridChipLocal = id === "streaming" && debridKeys > 0 ? `${debridKeys}D` : null;
+    const debrid = id === "streaming" && debridKeys > 0 ? `${debridKeys}D` : null;
     return (
       <button
         key={id}
+        type="button"
+        aria-current={isActive ? "page" : undefined}
         onClick={() => {
           onChange(id);
+          markSectionSeen(id);
           setQuery("");
         }}
-        className={`group flex h-14 w-full items-center gap-3 rounded-xl px-2.5 text-start transition-colors ${
+        className={`group flex min-h-14 w-full items-center gap-3 rounded-xl px-2.5 py-1.5 text-start transition-colors ${
           isActive
             ? "bg-raised text-ink shadow-[inset_0_0_0_1px_var(--color-edge)]"
             : "text-ink-muted hover:bg-elevated/70 hover:text-ink"
         }`}
       >
         <span
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors max-[1000px]:h-9 max-[1000px]:w-9 ${
             isActive
               ? "bg-elevated text-ink shadow-[inset_0_0_0_1px_var(--color-edge-soft)]"
-              : "bg-canvas/60 text-ink-subtle group-hover:text-ink-muted"
+              : "bg-canvas/60 text-ink-muted group-hover:text-ink"
           }`}
         >
           <Icon size={20} strokeWidth={1.6} />
         </span>
-        <span className="flex-1 truncate text-[14.5px] font-medium">{t(label)}</span>
-        {(chip || debridChipLocal) && (
-          <span className="flex shrink-0 gap-1">
-            {debridChipLocal && (
-              <span className="rounded-md bg-accent/15 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-accent">
-                {debridChipLocal}
-              </span>
-            )}
-            {chip && (
-              <span
-                className={`rounded-md px-1.5 py-0.5 text-[10px] font-medium tracking-wide ${
-                  chip === "live" || chip === "via relay"
-                    ? "bg-accent/15 text-accent"
-                    : "bg-canvas/70 text-ink-subtle"
-                }`}
-              >
-                {chip}
-              </span>
-            )}
-          </span>
-        )}
+        <span className="min-w-0 flex-1 text-field font-medium leading-snug">{t(label)}</span>
+        <span className="flex shrink-0 flex-wrap items-center justify-end gap-1" data-chip>
+          {isNew(id) && <NavChip lit>{t("New")}</NavChip>}
+          {debrid && <NavChip lit>{debrid}</NavChip>}
+          {chip && <NavChip lit={chip === "live"}>{t(chip)}</NavChip>}
+        </span>
       </button>
     );
   };
 
   return (
-    <nav className="relative flex w-72 shrink-0 flex-col bg-surface pt-24 shadow-[1px_0_0_var(--color-edge)]">
+    <nav className="relative flex w-[300px] shrink-0 flex-col max-[1000px]:w-[236px] bg-surface pt-24 shadow-[1px_0_0_var(--color-edge)]">
       <div data-tauri-drag-region className="h-3 shrink-0" />
       {showBack && (
         <div className="px-3 pb-1.5">
           <button
             type="button"
             onClick={() => (canGoBack ? goBack() : setView("home"))}
-            className="flex h-10 w-full items-center gap-2 rounded-xl px-3 text-start text-[13.5px] font-semibold text-ink-muted transition-colors hover:bg-elevated/70 hover:text-ink"
+            className="flex h-10 w-full items-center gap-2 rounded-xl px-3 text-start text-body font-semibold text-ink-muted transition-colors hover:bg-elevated/70 hover:text-ink"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="dir-icon">
               <path d="M15 5l-7 7 7 7" />
@@ -1231,9 +1213,9 @@ export function SettingsNav({
           </button>
         </div>
       )}
-      <div className="px-3 pb-3">
-        <div className="flex h-10 items-center gap-2 rounded-xl bg-elevated/70 px-3 shadow-[inset_0_0_0_1px_var(--color-edge-soft)]">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-ink-subtle">
+      <div className="px-3">
+        <div className="field flex items-center gap-2">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-ink-muted">
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
@@ -1242,16 +1224,15 @@ export function SettingsNav({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("Search settings")}
-            className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-subtle"
+            aria-label={t("Search settings")}
+            className="field-bare"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 if (matches && matches.length > 0) {
                   onChange(matches[0].id);
                   setQuery("");
                 } else if (optionMatches && optionMatches.length > 0) {
-                  const o = optionMatches[0];
-                  onChange(o.section, o.anchorTitle ? settingsAnchor(o.anchorTitle) : undefined);
-                  setQuery("");
+                  openOption(optionMatches[0]);
                 }
               } else if (e.key === "Escape") {
                 setQuery("");
@@ -1262,27 +1243,27 @@ export function SettingsNav({
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="shrink-0 text-ink-subtle transition-colors hover:text-ink"
+              className="-me-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:text-ink"
               aria-label={t("Clear")}
             >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
                 <path d="M6 6l12 12M18 6 6 18" />
               </svg>
             </button>
           )}
         </div>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-3 pb-8">
+      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-3 pb-8 pt-4 [mask-image:linear-gradient(to_bottom,transparent,black_20px,black_calc(100%-28px),transparent)]">
         {matches && (
           <div className="flex flex-col gap-1">
             {matches.length === 0 && (!optionMatches || optionMatches.length === 0) && (
-              <div className="px-3.5 pb-1.5 pt-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink-subtle/80">
+              <div className="px-3.5 pb-1.5 pt-1 text-label font-semibold text-ink-muted">
                 {t("No matches")}
               </div>
             )}
             {matches.length > 0 && (
               <>
-                <div className="px-3.5 pb-1.5 pt-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink-subtle/80">
+                <div className="px-3.5 pb-1.5 pt-1 text-label font-semibold text-ink-muted">
                   {matches.length === 1 ? t("{n} tab", { n: matches.length }) : t("{n} tabs", { n: matches.length })}
                 </div>
                 {matches.map(renderItem)}
@@ -1290,17 +1271,14 @@ export function SettingsNav({
             )}
             {optionMatches && optionMatches.length > 0 && (
               <>
-                <div className="px-3.5 pb-1.5 pt-3 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink-subtle/80">
+                <div className="px-3.5 pb-1.5 pt-3 text-label font-semibold text-ink-muted">
                   {optionMatches.length === 1 ? t("{n} option", { n: optionMatches.length }) : t("{n} options", { n: optionMatches.length })}
                 </div>
                 {optionMatches.map((o) => (
                   <button
                     key={`${o.section}-${o.label}`}
-                    onClick={() => {
-                      onChange(o.section, o.anchorTitle ? settingsAnchor(o.anchorTitle) : undefined);
-                      setQuery("");
-                    }}
-                    className="group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-start text-ink-muted transition-colors hover:bg-elevated/70 hover:text-ink"
+                    onClick={() => openOption(o)}
+                    className="group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-start text-ink-muted transition-colors hover:bg-elevated/70 hover:text-ink min-h-10"
                   >
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-canvas/60 text-ink-subtle group-hover:text-ink-muted">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1309,8 +1287,8 @@ export function SettingsNav({
                       </svg>
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13.5px] font-medium text-ink">{t(o.label)}</span>
-                      <span className="block truncate text-[11px] text-ink-subtle">
+                      <span className="block text-label font-medium text-ink">{t(o.label)}</span>
+                      <span className="block text-body text-ink-muted">
                         {t(sectionLabel.get(o.section) ?? o.section)}
                       </span>
                     </span>
@@ -1323,66 +1301,11 @@ export function SettingsNav({
         {!matches && NAV_GROUPS.map((group, gi) => (
           <div key={gi} className="flex flex-col gap-1">
             {group.heading && (
-              <div className="px-3.5 pb-1.5 pt-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink-subtle/80">
+              <div className="px-3.5 pb-1.5 pt-1 text-label font-semibold text-ink-muted">
                 {t(group.heading)}
               </div>
             )}
-            {group.items.map(({ id, label, Icon }) => {
-              const isActive = id === active;
-              const chip = status[id];
-              const debridChip = id === "streaming" && debridKeys > 0 ? `${debridKeys}D` : null;
-              return (
-                <button
-                  key={id}
-                  onClick={() => {
-                    onChange(id);
-                    markSectionSeen(id);
-                  }}
-                  className={`group flex h-14 w-full items-center gap-3 rounded-xl px-2.5 text-start transition-colors ${
-                    isActive
-                      ? "bg-raised text-ink shadow-[inset_0_0_0_1px_var(--color-edge)]"
-                      : "text-ink-muted hover:bg-elevated/70 hover:text-ink"
-                  }`}
-                >
-                  <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
-                      isActive
-                        ? "bg-elevated text-ink shadow-[inset_0_0_0_1px_var(--color-edge-soft)]"
-                        : "bg-canvas/60 text-ink-subtle group-hover:text-ink-muted"
-                    }`}
-                  >
-                    <Icon size={20} strokeWidth={1.6} />
-                  </span>
-                  <span className="flex-1 truncate text-[14.5px] font-medium">{t(label)}</span>
-                  {isNew(id) && (
-                    <span className="flex shrink-0 items-center gap-1 rounded-full bg-accent/15 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.12em] text-accent ring-1 ring-accent/30">
-                      <span className="h-1 w-1 rounded-full bg-accent" />
-                      {t("New")}
-                    </span>
-                  )}
-                  {(chip || debridChip) && (
-                    <span className="flex shrink-0 gap-1">
-                      {debridChip && (
-                        <span className="rounded-md bg-accent/15 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-accent">
-                          {debridChip}
-                        </span>
-                      )}
-                      {chip && (
-                        <span
-                          className={`rounded-md px-1.5 py-0.5 text-[10px] font-medium tracking-wide ${
-                            chip === "live" || chip === "via relay"
-                              ? "bg-accent/15 text-accent"
-                              : "bg-canvas/70 text-ink-subtle"
-                          }`}
-                        >
-                          {chip}
-                        </span>
-                      )}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+            {group.items.map(renderItem)}
           </div>
         ))}
       </div>

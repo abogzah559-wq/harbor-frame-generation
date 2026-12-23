@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 import type { LocalEntry } from "@/lib/local-library";
 import type { LocalGroup } from "./show-group";
+import { useEscape } from "@/lib/use-escape";
 
 export type LocalSortKey = "added" | "title" | "year" | "rating" | "runtime";
 export type SortDir = "asc" | "desc";
@@ -68,17 +69,15 @@ export function SortMenu({
     ["runtime", t("Duration")],
   ];
   const activeLabel = options.find(([k]) => k === sortKey)?.[1] ?? "";
+  useEscape(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       if (!ref.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
     };
   }, [open]);
   const dirLabel = sortDir === "asc" ? t("Ascending") : t("Descending");
@@ -88,7 +87,7 @@ export function SortMenu({
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="flex h-9 items-center gap-1.5 rounded-full bg-raised px-3.5 text-[12.5px] font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+          className="btn btn-sm"
         >
           <ArrowDownUp size={13} strokeWidth={2.2} />
           {activeLabel}
@@ -104,7 +103,7 @@ export function SortMenu({
                   setSortKey(k);
                   setOpen(false);
                 }}
-                className={`flex h-9 w-full items-center justify-between gap-3 rounded-lg px-3 text-start text-[13px] transition-colors ${
+                className={`flex h-9 w-full items-center justify-between gap-3 rounded-lg px-3 text-start text-label transition-colors ${
                   sortKey === k ? "bg-raised text-ink" : "text-ink-muted hover:bg-raised/60 hover:text-ink"
                 }`}
               >
@@ -120,7 +119,7 @@ export function SortMenu({
         onClick={() => setSortDir(sortDir === "asc" ? "desc" : "asc")}
         title={dirLabel}
         aria-label={dirLabel}
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-raised text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+        className="btn btn-sm btn-icon"
       >
         {sortDir === "asc" ? (
           <ArrowUpNarrowWide size={15} strokeWidth={2.2} />
@@ -152,13 +151,13 @@ export function BulkBar({
   const t = useT();
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl bg-elevated/70 px-3.5 py-2.5 ring-1 ring-edge-soft">
-      <span className="text-[12.5px] font-semibold text-ink">
+      <span className="text-body font-semibold text-ink">
         {count === 1 ? t("1 selected") : t("{n} selected", { n: count })}
       </span>
       <button
         type="button"
         onClick={onSelectAll}
-        className="flex h-8 items-center gap-1.5 rounded-full bg-raised px-3 text-[12px] font-semibold text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
+        className="flex h-8 items-center gap-1.5 rounded-full bg-raised px-3 text-body font-semibold text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
       >
         <CheckSquare size={13} strokeWidth={2.2} />
         {allSelected ? t("Deselect all") : t("Select all")}
@@ -166,7 +165,7 @@ export function BulkBar({
       <button
         type="button"
         onClick={onInvert}
-        className="flex h-8 items-center gap-1.5 rounded-full bg-raised px-3 text-[12px] font-semibold text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
+        className="flex h-8 items-center gap-1.5 rounded-full bg-raised px-3 text-body font-semibold text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
       >
         <FlipHorizontal2 size={13} strokeWidth={2.2} />
         {t("Invert")}
@@ -176,7 +175,7 @@ export function BulkBar({
           type="button"
           onClick={onExport}
           disabled={count === 0}
-          className="flex h-8 items-center gap-1.5 rounded-full bg-raised px-3 text-[12px] font-semibold text-ink-muted transition-colors hover:bg-canvas hover:text-ink disabled:opacity-40"
+          className="flex h-8 items-center gap-1.5 rounded-full bg-raised px-3 text-body font-semibold text-ink-muted transition-colors hover:bg-canvas hover:text-ink disabled:opacity-40"
         >
           <Download size={13} strokeWidth={2.2} />
           {t("Export")}
@@ -185,7 +184,7 @@ export function BulkBar({
           type="button"
           onClick={onDelete}
           disabled={count === 0}
-          className="flex h-8 items-center gap-1.5 rounded-full bg-danger/90 px-3 text-[12px] font-semibold text-white transition-colors hover:bg-danger disabled:opacity-40"
+          className="flex h-8 items-center gap-1.5 rounded-full bg-danger/90 px-3 text-body font-semibold text-white transition-colors hover:bg-danger disabled:opacity-40"
         >
           <Trash2 size={13} strokeWidth={2.2} />
           {t("Remove")}
@@ -193,7 +192,7 @@ export function BulkBar({
         <button
           type="button"
           onClick={onCancel}
-          className="flex h-8 items-center rounded-full px-3 text-[12px] font-semibold text-ink-muted transition-colors hover:text-ink"
+          className="flex h-8 items-center rounded-full px-3 text-body font-semibold text-ink-muted transition-colors hover:text-ink"
         >
           {t("Cancel")}
         </button>

@@ -74,7 +74,7 @@ export function HoverStyleGallery({
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-raised">
             <Plus size={18} strokeWidth={2.4} />
           </span>
-          <span className="text-[12px] font-semibold">{t("Custom")}</span>
+          <span className="text-label font-semibold">{t("Custom")}</span>
         </button>
       </div>
       {editing && (
@@ -113,10 +113,11 @@ function Tile({
       onClick={onClick}
       aria-pressed={selected}
       className={`flex flex-col gap-2 rounded-xl border p-2 text-start transition-colors ${
-        selected ? "border-accent bg-accent/10" : "border-edge-soft bg-canvas/50 hover:border-edge"
+        selected ? "border-accent bg-accent/10" : "border-transparent bg-surface hover:bg-elevated"
       }`}
     >
       <div
+        data-preview
         className={`relative aspect-[2/3] w-full overflow-hidden rounded-lg bg-elevated ring-1 ring-edge-soft/60 ${cardHoverPosterClass(
           style,
           true,
@@ -135,9 +136,9 @@ function Tile({
         {meta && style === "default" && <DefaultModalPreview meta={meta} />}
         {meta && inCard && <CardHoverOverlay meta={meta} style={style} onPlay={() => {}} preview />}
       </div>
-      <div className="flex items-center justify-between px-0.5">
-        <span className={`text-[12px] font-semibold ${selected ? "text-accent" : "text-ink"}`}>{label}</span>
-        <span className="hidden text-[10px] text-ink-subtle sm:inline">{sub}</span>
+      <div className="flex flex-col px-0.5">
+        <span className={`text-label font-semibold ${selected ? "text-accent" : "text-ink"}`}>{label}</span>
+        <span className="text-body text-ink-muted">{sub}</span>
       </div>
     </button>
   );
@@ -163,10 +164,10 @@ function CustomTile({
       role="button"
       tabIndex={0}
       onClick={onClick}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onClick()}
+      onKeyDown={(e) => (e.key === "Enter" || e.key ===" ") && onClick()}
       aria-pressed={selected}
       className={`group/tile flex cursor-pointer flex-col gap-2 rounded-xl border p-2 text-start transition-colors ${
-        selected ? "border-accent bg-accent/10" : "border-edge-soft bg-canvas/50 hover:border-edge"
+        selected ? "border-accent bg-accent/10" : "border-transparent bg-surface hover:bg-elevated"
       }`}
     >
       <div className={`relative aspect-[2/3] w-full overflow-hidden rounded-lg bg-elevated ring-1 ring-edge-soft/60 ${props.className}`} style={props.style}>
@@ -181,13 +182,13 @@ function CustomTile({
             onEdit();
           }}
           aria-label={t("Edit")}
-          className="absolute end-1.5 top-1.5 z-30 flex h-6 w-6 items-center justify-center rounded-md bg-black/55 text-white opacity-0 transition-opacity hover:bg-black/80 group-hover/tile:opacity-100"
+          className="absolute end-1.5 top-1.5 z-30 flex h-10 w-10 items-center justify-center rounded-lg bg-black/55 text-white opacity-0 transition-opacity hover:bg-black/80 focus-visible:opacity-100 group-hover/tile:opacity-100"
         >
-          <Pencil size={12} />
+          <Pencil size={16} />
         </button>
       </div>
       <div className="flex items-center justify-between px-0.5">
-        <span className={`line-clamp-1 text-[12px] font-semibold ${selected ? "text-accent" : "text-ink"}`}>{config.name}</span>
+        <span className={`text-label font-semibold [overflow-wrap:anywhere] ${selected ? "text-accent" : "text-ink"}`}>{config.name}</span>
       </div>
     </div>
   );
@@ -196,14 +197,14 @@ function CustomTile({
 function DefaultModalPreview({ meta }: { meta: Meta }) {
   const t = useT();
   return (
-    <div className="absolute inset-x-2 top-1/2 z-10 -translate-y-1/2 overflow-hidden rounded-lg bg-canvas/95 shadow-[0_16px_36px_-12px_rgba(0,0,0,0.8)] ring-1 ring-edge-soft/60 backdrop-blur-md">
+    <div aria-hidden className="absolute inset-x-2 top-1/2 z-10 -translate-y-1/2 overflow-hidden rounded-lg bg-canvas/95 shadow-[0_16px_36px_-12px_rgba(0,0,0,0.8)] ring-1 ring-edge-soft/60">
       <div
         className="h-10 w-full bg-cover bg-center"
         style={{ backgroundImage: `url(${meta.background ?? meta.poster ?? ""})` }}
       />
       <div className="flex flex-col gap-1 p-2">
-        <span className="line-clamp-1 text-[10.5px] font-bold text-ink">{meta.name}</span>
-        <span className="flex items-center gap-1 text-[8.5px] text-ink-muted">
+        <span className="line-clamp-1 text-caption font-bold text-ink">{meta.name}</span>
+        <span className="flex items-center gap-1 text-micro text-ink-muted">
           {meta.imdbRating && (
             <span className="flex items-center gap-0.5">
               <Star size={7} className="fill-amber-400 text-amber-400" />
@@ -213,9 +214,9 @@ function DefaultModalPreview({ meta }: { meta: Meta }) {
           {meta.releaseInfo && <span>· {meta.releaseInfo}</span>}
         </span>
         {meta.description && (
-          <span className="line-clamp-2 text-[8px] leading-tight text-ink-subtle">{meta.description}</span>
+          <span className="line-clamp-2 text-micro leading-tight text-ink-subtle">{meta.description}</span>
         )}
-        <div className="mt-0.5 flex items-center gap-2 text-[8px] font-bold uppercase tracking-wide text-ink-muted">
+        <div className="mt-0.5 flex items-center gap-2 text-micro font-bold text-ink-muted">
           <span className="flex items-center gap-0.5 text-ink">
             <Play size={7} fill="currentColor" strokeWidth={0} />
             {t("Play")}

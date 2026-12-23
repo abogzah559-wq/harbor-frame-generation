@@ -1,10 +1,7 @@
+import { formatDate } from "@/lib/i18n";
+
 export function fmtClock(ms: number): string {
-  const d = new Date(ms);
-  let h = d.getHours();
-  const m = d.getMinutes();
-  const ap = h >= 12 ? "PM" : "AM";
-  h = h % 12 || 12;
-  return `${h}:${m.toString().padStart(2, "0")} ${ap}`;
+  return formatDate(ms, { hour: "numeric", minute: "2-digit" });
 }
 
 export function fmtLeft(

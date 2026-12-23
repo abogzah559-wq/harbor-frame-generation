@@ -7,6 +7,7 @@ import {
   type PanelId,
   type PlayerChromeConfig,
 } from "@/lib/player-chrome";
+import { t } from "@/lib/i18n";
 
 type Props = {
   config: PlayerChromeConfig;
@@ -62,7 +63,7 @@ function PanelMount({
       ? isLeftCorner(corner)
         ? "rounded-r-2xl"
         : "rounded-l-2xl"
-      : "rounded-2xl";
+      : "rounded-xl";
   return (
     <div
       data-panel-id={id}
@@ -114,17 +115,17 @@ const AVATAR_COLORS = ["#f97316", "#22d3ee", "#a78bfa"];
 
 function AvatarDockBody() {
   return (
-    <div className="pointer-events-none flex flex-col items-end gap-1.5 rounded-2xl border border-white/12 bg-black/35 p-2 backdrop-blur-xl shadow-[0_18px_50px_-22px_rgba(0,0,0,0.65)]">
+    <div className="pointer-events-none flex flex-col items-end gap-1.5 rounded-xl border border-white/12 bg-black/70 p-2 shadow-[0_18px_50px_-22px_rgba(0,0,0,0.65)]">
       {AVATAR_COLORS.map((c, i) => (
         <span
           key={i}
-          className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-[14px] font-semibold text-black ring-2 ring-white/15"
+          className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-label font-semibold text-black ring-2 ring-white/15"
           style={{ background: c }}
         >
           {["A", "J", "Y"][i]}
           {i === 0 && (
             <span
-              aria-label="Host"
+              aria-label={t("Host")}
               className="pointer-events-none absolute -top-2 -right-1 z-10 inline-flex h-5 w-5 items-center justify-center rounded-full bg-amber-300 text-black shadow-[0_2px_6px_rgba(0,0,0,0.45)] ring-2 ring-black/35"
             >
               <Crown size={11} strokeWidth={2.4} fill="currentColor" />
@@ -153,10 +154,10 @@ function EpisodesTabBody({ side }: { side: "left" | "right" }) {
         />
       </svg>
       <span
-        className="text-[11px] font-semibold uppercase tracking-[0.28em]"
+        className="text-label font-semibold"
         style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
       >
-        Up Next
+        {t("Up Next")}
       </span>
     </div>
   );
@@ -164,23 +165,23 @@ function EpisodesTabBody({ side }: { side: "left" | "right" }) {
 
 function ChatPanelBody() {
   return (
-    <div className="pointer-events-none flex w-[280px] flex-col gap-2 rounded-2xl border border-white/12 bg-black/45 p-3 backdrop-blur-xl shadow-[0_18px_50px_-22px_rgba(0,0,0,0.65)]">
-      <div className="flex flex-col gap-1.5 text-[12.5px] leading-snug">
+    <div className="pointer-events-none flex w-[280px] flex-col gap-2 rounded-xl border border-white/12 bg-black/70 p-3 shadow-[0_18px_50px_-22px_rgba(0,0,0,0.65)]">
+      <div className="flex flex-col gap-1.5 text-body">
         <p>
-          <span className="font-semibold text-amber-300">Alex</span>
-          <span className="ms-1.5 text-white/90">this scene is wild</span>
+          <span className="font-semibold text-amber-300">{t("Alex")}</span>
+          <span className="ms-1.5 text-white/90">{t("this scene is wild")}</span>
         </p>
         <p>
-          <span className="font-semibold text-cyan-300">Jamie</span>
-          <span className="ms-1.5 text-white/90">no way 😂</span>
+          <span className="font-semibold text-cyan-300">{t("Jamie")}</span>
+          <span className="ms-1.5 text-white/90">{t("no way 😂")}</span>
         </p>
         <p>
-          <span className="font-semibold text-violet-300">You</span>
-          <span className="ms-1.5 text-white/90">didn't see that coming</span>
+          <span className="font-semibold text-violet-300">{t("You")}</span>
+          <span className="ms-1.5 text-white/90">{t("didn't see that coming")}</span>
         </p>
       </div>
-      <div className="mt-1 rounded-xl border border-white/10 bg-white/4 px-2.5 py-1.5 text-[12px] text-white/40">
-        Press T to chat...
+      <div className="mt-1 rounded-xl border border-white/10 bg-white/4 px-2.5 py-1.5 text-caption text-white/40">
+        {t("Press T to chat...")}
       </div>
     </div>
   );

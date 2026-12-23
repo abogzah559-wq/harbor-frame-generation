@@ -20,10 +20,11 @@ import { useActiveKid } from "@/lib/profiles";
 import { AddonFilterMenu, QualityFilterMenu, SourceFilterMenu } from "./stream-switcher/filter-dropdowns";
 import { sourceGroup } from "@/views/play-picker/quality-filter";
 import { KidsStreamSwitcher } from "./stream-switcher/kids-switcher";
-import { abbreviateLanguages, normalizeLangCode, streamMatchesLangs } from "./stream-switcher/lang-utils";
+import { abbreviateLanguages, streamMatchesLangs, wantedLangs } from "./stream-switcher/lang-utils";
 import { QUALITY_BADGE, QUALITY_LABEL, QUALITY_ORDER, qualityKey, type QualityKey } from "./stream-switcher/quality";
 import { isCurrentStream, streamKey, SwitcherRow } from "./stream-switcher/switcher-row";
 import { useSwitcherRefresh } from "./stream-switcher/use-switcher-refresh";
+import { useEscape } from "@/lib/use-escape";
 
 function isHiddenAddon(addonId: string, addonName?: string): boolean {
   const id = (addonId || "").toLowerCase();
@@ -64,24 +65,7 @@ export function StreamSwitcher({
   const kid = useActiveKid();
   const { authKey } = useAuth();
   const { settings } = useSettings();
-  const baseLangs = settings.preferredLanguages ?? [];
-  const isAnimeRequest =
-    typeof meta.id === "string" && (meta.id.startsWith("kitsu:") || meta.id.startsWith("mal:"));
-  const preferredLangs = useMemo(() => {
-    const codes = settings.preferredAudioLangs ?? [];
-    const animeAdd = isAnimeRequest ? ["Japanese"] : [];
-    const all = [...baseLangs, ...codes, ...animeAdd];
-    const seen = new Set<string>();
-    const out: string[] = [];
-    for (const lang of all) {
-      const code = normalizeLangCode(lang);
-      if (!isAnimeRequest && code === "ja") continue;
-      if (seen.has(code)) continue;
-      seen.add(code);
-      out.push(lang);
-    }
-    return out;
-  }, [baseLangs, settings.preferredAudioLangs, isAnimeRequest]);
+  const preferredLangs = useMemo(() => wantedLangs(settings, meta), [settings.preferredLanguages, settings.preferredAudioLangs, meta.id]);
   const [cache, setCache] = useState(() => peekPickerCache(meta, episode));
   const [addonLogos, setAddonLogos] = useState<Map<string, string | null>>(new Map());
   const [filterToPreferred, setFilterToPreferred] = useState(
@@ -116,18 +100,7 @@ export function StreamSwitcher({
     };
   }, [open, authKey]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        e.stopPropagation();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [open, onClose]);
+  useEscape(open, onClose);
 
   const keptStreams = useMemo<ScoredStream[]>(() => cache?.result.picker.all ?? [], [cache]);
   const rejectedStreams = useMemo<ScoredStream[]>(
@@ -294,7 +267,7 @@ export function StreamSwitcher({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex h-full max-h-[82vh] w-full max-w-[880px] flex-col overflow-hidden rounded-[8px] border border-edge bg-elevated shadow-[0_28px_72px_-20px_rgba(0,0,0,0.85)] animate-in fade-in slide-in-from-bottom-2 duration-150 backdrop-blur-xl">
+      <div className="flex h-full max-h-[82vh] w-full max-w-[880px] flex-col overflow-hidden rounded-[8px] border border-edge bg-elevated shadow-[0_28px_72px_-20px_rgba(0,0,0,0.85)] animate-in fade-in slide-in-from-bottom-2 duration-150">
         <header className="flex items-center justify-between gap-4 border-b border-edge-soft px-6 py-4">
           <div className="flex items-center gap-2.5">
             <Tooltip label={t("Refresh sources")} side="bottom">
@@ -307,7 +280,7 @@ export function StreamSwitcher({
                 <RefreshCw size={15} strokeWidth={2.2} className={refreshing ? "animate-spin" : ""} />
               </button>
             </Tooltip>
-            <span className="text-[13px] font-semibold tracking-[0.01em] text-ink-muted whitespace-nowrap">
+            <span className="text-label font-semibold text-ink-muted whitespace-nowrap">
               {refreshing
                 ? t("Refreshing…")
                 : cache
@@ -320,7 +293,7 @@ export function StreamSwitcher({
               <Tooltip label={t("Show sources hidden by the trust filter")} side="bottom">
                 <button
                   onClick={() => setShowFiltered((v) => !v)}
-                  className={`flex h-9 items-center gap-2 rounded-md px-3.5 text-[11.5px] font-semibold tracking-[0.04em] transition-colors ${
+                  className={`flex h-9 items-center gap-2 rounded-md px-3.5 text-caption font-semibold transition-colors ${
                     showFiltered
                       ? "bg-elevated text-ink ring-1 ring-edge hover:bg-raised"
                       : "bg-raised text-ink-muted hover:bg-elevated hover:text-ink"
@@ -335,7 +308,7 @@ export function StreamSwitcher({
             {debridSlugs.length > 0 && uncachedHidden > 0 && (
               <button
                 onClick={() => setCachedOnly((v) => !v)}
-                className={`flex h-9 items-center gap-2 rounded-md px-3.5 text-[11.5px] font-semibold tracking-[0.04em] transition-colors ${
+                className={`flex h-9 items-center gap-2 rounded-md px-3.5 text-caption font-semibold transition-colors ${
                   cachedOnly
                     ? "bg-elevated text-ink ring-1 ring-edge hover:bg-raised"
                     : "bg-raised text-ink-muted hover:bg-elevated hover:text-ink"
@@ -381,7 +354,7 @@ export function StreamSwitcher({
             {preferredLangs.length > 0 && hiddenCount > 0 && (
               <button
                 onClick={() => setFilterToPreferred((v) => !v)}
-                className={`flex h-9 items-center gap-2 rounded-md px-3.5 text-[11.5px] font-semibold tracking-[0.04em] transition-colors ${
+                className={`flex h-9 items-center gap-2 rounded-md px-3.5 text-caption font-semibold transition-colors ${
                   filterToPreferred
                     ? "bg-elevated text-ink ring-1 ring-edge hover:bg-raised"
                     : "bg-raised text-ink-muted hover:bg-elevated hover:text-ink"
@@ -408,13 +381,13 @@ export function StreamSwitcher({
 
         {!cache || list.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 py-12 text-center">
-            <p className="text-[13.5px] text-ink-muted">
+            <p className="text-label text-ink-muted">
               {refreshing ? t("Looking for sources…") : t("No sources loaded for this title yet.")}
             </p>
             <button
               onClick={() => refresh()}
               disabled={refreshing}
-              className="flex h-10 items-center gap-2 rounded-md bg-raised px-4 text-[13px] font-semibold text-ink transition-colors hover:bg-elevated disabled:opacity-70"
+              className="flex h-10 items-center gap-2 rounded-md bg-raised px-4 text-label font-semibold text-ink transition-colors hover:bg-elevated disabled:opacity-70"
             >
               <RefreshCw size={14} strokeWidth={2.2} className={refreshing ? "animate-spin" : ""} />
               {t("Refresh sources")}
@@ -438,10 +411,10 @@ export function StreamSwitcher({
               <li className="border-t border-edge-soft/60 px-4 py-3">
                 <button
                   onClick={() => setShowCount((n) => n + 80)}
-                  className="flex w-full items-center justify-center gap-2 rounded-md bg-raised px-4 py-2.5 text-[12.5px] font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+                  className="flex w-full items-center justify-center gap-2 rounded-md bg-raised px-4 py-2.5 text-body font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
                 >
                   {t("Load more")}
-                  <span className="text-[11px] tabular-nums text-ink-subtle">
+                  <span className="text-caption tabular-nums text-ink-subtle">
                     {t("{n} hidden", { n: list.length - showCount })}
                   </span>
                 </button>
@@ -451,12 +424,12 @@ export function StreamSwitcher({
         )}
 
         <footer className="flex items-center justify-between gap-4 border-t border-edge-soft px-6 py-2.5">
-          <span className="flex items-center gap-2 text-[12px] text-ink-subtle">
+          <span className="flex items-center gap-2 text-body text-ink-subtle">
             <MousePointerClick size={13} strokeWidth={2.2} />
             {t("Click any source to swap in place")}
           </span>
-          <span className="flex items-center gap-1.5 text-[12px] text-ink-subtle">
-            <kbd className="inline-flex h-[18px] items-center justify-center rounded-[5px] border border-edge bg-raised px-1.5 font-sans text-[10.5px] font-semibold tracking-normal text-ink-muted">
+          <span className="flex items-center gap-1.5 text-body text-ink-subtle">
+            <kbd className="inline-flex h-[18px] items-center justify-center rounded-[5px] border border-edge bg-raised px-1.5 font-sans text-caption font-semibold tracking-normal text-ink-muted">
               Esc
             </kbd>
             {t("to close")}

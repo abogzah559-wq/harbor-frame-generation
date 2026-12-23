@@ -110,7 +110,7 @@ export function Scrubber({
       />
       {expanded && previewTime != null && (
         <div
-          className="pointer-events-none absolute -top-10 -translate-x-1/2 bg-black/90 px-2.5 py-1.5 text-[13px] font-mono tabular-nums text-white shadow-[0_2px_8px_rgba(0,0,0,0.45)]"
+          className="pointer-events-none absolute -top-10 -translate-x-1/2 bg-black/90 px-2.5 py-1.5 text-label tabular-nums text-white shadow-[0_2px_8px_rgba(0,0,0,0.45)]"
           style={{ left: `${(hoverRatio ?? 0) * 100}%` }}
         >
           {formatTime(previewTime)}
@@ -122,13 +122,13 @@ export function Scrubber({
 
 export function SpeedPill({ speed, onCycle }: { speed: number; onCycle: () => void }) {
   const t = useT();
-  const label = `${speed}×`;
+  const label = `${speed}x`;
   return (
     <Tooltip label={t("Playback speed")}>
       <button
         onClick={onCycle}
         aria-label={t("Playback speed {label}", { label })}
-        className="flex h-11 min-w-[48px] items-center justify-center rounded-md px-3 text-[13.5px] font-semibold tabular-nums tracking-wide text-white/90 transition-colors hover:bg-white/15 hover:text-white"
+        className="flex h-11 min-w-[48px] items-center justify-center rounded-md px-3 text-label font-semibold tabular-nums text-white/90 transition-colors hover:bg-white/15 hover:text-white"
       >
         {label}
       </button>

@@ -28,7 +28,3 @@ export function spoilerMaskFor(
     desc: s.spoilerHideDescriptions,
   };
 }
-
-export function spoilerActive(mask: SpoilerMask): boolean {
-  return mask.thumb || mask.title || mask.desc;
-}

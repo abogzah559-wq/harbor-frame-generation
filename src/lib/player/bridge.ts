@@ -49,6 +49,9 @@ export type PlayerSnapshot = {
   errorMessage: string | null;
   errorCode: "decode" | "codec" | "network" | "source" | "unknown" | null;
   noAudio?: boolean;
+  /** What the player was last told to open: a new object each time, also for
+   *  the same address. It is not always the address the title came with. */
+  source: PlayerSource | null;
 };
 
 export type PlayerSource = {
@@ -87,7 +90,8 @@ export type PlayerBridge = {
   getSelectedTrackUrl: () => string | null;
   setAudioNormalize: (on: boolean) => void;
   setAudioProfile?: (profile: string) => void;
-  setAudioDevice?: (saved: SavedAudioDevice) => void;
+  /** `picked`: a person just chose it, so a device that failed before is tried again. */
+  setAudioDevice?: (saved: SavedAudioDevice, picked?: boolean) => void;
   setMediaInfo?: (info: { title: string; artist?: string; artwork?: string }) => void;
   screenshot: (path: string) => Promise<{ ok: boolean; path?: string; error?: string }>;
   setAbLoop: (a: number | null, b: number | null) => void;
@@ -131,4 +135,5 @@ export const emptySnapshot: PlayerSnapshot = {
   hdrGamma: "",
   errorMessage: null,
   errorCode: null,
+  source: null,
 };

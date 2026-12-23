@@ -4,8 +4,7 @@ import mdblistLogo from "@/assets/addon-logos/mdblist.png";
 import letterboxdLogo from "@/assets/addon-logos/letterboxd.png";
 import traktLogo from "@/assets/trakt.svg";
 import simklLogo from "@/assets/simkl.png";
-import harborStyleImg from "@/assets/onboarding/harborstyle.png";
-import traditionalStyleImg from "@/assets/onboarding/traditional.png";
+import { HomeLayoutPicker } from "@/components/home-layout-picker";
 import omdbLogo from "@/assets/addon-logos/omdb.png";
 import previewPoster1 from "@/assets/preview/poster1.webp";
 import previewPoster2 from "@/assets/preview/poster2.webp";
@@ -32,7 +31,7 @@ import { useSettings } from "@/lib/settings";
 import { clearAllSnapshots, snapshotCount } from "@/lib/snapshots";
 import { Bookmark, HelpCircle, Popcorn } from "lucide-react";
 import { HoverTooltip } from "@/components/hover-tooltip";
-import { useT } from "@/lib/i18n";
+import { useT, t, t as uiText } from "@/lib/i18n";
 import { RegionField } from "./region-cascade";
 import { Dropdown, type DropdownOption } from "@/components/dropdown";
 import { ExtLink, GetKeyButton, KeyField, Section, Segmented, ToggleRow } from "./shared";
@@ -131,7 +130,7 @@ export function LibraryPanel({
         title={t("Home layout")}
         subtitle={t("How the Home page assembles its rails.")}
       >
-        <HomeModePicker
+        <HomeLayoutPicker
           value={settings.homeMode}
           onChange={(v) => update({ homeMode: v })}
         />
@@ -231,14 +230,14 @@ export function LibraryPanel({
               value={settings.spoilerSkipNext}
               onChange={(v) => update({ spoilerSkipNext: v })}
             />
-            <ToggleRow
-              label={t("Blur stream backdrop")}
-              sub={t("Adds a blurred glass effect behind the stream picker panel.")}
-              value={settings.streamBackdropBlur}
-              onChange={(v) => update({ streamBackdropBlur: v })}
-            />
           </div>
         )}
+        <ToggleRow
+          label={t("Blur stream backdrop")}
+          sub={t("Adds a blurred glass effect behind the stream picker panel.")}
+          value={settings.streamBackdropBlur}
+          onChange={(v) => update({ streamBackdropBlur: v })}
+        />
         <SpoilerPreview />
       </Section>
 
@@ -297,8 +296,8 @@ export function LibraryPanel({
               }
             />
             {settings.cardHoverStyle === "default" && (
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3">
-            <span className="text-[13px] text-ink-muted">{t("Open preview")}</span>
+              <div className="flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3">
+            <span className="text-body text-ink-muted">{t("Open preview")}</span>
             <div className="flex gap-1.5">
               {(
                 [
@@ -310,10 +309,10 @@ export function LibraryPanel({
                   key={o.v}
                   type="button"
                   onClick={() => update({ hoverPreviewPlacement: o.v })}
-                  className={`rounded-lg border px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${
+                  className={`rounded-lg border px-3 py-1.5 text-body font-semibold transition-colors min-h-10 ${
                     settings.hoverPreviewPlacement === o.v
                       ? "border-accent bg-accent/15 text-accent"
-                      : "border-edge-soft bg-canvas/60 text-ink-muted hover:border-edge hover:text-ink"
+                      : "border-transparent bg-surface text-ink-muted hover:bg-elevated hover:text-ink"
                   }`}
                 >
                   {o.label}
@@ -346,7 +345,7 @@ export function LibraryPanel({
 
       <Section
         title={t("Region & language")}
-        subtitle={t("Used for streaming availability and the Now Playing release window. Pick a country and Harbor can match the interface, metadata, and subtitle languages to it.")}
+        subtitle={t("Used for streaming availability and the Now Playing release window. Pick a country and Harbor can also add its audio and subtitle languages. The interface stays in Arabic.")}
       >
         <RegionField />
       </Section>
@@ -375,7 +374,7 @@ export function LibraryPanel({
               <button
                 type="button"
                 onClick={() => setTmdbGuide(true)}
-                className="flex items-center gap-1 rounded-full px-2 py-1 text-[11.5px] font-semibold text-accent transition-colors hover:bg-accent/10"
+                className="btn btn-sm btn-quiet"
               >
                 <HelpCircle size={13} strokeWidth={2.4} />
                 {t("How to get this")}
@@ -384,12 +383,11 @@ export function LibraryPanel({
           }
           help={
             <>
-              Highly recommended. This is what gives you the full Harbor experience: Popular,
-              Trending, In Theaters, and per-service rails. Free at{" "}
+              {uiText("Highly recommended. This is what gives you the full Harbor experience: Popular, Trending, In Theaters, and per-service rails. Free at")}{" "}
               <ExtLink href="https://www.themoviedb.org/settings/api">
                 themoviedb.org/settings/api
               </ExtLink>
-              . Use the v3 key, not the read access token.
+              {uiText(". Use the v3 key, not the read access token.")}
             </>
           }
         />
@@ -409,11 +407,11 @@ export function LibraryPanel({
           iconSrc={omdbLogo}
           help={
             <>
-              Free at{" "}
+              {uiText("Free at")}{" "}
               <ExtLink href="https://www.omdbapi.com/apikey.aspx">
                 omdbapi.com/apikey.aspx
               </ExtLink>
-              . They email an activation link the first time. Click it, then come back and save.
+              {uiText(". They email an activation link the first time. Click it, then come back and save.")}
             </>
           }
         />
@@ -427,10 +425,8 @@ export function LibraryPanel({
           iconSrc={rpdbLogo}
           help={
             <>
-              Paid plan at{" "}
-              <ExtLink href="https://ratingposterdb.com">ratingposterdb.com</ExtLink>. Once
-              saved, every poster gets re-rendered with IMDb, Rotten Tomatoes, and Metacritic
-              stamped on it.
+              {uiText("Paid plan at")}{" "}
+              <ExtLink href="https://ratingposterdb.com">ratingposterdb.com</ExtLink>{uiText(". Once saved, every poster gets re-rendered with IMDb, Rotten Tomatoes, and Metacritic stamped on it.")}
             </>
           }
         />
@@ -473,7 +469,7 @@ export function LibraryPanel({
         />
         <ToggleRow
           label={t("Translate subtitles to Arabic automatically")}
-          sub={t("When a title has no Arabic subtitle, the selected subtitle is translated with Gemini as soon as playback starts.")}
+          sub={t("When a title has no Arabic subtitle, one is translated as soon as playback starts: with Gemini when there is a key, else with Google.")}
           value={settings.aiAutoTranslate}
           onChange={(v) => update({ aiAutoTranslate: v })}
         />
@@ -491,7 +487,7 @@ export function LibraryPanel({
           iconBg="#EE1066"
           help={
             <>
-              Powers the Identify-song button in the player. Get a token at{" "}
+              {uiText("Powers the Identify-song button in the player. Get a token at")}{" "}
               <ExtLink href="https://dashboard.audd.io/">dashboard.audd.io</ExtLink>.
             </>
           }
@@ -509,11 +505,10 @@ export function LibraryPanel({
           iconSrc={rpdbLogo}
           help={
             <>
-              Leave empty to use your RPDB key above. Or paste{" "}
-              <strong>Better Posters</strong> (<code>https://btttr.cc</code>), a bare
-              RPDB-compatible server (your RPDB key is still sent), or a full URL template using{" "}
-              <code>{"{imdbId}"}</code>, <code>{"{tmdbId}"}</code>, <code>{"{type}"}</code>, or{" "}
-              <code>{"{id}"}</code>. PostersPlus needs the template form, e.g.{" "}
+              {uiText("Leave empty to use your RPDB key above. Or paste")}{" "}
+              <strong>{uiText("Better Posters")}</strong> (<code>https://btttr.cc</code>{uiText("), a bare RPDB-compatible server (your RPDB key is still sent), or a full URL template using")}{" "}
+              <code>{"{imdbId}"}</code>, <code>{"{tmdbId}"}</code>, <code>{"{type}"}</code>{uiText(", or")}{" "}
+              <code>{"{id}"}</code>{uiText(". PostersPlus needs the template form, e.g.")}{" "}
               <code>{"postersplus.elfhosted.com/poster?tmdb_id={tmdbId}&imdb_id={imdbId}&type={type}"}</code>.
             </>
           }
@@ -540,11 +535,11 @@ export function LibraryPanel({
           iconSrc={fanartLogo}
           help={
             <>
-              Fills in where TMDB comes up empty (anime, older catalog). Free at{" "}
+              {uiText("Fills in where TMDB comes up empty (anime, older catalog). Free at")}{" "}
               <ExtLink href="https://fanart.tv/get-an-api-key/">
                 fanart.tv/get-an-api-key
               </ExtLink>
-              . Use the "personal" key, not the project one.
+              {uiText(". Use the \"personal\" key, not the project one.")}
             </>
           }
         />
@@ -565,7 +560,7 @@ export function LibraryPanel({
               <button
                 type="button"
                 onClick={() => setTvdbGuide(true)}
-                className="flex items-center gap-1 rounded-full px-2 py-1 text-[11.5px] font-semibold text-accent transition-colors hover:bg-accent/10"
+                className="btn btn-sm btn-quiet"
               >
                 <HelpCircle size={13} strokeWidth={2.4} />
                 {t("How to get this")}
@@ -574,18 +569,17 @@ export function LibraryPanel({
           }
           help={
             <>
-              Episode titles, alternate names, network info, and the arc/DVD/absolute orderings.
-              Layered on TMDB so the better source wins per field. Free for personal use at{" "}
+              {uiText("Episode titles, alternate names, network info, and the arc/DVD/absolute orderings. Layered on TMDB so the better source wins per field. Free for personal use at")}{" "}
               <ExtLink href="https://thetvdb.com/api-information">
                 thetvdb.com/api-information
               </ExtLink>
-              {'. Choose the "Less than $50k per year" tier.'}
+              {uiText(". Choose the \"Less than $50k per year\" tier.")}
             </>
           }
         />
         <EpisodeOrderSetting />
         <div className="mt-2 border-t border-edge-soft/60 pt-4">
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+          <p className="mb-2 text-label font-semibold text-ink-muted">
             {t("Card overlays")}
           </p>
           <div className="flex flex-col gap-2">
@@ -603,7 +597,7 @@ export function LibraryPanel({
             />
             {settings.showDetailRatings && (
               <div className="ms-3 flex flex-col gap-1 border-s border-edge-soft/50 ps-4">
-                <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+                <p className="mb-1 text-label font-semibold text-ink-muted">
                   {t("Which sources show on detail pages")}
                 </p>
                 <ToggleRow
@@ -718,8 +712,8 @@ export function LibraryPanel({
             {settings.showMalBadge && (
               <div className="flex items-center justify-between gap-4 rounded-xl bg-canvas/40 px-4 py-3">
                 <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="text-[13.5px] font-medium text-ink">{t("Anime card rating source")}</span>
-                  <span className="text-[12px] leading-snug text-ink-muted">
+                  <span className="text-label font-medium text-ink">{t("Anime card rating source")}</span>
+                  <span className="text-body text-ink-muted">
                     {t("Pick which score anime cards show. IMDb falls back to MAL when a title has no IMDb rating yet.")}
                   </span>
                 </div>
@@ -735,11 +729,7 @@ export function LibraryPanel({
                       type="button"
                       onClick={() => update({ animeCardRating: s.id })}
                       aria-pressed={settings.animeCardRating === s.id}
-                      className={`rounded-full px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${
-                        settings.animeCardRating === s.id
-                          ? "bg-ink text-canvas"
-                          : "bg-elevated/50 text-ink-muted ring-1 ring-edge-soft/60 hover:bg-elevated hover:text-ink"
-                      }`}
+                      className={`chip ${settings.animeCardRating === s.id ? "chip-on" : ""}`}
                     >
                       {s.label}
                     </button>
@@ -794,7 +784,7 @@ export function LibraryPanel({
             />
           </div>
 
-          <p className="mb-3 mt-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+          <p className="mb-3 mt-6 text-label font-semibold text-ink-muted">
             {t("Badge position")}
           </p>
           <PlacementPicker
@@ -804,7 +794,7 @@ export function LibraryPanel({
             watchlistBadge={settings.watchlistBadge}
             limit={settings.cardBadgeLimit}
           />
-          <p className="mb-3 mt-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+          <p className="mb-3 mt-6 text-label font-semibold text-ink-muted">
             {t("Max badges per card")}
           </p>
           <div className="flex gap-2">
@@ -818,12 +808,12 @@ export function LibraryPanel({
                   type="button"
                   disabled={disabled}
                   onClick={() => update({ cardBadgeLimit: n })}
-                  className={`h-9 w-9 rounded-lg border text-[13px] font-semibold transition-colors ${
+                  className={`h-10 w-10 rounded-lg border text-body font-semibold transition-colors ${
                     disabled
-                      ? "cursor-not-allowed border-edge-soft/40 bg-canvas/30 text-ink-subtle/40"
+                      ? "cursor-not-allowed border-edge-soft/40 bg-canvas/30 text-ink-muted opacity-50"
                       : effLimit === n
                         ? "border-accent bg-accent/15 text-accent"
-                        : "border-edge-soft bg-canvas/60 text-ink-muted hover:border-edge hover:text-ink"
+                        : "border-transparent bg-surface text-ink-muted hover:bg-elevated hover:text-ink"
                   }`}
                 >
                   {n}
@@ -831,10 +821,10 @@ export function LibraryPanel({
               );
             })}
           </div>
-          <p className="mt-2 text-[12px] text-ink-subtle">
+          <p className="mt-2 text-body text-ink-muted">
             {t("{n} score badges enabled.", { n: enabledBadgeCount })}
           </p>
-          <p className="mb-3 mt-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+          <p className="mb-3 mt-6 text-label font-semibold text-ink-muted">
             {t("Watchlist badge")}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -851,10 +841,10 @@ export function LibraryPanel({
                 key={o.v}
                 type="button"
                 onClick={() => update({ watchlistBadge: o.v })}
-                className={`h-9 rounded-lg border px-3 text-[13px] font-semibold transition-colors ${
+                className={`h-10 rounded-lg border px-3 text-body font-semibold transition-colors ${
                   settings.watchlistBadge === o.v
                     ? "border-accent bg-accent/15 text-accent"
-                    : "border-edge-soft bg-canvas/60 text-ink-muted hover:border-edge hover:text-ink"
+                    : "border-transparent bg-surface text-ink-muted hover:bg-elevated hover:text-ink"
                 }`}
               >
                 {o.label}
@@ -900,8 +890,8 @@ export function LibraryPanel({
         />
         <div className="flex items-center justify-between gap-4 rounded-xl bg-canvas/40 px-4 py-3.5">
           <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-[13.5px] font-medium text-ink">{t("Minimum file size")}</span>
-            <span className="text-[12px] leading-snug text-ink-muted">
+            <span className="text-label font-medium text-ink">{t("Minimum file size")}</span>
+            <span className="text-body text-ink-muted">
               {t("Files smaller than this are skipped when scanning a folder, so clips and samples stay out. Set to 0 to include everything.")}
             </span>
           </div>
@@ -913,15 +903,15 @@ export function LibraryPanel({
               onChange={(e) =>
                 update({ localMinFileSizeMb: Math.max(0, Math.round(Number(e.target.value) || 0)) })
               }
-              className="h-10 w-20 rounded-lg border border-edge-soft bg-canvas/60 px-3 text-[13.5px] text-ink outline-none focus:border-edge"
+              className="field w-20"
             />
-            <span className="text-[13px] text-ink-muted">{t("MB")}</span>
+            <span className="text-body text-ink-muted">{t("MB")}</span>
           </div>
         </div>
         <div className="flex flex-col gap-2 rounded-xl bg-canvas/40 px-4 py-3.5">
           <div className="flex flex-col gap-0.5">
-            <span className="text-[13.5px] font-medium text-ink">{t("When a title is in your local library")}</span>
-            <span className="text-[12px] leading-snug text-ink-muted">
+            <span className="text-label font-medium text-ink">{t("When a title is in your local library")}</span>
+            <span className="text-body text-ink-muted">
               {t("What Play does when a movie or episode also exists on your disk. Autoplay always prefers the local copy unless set to Stream.")}
             </span>
           </div>
@@ -935,7 +925,7 @@ export function LibraryPanel({
             ]}
           />
         </div>
-        <div className="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
           <ExportSizeField
             label={t("Poster size")}
             value={settings.nfoPosterSize}
@@ -989,12 +979,13 @@ function ExportSizeField({
   options: DropdownOption[];
   onChange: (v: string) => void;
 }) {
+  const t = useT();
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+      <span className="text-label font-semibold text-ink-muted">
         {label}
       </span>
-      <Dropdown value={value} options={options} onChange={onChange} />
+      <Dropdown aria-label={label} value={value} options={options.map((o) => ({ ...o, label: t(o.label) }))} onChange={onChange} />
     </div>
   );
 }
@@ -1049,7 +1040,7 @@ function PopcornBadge() {
 
 function MetacriticBadge() {
   return (
-    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-emerald-500 text-[14px] font-bold text-white shadow-[0_1px_2px_rgba(0,0,0,0.25)]">
+    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-emerald-500 text-label font-bold text-white shadow-[0_1px_2px_rgba(0,0,0,0.25)]">
       M
     </span>
   );
@@ -1101,7 +1092,7 @@ function previewExtras(f: PreviewFlags): React.ReactNode[] {
     );
   if (f.showMetacritic)
     out.push(
-      <span className="flex h-[12px] min-w-[14px] items-center justify-center rounded-[3px] bg-emerald-500 px-0.5 text-[8px] font-bold text-white">
+      <span className="flex h-[12px] min-w-[14px] items-center justify-center rounded-[3px] bg-emerald-500 px-0.5 text-micro font-bold text-white">
         78
       </span>,
     );
@@ -1150,7 +1141,7 @@ function PreviewBadgeRow({
   return (
     <div
       style={scale < 1 ? { transform: `scale(${scale})`, transformOrigin: "right" } : undefined}
-      className={`absolute end-1.5 flex items-center gap-1 whitespace-nowrap rounded-md bg-canvas/95 px-1.5 py-0.5 text-[9px] font-semibold text-ink transition-opacity duration-700 ease-in-out ${badgePos} ${
+      className={`absolute end-1.5 flex items-center gap-1 whitespace-nowrap rounded-md bg-canvas/95 px-1.5 py-0.5 text-micro font-semibold text-ink transition-opacity duration-700 ease-in-out ${badgePos} ${
         visible ? "opacity-100" : "opacity-0"
       }`}
     >
@@ -1226,7 +1217,7 @@ function PreviewCard({
   const cap = Math.max(1, limit);
   const badgePos = position === "top" ? "top-1.5" : "bottom-1.5";
   return (
-    <div className="relative aspect-[2/3] w-full overflow-hidden rounded-lg shadow-[0_4px_14px_rgba(0,0,0,0.45)]">
+    <div aria-hidden data-preview className="relative aspect-[2/3] w-full overflow-hidden rounded-lg shadow-[0_4px_14px_rgba(0,0,0,0.45)]">
       <img
         src={normalPoster}
         alt=""
@@ -1256,90 +1247,6 @@ function PreviewCard({
   );
 }
 
-function HomeModePicker({
-  value,
-  onChange,
-}: {
-  value: "harbor" | "classic";
-  onChange: (v: "harbor" | "classic") => void;
-}) {
-  const options: Array<{ id: "harbor" | "classic"; label: string; sub: string; img: string }> = [
-    {
-      id: "harbor",
-      label: "Harbor curated",
-      sub: "Hero carousel, Top 10, Trending, In Theaters, per-service rails. Addon catalogs append underneath, deduped.",
-      img: harborStyleImg,
-    },
-    {
-      id: "classic",
-      label: "Classic Stremio",
-      sub: "Continue Watching, then your installed addons. Every catalog renders as its own row, install order, no dedup, no hero.",
-      img: traditionalStyleImg,
-    },
-  ];
-  return (
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-      {options.map((opt) => {
-        const selected = value === opt.id;
-        return (
-          <button
-            key={opt.id}
-            type="button"
-            onClick={() => onChange(opt.id)}
-            className={`group relative h-[180px] overflow-hidden rounded-2xl border bg-canvas text-start transition-all ${
-              selected ? "border-ink shadow-[0_0_0_3px_rgba(255,255,255,0.04)]" : "border-edge-soft hover:border-edge"
-            }`}
-          >
-            <img
-              src={opt.img}
-              alt=""
-              aria-hidden
-              draggable={false}
-              className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-top"
-            />
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-canvas/95 via-canvas/45 to-transparent"
-            />
-            <div
-              aria-hidden
-              className={`pointer-events-none absolute inset-0 bg-canvas/82 transition-opacity duration-300 ease-out ${
-                selected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-              }`}
-            />
-            <span
-              className={`absolute end-3 top-3 z-20 flex h-5 w-5 items-center justify-center rounded-full border-2 bg-canvas/85 transition-colors ${
-                selected ? "border-ink" : "border-edge"
-              }`}
-            >
-              {selected && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}
-            </span>
-            <span
-              className={`absolute bottom-4 start-5 z-10 text-[14.5px] font-semibold tracking-tight text-ink drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] transition-opacity duration-300 ${
-                selected ? "opacity-0" : "opacity-100 group-hover:opacity-0"
-              }`}
-            >
-              {opt.label}
-            </span>
-            <div
-              className={`absolute inset-5 z-10 flex flex-col justify-center gap-2 transition-opacity duration-300 ${
-                selected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-              }`}
-            >
-              <span className="text-[15px] font-semibold tracking-tight text-ink">
-                {opt.label}
-              </span>
-              <span className="max-w-[88%] text-[12px] leading-relaxed text-ink-muted">
-                {opt.sub}
-              </span>
-            </div>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 function RetentionPicker({
   value,
   onChange,
@@ -1357,8 +1264,8 @@ function RetentionPicker({
   ];
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
-        Keep frames for
+      <p className="text-label font-semibold text-ink-muted">
+        {uiText("Keep frames for")}
       </p>
       <div className="flex flex-wrap gap-1.5">
         {options.map((opt) => {
@@ -1368,13 +1275,9 @@ function RetentionPicker({
               key={opt.days}
               type="button"
               onClick={() => onChange(opt.days)}
-              className={`rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors ${
-                selected
-                  ? "bg-ink text-canvas"
-                  : "bg-raised text-ink-muted hover:bg-elevated hover:text-ink"
-              }`}
+              className={`chip ${selected ? "chip-on" : ""}`}
             >
-              {opt.label}
+              {uiText(opt.label)}
             </button>
           );
         })}
@@ -1402,26 +1305,26 @@ function ClearSnapshotsButton() {
     void cleared;
   };
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl border border-edge-soft bg-canvas/40 px-3.5 py-2.5">
+    <div className="flex items-center justify-between gap-3 rounded-xl bg-surface px-3.5 py-2.5">
       <div className="flex flex-col gap-0.5">
-        <p className="text-[12.5px] font-medium text-ink">Clear all saved frames</p>
-        <p className="text-[11.5px] leading-snug text-ink-subtle">
+        <p className="text-label font-medium text-ink">{uiText("Clear all saved frames")}</p>
+        <p className="text-body text-ink-muted">
           {count > 0
-            ? `${count} frame${count === 1 ? "" : "s"} stored. Wiping rebuilds them next time you watch.`
-            : "No frames stored yet. They'll appear here as you watch things."}
+            ? t("{n} frames stored. Wiping rebuilds them next time you watch.", { n: count })
+            : uiText("No frames stored yet. They'll appear here as you watch things.")}
         </p>
       </div>
       <button
         type="button"
         onClick={onClick}
         disabled={count === 0 && !confirming}
-        className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-semibold transition-colors ${
+        className={`shrink-0 rounded-full px-3.5 py-2 text-body font-semibold transition-colors min-h-10 ${
           confirming
             ? "bg-danger text-white hover:bg-danger/90"
             : "bg-raised text-ink-muted hover:bg-elevated hover:text-ink disabled:opacity-40"
         }`}
       >
-        {confirming ? "Confirm clear" : "Clear all"}
+        {confirming ? uiText("Confirm clear") : uiText("Clear all")}
       </button>
     </div>
   );
@@ -1467,7 +1370,7 @@ function PlacementPicker({
             key={opt.id}
             type="button"
             onClick={() => onChange(opt.id)}
-            className={`group flex flex-col gap-2.5 rounded-2xl border bg-canvas/40 p-3 text-start transition-all ${
+            className={`group flex flex-col gap-2.5 rounded-xl border bg-canvas/40 p-3 text-start transition-all ${
               selected
                 ? "border-ink shadow-[0_0_0_3px_rgba(255,255,255,0.04)]"
                 : "border-edge-soft hover:border-edge"
@@ -1486,8 +1389,8 @@ function PlacementPicker({
             </div>
             <div className="flex items-center justify-between gap-2 px-1">
               <div className="flex flex-col">
-                <span className="text-[13px] font-semibold text-ink">{opt.label}</span>
-                <span className="text-[11px] text-ink-subtle">{opt.sub}</span>
+                <span className="text-label font-semibold text-ink">{uiText(opt.label)}</span>
+                <span className="text-body text-ink-muted">{uiText(opt.sub)}</span>
               </div>
               <span
                 className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${

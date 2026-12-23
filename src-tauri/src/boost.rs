@@ -433,7 +433,12 @@ fn chain(r: &Path, model: &str, flow_scale: u32, scene_detect: bool, gpu_id: i32
 
 /// Write the frame-generation script and return its path for `vf=vapoursynth`.
 #[tauri::command]
-pub fn boost_framegen_script(opts: FrameGenOpts) -> Result<String, String> {
+pub async fn boost_framegen_script(opts: FrameGenOpts) -> Result<String, String> {
+    // Asking for the cards can take a while; the window must not wait for it.
+    tokio::task::spawn_blocking(move || framegen_script(opts)).await.map_err(|e| e.to_string())?
+}
+
+fn framegen_script(opts: FrameGenOpts) -> Result<String, String> {
     let r = root().ok_or("LOCALAPPDATA is not set")?;
     if !runtime_ready(&r) || !rife_ready(&r) || !model_ready(&r, &opts.model) {
         return Err("Frame generation is not installed yet".into());
@@ -599,10 +604,11 @@ fn resolve_gpu(r: &Path, requested: i32) -> (i32, Option<gpu::Adapter>) {
 }
 
 fn gpu_label(card: Option<&gpu::Adapter>) -> String {
-    card.map(|c| format!("{} {}", c.name, c.driver)).unwrap_or_default()
+    let power = if gpu::on_battery() { " on battery" } else { "" };
+    card.map(|c| format!("{} {}{power}", c.name, c.driver)).unwrap_or_default()
 }
 
-/// Measured again whenever the card or its driver changes.
+/// Measured again whenever the card, its driver or its power source changes.
 fn calib_key(model: &str, flow_scale: u32, threads: u32, gpu_id: i32, gpu: &str) -> String {
     format!("v3|{model}|{}|{threads}|{gpu_id}|{gpu}", if flow_scale < 75 { "half" } else { "full" })
 }
@@ -740,7 +746,14 @@ pub async fn boost_sample(app: tauri::AppHandle, names: Vec<String>, gpu_id: i32
                 luid
             }
         };
-        gpu::load(luid.as_deref())
+        let load = gpu::load(luid.as_deref());
+        if load.gpu.is_none() {
+            // Windows gives a card a new number after a driver reset: look it up again.
+            if let Ok(mut g) = CARD.lock() {
+                *g = None;
+            }
+        }
+        load
     })
     .await
     .unwrap_or_default();
@@ -753,12 +766,13 @@ pub fn boost_sample_stop() {
     gpu::stop();
 }
 
-/// Only sensible caps reach the script: 0 (source size) or an even height >= 480.
+/// Only sensible caps reach the script: 0 (source size) or an even height. The
+/// smallest plan for a 2.76:1 film has about 350 rows.
 fn max_height(h: u32) -> u32 {
     if h == 0 {
         0
     } else {
-        (h.clamp(480, 4320) / 2) * 2
+        (h.clamp(240, 4320) / 2) * 2
     }
 }
 
@@ -839,6 +853,7 @@ mod tests {
         assert_eq!(max_height(0), 0);
         assert_eq!(max_height(1440), 1440);
         assert_eq!(max_height(1081), 1080);
-        assert_eq!(max_height(100), 480);
+        assert_eq!(max_height(348), 348); // a 2.76:1 film at the 540p step
+        assert_eq!(max_height(100), 240);
     }
 }

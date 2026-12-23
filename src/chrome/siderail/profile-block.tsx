@@ -51,14 +51,14 @@ export function ProfileBlock({ onOpenSettings }: { onOpenSettings: () => void })
             <CatAvatar className="h-full w-full" />
           )}
         </span>
-        <span className="truncate text-[13px] text-ink">{name}</span>
+        <span data-no-translate className="truncate text-label text-ink">{name}</span>
       </button>
       {open && (
-        <div className="absolute bottom-full start-0 end-0 mb-2 overflow-hidden rounded-xl border border-edge bg-[#1a1d28] shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8)]">
+        <div className="absolute bottom-full start-0 end-0 mb-2 overflow-hidden rounded-xl border border-edge bg-elevated shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8)]">
           <div className="border-b border-white/10 px-4 py-3">
-            <div className="text-[13px] font-semibold text-ink">{name}</div>
+            <div data-no-translate className="text-label font-semibold text-ink">{name}</div>
             {user?.email && (
-              <div className="truncate text-[11.5px] text-ink-subtle">{user.email}</div>
+              <div className="truncate text-caption text-ink-subtle">{user.email}</div>
             )}
           </div>
           {otherProfiles.length > 0 && (
@@ -78,12 +78,12 @@ export function ProfileBlock({ onOpenSettings }: { onOpenSettings: () => void })
                   className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-start transition-colors hover:bg-white/10"
                 >
                   <span
-                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-canvas"
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-micro font-bold text-canvas"
                     style={{ background: p.color }}
                   >
                     {p.name.slice(0, 1).toUpperCase()}
                   </span>
-                  <span className="truncate text-[12.5px] text-ink">{p.name}</span>
+                  <span data-no-translate className="truncate text-body text-ink">{p.name}</span>
                 </button>
               ))}
             </div>
@@ -95,7 +95,7 @@ export function ProfileBlock({ onOpenSettings }: { onOpenSettings: () => void })
                 openPicker({ kind: "list" });
                 setOpen(false);
               }}
-              className="flex items-center gap-2.5 px-4 py-2.5 text-start text-[13px] text-ink-muted transition-colors hover:bg-white/10 hover:text-ink"
+              className="flex items-center gap-2.5 px-4 py-2.5 text-start text-label text-ink-muted transition-colors hover:bg-white/10 hover:text-ink"
             >
               <Users size={13} strokeWidth={2.2} /> {t("profile.whoWatching")}
             </button>
@@ -106,7 +106,7 @@ export function ProfileBlock({ onOpenSettings }: { onOpenSettings: () => void })
                   openPicker({ kind: "edit", profileId: activeProfile.id });
                   setOpen(false);
                 }}
-                className="flex items-center gap-2.5 px-4 py-2.5 text-start text-[13px] text-ink-muted transition-colors hover:bg-white/10 hover:text-ink"
+                className="flex items-center gap-2.5 px-4 py-2.5 text-start text-label text-ink-muted transition-colors hover:bg-white/10 hover:text-ink"
               >
                 <Pencil size={13} strokeWidth={2.2} /> {t("Edit profile")}
               </button>
@@ -117,7 +117,7 @@ export function ProfileBlock({ onOpenSettings }: { onOpenSettings: () => void })
                 onOpenSettings();
                 setOpen(false);
               }}
-              className="flex items-center gap-2.5 px-4 py-2.5 text-start text-[13px] text-ink-muted transition-colors hover:bg-white/10 hover:text-ink"
+              className="flex items-center gap-2.5 px-4 py-2.5 text-start text-label text-ink-muted transition-colors hover:bg-white/10 hover:text-ink"
             >
               <SettingsIcon size={13} strokeWidth={2.2} /> {t("nav.settings")}
             </button>
@@ -128,7 +128,7 @@ export function ProfileBlock({ onOpenSettings }: { onOpenSettings: () => void })
                   signOut();
                   setOpen(false);
                 }}
-                className="flex items-center gap-2.5 border-t border-white/10 px-4 py-2.5 text-start text-[13px] text-ink-muted transition-colors hover:bg-white/10 hover:text-ink"
+                className="flex items-center gap-2.5 border-t border-white/10 px-4 py-2.5 text-start text-label text-ink-muted transition-colors hover:bg-white/10 hover:text-ink"
               >
                 <LogOut size={13} strokeWidth={2.2} /> {t("Sign out")}
               </button>

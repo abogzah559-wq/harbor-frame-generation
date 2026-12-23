@@ -214,15 +214,21 @@ export async function torrentEngineHardReset(): Promise<EngineStatus | null> {
   }
 }
 
-export async function torrentEngineSetOptions(
-  dir: string | null,
-  retentionHours: number,
-  maxGb: number,
-  restart: boolean,
-): Promise<void> {
+/** Not a "harbor." key: a backup must not carry it to another PC. */
+const APPLIED_DIR = "harbor-engine-dir";
+
+/** Brings the engine in line with the saved settings. Called at start as well:
+ *  another profile or a restored backup can hold other values. */
+export async function applyStreamCacheOptions(dir: string, retentionHours: number, maxGb: number): Promise<void> {
   if (!isTauri) return;
-  await invoke("torrent_engine_set_options", { dir, retentionHours, maxGb, restart }).catch((e) =>
-    console.warn("[engine] set options failed", e),
-  );
+  const applied = localStorage.getItem(APPLIED_DIR);
+  // The engine takes the folder when it starts; the rest is read as it runs.
+  const restart = applied !== null && applied !== dir;
+  try {
+    await invoke("torrent_engine_set_options", { dir: dir || null, retentionHours, maxGb, restart });
+    localStorage.setItem(APPLIED_DIR, dir);
+  } catch (e) {
+    console.warn("[engine] set options failed", e);
+  }
 }
 

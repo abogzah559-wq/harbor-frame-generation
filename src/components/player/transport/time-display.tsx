@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { usePlaybackDownloadedGated, usePlaybackPositionGated } from "@/lib/player/playback-clock";
 import { fmtTime } from "./transport-utils";
 import type { TimeFormat } from "@/lib/player-chrome";
+import { t } from "@/lib/i18n";
 
 function CachedDot({ active }: { active: boolean }): ReactNode {
   const downloaded = usePlaybackDownloadedGated(active);
@@ -9,13 +10,13 @@ function CachedDot({ active }: { active: boolean }): ReactNode {
   return (
     <span
       className="ms-2 inline-block h-2 w-2 shrink-0 rounded-full bg-[#22c55e] align-middle shadow-[0_0_4px_rgba(34,197,94,0.7)]"
-      title="Cached"
+      title={t("Cached")}
     />
   );
 }
 
 function cycleTitle(fmt: TimeFormat): string {
-  return fmt === "remaining" ? "Show total length" : "Show time left";
+  return t(fmt === "remaining" ? "Show total length" : "Show time left");
 }
 
 export function TimeStart({
@@ -40,7 +41,7 @@ export function TimeStart({
   if (stremio) {
     const fmt: TimeFormat = timeFormat ?? "start-end";
     const positionText = fmtTime(positionSec);
-    const cls = "pointer-events-auto ms-2 shrink-0 font-medium tabular-nums text-[14px] text-white/90";
+    const cls = "pointer-events-auto ms-2 shrink-0 font-medium tabular-nums text-label text-white/90";
     const inner =
       fmt === "elapsed-only" ? (
         <>
@@ -73,7 +74,7 @@ export function TimeStart({
   }
   if (tight) return null;
   return (
-    <span className="shrink-0 font-mono text-[13px] tabular-nums text-white/85 drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]">
+    <span className="shrink-0 text-field font-semibold tabular-nums text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]">
       {fmtTime(positionSec)}
     </span>
   );
@@ -102,7 +103,7 @@ export function TimeEnd({
   const text =
     fmt === "remaining" ? `-${fmtTime(Math.max(0, duration - positionSec))}` : fmtTime(duration);
   const cls =
-    "inline-flex shrink-0 items-center font-mono text-[13px] tabular-nums text-white/65 drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]";
+    "inline-flex shrink-0 items-center text-field font-semibold tabular-nums text-white/75 drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]";
   if (onCycle) {
     return (
       <button

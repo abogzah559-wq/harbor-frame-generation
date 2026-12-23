@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { observe, usePageVisible } from "@/lib/visibility";
-import { isRtl, useT, useUiLanguage } from "@/lib/i18n";
+import { isRtl, useUiLanguage } from "@/lib/i18n";
 import { Hero } from "./hero";
-import type { Meta } from "@/lib/cinemeta";
-
-export type Slide = { meta: Meta; rank: { label: string; position: number } };
+import { HeroPager } from "./hero-pager";
+import { keepShown, type Slide } from "@/views/home/hero-slides";
 
 const EASE_OUT = "cubic-bezier(0.32, 0.72, 0.24, 1)";
 const DRAG_BUDGE = 6;
@@ -14,14 +13,29 @@ const SLIDE_GAP_PX = 22;
 /** How long each slide stays; the active dot fills up over this time. */
 const SLIDE_MS = 13000;
 
-export function HeroCarousel({ slides, full = false, fullQuality = false }: { slides: Slide[]; full?: boolean; fullQuality?: boolean }) {
-  const [active, setActive] = useState(0);
+export function HeroCarousel({
+  slides: given,
+  full = false,
+  fullQuality = false,
+  tools,
+}: {
+  slides: Slide[];
+  full?: boolean;
+  fullQuality?: boolean;
+  /** what the page shows at the end of the banner's last line */
+  tools?: ReactNode;
+}) {
+  // A new list replaces the slides around the one on screen, which stays.
+  const [shown, setShown] = useState({ given, slides: given, active: 0 });
+  if (shown.given !== given) setShown({ given, ...keepShown(shown.slides, shown.active, given) });
+  const { slides, active } = shown;
+  const setActive = (next: number | ((a: number) => number)) =>
+    setShown((s) => ({ ...s, active: typeof next === "function" ? next(s.active) : next }));
   const [paused, setPaused] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [offset, setOffset] = useState(0);
   const [inViewport, setInViewport] = useState(true);
   const pageVisible = usePageVisible();
-  const t = useT();
   const rtl = isRtl(useUiLanguage());
 
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -50,7 +64,10 @@ export function HeroCarousel({ slides, full = false, fullQuality = false }: { sl
 
   if (slides.length === 0) {
     return (
-      <div className={`animate-pulse border border-edge-soft bg-elevated/30 ${full ? "min-h-[clamp(620px,88vh,1070px)] rounded-none" : "min-h-[clamp(660px,74vh,930px)] rounded-[28px]"}`} />
+      <div className="relative">
+        <div className={`harbor-loading ${full ? "min-h-[clamp(620px,88vh,1070px)]" : "min-h-[clamp(660px,74vh,930px)] rounded-xl"}`} />
+        <HeroPager count={0} active={0} onJump={setActive} end={tools} className="absolute inset-x-gutter bottom-[clamp(38px,calc(8vh-18px),74px)]" />
+      </div>
     );
   }
 
@@ -135,7 +152,7 @@ export function HeroCarousel({ slides, full = false, fullQuality = false }: { sl
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
         onClickCapture={onClickCapture}
-        className={`relative overflow-hidden ${full ? "rounded-none" : "rounded-[28px]"} ${
+        className={`relative overflow-hidden ${full ? "rounded-none" : "rounded-xl"} ${
           dragging ? "cursor-grabbing" : "cursor-grab"
         } select-none`}
         style={{ touchAction: "pan-y" }}
@@ -156,7 +173,7 @@ export function HeroCarousel({ slides, full = false, fullQuality = false }: { sl
             const shouldMount = distance <= 1 || dragging;
             return (
               <div
-                key={`${s.meta.id}-${i}`}
+                key={s.meta.id}
                 dir={rtl ? "rtl" : "ltr"}
                 aria-hidden={!isActive}
                 className="w-full shrink-0"
@@ -171,51 +188,29 @@ export function HeroCarousel({ slides, full = false, fullQuality = false }: { sl
                   <Hero
                     meta={s.meta}
                     rank={s.rank}
+                    noLogo={s.noLogo}
                     active={isActive}
-                    loadBackdrop={distance === 0}
+                    loadBackdrop={distance <= 1}
                     full={full}
                     fullQuality={fullQuality}
                   />
                 ) : (
-                  <div className={`w-full bg-elevated/30 ${full ? "h-[clamp(620px,88vh,1070px)] rounded-none" : "h-[clamp(660px,74vh,930px)] rounded-[28px]"}`} />
+                  <div className={`w-full bg-elevated/30 ${full ? "h-[clamp(620px,88vh,1070px)] rounded-none" : "h-[clamp(660px,74vh,930px)] rounded-xl"}`} />
                 )}
               </div>
             );
           })}
         </div>
       </div>
-      {slides.length > 1 && (
-        <div
-          className={`flex justify-center gap-2.5 ${
-            full ? "absolute bottom-4 inset-x-0" : "pt-1"
-          }`}
-        >
-          {slides.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setActive(i)}
-              aria-label={t("Slide {n}", { n: i + 1 })}
-              className={`relative h-[5px] overflow-hidden rounded-full shadow-[0_1px_6px_rgba(0,0,0,0.5)] transition-[width,background-color] duration-500 ease-out ${
-                i === active ? "w-14 bg-white/25" : "w-6 bg-white/35 hover:bg-white/60"
-              }`}
-            >
-              {i === active && (
-                // scaled, not resized: the GPU animates it without relaying
-                // out the page every frame, so it moves smoothly
-                <span
-                  key={`${active}-${slides.length}`}
-                  className="harbor-hero-fill absolute inset-0 rounded-full bg-accent"
-                  style={{
-                    animation: `harbor-hero-progress ${SLIDE_MS}ms linear forwards`,
-                    animationPlayState: running ? "running" : "paused",
-                  }}
-                  onAnimationEnd={() => setActive((a) => (a + 1) % slides.length)}
-                />
-              )}
-            </button>
-          ))}
-        </div>
-      )}
+      <HeroPager
+        count={slides.length}
+        active={active}
+        onJump={setActive}
+        fill={{ ms: SLIDE_MS, running, onDone: () => setActive((a) => (a + 1) % slides.length) }}
+        end={tools}
+        centred={!full}
+        className={full ? "absolute inset-x-gutter bottom-[clamp(38px,calc(8vh-18px),74px)]" : ""}
+      />
     </div>
   );
 }

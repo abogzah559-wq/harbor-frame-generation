@@ -3,6 +3,7 @@ import { useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { downloadText } from "@/lib/download-text";
 import { SUITE_CHROME } from "./suite-theme";
+import { t } from "@/lib/i18n";
 
 export function HoverTip({
   label,
@@ -50,9 +51,9 @@ export function HoverTip({
                   : "translate(-50%, calc(-100% - 16px))",
               ...SUITE_CHROME,
             }}
-            className="pointer-events-none z-[260] whitespace-nowrap rounded-md border border-edge bg-raised px-2.5 py-1 text-[12px] font-medium text-ink shadow-[0_10px_30px_-10px_rgba(0,0,0,0.7)]"
+            className="pointer-events-none z-[260] whitespace-nowrap rounded-md border border-edge bg-raised px-2.5 py-1 text-caption font-medium text-ink shadow-[0_10px_30px_-10px_rgba(0,0,0,0.7)]"
           >
-            {label}
+            {t(label)}
           </span>,
           document.body,
         )}
@@ -72,11 +73,11 @@ export function CopyName({ text }: { text: string }) {
       <button
         type="button"
         onClick={copy}
-        aria-label={`Copy ${text}`}
-        className="group/cn relative inline-grid cursor-pointer justify-items-start text-start [perspective:600px]"
+        aria-label={t("Copy {name}", { name: text })}
+        className="group/cn relative inline-grid cursor-pointer justify-items-start text-start [perspective:600px] min-h-10"
       >
         <code
-          className="col-start-1 row-start-1 font-mono text-[13.5px] font-semibold text-ink transition-[transform,opacity,color] duration-300 group-hover/cn:text-accent"
+          className="col-start-1 row-start-1 font-mono text-label font-semibold text-ink transition-[transform,opacity,color] duration-300 group-hover/cn:text-accent"
           style={{ transform: copied ? "rotateX(90deg)" : "rotateX(0deg)", opacity: copied ? 0 : 1 }}
         >
           {text}
@@ -87,7 +88,7 @@ export function CopyName({ text }: { text: string }) {
           style={{ transform: copied ? "rotateX(0deg)" : "rotateX(-90deg)", opacity: copied ? 1 : 0 }}
         >
           <Check size={13} strokeWidth={2.6} className="text-accent" />
-          <code className="font-mono text-[13px] font-semibold text-accent">Copied</code>
+          <code className="font-mono text-label font-semibold text-accent">{t("Copied")}</code>
         </span>
       </button>
     </HoverTip>
@@ -112,27 +113,27 @@ export function CodeBlock({ code, filename, compact }: { code: string; filename?
   return (
     <div className={`overflow-hidden rounded-lg border border-edge-soft bg-elevated ${compact ? "mt-2.5" : ""}`}>
       <div className="flex items-center gap-2 border-b border-edge-soft/70 bg-canvas/40 px-3 py-1.5">
-        <span className="flex-1 truncate font-mono text-[12px] text-ink-subtle">{filename ?? "example"}</span>
+        <span className="flex-1 truncate font-mono text-body text-ink-muted">{filename ?? "example"}</span>
         {filename && (
           <button
             type="button"
             onClick={download}
-            className="flex h-7 items-center gap-1.5 rounded-md px-2 text-[12px] font-semibold text-ink-muted transition-colors hover:bg-white/[0.06] hover:text-ink"
+            className="flex h-10 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-ink-muted transition-colors hover:bg-white/[0.06] hover:text-ink"
           >
             <Download size={13} strokeWidth={2.2} />
-            Download
+            {t("Download")}
           </button>
         )}
         <button
           type="button"
           onClick={copy}
-          className="flex h-7 items-center gap-1.5 rounded-md px-2 text-[12px] font-semibold text-ink-muted transition-colors hover:bg-white/[0.06] hover:text-ink"
+          className="flex h-10 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-ink-muted transition-colors hover:bg-white/[0.06] hover:text-ink"
         >
           {copied ? <Check size={13} strokeWidth={2.6} /> : <Copy size={13} strokeWidth={2.2} />}
-          {copied ? "Copied" : "Copy"}
+          {copied ? t("Copied") : t("Copy")}
         </button>
       </div>
-      <pre className="overflow-auto px-4 py-3 font-mono text-[13px] leading-relaxed text-ink-muted">{code}</pre>
+      <pre className="overflow-auto px-4 py-3 font-mono text-body text-ink-muted">{code}</pre>
     </div>
   );
 }

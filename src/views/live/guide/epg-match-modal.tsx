@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link2, Search, Unlink, X } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber } from "@/lib/i18n";
 import { getEpgOverride, setEpgOverride } from "@/lib/iptv/epg-map";
 import type { EpgIndex, IptvChannel } from "@/lib/iptv/types";
 
@@ -53,13 +53,13 @@ export function EpgMatchModal({
       >
         <div className="flex items-center gap-3 border-b border-edge-soft/55 px-5 py-4">
           <div className="flex min-w-0 flex-1 flex-col">
-            <span className="text-[15px] font-semibold text-ink">{t("Match EPG channel")}</span>
-            <span className="truncate text-[12px] text-ink-muted">{channel.name}</span>
+            <span className="text-field font-semibold text-ink">{t("Match EPG channel")}</span>
+            <span data-no-translate className="truncate text-body text-ink-muted">{channel.name}</span>
           </div>
           {current && (
             <button
               onClick={() => assign(null)}
-              className="flex h-9 items-center gap-1.5 rounded-lg border border-edge-soft/60 px-3 text-[12.5px] font-medium text-ink-muted transition-colors hover:text-ink"
+              className="flex h-9 items-center gap-1.5 rounded-lg border border-edge-soft/60 px-3 text-body font-medium text-ink-muted transition-colors hover:text-ink"
             >
               <Unlink size={13} strokeWidth={2} />
               {t("Clear match")}
@@ -79,9 +79,9 @@ export function EpgMatchModal({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("Search {n} EPG channels", { n: entries.length.toLocaleString() })}
+            placeholder={t("Search {n} EPG channels", { n: formatNumber(entries.length) })}
             autoFocus
-            className="flex-1 bg-transparent text-[13.5px] text-ink placeholder:text-ink-subtle focus:outline-none"
+            className="flex-1 bg-transparent text-label text-ink placeholder:text-ink-subtle focus:outline-none"
           />
         </div>
         <div className="flex-1 overflow-y-auto py-1.5">
@@ -95,20 +95,20 @@ export function EpgMatchModal({
             >
               <Link2 size={13} strokeWidth={2} className="shrink-0 text-ink-subtle" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] font-medium text-ink">{e.id}</span>
+                <span className="block truncate text-label font-medium text-ink">{e.id}</span>
                 {e.sample && (
-                  <span className="block truncate text-[11.5px] text-ink-subtle">{e.sample}</span>
+                  <span className="block truncate text-caption text-ink-subtle">{e.sample}</span>
                 )}
               </span>
               {current === e.id && (
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-accent">
+                <span className="text-caption font-semibold text-accent">
                   {t("Matched")}
                 </span>
               )}
             </button>
           ))}
           {visible.length === 0 && (
-            <div className="px-5 py-8 text-center text-[12.5px] text-ink-subtle">
+            <div className="px-5 py-8 text-center text-body text-ink-subtle">
               {t("No EPG channels match. This playlist's EPG source may be empty.")}
             </div>
           )}

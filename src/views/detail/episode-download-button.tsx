@@ -39,7 +39,7 @@ export function EpisodeDownloadButton({
   const ratio = dl?.ratio ?? 0;
   const pct = Math.round(ratio * 100);
   const isBar = variant === "bar";
-  const dim = isBar ? 48 : size;
+  const dim = isBar ? 56 : size;
 
   const onClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -54,7 +54,7 @@ export function EpisodeDownloadButton({
     openPicker(meta, episode, { intent });
   };
 
-  const r = isBar ? 23 : (dim - 7) / 2;
+  const r = isBar ? 26 : (dim - 7) / 2;
   const circ = 2 * Math.PI * r;
   const stroke = dim >= 38 ? 2.5 : 2.2;
 
@@ -68,8 +68,8 @@ export function EpisodeDownloadButton({
         ? "text-ink"
         : "text-ink-subtle hover:bg-elevated hover:text-ink active:scale-90";
   const wrapperClass = isBar
-    ? `group/dl relative flex shrink-0 items-center justify-center rounded-full border border-edge bg-canvas/80 transition-[transform,background-color,border-color] duration-200 hover:border-ink-subtle hover:bg-canvas/95 active:scale-[0.96] ${stateTone}`
-    : `group/dl relative flex shrink-0 items-center justify-center self-start rounded-full transition-[opacity,background-color,transform] duration-200 ease-out ${
+    ? `group/dl btn btn-lg btn-icon btn-glass relative ${stateTone}`
+    : `group/dl relative flex shrink-0 items-center justify-center rounded-full transition-[opacity,background-color,transform] duration-200 ease-out ${
         persistent ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
       } ${stateTone}`;
 

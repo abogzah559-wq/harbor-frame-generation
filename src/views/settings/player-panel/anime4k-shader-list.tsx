@@ -7,10 +7,15 @@ import {
   type Anime4kMode,
   type Anime4kTier,
 } from "@/lib/player/anime4k-modes";
+import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
+import { anime4kTierNote } from "../conflicts";
+import { Why } from "../shared";
+import { errorText } from "@/lib/i18n/errors";
 
 export function Anime4kShaderList() {
   const { settings, update } = useSettings();
+  const t = useT();
   const folder = settings.playerAnime4kFolder;
   const mode = (settings.playerAnime4kMode as Anime4kMode) || "A";
   const tier = (settings.playerAnime4kTier as Anime4kTier) || "hq";
@@ -45,7 +50,7 @@ export function Anime4kShaderList() {
         window.setTimeout(() => setJustUpdated(false), 2200);
       }
     } catch (e) {
-      setError(typeof e === "string" ? e : "Download failed. Check your connection and try again.");
+      setError(typeof e === "string" ? e : t("Download failed. Check your connection and try again."));
     } finally {
       setBusy(false);
     }
@@ -53,45 +58,46 @@ export function Anime4kShaderList() {
 
   const pickMode = (m: Anime4kMode) =>
     update({ playerAnime4kMode: m, playerAnime4kShaders: anime4kChain(folder, m, tier) });
-  const pickTier = (t: Anime4kTier) =>
-    update({ playerAnime4kTier: t, playerAnime4kShaders: anime4kChain(folder, mode, t) });
+  const pickTier = (next: Anime4kTier) =>
+    update({ playerAnime4kTier: next, playerAnime4kShaders: anime4kChain(folder, mode, next) });
+  const tierNote = anime4kTierNote(settings);
 
   return (
-    <div id="set-anime4k-presets" className="scroll-mt-28 flex flex-col gap-3.5 rounded-2xl border border-edge-soft bg-canvas/40 px-4 py-4">
+    <div id="set-anime4k-presets" className="scroll-mt-28 flex flex-col gap-3.5 rounded-xl bg-surface px-4 py-4">
       <div className="flex flex-col gap-0.5">
-        <span className="text-[14px] font-semibold text-ink">Anime4K presets</span>
-        <span className="text-[12.5px] leading-snug text-ink-subtle">
-          GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode,
-          Harbor handles the shaders.
+        <span className="text-label font-semibold text-ink">{t("Anime4K presets")}</span>
+        <span className="text-body text-ink-muted">
+          {t("GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Harbor handles the shaders.")}
         </span>
       </div>
 
       {!folder ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-edge-soft bg-canvas/50 px-4 py-4">
-          <span className="text-[12.5px] leading-snug text-ink-muted">
-            One-time setup downloads the shader pack (about 1 MB) into Harbor. No files to hunt down.
+        <div className="flex flex-col gap-3 rounded-xl bg-surface px-4 py-4">
+          <span className="text-body text-ink-muted">
+            {t("One-time setup downloads the shader pack (about 1 MB) into Harbor. No files to hunt down.")}
           </span>
           {error && (
-            <span className="rounded-lg bg-danger/15 px-3 py-2 text-[12px] text-danger ring-1 ring-danger/30">
-              {error}
+            <span className="rounded-lg bg-danger/15 px-3 py-2 text-caption text-danger ring-1 ring-danger/30">
+              {errorText(error)}
             </span>
           )}
           <button
             type="button"
             onClick={() => setup(false)}
             disabled={busy}
-            className="flex h-11 w-fit items-center gap-2 rounded-full bg-ink px-5 text-[14px] font-semibold text-canvas transition-colors hover:bg-ink/90 disabled:cursor-wait disabled:opacity-70"
+            className="btn btn-primary disabled:cursor-wait"
           >
             {busy ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} strokeWidth={2.2} />}
-            {busy ? "Downloading shaders…" : "Set up Anime4K"}
+            {busy ? t("Downloading shaders…") : t("Set up Anime4K")}
           </button>
         </div>
       ) : (
         <>
           <div className="flex items-center gap-1 self-start rounded-full bg-elevated/50 p-1 ring-1 ring-edge-soft/60">
-            <TierBtn active={tier === "hq"} onClick={() => pickTier("hq")} label="Quality" />
-            <TierBtn active={tier === "fast"} onClick={() => pickTier("fast")} label="Performance" />
+            <TierBtn active={tier === "hq"} onClick={() => pickTier("hq")} label={t("Quality")} />
+            <TierBtn active={tier === "fast"} onClick={() => pickTier("fast")} label={t("Performance")} />
           </div>
+          {tierNote && <Why>{t(tierNote)}</Why>}
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {ANIME4K_MODES.map((m) => {
               const selected = mode === m.id;
@@ -103,7 +109,7 @@ export function Anime4kShaderList() {
                   className={`flex items-start gap-3 rounded-xl border px-3.5 py-3 text-start transition-colors ${
                     selected
                       ? "border-ink bg-elevated"
-                      : "border-edge-soft bg-canvas/50 hover:border-edge hover:bg-canvas/70"
+                      : "border-transparent bg-surface hover:bg-elevated"
                   }`}
                 >
                   <span
@@ -114,47 +120,47 @@ export function Anime4kShaderList() {
                     {selected && <Check size={12} strokeWidth={3} className="text-ink" />}
                   </span>
                   <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="text-[14px] font-semibold text-ink">{m.label}</span>
-                    <span className="text-[12px] leading-snug text-ink-subtle">{m.sub}</span>
+                    <span className="text-label font-semibold text-ink">{t(m.label)}</span>
+                    <span className="text-body text-ink-muted">{t(m.sub)}</span>
                   </span>
                 </button>
               );
             })}
           </div>
           <div className="flex items-center justify-between gap-3 pt-0.5">
-            <span className="flex items-center gap-1.5 text-[12px] text-ink-subtle">
+            <span className="flex items-center gap-1.5 text-body text-ink-muted">
               <Check size={13} className="text-emerald-300" strokeWidth={2.6} />
-              Shaders installed
+              {t("Shaders installed")}
             </span>
             <button
               type="button"
               onClick={() => setup(true)}
               disabled={busy}
-              className={`flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.14em] transition-colors disabled:opacity-70 ${
-                justUpdated ? "text-emerald-300" : "text-ink-subtle hover:text-ink"
+              className={`flex items-center gap-1.5 text-label font-semibold transition-colors disabled:opacity-70 min-h-10 ${
+                justUpdated ? "text-emerald-300" : "text-ink-muted hover:text-ink"
               }`}
             >
               {busy ? (
                 <>
                   <Loader2 size={12} className="animate-spin" strokeWidth={2.6} />
-                  Updating…
+                  {t("Updating…")}
                 </>
               ) : justUpdated ? (
                 <>
                   <Check size={12} strokeWidth={3} />
-                  Updated
+                  {t("Updated")}
                 </>
               ) : (
                 <>
                   <RefreshCw size={12} strokeWidth={2.4} />
-                  Re-download
+                  {t("Re-download")}
                 </>
               )}
             </button>
           </div>
           {error && (
-            <span className="rounded-lg bg-danger/15 px-3 py-2 text-[12px] text-danger ring-1 ring-danger/30">
-              {error}
+            <span className="rounded-lg bg-danger/15 px-3 py-2 text-caption text-danger ring-1 ring-danger/30">
+              {errorText(error)}
             </span>
           )}
         </>
@@ -168,9 +174,7 @@ function TierBtn({ active, onClick, label }: { active: boolean; onClick: () => v
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full px-4 py-2 text-[13px] font-semibold transition-colors ${
-        active ? "bg-ink text-canvas" : "text-ink-muted hover:text-ink"
-      }`}
+      className={`chip chip-quiet ${active ? "chip-on" : ""}`}
     >
       {label}
     </button>

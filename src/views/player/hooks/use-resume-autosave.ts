@@ -48,6 +48,7 @@ export function useResumeAutosave(params: {
   const latestRef = useRef({ src, snap, season, episode });
   latestRef.current = { src, snap, season, episode };
   const lastGoodPosRef = useRef(0);
+  const playedRef = useRef(src);
 
   useEffect(() => {
     lastGoodPosRef.current = 0;
@@ -159,13 +160,19 @@ export function useResumeAutosave(params: {
     persistNow(true);
   }, [snap.status]);
 
+  // On the way out, for the source that played: `latestRef` is already the next
+  // one's. Another source of the same title is not a way out: the position it goes
+  // on from is saved, and what played may have been a clip that says "not ready".
   useEffect(() => {
     const mySeason = season;
     const myEpisode = episode;
     return () => {
-      record(latestRef.current.src, latestRef.current.snap, mySeason, myEpisode);
+      record(playedRef.current, latestRef.current.snap, mySeason, myEpisode);
     };
-  }, [src.url, src.meta.id, season, episode]);
+  }, [src.meta.id, season, episode]);
+  useEffect(() => {
+    playedRef.current = src;
+  }, [src]);
 
   useEffect(() => {
     const onUnload = () => persistNow(true);

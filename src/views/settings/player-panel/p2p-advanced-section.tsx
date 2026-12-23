@@ -5,11 +5,8 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
-import {
-  torrentEngineHardReset,
-  torrentEngineSetOptions,
-  torrentEngineStatus,
-} from "@/lib/torrent/local-engine";
+import { torrentEngineHardReset, torrentEngineStatus } from "@/lib/torrent/local-engine";
+import { torrentConflicts } from "../conflicts";
 import { Section, ToggleRow } from "../shared";
 import { FastEngineSection } from "./fast-engine-section";
 
@@ -52,29 +49,15 @@ export function P2PAdvancedSection() {
     })();
   }, []);
 
+  const conflicts = torrentConflicts(settings);
   const retention = settings.streamCacheRetentionHours;
   const maxGb = settings.streamCacheMaxGb;
   const customDir = settings.streamCacheDir;
   const cachePath = customDir ? `${customDir}/harbor-stream-cache` : defaultPath;
 
-  const setRetention = (h: number) => {
-    update({ streamCacheRetentionHours: h });
-    void torrentEngineSetOptions(customDir || null, h, maxGb, false);
-  };
-  const setMaxGb = (g: number) => {
-    update({ streamCacheMaxGb: g });
-    void torrentEngineSetOptions(customDir || null, retention, g, false);
-  };
   const pickDir = async () => {
     const picked = await open({ directory: true, defaultPath: customDir || undefined });
-    if (typeof picked === "string") {
-      update({ streamCacheDir: picked });
-      void torrentEngineSetOptions(picked, retention, maxGb, true);
-    }
-  };
-  const resetDir = () => {
-    update({ streamCacheDir: "" });
-    void torrentEngineSetOptions(null, retention, maxGb, true);
+    if (typeof picked === "string") update({ streamCacheDir: picked });
   };
   const clearCache = async () => {
     if (!confirmClear) {
@@ -129,8 +112,8 @@ export function P2PAdvancedSection() {
         subtitle={t("Downloaded peer-to-peer stream files are kept on disk so reopening a title resumes instantly instead of starting over. Control how long they stay and where they live.")}
       >
         <div className="flex flex-col gap-2">
-          <span className="text-[13.5px] font-semibold text-ink">{t("Keep cached files for")}</span>
-          <p className="text-[12px] leading-relaxed text-ink-subtle">
+          <span className="text-label font-semibold text-ink">{t("Keep cached files for")}</span>
+          <p className="text-body text-ink-muted">
             {t("After you stop watching, a stream file stays cached for this long so reopening resumes instead of re-downloading. Older files are cleaned up automatically. Off deletes the file as soon as you leave the player.")}
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -138,8 +121,8 @@ export function P2PAdvancedSection() {
               <button
                 key={r.h}
                 type="button"
-                onClick={() => setRetention(r.h)}
-                className={`h-9 rounded-lg px-3.5 text-[12.5px] font-semibold transition-colors ${
+                onClick={() => update({ streamCacheRetentionHours: r.h })}
+                className={`h-10 rounded-lg px-3.5 text-body font-semibold transition-colors ${
                   retention === r.h
                     ? "bg-ink text-canvas"
                     : "border border-edge-soft text-ink-muted hover:border-edge hover:text-ink"
@@ -152,8 +135,8 @@ export function P2PAdvancedSection() {
         </div>
 
         <div className="flex flex-col gap-2 pt-1">
-          <span className="text-[13.5px] font-semibold text-ink">{t("Keep at most")}</span>
-          <p className="text-[12px] leading-relaxed text-ink-subtle">
+          <span className="text-label font-semibold text-ink">{t("Keep at most")}</span>
+          <p className="text-body text-ink-muted">
             {t("Cap how much disk the cache can use. When it goes over, Harbor deletes the oldest files first. Enforced on launch and as streams close.")}
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -161,8 +144,8 @@ export function P2PAdvancedSection() {
               <button
                 key={c.gb}
                 type="button"
-                onClick={() => setMaxGb(c.gb)}
-                className={`h-9 rounded-lg px-3.5 text-[12.5px] font-semibold transition-colors ${
+                onClick={() => update({ streamCacheMaxGb: c.gb })}
+                className={`h-10 rounded-lg px-3.5 text-body font-semibold transition-colors ${
                   maxGb === c.gb
                     ? "bg-ink text-canvas"
                     : "border border-edge-soft text-ink-muted hover:border-edge hover:text-ink"
@@ -179,12 +162,14 @@ export function P2PAdvancedSection() {
           sub={t("When you finish an episode or movie, remove its downloaded file right away. Something you stop partway through is kept so you can resume.")}
           value={settings.deleteWatchedDownloads}
           onChange={(v) => update({ deleteWatchedDownloads: v })}
+          lockReason={conflicts.watched && t(conflicts.watched)}
+          forced
         />
 
         {isTauri && (
           <div className="flex flex-col gap-2 pt-1">
-            <span className="text-[13.5px] font-semibold text-ink">{t("Cache location")}</span>
-            <p className="truncate text-[12px] text-ink-subtle" title={cachePath}>
+            <span className="text-label font-semibold text-ink">{t("Cache location")}</span>
+            <p className="truncate text-body text-ink-muted" title={cachePath}>
               {cachePath || t("Default app cache folder")}
               {!customDir && <span className="ms-1.5 text-ink-subtle/70">({t("Default")})</span>}
             </p>
@@ -192,7 +177,7 @@ export function P2PAdvancedSection() {
               <button
                 type="button"
                 onClick={() => void pickDir()}
-                className="flex h-10 items-center gap-2 rounded-lg border border-edge-soft px-4 text-[13px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                className="btn btn-sm"
               >
                 <FolderOpen size={14} strokeWidth={2.2} />
                 {t("Change…")}
@@ -200,8 +185,8 @@ export function P2PAdvancedSection() {
               {!!customDir && (
                 <button
                   type="button"
-                  onClick={resetDir}
-                  className="flex h-10 items-center gap-2 rounded-lg border border-edge-soft px-4 text-[13px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                  onClick={() => update({ streamCacheDir: "" })}
+                  className="btn btn-sm"
                 >
                   <RotateCcw size={14} strokeWidth={2.2} />
                   {t("Reset")}
@@ -212,7 +197,7 @@ export function P2PAdvancedSection() {
                 onClick={() => void clearCache()}
                 disabled={clearing}
                 onMouseLeave={() => setConfirmClear(false)}
-                className={`flex h-10 items-center gap-2 rounded-lg px-4 text-[13px] font-semibold transition-colors disabled:opacity-60 ${
+                className={`flex h-10 items-center gap-2 rounded-lg px-4 text-body font-semibold transition-colors disabled:opacity-60 ${
                   confirmClear
                     ? "bg-danger text-white"
                     : "border border-edge-soft text-ink-muted hover:border-edge hover:text-ink"
@@ -226,7 +211,7 @@ export function P2PAdvancedSection() {
                 {clearing ? t("Clearing…") : confirmClear ? t("Confirm clear") : t("Clear cache now")}
               </button>
             </div>
-            <p className="text-[12px] leading-relaxed text-ink-subtle">
+            <p className="text-body text-ink-muted">
               {t("Changing the location restarts the engine. Clearing removes all cached stream files right away; anything you reopen will re-fetch.")}
             </p>
           </div>
@@ -243,19 +228,21 @@ export function P2PAdvancedSection() {
           value={settings.directTorrentStream}
           onChange={(v) => update({ directTorrentStream: v })}
           lockReason={strictRemote ? t("Disabled while strict remote streaming is on") : undefined}
+          note={conflicts.direct && t(conflicts.direct)}
         />
         <ToggleRow
           label={t("Auto-confirm peer-to-peer streaming")}
           sub={t("Skip the 'stream over peer-to-peer?' prompt and start uncached torrents immediately. Harbor remembers your choice after the first confirmation anyway.")}
           value={settings.p2pAutoConsent}
           onChange={(v) => update({ p2pAutoConsent: v })}
+          lockReason={conflicts.consent && t(conflicts.consent)}
         />
 
         <div className="flex flex-wrap items-center gap-2 pt-1">
           <button
             type="button"
             onClick={() => void copyDiagnostics()}
-            className="flex h-10 items-center gap-2 rounded-lg border border-edge-soft px-4 text-[13px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="btn btn-sm"
           >
             {copied ? (
               <Check size={14} strokeWidth={2.6} className="text-emerald-400" />
@@ -269,7 +256,7 @@ export function P2PAdvancedSection() {
               type="button"
               onClick={() => void revealEngineFolder()}
               disabled={opening}
-              className="flex h-10 items-center gap-2 rounded-lg border border-edge-soft px-4 text-[13px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:opacity-60"
+              className="btn btn-sm"
             >
               {opening ? (
                 <Loader2 size={14} className="animate-spin" />
@@ -280,7 +267,7 @@ export function P2PAdvancedSection() {
             </button>
           )}
         </div>
-        <p className="text-[12px] leading-relaxed text-ink-subtle">
+        <p className="text-body text-ink-muted">
           {t("Copy diagnostics grabs the engine status and your P2P settings as JSON, handy to paste into a bug report. The engine folder holds the DHT cache (dht.json) and active torrent data.")}
         </p>
       </Section>

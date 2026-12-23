@@ -45,10 +45,7 @@ fn needs_auto_remux(kind: &str, url: &str) -> bool {
     // because non-faststart MP4 with moov-at-end stalls the chromecast) gets
     // segmented through our HLS emitter. The HLS path uses fast transmux for
     // h264+aac sources so there's no CPU cost.
-    if path.ends_with(".m3u8") || path.ends_with(".mpd") || path.ends_with(".ts") {
-        return false;
-    }
-    true
+    !(path.ends_with(".m3u8") || path.ends_with(".mpd") || path.ends_with(".ts"))
 }
 
 fn detect_audio_only(name: &str, model: &Option<String>, kind: &str) -> bool {
@@ -291,7 +288,7 @@ pub async fn cast_discover() -> Result<Vec<CastDeviceInfo>, String> {
     let merged: Vec<CastDeviceInfo> =
         cc.into_iter().chain(dl).chain(rk).chain(ap).collect();
     let mut out = dedupe_by_host(merged);
-    out.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+    out.sort_by_key(|a| a.name.to_lowercase());
     Ok(out)
 }
 
@@ -354,6 +351,8 @@ fn launch_receiver_app<'a>(device: &CastDevice<'a>, app_id: &str) -> Result<(Str
     Ok((transport_id, session_id))
 }
 
+// The arguments are the names the interface sends.
+#[allow(clippy::too_many_arguments)]
 #[tauri::command]
 pub async fn cast_load(
     proxy_state: tauri::State<'_, ProxyState>,

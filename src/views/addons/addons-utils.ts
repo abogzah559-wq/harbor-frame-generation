@@ -19,7 +19,7 @@ export function idOf(r: ResolvedAddon): string {
 }
 
 export function nameOf(r: ResolvedAddon): string {
-  return r.manifest?.name ?? r.curated?.id ?? t("Untitled addon");
+  return r.manifest?.name ?? r.curated?.name ?? t("Untitled addon");
 }
 
 export function addonKey(r: ResolvedAddon): string {

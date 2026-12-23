@@ -96,6 +96,16 @@ export async function get<T>(
   path: string,
   params: Record<string, string> = {},
 ): Promise<T | null> {
+  return (await ask<T>(key, path, params)) ?? null;
+}
+
+/** Like `get`, and `undefined` when TMDB could not be asked (offline, busy, a key it
+ *  refuses): null is its answer that there is nothing. */
+export async function ask<T>(
+  key: string,
+  path: string,
+  params: Record<string, string> = {},
+): Promise<T | null | undefined> {
   if (!key) return null;
   const url = new URL(`${TMDB}/${path}`);
   url.searchParams.set("api_key", key);
@@ -110,7 +120,7 @@ export async function get<T>(
         await new Promise((r) => setTimeout(r, Math.min(2000, 250 * 2 ** attempt)));
         continue;
       }
-      return data;
+      return status === 401 || status === 403 ? undefined : data;
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       if (msg === "tmdb-parse-failure") {
@@ -118,8 +128,8 @@ export async function get<T>(
         continue;
       }
       console.warn(`[tmdb] network error on ${path}`, e);
-      return null;
+      return undefined;
     }
   }
-  return null;
+  return undefined;
 }

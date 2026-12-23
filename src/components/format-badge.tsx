@@ -2,69 +2,69 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, Info } from "lucide-react";
 import { useT } from "@/lib/i18n";
-import badge1080i from "@/assets/badges/1080i.png";
+import badge1080i from "@/assets/badges/1080i.webp";
 import badge1080p from "@/assets/badges/1080p_fhd.webp";
-import badge2kQhd from "@/assets/badges/2k_qhd.png";
-import badge360p240p from "@/assets/badges/360p_240p.png";
-import badge480p from "@/assets/badges/480p.png";
-import badge576pPal from "@/assets/badges/576p_pal.png";
+import badge2kQhd from "@/assets/badges/2k_qhd.webp";
+import badge360p240p from "@/assets/badges/360p_240p.webp";
+import badge480p from "@/assets/badges/480p.webp";
+import badge576pPal from "@/assets/badges/576p_pal.webp";
 import badge3d from "@/assets/badges/3d.webp";
 import badge4kUhd from "@/assets/badges/4k_uhd.webp";
 import badge51 from "@/assets/badges/5_1.webp";
 import badge720p from "@/assets/badges/720p_hd.webp";
 import badge71 from "@/assets/badges/7_1.webp";
-import badge8k from "@/assets/badges/8k.png";
-import badgeAac from "@/assets/badges/aac.png";
-import badgeAc3 from "@/assets/badges/ac3.png";
+import badge8k from "@/assets/badges/8k.webp";
+import badgeAac from "@/assets/badges/aac.webp";
+import badgeAc3 from "@/assets/badges/ac3.webp";
 import badgeAtmos from "@/assets/badges/atmos.webp";
-import badgeAtmos912 from "@/assets/badges/atmos_912.png";
-import badgeAv1 from "@/assets/badges/av1.png";
-import badgeBluray from "@/assets/badges/bluray.png";
-import badgeCam from "@/assets/badges/cam.png";
-import badgeDd from "@/assets/badges/dd.png";
-import badgeDdplus from "@/assets/badges/ddplus.png";
+import badgeAtmos912 from "@/assets/badges/atmos_912.webp";
+import badgeAv1 from "@/assets/badges/av1.webp";
+import badgeBluray from "@/assets/badges/bluray.webp";
+import badgeCam from "@/assets/badges/cam.webp";
+import badgeDd from "@/assets/badges/dd.webp";
+import badgeDdplus from "@/assets/badges/ddplus.webp";
 import badgeDolby from "@/assets/badges/dolby.webp";
-import badgeDts from "@/assets/badges/dts.png";
+import badgeDts from "@/assets/badges/dts.webp";
 import badgeDtsHd from "@/assets/badges/dtshd.webp";
-import badgeDtsHdMa from "@/assets/badges/dtshd_ma.png";
+import badgeDtsHdMa from "@/assets/badges/dtshd_ma.webp";
 import badgeDtsX from "@/assets/badges/dtsx.webp";
 import badgeDv from "@/assets/badges/dv.webp";
-import badgeDvb from "@/assets/badges/dvb.png";
+import badgeDvb from "@/assets/badges/dvb.webp";
 import badgeDvd from "@/assets/badges/dvd.webp";
-import badgeEac3 from "@/assets/badges/eac3.png";
-import badgeExtended from "@/assets/badges/extended.png";
-import badgeFlac from "@/assets/badges/flac.png";
+import badgeEac3 from "@/assets/badges/eac3.webp";
+import badgeExtended from "@/assets/badges/extended.webp";
+import badgeFlac from "@/assets/badges/flac.webp";
 import badgeHd from "@/assets/badges/hd.webp";
-import badgeHdcam from "@/assets/badges/hdcam.png";
+import badgeHdcam from "@/assets/badges/hdcam.webp";
 import badgeHdr from "@/assets/badges/hdr.webp";
-import badgeHdr10 from "@/assets/badges/hdr10.png";
+import badgeHdr10 from "@/assets/badges/hdr10.webp";
 import badgeHdr10Plus from "@/assets/badges/hdr10plus.webp";
-import badgeHdts from "@/assets/badges/hdts.png";
-import badgeHdtv from "@/assets/badges/hdtv.png";
-import badgeHevc from "@/assets/badges/hevc.png";
-import badgeHlg from "@/assets/badges/hlg.png";
-import badgeImax from "@/assets/badges/imax.png";
-import badgeLpcm from "@/assets/badges/lpcm.png";
-import badgeMono from "@/assets/badges/mono.png";
-import badgeMp3 from "@/assets/badges/mp3.png";
-import badgeNoLabel from "@/assets/badges/no_label.png";
-import badgeOpus from "@/assets/badges/opus.png";
-import badgePcm from "@/assets/badges/pcm.png";
-import badgeRemastered from "@/assets/badges/remastered.png";
-import badgeRemux from "@/assets/badges/remux.png";
-import badgeRepack from "@/assets/badges/repack.png";
-import badgeScr from "@/assets/badges/scr.png";
-import badgeSd from "@/assets/badges/sd.png";
-import badgeSdr from "@/assets/badges/sdr.png";
+import badgeHdts from "@/assets/badges/hdts.webp";
+import badgeHdtv from "@/assets/badges/hdtv.webp";
+import badgeHevc from "@/assets/badges/hevc.webp";
+import badgeHlg from "@/assets/badges/hlg.webp";
+import badgeImax from "@/assets/badges/imax.webp";
+import badgeLpcm from "@/assets/badges/lpcm.webp";
+import badgeMono from "@/assets/badges/mono.webp";
+import badgeMp3 from "@/assets/badges/mp3.webp";
+import badgeNoLabel from "@/assets/badges/no_label.webp";
+import badgeOpus from "@/assets/badges/opus.webp";
+import badgePcm from "@/assets/badges/pcm.webp";
+import badgeRemastered from "@/assets/badges/remastered.webp";
+import badgeRemux from "@/assets/badges/remux.webp";
+import badgeRepack from "@/assets/badges/repack.webp";
+import badgeScr from "@/assets/badges/scr.webp";
+import badgeSd from "@/assets/badges/sd.webp";
+import badgeSdr from "@/assets/badges/sdr.webp";
 import badgeStereo from "@/assets/badges/stereo.webp";
-import badgeTelecine from "@/assets/badges/telecine.png";
-import badgeTelesync from "@/assets/badges/telesync.png";
+import badgeTelecine from "@/assets/badges/telecine.webp";
+import badgeTelesync from "@/assets/badges/telesync.webp";
 import badgeTrueHd from "@/assets/badges/truehd.webp";
-import badgeUhd from "@/assets/badges/uhd.png";
-import badgeUnknown from "@/assets/badges/unknown.png";
-import badgeWebdl from "@/assets/badges/webdl.png";
-import badgeWebrip from "@/assets/badges/webrip.png";
-import badgeWp from "@/assets/badges/wp.png";
+import badgeUhd from "@/assets/badges/uhd.webp";
+import badgeUnknown from "@/assets/badges/unknown.webp";
+import badgeWebdl from "@/assets/badges/webdl.webp";
+import badgeWebrip from "@/assets/badges/webrip.webp";
+import badgeWp from "@/assets/badges/wp.webp";
 import type { ParsedStream, ScoredStream } from "@/lib/streams/types";
 
 export type BadgeKind =
@@ -131,7 +131,7 @@ export type BadgeKind =
   | "no-label"
   | "unknown";
 
-export type BadgeSize = "sm" | "md" | "lg";
+export type BadgeSize = "xs" | "sm" | "md" | "lg";
 
 const SRC: Record<BadgeKind, string> = {
   "8k": badge8k,
@@ -264,49 +264,37 @@ const ALT: Record<BadgeKind, string> = {
   unknown: "Quality unverified",
 };
 
-const WIDTH: Record<BadgeSize, number> = {
-  sm: 30,
-  md: 42,
-  lg: 60,
-};
-const MAX_HEIGHT: Record<BadgeSize, number> = {
-  sm: 28,
-  md: 40,
-  lg: 56,
-};
-// New-pack badges ship as 1248×1248 (square) with transparent padding around
-// the artwork. At the landscape footprint they read tiny next to the legacy
-// pack. Multiplier scales these specific kinds up so the inner art matches
-// the visual weight of the older landscape badges. Legacy kinds keep the
-// stock dimensions.
-const SCALE_UP: Partial<Record<BadgeKind, number>> = {
-  "1080i": 1.5,
-  "2k-qhd": 1.5,
-  "360p": 1.5,
-  "576p": 1.5,
-  uhd: 1.5,
-  webrip: 1.5,
-  hdtv: 1,
-  dvb: 1.5,
-  hdcam: 1.5,
-  hdts: 1.5,
-  scr: 1.5,
-  wp: 1.5,
-  hdr10: 1.5,
-  sdr: 1.5,
-  "atmos-912": 1.5,
-  "dts-hd-ma": 1.5,
-  dd: 1.5,
-  ddp: 1.5,
-  ac3: 1.5,
-  eac3: 1.5,
-  mp3: 1.5,
-  opus: 1.5,
-  pcm: 1.5,
-  lpcm: 1.5,
-  extended: 1.5,
-  remastered: 1.5,
-  repack: 1.5,
+const HEIGHT: Record<BadgeSize, number> = { xs: 16, sm: 22, md: 28, lg: 40 };
+
+// Some pictures carry an empty margin around the artwork: the size of the file, then the left,
+// top, right and bottom of what is drawn in it. Cutting it off gives every badge the same height.
+const ART: Partial<Record<BadgeKind, [number, number, number, number, number, number]>> = {
+  "1080i": [480, 480, 18, 143, 462, 337],
+  "2k-qhd": [480, 480, 37, 61, 442, 414],
+  "360p": [480, 480, 65, 55, 415, 416],
+  "576p": [480, 480, 24, 137, 456, 342],
+  uhd: [480, 480, 31, 102, 450, 378],
+  webrip: [480, 320, 28, 86, 452, 234],
+  dvb: [480, 320, 36, 62, 445, 253],
+  hdcam: [480, 320, 20, 72, 458, 245],
+  hdts: [480, 320, 34, 72, 447, 247],
+  scr: [480, 320, 24, 72, 456, 245],
+  wp: [480, 320, 41, 61, 440, 255],
+  hdr10: [480, 480, 15, 165, 466, 315],
+  sdr: [480, 320, 40, 84, 437, 231],
+  "atmos-912": [480, 320, 16, 79, 464, 243],
+  "dts-hd-ma": [480, 320, 32, 82, 447, 231],
+  dd: [480, 480, 29, 123, 449, 351],
+  ddp: [480, 480, 25, 151, 455, 332],
+  ac3: [480, 320, 34, 81, 446, 236],
+  eac3: [480, 480, 77, 51, 402, 412],
+  mp3: [480, 320, 36, 66, 444, 250],
+  opus: [480, 320, 19, 79, 460, 240],
+  pcm: [480, 320, 37, 88, 443, 229],
+  lpcm: [480, 480, 20, 160, 460, 320],
+  extended: [480, 320, 25, 98, 456, 221],
+  remastered: [480, 320, 18, 97, 462, 223],
+  repack: [480, 320, 33, 82, 447, 234],
 };
 
 type QualityNote = { title: string; body: string; tone: "warn" | "info" };
@@ -347,24 +335,29 @@ export function FormatBadge({
   size?: BadgeSize;
 }) {
   const note = QUALITY_NOTES[kind];
-  const scale = SCALE_UP[kind] ?? 1;
-  const w = Math.round(WIDTH[size] * scale);
-  const maxH = Math.round(MAX_HEIGHT[size] * scale);
-  const imgEl = (
+  const height = HEIGHT[size];
+  const art = ART[kind];
+  const scale = art ? height / (art[5] - art[3]) : 1;
+  const imgEl = art ? (
+    <span
+      className="pointer-events-none relative inline-block shrink-0 select-none overflow-hidden align-middle"
+      style={{ height, width: (art[4] - art[2]) * scale }}
+    >
+      <img
+        src={SRC[kind]}
+        alt={ALT[kind]}
+        draggable={false}
+        className="absolute max-w-none"
+        style={{ width: art[0] * scale, height: art[1] * scale, left: -art[2] * scale, top: -art[3] * scale }}
+      />
+    </span>
+  ) : (
     <img
       src={SRC[kind]}
       alt={ALT[kind]}
-      style={{
-        width: w,
-        height: "auto",
-        maxHeight: maxH,
-        objectFit: "contain",
-        display: "inline-block",
-        userSelect: "none",
-        pointerEvents: "none",
-        flexShrink: 0,
-      }}
       draggable={false}
+      className="pointer-events-none inline-block w-auto max-w-none shrink-0 select-none align-middle"
+      style={{ height }}
     />
   );
   if (!note) return imgEl;
@@ -435,7 +428,7 @@ function BadgeWithTooltip({
             }}
             className="pointer-events-none fixed z-[145] flex flex-col gap-1.5 rounded-xl border border-edge px-3.5 py-3 text-start shadow-[0_18px_50px_-15px_rgba(0,0,0,0.7)] animate-popover-in"
           >
-            <span className={`flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] ${accent}`}>
+            <span className={`flex items-center gap-1.5 text-caption font-semibold ${accent}`}>
               {note.tone === "warn" ? (
                 <AlertTriangle size={11} strokeWidth={2.4} />
               ) : (
@@ -443,7 +436,7 @@ function BadgeWithTooltip({
               )}
               {t(note.title)}
             </span>
-            <p className="text-[12.5px] leading-snug text-ink-muted">{t(note.body)}</p>
+            <p className="text-body leading-snug text-ink-muted">{t(note.body)}</p>
           </div>,
           document.body,
         )}

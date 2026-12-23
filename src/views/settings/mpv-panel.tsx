@@ -1,6 +1,8 @@
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
-import { Section, Segmented, ToggleRow } from "./shared";
+import { boostSupported } from "@/lib/boost";
+import { decodingConflict } from "./conflicts";
+import { Section, Segmented, ToggleRow, Why } from "./shared";
 import { isTauri } from "./player-panel/internals";
 import { QualityProfile } from "./mpv-panel/profile";
 import { PictureDialsSection, ColorHdrSection } from "./mpv-panel/dials";
@@ -9,6 +11,7 @@ import { AdvancedMpvSection } from "./mpv-panel/advanced";
 export function MpvPanel() {
   const { settings, update } = useSettings();
   const t = useT();
+  const decoding = decodingConflict(settings, boostSupported());
 
   if (!isTauri) {
     return (
@@ -16,7 +19,7 @@ export function MpvPanel() {
         title={t("Desktop only")}
         subtitle={t("These tune the bundled mpv engine, which runs in the Harbor desktop app. They have no effect in the browser.")}
       >
-        <span className="text-[13px] text-ink-subtle">{t("Download the desktop app to use video tuning.")}</span>
+        <span className="text-body text-ink-muted">{t("Download the desktop app to use video tuning.")}</span>
       </Section>
     );
   }
@@ -42,8 +45,11 @@ export function MpvPanel() {
             { value: "off", label: "Off (use CPU)" },
           ]}
           onChange={(v) => update({ mpvHwdec: v })}
+          disabled={!!decoding.lock}
         />
-        <p className="mt-2.5 text-[12.5px] leading-relaxed text-ink-subtle">
+        {decoding.lock && <Why icon="lock">{t(decoding.lock)}</Why>}
+        {decoding.note && <Why>{t(decoding.note)}</Why>}
+        <p className="mt-2.5 text-body text-ink-muted">
           {settings.mpvHwdec === "off"
             ? t("The CPU decodes everything. Most compatible, but it runs hot and can stutter on 4K. Use this only if the picture glitches with hardware decoding on.")
             : settings.mpvHwdec === "on"

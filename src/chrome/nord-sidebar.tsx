@@ -5,12 +5,12 @@ import { ProfileChip } from "@/chrome/sidebar/profile-chip";
 import { CollapseToggle } from "@/chrome/sidebar/collapse-toggle";
 import { ParentalPinModal } from "@/components/parental-pin-modal";
 import { NAV_ITEMS, applyNavCustomization, type NavItem } from "@/chrome/nav-items";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { useParental } from "@/lib/parental";
 import { useSettings } from "@/lib/settings";
 import { useView, type View } from "@/lib/view";
 
-const FROST = "#88c0d0";
+const FROST = "#93cbdb";
 const RAIL = "linear-gradient(180deg, #8fbcbb59, #88c0d033 44%, #b48ead2b 78%, #81a1c14d)";
 const PRIMARY_IDS = new Set(["home", "discover", "movies", "shows", "kids", "anime", "live", "vod"]);
 
@@ -73,10 +73,10 @@ export function NordSidebar() {
               <HarborMark className="h-[26px] w-[26px] shrink-0 drop-shadow-[0_0_10px_#88c0d05c]" />
               {!collapsed && (
                 <span
-                  className="hidden text-[27px] font-medium leading-none lg:inline"
+                  className="hidden text-display font-medium leading-none lg:inline"
                   style={{ fontFamily: "var(--font-display)", letterSpacing: "-0.4px" }}
                 >
-                  Harbor
+                  {uiText("Harbor")}
                 </span>
               )}
             </button>
@@ -111,7 +111,7 @@ export function NordSidebar() {
             </div>
           </nav>
 
-          <div className={`relative shrink-0 px-2 pb-3 pt-1 ${collapsed ? "" : "lg:px-3"}`}>
+          <div className={`relative z-20 shrink-0 px-2 pb-3 pt-1 ${collapsed ? "" : "lg:px-3"}`}>
             <FrostLine className="mb-2" />
             <div className={`mb-1 flex ${collapsed ? "justify-center" : ""}`}>
               <CollapseToggle collapsed={collapsed} />
@@ -130,8 +130,8 @@ export function NordSidebar() {
                 </div>
                 {!collapsed && (
                   <div className="hidden min-w-0 lg:block">
-                    <div className="truncate text-[13px] font-medium text-ink-muted">{t("chrome.locked")}</div>
-                    <div className="truncate text-[11.5px] text-ink-subtle">{t("chrome.parentalOn")}</div>
+                    <div className="truncate text-label font-medium text-ink-muted">{t("chrome.locked")}</div>
+                    <div className="truncate text-caption text-ink-subtle">{t("chrome.parentalOn")}</div>
                   </div>
                 )}
               </div>
@@ -200,7 +200,7 @@ function Station({
               className="absolute inset-0 rounded-full bg-canvas ring-[1.5px] ring-[#4c566a] transition-all duration-200 group-hover:ring-[#88c0d0]"
             />
           )}
-          <span className="relative overflow-hidden [&_svg]:h-[24px] [&_svg]:w-[24px]">{item.render(false)}</span>
+          <span className="relative grid place-items-center overflow-hidden [&_svg]:h-[24px] [&_svg]:w-[24px]">{item.render(false)}</span>
           {gated && (
             <span
               className="absolute -bottom-0.5 -end-0.5 z-10 flex h-4 w-4 items-center justify-center rounded-full bg-canvas text-ink-subtle"
@@ -213,7 +213,7 @@ function Station({
       </span>
       {!collapsed && (
         <span
-          className={`hidden flex-1 pe-4 text-start text-[16.5px] tracking-tight transition-colors duration-200 lg:block ${
+          className={`hidden flex-1 pe-4 text-start text-subtitle tracking-tight transition-colors duration-200 lg:block ${
             active ? "font-semibold text-ink" : "font-medium text-ink-muted group-hover:text-ink"
           }`}
         >

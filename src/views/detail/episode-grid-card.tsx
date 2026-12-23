@@ -1,3 +1,4 @@
+import { useArabicEpisode } from "@/lib/arabic-text";
 import { CalendarDays, Check, Info, Play, RotateCcw } from "lucide-react";
 import { EpisodeDownloadButton } from "./episode-download-button";
 import { useEffect, useRef, useState } from "react";
@@ -19,7 +20,7 @@ type T = ReturnType<typeof useT>;
 
 export function EpisodeGridCard({
   meta,
-  g,
+  g: given,
   progress,
   spoiler,
   onContextMenu,
@@ -36,6 +37,7 @@ export function EpisodeGridCard({
     sourceMetaId?: string,
   ) => void;
 }) {
+  const g = useArabicEpisode(given);
   const t = useT();
   const { settings } = useSettings();
   const cardMeta = g.meta ?? meta;
@@ -84,7 +86,7 @@ export function EpisodeGridCard({
           <div className={thumbDim}>
             <Poster src={still} seed={g.key} ratio="landscape" lazy onError={() => setImgIdx((i) => i + 1)} />
           </div>
-          <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-[11px] font-semibold text-ink">
+          <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-caption font-semibold text-ink">
             {g.number}
           </span>
           {g.upcoming && (
@@ -94,7 +96,7 @@ export function EpisodeGridCard({
           )}
           <StatusTag watched={watched} minsLeft={minsLeft} runtime={g.runtime} t={t} />
           {settings.showEpisodeRating && g.rating && g.rating > 0 && (
-            <div className="pointer-events-none absolute bottom-2 start-2 z-[5] flex items-center gap-1.5 rounded-md bg-black/55 px-1.5 py-0.5 drop-shadow-md backdrop-blur-sm">
+            <div className="pointer-events-none absolute bottom-2 start-2 z-[5] flex items-center gap-1.5 rounded-md bg-black/70 px-1.5 py-0.5 drop-shadow-md">
               <EpisodeRatingBadge value={g.rating} isImdb={!!g.ratingIsImdb} />
             </div>
           )}
@@ -106,18 +108,18 @@ export function EpisodeGridCard({
         </div>
         <div className="flex flex-col gap-0.5 px-0.5">
           <span className="flex items-center gap-1.5">
-            <span className={`line-clamp-2 text-[13.5px] font-semibold text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
-              {g.title}
+            <span data-no-translate className={`line-clamp-2 text-label font-semibold text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
+              {g.title || t("Episode {n}", { n: g.number })}
             </span>
             {g.filler && <FillerBadge />}
           </span>
-          <span className="text-[11.5px] text-ink-subtle">
+          <span className="text-caption text-ink-subtle">
             E{g.number}
-            {g.runtime ? ` · ${t("{n} min", { n: g.runtime })}` : ""}
+            {g.runtime ?` · ${t("{n} min", { n: g.runtime })}` : ""}
           </span>
           {settings.showEpisodeDescription && g.overview && (
             <p
-              className={`mt-0.5 line-clamp-2 text-[12px] leading-relaxed text-ink-muted ${spoiler?.desc ? SPOILER_TEXT_CLASS : ""}`}
+              className={`mt-0.5 line-clamp-2 text-body leading-relaxed text-ink-muted ${spoiler?.desc ? SPOILER_TEXT_CLASS : ""}`}
             >
               {g.overview}
             </p>
@@ -153,20 +155,20 @@ function StatusTag({
 }) {
   if (watched)
     return (
-      <span className="absolute bottom-2 end-2 flex items-center gap-1 rounded-md bg-canvas/90 px-1.5 py-0.5 text-[10.5px] font-semibold text-emerald-300">
+      <span className="absolute bottom-2 end-2 flex items-center gap-1 rounded-md bg-canvas/90 px-1.5 py-0.5 text-caption font-semibold text-emerald-300">
         <Check size={11} strokeWidth={3} />
         {t("Watched")}
       </span>
     );
   if (minsLeft > 0)
     return (
-      <span className="absolute bottom-2 end-2 rounded-md bg-canvas/90 px-1.5 py-0.5 text-[10.5px] font-semibold text-accent">
+      <span className="absolute bottom-2 end-2 rounded-md bg-canvas/90 px-1.5 py-0.5 text-caption font-semibold text-accent">
         {t("{n}m left", { n: minsLeft })}
       </span>
     );
   if (runtime)
     return (
-      <span className="absolute bottom-2 end-2 rounded-md bg-canvas/85 px-1.5 py-0.5 text-[10.5px] font-medium text-ink-muted">
+      <span className="absolute bottom-2 end-2 rounded-md bg-canvas/85 px-1.5 py-0.5 text-caption font-medium text-ink-muted">
         {t("{n}m", { n: runtime })}
       </span>
     );
@@ -194,17 +196,17 @@ function EpisodePreview({
 }) {
   const { openEpisodeDetail } = useView();
   return (
-    <div className="animate-popover-in absolute -inset-x-2 -top-2 z-30 overflow-hidden rounded-2xl border border-edge bg-elevated shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)]">
+    <div className="animate-popover-in absolute -inset-x-2 -top-2 z-30 overflow-hidden rounded-lg border border-edge bg-elevated shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)]">
       <button onClick={g.play} onContextMenu={onContext} className="block w-full text-start">
         <div className="relative aspect-video overflow-hidden">
           <Poster src={still} seed={g.key} ratio="landscape" />
           {watched && <div className="absolute inset-0 bg-canvas/45" />}
-          <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-[11px] font-semibold text-ink">
+          <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-caption font-semibold text-ink">
             {g.number}
           </span>
           {minsLeft > 0 && (
             <>
-              <span className="absolute bottom-2 end-2 rounded-md bg-canvas/90 px-1.5 py-0.5 text-[10.5px] font-semibold text-accent">
+              <span className="absolute bottom-2 end-2 rounded-md bg-canvas/90 px-1.5 py-0.5 text-caption font-semibold text-accent">
                 {t("{n}m left", { n: minsLeft })}
               </span>
               <div className="absolute inset-x-0 bottom-0 h-[3px] bg-black/55">
@@ -215,11 +217,11 @@ function EpisodePreview({
         </div>
       </button>
       <div className="flex flex-col gap-1.5 p-3.5">
-        <span className="truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+        <span data-no-translate className="truncate text-micro font-semibold uppercase text-ink-subtle">
           {meta.name}
         </span>
-        <h4 className="line-clamp-1 text-[14px] font-semibold leading-snug text-ink">{g.title}</h4>
-        <span className="flex items-center gap-1.5 text-[11.5px] text-ink-subtle">
+        <h4 data-no-translate className="line-clamp-1 text-label font-semibold leading-snug text-ink">{g.title || t("Episode {n}", { n: g.number })}</h4>
+        <span className="flex items-center gap-1.5 text-caption text-ink-subtle">
           <span className="font-semibold text-ink-muted">E{g.number}</span>
           {g.airDate && (
             <>
@@ -230,14 +232,14 @@ function EpisodePreview({
           )}
         </span>
         {g.overview && (
-          <div className="max-h-28 overflow-y-auto pe-1 text-[12.5px] leading-relaxed text-ink-muted [scrollbar-width:thin]">
+          <div className="max-h-28 overflow-y-auto pe-1 text-body leading-relaxed text-ink-muted [scrollbar-width:thin]">
             {g.overview}
           </div>
         )}
         <div className="mt-1 flex gap-2">
           <button
             onClick={g.play}
-            className="flex h-9 flex-1 items-center justify-center gap-2 rounded-lg bg-ink text-[12.5px] font-semibold text-canvas transition-opacity hover:opacity-90"
+            className="btn btn-sm btn-primary flex-1"
           >
             {watched ? <RotateCcw size={14} strokeWidth={2.4} /> : <Play size={13} fill="currentColor" />}
             {watched ? t("Watch again") : minsLeft > 0 ? t("Resume") : t("Play")}

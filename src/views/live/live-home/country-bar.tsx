@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { Globe } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber } from "@/lib/i18n";
+import { countryName } from "@/lib/i18n/format";
 import { flagUrl, type Country } from "@/lib/iptv/country-detect";
+
+/** Real countries by their code; the groups that are not one country ("Nordic") by their name. */
+function countryLabel(c: Country, t: (key: string) => string): string {
+  return /^[A-Z]{2}$/.test(c.code) ? countryName(c.code, c.name) : t(c.name);
+}
 
 export function CountryBar({
   countries,
@@ -18,19 +24,16 @@ export function CountryBar({
   if (countries.length < 2) return null;
   const sel = new Set(selected);
   return (
-    <div className="flex flex-col gap-3 ps-[9px]">
-      <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
-        <Globe size={13} strokeWidth={2.2} />
-        {t("Browse by country")}
-      </div>
-      <div className="flex gap-2 overflow-x-auto pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div className="flex flex-col gap-4">
+      <h2 className="section-title">{t("Browse by country")}</h2>
+      <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <Chip active={sel.size === 0} onClick={onClear} label={t("All")} />
         {countries.map((c) => (
           <Chip
             key={c.code}
             active={sel.has(c.code)}
             onClick={() => onToggle(c.code)}
-            label={c.name}
+            label={countryLabel(c, t)}
             code={c.code}
             short={c.short}
             count={c.count}
@@ -59,7 +62,7 @@ function Chip({
   return (
     <button
       onClick={onClick}
-      className={`flex h-10 shrink-0 items-center gap-2.5 rounded-full border ps-2 pe-4 text-[13.5px] font-medium transition-colors ${
+      className={`flex h-10 shrink-0 items-center gap-2 rounded-full border pe-4 ps-3 text-label font-medium transition-colors ${
         active
           ? "border-transparent bg-ink text-canvas"
           : "border-edge-soft/60 bg-elevated text-ink-muted hover:border-edge hover:text-ink"
@@ -78,8 +81,8 @@ function Chip({
       )}
       <span className="max-w-[150px] truncate">{label}</span>
       {count != null && (
-        <span className={`text-[11.5px] tabular-nums ${active ? "text-canvas/65" : "text-ink-subtle"}`}>
-          {count.toLocaleString()}
+        <span className={`text-body ${active ? "text-canvas/75" : "text-ink-subtle"}`}>
+          {formatNumber(count)}
         </span>
       )}
     </button>
@@ -102,7 +105,7 @@ function FlagMark({ code, short, active }: { code: string; short: string; active
   }
   return (
     <span
-      className={`flex h-6 min-w-[28px] items-center justify-center rounded-full px-1 text-[10.5px] font-bold tracking-[0.04em] ${
+      className={`flex h-6 min-w-[28px] items-center justify-center rounded-full px-1 text-caption font-bold ${
         active ? "bg-canvas/20 text-canvas" : "bg-canvas/70 text-ink-subtle"
       }`}
     >

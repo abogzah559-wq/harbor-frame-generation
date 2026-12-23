@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clapperboard } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FeedHero } from "@/components/feed-hero";
 import { Poster } from "@/components/poster";
@@ -8,6 +8,7 @@ import { blockQueueItem, filterQueuePool, shuffleQueuePool, snoozeQueueItem } fr
 import { getDownvotedIds, getUpvotedIds } from "@/lib/feed/preferences";
 import { useSettings } from "@/lib/settings";
 import { useInWatchlist } from "@/lib/watchlist";
+import { useEdgeFade } from "@/lib/use-edge-fade";
 import { useT } from "@/lib/i18n";
 
 const LOW_WATER_MARK = 6;
@@ -17,7 +18,6 @@ let savedActiveId: string | null = null;
 type LeaveAnim = "skip" | "block" | "back" | null;
 
 export function QueueView() {
-  const t = useT();
   const { settings } = useSettings();
   const [pool, setPool] = useState<FeedItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -171,93 +171,49 @@ export function QueueView() {
           : "transition-[transform,opacity] duration-200 ease-out";
 
   return (
-    <main className="min-w-0 flex-1 overflow-hidden pb-12 pt-20">
-      <div className="mx-auto flex h-full min-w-0 max-w-[1180px] flex-col gap-5 px-6 sm:px-12">
-        <header className="flex shrink-0 items-baseline gap-3">
-          <h1 className="font-display text-[20px] font-medium tracking-tight text-ink">
-            {t("Discovery Queue")}
-          </h1>
-          <span className="text-[12px] uppercase tracking-[0.2em] text-ink-subtle">
-            {loading
-              ? t("Loading…")
-              : `${String(Math.min(activeIndex + 1, pool.length)).padStart(2, "0")} / ${String(pool.length).padStart(2, "0")}`}
-          </span>
-        </header>
-
-        {item ? (
-          <div className="relative flex-1 min-h-[280px] max-h-[600px]">
-            <div className={`${leaveClass} h-full`}>
-              <FeedHero
-                item={item}
-                position={activeIndex}
-                total={pool.length}
-                onSkip={onSkip}
-                onNotInterested={onNotInterested}
-              />
-            </div>
-            <NavArrow
-              side="left"
-              disabled={activeIndex === 0 || leaveAnim != null}
-              onClick={onPrev}
-            />
-            <NavArrow
-              side="right"
-              disabled={activeIndex >= pool.length - 1 || leaveAnim != null}
-              onClick={onNext}
+    <main className="relative min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-canvas">
+      {item ? (
+        <div className="relative flex min-h-full flex-col">
+          <div className={`${leaveClass} flex flex-1 flex-col`}>
+            <FeedHero
+              item={item}
+              position={activeIndex}
+              total={pool.length}
+              onSkip={onSkip}
+              onNotInterested={onNotInterested}
             />
           </div>
-        ) : (
-          <div className="flex-1 min-h-[280px] max-h-[600px]">
-            <QueueSkeleton loading={loading} hasKey={!!settings.tmdbKey} />
-          </div>
-        )}
-
-        {pool.length > 0 && (
-          <div className="shrink-0">
-            <Strip pool={pool} active={activeIndex} onJump={(i) => jump(i)} />
-          </div>
-        )}
-      </div>
+          <NavArrow side="start" disabled={activeIndex === 0 || leaveAnim != null} onClick={onPrev} />
+          <NavArrow side="end" disabled={activeIndex >= pool.length - 1 || leaveAnim != null} onClick={onNext} />
+          <Strip pool={pool} active={activeIndex} onJump={(i) => jump(i)} />
+        </div>
+      ) : (
+        <NoQueue loading={loading} hasKey={!!settings.tmdbKey} />
+      )}
     </main>
   );
 }
 
-function NavArrow({
-  side,
-  disabled,
-  onClick,
-}: {
-  side: "left" | "right";
-  disabled: boolean;
-  onClick: () => void;
-}) {
+function NavArrow({ side, disabled, onClick }: { side: "start" | "end"; disabled: boolean; onClick: () => void }) {
   const t = useT();
+  const back = side === "start";
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={side === "left" ? t("Previous") : t("Next")}
-      className={`group absolute top-1/2 ${
-        side === "left" ? "-start-3" : "-end-3"
-      } z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-canvas/80 text-ink/75 ring-1 ring-inset ring-ink/12 shadow-[0_10px_28px_-12px_rgba(0,0,0,0.8)] transition-all duration-200 ease-out hover:scale-110 hover:bg-canvas hover:text-ink hover:ring-ink/25 active:scale-95 disabled:pointer-events-none disabled:opacity-25`}
+      aria-label={back ? t("Previous") : t("Next")}
+      className={`btn btn-icon btn-glass absolute top-[38%] z-20 disabled:pointer-events-none disabled:opacity-0 ${back ? "start-3" : "end-3"}`}
     >
-      {side === "left" ? (
-        <ChevronLeft
-          size={20}
-          strokeWidth={2.25}
-          className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5"
-        />
-      ) : (
-        <ChevronRight
-          size={20}
-          strokeWidth={2.25}
-          className="transition-transform duration-200 ease-out group-hover:translate-x-0.5"
-        />
-      )}
+      {back ? <ChevronLeft size={22} strokeWidth={2.2} className="dir-icon" /> : <ChevronRight size={22} strokeWidth={2.2} className="dir-icon" />}
     </button>
   );
 }
+
+const centre = (el: Element) => {
+  const r = el.getBoundingClientRect();
+  return r.left + r.width / 2;
+};
 
 function Strip({
   pool,
@@ -275,59 +231,39 @@ function Strip({
     const el = stripRef.current;
     if (!el) return;
     const child = el.querySelector<HTMLButtonElement>(`[data-active="true"]`);
-    if (child) {
-      child.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-    }
+    // Only the strip moves: scrollIntoView would take a low window's page along.
+    if (child) el.scrollBy({ left: centre(child) - centre(el), behavior: "smooth" });
   }, [active]);
+  useEdgeFade(stripRef, true, pool, 64);
 
   return (
-    <div className="flex flex-col gap-3">
-      <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-ink-subtle">
-        {t("Queue")}
-      </span>
+    <div className="relative px-gutter pb-8">
       <div
         ref={stripRef}
-        className="-m-3 flex gap-3 overflow-x-auto p-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        role="group"
+        aria-label={t("Queue")}
+        className="-mx-3 flex gap-3 overflow-x-auto p-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {pool.map((item, i) => {
           const isActive = i === active;
-          const isPast = i < active;
           return (
             <button
               key={`${item.meta.id}-${i}`}
               type="button"
               data-active={isActive}
+              aria-label={item.meta.name}
+              aria-current={isActive || undefined}
               onClick={() => onJump(i)}
-              className={`group relative h-[112px] w-[200px] shrink-0 rounded-[10px] transition-all duration-200 hover:z-10 hover:scale-[1.02] ${
-                isPast ? "opacity-50" : ""
+              className={`relative aspect-video w-[clamp(148px,10.5vw,240px)] shrink-0 overflow-hidden rounded-md transition-[transform,opacity] duration-200 hover:scale-[1.03] hover:opacity-100 ${
+                isActive ? "outline outline-2 outline-offset-2 outline-ink" : i < active ? "opacity-40" : "opacity-75"
               }`}
             >
               <Poster
                 src={item.meta.background ?? item.meta.poster}
                 seed={item.meta.id}
                 ratio="landscape"
-                className="absolute inset-0 rounded-[10px]"
+                className="absolute inset-0 rounded-none"
               />
-              {isActive && (
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 rounded-[10px]"
-                  style={{
-                    background:
-                      "linear-gradient(180deg, oklch(0.79 0.13 62 / 0.18) 0%, oklch(0.79 0.13 62 / 0.28) 100%)",
-                    mixBlendMode: "overlay",
-                  }}
-                />
-              )}
-              {isActive && (
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 rounded-[10px] shadow-[inset_0_0_0_2px_var(--color-accent)]"
-                />
-              )}
-              <span className="absolute start-1.5 top-1.5 rounded-md bg-canvas/85 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-ink">
-                {item.tag}
-              </span>
             </button>
           );
         })}
@@ -336,19 +272,39 @@ function Strip({
   );
 }
 
-function QueueSkeleton({ loading, hasKey }: { loading: boolean; hasKey: boolean }) {
+function NoQueue({ loading, hasKey }: { loading: boolean; hasKey: boolean }) {
   const t = useT();
+  if (loading) {
+    return (
+      <div className="flex min-h-full flex-col justify-end gap-4 px-gutter pb-8" role="status" aria-label={t("Building tonight's queue…")}>
+        <div className="harbor-loading absolute inset-0" />
+        <div className="harbor-loading h-4 w-40 rounded-full" />
+        <div className="harbor-loading h-16 w-[min(560px,50vw)] rounded-lg" />
+        <div className="harbor-loading h-4 w-[min(480px,44vw)] rounded-full" />
+        <div className="mt-4 flex gap-3">
+          <div className="harbor-loading h-14 w-36 rounded-full" />
+          <div className="harbor-loading h-14 w-28 rounded-full" />
+        </div>
+        <div className="mt-10 flex gap-3 overflow-hidden">
+          {Array.from({ length: 12 }, (_, i) => (
+            <div key={i} className="harbor-loading aspect-video w-[clamp(148px,10.5vw,240px)] shrink-0 rounded-md" />
+          ))}
+        </div>
+      </div>
+    );
+  }
   return (
-    <div className="flex h-full min-h-[300px] items-center justify-center rounded-[28px] border border-edge-soft bg-elevated/30 px-12 py-16 text-center">
-      {loading ? (
-        <p className="text-[15px] text-ink-muted">{t("Building tonight's queue…")}</p>
-      ) : !hasKey ? (
-        <p className="max-w-[60ch] text-[15px] text-ink-muted">
-          {t("Add a TMDB key in Settings to unlock the full discovery feed.")}
+    <div className="px-gutter pt-24 lg:pt-28">
+      <h1 className="page-title text-ink">{t("Discovery Queue")}</h1>
+      <div className="empty-state">
+        <Clapperboard />
+        <h2>{t("Nothing to suggest yet")}</h2>
+        <p>
+          {hasKey
+            ? t("No picks loaded. TMDB might be unreachable.")
+            : t("Add a TMDB key in Settings to unlock the full discovery feed.")}
         </p>
-      ) : (
-        <p className="text-[15px] text-ink-muted">{t("No picks loaded. TMDB might be unreachable.")}</p>
-      )}
+      </div>
     </div>
   );
 }

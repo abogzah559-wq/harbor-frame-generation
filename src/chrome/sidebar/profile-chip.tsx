@@ -62,10 +62,10 @@ export function ProfileChip({ collapsed = false }: { collapsed?: boolean } = {})
       >
         <ProfileAvatar profile={activeProfile} user={user} fallbackAvatar={harborAvatar} />
         <div className={`hidden min-w-0 flex-1 ${collapsed ? "" : "lg:block"}`}>
-          <div className="truncate text-[14.5px] font-medium tracking-tight text-ink">
+          <div data-no-translate className="truncate text-field font-medium tracking-tight text-ink">
             {activeProfile?.name ?? user?.fullname ?? user?.email?.split("@")[0] ?? t("profile.fallback")}
           </div>
-          <div className="truncate text-[12px] text-ink-subtle">
+          <div className="truncate text-body text-ink-subtle">
             <SubtitleText active={activeProfile} profiles={profiles} user={user} />
           </div>
         </div>
@@ -79,7 +79,7 @@ export function ProfileChip({ collapsed = false }: { collapsed?: boolean } = {})
         >
           {otherProfiles.length > 0 && (
             <div className="flex flex-col gap-0.5 border-b border-edge-soft p-1.5">
-              <span className="px-2.5 pb-1 pt-1 text-[10.5px] font-bold uppercase tracking-[0.16em] text-ink-subtle">
+              <span className="px-2.5 pb-1 pt-1 text-caption font-bold text-ink-subtle">
                 {t("profile.switch")}
               </span>
               {otherProfiles.map((p) => (
@@ -97,10 +97,10 @@ export function ProfileChip({ collapsed = false }: { collapsed?: boolean } = {})
                     )}
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-[13.5px] font-medium text-ink">{p.name}</span>
+                    <span data-no-translate className="truncate text-label font-medium text-ink">{p.name}</span>
                     {p.isPrimary && (
                       <span
-                        className="text-[9px] font-bold uppercase tracking-[0.18em]"
+                        className="text-micro font-bold"
                         style={{ color: p.color }}
                       >
                         {t("profile.primary")}
@@ -118,7 +118,7 @@ export function ProfileChip({ collapsed = false }: { collapsed?: boolean } = {})
                 openPicker({ kind: "list" });
                 setMenuOpen(false);
               }}
-              className="flex items-center gap-2.5 px-4 py-3 text-start text-[13.5px] text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+              className="flex items-center gap-2.5 px-4 py-3 text-start text-label text-ink-muted transition-colors hover:bg-raised hover:text-ink"
             >
               <Users size={14} strokeWidth={2.2} />
               {t("profile.whoWatching")}
@@ -129,7 +129,7 @@ export function ProfileChip({ collapsed = false }: { collapsed?: boolean } = {})
                   openPicker({ kind: "edit", profileId: activeProfile.id });
                   setMenuOpen(false);
                 }}
-                className="flex items-center gap-2.5 px-4 py-3 text-start text-[13.5px] text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+                className="flex items-center gap-2.5 px-4 py-3 text-start text-label text-ink-muted transition-colors hover:bg-raised hover:text-ink"
               >
                 <Pencil size={14} strokeWidth={2.2} />
                 {t("profile.editThis")}
@@ -141,7 +141,7 @@ export function ProfileChip({ collapsed = false }: { collapsed?: boolean } = {})
                   openPicker({ kind: "create" });
                   setMenuOpen(false);
                 }}
-                className="flex items-center gap-2.5 px-4 py-3 text-start text-[13.5px] text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+                className="flex items-center gap-2.5 px-4 py-3 text-start text-label text-ink-muted transition-colors hover:bg-raised hover:text-ink"
               >
                 <Plus size={14} strokeWidth={2.2} />
                 {t("profile.new")}
@@ -153,7 +153,7 @@ export function ProfileChip({ collapsed = false }: { collapsed?: boolean } = {})
                   signOut();
                   setMenuOpen(false);
                 }}
-                className="flex items-center gap-2.5 border-t border-edge-soft px-4 py-3 text-start text-[13.5px] text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+                className="flex items-center gap-2.5 border-t border-edge-soft px-4 py-3 text-start text-label text-ink-muted transition-colors hover:bg-raised hover:text-ink"
               >
                 <LogOut size={14} strokeWidth={2.2} />
                 {t("profile.signOut")}
@@ -164,7 +164,7 @@ export function ProfileChip({ collapsed = false }: { collapsed?: boolean } = {})
                   setAuthOpen(true);
                   setMenuOpen(false);
                 }}
-                className="flex items-center gap-2.5 border-t border-edge-soft px-4 py-3 text-start text-[13.5px] text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+                className="flex items-center gap-2.5 border-t border-edge-soft px-4 py-3 text-start text-label text-ink-muted transition-colors hover:bg-raised hover:text-ink"
               >
                 <LogIn size={14} strokeWidth={2.2} />
                 {t("profile.signIn")}
@@ -251,7 +251,7 @@ function SubtitleText({
           openUrl(STREMIO_REGISTER_URL);
         }}
         onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
+          if (e.key === "Enter" || e.key ===" ") {
             e.preventDefault();
             e.stopPropagation();
             openUrl(STREMIO_REGISTER_URL);

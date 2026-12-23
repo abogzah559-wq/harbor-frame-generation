@@ -288,7 +288,7 @@ async fn download_single(app: &tauri::AppHandle, client: &reqwest::Client, url: 
         let chunk = chunk.map_err(|e| e.to_string())?;
         file.write_all(&chunk).await.map_err(|e| e.to_string())?;
         done += chunk.len() as u64;
-        let pct = if total > 0 { done * 100 / total } else { 0 };
+        let pct = (done * 100).checked_div(total).unwrap_or(0);
         if pct != last_pct {
             last_pct = pct;
             let _ = app.emit("selfupdate-progress", (done, total));

@@ -1,5 +1,7 @@
 import { AlertTriangle, Image as ImageIcon, Loader2, Upload, X } from "lucide-react";
 import { useRef, useState } from "react";
+import { errorText } from "@/lib/i18n/errors";
+import { t } from "@/lib/i18n";
 
 const ACCEPTED_TYPES = "image/png,image/gif,image/webp,image/jpeg,image/svg+xml,.svg";
 const MAX_GIF_SIZE = 2 * 1024 * 1024;
@@ -85,37 +87,38 @@ export function SeekImageUpload({
           )}
         </div>
         <div className="flex flex-1 flex-col gap-1">
-          <p className="text-[12.5px] font-medium text-ink">
-            {value ? "Custom image loaded" : emptyTitle}
+          <p className="text-label font-medium text-ink">
+            {value ? t("Custom image loaded") : emptyTitle}
           </p>
-          <p className="text-[11px] leading-snug text-ink-subtle">{hint}</p>
+          <p className="text-body text-ink-muted">{hint}</p>
         </div>
         <button
           type="button"
           disabled={busy}
           onClick={() => fileInputRef.current?.click()}
-          className="flex h-9 items-center gap-1.5 rounded-full bg-raised px-3 text-[12px] font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:cursor-wait disabled:opacity-60"
+          className="btn btn-sm"
         >
           <Upload size={12} strokeWidth={2.2} />
-          {busy ? "Processing" : value ? "Replace" : "Upload"}
+          {busy ? t("Processing") : value ? t("Replace") : t("Upload")}
         </button>
-        <button
-          type="button"
-          onClick={() => {
-            setError(null);
-            onClear();
-          }}
-          disabled={!value}
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-raised text-ink-muted transition-all duration-200 hover:bg-danger hover:text-white disabled:pointer-events-none disabled:scale-90 disabled:opacity-0"
-          aria-label="Remove image"
-        >
-          <X size={13} strokeWidth={2.2} />
-        </button>
+        {value && (
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              onClear();
+            }}
+            className="btn btn-icon"
+            aria-label={t("Remove image")}
+          >
+            <X size={14} strokeWidth={2.2} />
+          </button>
+        )}
       </div>
       {error && (
-        <div className="flex items-start gap-2 rounded-lg bg-danger/15 px-2.5 py-2 text-[11.5px] leading-snug text-danger ring-1 ring-danger/30">
+        <div className="flex items-start gap-2 rounded-lg bg-danger/15 px-2.5 py-2 text-caption text-danger ring-1 ring-danger/30">
           <AlertTriangle size={13} strokeWidth={2.4} className="mt-0.5 shrink-0" />
-          <span>{error}</span>
+          <span>{errorText(error)}</span>
         </div>
       )}
       <input
@@ -161,7 +164,7 @@ async function processSeekImage(file: File, maxDim: number, quality: number): Pr
   if (isSvg) {
     if (file.size > MAX_SVG_SIZE) {
       return {
-        error: `That SVG is ${formatBytes(file.size)} (max 512 KB). Optimize it at svgomg or save it smaller and try again.`,
+        error: t("That SVG is {size} (max 512 KB). Optimize it at svgomg or save it smaller and try again.", { size: formatBytes(file.size) }),
       };
     }
     const text = await file.text();
@@ -172,7 +175,7 @@ async function processSeekImage(file: File, maxDim: number, quality: number): Pr
   if (isGif) {
     if (file.size > MAX_GIF_SIZE) {
       return {
-        error: `Animated GIFs are kept as-is to preserve animation, but this one is ${formatBytes(file.size)} and the cap is 2 MB. Try a shorter or lower-frame-rate version.`,
+        error: t("Animated GIFs are kept as-is to preserve animation, but this one is {size} and the cap is 2 MB. Try a shorter or lower-frame-rate version.", { size: formatBytes(file.size) }),
       };
     }
     const url = await readAsDataUrl(file);
@@ -181,7 +184,7 @@ async function processSeekImage(file: File, maxDim: number, quality: number): Pr
 
   if (file.size > MAX_RASTER_SOURCE) {
     return {
-      error: `That file is ${formatBytes(file.size)}. Source images need to be under 16 MB before resizing.`,
+      error: t("That file is {size}. Source images need to be under 16 MB before resizing.", { size: formatBytes(file.size) }),
     };
   }
 

@@ -1,19 +1,20 @@
 import { ChevronDown, ChevronUp, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import type { Diagnostics } from "@/lib/bug-report";
+import { useT, t as uiText } from "@/lib/i18n";
 
 export function DiagnosticsCard({ diag }: { diag: Diagnostics | null }) {
   const [open, setOpen] = useState(false);
   if (!diag) {
     return (
-      <div className="flex items-center gap-2 rounded-xl border border-edge-soft/55 bg-canvas/30 px-4 py-3 text-[12px] text-ink-subtle">
-        Loading environment details…
+      <div className="flex items-center gap-2 rounded-xl bg-surface px-4 py-3 text-body text-ink-muted">
+        {uiText("Loading environment details…")}
       </div>
     );
   }
   const compact = `Harbor ${diag.appVersion} · ${diag.os}${diag.osVersion ? ` ${diag.osVersion}` : ""} · ${diag.viewport} · ${diag.locale}`;
   return (
-    <div className="rounded-xl border border-edge-soft/55 bg-canvas/30">
+    <div className="rounded-xl bg-surface">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -23,8 +24,8 @@ export function DiagnosticsCard({ diag }: { diag: Diagnostics | null }) {
           <ShieldCheck size={14} strokeWidth={1.9} />
         </span>
         <div className="flex min-w-0 flex-col">
-          <span className="text-[12px] font-semibold text-ink">What gets sent</span>
-          <span className="truncate text-[11.5px] text-ink-subtle">{compact}</span>
+          <span className="text-label font-semibold text-ink">{uiText("What gets sent")}</span>
+          <span className="truncate text-body text-ink-muted">{compact}</span>
         </div>
         <span className="ms-auto text-ink-subtle">
           {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -32,10 +33,10 @@ export function DiagnosticsCard({ diag }: { diag: Diagnostics | null }) {
       </button>
       {open && (
         <div className="border-t border-edge-soft/55 px-4 py-3">
-          <p className="mb-2 text-[11.5px] leading-relaxed text-ink-muted">
-            Auto-included. No keys, no library, no URLs. Just structural flags so reproductions go faster.
+          <p className="mb-2 text-body text-ink-muted">
+            {uiText("Auto-included. No keys, no library, no URLs. Just structural flags so reproductions go faster.")}
           </p>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11.5px] font-mono text-ink-muted">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-body font-mono text-ink-muted">
             <Pair k="App" v={diag.appVersion} />
             <Pair k="OS" v={`${diag.os} ${diag.osVersion}`} />
             <Pair k="Viewport" v={diag.viewport} />
@@ -58,10 +59,11 @@ export function DiagnosticsCard({ diag }: { diag: Diagnostics | null }) {
 }
 
 function Pair({ k, v }: { k: string; v: string }) {
+  const t = useT();
   return (
     <>
-      <span className="text-ink-subtle">{k}</span>
-      <span className="truncate text-ink">{v || "n/a"}</span>
+      <span className="text-ink-subtle">{t(k)}</span>
+      <span className="truncate text-ink">{v ? t(v) : t("n/a")}</span>
     </>
   );
 }

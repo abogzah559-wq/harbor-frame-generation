@@ -3,7 +3,6 @@ const discover: Record<string, string> = {
   "What people are watching": "ما يشاهده الناس",
   "Showing now": "يُعرض الآن",
   "Critically Loved": "محبوب نقديًا",
-  "Vote average ≥ 8.0": "متوسط التقييم 8.0 فأعلى",
   "Highly Rated, Quietly Loved": "عالي التقييم، محبوب بهدوء",
   "High score, low fanfare": "تقييم عالٍ دون ضجيج",
   "Cult Classics": "كلاسيكيات أسطورية",
@@ -51,14 +50,12 @@ const discover: Record<string, string> = {
   "Collections": "المجموعات",
   "Collection": "مجموعة",
   "Films": "الأفلام",
-  "{count} films": "{count} أفلام",
   "Featured": "مختارة",
   "All": "الكل",
   "Every saga in one place. Search anything: if it exists, it's here.":
     "كل سلسلة في مكان واحد. ابحث عن أي شيء: إن كان موجودًا، فهو هنا.",
   "Search every collection on TMDB...": "ابحث في كل مجموعة على TMDB...",
   "{label} · {n} collection": "{label} · مجموعة واحدة",
-  "{label} · {n} collections": "{label} · {n} مجموعات",
   "More {category}": "المزيد من {category}",
   "That's every {category} collection we could find.":
     "هذه كل مجموعات {category} التي تمكّنا من إيجادها.",

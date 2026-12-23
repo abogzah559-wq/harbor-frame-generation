@@ -28,8 +28,8 @@ export function HeroCard({
       role="button"
       tabIndex={0}
       onClick={onOpen}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onOpen()}
-      className="group relative flex min-h-[260px] w-full cursor-pointer overflow-hidden rounded-3xl border border-edge-soft bg-surface text-start transition-all hover:border-edge hover:shadow-[0_24px_60px_-30px_rgba(0,0,0,0.6)]"
+      onKeyDown={(e) => (e.key === "Enter" || e.key ===" ") && onOpen()}
+      className="group relative border border-edge-soft hover:border-edge flex min-h-[280px] w-full cursor-pointer overflow-hidden rounded-xl bg-surface text-start"
     >
       {isTorrentio ? (
         <TorrentioHeroArt />
@@ -51,19 +51,19 @@ export function HeroCard({
         </>
       )}
 
-      <div className="relative z-10 flex flex-1 flex-col justify-center gap-7 px-10 py-10">
+      <div className="relative z-10 flex flex-1 flex-col justify-center gap-6 p-10">
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10.5px] font-bold uppercase tracking-[0.32em] text-ink-subtle">
-              {c.hero.eyebrow}
+            <span className="text-body font-semibold text-accent">
+              {t(c.hero.eyebrow)}
             </span>
             <AddonStarBadge manifestId={resolved.manifest?.id} size="md" />
           </div>
-          <h2 className="font-display text-[42px] font-medium leading-[1.05] tracking-tight text-ink">
+          <h2 className="font-display text-page font-bold leading-[1.35] text-ink">
             {c.hero.title}
           </h2>
-          <p className="max-w-[26rem] text-[14.5px] leading-relaxed text-ink-muted">
-            {c.hero.subtitle}
+          <p className="max-w-[26rem] text-field leading-relaxed text-ink-muted">
+            {t(c.hero.subtitle)}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -72,17 +72,13 @@ export function HeroCard({
               e.stopPropagation();
               installed ? onUninstall() : onInstall();
             }}
-            className={`h-9 rounded-full px-5 text-[13px] font-semibold transition-all ${
-              installed
-                ? "bg-elevated/70 text-ink ring-1 ring-edge-soft hover:bg-danger/15 hover:text-danger hover:ring-danger/30"
-                : "bg-ink text-canvas hover:opacity-90 active:scale-[0.97]"
-            }`}
+            className={installed ? "btn hover:bg-danger/15 hover:text-danger" : "btn btn-primary"}
           >
             {installed ? t("Installed") : t("Get")}
           </button>
-          <span className="inline-flex h-9 items-center gap-1 rounded-full px-4 text-[12.5px] font-medium text-ink-muted transition-colors group-hover:text-ink">
+          <span className="btn btn-quiet group-hover:text-ink">
             {t("View details")}
-            <ChevronRight size={13} strokeWidth={2.4} className="transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100" />
+            <ChevronRight size={18} strokeWidth={2} className="transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100" />
           </span>
         </div>
       </div>

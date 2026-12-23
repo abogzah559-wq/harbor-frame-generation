@@ -1,24 +1,25 @@
+import { useArabicEpisode } from "@/lib/arabic-text";
 import { Check, Eye, Play } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { EpisodeRatingBadge } from "./episode-rating-badge";
 import { Poster } from "@/components/poster";
 import type { Meta } from "@/lib/cinemeta";
 import { formatAirDate } from "@/lib/dates";
-import { formatRelativeWatched } from "@/lib/episode-progress";
 import type { Episode } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 import { SPOILER_TEXT_CLASS, SPOILER_THUMB_CLASS, type SpoilerMask } from "@/lib/spoilers";
 import { useView } from "@/lib/view";
 import { useLocalAwareSeriesPlay } from "@/lib/local-library/use-series-play";
-import { useT } from "@/lib/i18n";
+import { useT, timeAgo } from "@/lib/i18n";
 import { prefetchSegments } from "@/lib/skip-intro";
 import { NewBadge, UpcomingBadge } from "./badges";
 import { EpisodeDownloadButton } from "./episode-download-button";
 import { isNewEpisode, isUpcomingEpisode } from "./helpers";
+import { episodeLabel } from "@/lib/i18n/format";
 
 export function EpisodeRow({
   meta,
-  ep,
+  ep: given,
   progress,
   cinemetaThumbnail,
   cinemetaVideos,
@@ -35,6 +36,7 @@ export function EpisodeRow({
   spoiler?: SpoilerMask;
   onContextMenu?: (e: React.MouseEvent, season: number, episode: number, watched: boolean) => void;
 }) {
+  const ep = useArabicEpisode(given);
   const t = useT();
   const { openEpisodeDetail } = useView();
   const playEpisodeLocalAware = useLocalAwareSeriesPlay();
@@ -59,7 +61,7 @@ export function EpisodeRow({
     setImgIdx(0);
   }, [ep.id]);
   const still = candidates[imgIdx];
-  const watchedAgo = progress.startedAt > 0 ? formatRelativeWatched(progress.startedAt) : "";
+  const watchedAgo = progress.startedAt > 0 ? timeAgo(progress.startedAt) : "";
   const resolvedImdbId = useMemo(() => {
     const v = cinemetaVideos?.find((x) => x.season === ep.seasonNumber && x.episode === ep.episodeNumber);
     return v?.id ?? undefined;
@@ -80,7 +82,7 @@ export function EpisodeRow({
       data-no-card-ring
       onContextMenu={(e) => onContextMenu?.(e, ep.seasonNumber, ep.episodeNumber, progress.watched)}
       onMouseEnter={() => prefetchSegments(meta, playEpisode)}
-      className="group flex gap-6 rounded-2xl px-4 py-5 transition-colors hover:bg-elevated/30"
+      className="group -mx-4 flex items-center gap-2 rounded-lg px-4 py-4 transition-colors hover:bg-elevated"
     >
       <button
         onClick={() =>
@@ -93,9 +95,9 @@ export function EpisodeRow({
           })
         }
         onFocus={() => prefetchSegments(meta, playEpisode)}
-        className="flex min-w-0 flex-1 gap-6 text-start"
+        className="flex min-w-0 flex-1 items-center gap-6 text-start"
       >
-        <div className="relative w-[200px] shrink-0 overflow-hidden rounded-lg">
+        <div className="relative w-[clamp(200px,13vw,280px)] shrink-0 overflow-hidden rounded-lg">
           <div className={spoiler?.thumb ? SPOILER_THUMB_CLASS : undefined}>
             <Poster
               src={still}
@@ -105,21 +107,21 @@ export function EpisodeRow({
               onError={() => setImgIdx((i) => i + 1)}
             />
           </div>
-          <div className="absolute inset-0 flex items-center justify-center bg-canvas/40 opacity-0 transition-opacity group-hover:opacity-100">
+          <div className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition-opacity group-hover:opacity-100">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-canvas">
               <Play size={18} fill="currentColor" />
             </div>
           </div>
-          <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-[11px] font-semibold text-ink">
+          <span className="absolute start-2 top-2 min-w-7 rounded-sm bg-black/75 px-1.5 py-0.5 text-center text-caption font-semibold text-white">
             {ep.episodeNumber}
           </span>
           {progress.watched && (
-            <span className="absolute end-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400/22 text-emerald-200 ring-1 ring-emerald-400/40 backdrop-blur-sm">
+            <span className="absolute end-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-950/80 text-emerald-200 ring-1 ring-emerald-400/40">
               <Check size={12} strokeWidth={3} />
             </span>
           )}
           {settings.showEpisodeRating && ratingValue != null && ratingValue > 0 && (
-            <div className="pointer-events-none absolute bottom-2 start-2 z-[5] flex items-center gap-1.5 rounded-md bg-black/55 px-1.5 py-0.5 drop-shadow-md backdrop-blur-sm">
+            <div className="pointer-events-none absolute bottom-2 start-2 z-[5] flex items-center gap-1.5 rounded-md bg-black/70 px-1.5 py-0.5 drop-shadow-md">
               <EpisodeRatingBadge value={ratingValue} isImdb={ratingIsImdb} />
             </div>
           )}
@@ -133,16 +135,16 @@ export function EpisodeRow({
           )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <h4 className="flex items-center gap-2 truncate text-[16px] font-semibold text-ink">
-            <span className={`truncate ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
+          <h4 className="flex items-center gap-2 truncate text-subtitle font-semibold text-ink">
+            <span data-no-translate className={`truncate ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
               {ep.name || t("Episode {n}", { n: ep.episodeNumber })}
             </span>
             {isUpcomingEpisode(ep) ? <UpcomingBadge /> : isNewEpisode(ep) && <NewBadge />}
           </h4>
-          <p className="flex flex-wrap items-center gap-x-2 text-[12px] text-ink-subtle">
+          <p className="flex flex-wrap items-center gap-x-2 text-body text-ink-muted">
             <span>
               {[
-                `S${ep.seasonNumber} E${ep.episodeNumber}`,
+                ep.name ? episodeLabel(ep.seasonNumber, ep.episodeNumber) : null,
                 ep.runtime ? t("{n} min", { n: ep.runtime }) : null,
                 formatAirDate(ep.airDate) || null,
               ]
@@ -158,9 +160,9 @@ export function EpisodeRow({
               </span>
             )}
           </p>
-          {ep.overview && (
+          {settings.showEpisodeDescription && ep.overview && (
             <p
-              className={`line-clamp-2 text-[13.5px] leading-relaxed text-ink-muted ${
+              className={`line-clamp-2 text-label leading-relaxed text-ink-muted ${
                 spoiler?.desc ? SPOILER_TEXT_CLASS : ""
               }`}
             >
@@ -169,16 +171,18 @@ export function EpisodeRow({
           )}
         </div>
       </button>
-      <button
-        type="button"
-        onClick={() => openEpisodeDetail(meta.id, ep.seasonNumber, ep.episodeNumber, meta)}
-        aria-label={t("Episode details")}
-        title={t("Episode details")}
-        className="flex h-10 w-10 shrink-0 items-center justify-center self-center rounded-full text-ink-subtle transition-colors hover:bg-elevated hover:text-ink"
-      >
-        <Eye size={18} strokeWidth={2} />
-      </button>
-      <EpisodeDownloadButton meta={meta} episode={playEpisode} />
+      <div className="-me-2 ms-2 flex shrink-0 items-center gap-1">
+        <EpisodeDownloadButton meta={meta} episode={playEpisode} />
+        <button
+          type="button"
+          onClick={() => openEpisodeDetail(meta.id, ep.seasonNumber, ep.episodeNumber, meta)}
+          aria-label={t("Episode details")}
+          title={t("Episode details")}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+        >
+          <Eye size={18} strokeWidth={2} />
+        </button>
+      </div>
     </div>
   );
 }

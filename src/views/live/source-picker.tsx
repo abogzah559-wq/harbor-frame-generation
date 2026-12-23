@@ -1,10 +1,11 @@
-import { ArrowUpToLine, Check, ChevronDown, ChevronUp, Copy, Download, MoreHorizontal, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { ArrowUpToLine, Check, ChevronDown, ChevronUp, Copy, Download, MoreHorizontal, Pencil, Plus, RefreshCw, Trash2, Tv } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { confirmDialog } from "@/lib/dialog";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber, timeAgo } from "@/lib/i18n";
 import type { IptvPlaylistSource } from "@/lib/iptv/types";
 import { EMPTY_FORM, PlaylistForm, type PlaylistFormValue } from "./source-picker/playlist-form";
+import { useEscape } from "@/lib/use-escape";
 
 type ActionsState = { id: string; copied: boolean };
 
@@ -51,20 +52,17 @@ export function SourcePicker({
     const onDown = (e: MouseEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) close();
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (actions) setActions(null);
-        else if (mode !== "list") setMode("list");
-        else close();
-      }
-    };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
     };
   }, [open, mode, actions]);
+
+  useEscape(open, () => {
+    if (actions) setActions(null);
+    else if (mode !== "list") setMode("list");
+    else close();
+  });
 
   const close = () => {
     setOpen(false);
@@ -75,7 +73,7 @@ export function SourcePicker({
 
   const editing = editingId ? sources.find((s) => s.id === editingId) ?? null : null;
   const active = sources.find((s) => s.id === activeId);
-  const ago = fetchedAt ? formatAgo(Date.now() - fetchedAt, t) : null;
+  const ago = fetchedAt ? timeAgo(fetchedAt) : null;
 
   const copyUrl = async (url: string, id: string) => {
     try {
@@ -94,13 +92,14 @@ export function SourcePicker({
       <div ref={wrapRef} className="relative">
         <button
           onClick={() => setOpen((v) => !v)}
-          className="flex h-11 items-center gap-2.5 rounded-xl border border-edge-soft/55 bg-elevated px-3.5 pe-3 text-[13.5px] font-medium text-ink transition-colors hover:bg-raised"
+          aria-expanded={open}
+          className="flex h-11 items-center gap-3 rounded-full border border-edge-soft bg-elevated pe-3 ps-4 text-label font-semibold text-ink transition-colors hover:bg-raised"
         >
-          <span className="flex h-2 w-2 shrink-0 rounded-full bg-danger" />
-          <span className="max-w-[200px] truncate">{active?.name ?? t("No playlist")}</span>
+          <Tv size={18} strokeWidth={2} className="shrink-0 text-ink-muted" />
+          <span data-no-translate className="max-w-[200px] truncate">{active?.name ?? t("No playlist")}</span>
           {channelCount != null && (
-            <span className="rounded-full bg-canvas/70 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-ink-muted">
-              {channelCount.toLocaleString()}
+            <span className="text-body font-medium text-ink-subtle">
+              {formatNumber(channelCount)}
             </span>
           )}
           <ChevronDown
@@ -110,7 +109,7 @@ export function SourcePicker({
           />
         </button>
         {open && (
-          <div className="absolute start-0 top-[calc(100%+8px)] z-[100] w-[340px] overflow-hidden rounded-2xl border border-edge-soft bg-elevated shadow-[0_18px_50px_-15px_rgba(0,0,0,0.6)]">
+          <div className="absolute start-0 top-[calc(100%+8px)] z-[100] w-[340px] overflow-hidden rounded-lg border border-edge-soft bg-elevated shadow-[0_18px_50px_-15px_rgba(0,0,0,0.6)]">
             {mode === "list" && (
               <>
                 <div className="max-h-[280px] overflow-y-auto py-1.5">
@@ -160,7 +159,7 @@ export function SourcePicker({
                 <div className="border-t border-edge-soft/55 p-1.5">
                   <button
                     onClick={() => setMode("add")}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-start text-[13px] font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-start text-label font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink"
                   >
                     <Plus size={15} strokeWidth={2} />
                     {t("Add another playlist")}
@@ -207,9 +206,10 @@ export function SourcePicker({
         onClick={onRefresh}
         disabled={loading || !activeId}
         title={ago ? t("Last updated {ago}", { ago }) : t("Refresh playlist")}
-        className="flex h-11 w-11 items-center justify-center rounded-xl border border-edge-soft/55 bg-elevated text-ink-muted transition-colors hover:bg-raised hover:text-ink disabled:opacity-40"
+        aria-label={t("Refresh playlist")}
+        className="flex h-11 w-11 items-center justify-center rounded-full border border-edge-soft bg-elevated text-ink-muted transition-colors hover:bg-raised hover:text-ink disabled:opacity-40"
       >
-        <RefreshCw size={15} strokeWidth={2} className={loading ? "animate-spin" : ""} />
+        <RefreshCw size={18} strokeWidth={2} className={loading ? "animate-spin" : ""} />
       </button>
     </div>
   );
@@ -261,14 +261,14 @@ function SourceRow({
       >
         <button
           onClick={onSelect}
-          className="flex flex-1 items-center gap-2.5 px-3.5 py-2.5 text-start text-[13.5px]"
+          className="flex flex-1 items-center gap-2.5 px-3.5 py-2.5 text-start text-label"
         >
           <span
             className={`h-2 w-2 shrink-0 rounded-full ${
-              isActive ? "bg-danger" : "bg-ink-subtle/45"
+              isActive ? "bg-ink" : "bg-ink-subtle/45"
             }`}
           />
-          <span className="truncate">{source.name}</span>
+          <span data-no-translate className="truncate">{source.name}</span>
         </button>
         {onMove && total > 1 && (
           <div className="flex shrink-0 flex-col opacity-0 transition-opacity group-hover:opacity-100">
@@ -346,7 +346,7 @@ function SourceRow({
           <MenuItem icon={<Trash2 size={14} strokeWidth={1.9} />} onClick={onDelete} danger>
             {t("Delete")}
           </MenuItem>
-          <div className="border-t border-edge-soft/40 px-3 py-2 text-[10.5px] uppercase tracking-[0.16em] text-ink-subtle">
+          <div className="border-t border-edge-soft/40 px-3 py-2 text-caption text-ink-subtle">
             {source.epgUrl ? t("URL + EPG saved") : t("URL saved")}
           </div>
         </PortalMenu>
@@ -448,20 +448,10 @@ function MenuItem({
       disabled={disabled}
       title={hint}
       onClick={onClick}
-      className={`flex w-full items-center gap-2.5 px-3 py-2 text-start text-[12.5px] font-medium transition-colors ${tone} disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-ink-muted`}
+      className={`flex w-full items-center gap-2.5 px-3 py-2 text-start text-body font-medium transition-colors ${tone} disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-ink-muted`}
     >
       <span className="flex h-4 w-4 items-center justify-center">{icon}</span>
       {children}
     </button>
   );
-}
-
-function formatAgo(ms: number, t: (key: string, vars?: Record<string, string | number>) => string): string {
-  const s = Math.floor(ms / 1000);
-  if (s < 60) return t("just now");
-  const m = Math.floor(s / 60);
-  if (m < 60) return t("{m}m ago", { m });
-  const h = Math.floor(m / 60);
-  if (h < 24) return t("{h}h ago", { h });
-  return t("{d}d ago", { d: Math.floor(h / 24) });
 }

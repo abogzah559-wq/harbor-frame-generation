@@ -137,7 +137,7 @@ impl PropertyKind {
 #[cfg(unix)]
 fn force_c_numeric_locale() {
     unsafe {
-        libc::setlocale(libc::LC_NUMERIC, b"C\0".as_ptr() as *const libc::c_char);
+        libc::setlocale(libc::LC_NUMERIC, c"C".as_ptr());
     }
 }
 
@@ -224,6 +224,15 @@ pub async fn mpv_audio_devices(state: State<'_, MpvState>) -> Result<Vec<AudioDe
 #[tauri::command]
 pub async fn mpv_audio_default_device() -> Option<String> {
     tokio::task::spawn_blocking(mpv_audio::default_output_name).await.ok().flatten()
+}
+
+/// Sends an "audio" event whenever devices come or go, until the player stops.
+#[tauri::command]
+pub async fn mpv_watch_audio_devices(state: State<'_, MpvState>) -> Result<(), String> {
+    if let Some(session) = state.inner.lock().await.as_ref() {
+        session.audio.watch_devices();
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -572,7 +581,7 @@ pub async fn mpv_start(
         let _ = mpv.set_property("secondary-sub-visibility", "no");
     }
 
-    if let Some(fonts) = crate::fonts::locate_fonts_dir(&app) {
+    if let Some(fonts) = crate::fonts::subtitle_fonts_dir(&app) {
         if let Some(s) = fonts.to_str() {
             let _ = mpv.set_property("sub-fonts-dir", s);
         }
@@ -627,7 +636,7 @@ pub async fn mpv_start(
     );
 
     eprintln!("[harbor::mpv] loadfile {}", args.url);
-    mpv_argv_command(&*mpv_arc, &["loadfile", &args.url, "replace"]).map_err(|e| {
+    mpv_argv_command(&mpv_arc, &["loadfile", &args.url, "replace"]).map_err(|e| {
         eprintln!("[harbor::mpv] loadfile FAILED: {}", e);
         format!("loadfile: {}", e)
     })?;
@@ -698,13 +707,13 @@ fn spawn_event_loop(
         #[cfg(not(target_os = "macos"))]
         let _ = mac_edr;
         loop {
-            if let Some(p) = audio_watch.tick(&mpv_keepalive, &audio) {
+            if let Some(p) = audio_watch.tick(&mpv_keepalive, &ctx, &audio) {
                 let _ = app.emit("mpv://event", p);
             }
             let res = ctx.wait_event(audio_watch.wait());
             match res {
                 Some(Ok(event)) => {
-                    audio_watch.on_event(&event, &audio);
+                    audio_watch.on_event(&event, &mpv_keepalive, &audio);
                     let mut shutdown = false;
                     if matches!(event, Event::Shutdown) {
                         shutdown = true;
@@ -872,6 +881,7 @@ pub async fn mpv_command(
 
 const MPV_ALLOWED_COMMANDS: &[&str] = &[
     "af", "seek", "stop", "frame-step", "frame-back-step", "loadfile", "vf", "change-list",
+    "sub-remove",
 ];
 
 fn mpv_property_blocked(name: &str) -> bool {
@@ -1112,7 +1122,7 @@ pub async fn display_hdr_active(_app: AppHandle) -> Result<bool, String> {
             Ok(h) => h,
             Err(_) => return Ok(false),
         };
-        return Ok(monitor_hdr_active(hwnd.0 as isize));
+        Ok(monitor_hdr_active(hwnd.0 as isize))
     }
     #[cfg(not(windows))]
     {
@@ -1764,8 +1774,11 @@ unsafe extern "system" fn mpv_subclass_proc(
 static MPV_POS_LAST_COUNT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(usize::MAX);
 
 #[cfg(windows)]
-static MPV_POS_LAST_RECT: std::sync::Mutex<Option<(isize, i32, i32, u32, u32)>> =
-    std::sync::Mutex::new(None);
+static MPV_POS_LAST_RECT: std::sync::Mutex<Option<ChildRect>> = std::sync::Mutex::new(None);
+
+/// The parent window, then x, y, width and height of the picture in it.
+#[cfg(windows)]
+type ChildRect = (isize, i32, i32, u32, u32);
 
 #[cfg(windows)]
 static MPV_HDR_STAGE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);

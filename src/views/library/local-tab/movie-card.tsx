@@ -50,7 +50,7 @@ export function OwnedCard({
         tabIndex={0}
         onClick={onActivate}
         onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
+          if (e.key === "Enter" || e.key ===" ") {
             e.preventDefault();
             onActivate();
           }
@@ -68,7 +68,7 @@ export function OwnedCard({
         />
         <LocalBadge label={entry.resolution ?? t("local")} className="absolute start-2 top-2" />
         {entry.needsReview && !selectMode && (
-          <span className="absolute bottom-2 start-2 inline-flex items-center gap-1 rounded-md bg-amber-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-black">
+          <span className="absolute bottom-2 start-2 inline-flex items-center gap-1 rounded-md bg-amber-500 px-2 py-0.5 text-micro font-bold text-black">
             <AlertTriangle size={9} strokeWidth={2.6} />
             {t("review")}
           </span>
@@ -117,7 +117,7 @@ export function OwnedCard({
                 className={`flex h-7 w-7 items-center justify-center rounded-full text-white shadow-[0_2px_8px_rgba(0,0,0,0.4)] transition-all duration-200 ${
                   confirm
                     ? "bg-danger"
-                    : "bg-canvas/70 opacity-0 backdrop-blur-sm hover:bg-canvas/90 group-hover:opacity-100"
+                    : "bg-canvas/70 opacity-0 hover:bg-canvas/90 group-hover:opacity-100"
                 }`}
                 aria-label={confirm ? t("Confirm remove") : t("Remove from library")}
               >
@@ -128,16 +128,16 @@ export function OwnedCard({
         )}
       </div>
       <button type="button" onClick={onActivate} className="text-start">
-        <p className="truncate text-[13px] font-medium text-ink transition-colors hover:text-accent" title={entry.filename}>
+        <p data-no-translate className="truncate text-label font-medium text-ink transition-colors hover:text-accent" title={entry.filename}>
           {entry.title}
         </p>
         {epLabel ? (
-          <p className="-mt-1.5 truncate text-[11.5px] text-ink-subtle">
+          <p className="-mt-1.5 truncate text-caption text-ink-subtle">
             {epLabel}
-            {entry.year ? ` · ${entry.year}` : ""}
+            {entry.year ?` · ${entry.year}` : ""}
           </p>
         ) : entry.year != null ? (
-          <p className="-mt-1.5 truncate text-[11.5px] text-ink-subtle">
+          <p className="-mt-1.5 truncate text-caption text-ink-subtle">
             {entry.year}
             {entry.type === "show" && t(" · Series")}
           </p>

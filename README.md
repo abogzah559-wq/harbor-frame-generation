@@ -27,7 +27,7 @@ This is a Windows build of [Harbor](docs/HARBOR-UPSTREAM.md), a desktop client f
 | **Scene cuts** | Real cuts switch cleanly instead of morphing. Fast camera moves are still interpolated. |
 | **Fast torrents** | A streaming-first engine fetches the moment you skip to first, so seeking resumes in about a second, and pre-loads the next episode of a season pack. |
 | **VPN protection** | Torrent traffic can go through a SOCKS5 proxy or an in-app WireGuard tunnel, with a kill switch that never falls back to your normal connection. |
-| **Fully Arabic** | Arabic interface, Arabic titles and synopses everywhere, Arabic or English search, and the Thmanyah font when it is installed. |
+| **Fully Arabic** | Arabic interface, Arabic titles and synopses everywhere, Arabic or English search, and the Thmanyah font in the interface and the subtitles. |
 | **Arabic subtitles** | Arabic subtitles are picked first. When a title has none, the subtitle is translated on the fly: instantly with free Google Translate, then with Gemini when you add a key. |
 | **Clean source list** | Sources that won't play (uncached debrid links, torrents with almost no seeders) are hidden, and your debrid key works with any addon. |
 | **Updates** | Harbor checks for a new release every 30 minutes, downloads it in the background and installs it when you close Harbor, or right away with **Restart now** in Settings → Advanced. |
@@ -112,6 +112,8 @@ Release installers are built by the `windows-build` workflow. Running it with a 
 ## Credits and license
 
 Built on [Harbor](docs/HARBOR-UPSTREAM.md) (MIT). All credit for Harbor itself goes to its original team, who are no longer working on it. This edition is made and maintained by **3zT**. Frame generation uses [RIFE](https://github.com/hzwer/Practical-RIFE) through [VapourSynth-RIFE-ncnn-Vulkan](https://github.com/styler00dollar/VapourSynth-RIFE-ncnn-Vulkan) and [VapourSynth](https://www.vapoursynth.com/). Upscaling shaders by [agyild](https://gist.github.com/agyild). Released under the [MIT License](LICENSE).
+
+The Thmanyah font in the installer belongs to Thmanyah Publishing and Distribution (© 2026, [font.thmanyah.com](https://font.thmanyah.com)). It is used under Thmanyah's own font license and is not covered by the MIT License of this project, so its files are not in this repository.
 
 Harbor is a player. It hosts, indexes and ships no media and bundles no content addons. Follow the laws where you live.
 

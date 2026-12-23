@@ -52,24 +52,3 @@ export async function hydrateLibraryMeta(
   metaHydrateCache.set(cacheKey, p);
   return p;
 }
-
-export function loadLocalIds(): Set<string> {
-  try {
-    const raw = localStorage.getItem("harbor.watchlist.v1");
-    if (!raw) return new Set();
-    const arr = JSON.parse(raw);
-    if (!Array.isArray(arr)) return new Set();
-    const ids = arr
-      .map((el) =>
-        typeof el === "string"
-          ? el
-          : el && typeof el === "object" && typeof (el as { id?: unknown }).id === "string"
-            ? (el as { id: string }).id
-            : null,
-      )
-      .filter((v): v is string => typeof v === "string");
-    return new Set(ids);
-  } catch {
-    return new Set();
-  }
-}

@@ -15,7 +15,6 @@ export function PanelsLayer({
   onCloseEpisodePanel,
   upNextButtonVisible,
   episodesCorner,
-  episodesHidden,
   roomGuest,
   onHostAdvance,
   watchedFor,
@@ -40,7 +39,6 @@ export function PanelsLayer({
   onCloseEpisodePanel: () => void;
   upNextButtonVisible: boolean;
   episodesCorner: PanelCorner;
-  episodesHidden: boolean;
   roomGuest: boolean;
   onHostAdvance: (ep: PlayEpisode) => void;
   watchedFor: (ep: PlayEpisode) => boolean;
@@ -64,7 +62,7 @@ export function PanelsLayer({
         <button
           onClick={onOpenEpisodePanel}
           aria-label={t("Up next")}
-          className={`group absolute top-1/2 z-20 flex h-32 -translate-y-1/2 flex-col items-center justify-center gap-2.5 bg-elevated/95 text-ink shadow-[0_10px_32px_-10px_rgba(0,0,0,0.6)] backdrop-blur-md transition-[padding,background] duration-200 hover:bg-elevated ${
+          className={`group absolute top-1/2 z-20 flex h-32 -translate-y-1/2 flex-col items-center justify-center gap-2.5 bg-elevated/95 text-ink shadow-[0_10px_32px_-10px_rgba(0,0,0,0.6)] transition-[padding,background] duration-200 hover:bg-elevated ${
             episodesCorner === "top-left" || episodesCorner === "bottom-left"
               ? "left-0 rounded-r-2xl border-y border-r border-edge-soft pl-2 pr-2.5 hover:pr-3"
               : "right-0 rounded-l-2xl border-y border-l border-edge-soft pl-2.5 pr-2 hover:pl-3"
@@ -80,7 +78,7 @@ export function PanelsLayer({
             />
           </svg>
           <span
-            className="text-[11px] font-semibold uppercase tracking-[0.28em]"
+            className="text-caption font-semibold"
             style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
           >
             {t("Up Next")}
@@ -90,7 +88,7 @@ export function PanelsLayer({
 
       {isSeriesPlayback && (
         <EpisodePanel
-          open={episodePanelOpen && !episodesHidden}
+          open={episodePanelOpen}
           onClose={onCloseEpisodePanel}
           meta={meta}
           currentEpisode={currentEpisode}

@@ -29,14 +29,14 @@ export function MinimalShell({
       <div className="pointer-events-auto flex items-center gap-4">
         <button
           onClick={onBack}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md transition-colors hover:bg-black/85"
+          className="btn btn-icon btn-glass"
           aria-label={t("Back")}
         >
           <ChevronLeft size={18} strokeWidth={2.2} />
         </button>
         <button
           onClick={onPlayPause}
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md transition-colors hover:bg-white/25"
+          className="btn btn-lg btn-icon btn-glass"
           aria-label={playing ? t("Pause") : t("Play")}
         >
           {playing ? (
@@ -46,14 +46,14 @@ export function MinimalShell({
           )}
         </button>
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-[14px] font-semibold text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
+          <span data-no-translate className="truncate text-label font-semibold text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
             {title}
           </span>
           <MinimalTime durationSec={snap.durationSec} visible={visible} />
         </div>
         <button
           onClick={onFullscreen}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md transition-colors hover:bg-black/85"
+          className="btn btn-icon btn-glass"
           aria-label={fullscreen ? t("Exit fullscreen") : t("Fullscreen")}
         >
           {fullscreen ? <Minimize size={16} strokeWidth={2.2} /> : <Maximize size={16} strokeWidth={2.2} />}
@@ -67,7 +67,7 @@ export function MinimalShell({
 function MinimalTime({ durationSec, visible }: { durationSec: number; visible: boolean }) {
   const positionSec = usePlaybackPositionGated(visible);
   return (
-    <span className="font-mono text-[11.5px] tabular-nums text-white/70">
+    <span className="text-caption tabular-nums text-white/70">
       {fmt(positionSec)} / {fmt(durationSec)}
     </span>
   );

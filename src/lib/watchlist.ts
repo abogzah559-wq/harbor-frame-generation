@@ -125,8 +125,12 @@ function writeAggregateCache(set: Set<string>) {
   }
 }
 
+/** What the linked services hold (`WatchlistSync`). Nobody is told when it is
+ *  the same as before: a listener that ends up here again would never stop. */
 export function setWatchlistAggregate(ids: Iterable<string>): void {
-  aggregateIds = new Set(ids);
+  const next = new Set(ids);
+  if (next.size === aggregateIds.size && [...next].every((id) => aggregateIds.has(id))) return;
+  aggregateIds = next;
   writeAggregateCache(aggregateIds);
   for (const s of subs) s();
 }
@@ -141,16 +145,10 @@ export function watchlistAllIds(): string[] {
   return Array.from(out);
 }
 
-export function addToWatchlist(input: string | WatchlistInput): void {
-  const map = read();
-  const entry = toEntry(input);
-  map.set(entry.id, entry);
-  write(map);
-}
-
 export function removeFromWatchlist(id: string): void {
   const map = read();
   map.delete(id);
+  if (aggregateIds.delete(id)) writeAggregateCache(aggregateIds);
   write(map);
 }
 

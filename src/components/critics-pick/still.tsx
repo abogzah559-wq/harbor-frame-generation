@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 export function Still({
   src,
   alt,
@@ -19,7 +20,7 @@ export function Still({
     <button
       type="button"
       onClick={onClick}
-      aria-label={`Expand ${alt} image`}
+      aria-label={t("Enlarge the picture of {name}", { name: alt })}
       className="group/still relative aspect-[16/9] overflow-hidden rounded-md border border-edge-soft transition-colors duration-200 hover:border-ink"
     >
       <img

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { Severity } from "@/lib/bug-report";
 
 const OPTIONS: Array<{ id: Severity; label: string; sub: string }> = [
@@ -8,10 +9,10 @@ const OPTIONS: Array<{ id: Severity; label: string; sub: string }> = [
 ];
 
 const TONE: Record<Severity, string> = {
-  low: "border-edge-soft bg-canvas/40 text-ink-muted",
-  normal: "border-edge bg-canvas text-ink",
-  high: "border-accent/55 bg-accent/10 text-accent",
-  critical: "border-danger/55 bg-danger/10 text-danger",
+  low: "border-ink bg-elevated text-ink",
+  normal: "border-ink bg-elevated text-ink",
+  high: "border-accent bg-accent/10 text-accent",
+  critical: "border-danger bg-danger/10 text-danger",
 };
 
 export function SeverityPicker({
@@ -33,11 +34,11 @@ export function SeverityPicker({
             className={`flex flex-col items-start gap-0.5 rounded-xl border px-3 py-2.5 text-start transition-colors ${
               selected
                 ? TONE[o.id]
-                : "border-edge-soft/60 bg-canvas/30 text-ink-muted hover:border-edge hover:text-ink"
+                : "border-transparent bg-surface text-ink-muted hover:bg-elevated hover:text-ink"
             }`}
           >
-            <span className="text-[13.5px] font-semibold">{o.label}</span>
-            <span className="text-[11px] text-ink-subtle">{o.sub}</span>
+            <span className="text-label font-semibold">{t(o.label)}</span>
+            <span className="text-body text-ink-muted">{t(o.sub)}</span>
           </button>
         );
       })}

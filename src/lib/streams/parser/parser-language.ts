@@ -81,6 +81,10 @@ const LANG_TOKENS: Record<string, string> = {
 const LANG_RX =
   /\b(ENG(?:LISH)?|ITA(?:LIAN)?|RUS(?:SIAN)?|HIN(?:DI)?|ESP|SPA(?:NISH)?|LAT(?:INO|AM)?|CASTELLANO|KOR(?:EAN)?|JPN|JAPANESE|JAP|CHN|CHI(?:NESE)?|ZHO|MAN(?:DARIN)?|CANTONESE|POR(?:TUGUESE)?|PTBR|DUBLADO|GER(?:MAN)?|DEU|FRA|FRENCH|FRE|VFF|VFQ|VOSTFR|TUR(?:KISH)?|ARA(?:BIC)?|TAM(?:IL)?|TEL(?:UGU)?|CES|CZECH|CZE|DAN(?:ISH)?|FIN(?:NISH)?|HEB(?:REW)?|HUN(?:GARIAN)?|NLD|DUTCH|DUT|NOR(?:WEGIAN)?|POL(?:ISH)?|RON|ROM|ROMANIAN|SWE(?:DISH)?|THA|THAI|UKR(?:AINIAN)?|VIE(?:TNAMESE)?|MULTI|DUAL)\b/gi;
 
+/** Written in full, or by a site that only carries Spanish dubs. "Sub español" is about the subtitles. */
+const SPANISH_RX =
+  /(?<!\b(?:subs?|subt[ií]tulos?|subtitulado)[\s._-]*(?:en\s)?)\bespa[ñn]ol(?![a-z])|\b(?:mejortorrent|dontorrent|elitetorrent|wolfmax4k|grantorrent|divxtotal|newpct|pctnew|pctmix|atomixhq)/i;
+
 const FLAG_TO_LANGUAGE: Record<string, string> = {
   US: "English", GB: "English", CA: "English", AU: "English", NZ: "English", IE: "English",
   ES: "Spanish", MX: "Spanish", AR: "Spanish", CO: "Spanish", PE: "Spanish", CL: "Spanish",
@@ -150,15 +154,30 @@ const ISO_PAIR_TO_LANGUAGE: Record<string, string> = {
   IR: "Persian", FA: "Persian",
 };
 
-export function parseLanguages(text: string): string[] {
+/** Codes that are also words and names ("Spider-Man", "Dan", "Fin"): a language in capitals,
+ *  or next to another language ("Hin-Eng", "[Tam + Tel]"). */
+const ALSO_WORDS = new Set(["MAN", "DAN", "FIN", "SPA", "ROM", "RON", "TEL", "LAT", "POL", "CHI", "TAM", "HIN"]);
+/** What stands between two languages of one list. */
+const JOINS_RX = /^(?:\s*[+/&,|]\s*|-)$/;
+/** "9.1 GB" is a size, not a country. */
+const SIZE_RX = /\d\s?GB\b/g;
+
+export function parseLanguages(source: string): string[] {
+  const text = source.replace(SIZE_RX, " ");
   const out = new Set<string>();
-  const tokens = text.match(LANG_RX) ?? [];
-  for (const raw of tokens) {
+  const tokens = [...text.matchAll(LANG_RX)];
+  const joined = (i: number) => {
+    const [a, b] = [tokens[i], tokens[i + 1]];
+    return !!a && !!b && JOINS_RX.test(text.slice(a.index + a[0].length, b.index));
+  };
+  for (const [i, { 0: raw }] of tokens.entries()) {
     const upper = raw.toUpperCase();
+    if (raw !== upper && ALSO_WORDS.has(upper) && !joined(i - 1) && !joined(i)) continue;
     const mapped = LANG_TOKENS[upper];
     if (mapped) out.add(mapped);
     else if (upper === "MULTI" || upper === "DUAL") out.add("Multi");
   }
+  if (SPANISH_RX.test(text)) out.add("Spanish");
   for (const flag of text.match(FLAG_RX) ?? []) {
     const a = flag.codePointAt(0);
     const b = flag.codePointAt(2);

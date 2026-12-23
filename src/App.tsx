@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { FloatingBack } from "@/chrome/floating-back";
 import { WindowControls } from "@/chrome/window-controls";
 import { WindowResizeEdges } from "@/chrome/window-resize-edges";
@@ -12,15 +12,19 @@ import { SideRail } from "@/chrome/siderail";
 import { StremioRail } from "@/chrome/stremio-rail";
 import { TopDock } from "@/chrome/topdock";
 import { CinematicOverlay } from "@/chrome/cinematic-overlay";
+import { screenScale } from "@/lib/settings/screen-scale";
+import { TopShade } from "@/chrome/top-shade";
 import { Topbar } from "@/chrome/topbar";
+import { lazyView, loadViewsWhenIdle } from "@/lib/lazy-view";
 import { startMaintenance, subscribeMemoryPressure } from "@/lib/maintenance";
 import { MiddleClickScroll } from "@/lib/use-middle-click-scroll";
 import { exitWindowFullscreenOnPlayerClose, toggleWindowFullscreen } from "@/lib/fullscreen-state";
 import { flushCloudSync } from "@/views/player/hooks/use-stremio-sync";
 import { setNativeMemoryActive } from "@/lib/native-memory";
+import { picturesWhilePlaying } from "@/lib/image-cache";
 import { useOverlayPinned } from "@/lib/overlay-pin";
 import { isMobileDevice, isWeb } from "@/lib/platform";
-import { activeLayout } from "@/lib/theme";
+import { activeLayout, layoutHasTopbar } from "@/lib/theme";
 import { useThemePreview } from "@/lib/theme-preview";
 import { DevErrorTrigger } from "@/components/dev-error-trigger";
 import { ErrorView } from "@/components/error-view";
@@ -78,6 +82,8 @@ import { useSettings } from "@/lib/settings";
 import { effectiveBinding, eventToBinding } from "@/lib/hotkeys";
 import { ViewProvider, useView, type Frame, type MetaFilter, type View } from "@/lib/view";
 import type { MetaType } from "@/lib/cinemeta";
+import { useSavedDebrids } from "@/lib/debrid/registry";
+import { useDebridChecks } from "@/lib/debrid/status";
 import { useDiscordPresence } from "@/lib/discord/use-discord-presence";
 import { Home } from "@/views/home";
 import { ParentalProvider } from "@/lib/parental";
@@ -88,105 +94,36 @@ import { SimklProvider } from "@/lib/simkl/provider";
 import { LetterboxdProvider } from "@/lib/stremboxd/provider";
 import { useKeyboardNavigation } from "@/lib/use-keyboard-navigation";
 
-const importAnime = () => import("@/views/anime");
-const importCalendar = () => import("@/views/calendar");
-const importDetail = () => import("@/views/detail");
-const importAddons = () => import("@/views/addons");
-const importDiscover = () => import("@/views/discover");
-const importCatalogs = () => import("@/views/catalogs");
-const importAward = () => import("@/views/award");
-const importAnimeAward = () => import("@/views/anime-award");
-const importFilter = () => import("@/views/filter");
-const importGrid = () => import("@/views/grid");
-const importPerson = () => import("@/views/person");
-const importCollection = () => import("@/views/collection");
-const importEpisodeDetail = () => import("@/views/episode-detail");
-const importPlayPicker = () => import("@/views/play-picker");
-const importPlayer = () => import("@/views/player");
-const importMovies = () => import("@/views/movies");
-const importKids = () => import("@/views/kids");
-const importQueue = () => import("@/views/queue");
-const importService = () => import("@/views/service");
-const importSettings = () => import("@/views/settings");
-const importShows = () => import("@/views/shows");
-const importLibrary = () => import("@/views/library");
-const importLive = () => import("@/views/live");
-const importVod = () => import("@/views/playlist-vod");
-const importDownloads = () => import("@/views/downloads");
-const importMatchDetail = () => import("@/views/live/match-detail-view");
-const importOnboarding = () => import("@/components/onboarding");
-
-const AnimeView = lazy(() => importAnime().then((m) => ({ default: m.AnimeView })));
-const CalendarView = lazy(() => importCalendar().then((m) => ({ default: m.CalendarView })));
-const DetailView = lazy(() => importDetail().then((m) => ({ default: m.DetailView })));
-const AddonsView = lazy(() => importAddons().then((m) => ({ default: m.AddonsView })));
-const Discover = lazy(() => importDiscover().then((m) => ({ default: m.Discover })));
-const Catalogs = lazy(() => importCatalogs().then((m) => ({ default: m.Catalogs })));
-const CollectionsHub = lazy(() => import("@/views/collections-hub").then((m) => ({ default: m.CollectionsHub })));
-const AwardView = lazy(() => importAward().then((m) => ({ default: m.AwardView })));
-const AnimeAwardView = lazy(() => importAnimeAward().then((m) => ({ default: m.AnimeAwardView })));
-const FilterView = lazy(() => importFilter().then((m) => ({ default: m.FilterView })));
-const GridView = lazy(() => importGrid().then((m) => ({ default: m.GridView })));
-const PersonView = lazy(() => importPerson().then((m) => ({ default: m.PersonView })));
-const CollectionView = lazy(() => importCollection().then((m) => ({ default: m.CollectionView })));
-const EpisodeDetailView = lazy(() => importEpisodeDetail().then((m) => ({ default: m.EpisodeDetailView })));
-const CollectionsView = lazy(() => import("@/views/collections").then((m) => ({ default: m.CollectionsView })));
-const PlayPicker = lazy(() => importPlayPicker().then((m) => ({ default: m.PlayPicker })));
-const PlayerView = lazy(() => importPlayer().then((m) => ({ default: m.PlayerView })));
-const Movies = lazy(() => importMovies().then((m) => ({ default: m.Movies })));
-const Kids = lazy(() => importKids().then((m) => ({ default: m.Kids })));
-const KidsDetailView = lazy(() =>
-  import("@/views/kids-detail").then((m) => ({ default: m.KidsDetailView })),
-);
-const QueueView = lazy(() => importQueue().then((m) => ({ default: m.QueueView })));
-const ServiceView = lazy(() => importService().then((m) => ({ default: m.ServiceView })));
-const Settings = lazy(() => importSettings().then((m) => ({ default: m.Settings })));
-const Shows = lazy(() => importShows().then((m) => ({ default: m.Shows })));
-const LibraryView = lazy(() => importLibrary().then((m) => ({ default: m.LibraryView })));
-const LiveView = lazy(() => importLive().then((m) => ({ default: m.LiveView })));
-const MatchDetailView = lazy(() => importMatchDetail().then((m) => ({ default: m.MatchDetailView })));
-const PlaylistVodView = lazy(() => importVod().then((m) => ({ default: m.PlaylistVodView })));
-const DownloadsView = lazy(() => importDownloads().then((m) => ({ default: m.DownloadsView })));
-const OnboardingModal = lazy(() => importOnboarding().then((m) => ({ default: m.OnboardingModal })));
-
-function useViewPreloader() {
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    let cancelled = false;
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
-    };
-    const schedule = (cb: () => void) =>
-      typeof win.requestIdleCallback === "function"
-        ? win.requestIdleCallback(cb, { timeout: 2500 })
-        : window.setTimeout(cb, 1200);
-    schedule(() => {
-      if (cancelled) return;
-      void importDetail();
-      void importPlayPicker();
-      void importPlayer();
-      void importSettings();
-      void importAddons();
-      void importDiscover();
-      void importPerson();
-      void importFilter();
-      void importCalendar();
-      void importMovies();
-      void importShows();
-      void importLive();
-      void importAnime();
-      void importQueue();
-      void importAward();
-      void importAnimeAward();
-      void importService();
-      void importMatchDetail();
-      void importOnboarding();
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-}
+const AnimeView = lazyView(() => import("@/views/anime").then((m) => m.AnimeView));
+const CalendarView = lazyView(() => import("@/views/calendar").then((m) => m.CalendarView));
+const DetailView = lazyView(() => import("@/views/detail").then((m) => m.DetailView));
+const AddonsView = lazyView(() => import("@/views/addons").then((m) => m.AddonsView));
+const Discover = lazyView(() => import("@/views/discover").then((m) => m.Discover));
+const Catalogs = lazyView(() => import("@/views/catalogs").then((m) => m.Catalogs));
+const CollectionsHub = lazyView(() => import("@/views/collections-hub").then((m) => m.CollectionsHub));
+const AwardView = lazyView(() => import("@/views/award").then((m) => m.AwardView));
+const AnimeAwardView = lazyView(() => import("@/views/anime-award").then((m) => m.AnimeAwardView));
+const FilterView = lazyView(() => import("@/views/filter").then((m) => m.FilterView));
+const GridView = lazyView(() => import("@/views/grid").then((m) => m.GridView));
+const PersonView = lazyView(() => import("@/views/person").then((m) => m.PersonView));
+const CollectionView = lazyView(() => import("@/views/collection").then((m) => m.CollectionView));
+const EpisodeDetailView = lazyView(() => import("@/views/episode-detail").then((m) => m.EpisodeDetailView));
+const CollectionsView = lazyView(() => import("@/views/collections").then((m) => m.CollectionsView));
+const PlayPicker = lazyView(() => import("@/views/play-picker").then((m) => m.PlayPicker));
+const PlayerView = lazyView(() => import("@/views/player").then((m) => m.PlayerView));
+const Movies = lazyView(() => import("@/views/movies").then((m) => m.Movies));
+const Kids = lazyView(() => import("@/views/kids").then((m) => m.Kids));
+const KidsDetailView = lazyView(() => import("@/views/kids-detail").then((m) => m.KidsDetailView));
+const QueueView = lazyView(() => import("@/views/queue").then((m) => m.QueueView));
+const ServiceView = lazyView(() => import("@/views/service").then((m) => m.ServiceView));
+const Settings = lazyView(() => import("@/views/settings").then((m) => m.Settings));
+const Shows = lazyView(() => import("@/views/shows").then((m) => m.Shows));
+const LibraryView = lazyView(() => import("@/views/library").then((m) => m.LibraryView));
+const LiveView = lazyView(() => import("@/views/live").then((m) => m.LiveView));
+const MatchDetailView = lazyView(() => import("@/views/live/match-detail-view").then((m) => m.MatchDetailView));
+const PlaylistVodView = lazyView(() => import("@/views/playlist-vod").then((m) => m.PlaylistVodView));
+const DownloadsView = lazyView(() => import("@/views/downloads").then((m) => m.DownloadsView));
+const OnboardingModal = lazyView(() => import("@/components/onboarding").then((m) => m.OnboardingModal));
 
 const KEEP_ALIVE_MS = 1500;
 const IDLE_EVICT_MS = 60 * 1000;
@@ -282,6 +219,7 @@ export function App() {
                       <TogetherLeaveForLiveModal />
                       <TogetherLocationPublisher />
                       <DiscordPresence />
+                      <DebridChecks />
                       <ContextMenu />
                       <WatchLocalModal />
                       <LocalEpisodesModal />
@@ -405,6 +343,12 @@ function TogetherLocationPublisher() {
   return null;
 }
 
+/** Learns early that a debrid subscription ended, not when a server fails. */
+function DebridChecks() {
+  useDebridChecks(useSavedDebrids());
+  return null;
+}
+
 function DiscordPresence() {
   useDiscordPresence();
   return null;
@@ -439,13 +383,8 @@ function Shell() {
     [preview, settings.theme],
   );
   const layout = kid ? "sidebar" : baseLayout;
-  const themeHasTopbar =
-    layout === "sidebar" ||
-    layout === "dracula" ||
-    layout === "nord" ||
-    layout === "forest" ||
-    layout === "stremio";
-  useViewPreloader();
+  const themeHasTopbar = layoutHasTopbar(layout);
+  useEffect(() => loadViewsWhenIdle(), []);
 
   useKeyboardNavigation({
     enabled: !player,
@@ -530,7 +469,7 @@ function Shell() {
       if (e.repeat) return;
       window.dispatchEvent(new Event(UI_SCALE_ACTIVITY_EVENT));
       if (matchesReset) {
-        setUiScale(1);
+        setUiScale(screenScale());
       } else if (matchesUp) {
         stepUiScale(1);
       } else if (matchesDown) {
@@ -663,6 +602,11 @@ function Shell() {
 
   const playerActive = !!player;
   useEffect(() => setNativeMemoryActive(playerActive), [playerActive]);
+  useEffect(() => picturesWhilePlaying(playerActive), [playerActive]);
+  // A file opened from Windows while the search is open would play behind it.
+  useEffect(() => {
+    if (playerActive) setSearchOpen(false);
+  }, [playerActive, setSearchOpen]);
   useEffect(() => {
     if (!playerActive) void exitWindowFullscreenOnPlayerClose();
   }, [playerActive]);
@@ -773,10 +717,8 @@ function Shell() {
       {!settingsTop && !playerActive && !pickerTop && layout === "royal" && <RoyalTopbar />}
       {!settingsTop && !playerActive && !pickerTop && layout === "rail" && <SideRail />}
       {!playerActive && !pickerTop && layout === "minui" && <MinUIDock />}
-      {!playerActive && !pickerTop && layout === "topdock" && <FloatingBack offsetTop={92} />}
       {!playerActive && !pickerTop && layout === "cinematic" && <FloatingBack offsetTop={92} />}
-      {!playerActive && !pickerTop && layout === "royal" && <FloatingBack offsetTop={92} />}
-      {!playerActive && !pickerTop && layout === "rail" && <FloatingBack offsetLeft={settings.sidebarCollapsed ? 88 : 220} offsetTop={28} />}
+      {!playerActive && !pickerTop && layout === "rail" && <FloatingBack offsetLeft={`calc(${settings.sidebarCollapsed ? 68 : 200}px + var(--spacing-gutter))`} offsetTop={12} />}
       {!playerActive && !pickerTop && layout === "custom" && <FloatingBack offsetLeft={20} offsetTop={20} />}
       {!playerActive && !pickerTop && layout === "custom" && (
         <div className="fixed end-3 top-3 z-[120]">
@@ -1000,17 +942,13 @@ function Shell() {
             <WindowControls />
           </div>
         )}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 z-30 h-24 bg-gradient-to-b from-canvas/85 via-canvas/40 to-transparent"
-        />
-        {!immersive && (themeHasTopbar || (settingsTop && layout !== "minui" && layout !== "custom")) && <Topbar />}
-        {!immersive && layout === "rail" && !settingsTop && (
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-20 bg-gradient-to-b from-canvas/90 via-canvas/40 to-transparent"
+        <div className="harbor-top-shade contents">
+          <TopShade
+            page={`${topKind}:${stackKinds.length}:${meta?.id ?? ""}`}
+            plain={settingsTop || !(themeHasTopbar || layout === "minui" || layout === "rail")}
           />
-        )}
+        </div>
+        {!immersive && (themeHasTopbar || (settingsTop && layout !== "minui" && layout !== "custom")) && <Topbar />}
       </div>
       {player && (
         <Suspense fallback={null}>

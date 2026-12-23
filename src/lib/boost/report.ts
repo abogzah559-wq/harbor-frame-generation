@@ -12,7 +12,7 @@ import type { BoostProfile } from "./config";
 import type { Calib, Plan } from "./planner";
 
 type Gpu = { name: string; vramMb: number; driver: string; luid: string; drivesDisplay: boolean };
-export type Screen = { id: string; width: number; height: number; hz: number; hdr: boolean; adapter: string };
+export type Screen = { id: string; width: number; height: number; hz: number; hdr: boolean; adapter: string; battery?: boolean };
 type System = { windows: string; cpu: string; ramMb: number; hags: string; gpus: Gpu[]; screens: Screen[] };
 
 let waiting: string[] = [];

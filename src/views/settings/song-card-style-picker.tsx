@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { Section, ToggleRow } from "./shared";
 
@@ -23,7 +24,7 @@ export function SongCardStylePicker() {
 
   return (
     <Section
-      title="Now Playing card"
+      title={t("Now Playing card")}
       subtitle="Adds an Identify-song button to the player that recognizes the current music via AudD and shows a Now Playing card. Off by default; needs an AudD key below."
     >
       <ToggleRow
@@ -43,10 +44,10 @@ export function SongCardStylePicker() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => update({ songCardStyle: o.v })}
-                className={`flex flex-col gap-3 rounded-2xl border p-3 text-left transition-colors ${
+                className={`flex flex-col gap-3 rounded-xl border p-3 text-left transition-colors ${
                   active
                     ? "border-accent bg-accent/10"
-                    : "border-edge-soft bg-canvas/50 hover:border-edge"
+                    : "border-transparent bg-surface hover:bg-elevated"
                 }`}
               >
                 <StyleThumb kind={o.v} />
@@ -58,9 +59,9 @@ export function SongCardStylePicker() {
                   >
                     {active ? <span className="h-2 w-2 rounded-full bg-accent" /> : null}
                   </span>
-                  <span className="text-[13px] font-semibold text-ink">{o.label}</span>
+                  <span className="text-label font-semibold text-ink">{t(o.label)}</span>
                 </div>
-                <span className="text-[12px] leading-snug text-ink-muted">{o.desc}</span>
+                <span className="text-body text-ink-muted">{t(o.desc)}</span>
               </button>
             );
           })}

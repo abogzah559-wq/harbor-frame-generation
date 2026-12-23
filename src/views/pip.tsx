@@ -1,6 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { errorText } from "@/lib/i18n/errors";
+import { t as tr, t as uiText } from "@/lib/i18n";
 
 type PipSubtitle = {
   url: string;
@@ -70,7 +72,7 @@ export function PipApp() {
         setVol(s.volume);
         setPlaying(s.playing);
       } catch (e) {
-        if (!cancelled) setError(`Failed to read session: ${e instanceof Error ? e.message : String(e)}`);
+        if (!cancelled) setError(e instanceof Error ? e.message : String(e));
       }
     })();
     listen("pip://session-replaced", () => {
@@ -111,7 +113,7 @@ export function PipApp() {
         t.src = s.url;
         t.kind = "subtitles";
         t.srclang = s.lang ?? "und";
-        t.label = s.label ?? s.lang ?? `Subtitle ${i + 1}`;
+        t.label = s.label ?? s.lang ?? tr("Subtitle {n}", { n: i + 1 });
         if (session.subtitle === s.url) t.default = true;
         v.appendChild(t);
       });
@@ -279,8 +281,8 @@ export function PipApp() {
           className="absolute inset-0 h-full w-full bg-black object-contain"
         />
         {error && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/85 text-[13px] text-white/85">
-            {error}
+          <div className="absolute inset-0 flex items-center justify-center bg-black/85 text-label text-white/85">
+            {errorText(error)}
           </div>
         )}
 
@@ -292,7 +294,7 @@ export function PipApp() {
           <button
             type="button"
             onClick={closeWithState}
-            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-3 py-1.5 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-white/90 backdrop-blur-md transition-colors hover:bg-black/80"
+            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/70 px-3 py-1.5 text-caption font-semibold text-white/90 transition-colors hover:bg-black/80"
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 9V5a2 2 0 0 1 2-2h4" />
@@ -300,10 +302,10 @@ export function PipApp() {
               <path d="M3 15v4a2 2 0 0 0 2 2h4" />
               <path d="M21 15v4a2 2 0 0 1-2 2h-4" />
             </svg>
-            Exit PiP
+            {uiText("Exit PiP")}
           </button>
           {session?.title && (
-            <span className="pointer-events-none truncate text-[12px] font-medium text-white/75">
+            <span data-no-translate className="pointer-events-none truncate text-body font-medium text-white/75">
               {session.title}
             </span>
           )}
@@ -330,12 +332,12 @@ export function PipApp() {
                   <path d="M3 12a9 9 0 1 0 3-6.7" />
                   <polyline points="3 4 3 10 9 10" />
                 </svg>
-                <span className="absolute bottom-0.5 right-0.5 rounded-sm bg-black/55 px-1 text-[8px] font-bold leading-none">30</span>
+                <span className="absolute bottom-0.5 right-0.5 rounded-sm bg-black/55 px-1 text-micro font-bold leading-none">30</span>
               </PipBtn>
               <button
                 type="button"
                 onClick={playPause}
-                aria-label="Play / Pause"
+                aria-label={uiText("Play / Pause")}
                 className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/12 text-white transition-[background-color,transform] hover:bg-white/22 active:scale-95"
               >
                 {playing ? (
@@ -354,10 +356,10 @@ export function PipApp() {
                   <path d="M21 12a9 9 0 1 1-3-6.7" />
                   <polyline points="21 4 21 10 15 10" />
                 </svg>
-                <span className="absolute bottom-0.5 right-0.5 rounded-sm bg-black/55 px-1 text-[8px] font-bold leading-none">30</span>
+                <span className="absolute bottom-0.5 right-0.5 rounded-sm bg-black/55 px-1 text-micro font-bold leading-none">30</span>
               </PipBtn>
             </div>
-            <span className="font-mono text-[11px] tabular-nums text-white/85">
+            <span className="text-caption tabular-nums text-white/85">
               {formatTime(position)} / {formatTime(duration)}
             </span>
             <div className="flex items-center gap-1.5">
@@ -383,7 +385,7 @@ export function PipApp() {
                 value={muted ? 0 : vol}
                 onChange={onVol}
                 className="h-1 w-16 cursor-pointer appearance-none rounded-full bg-white/20"
-                aria-label="Volume"
+                aria-label={uiText("Volume")}
               />
             </div>
           </div>
@@ -406,7 +408,7 @@ function PipBtn({
     <button
       type="button"
       onClick={onClick}
-      aria-label={label}
+      aria-label={uiText(label)}
       className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/12 hover:text-white"
     >
       {children}

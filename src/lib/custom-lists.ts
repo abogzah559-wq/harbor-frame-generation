@@ -111,13 +111,6 @@ export function readLists(): CustomList[] {
   return read().sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
-export function subscribeLists(fn: () => void): () => void {
-  subs.add(fn);
-  return () => {
-    subs.delete(fn);
-  };
-}
-
 export function createList(name: string): string | null {
   const trimmed = name.trim();
   if (!trimmed) return null;
@@ -185,11 +178,6 @@ export function toggleInList(listId: string, item: ListItemInput): boolean {
   list.updatedAt = Date.now();
   write(lists);
   return true;
-}
-
-export function listContains(listId: string, itemId: string): boolean {
-  const list = read().find((l) => l.id === listId);
-  return !!list && list.items.some((it) => it.id === itemId);
 }
 
 export function useCustomLists(): CustomList[] {

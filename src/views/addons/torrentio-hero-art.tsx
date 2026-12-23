@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import torrentioBannerLogo from "@/assets/addon-logos/torrentio.png";
+import torrentioBannerLogo from "@/assets/addon-logos/torrentio.webp";
 import {
   getCinemetaPosterCache,
   loadCinemetaPosters,
@@ -70,7 +70,7 @@ export function TorrentioHeroArt() {
             }}
           />
           <div
-            className="relative flex h-[164px] w-[164px] items-center justify-center rounded-[36px] bg-canvas/95 ring-1"
+            className="relative flex h-[164px] w-[164px] items-center justify-center rounded-xl bg-canvas/95 ring-1"
             style={{
               boxShadow:
                 "0 36px 80px -20px rgba(0,0,0,0.95), 0 0 0 1px color-mix(in oklab, var(--color-accent) 35%, transparent)",

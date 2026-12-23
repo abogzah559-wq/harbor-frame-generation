@@ -9,10 +9,14 @@ type RawWatchlistRow = {
   show?: { title: string; year: number | null; ids: { imdb?: string; tmdb?: number; tvdb?: number; trakt?: number } };
 };
 
-export async function fetchWatchlist(): Promise<TraktItem[]> {
+/** `onError`: the list could not be had (it is not empty). */
+export async function fetchWatchlist(onError?: () => void): Promise<TraktItem[]> {
   const rows = await traktRequest<RawWatchlistRow[]>(
     "/sync/watchlist?sort_by=added&sort_how=desc",
-  ).catch(() => [] as RawWatchlistRow[]);
+  ).catch(() => {
+    onError?.();
+    return [] as RawWatchlistRow[];
+  });
   const out: TraktItem[] = [];
   for (const r of rows) {
     if (r.type === "movie" && r.movie) {

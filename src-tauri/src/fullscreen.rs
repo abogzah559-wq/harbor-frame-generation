@@ -1,8 +1,11 @@
 use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Emitter, Manager, State};
 
+/// x, y, width, height
+type Bounds = (i32, i32, u32, u32);
+
 pub struct FullscreenState {
-    saved: Arc<Mutex<Option<(i32, i32, u32, u32)>>>,
+    saved: Arc<Mutex<Option<Bounds>>>,
 }
 
 impl FullscreenState {

@@ -96,10 +96,6 @@ export function toHex6(c: Rgb): string {
   return `#${hex2(c.r)}${hex2(c.g)}${hex2(c.b)}`;
 }
 
-export function toHex8(c: Rgba): string {
-  return `#${hex2(c.r)}${hex2(c.g)}${hex2(c.b)}${hex2(c.a * 255)}`;
-}
-
 export function relLum(c: Rgb): number {
   const f = (v: number) => {
     const x = v / 255;

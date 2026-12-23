@@ -63,12 +63,25 @@ export function useAutoRetry(params: {
   }, [src.url, snap.durationSec, hasProgress, isLocal]);
 
   const autoRetriedRef = useRef(false);
+  // An answer that comes after the user has left this source, or after it plays
+  // after all, must not touch what is on now. A link that was found still helps
+  // while the failed source is only being loaded again.
+  const urlRef = useRef<string | null>(null);
+  useEffect(() => {
+    urlRef.current = src.url;
+    return () => {
+      urlRef.current = null;
+    };
+  }, [src.url]);
+  const tooLate = (found = false) =>
+    urlRef.current !== src.url || (snapRef.current.errorCode == null && !(found && snapRef.current.status === "loading"));
   const transcodedTriedRef = useRef(false);
   const sameUrlRetriedRef = useRef(false);
   const debridFailoverTriedRef = useRef(false);
   const liveRetryCountRef = useRef(0);
   const livePlayedRef = useRef(false);
-  const [transcodedUrl, setTranscodedUrl] = useState<string | null>(null);
+  const [transcoded, setTranscoded] = useState<{ of: string; url: string } | null>(null);
+  const transcodedUrl = transcoded?.of === src.url ? transcoded.url : null;
   useEffect(() => {
     autoRetriedRef.current = false;
     transcodedTriedRef.current = false;
@@ -77,7 +90,7 @@ export function useAutoRetry(params: {
     liveRetryCountRef.current = 0;
     livePlayedRef.current = false;
     dlRef.current = { bytes: 0, at: Date.now() };
-    setTranscodedUrl(null);
+    setTranscoded(null);
   }, [src.url]);
 
   useEffect(() => {
@@ -157,6 +170,9 @@ export function useAutoRetry(params: {
     }
     if (getPlaybackPosition() > 5) return;
     if (isP2pEngine && !engineFailure && Date.now() - urlAtRef.current < ENGINE_FIRST_FRAME_GRACE_MS) return;
+    // Still the error of the original: the transcoded copy is about to open.
+    if (transcodedUrl != null && snap.source?.url === src.url) return;
+    const startAtSec = snap.source?.startAtSec; // where the failed start was going
     const failoverHash = src.streamRef?.infoHash;
     if (failoverHash && debrids.length > 0 && !debridFailoverTriedRef.current) {
       debridFailoverTriedRef.current = true;
@@ -168,6 +184,7 @@ export function useAutoRetry(params: {
       void resolveViaDebrids(failoverHash, src.streamRef?.fileIdx ?? undefined, cached, debrids, ac.signal, false, {}, hint).then(
         async (r) => {
           const b = bridgeRef.current;
+          if (tooLate(r.ok)) return;
           if (r.ok && b) {
             let url = r.data.url;
             if (r.data.headers && Object.keys(r.data.headers).length > 0) {
@@ -177,8 +194,9 @@ export function useAutoRetry(params: {
                 /* fall back to the raw debrid url */
               }
             }
+            if (tooLate(true)) return;
             console.warn(`[player] debrid failover via ${r.via}`);
-            void b.load({ url, subtitles: src.subtitles, notWebReady: r.data.notWebReady ?? src.notWebReady });
+            void b.load({ url, subtitles: src.subtitles, notWebReady: r.data.notWebReady ?? src.notWebReady, startAtSec });
           } else {
             triggerAutoRetry(`playback error "${snap.errorCode}"`);
           }
@@ -197,6 +215,7 @@ export function useAutoRetry(params: {
           notWebReady: src.notWebReady,
           isLive,
           headers: src.headers,
+          startAtSec,
         });
         return;
       }
@@ -210,13 +229,10 @@ export function useAutoRetry(params: {
     ) {
       transcodedTriedRef.current = true;
       void probeStremioServer().then((ok) => {
+        if (tooLate()) return;
         if (ok) {
           console.warn("[player] decode error — retrying via p2p transcoding");
-          if (bridgeRef.current) {
-            bridgeRef.current.destroy();
-            bridgeRef.current = null;
-          }
-          setTranscodedUrl(buildTranscodedUrl(src.url));
+          setTranscoded({ of: src.url, url: buildTranscodedUrl(src.url) });
         } else {
           triggerAutoRetry(`playback error "${snap.errorCode}"`);
         }

@@ -5,6 +5,7 @@ import { consumeRecentStubEvent } from "@/lib/dead-streams";
 import { useActiveKid } from "@/lib/profiles";
 import { type PlayEpisode } from "@/lib/view";
 import { LogoOrText } from "./logo-or-text";
+import { t } from "@/lib/i18n";
 
 export function AutoPlayTransition({
   meta,
@@ -28,9 +29,9 @@ export function AutoPlayTransition({
   useEffect(() => {
     const ev = consumeRecentStubEvent(8000);
     if (!ev) return;
-    setStubNotice("Last source wasn't actually cached on your debrid yet. Trying another.");
-    const t = window.setTimeout(() => setStubNotice(null), 6000);
-    return () => window.clearTimeout(t);
+    setStubNotice(t("Last source wasn't actually cached on your debrid yet. Trying another."));
+    const timer = window.setTimeout(() => setStubNotice(null), 6000);
+    return () => window.clearTimeout(timer);
   }, []);
   return (
     <main className={`fixed inset-0 z-[120] overflow-hidden ${kid ? "bg-[#0c4a6e]" : "bg-black"}`}>
@@ -94,34 +95,33 @@ export function AutoPlayTransition({
           logo={meta.logo ?? null}
           fallbackText={meta.name}
           imgClass="max-h-44 w-auto max-w-[72%] animate-loader-pulse object-contain drop-shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
-          textClass="animate-loader-pulse font-display text-[64px] font-medium leading-[0.96] tracking-tight text-white drop-shadow-[0_18px_45px_rgba(0,0,0,0.7)]"
+          textClass="animate-loader-pulse font-display text-[64px] font-medium leading-[1.2] tracking-tight text-white drop-shadow-[0_18px_45px_rgba(0,0,0,0.7)]"
         />
         {episode && (
-          <p className="text-[12.5px] font-semibold uppercase tracking-[0.32em] text-white/70">
-            S{episode.imdbSeason ?? episode.season} · E
-            {String(episode.imdbEpisode ?? episode.episode).padStart(2, "0")}
-            {episode.name ? ` · ${episode.name}` : ""}
+          <p className="text-body font-semibold text-white/70">
+            {t("Season {s} · Episode {e}", { s: episode.imdbSeason ?? episode.season, e: episode.imdbEpisode ?? episode.episode })}
+            {episode.name ?` · ${episode.name}` : ""}
           </p>
         )}
         <HarborLoader
           size="md"
           caption={
             download
-              ? "Preparing download"
+              ? t("Preparing download")
               : attemptIdx && attemptIdx > 0
-                ? `Trying source ${attemptIdx + 1}`
-                : "Connecting"
+                ? t("Trying source {n}", { n: attemptIdx + 1 })
+                : t("Connecting")
           }
         />
         {stubNotice && (
-          <p className="max-w-md text-[13px] leading-relaxed text-amber-200/80">
+          <p className="max-w-md text-label leading-relaxed text-amber-200/80">
             {stubNotice}
           </p>
         )}
       </div>
       <button
         onClick={onCancel}
-        className="absolute bottom-10 left-1/2 z-10 flex h-11 -translate-x-1/2 cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-black/45 px-6 text-[13.5px] font-medium text-white/75 backdrop-blur-md transition-colors hover:border-white/30 hover:bg-black/60 hover:text-white"
+        className="btn btn-glass absolute bottom-10 z-10 cursor-pointer"
       >
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
           <path
@@ -131,7 +131,7 @@ export function AutoPlayTransition({
             strokeLinecap="round"
           />
         </svg>
-        Cancel
+        {t("Cancel")}
       </button>
     </main>
   );

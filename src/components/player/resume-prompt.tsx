@@ -52,24 +52,24 @@ export function ResumePrompt({
           draggable={false}
           className="pointer-events-none absolute bottom-[10%] right-[10%] h-20 w-auto opacity-75"
         />
-        <h2 className="relative line-clamp-2 max-w-4xl font-display text-[clamp(36px,6vw,64px)] font-bold leading-none tracking-tight drop-shadow-[0_3px_12px_rgba(0,0,0,0.4)]">
+        <h2 data-no-translate className="relative line-clamp-2 max-w-4xl font-display text-[clamp(36px,6vw,64px)] font-bold leading-[1.2] tracking-tight drop-shadow-[0_3px_12px_rgba(0,0,0,0.4)]">
           {title}
         </h2>
-        <p className="relative mt-5 text-[22px] font-bold text-white/90">
+        <p className="relative mt-5 text-title font-bold text-white/90">
           {t("Where do you want to start?")}
         </p>
         <div className="relative mt-10 flex flex-col items-center gap-5 sm:flex-row">
           <button
             onClick={onResume}
             autoFocus
-            className="flex h-20 min-w-[280px] items-center justify-center gap-3 rounded-full bg-white px-10 text-[24px] font-extrabold text-[#0c4a6e] shadow-[0_16px_40px_-12px_rgba(0,0,0,0.6)] transition-transform hover:scale-[1.04] active:scale-[0.97]"
+            className="flex h-20 min-w-[280px] items-center justify-center gap-3 rounded-full bg-white px-10 text-title font-extrabold text-[#0c4a6e] shadow-[0_16px_40px_-12px_rgba(0,0,0,0.6)] transition-transform hover:scale-[1.04] active:scale-[0.97]"
           >
             <Play size={30} strokeWidth={0} fill="currentColor" />
             {t("Keep Watching")}
           </button>
           <button
             onClick={onStartOver}
-            className="flex h-20 min-w-[220px] items-center justify-center gap-3 rounded-full bg-white/15 px-10 text-[24px] font-extrabold text-white ring-2 ring-white/40 transition-transform hover:scale-[1.04] hover:bg-white/25 active:scale-[0.97]"
+            className="flex h-20 min-w-[220px] items-center justify-center gap-3 rounded-full bg-white/15 px-10 text-title font-extrabold text-white ring-2 ring-white/40 transition-transform hover:scale-[1.04] hover:bg-white/25 active:scale-[0.97]"
           >
             <RotateCcw size={28} strokeWidth={2.6} />
             {t("Start Over")}
@@ -80,14 +80,14 @@ export function ResumePrompt({
   }
   return (
     <div className="absolute inset-0 z-[90] flex items-end justify-center bg-gradient-to-t from-black/90 via-black/55 to-transparent pb-16">
-      <div className="w-full max-w-xl rounded-3xl bg-surface p-7 ring-1 ring-edge-soft shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)]">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-ink-subtle">
+      <div className="w-full max-w-xl rounded-2xl bg-surface p-7 ring-1 ring-edge-soft shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)]">
+        <p className="text-caption font-semibold text-ink-subtle">
           {t("Pick up where you left off")}
         </p>
-        <h2 className="mt-3 line-clamp-2 font-display text-[24px] font-semibold leading-tight text-ink">
+        <h2 data-no-translate className="mt-3 line-clamp-2 font-display text-title font-semibold leading-tight text-ink">
           {title}
         </h2>
-        <p className="mt-2 text-[13.5px] text-ink-muted">
+        <p className="mt-2 text-label text-ink-muted">
           {t("{watched} of {total} watched ({pct}%).", {
             watched: formatTime(resumeSec),
             total: formatTime(totalSec),
@@ -101,14 +101,14 @@ export function ResumePrompt({
           <button
             onClick={onResume}
             autoFocus
-            className="flex h-12 flex-1 items-center justify-center gap-2.5 rounded-full bg-accent text-[15px] font-semibold text-canvas shadow-[0_8px_22px_-10px_var(--color-accent)] transition-opacity hover:opacity-90"
+            className="flex h-12 flex-1 items-center justify-center gap-2.5 rounded-full bg-accent text-field font-semibold text-canvas shadow-[0_8px_22px_-10px_var(--color-accent)] transition-opacity hover:opacity-90"
           >
             <Play size={18} fill="currentColor" />
             {t("Resume from {time}", { time: formatTime(resumeSec) })}
           </button>
           <button
             onClick={onStartOver}
-            className="flex h-12 items-center justify-center gap-2.5 rounded-full bg-elevated px-6 text-[14px] font-semibold text-ink ring-1 ring-edge-soft transition-colors hover:bg-raised"
+            className="flex h-12 items-center justify-center gap-2.5 rounded-full bg-elevated px-6 text-label font-semibold text-ink ring-1 ring-edge-soft transition-colors hover:bg-raised"
           >
             <RotateCcw size={16} strokeWidth={2.4} />
             {t("Start Over")}

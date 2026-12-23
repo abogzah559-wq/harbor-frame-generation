@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { useT, useUiLanguage } from "@/lib/i18n";
+import { useT, useUiLanguage, t as uiText } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 type Question = {
   q: string;
@@ -533,14 +534,7 @@ export function AgeGateModal({
     setSeed(Date.now() % 1_000_000);
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  useEscape(open, onClose);
 
   if (!open) return null;
 
@@ -573,13 +567,13 @@ export function AgeGateModal({
         <VerifiedSplash t={t} />
       ) : (
       <div className="relative w-full max-w-xl animate-modal-in">
-      <div className="flex max-h-[90vh] w-full flex-col overflow-hidden rounded-3xl border border-edge bg-canvas shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]">
+      <div className="flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-edge bg-canvas shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]">
         <header className="relative shrink-0 overflow-hidden border-b border-edge-soft bg-gradient-to-b from-elevated/35 to-canvas px-7 py-6">
           <div className="relative flex flex-col gap-1.5">
-            <h2 className="font-display text-[28px] font-medium leading-tight tracking-tight text-ink">
+            <h2 className="font-display text-display font-medium leading-tight tracking-tight text-ink">
               {t("Quick age check")}
             </h2>
-            <p className="text-[14px] leading-relaxed text-ink-muted">
+            <p className="text-label leading-relaxed text-ink-muted">
               {t("A quick age check before adult add-ons unlock. Answer three everyday questions any adult would know, and you're in.")}
             </p>
           </div>
@@ -590,10 +584,10 @@ export function AgeGateModal({
             {questions.map((q, qi) => (
               <li key={qi} className="flex flex-col gap-3">
                 <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-elevated text-[12px] font-bold text-ink-muted">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-elevated text-body font-bold text-ink-muted">
                     {qi + 1}
                   </span>
-                  <p className="text-[14.5px] font-medium leading-relaxed text-ink">{q.q}</p>
+                  <p className="text-field font-medium leading-relaxed text-ink">{q.q}</p>
                 </div>
                 <div className="ms-9 flex flex-col gap-1.5">
                   {q.options.map((opt, oi) => {
@@ -610,7 +604,7 @@ export function AgeGateModal({
                             return n;
                           });
                         }}
-                        className={`flex items-center gap-3 rounded-xl border px-4 py-2.5 text-start text-[13.5px] transition-colors ${
+                        className={`flex items-center gap-3 rounded-xl border px-4 py-2.5 text-start text-label transition-colors ${
                           wasWrong
                             ? "border-rose-400/50 bg-rose-400/10 text-rose-100"
                             : picked
@@ -625,7 +619,7 @@ export function AgeGateModal({
                         >
                           {picked && <span className="h-1.5 w-1.5 rounded-full bg-canvas" />}
                         </span>
-                        {opt}
+                        {uiText(opt)}
                       </button>
                     );
                   })}
@@ -639,14 +633,14 @@ export function AgeGateModal({
           <div className="flex items-center justify-end gap-2">
             <button
               onClick={onClose}
-              className="rounded-full border border-edge-soft px-5 py-2 text-[12.5px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+              className="rounded-full border border-edge-soft px-5 py-2 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
             >
               {t("Cancel")}
             </button>
             <button
               onClick={handleSubmit}
               disabled={!allAnswered}
-              className={`whitespace-nowrap rounded-full px-6 py-2 text-[12.5px] font-semibold leading-none transition-opacity ${
+              className={`whitespace-nowrap rounded-full px-6 py-2 text-body font-semibold leading-none transition-opacity ${
                 allAnswered
                   ? "bg-ink text-canvas hover:opacity-90"
                   : "cursor-not-allowed bg-edge text-ink-subtle"
@@ -656,7 +650,7 @@ export function AgeGateModal({
             </button>
           </div>
           {submitted && !allCorrect && (
-            <p className="mt-3 text-center text-[12px] font-medium text-rose-200">
+            <p className="mt-3 text-center text-body font-medium text-rose-200">
               {t("That's not it. Try a fresh round in a moment.")}
             </p>
           )}
@@ -670,7 +664,7 @@ export function AgeGateModal({
 
 function VerifiedSplash({ t }: { t: (key: string) => string }) {
   return (
-    <div className="flex w-full max-w-md flex-col items-center gap-8 rounded-3xl border border-edge bg-canvas px-12 py-14 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)] animate-modal-in">
+    <div className="flex w-full max-w-md flex-col items-center gap-8 rounded-2xl border border-edge bg-canvas px-12 py-14 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)] animate-modal-in">
       <div className="animate-done-pop">
         <svg width="84" height="84" viewBox="0 0 84 84" fill="none">
           <circle
@@ -695,7 +689,7 @@ function VerifiedSplash({ t }: { t: (key: string) => string }) {
           />
         </svg>
       </div>
-      <p className="font-display text-[26px] font-medium leading-tight tracking-tight text-ink">
+      <p className="font-display text-display font-medium leading-tight tracking-tight text-ink">
         {t("You're verified")}
       </p>
     </div>

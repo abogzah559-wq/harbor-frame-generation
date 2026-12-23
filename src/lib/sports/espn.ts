@@ -68,6 +68,9 @@ export type MMAFighterProfile = {
 };
 
 export type SportsMatchDetail = SportsGame & {
+  /** What `teamId` of an event refers to. */
+  homeTeamId?: string;
+  awayTeamId?: string;
   homeFormation?: string;
   awayFormation?: string;
   homeRoster: MatchPlayer[];
@@ -144,17 +147,17 @@ export const LEAGUES: LeagueDef[] = [
 const BY_KEY = new Map(LEAGUES.map((l) => [l.key, l] as const));
 export const DEFAULT_SPORTS_LEAGUES = ["ROSHN", "EPL", "UCL", "NBA", "NFL"];
 
-export const LEAGUE_GROUPS: { key: string; label: string; labelEn: string; icon: string }[] = [
-  { key: "soccer",     label: "كرة القدم",    labelEn: "Soccer",       icon: "⚽" },
-  { key: "basketball", label: "كرة السلة",    labelEn: "Basketball",   icon: "🏀" },
-  { key: "football",   label: "الأمريكية",    labelEn: "Football",     icon: "🏈" },
-  { key: "baseball",   label: "البيسبول",     labelEn: "Baseball",     icon: "⚾" },
-  { key: "hockey",     label: "الهوكي",       labelEn: "Hockey",       icon: "🏒" },
-  { key: "combat",     label: "فنون قتالية",  labelEn: "Combat",       icon: "🥊" },
-  { key: "motorsport", label: "السباقات",     labelEn: "Motorsport",   icon: "🏎" },
-  { key: "tennis",     label: "التنس",        labelEn: "Tennis",       icon: "🎾" },
-  { key: "golf",       label: "الغولف",       labelEn: "Golf",         icon: "🏌" },
-  { key: "rugby",      label: "الرغبي",       labelEn: "Rugby",        icon: "🏉" },
+export const LEAGUE_GROUPS: { key: string; label: string; labelEn: string }[] = [
+  { key: "soccer",     label: "كرة القدم",    labelEn: "Soccer" },
+  { key: "basketball", label: "كرة السلة",    labelEn: "Basketball" },
+  { key: "football",   label: "الأمريكية",    labelEn: "Football" },
+  { key: "baseball",   label: "البيسبول",     labelEn: "Baseball" },
+  { key: "hockey",     label: "الهوكي",       labelEn: "Hockey" },
+  { key: "combat",     label: "فنون قتالية",  labelEn: "Combat" },
+  { key: "motorsport", label: "السباقات",     labelEn: "Motorsport" },
+  { key: "tennis",     label: "التنس",        labelEn: "Tennis" },
+  { key: "golf",       label: "الغولف",       labelEn: "Golf" },
+  { key: "rugby",      label: "الرغبي",       labelEn: "Rugby" },
 ];
 
 const TTL = 10_000;
@@ -651,6 +654,8 @@ export async function fetchMatchSummary(leagueTag: string, eventId: string): Pro
 
   return {
     ...game,
+    homeTeamId: homeHeader.team?.id,
+    awayTeamId: awayHeader.team?.id,
     homeFormation: homeRosterData?.formation,
     awayFormation: awayRosterData?.formation,
     homeRoster: parseRoster(homeRosterData),

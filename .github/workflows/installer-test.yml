@@ -8,7 +8,7 @@ on:
     inputs:
       release_tag:
         description: "Published release to upgrade from"
-        default: "boost-13"
+        default: "boost-15"
   push:
     branches: [check-installer]
 
@@ -24,7 +24,7 @@ env:
   UTILS_URL: https://github.com/tauri-apps/nsis-tauri-utils/releases/download/nsis_tauri_utils-v0.5.3/nsis_tauri_utils.dll
   UTILS_SHA256: 5ba143b5db4a87d32d6e7802e033330aae56cbceabe0d1e3ba41948385ad4709
   PYTHONUTF8: "1"
-  RELEASE_TAG: ${{ inputs.release_tag || 'boost-13' }}
+  RELEASE_TAG: ${{ inputs.release_tag || 'boost-15' }}
 
 defaults:
   run:

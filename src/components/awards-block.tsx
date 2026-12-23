@@ -5,6 +5,8 @@ import { useView } from "@/lib/view";
 import { type AwardEntry, type AwardType } from "@/lib/providers/wikidata";
 import { AwardLogo, laurelColorFor } from "./icons/award-logo";
 import { Laurel } from "./icons/laurel";
+import { awardCategory, awardTitle } from "@/lib/i18n/awards";
+import { useT } from "@/lib/i18n";
 
 const TYPE_ORDER: Record<AwardType, number> = {
   oscar: 0,
@@ -19,20 +21,8 @@ const TYPE_ORDER: Record<AwardType, number> = {
   other: 9,
 };
 
-const TYPE_TITLE: Record<AwardType, string> = {
-  oscar: "Academy Awards",
-  emmy: "Primetime Emmys",
-  bafta: "BAFTA Awards",
-  golden_globe: "Golden Globes",
-  sag: "Screen Actors Guild Awards",
-  critics_choice: "Critics' Choice Awards",
-  cannes: "Cannes Film Festival",
-  venice: "Venice Film Festival",
-  berlin: "Berlin Film Festival",
-  other: "Other Awards",
-};
-
 export function AwardsBlock({ awards }: { awards: AwardEntry[] }) {
+  const t = useT();
   if (awards.length === 0) return null;
 
   const groups = new Map<AwardType, AwardEntry[]>();
@@ -49,7 +39,7 @@ export function AwardsBlock({ awards }: { awards: AwardEntry[] }) {
 
   return (
     <div id="awards-section" className="scroll-mt-24 border-t border-edge-soft pt-14">
-      <h3 className="mb-10 text-[24px] font-medium tracking-tight text-ink">Awards & Recognition</h3>
+      <h3 className="mb-10 text-title font-medium tracking-tight text-ink">{t("Awards & Recognition")}</h3>
       <div className="flex flex-col gap-14">
         {sorted.map(([type, entries]) => (
           <AwardGroup key={type} type={type} entries={entries} />
@@ -60,6 +50,7 @@ export function AwardsBlock({ awards }: { awards: AwardEntry[] }) {
 }
 
 function AwardGroup({ type, entries }: { type: AwardType; entries: AwardEntry[] }) {
+  const t = useT();
   const { openAward } = useView();
   const wins = entries.filter((e) => e.result === "won" && e.category);
   const noms = entries.filter((e) => e.result === "nominated" && e.category);
@@ -89,37 +80,30 @@ function AwardGroup({ type, entries }: { type: AwardType; entries: AwardEntry[] 
           )}
         </span>
         <div className="flex flex-col gap-1.5">
-          <h4 className="text-[18px] font-medium tracking-tight text-ink">
+          <h4 className="text-heading font-medium tracking-tight text-ink">
             {type === "other" ? (
-              TYPE_TITLE[type]
+              awardTitle(type)
             ) : (
               <button
                 type="button"
                 onClick={() => openAward(type)}
                 className="rounded-sm text-start transition-colors hover:text-accent"
               >
-                {TYPE_TITLE[type]}
+                {awardTitle(type)}
               </button>
             )}
           </h4>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
+          <p className="text-body font-semibold text-ink-subtle">
             {totalWins > 0 && (
-              <>
-                <span className="text-accent">{totalWins}</span>{" "}
-                {totalWins === 1 ? "Win" : "Wins"}
-              </>
+              <span className="text-accent">{t("{n} awards", { n: totalWins })}</span>
             )}
             {totalWins > 0 && totalNoms > 0 && (
               <span className="mx-2.5 opacity-40">·</span>
             )}
-            {totalNoms > 0 && (
-              <>
-                {totalNoms} {totalNoms === 1 ? "Nomination" : "Nominations"}
-              </>
-            )}
+            {totalNoms > 0 && t("{n} nominations", { n: totalNoms })}
           </p>
           {recentYears.length > 0 && (
-            <p className="mt-1 text-[11px] font-medium tabular-nums text-ink-subtle/80">
+            <p className="mt-1 text-caption font-medium tabular-nums text-ink-subtle/80">
               {formatYearSpan(recentYears)}
             </p>
           )}
@@ -142,8 +126,8 @@ function AwardGroup({ type, entries }: { type: AwardType; entries: AwardEntry[] 
         {noms.length > 0 && (
           <div className="flex flex-col gap-2">
             {wins.length > 0 && (
-              <h5 className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-ink-subtle">
-                Also Nominated
+              <h5 className="text-caption font-semibold text-ink-subtle">
+                {t("Also Nominated")}
               </h5>
             )}
             <ul className="grid grid-cols-1 gap-x-10 gap-y-0 xl:grid-cols-2">
@@ -159,8 +143,8 @@ function AwardGroup({ type, entries }: { type: AwardType; entries: AwardEntry[] 
         )}
 
         {!hasDetail && (
-          <p className="text-[13px] leading-relaxed text-ink-subtle">
-            Recognized at the {TYPE_TITLE[type].toLowerCase()}.
+          <p className="text-label leading-relaxed text-ink-subtle">
+            {t("Recognized at {award}.", { award: awardTitle(type) })}
           </p>
         )}
       </div>
@@ -188,7 +172,7 @@ function formatYearSpan(years: number[]): string {
 function EntryRow({ entry, won }: { entry: AwardEntry; won: boolean }) {
   const recipients = entry.recipients ?? (entry.recipient ? [entry.recipient] : []);
   return (
-    <li className="flex items-baseline gap-4 border-b border-edge-soft/30 py-2.5 text-[13px]">
+    <li className="flex items-baseline gap-4 border-b border-edge-soft/30 py-2.5 text-label">
       <span
         className={`w-11 shrink-0 font-semibold tabular-nums ${
           won ? "text-accent" : "text-ink-subtle"
@@ -198,10 +182,10 @@ function EntryRow({ entry, won }: { entry: AwardEntry; won: boolean }) {
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="font-medium leading-tight text-ink">
-          {entry.category}
+          {awardCategory(entry.category ?? "")}
         </span>
         {recipients.length > 0 && (
-          <span className="text-[12px] leading-tight text-ink-subtle">
+          <span className="text-body leading-tight text-ink-subtle">
             {recipients.map((name, i) => (
               <Fragment key={`${name}-${i}`}>
                 <PersonLink name={name} />
@@ -232,11 +216,11 @@ function PersonLink({ name }: { name: string }) {
   };
 
   if (cached === null) {
-    return <span>{name}</span>;
+    return <span data-no-translate>{name}</span>;
   }
 
   return (
-    <button
+    <button data-no-translate
       onClick={onClick}
       disabled={busy}
       className={`inline rounded-sm transition-colors hover:text-ink ${

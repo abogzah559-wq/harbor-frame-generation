@@ -9,6 +9,7 @@ import { useArabicMeta } from "@/lib/arabic-meta";
 import { useLiveImdbRating } from "@/lib/live-imdb";
 import { ImdbIcon } from "../icons/imdb-icon";
 import type { LightboxState } from "./types";
+import { t } from "@/lib/i18n";
 
 export function SidePanel({
   meta,
@@ -67,13 +68,13 @@ export function SidePanel({
   };
 
   return (
-    <aside className="flex flex-col gap-3 self-start rounded-2xl border border-edge-soft bg-elevated/35 p-4">
+    <aside className="flex flex-col gap-3 rounded-xl border border-edge-soft bg-elevated p-5">
       <div className="flex flex-col gap-1">
-        <h4 className="line-clamp-1 font-display text-[19px] font-medium tracking-tight text-ink">
+        <h4 data-no-translate className="line-clamp-1 text-heading font-bold text-ink">
           {arTitle}
         </h4>
-        <span className="text-[12px] uppercase tracking-[0.16em] text-ink-subtle">
-          {String(activeIndex + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+        <span className="text-body text-ink-muted">
+          {t("{n} of {total}", { n: activeIndex + 1, total })}
         </span>
       </div>
       <div className="grid grid-cols-2 gap-2">
@@ -87,19 +88,19 @@ export function SidePanel({
         ))}
       </div>
       {description && (
-        <p className="text-[12.5px] leading-snug text-ink-muted line-clamp-3">
+        <p className="line-clamp-5 text-field text-ink-muted">
           {description}
         </p>
       )}
       {live.value && (
-        <div className="mt-auto flex items-center gap-1.5 rounded-full border border-edge-soft bg-canvas/40 px-2.5 py-1 text-[12px] font-semibold text-ink self-start">
+        <div className="mt-auto flex items-center gap-2 self-start text-field font-semibold text-ink">
           {live.isImdb ? (
-            <ImdbIcon className="h-[12px] w-auto rounded-[2px]" />
+            <ImdbIcon className="h-[16px] w-auto rounded-[2px]" />
           ) : (
-            <Star className="h-[12px] w-[12px] text-amber-400" fill="currentColor" strokeWidth={0} />
+            <Star className="h-[16px] w-[16px] text-amber-400" fill="currentColor" strokeWidth={0} />
           )}
           <span>{live.value}</span>
-          <span className="text-ink-subtle">· Top Rated</span>
+          <span className="font-normal text-ink-muted">{t("Top Rated")}</span>
         </div>
       )}
     </aside>
@@ -134,7 +135,7 @@ function Still({
     <button
       type="button"
       onClick={onClick}
-      aria-label={`Expand ${alt} image`}
+      aria-label={t("Enlarge the picture of {name}", { name: alt })}
       className="group/still relative aspect-[16/9] overflow-hidden rounded-md border border-edge-soft transition-colors duration-200 hover:border-ink"
     >
       <img

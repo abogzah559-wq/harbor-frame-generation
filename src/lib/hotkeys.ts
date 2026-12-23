@@ -70,7 +70,7 @@ export const HOTKEYS: HotkeyDef[] = [
   { id: "playerPanscanUp", scope: "Player", group: "Playback", label: "Zoom in", description: "Step zoom in to crop baked-in black bars (Zoom mode).", defaultBinding: "=" },
   { id: "playerScreenshot", scope: "Player", group: "Playback", label: "Screenshot", description: "Save the current frame (video only, no subtitles) as a PNG to Pictures/Harbor.", defaultBinding: "p" },
   { id: "playerGifRecord", scope: "Player", group: "Playback", label: "Record GIF", description: "Start or stop recording a GIF of the video (no subtitles). Saves to Pictures/Harbor.", defaultBinding: "o" },
-  { id: "playerClipRecord", scope: "Player", group: "Playback", label: "Save video clip", description: "Save the last 30 seconds as a video clip with audio, choosing subtitles on or off. Saves to Pictures/Harbor.", defaultBinding: "c" },
+  { id: "playerClipRecord", scope: "Player", group: "Playback", label: "Save video clip", description: "Save the last 30 seconds as a video clip with audio, choosing subtitles on or off. Saves to Pictures/Harbor.", defaultBinding: "k" },
   { id: "playerAnime4kToggle", scope: "Player", group: "Playback", label: "Toggle Anime4K", description: "Turn Anime4K upscaling on (auto) or off. Only active when shaders are available.", defaultBinding: "a" },
   { id: "playerAnime4kOn", scope: "Player", group: "Playback", label: "Anime4K on", description: "Turn Anime4K upscaling on. Only active when shaders are available.", defaultBinding: "ctrl+1" },
   { id: "playerAnime4kOff", scope: "Player", group: "Playback", label: "Anime4K off", description: "Turn Anime4K upscaling off.", defaultBinding: "ctrl+0" },
@@ -111,9 +111,22 @@ export const HOTKEY_MAP: Record<HotkeyId, HotkeyDef> = Object.fromEntries(
   HOTKEYS.map((h) => [h.id, h]),
 ) as Record<HotkeyId, HotkeyDef>;
 
+/** What each key types while Windows is on its Arabic layout, by the key's
+ *  Latin letter. Shortcuts are named after the Latin letter. */
+const ARABIC_KEYS: Record<string, string> = {
+  "ض": "q", "ص": "w", "ث": "e", "ق": "r", "ف": "t", "غ": "y", "ع": "u", "ه": "i", "خ": "o", "ح": "p", "ج": "[", "د": "]",
+  "ش": "a", "س": "s", "ي": "d", "ب": "f", "ل": "g", "ا": "h", "ت": "j", "ن": "k", "م": "l", "ك": ";", "ط": "'",
+  "ئ": "z", "ء": "x", "ؤ": "c", "ر": "v", "لا": "b", "ى": "n", "ة": "m", "و": ",", "ز": ".", "ظ": "/", "ذ": "`",
+  "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4", "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9",
+};
+
+/** With Shift the same layout types other signs. Some of them sit on another key
+ *  of a Latin keyboard, so these go by the key itself. */
+const ARABIC_SHIFTED: Record<string, string> = { "KeyZ ~": "z", "KeyX \u0652": "x", "Comma ,": "<", "Period .": ">" };
+
 export function eventToBinding(e: KeyboardEvent): string {
   const mods: string[] = [];
-  let key = e.key;
+  let key = (e.shiftKey && ARABIC_SHIFTED[`${e.code} ${e.key}`]) || ARABIC_KEYS[e.key] || e.key;
   const isLetter = key.length === 1 && /[a-zA-Z]/.test(key);
   if (e.ctrlKey) mods.push("ctrl");
   if (e.shiftKey && !isLetter) mods.push("shift");
@@ -138,14 +151,37 @@ export function isTypingTarget(e: KeyboardEvent): boolean {
   return role === "textbox" || role === "searchbox" || role === "combobox";
 }
 
-export function matchesBinding(e: KeyboardEvent, binding: string): boolean {
-  return eventToBinding(e) === binding;
-}
-
 export function effectiveBinding(id: HotkeyId, overrides: Record<string, string>): string {
   const ov = overrides[id];
-  if (typeof ov === "string" && ov.length > 0) return ov;
+  // Chosen on the Arabic layout before those keys were read as Latin letters.
+  if (typeof ov === "string" && ov.length > 0) return ov.replace(/[^+]+$/, (key) => ARABIC_KEYS[key] ?? key);
   return HOTKEY_MAP[id].defaultBinding;
+}
+
+/** For shortcuts where holding Shift changes the size of the step: the same
+ *  key with Shift, unless another shortcut of the player owns that. */
+export function matchesWithShift(e: KeyboardEvent, id: HotkeyId, overrides: Record<string, string>): boolean {
+  const binding = eventToBinding(e);
+  const own = effectiveBinding(id, overrides);
+  if (binding === own) return true;
+  return e.shiftKey && binding.replace("shift+", "") === own && !findHotkeyMatch(e, overrides, HOTKEY_MAP[id].scope);
+}
+
+/** Shortcuts of the same scope on one key: only one of them can ever run. */
+export function sharedBindings(overrides: Record<string, string>): Map<HotkeyId, HotkeyDef> {
+  const clash = new Map<HotkeyId, HotkeyDef>();
+  const first = new Map<string, HotkeyDef>();
+  for (const def of HOTKEYS) {
+    const key = `${def.scope} ${effectiveBinding(def.id, overrides)}`;
+    const other = first.get(key);
+    if (!other) {
+      first.set(key, def);
+      continue;
+    }
+    clash.set(def.id, other);
+    if (!clash.has(other.id)) clash.set(other.id, def);
+  }
+  return clash;
 }
 
 export function formatBindingForDisplay(binding: string): string {

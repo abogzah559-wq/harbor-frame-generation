@@ -22,9 +22,7 @@ const live: Record<string, string> = {
     "لا توجد قنوات مطابقة. جرّب فئة مختلفة أو امسح البحث.",
   "No favorites yet. Star a channel to pin it here.":
     "لا توجد مفضّلة بعد. ضع نجمة على قناة لتثبيتها هنا.",
-  "Search {n} channels": "البحث في {n} قناة",
   "Search {n} favorite": "البحث في مفضّلة واحدة",
-  "Search {n} favorites": "البحث في {n} مفضّلة",
 
   Rec: "تسجيل",
   REC: "تسجيل",
@@ -48,11 +46,7 @@ const live: Record<string, string> = {
     "محفوظ بصيغة .ts (يعمل في mpv وVLC وffmpeg)",
   "mpv is required for recording. Install mpv and restart Harbor.":
     "محرك mpv مطلوب للتسجيل. ثبّت mpv وأعد تشغيل Harbor.",
-
-  // New Additions:
-  "Loading more channels ({n1} of {n2})": "جاري تحميل المزيد من القنوات ({n1} من {n2})",
   "Showing first {n1} of {n2} channels. Use search or a category to narrow down.": "عرض أول {n1} من أصل {n2} قناة. استخدم البحث أو الفئة لتضييق النطاق.",
-  "All {n} channels loaded": "تم تحميل جميع القنوات ({n})",
   "Try again": "حاول مرة أخرى",
   "Copy error": "نسخ الخطأ",
   "Copied": "تم النسخ",
@@ -100,8 +94,6 @@ const live: Record<string, string> = {
 
   "Loading more channels ({shown} of {total})":
     "تحميل المزيد من القنوات ({shown} من {total})",
-  "Showing first {shown} of {total} channels. Use search or a category to narrow down.":
-    "عرض أول {shown} من {total} قناة. استخدم البحث أو فئة لتضييق النطاق.",
   "All {total} channels loaded": "تم تحميل كل القنوات البالغة {total}",
   "Loading program listings… channels are ready to play in the meantime.":
     "جارٍ تحميل قوائم البرامج… القنوات جاهزة للتشغيل في هذه الأثناء.",
@@ -124,18 +116,31 @@ const live: Record<string, string> = {
   "Clear match": "مسح المطابقة",
   "No EPG channels match. This playlist's EPG source may be empty.":
     "لا توجد قنوات دليل برامج مطابقة. قد يكون مصدر دليل البرامج لهذه القائمة فارغًا.",
-  "Search {n} EPG channels": "البحث في {n} قناة دليل برامج",
   "Drag to resize the channel column": "اسحب لتغيير حجم عمود القنوات",
 
   "Live & Upcoming": "مباشر وقادم",
   "{n} LIVE": "{n} مباشر",
-  "No live or upcoming games right now.": "لا توجد مباريات مباشرة أو قادمة الآن.",
+  "No live or upcoming games right now.": "لا توجد مباريات مباشرة أو قادمة الآن",
+  "Matches of the leagues you picked show up here on their day.": "مباريات الدوريات التي اخترتها تظهر هنا في يومها.",
+  "VS": "ضد",
   "Final": "انتهت",
   "Upcoming": "قادمة",
   "summary": "الخلاصة",
   "lineups": "التشكيلة",
   "stats": "الإحصائيات",
-  "Failed to load match details.": "تعذر تحميل تفاصيل المباراة.",
+  "Couldn't load the match details": "تعذّر تحميل تفاصيل المباراة",
+  "The sports service did not answer. Check your connection, then try again.": "خدمة الرياضة لم تستجب. تأكد من اتصالك ثم أعد المحاولة.",
+  "The match details show up here once the feed has them.": "تظهر التفاصيل هنا عندما تصل من خدمة الرياضة.",
+  "All statistics": "كل الإحصائيات",
+  "Starting line-up": "الأساسيون",
+  "Substitutes": "البدلاء",
+  "Goalkeeper": "حارس",
+  "Defence": "دفاع",
+  "Midfield": "وسط",
+  "Attack": "هجوم",
+  "Scored": "سجّل",
+  "Came on": "دخل",
+  "Went off": "خرج",
   "No events available yet.": "لا توجد أحداث متاحة بعد.",
   "Lineups not available yet.": "التشكيلة غير متاحة بعد.",
   "Statistics not available yet.": "الإحصائيات غير متاحة بعد.",
@@ -198,7 +203,7 @@ const live: Record<string, string> = {
   "Add another playlist": "إضافة قائمة تشغيل أخرى",
   "Move to top": "النقل إلى الأعلى",
   "Edit": "تعديل",
-  "Export as .m3u": "تصدير كـ .m3u",
+  "Export as .m3u": "صدّر كملف m3u",
   "Delete": "حذف",
   "URL + EPG saved": "تم حفظ الرابط و EPG",
   "URL saved": "تم حفظ الرابط",
@@ -222,7 +227,6 @@ const live: Record<string, string> = {
   // Sports customization
   "sports.customize": "تخصيص",
   "sports.customize.title": "تخصيص الرياضات",
-  "sports.customize.selected": "{n} دوري / بطولة محددة",
   "sports.customize.all": "الكل",
   "sports.customize.selectAll": "تحديد الكل",
   "sports.customize.clearAll": "مسح الكل",
@@ -250,7 +254,6 @@ const live: Record<string, string> = {
   "Technical Fouls": "أخطاء فنية",
   "Total Technical Fouls": "إجمالي الأخطاء الفنية",
   "Flagrant Fouls": "أخطاء متعمدة",
-  "Points Conceded Off Turnovers": "نقاط من فقدان الكرة",
   "Fast Break Points": "نقاط الهجوم المرتد",
   "Points in Paint": "نقاط من المنطقة الملونة",
   "Largest Lead": "أكبر فارق تقدم",
@@ -259,14 +262,14 @@ const live: Record<string, string> = {
 
   // Baseball Stats
   "At Bats": "محاولات الضرب",
-  "Runs": "الركضات (Runs)",
-  "Hits": "الضربات الناجحة (Hits)",
-  "Home Runs": "ركضات كاملة (Home Runs)",
-  "Strikeouts": "إقصاء (Strikeouts)",
-  "Walks": "مشي (Walks)",
+  "Runs": "الركضات",
+  "Hits": "الضربات الناجحة",
+  "Home Runs": "ركضات كاملة",
+  "Strikeouts": "الإقصاءات",
+  "Walks": "المشي",
   "Errors": "أخطاء",
   "Pitches Thrown": "إجمالي الرميات",
-  "Strikes": "رميات صحيحة (Strikes)",
+  "Strikes": "رميات صحيحة",
 
   // MMA Stats
   "Overall Record": "سجل المواجهات",
@@ -319,10 +322,6 @@ const live: Record<string, string> = {
   "This playlist has no shows. It may be live channels only, or an Xtream login that exposes shows separately.":
     "لا تحتوي قائمة التشغيل هذه على مسلسلات. قد تكون قنوات مباشرة فقط، أو تسجيل دخول Xtream يعرض المسلسلات بشكل منفصل.",
   "No shows here.": "لا توجد مسلسلات هنا.",
-  "Showing {shown} of {total} movies. Search to find the rest.":
-    "عرض {shown} من {total} فيلم. ابحث للعثور على البقية.",
-  "Showing {shown} of {total} shows. Search to find the rest.":
-    "عرض {shown} من {total} مسلسل. ابحث للعثور على البقية.",
 };
 
 export default live;

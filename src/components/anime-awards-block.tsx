@@ -7,8 +7,11 @@ import {
   type AwardWin,
 } from "@/lib/anime-awards";
 import { useView } from "@/lib/view";
+import { animeAwardTitle, awardCategory } from "@/lib/i18n/awards";
+import { useT } from "@/lib/i18n";
 
 export function AnimeAwardsBlock({ name, year }: { name: string; year?: number }) {
+  const t = useT();
   const wins = findAnyAwardWins(name, year);
   if (wins.length === 0) return null;
   const groups = groupWinsBySource(name, year);
@@ -17,10 +20,10 @@ export function AnimeAwardsBlock({ name, year }: { name: string; year?: number }
   return (
     <div id="anime-awards-section" className="scroll-mt-24 border-t border-edge-soft pt-14">
       <div className="mb-10 flex items-baseline justify-between gap-4">
-        <h3 className="text-[24px] font-medium tracking-tight text-ink">Anime Awards & Recognition</h3>
-        <span className="text-[12px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
-          <span className="text-accent">{totalWins}</span> {totalWins === 1 ? "Win" : "Wins"} ·{" "}
-          {groups.length} {groups.length === 1 ? "ceremony" : "ceremonies"}
+        <h3 className="text-title font-medium tracking-tight text-ink">{t("Anime Awards & Recognition")}</h3>
+        <span className="text-body font-semibold text-ink-subtle">
+          <span className="text-accent">{t("{n} awards", { n: totalWins })}</span> ·{" "}
+          {t("{n} ceremonies", { n: groups.length })}
         </span>
       </div>
       <div className="flex flex-col gap-14">
@@ -33,7 +36,9 @@ export function AnimeAwardsBlock({ name, year }: { name: string; year?: number }
 }
 
 function SourceGroup({ source, wins }: { source: AwardSourceId; wins: AwardWin[] }) {
+  const t = useT();
   const { openAnimeAward } = useView();
+  const title = animeAwardTitle(source);
   const meta = awardSourceMeta(source);
   const years = uniqueYears(wins);
   const logoClass = `h-auto max-h-12 w-auto max-w-[180px] shrink-0 ${
@@ -46,37 +51,37 @@ function SourceGroup({ source, wins }: { source: AwardSourceId; wins: AwardWin[]
           type="button"
           onClick={() => openAnimeAward(source)}
           className="shrink-0 rounded-md transition-opacity hover:opacity-80"
-          aria-label={`Open ${meta.name} winners`}
+          aria-label={t("Winners of {award}", { award: title })}
         >
-          <img src={meta.icon} alt={meta.name} className={logoClass} draggable={false} />
+          <img src={meta.icon} alt={title} className={logoClass} draggable={false} />
         </button>
         <div className="flex flex-col gap-1.5">
-          <button
+          <button data-no-translate
             type="button"
             onClick={() => openAnimeAward(source)}
-            className="group flex items-center gap-1.5 text-start text-[18px] font-medium tracking-tight text-ink transition-colors hover:text-accent"
+            className="group flex items-center gap-1.5 text-start text-heading font-medium tracking-tight text-ink transition-colors hover:text-accent"
           >
-            {meta.name}
+            {title}
             <ArrowUpRight
               size={14}
               strokeWidth={2.4}
               className="opacity-0 transition-opacity group-hover:opacity-100"
             />
           </button>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
-            <span className="text-accent">{wins.length}</span> {wins.length === 1 ? "Win" : "Wins"}
+          <p className="text-body font-semibold text-ink-subtle">
+            <span className="text-accent">{t("{n} awards", { n: wins.length })}</span>
           </p>
           {years.length > 0 && (
-            <p className="mt-1 text-[11px] font-medium tabular-nums text-ink-subtle/80">
+            <p className="mt-1 text-caption font-medium tabular-nums text-ink-subtle/80">
               {formatYearSpan(years)}
             </p>
           )}
           <button
             type="button"
             onClick={() => openAnimeAward(source)}
-            className="mt-1 w-fit text-[11.5px] font-semibold uppercase tracking-[0.14em] text-accent transition-opacity hover:opacity-80"
+            className="mt-1 w-fit text-caption font-semibold text-accent transition-opacity hover:opacity-80"
           >
-            See all winners →
+            {t("See all winners →")}
           </button>
         </div>
       </header>
@@ -92,14 +97,15 @@ function SourceGroup({ source, wins }: { source: AwardSourceId; wins: AwardWin[]
 }
 
 function WinRow({ win }: { win: AwardWin }) {
+  const t = useT();
   return (
-    <li className="flex items-baseline gap-4 border-b border-edge-soft/30 py-2.5 text-[13px]">
+    <li className="flex items-baseline gap-4 border-b border-edge-soft/30 py-2.5 text-label">
       <span className="w-11 shrink-0 font-semibold tabular-nums text-accent">{win.year}</span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="font-medium leading-tight text-ink">
-          {win.isAOTY ? "Anime of the Year" : win.categoryName.replace(/^Best\s+/i, "Best ")}
+          {win.isAOTY ? t("Anime of the Year") : awardCategory(win.categoryName)}
         </span>
-        <span className="truncate text-[12px] leading-tight text-ink-subtle" title={win.title}>
+        <span data-no-translate className="truncate text-body leading-tight text-ink-subtle" title={win.title}>
           {win.title}
         </span>
       </div>

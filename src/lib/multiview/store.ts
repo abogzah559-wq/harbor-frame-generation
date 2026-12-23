@@ -5,12 +5,6 @@ export type Layout = "1" | "2" | "3" | "2x2";
 
 export type SlotChannel = { name: string; url: string; userAgent?: string };
 
-export type MultiviewState = {
-  slots: (SlotChannel | null)[];
-  layout: Layout;
-  audioFocus: number;
-};
-
 const LAYOUT_KEY = "harbor.multiview.layout";
 
 function initialLayout(): Layout {

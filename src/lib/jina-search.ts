@@ -111,14 +111,6 @@ export async function readUrl(url: string, apiKey?: string): Promise<string> {
   return readerFetch(url, apiKey);
 }
 
-export function hitsToContext(hits: WebHit[]): string {
-  if (hits.length === 0) return "";
-  return hits
-    .slice(0, MAX_RESULTS)
-    .map((h, i) => `[${i + 1}] ${h.title} — ${h.url}\n${h.snippet}`)
-    .join("\n\n");
-}
-
 export async function enrichWithContent(
   query: string,
   apiKey?: string,

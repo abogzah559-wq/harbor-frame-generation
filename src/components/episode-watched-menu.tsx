@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Check, Eye, EyeOff } from "lucide-react";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
@@ -11,6 +12,7 @@ import {
 import { markEpisodesWatched, unmarkEpisodeWatched } from "@/lib/simkl/history";
 import { stremioIdToSimklTarget } from "@/lib/simkl/ids";
 import { useSimkl } from "@/lib/simkl/provider";
+import { useEscape } from "@/lib/use-escape";
 
 export type WatchedMenuTarget = {
   x: number;
@@ -36,17 +38,13 @@ export function EpisodeWatchedMenu({
 }) {
   const { isConnected: simklConnected } = useSimkl();
 
+  useEscape(true, onClose);
   useEffect(() => {
     const onDown = () => onClose();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
     window.addEventListener("mousedown", onDown);
-    window.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onClose, true);
     return () => {
       window.removeEventListener("mousedown", onDown);
-      window.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", onClose, true);
     };
   }, [onClose]);
@@ -134,10 +132,10 @@ function Item({
     <button
       role="menuitem"
       onClick={onClick}
-      className="flex h-9 items-center gap-2.5 rounded-lg px-3 text-start text-[13px] text-ink transition-colors hover:bg-raised"
+      className="flex h-9 items-center gap-2.5 rounded-lg px-3 text-start text-label text-ink transition-colors hover:bg-raised"
     >
       <span className="text-ink-muted">{icon}</span>
-      {label}
+      {t(label)}
     </button>
   );
 }

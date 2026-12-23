@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import type { AiProvider } from "@/lib/ai-models";
 import { ProviderLogo } from "@/components/ai-provider-logo";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 
 function StatusLine({ phrases }: { phrases: string[] }) {
   const [i, setI] = useState(0);
@@ -10,9 +10,9 @@ function StatusLine({ phrases }: { phrases: string[] }) {
     return () => window.clearInterval(id);
   }, [phrases.length]);
   return (
-    <span className="flex items-center text-[13px] text-ink-muted">
+    <span className="flex items-center text-label text-ink-muted">
       <span key={i} className="animate-ai-status">
-        {phrases[i]}
+        {uiText(phrases[i])}
       </span>
       <span className="dots-anim ms-0.5" />
     </span>
@@ -39,7 +39,7 @@ export function AiThinking({
           <ProviderLogo provider={provider} size={22} round />
         </span>
         <span className="flex min-w-0 flex-col">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+          <span className="text-caption font-semibold text-accent">
             {label || t("AI search")}
           </span>
           <StatusLine phrases={phrases} />
@@ -47,7 +47,7 @@ export function AiThinking({
       </div>
       <div className="flex flex-col gap-1">
         {Array.from({ length: rows }).map((_, i) => (
-          <div key={i} className="flex items-center gap-4 rounded-2xl px-3 py-2.5">
+          <div key={i} className="flex items-center gap-4 rounded-xl px-3 py-2.5">
             <div
               className="ai-skeleton h-[96px] w-[64px] shrink-0 rounded-xl bg-elevated/60"
               style={{ "--ai-delay": `${i * 120}ms` } as CSSProperties}

@@ -1,10 +1,112 @@
-# Harbor Frame Generation boost-13
+# Harbor Frame Generation boost-16
 
 Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harborstremio/harbor), a desktop app for watching films and series through Stremio addons, with **Boost** added to its built-in mpv player: AI frame generation, GPU upscaling and a GPU budget that keeps playback smooth. Everything runs inside Harbor; no other program is needed.
 
 > If you are on boost-11 or older, install this release once by hand; from boost-12 on, updates install by themselves.
 
-## New in boost-13
+## New in boost-16
+
+### A new look
+- **Every screen was drawn again**: home, title pages, player, search, sources, settings, library, live TV, first setup, windows, menus and messages. One scale of text sizes, one spacing grid, solid dark surfaces and clear contrast.
+- **Made for the screen you have.** Text and posters are larger on a 1080p screen, fewer and bigger in a row, and the size follows the window. Your own "interface size" stays as you set it.
+- **A real front page.** The banner fills the width with a sharp picture, the story and two clear buttons, and a thin bar shows when the next title comes.
+- All themes still work. The menu of the ElegantFin and Feishin themes opens on the right side, and the light MinUI theme has readable buttons on the banner.
+
+### The Thmanyah font
+- The whole interface and the subtitles use the Thmanyah typeface, and nothing has to be installed. It belongs to [Thmanyah](https://font.thmanyah.com) and is not covered by this project's licence.
+- Titles are stretched the way Arabic is set by hand. A switch in **Settings → Theme and appearance** (تمطيط العناوين) turns it off. Copied text, search and screen readers keep the plain word.
+
+### Arabic
+- **Names and stories of episodes in Arabic**, everywhere they are shown: lists, player, continue watching, history and the calendar.
+- An Arabic search shows titles that answer it, no longer unrelated ones.
+
+### Sources
+- **An expired debrid subscription is said clearly**, with the date, and its sources are left out instead of failing one after another.
+- Copies with Spanish as their only language come last, unless the title is Spanish or you chose Spanish.
+
+### A new installer
+- One dark window in Arabic: install, a thin progress bar, open Harbor. The folder and the desktop shortcut are under **Options**. Removing Harbor uses the same window.
+- Automatic updates work as before.
+
+## boost-15
+
+### Faster and lighter
+- **Pages open at once.** Library, calendar, settings and addons open in about 0.04 seconds instead of 0.34 in our tests, also the first time.
+- **A lighter start.** Harbor reads a third less code before the first screen; the rest loads when it is needed.
+- **Less work for the graphics card.** Blurred glass is now used only behind dialogs. Everywhere else a solid background takes its place, so scrolling is lighter and Boost has more of the card for itself.
+- **One slow addon no longer holds the others.** All addons are asked at the same time, and the rows of an addon that does not answer stay as you saw them last.
+- **Pictures at the size they are shown**, and Arabic names appear at once from the last visit.
+- **A much smaller app.** Unused files are gone and heavy pictures were packed better, with no visible difference.
+
+### Every setting checked
+- All 322 settings were gone through one by one. **36 that did nothing, or not what they said, now work**: among them episode order, the TMDB score on posters, the poster effect, quality badges, quiet pause, and several picture and subtitle settings that never reached the player.
+- Settings that need another one switched on now say so.
+- Damaged values, a restart or a change of profile no longer lose settings.
+- **Shortcuts work with the Arabic keyboard on**, with Shift too.
+- **Escape closes one thing at a time**: the menu or window on top, not the page behind it.
+
+### Player
+- **The source you picked stays.** After switching to another source, Harbor went back to the first one when the PC woke from sleep, when the player restarted for a picture setting, when a source failed, and when casting or downloading. It now always uses the one you picked.
+- **Whole subtitles.** A connection lost in the middle no longer passes for the end of a subtitle.
+- Every button and option of the player bar works in both layouts.
+- RTX HDR switched on while Boost runs comes on when Boost stops.
+
+### Arabic from the first frame
+- Every text is written in Arabic from the start, so English no longer shows for a moment before it changes.
+- Season and episode numbers, dates, and the filters of the source list are in Arabic.
+- **The programme guide opens at the present hour**, and rows that scroll sideways move the right way, with their arrows. In Arabic the guide opened far from now and some arrows never showed.
+
+### Fixed
+- The strict source filter compares file names with the English title, so right sources of films with an Arabic name are no longer hidden.
+- The language of a source is no longer guessed from its size ("GB" was read as British English).
+- A collection card whose picture cannot be loaded shows its name instead of an empty box.
+- The Letterboxd ratings switch also counts when you are signed in.
+
+## boost-14
+
+### Sound
+- **No more silent videos.** When the sound device you picked in Settings is unplugged, renamed or switched off, Harbor now plays through the Windows default, tells you once, and returns to your device when it is back. Before, the video played without sound.
+- **Lost sound comes back.** If Windows drops the sound output in the middle of a video, Harbor opens it again and carries on from the same place.
+- **Mute is visible.** While the sound is muted the player shows it, and a mute no longer stays for the next start.
+- A sound test in **Settings → Player** plays through the device you pick.
+
+### Boost
+- **Steady picture.** Boost chooses the best size and frame rate for your graphics card once, when the video starts, and keeps it. It only goes down after several seconds of real trouble, and goes up only where you cannot notice it. Before, short peaks made it change again and again.
+- **1080p stays 1080p.** The card is measured with the same steps playback uses, so a card that can do full 1080p is no longer held at 540p or 720p.
+- **Your GPU limit means something.** At 80 % Boost uses up to 80 % for a better picture and stays under it. The panel shows the measured use next to your limit.
+- **Smoother on G-Sync and FreeSync screens**, and on films in 24 frames shown on 60, 120, 144 and 240 Hz.
+- **The right graphics card** is chosen on PCs and laptops with two.
+- **A clear reason instead of a broken picture.** If frame generation cannot run, the light Smooth mode takes over and the panel says why.
+- **The picture never stays frozen.** If a graphics card accepts the work but delivers nothing, Boost notices within seconds, gives the picture back and carries on in Smooth mode.
+- A small text log (boost-log.txt, opened from the Boost panel) explains every decision. It holds no names, links or keys.
+
+### Arabic subtitles
+- **Arabic from the first line.** When a video has no Arabic subtitles, the lines are translated while it plays, from the subtitles inside the file, starting where you are. The first Arabic line usually shows within a second.
+- **A ready Arabic subtitle always wins**, and a track you pick yourself is never replaced. "Off" stays off.
+- **Better Arabic.** Names stay the same through the film, two speakers get two lines, long lines are split where a reader would pause, and punctuation sits on the right side. Finished translations are kept, so watching again needs no translation.
+
+### Arabic everywhere
+- About 1,500 texts that were still English are now Arabic: messages, menus, the source list, the player, sports, errors and the texts read aloud by screen readers. Dates, times and counts follow Arabic grammar.
+- Names of films, people, channels and addons are left as they are. A film called "Home" no longer shows as the menu item.
+
+### Home
+- **Opens with pictures.** The banner, Continue Watching and posters you saw last time appear at once, also on a slow connection, and are refreshed quietly behind them.
+- **Posters load by themselves.** A poster that failed to load tries again without touching it.
+- **Collection cards no longer blink.** The cover stays until the moving picture is ready.
+
+### Settings
+- **Bigger and clearer.** Larger text, fields and buttons in every section, with nothing cut or overlapping from a small window up to 4K.
+- New drop-down lists that work with the mouse, the keyboard and a remote.
+- When one setting switches another off, both now say so.
+- "Save video clip" moved from the **C** key to **K**: C also switches the second subtitle, so the clip was never saved.
+
+### Fixed
+- Opening a video or a stremio:// link while Harbor is closed now plays it. Before, Harbor only opened the home page.
+- A title removed from the watchlist loses its mark everywhere at once.
+- Closing the subtitle timing editor without saving brings the earlier subtitle back.
+- Titles whose names are written in Arabic letters no longer disappear from Continue Watching.
+
+## boost-13
 
 ### A cleaner source list
 - **Only real sources.** Rows that are not videos are gone: recommendation lists ("Watch Next"), rating summaries, "join our Discord", "sync your debrid library", subscription notices, and links that only open a web page or YouTube.

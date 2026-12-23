@@ -37,7 +37,8 @@ export function notePos(pos: number) {
 }
 
 /** Right before a filter change: silence end-file errors and jump back to
- *  where the viewer was if mpv restarts from the top. */
+ *  where the viewer was if mpv restarts from the top. A position further on
+ *  is the viewer's own seek and stays. */
 export async function guardPosition() {
   const pos = await readPos();
   // The last known position only counts while it is fresh (same episode).
@@ -47,7 +48,7 @@ export async function guardPosition() {
   for (const delay of [800, 2000, 4000, 7000]) {
     window.setTimeout(async () => {
       const now = await readPos();
-      if (now + 8 < keep) {
+      if (now + 8 < keep && now < delay / 500 + 3) {
         console.warn("[boost] restoring position", { now, keep });
         await mpvCmd(["seek", keep, "absolute", "exact"]).catch(() => {});
       }

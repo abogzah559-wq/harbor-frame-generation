@@ -54,7 +54,7 @@ export function CardHoverOverlay({
 
 function ratingLine(meta: Meta) {
   return (
-    <span className="flex items-center gap-2 text-[11px] font-medium text-white/85">
+    <span className="flex items-center gap-2 text-caption font-medium text-white/85">
       {meta.imdbRating && (
         <span className="flex items-center gap-0.5">
           <Star size={9} className="fill-amber-400 text-amber-400" />
@@ -80,13 +80,13 @@ function FrostedOverlay({ meta, onPlay, preview }: { meta: Meta; onPlay: () => v
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 overflow-hidden rounded-b-[var(--poster-radius,12px)]">
       <div
-        className={`flex flex-col gap-2 border-t border-white/15 bg-black/35 px-3 pb-3 pt-2.5 backdrop-blur-md transition-[transform,opacity] duration-300 ${EASE} ${
+        className={`flex flex-col gap-2 border-t border-white/15 bg-black/70 px-3 pb-3 pt-2.5 transition-[transform,opacity] duration-300 ${EASE} ${
           preview
             ? "translate-y-0 opacity-100"
             : "translate-y-full opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
         }`}
       >
-        <span className="line-clamp-1 text-[13px] font-semibold text-white">{meta.name}</span>
+        <span data-no-translate className="line-clamp-1 text-label font-semibold text-white">{meta.name}</span>
         <div className="flex items-center justify-between gap-2">
           {ratingLine(meta)}
           <span
@@ -94,7 +94,7 @@ function FrostedOverlay({ meta, onPlay, preview }: { meta: Meta; onPlay: () => v
             aria-label={t("Play")}
             title={t("Play")}
             onClick={playHandler(onPlay)}
-            className={`${btn} flex h-8 items-center gap-1.5 rounded-full bg-white px-3 text-[12px] font-bold text-black transition-transform hover:scale-105`}
+            className={`${btn} flex h-8 items-center gap-1.5 rounded-full bg-white px-3 text-body font-bold text-black transition-transform hover:scale-105`}
           >
             <Play size={12} fill="currentColor" strokeWidth={0} />
             {t("Play")}
@@ -125,7 +125,7 @@ function CinemaOverlay({ onPlay, preview }: { onPlay: () => void; preview?: bool
         aria-label={t("Play")}
         title={t("Play")}
         onClick={playHandler(onPlay)}
-        className={`${btn} relative flex h-12 w-12 items-center justify-center rounded-full bg-white/12 text-white ring-1 ring-white/40 backdrop-blur-md transition-[transform,opacity] duration-300 ${EASE} hover:bg-white/20 ${pop}`}
+        className={`${btn} relative flex h-12 w-12 items-center justify-center rounded-full bg-black/55 text-white ring-1 ring-white/40 transition-[transform,opacity] duration-300 ${EASE} hover:bg-white/20 ${pop}`}
       >
         <Play size={19} fill="currentColor" strokeWidth={0} className="translate-x-[1px]" />
       </span>
@@ -142,8 +142,8 @@ function SpotlightOverlay({ meta, preview }: { meta: Meta; preview?: boolean }) 
         style={{ boxShadow: "inset 0 0 0 2px rgba(242,196,102,0.85), inset 0 0 34px rgba(242,196,102,0.3)" }}
       />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 rounded-b-[var(--poster-radius,12px)] bg-gradient-to-t from-black/85 via-black/25 to-transparent px-3 pb-3 pt-9">
-      <span
-        className={`block translate-y-2 text-[13px] font-semibold text-white transition-[transform,opacity] duration-300 ${EASE} ${
+      <span data-no-translate
+        className={`block translate-y-2 text-label font-semibold text-white transition-[transform,opacity] duration-300 ${EASE} ${
           preview ? "translate-y-0 opacity-100" : "opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
         }`}
       >

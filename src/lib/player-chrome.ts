@@ -157,6 +157,9 @@ export function isIconReplaceable(id: PlayerControlId): boolean {
 }
 
 export type PlayerChromeConfig = {
+  /** Missing in layouts saved before "Seek back", "Seek forward" and "Time
+   *  remaining" were drawn in the Stremio layout: they start hidden there. */
+  rev?: 2;
   controls: PlayerControlConfig[];
   customIcons?: CustomIconMap;
   panels?: Partial<Record<PanelId, PanelConfig>>;
@@ -203,6 +206,7 @@ export const DEFAULT_DEFAULT_CONFIG: PlayerChromeConfig = {
 };
 
 export const DEFAULT_STREMIO_CONFIG: PlayerChromeConfig = {
+  rev: 2,
   controls: [
     { id: "back", slot: "top-left", order: 0 },
     { id: "title-info", slot: "top-left", order: 10 },
@@ -211,11 +215,11 @@ export const DEFAULT_STREMIO_CONFIG: PlayerChromeConfig = {
     { id: "play-pause", slot: "bottom-left", order: 0 },
     { id: "volume", slot: "bottom-left", order: 10 },
     { id: "time-start", slot: "bottom-left", order: 20 },
-    { id: "time-end", slot: "bottom-left", order: 30 },
+    { id: "time-end", slot: "bottom-left", order: 30, hidden: true },
     { id: "dvr", slot: "bottom-left", order: 40 },
     { id: "prev-episode", slot: "bottom-center", order: 0 },
-    { id: "seek-back", slot: "bottom-center", order: 10 },
-    { id: "seek-forward", slot: "bottom-center", order: 20 },
+    { id: "seek-back", slot: "bottom-center", order: 10, hidden: true },
+    { id: "seek-forward", slot: "bottom-center", order: 20, hidden: true },
     { id: "next-episode", slot: "bottom-center", order: 30 },
     { id: "speed-menu", slot: "bottom-right", order: 0 },
     { id: "audio-menu", slot: "bottom-right", order: 10 },

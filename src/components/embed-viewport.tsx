@@ -1,15 +1,12 @@
 import { ArrowUpRight, ExternalLink, Loader2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { t } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 const EVENT = "harbor:open-embed-viewport";
 
 type EmbedDetail = { url: string; title?: string };
-
-export function openEmbedViewport(url: string, title?: string): void {
-  if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent<EmbedDetail>(EVENT, { detail: { url, title } }));
-}
 
 export function EmbedViewportRoot() {
   const [request, setRequest] = useState<EmbedDetail | null>(null);
@@ -53,13 +50,7 @@ function EmbedViewport({
     };
   }, []);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   useEffect(() => {
     timerRef.current = window.setTimeout(() => {
@@ -82,13 +73,13 @@ function EmbedViewport({
     <div className="fixed inset-0 z-[235] flex flex-col bg-black/82 backdrop-blur-md">
       <header
         data-tauri-drag-region
-        className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-canvas/60 px-5 text-ink backdrop-blur-md"
+        className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-canvas/70 px-5 text-ink"
       >
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-accent">
-            In-app browser
+          <span className="text-caption font-bold text-accent">
+            {t("In-app browser")}
           </span>
-          <span className="hidden truncate text-[12.5px] font-medium text-ink-muted sm:inline">
+          <span data-no-translate className="hidden truncate text-body font-medium text-ink-muted sm:inline">
             · {title}
           </span>
         </div>
@@ -96,15 +87,15 @@ function EmbedViewport({
           <button
             type="button"
             onClick={openExternally}
-            className="flex h-9 items-center gap-1.5 rounded-full border border-edge-soft px-3 text-[12px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="btn btn-sm"
           >
             <ExternalLink size={12} strokeWidth={2.4} />
-            Open in browser
+            {t("Open in browser")}
           </button>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("Close")}
             className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-elevated/60 hover:text-ink"
           >
             <X size={16} strokeWidth={2.2} />
@@ -117,18 +108,17 @@ function EmbedViewport({
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-canvas">
             <div className="flex items-center gap-2 text-ink-muted">
               <Loader2 size={20} className="animate-spin" />
-              <span className="text-[13px]">Loading {title}…</span>
+              <span className="text-label">{t("Loading {name}…", { name: title })}</span>
             </div>
           </div>
         )}
         {blocked && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-canvas px-6 text-center">
-            <p className="text-[14px] font-semibold text-ink">
-              {title} blocks embedding from outside its site.
+            <p className="text-label font-semibold text-ink">
+              {t("{name} does not open inside other apps.", { name: title })}
             </p>
-            <p className="max-w-[44ch] text-[12.5px] text-ink-muted">
-              That&apos;s a normal security setting. Use the button below to open it in your
-              browser instead.
+            <p className="max-w-[44ch] text-body text-ink-muted">
+              {t("That's a normal security setting. Use the button below to open it in your browser instead.")}
             </p>
             <button
               type="button"
@@ -136,10 +126,10 @@ function EmbedViewport({
                 openExternally();
                 onClose();
               }}
-              className="flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90"
+              className="btn btn-primary"
             >
               <ArrowUpRight size={13} strokeWidth={2.4} />
-              Open in browser
+              {t("Open in browser")}
             </button>
           </div>
         )}

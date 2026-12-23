@@ -1,13 +1,13 @@
-import { Search, X, Loader2, CornerDownLeft, CalendarRange, Tag } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Search, X, Loader2, CornerDownLeft, CalendarRange, Tag, SearchX } from "lucide-react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { lazyView } from "@/lib/lazy-view";
 import { useT } from "@/lib/i18n";
 import { useSearch } from "@/lib/search-context";
 import { useView } from "@/lib/view";
 import { MOVIE_GENRES, TV_GENRES } from "@/lib/feed/tags";
 import { AnimeRow } from "./anime-row";
 import { EmptyState } from "./empty-state";
-import { GuideModal } from "./guide-modal";
 import { LiveTvRow } from "./live-tv-row";
 import { TopMatch } from "./top-match";
 import { PeopleRow } from "./people-row";
@@ -22,6 +22,8 @@ import { WebSearchButton } from "./web-search-button";
 import { AiExampleHint, SEARCH_EXAMPLES } from "@/components/ai-example-hint";
 import { useSettings } from "@/lib/settings";
 import { isMagnetInput, isDirectVideoUrl } from "@/lib/torrent/magnet";
+
+const GuideModal = lazyView(() => import("./guide-modal").then((m) => m.GuideModal));
 
 export function SearchOverlay() {
   const { open, setOpen, query, setQuery, results, status, clear, recordRecent } = useSearch();
@@ -116,12 +118,12 @@ export function SearchOverlay() {
         className="relative mx-auto flex h-full w-full max-w-[1080px] flex-col px-6 py-6 sm:px-10 sm:py-10"
       >
         <div
-          className={`modal-panel relative flex shrink-0 items-center gap-3 rounded-2xl border bg-elevated/70 px-5 shadow-[0_24px_80px_-30px_rgba(0,0,0,0.7)] transition-colors ${
+          className={`modal-panel relative flex shrink-0 items-center gap-3 rounded-xl border bg-elevated/70 px-5 shadow-[0_24px_80px_-30px_rgba(0,0,0,0.7)] transition-colors ${
             aiMode ? "border-accent/55" : "border-edge-soft/80"
           }`}
         >
           <Search
-            size={22}
+            size={24}
             className={`shrink-0 transition-colors ${aiMode ? "text-accent" : "text-ink-muted"}`}
             strokeWidth={1.9}
           />
@@ -156,7 +158,7 @@ export function SearchOverlay() {
                 }
               }}
               placeholder={aiMode ? "" : t("Search movies, shows, people, genres, years...")}
-              className="h-16 w-full bg-transparent text-[20px] text-ink placeholder:text-ink-subtle focus:outline-none sm:text-[22px]"
+              className="h-16 w-full bg-transparent text-heading text-ink placeholder:text-ink-subtle focus:outline-none sm:text-title"
               spellCheck={false}
               autoComplete="off"
             />
@@ -165,7 +167,7 @@ export function SearchOverlay() {
                 hidden={query.trim().length > 0}
                 examples={SEARCH_EXAMPLES}
                 prefix=""
-                sizeClass="text-[20px] sm:text-[22px]"
+                sizeClass="text-heading sm:text-title"
               />
             )}
           </div>
@@ -188,7 +190,7 @@ export function SearchOverlay() {
               type="button"
               aria-label={t("Clear")}
               onClick={clear}
-              className="flex h-10 items-center justify-center rounded-full px-3 text-[13px] text-ink-subtle transition-colors hover:bg-canvas/60 hover:text-ink"
+              className="btn btn-sm btn-quiet"
             >
               {t("Clear")}
             </button>
@@ -197,13 +199,13 @@ export function SearchOverlay() {
             type="button"
             aria-label={t("Close search")}
             onClick={close}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-canvas/50 text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
+            className="btn btn-icon btn-glass"
           >
-            <X size={19} strokeWidth={2.2} />
+            <X size={20} strokeWidth={2} />
           </button>
         </div>
 
-        <div className="relative mt-6 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="relative -mx-3 mt-4 flex-1 overflow-x-hidden overflow-y-auto px-3 pb-10 pt-3 [mask-image:linear-gradient(to_bottom,transparent,#000_16px,#000_calc(100%-40px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {!trimmed && <EmptyState onClose={close} onOpenGuide={() => setGuideOpen(true)} />}
 
           {magnetInput && (
@@ -221,7 +223,7 @@ export function SearchOverlay() {
           {trimmed && !directInput && results?.intent && (
             <button
               onClick={onIntent}
-              className="mb-5 flex h-14 w-full items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 px-5 text-start transition-colors hover:bg-accent/15"
+              className="mb-5 flex h-14 w-full items-center gap-3 rounded-xl border border-accent/40 bg-accent/10 px-5 text-start transition-colors hover:bg-accent/15"
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent/20 text-accent">
                 {results.intent.kind === "year" ? (
@@ -231,10 +233,10 @@ export function SearchOverlay() {
                 )}
               </span>
               <span className="flex flex-col">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+                <span className="text-caption font-semibold text-accent">
                   {t("Browse")}
                 </span>
-                <span className="text-[15px] font-semibold text-ink">{results.intent.label}</span>
+                <span className="text-field font-semibold text-ink">{results.intent.label}</span>
               </span>
               <CornerDownLeft size={15} className="ms-auto text-ink-subtle" />
             </button>
@@ -245,7 +247,7 @@ export function SearchOverlay() {
           )}
 
           {trimmed && !directInput && hasResults && !aiActive && results && (
-            <div className="flex flex-col gap-8 pb-12">
+            <div className="flex flex-col gap-10 pb-12">
               {results.topMatch && <TopMatch match={results.topMatch} onClose={close} />}
               <LiveTvRow items={results.liveTv} onClose={close} />
               <AddonHits hits={results.addons} onClose={close} />
@@ -260,23 +262,26 @@ export function SearchOverlay() {
           )}
 
           {noResults && !directInput && !aiActive && (
-            <div className="flex flex-col items-center gap-3 pt-16 text-center">
-              <span className="text-[17px] font-semibold text-ink">{t("No matches for \"{query}\"", { query: trimmed })}</span>
-              <span className="max-w-[44ch] text-[14px] text-ink-muted">
-                {t("Try a different spelling, a person's name, a year like \"1972\", or a genre like \"Horror\".")}
-              </span>
+            <div className="empty-state">
+              <SearchX size={44} strokeWidth={1.5} aria-hidden />
+              <h2>{t("No matches for \"{query}\"", { query: trimmed })}</h2>
+              <p>{t("Try a different spelling, a person's name, a year like \"1972\", or a genre like \"Horror\".")}</p>
             </div>
           )}
 
           {trimmed && !directInput && !results && status !== "done" && (
             <div className="flex flex-col items-center gap-3 pt-16 text-ink-muted">
               <Loader2 size={22} className="animate-spin" />
-              <span className="text-[13.5px]">{t("Looking…")}</span>
+              <span className="text-label">{t("Looking…")}</span>
             </div>
           )}
         </div>
       </div>
-      {guideOpen && <GuideModal onClose={() => setGuideOpen(false)} />}
+      {guideOpen && (
+        <Suspense fallback={null}>
+          <GuideModal onClose={() => setGuideOpen(false)} />
+        </Suspense>
+      )}
     </div>,
     document.body,
   );
@@ -284,8 +289,8 @@ export function SearchOverlay() {
 
 function Hint() {
   return (
-    <span className="hidden shrink-0 items-center gap-1 text-[11px] font-medium uppercase tracking-[0.16em] text-ink-subtle sm:flex">
-      <kbd className="rounded-md border border-edge-soft bg-canvas/60 px-1.5 py-0.5 font-mono text-[10px] text-ink-muted">
+    <span className="hidden shrink-0 items-center gap-1 text-ink-subtle sm:flex">
+      <kbd className="rounded-md border border-edge-soft bg-canvas/60 px-2 py-0.5 font-sans text-caption text-ink-muted">
         Esc
       </kbd>
     </span>

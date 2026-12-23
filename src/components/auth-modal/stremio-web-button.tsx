@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import { canStremioWebAuth, startStremioWebAuth } from "@/lib/stremio-auth";
+import { errorText } from "@/lib/i18n/errors";
 
 export function StremioWebButton({ onDone, disabled }: { onDone: () => void; disabled?: boolean }) {
   const { signInWithKey } = useAuth();
@@ -31,7 +32,7 @@ export function StremioWebButton({ onDone, disabled }: { onDone: () => void; dis
         type="button"
         onClick={start}
         disabled={busy || disabled}
-        className="flex h-12 items-center justify-center gap-2 rounded-xl bg-ink text-[14.5px] font-semibold text-canvas transition-transform hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
+        className="btn btn-primary"
       >
         {busy ? (
           <>
@@ -45,10 +46,10 @@ export function StremioWebButton({ onDone, disabled }: { onDone: () => void; dis
           </>
         )}
       </button>
-      <p className="text-center text-[11.5px] leading-snug text-ink-subtle">
+      <p className="text-center text-caption leading-snug text-ink-subtle">
         {t("Opens Stremio in your browser. Works with email, Facebook, and Apple accounts.")}
       </p>
-      {error && <p className="rounded-lg bg-danger/15 px-3 py-2 text-[12px] text-danger">{error}</p>}
+      {error && <p className="rounded-lg bg-danger/15 px-3 py-2 text-body text-danger">{errorText(error)}</p>}
     </div>
   );
 }

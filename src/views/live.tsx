@@ -25,6 +25,7 @@ import { useIptvPlaylist } from "./live/hooks/use-iptv-playlist";
 import { MultiviewView } from "./multiview";
 import { ViewModeToggle, type ViewMode } from "./live/view-mode-toggle";
 import { isWindowsDesktop } from "@/lib/platform";
+import { errorText } from "@/lib/i18n/errors";
 
 const ACTIVE_KEY = "harbor.iptv.active";
 const MODE_KEY = "harbor.iptv.viewMode";
@@ -236,7 +237,18 @@ export function LiveView({ active }: { active: boolean }) {
   });
 
   const scrollRef = useRef<HTMLDivElement>(null);
-  useScrollMemory("live", scrollRef, active);
+  const guideRef = useRef<HTMLDivElement>(null);
+  const guideLoading = mode === "guide" && state.kind === "loading";
+  const guideOpen = mode === "guide" && !guideLoading && state.kind !== "error" && visible.length > 0;
+  useScrollMemory("live", scrollRef, active && !guideOpen);
+  useScrollMemory("live-guide", guideRef, active && guideOpen);
+  useEffect(() => {
+    const onReset = (e: Event) => {
+      if ((e as CustomEvent<{ view?: string }>).detail?.view === "live") guideRef.current?.scrollTo({ top: 0 });
+    };
+    window.addEventListener("harbor:scroll-top", onReset);
+    return () => window.removeEventListener("harbor:scroll-top", onReset);
+  }, []);
 
   useEffect(() => {
     if (!active || mode !== "guide") return;
@@ -251,24 +263,17 @@ export function LiveView({ active }: { active: boolean }) {
     );
   }
 
+  const retry = () => {
+    if (activeId) clearPlaylistCache(activeId);
+    refresh();
+  };
+  const withSidebar =
+    !!playlist && sortedGroups.length > 0 && mode !== "multiview" && mode !== "home" && state.kind !== "error";
+
   return (
-    <main data-rail-flush className={`relative flex min-h-0 flex-1 ${immersive ? "pt-0" : "pt-20"}`}>
-      {playlist && sortedGroups.length > 0 && mode !== "multiview" && mode !== "home" && state.kind !== "error" && (
-        <CategorySidebar
-          groups={sortedGroups}
-          active={group}
-          onSelect={setGroup}
-          counts={counts}
-          groupLogos={groupLogos}
-          favoritesCount={favorites.count}
-          sourceId={activeId ?? ""}
-        />
-      )}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {!immersive && (
-        <header
-          className="relative z-[40] flex shrink-0 flex-wrap items-center gap-2.5 border-b border-edge-soft/40 bg-surface px-6 py-2.5"
-        >
+    <main data-rail-flush className={`relative flex min-h-0 flex-1 flex-col ${immersive ? "pt-0" : "pt-20"}`}>
+      {!immersive && (
+        <header className="relative z-[40] flex shrink-0 flex-wrap items-center gap-2 border-b border-edge-soft px-gutter pb-4 pt-2">
           <SourcePicker
             sources={managedSources}
             activeId={activeId}
@@ -282,22 +287,19 @@ export function LiveView({ active }: { active: boolean }) {
             onRemove={removePlaylist}
             onMove={reorderPlaylist}
             onMoveTop={movePlaylistTop}
-            onRefresh={() => {
-              if (activeId) clearPlaylistCache(activeId);
-              refresh();
-            }}
+            onRefresh={retry}
             onExport={exportPlaylist}
             fetchedAt={playlist?.fetchedAt ?? null}
             channelCount={playlist?.channels.length ?? null}
             loading={state.kind === "loading"}
           />
           {mode === "multiview" ? (
-            <div className="flex h-11 flex-1 min-w-[220px] items-center px-1 text-[13px] text-ink-subtle">
+            <p className="min-w-[220px] flex-1 px-3 text-label text-ink-muted">
               {t("Pick channels into the grid below. Audio follows the highlighted tile.")}
-            </div>
+            </p>
           ) : (
-            <div className="flex h-11 flex-1 min-w-[220px] items-center gap-2.5 rounded-xl border border-edge-soft/55 bg-elevated px-3.5">
-              <Search size={15} strokeWidth={2} className="text-ink-subtle" />
+            <div className="field flex min-w-[220px] max-w-[560px] flex-1 items-center gap-3 rounded-full!">
+              <Search size={18} strokeWidth={2} className="shrink-0 text-ink-subtle" />
               <input
                 type="text"
                 value={query}
@@ -306,29 +308,44 @@ export function LiveView({ active }: { active: boolean }) {
                   if (e.target.value && mode === "home") setMode("grid");
                 }}
                 placeholder={t("Search {n} channels", { n: playlist?.channels.length ?? 0 })}
-                className="flex-1 bg-transparent text-[14px] text-ink placeholder:text-ink-subtle focus:outline-none"
+                className="field-bare"
               />
               {query && (
                 <button
                   onClick={() => setQuery("")}
-                  className="text-[12.5px] font-medium text-ink-subtle transition-colors hover:text-ink"
+                  className="text-body font-medium text-ink-muted transition-colors hover:text-ink"
                 >
                   {t("Clear")}
                 </button>
               )}
             </div>
           )}
-          <ViewModeToggle mode={mode} onChange={setMode} />
-        </header>
-        )}
-        {epgError && !epg && (
-          <div className="mx-6 mt-2 flex items-center gap-2 rounded-xl border border-danger/40 bg-danger/10 px-4 py-2 text-[12.5px] text-ink-muted">
-            <span className="font-semibold text-danger">{t("EPG failed:")}</span>
-            <span className="min-w-0 flex-1 truncate">{epgError}</span>
+          <div className="ms-auto">
+            <ViewModeToggle mode={mode} onChange={setMode} />
           </div>
+        </header>
+      )}
+      {epgError && !epg && (
+        <div className="mx-gutter mt-4 flex items-center gap-2 rounded-lg border border-danger/40 bg-danger/10 px-4 py-2 text-body text-ink-muted">
+          <span className="font-semibold text-danger">{t("EPG failed:")}</span>
+          <span className="min-w-0 flex-1 truncate">{errorText(epgError)}</span>
+        </div>
+      )}
+      <div className="flex min-h-0 flex-1">
+        {withSidebar && (
+          <CategorySidebar
+            groups={sortedGroups}
+            active={group}
+            onSelect={setGroup}
+            counts={counts}
+            groupLogos={groupLogos}
+            favoritesCount={favorites.count}
+            sourceId={activeId ?? ""}
+            onPage
+          />
         )}
         {mode === "multiview" ? (
-          <div className="flex min-h-0 flex-1 flex-col pt-2">
+          <div className="min-h-0 min-w-0 flex-1">
             <MultiviewView
               channels={mvChannels}
               epg={epg}
@@ -338,66 +355,66 @@ export function LiveView({ active }: { active: boolean }) {
               loading={allSources.length > 0 && allPlaylists.size < allSources.length}
             />
           </div>
+        ) : guideOpen || guideLoading ? (
+          <div key="guide" className={`flex min-h-0 min-w-0 flex-1 flex-col pb-6 pe-gutter pt-5 ${withSidebar ? "ps-6" : "ps-gutter"}`}>
+            {guideLoading ? (
+              <GuideSkeleton />
+            ) : (
+              <GuideView
+                channels={visible}
+                epg={epg}
+                nowMs={nowMs}
+                onPlay={handlePlay}
+                onPlayCatchup={handlePlayCatchup}
+                resetKey={`${activeId}|${group ?? ""}|${query}`}
+                scrollerRef={guideRef}
+              />
+            )}
+          </div>
         ) : (
-        <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 pt-5">
-          {state.kind === "error" ? (
-            <ErrorBlock
-              message={state.message}
-              onRetry={() => {
-                if (activeId) clearPlaylistCache(activeId);
-                refresh();
-              }}
-            />
-          ) : state.kind === "loading" ? (
-            mode === "guide" ? <GuideSkeleton /> : <GridSkeleton />
-          ) : (
-            <>
-              {mode === "home" && playlist && (
-                <LiveHome
-                  channels={shownChannels}
-                  epg={epg}
-                  nowMs={nowMs}
-                  sourceId={activeId ?? ""}
-                  region={region}
-                  favorites={favorites}
-                  onPlay={handlePlay}
-                  onOpenCategory={(g) => {
-                    setGroup(g);
-                    setMode("grid");
-                  }}
-                />
-              )}
-              {mode !== "home" && playlist && visible.length === 0 && (
-                <EmptyResult onClear={() => { setQuery(""); setGroup(null); }} />
-              )}
-              {visible.length > 0 && mode === "grid" && (
-                <div className="flex flex-col gap-6">
-                  {showTopRows && (
-                    <TopNetworksRows rows={topRows} channels={regionChannels} onPlay={handlePlay} />
-                  )}
-                  <ChannelGrid
-                    channels={visible}
-                    onPlay={handlePlay}
-                    onInfo={(meta) => openMeta(meta, { liveContext: true })}
+          <div key="page" ref={scrollRef} className={`min-w-0 flex-1 overflow-y-auto pe-gutter pt-5 ${withSidebar ? "ps-6" : "ps-gutter"}`}>
+            {state.kind === "error" ? (
+              <ErrorBlock message={errorText(state.message)} onRetry={retry} />
+            ) : state.kind === "loading" ? (
+              <GridSkeleton />
+            ) : (
+              <>
+                {mode === "home" && playlist && (
+                  <LiveHome
+                    channels={shownChannels}
                     epg={epg}
                     nowMs={nowMs}
-                    resetKey={`${activeId}|${group ?? ""}|${query}`}
+                    sourceId={activeId ?? ""}
+                    region={region}
+                    favorites={favorites}
+                    onPlay={handlePlay}
+                    onOpenCategory={(g) => {
+                      setGroup(g);
+                      setMode("grid");
+                    }}
                   />
-                </div>
-              )}
-              {visible.length > 0 && mode === "guide" && (
-                <GuideView
-                  channels={visible}
-                  epg={epg}
-                  nowMs={nowMs}
-                  onPlay={handlePlay}
-                  onPlayCatchup={handlePlayCatchup}
-                  resetKey={`${activeId}|${group ?? ""}|${query}`}
-                />
-              )}
-            </>
-          )}
-        </div>
+                )}
+                {mode !== "home" && playlist && visible.length === 0 && (
+                  <EmptyResult onClear={() => { setQuery(""); setGroup(null); }} />
+                )}
+                {visible.length > 0 && mode === "grid" && (
+                  <div className="flex flex-col gap-8 pb-10">
+                    {showTopRows && (
+                      <TopNetworksRows rows={topRows} channels={regionChannels} onPlay={handlePlay} />
+                    )}
+                    <ChannelGrid
+                      channels={visible}
+                      onPlay={handlePlay}
+                      onInfo={(meta) => openMeta(meta, { liveContext: true })}
+                      epg={epg}
+                      nowMs={nowMs}
+                      resetKey={`${activeId}|${group ?? ""}|${query}`}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         )}
       </div>
     </main>

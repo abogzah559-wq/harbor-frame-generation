@@ -7,7 +7,7 @@ import { openInstallerViewport } from "@/components/installer-viewport";
 import { listAddons, risingEntryFor, useRising, type SAAddon } from "@/lib/providers/stremio-addons";
 import { useTopMovers } from "@/lib/providers/stremio-addons-velocity";
 import { openUrl } from "@/lib/window";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber } from "@/lib/i18n";
 
 export type BrowseMode = "top" | "new" | "rising";
 
@@ -113,7 +113,7 @@ function ApiSortedList({
   }, [loadMore, exhausted, items.length]);
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2">
       {items.map((a) => {
         const r = risingEntryFor(rising, a);
         return (
@@ -140,7 +140,7 @@ function ApiSortedList({
         </div>
       )}
       {exhausted && items.length > 0 && (
-        <p className="pt-3 text-center text-[11.5px] text-ink-subtle">
+        <p className="pt-3 text-center text-caption text-ink-subtle">
           {t("You've reached the end · {n} addons", { n: items.length })}
         </p>
       )}
@@ -183,7 +183,7 @@ function RisingList({
   });
   if (officialFiltered.length > 0) {
     return (
-      <div className="flex flex-col gap-2">
+      <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2">
         {officialFiltered.map((a) => (
           <CommunityRow
             key={a.uuid}
@@ -211,19 +211,19 @@ function RisingList({
   });
   if (movers.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-edge bg-canvas/30 px-6 py-12 text-center">
+      <div className="empty-note">
         <span className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-full bg-rose-500/15 ring-1 ring-rose-500/30">
           <TrendingUp size={20} strokeWidth={2.4} className="text-rose-300" />
         </span>
-        <p className="font-display text-[18px] font-medium text-ink">{t("No velocity data yet")}</p>
-        <p className="mt-1.5 text-[12.5px] text-ink-muted">
+        <p className="font-display text-heading font-medium text-ink">{t("No velocity data yet")}</p>
+        <p className="mt-1.5 text-body text-ink-muted">
           {t("Trending tracks star growth across your Harbor visits. Open the addons page again tomorrow and the top risers will appear here.")}
         </p>
       </div>
     );
   }
   return (
-    <div className="flex flex-col gap-2">
+    <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2">
       {movers.map((m) => {
         const synthetic = {
           uuid: m.community.uuid,
@@ -315,9 +315,9 @@ function CommunityRow({
       role="button"
       tabIndex={0}
       onClick={open}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && open()}
+      onKeyDown={(e) => (e.key === "Enter" || e.key ===" ") && open()}
       style={{ contentVisibility: "auto", containIntrinsicSize: "auto 116px" }}
-      className="group relative flex cursor-pointer items-start gap-5 overflow-hidden rounded-2xl border border-edge-soft bg-elevated px-5 py-5 text-start transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-edge hover:shadow-[0_18px_36px_-22px_rgba(0,0,0,0.4)]"
+      className="group relative border border-edge-soft hover:border-edge flex w-full cursor-pointer items-start gap-4 overflow-hidden rounded-xl bg-elevated p-5 text-start transition-colors duration-200 hover:bg-raised"
     >
       <CardArtBackdrop logo={logo} background={m?.background} />
       <AddonLogo
@@ -328,15 +328,15 @@ function CommunityRow({
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="truncate text-[16px] font-semibold text-ink">{name}</span>
+          <span data-no-translate className="truncate text-subtitle font-semibold text-ink">{name}</span>
           {addon.stars > 0 && (
-            <span className="inline-flex h-5 items-center gap-1 rounded-full bg-canvas/70 px-1.5 text-[10.5px] font-bold text-accent ring-1 ring-accent/30 backdrop-blur-sm">
+            <span className="inline-flex h-5 items-center gap-1 rounded-full bg-canvas/70 px-1.5 text-caption font-bold text-accent ring-1 ring-accent/30">
               <Star size={9} strokeWidth={2.6} fill="currentColor" className="harbor-rating-star" />
-              {addon.stars.toLocaleString()}
+              {formatNumber(addon.stars)}
             </span>
           )}
           {showRising && risingDelta != null && (
-            <span className="inline-flex h-5 items-center gap-1 rounded-full bg-rose-500/15 px-1.5 text-[10.5px] font-bold text-rose-300 ring-1 ring-rose-500/40">
+            <span className="inline-flex h-5 items-center gap-1 rounded-full bg-rose-500/15 px-1.5 text-caption font-bold text-rose-300 ring-1 ring-rose-500/40">
               <TrendingUp size={9} strokeWidth={2.6} />+{risingDelta}
               {risingWindow != null && (
                 <span className="ms-0.5 font-medium text-rose-300/70">
@@ -346,13 +346,13 @@ function CommunityRow({
             </span>
           )}
           {showNew && (
-            <span className="inline-flex h-5 items-center gap-1 rounded-full bg-emerald-500/15 px-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-300 ring-1 ring-emerald-500/30">
+            <span className="inline-flex h-5 items-center gap-1 rounded-full bg-emerald-500/15 px-1.5 text-micro font-bold text-emerald-300 ring-1 ring-emerald-500/30">
               <Sparkles size={9} strokeWidth={2.6} />
               {t("New")}
             </span>
           )}
         </div>
-        <p className="line-clamp-3 text-[13.5px] leading-relaxed text-ink-muted">{description}</p>
+        <p className="line-clamp-3 text-body text-ink-muted">{description}</p>
       </div>
       <div className="relative flex shrink-0 items-center gap-2">
         {!installed && m?.id && (
@@ -360,7 +360,7 @@ function CommunityRow({
             type="button"
             onClick={install}
             disabled={busy}
-            className="flex h-9 items-center gap-1.5 rounded-full bg-ink px-3.5 text-[12.5px] font-semibold text-canvas transition-opacity hover:opacity-90 disabled:opacity-40"
+            className="btn btn-sm btn-primary"
           >
             {busy ? (
               <Loader2 size={12} strokeWidth={2.6} className="animate-spin" />
@@ -371,7 +371,7 @@ function CommunityRow({
           </button>
         )}
         {installed && (
-          <span className="flex h-9 items-center gap-1 rounded-full bg-accent/15 px-3 text-[12.5px] font-semibold text-accent">
+          <span className="flex h-9 items-center gap-1 rounded-full bg-accent/15 px-3 text-body font-semibold text-accent">
             {t("Installed")}
           </span>
         )}
@@ -387,7 +387,7 @@ function SkeletonRows() {
       {Array.from({ length: 6 }).map((_, i) => (
         <div
           key={i}
-          className="h-[112px] w-full animate-pulse rounded-2xl border border-edge-soft bg-elevated/40"
+          className="harbor-loading h-[112px] w-full rounded-xl"
         />
       ))}
     </>

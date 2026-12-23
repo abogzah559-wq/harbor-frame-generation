@@ -14,8 +14,6 @@ export type AutoSyncResult = {
   confidence: number;
 };
 
-export const AUTO_SYNC_AVAILABLE = true;
-
 export async function estimateSubtitleOffset(
   input: AutoSyncInput,
 ): Promise<AutoSyncResult | null> {

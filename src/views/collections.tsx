@@ -1,5 +1,7 @@
-import { ArrowLeft, Search, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { SearchField } from "@/components/search-field";
+import { PageHeader } from "@/components/page-header";
 import { BackToTop } from "@/components/back-to-top";
 import { CollectionCard } from "@/components/collection-card";
 import { HarborLoader } from "@/components/harbor-loader";
@@ -17,6 +19,10 @@ function stripSuffix(name: string): string {
   return name.replace(/\s*[-:]?\s*(?:the\s+)?collection$/i, "").trim() || name;
 }
 
+/** Skipped while off screen. That clips the cell, so it leaves room around the
+ *  card for it to grow and cast its shadow under the mouse. */
+const CELL: CSSProperties = { contentVisibility: "auto", containIntrinsicSize: "auto 220px", overflowClipMargin: "40px" };
+
 export function CollectionsView() {
   const t = useT();
   const { settings } = useSettings();
@@ -26,8 +32,6 @@ export function CollectionsView() {
 
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("All");
-  const [stuck, setStuck] = useState(false);
-  const stickySentinelRef = useRef<HTMLDivElement>(null);
   const searchActive = query.trim().length >= 2;
   const remoteQuery = searchActive ? query.trim() : category === "All" ? FEED_QUERY : "";
 
@@ -65,18 +69,6 @@ export function CollectionsView() {
     setLoading(false);
     loadingRef.current = false;
   }, [remoteQuery]);
-
-  useEffect(() => {
-    const el = stickySentinelRef.current;
-    const root = scrollRef.current;
-    if (!el || !root) return;
-    const io = new IntersectionObserver(
-      (entries) => setStuck(!entries[0]?.isIntersecting),
-      { root, rootMargin: "-104px 0px 0px 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   useEffect(() => {
     if (done || !remoteQuery) return;
@@ -126,91 +118,43 @@ export function CollectionsView() {
 
   return (
     <main ref={scrollRef} className="absolute inset-0 z-30 overflow-y-auto bg-canvas">
-      <div className="mx-auto flex w-full max-w-[1700px] flex-col px-12 pb-24">
-        <div className="flex items-center gap-5 pt-24">
-          {!layoutHasGlobalBack() && (
-            <button
-              onClick={goBack}
-              aria-label={t("Back")}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-edge-soft bg-elevated/60 text-ink transition-colors hover:bg-raised"
-            >
-              <ArrowLeft size={19} strokeWidth={2.2} className="dir-icon" />
-            </button>
-          )}
-          <div className="flex flex-col">
-            <h1 className="font-display text-[44px] font-medium leading-[1.02] tracking-tight text-ink">
-              {t("Collections")}
-            </h1>
-            <p className="mt-1 text-[13.5px] text-ink-muted">
-              {t("Every saga in one place. Search anything: if it exists, it's here.")}
-            </p>
-          </div>
-        </div>
-
-        <div ref={stickySentinelRef} aria-hidden className="h-px" />
-        <div className="sticky top-24 z-40 mt-8">
-          <div
-            className={`flex flex-wrap items-center gap-3 transition-all duration-300 ${
-              stuck
-                ? "rounded-2xl border border-edge-soft bg-canvas/85 px-5 py-3 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.7)] backdrop-blur-xl"
-                : "rounded-2xl border border-transparent px-0 py-0"
-            }`}
-          >
-            {stuck && (
-              <span className="hidden shrink-0 font-display text-[19px] font-medium tracking-tight text-ink sm:inline">
-                {t("Collections")}
-              </span>
-            )}
-            <div className="relative w-full max-w-md">
-              <Search
-                size={16}
-                strokeWidth={2}
-                className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-ink-subtle"
-              />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t("Search every collection on TMDB...")}
-                spellCheck={false}
-                className="h-11 w-full rounded-full border border-edge bg-elevated/50 ps-11 pe-10 text-[14px] text-ink placeholder:text-ink-subtle transition-colors focus:border-ink-subtle focus:outline-none"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  aria-label={t("Clear search")}
-                  className="absolute end-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
-                >
-                  <X size={14} strokeWidth={2.2} />
+      <div className="flex w-full flex-col px-gutter pb-24">
+        <div className="pt-24 lg:pt-28">
+          <PageHeader
+            title={t("Collections")}
+            text={t("Every saga in one place. Search anything: if it exists, it's here.")}
+            before={
+              !layoutHasGlobalBack() && (
+                <button type="button" onClick={goBack} aria-label={t("Back")} className="btn btn-icon">
+                  <ArrowLeft size={20} strokeWidth={2} className="dir-icon" />
                 </button>
-              )}
-            </div>
-            {!searchActive && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                {["All", ...COLLECTION_CATEGORIES].map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setCategory(c)}
-                    className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
-                      category === c
-                        ? "bg-ink text-canvas"
-                        : "bg-elevated/50 text-ink-muted ring-1 ring-edge-soft hover:bg-raised hover:text-ink"
-                    }`}
-                  >
-                    {t(c)}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+              )
+            }
+          />
         </div>
 
-        <div className="mt-8 flex flex-col gap-10">
+        <div className="harbor-stuck-bar sticky top-20 z-40 -mx-gutter mt-3 flex flex-wrap items-center gap-x-6 gap-y-3 px-gutter py-3">
+          <SearchField
+            value={query}
+            onChange={setQuery}
+            placeholder={t("Search every collection on TMDB...")}
+            className="w-full max-w-md"
+          />
+          {!searchActive && (
+            <div className="flex flex-wrap items-center gap-2">
+              {["All", ...COLLECTION_CATEGORIES].map((c) => (
+                <button key={c} type="button" onClick={() => setCategory(c)} className={`chip ${category === c ? "chip-on" : ""}`}>
+                  {t(c)}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="mt-6 flex flex-col gap-10">
           {!searchActive && (
             <section className="flex flex-col gap-5">
-              <p className="text-[13px] text-ink-subtle">
+              <p className="text-label text-ink-subtle">
                 {curated.length === 1
                   ? t("{label} · {n} collection", {
                       label: category === "All" ? t("Featured") : t(category),
@@ -225,7 +169,7 @@ export function CollectionsView() {
                 {curated.map((c) => (
                   <div
                     key={`${c.id}-${c.name}`}
-                    style={{ contentVisibility: "auto", containIntrinsicSize: "auto 220px" }}
+                    style={CELL}
                   >
                     <CollectionCard id={c.id} name={c.name} />
                   </div>
@@ -236,13 +180,13 @@ export function CollectionsView() {
 
           {!searchActive && category !== "All" && (
             <section className="flex flex-col gap-5">
-              <p className="text-[13px] text-ink-subtle">{t("More {category}", { category: t(category) })}</p>
+              <p className="text-label text-ink-subtle">{t("More {category}", { category: t(category) })}</p>
               {catFeed.hits.length > 0 && (
                 <div className="grid grid-cols-2 gap-5 lg:grid-cols-3 2xl:grid-cols-4">
                   {catFeed.hits.map((h) => (
                     <div
                       key={h.id}
-                      style={{ contentVisibility: "auto", containIntrinsicSize: "auto 220px" }}
+                      style={CELL}
                     >
                       <CollectionCard
                         id={h.id}
@@ -261,7 +205,7 @@ export function CollectionsView() {
                 </div>
               )}
               {catFeed.done && (
-                <p className="py-4 text-center text-[12.5px] text-ink-subtle">
+                <p className="py-4 text-center text-body text-ink-subtle">
                   {catFeed.hits.length > 0
                     ? t("That's every {category} collection we could find.", { category: t(category) })
                     : t("No more found for this category.")}
@@ -272,7 +216,7 @@ export function CollectionsView() {
 
           {remoteQuery && (
             <section className="flex flex-col gap-5">
-              <p className="text-[13px] text-ink-subtle">
+              <p className="text-label text-ink-subtle">
                 {searchActive
                   ? hits.length === 0 && done
                     ? t("Nothing matched. Try the franchise's first film name.")
@@ -283,7 +227,7 @@ export function CollectionsView() {
                 {hits.map((h) => (
                   <div
                     key={h.id}
-                    style={{ contentVisibility: "auto", containIntrinsicSize: "auto 220px" }}
+                    style={CELL}
                   >
                     <CollectionCard
                       id={h.id}
@@ -300,7 +244,7 @@ export function CollectionsView() {
                 </div>
               )}
               {done && hits.length > 0 && (
-                <p className="py-4 text-center text-[12.5px] text-ink-subtle">
+                <p className="py-4 text-center text-body text-ink-subtle">
                   {t("That's every collection TMDB knows about.")}
                 </p>
               )}

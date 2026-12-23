@@ -19,6 +19,7 @@ import {
   RenderedStremioControl,
   type StremioRenderCtx,
 } from "./transport/control-renderer-stremio";
+import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { useCastModalPlay } from "./use-cast-modal-play";
 
@@ -33,6 +34,7 @@ export type TransportStremioProps = {
   onBack: () => void;
   onPlayPause: () => void;
   onSeek: (sec: number) => void;
+  onSeekStep: (delta: number) => void;
   onMute: () => void;
   onVolume: (v: number) => void;
   onAudio: (id: string) => void;
@@ -95,6 +97,7 @@ export function TransportStremio(p: TransportStremioProps) {
     onBack,
     onPlayPause,
     onSeek,
+    onSeekStep,
     onMute,
     onVolume,
     onAudio,
@@ -145,6 +148,7 @@ export function TransportStremio(p: TransportStremioProps) {
     sleep,
   } = p;
 
+  const { settings } = useSettings();
   const playing = snap.status === "playing";
   const showEpisodeNav = hasPrevEp || hasNextEp;
   const [audioMenuOpen, setAudioMenuOpen] = useState(false);
@@ -212,6 +216,8 @@ export function TransportStremio(p: TransportStremioProps) {
     subtitle,
     resolution,
     quality,
+    titleScale: settings.playerTitleScale,
+    titleSeriesFirst: settings.playerTitleSeriesFirst,
     titleClickable,
     onBack,
     onFullscreen,
@@ -237,6 +243,9 @@ export function TransportStremio(p: TransportStremioProps) {
     onAnime4kMode,
     anime4kAvailable,
     onPlayPause,
+    onSeekStep,
+    seekBackStepSec: settings.seekBackStepSec,
+    seekForwardStepSec: settings.seekForwardStepSec,
     onMute,
     onVolume,
     onAudio,

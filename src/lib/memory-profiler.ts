@@ -57,7 +57,6 @@ let baselineHeapMB = 0;
 let peakHeapMB = 0;
 let networkBytes = 0;
 let resetAt = 0;
-let lastDumpAt = 0;
 const FULL_HISTORY_MAX = 60_000;
 
 function bytesToMB(b: number): number {
@@ -401,21 +400,6 @@ function instrumentLongTasks() {
 
 const renderTimings = new Map<string, { count: number; totalMs: number; maxMs: number; lastMs: number }>();
 
-export function recordRender(componentId: string, actualDurationMs: number): void {
-  const entry = renderTimings.get(componentId) ?? { count: 0, totalMs: 0, maxMs: 0, lastMs: 0 };
-  entry.count += 1;
-  entry.totalMs += actualDurationMs;
-  entry.lastMs = actualDurationMs;
-  if (actualDurationMs > entry.maxMs) entry.maxMs = actualDurationMs;
-  renderTimings.set(componentId, entry);
-  if (actualDurationMs > 16) {
-    pushSample("render", `${componentId} ${actualDurationMs.toFixed(1)}ms`, {
-      componentId,
-      durationMs: Math.round(actualDurationMs * 10) / 10,
-    });
-  }
-}
-
 export function getRenderReport(): Array<{ id: string; count: number; totalMs: number; maxMs: number; avgMs: number; lastMs: number }> {
   const out: Array<{ id: string; count: number; totalMs: number; maxMs: number; avgMs: number; lastMs: number }> = [];
   for (const [id, t] of renderTimings) {
@@ -521,7 +505,6 @@ function dumpReport(): { filename: string; bytes: number; events: number } {
   const stamp = `${ts.getFullYear()}${String(ts.getMonth() + 1).padStart(2, "0")}${String(ts.getDate()).padStart(2, "0")}-${String(ts.getHours()).padStart(2, "0")}${String(ts.getMinutes()).padStart(2, "0")}${String(ts.getSeconds()).padStart(2, "0")}`;
   const filename = `harbor-profile-${stamp}.txt`;
   downloadText(text, filename);
-  lastDumpAt = Date.now();
   const sinceReset = resetAt || (fullHistory[0]?.ts ?? Date.now());
   const events = fullHistory.filter((s) => s.ts >= sinceReset).length;
   console.info(
@@ -530,10 +513,6 @@ function dumpReport(): { filename: string; bytes: number; events: number } {
   );
   listeners.forEach((fn) => fn());
   return { filename, bytes: text.length, events };
-}
-
-export function getLastDumpAt(): number {
-  return lastDumpAt;
 }
 
 const api: ProfilerApi = {

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import flagAra from "@/assets/flags/flag-ara.svg";
 import flagBra from "@/assets/flags/flag-bra.svg";
 import flagCes from "@/assets/flags/flag-ces.svg";
@@ -71,14 +72,6 @@ const LABEL_SIZE: Record<FlagSize, number> = {
   lg: 15,
 };
 
-export function languageHasFlag(language: string): boolean {
-  return language in FLAG;
-}
-
-export function flagSrc(language: string): string | null {
-  return FLAG[language] ?? null;
-}
-
 export function Flag({
   language,
   size = "md",
@@ -91,10 +84,10 @@ export function Flag({
   if (language === "Multi") {
     return (
       <span
-        className="inline-flex items-center gap-0 rounded-[3px] bg-accent/15 px-1.5 text-[9.5px] font-extrabold uppercase tracking-[0.18em] text-accent ring-1 ring-accent/35"
+        className="inline-flex items-center gap-0 rounded-[3px] bg-accent/15 px-1.5 text-micro font-extrabold text-accent ring-1 ring-accent/35"
         style={{ height: FLAG_HEIGHT[size] + 4, lineHeight: 1 }}
       >
-        Multi
+        {t("Multi")}
       </span>
     );
   }
@@ -104,8 +97,8 @@ export function Flag({
 
   if (!src) {
     return showLabel ? (
-      <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
-        {language}
+      <span className="text-micro font-semibold text-ink-subtle">
+        {t(language)}
       </span>
     ) : null;
   }
@@ -128,10 +121,10 @@ export function Flag({
       />
       {showLabel && (
         <span
-          className="font-semibold tracking-[0.01em] text-ink-muted"
+          className="font-semibold text-ink-muted"
           style={{ fontSize: LABEL_SIZE[size] }}
         >
-          {language}
+          {t(language)}
         </span>
       )}
     </span>
@@ -159,7 +152,7 @@ export function FlagStack({
           return (
             <span
               key={lang}
-              className="inline-flex items-center justify-center rounded-[3px] bg-accent/15 px-1.5 text-[9px] font-extrabold uppercase tracking-[0.16em] text-accent ring-1 ring-accent/35"
+              className="inline-flex items-center justify-center rounded-[3px] bg-accent/15 px-1.5 text-micro font-extrabold text-accent ring-1 ring-accent/35"
               style={{ height: h + 2, lineHeight: 1 }}
             >
               M
@@ -171,7 +164,7 @@ export function FlagStack({
           return (
             <span
               key={lang}
-              className="inline-flex items-center justify-center rounded-[3px] bg-canvas/70 px-1 text-[9px] font-bold uppercase tracking-[0.14em] text-ink-subtle ring-1 ring-edge-soft"
+              className="inline-flex items-center justify-center rounded-[3px] bg-canvas/70 px-1 text-micro font-bold uppercase text-ink-subtle ring-1 ring-edge-soft"
               style={{ height: h + 2, lineHeight: 1 }}
             >
               {lang.slice(0, 2)}
@@ -198,7 +191,7 @@ export function FlagStack({
       })}
       {extra > 0 && (
         <span
-          className="text-[10px] font-semibold tracking-[0.04em] text-ink-subtle"
+          className="text-micro font-semibold text-ink-subtle"
           style={{ lineHeight: 1 }}
         >
           +{extra}

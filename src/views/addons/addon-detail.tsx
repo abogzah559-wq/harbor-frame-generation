@@ -10,7 +10,7 @@ import { openInstallerViewport } from "@/components/installer-viewport";
 import { pushActivityHint } from "@/lib/discord/activity-hint";
 import { isWeb } from "@/lib/platform";
 import { openUrl } from "@/lib/window";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber, t as uiText } from "@/lib/i18n";
 import { AddonDescription } from "./addon-description";
 import { AddonDocumentation } from "./addon-documentation";
 import { categoryLabel } from "./addons-types";
@@ -162,8 +162,8 @@ export function AddonDetail({
   }, [resolved.transportUrl]);
 
   return (
-    <main ref={mainRef} className="h-full overflow-y-auto px-12 pb-0 pt-24">
-      <header className="relative isolate -mx-12 -mt-24 flex min-h-[460px] items-start gap-10 px-12 pt-32 pb-10">
+    <main ref={mainRef} className="h-full overflow-y-auto px-gutter pb-0 pt-24">
+      <header className="relative isolate -mx-gutter -mt-24 flex min-h-[460px] items-start gap-10 px-gutter pt-32 pb-10">
         <DetailHeaderBackdrop
           logo={resolveAddonLogo(m?.logo, resolved.transportUrl) ?? undefined}
           background={m?.background ?? undefined}
@@ -189,22 +189,22 @@ export function AddonDetail({
               fill="currentColor"
               className="text-accent harbor-rating-star"
             />
-            <span className="text-[32px] font-semibold tabular-nums leading-none text-ink">
-              {community.stars.toLocaleString()}
+            <span className="text-page font-semibold tabular-nums leading-none text-ink">
+              {formatNumber(community.stars)}
             </span>
           </button>
         )}
         <div className="relative flex min-w-0 flex-1 flex-col gap-2">
-          <span className="text-[11px] font-bold uppercase tracking-[0.32em] text-ink-subtle">
+          <span className="text-caption font-bold text-ink-subtle">
             {c?.tags.includes("official") ? t("Official") : t("Community")} ·{" "}
             {categoryLabel(c?.category ?? categorizeAddon(resolved)) ?? t("Addon")}
             {m?.id && <> · <span className="font-mono normal-case tracking-normal">{m.id}</span></>}
           </span>
-          <h1 className="font-display text-[36px] font-medium leading-tight tracking-tight text-ink">
+          <h1 data-no-translate className="page-title text-ink">
             {nameOf(resolved)}
           </h1>
           {risingEntry && (
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-rose-500/15 px-2.5 py-1 text-[11px] font-bold text-rose-300 ring-1 ring-rose-500/40">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-rose-500/15 px-2.5 py-1 text-caption font-bold text-rose-300 ring-1 ring-rose-500/40">
               <TrendingUp size={12} strokeWidth={2.6} />
               {risingEntry.recentStars === 1
                 ? t("Rising · +{n} star in 24h", { n: risingEntry.recentStars })
@@ -216,7 +216,7 @@ export function AddonDetail({
             {busy === "remove" ? (
               <button
                 disabled
-                className="flex h-11 items-center gap-2 rounded-full bg-elevated/60 px-5 text-[13.5px] font-semibold text-ink-muted ring-1 ring-edge-soft"
+                className="btn"
               >
                 <Loader2 size={14} strokeWidth={2.4} className="animate-spin" />
                 {t("Removing")}
@@ -224,7 +224,7 @@ export function AddonDetail({
             ) : busy === "install" ? (
               <button
                 disabled
-                className="flex h-11 items-center gap-2 rounded-full bg-ink/85 px-5 text-[13.5px] font-semibold text-canvas/80"
+                className="btn btn-quiet"
               >
                 <Loader2 size={14} strokeWidth={2.4} className="animate-spin" />
                 {t("Installing")}
@@ -232,7 +232,7 @@ export function AddonDetail({
             ) : installed ? (
               <button
                 onClick={() => void handleUninstall()}
-                className="group/pill flex h-11 items-center gap-2 rounded-full bg-elevated/70 px-5 text-[13.5px] font-semibold text-ink ring-1 ring-edge-soft transition-colors hover:bg-danger/15 hover:text-danger hover:ring-danger/30"
+                className="btn group/pill hover:bg-danger/15 hover:text-danger"
               >
                 <Check size={14} strokeWidth={2.4} className="block text-accent group-hover/pill:hidden" />
                 <Trash2 size={14} strokeWidth={2.2} className="hidden group-hover/pill:block" />
@@ -242,7 +242,7 @@ export function AddonDetail({
             ) : isConfigurable ? (
               <button
                 onClick={() => openInstallerViewport(configureUrl, nameOf(resolved), resolveAddonLogo(m?.logo, resolved.transportUrl))}
-                className="flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[13.5px] font-semibold text-canvas transition-opacity hover:opacity-90"
+                className="btn btn-primary"
               >
                 <Settings2 size={14} strokeWidth={2.2} />
                 {t("Configure & install")}
@@ -250,7 +250,7 @@ export function AddonDetail({
             ) : (
               <button
                 onClick={() => void handleInstall()}
-                className="flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[13.5px] font-semibold text-canvas transition-opacity hover:opacity-90"
+                className="btn btn-primary"
               >
                 {t("Install")}
               </button>
@@ -258,7 +258,7 @@ export function AddonDetail({
             {!installed && isConfigurable && !busy && !web && (
               <button
                 onClick={() => void handleInstall()}
-                className="flex h-11 items-center gap-2 rounded-full border border-edge-soft px-5 text-[13.5px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                className="btn"
               >
                 {t("Install default")}
               </button>
@@ -266,7 +266,7 @@ export function AddonDetail({
             {installed && isConfigurable && !busy && (
               <button
                 onClick={() => openInstallerViewport(configureUrl, nameOf(resolved), resolveAddonLogo(m?.logo, resolved.transportUrl))}
-                className="flex h-11 items-center gap-2 rounded-full border border-edge-soft px-5 text-[13.5px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                className="btn"
               >
                 <Settings2 size={14} strokeWidth={2.2} />
                 {t("Reconfigure")}
@@ -274,14 +274,14 @@ export function AddonDetail({
             )}
             <button
               onClick={() => copy("https")}
-              className="flex h-11 items-center gap-2 rounded-full border border-edge-soft px-5 text-[13.5px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+              className="btn"
             >
               {copied === "https" ? <Check size={14} strokeWidth={2.4} /> : <Copy size={14} strokeWidth={2.2} />}
               {copied === "https" ? t("Copied") : t("Copy URL")}
             </button>
             <button
               onClick={() => copy("stremio")}
-              className="flex h-11 items-center gap-2 rounded-full border border-edge-soft px-5 text-[13.5px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+              className="btn"
             >
               {copied === "stremio" ? <Check size={14} strokeWidth={2.4} /> : <ExternalLink size={14} strokeWidth={2.2} />}
               {copied === "stremio" ? t("Copied") : t("stremio:// link")}
@@ -291,14 +291,14 @@ export function AddonDetail({
                 <span className="mx-1 h-6 w-px shrink-0 bg-edge-soft" aria-hidden />
                 <button
                   onClick={openRate}
-                  className="flex h-11 items-center gap-2 rounded-full border border-accent/40 bg-accent-soft px-5 text-[13.5px] font-semibold text-accent transition-colors hover:border-accent hover:bg-accent-soft/80"
+                  className="btn"
                 >
                   <Star size={14} strokeWidth={2.4} fill="currentColor" className="harbor-rating-star" />
                   {t("Rate")}
                 </button>
                 <button
                   onClick={() => openUrl(addonSiteUrl(community.slug))}
-                  className="flex h-11 items-center gap-2 rounded-full border border-edge-soft ps-2 pe-5 text-[13.5px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                  className="flex h-11 items-center gap-2 rounded-full border border-edge-soft ps-2 pe-5 text-label font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
                 >
                   <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-canvas ring-1 ring-edge-soft">
                     <img
@@ -321,24 +321,24 @@ export function AddonDetail({
       </header>
 
       {c?.warnings && c.warnings.length > 0 && (
-        <section className="mt-8 rounded-2xl border border-amber-300/30 bg-amber-300/[0.06] p-5">
-          <h3 className="text-[13.5px] font-semibold text-amber-200">{t("Worth knowing")}</h3>
-          <ul className="mt-2 ms-1 list-disc ps-4 text-[13px] text-ink-muted">
+        <section className="mt-8 rounded-xl border border-amber-300/30 bg-amber-300/[0.06] p-5">
+          <h3 className="text-label font-semibold text-amber-200">{t("Worth knowing")}</h3>
+          <ul className="mt-2 ms-1 list-disc ps-4 text-label text-ink-muted">
             {c.warnings.map((w) => (
-              <li key={w}>{w}</li>
+              <li key={w}>{uiText(w)}</li>
             ))}
           </ul>
         </section>
       )}
 
-      <section className="-mx-12 bg-elevated/15 px-12 py-12">
+      <section className="-mx-gutter bg-elevated/15 px-gutter py-12">
         <div className="mx-auto max-w-5xl">
           {community?.slug && <AddonDocumentation slug={community.slug} />}
           <div className="mb-8 flex items-baseline justify-between gap-4">
-            <h2 className="font-display text-[22px] font-medium tracking-tight text-ink">
+            <h2 className="font-display text-title font-medium tracking-tight text-ink">
               {t("Project information")}
             </h2>
-            <span className="text-[10.5px] uppercase tracking-[0.22em] text-ink-subtle">
+            <span className="text-caption text-ink-subtle">
               {t("Pulled from manifest")}
             </span>
           </div>
@@ -351,14 +351,14 @@ export function AddonDetail({
                     i < stats.length - 1 ? "border-b border-edge-soft" : ""
                   }`}
                 >
-                  <dt className="text-[12px] uppercase tracking-[0.16em] text-ink-subtle">{label}</dt>
-                  <dd className="truncate text-end text-[13.5px] font-medium text-ink">{value}</dd>
+                  <dt className="text-body text-ink-subtle">{label}</dt>
+                  <dd className="truncate text-end text-label font-medium text-ink">{value}</dd>
                 </div>
               ))}
             </dl>
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[12px] uppercase tracking-[0.16em] text-ink-subtle">
+                <span className="text-body text-ink-subtle">
                   {t("Manifest URL")}
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -366,7 +366,7 @@ export function AddonDetail({
                     <button
                       type="button"
                       onClick={() => void copy("https")}
-                      className="flex h-7 items-center gap-1.5 rounded-full border border-edge-soft px-2.5 text-[11px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                      className="flex h-7 items-center gap-1.5 rounded-full border border-edge-soft px-2.5 text-caption font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
                     >
                       {copied === "https" ? (
                         <Check size={11} strokeWidth={2.6} />
@@ -379,7 +379,7 @@ export function AddonDetail({
                   <button
                     type="button"
                     onClick={() => setManifestVisible((v) => !v)}
-                    className="flex h-7 items-center gap-1.5 rounded-full border border-edge-soft px-2.5 text-[11px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                    className="flex h-7 items-center gap-1.5 rounded-full border border-edge-soft px-2.5 text-caption font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
                     title={
                       manifestVisible
                         ? t("Hide the full URL")
@@ -396,22 +396,22 @@ export function AddonDetail({
                 </div>
               </div>
               <div className="rounded-xl border border-edge-soft bg-canvas/60 p-4">
-                <p className="break-all font-mono text-[12.5px] leading-relaxed text-ink-muted">
+                <p className="break-all font-mono text-body leading-relaxed text-ink-muted">
                   {manifestVisible ? resolved.transportUrl : maskedManifestUrl}
                 </p>
               </div>
               {!manifestVisible && (
-                <p className="text-[11.5px] leading-relaxed text-ink-subtle">
+                <p className="text-caption leading-relaxed text-ink-subtle">
                   {t("Hidden by default. Manifest paths often carry API keys (debrid tokens, OMDB keys, etc.) you don't want over a shoulder.")}
                 </p>
               )}
             </div>
           </div>
           <div className="mt-10 flex flex-col items-center gap-2 border-t border-edge-soft pt-6 text-center">
-            <p className="text-[12px] text-ink-subtle">
+            <p className="text-body text-ink-subtle">
               {t("Stremio addon, packaged into Harbor's catalog.")}
             </p>
-            <p className="text-[11.5px] leading-relaxed text-ink-subtle">
+            <p className="text-caption leading-relaxed text-ink-subtle">
               {t("Version and capabilities come straight from the addon's manifest. Ratings and categories come from the")}{" "}
               <button
                 type="button"

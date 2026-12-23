@@ -43,8 +43,11 @@ export async function resolveCompatibleCastUrl(
   device: CastDeviceInfo,
   debrids: ReturnType<typeof useDebridClients>,
   liveDims: { width: number; height: number },
+  mayConvert: boolean,
 ): Promise<CastResolution> {
   const caps = getDeviceCaps(device);
+  // The viewer knows their receiver takes everything: send the file as it is.
+  if (!mayConvert) return { kind: "compat", url: src.url, caps };
   const augmented = src.streamRef
     ? { ...src.streamRef, liveWidth: liveDims.width, liveHeight: liveDims.height }
     : { liveWidth: liveDims.width, liveHeight: liveDims.height };

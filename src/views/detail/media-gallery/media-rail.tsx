@@ -59,9 +59,9 @@ function RailArrow({ side, visible, onClick }: { side: "start" | "end"; visible:
       <button
         type="button"
         onClick={onClick}
-        aria-label={side === "start" ? t("Scroll left") : t("Scroll right")}
+        aria-label={side === "start" ? t("Previous") : t("Next")}
         tabIndex={visible ? 0 : -1}
-        className={`flex h-11 w-11 items-center justify-center rounded-full bg-canvas/85 text-ink backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-canvas ${
+        className={`flex h-11 w-11 items-center justify-center rounded-full bg-canvas/85 text-ink transition-all duration-200 hover:scale-105 hover:bg-canvas ${
           visible
             ? "pointer-events-auto opacity-0 group-hover/rail:opacity-100 focus-visible:opacity-100"
             : "pointer-events-none opacity-0"

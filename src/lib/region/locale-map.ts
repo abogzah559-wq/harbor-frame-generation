@@ -66,10 +66,6 @@ export function localeForRegion(region: string): LocaleProfile {
   return EN;
 }
 
-export function isLocalizedRegion(region: string): boolean {
-  return localeForRegion(region).uiLanguage !== "en";
-}
-
 export function localeLabel(profile: LocaleProfile): string {
   if (profile.uiLanguage === "ar") return "العربية (Arabic)";
   if (profile.uiLanguage === "es") return "Español (Spanish)";

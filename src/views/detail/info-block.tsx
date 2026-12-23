@@ -1,7 +1,9 @@
-import { MOVIE_GENRES, TV_GENRES } from "@/lib/feed/tags";
+import { genreById, genresOf } from "@/lib/feed/tags";
 import type { TmdbDetail } from "@/lib/providers/tmdb";
 import { useView } from "@/lib/view";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber } from "@/lib/i18n";
+import { countryName, languageName } from "@/lib/i18n/format";
+import { formatAirDate } from "@/lib/dates";
 
 const ANIME_ROW_BY_GENRE: Record<string, string> = {
   Action: "genre-action",
@@ -41,44 +43,37 @@ export function InfoBlock({ detail, isAnime = false }: { detail: TmdbDetail; isA
     label: c.name,
     onClick: () => openFilter({ kind: "studio", mediaType, name: c.name, id: c.id }),
   }));
-  const countryChips = detail.productionCountriesRich.map((c) => ({
-    label: c.name,
-    onClick: () => openFilter({ kind: "country", mediaType, name: c.name, iso: c.iso }),
-  }));
-  const langChips = detail.spokenLanguagesRich.slice(0, 1).map((l) => ({
-    label: l.name,
-    onClick: () => openFilter({ kind: "language", mediaType, name: l.name, iso: l.iso }),
-  }));
-  const genreChips = detail.genres
-    .map((name) => {
-      if (isAnime) {
-        const anchor = ANIME_ROW_BY_GENRE[name];
-        return {
-          label: name,
-          onClick: () => {
-            setView("anime");
-            if (anchor) {
-              window.setTimeout(() => focusAnimeRow(anchor), 60);
-            }
-          },
-        };
-      }
-      const id = (mediaType === "movie" ? MOVIE_GENRES : TV_GENRES)[name];
-      if (id == null) return null;
-      return {
-        label: name,
-        onClick: () => openFilter({ kind: "genre", mediaType, name, id }),
-      };
-    })
-    .filter((c): c is { label: string; onClick: () => void } => c !== null);
+  const countryChips = detail.productionCountriesRich.map(({ iso, name }) => {
+    const label = countryName(iso, name);
+    return { label, onClick: () => openFilter({ kind: "country", mediaType, name: label, iso }) };
+  });
+  const langChips = detail.spokenLanguagesRich.slice(0, 1).map(({ iso, name }) => {
+    const label = languageName(iso, name);
+    return { label, onClick: () => openFilter({ kind: "language", mediaType, name: label, iso }) };
+  });
+  const genreChips = isAnime
+    ? detail.genres.map((name) => ({
+        label: t(name),
+        onClick: () => {
+          setView("anime");
+          const anchor = ANIME_ROW_BY_GENRE[name];
+          if (anchor) window.setTimeout(() => focusAnimeRow(anchor), 60);
+        },
+      }))
+    : genresOf(mediaType, detail).map(({ id, name }) => ({
+        label: t(name),
+        // A genre TMDB does not have ("Biography") has no page to open. Names that did not
+        // come from TMDB are Cinemeta's own, and its lists go by them.
+        onClick: id == null ? undefined : () => openFilter({ kind: "genre", mediaType, name: (detail.genresRich && genreById(mediaType, id)) ?? name, id }),
+      }));
 
   type Row = { label: string } & (
     | { kind: "text"; value: string }
-    | { kind: "chips"; chips: Array<{ label: string; onClick: () => void }> }
+    | { kind: "chips"; chips: Array<{ label: string; onClick?: () => void }> }
   );
 
   const rows: Array<Row | null> = [
-    detail.status ? { label: t("Status"), kind: "text", value: detail.status } : null,
+    detail.status ? { label: t("Status"), kind: "text", value: t(detail.status) } : null,
     detail.kind === "tv" && detail.numberOfSeasons > 0
       ? {
           label: t("Seasons"),
@@ -87,10 +82,10 @@ export function InfoBlock({ detail, isAnime = false }: { detail: TmdbDetail; isA
         }
       : null,
     detail.kind === "tv" && detail.firstAirDate
-      ? { label: t("First aired"), kind: "text", value: detail.firstAirDate }
+      ? { label: t("First aired"), kind: "text", value: formatAirDate(detail.firstAirDate) }
       : null,
     detail.kind === "tv" && detail.lastAirDate
-      ? { label: t("Last aired"), kind: "text", value: detail.lastAirDate }
+      ? { label: t("Last aired"), kind: "text", value: formatAirDate(detail.lastAirDate) }
       : null,
     networkChips.length > 0 ? { label: t("Networks"), kind: "chips", chips: networkChips } : null,
     studioChips.length > 0 ? { label: t("Studio"), kind: "chips", chips: studioChips } : null,
@@ -112,7 +107,7 @@ export function InfoBlock({ detail, isAnime = false }: { detail: TmdbDetail; isA
       ? {
           label: t("Rating"),
           kind: "text",
-          value: `${detail.rating} · ${t("{n} votes", { n: detail.voteCount.toLocaleString() })}`,
+          value: detail.voteCount > 0 ? `${detail.rating} · ${t("{n} votes", { n: formatNumber(detail.voteCount) })}` : `${detail.rating}`,
         }
       : null,
   ];
@@ -122,25 +117,29 @@ export function InfoBlock({ detail, isAnime = false }: { detail: TmdbDetail; isA
 
   return (
     <div className="border-t border-edge-soft pt-12">
-      <h3 className="mb-6 text-[22px] font-medium tracking-tight text-ink">{t("Information")}</h3>
+      <h3 className="mb-6 section-title">{t("Information")}</h3>
       <dl className="grid grid-cols-1 gap-x-12 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((row) => (
           <div key={row.label} className="flex flex-col gap-1.5">
-            <dt className="text-[12px] font-medium uppercase tracking-[0.18em] text-ink-subtle">
+            <dt className="text-body font-medium text-ink-subtle">
               {row.label}
             </dt>
-            <dd className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[14.5px] text-ink">
+            <dd className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-field text-ink">
               {row.kind === "text"
                 ? row.value
                 : row.chips.map((c, i) => (
                     <span key={c.label} className="flex items-center">
-                      <button
-                        type="button"
-                        onClick={c.onClick}
-                        className="rounded-md text-ink underline-offset-4 transition-colors hover:text-accent hover:underline"
-                      >
-                        {c.label}
-                      </button>
+                      {c.onClick ? (
+                        <button
+                          type="button"
+                          onClick={c.onClick}
+                          className="rounded-md text-ink underline-offset-4 transition-colors hover:text-accent hover:underline"
+                        >
+                          {c.label}
+                        </button>
+                      ) : (
+                        c.label
+                      )}
                       {i < row.chips.length - 1 && (
                         <span className="ms-1.5 text-ink-subtle">·</span>
                       )}

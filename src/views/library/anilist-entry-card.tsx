@@ -79,13 +79,13 @@ export function AnilistEntryCard({
             e.stopPropagation();
             if (!busy) onRemove();
           }}
-          className="absolute end-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-canvas/85 text-ink-muted opacity-0 ring-1 ring-edge-soft backdrop-blur-sm transition-opacity hover:text-danger group-hover:opacity-100"
+          className="absolute end-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-canvas/85 text-ink-muted opacity-0 ring-1 ring-edge-soft transition-opacity hover:text-danger group-hover:opacity-100"
         >
           <Trash2 size={13} />
         </span>
       </button>
 
-      <button type="button" onClick={open} className="truncate text-start text-[13px] font-medium text-ink">
+      <button data-no-translate type="button" onClick={open} className="truncate text-start text-label font-medium text-ink">
         {name}
       </button>
 
@@ -101,7 +101,7 @@ export function AnilistEntryCard({
         >
           <Minus size={15} strokeWidth={2.4} />
         </button>
-        <span className="flex-1 text-center text-[12.5px] tabular-nums text-ink">
+        <span className="flex-1 text-center text-body tabular-nums text-ink">
           {entry.progress}
           {total != null ? ` / ${total}` : ""}
         </span>
@@ -138,7 +138,7 @@ function StatusDropdown({
         type="button"
         disabled={disabled}
         onClick={() => setOpen((v) => !v)}
-        className="flex h-9 w-full items-center justify-between gap-2 rounded-lg bg-elevated/50 px-3 text-[12.5px] font-medium text-ink ring-1 ring-edge-soft transition-colors hover:ring-edge disabled:opacity-60"
+        className="flex h-9 w-full items-center justify-between gap-2 rounded-lg bg-elevated/50 px-3 text-body font-medium text-ink ring-1 ring-edge-soft transition-colors hover:ring-edge disabled:opacity-60"
       >
         <span className="truncate">{t(STATUS_LABELS[value])}</span>
         <ChevronDown
@@ -156,7 +156,7 @@ function StatusDropdown({
                 onChange(s);
                 setOpen(false);
               }}
-              className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-start text-[12.5px] transition-colors ${
+              className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-start text-body transition-colors ${
                 s === value ? "bg-elevated/60 text-ink" : "text-ink-muted hover:bg-elevated/40 hover:text-ink"
               }`}
             >

@@ -40,7 +40,7 @@ export function CrossSeasonResults({
 
   if (results.length === 0) {
     return (
-      <p className="py-10 text-center text-[14px] text-ink-muted">
+      <p className="py-10 text-center text-label text-ink-muted">
         {t('No episodes match "{q}"', { q: query })}
       </p>
     );

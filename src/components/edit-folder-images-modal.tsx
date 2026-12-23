@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export function EditFolderImagesModal({
   isOpen,
@@ -27,14 +28,7 @@ export function EditFolderImagesModal({
     }
   }, [isOpen, initialCover, initialGif]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [isOpen, onClose]);
+  useEscape(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -45,14 +39,14 @@ export function EditFolderImagesModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex w-full max-w-[420px] flex-col gap-6 rounded-[24px] border border-edge-soft bg-elevated/95 px-8 py-8 shadow-[0_30px_80px_-25px_rgba(0,0,0,0.85)] animate-in zoom-in-95 fade-in duration-200">
+      <div className="flex w-full max-w-[420px] flex-col gap-6 rounded-2xl border border-edge-soft bg-elevated/95 px-8 py-8 shadow-[0_30px_80px_-25px_rgba(0,0,0,0.85)] animate-in zoom-in-95 fade-in duration-200">
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-0.5">
-            <h2 className="text-[19px] font-medium tracking-tight text-ink">{t("Edit Folder Images")}</h2>
+            <h2 className="text-heading font-medium tracking-tight text-ink">{t("Edit Folder Images")}</h2>
           </div>
           <button
             onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-canvas/40 text-ink-subtle transition-colors hover:bg-canvas/60 hover:text-ink"
+            className="btn btn-sm btn-icon"
             aria-label={t("Cancel")}
           >
             <X size={16} />
@@ -64,7 +58,7 @@ export function EditFolderImagesModal({
             <label className="mb-1.5 block text-sm font-medium text-ink-muted">{t("Cover Image URL")}</label>
             <input
               type="text"
-              className="w-full rounded-lg border border-edge-soft bg-canvas/60 px-4 py-2.5 text-[14px] text-ink outline-none transition-colors focus:border-accent"
+              className="w-full rounded-lg border border-edge-soft bg-canvas/60 px-4 py-2.5 text-label text-ink outline-none transition-colors focus:border-accent"
               value={cover}
               onChange={(e) => setCover(e.target.value)}
               placeholder="https://example.com/image.png"
@@ -76,7 +70,7 @@ export function EditFolderImagesModal({
             <label className="mb-1.5 block text-sm font-medium text-ink-muted">{t("Focus GIF URL")}</label>
             <input
               type="text"
-              className="w-full rounded-lg border border-edge-soft bg-canvas/60 px-4 py-2.5 text-[14px] text-ink outline-none transition-colors focus:border-accent"
+              className="w-full rounded-lg border border-edge-soft bg-canvas/60 px-4 py-2.5 text-label text-ink outline-none transition-colors focus:border-accent"
               value={gif}
               onChange={(e) => setGif(e.target.value)}
               placeholder="https://example.com/animation.gif"
@@ -87,7 +81,7 @@ export function EditFolderImagesModal({
           <div className="mt-2 flex justify-end gap-3">
             <button
               onClick={onClose}
-              className="rounded-full border border-edge bg-transparent px-5 py-2 text-[13px] font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+              className="rounded-full border border-edge bg-transparent px-5 py-2 text-label font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
             >
               {t("Cancel")}
             </button>
@@ -96,7 +90,7 @@ export function EditFolderImagesModal({
                 onSave(cover.trim(), gif.trim());
                 onClose();
               }}
-              className="rounded-full bg-accent px-5 py-2 text-[13px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="rounded-full bg-accent px-5 py-2 text-label font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {t("Save")}
             </button>

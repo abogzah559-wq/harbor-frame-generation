@@ -1,5 +1,7 @@
 import { Image as ImageIcon, Layers, RotateCcw, Upload } from "lucide-react";
 import { useRef, useState, type ChangeEvent } from "react";
+import { errorText } from "@/lib/i18n/errors";
+import { t } from "@/lib/i18n";
 
 const MAX_BYTES = 256 * 1024;
 const WARN_BYTES = Math.floor(MAX_BYTES * 0.8);
@@ -25,8 +27,8 @@ export function IconUpload({
 }) {
   if (!replaceable) {
     return (
-      <span className="flex h-9 items-center whitespace-nowrap rounded-lg bg-white/4 px-3 text-[10px] uppercase tracking-[0.16em] text-white/35">
-        Icon locked
+      <span className="flex h-9 items-center whitespace-nowrap rounded-lg bg-white/4 px-3 text-caption text-white/35">
+        {t("Icon locked")}
       </span>
     );
   }
@@ -62,11 +64,11 @@ function SingleUpload({
     if (!file) return;
     setWarning(null);
     if (!/^image\//.test(file.type)) {
-      window.alert("Please choose a PNG, SVG, JPG, or WebP image.");
+      window.alert(t("Please choose a PNG, SVG, JPG, or WebP image."));
       return;
     }
     if (file.size > MAX_BYTES) {
-      window.alert(`Icon must be under ${Math.round(MAX_BYTES / 1024)} KB. Yours is ${Math.round(file.size / 1024)} KB.`);
+      window.alert(t("Icon must be under {max} KB. Yours is {size} KB.", { max: Math.round(MAX_BYTES / 1024), size: Math.round(file.size / 1024) }));
       return;
     }
     setBusy(true);
@@ -75,13 +77,13 @@ function SingleUpload({
       const sanitized = file.type === "image/svg+xml" ? sanitizeSvgDataUrl(dataUrl) : dataUrl;
       const dims = await probeImage(sanitized);
       const messages: string[] = [];
-      if (file.size > WARN_BYTES) messages.push(`large file (${Math.round(file.size / 1024)} KB)`);
-      if (dims && (dims.w < MIN_DIM || dims.h < MIN_DIM)) messages.push(`tiny (${dims.w}×${dims.h}px)`);
-      if (dims && (dims.w > MAX_DIM || dims.h > MAX_DIM)) messages.push(`huge (${dims.w}×${dims.h}px)`);
+      if (file.size > WARN_BYTES) messages.push(t("large file ({n} KB)", { n: Math.round(file.size / 1024) }));
+      if (dims && (dims.w < MIN_DIM || dims.h < MIN_DIM)) messages.push(t("very small ({w}×{h} px)", dims));
+      if (dims && (dims.w > MAX_DIM || dims.h > MAX_DIM)) messages.push(t("very big ({w}×{h} px)", dims));
       if (messages.length > 0) setWarning(messages.join(" · "));
       onUpload(sanitized);
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : "Could not read the file.");
+      window.alert(errorText(err, "Could not read the file."));
     } finally {
       setBusy(false);
     }
@@ -136,7 +138,7 @@ function MultiStateUpload({
             key={s.id}
             type="button"
             onClick={() => setActiveState(s.id)}
-            className={`flex h-8 items-center gap-1 rounded-md px-2 text-[10.5px] font-medium uppercase tracking-[0.08em] transition-colors ${
+            className={`flex h-10 items-center gap-1 rounded-md px-2 text-label font-medium transition-colors ${
               s.id === active.id ? "bg-white/18 text-white" : "text-white/55 hover:text-white/85"
             }`}
           >
@@ -155,8 +157,8 @@ function MultiStateUpload({
         <button
           type="button"
           onClick={() => onApplyToAll(active.url!)}
-          title="Use this icon for all states"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white/85 transition-colors hover:bg-white/15 hover:text-white"
+          title={t("Use this icon for all states")}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white/85 transition-colors hover:bg-white/15 hover:text-white"
         >
           <Layers size={13} strokeWidth={2.3} />
         </button>
@@ -180,7 +182,7 @@ function Thumb({
 }) {
   return (
     <div
-      title={warning ?? (label ? `${label} icon` : undefined)}
+      title={warning ?? (label ? t("Icon of {name}", { name: label }) : undefined)}
       className={`relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-white/8 transition-colors ${
         dragOver ? "border-accent ring-2 ring-accent/40" : warning ? "border-amber-300/40" : "border-white/12"
       }`}
@@ -217,9 +219,9 @@ function PickButton({ onPick, busy }: { onPick: (file: File | undefined) => void
         type="button"
         disabled={busy}
         onClick={() => ref.current?.click()}
-        title="Upload icon"
-        aria-label="Upload icon"
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white/85 transition-colors hover:bg-white/15 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+        title={t("Upload icon")}
+        aria-label={t("Upload icon")}
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white/85 transition-colors hover:bg-white/15 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
       >
         <Upload size={14} strokeWidth={2.3} />
       </button>
@@ -232,9 +234,9 @@ function ResetButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      title="Reset to default"
-      aria-label="Reset icon"
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white/85 transition-colors hover:bg-white/15 hover:text-white"
+      title={t("Reset to default")}
+      aria-label={t("Reset icon")}
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white/85 transition-colors hover:bg-white/15 hover:text-white"
     >
       <RotateCcw size={13} strokeWidth={2.3} />
     </button>

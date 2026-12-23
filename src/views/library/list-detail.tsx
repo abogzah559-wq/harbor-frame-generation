@@ -1,8 +1,7 @@
 import { ArrowLeft, Layers, X } from "lucide-react";
 import type { Meta } from "@/lib/cinemeta";
 import { MAX_ITEMS, removeFromList, useList, type ListItem } from "@/lib/custom-lists";
-import { relativeTime } from "@/lib/dates";
-import { useT } from "@/lib/i18n";
+import { useT, timeAgo } from "@/lib/i18n";
 import { PickCard } from "@/components/pick-card";
 import { AddTitleSearch } from "./list-detail/add-title-search";
 import { ListSettingsMenu } from "./list-detail/list-settings-menu";
@@ -23,7 +22,7 @@ export function ListDetail({ listId, onBack }: { listId: string; onBack: () => v
       <button
         type="button"
         onClick={onBack}
-        className="flex items-center gap-1.5 self-start text-[13px] font-semibold text-ink-muted transition-colors hover:text-ink"
+        className="flex items-center gap-1.5 self-start text-label font-semibold text-ink-muted transition-colors hover:text-ink"
       >
         <ArrowLeft size={16} strokeWidth={2.2} />
         {t("Back to lists")}
@@ -31,10 +30,10 @@ export function ListDetail({ listId, onBack }: { listId: string; onBack: () => v
 
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1.5">
-          <h1 className="font-display text-[34px] font-medium leading-[1.05] text-ink">{list.name}</h1>
-          <p className="text-[12.5px] text-ink-muted">
+          <h1 data-no-translate className="page-title text-ink">{list.name}</h1>
+          <p className="text-body text-ink-muted">
             {t("{n} / {max} items", { n: list.items.length, max: MAX_ITEMS })}
-            {list.updatedAt > 0 && ` · ${t("Updated {when}", { when: relativeTime(list.updatedAt) })}`}
+            {list.updatedAt > 0 && ` · ${t("Updated {when}", { when: timeAgo(list.updatedAt) })}`}
           </p>
         </div>
         <ListSettingsMenu list={list} onDeleted={onBack} />
@@ -53,7 +52,7 @@ export function ListDetail({ listId, onBack }: { listId: string; onBack: () => v
                 type="button"
                 aria-label={t("Remove from list")}
                 onClick={() => removeFromList(list.id, it.id)}
-                className="absolute end-1.5 top-1.5 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-canvas/85 text-ink opacity-0 ring-1 ring-edge-soft/70 backdrop-blur-sm transition-opacity hover:bg-canvas hover:text-danger group-hover/item:opacity-100 focus:opacity-100"
+                className="absolute end-1.5 top-1.5 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-canvas/85 text-ink opacity-0 ring-1 ring-edge-soft/70 transition-opacity hover:bg-canvas hover:text-danger group-hover/item:opacity-100 focus:opacity-100"
               >
                 <X size={14} strokeWidth={2.4} />
               </button>
@@ -68,10 +67,10 @@ export function ListDetail({ listId, onBack }: { listId: string; onBack: () => v
 function EmptyList() {
   const t = useT();
   return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-edge-soft bg-canvas/30 px-8 py-16 text-center">
+    <div className="empty-state">
       <Layers size={26} strokeWidth={1.6} className="text-ink-subtle" />
-      <h2 className="text-[15px] font-semibold text-ink">{t("Nothing here yet")}</h2>
-      <p className="max-w-md text-[13px] leading-relaxed text-ink-muted">
+      <h2 className="text-field font-semibold text-ink">{t("Nothing here yet")}</h2>
+      <p className="max-w-md text-label leading-relaxed text-ink-muted">
         {t("Add titles with the search above, or hit \"Add to list\" on any movie or show's page.")}
       </p>
     </div>

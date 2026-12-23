@@ -1,14 +1,10 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { App } from "@/App";
 import { isLinuxDesktop, isMacDesktop, isWindowsDesktop } from "@/lib/platform";
-import { ModalOverlayApp } from "@/views/modal-overlay-app";
-import { HdrOverlayApp } from "@/views/hdr-overlay-app";
-import { PipApp } from "@/views/pip";
 import "@/index.css";
 import { installDiagLog } from "@/lib/diag-log";
-import { applyUserFont } from "@/lib/user-font";
+import { thmanyahEverywhere } from "@/lib/user-font";
 
 function detectPipMode(): boolean {
   if (new URLSearchParams(window.location.search).get("pip") === "1") return true;
@@ -64,18 +60,35 @@ if (import.meta.env.DEV) console.log("[harbor] entry: pip =", isPip, "modal =", 
 if (import.meta.env.DEV && !isPip && !isModal && !isHdrOverlay) {
   void import("./lib/streams/__fixtures__/verify").then((m) => m.logVerificationReport());
 }
-// Synchronous on purpose: the Thmanyah check must be done before the first
-// render so the font prompt and subtitle font see the right answer.
-applyUserFont();
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    {isHdrOverlay ? <HdrOverlayApp /> : isModal ? <ModalOverlayApp /> : isPip ? <PipApp /> : <App />}
-  </StrictMode>,
-);
+// Before the first render, so no text is drawn in another font first; the
+// settings step in right after if the user picked one.
+thmanyahEverywhere(true);
+// Each kind of window loads only its own code.
+const kind = isHdrOverlay
+  ? import("@/views/hdr-overlay-app").then((m) => m.HdrOverlayApp)
+  : isModal
+    ? import("@/views/modal-overlay-app").then((m) => m.ModalOverlayApp)
+    : isPip
+      ? import("@/views/pip").then((m) => m.PipApp)
+      : import("@/App").then((m) => m.App);
+void kind.then((Root) => {
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <Root />
+    </StrictMode>,
+  );
+  requestAnimationFrame(() => {
+    const boot = document.getElementById("harbor-boot");
+    if (!boot) return;
+    boot.classList.add("gone");
+    setTimeout(() => boot.remove(), 260);
+  });
+});
+
+// While developing: Arabic for text that still lacks t(), named in the console.
+if (import.meta.env.DEV) void import("@/lib/i18n/dom-translate").then((m) => m.keepTranslated(document.body));
 
 if (!isPip && !isModal && !isHdrOverlay) {
-  // Arabic for text written straight into the markup, everywhere in the app.
-  void import("@/lib/i18n/dom-translate").then((m) => m.keepTranslated(document.body));
   void import("@/lib/smooth-wheel").then((m) => m.installSmoothWheel());
 }
 
@@ -83,10 +96,3 @@ if (!isPip && !isModal && !isHdrOverlay) {
 if (!isPip && !isModal && !isHdrOverlay && isWindowsDesktop()) {
   void import("@/lib/fullscreen-state").then((m) => m.enterWindowFullscreen());
 }
-
-requestAnimationFrame(() => {
-  const boot = document.getElementById("harbor-boot");
-  if (!boot) return;
-  boot.classList.add("gone");
-  setTimeout(() => boot.remove(), 260);
-});

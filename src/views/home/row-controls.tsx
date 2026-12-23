@@ -61,7 +61,7 @@ export function RowControls({
 
   if (kids) {
     return (
-      <div className="mb-3 flex items-center gap-2 rounded-2xl bg-white/75 p-2.5 ring-1 ring-[#1f8f88]/15 backdrop-blur-sm">
+      <div className="mb-3 flex items-center gap-2 rounded-xl bg-white/75 p-2.5 ring-1 ring-[#1f8f88]/15">
         {editing ? (
           <input
             ref={inputRef}
@@ -71,11 +71,11 @@ export function RowControls({
               if (e.key === "Enter") commit();
               if (e.key === "Escape") setEditing(false);
             }}
-            className="h-12 min-w-0 flex-1 rounded-xl border-2 border-[#1f8f88]/30 bg-white px-4 text-[18px] font-bold text-[#0e3a43] outline-none focus:border-[#1f8f88]"
+            className="h-12 min-w-0 flex-1 rounded-xl border-2 border-[#1f8f88]/30 bg-white px-4 text-heading font-bold text-[#0e3a43] outline-none focus:border-[#1f8f88]"
           />
         ) : (
-          <span className="ms-2 min-w-0 flex-1 truncate text-[18px] font-extrabold text-[#0e3a43]">
-            {name}
+          <span className="ms-2 min-w-0 flex-1 truncate text-heading font-extrabold text-[#0e3a43]">
+            {t(name)}
           </span>
         )}
         {editing ? (
@@ -101,7 +101,7 @@ export function RowControls({
   }
 
   return (
-    <div className="mb-2 flex items-center gap-1.5 rounded-xl border border-edge-soft bg-canvas/60 px-2 py-1.5 text-[12px]">
+    <div className="mb-2 flex items-center gap-1.5 rounded-xl border border-edge-soft bg-canvas/60 px-2 py-1.5 text-body">
       <button
         onClick={onMoveUp}
         disabled={!canMoveUp}
@@ -187,7 +187,7 @@ export function RowControls({
               if (e.key === "Enter") commit();
               if (e.key === "Escape") setEditing(false);
             }}
-            className="flex-1 rounded-md border border-edge bg-elevated px-2 py-1 text-[13px] font-medium text-ink outline-none focus:border-ink-subtle"
+            className="flex-1 rounded-md border border-edge bg-elevated px-2 py-1 text-label font-medium text-ink outline-none focus:border-ink-subtle"
           />
           <button
             onClick={commit}
@@ -206,12 +206,12 @@ export function RowControls({
         </>
       ) : (
         <>
-          <span className="flex-1 truncate text-[13px] font-medium text-ink">{name}</span>
+          <span className="flex-1 truncate text-label font-medium text-ink">{t(name)}</span>
           {isRenamed && (
             <button
               onClick={onResetName}
               title={t("Reset to original name")}
-              className="rounded-md bg-accent/15 px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-accent transition-colors hover:bg-accent/25"
+              className="rounded-md bg-accent/15 px-2 py-0.5 text-caption font-semibold text-accent transition-colors hover:bg-accent/25"
             >
               {t("Renamed")}
             </button>
@@ -248,7 +248,7 @@ function KidCtrl({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`flex h-12 shrink-0 items-center gap-1.5 rounded-xl px-4 text-[14px] font-extrabold transition active:scale-95 disabled:opacity-30 ${
+      className={`flex h-12 shrink-0 items-center gap-1.5 rounded-xl px-4 text-label font-extrabold transition active:scale-95 disabled:opacity-30 ${
         primary
           ? "bg-[#1f8f88] text-white"
           : active

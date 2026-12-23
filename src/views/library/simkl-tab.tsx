@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSettings } from "@/lib/settings";
-import { useT } from "@/lib/i18n";
+import { useT, t as tr } from "@/lib/i18n";
 import { getLocalCache, syncWatchlistCache, type SimklCacheItem, type SimklCache } from "@/lib/simkl/activities";
 import {
   groupAnimeByFranchise,
@@ -61,7 +61,7 @@ function cacheItemToMeta(item: SimklCacheItem, cache: SimklCache): Meta | null {
   return {
     id,
     type: item.type === "movie" ? "movie" : "series",
-    name: item.title || "Unknown Title",
+    name: item.title || tr("Unknown Title"),
     releaseInfo: item.year ? String(item.year) : undefined,
     poster: item.poster ? `https://simkl.in/posters/${item.poster}_m.jpg` : undefined,
   };
@@ -300,7 +300,7 @@ export function SimklTab() {
         <button
           type="button"
           onClick={() => setSubTab("movies")}
-          className={`rounded-lg px-4 py-2 text-[14px] font-semibold transition-all ${
+          className={`rounded-lg px-4 py-2 text-label font-semibold transition-all ${
             subTab === "movies"
               ? "bg-accent/15 text-accent border border-accent/30"
               : "text-ink-muted hover:text-ink border border-transparent hover:bg-canvas/50"
@@ -311,7 +311,7 @@ export function SimklTab() {
         <button
           type="button"
           onClick={() => setSubTab("shows")}
-          className={`rounded-lg px-4 py-2 text-[14px] font-semibold transition-all ${
+          className={`rounded-lg px-4 py-2 text-label font-semibold transition-all ${
             subTab === "shows"
               ? "bg-accent/15 text-accent border border-accent/30"
               : "text-ink-muted hover:text-ink border border-transparent hover:bg-canvas/50"
@@ -322,7 +322,7 @@ export function SimklTab() {
         <button
           type="button"
           onClick={() => setSubTab("anime")}
-          className={`rounded-lg px-4 py-2 text-[14px] font-semibold transition-all ${
+          className={`rounded-lg px-4 py-2 text-label font-semibold transition-all ${
             subTab === "anime"
               ? "bg-accent/15 text-accent border border-accent/30"
               : "text-ink-muted hover:text-ink border border-transparent hover:bg-canvas/50"
@@ -342,14 +342,10 @@ export function SimklTab() {
               key={statusKey}
               type="button"
               onClick={() => setStatusFilter(statusKey)}
-              className={`rounded-full px-4 py-1.5 text-[13px] font-medium transition-all ${
-                isActive
-                  ? "bg-ink text-canvas font-semibold shadow-[0_2px_8px_rgba(0,0,0,0.15)]"
-                  : "bg-canvas/50 border border-edge-soft text-ink-muted hover:border-edge hover:text-ink"
-              }`}
+              className={`chip ${isActive ? "chip-on" : ""}`}
             >
               {tr(STATUS_LABELS[statusKey])}
-              <span className="ms-1.5 text-[11px] opacity-70">({count})</span>
+              <span className="ms-1.5 text-caption opacity-70">({count})</span>
             </button>
           );
         })}
@@ -367,15 +363,15 @@ export function SimklTab() {
         />
       )}
 
-      {status === "loading" && <p className="text-[13px] text-ink-muted">{tr("Loading…")}</p>}
+      {status === "loading" && <p className="text-label text-ink-muted">{tr("Loading…")}</p>}
       {status === "error" && (
-        <p className="rounded-lg bg-danger/15 px-3 py-2 text-[12px] text-danger ring-1 ring-danger/30">
+        <p className="rounded-lg bg-danger/15 px-3 py-2 text-body text-danger ring-1 ring-danger/30">
           {tr("Couldn't reach Simkl. Try refreshing.")}
         </p>
       )}
 
       {status === "ready" && visible.length === 0 && (
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-label text-ink-muted">
           {filteredItems.length === 0
             ? tr("No items found in this section.")
             : tr("No matches for these filters.")}

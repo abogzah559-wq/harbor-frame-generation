@@ -1,3 +1,4 @@
+import type { TrackInfo } from "@/lib/player/bridge";
 import { useEffect, useRef } from "react";
 import { hdrOverlayEmitProps } from "@/lib/hdr-overlay";
 import type { HdrStagePayload } from "../hdr-overlay-app";
@@ -7,7 +8,7 @@ export type HdrStageHandlers = {
   fullscreen: () => void;
   seek: (sec: number) => void;
   seekStep: (delta: number) => void;
-  rememberSub: (t: { lang?: string } | null | undefined) => void;
+  rememberSub: (t: Partial<TrackInfo> | null) => void;
   pip: () => void;
   cast: () => void;
   back: () => void;
@@ -63,8 +64,7 @@ export function HdrStageBridge({
       await bind("hdr-stage://seek", (p) => h().seek((p as { sec: number }).sec));
       await bind("hdr-stage://seek-step", (p) => h().seekStep((p as { delta: number }).delta));
       await bind("hdr-stage://remember-sub", (p) => {
-        const lang = (p as { lang: string | null }).lang;
-        h().rememberSub(lang ? { lang } : null);
+        h().rememberSub((p as { track: Partial<TrackInfo> | null }).track);
       });
       await bind("hdr-stage://pip", () => h().pip());
       await bind("hdr-stage://cast", () => h().cast());

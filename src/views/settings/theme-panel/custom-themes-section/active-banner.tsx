@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Check, Copy } from "lucide-react";
 import type { ThemePreset } from "@/lib/theme";
 
@@ -12,22 +13,22 @@ export function ActiveBanner({
 }) {
   if (!theme) {
     return (
-      <div className="flex items-center justify-between rounded-2xl border border-edge-soft bg-canvas/40 px-5 py-4">
+      <div className="flex items-center justify-between rounded-xl bg-surface px-5 py-4">
         <div>
-          <span className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-ink-subtle">
-            Now using
+          <span className="text-label font-bold text-ink-muted">
+            {t("Now using")}
           </span>
-          <h3 className="mt-1 text-[16px] font-semibold text-ink">Custom palette</h3>
-          <p className="mt-0.5 text-[12.5px] text-ink-muted">
-            Hand-tuned colors. Edit them in the section above.
+          <h3 className="mt-1 text-subtitle font-semibold text-ink">{t("Custom palette")}</h3>
+          <p className="mt-0.5 text-body text-ink-muted">
+            {t("Hand-tuned colors. Edit them in the section above.")}
           </p>
         </div>
         <button
           type="button"
           onClick={onCustomize}
-          className="h-9 rounded-full bg-ink px-4 text-[12.5px] font-semibold text-canvas transition-opacity hover:opacity-90"
+          className="btn btn-sm btn-primary"
         >
-          Edit colors
+          {t("Edit colors")}
         </button>
       </div>
     );
@@ -47,7 +48,7 @@ export function ActiveBanner({
   const exportBg = isLight ? "#0a0a0c" : "#ffffff";
   const exportFg = isLight ? "#ffffff" : "#0a0a0c";
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-accent/40 shadow-[0_18px_40px_-22px_rgba(0,0,0,0.45)]">
+    <div className="relative overflow-hidden rounded-xl border border-accent/40 shadow-[0_18px_40px_-22px_rgba(0,0,0,0.45)]">
       <div
         className="pointer-events-none absolute inset-0"
         aria-hidden
@@ -61,46 +62,46 @@ export function ActiveBanner({
       <div className="relative flex flex-wrap items-center justify-between gap-4 px-5 py-5" style={{ zIndex: 2 }}>
         <div className="flex min-w-0 flex-col gap-1">
           <div
-            className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.28em]"
+            className="flex items-center gap-1.5 text-label font-bold"
             style={{ color: fgMuted }}
           >
             <Check size={11} strokeWidth={2.6} />
-            Now using
+            {t("Now using")}
           </div>
           <h3
-            className="text-[22px] font-semibold tracking-tight"
+            className="text-display font-semibold"
             style={{ fontFamily: "var(--font-display)", color: fg }}
           >
-            {theme.name}
+            {t(theme.name)}
           </h3>
           {theme.blurb && (
-            <p className="line-clamp-2 max-w-[42rem] text-[13px]" style={{ color: fgMuted }}>
-              {theme.blurb}
+            <p className="line-clamp-2 max-w-[42rem] text-body" style={{ color: fgMuted }}>
+              {t(theme.blurb)}
             </p>
           )}
           <div className="mt-1.5 flex flex-wrap gap-1.5">
-            <Chip bg={chipBg} ring={chipRing} fg={fg}>{labelForLayout(theme.layout)}</Chip>
-            <Chip bg={chipBg} ring={chipRing} fg={fg}>{labelForCard(theme.cardStyle)}</Chip>
-            {theme.bokeh && <Chip bg={chipBg} ring={chipRing} fg={fg}>Bokeh</Chip>}
+            <Chip bg={chipBg} ring={chipRing} fg={fg}>{t(labelForLayout(theme.layout))}</Chip>
+            <Chip bg={chipBg} ring={chipRing} fg={fg}>{t(labelForCard(theme.cardStyle))}</Chip>
+            {theme.bokeh && <Chip bg={chipBg} ring={chipRing} fg={fg}>{t("Bokeh")}</Chip>}
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={onCustomize}
-            className="flex h-10 items-center gap-1.5 rounded-full border px-4 text-[12.5px] font-semibold backdrop-blur-md transition-all hover:-translate-y-px"
+            className="btn btn-sm"
             style={{ borderColor: editBorder, background: editBg, color: fg }}
           >
-            Edit colors
+            {t("Edit colors")}
           </button>
           <button
             type="button"
             onClick={onExport}
-            className="flex h-10 items-center gap-1.5 rounded-full px-4 text-[12.5px] font-semibold transition-all hover:-translate-y-px hover:opacity-90"
+            className="btn btn-sm btn-quiet"
             style={{ background: exportBg, color: exportFg }}
           >
             <Copy size={13} strokeWidth={2.2} />
-            Copy theme
+            {t("Copy theme")}
           </button>
         </div>
       </div>
@@ -200,7 +201,7 @@ function Chip({
 }) {
   return (
     <span
-      className="rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] backdrop-blur-sm"
+      className="rounded-full px-2.5 py-0.5 text-caption font-semibold"
       style={{
         background: bg ?? "rgba(255,255,255,0.12)",
         boxShadow: `inset 0 0 0 1px ${ring ?? "rgba(255,255,255,0.20)"}`,

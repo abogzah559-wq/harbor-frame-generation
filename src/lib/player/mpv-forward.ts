@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { audioDeviceForMpv } from "./audio-device";
 import { emptySnapshot, type PlayerBridge, type PlayerCapabilities, type PlayerSnapshot } from "./bridge";
+import { withSharpen } from "./sharpen";
 
 export type ForwardingBridge = PlayerBridge & {
   pushSnapshot: (snap: PlayerSnapshot) => void;
@@ -75,7 +76,7 @@ export function createForwardingMpvBridge(): ForwardingBridge {
     },
     setAnime4kShaders(shaders) {
       const sep = typeof navigator !== "undefined" && navigator.userAgent.toLowerCase().includes("windows") ? ";" : ":";
-      void set("glsl-shaders", shaders.filter(Boolean).join(sep));
+      void set("glsl-shaders", withSharpen(shaders.filter(Boolean)).join(sep));
     },
     async addSubtitle(url, lang, title, select) {
       try {

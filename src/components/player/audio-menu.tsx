@@ -1,11 +1,12 @@
 import { Check, Languages, RotateCcw, X } from "lucide-react";
+import { signedSeconds } from "@/lib/i18n/format";
 import { useEffect, useRef, useState } from "react";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { Flag } from "@/components/flag";
 import type { TrackInfo } from "@/lib/player/bridge";
 import { modalOverlayClose, modalOverlayEmitState, modalOverlayOpen } from "@/lib/modal-overlay";
 import { languageName } from "@/lib/subtitles/language";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { useMenuSide } from "./menu-side";
 import { Tooltip } from "./transport/tooltip";
 
@@ -110,16 +111,17 @@ export function AudioMenu(props: Props) {
         <button
           type="button"
           onClick={handleClick}
+          aria-expanded={open}
           aria-label={t("Audio")}
           className={`flex h-12 w-12 items-center justify-center rounded-full transition-colors ${
             open ? "bg-white/22 text-white" : "text-white/85 hover:bg-white/10 hover:text-white"
           }`}
         >
-          <Languages size={19} strokeWidth={2} />
+          <Languages size={22} strokeWidth={1.9} />
         </button>
       </Tooltip>
       {open && (forceInline || !useOverlay) && (
-        <div className={`absolute bottom-[calc(100%+10px)] ${side === "start" ? "start-0" : "end-0"} flex max-h-[400px] w-[360px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-2xl border border-edge bg-elevated shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)] backdrop-blur-xl`}>
+        <div dir="rtl" className={`absolute bottom-[calc(100%+14px)] ${side === "start" ? "left-0" : "right-0"} flex max-h-[400px] w-[360px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-lg border border-edge bg-elevated shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)]`}>
           <AudioMenuBody {...props} onClose={() => setOpen(false)} />
         </div>
       )}
@@ -136,19 +138,19 @@ function MenuBody(props: Props & { onClose: () => void }) {
   const { tracks, selectedId, onSelect, onClose, delaySec, onDelay, engine } = props;
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <header className="flex items-center justify-between border-b border-edge-soft px-4 py-2.5">
+      <header className="flex items-center justify-between border-b border-edge-soft py-2 pe-2 ps-4">
         <div className="flex items-center gap-2.5">
-          <span className="text-[13.5px] font-semibold text-ink">{t("Audio")}</span>
+          <span className="text-field font-bold text-ink">{t("Audio")}</span>
           {tracks.length > 0 && (
-            <span className="text-[11.5px] tabular-nums text-ink-subtle">{tracks.length}</span>
+            <span className="text-body text-ink-muted">{tracks.length}</span>
           )}
         </div>
         <button
           onClick={onClose}
           aria-label={t("Close")}
-          className="flex h-7 w-7 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+          className="btn btn-sm btn-icon btn-quiet"
         >
-          <X size={13} strokeWidth={2.2} />
+          <X size={18} strokeWidth={2} />
         </button>
       </header>
 
@@ -183,7 +185,7 @@ function TrackSection({
   const tr = useT();
   if (tracks.length === 0) {
     return (
-      <div className="px-3 py-4 text-[12.5px] leading-relaxed text-ink-muted">
+      <div className="px-3 py-4 text-body leading-relaxed text-ink-muted">
         {engine === "mpv"
           ? tr("This file has one audio track.")
           : tr(
@@ -200,28 +202,28 @@ function TrackSection({
           <button
             key={t.id}
             onClick={() => onSelect(t.id)}
-            className={`flex items-start gap-2.5 rounded-lg px-2.5 py-2 text-start transition-colors ${
-              isSel ? "bg-elevated ring-1 ring-edge" : "hover:bg-canvas/55"
+            className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-start transition-colors ${
+              isSel ? "bg-raised" : "hover:bg-raised/60"
             }`}
           >
             <span
-              className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
-                isSel ? "bg-accent text-canvas" : "bg-raised text-ink-subtle"
+              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+                isSel ? "bg-accent text-canvas" : "border-2 border-edge"
               }`}
               aria-hidden
             >
-              {isSel ? <Check size={9} strokeWidth={3} /> : null}
+              {isSel ? <Check size={12} strokeWidth={3} /> : null}
             </span>
             {t.lang && (
-              <span className="mt-0.5 shrink-0">
+              <span className="flex shrink-0">
                 <Flag language={languageName(t.lang)} size="sm" showLabel={false} />
               </span>
             )}
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="truncate text-[12.5px] font-medium leading-snug text-ink">
-                {trackTitle(t, tr)}
+              <span className="truncate text-label font-semibold text-ink">
+                {uiText(trackTitle(t, tr))}
               </span>
-              <span className="truncate text-[10.5px] uppercase tracking-[0.1em] text-ink-subtle">
+              <span className="truncate text-body text-ink-muted">
                 {trackSubtitle(t, tr)}
               </span>
             </div>
@@ -234,13 +236,13 @@ function TrackSection({
 
 function trackTitle(t: TrackInfo, tr: (key: string) => string): string {
   if (t.title && t.title.trim() && t.title !== t.lang) return t.title;
-  if (t.lang) return languageName(t.lang);
+  if (t.lang) return tr(languageName(t.lang));
   return t.label || tr("Track");
 }
 
 function trackSubtitle(t: TrackInfo, tr: (key: string) => string): string {
   const parts: string[] = [];
-  if (t.lang) parts.push(languageName(t.lang));
+  if (t.lang && t.title && t.title !== t.lang) parts.push(tr(languageName(t.lang)));
   if (t.codec) parts.push(t.codec);
   if (t.channels) parts.push(t.channels);
   if (t.default) parts.push(tr("Default"));
@@ -260,18 +262,17 @@ function DelayRow({
   const round = (v: number) => Math.round(v * 100) / 100;
   return (
     <div
-      className={`flex flex-col gap-2.5 px-4 py-3 border-t border-edge-soft bg-canvas/30 ${
+      className={`flex flex-col gap-2.5 px-4 py-3 border-t border-edge-soft ${
         disabled ? "opacity-40" : ""
       }`}
     >
       <div className="flex items-center justify-between">
-        <span className="text-[12px] font-semibold text-ink">
+        <span className="text-label font-semibold text-ink">
           {tr("Sync Offset")}
         </span>
         <div className="flex items-center gap-2">
-          <span className={`font-mono text-[13px] font-bold tabular-nums ${delay !== 0 ? "text-accent" : "text-ink-muted"}`}>
-            {delay > 0 ? "+" : ""}
-            {delay.toFixed(2)}s
+          <span className={`text-label font-bold tabular-nums ${delay !== 0 ? "text-accent" : "text-ink-muted"}`}>
+            {signedSeconds(delay, 2)}
           </span>
           {delay !== 0 && !disabled && (
             <button
@@ -289,17 +290,17 @@ function DelayRow({
         <button
           disabled={disabled}
           onClick={() => onDelay(round(delay - 0.1))}
-          className="flex-1 px-2 py-1.5 text-[12px] font-semibold tabular-nums text-ink-muted transition-colors hover:bg-elevated hover:text-ink active:scale-95 disabled:cursor-not-allowed"
+          className="h-10 flex-1 px-2 text-label font-semibold tabular-nums text-ink-muted transition-colors hover:bg-elevated hover:text-ink active:scale-95 disabled:cursor-not-allowed"
         >
-          −0.1s
+          {signedSeconds(-0.1)}
         </button>
         <div className="w-px bg-edge-soft/50" />
         <button
           disabled={disabled}
           onClick={() => onDelay(round(delay + 0.1))}
-          className="flex-1 px-2 py-1.5 text-[12px] font-semibold tabular-nums text-ink-muted transition-colors hover:bg-elevated hover:text-ink active:scale-95 disabled:cursor-not-allowed"
+          className="h-10 flex-1 px-2 text-label font-semibold tabular-nums text-ink-muted transition-colors hover:bg-elevated hover:text-ink active:scale-95 disabled:cursor-not-allowed"
         >
-          +0.1s
+          {signedSeconds(0.1)}
         </button>
       </div>
     </div>

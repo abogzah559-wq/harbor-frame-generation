@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, Pin, Puzzle, Search, SlidersHorizontal, X } from "lucide-react";
+import { Check, EyeOff, Pin, Puzzle, SearchX, SlidersHorizontal } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
+import { SearchField } from "@/components/search-field";
 import { useAuth } from "@/lib/auth";
 import { listBrowseCatalogs, type BrowseCatalog } from "@/lib/catalog-browse";
 import { useView } from "@/lib/view";
@@ -9,14 +11,7 @@ import { CatalogShelf } from "./catalogs/catalog-shelf";
 import { CatalogManageList } from "./catalogs/catalog-manage-list";
 import { AddonFilterSelect } from "./catalogs/addon-filter-select";
 import { useCatalogList } from "./catalogs/use-catalog-list";
-
-const TYPE_LABELS: Record<string, string> = {
-  movie: "Movies",
-  series: "Series",
-  anime: "Anime",
-  tv: "TV",
-  channel: "Channels",
-};
+import { contentType } from "@/lib/i18n/content-type";
 
 export function Catalogs({ active = true }: { active?: boolean }) {
   const t = useT();
@@ -76,61 +71,37 @@ export function Catalogs({ active = true }: { active?: boolean }) {
   );
 
   return (
-    <main className="flex-1 overflow-y-auto px-12 pb-24 pt-28">
+    <main className="flex-1 overflow-y-auto px-gutter pb-24 pt-24 lg:pt-28">
       <div data-tauri-drag-region className="flex flex-col gap-8">
         <header className="flex flex-col gap-5">
-          <div className="flex items-end justify-between gap-4">
-            <div className="flex flex-col gap-1.5">
-              <h1 className="font-display text-[30px] font-medium tracking-tight text-ink">{t("Catalogs")}</h1>
-              <p className="text-[14px] text-ink-muted">
-                {customize
-                  ? t("Choose what shows, what stays hidden, and what sits up top.")
-                  : t("Everything your addons offer, shown as posters. Scroll, search, or filter to what you want.")}
-              </p>
-            </div>
-            {!loading && catalogs.length > 0 && (
-              <button
-                onClick={() => setCustomize((v) => !v)}
-                className={`flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[13.5px] font-semibold transition-colors ${
-                  customize
-                    ? "bg-ink text-canvas"
-                    : "border border-edge-soft bg-elevated/40 text-ink-muted hover:bg-elevated hover:text-ink"
-                }`}
-              >
-                {customize ? <Check size={16} /> : <SlidersHorizontal size={15} />}
-                {customize ? t("Done") : t("Customize")}
-              </button>
-            )}
-          </div>
+          <PageHeader
+            title={t("Catalogs")}
+            text={
+              customize
+                ? t("Choose what shows, what stays hidden, and what sits up top.")
+                : t("Everything your addons offer, shown as posters. Scroll, search, or filter to what you want.")
+            }
+            end={
+              !loading &&
+              catalogs.length > 0 && (
+                <button type="button" onClick={() => setCustomize((v) => !v)} className={`btn btn-sm ${customize ? "btn-primary" : ""}`}>
+                  {customize ? <Check size={18} /> : <SlidersHorizontal size={18} />}
+                  {customize ? t("Done") : t("Customize")}
+                </button>
+              )
+            }
+          />
 
           {!loading && catalogs.length > 0 && (
             <div className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center gap-3">
-                <div className="relative h-11 w-full max-w-[360px] min-w-0">
-                  <Search size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-ink-subtle" />
-                  <input
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder={t("Search catalogs")}
-                    spellCheck={false}
-                    className="h-full w-full rounded-full border border-edge-soft bg-elevated/40 ps-10 pe-9 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-subtle focus:border-edge"
-                  />
-                  {query && (
-                    <button
-                      onClick={() => setQuery("")}
-                      aria-label={t("Clear")}
-                      className="absolute end-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-canvas/60 hover:text-ink"
-                    >
-                      <X size={15} />
-                    </button>
-                  )}
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5">
+                <SearchField value={query} onChange={setQuery} placeholder={t("Search catalogs")} className="w-full max-w-[360px]" />
+                <div className="flex flex-wrap items-center gap-2">
                   <Chip label={t("All")} active={typeFilter === "all"} onClick={() => setTypeFilter("all")} />
                   {types.map((ty) => (
                     <Chip
                       key={ty}
-                      label={t(TYPE_LABELS[ty] ?? ty)}
+                      label={contentType(ty)}
                       active={typeFilter === ty}
                       onClick={() => setTypeFilter(ty)}
                     />
@@ -174,8 +145,8 @@ export function Catalogs({ active = true }: { active?: boolean }) {
               <section className="flex flex-col gap-4">
                 <div className="flex items-center gap-2.5">
                   <Pin size={16} className="text-accent" />
-                  <h2 className="text-[15.5px] font-semibold tracking-tight text-ink">{t("Pinned")}</h2>
-                  <span className="text-[12px] text-ink-subtle">{pinnedCats.length}</span>
+                  <h2 className="text-field font-semibold tracking-tight text-ink">{t("Pinned")}</h2>
+                  <span className="text-body text-ink-subtle">{pinnedCats.length}</span>
                 </div>
                 <div className="flex flex-col gap-7">
                   {pinnedCats.map((c) => (
@@ -190,12 +161,12 @@ export function Catalogs({ active = true }: { active?: boolean }) {
                   {g.logo ? (
                     <img src={g.logo} alt="" draggable={false} className="h-6 w-6 rounded-[6px] object-contain" />
                   ) : (
-                    <span className="flex h-6 w-6 items-center justify-center rounded-[6px] bg-elevated text-[11px] font-bold text-ink-subtle ring-1 ring-edge-soft">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-[6px] bg-elevated text-caption font-bold text-ink-subtle ring-1 ring-edge-soft">
                       {g.name.charAt(0).toUpperCase()}
                     </span>
                   )}
-                  <h2 className="text-[15.5px] font-semibold tracking-tight text-ink">{g.name}</h2>
-                  <span className="text-[12px] text-ink-subtle">{g.cats.length}</span>
+                  <h2 className="text-field font-semibold tracking-tight text-ink">{g.name}</h2>
+                  <span className="text-body text-ink-subtle">{g.cats.length}</span>
                 </div>
                 <div className="flex flex-col gap-7">
                   {g.cats.map((c) => (
@@ -215,9 +186,7 @@ function Chip({ label, active, onClick }: { label: string; active: boolean; onCl
   return (
     <button
       onClick={onClick}
-      className={`h-9 rounded-full px-3.5 text-[13px] font-semibold transition-colors ${
-        active ? "bg-ink text-canvas" : "bg-elevated/40 text-ink-muted hover:bg-elevated hover:text-ink"
-      }`}
+      className={`chip ${active ? "chip-on" : ""}`}
     >
       {label}
     </button>
@@ -229,10 +198,10 @@ function ShelfSkeletons() {
     <div className="flex flex-col gap-10">
       {[0, 1, 2].map((s) => (
         <div key={s} className="flex flex-col gap-3">
-          <div className="h-4 w-32 animate-pulse rounded-full bg-elevated/50" />
+          <div className="harbor-loading h-4 w-32 rounded-full" />
           <div className="flex gap-3 overflow-hidden">
             {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="aspect-[2/3] w-36 shrink-0 animate-pulse rounded-xl bg-elevated/35" />
+              <div key={i} className="harbor-loading aspect-[2/3] w-36 shrink-0 rounded-[var(--poster-radius,12px)]" />
             ))}
           </div>
         </div>
@@ -244,26 +213,26 @@ function ShelfSkeletons() {
 function NoMatch() {
   const t = useT();
   return (
-    <p className="rounded-2xl border border-dashed border-edge-soft bg-canvas/30 px-6 py-12 text-center text-[13.5px] text-ink-muted">
-      {t("No catalogs match your search.")}
-    </p>
+    <div className="empty-state">
+      <SearchX size={44} strokeWidth={1.5} aria-hidden />
+      <h2>{t("No catalogs match your search.")}</h2>
+      <p>{t("Try a different filter.")}</p>
+    </div>
   );
 }
 
 function AllHidden({ count, onCustomize }: { count: number; onCustomize: () => void }) {
   const t = useT();
   return (
-    <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-edge-soft bg-canvas/30 px-8 py-14 text-center">
-      <p className="text-[13.5px] text-ink-muted">
+    <div className="empty-state">
+      <EyeOff size={44} strokeWidth={1.5} aria-hidden />
+      <h2>
         {count === 1
           ? t("You've hidden the one catalog that matched.")
           : t("You've hidden every catalog that matched.")}
-      </p>
-      <button
-        onClick={onCustomize}
-        className="flex h-10 items-center gap-2 rounded-full border border-edge-soft bg-elevated/40 px-5 text-[13.5px] font-semibold text-ink transition-colors hover:bg-elevated"
-      >
-        <SlidersHorizontal size={15} />
+      </h2>
+      <button onClick={onCustomize} className="btn">
+        <SlidersHorizontal size={18} />
         {t("Customize")}
       </button>
     </div>
@@ -273,18 +242,11 @@ function AllHidden({ count, onCustomize }: { count: number; onCustomize: () => v
 function EmptyState({ onOpenAddons }: { onOpenAddons: () => void }) {
   const t = useT();
   return (
-    <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-edge-soft bg-canvas/30 px-8 py-16 text-center">
-      <Puzzle size={30} strokeWidth={1.6} className="text-ink-subtle" />
-      <div className="flex flex-col gap-1">
-        <h2 className="text-[17px] font-semibold text-ink">{t("No catalogs yet")}</h2>
-        <p className="max-w-md text-[13px] leading-relaxed text-ink-muted">
-          {t("Install a Stremio addon and its catalogs show up here as poster rails, ready to browse.")}
-        </p>
-      </div>
-      <button
-        onClick={onOpenAddons}
-        className="flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-[13.5px] font-semibold text-canvas transition-opacity hover:opacity-90"
-      >
+    <div className="empty-state">
+      <Puzzle size={44} strokeWidth={1.5} aria-hidden />
+      <h2>{t("No catalogs yet")}</h2>
+      <p>{t("Install a Stremio addon and its catalogs show up here as poster rails, ready to browse.")}</p>
+      <button onClick={onOpenAddons} className="btn btn-primary">
         {t("Browse addons")}
       </button>
     </div>

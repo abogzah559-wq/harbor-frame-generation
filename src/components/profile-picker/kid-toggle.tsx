@@ -21,7 +21,7 @@ export function KidToggle({
     <div
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
-      className={`relative overflow-hidden rounded-2xl border p-4 transition-all duration-500 ${
+      className={`relative overflow-hidden rounded-xl border p-4 transition-all duration-500 ${
         on
           ? "border-[#6bc5ca]/60 shadow-[0_14px_36px_-14px_rgba(15,82,119,0.7)]"
           : "border-edge-soft bg-canvas/40"
@@ -50,10 +50,10 @@ export function KidToggle({
       })}
       <div className="relative flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span className={`font-display text-[16px] font-semibold ${on ? "text-white" : "text-ink"}`}>
+          <span className={`font-display text-subtitle font-semibold ${on ? "text-white" : "text-ink"}`}>
             {t("Kids profile")}
           </span>
-          <span className={`max-w-[320px] text-[12px] leading-snug ${on ? "text-white/85" : "text-ink-subtle"}`}>
+          <span className={`max-w-[320px] text-body leading-snug ${on ? "text-white/85" : "text-ink-subtle"}`}>
             {t("A safe, simple space: kid-friendly titles, big art, one-tap play, and a watch-time limit.")}
           </span>
         </div>

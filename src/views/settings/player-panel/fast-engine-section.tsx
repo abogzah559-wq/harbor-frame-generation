@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Loader2, ShieldCheck, ShieldAlert } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { fastEngineGet, fastEngineSet, type FastEngineNet, type FastEngineState } from "@/lib/torrent/local-engine";
-import { Section, ToggleRow } from "../shared";
+import { Section, Segmented, ToggleRow } from "../shared";
+import { errorText } from "@/lib/i18n/errors";
 
 const EMPTY_NET: FastEngineNet = {
   mode: "direct",
@@ -19,9 +20,6 @@ const MODES: Array<{ id: FastEngineNet["mode"]; label: string }> = [
   { id: "socks5", label: "SOCKS5 proxy" },
   { id: "wireguard", label: "WireGuard" },
 ];
-
-const inputCls =
-  "h-10 w-full rounded-lg border border-edge-soft bg-canvas/60 px-3 text-[13px] text-ink outline-none transition-colors placeholder:text-ink-subtle/60 focus:border-edge";
 
 /** Fast streaming engine and its connection protection (SOCKS5 / WireGuard
  *  with a kill switch). */
@@ -92,39 +90,30 @@ export function FastEngineSection() {
 
       {state.enabled && (
         <div className="flex flex-col gap-3 pt-1">
-          <span className="text-[13.5px] font-semibold text-ink">{t("Connection protection")}</span>
-          <p className="text-[12px] leading-relaxed text-ink-subtle">
+          <span className="text-label font-semibold text-ink">{t("Connection protection")}</span>
+          <p className="text-body text-ink-muted">
             {t("With SOCKS5 or WireGuard, torrent traffic only leaves through the proxy or tunnel. If it drops, the kill switch stops all torrent traffic instead of using your normal connection.")}
           </p>
-          <div className="flex flex-wrap gap-1.5">
-            {MODES.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => setNet({ ...net, mode: m.id })}
-                className={`h-9 rounded-lg px-3.5 text-[12.5px] font-semibold transition-colors ${
-                  net.mode === m.id ? "bg-ink text-canvas" : "border border-edge-soft text-ink-muted hover:border-edge hover:text-ink"
-                }`}
-              >
-                {t(m.label)}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            value={net.mode}
+            options={MODES.map((m) => ({ value: m.id, label: t(m.label) }))}
+            onChange={(mode) => setNet({ ...net, mode })}
+          />
 
           {net.mode === "socks5" && (
-            <div className="grid grid-cols-[1fr_110px] gap-2">
-              <input className={inputCls} dir="ltr" placeholder={t("Proxy host")} value={net.socksHost} onChange={(e) => setNet({ ...net, socksHost: e.target.value })} />
+            <div className="grid grid-cols-[minmax(0,1fr)_120px] gap-2">
+              <input className="field w-full" dir="ltr" placeholder={t("Proxy host")} value={net.socksHost} onChange={(e) => setNet({ ...net, socksHost: e.target.value })} />
               <input
-                className={inputCls}
+                className="field w-full"
                 dir="ltr"
                 inputMode="numeric"
                 placeholder={t("Port")}
                 value={net.socksPort || ""}
                 onChange={(e) => setNet({ ...net, socksPort: Math.min(65535, Number(e.target.value.replace(/\D/g, "")) || 0) })}
               />
-              <input className={inputCls} dir="ltr" placeholder={t("Username (optional)")} value={net.socksUser} onChange={(e) => setNet({ ...net, socksUser: e.target.value })} />
+              <input className="field w-full" dir="ltr" placeholder={t("Username (optional)")} value={net.socksUser} onChange={(e) => setNet({ ...net, socksUser: e.target.value })} />
               <input
-                className={inputCls}
+                className="field w-full"
                 dir="ltr"
                 type="password"
                 placeholder={t("Password")}
@@ -142,7 +131,7 @@ export function FastEngineSection() {
               placeholder={t("Paste your WireGuard .conf file here ([Interface] and [Peer])")}
               value={net.wireguardConf}
               onChange={(e) => setNet({ ...net, wireguardConf: e.target.value })}
-              className="w-full rounded-lg border border-edge-soft bg-canvas/60 p-3 font-mono text-[12px] text-ink outline-none focus:border-edge"
+              className="field field-area w-full font-mono"
             />
           )}
 
@@ -151,16 +140,16 @@ export function FastEngineSection() {
               type="button"
               disabled={saving}
               onClick={() => void save(true, net)}
-              className="flex h-10 items-center gap-2 rounded-lg bg-accent px-5 text-[13px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="flex h-10 items-center gap-2 rounded-lg bg-accent px-5 text-body font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
             >
               {saving && <Loader2 size={14} className="animate-spin" />}
               {t("Save connection")}
             </button>
-            {savedAt > 0 && !saving && !error && <span className="text-[12px] text-emerald-400">{t("Saved")}</span>}
+            {savedAt > 0 && !saving && !error && <span className="text-body text-emerald-400">{t("Saved")}</span>}
           </div>
 
           <div
-            className={`flex items-start gap-2 rounded-lg px-3 py-2.5 text-[12.5px] ${
+            className={`flex items-start gap-2 rounded-lg px-3 py-2.5 text-body ${
               status && !status.trafficAllowed ? "bg-red-500/10 text-red-300" : "bg-white/[0.04] text-ink-muted"
             }`}
           >
@@ -171,7 +160,7 @@ export function FastEngineSection() {
             ) : null}
             <span>{stateText}</span>
           </div>
-          {error && <p className="text-[12px] text-red-400">{error}</p>}
+          {error && <p className="text-body text-red-400">{errorText(error)}</p>}
         </div>
       )}
     </Section>

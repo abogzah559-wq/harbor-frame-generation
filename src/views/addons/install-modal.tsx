@@ -9,8 +9,10 @@ import {
 } from "@/lib/addon-store";
 import { openInstallerViewport } from "@/components/installer-viewport";
 import { isWeb } from "@/lib/platform";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import type { Addon } from "@/lib/addons";
+import { errorText } from "@/lib/i18n/errors";
+import { useEscape } from "@/lib/use-escape";
 
 type Mode =
   | { kind: "install"; url: string }
@@ -46,16 +48,7 @@ export function AddonInstallModal({
   const [installStage, setInstallStage] = useState<InstallStage[] | null>(null);
   const [done, setDone] = useState<{ replaced: boolean; manifest: Addon["manifest"] } | null>(null);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   const tryResolve = async (rawUrl: string) => {
     setLoading(true);
@@ -136,7 +129,7 @@ export function AddonInstallModal({
         if (!installStage && !done && e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[90vh] w-[min(92vw,560px)] flex-col overflow-hidden rounded-2xl border border-edge bg-elevated/97 shadow-[0_28px_72px_-20px_rgba(0,0,0,0.85)] animate-in zoom-in-95 fade-in duration-150 backdrop-blur-xl">
+      <div className="flex max-h-[90vh] w-[min(92vw,560px)] flex-col overflow-hidden rounded-2xl border border-edge bg-elevated/97 shadow-[0_28px_72px_-20px_rgba(0,0,0,0.85)] animate-in zoom-in-95 fade-in duration-150">
         <header className="flex items-center justify-between gap-4 border-b border-edge-soft px-6 py-4">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             {mode.kind === "manage" && (
@@ -152,17 +145,17 @@ export function AddonInstallModal({
                     draggable={false}
                   />
                 ) : (
-                  <span className="text-[14px] font-display text-ink-subtle">
+                  <span className="text-label font-display text-ink-subtle">
                     {mode.existing.name.slice(0, 1).toUpperCase()}
                   </span>
                 )}
               </span>
             )}
             <div className="flex min-w-0 flex-col gap-0.5">
-              <span className="text-[11px] font-bold uppercase tracking-[0.28em] text-ink-subtle">
+              <span className="text-caption font-bold text-ink-subtle">
                 {mode.kind === "manage" ? t("Manage addon") : t("Install addon")}
               </span>
-              <span className="truncate text-[15px] font-medium text-ink">
+              <span className="truncate text-field font-medium text-ink">
                 {mode.kind === "manage" ? mode.existing.name : t("Add from URL")}
               </span>
             </div>
@@ -170,7 +163,7 @@ export function AddonInstallModal({
           <button
             onClick={onClose}
             disabled={!!installStage && !done}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-raised text-ink-muted transition-colors hover:bg-canvas/55 hover:text-ink disabled:opacity-40 disabled:hover:bg-raised disabled:hover:text-ink-muted"
+            className="btn btn-sm btn-icon"
             aria-label={t("Close")}
           >
             <X size={16} strokeWidth={2.2} />
@@ -217,8 +210,8 @@ export function AddonInstallModal({
               />
 
               {error && (
-                <p className="mt-3 rounded-lg bg-danger/15 px-3 py-2 text-[12.5px] text-danger ring-1 ring-danger/30">
-                  {error}
+                <p className="mt-3 rounded-lg bg-danger/15 px-3 py-2 text-body text-danger ring-1 ring-danger/30">
+                  {errorText(error)}
                 </p>
               )}
 
@@ -237,14 +230,14 @@ export function AddonInstallModal({
           <footer className="flex items-center justify-end gap-2 border-t border-edge-soft px-6 py-4">
             <button
               onClick={onClose}
-              className="flex h-10 items-center gap-1.5 rounded-full bg-raised px-4 text-[12.5px] font-semibold text-ink-muted transition-colors hover:bg-canvas/55 hover:text-ink"
+              className="btn btn-sm"
             >
               {t("Cancel")}
             </button>
             <button
               onClick={onSubmit}
               disabled={(!resolved && !pasted.trim()) || loading}
-              className="flex h-10 items-center gap-1.5 rounded-full bg-ink px-5 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="btn btn-primary disabled:cursor-not-allowed"
             >
               {!resolved
                 ? loading
@@ -278,12 +271,12 @@ function ManageStep1({
       }`}
     >
       <div className="flex items-baseline gap-2">
-        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ink text-[10.5px] font-bold text-canvas">
+        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ink text-caption font-bold text-canvas">
           1
         </span>
-        <p className="text-[13.5px] font-semibold text-ink">{t("Configure on the addon's setup page")}</p>
+        <p className="text-label font-semibold text-ink">{t("Configure on the addon's setup page")}</p>
       </div>
-      <p className="ps-7 text-[12.5px] leading-relaxed text-ink-muted">
+      <p className="ps-7 text-body leading-relaxed text-ink-muted">
         {isWeb()
           ? t("Click below to open {name}'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.", { name })
           : t("Click below to open {name}'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.", { name })}
@@ -291,12 +284,12 @@ function ManageStep1({
       <button
         type="button"
         onClick={onOpenSetup}
-        className="ms-7 flex h-9 w-fit items-center gap-1.5 rounded-full bg-raised px-3.5 text-[12px] font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+        className="btn btn-sm ms-7 w-fit"
       >
         <Settings2 size={12} strokeWidth={2.2} />
         {t("Open setup page")}
       </button>
-      <p className="mt-1 ps-7 text-[11.5px] leading-relaxed text-ink-subtle">
+      <p className="mt-1 ps-7 text-caption leading-relaxed text-ink-subtle">
         {t("Heads-up: a few addons (like AIOStatus) don't pre-fill from the URL. If the form loads blank, paste the existing manifest URL into their \"Import from URL\" field to restore your settings.")}
       </p>
     </div>
@@ -324,10 +317,10 @@ function PasteRow({
     <div className="flex flex-col gap-2.5">
       {managing && (
         <div className="flex items-baseline gap-2">
-          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ink text-[10.5px] font-bold text-canvas">
+          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ink text-caption font-bold text-canvas">
             {step}
           </span>
-          <p className="text-[13.5px] font-semibold text-ink">{t("Or paste the install link manually")}</p>
+          <p className="text-label font-semibold text-ink">{t("Or paste the install link manually")}</p>
         </div>
       )}
       <div className={managing ? "ps-7" : ""}>
@@ -340,17 +333,17 @@ function PasteRow({
             onKeyDown={(e) => {
               if (e.key === "Enter" && value.trim() && !loading) onResolve();
             }}
-            placeholder="https://...manifest.json or stremio://..."
+            placeholder={uiText("https://...manifest.json or stremio://...")}
             spellCheck={false}
             autoComplete="off"
-            className="flex-1 bg-transparent text-[13.5px] text-ink placeholder:text-ink-subtle outline-none"
+            className="flex-1 bg-transparent text-label text-ink placeholder:text-ink-subtle outline-none"
           />
           {value.trim().length > 0 && (
             <button
               type="button"
               onClick={onResolve}
               disabled={loading}
-              className="flex h-7 items-center gap-1 rounded-full bg-raised px-2.5 text-[11px] font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:opacity-50"
+              className="flex h-7 items-center gap-1 rounded-full bg-raised px-2.5 text-caption font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:opacity-50"
             >
               {loading ? <Loader2 size={11} className="animate-spin" /> : null}
               {loading ? "" : t("Read")}
@@ -383,32 +376,32 @@ function ManifestPreview({
           {manifest.logo ? (
             <img src={manifest.logo} alt="" className="h-full w-full object-contain" />
           ) : (
-            <span className="text-[22px] font-display text-ink-subtle">
+            <span className="text-title font-display text-ink-subtle">
               {manifest.name.slice(0, 1).toUpperCase()}
             </span>
           )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex items-center gap-2">
-            <h3 className="truncate text-[16px] font-semibold text-ink">{manifest.name}</h3>
+            <h3 data-no-translate className="truncate text-subtitle font-semibold text-ink">{manifest.name}</h3>
             {matchKind !== "fresh" && (
-              <span className="rounded-full bg-amber-300/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-amber-300 ring-1 ring-amber-300/30">
+              <span className="rounded-full bg-amber-300/15 px-2 py-0.5 text-micro font-bold text-amber-300 ring-1 ring-amber-300/30">
                 {t("Update")}
               </span>
             )}
           </div>
           {manifest.version && (
-            <span className="text-[11.5px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
+            <span className="text-caption font-medium uppercase text-ink-subtle">
               v{manifest.version}
             </span>
           )}
           {manifest.description && (
-            <p className="text-[13px] leading-relaxed text-ink-muted">{manifest.description}</p>
+            <p className="text-label leading-relaxed text-ink-muted">{manifest.description}</p>
           )}
         </div>
       </div>
       {matchKind === "hostname-match" && replaceName && (
-        <p className="rounded-lg bg-amber-300/[0.06] px-3 py-2 text-[12px] leading-relaxed text-amber-200 ring-1 ring-amber-300/20">
+        <p className="rounded-lg bg-amber-300/[0.06] px-3 py-2 text-body leading-relaxed text-amber-200 ring-1 ring-amber-300/20">
           {t("Looks like a re-configure of {name}. We'll replace the existing entry so you don't end up with two copies.", { name: replaceName })}
         </p>
       )}
@@ -417,17 +410,17 @@ function ManifestPreview({
           {types.map((type) => (
             <span
               key={`t-${type}`}
-              className="rounded-full bg-raised px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink-muted"
+              className="rounded-full bg-raised px-2.5 py-0.5 text-caption font-semibold text-ink-muted"
             >
-              {type}
+              {uiText(type)}
             </span>
           ))}
           {resources.map((r) => (
             <span
               key={`r-${r}`}
-              className="rounded-full bg-elevated px-2.5 py-0.5 text-[10.5px] font-medium text-ink-subtle"
+              className="rounded-full bg-elevated px-2.5 py-0.5 text-caption font-medium text-ink-subtle"
             >
-              {r}
+              {uiText(r)}
             </span>
           ))}
         </div>
@@ -450,7 +443,7 @@ function InstallingPane({
     <div className="flex flex-col items-center gap-5 py-6">
       <div className="relative flex h-16 w-16 items-center justify-center">
         <span className="absolute inset-0 animate-ping rounded-full bg-ink/15" />
-        <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-raised ring-1 ring-edge-soft">
+        <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl bg-raised ring-1 ring-edge-soft">
           {manifest?.logo ? (
             <img src={manifest.logo} alt="" className="h-full w-full object-contain" />
           ) : (
@@ -459,16 +452,16 @@ function InstallingPane({
         </div>
       </div>
       <div className="flex flex-col items-center gap-1 text-center">
-        <p className="text-[15px] font-semibold text-ink">
+        <p className="text-field font-semibold text-ink">
           {isUpdate
             ? t("Updating {name}", { name: manifest?.name ?? t("addon") })
             : t("Installing {name}", { name: manifest?.name ?? t("addon") })}
         </p>
-        <p className="text-[12.5px] text-ink-subtle">{t("Hang tight, won't be a sec.")}</p>
+        <p className="text-body text-ink-subtle">{t("Hang tight, won't be a sec.")}</p>
       </div>
       <ul className="flex w-full max-w-xs flex-col gap-2 pt-2">
         {stages.map((s, i) => (
-          <li key={i} className="flex items-center gap-2.5 text-[12.5px]">
+          <li key={i} className="flex items-center gap-2.5 text-body">
             <span
               className={`flex h-5 w-5 items-center justify-center rounded-full transition-colors duration-300 ${
                 s.done
@@ -509,12 +502,12 @@ function SuccessPane({
         </div>
       </div>
       <div className="flex flex-col gap-1">
-        <h3 className="text-[18px] font-semibold text-ink">
+        <h3 className="text-heading font-semibold text-ink">
           {replaced ? t("Updated") : t("Installed")}
         </h3>
         {manifest && (
-          <p className="text-[13px] text-ink-muted">
-            <span className="font-semibold text-ink">{manifest.name}</span>{" "}
+          <p className="text-label text-ink-muted">
+            <span data-no-translate className="font-semibold text-ink">{manifest.name}</span>{" "}
             {replaced
               ? t("is now using your new configuration.")
               : t("is ready. Open Discover or hit Play on a title to use it.")}
@@ -524,7 +517,7 @@ function SuccessPane({
       <button
         type="button"
         onClick={onClose}
-        className="mt-2 flex h-10 items-center gap-1.5 rounded-full bg-ink px-5 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90"
+        className="btn btn-primary mt-2"
       >
         {t("Done")}
       </button>

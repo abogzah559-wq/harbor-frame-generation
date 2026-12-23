@@ -137,9 +137,9 @@ export function PersonView({ personId }: { personId: number }) {
           </div>
         )}
 
-        <div className="relative flex flex-col gap-12 px-12 pb-12 pt-28 lg:flex-row lg:items-center lg:gap-14">
+        <div className="relative flex flex-col gap-12 px-gutter pb-12 pt-28 lg:flex-row lg:items-center lg:gap-14">
           <div className="w-64 shrink-0 lg:w-72">
-            <div className="overflow-hidden rounded-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)]">
+            <div className="overflow-hidden rounded-xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)]">
               <Poster src={photo} seed={String(personId)} ratio="portrait" />
             </div>
           </div>
@@ -147,7 +147,7 @@ export function PersonView({ personId }: { personId: number }) {
           <div className="flex min-w-0 flex-1 flex-col gap-5 pb-2">
             <div className="flex items-center gap-3">
               {person?.knownForDepartment && (
-                <span className="text-[12.5px] font-medium uppercase tracking-[0.22em] text-ink-subtle">
+                <span className="text-body font-medium text-ink-subtle">
                   {t(person.knownForDepartment)}
                 </span>
               )}
@@ -155,18 +155,18 @@ export function PersonView({ personId }: { personId: number }) {
                 <button
                   type="button"
                   onClick={() => openTopRank((person?.knownForDepartment as TopRankDept) ?? "Acting")}
-                  className="flex items-center gap-1 rounded-md border border-accent/30 bg-accent/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.14em] text-accent transition-all hover:scale-105 hover:border-accent/60 hover:bg-accent/20"
-                  title={t("Open Top 100 {dept}", { dept: t(person?.knownForDepartment ?? "Actors") })}
+                  className="flex items-center gap-1 rounded-md border border-accent/30 bg-accent/10 px-2 py-0.5 text-caption font-bold text-accent transition-all hover:scale-105 hover:border-accent/60 hover:bg-accent/20"
+                  title={t("Open Top 100 {dept}", { dept: t(person?.knownForDepartment ?? "Acting") })}
                 >
                   {t("Top {n}", { n: personRank })}
                 </button>
               )}
             </div>
-            <h1 className="font-display text-[88px] font-medium leading-[0.95] tracking-tight text-ink">
+            <h1 data-no-translate className="font-display text-[88px] font-medium leading-[1.2] tracking-tight text-ink">
               {person?.name ?? (loading ? "" : t("Unknown"))}
             </h1>
 
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-ink-muted">
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-label text-ink-muted">
               {person?.birthday && (
                 <BirthdayLink birthday={person.birthday} age={age} />
               )}
@@ -192,9 +192,9 @@ export function PersonView({ personId }: { personId: number }) {
         </div>
       </div>
 
-      <div className="relative z-10 flex flex-col gap-14 px-12 pb-24 pt-6">
+      <div className="relative z-10 flex flex-col gap-14 px-gutter pb-24 pt-6">
         {loading && (
-          <div className="h-[260px] animate-pulse rounded-2xl border border-edge-soft bg-elevated/30" />
+          <div className="harbor-loading h-[260px] rounded-xl" />
         )}
 
         {knownFor.length > 0 && (
@@ -210,7 +210,7 @@ export function PersonView({ personId }: { personId: number }) {
         )}
 
         {!loading && person && sortedCast.length === 0 && sortedCrew.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-edge px-6 py-12 text-center text-[14px] text-ink-muted">
+          <div className="empty-note">
             {t("No filmography on record.")}
           </div>
         )}

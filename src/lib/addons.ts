@@ -79,17 +79,23 @@ export function addonAccepts(addon: Addon, resource: string, type: string, id: s
   return true;
 }
 
-async function call<T>(path: string, body: object): Promise<T | null> {
+/** `onUnreachable`: there was no answer, which is not the same as a refusal. */
+async function call<T>(path: string, body: object, onUnreachable?: () => void): Promise<T | null> {
   try {
     const res = await fetch(`${STREMIO_API}/${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    if (!res.ok) return null;
+    // Its refusals come with status 200: anything else is from something in between.
+    if (!res.ok) {
+      onUnreachable?.();
+      return null;
+    }
     const json = await res.json();
     return (json.result ?? null) as T | null;
   } catch {
+    onUnreachable?.();
     return null;
   }
 }
@@ -123,12 +129,9 @@ export async function setUserAddons(authKey: string, addons: Addon[]): Promise<b
   return result != null;
 }
 
-export async function getUserAddonsRaw(authKey: string): Promise<Addon[] | null> {
-  const result = await call<{ addons: Addon[] }>("addonCollectionGet", {
-    authKey,
-    type: "user",
-    update: false,
-  });
+export async function getUserAddonsRaw(authKey: string, onUnreachable?: () => void): Promise<Addon[] | null> {
+  const body = { authKey, type: "user", update: false };
+  const result = await call<{ addons: Addon[] }>("addonCollectionGet", body, onUnreachable);
   if (!result || !Array.isArray(result.addons)) return null;
   return result.addons;
 }
@@ -150,15 +153,17 @@ export function normalizeName(name: string, type: string): string {
   for (const w of STRIP_WORDS) {
     n = n.replace(new RegExp(`\\b${w}\\b`, "g"), "");
   }
-  n = n.replace(/[^a-z0-9]+/g, " ").trim();
+  n = n.replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   return `${n}::${type ?? ""}`;
 }
 
-async function fetchWithTimeout(url: string, timeoutMs = 8000): Promise<Response | null> {
+/** null when the answer is not there, whole, within `timeoutMs`. */
+async function fetchJson<T>(url: string, timeoutMs = 8000): Promise<T | null> {
   const ac = new AbortController();
   const t = setTimeout(() => ac.abort(), timeoutMs);
   try {
-    return await fetch(url, { signal: ac.signal });
+    const res = await fetch(url, { signal: ac.signal });
+    return res.ok ? ((await res.json()) as T) : null;
   } catch {
     return null;
   } finally {
@@ -182,24 +187,6 @@ export function torrentioConfigFor(keys: DebridKeySet): string {
   if (keys.pmKey) parts.push(`premiumize=${keys.pmKey.trim()}`);
   if (keys.dlKey) parts.push(`debridlink=${keys.dlKey.trim()}`);
   return parts.join("|");
-}
-
-export function torrentioAddonFor(keys: DebridKeySet): Addon {
-  const config = torrentioConfigFor(keys);
-  const transport = config
-    ? `https://torrentio.strem.fun/${config}/manifest.json`
-    : "https://torrentio.strem.fun/manifest.json";
-  return {
-    transportUrl: transport,
-    manifest: {
-      id: "com.stremio.torrentio.addon",
-      name: "Torrentio",
-      logo: "https://torrentio.strem.fun/images/logo_v1.png",
-      resources: ["stream"],
-      types: ["movie", "series"],
-      idPrefixes: ["tt", "kitsu"],
-    },
-  };
 }
 
 export function torrentioBareAddon(): Addon {
@@ -250,8 +237,9 @@ export function withDebridKeys(addons: Addon[], keys: DebridKeySet): Addon[] {
   });
 }
 
-export async function gatherCatalogAddons(authKey: string | null): Promise<Addon[]> {
-  const stremioRaw = authKey ? await userAddons(authKey).catch(() => [] as Addon[]) : [];
+/** `onNoAccount`: the account's own addons could not be asked for. */
+export async function gatherCatalogAddons(authKey: string | null, onUnreachable?: () => void): Promise<Addon[]> {
+  const stremioRaw = (authKey && (await getUserAddonsRaw(authKey, onUnreachable))) || [];
   const stremio = filterEnabled(stremioRaw);
   const seen = new Set(stremio.map((a) => a.transportUrl));
   const localOnly = filterEnabled(loadInstalled()).filter((l) => !seen.has(l.transportUrl));
@@ -287,13 +275,19 @@ function catalogRequestUrl(base: string, cat: CatalogDef): string | null {
   return `${base}/catalog/${cat.type}/${cat.id}/${parts.join("&")}.json`;
 }
 
+/**
+ * One row for every catalog of every addon, all asked at once, in the order of
+ * the addons. `onPartial` gets what has answered so far, so a slow addon holds
+ * back only its own rows; `onLost` names a row whose addon did not answer, or
+ * "*" when it is not known which addons the account has.
+ */
 export async function loadAddonRows(
   authKey: string | null,
-  opts: { dedup?: boolean; cap?: number } = {},
+  opts: { dedup?: boolean; cap?: number; onPartial?: (rows: AddonRow[]) => void; onLost?: (key: string) => void } = {},
 ): Promise<AddonRow[]> {
   const dedup = opts.dedup ?? true;
   const cap = opts.cap ?? (dedup ? MAX_ROWS : 200);
-  const addons = await gatherCatalogAddons(authKey);
+  const addons = await gatherCatalogAddons(authKey, () => opts.onLost?.("*"));
   const tasks = addons.flatMap((addon) =>
     (addon.manifest.catalogs ?? [])
       .filter((c) => c && c.name && c.type && c.id && !NON_CONTENT_TYPES.has(c.type.toLowerCase()))
@@ -301,60 +295,51 @@ export async function loadAddonRows(
         const base = addon.transportUrl.replace(/\/manifest\.json$/, "");
         const url = catalogRequestUrl(base, cat);
         if (!url) return null;
-        const res = await fetchWithTimeout(url);
-        if (!res || !res.ok) return null;
-        try {
-          const json = await res.json();
-          const raw: Meta[] = json.metas ?? [];
-          if (raw.length === 0) return null;
-          const origin = {
-            id: addon.manifest.id,
-            name: addon.manifest.name,
-            logo: addon.manifest.logo,
-            base,
-          };
-          const metas: Meta[] = raw.map((m) => ({ ...m, addonOrigin: origin }));
-          return {
-            key: `${addon.manifest.id}-${cat.type}-${cat.id}`,
-            type: cat.type,
-            name: cat.name,
-            metas,
-            more: { base, type: cat.type, id: cat.id, extras: requiredCatalogExtras(cat) ?? undefined },
-          };
-        } catch {
-          return null;
-        }
+        const key = `${addon.manifest.id}-${cat.type}-${cat.id}`;
+        const json = await fetchJson<{ metas?: Meta[] }>(url);
+        if (!json) return opts.onLost?.(key), null;
+        if (!Array.isArray(json.metas) || json.metas.length === 0) return null;
+        const origin = {
+          id: addon.manifest.id,
+          name: addon.manifest.name,
+          logo: addon.manifest.logo,
+          base,
+        };
+        return {
+          key,
+          type: cat.type,
+          name: cat.name,
+          metas: json.metas.map((m) => ({ ...m, addonOrigin: origin })),
+          more: { base, type: cat.type, id: cat.id, extras: requiredCatalogExtras(cat) ?? undefined },
+        };
       }),
   );
-  const results = await Promise.all(tasks);
-  if (!dedup) {
-    const out: AddonRow[] = [];
-    for (const r of results) {
-      if (r) out.push(r);
-    }
-    return out.slice(0, cap);
-  }
-  const seen = new Set<string>();
-  const deduped: AddonRow[] = [];
-  for (const r of results) {
-    if (!r) continue;
-    const key = normalizeName(r.name, r.type);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    deduped.push(r);
-  }
-  return deduped.slice(0, cap);
+  const results: Array<AddonRow | null> = tasks.map(() => null);
+  const soFar = (): AddonRow[] => {
+    const seen = new Set<string>();
+    return results
+      .filter((r): r is AddonRow => {
+        if (!r) return false;
+        const key = dedup ? normalizeName(r.name, r.type) : r.key;
+        return !dedup || (!seen.has(key) && !!seen.add(key));
+      })
+      .slice(0, cap);
+  };
+  let waiting: ReturnType<typeof setTimeout> | null = null;
+  await Promise.all(
+    tasks.map(async (task, i) => {
+      results[i] = await task;
+      // answers that come together are handed over together
+      if (results[i] && opts.onPartial) waiting ??= setTimeout(() => ((waiting = null), opts.onPartial?.(soFar())), 100);
+    }),
+  );
+  if (waiting) clearTimeout(waiting);
+  return soFar();
 }
 
 export async function fetchAddonMeta(base: string, type: string, id: string): Promise<Meta | null> {
-  const res = await fetchWithTimeout(`${base}/meta/${type}/${encodeURIComponent(id)}.json`);
-  if (!res || !res.ok) return null;
-  try {
-    const json = await res.json();
-    return (json.meta ?? null) as Meta | null;
-  } catch {
-    return null;
-  }
+  const json = await fetchJson<{ meta?: Meta }>(`${base}/meta/${type}/${encodeURIComponent(id)}.json`);
+  return json?.meta ?? null;
 }
 
 export async function fetchAddonCatalogPage(
@@ -368,14 +353,8 @@ export async function fetchAddonCatalogPage(
   for (const e of extras ?? []) parts.push(`${encodeURIComponent(e.name)}=${encodeURIComponent(e.value)}`);
   if (skip > 0) parts.push(`skip=${skip}`);
   const seg = parts.length ? `/${parts.join("&")}` : "";
-  const res = await fetchWithTimeout(`${base}/catalog/${type}/${id}${seg}.json`);
-  if (!res || !res.ok) return [];
-  try {
-    const json = await res.json();
-    return (json.metas ?? []) as Meta[];
-  } catch {
-    return [];
-  }
+  const json = await fetchJson<{ metas?: Meta[] }>(`${base}/catalog/${type}/${id}${seg}.json`);
+  return json?.metas ?? [];
 }
 
 const DEFAULT_CATALOG_PAGE_SIZE = 20;

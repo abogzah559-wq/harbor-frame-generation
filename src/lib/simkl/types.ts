@@ -35,9 +35,3 @@ export type SimklItem = {
   ids: SimklIds;
   watchedAt?: string;
 };
-
-export type SimklUser = {
-  name: string;
-  avatar?: string | null;
-  type?: string;
-};

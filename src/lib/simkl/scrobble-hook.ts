@@ -26,7 +26,7 @@ const STUB_MAX_SEC = 150;
 export function useSimklScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }): void {
   const { isConnected } = useSimkl();
   const { settings } = useSettings();
-  const enabled = isConnected;
+  const enabled = isConnected && settings.simklScrobbleEnabled;
   const pauseOnPauseRef = useRef(settings.pauseListStatusOnPause);
   pauseOnPauseRef.current = settings.pauseListStatusOnPause;
   const lastActionRef = useRef<LastAction>(null);

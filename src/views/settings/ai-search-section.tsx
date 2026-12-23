@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useSettings } from "@/lib/settings";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { AI_MODELS, DEFAULT_AI_MODEL, GROQ_MODELS, providerForModel } from "@/lib/ai-models";
 import openrouterLogo from "@/assets/ai-logos/openrouter.png";
 import groqLogo from "@/assets/ai-logos/groq.png";
@@ -48,7 +48,7 @@ export function AiSearchSection() {
       subtitle={t("Type what you want in plain language and let a model find it. Bring your own API key.")}
     >
       <div className="flex flex-col gap-1.5">
-        <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+        <span className="text-label font-semibold text-ink-muted">
           {t("Provider")}
         </span>
         <Segmented
@@ -76,11 +76,9 @@ export function AiSearchSection() {
             saved={savedFlags.openrouter}
             help={
               <>
-                Adds an "Ask AI" button to search, so you can type things like{" "}
-                <em>popular French TV shows last year</em>. Get a key at{" "}
-                <ExtLink href="https://openrouter.ai/keys">openrouter.ai/keys</ExtLink>. It
-                only runs when you tap that button, so it never costs anything unless you
-                ask.
+                {uiText("Adds an \"Ask AI\" button to search, so you can type things like")}{" "}
+                <em>{uiText("popular French TV shows last year")}</em>{uiText(". Get a key at")}{" "}
+                <ExtLink href="https://openrouter.ai/keys">openrouter.ai/keys</ExtLink>{uiText(". It only runs when you tap that button, so it never costs anything unless you ask.")}
               </>
             }
           />
@@ -106,11 +104,9 @@ export function AiSearchSection() {
             saved={savedFlags.groq}
             help={
               <>
-                Adds an "Ask AI" button to search, so you can type things like{" "}
-                <em>popular French TV shows last year</em>. Get a key at{" "}
-                <ExtLink href="https://console.groq.com/keys">console.groq.com/keys</ExtLink>.
-                Groq runs open-source models on its LPU hardware with a generous free tier —
-                every model listed below runs on the free tier.
+                {uiText("Adds an \"Ask AI\" button to search, so you can type things like")}{" "}
+                <em>{uiText("popular French TV shows last year")}</em>{uiText(". Get a key at")}{" "}
+                <ExtLink href="https://console.groq.com/keys">console.groq.com/keys</ExtLink>{uiText(". Groq runs open-source models on its LPU hardware with a generous free tier — every model listed below runs on the free tier.")}
               </>
             }
           />
@@ -125,10 +121,10 @@ export function AiSearchSection() {
 
       <div className="mt-1 flex flex-col gap-3 border-t border-edge-soft pt-5">
         <div className="flex flex-col gap-0.5">
-          <span className="text-[15px] font-medium tracking-tight text-ink">
+          <span className="text-label font-medium text-ink">
             {t("Live web (Jina Reader)")}
           </span>
-          <p className="text-[13px] leading-relaxed text-ink-muted">
+          <p className="text-body text-ink-muted">
             {t("Augments AI picks with current web results before asking the model. Powered by")}{" "}
             <ExtLink href="https://jina.ai/reader">Jina Reader</ExtLink>
             {t(". Works without a key at low volume; add a key for higher quotas.")}
@@ -149,7 +145,7 @@ export function AiSearchSection() {
           saved={false}
           help={
             <>
-              Get a key at <ExtLink href="https://jina.ai/reader">jina.ai/reader</ExtLink>{" "}
+              {uiText("Get a key at")} <ExtLink href="https://jina.ai/reader">jina.ai/reader</ExtLink>{" "}
               {t("for higher rate limits; leave blank for the free anonymous tier.")}
             </>
           }

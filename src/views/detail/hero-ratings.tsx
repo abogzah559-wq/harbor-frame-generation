@@ -26,9 +26,7 @@ function ScoreItem({
   children: ReactNode;
 }) {
   const inner = (
-    <span className="flex items-center gap-1.5 px-2.5 py-1 text-[13px] font-semibold text-ink">
-      {children}
-    </span>
+    <span className="flex items-center gap-1.5">{children}</span>
   );
   return (
     <HoverTooltip label={label} sublabel={sublabel} side="top" align="center">
@@ -36,7 +34,7 @@ function ScoreItem({
         <button
           type="button"
           onClick={onClick}
-          className="flex items-center rounded-full transition-colors hover:bg-canvas/90"
+          className="flex items-center underline-offset-4 transition-colors hover:text-white hover:underline"
         >
           {inner}
         </button>
@@ -45,10 +43,6 @@ function ScoreItem({
       )}
     </HoverTooltip>
   );
-}
-
-function Divider() {
-  return <span className="h-3.5 w-px bg-edge-soft/60" aria-hidden />;
 }
 
 function metacriticBand(value: number): string {
@@ -67,7 +61,6 @@ export function HeroRatings({
   onOpenUrl,
   ratingSource = "imdb",
   animeImdbRating,
-  bare = false,
   tmdbRating,
 }: {
   rating?: string;
@@ -79,7 +72,6 @@ export function HeroRatings({
   onOpenUrl: (url: string) => void;
   ratingSource?: "imdb" | "tmdb";
   animeImdbRating?: string | null;
-  bare?: boolean;
   tmdbRating?: string | null;
 }) {
   const t = useT();
@@ -111,7 +103,7 @@ export function HeroRatings({
         {isAnime ? (
           <MalLogo className="h-[14px] w-auto text-ink-muted" />
         ) : ratingSource === "tmdb" ? (
-          <span className="text-[10px] font-bold tracking-tight text-ink-muted">TMDB</span>
+          <span className="text-body text-ink-muted">TMDB</span>
         ) : (
           <ImdbIcon className="h-[15px] w-auto rounded-[3px]" />
         )}
@@ -137,7 +129,7 @@ export function HeroRatings({
   if (tmdbRating && showPrimary && settings.showTmdbDetail && ratingSource !== "tmdb" && !isAnime) {
     items.push(
       <ScoreItem key="tmdb" label={t("TMDB")} sublabel={t("Rating /10")}>
-        <span className="text-[10px] font-bold tracking-tight text-ink-muted">TMDB</span>
+        <span className="text-body text-ink-muted">TMDB</span>
         <span>{tmdbRating}</span>
       </ScoreItem>,
     );
@@ -187,7 +179,7 @@ export function HeroRatings({
     items.push(
       <ScoreItem key="metacritic" label={t("Metacritic")} sublabel={t("Metascore")}>
         <span
-          className={`flex h-[18px] min-w-[22px] items-center justify-center rounded-[4px] px-1 text-[11px] font-bold text-white ${metacriticBand(metacritic)}`}
+          className={`flex h-[18px] min-w-[22px] items-center justify-center rounded-[4px] px-1 text-caption font-bold text-white ${metacriticBand(metacritic)}`}
         >
           {metacritic}
         </span>
@@ -247,27 +239,5 @@ export function HeroRatings({
 
   if (items.length === 0) return null;
 
-  if (bare) {
-    return (
-      <div className="flex flex-wrap items-center gap-x-1 gap-y-1.5">
-        {items.map((item, i) => (
-          <span key={i} className="flex items-center">
-            {i > 0 && <Divider />}
-            {item}
-          </span>
-        ))}
-      </div>
-    );
-  }
-
-  return (
-    <div className="inline-flex items-center rounded-full border border-edge-soft bg-canvas/70 px-1 py-0.5">
-      {items.map((item, i) => (
-        <span key={i} className="flex items-center">
-          {i > 0 && <Divider />}
-          {item}
-        </span>
-      ))}
-    </div>
-  );
+  return items;
 }

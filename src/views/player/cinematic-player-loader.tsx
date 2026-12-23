@@ -147,16 +147,16 @@ export function CinematicPlayerLoader({
           fallbackText={src.meta.name ?? src.title}
         />
         {src.episode && (
-          <p className="text-[12.5px] font-semibold uppercase tracking-[0.32em] text-white/70">
+          <p className="text-body font-semibold uppercase text-white/70">
             S{src.episode.imdbSeason ?? src.episode.season} · E
             {String(src.episode.imdbEpisode ?? src.episode.episode).padStart(2, "0")}
-            {src.episode.name ? ` · ${src.episode.name}` : ""}
+            {src.episode.name ?` · ${src.episode.name}` : ""}
           </p>
         )}
         {isInfoHash ? (
           <div className="flex w-full max-w-sm flex-col items-center gap-3">
             <StreamLoadingBar key={src.url} ready={ready} done={done} />
-            <p className="text-[12.5px] font-medium uppercase tracking-[0.18em] text-white/70">
+            <p className="text-body font-medium text-white/70">
               {snap.buffering ? t("Buffering") : t("Preparing stream")}
             </p>
           </div>
@@ -164,19 +164,19 @@ export function CinematicPlayerLoader({
           <HarborLoader size="md" caption={isLocal ? t("Loading") : t("Connecting")} />
         )}
         {!kid && showEngineActivity && (
-          <p className="text-[12.5px] font-medium tracking-wide text-white/50 tabular-nums">
+          <p className="text-body font-medium text-white/50 tabular-nums">
             {enginePeers} {enginePeers === 1 ? t("peer") : t("peers")} · {fmtSpeed(engineSpeed)}
           </p>
         )}
         {!kid && heavyForP2p && (
-          <p className="max-w-md text-[12.5px] leading-relaxed text-amber-300/85">
+          <p className="max-w-md text-body leading-relaxed text-amber-300/85">
             {t("Heads up: this is a large file for peer-to-peer streaming, so it can take a while to start. A 1080p source or a debrid service will load faster.")}
           </p>
         )}
       </div>
       <button
         onClick={onCancel}
-        className="absolute bottom-10 left-1/2 z-10 flex h-11 -translate-x-1/2 cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-black/45 px-6 text-[13.5px] font-medium text-white/75 backdrop-blur-md transition-colors hover:border-white/30 hover:bg-black/60 hover:text-white"
+        className="btn btn-glass absolute bottom-10 z-10 cursor-pointer"
       >
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
           <path

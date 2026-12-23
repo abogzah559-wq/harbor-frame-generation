@@ -1,13 +1,14 @@
 import type { Addon } from "@/lib/addons";
 import { dlog } from "@/lib/debug";
-import type { DebridStore } from "@/lib/debrid/types";
+import type { DebridSlug, DebridStore } from "@/lib/debrid/types";
 import { fetchAddonStreams, type StreamRequest } from "./addons";
 import { enhanceAnimeStreams } from "./anitomy";
 import { hasUncachedMarker } from "./cached";
 import { fetchLibraryStreams, type LibraryQuery } from "./library";
 import { parseStream } from "./parser";
 import { applyTrust, type Rejection, type TrustOptions } from "./trust";
-import { computeCorpusStats, rankAndPick, scoreStream, type ScoreOptions } from "./scoring";
+import { computeCorpusStats, playsAtOnce, rankAndPick, scoreStream, type ScoreOptions } from "./scoring";
+import { spanishLast } from "./spanish-last";
 import type { ParsedStream, RankedPicker, Stream } from "./types";
 
 const PREFER_AAC = typeof window !== "undefined" && !("__TAURI_INTERNALS__" in window);
@@ -43,6 +44,18 @@ function isPlayableKind(p: ParsedStream): boolean {
   if (p.infoHash) return true;
   if (p.url && p.url !== "#" && !/^stremio:/i.test(p.url)) return true;
   return false;
+}
+
+/**
+ * Leaves out links an addon made with a subscription that ended: they open
+ * nothing. Must run before our own cache check adds services to the marks.
+ */
+export function dropStopped(parsed: ParsedStream[], stopped: DebridSlug[] = []): ParsedStream[] {
+  if (stopped.length === 0) return parsed;
+  return parsed.filter((p) => {
+    const named = Object.keys(p.cached) as DebridSlug[];
+    return !p.url || named.length === 0 || named.some((s) => !stopped.includes(s));
+  });
 }
 
 export function pruneUnplayable(parsed: ParsedStream[]): ParsedStream[] {
@@ -114,8 +127,12 @@ export type PipelineInput = {
   query: LibraryQuery;
   addons: Addon[];
   debrids: DebridStore[];
+  /** Services whose subscription ended; their links are left out. */
+  stoppedDebrids?: DebridSlug[];
   trust?: TrustOptions;
   score: ScoreOptions;
+  /** ISO code of the language the title was made in, when it is known. */
+  originalLanguage?: string;
   isAnime?: boolean;
   presetStreams?: Stream[];
 };
@@ -133,16 +150,22 @@ export async function runPipeline(
 ): Promise<PipelineResult> {
   let library: Stream[] = [];
   let lastPartialAt = 0;
+  const settle = (picker: RankedPicker) =>
+    spanishLast(
+      picker,
+      { wanted: [...(input.score.preferredLanguages ?? []), ...(input.trust?.preferredAudioLangs ?? [])], originalLanguage: input.originalLanguage },
+      (s) => playsAtOnce(s, input.score.activeDebrids),
+    );
 
   const buildPartial = (addonStreams: Stream[]): PipelineResult => {
     const merged = mergeAndDedupe(library, addonStreams);
-    const parsed = pruneUnplayable(merged.map(parseStream));
+    const parsed = pruneUnplayable(dropStopped(merged.map(parseStream), input.stoppedDebrids));
     const { keep, rejected } = applyTrust(parsed, input.trust ?? {});
     const corpus = computeCorpusStats(keep, input.score);
     const scored = keep.map((s) => scoreStream(s, input.score, corpus));
     const picker = rankAndPick(scored, input.score.activeDebrids, PREFER_AAC, input.score.respectAddonOrder === true);
     const fin = finalizeWithRescue(picker, rejected, input.trust ?? {}, input.score);
-    return { picker: fin.picker, rejected: fin.rejected, raw: { addon: addonStreams, library } };
+    return { picker: settle(fin.picker), rejected: fin.rejected, raw: { addon: addonStreams, library } };
   };
 
   const emitPartial = (addonStreams: Stream[]) => {
@@ -171,7 +194,7 @@ export async function runPipeline(
   const addonStreams = addonSettled.status === "fulfilled" ? addonSettled.value : [];
   const merged = mergeAndDedupe(library, addonStreams);
 
-  let parsed = merged.map(parseStream);
+  let parsed = dropStopped(merged.map(parseStream), input.stoppedDebrids);
 
   if (input.isAnime) {
     await enhanceAnimeStreams(parsed);
@@ -240,7 +263,7 @@ export async function runPipeline(
       dlog(`[pipeline] (core) trust kept ${core.picker.all.length}/${parsed.length} · rejected: ${summary}`);
     }
     const fin = finalizeWithRescue(core.picker, core.rejected, input.trust ?? {}, input.score);
-    return { picker: fin.picker, rejected: fin.rejected, raw: { addon: addonStreams, library } };
+    return { picker: settle(fin.picker), rejected: fin.rejected, raw: { addon: addonStreams, library } };
   }
   const { keep, rejected } = applyTrust(parsed, input.trust ?? {});
   if (rejected.length > 0) {
@@ -259,7 +282,7 @@ export async function runPipeline(
   const scored = keep.map((s) => scoreStream(s, input.score, corpus));
   const picker = rankAndPick(scored, input.score.activeDebrids, PREFER_AAC, input.score.respectAddonOrder === true);
   const fin = finalizeWithRescue(picker, rejected, input.trust ?? {}, input.score);
-  return { picker: fin.picker, rejected: fin.rejected, raw: { addon: addonStreams, library } };
+  return { picker: settle(fin.picker), rejected: fin.rejected, raw: { addon: addonStreams, library } };
 }
 
 async function runCorePipeline(

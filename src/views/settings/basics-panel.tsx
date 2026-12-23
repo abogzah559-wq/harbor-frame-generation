@@ -23,7 +23,7 @@ export function BasicsPanel() {
   ).length;
   const langs = settings.preferredLanguages;
   const langLabel =
-    langs.length === 0 ? t("Any") : langs.length === 1 ? langs[0] : t("{n} languages", { n: langs.length });
+    langs.length === 0 ? t("Any") : langs.length === 1 ? t(langs[0]) : t("{n} languages", { n: langs.length });
 
   return (
     <>
@@ -56,7 +56,7 @@ export function BasicsPanel() {
           icon={<MonitorPlay size={19} strokeWidth={2} />}
           title={t("Player engine")}
           sub={t("Auto is best for most people. mpv handles the trickiest 4K, HDR, and audio formats.")}
-          status={ENGINE_LABEL[settings.playerEngine] ?? settings.playerEngine}
+          status={t(ENGINE_LABEL[settings.playerEngine] ?? settings.playerEngine)}
           onClick={() => setActive("player")}
         />
         <LaunchRow
@@ -79,7 +79,7 @@ export function BasicsPanel() {
 }
 
 function prettyPreset(id: string): string {
-  return id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  return id.replace(/-/g," ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 function maskEmail(email: string): string {
@@ -105,18 +105,18 @@ function SignInRow({
       <button
         type="button"
         onClick={onManage}
-        className="group flex items-center gap-4 rounded-2xl border border-edge-soft bg-elevated/40 px-5 py-4 text-start transition-colors hover:border-edge hover:bg-elevated/60"
+        className="group flex items-center gap-4 rounded-xl bg-surface px-5 py-4 text-start transition-colors hover:border-edge hover:bg-elevated/60"
       >
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
           <LogIn size={19} strokeWidth={2} />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[15px] font-semibold text-ink">{t("Sign in to Stremio")}</span>
-          <span className="text-[12.5px] leading-snug text-ink-muted">
+          <span className="text-label font-semibold text-ink">{t("Sign in to Stremio")}</span>
+          <span className="text-body text-ink-muted">
             {t("Sync your library, watch progress, and installed addons across every device.")}
           </span>
         </div>
-        <span className="shrink-0 rounded-full bg-accent/15 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-accent">
+        <span className="shrink-0 rounded-full bg-accent/15 px-2.5 py-1 text-caption font-semibold text-accent">
           {t("Recommended")}
         </span>
         <ChevronRight
@@ -128,14 +128,14 @@ function SignInRow({
   }
 
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-edge-soft bg-elevated/40 px-5 py-4">
+    <div className="flex items-center gap-4 rounded-xl bg-surface px-5 py-4">
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-canvas/60 text-ink-muted">
         <LogIn size={19} strokeWidth={2} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[15px] font-semibold text-ink">{t("Stremio account")}</span>
-        <span className="flex items-center gap-2 text-[12.5px] leading-snug text-ink-muted">
-          <span className="truncate tracking-wide">
+        <span className="text-label font-semibold text-ink">{t("Stremio account")}</span>
+        <span className="flex items-center gap-2 text-body text-ink-muted">
+          <span className="truncate">
             {email ? (reveal ? email : maskEmail(email)) : t("Your library and watch progress sync here.")}
           </span>
           {email && (
@@ -143,7 +143,7 @@ function SignInRow({
               type="button"
               onClick={() => setReveal((r) => !r)}
               aria-label={reveal ? t("Hide email") : t("Show email")}
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-ink-subtle transition-colors hover:bg-canvas/50 hover:text-ink"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-subtle transition-colors hover:bg-canvas/50 hover:text-ink"
             >
               {reveal ? <EyeOff size={14} /> : <Eye size={14} />}
             </button>
@@ -153,7 +153,7 @@ function SignInRow({
       <button
         type="button"
         onClick={onManage}
-        className="group flex shrink-0 items-center gap-1 rounded-full bg-canvas/70 px-3 py-1.5 text-[12px] font-semibold text-ink-muted transition-colors hover:text-ink"
+        className="btn btn-sm group shrink-0"
       >
         {t("Manage")}
         <ChevronRight size={15} className="transition-transform group-hover:translate-x-0.5" />
@@ -181,7 +181,7 @@ function LaunchRow({
     <button
       type="button"
       onClick={onClick}
-      className="group flex items-center gap-4 rounded-2xl border border-edge-soft bg-elevated/40 px-5 py-4 text-start transition-colors hover:border-edge hover:bg-elevated/60"
+      className="group flex items-center gap-4 rounded-xl bg-surface px-5 py-4 text-start transition-colors hover:border-edge hover:bg-elevated/60"
     >
       <span
         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors ${
@@ -191,13 +191,13 @@ function LaunchRow({
         {icon}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[15px] font-semibold text-ink">{title}</span>
-        <span className="text-[12.5px] leading-snug text-ink-muted">{sub}</span>
+        <span className="text-label font-semibold text-ink">{title}</span>
+        <span className="text-body text-ink-muted">{sub}</span>
       </div>
       {status && (
         <span
-          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide ${
-            highlight ? "bg-accent/15 text-accent" : "bg-canvas/70 text-ink-subtle"
+          className={`shrink-0 rounded-full px-2.5 py-1 text-caption font-semibold ${
+            highlight ? "bg-accent/15 text-accent" : "bg-canvas/70 text-ink-muted"
           }`}
         >
           {status}

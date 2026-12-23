@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useId } from "react";
 import { Heart, MessageCircle, ChevronDown, Settings, Loader2, Send, AlertCircle, Trash2 } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { useT, timeAgo } from "@/lib/i18n";
 import {
   fetchComments,
   fetchReplies,
@@ -18,24 +18,12 @@ import { getSession, subscribeSession } from "@/lib/trakt/session";
 import { useView } from "@/lib/view";
 import { useSettings } from "@/lib/settings";
 import { openUrl } from "@/lib/window";
-
-function timeAgo(dateStr: string): string {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 30) return `${days}d ago`;
-  const months = Math.floor(days / 30);
-  return `${months}mo ago`;
-}
+import { errorText } from "@/lib/i18n/errors";
 
 function UserAvatar({ username, size = "sm" }: { username?: string | null; size?: "sm" | "md" }) {
   const [error, setError] = useState(false);
   const dim = size === "sm" ? "h-8 w-8" : "h-9 w-9";
-  const font = size === "sm" ? "text-[12px]" : "text-[14px]";
+  const font = size === "sm" ? "text-body" : "text-label";
   const initial = username ? username.charAt(0).toUpperCase() : "?";
 
   return (
@@ -119,7 +107,7 @@ function StarRow({ value, interactive, onRate, onHover }: { value: number; inter
         );
       })}
       {!interactive && value > 0 && (
-        <span className="ms-1 text-[12px] font-medium text-ink-muted whitespace-nowrap">
+        <span className="ms-1 text-body font-medium text-ink-muted whitespace-nowrap">
           {value % 2 === 0 ? value / 2 : (value / 2).toFixed(1)}
         </span>
       )}
@@ -186,17 +174,17 @@ function CommentCard({
             onError={() => setImgError(true)}
           />
         ) : (
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-ink-muted/20 text-[14px] font-semibold text-ink-muted">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-ink-muted/20 text-label font-semibold text-ink-muted">
             {initial}
           </div>
         )}
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <span className="text-[13px] font-semibold text-ink">
+          <span data-no-translate className="text-label font-semibold text-ink">
             {comment.user.name ?? comment.user.username}
           </span>
-          <span className="text-[11px] text-ink-muted">{timeAgo(comment.createdAt)}</span>
+          <span className="text-caption text-ink-muted">{timeAgo(Date.parse(comment.createdAt))}</span>
           {comment.userRating != null && (
             <span className="ms-auto">
               <StarRow value={comment.userRating} interactive={false} />
@@ -207,7 +195,7 @@ function CommentCard({
           <div className="mt-1.5">
             <button
               onClick={() => setRevealed(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-yellow-500/10 px-3 py-1.5 text-[12px] font-medium text-yellow-400 transition-colors hover:bg-yellow-500/20"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-yellow-500/10 px-3 py-1.5 text-body font-medium text-yellow-400 transition-colors hover:bg-yellow-500/20"
             >
               <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 fill-current">
                 <path d="M8 3C4.5 3 1.7 5.3 0 8c1.7 2.7 4.5 5 8 5s6.3-2.3 8-5c-1.7-2.7-4.5-5-8-5zm0 8a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0-4a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>
@@ -216,11 +204,11 @@ function CommentCard({
             </button>
           </div>
         ) : (
-          <p className="mt-1.5 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-ink" dir="auto">
+          <p className="mt-1.5 whitespace-pre-wrap break-words text-label leading-relaxed text-ink" dir="auto">
             {comment.comment}
           </p>
         )}
-        <div className="mt-2 flex items-center gap-3 text-[12px] text-ink-muted">
+        <div className="mt-2 flex items-center gap-3 text-body text-ink-muted">
           <button
             onClick={handleLike}
             disabled={liking || !connected}
@@ -291,20 +279,20 @@ function CommentCard({
                   {r.user.avatar ? (
                     <img src={r.user.avatar} alt="" className="h-6 w-6 rounded-full object-cover" referrerPolicy="no-referrer" />
                   ) : (
-                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-ink-muted/20 text-[10px] font-semibold text-ink-muted">
+                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-ink-muted/20 text-micro font-semibold text-ink-muted">
                       {(r.user.name ?? r.user.username).charAt(0).toUpperCase()}
                     </div>
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-semibold text-ink">{r.user.name ?? r.user.username}</span>
-                    <span className="text-[10px] text-ink-muted">{timeAgo(r.createdAt)}</span>
+                    <span data-no-translate className="text-caption font-semibold text-ink">{r.user.name ?? r.user.username}</span>
+                    <span className="text-micro text-ink-muted">{timeAgo(Date.parse(r.createdAt))}</span>
                   </div>
                   {r.spoiler ? (
                     <SpoilerLabel comment={r} />
                   ) : (
-                    <p className="mt-0.5 whitespace-pre-wrap break-words text-[12px] leading-relaxed text-ink" dir="auto">
+                    <p className="mt-0.5 whitespace-pre-wrap break-words text-body leading-relaxed text-ink" dir="auto">
                       {r.comment}
                     </p>
                   )}
@@ -524,12 +512,12 @@ export function TraktComments({ resolution }: { resolution: IdResolution | null 
   return (
     <section>
       <div className="mb-5 flex items-center justify-between">
-        <h2 className="text-[20px] font-bold text-ink">{t("Trakt Comments")}</h2>
+        <h2 className="section-title">{t("Trakt Comments")}</h2>
         {target && (
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMyComments(!myComments)}
-              className={`flex items-center gap-1 rounded-lg px-3 py-1.5 text-[12px] font-medium ring-1 transition-colors ${
+              className={`flex items-center gap-1 rounded-lg px-3 py-1.5 text-body font-medium ring-1 transition-colors ${
                 myComments
                   ? "bg-ink text-canvas ring-ink"
                   : "text-ink-muted ring-edge hover:bg-elevated hover:text-ink"
@@ -540,7 +528,7 @@ export function TraktComments({ resolution }: { resolution: IdResolution | null 
             <div ref={sortRef} className="relative">
               <button
                 onClick={() => setShowSort(!showSort)}
-                className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-[12px] font-medium text-ink-muted ring-1 ring-edge transition-colors hover:bg-elevated hover:text-ink"
+                className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-body font-medium text-ink-muted ring-1 ring-edge transition-colors hover:bg-elevated hover:text-ink"
               >
                 {t(sort.charAt(0).toUpperCase() + sort.slice(1))}
                 <ChevronDown size={12} />
@@ -551,7 +539,7 @@ export function TraktComments({ resolution }: { resolution: IdResolution | null 
                     <button
                       key={s}
                       onClick={() => { setSort(s); setShowSort(false); }}
-                      className={`block w-full px-3 py-2 text-start text-[12px] transition-colors hover:bg-raised ${
+                      className={`block w-full px-3 py-2 text-start text-body transition-colors hover:bg-raised ${
                         s === sort ? "font-semibold text-ink" : "text-ink-muted"
                       }`}
                     >
@@ -563,7 +551,7 @@ export function TraktComments({ resolution }: { resolution: IdResolution | null 
             </div>
             <button
               onClick={handleOpenTrakt}
-              className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-[12px] font-medium text-ink-muted ring-1 ring-edge transition-colors hover:bg-elevated hover:text-ink"
+              className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-body font-medium text-ink-muted ring-1 ring-edge transition-colors hover:bg-elevated hover:text-ink"
             >
               {t("Open on Trakt")}
             </button>
@@ -580,20 +568,20 @@ export function TraktComments({ resolution }: { resolution: IdResolution | null 
           >
             <button
               onClick={() => setBlurred(false)}
-              className="rounded-xl bg-ink px-5 py-2.5 text-[13px] font-semibold text-canvas shadow-lg transition-transform hover:scale-[1.03] active:scale-[0.97]"
+              className="rounded-xl bg-ink px-5 py-2.5 text-label font-semibold text-canvas shadow-lg transition-transform hover:scale-[1.03] active:scale-[0.97]"
             >
               {t("Reveal comments")}
             </button>
-            <span className="text-[11px] text-ink-muted/60">{t("Comments are hidden")}</span>
+            <span className="text-caption text-ink-muted/60">{t("Comments are hidden")}</span>
           </div>
         )}
 
         {target && connected && (
         <div className="mb-4 flex items-center gap-2">
-          <span className="text-[12px] font-medium text-ink-muted">{t("Rating")}:</span>
+          <span className="text-body font-medium text-ink-muted">{t("Rating")}:</span>
           <StarRow value={userRating} interactive={true} onRate={handleRate} onHover={setHoverRating} />
           {(hoverRating || userRating) > 0 && (
-            <span className="text-[12px] font-medium text-ink-muted">
+            <span className="text-body font-medium text-ink-muted">
               {((hoverRating || userRating) / 2).toFixed(1).replace(/\.0$/, "")}
             </span>
           )}
@@ -601,7 +589,7 @@ export function TraktComments({ resolution }: { resolution: IdResolution | null 
             <button
               onClick={() => handleRate(userRating)}
               disabled={ratinging}
-              className="text-[11px] text-ink-muted/50 underline transition-colors hover:text-ink-muted"
+              className="text-caption text-ink-muted/50 underline transition-colors hover:text-ink-muted"
             >
               {t("Remove")}
             </button>
@@ -610,7 +598,7 @@ export function TraktComments({ resolution }: { resolution: IdResolution | null 
       )}
 
       {resolution && !resolution.ok && (
-        <p className="rounded-xl bg-elevated p-4 text-[13px] text-ink-muted ring-1 ring-edge">
+        <p className="rounded-xl bg-elevated p-4 text-label text-ink-muted ring-1 ring-edge">
           {resolution.reason === "anime"
             ? t("Trakt comments are not available for anime titles.")
             : t("Could not identify this title on Trakt.")}
@@ -619,13 +607,13 @@ export function TraktComments({ resolution }: { resolution: IdResolution | null 
 
       {target && !connected && (
         <div className="mb-5 rounded-xl border border-edge-soft bg-elevated/60 p-5 text-center">
-          <p className="text-[14px] text-ink-muted">
+          <p className="text-label text-ink-muted">
             {t("Connect your Trakt account to see comments and reviews.")}
           </p>
           <p className="mt-3">
             <button
               onClick={() => openSettings("trakt")}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-[13px] font-semibold text-canvas transition-transform hover:scale-[1.02]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-label font-semibold text-canvas transition-transform hover:scale-[1.02]"
             >
               <Settings size={14} strokeWidth={2.2} />
               {t("Connect Trakt")}
@@ -653,7 +641,7 @@ export function TraktComments({ resolution }: { resolution: IdResolution | null 
                 onChange={(e) => setText(e.target.value)}
                 placeholder={t("Write a comment...")}
                 rows={1}
-                className="min-h-[36px] max-h-32 flex-1 resize-none overflow-y-auto rounded-xl bg-elevated px-3.5 py-2 text-[13px] text-ink outline-none ring-1 ring-edge placeholder:text-ink-muted/50 focus:ring-2 focus:ring-ink/20"
+                className="min-h-[36px] max-h-32 flex-1 resize-none overflow-y-auto rounded-xl bg-elevated px-3.5 py-2 text-label text-ink outline-none ring-1 ring-edge placeholder:text-ink-muted/50 focus:ring-2 focus:ring-ink/20"
                 onInput={(e) => {
                   const el = e.currentTarget;
                   el.style.height = "auto";
@@ -663,7 +651,7 @@ export function TraktComments({ resolution }: { resolution: IdResolution | null 
               <button
                 onClick={handlePost}
                 disabled={!text.trim() || posting}
-                className={`flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-[13px] font-semibold transition-all ${
+                className={`flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-label font-semibold transition-all ${
                   !text.trim() || posting
                     ? "bg-ink-muted/20 text-ink-muted/50 cursor-not-allowed"
                     : "bg-ink text-canvas hover:scale-[1.02]"
@@ -678,7 +666,7 @@ export function TraktComments({ resolution }: { resolution: IdResolution | null 
             </div>
           </div>
           <div className="mt-2 flex items-center gap-4">
-            <label className="flex cursor-pointer items-center gap-1.5 text-[12px] text-ink-muted transition-colors hover:text-ink">
+            <label className="flex cursor-pointer items-center gap-1.5 text-body text-ink-muted transition-colors hover:text-ink">
               <input
                 type="checkbox"
                 checked={spoiler}
@@ -687,12 +675,12 @@ export function TraktComments({ resolution }: { resolution: IdResolution | null 
               />
               {t("Contains spoiler")}
             </label>
-            <span className="text-[11px] text-ink-muted/40">{t("Comments may take a moment to appear on Trakt")}</span>
+            <span className="text-caption text-ink-muted/40">{t("Comments may take a moment to appear on Trakt")}</span>
           </div>
           {postError && (
-            <div className="mt-2 flex items-center gap-1.5 rounded-lg bg-red-500/10 px-3 py-2 text-[12px] text-red-400">
+            <div className="mt-2 flex items-center gap-1.5 rounded-lg bg-red-500/10 px-3 py-2 text-body text-red-400">
               <AlertCircle size={12} />
-              {postError}
+              {errorText(postError, "Failed to post comment")}
             </div>
           )}
         </div>
@@ -702,11 +690,11 @@ export function TraktComments({ resolution }: { resolution: IdResolution | null 
         <div className="flex flex-col gap-3">
           {[1, 2, 3].map((i) => (
             <div key={i} className="flex gap-3 rounded-xl bg-elevated p-4 ring-1 ring-edge">
-              <div className="h-9 w-9 animate-pulse rounded-full bg-ink-muted/20" />
+              <div className="harbor-loading h-9 w-9 rounded-full" />
               <div className="flex-1">
-                <div className="mb-2 h-3 w-24 animate-pulse rounded bg-ink-muted/20" />
-                <div className="mb-1 h-3 w-full animate-pulse rounded bg-ink-muted/20" />
-                <div className="h-3 w-3/4 animate-pulse rounded bg-ink-muted/20" />
+                <div className="harbor-loading mb-2 h-3 w-24 rounded-full" />
+                <div className="harbor-loading mb-1 h-3 w-full rounded-full" />
+                <div className="harbor-loading h-3 w-3/4 rounded-full" />
               </div>
             </div>
           ))}
@@ -714,11 +702,11 @@ export function TraktComments({ resolution }: { resolution: IdResolution | null 
       )}
 
       {target && !loading && comments.length === 0 && (
-        <p className="text-[14px] text-ink-muted">{t("No comments yet")}</p>
+        <p className="text-label text-ink-muted">{t("No comments yet")}</p>
       )}
 
       {target && !loading && (myComments ? comments.filter((c) => c.user.username === username) : comments).length === 0 && myComments && (
-        <p className="text-[14px] text-ink-muted">{t("You haven't commented yet")}</p>
+        <p className="text-label text-ink-muted">{t("You haven't commented yet")}</p>
       )}
 
       {target && !loading && (
@@ -731,7 +719,7 @@ export function TraktComments({ resolution }: { resolution: IdResolution | null 
               type="button"
               onClick={() => void loadMore()}
               disabled={loadingMore}
-              className="mt-1 flex h-10 items-center justify-center gap-2 rounded-xl border border-edge-soft bg-elevated/40 text-[13px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:opacity-60"
+              className="btn btn-sm mt-1"
             >
               {loadingMore && <Loader2 size={15} className="animate-spin" />}
               {loadingMore ? t("Loading more") : t("Load more comments")}
@@ -748,12 +736,12 @@ function SpoilerLabel({ comment }: { comment: { comment: string } }) {
   const t = useT();
   const [show, setShow] = useState(false);
   if (show) {
-    return <p className="mt-0.5 whitespace-pre-wrap break-words text-[12px] leading-relaxed text-ink" dir="auto">{comment.comment}</p>;
+    return <p className="mt-0.5 whitespace-pre-wrap break-words text-body leading-relaxed text-ink" dir="auto">{comment.comment}</p>;
   }
   return (
     <button
       onClick={() => setShow(true)}
-      className="mt-0.5 inline-flex items-center gap-1 rounded bg-yellow-500/10 px-2 py-0.5 text-[10px] font-medium text-yellow-400 transition-colors hover:bg-yellow-500/20"
+      className="mt-0.5 inline-flex items-center gap-1 rounded bg-yellow-500/10 px-2 py-0.5 text-micro font-medium text-yellow-400 transition-colors hover:bg-yellow-500/20"
     >
 {t("Spoiler — Click")}
     </button>

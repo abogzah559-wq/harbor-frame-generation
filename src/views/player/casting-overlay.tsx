@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { CastIcon } from "@/components/player/cast-icon";
 import type { CastDeviceInfo } from "@/lib/cast";
 
@@ -32,10 +33,10 @@ export function CastingOverlay({
       <div className="relative z-10 flex flex-col items-center gap-10 px-10 text-center">
         <div className="relative flex h-32 w-32 items-center justify-center">
           <span
-            className="absolute inset-0 rounded-[28px] bg-accent/20 blur-2xl"
+            className="absolute inset-0 rounded-xl bg-accent/20 blur-2xl"
             style={{ animation: "harbor-cast-pulse 2.6s ease-in-out infinite" }}
           />
-          <span className="relative flex h-32 w-32 items-center justify-center rounded-[28px] border border-edge bg-elevated/85 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)] backdrop-blur-xl">
+          <span className="relative flex h-32 w-32 items-center justify-center rounded-xl border border-edge bg-elevated/85 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]">
             <CastIcon device={device} size={64} />
           </span>
           {connecting && (
@@ -49,14 +50,14 @@ export function CastingOverlay({
           )}
         </div>
         <div className="flex flex-col items-center gap-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-ink-subtle">
-            {label}
+          <span className="text-caption font-bold text-ink-subtle">
+            {t(label)}
           </span>
-          <span className="text-[28px] font-semibold leading-tight text-ink" style={{ fontFamily: "Fraunces, serif" }}>
+          <span data-no-translate className="text-display font-semibold leading-tight text-ink" style={{ fontFamily: "Fraunces, serif" }}>
             {device.name}
           </span>
           {title && !connecting && (
-            <span className="mt-3 max-w-[28rem] truncate text-[14px] font-medium text-ink-muted">
+            <span data-no-translate className="mt-3 max-w-[28rem] truncate text-label font-medium text-ink-muted">
               {title}
             </span>
           )}

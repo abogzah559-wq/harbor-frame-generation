@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Link2, Loader2 } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber } from "@/lib/i18n";
 import { computeTvgIdCounts, epgProgramsForChannel } from "@/lib/iptv/epg-resolver";
 import { useEpgMapVersion } from "@/lib/iptv/epg-map";
 import { channelHasCatchup } from "@/lib/iptv/catchup";
 import type { EpgIndex, EpgProgram, IptvChannel } from "@/lib/iptv/types";
+import { isRtl, setScrolled } from "@/lib/scroll-dir";
 import { useLazyVisible } from "../hooks/use-lazy-visible";
 import { EpgMatchModal } from "./epg-match-modal";
 import { GuideChannelCell } from "./guide-channel-cell";
@@ -13,6 +14,7 @@ import { GuideTimeRuler } from "./guide-time-ruler";
 import {
   CHANNEL_COL_PX,
   PX_PER_MS,
+  SLOT_PX,
   ROW_HEIGHT_PX,
   RULER_HEIGHT_PX,
   WINDOW_HOURS,
@@ -42,6 +44,7 @@ export function GuideView({
   resetKey,
   showPrograms = true,
   currentChannelId,
+  scrollerRef,
 }: {
   channels: IptvChannel[];
   epg: EpgIndex | null;
@@ -51,10 +54,13 @@ export function GuideView({
   resetKey: string;
   showPrograms?: boolean;
   currentChannelId?: string | null;
+  /** For a page that remembers how far down the guide was. */
+  scrollerRef?: RefObject<HTMLDivElement | null>;
 }) {
   const t = useT();
   const { visible: channels, sentinelRef, hasMore } = useLazyVisible(allChannels, resetKey);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const ownRef = useRef<HTMLDivElement>(null);
+  const scrollRef = scrollerRef ?? ownRef;
   const scrolledRef = useRef(false);
   const tvgIdCounts = useMemo(() => computeTvgIdCounts(allChannels), [allChannels]);
   const epgMapVersion = useEpgMapVersion();
@@ -83,7 +89,7 @@ export function GuideView({
   const onResizeMove = (e: React.PointerEvent) => {
     const d = dragRef.current;
     if (!d) return;
-    setColPx(Math.min(COL_MAX, Math.max(COL_MIN, d.startW + (e.clientX - d.startX))));
+    setColPx(Math.min(COL_MAX, Math.max(COL_MIN, d.startW + (isRtl(e.currentTarget) ? -1 : 1) * (e.clientX - d.startX))));
   };
   const onResizeUp = (e: React.PointerEvent) => {
     if (!dragRef.current) return;
@@ -106,29 +112,26 @@ export function GuideView({
     if (!el) return;
     const nowLeftInGrid = (nowMs - windowStart) * PX_PER_MS;
     const viewport = el.clientWidth - colPx;
-    el.scrollLeft = Math.max(0, nowLeftInGrid - viewport / 3);
+    setScrolled(el, Math.max(0, Math.floor((nowLeftInGrid - viewport / 3) / SLOT_PX) * SLOT_PX));
     scrolledRef.current = true;
   }, [channels.length, windowStart, nowMs]);
 
   const nowOffsetPx = (nowMs - windowStart) * PX_PER_MS;
   const showNowLine = nowMs >= windowStart && nowMs < windowEnd;
 
-  const [scrollLeft, setScrollLeft] = useState(0);
-  const scrollRafRef = useRef<number | null>(null);
-  const onGridScroll = () => {
-    if (scrollRafRef.current != null) return;
-    scrollRafRef.current = requestAnimationFrame(() => {
-      scrollRafRef.current = null;
-      const el = scrollRef.current;
-      if (el) setScrollLeft(el.scrollLeft);
-    });
-  };
-  const nowLineLeft = Math.max(colPx + nowOffsetPx, scrollLeft + colPx);
-  const nowPillLeft = Math.max(colPx + nowOffsetPx - 22, scrollLeft + colPx);
+  const loadingMore = (
+    <div className="flex items-center gap-2 text-body text-ink-subtle">
+      <Loader2 size={16} className="animate-spin" />
+      {t("Loading more channels ({shown} of {total})", {
+        shown: formatNumber(channels.length),
+        total: formatNumber(allChannels.length),
+      })}
+    </div>
+  );
 
   if (!showPrograms) {
     return (
-      <div className="flex flex-col">
+      <div ref={scrollRef} className="min-h-0 w-[460px] max-w-full overflow-y-auto rounded-xl border border-edge-soft bg-surface">
         {channels.map((ch, i) => (
           <div key={ch.id} className="flex">
             <GuideChannelCell
@@ -142,13 +145,7 @@ export function GuideView({
         ))}
         {hasMore && (
           <div ref={sentinelRef} className="flex h-12 items-center justify-center">
-            <div className="flex items-center gap-2 text-[12px] text-ink-subtle">
-              <Loader2 size={13} className="animate-spin" />
-              {t("Loading more channels ({shown} of {total})", {
-                shown: channels.length.toLocaleString(),
-                total: allChannels.length.toLocaleString(),
-              })}
-            </div>
+            {loadingMore}
           </div>
         )}
       </div>
@@ -156,17 +153,16 @@ export function GuideView({
   }
 
   return (
-    <div className="-mx-6 flex flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       {!epg && (
-        <div className="mx-6 mb-3 flex items-center gap-2 rounded-xl border border-edge-soft/55 bg-elevated/70 px-4 py-2 text-[12.5px] text-ink-muted">
-          <Loader2 size={13} className="animate-spin text-ink-subtle" />
+        <div className="mb-3 flex items-center gap-2 rounded-lg border border-edge-soft bg-elevated px-4 py-2 text-body text-ink-muted">
+          <Loader2 size={16} className="animate-spin text-ink-subtle" />
           {t("Loading program listings… channels are ready to play in the meantime.")}
         </div>
       )}
       <div
         ref={scrollRef}
-        onScroll={onGridScroll}
-        className="relative overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="relative min-h-0 overflow-auto rounded-xl border border-edge-soft bg-surface"
       >
         <div
           className="relative"
@@ -177,16 +173,14 @@ export function GuideView({
         >
           <div className="sticky top-0 z-30 flex bg-surface">
             <div
-              className="sticky start-0 z-40 flex items-center gap-2 border-b border-e border-edge-soft/60 bg-surface px-3"
+              className="sticky start-0 z-40 flex items-center border-b border-e border-edge-soft bg-surface px-4"
               style={{
                 width: colPx,
                 height: RULER_HEIGHT_PX,
                 flex: `0 0 ${colPx}px`,
               }}
             >
-              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-subtle">
-                {t("Channel")}
-              </span>
+              <span className="text-body font-semibold text-ink-muted">{t("Channel")}</span>
               <div
                 onPointerDown={onResizeDown}
                 onPointerMove={onResizeMove}
@@ -201,8 +195,19 @@ export function GuideView({
               windowStart={windowStart}
               windowMinutes={windowMinutes}
               todayMs={nowMs}
+              nowAt={showNowLine ? nowOffsetPx : null}
+              edge={colPx}
             />
           </div>
+          {showNowLine && (
+            // before the rows, so it runs behind what they show
+            <div
+              aria-hidden
+              data-now-line
+              className="pointer-events-none absolute bottom-0 w-0.5 bg-danger"
+              style={{ insetInlineStart: colPx + nowOffsetPx, top: RULER_HEIGHT_PX }}
+            />
+          )}
           {channels.map((ch, i) => {
             const programs = programsByChannel.get(ch.id) ?? [];
             return (
@@ -224,18 +229,21 @@ export function GuideView({
                   current={ch.id === currentChannelId}
                 />
                 <div
-                  className="relative border-b border-edge-soft/30"
+                  className="relative border-b border-edge-soft"
                   style={{ width: WINDOW_PX, height: ROW_HEIGHT_PX }}
                 >
                   {programs.length === 0 && (
-                    <div className="flex h-full items-center gap-3 px-3 text-[11.5px] text-ink-subtle">
-                      <span>{t("No program info")}</span>
+                    <div
+                      className="sticky flex h-full w-fit items-center gap-3 px-4 text-body text-ink-subtle"
+                      style={{ insetInlineStart: colPx }}
+                    >
+                      <span className="bg-surface">{t("No program info")}</span>
                       {epg && epg.byChannel.size > 0 && (
                         <button
                           onClick={() => setMatchTarget(ch)}
-                          className="flex items-center gap-1.5 rounded-md border border-edge-soft/55 bg-elevated/70 px-2 py-1 font-medium text-ink-muted transition-colors hover:text-ink"
+                          className="btn btn-sm h-8! gap-1.5! bg-raised! px-3! text-body! hover:text-ink"
                         >
-                          <Link2 size={11} strokeWidth={2.2} />
+                          <Link2 size={14} strokeWidth={2.2} />
                           {t("Match EPG")}
                         </button>
                       )}
@@ -254,6 +262,7 @@ export function GuideView({
                         rowTop={0}
                         rowHeight={ROW_HEIGHT_PX}
                         nowMs={nowMs}
+                        edge={colPx}
                         replayable={replayable}
                         onClick={() =>
                           replayable ? onPlayCatchup!(ch, p) : onPlay(ch)
@@ -265,49 +274,21 @@ export function GuideView({
               </div>
             );
           })}
-          {showNowLine && (
-            <>
-              <div
-                aria-hidden
-                className="pointer-events-none absolute z-[10] w-px bg-danger shadow-[0_0_8px_var(--color-danger)]"
-                style={{
-                  left: nowLineLeft,
-                  top: RULER_HEIGHT_PX,
-                  bottom: 0,
-                }}
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute z-[10] flex h-5 items-center rounded-md bg-danger px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-canvas"
-                style={{
-                  left: nowPillLeft,
-                  top: RULER_HEIGHT_PX + 4,
-                }}
-              >
-                {t("Now")}
-              </div>
-            </>
+          {hasMore && (
+            <div ref={sentinelRef} className="sticky start-0 flex h-12 w-fit items-center px-4">
+              {loadingMore}
+            </div>
           )}
         </div>
       </div>
-      {hasMore ? (
-        <div ref={sentinelRef} className="flex h-12 items-center justify-center">
-          <div className="flex items-center gap-2 text-[12px] text-ink-subtle">
-            <Loader2 size={13} className="animate-spin" />
-            {t("Loading more channels ({shown} of {total})", {
-              shown: channels.length.toLocaleString(),
-              total: allChannels.length.toLocaleString(),
-            })}
-          </div>
-        </div>
-      ) : allChannels.length > channels.length ? (
-        <div className="mx-6 mt-3 mb-2 rounded-xl border border-edge-soft/55 bg-elevated/60 px-4 py-2.5 text-center text-[12px] text-ink-subtle">
+      {!hasMore && allChannels.length > channels.length && (
+        <div className="mx-6 mt-3 text-center text-body text-ink-subtle">
           {t("Showing first {shown} of {total} channels. Use search or a category to narrow down.", {
-            shown: channels.length.toLocaleString(),
-            total: allChannels.length.toLocaleString(),
+            shown: formatNumber(channels.length),
+            total: formatNumber(allChannels.length),
           })}
         </div>
-      ) : null}
+      )}
       {matchTarget && epg && (
         <EpgMatchModal channel={matchTarget} epg={epg} onClose={() => setMatchTarget(null)} />
       )}

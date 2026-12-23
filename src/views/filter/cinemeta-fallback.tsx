@@ -77,11 +77,11 @@ export function CinemetaFallback({ filter }: { filter: MetaFilter }) {
 
   if (filter.kind !== "genre") {
     return (
-      <div className="rounded-2xl border border-dashed border-edge bg-canvas/30 p-8 text-center">
-        <p className="text-[14px] font-semibold text-ink">
+      <div className="empty-note">
+        <p className="text-label font-semibold text-ink">
           {t("Add a TMDB key to browse by this filter.")}
         </p>
-        <p className="mt-1 text-[12.5px] text-ink-muted">
+        <p className="mt-1 text-body text-ink-muted">
           {t(
             "Year, runtime, language, and country filters need TMDB. Genre browsing falls back to Cinemeta automatically.",
           )}
@@ -101,7 +101,7 @@ export function CinemetaFallback({ filter }: { filter: MetaFilter }) {
           Array.from({ length: 14 }).map((_, i) => (
             <div
               key={i}
-              className="aspect-[2/3] w-full animate-pulse rounded-xl bg-elevated/40"
+              className="harbor-loading aspect-[2/3] w-full rounded-[var(--poster-radius,12px)]"
             />
           ))}
       </div>
@@ -112,16 +112,16 @@ export function CinemetaFallback({ filter }: { filter: MetaFilter }) {
         </div>
       )}
       {exhausted && items.length > 0 && (
-        <p className="pt-1 text-center text-[11.5px] text-ink-subtle">
+        <p className="pt-1 text-center text-caption text-ink-subtle">
           {t("That's everything Cinemeta has for {genre}. Add a TMDB key for deeper rails.", {
-            genre: genre ?? "",
+            genre: genre ? t(genre) : "",
           })}
         </p>
       )}
       {exhausted && items.length === 0 && (
-        <p className="rounded-xl border border-dashed border-edge bg-canvas/30 px-5 py-6 text-center text-[12.5px] text-ink-subtle">
+        <p className="empty-note">
           {t("Cinemeta didn't return anything for {genre}. Try a different genre or add a TMDB key.", {
-            genre: genre ?? "",
+            genre: genre ? t(genre) : "",
           })}
         </p>
       )}

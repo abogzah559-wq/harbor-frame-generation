@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import { useDebridClients } from "@/lib/debrid/registry";
+import { useDebridClients, useStoppedSlugs } from "@/lib/debrid/registry";
 import { useSettings } from "@/lib/settings";
 import { buildStreamIds } from "@/lib/streams/stream-ids";
 import { buildEpisodePipelineInput } from "@/lib/streams/episode-pipeline-input";
@@ -21,6 +21,7 @@ export function useSwitcherRefresh(params: {
   const { authKey } = useAuth();
   const { settings } = useSettings();
   const debrids = useDebridClients();
+  const stoppedDebrids = useStoppedSlugs();
   const { addons } = useAddons(active ? authKey : null, settings);
   const [refreshing, setRefreshing] = useState(false);
   const acRef = useRef<AbortController | null>(null);
@@ -35,7 +36,7 @@ export function useSwitcherRefresh(params: {
     const filterDisabled = settings.streamFilterLevel === "off";
     const configHash = buildPickerConfigHash({
       addonTransportUrls: addons.map((a) => a.transportUrl),
-      debridSlugs: debrids.map((d) => d.slug),
+      debridSlugs: [...debrids.map((d) => d.slug), ...stoppedDebrids.map((s) => `-${s}`)],
       scraperKeys: [],
       filterMode: filterDisabled ? "off" : strictMode ? "strict" : "balanced",
     });
@@ -51,6 +52,7 @@ export function useSwitcherRefresh(params: {
         streamIds,
         addons,
         debrids,
+        stoppedDebrids,
         settings,
         strictMode,
         filterDisabled,
@@ -68,7 +70,7 @@ export function useSwitcherRefresh(params: {
     } finally {
       if (!ac.signal.aborted) setRefreshing(false);
     }
-  }, [addons, debrids, meta, episode, imdbId, settings]);
+  }, [addons, debrids, stoppedDebrids, meta, episode, imdbId, settings]);
 
   const autoFilledRef = useRef(false);
   useEffect(() => {

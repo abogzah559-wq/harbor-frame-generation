@@ -29,13 +29,13 @@ export function SectionCard({
 }) {
   const t = useT();
   return (
-    <section className="rounded-2xl border border-edge-soft bg-elevated/40 p-5 sm:p-6">
+    <section className="rounded-xl border border-edge-soft bg-elevated/40 p-5 sm:p-6">
       <div className="mb-4 flex items-baseline justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <h2 className="font-display text-[21px] font-medium tracking-tight text-ink">{title}</h2>
-          <p className="text-[12.5px] text-ink-muted">{sub}</p>
+          <h2 className="font-display text-title font-medium tracking-tight text-ink">{title}</h2>
+          <p className="text-body text-ink-muted">{sub}</p>
         </div>
-        <span className="shrink-0 rounded-full bg-raised px-3 py-1 text-[12px] font-semibold text-ink-muted">
+        <span className="shrink-0 rounded-full bg-raised px-3 py-1 text-body font-semibold text-ink-muted">
           {count === 1 ? t("{n} addon", { n: count }) : t("{n} addons", { n: count })}
         </span>
       </div>
@@ -114,7 +114,7 @@ function OrganizeRow({
   return (
     <div
       ref={rowRef}
-      className={`relative flex items-center gap-3 rounded-2xl border border-edge-soft bg-elevated px-3 py-3 sm:gap-4 sm:px-4 ${
+      className={`relative flex items-center gap-3 rounded-xl border border-edge-soft bg-elevated px-3 py-3 sm:gap-4 sm:px-4 ${
         dragging ? "opacity-50 ring-1 ring-accent/40" : ""
       }`}
     >
@@ -126,7 +126,7 @@ function OrganizeRow({
           }`}
         />
       )}
-      <span className="hidden w-9 shrink-0 text-center font-display text-[19px] font-medium text-ink-subtle sm:block">
+      <span className="hidden w-9 shrink-0 text-center font-display text-heading font-medium text-ink-subtle sm:block">
         {position}
       </span>
       <span
@@ -138,8 +138,8 @@ function OrganizeRow({
       </span>
       <AddonLogo addonId={entry.addonId} addonName={entry.name} manifestLogo={entry.logo} size="lg" />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-[15px] font-medium text-ink">{entry.name}</span>
-        <span className="truncate text-[12px] text-ink-subtle">{entry.host}</span>
+        <span data-no-translate className="truncate text-field font-medium text-ink">{entry.name}</span>
+        <span className="truncate text-body text-ink-subtle">{entry.host}</span>
       </div>
       <div className="flex shrink-0 items-center gap-0.5">
         <HoverTooltip label={t("Move to top")} side="top" align="center" delayMs={200}>
@@ -168,7 +168,7 @@ export function SkeletonRows() {
       {Array.from({ length: 6 }).map((_, i) => (
         <div
           key={i}
-          className="h-[66px] animate-pulse rounded-2xl border border-edge-soft bg-elevated/50"
+          className="harbor-loading h-[66px] rounded-xl"
           style={{ animationDelay: `${i * 70}ms` }}
         />
       ))}

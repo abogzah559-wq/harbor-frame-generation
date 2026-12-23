@@ -11,7 +11,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
 /** This build's release number: boost-<HARBOR_BUILD>. Bump it with every release. */
-export const HARBOR_BUILD = 13;
+export const HARBOR_BUILD = 16;
 export const RELEASES_URL = "https://github.com/abogzah559-wq/harbor-frame-generation/releases";
 const API = "https://api.github.com/repos/abogzah559-wq/harbor-frame-generation/releases/latest";
 const LAST_BUILD_KEY = "harbor.selfupdate.lastBuild";
@@ -79,7 +79,9 @@ async function checkOnce(): Promise<void> {
   const rel = (await r.json()) as Release;
   const build = buildOfTag(rel.tag_name);
   const asset = rel.assets?.find((a) => /_x64-setup\.exe$/i.test(a.name));
-  if (rel.draft || rel.prerelease || build <= HARBOR_BUILD || !asset) {
+  // A test build carries the number of the release it became, which replaces it.
+  const newest = import.meta.env.VITE_HARBOR_RC === "1" ? HARBOR_BUILD - 1 : HARBOR_BUILD;
+  if (rel.draft || rel.prerelease || build <= newest || !asset) {
     set({ status: "uptodate", tag: null });
     return;
   }

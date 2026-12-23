@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import snip404 from "@/assets/snip404.svg";
 import { HarborMark } from "@/components/icons/harbor-mark";
+import { HarborWordmark } from "@/components/icons/harbor-wordmark";
 import { submitErrorReport } from "@/lib/bug-report";
+import { t } from "@/lib/i18n";
+import { errorText } from "@/lib/i18n/errors";
+import { useEscape } from "@/lib/use-escape";
 
 export type HarborError = {
   code: string;
@@ -69,7 +73,10 @@ export function ErrorView() {
           ? reason
           : reason?.message ?? "Unhandled promise rejection.";
       const name = typeof reason === "object" ? reason?.name ?? "Rejection" : "Rejection";
-      if (isNoisyError(reason, message)) return;
+      if (isNoisyError(reason, message)) {
+        e.preventDefault();
+        return;
+      }
       showHarborError({
         code: name,
         title: "Promise rejection",
@@ -90,16 +97,10 @@ export function ErrorView() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!error) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (error?.fatal) window.location.reload();
-      else setError(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [error]);
+  useEscape(!!error, () => {
+    if (error?.fatal) window.location.reload();
+    else setError(null);
+  });
 
   const dismiss = useCallback(() => {
     setError(null);
@@ -146,19 +147,7 @@ export function ErrorView() {
         className="pointer-events-none absolute start-5 top-4 z-10 flex select-none items-center gap-1 text-ink sm:start-7 sm:top-5"
       >
         <HarborMark className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
-        <span
-          className="font-display text-[24px] font-medium leading-none tracking-tight sm:text-[28px]"
-          style={{ transform: "translateY(1px)" }}
-        >
-          Harb
-          <span
-            className="inline-block"
-            style={{ transform: "rotate(7deg)", transformOrigin: "50% 65%" }}
-          >
-            o
-          </span>
-          r
-        </span>
+        <HarborWordmark className="text-title sm:text-display" />
       </div>
 
       <img
@@ -171,11 +160,11 @@ export function ErrorView() {
 
       <div className="relative z-10 mx-auto flex w-full max-w-[560px] flex-col gap-5 px-6 pb-10 pt-6 sm:gap-6 sm:px-8 lg:ms-auto lg:me-[8vw] lg:gap-7 lg:py-0">
         <h1 className="font-display text-[80px] font-medium leading-[0.9] tracking-tight text-ink drop-shadow-[0_4px_22px_rgba(0,0,0,0.45)] sm:text-[110px] lg:text-[148px] lg:leading-[0.86]">
-          Oops..
+          {t("Oops..")}
         </h1>
 
-        <p className="max-w-[460px] text-[14.5px] leading-relaxed text-ink-muted sm:text-[15.5px]">
-          {error.message}
+        <p className="max-w-[460px] text-field leading-relaxed text-ink-muted sm:text-field">
+          {errorText(error.message, "An unexpected runtime error occurred.")}
         </p>
 
         {error.detail && <TechnicalDetail content={buildReportBody(error)} />}
@@ -184,16 +173,16 @@ export function ErrorView() {
           <button
             type="button"
             onClick={goBack}
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-[13.5px] font-semibold text-canvas transition-colors hover:bg-accent/90"
+            className="btn btn-accent"
           >
             <ArrowLeftIcon className="dir-icon h-[16px] w-[16px]" />
-            Take me back
+            {t("Take me back")}
           </button>
           <button
             type="button"
             onClick={reportBug}
             disabled={report.kind === "sending" || report.kind === "sent"}
-            className={`inline-flex h-11 items-center gap-2 rounded-full border px-5 text-[13.5px] font-medium transition-[background-color,border-color,color] disabled:cursor-default ${
+            className={`inline-flex h-11 items-center gap-2 rounded-full border px-5 text-label font-medium transition-[background-color,border-color,color] disabled:cursor-default ${
               report.kind === "sent"
                 ? "border-accent/55 bg-accent/15 text-accent"
                 : report.kind === "error"
@@ -207,33 +196,30 @@ export function ErrorView() {
               <BugIcon className="h-[15px] w-[15px]" />
             )}
             {report.kind === "sending"
-              ? "Sending…"
+              ? t("Sending…")
               : report.kind === "sent"
-                ? "Report sent"
+                ? t("Report sent")
                 : report.kind === "error"
-                  ? "Try again"
-                  : "Submit report"}
+                  ? t("Try again")
+                  : t("Submit report")}
           </button>
           <button
             type="button"
             onClick={reload}
-            aria-label="Reload"
+            aria-label={t("Reload")}
             className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-elevated/60 hover:text-ink"
           >
             <ReloadIcon className="h-[15px] w-[15px]" />
           </button>
         </div>
 
-        <p className="text-[11.5px] text-ink-subtle">
+        <p className="text-caption text-ink-subtle">
           {report.kind === "sent" ? (
-            <>
-              Thanks. Tracked as{" "}
-              <span className="font-mono text-ink-muted">{report.id}</span>.
-            </>
+            t("Thanks. Tracked as {id}.", { id: report.id })
           ) : report.kind === "error" ? (
-            <span className="text-danger/80">Could not send: {report.message}</span>
+            <span className="text-danger/80">{t("Could not send: {error}", { error: errorText(report.message) })}</span>
           ) : (
-            <>Sends the context above straight to the Harbor team. No keys or library data.</>
+            t("Sends the context above straight to the Harbor team. No keys or library data.")
           )}
         </p>
       </div>
@@ -283,10 +269,10 @@ function TechnicalDetail({ content }: { content: string }) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex w-fit items-center gap-2 text-[13px] font-medium text-ink-muted transition-colors hover:text-ink"
+        className="inline-flex w-fit items-center gap-2 text-label font-medium text-ink-muted transition-colors hover:text-ink"
       >
         <ChevronIcon className={`h-[10px] w-[10px] transition-transform duration-200 ${open ? "rotate-90" : ""}`} />
-        Technical detail
+        {t("Technical detail")}
       </button>
 
       <div
@@ -299,8 +285,8 @@ function TechnicalDetail({ content }: { content: string }) {
             <button
               type="button"
               onClick={onCopy}
-              aria-label={copied ? "Copied" : "Copy to clipboard"}
-              title={copied ? "Copied" : "Copy"}
+              aria-label={copied ? t("Copied") : t("Copy to clipboard")}
+              title={copied ? t("Copied") : t("Copy")}
               className={`absolute end-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full transition-[background-color,color,transform] active:scale-95 ${
                 copied
                   ? "bg-accent/20 text-accent"
@@ -320,7 +306,7 @@ function TechnicalDetail({ content }: { content: string }) {
                 />
               </span>
             </button>
-            <pre className="max-h-[300px] overflow-auto whitespace-pre-wrap break-words p-5 pe-14 font-mono text-[13.5px] leading-[1.6] text-ink">
+            <pre className="max-h-[300px] overflow-auto whitespace-pre-wrap break-words p-5 pe-14 font-mono text-label leading-[1.6] text-ink">
               {content}
             </pre>
           </div>

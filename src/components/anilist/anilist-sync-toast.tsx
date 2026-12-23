@@ -1,6 +1,8 @@
 import { Check, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { subscribeSync, type SyncEvent } from "@/lib/anilist/sync";
+import { t } from "@/lib/i18n";
+import { errorText } from "@/lib/i18n/errors";
 
 export function AnilistSyncToast() {
   const [event, setEvent] = useState<SyncEvent | null>(null);
@@ -43,25 +45,25 @@ export function AnilistSyncToast() {
           ) : good ? (
             <Check size={13} strokeWidth={2.6} />
           ) : (
-            <span className="text-[12px] font-bold">!</span>
+            <span className="text-body font-bold">!</span>
           )}
         </span>
         <div className="flex min-w-0 flex-col">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
+          <span className="text-micro font-semibold text-ink-subtle">
             {syncing
-              ? "Syncing to AniList"
+              ? t("Syncing to AniList")
               : watching
-                ? "Now watching on AniList"
+                ? t("Now watching on AniList")
                 : ok
-                  ? "Synced to AniList"
-                  : "AniList sync"}
+                  ? t("Synced to AniList")
+                  : t("AniList sync")}
           </span>
-          <span className="max-w-[300px] truncate text-[12.5px] font-semibold text-ink">
+          <span data-no-translate className="max-w-[300px] truncate text-body font-semibold text-ink">
             {event.kind === "error"
-              ? event.message
+              ? errorText(event.message)
               : event.kind === "watching"
                 ? event.title
-                : `${event.title} · Episode ${event.episode}`}
+                : `${event.title} · ${t("Episode {n}", { n: event.episode })}`}
           </span>
         </div>
       </div>

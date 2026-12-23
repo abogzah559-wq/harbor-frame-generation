@@ -1,5 +1,5 @@
 import { Loader2, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Meta } from "@/lib/cinemeta";
 import { getCachedPlaylist } from "@/lib/iptv/store";
@@ -9,6 +9,9 @@ import { useView } from "@/lib/view";
 import { useEpg, useNowTick } from "@/views/live/hooks/use-epg";
 import { useIptvPlaylist } from "@/views/live/hooks/use-iptv-playlist";
 import { GuideView } from "@/views/live/guide/guide-view";
+import { t } from "@/lib/i18n";
+import { Dropdown } from "@/components/dropdown";
+import { useEscape } from "@/lib/use-escape";
 
 function synthChannelMeta(ch: IptvChannel): Meta {
   return {
@@ -18,8 +21,8 @@ function synthChannelMeta(ch: IptvChannel): Meta {
     poster: ch.logo ?? undefined,
     logo: ch.logo ?? undefined,
     background: ch.logo ?? undefined,
-    description: ch.group ? `Live channel: ${ch.group}` : "Live channel",
-    releaseInfo: "Live",
+    description: ch.group ? `${t("Live channel")} · ${ch.group}` : t("Live channel"),
+    releaseInfo: t("Live"),
   };
 }
 
@@ -41,6 +44,7 @@ export function GuideModal({ onClose }: { onClose: () => void }) {
   const playlist = state.kind === "ready" ? state.playlist : getCachedPlaylist(source?.id ?? "");
   const { index: epg } = useEpg(source);
   const nowMs = useNowTick(30_000);
+  const guideRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -49,68 +53,58 @@ export function GuideModal({ onClose }: { onClose: () => void }) {
     };
   }, []);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   const onPlay = (ch: IptvChannel) => {
     openPlayer({
       meta: synthChannelMeta(ch),
       url: ch.url,
       title: ch.name,
-      subtitle: ch.group ?? "Live",
+      subtitle: ch.group ?? t("Live"),
       notWebReady: true,
     });
     onClose();
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[260] flex flex-col bg-canvas/95 backdrop-blur-xl">
-      <header className="flex shrink-0 items-center justify-between gap-4 border-b border-edge-soft/40 px-8 py-5">
+    <div className="fixed inset-0 z-[260] flex flex-col bg-canvas">
+      <header className="flex shrink-0 items-center justify-between gap-4 border-b border-edge-soft px-gutter py-4">
         <div className="flex items-center gap-4">
-          <h2 className="font-display text-[22px] font-medium tracking-tight text-ink">TV Guide</h2>
+          <h2 className="section-title">{t("TV Guide")}</h2>
           {m3uSources.length > 1 && (
-            <select
+            <Dropdown
               value={sourceId ?? ""}
-              onChange={(e) => setSourceId(e.target.value || null)}
-              className="h-9 rounded-lg border border-edge-soft bg-elevated px-3 text-[13px] text-ink focus:border-edge focus:outline-none"
-            >
-              {m3uSources.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
+              options={m3uSources.map((s) => ({ value: s.id, label: s.name }))}
+              onChange={setSourceId}
+              aria-label={t("Playlist")}
+              className="w-[260px]"
+            />
           )}
         </div>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close guide"
-          className="flex h-10 items-center gap-2 rounded-full border border-edge-soft bg-elevated/70 ps-3 pe-4 text-[13px] font-medium text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+          aria-label={t("Close")}
+          title={t("Close")}
+          className="btn btn-icon btn-glass"
         >
-          <X size={14} strokeWidth={2.4} />
-          Close
+          <X size={20} strokeWidth={2} />
         </button>
       </header>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-8 py-6">
+      <div className="flex min-h-0 flex-1 flex-col px-gutter pb-6 pt-5">
         {!source && (
           <EmptyMessage
-            title="No Live TV playlists yet"
-            body="Add an M3U or Xtream playlist in Settings → Live TV to use the guide."
+            title={t("No Live TV playlists yet")}
+            body={t("Add an M3U or Xtream playlist in Settings → Live TV to use the guide.")}
           />
         )}
         {source && !playlist && (
           <div className="flex flex-1 items-center justify-center text-ink-subtle">
-            <Loader2 size={20} className="animate-spin" />
+            <Loader2 size={24} className="animate-spin" />
           </div>
         )}
         {source && playlist && playlist.channels.length === 0 && (
-          <EmptyMessage title="No channels" body="This playlist hasn't been loaded yet, or it has no channels." />
+          <EmptyMessage title={t("No channels")} body={t("This playlist hasn't been loaded yet, or it has no channels.")} />
         )}
         {source && playlist && playlist.channels.length > 0 && (
           <GuideView
@@ -119,6 +113,7 @@ export function GuideModal({ onClose }: { onClose: () => void }) {
             nowMs={nowMs}
             onPlay={onPlay}
             resetKey={source.id}
+            scrollerRef={guideRef}
           />
         )}
       </div>
@@ -130,8 +125,8 @@ export function GuideModal({ onClose }: { onClose: () => void }) {
 function EmptyMessage({ title, body }: { title: string; body: string }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-      <span className="text-[16px] font-semibold text-ink">{title}</span>
-      <p className="max-w-md text-[13.5px] text-ink-muted">{body}</p>
+      <span data-no-translate className="text-subtitle font-semibold text-ink">{title}</span>
+      <p className="max-w-md text-label text-ink-muted">{body}</p>
     </div>
   );
 }

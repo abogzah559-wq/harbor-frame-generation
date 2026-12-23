@@ -1,3 +1,4 @@
+import { Kashida } from "@/components/kashida";
 import {
   Children,
   createContext,
@@ -11,13 +12,13 @@ import {
   type ReactNode,
 } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 
 const GAP = 20;
-const EAGER_COUNT = 6;
-const NEAR_MARGIN = "300px";
+/** Cards past the visible ones that are drawn ahead, on both sides. */
+const AHEAD = 2;
 
 export type RowShape = "portrait" | "landscape" | "service" | "rank" | "tile";
 
@@ -27,18 +28,26 @@ export const ScrollRootContext = createContext<HTMLElement | null>(null);
 function LazyChild({
   children,
   eager,
+  ahead,
   shape,
   span,
 }: {
   children: ReactNode;
+  /** in the part of the row that is on screen at first: drawn with the row */
   eager: boolean;
+  /** pixels past the row's edges that count as on screen */
+  ahead: number;
   shape: RowShape;
   span?: string;
 }) {
   const root = useContext(RowTrackContext);
-  const [visible, setVisible] = useState(eager);
+  const [reached, setReached] = useState(eager);
+  const visible = reached || eager;
   const ref = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    if (eager) setReached(true);
+  }, [eager]);
   useEffect(() => {
     if (visible) return;
     if (!root) return;
@@ -46,27 +55,27 @@ function LazyChild({
     if (!el) return;
     const io = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) setVisible(true);
+        if (entries[0]?.isIntersecting) setReached(true);
       },
-      { root, rootMargin: NEAR_MARGIN },
+      { root, rootMargin: `${ahead}px` },
     );
     io.observe(el);
     const recheck = window.setTimeout(() => {
       const rect = el.getBoundingClientRect();
       const rr = root.getBoundingClientRect();
-      const near = 300;
+      const near = ahead;
       const within =
         rect.right > rr.left - near &&
         rect.left < rr.right + near &&
         rect.bottom > rr.top - near &&
         rect.top < rr.bottom + near;
-      if (within) setVisible(true);
+      if (within) setReached(true);
     }, 400);
     return () => {
       io.disconnect();
       window.clearTimeout(recheck);
     };
-  }, [root, visible]);
+  }, [root, visible, ahead]);
 
   return (
     <div
@@ -85,27 +94,33 @@ function LazyChild({
 function Skeleton({ shape }: { shape: RowShape }) {
   const { settings } = useSettings();
   if (shape === "service") {
-    return <div className="h-20 w-full rounded-xl bg-elevated/40" />;
+    return <div className="harbor-loading h-20 w-full rounded-lg" />;
   }
   if (shape === "rank") {
-    return <div className="aspect-[228/268] w-full rounded-xl bg-elevated/30" />;
+    return <div className="harbor-loading ms-[40%] aspect-[2/3] w-[60%] rounded-[var(--poster-radius,12px)]" />;
   }
   if (shape === "tile") {
-    return <div className="aspect-[5/4] w-full rounded-2xl bg-elevated/30" />;
+    return <div className="harbor-loading aspect-[5/4] w-full rounded-xl" />;
   }
   const aspect = shape === "landscape" ? "aspect-[16/9]" : "aspect-[2/3]";
   const hideText = shape === "portrait" && settings.hidePosterTitles;
   return (
     <div className="flex w-full min-w-0 flex-col gap-2.5">
-      <div className={`${aspect} rounded-xl bg-elevated/40`} />
+      <div className={`harbor-loading ${aspect} rounded-[var(--poster-radius,12px)]`} />
       {!hideText && (
         <div className={`flex flex-col gap-1.5 ${shape === "landscape" ? "" : "h-9"}`}>
-          <div className="h-3 w-3/5 rounded bg-elevated/35" />
-          <div className="h-3 w-2/5 rounded bg-elevated/25" />
+          <div className="harbor-loading h-3 w-3/5 rounded-full" />
+          <div className="harbor-loading h-3 w-2/5 rounded-full" />
         </div>
       )}
     </div>
   );
+}
+
+/** Cards grow with the row: six posters in a small window, eight at 1920, ten at 2560. */
+function cardGrowth(rowWidth: number, shape: RowShape): number {
+  const grown = Math.min(1.6, 0.95 + rowWidth / 4000);
+  return shape === "portrait" ? grown : 1 + (grown - 1) * 0.8;
 }
 
 export function Row({
@@ -142,7 +157,8 @@ export function Row({
 }) {
   const { settings } = useSettings();
   const t = useT();
-  const effMin = Math.max(72, Math.round(min * settings.posterScale));
+  const base = Math.max(72, min * settings.posterScale);
+  const [effMin, setEffMin] = useState(() => Math.round(base * cardGrowth(window.innerWidth * 0.94, shape)));
   const containerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [trackEl, setTrackEl] = useState<HTMLDivElement | null>(null);
@@ -151,6 +167,7 @@ export function Row({
     setTrackEl(el);
   }, []);
   const [cellWidth, setCellWidth] = useState<number | null>(null);
+  const [fits, setFits] = useState(6);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
   const onEndRef = useRef(onEndReached);
@@ -163,8 +180,11 @@ export function Row({
     if (!container) return;
     const available = container.clientWidth;
     if (available <= 0) return;
-    const fits = Math.max(1, Math.floor((available + GAP) / (effMin + GAP)));
-    setCellWidth((available - (fits - 1) * GAP) / fits);
+    const min = Math.round(base * cardGrowth(available, shape));
+    setEffMin(min);
+    const count = Math.max(1, Math.floor((available + GAP) / (min + GAP)));
+    setCellWidth((available - (count - 1) * GAP) / count);
+    setFits(count);
   };
 
   const isRtlTrack = (el: HTMLDivElement) => getComputedStyle(el).direction === "rtl";
@@ -202,7 +222,7 @@ export function Row({
     if (!userInteractedRef.current && readPos(trackEl) !== 0) {
       writePos(trackEl, 0);
     }
-  }, [children, childCount, cellWidth, trackEl, scrollKey, recallRowScroll, effMin]);
+  }, [children, childCount, cellWidth, trackEl, scrollKey, recallRowScroll, effMin, base]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -441,16 +461,17 @@ export function Row({
   };
 
   return (
-    <div className={`flex min-w-0 flex-col gap-5 ps-[9px] ${className}`}>
+    <div className={`flex min-w-0 flex-col gap-4 ${className}`}>
       {(title || onViewAll || headerRight) && (
-        <div className="flex items-baseline justify-between gap-4 pe-1">
+        // above the row before it, whose cards reach a little past their place
+        <div className="relative z-[1] flex items-baseline justify-between gap-4">
           {title && (
             <div className="flex min-w-0 items-center gap-2">
               <h3
-                className={`truncate font-medium tracking-tight ${titleClassName}`}
-                style={{ fontSize: `${Math.round(17 * settings.rowTitleScale * titleScale)}px` }}
+                className={`truncate font-medium leading-[1.4] tracking-tight ${titleClassName}`}
+                style={{ fontWeight: 700, fontSize: `${Math.round(24 * settings.rowTitleScale * titleScale)}px` }}
               >
-                {title}
+                {typeof title === "string" ? <Kashida>{uiText(title)}</Kashida> : title}
               </h3>
               {titleExtra}
             </div>
@@ -462,7 +483,7 @@ export function Row({
                 <button
                   type="button"
                   onClick={onViewAll}
-                  className="group/va inline-flex shrink-0 items-center gap-1 text-[12.5px] font-medium text-ink-subtle transition-colors hover:text-ink"
+                  className="group/va -me-1 inline-flex h-9 shrink-0 items-center gap-1 text-label font-medium text-ink-muted transition-colors hover:text-ink"
                 >
                   {t(viewAllLabel)}
                   <ChevronRight
@@ -486,7 +507,7 @@ export function Row({
             onPointerCancel={endDrag}
             onClickCapture={onClickCapture}
             onDragStart={(e) => e.preventDefault()}
-            className="harbor-row-track grid grid-flow-col items-start gap-5 overflow-x-auto p-5 -m-5 scroll-ps-5 scroll-pe-5 [scroll-snap-type:x_mandatory] [&>*]:[scroll-snap-align:start] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [overflow-anchor:none] [overscroll-behavior-x:contain] [&_img]:select-none [&_img]:[-webkit-user-drag:none]"
+            className="harbor-row-track grid grid-flow-col items-start gap-5 overflow-x-auto px-4 pb-10 pt-5 -mx-4 -mb-10 -mt-5 scroll-ps-4 scroll-pe-4 [scroll-snap-type:x_mandatory] [&>*]:[scroll-snap-align:start] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [overflow-anchor:none] [overscroll-behavior-x:contain] [&_img]:select-none [&_img]:[-webkit-user-drag:none]"
             style={{
               gridAutoColumns: cellWidth != null ? `${cellWidth}px` : `${effMin}px`,
               willChange: "transform",
@@ -499,7 +520,12 @@ export function Row({
                 ? (child.props as { style?: { gridColumn?: string } }).style?.gridColumn
                 : undefined;
               return (
-                <LazyChild eager={i < EAGER_COUNT} shape={shape} span={span}>
+                <LazyChild
+                  eager={i < fits + AHEAD}
+                  ahead={AHEAD * ((cellWidth ?? effMin) + GAP)}
+                  shape={shape}
+                  span={span}
+                >
                   {child}
                 </LazyChild>
               );
@@ -525,7 +551,7 @@ function EdgeArrow({
   onClick: () => void;
 }) {
   const t = useT();
-  const label = t(side === "left" ? "Scroll left" : "Scroll right");
+  const label = t(side === "left" ? "Previous" : "Next");
   if (always) {
     return (
       <div
@@ -537,7 +563,7 @@ function EdgeArrow({
           onClick={onClick}
           aria-label={label}
           tabIndex={visible ? 0 : -1}
-          className={`harbor-row-arrow mx-1 flex h-12 w-12 items-center justify-center rounded-full border border-edge-soft/50 bg-canvas/90 text-ink shadow-[0_6px_20px_-6px_rgba(0,0,0,0.6)] backdrop-blur-md transition-transform duration-150 hover:scale-110 active:scale-95 ${
+          className={`harbor-row-arrow mx-1 flex h-12 w-12 items-center justify-center rounded-full border border-edge-soft/50 bg-canvas/90 text-ink shadow-[0_6px_20px_-6px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-110 active:scale-95 ${
             visible ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >
@@ -557,7 +583,7 @@ function EdgeArrow({
         onClick={onClick}
         aria-label={label}
         tabIndex={visible ? 0 : -1}
-        className={`harbor-row-arrow pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full bg-canvas/85 text-ink backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-canvas ${
+        className={`harbor-row-arrow pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full bg-canvas/85 text-ink transition-all duration-200 hover:scale-105 hover:bg-canvas ${
           visible ? "opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100" : "pointer-events-none opacity-0"
         }`}
       >

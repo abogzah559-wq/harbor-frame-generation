@@ -50,15 +50,6 @@ export function buildMatchScores(
   return m;
 }
 
-export function sortByHostMatch(
-  streams: ScoredStream[],
-  host: SourceDescriptor,
-): { sorted: ScoredStream[]; scores: Map<ScoredStream, number> } {
-  const scores = buildMatchScores(streams, host);
-  const sorted = streams.slice().sort((a, b) => (scores.get(b) ?? 0) - (scores.get(a) ?? 0));
-  return { sorted, scores };
-}
-
 export function matchBadge(score: number | undefined): "same" | "close" | null {
   if (score == null) return null;
   if (score >= MATCH_SAME_FILE) return "same";

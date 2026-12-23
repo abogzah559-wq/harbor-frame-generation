@@ -72,15 +72,15 @@ export function KidsStreamSwitcher({
           <X size={24} strokeWidth={2.6} />
         </button>
 
-        <h2 className="font-display text-[clamp(30px,5vw,46px)] font-extrabold leading-none tracking-tight drop-shadow-[0_3px_12px_rgba(0,0,0,0.35)]">
+        <h2 className="font-display text-[clamp(30px,5vw,46px)] font-extrabold leading-[1.2] tracking-tight drop-shadow-[0_3px_12px_rgba(0,0,0,0.35)]">
           {t("Pick a video")}
         </h2>
-        <p className="max-w-md text-[19px] font-bold leading-snug text-white/90">
+        <p className="max-w-md text-heading font-bold leading-snug text-white/90">
           {t("Tap one until your show plays nice and clear!")}
         </p>
 
         {options.length === 0 ? (
-          <p className="mt-4 text-[17px] font-bold text-white/85">
+          <p className="mt-4 text-subtitle font-bold text-white/85">
             {t("No videos right now. Ask a grown-up!")}
           </p>
         ) : (
@@ -95,25 +95,25 @@ export function KidsStreamSwitcher({
                   type="button"
                   onClick={() => onPick(s)}
                   disabled={resolving}
-                  className={`flex h-[76px] w-full items-center gap-4 rounded-3xl px-5 text-start transition-transform duration-150 active:scale-[0.98] disabled:cursor-default ${
+                  className={`flex h-[76px] w-full items-center gap-4 rounded-xl px-5 text-start transition-transform duration-150 active:scale-[0.98] disabled:cursor-default ${
                     isCurrent
                       ? "bg-white text-[#0c4a6e] ring-4 ring-white/60"
                       : "bg-white/15 text-white ring-2 ring-white/25 hover:bg-white/25 hover:scale-[1.02]"
                   }`}
                 >
                   <span
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-[22px] font-extrabold ${
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-title font-extrabold ${
                       isCurrent ? "bg-[#1f8f88] text-white" : "bg-white/25 text-white"
                     }`}
                   >
                     {i + 1}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="text-[20px] font-extrabold leading-tight">
+                    <span className="text-heading font-extrabold leading-tight">
                       {isCurrent ? t("Playing now") : t("Video {n}", { n: i + 1 })}
                     </span>
                     {quality && (
-                      <span className={`text-[14px] font-bold ${isCurrent ? "text-[#0c4a6e]/70" : "text-white/70"}`}>
+                      <span className={`text-label font-bold ${isCurrent ? "text-[#0c4a6e]/70" : "text-white/70"}`}>
                         {quality}
                       </span>
                     )}

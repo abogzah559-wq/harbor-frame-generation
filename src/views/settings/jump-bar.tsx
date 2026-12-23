@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
+import { scrolled, setScrolled } from "@/lib/scroll-dir";
+import { useEdgeFade } from "@/lib/use-edge-fade";
 import type { SectionId } from "./shared";
 
 type Item = { id: string; title: string };
@@ -105,7 +107,11 @@ export function SettingsJumpBar({
       ?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
   }, [activeId]);
 
-  if (items.length < 2 || !scrollable) return null;
+  // The names fade out on the side where more of them wait.
+  const shown = items.length >= 2 && scrollable;
+  useEdgeFade(railRef, shown, items);
+
+  if (!shown) return null;
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const rail = railRef.current;
@@ -135,7 +141,7 @@ export function SettingsJumpBar({
   const onWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     const rail = railRef.current;
     if (!rail || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-    rail.scrollLeft += e.deltaY;
+    setScrolled(rail, scrolled(rail) + e.deltaY);
   };
 
   const jump = (id: string) => {
@@ -152,7 +158,9 @@ export function SettingsJumpBar({
   };
 
   return (
-    <div className="pointer-events-none fixed bottom-5 left-[calc(50%+144px)] z-30 flex -translate-x-1/2 justify-center px-4 rtl:left-[calc(50%-144px)]">
+    <div className="harbor-jump-bar pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-canvas from-60% to-transparent pb-5 pt-20">
+      <div className="settings-axis flex justify-center">
+      <div className="pointer-events-auto mx-[72px] min-w-0 max-w-[760px] max-[1000px]:mx-[60px] overflow-hidden rounded-full border border-edge bg-elevated p-1.5 shadow-[0_10px_34px_rgba(0,0,0,0.4)]">
       <div
         ref={railRef}
         onPointerDown={onPointerDown}
@@ -160,9 +168,9 @@ export function SettingsJumpBar({
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
         onWheel={onWheel}
-        className={`pointer-events-auto flex max-w-[min(640px,72vw)] select-none items-center gap-1 overflow-x-auto rounded-full border border-edge bg-surface/85 px-1.5 py-1.5 shadow-[0_10px_34px_rgba(0,0,0,0.4)] backdrop-blur-xl [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+        className={`flex min-w-0 select-none items-center gap-1 overflow-x-auto rounded-full [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
       >
-        <span className="shrink-0 ps-2.5 pe-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+        <span className="shrink-0 ps-2.5 pe-1.5 text-body font-semibold text-ink-muted max-[1000px]:hidden">
           {t("On this page")}
         </span>
         {items.map((it) => {
@@ -173,14 +181,14 @@ export function SettingsJumpBar({
               type="button"
               data-jump={it.id}
               onClick={() => jump(it.id)}
-              className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
-                on ? "bg-ink text-canvas" : "text-ink-muted hover:bg-elevated hover:text-ink"
-              }`}
+              className={`chip chip-quiet ${on ? "chip-on" : ""}`}
             >
               {it.title}
             </button>
           );
         })}
+      </div>
+      </div>
       </div>
     </div>
   );

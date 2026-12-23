@@ -8,17 +8,7 @@ import {
   setCachedManifest,
   setCachedMeta,
 } from "./cache";
-import type {
-  LetterboxdFilm,
-  LetterboxdFilmRating,
-  LetterboxdListRef,
-  LetterboxdLoginResponse,
-  LetterboxdUsernameValidation,
-  StremboxdCatalogResponse,
-  StremboxdManifest,
-  StremboxdMeta,
-  StremboxdMetaResponse,
-} from "./types";
+import type { LetterboxdListRef, LetterboxdLoginResponse, StremboxdCatalogResponse, StremboxdManifest, StremboxdMeta, StremboxdMetaResponse } from "./types";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Stremboxd API client.
@@ -110,13 +100,6 @@ async function postJson<T>(path: string, body: unknown, auth?: string): Promise<
   return asJson<T>(res);
 }
 
-async function getJson<T>(path: string, auth?: string): Promise<T> {
-  const headers: Record<string, string> = {};
-  if (auth) headers["Authorization"] = `Bearer ${auth}`;
-  const res = await fetch(`${STREMBOXD_BASE}${path}`, { headers });
-  return asJson<T>(res);
-}
-
 export class StremboxdClient {
   constructor(private configSegment: string) {}
 
@@ -161,13 +144,6 @@ export async function fetchStremboxdCatalog(
   skip = 0,
 ): Promise<CatalogPage> {
   return new StremboxdClient(configSegment).getCatalog(catalogId, skip);
-}
-
-export async function fetchStremboxdMeta(
-  configSegment: string,
-  imdbId: string,
-): Promise<StremboxdMeta | null> {
-  return new StremboxdClient(configSegment).getMeta(imdbId);
 }
 
 export async function fetchFullModeCatalog(
@@ -493,10 +469,6 @@ export async function validateStremboxdConfig(
   }
 }
 
-export async function validateLetterboxdUsername(username: string): Promise<LetterboxdUsernameValidation> {
-  return postJson<LetterboxdUsernameValidation>("/auth/validate-username", { username });
-}
-
 export async function resolveLetterboxdListPublic(url: string): Promise<LetterboxdListRef> {
   return postJson<LetterboxdListRef>("/auth/resolve-list-public", { url });
 }
@@ -552,19 +524,6 @@ export class StremboxdLoginError extends Error {
   ) {
     super(message);
   }
-}
-
-export async function resolveLetterboxdFilm(imdbId: string, userToken: string): Promise<LetterboxdFilm | null> {
-  try {
-    return await getJson<LetterboxdFilm>(`/v1/resolve-film?imdbId=${encodeURIComponent(imdbId)}`, userToken);
-  } catch (e) {
-    if (e instanceof StremboxdApiError && e.status === 404) return null;
-    throw e;
-  }
-}
-
-export async function fetchLetterboxdFilmRating(filmId: string, userToken: string): Promise<LetterboxdFilmRating> {
-  return getJson<LetterboxdFilmRating>(`/v1/film-rating?filmId=${encodeURIComponent(filmId)}`, userToken);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

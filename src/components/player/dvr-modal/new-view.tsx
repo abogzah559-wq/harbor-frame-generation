@@ -11,6 +11,7 @@ import {
 } from "./utils";
 import { Footer, Section } from "./shared";
 import { useT } from "@/lib/i18n";
+import { errorText } from "@/lib/i18n/errors";
 
 const LAST_DIR_KEY = "harbor.dvr.lastDir";
 
@@ -133,12 +134,12 @@ export function NewRecordingView({
 
         <Section icon={<FolderOpen size={14} strokeWidth={2.1} />} label={t("Save to")}>
           <div className="flex items-center gap-2">
-            <div className="flex h-10 flex-1 items-center truncate rounded-lg border border-edge-soft bg-canvas/60 px-3 text-[13px] text-ink-muted">
+            <div className="flex h-10 flex-1 items-center truncate rounded-lg border border-edge-soft bg-canvas/60 px-3 text-label text-ink-muted">
               {dir || t("Choose a folder...")}
             </div>
             <button
               onClick={handleBrowse}
-              className="flex h-10 items-center rounded-lg bg-raised px-3 text-[13px] font-semibold text-ink transition-colors hover:bg-raised/70"
+              className="flex h-10 items-center rounded-lg bg-raised px-3 text-label font-semibold text-ink transition-colors hover:bg-raised/70"
             >
               {t("Browse")}
             </button>
@@ -148,14 +149,14 @@ export function NewRecordingView({
             value={filename}
             onChange={(e) => setFilename(e.target.value)}
             placeholder={t("Filename")}
-            className="h-10 rounded-lg border border-edge-soft bg-canvas/60 px-3 text-[13px] text-ink outline-none transition-colors focus:border-edge"
+            className="h-10 rounded-lg border border-edge-soft bg-canvas/60 px-3 text-label text-ink outline-none transition-colors focus:border-edge"
           />
         </Section>
       </div>
       <Footer>
-        <div className="flex min-w-0 flex-1 flex-col text-[12px]">
+        <div className="flex min-w-0 flex-1 flex-col text-body">
           {error ? (
-            <span className="truncate text-amber-300" title={error}>{error}</span>
+            <span className="truncate text-amber-300" title={errorText(error)}>{errorText(error)}</span>
           ) : (
             <span className="text-ink-subtle">{t("Saved as .ts (works in mpv, VLC, ffmpeg)")}</span>
           )}
@@ -163,7 +164,7 @@ export function NewRecordingView({
         <button
           onClick={handleStart}
           disabled={!canStart}
-          className="flex h-10 shrink-0 items-center gap-2 rounded-lg bg-danger px-4 text-[13.5px] font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex h-10 shrink-0 items-center gap-2 rounded-lg bg-danger px-4 text-label font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <span className="h-2 w-2 rounded-full bg-white" />
           {t("Start recording")}
@@ -201,8 +202,8 @@ function ChoiceRow({
         {selected && <span className="h-2 w-2 rounded-full bg-ink" />}
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-[13.5px] font-semibold text-ink">{choice.label}</span>
-        <span className="truncate text-[12px] text-ink-muted">{choice.caption}</span>
+        <span className="truncate text-label font-semibold text-ink">{choice.label}</span>
+        <span className="truncate text-body text-ink-muted">{choice.caption}</span>
       </div>
       {renderTrailing}
     </button>
@@ -229,9 +230,9 @@ function CustomMinutes({
         value={value}
         onChange={(e) => onChange(Math.max(5, Math.min(720, Number(e.target.value) || 5)))}
         onClick={(e) => e.stopPropagation()}
-        className="h-8 w-16 rounded-md border border-edge-soft bg-canvas px-2 text-end text-[13px] font-mono tabular-nums text-ink outline-none focus:border-edge"
+        className="h-8 w-16 rounded-md border border-edge-soft bg-canvas px-2 text-end text-label tabular-nums text-ink outline-none focus:border-edge"
       />
-      <span className="text-[12px] text-ink-muted">{t("min")}</span>
+      <span className="text-body text-ink-muted">{t("min")}</span>
     </div>
   );
 }

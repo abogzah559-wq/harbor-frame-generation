@@ -1,5 +1,6 @@
 import { Bookmark, Clock, HardDrive, Layers } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { PageHeader } from "@/components/page-header";
 import traktLogo from "@/assets/trakt.svg";
 import anilistLogo from "@/assets/anilist.png";
 import simklLogo from "@/assets/simkl.png";
@@ -106,7 +107,7 @@ export function LibraryView({ active }: { active: boolean }) {
   return (
     <main
       ref={scrollRef}
-      className="flex-1 overflow-y-auto px-5 pt-24 pb-14 sm:px-8 lg:px-12 lg:pt-28"
+      className="flex-1 overflow-y-auto px-gutter pb-24 pt-24 lg:pt-28"
     >
       <div data-tauri-drag-region className="flex flex-col gap-7">
         <Header
@@ -152,63 +153,54 @@ function Header({
   const t = useT();
   return (
     <header className="flex flex-col gap-5">
-      <div className="flex items-end justify-between gap-6">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-[0.28em] text-ink-subtle">
-            {t("My library")}
-          </span>
-          <h1 className="font-display text-[44px] font-medium leading-[1.05] text-ink">
-            {t("Your collection.")}
-          </h1>
-          <p className="text-[14px] leading-snug text-ink-muted">
-            {t("Watchlist is what you've saved for later. History is everything you've watched. Local is files on your computer.")}
-          </p>
-        </div>
-      </div>
-      <div className="flex items-center gap-1 border-b border-edge-soft">
+      <PageHeader
+        title={t("My library")}
+        text={t("Watchlist is what you've saved for later. History is everything you've watched. Local is files on your computer.")}
+      />
+      <div className="flex flex-wrap items-center gap-x-8 border-b border-edge-soft">
         <TabBtn active={tab === "watchlist"} onClick={() => onTab("watchlist")}>
-          <Bookmark size={14} strokeWidth={2.2} />
+          <Bookmark size={18} strokeWidth={2} />
           {t("Watchlist")}
         </TabBtn>
         <TabBtn active={tab === "history"} onClick={() => onTab("history")}>
-          <Clock size={14} strokeWidth={2.2} />
-          {t("History")}
+          <Clock size={18} strokeWidth={2} />
+          {t("library.history")}
         </TabBtn>
         <TabBtn active={tab === "local"} onClick={() => onTab("local")}>
-          <HardDrive size={14} strokeWidth={2.2} />
+          <HardDrive size={18} strokeWidth={2} />
           {t("Local")}
         </TabBtn>
         <TabBtn active={tab === "lists"} onClick={() => onTab("lists")}>
-          <Layers size={14} strokeWidth={2.2} />
+          <Layers size={18} strokeWidth={2} />
           {t("My Lists")}
         </TabBtn>
         {traktConnected && (
           <TabBtn active={tab === "trakt"} onClick={() => onTab("trakt")}>
-            <img src={traktLogo} alt="" className="h-3.5 w-3.5 object-contain" />
+            <img src={traktLogo} alt="" className="h-4.5 w-4.5 object-contain" />
             Trakt
           </TabBtn>
         )}
         {anilistConnected && (
           <TabBtn active={tab === "anilist"} onClick={() => onTab("anilist")}>
-            <img src={anilistLogo} alt="" className="h-3.5 w-3.5 rounded-[3px] object-contain" />
+            <img src={anilistLogo} alt="" className="h-4.5 w-4.5 rounded-[3px] object-contain" />
             AniList
           </TabBtn>
         )}
         {malConnected && (
           <TabBtn active={tab === "mal"} onClick={() => onTab("mal")}>
-            <img src={malLogo} alt="" className="h-3.5 w-3.5 rounded-[3px] object-contain" />
+            <img src={malLogo} alt="" className="h-4.5 w-4.5 rounded-[3px] object-contain" />
             MAL
           </TabBtn>
         )}
         {simklConnected && (
           <TabBtn active={tab === "simkl"} onClick={() => onTab("simkl")}>
-            <img src={simklLogo} alt="" className="h-3.5 w-3.5 object-contain" />
+            <img src={simklLogo} alt="" className="h-4.5 w-4.5 object-contain" />
             Simkl
           </TabBtn>
         )}
         {lbConnected && (
           <TabBtn active={tab === "letterboxd"} onClick={() => onTab("letterboxd")}>
-            <img src={letterboxdLogo} alt="" className="h-3.5 w-3.5 rounded-[3px] object-contain" />
+            <img src={letterboxdLogo} alt="" className="h-4.5 w-4.5 rounded-[3px] object-contain" />
             Letterboxd
           </TabBtn>
         )}

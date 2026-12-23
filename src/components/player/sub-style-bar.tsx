@@ -6,6 +6,7 @@ import { useT } from "@/lib/i18n";
 import { BoldToggle, ColorRow, FontMenu, SizeStepper } from "./sub-style-bar/controls";
 import { AdvancedMenu } from "./sub-style-bar/advanced-menu";
 import { LooksCluster } from "./sub-style-bar/looks-cluster";
+import { useEscape } from "@/lib/use-escape";
 
 const IDLE_MS = 7000;
 
@@ -20,14 +21,7 @@ export function SubStyleBar() {
   const open = useStyleBarOpen();
   const { settings, update } = useSettings();
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeStyleBar();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  useEscape(open, closeStyleBar);
 
   useEffect(() => {
     if (!open) return;
@@ -54,7 +48,7 @@ export function SubStyleBar() {
       <div
         role="toolbar"
         aria-label={t("Subtitle appearance")}
-        className="pointer-events-auto flex max-w-[calc(100vw-56px)] flex-wrap items-center justify-center gap-2 rounded-[16px] border border-edge bg-elevated px-2 py-2 shadow-[0_18px_44px_-22px_rgba(0,0,0,0.85)]"
+        className="pointer-events-auto flex max-w-[calc(100vw-56px)] flex-wrap items-center justify-center gap-2 rounded-xl border border-edge bg-elevated px-2 py-2 shadow-[0_18px_44px_-22px_rgba(0,0,0,0.85)]"
       >
         <div className={GROUP}>
           <FontMenu value={settings.subFontFamily} fonts={settings.customFonts} onChange={(f) => update({ subFontFamily: f })} />

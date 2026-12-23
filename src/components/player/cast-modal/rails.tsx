@@ -1,8 +1,10 @@
+import { t } from "@/lib/i18n";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { IMG } from "@/lib/providers/tmdb/tmdb-client";
 import { useMetaWatched } from "@/lib/watched-flag";
+import { hiddenEnds, scrollOn } from "@/lib/scroll-dir";
 import { ImdbIcon } from "@/components/icons/imdb-icon";
 import { useCardImdb } from "./use-card-imdb";
 import { useCardPoster } from "./use-card-poster";
@@ -19,8 +21,8 @@ export function RailSection({
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-baseline gap-2 px-1">
-        <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/45">{label}</h3>
-        {count != null && count > 0 && <span className="text-[11px] text-white/30">{count}</span>}
+        <h3 className="text-caption font-bold text-white/45">{label}</h3>
+        {count != null && count > 0 && <span className="text-caption text-white/30">{count}</span>}
       </div>
       {children}
     </section>
@@ -31,14 +33,11 @@ const RAIL = "flex gap-3 overflow-x-auto px-0.5 py-2 [scrollbar-width:none] [scr
 
 function ScrollRail({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [canLeft, setCanLeft] = useState(false);
-  const [canRight, setCanRight] = useState(false);
+  const [hidden, setHidden] = useState({ before: false, after: false });
 
   const update = () => {
     const el = ref.current;
-    if (!el) return;
-    setCanLeft(el.scrollLeft > 4);
-    setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    if (el) setHidden(hiddenEnds(el));
   };
 
   useEffect(() => {
@@ -52,7 +51,7 @@ function ScrollRail({ children }: { children: React.ReactNode }) {
 
   const nudge = (dir: number) => {
     const el = ref.current;
-    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.82, behavior: "smooth" });
+    if (el) scrollOn(el, dir * el.clientWidth * 0.82);
   };
 
   return (
@@ -60,20 +59,20 @@ function ScrollRail({ children }: { children: React.ReactNode }) {
       <div ref={ref} onScroll={update} className={RAIL}>
         {children}
       </div>
-      {canLeft && <RailArrow dir="left" onClick={() => nudge(-1)} />}
-      {canRight && <RailArrow dir="right" onClick={() => nudge(1)} />}
+      {hidden.before && <RailArrow side="start" onClick={() => nudge(-1)} />}
+      {hidden.after && <RailArrow side="end" onClick={() => nudge(1)} />}
     </div>
   );
 }
 
-function RailArrow({ dir, onClick }: { dir: "left" | "right"; onClick: () => void }) {
-  const Icon = dir === "left" ? ChevronLeft : ChevronRight;
+function RailArrow({ side, onClick }: { side: "start" | "end"; onClick: () => void }) {
+  const Icon = side === "start" ? ChevronLeft : ChevronRight;
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={dir === "left" ? "Scroll left" : "Scroll right"}
-      className={`absolute top-[42%] z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/75 text-white opacity-0 ring-1 ring-white/15 backdrop-blur-sm transition-opacity duration-150 hover:bg-black/95 group-hover/rail:opacity-100 ${dir === "left" ? "left-0" : "right-0"}`}
+      aria-label={side === "start" ? t("Previous") : t("Next")}
+      className={`absolute top-[42%] z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/75 text-white opacity-0 ring-1 ring-white/15 transition-opacity duration-150 hover:bg-black/95 group-hover/rail:opacity-100 ${side === "start" ? "start-0" : "end-0"}`}
     >
       <Icon size={20} strokeWidth={2.5} />
     </button>
@@ -111,24 +110,24 @@ function PersonCard({ person, onOpen }: { person: Person; onOpen?: (p: Person) =
         {src ? (
           <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-[22px] font-semibold text-white/40">
+          <div className="flex h-full w-full items-center justify-center text-title font-semibold text-white/40">
             {initials(person.name)}
           </div>
         )}
       </div>
       <div className="flex flex-col gap-0.5 px-0.5">
-        <span className="line-clamp-1 text-[12.5px] font-semibold leading-tight text-white/90">
+        <span data-no-translate className="line-clamp-1 text-body font-semibold leading-tight text-white/90">
           {person.name}
         </span>
         {person.role && (
-          <span className="line-clamp-1 text-[11.5px] leading-tight text-white/45">{person.role}</span>
+          <span className="line-clamp-1 text-caption leading-tight text-white/45">{person.role}</span>
         )}
       </div>
     </>
   );
   const cls =
     "group flex w-[104px] shrink-0 flex-col gap-2 text-start [scroll-snap-align:start]" +
-    (clickable ? " cursor-pointer" : " cursor-default");
+    (clickable ?" cursor-pointer" :" cursor-default");
   return clickable ? (
     <button type="button" onClick={() => onOpen!(person)} className={cls}>
       {body}
@@ -176,17 +175,17 @@ function PosterCard({
             className={`h-full w-full object-cover ${watched ? "brightness-[0.6]" : ""}`}
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center px-2 text-center text-[12px] font-medium text-white/45">
+          <div data-no-translate className="flex h-full w-full items-center justify-center px-2 text-center text-body font-medium text-white/45">
             {meta.name}
           </div>
         )}
         {imdb ? (
-          <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-[10.5px] font-bold text-white backdrop-blur-sm">
+          <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-caption font-bold text-white">
             <ImdbIcon className="h-[11px] w-auto rounded-[2px]" />
             {imdb}
           </span>
         ) : meta.imdbRating ? (
-          <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/70 px-1.5 py-0.5 text-[10.5px] font-bold text-amber-300 backdrop-blur-sm">
+          <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/70 px-1.5 py-0.5 text-caption font-bold text-amber-300">
             {meta.imdbRating}
           </span>
         ) : null}
@@ -196,8 +195,8 @@ function PosterCard({
           </span>
         )}
       </div>
-      <span className="line-clamp-1 text-[12.5px] font-medium text-white/90">{meta.name}</span>
-      {meta.releaseInfo && <span className="text-[11px] text-white/40">{meta.releaseInfo}</span>}
+      <span data-no-translate className="line-clamp-1 text-body font-medium text-white/90">{meta.name}</span>
+      {meta.releaseInfo && <span className="text-caption text-white/40">{meta.releaseInfo}</span>}
     </button>
   );
 }
@@ -230,7 +229,7 @@ export function RailSkeleton({ portrait }: { portrait?: boolean }) {
           <div
             className={`w-full animate-pulse rounded-xl bg-white/[0.07] ${portrait ? "aspect-[3/4]" : "aspect-[2/3]"}`}
           />
-          <div className="h-2.5 w-3/4 animate-pulse rounded bg-white/[0.07]" />
+          <div className="harbor-loading h-2.5 w-3/4 rounded-full" />
         </div>
       ))}
     </div>

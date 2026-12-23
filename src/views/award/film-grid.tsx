@@ -4,8 +4,8 @@ import { PickCard } from "@/components/pick-card";
 import type { Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
 
-const GRID = "grid grid-cols-3 gap-x-4 gap-y-8 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6";
-const PREVIEW = 18;
+const GRID = "grid grid-cols-[repeat(auto-fill,minmax(clamp(144px,10.6vw,260px),1fr))] gap-x-5 gap-y-8";
+const PREVIEW = 24;
 
 export function FilmGrid({
   films,
@@ -36,11 +36,10 @@ export function FilmGrid({
   const shown = expanded ? films : films.slice(0, PREVIEW);
   const canViewAll = !expanded && total > PREVIEW && films.length > 0;
   return (
-    <section className="flex flex-col gap-7">
+    <section className="flex flex-col gap-5">
       <Header
         title={t("Winning films & shows")}
         count={skeleton ? null : total}
-        tint={tint}
       />
       <div className={GRID}>
         {skeleton
@@ -54,7 +53,7 @@ export function FilmGrid({
           <button
             type="button"
             onClick={onViewAll}
-            className="group flex items-center gap-2 rounded-full border border-edge-soft bg-elevated/50 px-5 py-2.5 text-[13.5px] font-semibold text-ink transition-colors hover:bg-elevated"
+            className="btn group"
           >
             {t("View all {n} winners", { n: total })}
             <ChevronDown
@@ -98,27 +97,16 @@ function LoadMoreSentinel({
 }
 
 function PosterSkeleton() {
-  return <div className="aspect-[2/3] animate-pulse rounded-xl bg-elevated/40" />;
+  return <div className="harbor-loading aspect-[2/3] rounded-[var(--poster-radius,12px)]" />;
 }
 
-export function Header({
-  title,
-  count,
-  tint,
-}: {
-  title: string;
-  count: number | null;
-  tint: string;
-}) {
+function Header({ title, count }: { title: string; count: number | null }) {
   const t = useT();
   return (
     <div className="flex items-baseline justify-between gap-4">
-      <h2 className="flex items-center gap-3 font-display text-[30px] font-medium leading-tight tracking-tight text-ink">
-        <span aria-hidden className="h-7 w-1 rounded-full" style={{ backgroundColor: tint }} />
-        {title}
-      </h2>
+      <h2 className="section-title">{title}</h2>
       {count != null && count > 0 && (
-        <span className="text-[12px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
+        <span className="text-label text-ink-muted">
           {count === 1 ? t("{n} title", { n: count }) : t("{n} titles", { n: count })}
         </span>
       )}

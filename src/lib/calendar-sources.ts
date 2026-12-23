@@ -10,6 +10,8 @@ import { resolveSavedCalendar, type SavedCandidate } from "./calendar-library";
 import { fetchWatchlist as fetchSimklWatchlist, fetchWatchingItems } from "./simkl/watchlist";
 import { fetchSimklCdnCalendar } from "./simkl/calendar";
 import { isAuthenticated as simklConnected } from "./simkl/session";
+import { t } from "@/lib/i18n";
+import { episodeLabel } from "@/lib/i18n/format";
 
 export { fetchLibraryCalendar } from "./calendar-library";
 
@@ -119,10 +121,6 @@ export async function fetchSimklCalendar(
 
 const TRAKT_MAX_FORWARD_MONTHS = 6;
 
-function pad(n: number): string {
-  return String(n).padStart(2, "0");
-}
-
 function inMonth(iso: string, year: number, month: number): boolean {
   if (!iso) return false;
   const [y, m] = iso.split("-").map(Number);
@@ -168,7 +166,7 @@ export async function fetchTraktCalendar(
     const imdb = ep.ids.imdb ?? null;
     const meta = imdb ? showMeta.get(imdb) ?? null : null;
     const baseId = imdb ?? `trakt:${ep.ids.tmdb ?? ep.ids.tvdb ?? ep.title}`;
-    const epLabel = `S${pad(ep.season)}E${pad(ep.number)}`;
+    const epLabel = episodeLabel(ep.season, ep.number);
     const vid = meta?.videos?.find(
       (v) => (v.season ?? 0) === ep.season && (v.episode ?? v.number ?? 0) === ep.number,
     );
@@ -179,6 +177,9 @@ export async function fetchTraktCalendar(
       name: ep.episodeTitle
         ? `${ep.title} ${epLabel}: ${ep.episodeTitle}`
         : `${ep.title} ${epLabel}`,
+      show: ep.title,
+      season: ep.season,
+      episode: ep.number,
       poster: vid?.thumbnail ?? meta?.poster ?? null,
       background: meta?.background ?? null,
       releaseDate: date,
@@ -240,7 +241,8 @@ export async function fetchAnticipatedCalendar(
       id: `${id}:premiere`,
       imdbId: s.ids.imdb ?? null,
       type: "tv",
-      name: `${s.title} (premiere)`,
+      name: `${s.title} (${t("premiere")})`,
+      show: s.title,
       poster: meta?.poster ?? s.poster,
       background: meta?.background ?? null,
       releaseDate: s.firstAired,

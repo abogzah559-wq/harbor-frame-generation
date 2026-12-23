@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
 import { GENRE } from "@/lib/providers/jikan";
+import { useEscape } from "@/lib/use-escape";
 
 const OPTIONS: Array<{ id: number; label: string }> = [
   { id: GENRE.Action, label: "Action" },
@@ -35,16 +36,12 @@ export function AnimeGenrePicker({
   const t = useT();
   const [selected, setSelected] = useState<Set<number>>(() => new Set(initial));
 
+  useEscape(true, onClose);
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
     };
   }, [onClose]);
 
@@ -69,7 +66,7 @@ export function AnimeGenrePicker({
         onClick={onClose}
         className="absolute inset-0 -z-10 cursor-default bg-canvas/88"
       />
-      <div className="relative flex max-h-full w-full max-w-xl flex-col overflow-hidden rounded-[26px] border border-edge-soft/70 bg-elevated shadow-[0_40px_120px_-30px_rgba(0,0,0,0.85)]">
+      <div className="relative flex max-h-full w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-edge-soft/70 bg-elevated shadow-[0_40px_120px_-30px_rgba(0,0,0,0.85)]">
         <button
           type="button"
           aria-label={t("Close")}
@@ -80,13 +77,13 @@ export function AnimeGenrePicker({
         </button>
 
         <div className="flex flex-col gap-1.5 px-8 pt-8">
-          <span className="text-[11px] font-bold uppercase tracking-[0.28em] text-ink-subtle">
+          <span className="text-caption font-bold text-ink-subtle">
             {t("Tune your picks")}
           </span>
-          <h2 className="font-display text-[27px] font-medium leading-tight tracking-tight text-ink">
+          <h2 className="font-display text-display font-medium leading-tight tracking-tight text-ink">
             {t("More of what you love.")}
           </h2>
-          <p className="text-[13.5px] text-ink-muted">
+          <p className="text-label text-ink-muted">
             {t("Tap the genres you want more of. They steer the Top Picks row at the top of this page.")}
           </p>
         </div>
@@ -100,13 +97,9 @@ export function AnimeGenrePicker({
                   key={opt.id}
                   type="button"
                   onClick={() => toggle(opt.id)}
-                  className={`h-11 rounded-full px-5 text-[14px] font-semibold transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.97] ${
-                    on
-                      ? "bg-ink text-canvas shadow-[0_6px_18px_-8px_rgba(0,0,0,0.55)]"
-                      : "bg-canvas/50 text-ink-muted ring-1 ring-edge-soft hover:text-ink hover:ring-edge"
-                  }`}
+                  className={`chip ${on ? "chip-on" : ""}`}
                 >
-                  {opt.label}
+                  {t(opt.label)}
                 </button>
               );
             })}
@@ -117,20 +110,20 @@ export function AnimeGenrePicker({
           <button
             type="button"
             onClick={() => setSelected(new Set())}
-            className={`text-[12.5px] font-medium transition-colors ${
+            className={`text-body font-medium transition-colors ${
               selected.size > 0 ? "text-ink-subtle hover:text-ink" : "pointer-events-none text-transparent"
             }`}
           >
             {t("Clear all")}
           </button>
           <div className="flex items-center gap-4">
-            <span className="text-[12.5px] tabular-nums text-ink-subtle">
+            <span className="text-body tabular-nums text-ink-subtle">
               {selected.size > 0 ? t("{count} selected", { count: selected.size }) : t("None yet")}
             </span>
             <button
               type="button"
               onClick={save}
-              className="h-11 rounded-full bg-ink px-7 text-[14px] font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.98]"
+              className="btn btn-primary"
             >
               {t("Done")}
             </button>

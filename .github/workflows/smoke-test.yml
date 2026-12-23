@@ -1,16 +1,24 @@
 name: smoke-test
 
 # Installs a published release (or pre-release) on a clean Windows machine and
-# uses it: opens, plays a clip with sound and subtitles, turns Boost on.
+# uses it: opens, plays a clip with sound and subtitles, turns Boost on. The
+# machine has neither a sound card nor a graphics card: a virtual sound cable
+# and Mesa's Vulkan driver, which runs on the processor, stand in for them.
 on:
   workflow_dispatch:
     inputs:
       release_tag:
         description: "Release to test, e.g. boost-14-rc1"
-        required: true
+        required: false
+        default: ""
+      build_run:
+        description: "Or a test build: the number of its windows-build run"
+        required: false
+        default: ""
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   smoke:
@@ -23,10 +31,43 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.release_tag }}
+          BUILD_RUN: ${{ inputs.build_run }}
         run: |
-          gh release download "$TAG" -R "${{ github.repository }}" -p "*.exe" -O setup.exe
+          if [ -n "$BUILD_RUN" ]; then
+            gh run download "$BUILD_RUN" -R "${{ github.repository }}" -n harbor-frame-generation-windows -D build
+            mv "$(find build -name '*.exe' | head -1)" setup.exe
+          else
+            gh release download "$TAG" -R "${{ github.repository }}" -p "*.exe" -O setup.exe
+          fi
           powershell -NoProfile -Command "Start-Process -Wait -FilePath ./setup.exe -ArgumentList '/S'"
           npm i --prefix ../pw playwright-core@1.63.0 > /dev/null
+      - name: Virtual sound card
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack43.zip -OutFile ../cable.zip
+          Expand-Archive ../cable.zip ../cable
+          # Trust the maker's own signature, so that Windows does not ask.
+          $signer = Get-ChildItem ../cable -Filter *.cat | ForEach-Object { (Get-AuthenticodeSignature $_.FullName).SignerCertificate } | Where-Object { $_ } | Select-Object -First 1
+          [IO.File]::WriteAllBytes("$PWD/../cable/signer.cer", $signer.Export('Cert'))
+          certutil -addstore TrustedPublisher ../cable/signer.cer | Out-Null
+          Start-Process -Wait (Resolve-Path ../cable/VBCABLE_Setup_x64.exe) -ArgumentList '-i','-h'
+          Start-Service audiosrv
+          Get-CimInstance Win32_SoundDevice | Format-Table Name, Status
+      - name: Vulkan on the processor
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd ..
+          gh release download -R pal1000/mesa-dist-win -p 'mesa3d-*-release-msvc.7z' -O mesa.7z
+          7z x -y mesa.7z -omesa > /dev/null
+          curl -sSfL https://sdk.lunarg.com/sdk/download/latest/windows/vulkan-runtime-components.zip -o vk.zip
+          7z x -y vk.zip -ovk > /dev/null
+          [ -f /c/Windows/System32/vulkan-1.dll ] || cp "$(find vk -path '*x64*' -name vulkan-1.dll | head -1)" /c/Windows/System32/
+          # From the registry: the loader takes no driver from the environment
+          # of a program that runs as administrator.
+          icd="$(cygpath -w "$PWD/$(find mesa -path '*x64*' -name 'lvp_icd*.json' | head -1)")"
+          powershell -NoProfile -Command "New-Item -Force HKLM:\SOFTWARE\Khronos\Vulkan\Drivers | Out-Null; New-ItemProperty -Force HKLM:\SOFTWARE\Khronos\Vulkan\Drivers -Name '$icd' -Value 0 -PropertyType DWord"
       - name: Use it
         shell: bash
         run: |

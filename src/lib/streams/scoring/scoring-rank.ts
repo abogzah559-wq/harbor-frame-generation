@@ -1,14 +1,17 @@
 import type { DebridSlug, RankedPicker, ScoredStream, Tier } from "../types";
 import { hasUncachedMarker } from "../cached";
 
+/** It has a link of its own, or one of the user's services holds it. */
+export const playsAtOnce = (s: ScoredStream, activeDebrids: DebridSlug[]) =>
+  (s.url != null && !hasUncachedMarker(s)) || activeDebrids.some((slug) => s.cached[slug] === true);
+
 export function rankAndPick(
   scored: ScoredStream[],
   activeDebrids: DebridSlug[],
   preferAac = false,
   respectAddonOrder = false,
 ): RankedPicker {
-  const isCached = (s: ScoredStream) =>
-    (s.url != null && !hasUncachedMarker(s)) || activeDebrids.some((slug) => s.cached[slug] === true);
+  const isCached = (s: ScoredStream) => playsAtOnce(s, activeDebrids);
 
   const pri = (s: ScoredStream) => s.addonPriority ?? Number.MAX_SAFE_INTEGER;
   const ret = (s: ScoredStream) => s.addonReturnIdx ?? Number.MAX_SAFE_INTEGER;

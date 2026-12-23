@@ -6,19 +6,9 @@ import { Laurel } from "@/components/icons/laurel";
 import type { AwardEntry, AwardType } from "@/lib/providers/wikidata";
 import { useView } from "@/lib/view";
 import { meta as cinemetaMeta, type Meta } from "@/lib/cinemeta";
-
-const TYPE_TITLE: Record<AwardType, string> = {
-  oscar: "Academy Awards",
-  emmy: "Primetime Emmys",
-  bafta: "BAFTA Awards",
-  golden_globe: "Golden Globes",
-  sag: "Screen Actors Guild Awards",
-  critics_choice: "Critics' Choice Awards",
-  cannes: "Cannes Film Festival",
-  venice: "Venice Film Festival",
-  berlin: "Berlin Film Festival",
-  other: "Awards",
-};
+import { awardCategory, awardTitle } from "@/lib/i18n/awards";
+import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 const TOOLTIP_WIDTH = 360;
 const TOOLTIP_MAX_HEIGHT = 420;
@@ -39,10 +29,8 @@ export function AwardDetailModal({
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number; place: "below" | "above" } | null>(null);
 
+  useEscape(true, onClose);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
     const onDown = (e: MouseEvent) => {
       if (!ref.current?.contains(e.target as Node)) onClose();
     };
@@ -51,12 +39,10 @@ export function AwardDetailModal({
       onClose();
     };
     const onResize = () => onClose();
-    window.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", onDown);
     document.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", onResize);
     return () => {
-      window.removeEventListener("keydown", onKey);
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", onResize);
@@ -78,6 +64,7 @@ export function AwardDetailModal({
     setPos({ top, left, place });
   }, [anchor]);
 
+  const t = useT();
   const groups = useMemo(() => groupEntries(entries), [entries]);
 
   const wins = entries.filter((e) => e.result === "won").length;
@@ -90,9 +77,9 @@ export function AwardDetailModal({
     <div
       ref={ref}
       role="dialog"
-      aria-label={TYPE_TITLE[type]}
+      aria-label={awardTitle(type)}
       style={{ top: pos.top, left: pos.left, width: TOOLTIP_WIDTH, maxHeight: TOOLTIP_MAX_HEIGHT }}
-      className="fixed z-[135] flex flex-col overflow-hidden rounded-2xl border border-edge bg-elevated/97 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.7)] animate-popover-in"
+      className="fixed z-[135] flex flex-col overflow-hidden rounded-xl border border-edge bg-elevated/97 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.7)] animate-popover-in"
     >
       <header className="flex items-center gap-2.5 border-b border-edge-soft px-3.5 py-2.5">
         <span className="text-ink-muted" style={tint ? { color: tint } : undefined}>
@@ -101,18 +88,16 @@ export function AwardDetailModal({
           </Laurel>
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
-          <h3 className="truncate text-[13.5px] font-semibold leading-tight text-ink">
-            {TYPE_TITLE[type]}
+          <h3 className="truncate text-label font-semibold leading-tight text-ink">
+            {awardTitle(type)}
           </h3>
-          <p className="text-[10.5px] text-ink-muted">
-            {wins > 0 && `${wins} ${wins === 1 ? "win" : "wins"}`}
-            {wins > 0 && noms > 0 && " · "}
-            {noms > 0 && `${noms} ${noms === 1 ? "nomination" : "nominations"}`}
+          <p className="text-caption text-ink-muted">
+            {[wins > 0 && t("{n} awards", { n: wins }), noms > 0 && t("{n} nominations", { n: noms })].filter(Boolean).join(" · ")}
           </p>
         </div>
         <button
           onClick={onClose}
-          aria-label="Close"
+          aria-label={t("Close")}
           className="flex h-7 w-7 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-canvas/60 hover:text-ink"
         >
           <X size={13} strokeWidth={2.2} />
@@ -183,12 +168,13 @@ function AwardRow({
   onOpen: (m: Meta) => void;
   onAfter: () => void;
 }) {
+  const t = useT();
   const won = group.result === "won";
   const work = useWorkMeta(group, type === "emmy");
   const poster = work?.poster ?? null;
   const tint = laurelColorFor(type);
   const title = group.workTitle ?? work?.name ?? null;
-  const cats = group.categories.join(", ");
+  const cats = group.categories.map(awardCategory).join("، ");
 
   const handleOpen = () => {
     if (!work) return;
@@ -224,20 +210,20 @@ function AwardRow({
 
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center gap-1.5">
-          {group.year && <span className="font-mono text-[10px] tabular-nums text-ink-subtle">{group.year}</span>}
+          {group.year && <span className="text-micro tabular-nums text-ink-subtle">{group.year}</span>}
           <span
-            className={`rounded-full px-1.5 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.16em] ${
+            className={`rounded-full px-1.5 py-0.5 text-micro font-bold ${
               won ? "bg-accent/15 text-accent" : "bg-canvas/60 text-ink-muted"
             }`}
           >
-            {won ? "Won" : "Nom"}
+            {won ? t("Winner") : t("Nominee")}
           </span>
         </span>
-        <span className="truncate text-[12px] font-semibold text-ink">
-          {title ?? (cats || group.awardName)}
+        <span className="truncate text-body font-semibold text-ink">
+          {title ?? (cats || awardCategory(group.awardName))}
         </span>
         {title && cats && (
-          <span className="truncate text-[10.5px] text-ink-muted">{cats}</span>
+          <span className="truncate text-caption text-ink-muted">{cats}</span>
         )}
       </div>
 
@@ -273,7 +259,7 @@ function pickByYear(metas: Meta[], year?: number): Meta | null {
 }
 
 function normMatch(s: string): string {
-  return s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 }
 
 async function cinemetaSearch(title: string, year: number | undefined, preferSeries: boolean): Promise<Meta | null> {

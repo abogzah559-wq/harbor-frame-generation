@@ -27,6 +27,7 @@ import {
   type SummonTarget,
   type SyncState,
 } from "./protocol";
+import { t } from "@/lib/i18n";
 
 const CLIENT_ID_KEY = "harbor.together.clientId";
 const NAME_KEY = "harbor.together.name";
@@ -105,7 +106,7 @@ function loadOrInitClientId(): string {
 }
 
 function loadOrInitName(): string {
-  return localStorage.getItem(NAME_KEY) ?? `Guest ${Math.floor(Math.random() * 9000 + 1000)}`;
+  return localStorage.getItem(NAME_KEY) ?? t("Guest {n}", { n: Math.floor(Math.random() * 9000 + 1000) });
 }
 
 function avatarIsShareable(a: string | null): boolean {
@@ -244,7 +245,7 @@ export function TogetherProvider({ children }: { children: ReactNode }) {
   }, [shareAvatar, effectiveColor]);
 
   const setDisplayName = useCallback((n: string) => {
-    const trimmed = n.trim().slice(0, 32) || `Guest ${Math.floor(Math.random() * 9000 + 1000)}`;
+    const trimmed = n.trim().slice(0, 32) || t("Guest {n}", { n: Math.floor(Math.random() * 9000 + 1000) });
     setDisplayNameState(trimmed);
     localStorage.setItem(NAME_KEY, trimmed);
     clientRef.current?.setName(trimmed);

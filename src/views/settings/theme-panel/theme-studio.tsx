@@ -24,6 +24,8 @@ import {
 import { useSettings } from "@/lib/settings";
 import { pushOverlayPin } from "@/lib/overlay-pin";
 import { pushActivityHint } from "@/lib/discord/activity-hint";
+import { useEscape } from "@/lib/use-escape";
+import { t as tr, t as uiText } from "@/lib/i18n";
 
 function cssColorToHex(input: string): string {
   const s = input.trim();
@@ -72,7 +74,7 @@ function emptyDraft(seed?: ThemePreset): Draft {
     customFontId?: string | null;
   };
   return {
-    name: `${seed.name} copy`,
+    name: tr("{name} copy", { name: tr(seed.name) }),
     blurb: seed.blurb ?? "",
     layout: seed.layout ?? "sidebar",
     cardStyle: seed.cardStyle ?? "flat",
@@ -209,15 +211,14 @@ export function ThemeStudio({ seed, onClose }: { seed?: ThemePreset; onClose: ()
     };
   }, [restoreRef]);
 
+  useEscape(true, () => {
+    if (confirmClose) setConfirmClose(false);
+    else if (popoutTab) setPopoutTab(null);
+    else if (inspectorHidden) setInspectorHidden(false);
+    else requestClose();
+  });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (confirmClose) setConfirmClose(false);
-        else if (popoutTab) setPopoutTab(null);
-        else if (inspectorHidden) setInspectorHidden(false);
-        else requestClose();
-        return;
-      }
       if ((e.metaKey || e.ctrlKey) && (e.key === "z" || e.key === "Z")) {
         const el = e.target as HTMLElement | null;
         if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
@@ -353,18 +354,18 @@ export function ThemeStudio({ seed, onClose }: { seed?: ThemePreset; onClose: ()
             type="button"
             onClick={onExport}
             disabled={!canSave}
-            className="flex h-12 flex-1 items-center justify-center rounded-lg border border-edge-soft text-[15px] font-semibold text-ink-muted transition-colors hover:border-edge hover:bg-white/[0.03] hover:text-ink disabled:opacity-40"
+            className="flex h-12 flex-1 items-center justify-center rounded-lg border border-edge-soft text-label font-semibold text-ink-muted transition-colors hover:border-edge hover:bg-white/[0.03] hover:text-ink disabled:opacity-40"
           >
-            Export
+            {uiText("Export")}
           </button>
           <button
             type="button"
             onClick={onSave}
             disabled={!canSave}
-            className="flex h-12 flex-[1.6] items-center justify-center rounded-lg text-[15px] font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            className="btn btn-quiet flex-[1.6]"
             style={{ background: "var(--color-accent)" }}
           >
-            Save theme
+            {uiText("Save theme")}
           </button>
         </footer>
       </div>
@@ -374,10 +375,10 @@ export function ThemeStudio({ seed, onClose }: { seed?: ThemePreset; onClose: ()
           type="button"
           onClick={() => setInspectorHidden(false)}
           style={STABLE_CHROME}
-          className="pointer-events-auto fixed bottom-6 end-6 z-[211] flex h-12 items-center gap-2 rounded-full border border-edge bg-elevated px-5 text-[13px] font-semibold text-ink shadow-[0_18px_40px_-16px_rgba(0,0,0,0.7)] transition-transform hover:-translate-y-0.5"
+          className="btn bottom-6 end-6 z-[211]"
         >
           <SlidersHorizontal size={15} strokeWidth={2.2} />
-          Edit theme
+          {uiText("Edit theme")}
         </button>
       )}
 
@@ -409,11 +410,11 @@ export function ThemeStudio({ seed, onClose }: { seed?: ThemePreset; onClose: ()
             className="animate-in zoom-in-95 fade-in w-[340px] max-w-full overflow-hidden rounded-2xl border border-edge bg-elevated shadow-[0_30px_80px_-24px_rgba(0,0,0,0.8)] duration-150"
           >
             <div className="flex flex-col px-6 pb-6 pt-5">
-              <h2 className="text-[17px] font-semibold tracking-tight text-ink">
-                Leave without saving?
+              <h2 className="text-subtitle font-semibold text-ink">
+                {uiText("Leave without saving?")}
               </h2>
-              <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-muted">
-                Your changes to this theme aren&apos;t saved yet. They&apos;ll be lost if you leave now.
+              <p className="mt-1.5 text-body text-ink-muted">
+                {uiText("Your changes to this theme aren't saved yet. They'll be lost if you leave now.")}
               </p>
               <div className="mt-5 flex items-center justify-end gap-2.5">
                 <button
@@ -422,18 +423,18 @@ export function ThemeStudio({ seed, onClose }: { seed?: ThemePreset; onClose: ()
                     setConfirmClose(false);
                     onClose();
                   }}
-                  className="h-10 rounded-lg px-4 text-[13.5px] font-semibold text-ink-subtle transition-colors hover:bg-danger/12 hover:text-danger"
+                  className="btn btn-sm btn-quiet hover:bg-danger/12 hover:text-danger"
                 >
-                  Discard
+                  {uiText("Discard")}
                 </button>
                 <button
                   type="button"
                   autoFocus
                   onClick={() => setConfirmClose(false)}
-                  className="h-10 rounded-lg px-5 text-[13.5px] font-semibold text-canvas transition-opacity hover:opacity-90"
+                  className="btn btn-sm btn-quiet"
                   style={{ background: "var(--color-accent)" }}
                 >
-                  Keep editing
+                  {uiText("Keep editing")}
                 </button>
               </div>
             </div>

@@ -1,8 +1,12 @@
 import { Plus, Trash2, X, Zap } from "lucide-react";
 import { useState } from "react";
-import { useT } from "@/lib/i18n";
+import { useT, t, formatDuration, t as uiText } from "@/lib/i18n";
 import { MOVIE_GENRES } from "@/lib/feed/tags";
 import type { Settings, WebhookTrigger } from "@/lib/settings";
+import { Dropdown } from "@/components/dropdown";
+import { useEscape } from "@/lib/use-escape";
+import { Switch, ToggleRow } from "../shared";
+import { countryName } from "@/lib/i18n/format";
 
 type Rule = Settings["webhookRules"][number];
 type TrackedPerson = Settings["customCalendar"]["trackedPeople"][number];
@@ -73,38 +77,43 @@ function defaultTrigger(event: WebhookTrigger["event"]): WebhookTrigger {
   }
 }
 
-function describeTrigger(t: WebhookTrigger, trackedPeople: TrackedPerson[]): string {
-  switch (t.event) {
-    case "newMovie": return "Any new movie";
-    case "newSeries": return "Any new series";
-    case "newAnime": return "Any new anime";
+function describeTrigger(trigger: WebhookTrigger, trackedPeople: TrackedPerson[]): string {
+  switch (trigger.event) {
+    case "newMovie": return t("Any new movie");
+    case "newSeries": return t("Any new series");
+    case "newAnime": return t("Any new anime");
     case "fromTrackedPerson": {
-      const ids = t.personIds ?? [];
-      if (ids.length === 0) return `Any of your ${trackedPeople.length} tracked people`;
+      const ids = trigger.personIds ?? [];
+      if (ids.length === 0) return t("Any of the {n} people you follow", { n: trackedPeople.length });
       const names = ids
         .map((id) => trackedPeople.find((p) => p.id === id)?.name)
         .filter(Boolean) as string[];
-      return names.join(", ") || "Tracked people";
+      return names.join("، ") || t("Tracked people");
     }
     case "fromGenre":
-      return t.genreIds.length === 0
-        ? "Any genre"
-        : `${t.mediaType === "movie" ? "Movies" : "Series"}: ${t.genreIds
+      return trigger.genreIds.length === 0
+        ? t("Any genre")
+        : `${trigger.mediaType === "movie" ? t("Movies") : t("Series")}: ${trigger.genreIds
             .map((id) => Object.entries(MOVIE_GENRES).find(([, gid]) => gid === id)?.[0])
-            .filter(Boolean)
-            .join(", ")}`;
+            .filter((name): name is string => !!name)
+            .map((name) => t(name))
+            .join("، ")}`;
     case "fromProvider":
-      return t.providerIds.length === 0
-        ? "Any streamer"
-        : t.providerIds.map((id) => PROVIDERS.find((p) => p.id === id)?.name).filter(Boolean).join(", ");
+      return trigger.providerIds.length === 0
+        ? t("Any streamer")
+        : trigger.providerIds.map((id) => PROVIDERS.find((p) => p.id === id)?.name).filter(Boolean).join(", ");
     case "fromCountry":
-      return t.countryCodes.length === 0
-        ? "Any country"
-        : t.countryCodes.map((c) => COUNTRIES.find((x) => x.code === c)?.name ?? c).join(", ");
-    case "fromTraktAnticipated": return "Trakt anticipated";
-    case "fromTraktWatchlist": return "Your Trakt watchlist";
+      return trigger.countryCodes.length === 0
+        ? t("Any country")
+        : trigger.countryCodes.map((c) => t(COUNTRIES.find((x) => x.code === c)?.name ?? c)).join("، ");
+    case "fromTraktAnticipated": return t("Trakt anticipated");
+    case "fromTraktWatchlist": return t("Your Trakt watchlist");
     case "liveTvEvent":
-      return `Live TV · ${t.favoritesOnly ? "favorites" : "all channels"} · ${t.leadMinutes ?? 15} min lead`;
+      return [
+        t("Live TV"),
+        trigger.favoritesOnly ? t("Favorites") : t("All channels"),
+        t("{length} before", { length: formatDuration(trigger.leadMinutes ?? 15) }),
+      ].join(" · ");
   }
 }
 
@@ -147,14 +156,14 @@ export function RuleBuilder({
     });
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-edge-soft bg-canvas/40 p-5">
+    <div className="flex flex-col gap-3 rounded-xl bg-surface p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <span className="flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-[0.16em] text-ink-subtle">
+          <span className="flex items-center gap-1.5 text-label font-bold text-ink-muted">
             <Zap size={11} strokeWidth={2.3} />
             {t("AUTOMATIONS")}
           </span>
-          <p className="text-[12.5px] text-ink-muted">
+          <p className="text-body text-ink-muted">
             {t("Each rule fires independently. Define what triggers a ping and where it goes.")}
           </p>
         </div>
@@ -162,19 +171,19 @@ export function RuleBuilder({
           type="button"
           onClick={startNew}
           disabled={!canDiscord && !canTelegram}
-          className="flex h-9 items-center gap-1.5 rounded-full bg-ink px-3.5 text-[12.5px] font-semibold text-canvas transition-opacity hover:opacity-90 disabled:opacity-40"
+          className="btn btn-primary"
         >
           <Plus size={13} strokeWidth={2.4} />
           {t("New rule")}
         </button>
       </div>
       {!canDiscord && !canTelegram && (
-        <div className="rounded-lg border border-amber-200/30 bg-amber-200/5 px-3 py-2 text-[11.5px] text-amber-200/85">
+        <div className="rounded-lg border border-amber-200/30 bg-amber-200/5 px-3 py-2 text-body text-amber-200/85">
           {t("Add a Discord or Telegram URL above before creating rules.")}
         </div>
       )}
       {rules.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-edge-soft/60 bg-canvas/20 px-3 py-6 text-center text-[12.5px] text-ink-subtle">
+        <div className="rounded-lg border border-dashed border-edge-soft/60 bg-canvas/20 px-3 py-6 text-center text-body text-ink-muted">
           {t("No automations yet. Hit New rule to wire one up.")}
         </div>
       ) : (
@@ -189,44 +198,34 @@ export function RuleBuilder({
               <button
                 type="button"
                 onClick={() => toggleEnabled(r.id)}
-                aria-label={r.enabled ? "Disable rule" : "Enable rule"}
-                className="shrink-0"
+                aria-label={r.enabled ? uiText("Disable rule") : uiText("Enable rule")}
+                className="shrink-0 min-h-10"
               >
-                <span
-                  className={`relative block h-5 w-9 rounded-full transition-colors ${
-                    r.enabled ? "bg-ink" : "bg-edge"
-                  }`}
-                >
-                  <span
-                    className={`absolute start-0 top-0.5 block h-4 w-4 rounded-full bg-canvas transition-transform ${
-                      r.enabled ? "translate-x-[18px] rtl:-translate-x-[18px]" : "translate-x-0.5 rtl:-translate-x-0.5"
-                    }`}
-                  />
-                </span>
+                <Switch on={r.enabled} />
               </button>
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-[13px] font-semibold text-ink">
-                  {r.name || EVENT_LABELS[r.trigger.event]}
+                <span className="truncate text-label font-semibold text-ink">
+                  {r.name || uiText(EVENT_LABELS[r.trigger.event])}
                 </span>
-                <span className="truncate text-[11.5px] text-ink-subtle">
+                <span className="truncate text-body text-ink-muted">
                   {describeTrigger(r.trigger, trackedPeople)} →{" "}
-                  {[r.channels.discord && "Discord", r.channels.telegram && "Telegram"]
+                  {[r.channels.discord && t("Discord"), r.channels.telegram && t("Telegram")]
                     .filter(Boolean)
-                    .join(" + ") || "no channel"}
+                    .join(" + ") || uiText("no channel")}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setEditing(r)}
-                className="rounded-full px-2.5 py-1 text-[11.5px] font-medium text-ink-muted hover:bg-canvas/60 hover:text-ink"
+                className="btn btn-sm btn-quiet"
               >
-                Edit
+                {uiText("Edit")}
               </button>
               <button
                 type="button"
                 onClick={() => remove(r.id)}
-                aria-label="Delete rule"
-                className="flex h-7 w-7 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-danger/15 hover:text-danger"
+                aria-label={uiText("Delete rule")}
+                className="flex h-10 w-10 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-danger/15 hover:text-danger"
               >
                 <Trash2 size={12} strokeWidth={1.9} />
               </button>
@@ -264,7 +263,9 @@ function RuleEditor({
   onSave: (rule: Rule) => void;
   onCancel: () => void;
 }) {
+  const t = useT();
   const [draft, setDraft] = useState<Rule>(rule);
+  useEscape(true, onCancel);
 
   const setEvent = (event: WebhookTrigger["event"]) => {
     setDraft((d) => ({ ...d, trigger: defaultTrigger(event) }));
@@ -274,14 +275,14 @@ function RuleEditor({
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-canvas/80 p-6 backdrop-blur-sm">
       <div className="flex max-h-[88vh] w-full max-w-[560px] flex-col gap-5 overflow-y-auto rounded-2xl border border-edge-soft bg-elevated p-6 shadow-[0_28px_80px_-20px_rgba(0,0,0,0.7)]">
         <div className="flex items-start justify-between">
-          <h2 className="text-[18px] font-semibold text-ink">
-            {rule.name ? "Edit rule" : "New rule"}
+          <h2 className="text-heading font-semibold text-ink">
+            {rule.name ? uiText("Edit rule") : uiText("New rule")}
           </h2>
           <button
             type="button"
             onClick={onCancel}
-            aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-ink-subtle hover:bg-canvas/70 hover:text-ink"
+            aria-label={uiText("Close")}
+            className="flex h-10 w-10 items-center justify-center rounded-full text-ink-subtle hover:bg-canvas/70 hover:text-ink"
           >
             <X size={14} strokeWidth={2.2} />
           </button>
@@ -292,24 +293,19 @@ function RuleEditor({
             type="text"
             value={draft.name}
             onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-            placeholder={EVENT_LABELS[draft.trigger.event]}
+            placeholder={uiText(EVENT_LABELS[draft.trigger.event])}
             maxLength={80}
-            className="h-11 w-full rounded-xl border border-edge bg-canvas px-3.5 text-[13px] text-ink placeholder:text-ink-subtle outline-none focus:border-ink"
+            className="field w-full"
           />
         </Field>
 
         <Field label="WHEN">
-          <select
+          <Dropdown
+            aria-label={t("WHEN")}
             value={draft.trigger.event}
-            onChange={(e) => setEvent(e.target.value as WebhookTrigger["event"])}
-            className="h-11 w-full rounded-xl border border-edge bg-canvas px-3 text-[13px] text-ink outline-none focus:border-ink"
-          >
-            {EVENT_ORDER.map((ev) => (
-              <option key={ev} value={ev}>
-                {EVENT_LABELS[ev]}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => setEvent(v as WebhookTrigger["event"])}
+            options={EVENT_ORDER.map((ev) => ({ value: ev, label: t(EVENT_LABELS[ev]) }))}
+          />
         </Field>
 
         {draft.trigger.event === "fromGenre" && (
@@ -329,7 +325,7 @@ function RuleEditor({
               label="Genres"
               items={Object.entries(MOVIE_GENRES).map(([name, id]) => ({
                 key: String(id),
-                label: name,
+                label: uiText(name),
                 selected: (draft.trigger as Extract<WebhookTrigger, { event: "fromGenre" }>).genreIds.includes(id),
                 onToggle: () => {
                   const t = draft.trigger as Extract<WebhookTrigger, { event: "fromGenre" }>;
@@ -369,7 +365,7 @@ function RuleEditor({
               label="Countries"
               items={COUNTRIES.map((c) => ({
                 key: c.code,
-                label: c.name,
+                label: countryName(c.code, c.name),
                 selected: (draft.trigger as Extract<WebhookTrigger, { event: "fromCountry" }>).countryCodes.includes(c.code),
                 onToggle: () => {
                   const t = draft.trigger as Extract<WebhookTrigger, { event: "fromCountry" }>;
@@ -385,48 +381,35 @@ function RuleEditor({
 
         {draft.trigger.event === "liveTvEvent" && (
           <TriggerSubFields>
-            <label className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                checked={(draft.trigger as Extract<WebhookTrigger, { event: "liveTvEvent" }>).favoritesOnly !== false}
-                onChange={(e) => {
-                  const t = draft.trigger as Extract<WebhookTrigger, { event: "liveTvEvent" }>;
-                  setDraft({ ...draft, trigger: { ...t, favoritesOnly: e.target.checked } });
-                }}
-                className="h-4 w-4 accent-ink"
-              />
-              <span className="text-[12.5px] text-ink">Only my favorited channels</span>
-            </label>
-            <label className="flex items-center gap-3">
-              <span className="w-[140px] shrink-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
-                Heads up
-              </span>
-              <select
-                value={String(
-                  (draft.trigger as Extract<WebhookTrigger, { event: "liveTvEvent" }>).leadMinutes ?? 15,
-                )}
-                onChange={(e) => {
-                  const t = draft.trigger as Extract<WebhookTrigger, { event: "liveTvEvent" }>;
-                  setDraft({ ...draft, trigger: { ...t, leadMinutes: Number(e.target.value) } });
-                }}
-                className="h-9 flex-1 rounded-lg border border-edge bg-canvas px-3 text-[12.5px] text-ink outline-none focus:border-ink"
-              >
-                {[5, 10, 15, 30, 60, 120].map((m) => (
-                  <option key={m} value={m}>
-                    {m < 60 ? `${m} minutes before` : `${m / 60} hour${m === 60 ? "" : "s"} before`}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <p className="text-[11.5px] text-ink-subtle">
-              Harbor scans your IPTV playlists' EPG every 30 min for programs about to start.
+            <ToggleRow
+              label={t("Only my favorited channels")}
+              value={(draft.trigger as Extract<WebhookTrigger, { event: "liveTvEvent" }>).favoritesOnly !== false}
+              onChange={(v) => {
+                const trigger = draft.trigger as Extract<WebhookTrigger, { event: "liveTvEvent" }>;
+                setDraft({ ...draft, trigger: { ...trigger, favoritesOnly: v } });
+              }}
+            />
+            <SubSelect
+              label={t("Heads up")}
+              value={String((draft.trigger as Extract<WebhookTrigger, { event: "liveTvEvent" }>).leadMinutes ?? 15)}
+              options={[5, 10, 15, 30, 60, 120].map((m) => ({
+                value: String(m),
+                label: t("{length} before", { length: formatDuration(m) }),
+              }))}
+              onChange={(v) => {
+                const trigger = draft.trigger as Extract<WebhookTrigger, { event: "liveTvEvent" }>;
+                setDraft({ ...draft, trigger: { ...trigger, leadMinutes: Number(v) } });
+              }}
+            />
+            <p className="text-body text-ink-muted">
+              {uiText("Harbor scans your IPTV playlists' EPG every 30 min for programs about to start.")}
             </p>
           </TriggerSubFields>
         )}
 
         {draft.trigger.event === "fromTrackedPerson" && trackedPeople.length === 0 && (
-          <div className="rounded-lg border border-amber-200/30 bg-amber-200/5 px-3 py-2 text-[12px] text-amber-200/85">
-            Add people in the Custom calendar manager first, then come back here.
+          <div className="rounded-lg border border-amber-200/30 bg-amber-200/5 px-3 py-2 text-body text-amber-200/85">
+            {uiText("Add people in the Custom calendar manager first, then come back here.")}
           </div>
         )}
 
@@ -472,17 +455,17 @@ function RuleEditor({
           <button
             type="button"
             onClick={onCancel}
-            className="h-10 rounded-xl px-4 text-[13px] font-medium text-ink-muted hover:text-ink"
+            className="btn btn-sm btn-quiet"
           >
-            Cancel
+            {uiText("Cancel")}
           </button>
           <button
             type="button"
             onClick={() => onSave(draft)}
             disabled={!draft.channels.discord && !draft.channels.telegram}
-            className="h-10 rounded-xl bg-ink px-5 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90 disabled:opacity-40"
+            className="btn btn-sm btn-primary"
           >
-            Save rule
+            {uiText("Save rule")}
           </button>
         </div>
       </div>
@@ -493,7 +476,7 @@ function RuleEditor({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">{label}</span>
+      <span className="text-label font-semibold text-ink-muted">{uiText(label)}</span>
       {children}
     </label>
   );
@@ -501,7 +484,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 function TriggerSubFields({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-edge-soft/60 bg-canvas/30 p-3.5">
+    <div className="flex flex-col gap-3 rounded-xl bg-surface p-3.5">
       {children}
     </div>
   );
@@ -518,23 +501,18 @@ function SubSelect({
   options: Array<{ value: string; label: string }>;
   onChange: (v: string) => void;
 }) {
+  const t = useT();
   return (
-    <label className="flex items-center gap-3">
-      <span className="w-[100px] shrink-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
-        {label}
-      </span>
-      <select
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <span className="min-w-[110px] text-label font-semibold text-ink-muted">{t(label)}</span>
+      <Dropdown
+        aria-label={t(label)}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="h-9 flex-1 rounded-lg border border-edge bg-canvas px-3 text-[12.5px] text-ink outline-none focus:border-ink"
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
+        onChange={onChange}
+        options={options.map((o) => ({ value: o.value, label: t(o.label) }))}
+        className="min-w-[180px] flex-1"
+      />
+    </div>
   );
 }
 
@@ -547,17 +525,17 @@ function SubChips({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">{label}</span>
+      <span className="text-label font-semibold text-ink-muted">{uiText(label)}</span>
       <div className="flex flex-wrap gap-1.5">
         {items.map((it) => (
           <button
             key={it.key}
             type="button"
             onClick={it.onToggle}
-            className={`h-7 rounded-full border px-2.5 text-[11.5px] font-medium transition-colors ${
+            className={`h-10 rounded-full border px-2.5 text-body font-medium transition-colors ${
               it.selected
                 ? "border-accent/55 bg-accent/15 text-accent"
-                : "border-edge-soft bg-canvas/40 text-ink-muted hover:border-edge hover:text-ink"
+                : "border-transparent bg-surface text-ink-muted hover:bg-elevated hover:text-ink"
             }`}
           >
             {it.label}
@@ -584,16 +562,16 @@ function ChannelToggle({
       type="button"
       onClick={() => !disabled && onToggle()}
       disabled={disabled}
-      className={`flex h-10 items-center gap-2 rounded-full border px-4 text-[12.5px] font-semibold transition-colors ${
+      className={`flex h-10 items-center gap-2 rounded-full border px-4 text-body font-semibold transition-colors ${
         disabled
-          ? "cursor-not-allowed border-edge-soft/40 text-ink-subtle opacity-60"
+          ? "cursor-not-allowed border-edge-soft/40 text-ink-muted opacity-60"
           : on
             ? "border-ink bg-ink text-canvas"
-            : "border-edge-soft bg-canvas/40 text-ink-muted hover:border-edge hover:text-ink"
+            : "border-transparent bg-surface text-ink-muted hover:bg-elevated hover:text-ink"
       }`}
-      title={disabled ? "Configure URL above first" : undefined}
+      title={disabled ? uiText("Configure URL above first") : undefined}
     >
-      {label}
+      {uiText(label)}
     </button>
   );
 }

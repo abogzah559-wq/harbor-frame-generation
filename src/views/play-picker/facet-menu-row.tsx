@@ -4,6 +4,7 @@ import { FormatBadge, type BadgeKind } from "@/components/format-badge";
 import { summarizeFilter, type CustomStreamFilter } from "@/lib/streams/custom-filters";
 import { facetBadge } from "./filter-builder/badge-maps";
 import type { FacetDim, FacetOption } from "./stream-facets";
+import { t } from "@/lib/i18n";
 
 export type FacetRowEntry = {
   dim: FacetDim;
@@ -38,7 +39,7 @@ export function FacetMenuRow({
     setOpenKey(null);
   };
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-2">
       {visible.map((f) => (
         <FacetMenu
           key={f.dim.key}
@@ -65,19 +66,19 @@ export function FacetMenuRow({
       <button
         type="button"
         onClick={onNewFilter}
-        title={filters.length > 0 ? "New filter" : "Create a custom filter"}
-        className="flex items-center gap-1 rounded-full bg-elevated/50 px-2.5 py-1.5 text-[12.5px] font-semibold text-ink-muted ring-1 ring-edge-soft/60 transition-colors hover:bg-elevated hover:text-ink"
+        title={filters.length > 0 ? t("New filter") : t("Create a custom filter")}
+        className="btn btn-sm"
       >
         <Plus size={13} strokeWidth={2.6} />
-        {filters.length === 0 && "Filter"}
+        {filters.length === 0 && t("Filter")}
       </button>
       {narrowed && (
         <button
           type="button"
           onClick={reset}
-          className="px-2 py-1.5 text-[11.5px] font-semibold text-ink-subtle transition-colors hover:text-ink"
+          className="h-10 px-3 text-body font-semibold text-ink-muted transition-colors hover:text-ink"
         >
-          Reset
+          {t("Reset")}
         </button>
       )}
     </div>
@@ -105,13 +106,9 @@ function FacetMenu({
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${
-          active
-            ? "bg-ink text-canvas"
-            : "bg-elevated/50 text-ink-muted ring-1 ring-edge-soft/60 hover:bg-elevated hover:text-ink"
-        }`}
+        className={`chip ${active ? "chip-on" : ""}`}
       >
-        {active ? entry.value : entry.dim.label}
+        {active ? entry.value : t(entry.dim.label)}
         <ChevronDown
           size={12}
           strokeWidth={2.4}
@@ -124,11 +121,11 @@ function FacetMenu({
         <>
           <button
             type="button"
-            aria-label="Close menu"
+            aria-label={t("Close menu")}
             onClick={onClose}
             className="fixed inset-0 z-10 cursor-default"
           />
-          <div className="absolute start-0 top-full z-20 mt-1 min-w-[176px] rounded-xl bg-elevated p-1 ring-1 ring-edge shadow-[0_18px_44px_-14px_rgba(0,0,0,0.7)]">
+          <div className="absolute start-0 top-full z-20 mt-2 min-w-[176px] rounded-md bg-elevated p-1 ring-1 ring-edge shadow-[0_18px_44px_-14px_rgba(0,0,0,0.7)]">
             <MenuItem
               label="All"
               count={entry.total}
@@ -174,17 +171,17 @@ function MenuItem({
     <button
       type="button"
       onClick={onClick}
-      className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-[13px] transition-colors hover:bg-raised ${
+      className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-label transition-colors hover:bg-raised ${
         selected ? "font-semibold text-ink" : "text-ink-muted"
       }`}
     >
       {badgeSlot && (
-        <span className="flex h-4 w-9 shrink-0 items-center overflow-hidden [&_img]:!h-4 [&_img]:!max-h-4 [&_img]:!w-auto">
-          {badge && <FormatBadge kind={badge} size="sm" />}
+        <span className="flex w-12 shrink-0 items-center">
+          {badge && <FormatBadge kind={badge} size="xs" />}
         </span>
       )}
-      <span className="flex-1 truncate">{label}</span>
-      <span className="text-[11.5px] text-ink-subtle">{count}</span>
+      <span className="flex-1 truncate">{t(label)}</span>
+      <span className="text-caption text-ink-subtle">{count}</span>
       <Check
         size={13}
         strokeWidth={2.6}
@@ -207,10 +204,10 @@ function SavedChip({
 }) {
   return (
     <span
-      className={`group flex items-center rounded-full text-[12.5px] font-semibold transition-colors ${
+      className={`group flex items-center rounded-full text-body font-semibold transition-colors ${
         active
           ? "bg-ink text-canvas"
-          : "bg-elevated/50 text-ink-muted ring-1 ring-edge-soft/60 hover:bg-elevated hover:text-ink"
+          : "bg-elevated text-ink-muted ring-1 ring-edge-soft hover:bg-raised hover:text-ink"
       }`}
     >
       <button
@@ -218,19 +215,19 @@ function SavedChip({
         onClick={onToggle}
         aria-pressed={active}
         title={summarizeFilter(filter)}
-        className="max-w-[180px] truncate py-1.5 pe-1 ps-3"
+        className="h-10 max-w-[180px] truncate pe-1 ps-4"
       >
         {filter.name}
       </button>
       <button
         type="button"
         onClick={onEdit}
-        aria-label={`Edit ${filter.name}`}
-        className={`flex h-[26px] w-6 items-center justify-center rounded-full pe-1 transition-colors ${
+        aria-label={t("Edit {name}", { name: filter.name })}
+        className={`flex h-10 w-8 items-center justify-center rounded-full pe-2 transition-colors ${
           active ? "text-canvas/70 hover:text-canvas" : "text-ink-subtle hover:text-ink"
         }`}
       >
-        <Pencil size={12} strokeWidth={2.2} />
+        <Pencil size={14} />
       </button>
     </span>
   );

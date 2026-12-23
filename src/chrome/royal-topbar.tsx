@@ -3,10 +3,11 @@ import { LogIn, LogOut, Pencil, Search, Settings as SettingsLucide, Users } from
 import { HarborMark } from "@/components/icons/harbor-mark";
 import { CatAvatar } from "@/components/icons/cat-avatar";
 import { AuthModal } from "@/components/auth-modal";
+import { BarBack } from "@/chrome/floating-back";
 import { ParentalPinModal } from "@/components/parental-pin-modal";
 import { TogetherButton } from "@/chrome/topbar";
 import { useAuth } from "@/lib/auth";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { useProfiles } from "@/lib/profiles";
 import { useSearch } from "@/lib/search-context";
 import { effectiveBinding, eventToBinding, formatBindingForDisplay, isTypingTarget } from "@/lib/hotkeys";
@@ -63,7 +64,7 @@ export function RoyalTopbar() {
           onClick={() => navigate(item)}
           aria-label={label}
           title={label}
-          className={`relative flex h-9 items-center gap-2 whitespace-nowrap rounded-md px-2.5 text-[13.5px] font-medium leading-none transition-colors duration-150 ${
+          className={`relative isolate flex h-9 items-center gap-2 whitespace-nowrap rounded-md px-2.5 text-label font-medium leading-none transition-colors duration-150 ${
             active ? "text-accent" : "text-ink-muted hover:text-ink"
           }`}
         >
@@ -73,7 +74,11 @@ export function RoyalTopbar() {
               className="absolute inset-0 -z-10 rounded-md bg-accent-soft ring-1 ring-[color-mix(in_srgb,var(--color-accent)_22%,transparent)]"
             />
           )}
-          <span className="grid h-[18px] w-[18px] place-items-center [&_svg]:h-[18px] [&_svg]:w-[18px]">
+          <span
+            className={`h-5 w-5 shrink-0 items-center justify-center [&_svg]:h-[18px] [&_svg]:w-[18px] ${
+              active ? "flex" : "flex xl:hidden"
+            }`}
+          >
             {item.render(false)}
           </span>
           <span className="hidden xl:inline">{label}</span>
@@ -92,9 +97,10 @@ export function RoyalTopbar() {
       >
         <div
           data-tauri-drag-region
-          className="harbor-royal-bar pointer-events-auto grid h-14 w-full grid-cols-[1fr_auto] items-center gap-3 rounded-[10px] border border-[color-mix(in_srgb,var(--color-accent)_22%,var(--color-edge))] bg-canvas/85 ps-3.5 pe-2 shadow-[inset_0_1px_0_color-mix(in_srgb,var(--color-accent)_14%,transparent),0_22px_60px_-26px_rgba(0,0,0,0.85)] backdrop-blur-xl"
+          className="harbor-royal-bar pointer-events-auto grid h-14 w-full grid-cols-[1fr_auto] items-center gap-3 rounded-[10px] border border-[color-mix(in_srgb,var(--color-accent)_22%,var(--color-edge))] bg-canvas/98 ps-3.5 pe-2 shadow-[inset_0_1px_0_color-mix(in_srgb,var(--color-accent)_14%,transparent),0_22px_60px_-26px_rgba(0,0,0,0.85)]"
         >
           <div className="flex min-w-0 items-center gap-2.5">
+            <BarBack />
             <button
               type="button"
               onClick={() => setView("home")}
@@ -107,10 +113,10 @@ export function RoyalTopbar() {
                 <HarborMark className="h-7 w-7" />
               )}
               <span
-                className="hidden text-[18px] font-medium uppercase leading-none tracking-[0.14em] text-ink lg:inline"
+                className="hidden text-heading font-medium leading-none text-ink lg:inline"
                 style={{ fontFamily: "var(--font-display)" }}
               >
-                Harbor
+                {uiText("Harbor")}
               </span>
             </button>
 
@@ -118,9 +124,9 @@ export function RoyalTopbar() {
 
             <OverflowNav
               entries={navEntries}
-              gapPx={2}
+              gapPx={6}
               className="flex-1"
-              moreClassName="relative flex h-9 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[13.5px] font-medium leading-none text-ink-muted transition-colors duration-150 hover:text-ink"
+              moreClassName="relative flex h-9 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-label font-medium leading-none text-ink-muted transition-colors duration-150 hover:text-ink"
             />
           </div>
 
@@ -210,8 +216,8 @@ function SearchPill({ onOpen }: { onOpen: () => void }) {
       className="group hidden h-9 items-center gap-2.5 rounded-full border border-[color-mix(in_srgb,var(--color-accent)_16%,var(--color-edge))] bg-surface/50 ps-3 pe-2 text-ink-subtle transition-colors duration-150 hover:border-[color-mix(in_srgb,var(--color-accent)_42%,transparent)] hover:bg-surface/80 hover:text-ink-muted sm:flex"
     >
       <Search size={14} strokeWidth={2.2} />
-      <span className="hidden text-[12.5px] leading-none md:inline">{t("common.search")}</span>
-      <kbd className="ms-2 hidden items-center rounded-[5px] border border-edge-soft bg-elevated/60 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase leading-none text-ink-subtle md:flex">
+      <span className="hidden text-body leading-none md:inline">{t("common.search")}</span>
+      <kbd className="ms-2 hidden items-center rounded-[5px] border border-edge-soft bg-elevated/60 px-1.5 py-0.5 font-mono text-micro font-semibold uppercase leading-none text-ink-subtle md:flex">
         {formatBindingForDisplay(binding)}
       </kbd>
     </button>
@@ -289,7 +295,7 @@ function RoyalProfileMenu({
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex h-9 items-center gap-2 rounded-md border border-transparent ps-1 pe-2.5 text-[13px] font-medium text-ink-muted transition-colors duration-150 hover:border-[color-mix(in_srgb,var(--color-accent)_30%,transparent)] hover:text-ink"
+        className="flex h-9 items-center gap-2 rounded-md border border-transparent ps-1 pe-2.5 text-label font-medium text-ink-muted transition-colors duration-150 hover:border-[color-mix(in_srgb,var(--color-accent)_30%,transparent)] hover:text-ink"
       >
         <span
           className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-[color-mix(in_srgb,var(--color-accent)_40%,transparent)]"
@@ -301,24 +307,24 @@ function RoyalProfileMenu({
             <CatAvatar className="h-full w-full" />
           )}
         </span>
-        <span className="hidden max-w-[8rem] truncate md:inline">{name}</span>
+        <span data-no-translate className="hidden max-w-[8rem] truncate md:inline">{name}</span>
       </button>
       {open && (
-        <div className="harbor-royal-menu absolute end-0 top-[calc(100%+10px)] z-40 w-60 overflow-hidden rounded-[10px] border border-[color-mix(in_srgb,var(--color-accent)_24%,var(--color-edge))] bg-canvas/95 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.85)] backdrop-blur-2xl">
+        <div className="harbor-royal-menu absolute end-0 top-[calc(100%+10px)] z-40 w-60 overflow-hidden rounded-[10px] border border-[color-mix(in_srgb,var(--color-accent)_24%,var(--color-edge))] bg-canvas shadow-[0_24px_60px_-18px_rgba(0,0,0,0.85)]">
           <div className="border-b border-edge-soft px-4 py-3">
-            <div
-              className="text-[14px] leading-tight text-ink"
+            <div data-no-translate
+              className="text-label leading-tight text-ink"
               style={{ fontFamily: "var(--font-display)" }}
             >
               {name}
             </div>
             {user?.email && (
-              <div className="truncate pt-0.5 text-[11.5px] text-ink-subtle">{user.email}</div>
+              <div className="truncate pt-0.5 text-caption text-ink-subtle">{user.email}</div>
             )}
           </div>
           {otherProfiles.length > 0 && (
             <div className="flex flex-col gap-0.5 border-b border-edge-soft p-1.5">
-              <span className="px-2.5 pb-1 pt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-ink-subtle">
+              <span className="px-2.5 pb-1 pt-1 text-micro font-bold text-ink-subtle">
                 {t("profile.switch")}
               </span>
               {otherProfiles.map((p) => (
@@ -329,12 +335,12 @@ function RoyalProfileMenu({
                   className="flex items-center gap-2 rounded-md px-2 py-1.5 text-start transition-colors hover:bg-elevated"
                 >
                   <span
-                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-canvas"
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-micro font-bold text-canvas"
                     style={{ background: p.color }}
                   >
                     {p.name.slice(0, 1).toUpperCase()}
                   </span>
-                  <span className="truncate text-[12.5px] text-ink">{p.name}</span>
+                  <span data-no-translate className="truncate text-body text-ink">{p.name}</span>
                 </button>
               ))}
             </div>
@@ -383,7 +389,7 @@ function MenuItem({
     <button
       type="button"
       onClick={onClick}
-      className={`flex items-center gap-2.5 px-4 py-2.5 text-start text-[13px] transition-colors hover:bg-elevated hover:text-ink ${
+      className={`flex items-center gap-2.5 px-4 py-2.5 text-start text-label transition-colors hover:bg-elevated hover:text-ink ${
         bordered ? "mt-1 border-t border-edge-soft pt-3" : ""
       } ${active ? "text-accent" : "text-ink-muted"}`}
     >

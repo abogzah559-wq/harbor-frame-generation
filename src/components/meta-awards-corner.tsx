@@ -5,35 +5,13 @@ import { awardSourceMeta, findAnyAwardWins, parseAwardYear } from "@/lib/anime-a
 import type { Meta } from "@/lib/cinemeta";
 import { awardSummary, useAwards, type AwardType } from "@/lib/providers/wikidata";
 import { mergeBundledAwards } from "@/lib/awards-history";
+import { animeAwardTitle, awardCategory, awardNominations, awardTitle, awardWins } from "@/lib/i18n/awards";
+import { useT, t as uiText } from "@/lib/i18n";
 
-const HEADLINE_FOR: Record<string, string> = {
-  oscar: "Academy Award",
-  emmy: "Primetime Emmy",
-  bafta: "BAFTA",
-  golden_globe: "Golden Globe",
-  sag: "SAG Award",
-  cannes: "Cannes",
-  venice: "Venice",
-  berlin: "Berlin",
-  critics_choice: "Critics' Choice",
-};
-
-const NOUN_FOR: Record<string, string> = {
-  oscar: "Oscar",
-  emmy: "Emmy",
-  bafta: "BAFTA",
-  golden_globe: "Golden Globe",
-  sag: "SAG Award",
-  cannes: "Cannes Award",
-  venice: "Venice Award",
-  berlin: "Berlin Award",
-  critics_choice: "Critics' Choice Award",
-};
-
-export function MetaAwardsCorner({ meta, imdbId }: { meta: Meta; imdbId?: string | null }) {
+export function MetaAwardsCorner({ meta, imdbId, at = "bottom-10 end-10" }: { meta: Meta; imdbId?: string | null; at?: string }) {
   const isAnime = meta.id.startsWith("kitsu:") || meta.id.startsWith("mal:");
-  if (isAnime) return <AnimeCorner name={meta.name} year={parseAwardYear(meta.releaseInfo)} />;
-  return <ClassicCorner imdbId={imdbId ?? null} name={meta.name} year={parseAwardYear(meta.releaseInfo)} />;
+  if (isAnime) return <AnimeCorner name={meta.name} year={parseAwardYear(meta.releaseInfo)} at={at} />;
+  return <ClassicCorner imdbId={imdbId ?? null} name={meta.name} year={parseAwardYear(meta.releaseInfo)} at={at} />;
 }
 
 type CornerTier = "full" | "compact" | "hidden";
@@ -59,33 +37,32 @@ function useHostTier() {
   return { ref, tier };
 }
 
-function AnimeCorner({ name, year }: { name: string; year?: number }) {
+function AnimeCorner({ name, year, at }: { name: string; year?: number; at: string }) {
+  const t = useT();
   const { ref, tier } = useHostTier();
   const wins = findAnyAwardWins(name, year);
   if (wins.length === 0 || tier === "hidden") return null;
   const top = wins[0];
   const src = awardSourceMeta(top.source);
   const compact = tier === "compact";
-  const subline = top.isAOTY
-    ? `${top.year} Anime of the Year`
-    : `${top.year} ${top.categoryName.replace(/^Best\s+/i, "Best ")}`;
+  const subline = `${top.isAOTY ? t("Anime of the Year") : awardCategory(top.categoryName)} ${top.year}`;
   const otherWins = wins.length - 1;
   return (
     <div
       ref={ref}
-      className="pointer-events-none absolute bottom-10 end-10 z-10 flex max-w-[44%] items-center justify-end gap-3 text-end"
-      title={wins.map((w) => `${awardSourceMeta(w.source).shortName} ${w.year} ${w.categoryName}`).join("\n")}
+      className={`pointer-events-none absolute z-10 flex max-w-[44%] items-center justify-end gap-3 text-end ${at}`}
+      title={wins.map((w) => `${animeAwardTitle(w.source)} ${w.year} · ${awardCategory(w.categoryName)}`).join("\n")}
     >
       <div className="flex min-w-0 flex-col gap-0.5">
         <span
-          className={`truncate font-bold uppercase tracking-[0.18em] text-ink/55 ${compact ? "text-[9.5px]" : "text-[10.5px]"}`}
+          className={`truncate font-bold text-ink-muted ${compact ? "text-micro" : "text-caption"}`}
         >
-          {compact ? "Award Winner" : `${src.name} Winner`}
+          {compact ? t("Award Winner") : `${animeAwardTitle(top.source)} · ${t("Winner")}`}
         </span>
-        {!compact && <span className="truncate text-[13px] font-semibold text-ink/85">{subline}</span>}
+        {!compact && <span className="truncate text-label font-semibold text-ink/85">{subline}</span>}
         {!compact && otherWins > 0 && (
-          <span className="truncate text-[11px] text-ink-subtle">
-            +{otherWins} more award{otherWins === 1 ? "" : "s"}
+          <span className="truncate text-caption text-ink-subtle">
+            {t("+{n} more awards", { n: otherWins })}
           </span>
         )}
       </div>
@@ -103,7 +80,8 @@ function AnimeCorner({ name, year }: { name: string; year?: number }) {
   );
 }
 
-function ClassicCorner({ imdbId, name, year }: { imdbId: string | null; name: string; year?: number }) {
+function ClassicCorner({ imdbId, name, year, at }: { imdbId: string | null; name: string; year?: number; at: string }) {
+  const t = useT();
   const { ref, tier } = useHostTier();
   const live = useAwards(imdbId ?? undefined);
   const awards = useMemo(() => mergeBundledAwards(live, name, year), [live, name, year]);
@@ -112,36 +90,29 @@ function ClassicCorner({ imdbId, name, year }: { imdbId: string | null; name: st
   const top = summary[0];
   const won = top.wins > 0;
   const compact = tier === "compact";
-  const lines: string[] = [];
-  for (const item of summary) {
-    if (item.wins > 0) {
-      lines.push(`${item.wins} ${pluralizeNoun(item.type, item.wins)}`);
-    } else if (item.nominations > 0) {
-      lines.push(
-        `${item.nominations} ${pluralizeNoun(item.type, item.nominations)} ${item.nominations === 1 ? "nomination" : "nominations"}`,
-      );
-    }
-  }
+  const lines = summary
+    .filter((item) => item.wins > 0 || item.nominations > 0)
+    .map((item) => (item.wins > 0 ? awardWins(item.type, item.wins) : awardNominations(item.type, item.nominations)));
   const headline = compact
-    ? `Award ${won ? "Winner" : "Nominee"}`
-    : `${HEADLINE_FOR[top.type] ?? "Award"} ${won ? "Winner" : "Nominee"}`;
+    ? won ? t("Award Winner") : t("Award Nominee")
+    : `${awardTitle(top.type)} · ${won ? t("Winner") : t("Nominee")}`;
   const laurelTint = laurelColorFor(top.type);
   return (
     <div
       ref={ref}
-      className="pointer-events-none absolute bottom-10 end-10 z-10 flex max-w-[44%] items-center justify-end gap-3 text-end"
+      className={`pointer-events-none absolute z-10 flex max-w-[44%] items-center justify-end gap-3 text-end ${at}`}
       title={lines.join(" · ")}
     >
       <div className="flex min-w-0 flex-col gap-0.5">
         <span
-          className={`truncate font-bold uppercase tracking-[0.18em] text-ink/55 ${compact ? "text-[9.5px]" : "text-[10.5px]"}`}
+          className={`truncate font-bold text-ink-muted ${compact ? "text-micro" : "text-caption"}`}
         >
           {headline}
         </span>
         {!compact &&
           lines.slice(0, 2).map((l, i) => (
-            <span key={i} className="truncate text-[13px] font-medium text-ink/85">
-              {l}
+            <span key={i} className="truncate text-label font-medium text-ink/85">
+              {uiText(l)}
             </span>
           ))}
       </div>
@@ -164,11 +135,3 @@ function ClassicCorner({ imdbId, name, year }: { imdbId: string | null; name: st
     </div>
   );
 }
-
-function pluralizeNoun(type: string, n: number): string {
-  const base = NOUN_FOR[type] ?? "Award";
-  if (n === 1) return base;
-  if (base.endsWith("s")) return base;
-  return `${base}s`;
-}
-

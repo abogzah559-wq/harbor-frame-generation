@@ -1,9 +1,9 @@
-import streamsIcon from "@/assets/category/streams.svg";
-import catalogsIcon from "@/assets/category/catalogs.svg";
-import subtitlesIcon from "@/assets/category/subtitles.svg";
-import animeIcon from "@/assets/category/anime.svg";
-import sportsIcon from "@/assets/category/sports.svg";
-import livetvIcon from "@/assets/category/livetv.svg";
+import streamsIcon from "@/assets/category/streams.webp";
+import catalogsIcon from "@/assets/category/catalogs.webp";
+import subtitlesIcon from "@/assets/category/subtitles.webp";
+import animeIcon from "@/assets/category/anime.webp";
+import sportsIcon from "@/assets/category/sports.webp";
+import livetvIcon from "@/assets/category/livetv.webp";
 import { useT } from "@/lib/i18n";
 
 const CATEGORY_TILES: Array<{
@@ -25,15 +25,15 @@ export function CategoryGrid({ onCategorySelect }: { onCategorySelect: (cat: str
   const t = useT();
   return (
     <section>
-      <header className="mb-5 flex items-end justify-between gap-4 border-b border-edge-soft/70 pb-3">
+      <header className="mb-5 flex items-end justify-between gap-4">
         <div>
-          <h3 className="font-display text-[26px] font-medium tracking-tight text-ink">{t("Browse by category")}</h3>
-          <p className="mt-1.5 text-[14px] leading-relaxed text-ink-muted">
+          <h2 className="section-title">{t("Browse by category")}</h2>
+          <p className="mt-1 text-body text-ink-muted">
             {t("Six places to start. Tap one and we'll filter the catalog for you.")}
           </p>
         </div>
       </header>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 2xl:grid-cols-6">
         {CATEGORY_TILES.map((tile) => (
           <div
             key={tile.cat}
@@ -41,7 +41,7 @@ export function CategoryGrid({ onCategorySelect }: { onCategorySelect: (cat: str
             tabIndex={0}
             onClick={() => onCategorySelect(tile.cat)}
             onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onCategorySelect(tile.cat)}
-            className="group relative flex h-[120px] cursor-pointer overflow-hidden rounded-2xl border border-edge-soft transition-all hover:border-edge"
+            className="group relative border border-edge-soft hover:border-edge flex h-[132px] cursor-pointer overflow-hidden rounded-xl"
           >
             <div className={`absolute inset-0 bg-gradient-to-br ${tile.accent}`} />
             <div className="absolute inset-0 bg-gradient-to-t from-canvas/85 via-canvas/30 to-transparent" />
@@ -50,15 +50,13 @@ export function CategoryGrid({ onCategorySelect }: { onCategorySelect: (cat: str
               alt=""
               aria-hidden
               draggable={false}
-              className={`pointer-events-none absolute end-4 top-4 select-none opacity-55 ${
-                tile.cat === "streams" ? "h-16 w-16" : "h-14 w-14"
-              }`}
+              className="pointer-events-none absolute end-4 top-4 h-12 w-12 select-none opacity-60"
             />
-            <div className="relative flex flex-1 flex-col justify-end p-5">
-              <h4 className="font-display text-[20px] font-medium tracking-tight text-ink">
+            <div className="relative flex flex-1 flex-col justify-end p-4">
+              <h4 className="text-subtitle font-bold text-ink">
                 {t(tile.title)}
               </h4>
-              <p className="text-[12px] text-ink-muted">{t(tile.blurb)}</p>
+              <p className="text-body text-ink-muted">{t(tile.blurb)}</p>
             </div>
           </div>
         ))}

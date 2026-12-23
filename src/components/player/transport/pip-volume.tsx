@@ -60,7 +60,7 @@ export function PipVolume({
         <div
           data-tauri-drag-region="false"
           onMouseDown={(e) => e.stopPropagation()}
-          className="absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 flex h-7 items-center gap-2 rounded-full border border-white/12 bg-black/85 px-3 backdrop-blur-md shadow-[0_10px_30px_-10px_rgba(0,0,0,0.7)]"
+          className="absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 flex h-7 items-center gap-2 rounded-full border border-white/12 bg-black/85 px-3 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.7)]"
         >
           <input
             type="range"
@@ -76,7 +76,7 @@ export function PipVolume({
             }}
           />
           <span
-            className="font-mono text-[10.5px] tabular-nums"
+            className="text-caption tabular-nums"
             style={{
               color: snap.volume > 1 ? `hsl(${Math.max(0, 30 - (snap.volume - 1) * 6)}, 95%, 65%)` : "rgba(255,255,255,0.75)",
             }}

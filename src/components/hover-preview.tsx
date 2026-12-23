@@ -70,6 +70,9 @@ export function HoverPreview() {
     });
   }, [settings.hoverPreviewEnabled, settings.cardHoverStyle, finePointer, view.player, view.picker, view.chromeHidden, search.open, menu.state]);
 
+  // The card belongs to the screen it came from: another screen closes it.
+  useEffect(() => () => closeHoverPreview("hard"), [view.topPath]);
+
   const snap = useSyncExternalStore(subscribeHoverPreview, getHoverPreviewSnapshot);
 
   const [scene, setScene] = useState<Scene | null>(null);

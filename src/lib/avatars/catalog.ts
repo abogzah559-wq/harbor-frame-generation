@@ -1864,5 +1864,3 @@ export const AVATAR_CATALOG: AvatarGroup[] = [
     ],
   },
 ];
-
-export const AVATAR_COUNT = 621;

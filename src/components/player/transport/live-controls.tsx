@@ -16,7 +16,7 @@ const LIVE_NEAR_EDGE_PAD_SEC = 12;
 export function LiveBadge() {
   const t = useT();
   return (
-    <span className="flex shrink-0 items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.22em] text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]">
+    <span className="flex shrink-0 items-center gap-1.5 text-body font-semibold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]">
       <span className="h-2 w-2 rounded-full bg-danger shadow-[0_0_8px_var(--color-danger)]" />
       {t("Live")}
     </span>
@@ -36,15 +36,15 @@ export function GoToLive({
   if (!(durationSec > 0 && offset > LIVE_BEHIND_THRESHOLD_SEC)) return null;
   const minutesBehind = Math.floor(offset / 60);
   const secondsBehind = Math.floor(offset % 60);
-  const behindLabel = minutesBehind > 0 ? `${minutesBehind}m ${secondsBehind}s` : `${secondsBehind}s`;
+  const behindLabel = `${minutesBehind}:${String(secondsBehind).padStart(2, "0")}`;
   return (
     <button
       onClick={() => onSeek(Math.max(0, durationSec - LIVE_EDGE_PAD_SEC))}
-      className="shrink-0 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/85 transition-colors hover:text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]"
+      className="shrink-0 text-body font-semibold text-white/85 transition-colors hover:text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]"
       title={t("Jump to live edge")}
     >
       {t("Go to live")}{" "}
-      <span className="ms-0.5 font-mono lowercase tracking-normal text-white/55">
+      <span className="ms-0.5 lowercase tracking-normal text-white/55">
         · {behindLabel}
       </span>
     </button>
@@ -134,7 +134,7 @@ export function LiveSeekBar({
         />
         {hoverPct != null && hoverLabel != null && (
           <div
-            className="pointer-events-none absolute -top-9 -translate-x-1/2 rounded-md border border-white/10 bg-black/90 px-2 py-1 font-mono text-[12px] font-semibold tabular-nums text-white shadow-lg backdrop-blur-md"
+            className="pointer-events-none absolute -top-9 -translate-x-1/2 rounded-md border border-white/10 bg-black/90 px-2 py-1 text-body font-semibold tabular-nums text-white shadow-lg"
             style={{ left: `${hoverPct}%` }}
           >
             {hoverLabel}

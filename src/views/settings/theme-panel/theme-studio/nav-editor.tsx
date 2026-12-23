@@ -9,7 +9,7 @@ import {
   toggleNavHidden,
   type NavItem,
 } from "@/chrome/nav-items";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import type { ThemeLayout } from "@/lib/theme";
 import { NavRow } from "./nav-editor/nav-row";
@@ -40,8 +40,8 @@ export function NavEditor({ layout }: { layout: ThemeLayout }) {
   return (
     <div className="flex flex-col gap-2.5">
       {!renamable && (
-        <p className="text-[12.5px] leading-snug text-ink-subtle">
-          This layout shows icons only, so renaming is off here. Reorder and hide still apply.
+        <p className="text-body text-ink-muted">
+          {uiText("This layout shows icons only, so renaming is off here. Reorder and hide still apply.")}
         </p>
       )}
       {hasChanges && (
@@ -49,10 +49,10 @@ export function NavEditor({ layout }: { layout: ThemeLayout }) {
           <button
             type="button"
             onClick={() => update({ navCustomization: resetNavCustomization() })}
-            className="flex h-8 items-center gap-1.5 rounded-md border border-edge-soft bg-canvas/40 px-2.5 text-[12px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="btn btn-sm"
           >
             <RotateCcw size={12} strokeWidth={2.2} />
-            Reset
+            {uiText("Reset")}
           </button>
         </div>
       )}

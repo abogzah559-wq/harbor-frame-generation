@@ -29,6 +29,7 @@ export type Media = {
   srcHeight: number;
   /** 16:9 when missing. */
   srcWidth?: number;
+  /** Frames the video needs per second of real time: playback speed included. */
   srcFps: number;
   refresh: number;
   /** "audio" on variable-refresh screens: whole multiples of the source. */
@@ -219,12 +220,15 @@ export function choosePlan(
   return planAt(steps, index, p, c, m, factor);
 }
 
-/** The next step down that is worth a filter reload, or -1 at the bottom. */
-export function stepDown(plan: Plan): number {
-  return plan.ladder.findIndex((s, i) => i > plan.index && s.share <= plan.share * (1 - MIN_GAIN));
+/** The next step down: worth a filter reload and within `fits`, the share the
+ *  card was seen to manage. The lightest one if none is; -1 at the bottom. */
+export function stepDown(plan: Plan, fits = plan.share): number {
+  const most = Math.min(fits, plan.share * (1 - MIN_GAIN));
+  const next = plan.ladder.findIndex((s, i) => i > plan.index && s.share <= most);
+  if (next >= 0) return next;
+  const lightest = plan.ladder.reduce((a, s, i) => (s.share < plan.ladder[a].share ? i : a), plan.index);
+  return plan.ladder[lightest]?.share <= plan.share * (1 - MIN_GAIN) ? lightest : -1;
 }
-
-export const stepKey = (s: Step) => `${s.height}@${Math.round(s.outFps)}`;
 
 /** The speed correction that measured GPU use speaks for: how much of the
  *  card the plan was expected to take against what it took. */

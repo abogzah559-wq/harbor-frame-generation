@@ -226,17 +226,17 @@ export function AnimeEpisodes({
     <div data-anime-episodes className="flex flex-col gap-6 scroll-mt-24">
       <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-6">
-        <h3 className="text-[22px] font-medium tracking-tight text-ink">
-          {isOneOff ? t("Movie") : t("Episodes")}
-        </h3>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-col gap-1">
+          <h3 className="section-title">{isOneOff ? t("Movie") : t("Episodes")}</h3>
           {!isOneOff && (
-            <p className="text-[13px] text-ink-subtle">
+            <p className="text-label text-ink-muted">
               {displayEpisodes.length === 1
                 ? t("{n} episode", { n: displayEpisodes.length })
                 : t("{n} episodes", { n: displayEpisodes.length })}
             </p>
           )}
+        </div>
+        <div className="flex items-center gap-2">
           {!isOneOff && <AnimeRandomButton meta={meta} episodes={displayEpisodes} />}
           {!isOneOff && (
             <EpisodeLayoutToggle
@@ -307,10 +307,10 @@ export function AnimeEpisodes({
         <div key={settings.episodeLayout} className="animate-fade-in">
           {filteredEpisodes && filteredEpisodes.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-20 text-center">
-              <p className="text-[14px] text-ink-muted">{t("No episodes match your search")}</p>
+              <p className="text-label text-ink-muted">{t("No episodes match your search")}</p>
               <button
                 onClick={() => setQuery("")}
-                className="text-[13px] font-medium text-accent transition-opacity hover:opacity-80"
+                className="text-label font-medium text-accent transition-opacity hover:opacity-80"
               >
                 {t("Clear search")}
               </button>

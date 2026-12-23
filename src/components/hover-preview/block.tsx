@@ -5,6 +5,7 @@ import { tmdbImdbCached } from "@/lib/providers/tmdb";
 import { toggleWatchlist, useInWatchlist } from "@/lib/watchlist";
 import { ImdbIcon } from "../icons/imdb-icon";
 import { MalLogo } from "../icons/mal-logo";
+import { t, t as uiText } from "@/lib/i18n";
 
 function DecisionLine({ data }: { data: PreviewData }) {
   const parts: ReactNode[] = [];
@@ -24,10 +25,10 @@ function DecisionLine({ data }: { data: PreviewData }) {
   }
   if (data.year) parts.push(<span key="year">{data.year}</span>);
   if (data.length) parts.push(<span key="length">{data.length}</span>);
-  if (data.genre) parts.push(<span key="genre">{data.genre}</span>);
+  if (data.genre) parts.push(<span key="genre">{uiText(data.genre)}</span>);
   if (parts.length === 0) return null;
   return (
-    <div data-stagger="1" className="truncate text-[12.5px] font-medium tabular-nums text-ink-muted">
+    <div data-stagger="1" className="truncate text-body font-medium tabular-nums text-ink-muted">
       {parts.flatMap((p, i) =>
         i === 0
           ? [p]
@@ -51,8 +52,8 @@ function WatchlistToggle({ data }: { data: PreviewData }) {
     <button
       type="button"
       tabIndex={-1}
-      title={active ? "In watchlist" : "Add to watchlist"}
-      aria-label={active ? "In watchlist" : "Add to watchlist"}
+      title={active ? t("In watchlist") : t("Add to watchlist")}
+      aria-label={active ? t("In watchlist") : t("Add to watchlist")}
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => {
         e.stopPropagation();
@@ -74,19 +75,19 @@ export function PreviewBlock({ data, onDetails }: { data: PreviewData; onDetails
   const inProgress = !!resume && !resume.external;
   const verb = inProgress
     ? resume.season != null && resume.episode != null
-      ? `Resume S${resume.season} E${resume.episode}`
-      : "Resume"
-    : "Details";
+      ? t("Resume S{s} E{e}", { s: resume.season, e: resume.episode })
+      : t("Resume")
+    : t("Details");
   return (
     <div className="flex flex-col gap-3 px-5 pb-4 pt-4">
       <DecisionLine data={data} />
       {data.synopsis && (
-        <p data-stagger="2" className="line-clamp-3 text-[13.5px] leading-[1.5] text-ink-muted">
+        <p data-stagger="2" className="line-clamp-3 text-label leading-[1.5] text-ink-muted">
           {data.synopsis}
         </p>
       )}
       <div data-stagger="2" className="flex h-6 items-center justify-between">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle transition-colors duration-150 group-hover:text-ink">
+        <span className="inline-flex items-center gap-1.5 text-caption font-semibold text-ink-subtle transition-colors duration-150 group-hover:text-ink">
           <span className="transition-transform duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-[2px] rtl:group-hover:-translate-x-[2px]">
             {inProgress ? (
               <Play size={12} fill="currentColor" />
@@ -105,9 +106,9 @@ export function PreviewBlock({ data, onDetails }: { data: PreviewData; onDetails
               e.stopPropagation();
               onDetails();
             }}
-            className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle transition-colors duration-150 hover:text-ink"
+            className="text-caption font-semibold text-ink-subtle transition-colors duration-150 hover:text-ink"
           >
-            Details
+            {t("Details")}
           </button>
         ) : (
           <WatchlistToggle data={data} />

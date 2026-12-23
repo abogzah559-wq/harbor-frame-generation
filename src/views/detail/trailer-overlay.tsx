@@ -9,6 +9,7 @@ import { useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
 import { NativeTrailerPlayer } from "./native-trailer-player";
 import { Tooltip } from "./tooltip";
+import { useEscape } from "@/lib/use-escape";
 
 export function TrailerOverlay({
   id,
@@ -66,13 +67,7 @@ export function TrailerOverlay({
     setTimeout(onClose, 280);
   }, [onClose]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") dismiss();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [dismiss]);
+  useEscape(true, dismiss);
 
   return createPortal(
     <div
@@ -112,7 +107,7 @@ export function TrailerOverlay({
       </div>
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative aspect-video w-[min(1280px,86vw)] cursor-default overflow-hidden rounded-[22px] bg-black shadow-[0_30px_80px_rgba(0,0,0,0.55)]"
+        className="relative aspect-video w-[min(1280px,86vw)] cursor-default overflow-hidden rounded-2xl bg-black shadow-[0_30px_80px_rgba(0,0,0,0.55)]"
         style={{
           opacity: open ? 1 : 0,
           transform: open ? "scale(1)" : "scale(0.93)",
@@ -133,7 +128,7 @@ export function TrailerOverlay({
         )}
       </div>
       <span
-        className="pointer-events-none absolute bottom-7 left-1/2 -translate-x-1/2 select-none text-[11px] font-medium uppercase tracking-[0.18em] text-ink/45"
+        className="pointer-events-none absolute bottom-7 left-1/2 -translate-x-1/2 select-none text-caption font-medium text-ink/45"
         style={{
           opacity: open ? 1 : 0,
           transition: "opacity 320ms ease 220ms",
@@ -164,7 +159,7 @@ function YouTubeEmbed({ id, title }: { id: string; title: string }) {
     <>
       <iframe
         src={`https://www.youtube-nocookie.com/embed/${id}?${params.toString()}`}
-        title={`${title} trailer`}
+        title={t("Trailer for {name}", { name: title })}
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
         allowFullScreen
         referrerPolicy="strict-origin-when-cross-origin"
@@ -176,7 +171,7 @@ function YouTubeEmbed({ id, title }: { id: string; title: string }) {
           e.stopPropagation();
           openUrl(`https://www.youtube.com/watch?v=${id}`);
         }}
-        className="absolute bottom-4 end-4 z-10 flex items-center gap-1.5 rounded-full bg-canvas/90 px-3.5 py-2 text-[12.5px] font-semibold text-ink shadow-[0_8px_22px_rgba(0,0,0,0.4)] backdrop-blur-sm transition-colors hover:bg-canvas"
+        className="absolute bottom-4 end-4 z-10 flex items-center gap-1.5 rounded-full bg-canvas/90 px-3.5 py-2 text-body font-semibold text-ink shadow-[0_8px_22px_rgba(0,0,0,0.4)] transition-colors hover:bg-canvas"
       >
         {t("Watch on YouTube")}
       </button>
@@ -195,11 +190,11 @@ function ExternalTrailerFallback({ id, title, logo }: { id: string; title: strin
           className="max-h-24 w-auto max-w-[55%] object-contain opacity-90 drop-shadow-[0_18px_45px_rgba(0,0,0,0.55)]"
         />
       ) : (
-        <p className="font-display text-[40px] font-medium leading-[0.98] tracking-tight text-white drop-shadow-[0_18px_45px_rgba(0,0,0,0.55)]">
+        <p data-no-translate className="font-display text-page font-medium leading-[1.2] tracking-tight text-white drop-shadow-[0_18px_45px_rgba(0,0,0,0.55)]">
           {title}
         </p>
       )}
-      <p className="max-w-sm text-[14px] leading-relaxed text-white/55">
+      <p className="max-w-sm text-label leading-relaxed text-white/55">
         {t("This trailer plays on YouTube.")}
       </p>
       <button
@@ -208,7 +203,7 @@ function ExternalTrailerFallback({ id, title, logo }: { id: string; title: strin
           e.stopPropagation();
           openUrl(`https://www.youtube.com/watch?v=${id}`);
         }}
-        className="flex h-11 items-center rounded-full bg-white px-6 text-[14px] font-semibold text-black shadow-[0_8px_22px_rgba(0,0,0,0.4)] transition-transform active:scale-[0.97]"
+        className="flex h-11 items-center rounded-full bg-white px-6 text-label font-semibold text-black shadow-[0_8px_22px_rgba(0,0,0,0.4)] transition-transform active:scale-[0.97]"
       >
         {t("Watch on YouTube")}
       </button>
@@ -227,11 +222,11 @@ function TrailerLoader({ title, logo }: { title: string; logo?: string }) {
           className="max-h-32 w-auto max-w-[60%] animate-loader-pulse object-contain drop-shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
         />
       ) : (
-        <p className="animate-loader-pulse font-display text-[56px] font-medium leading-[0.96] tracking-tight text-white drop-shadow-[0_18px_45px_rgba(0,0,0,0.55)]">
+        <p data-no-translate className="animate-loader-pulse font-display text-[56px] font-medium leading-[1.2] tracking-tight text-white drop-shadow-[0_18px_45px_rgba(0,0,0,0.55)]">
           {title}
         </p>
       )}
-      <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-white/45">
+      <p className="text-caption font-semibold text-white/45">
         {t("Loading trailer")}
       </p>
     </div>

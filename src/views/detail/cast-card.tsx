@@ -3,6 +3,7 @@ import { RankBadge } from "@/components/rank-badge";
 import type { CastEntry } from "@/lib/providers/tmdb";
 import { useRankings } from "@/lib/rankings";
 import { useView } from "@/lib/view";
+import { characterText } from "@/lib/i18n/roles";
 
 export function CastCard({ cast }: { cast: CastEntry }) {
   const { openPerson } = useView();
@@ -31,14 +32,14 @@ export function CastCard({ cast }: { cast: CastEntry }) {
           src={photo}
           seed={String(cast.id)}
           ratio="portrait"
-          className={`rounded-xl shadow-[0_0_0_rgba(0,0,0,0)] transition-shadow duration-300 ${isResolved ? "harbor-card-ring group-hover:shadow-[0_24px_44px_-14px_rgba(0,0,0,0.6)]" : ""}`}
+          className={`shadow-[0_0_0_rgba(0,0,0,0)] transition-shadow duration-300 ${isResolved ? "harbor-card-ring group-hover:shadow-[0_24px_44px_-14px_rgba(0,0,0,0.6)]" : ""}`}
         />
         {r && <RankBadge rank={r} dept="Acting" />}
       </div>
       <div className="flex flex-col gap-0.5">
-        <p className="line-clamp-1 text-[13px] font-medium text-ink">{cast.name}</p>
+        <p data-no-translate className="line-clamp-1 text-field font-semibold text-ink">{cast.name}</p>
         {cast.character && (
-          <p className="line-clamp-2 text-[12px] leading-tight text-ink-subtle">{cast.character}</p>
+          <p className="line-clamp-2 text-body text-ink-muted">{characterText(cast.character)}</p>
         )}
       </div>
     </Wrap>

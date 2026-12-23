@@ -1,3 +1,4 @@
+import { Row } from "@/components/row";
 import type { AddonRow } from "@/lib/addons";
 import type { Meta } from "@/lib/cinemeta";
 import {
@@ -91,19 +92,10 @@ export function isAnimeRow(row: AddonRow): boolean {
 
 export function RowSkeleton({ title }: { title: string }) {
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex items-baseline justify-between px-1">
-        <h2 className="font-display text-[26px] font-medium text-ink/85">{title}</h2>
-      </div>
-      <div className="flex gap-5 overflow-hidden px-1">
-        {Array.from({ length: 7 }).map((_, i) => (
-          <div
-            key={i}
-            className="flex-shrink-0 animate-pulse rounded-2xl bg-elevated/60"
-            style={{ width: 144, aspectRatio: "2 / 3", animationDelay: `${i * 80}ms` }}
-          />
-        ))}
-      </div>
-    </div>
+    <Row title={title}>
+      {Array.from({ length: 12 }, (_, i) => (
+        <div key={i} className="harbor-loading aspect-[2/3] rounded-[var(--poster-radius,12px)]" />
+      ))}
+    </Row>
   );
 }

@@ -24,6 +24,7 @@ import { type LocalCardProps } from "./local-tab/card-actions";
 import { OwnedCard } from "./local-tab/movie-card";
 import { BulkBar, SortMenu, sortGroups, type LocalSortKey, type SortDir } from "./local-tab/toolbar";
 import { buildNfoEntry, buildTmdbEntry, type ScannedFile } from "./local-tab/scan";
+import { errorText } from "@/lib/i18n/errors";
 
 type PendingScan = { folder: string; files: ScannedFile[]; nfoCount: number };
 type Tr = (key: string, vars?: Record<string, string | number>) => string;
@@ -204,7 +205,7 @@ export function LocalTab() {
         fail === 0
           ? t("Saved .nfo and artwork")
           : ok === 0
-            ? t("Export failed: {reason}", { reason: reason ?? t("unknown error") })
+            ? t("Export failed: {reason}", { reason: errorText(reason, "unknown error") })
             : t("Exported {ok}, {fail} failed", { ok, fail }),
       );
     },
@@ -248,7 +249,7 @@ export function LocalTab() {
       fail === 0
         ? t("Exported {n} titles", { n: ok })
         : ok === 0
-          ? t("Export failed: {reason}", { reason: reason ?? t("unknown error") })
+          ? t("Export failed: {reason}", { reason: errorText(reason, "unknown error") })
           : t("Exported {ok}, {fail} failed", { ok, fail }),
     );
     exitSelect();
@@ -324,7 +325,7 @@ export function LocalTab() {
       />
       <IdentifyModal target={identify} onClose={() => setIdentify(null)} onResolved={onResolveIdentify} />
       {toast && (
-        <div className="pointer-events-none fixed bottom-6 left-1/2 z-[130] -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-[12.5px] font-semibold text-canvas shadow-[0_10px_30px_-8px_rgba(0,0,0,0.6)] animate-in fade-in slide-in-from-bottom-2 duration-200">
+        <div className="pointer-events-none fixed bottom-6 left-1/2 z-[130] -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-body font-semibold text-canvas shadow-[0_10px_30px_-8px_rgba(0,0,0,0.6)] animate-in fade-in slide-in-from-bottom-2 duration-200">
           {toast}
         </div>
       )}
@@ -372,11 +373,7 @@ export function LocalTab() {
             <button
               type="button"
               onClick={() => (selectMode ? exitSelect() : setSelectMode(true))}
-              className={`flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-semibold transition-colors ${
-                selectMode
-                  ? "bg-ink text-canvas"
-                  : "bg-raised text-ink-muted hover:bg-elevated hover:text-ink"
-              }`}
+              className={`chip ${selectMode ? "chip-on" : ""}`}
             >
               <CheckSquare size={13} strokeWidth={2.2} />
               {selectMode ? t("Done") : t("Select")}
@@ -385,7 +382,7 @@ export function LocalTab() {
               type="button"
               onClick={onAddFolder}
               disabled={busy}
-              className="flex h-9 items-center gap-1.5 rounded-full bg-raised px-3.5 text-[12.5px] font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:cursor-wait disabled:opacity-60"
+              className="btn btn-sm"
             >
               {busy ? (
                 <Loader2 size={13} className="animate-spin" />
@@ -414,28 +411,28 @@ export function LocalTab() {
           className="flex items-center gap-2.5 rounded-xl bg-amber-500/12 px-3.5 py-2.5 text-start ring-1 ring-amber-500/30 transition-colors hover:bg-amber-500/20"
         >
           <AlertTriangle size={15} className="shrink-0 text-amber-500" />
-          <span className="text-[12.5px] font-medium text-ink">
+          <span className="text-body font-medium text-ink">
             {reviewCount === 1
               ? t("1 title needs review — help us identify it.")
               : t("{n} titles need review — help us identify them.", { n: reviewCount })}
           </span>
-          <span className="ms-auto rounded-full bg-amber-500 px-3 py-1 text-[11.5px] font-semibold text-black">
+          <span className="ms-auto rounded-full bg-amber-500 px-3 py-1 text-caption font-semibold text-black">
             {t("Review")}
           </span>
         </button>
       ) : null}
-      <span className="text-[12px] text-ink-muted">
+      <span className="text-body text-ink-muted">
         {items.length === 1
           ? t("{shown} of {total} file from your computer", { shown: visible.length, total: items.length })
           : t("{shown} of {total} files from your computer", { shown: visible.length, total: items.length })}
       </span>
       {error && (
-        <p className="rounded-lg bg-danger/15 px-3 py-2 text-[12px] text-danger ring-1 ring-danger/30">
-          {error}
+        <p className="rounded-lg bg-danger/15 px-3 py-2 text-body text-danger ring-1 ring-danger/30">
+          {errorText(error)}
         </p>
       )}
       {groups.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-edge-soft bg-canvas/30 px-6 py-10 text-center text-[13px] text-ink-muted">
+        <p className="empty-note">
           {t("No matches for these filters.")}
         </p>
       ) : (
@@ -471,11 +468,11 @@ function EmptyOwned({
 }) {
   const t = useT();
   return (
-    <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-edge-soft bg-canvas/30 px-8 py-16 text-center">
+    <div className="empty-state">
       <HardDrive size={32} strokeWidth={1.5} className="text-ink-subtle" />
       <div className="flex flex-col gap-1.5">
-        <h2 className="text-[18px] font-semibold text-ink">{t("Add files from your computer")}</h2>
-        <p className="max-w-md text-[13px] leading-relaxed text-ink-muted">
+        <h2 className="text-heading font-semibold text-ink">{t("Add files from your computer")}</h2>
+        <p className="max-w-md text-label leading-relaxed text-ink-muted">
           {t("Point Harbor at a folder. We scan it for movies and shows, parse titles from filenames, and enrich them with TMDB so they look the same as everything else here. We just remember the path; nothing is copied or moved.")}
         </p>
       </div>
@@ -483,14 +480,14 @@ function EmptyOwned({
         type="button"
         onClick={onAddFolder}
         disabled={busy}
-        className="flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[13.5px] font-semibold text-canvas transition-colors hover:bg-ink/90 disabled:cursor-wait disabled:opacity-60"
+        className="btn btn-primary disabled:cursor-wait"
       >
         {busy ? <Loader2 size={15} className="animate-spin" /> : <FolderPlus size={15} strokeWidth={2.2} />}
         {busy ? scanLabel(progress, t) : t("Choose folder")}
       </button>
       {error && (
-        <p className="rounded-lg bg-danger/15 px-3 py-2 text-[12px] text-danger ring-1 ring-danger/30">
-          {error}
+        <p className="rounded-lg bg-danger/15 px-3 py-2 text-body text-danger ring-1 ring-danger/30">
+          {errorText(error)}
         </p>
       )}
     </div>

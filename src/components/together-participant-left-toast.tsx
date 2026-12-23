@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useTogether } from "@/lib/together/provider";
+import { t } from "@/lib/i18n";
 
 export function TogetherParticipantLeftToast() {
   const { incomingParticipantLeft, dismissParticipantLeft, snapshot } = useTogether();
@@ -20,12 +21,12 @@ export function TogetherParticipantLeftToast() {
     <div className="pointer-events-none fixed inset-x-0 top-6 z-[125] flex justify-center px-6">
       <div className="harbor-together-pill pointer-events-auto flex items-center gap-3 rounded-full border border-edge bg-surface/98 py-2 ps-2 pe-4 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)] animate-popover-in">
         <span
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-canvas"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-body font-semibold text-canvas"
           style={{ backgroundColor: tint }}
         >
           {initial}
         </span>
-        <span className="text-[13.5px] font-semibold text-ink">{name} left the room</span>
+        <span className="text-label font-semibold text-ink">{t("{name} left the room", { name })}</span>
       </div>
     </div>
   );

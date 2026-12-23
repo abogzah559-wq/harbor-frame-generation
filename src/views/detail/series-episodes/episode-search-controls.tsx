@@ -40,7 +40,7 @@ export function EpisodeSearchToggle({
           onClick={onAskAi}
           aria-label={t("Ask AI")}
           title={t("Ask AI")}
-          className={`flex h-10 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium transition-colors ${
+          className={`flex h-10 items-center gap-1.5 rounded-full border px-3 text-body font-medium transition-colors ${
             aiMode
               ? "border-accent/50 bg-accent/15 text-accent"
               : "border-edge-soft bg-canvas/90 text-ink-muted hover:text-ink"
@@ -63,14 +63,14 @@ export function EpisodeSearchBar({
 }) {
   const t = useT();
   return (
-    <div className="flex items-center gap-2.5 rounded-2xl bg-elevated px-3.5 ring-1 ring-edge-soft">
+    <div className="flex items-center gap-2.5 rounded-xl bg-elevated px-3.5 ring-1 ring-edge-soft">
       <Search size={16} className="shrink-0 text-ink-subtle" />
       <input
         autoFocus
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={t("Search episodes across all seasons")}
-        className="h-12 flex-1 bg-transparent text-[14.5px] text-ink outline-none placeholder:text-ink-subtle"
+        className="h-12 flex-1 bg-transparent text-field text-ink outline-none placeholder:text-ink-subtle"
       />
       {value && (
         <button

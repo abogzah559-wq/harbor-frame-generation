@@ -1,13 +1,13 @@
+import { useArabicEpisode } from "@/lib/arabic-text";
 import { Check, Play } from "lucide-react";
 import { Poster } from "@/components/poster";
 import type { Meta } from "@/lib/cinemeta";
 import { formatAirDate } from "@/lib/dates";
-import { formatRelativeWatched } from "@/lib/episode-progress";
 import type { KitsuEpisode } from "@/lib/providers/kitsu";
 import { useSettings } from "@/lib/settings";
 import { SPOILER_TEXT_CLASS, SPOILER_THUMB_CLASS, type SpoilerMask } from "@/lib/spoilers";
 import { useView } from "@/lib/view";
-import { useT } from "@/lib/i18n";
+import { useT, timeAgo } from "@/lib/i18n";
 import { FillerBadge, UpcomingBadge } from "../badges";
 import { EpisodeRatingBadge } from "../episode-rating-badge";
 import { EpisodeDownloadButton } from "../episode-download-button";
@@ -15,7 +15,7 @@ import { isUpcomingDate } from "../helpers";
 
 export function AnimeEpisodeRow({
   meta,
-  ep,
+  ep: given,
   progress,
   spoiler,
   onContextMenu,
@@ -34,11 +34,12 @@ export function AnimeEpisodeRow({
   ) => void;
   metaForEp?: (ep: KitsuEpisode) => Meta;
 }) {
+  const ep = useArabicEpisode(given);
   const t = useT();
   const { openPicker } = useView();
   const { settings } = useSettings();
   const epMeta = metaForEp ? metaForEp(ep) : meta;
-  const watchedAgo = progress.startedAt > 0 ? formatRelativeWatched(progress.startedAt) : "";
+  const watchedAgo = progress.startedAt > 0 ? timeAgo(progress.startedAt) : "";
   const playEpisode = {
     season: ep.seasonNumber || 1,
     episode: ep.number,
@@ -57,7 +58,7 @@ export function AnimeEpisodeRow({
       onContextMenu={(e) =>
         onContextMenu?.(e, ep.seasonNumber || 1, ep.number, progress.watched, ep.sourceMetaId)
       }
-      className="group flex gap-6 rounded-2xl px-4 py-5 transition-colors hover:bg-elevated/30"
+      className="group -mx-4 flex gap-6 rounded-xl px-4 py-5 transition-colors hover:bg-elevated/30"
     >
       <button
         onClick={() => openPicker(epMeta, playEpisode, { autoPlay: settings.instantPlay })}
@@ -72,7 +73,7 @@ export function AnimeEpisodeRow({
               <Play size={18} fill="currentColor" />
             </div>
           </div>
-          <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-[11px] font-semibold text-ink">
+          <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-caption font-semibold text-ink">
             {ep.number}
           </span>
           {settings.showEpisodeRating && ep.rating != null && ep.rating > 0 && (
@@ -81,7 +82,7 @@ export function AnimeEpisodeRow({
             </span>
           )}
           {progress.watched && (
-            <span className="absolute end-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400/22 text-emerald-200 ring-1 ring-emerald-400/40 backdrop-blur-sm">
+            <span className="absolute end-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-950/80 text-emerald-200 ring-1 ring-emerald-400/40">
               <Check size={12} strokeWidth={3} />
             </span>
           )}
@@ -92,18 +93,18 @@ export function AnimeEpisodeRow({
           )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <h4 className="flex items-center gap-2 truncate text-[16px] font-semibold text-ink">
-            <span className={`truncate ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
+          <h4 className="flex items-center gap-2 truncate text-subtitle font-semibold text-ink">
+            <span data-no-translate className={`truncate ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
               {ep.title || t("Episode {n}", { n: ep.number })}
             </span>
             {ep.filler && <FillerBadge />}
             {isUpcomingDate(ep.airdate) ? <UpcomingBadge /> : null}
           </h4>
-          <p className="flex flex-wrap items-center gap-x-2 text-[12px] text-ink-subtle">
+          <p className="flex flex-wrap items-center gap-x-2 text-body text-ink-subtle">
             <span>
               {[
-                `E${ep.number}`,
-                ep.absoluteNumber && ep.absoluteNumber !== ep.number ? `Abs E${ep.absoluteNumber}` : null,
+                t("E{n}", { n: ep.number }),
+                ep.absoluteNumber && ep.absoluteNumber !== ep.number ? t("number {n} overall", { n: ep.absoluteNumber }) : null,
                 ep.length ? t("{n} min", { n: ep.length }) : null,
                 formatAirDate(ep.airdate) || null,
               ]
@@ -119,9 +120,9 @@ export function AnimeEpisodeRow({
               </span>
             )}
           </p>
-          {ep.synopsis && (
+          {settings.showEpisodeDescription && ep.synopsis && (
             <p
-              className={`line-clamp-2 text-[13.5px] leading-relaxed text-ink-muted ${
+              className={`line-clamp-2 text-label leading-relaxed text-ink-muted ${
                 spoiler?.desc ? SPOILER_TEXT_CLASS : ""
               }`}
             >

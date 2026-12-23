@@ -348,7 +348,7 @@ export function Discover({ active = true }: { active?: boolean }) {
   );
 
   return (
-    <main ref={scrollCb} className="flex-1 overflow-y-auto px-12 pb-20 pt-28">
+    <main ref={scrollCb} className="flex-1 overflow-y-auto px-gutter pb-24 pt-24 lg:pt-28">
       <ScrollRootContext.Provider value={scrollEl}>
         <div data-tauri-drag-region className="flex flex-col gap-14">
           {pageRows.editMode || !hiddenFeatured ? (
@@ -361,9 +361,8 @@ export function Discover({ active = true }: { active?: boolean }) {
                 />
               )}
               <div className={hiddenFeatured ? "pointer-events-none opacity-40" : ""}>
-                <FeaturedBanner items={featured} />
+                <FeaturedBanner items={featured} tools={customizeBar} />
               </div>
-              <div className="absolute end-0 bottom-4 z-10">{customizeBar}</div>
             </div>
           ) : (
             <div className="flex justify-end">{customizeBar}</div>
@@ -410,8 +409,8 @@ export function Discover({ active = true }: { active?: boolean }) {
               key={row.key}
               title={
                 <>
-                  {row.name}
-                  <span className="ms-2 inline-flex items-center gap-1 rounded-full bg-amber-400/10 px-2 py-[2px] text-[10px] font-semibold uppercase tracking-wider text-amber-300/80">
+                  {t(row.name)}
+                  <span className="ms-2 inline-flex items-center gap-1 rounded-full bg-amber-400/10 px-2 py-[2px] text-micro font-semibold text-amber-300/80">
                     Letterboxd
                   </span>
                 </>

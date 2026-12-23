@@ -1,5 +1,6 @@
+import { useArabicEpisode } from "@/lib/arabic-text";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Play } from "lucide-react";
+import { ArrowLeft, Eye, Play } from "lucide-react";
 import type { Meta } from "@/lib/cinemeta";
 import type { EpisodeDetail } from "@/lib/providers/tmdb/tmdb-episode-types";
 import type { CastEntry } from "@/lib/providers/tmdb";
@@ -7,7 +8,7 @@ import { fetchEpisodeData } from "@/lib/episode-data-fetcher";
 import { meta as fetchCinemetaMeta } from "@/lib/cinemeta";
 import { useSettings, type Settings } from "@/lib/settings";
 import { useScrollMemory, useView, type PlayEpisode } from "@/lib/view";
-import { useT } from "@/lib/i18n";
+import { useT, formatDate } from "@/lib/i18n";
 import { openUrl } from "@/lib/window";
 import { useOmdbScores, omdbScores as fetchOmdbScores } from "@/lib/providers/omdb";
 import { harborImdbEpisodes } from "@/lib/providers/harbor-imdb";
@@ -22,6 +23,7 @@ import { Pill } from "@/views/detail/pill";
 import { PlayModeHint } from "@/views/detail/play-mode-hint";
 import { TraktComments } from "@/views/detail/trakt-comments";
 import { stremioIdToTraktTarget } from "@/lib/trakt/ids";
+import { errorText } from "@/lib/i18n/errors";
 
 export interface EpisodeDetailViewProps {
   seriesId: string;
@@ -41,7 +43,8 @@ export function EpisodeDetailView({
   const { openPicker, openMeta, goBack } = useView();
 
   const [seriesMeta, setSeriesMeta] = useState<Meta | null>(initialSeriesMeta || null);
-  const [episodeData, setEpisodeData] = useState<EpisodeDetail | null>(null);
+  const [foundEpisode, setEpisodeData] = useState<EpisodeDetail | null>(null);
+  const episodeData = useArabicEpisode(foundEpisode);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLElement>(null);
@@ -124,6 +127,9 @@ export function EpisodeDetailView({
     return `https://image.tmdb.org/t/p/${size}${path}`;
   };
 
+  // "Blur episode images": both the banner and the stills, until asked for.
+  const [revealed, setRevealed] = useState("");
+  const veiled = settings.hideSpoilers && settings.blurEpisodes && revealed !== episodeKey;
   const background = getImageUrl(episodeData?.stillPath, "original") ?? seriesMeta?.background ?? undefined;
 
   // Episode rating: hosted IMDb → OMDB (via episode IMDb ID) → TMDB vote_average → none
@@ -154,7 +160,7 @@ export function EpisodeDetailView({
       season: episodeData.seasonNumber,
       episode: episodeData.episodeNumber,
       runtime: episodeData.runtime ?? undefined,
-      name: episodeData.name,
+      name: episodeData.name || undefined,
       still: getImageUrl(episodeData.stillPath, "w300") || undefined,
       overview: episodeData.overview || undefined,
     };
@@ -167,14 +173,14 @@ export function EpisodeDetailView({
 
   if (error) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-6 px-12">
+      <main className="flex min-h-screen flex-col items-center justify-center gap-6 px-gutter">
         <div className="max-w-md text-center">
-          <h2 className="mb-4 text-[24px] font-semibold text-ink">{t("Episode Not Found")}</h2>
-          <p className="mb-6 text-[14px] text-ink-muted">{error}</p>
+          <h2 className="mb-4 text-title font-semibold text-ink">{t("Episode Not Found")}</h2>
+          <p className="mb-6 text-label text-ink-muted">{errorText(error)}</p>
           <div className="flex justify-center gap-3">
             <button
               onClick={goBack}
-              className="flex items-center gap-2 rounded-lg bg-elevated px-5 py-2.5 text-[14px] font-semibold text-ink ring-1 ring-edge transition-colors hover:bg-raised"
+              className="flex items-center gap-2 rounded-lg bg-elevated px-5 py-2.5 text-label font-semibold text-ink ring-1 ring-edge transition-colors hover:bg-raised"
             >
               <ArrowLeft size={16} />
               {t("Go Back")}
@@ -182,7 +188,7 @@ export function EpisodeDetailView({
             {seriesMeta && (
               <button
                 onClick={handleSeriesClick}
-                className="rounded-lg bg-ink px-5 py-2.5 text-[14px] font-semibold text-canvas transition-colors hover:bg-ink/90"
+                className="rounded-lg bg-ink px-5 py-2.5 text-label font-semibold text-canvas transition-colors hover:bg-ink/90"
               >
                 {t("View Series")}
               </button>
@@ -197,13 +203,8 @@ export function EpisodeDetailView({
     return (
       <main className="absolute inset-0 z-30 overflow-y-auto bg-canvas">
         <section className="relative">
-          <div className="relative h-[78vh] min-h-[640px] animate-pulse overflow-hidden bg-elevated">
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="flex flex-col items-center gap-4">
-                <div className="h-8 w-8 animate-spin rounded-full border-2 border-ink-muted border-t-transparent" />
-                <p className="text-[14px] text-ink-muted">{t("Loading episode details...")}</p>
-              </div>
-            </div>
+          <div className="harbor-loading relative h-[78vh] min-h-[640px]">
+            <span className="sr-only">{t("Loading episode details...")}</span>
           </div>
         </section>
       </main>
@@ -226,31 +227,46 @@ export function EpisodeDetailView({
               alt=""
               decoding="async"
               fetchPriority="high"
-              className="absolute inset-0 h-full w-full object-cover"
+              className={`absolute inset-0 h-full w-full object-cover ${veiled ? "scale-110 blur-[48px]" : ""}`}
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/55 via-45% to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-canvas/85 via-canvas/35 to-transparent" />
+          <div className="harbor-scrim-side absolute inset-0" />
+          <div className="harbor-scrim-bottom absolute inset-x-0 bottom-0 h-3/4" />
 
-          <div className="absolute inset-x-0 bottom-0 px-12 pb-14">
+          <div className="absolute inset-x-0 bottom-0 px-gutter pb-16">
             <div className="max-w-3xl">
-              <button
+              <button data-no-translate
                 onClick={handleSeriesClick}
-                className="mb-4 inline-flex items-center gap-1 text-[14px] font-semibold text-ink-muted transition-colors hover:text-ink"
+                className="mb-2 inline-flex items-center gap-2 text-field font-medium text-ink-muted transition-colors hover:text-ink"
               >
-                <ArrowLeft size={16} />
+                <ArrowLeft size={16} className="dir-icon" />
                 {seriesMeta.name}
               </button>
 
               <TitlePlate
-                title={`S${episodeData.seasonNumber}E${episodeData.episodeNumber} — ${episodeData.name}`}
+                title={episodeData.name || t("Episode {n}", { n: episodeData.episodeNumber })}
                 loading={false}
               />
 
-              <div className="mt-6 flex flex-wrap items-center gap-3 text-[13px] font-medium text-ink-muted">
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-field font-medium text-ink">
+                <Pill>
+                  {episodeData.name
+                    ? t("Season {s} · Episode {e}", { s: episodeData.seasonNumber, e: episodeData.episodeNumber })
+                    : t("Season {n}", { n: episodeData.seasonNumber })}
+                </Pill>
+                {veiled && (
+                  <button
+                    type="button"
+                    onClick={() => setRevealed(episodeKey)}
+                    className="btn btn-sm btn-primary"
+                  >
+                    <Eye size={15} />
+                    {t("Show the pictures")}
+                  </button>
+                )}
                 {episodeData.airDate && (
                   <Pill>
-                    {t("Aired {date}", { date: new Date(episodeData.airDate).toLocaleDateString() })}
+                    {t("Aired {date}", { date: formatDate(episodeData.airDate, { year: "numeric", month: "long", day: "numeric" }) })}
                   </Pill>
                 )}
                 {episodeData.runtime && episodeData.runtime > 0 && (
@@ -267,11 +283,17 @@ export function EpisodeDetailView({
                 />
               </div>
 
-              <div className="mt-9 flex gap-3">
+              {episodeData.overview && (
+                <div className="mt-4">
+                  <Synopsis text={episodeData.overview} clamp="line-clamp-3" />
+                </div>
+              )}
+
+              <div className="mt-7 flex gap-3">
                 <PlayModeHint>
                   <button
                     onClick={handlePlay}
-                    className="flex h-12 items-center gap-2.5 rounded-full bg-ink px-7 text-[15px] font-semibold text-canvas shadow-[0_8px_24px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.65),inset_0_-1px_0_rgba(0,0,0,0.18)] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
+                    className="btn btn-lg btn-primary"
                   >
                     <Play size={18} fill="currentColor" />
                     {t("Play Episode")}
@@ -283,11 +305,7 @@ export function EpisodeDetailView({
         </div>
       </section>
 
-      <div className="flex flex-col gap-16 px-12 pb-24 pt-14">
-        {episodeData.overview && (
-          <Synopsis text={episodeData.overview} />
-        )}
-
+      <div className="flex flex-col gap-16 px-gutter pb-24 pt-14">
         {episodeData.guestStars && episodeData.guestStars.length > 0 && (
           <section>
             <Row title={t("Guest Stars · {n}", { n: episodeData.guestStars.length })} min={128}>
@@ -309,18 +327,18 @@ export function EpisodeDetailView({
 
         {episodeData.stills && episodeData.stills.length > 0 && (
           <section>
-            <h2 className="mb-6 text-[20px] font-bold text-ink">{t("Stills")}</h2>
+            <h2 className="mb-5 section-title">{t("Stills")}</h2>
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
               {episodeData.stills.slice(0, 12).map((still, idx) => (
                 <div
                   key={still.filePath}
-                  className="group relative aspect-video overflow-hidden rounded-xl bg-elevated"
+                  className="group relative aspect-video overflow-hidden rounded-[12px] bg-elevated"
                 >
                   <img
                     src={getImageUrl(still.filePath, "w780")}
                     alt={`${episodeData.name} — ${t("Still {n}", { n: idx + 1 })}`}
                     loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    className={`h-full w-full object-cover transition-transform duration-300 ${veiled ? "scale-110 blur-[22px]" : "group-hover:scale-105"}`}
                   />
                 </div>
               ))}

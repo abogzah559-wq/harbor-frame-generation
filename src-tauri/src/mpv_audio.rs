@@ -7,13 +7,13 @@
 //! loop, notices the silence, removes one possible cause at a time and brings
 //! the track back.
 
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use libmpv2::events::{Event, EventContext};
+use libmpv2::events::{Event, EventContext, PropertyData};
 use libmpv2::mpv_node::MpvNode;
-use libmpv2::Mpv;
+use libmpv2::{Format, Mpv};
 use serde::Serialize;
 use serde_json::{json, Value};
 
@@ -31,6 +31,15 @@ const RETRY_DELAYS: &[Duration] = &[
     Duration::from_secs(10),
     Duration::from_secs(30),
 ];
+/// After those, for as long as the file plays without its sound.
+const SLOW_RETRY: Duration = Duration::from_secs(60);
+/// One device coming or going changes the list several times in a row.
+const AFTER_DEVICE_CHANGE: Duration = Duration::from_millis(500);
+const DEVICE_LIST: &str = "audio-device-list";
+
+fn retry_delay(retries: usize) -> Duration {
+    RETRY_DELAYS.get(retries).copied().unwrap_or(SLOW_RETRY)
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Cause {
@@ -149,9 +158,16 @@ fn track_to_restore(tracks: &[Track], wanted: Option<&str>, last: Option<&str>) 
 pub struct AudioRequests {
     track: Mutex<Option<String>>,
     device_changes: AtomicU64,
+    watch_devices: AtomicBool,
 }
 
 impl AudioRequests {
+    /// The interface waits for its device to come back: from now on it is told
+    /// when devices come or go.
+    pub fn watch_devices(&self) {
+        self.watch_devices.store(true, Ordering::Relaxed);
+    }
+
     /// Call before a property set by the interface reaches mpv.
     pub fn note(&self, mpv: &Mpv, name: &str, value: &str) {
         match name {
@@ -236,6 +252,17 @@ fn mixer_silent(mpv: &Mpv) -> bool {
             .is_some_and(|v| v < 1.0)
 }
 
+/// Whether mpv reports devices that come and go. It is only asked to once the
+/// sound is gone or the chosen device is, as it has to list all devices for it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum DeviceListWatch {
+    #[default]
+    Off,
+    /// The next report is the list as it stands, not a change.
+    Starting,
+    On,
+}
+
 #[derive(Default)]
 pub struct AudioWatch {
     due: Option<Instant>,
@@ -250,6 +277,12 @@ pub struct AudioWatch {
     restarting: bool,
     failed_device: Option<String>,
     last_track: Option<String>,
+    position: Option<f64>,
+    /// Where a file that is started again has to go on.
+    resume_at: Option<f64>,
+    device_list: DeviceListWatch,
+    /// When to tell the interface that the devices changed.
+    tell_devices: Option<Instant>,
     seen_changes: u64,
 }
 
@@ -262,14 +295,32 @@ impl AudioWatch {
         })
     }
 
-    pub fn on_event(&mut self, event: &Event, requests: &AudioRequests) {
+    pub fn on_event(&mut self, event: &Event, mpv: &Mpv, requests: &AudioRequests) {
         match event {
             Event::StartFile if self.restarting => self.restarting = false,
             Event::StartFile => {
                 if let Ok(mut track) = requests.track.lock() {
                     *track = None;
                 }
-                *self = Self { seen_changes: self.seen_changes, ..Self::default() };
+                *self = Self {
+                    seen_changes: self.seen_changes,
+                    device_list: self.device_list,
+                    tell_devices: self.tell_devices,
+                    ..Self::default()
+                };
+            }
+            Event::FileLoaded => {
+                if let Some(at) = self.resume_at {
+                    let _ = mpv.command("seek", &[&format!("{:.3}", at), "absolute+exact"]);
+                }
+            }
+            Event::PropertyChange { name, change: PropertyData::Double(at), .. }
+                if *name == "time-pos" && self.resume_at.is_none() =>
+            {
+                self.position = Some(*at);
+            }
+            Event::PropertyChange { name, .. } if *name == DEVICE_LIST => {
+                self.device_list_reported(requests.watch_devices.load(Ordering::Relaxed));
             }
             Event::PlaybackRestart => {
                 self.due.get_or_insert_with(|| Instant::now() + START_GRACE);
@@ -292,18 +343,60 @@ impl AudioWatch {
         }
     }
 
+    /// A device that comes back is tried at once, and then more often again: it
+    /// can be listed a while before it opens.
+    fn device_list_reported(&mut self, wanted: bool) {
+        if wanted {
+            self.tell_devices = Some(Instant::now() + AFTER_DEVICE_CHANGE);
+        }
+        if self.device_list == DeviceListWatch::Starting {
+            self.device_list = DeviceListWatch::On;
+        } else if self.retries > 0 {
+            self.retries = 1;
+            self.due = Some(Instant::now() + AFTER_DEVICE_CHANGE);
+        }
+    }
+
+    fn observe_devices(&mut self, events: &EventContext) {
+        if self.device_list == DeviceListWatch::Off
+            && events.observe_property(DEVICE_LIST, Format::Node, 0).is_ok()
+        {
+            self.device_list = DeviceListWatch::Starting;
+        }
+    }
+
+    fn devices_changed(&mut self, now: Instant) -> Option<Value> {
+        self.tell_devices.take_if(|at| *at <= now)?;
+        Some(json!({ "event": "audio", "state": "devices-changed" }))
+    }
+
     /// Does the pending check, if its time has come. Returns an event for the
     /// interface when there is something to say.
-    pub fn tick(&mut self, mpv: &Mpv, requests: &AudioRequests) -> Option<Value> {
+    pub fn tick(
+        &mut self,
+        mpv: &Mpv,
+        events: &EventContext,
+        requests: &AudioRequests,
+    ) -> Option<Value> {
         let changes = requests.device_changes.load(Ordering::Relaxed);
         if changes != self.seen_changes {
             *self = Self {
                 seen_changes: changes,
                 last_track: self.last_track.take(),
+                position: self.position,
+                resume_at: self.resume_at,
+                device_list: self.device_list,
+                tell_devices: self.tell_devices,
                 fresh_device: true,
                 due: Some(Instant::now() + AFTER_ERROR),
                 ..Self::default()
             };
+        }
+        if requests.watch_devices.load(Ordering::Relaxed) {
+            self.observe_devices(events);
+        }
+        if let Some(report) = self.devices_changed(Instant::now()) {
+            return Some(report);
         }
         if self.due.is_none_or(|due| Instant::now() < due) {
             return None;
@@ -317,13 +410,14 @@ impl AudioWatch {
                 self.due = Some(Instant::now() + START_GRACE);
                 None
             }
-            Output::Lost => self.lost(mpv, requests, &tracks),
+            Output::Lost => self.lost(mpv, events, requests, &tracks),
         }
     }
 
     fn playing(&mut self, mpv: &Mpv) -> Option<Value> {
         self.last_track = text_property(mpv, "aid");
         self.cause = None;
+        self.resume_at = None;
         if !self.taken.is_empty() || self.retries > 0 {
             let steps: Vec<_> = self.taken.drain(..).map(Step::name).collect();
             self.retries = 0;
@@ -345,7 +439,13 @@ impl AudioWatch {
         None
     }
 
-    fn lost(&mut self, mpv: &Mpv, requests: &AudioRequests, tracks: &[Track]) -> Option<Value> {
+    fn lost(
+        &mut self,
+        mpv: &Mpv,
+        events: &EventContext,
+        requests: &AudioRequests,
+        tracks: &[Track],
+    ) -> Option<Value> {
         if self.cause == Some(Cause::Decoder) {
             // Another device cannot help a track that cannot be decoded.
             if self.lost_reported {
@@ -367,11 +467,10 @@ impl AudioWatch {
             self.reselect(mpv, requests, tracks);
             return None;
         }
-        if let Some(delay) = RETRY_DELAYS.get(self.retries) {
-            self.retries += 1;
-            self.due = Some(Instant::now() + *delay);
-            self.reselect(mpv, requests, tracks);
-        }
+        self.due = Some(Instant::now() + retry_delay(self.retries));
+        self.retries += 1;
+        self.reselect(mpv, requests, tracks);
+        self.observe_devices(events);
         if self.retries > 1 && !self.lost_reported {
             self.lost_reported = true;
             return Some(json!({ "event": "audio", "state": "lost" }));
@@ -386,8 +485,8 @@ impl AudioWatch {
     }
 
     /// A file with nothing but sound ends when the output cannot be opened.
-    /// Removes a possible cause and starts it again; false when there is
-    /// nothing left to try.
+    /// Removes a possible cause and starts it again, to go on where it was;
+    /// false when there is nothing left to try.
     pub fn restart_file(&mut self, mpv: &Mpv) -> bool {
         let Some(step) = self.next_step(mpv) else {
             return false;
@@ -395,6 +494,7 @@ impl AudioWatch {
         eprintln!("[harbor::mpv] audio output failed, trying {}", step.name());
         self.apply(step, mpv);
         self.taken.push(step);
+        self.resume_at = self.resume_at.or(self.position);
         self.restarting = mpv.command("playlist-play-index", &["0"]).is_ok();
         self.restarting
     }
@@ -429,11 +529,17 @@ impl AudioWatch {
 pub fn default_output_name() -> Option<String> {
     #[cfg(windows)]
     {
-        let _ = wasapi::initialize_mta();
-        wasapi::get_default_device(&wasapi::Direction::Render)
+        // Fails when the thread already uses COM another way, which serves as
+        // well; only a call that succeeded has to be undone.
+        let com = wasapi::initialize_mta();
+        let name = wasapi::get_default_device(&wasapi::Direction::Render)
             .and_then(|device| device.get_friendlyname())
             .ok()
-            .filter(|name| !name.is_empty())
+            .filter(|name| !name.is_empty());
+        if com.is_ok() {
+            wasapi::deinitialize();
+        }
+        name
     }
     #[cfg(not(windows))]
     None
@@ -581,6 +687,49 @@ mod tests {
             steps_for(None, ALL),
             [Step::LeaveExclusive, Step::DefaultDevice, Step::AnyDriver, Step::ClearFilters]
         );
+    }
+
+    #[test]
+    fn silence_is_never_given_up_on() {
+        assert_eq!(retry_delay(0), Duration::from_secs(2));
+        assert_eq!(retry_delay(RETRY_DELAYS.len()), SLOW_RETRY);
+        assert_eq!(retry_delay(1000), SLOW_RETRY);
+    }
+
+    #[test]
+    fn a_returning_device_is_tried_at_once() {
+        let mut watch = AudioWatch {
+            retries: 9,
+            due: Some(Instant::now() + SLOW_RETRY),
+            device_list: DeviceListWatch::Starting,
+            ..AudioWatch::default()
+        };
+        watch.device_list_reported(false);
+        assert_eq!(watch.retries, 9, "the first report is no change");
+        watch.device_list_reported(false);
+        assert!(watch.due.unwrap() <= Instant::now() + AFTER_DEVICE_CHANGE);
+        assert_eq!(watch.retries, 1);
+
+        let mut heard = AudioWatch { device_list: DeviceListWatch::On, ..AudioWatch::default() };
+        heard.device_list_reported(false);
+        assert!(heard.due.is_none(), "sound that plays is left alone");
+        assert!(heard.tell_devices.is_none(), "nobody asked");
+    }
+
+    #[test]
+    fn the_interface_hears_of_devices_while_it_waits_for_one() {
+        // The sound plays through the default device. The list as it stands
+        // counts too: the device can be back before the watch began.
+        for device_list in [DeviceListWatch::Starting, DeviceListWatch::On] {
+            let mut watch = AudioWatch { device_list, ..AudioWatch::default() };
+            watch.device_list_reported(true);
+            watch.device_list_reported(true);
+            assert!(watch.due.is_none(), "sound that plays is left alone");
+            assert_eq!(watch.devices_changed(Instant::now()), None, "the list is still changing");
+            let later = Instant::now() + AFTER_DEVICE_CHANGE;
+            assert_eq!(watch.devices_changed(later).unwrap()["state"], "devices-changed");
+            assert_eq!(watch.devices_changed(later), None, "said once");
+        }
     }
 
     #[test]

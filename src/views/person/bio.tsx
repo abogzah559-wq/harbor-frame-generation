@@ -51,7 +51,7 @@ export function Bio({
             "linear-gradient(to bottom, transparent 0, black 6px, black calc(100% - 8px), transparent 100%)",
         }}
       >
-        <p className="text-[15px] leading-relaxed text-ink-muted">{content ?? text}</p>
+        <p className="text-field leading-relaxed text-ink-muted">{content ?? text}</p>
       </div>
     </div>
   );

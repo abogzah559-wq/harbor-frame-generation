@@ -39,10 +39,6 @@ export async function harborImdbEpisodes(seriesTt: string): Promise<Map<string, 
   return p;
 }
 
-export function harborImdbEpisodesCached(seriesTt: string): Map<string, number> | undefined {
-  return episodeCache.get(seriesTt);
-}
-
 export async function harborImdbTitle(tt: string): Promise<number | null> {
   if (!tt.startsWith("tt")) return null;
   if (titleCache.has(tt)) return titleCache.get(tt) ?? null;

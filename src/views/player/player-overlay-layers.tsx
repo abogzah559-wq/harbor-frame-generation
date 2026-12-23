@@ -22,6 +22,7 @@ import { Toaster } from "@/views/addons/toaster";
 import type { ToastInfo } from "@/views/addons/addons-types";
 import type { usePlayerCast } from "./hooks/use-player-cast";
 import type { useTextSync } from "./hooks/use-text-sync";
+import { episodeLabel } from "@/lib/i18n/format";
 
 type Room = ComponentProps<typeof RoomLayer>;
 type Shell = ComponentProps<typeof ShellLayer>;
@@ -36,8 +37,6 @@ export type PlayerOverlayLayersProps = {
   snap: PlayerSnapshot;
   engine: "html5" | "mpv";
   src: PlayerSrc;
-  adStreamRef: PlayerSrc["streamRef"];
-  adUrl: string;
   subShowInPip: boolean;
   subAssNative: boolean;
   showStats: boolean;
@@ -165,7 +164,6 @@ export type PlayerOverlayLayersProps = {
   setEpisodePanelOpen: (v: boolean) => void;
   upNextButtonVisible: boolean;
   episodesCorner: Panels["episodesCorner"];
-  episodesHidden: boolean;
   roomGuest: boolean;
   onHostAdvance: Panels["onHostAdvance"];
   watchedFor: Panels["watchedFor"];
@@ -273,7 +271,7 @@ export function PlayerOverlayLayers(p: PlayerOverlayLayersProps) {
       {!p.pipMode && !p.drawMode && (
         <AdReportButton
           meta={p.src.meta}
-          src={{ ...p.src, streamRef: p.adStreamRef, url: p.adUrl }}
+          src={p.src}
           visible={p.showChrome}
           skipSegments={p.skipSegments}
           durationSec={p.snap.durationSec}
@@ -326,7 +324,7 @@ export function PlayerOverlayLayers(p: PlayerOverlayLayersProps) {
           hoverTitle={p.src.meta.name}
           hoverSub={
             p.src.episode
-              ? `S${p.src.episode.imdbSeason ?? p.src.episode.season} · E${String(p.src.episode.imdbEpisode ?? p.src.episode.episode).padStart(2, "0")}`
+              ? episodeLabel(p.src.episode.imdbSeason ?? p.src.episode.season, p.src.episode.imdbEpisode ?? p.src.episode.episode)
               : undefined
           }
           hasPrevEp={p.canChangeEpisode && !!p.adjacentPrev}
@@ -441,7 +439,6 @@ export function PlayerOverlayLayers(p: PlayerOverlayLayersProps) {
         onCloseEpisodePanel={() => p.setEpisodePanelOpen(false)}
         upNextButtonVisible={p.upNextButtonVisible}
         episodesCorner={p.episodesCorner}
-        episodesHidden={p.episodesHidden}
         roomGuest={p.roomGuest}
         onHostAdvance={p.onHostAdvance}
         watchedFor={p.watchedFor}

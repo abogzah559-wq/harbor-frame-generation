@@ -27,7 +27,7 @@ export function Grid({
 }) {
   const count = layoutSlotCount(layout);
   return (
-    <div className={`grid h-full w-full gap-2 ${GRID[layout]}`}>
+    <div className={`grid h-full w-full gap-4 ${GRID[layout]}`}>
       {Array.from({ length: count }, (_, i) => (
         <Cell
           key={i}

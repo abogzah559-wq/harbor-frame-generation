@@ -147,13 +147,13 @@ export function SearchSection(props: SubtitleMenuProps) {
               if (e.key === "Enter") void run();
             }}
             placeholder={metaImdbId ? t("Refine search") : t("Title")}
-            className="h-9 w-full rounded-lg border border-edge-soft bg-canvas/60 ps-9 pe-3 text-[13.5px] text-ink placeholder:text-ink-subtle focus:border-edge focus:outline-none"
+            className="h-9 w-full rounded-lg border border-edge-soft bg-canvas/60 ps-9 pe-3 text-label text-ink placeholder:text-ink-subtle focus:border-edge focus:outline-none"
           />
         </div>
         <button
           onClick={() => void run()}
           disabled={loading || (!metaImdbId && !query.trim())}
-          className="flex h-9 items-center gap-1.5 rounded-lg bg-elevated px-4 text-[13px] font-semibold text-ink ring-1 ring-edge transition-colors hover:bg-raised disabled:opacity-40"
+          className="flex h-9 items-center gap-1.5 rounded-lg bg-elevated px-4 text-label font-semibold text-ink ring-1 ring-edge transition-colors hover:bg-raised disabled:opacity-40"
         >
           {loading ? <Loader2 size={13} className="animate-spin" /> : t("Search")}
         </button>
@@ -167,14 +167,14 @@ export function SearchSection(props: SubtitleMenuProps) {
           <FilterChip active={forcedOnly} onClick={() => setForcedOnly((v) => !v)}>
             {t("Forced only")}
           </FilterChip>
-          <span className="ms-auto text-[11.5px] tabular-nums text-ink-subtle">
+          <span className="ms-auto text-caption tabular-nums text-ink-subtle">
             {t("{shown} of {total}", { shown: filtered?.length ?? 0, total: results.length })}
           </span>
         </div>
       )}
 
       {loading && results == null && (
-        <p className="flex items-center gap-2 px-4 py-3 text-[13px] text-ink-muted">
+        <p className="flex items-center gap-2 px-4 py-3 text-label text-ink-muted">
           <Loader2 size={14} className="animate-spin" />
           {addonsLoading
             ? t("Loading subtitle addons…")
@@ -182,7 +182,7 @@ export function SearchSection(props: SubtitleMenuProps) {
         </p>
       )}
       {results !== null && results.length === 0 && (
-        <p className="px-4 py-3 text-[13px] text-ink-muted">
+        <p className="px-4 py-3 text-label text-ink-muted">
           {isVeryNewRelease(props.metaReleaseDate)
             ? t("Movie's too new. Subtitles haven't been published yet.")
             : t("No subtitles found.")}
@@ -223,10 +223,10 @@ function LangGroup({
         className="flex w-full items-center gap-2 bg-canvas/40 px-4 py-2 text-start transition-colors hover:bg-canvas/60"
       >
         <Flag language={lang} size="sm" showLabel={false} />
-        <span className="text-[11.5px] font-bold uppercase tracking-[0.16em] text-ink-muted">
+        <span className="text-caption font-bold uppercase text-ink-muted">
           {lang}
         </span>
-        <span className="text-[11px] tabular-nums text-ink-subtle">{items.length}</span>
+        <span className="text-caption tabular-nums text-ink-subtle">{items.length}</span>
         <ChevronDown
           size={14}
           strokeWidth={2.4}
@@ -341,15 +341,15 @@ function ResultRow({
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-center gap-2">
-            <span className="truncate text-[13.5px] text-ink">{result.title || lang}</span>
+            <span className="truncate text-label text-ink">{result.title || lang}</span>
             {added && (
-              <span className="shrink-0 rounded bg-emerald-400/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-300 animate-in fade-in slide-in-from-left-1 duration-200">
+              <span className="shrink-0 rounded bg-emerald-400/20 px-1.5 py-0.5 text-micro font-bold text-emerald-300 animate-in fade-in slide-in-from-left-1 duration-200">
                 {t("Added")}
               </span>
             )}
           </span>
-          <span className="flex items-center gap-2 text-[11.5px] text-ink-subtle">
-            <span className={`font-semibold capitalize ${sourceColor}`}>{result.source}</span>
+          <span className="flex items-center gap-2 text-caption text-ink-subtle">
+            <span className={`font-semibold capitalize ${sourceColor}`}>{t(result.source)}</span>
             {result.format && (
               <>
                 <span aria-hidden>·</span>
@@ -363,12 +363,12 @@ function ResultRow({
               </>
             )}
             {result.hearingImpaired && (
-              <span className="rounded bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-200">
+              <span className="rounded bg-amber-400/15 px-1.5 py-0.5 text-micro font-bold text-amber-200">
                 {t("HI/SDH")}
               </span>
             )}
             {result.forced && (
-              <span className="rounded bg-sky-400/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-sky-200">
+              <span className="rounded bg-sky-400/15 px-1.5 py-0.5 text-micro font-bold text-sky-200">
                 {t("Forced")}
               </span>
             )}
@@ -385,7 +385,7 @@ function ResultRow({
           void download();
         }}
         onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
+          if (e.key === "Enter" || e.key ===" ") {
             e.preventDefault();
             e.stopPropagation();
             void download();
@@ -418,7 +418,7 @@ function FilterChip({
   return (
     <button
       onClick={onClick}
-      className={`flex h-7 items-center rounded-full px-2.5 text-[11.5px] font-semibold transition-colors ${active
+      className={`flex h-7 items-center rounded-full px-2.5 text-caption font-semibold transition-colors ${active
           ? "bg-elevated text-ink ring-1 ring-edge"
           : "bg-raised text-ink-muted hover:bg-elevated/80"
         }`}

@@ -36,12 +36,12 @@ export function ChatPanel({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[10.5px] uppercase tracking-wider text-ink-subtle">{t("Chat")}</span>
+      <span className="text-caption text-ink-subtle">{t("Chat")}</span>
       <div
         ref={chatRef}
         className="flex h-36 flex-col gap-1.5 overflow-y-auto rounded-lg border border-edge bg-canvas/60 p-2.5"
       >
-        {chat.length === 0 && <p className="m-auto text-[11.5px] text-ink-subtle">{t("Say hi.")}</p>}
+        {chat.length === 0 && <p className="m-auto text-caption text-ink-subtle">{t("Say hi.")}</p>}
         {chat.map((m, i) => {
           const self = m.from === clientId;
           const peer = participants.find((p) => p.id === m.from);
@@ -51,10 +51,10 @@ export function ChatPanel({
             <div key={`${m.at}-${i}`} className="flex items-start gap-2">
               <Avatar name={m.name} src={avatarSrc} color={color} size={18} />
               <div className="flex min-w-0 flex-col">
-                <span className="text-[10.5px] font-medium" style={{ color: color ?? undefined }}>
+                <span data-no-translate className="text-caption font-medium" style={{ color: color ?? undefined }}>
                   {m.name}
                 </span>
-                <span className="text-[12.5px] leading-tight text-ink">{m.text}</span>
+                <span className="text-body leading-tight text-ink">{m.text}</span>
               </div>
             </div>
           );
@@ -66,7 +66,7 @@ export function ChatPanel({
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && send()}
           placeholder={t("Message")}
-          className="h-9 flex-1 rounded-lg border border-edge bg-canvas px-2.5 text-[12.5px] text-ink focus:border-accent"
+          className="h-9 flex-1 rounded-lg border border-edge bg-canvas px-2.5 text-body text-ink focus:border-accent"
         />
         <button
           onClick={send}

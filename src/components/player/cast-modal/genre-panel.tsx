@@ -144,11 +144,11 @@ export function GenrePanel({
       {showInitialSkeleton ? (
         <div className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 md:grid-cols-5">
           {Array.from({ length: 15 }).map((_, i) => (
-            <div key={i} className="aspect-[2/3] w-full animate-pulse rounded-xl bg-white/[0.06]" />
+            <div key={i} className="harbor-loading aspect-[2/3] w-full rounded-[var(--poster-radius,12px)]" />
           ))}
         </div>
       ) : items.length === 0 ? (
-        <p className="px-1 text-[13.5px] text-white/50">{t("No titles match these filters.")}</p>
+        <p className="px-1 text-label text-white/50">{t("No titles match these filters.")}</p>
       ) : (
         <>
           <PosterGrid items={items} onOpen={onOpenTitle} />

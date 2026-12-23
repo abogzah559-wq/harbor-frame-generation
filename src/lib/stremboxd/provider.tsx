@@ -47,10 +47,11 @@ type Value = {
 const Ctx = createContext<Value | null>(null);
 
 // Map our user-facing catalog toggles to the server-side preferences shape.
-function buildServerPreferences(
-  selectedCatalogs: string[],
-  listRefs: Array<{ id: string; name: string; owner?: string; filmCount?: number }>,
-): LetterboxdPreferences {
+function buildServerPreferences({
+  selectedCatalogs,
+  listRefs,
+  showRatingsOnPosters,
+}: Pick<Value, "selectedCatalogs" | "listRefs" | "showRatingsOnPosters">): LetterboxdPreferences {
   const sel = new Set(selectedCatalogs);
   return {
     catalogs: {
@@ -65,7 +66,7 @@ function buildServerPreferences(
     ownLists: listRefs.map((r) => r.id),
     externalLists: [],
     showActions: true,
-    showRatings: true,
+    showRatings: showRatingsOnPosters,
   };
 }
 
@@ -103,7 +104,7 @@ export function LetterboxdProvider({ children }: { children: ReactNode }) {
         // Sync preferences so the server enables the catalogs the user selected.
         // Without this, the server may default watchlist/recommended to off.
         try {
-          const prefs = buildServerPreferences(lb.selectedCatalogs, lb.listRefs);
+          const prefs = buildServerPreferences(lb);
           await updateLetterboxdPreferences(next.userToken, prefs);
           invalidateLetterboxdCache();
         } catch {
@@ -128,11 +129,11 @@ export function LetterboxdProvider({ children }: { children: ReactNode }) {
   // the user's Harbor settings.
   useEffect(() => {
     if (!session || lb.mode !== "full") return;
-    const prefs = buildServerPreferences(lb.selectedCatalogs, lb.listRefs);
+    const prefs = buildServerPreferences(lb);
     updateLetterboxdPreferences(session.userToken, prefs)
       .then(() => invalidateLetterboxdCache())
       .catch(() => {});
-  }, [session, lb.mode, lb.selectedCatalogs, lb.listRefs]);
+  }, [session, lb.mode, lb.selectedCatalogs, lb.listRefs, lb.showRatingsOnPosters]);
 
   const disconnect = useCallback(() => {
     setLetterboxdSession(null);

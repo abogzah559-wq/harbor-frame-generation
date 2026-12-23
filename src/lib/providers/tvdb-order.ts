@@ -1,6 +1,7 @@
 import type { Episode, Season } from "@/lib/providers/tmdb";
 import { tvdbEpisodesByType, tvdbSeasonNames, tvdbSeriesByRemote, type TvdbEpisode } from "./tvdb";
 import { readOrderCache, writeOrderCache } from "./tvdb-order-cache";
+import { t } from "@/lib/i18n";
 
 export type TvdbOrder = {
   seasons: Season[];
@@ -118,8 +119,8 @@ async function build(
       seasonNumber: n,
       name:
         seasonType === "absolute"
-          ? "All Episodes"
-          : names.get(n) || (n === 0 ? "Specials" : `Season ${n}`),
+          ? t("All Episodes")
+          : names.get(n) || (n === 0 ? t("Specials") : t("Season {n}", { n })),
       overview: "",
       posterPath: null,
       episodeCount: bySeason.get(n)!.length,

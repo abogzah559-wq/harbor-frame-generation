@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import type { PlayerBridge, PlayerSnapshot } from "@/lib/player/bridge";
 import { writePlayerPrefs } from "@/lib/player-prefs";
 import { writePlayerVolume } from "@/lib/player-volume";
-import { effectiveBinding, eventToBinding, isTypingTarget, type HotkeyId } from "@/lib/hotkeys";
+import { effectiveBinding, eventToBinding, isTypingTarget, matchesWithShift, type HotkeyId } from "@/lib/hotkeys";
 import { useSettings } from "@/lib/settings";
 import { isAnyFullscreen, exitAnyFullscreen } from "@/lib/fullscreen-state";
 import { getLeaveConfirm, openLeaveConfirm } from "@/lib/player/leave-confirm";
@@ -187,7 +187,7 @@ export function useKeyboardShortcuts(params: {
         onFrameStep(-1);
         return;
       }
-      if (match("playerVolumeUp")) {
+      if (matchesWithShift(e, "playerVolumeUp", overrides)) {
         e.preventDefault();
         const step = e.shiftKey ? 0.5 : 0.05;
         const max = bridgeRef.current?.capabilities().engine === "mpv" ? 6 : 1;
@@ -198,7 +198,7 @@ export function useKeyboardShortcuts(params: {
         onVolumeFeedback?.(next, false);
         return;
       }
-      if (match("playerVolumeDown")) {
+      if (matchesWithShift(e, "playerVolumeDown", overrides)) {
         e.preventDefault();
         const step = e.shiftKey ? 0.5 : 0.05;
         const max = bridgeRef.current?.capabilities().engine === "mpv" ? 6 : 1;
@@ -301,7 +301,7 @@ export function useKeyboardShortcuts(params: {
         writePlayerPrefs(metaId, { rate: r });
         return;
       }
-      if (match("playerSubDelayDown")) {
+      if (matchesWithShift(e, "playerSubDelayDown", overrides)) {
         e.preventDefault();
         const step = e.shiftKey ? 0.05 : 0.1;
         const delay = round2(snap.subDelaySec - step);
@@ -309,7 +309,7 @@ export function useKeyboardShortcuts(params: {
         writePlayerPrefs(metaId, { subDelaySec: delay });
         return;
       }
-      if (match("playerSubDelayUp")) {
+      if (matchesWithShift(e, "playerSubDelayUp", overrides)) {
         e.preventDefault();
         const step = e.shiftKey ? 0.05 : 0.1;
         const delay = round2(snap.subDelaySec + step);
@@ -361,12 +361,12 @@ export function useKeyboardShortcuts(params: {
         return;
       }
       if (!e.ctrlKey && !e.metaKey && !e.altKey) {
-        if (e.key === "0") {
+        if (binding === "0") {
           e.preventDefault();
           seekTo(0);
           return;
         }
-        const digit = parseInt(e.key, 10);
+        const digit = parseInt(binding, 10);
         if (!Number.isNaN(digit) && digit >= 1 && digit <= 9) {
           e.preventDefault();
           if (snap.durationSec > 0) {

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { PageHeader } from "@/components/page-header";
 import { BackToTop } from "@/components/back-to-top";
 import { CatalogRows } from "@/components/catalog/catalog-rows";
 import { CatalogCustomizeBar } from "@/components/catalog/customize-bar";
@@ -137,7 +138,7 @@ export function Shows({ active = true }: { active?: boolean }) {
           if (list.length === 0) continue;
           built.push({
             key: `cinemeta-genre-${genreList[i].toLowerCase().replace(/[^a-z]/g, "")}`,
-            title: `Top ${genreList[i]}`,
+            title: t("Top {genre} Series", { genre: t(genreList[i]) }),
             metas: list.slice(0, 30),
             page: 1,
             hasMore: false,
@@ -206,7 +207,7 @@ export function Shows({ active = true }: { active?: boolean }) {
               ...r,
               metas: reachedCap ? combined.slice(0, MAX_PER_ROW) : combined,
               page: next,
-              hasMore: !reachedCap && more.length > 0,
+              hasMore: !reachedCap && fresh.length > 0,
             };
           }),
         );
@@ -238,19 +239,19 @@ export function Shows({ active = true }: { active?: boolean }) {
   return (
     <main ref={scrollCb} className="relative h-full overflow-y-auto bg-canvas">
       <ScrollRootContext.Provider value={scrollEl}>
-        <div className="relative flex w-full flex-col gap-12 px-12 pb-32 pt-32">
+        <div className="relative flex w-full flex-col gap-12 px-gutter pb-32 pt-24 lg:pt-28">
           <PageMast />
-          <div className="relative">
-            <PeekHero slides={hero} />
-            <div className="absolute bottom-3 end-3 z-20">
+          <PeekHero
+            slides={hero}
+            tools={
               <CatalogCustomizeBar
                 editMode={pageRows.editMode}
                 hasChanges={hasPageRowChanges(pageRows.custom)}
                 onToggleEdit={() => pageRows.setEditMode((v) => !v)}
                 onReset={() => pageRows.persist(resetPageRows())}
               />
-            </div>
-          </div>
+            }
+          />
           {!settings.tmdbKey && <TmdbNudge />}
           {cwItems.length > 0 && (
             <Row title={t("Pick up where you left off")} min={260} shape="landscape" scrollKey="shows:cw">
@@ -311,16 +312,6 @@ function PageMast() {
   const t = useT();
   const copy = bucketCopy();
   return (
-    <header data-tauri-drag-region className="flex flex-col gap-2">
-      <span className="text-[11px] font-bold uppercase tracking-[0.42em] text-ink-subtle">
-        {t(copy.kicker)}
-      </span>
-      <h1 className="font-display text-[44px] font-medium leading-[1.05] tracking-tight text-ink">
-        {t(copy.title)}
-      </h1>
-      <p className="max-w-2xl text-[15px] leading-relaxed text-ink-muted">
-        {t(copy.subtitle)}
-      </p>
-    </header>
+    <PageHeader title={t(copy.title)} text={`${t(copy.kicker)} · ${t(copy.subtitle)}`} />
   );
 }

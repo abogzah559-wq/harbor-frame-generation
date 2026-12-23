@@ -4,6 +4,8 @@ import { AwardLogo, laurelColorFor } from "@/components/icons/award-logo";
 import { Laurel } from "@/components/icons/laurel";
 import type { AwardType } from "@/lib/providers/wikidata";
 import { useT } from "@/lib/i18n";
+import { awardTitle } from "@/lib/i18n/awards";
+import { hiddenEnds, isRtl, scrollOn } from "@/lib/scroll-dir";
 
 export function AwardLaurelStrip({
   chips,
@@ -16,14 +18,16 @@ export function AwardLaurelStrip({
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(true);
+  const [side, setSide] = useState("left");
   const draggedRef = useRef(false);
 
   const refresh = () => {
     const el = scrollerRef.current;
     if (!el) return;
-    const overflow = el.scrollWidth > el.clientWidth + 1;
-    setAtStart(!overflow || el.scrollLeft < 4);
-    setAtEnd(!overflow || el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+    const { before, after } = hiddenEnds(el);
+    setAtStart(!before);
+    setAtEnd(!after);
+    setSide(isRtl(el) ? "left" : "right");
   };
 
   useEffect(() => {
@@ -65,10 +69,10 @@ export function AwardLaurelStrip({
   const scrollBy = (dir: -1 | 1) => {
     const el = scrollerRef.current;
     if (!el) return;
-    el.scrollBy({ left: dir * Math.max(220, el.clientWidth * 0.6), behavior: "smooth" });
+    scrollOn(el, dir * Math.max(220, el.clientWidth * 0.6));
   };
 
-  const fadeMask = `linear-gradient(to right, ${atStart ? "black" : "transparent"} 0, black 36px, black calc(100% - 36px), ${atEnd ? "black" : "transparent"} 100%)`;
+  const fadeMask = `linear-gradient(to ${side}, ${atStart ? "black" : "transparent"} 0, black 36px, black calc(100% - 36px), ${atEnd ? "black" : "transparent"} 100%)`;
 
   return (
     <div className="relative -mx-1">
@@ -95,8 +99,8 @@ export function AwardLaurelStrip({
       <button
         type="button"
         onClick={() => scrollBy(-1)}
-        aria-label={tr("Scroll awards left")}
-        className={`absolute start-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-edge-soft/40 bg-canvas/70 text-ink-muted backdrop-blur-md transition-opacity duration-200 hover:bg-canvas hover:text-ink ${
+        aria-label={tr("Previous")}
+        className={`absolute start-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-edge-soft/40 bg-canvas/70 text-ink-muted transition-opacity duration-200 hover:bg-canvas hover:text-ink ${
           atStart ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
       >
@@ -105,8 +109,8 @@ export function AwardLaurelStrip({
       <button
         type="button"
         onClick={() => scrollBy(1)}
-        aria-label={tr("Scroll awards right")}
-        className={`absolute end-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-edge-soft/40 bg-canvas/70 text-ink-muted backdrop-blur-md transition-opacity duration-200 hover:bg-canvas hover:text-ink ${
+        aria-label={tr("Next")}
+        className={`absolute end-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-edge-soft/40 bg-canvas/70 text-ink-muted transition-opacity duration-200 hover:bg-canvas hover:text-ink ${
           atEnd ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
       >
@@ -133,8 +137,8 @@ function AwardChip({
     <button
       type="button"
       onClick={(e) => onClick(e.currentTarget.getBoundingClientRect())}
-      title={tr("{label} details", { label: labelFor(type) })}
-      className="group relative flex h-14 shrink-0 items-center gap-2.5 rounded-full border border-edge-soft bg-canvas/50 ps-1.5 pe-4 transition-all hover:border-edge hover:bg-canvas/80 hover:scale-[1.03]"
+      title={tr("{label} details", { label: awardTitle(type) })}
+      className="btn btn-lg btn-glass group relative"
     >
       <span className="text-ink-muted" style={tint ? { color: tint } : undefined}>
         <Laurel size={48}>
@@ -142,47 +146,16 @@ function AwardChip({
         </Laurel>
       </span>
       <div className="flex flex-col leading-tight text-start">
-        <span className="text-[12.5px] font-semibold text-ink">
-          {wins > 0
-            ? wins === 1
-              ? tr("{n} win", { n: wins })
-              : tr("{n} wins", { n: wins })
-            : noms === 1
-              ? tr("{n} nom", { n: noms })
-              : tr("{n} noms", { n: noms })}
+        <span className="text-body font-semibold text-ink">
+          {wins > 0 ? tr("{n} awards", { n: wins }) : tr("{n} nominations", { n: noms })}
           {wins > 0 && noms > 0 && (
             <span className="ms-1.5 font-medium text-ink-subtle">
-              {noms === 1 ? tr("· {n} nom", { n: noms }) : tr("· {n} noms", { n: noms })}
+              · {tr("{n} nominations", { n: noms })}
             </span>
           )}
         </span>
-        <span className="text-[10.5px] uppercase tracking-[0.16em] text-ink-subtle">{labelFor(type)}</span>
+        <span className="text-caption text-ink-subtle">{awardTitle(type)}</span>
       </div>
     </button>
   );
-}
-
-function labelFor(type: AwardType): string {
-  switch (type) {
-    case "oscar":
-      return "Oscar";
-    case "emmy":
-      return "Emmy";
-    case "golden_globe":
-      return "Golden Globe";
-    case "bafta":
-      return "BAFTA";
-    case "sag":
-      return "SAG";
-    case "critics_choice":
-      return "Critics' Choice";
-    case "cannes":
-      return "Cannes";
-    case "venice":
-      return "Venice";
-    case "berlin":
-      return "Berlin";
-    default:
-      return "Award";
-  }
 }

@@ -10,6 +10,7 @@ import { useSettings } from "@/lib/settings";
 import { matchesCustomFilter, type CustomStreamFilter } from "@/lib/streams/custom-filters";
 import { FacetMenuRow } from "./facet-menu-row";
 import { FilterBuilder } from "./filter-builder";
+import { t } from "@/lib/i18n";
 
 export function StremioLayout({
   streams,
@@ -119,15 +120,16 @@ export function StremioLayout({
     });
   }, [customFiltered, facet, filter, addonRank, preserveOrder]);
   const filterLabel = filter === "all"
-    ? "All"
-    : addonOptions.find((o) => o.id === filter)?.name ?? "All";
+    ? t("All")
+    : addonOptions.find((o) => o.id === filter)?.name ?? t("All");
   const filterLogo = filter === "all" ? null : addonLogoMap.get(filter) ?? null;
   return (
     <div className="flex flex-col gap-3">
       <div className="relative">
         <button
           onClick={() => setFilterOpen((v) => !v)}
-          className="flex w-full items-center justify-between gap-3 rounded-2xl bg-elevated/60 px-4 py-3 text-start text-[15px] font-medium text-ink ring-1 ring-edge-soft transition-colors hover:bg-elevated"
+          aria-expanded={filterOpen}
+          className="flex w-full items-center justify-between gap-3 rounded-lg border border-edge-soft bg-elevated px-4 py-3 text-start text-field font-medium text-ink transition-colors hover:bg-raised"
         >
           <div className="flex min-w-0 items-center gap-3">
             <CircleLogo
@@ -146,19 +148,19 @@ export function StremioLayout({
           />
         </button>
         {filterOpen && (
-          <div className="absolute inset-x-0 top-full z-10 mt-1 max-h-80 overflow-y-auto rounded-2xl bg-elevated p-1.5 ring-1 ring-edge shadow-[0_18px_44px_-14px_rgba(0,0,0,0.7)]">
+          <div className="absolute inset-x-0 top-full z-10 mt-2 max-h-80 overflow-y-auto rounded-lg bg-elevated p-1.5 ring-1 ring-edge shadow-[0_18px_44px_-14px_rgba(0,0,0,0.7)]">
             <button
               onClick={() => {
                 setFilter("all");
                 setFilterOpen(false);
               }}
-              className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-[14px] transition-colors hover:bg-raised ${
+              className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-start text-label transition-colors hover:bg-raised ${
                 filter === "all" ? "text-ink font-semibold" : "text-ink-muted"
               }`}
             >
-              <CircleLogo addonId={null} addonName="All" logo={null} />
-              <span className="flex-1 truncate">All sources</span>
-              <span className="text-[12px] text-ink-subtle">{streams.length}</span>
+              <CircleLogo addonId={null} addonName={t("All")} logo={null} />
+              <span className="flex-1 truncate">{t("All sources")}</span>
+              <span className="text-body text-ink-subtle">{streams.length}</span>
             </button>
             {addonOptions.map((opt) => (
               <button
@@ -167,7 +169,7 @@ export function StremioLayout({
                   setFilter(opt.id);
                   setFilterOpen(false);
                 }}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-[14px] transition-colors hover:bg-raised ${
+                className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-start text-label transition-colors hover:bg-raised ${
                   filter === opt.id ? "text-ink font-semibold" : "text-ink-muted"
                 }`}
               >
@@ -177,7 +179,7 @@ export function StremioLayout({
                   logo={addonLogoMap.get(opt.id) ?? null}
                 />
                 <span className="flex-1 truncate">{opt.name}</span>
-                <span className="text-[12px] text-ink-subtle">{opt.count}</span>
+                <span className="text-body text-ink-subtle">{opt.count}</span>
               </button>
             ))}
           </div>
@@ -198,7 +200,7 @@ export function StremioLayout({
           setBuilderOpen(true);
         }}
       />
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3">
         {visibleStreams.map((s, i) => (
           <StremioRow
             key={`${s.url ?? s.infoHash ?? s.title}-${i}`}
@@ -208,6 +210,7 @@ export function StremioLayout({
             match={matchFor ? matchFor(s) : null}
             onPlay={() => onPlay(s)}
             download={download}
+            first={i === 0}
           />
         ))}
       </div>
@@ -267,8 +270,8 @@ function PendingAddonsPill({
   const [tick, setTick] = useState(0);
   useEffect(() => {
     if (pending.length <= 1) return;
-    const t = window.setInterval(() => setTick((v) => v + 1), 1800);
-    return () => window.clearInterval(t);
+    const timer = window.setInterval(() => setTick((v) => v + 1), 1800);
+    return () => window.clearInterval(timer);
   }, [pending.length]);
   if (pending.length === 0 && fallbackCount === 0) return null;
   const current = pending.length > 0 ? pending[tick % pending.length] : null;
@@ -276,16 +279,16 @@ function PendingAddonsPill({
     <div className="pointer-events-none sticky bottom-3 z-10 mt-3 flex justify-center">
       <div
         key={current?.manifest?.id ?? "fallback"}
-        className="pointer-events-auto inline-flex items-center gap-2.5 rounded-full border border-edge-soft bg-elevated/95 px-3 py-1.5 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6)] backdrop-blur-md animate-in fade-in slide-in-from-bottom-1 duration-200"
+        className="pointer-events-auto inline-flex items-center gap-2.5 rounded-full border border-edge-soft bg-elevated/95 px-3 py-1.5 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6)] animate-in fade-in slide-in-from-bottom-1 duration-200"
       >
         <Spinner />
         {current ? (
           <PendingChip addon={current} />
         ) : (
-          <span className="text-[12px] text-ink-muted">
+          <span className="text-body text-ink-muted">
             {fallbackCount > 0
-              ? `${fallbackCount} ${fallbackCount === 1 ? "addon" : "addons"} loading`
-              : "Loading more sources"}
+              ? t("{n} addons still loading", { n: fallbackCount })
+              : t("Loading more sources")}
           </span>
         )}
       </div>
@@ -309,17 +312,17 @@ function PendingChip({ addon }: { addon: Addon }) {
   const bundled = addonLogoSrc(id, name);
   const src = remoteLogo ?? bundled ?? null;
   return (
-    <span className="flex items-center gap-2 text-[12px] text-ink">
-      <span className="text-ink-subtle">Waiting for</span>
+    <span className="flex items-center gap-2 text-body text-ink">
+      <span className="text-ink-subtle">{t("Waiting for")}</span>
       <span className="flex items-center gap-1.5">
         {src ? (
           <img src={src} alt="" className="h-4 w-4 rounded-sm object-contain" />
         ) : (
-          <span className="flex h-4 w-4 items-center justify-center rounded-sm bg-raised text-[8.5px] font-semibold text-ink-muted">
+          <span className="flex h-4 w-4 items-center justify-center rounded-sm bg-raised text-micro font-semibold text-ink-muted">
             {name.slice(0, 1).toUpperCase()}
           </span>
         )}
-        <span className="font-medium text-ink">{name}</span>
+        <span className="font-medium text-ink">{t(name)}</span>
       </span>
     </span>
   );
@@ -357,7 +360,7 @@ function CircleLogo({
   if (!src) {
     const initial = (addonName || "?").trim().charAt(0).toUpperCase();
     return (
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-elevated text-[13px] font-bold text-ink-muted ring-1 ring-edge-soft">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-elevated text-label font-bold text-ink-muted ring-1 ring-edge-soft">
         {initial}
       </div>
     );

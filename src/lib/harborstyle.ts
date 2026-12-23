@@ -168,33 +168,3 @@ export function serializeHarborStyle(theme: ThemePreset | CustomTheme): string {
 
   return lines.join("\n") + "\n";
 }
-
-export function harborStyleStarter(): string {
-  return `# Harbor Style
-name: My Theme
-blurb: A short tagline shown in the picker.
-layout: sidebar
-card: flat
-button: flat
-font: sentient-switzer
-bokeh: false
-swatch: #0a0d14, #181d28, #7b5cff
-
-@tokens
---color-canvas: #0a0d14
---color-surface: #11151e
---color-elevated: #181d28
---color-raised: #232936
---color-ink: #e8ebf2
---color-ink-muted: #98a0b3
---color-ink-subtle: #5f6779
---color-edge: #2c3344a0
---color-edge-soft: #2c33444d
---color-accent: #7b5cff
---color-accent-soft: #7b5cff2e
---color-danger: #ef5a5a
-
-@css
-.harbor-cinema-badge { color: #7b5cff; }
-`;
-}

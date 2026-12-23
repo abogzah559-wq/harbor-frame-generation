@@ -102,7 +102,7 @@ export function SearchPanel({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("Search movies, shows, people...")}
-          className="w-full rounded-full bg-white/[0.07] py-3.5 pl-11 pr-11 text-[15px] text-white outline-none ring-1 ring-white/12 transition-shadow placeholder:text-white/40 focus:ring-2 focus:ring-white/30"
+          className="w-full rounded-full bg-white/[0.07] py-3.5 pl-11 pr-11 text-field text-white outline-none ring-1 ring-white/12 transition-shadow placeholder:text-white/40 focus:ring-2 focus:ring-white/30"
         />
         {query && (
           <button
@@ -134,7 +134,7 @@ export function SearchPanel({
             )}
           </>
         ) : (
-          <p className="px-1 text-[13.5px] leading-relaxed text-white/50">
+          <p className="px-1 text-label leading-relaxed text-white/50">
             {t("Find a movie, show, or person and jump straight to it without leaving the player.")}
           </p>
         )
@@ -143,7 +143,7 @@ export function SearchPanel({
           <RailSkeleton />
         </RailSection>
       ) : !hasResults ? (
-        <p className="px-1 text-[13.5px] text-white/50">{t("No results found.")}</p>
+        <p className="px-1 text-label text-white/50">{t("No results found.")}</p>
       ) : (
         <>
           {movies.length > 0 && (

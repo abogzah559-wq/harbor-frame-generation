@@ -4,6 +4,7 @@ import {
   audioDevicePatch,
   hasChosenDevice,
   listAudioDevices,
+  onDevicePick,
   resolveAudioDevice,
 } from "@/lib/player/audio-device";
 import { onAudioReport } from "@/lib/player/audio-reports";
@@ -29,6 +30,7 @@ export function useAudioOutput(params: {
   const { update } = useSettings();
   const { audioDevice, audioDeviceName, audioDeviceAway } = settings;
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [deviceChanges, setDeviceChanges] = useState(0);
   const toldRef = useRef(new Set<string>());
 
   const tell = useCallback((key: string, text: string) => {
@@ -46,6 +48,11 @@ export function useAudioOutput(params: {
     if (engine !== "mpv" || !bridgeReady) return;
     const saved = { audioDevice, audioDeviceName, audioDeviceAway };
     bridgeRef.current?.setAudioDevice?.(saved);
+  }, [engine, bridgeReady, src.url, audioDevice, audioDeviceName, audioDeviceAway, bridgeRef]);
+
+  useEffect(() => {
+    if (engine !== "mpv" || !bridgeReady) return;
+    const saved = { audioDevice, audioDeviceName, audioDeviceAway };
     if (!hasChosenDevice(saved)) return;
     let cancelled = false;
     void listAudioDevices().then((devices) => {
@@ -54,7 +61,7 @@ export function useAudioOutput(params: {
       const patch = audioDevicePatch(saved, found);
       if (!patch) return;
       if (found.state === "missing") {
-        console.warn("[player] audio device not connected, using the system default:", audioDevice, audioDeviceName);
+        console.warn("[player] audio device not connected, using the system default");
         tell(
           "device",
           audioDeviceName
@@ -62,19 +69,30 @@ export function useAudioOutput(params: {
             : t("The saved audio device no longer exists, so the sound now comes from the system default."),
         );
       } else if (audioDevice !== found.id) {
-        console.warn("[player] audio device found again:", found.id, found.name);
+        console.warn("[player] audio device connected again, using it");
       }
       update(patch);
     });
     return () => {
       cancelled = true;
     };
-  }, [engine, bridgeReady, src.url, audioDevice, audioDeviceName, audioDeviceAway, bridgeRef, tell, update]);
+  }, [engine, bridgeReady, src.url, audioDevice, audioDeviceName, audioDeviceAway, deviceChanges, tell, update]);
+
+  useEffect(
+    () =>
+      onDevicePick((saved) => {
+        toldRef.current.delete("device");
+        bridgeRef.current?.setAudioDevice?.(saved, true);
+      }),
+    [bridgeRef],
+  );
 
   useEffect(
     () =>
       onAudioReport((report) => {
-        if (report.state === "recovered") {
+        if (report.state === "devices-changed") {
+          setDeviceChanges((n) => n + 1);
+        } else if (report.state === "recovered") {
           if (report.steps.includes("default-device")) {
             tell("device", t("The chosen audio device didn't open, so the sound now comes from the system default."));
           }
