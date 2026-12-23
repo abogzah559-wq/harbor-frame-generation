@@ -1,4 +1,5 @@
-export type Entry = { size: number; at: number };
+/** `at`: last shown. `saved`: when the bytes were downloaded. */
+export type Entry = { size: number; at: number; saved: number };
 
 /** The pictures to drop, least recently shown first, so that the cache is back
  *  under 90% of its limits. Nothing is dropped while it is within them. */

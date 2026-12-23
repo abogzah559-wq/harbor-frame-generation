@@ -4,7 +4,7 @@ import { firstOf } from "./first-of";
 import { bannerSize, tmdbSized } from "./tmdb-size";
 
 const cache = (n: number, size: number) =>
-  new Map<string, Entry>(Array.from({ length: n }, (_, i) => [`u${i}`, { size, at: n - i }]));
+  new Map<string, Entry>(Array.from({ length: n }, (_, i) => [`u${i}`, { size, at: n - i, saved: 0 }]));
 
 describe("pickEvictions", () => {
   it("drops nothing within the limits", () => {

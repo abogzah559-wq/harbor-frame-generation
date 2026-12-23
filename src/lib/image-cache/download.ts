@@ -13,6 +13,11 @@ const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window
 /** Hosts that send Access-Control-Allow-Origin with their pictures. */
 const OPEN_HOSTS = new Set(["image.tmdb.org", "s4.anilist.co", "cdn.myanimelist.net"]);
 
+/** An address on these hosts always gives the same picture. */
+export function neverChanges(url: string): boolean {
+  return OPEN_HOSTS.has(hostOf(url));
+}
+
 /** No answer in this time: ask a second way as well, whichever comes first wins. */
 const HEDGE_MS = 5000;
 const GIVE_UP_MS = 30_000;

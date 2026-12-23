@@ -4,8 +4,8 @@
  * drawn, so nothing on screen has to be emptied while another one loads.
  */
 import { registerCache } from "@/lib/memory-profiler";
-import { download, isRemote, viaRust } from "./download";
-import { dropPictures, onDisk, readPicture, storeReady, writePicture } from "./store";
+import { download, isRemote, neverChanges, viaRust } from "./download";
+import { ageOnDisk, dropPictures, onDisk, readPicture, storeReady, writePicture } from "./store";
 
 export { onDisk, storeReady } from "./store";
 
@@ -19,9 +19,14 @@ export type Picture = { src: string; from: "memory" | "disk" | "network"; releas
 
 /** Open pictures: the ones in use, and the most recent ones that are not.
  *  `img` keeps a picture that has no bytes of its own in the webview's memory. */
-type Live = { src: string; refs: number; img?: HTMLImageElement };
+type Live = { src: string; refs: number; size: number; img?: HTMLImageElement };
 const live = new Map<string, Live>();
+/** Limits for the ones not in use. */
 const IDLE_MAX = 240;
+const IDLE_BYTES = 48 * 1024 * 1024;
+/** Pictures that can change under the same address (posters with ratings on
+ *  them) are downloaded again, for the next start, when they are this old. */
+const STALE_MS = 7 * 24 * 60 * 60 * 1000;
 const inflight = new Map<string, Promise<"disk" | "network">>();
 /** The disk's list is not waited for longer than this. */
 const DISK_WAIT_MS = 600;
@@ -30,14 +35,24 @@ registerCache("image:open", () => live.size);
 
 function trim(): void {
   let idle = 0;
-  for (const l of live.values()) if (l.refs === 0) idle++;
-  if (idle <= IDLE_MAX) return;
+  let bytes = 0;
+  for (const l of live.values()) {
+    if (l.refs > 0) continue;
+    idle++;
+    bytes += l.size;
+  }
   for (const [url, l] of live) {
+    if (idle <= IDLE_MAX && bytes <= IDLE_BYTES) return;
     if (l.refs > 0) continue;
     live.delete(url);
-    if (l.src !== url) URL.revokeObjectURL(l.src);
-    if (--idle <= IDLE_MAX) return;
+    close(url, l);
+    idle--;
+    bytes -= l.size;
   }
+}
+
+function close(url: string, l: Live): void {
+  if (l.src !== url) URL.revokeObjectURL(l.src);
 }
 
 function hold(url: string, from: Picture["from"]): Picture {
@@ -50,7 +65,8 @@ function hold(url: string, from: Picture["from"]): Picture {
     release: () => {
       if (!held) return;
       held = false;
-      if (--l.refs > 0 || live.get(url) !== l) return;
+      if (--l.refs > 0) return;
+      if (live.get(url) !== l) return close(url, l); // discarded meanwhile
       // most recently let go: last in line to be thrown away
       live.delete(url);
       live.set(url, l);
@@ -71,13 +87,20 @@ async function load(url: string, o: OpenOptions): Promise<"disk" | "network"> {
     if (onDisk(url) === undefined) await Promise.race([storeReady, pause(DISK_WAIT_MS)]);
     const kept = onDisk(url) ? await readPicture(url) : null;
     if (kept) {
-      live.set(url, { src: URL.createObjectURL(kept), refs: 0 });
+      live.set(url, { src: URL.createObjectURL(kept), refs: 0, size: kept.size });
+      if (!neverChanges(url) && ageOnDisk(url) > STALE_MS) keep(url, null, o.keepWidth);
       return "disk";
     }
   }
   const got = await download(url, o.urgent);
   const blob = got instanceof Blob ? got : null;
-  live.set(url, blob ? { src: URL.createObjectURL(blob), refs: 0 } : { src: url, refs: 0, img: got as HTMLImageElement });
+  if (blob) {
+    live.set(url, { src: URL.createObjectURL(blob), refs: 0, size: blob.size });
+  } else {
+    // the number of bytes is not known: about one per pixel for a PNG
+    const img = got as HTMLImageElement;
+    live.set(url, { src: url, refs: 0, size: img.naturalWidth * img.naturalHeight, img });
+  }
   if (isRemote(url)) keep(url, blob, o.keepWidth);
   return "network";
 }

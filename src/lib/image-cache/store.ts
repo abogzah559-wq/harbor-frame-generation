@@ -82,6 +82,12 @@ export function onDisk(url: string): boolean | undefined {
   return index ? index.has(url) : undefined;
 }
 
+/** How long ago the picture was downloaded, in milliseconds. */
+export function ageOnDisk(url: string): number {
+  const e = index?.get(url);
+  return e ? Date.now() - e.saved : 0;
+}
+
 export async function readPicture(url: string): Promise<Blob | null> {
   await storeReady;
   if (!index?.has(url)) return null;
@@ -103,7 +109,7 @@ export async function readPicture(url: string): Promise<Blob | null> {
 export async function writePicture(url: string, blob: Blob): Promise<void> {
   await storeReady;
   if (!index || blob.size === 0 || blob.size > MAX_ONE) return;
-  const entry: Entry = { size: blob.size, at: Date.now() };
+  const entry: Entry = { size: blob.size, at: Date.now(), saved: Date.now() };
   const put = async () => {
     const d = await openDb();
     if (!d) return;

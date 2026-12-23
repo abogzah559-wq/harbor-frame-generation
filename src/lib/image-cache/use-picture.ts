@@ -138,6 +138,7 @@ export function usePicture(
     if (!shownUrl) return;
     discardPicture(shownUrl);
     broken.current.add(shownUrl);
+    held.current?.release();
     held.current = null;
     setState(null);
     setAgain((n) => n + 1);
