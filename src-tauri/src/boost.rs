@@ -8,6 +8,11 @@
 //!     rife\          librife.dll + models\<model>\flownet.{bin,param}
 //!     shaders\       FSR.glsl, NVScaler.glsl, CAS-scaled.glsl (+ generated variants)
 //!     scripts\       generated .vpy
+//!     calib.json     measured RIFE speeds
+//!     boost-log.txt, player-log.txt (boost/log.rs)
+
+pub mod gpu;
+pub mod log;
 
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -386,14 +391,13 @@ pub async fn boost_install(app: tauri::AppHandle, framegen: bool, model: String)
 #[serde(rename_all = "camelCase", default)]
 pub struct FrameGenOpts {
     model: String,
-    /// "fixed" | "adaptive"
-    mode: String,
-    multiplier: u32,
-    /// Output fps in "adaptive" mode (fractional: e.g. 240/4 = 60, 165/3 = 55).
-    target: f64,
+    /// Output frames per source frame, as a fraction (60 out of 24 = 5/2).
+    num: u32,
+    den: u32,
     /// 25..100; below 75 RIFE runs its flow at half resolution (uhd mode).
     flow_scale: u32,
     scene_detect: bool,
+    /// -1 = choose the card (see gpu::pick).
     gpu_id: i32,
     gpu_threads: u32,
     /// Largest height RIFE works at (0 = source size). 4K is scaled down to
@@ -405,9 +409,8 @@ impl Default for FrameGenOpts {
     fn default() -> Self {
         Self {
             model: "4.6".into(),
-            mode: "fixed".into(),
-            multiplier: 2,
-            target: 60.0,
+            num: 2,
+            den: 1,
             flow_scale: 100,
             scene_detect: true,
             gpu_id: -1,
@@ -417,95 +420,16 @@ impl Default for FrameGenOpts {
     }
 }
 
-const VPY: &str = r#"import vapoursynth as vs
-from fractions import Fraction
-core = vs.core
+const VPY: &str = include_str!("boost/framegen.vpy");
 
-try:
-    core.std.LoadPlugin(r"__RIFE__")
-except vs.Error as e:
-    if "already loaded" not in str(e):
-        raise
-
-clip = video_in
-src = container_fps if container_fps and container_fps > 1 else 23.976
-disp = display_fps if display_fps and display_fps > 1 else 0
-
-if "__MODE__" == "adaptive":
-    tgt = __TARGET__ if __TARGET__ > 0 else (disp or src * 2)
-    if disp:
-        tgt = min(tgt, disp)
-    fr = Fraction(tgt / src).limit_denominator(100)
-else:
-    fr = Fraction(__MULT__, 1)
-
-if fr <= 1:
-    clip.set_output()
-else:
-    orig = clip.format
-    if orig.bits_per_sample > 8 and clip.height > 1100:
-        matrix = "2020ncl"
-    elif clip.height > 576:
-        matrix = "709"
-    else:
-        matrix = "170m"
-    mh = __MAXH__
-    if mh > 0 and clip.height > mh:
-        w = int(round(clip.width * mh / clip.height / 2)) * 2
-        rgb = core.resize.Spline36(clip, width=w, height=mh, format=vs.RGBS, matrix_in_s=matrix)
-    else:
-        rgb = core.resize.Bicubic(clip, format=vs.RGBS, matrix_in_s=matrix)
-    use_sc = False
-    if __SC__:
-        # Scene cuts from a tiny luma proxy (VapourSynth R79 has no misc.SCDetect).
-        # A plain difference threshold also fires on fast pans, and every false
-        # cut repeats a frame instead of interpolating it (judder in exactly the
-        # fast scenes). A cut is either a lone spike in the difference (much
-        # larger than the frame before and after it) or a large change in the
-        # brightness histogram, which camera motion barely moves.
-        try:
-            luma = core.resize.Bilinear(core.std.ShufflePlanes(clip, 0, vs.GRAY), 64, 36, format=vs.GRAYS)
-            nxt = luma[1:] + luma[-1]
-            st = core.std.PlaneStats(luma, nxt)
-            prv = st[0] + st[:-1]
-            fol = st[1:] + st[-1]
-
-            def _hist(fr):
-                h = [0] * 16
-                for row in memoryview(fr[0]).tolist():
-                    for v in row:
-                        h[min(15, max(0, int(v * 16)))] += 1
-                return h
-
-            def _mark(n, f):
-                d = f[0].props["PlaneStatsDiff"]
-                nb = max(f[1].props["PlaneStatsDiff"] if n > 0 else 0.0,
-                         f[2].props["PlaneStatsDiff"])
-                cut = d > 0.1 and d > 2.0 * nb
-                if not cut and d > 0.05:
-                    try:
-                        a, b = _hist(f[3]), _hist(f[4])
-                        cut = sum(abs(x - y) for x, y in zip(a, b)) > 0.6 * 64 * 36
-                    except Exception:
-                        cut = d > 0.1
-                o = f[0].copy()
-                o.props["_SceneChangeNext"] = 1 if cut else 0
-                return o
-
-            st = core.std.ModifyFrame(st, [st, prv, fol, luma, nxt], _mark)
-            rgb = core.std.CopyFrameProps(rgb, st, props=["_SceneChangeNext"])
-            use_sc = True
-        except Exception:
-            use_sc = False
-    uhd = __UHD__ or rgb.width > 2560
-    kw = dict(model=__MODEL__, factor_num=fr.numerator, factor_den=fr.denominator,
-              gpu_thread=__THREADS__, uhd=uhd, sc=use_sc)
-    if __GPU__ >= 0:
-        kw["gpu_id"] = __GPU__
-    out = core.rife.RIFE(rgb, **kw)
-    out = core.resize.Bicubic(out, format=orig.id, matrix_s=matrix)
-    out.set_output()
-"#;
+/// The playback script with everything filled in but rate, threads and size.
+fn chain(r: &Path, model: &str, flow_scale: u32, scene_detect: bool, gpu_id: i32) -> String {
+    VPY.replace("__RIFE__", &rife_dir(r).join("librife.dll").to_string_lossy())
+        .replace("__SC__", if scene_detect { "True" } else { "False" })
+        .replace("__UHD__", if flow_scale < 75 { "True" } else { "False" })
+        .replace("__MODEL__", &model_entry(model).1.to_string())
+        .replace("__GPU__", &gpu_id.to_string())
+}
 
 /// Write the frame-generation script and return its path for `vf=vapoursynth`.
 #[tauri::command]
@@ -524,18 +448,10 @@ pub fn boost_framegen_script(opts: FrameGenOpts) -> Result<String, String> {
             .unwrap_or_else(|| "VapourSynth could not be loaded".into());
         return Err(msg);
     }
-    let m = model_entry(&opts.model);
-    let dll = rife_dir(&r).join("librife.dll");
-    let script = VPY
-        .replace("__RIFE__", &dll.to_string_lossy())
-        .replace("__MODE__", if opts.mode == "adaptive" { "adaptive" } else { "fixed" })
-        .replace("__TARGET__", &format!("{:.4}", opts.target.clamp(0.0, 1000.0)))
-        .replace("__MULT__", &opts.multiplier.clamp(2, 8).to_string())
-        .replace("__SC__", if opts.scene_detect { "True" } else { "False" })
-        .replace("__UHD__", if opts.flow_scale < 75 { "True" } else { "False" })
-        .replace("__MODEL__", &m.1.to_string())
+    let script = chain(&r, &opts.model, opts.flow_scale, opts.scene_detect, resolve_gpu(&r, opts.gpu_id).0)
+        .replace("__NUM__", &opts.num.clamp(1, 1000).to_string())
+        .replace("__DEN__", &opts.den.clamp(1, 100).to_string())
         .replace("__THREADS__", &opts.gpu_threads.clamp(1, 6).to_string())
-        .replace("__GPU__", &opts.gpu_id.clamp(-1, 16).to_string())
         .replace("__MAXH__", &max_height(opts.max_height).to_string());
     let dir = r.join("scripts");
     std::fs::create_dir_all(&dir).map_err(|e| format!("create {}: {e}", dir.display()))?;
@@ -552,56 +468,92 @@ pub fn boost_framegen_script(opts: FrameGenOpts) -> Result<String, String> {
 }
 
 // ---------------------------------------------------------------------------
-// GPU calibration: how many frames per second RIFE produces on this PC.
-// Measured once per (model, GPU, threads) and cached in calib.json; the
-// player plans resolution and output fps so RIFE stays inside a GPU budget.
+// GPU calibration: how many frames per second RIFE generates on this PC, in
+// the same script playback uses. Measured once per model, card and driver and
+// cached in calib.json; the player plans size and output rate with it.
 // ---------------------------------------------------------------------------
 
-const CALIB_PY: &str = r#"import json, time
-import vapoursynth as vs
-core = vs.core
-core.std.LoadPlugin(r"__RIFE__")
-res = {}
-for w, h, n in ((1280, 720, 200), (1920, 1080, 140)):
-    src = core.std.BlankClip(width=w, height=h, format=vs.RGBS, length=n // 2 + 10, fpsnum=24000, fpsden=1001)
-    kw = dict(model=__MODEL__, factor_num=2, factor_den=1, gpu_thread=__THREADS__, sc=False)
-    if __GPU__ >= 0:
-        kw["gpu_id"] = __GPU__
-    out = core.rife.RIFE(src, **kw)
-    for i in range(6):
-        out.get_frame(i)
-    t = time.perf_counter()
-    c = 0
-    for _ in out.frames(close=True):
-        c += 1
-        if c >= n:
-            break
-    res[str(h)] = round(c / (time.perf_counter() - t), 1)
-print("RESULT " + json.dumps(res))
-"#;
+const CALIB_PY: &str = include_str!("boost/calibrate.py");
+const CALIB_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(120);
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Calib {
-    /// RIFE x2 output fps at 1280x720 and 1920x1080 with nothing else running.
-    fps720: f64,
-    fps1080: f64,
+    /// Generated frames per second at 1280x720 and 1920x1080.
+    gen720: f64,
+    gen1080: f64,
+    /// 1080p out of a 4K 10 bit source.
+    gen1080_uhd: f64,
+    /// The fewest GPU threads that reach full speed (or the user's own number).
+    threads: u32,
+    /// Card and driver this was measured on.
+    #[serde(default)]
+    gpu: String,
 }
 
-fn calib_key(model: &str, gpu_id: i32, threads: u32) -> String {
-    // v2: measured with playback paused (v1 entries could be taken under load).
-    format!("v2|{}|{}|{}", model, gpu_id, threads)
+/// Run one of our Python scripts with the bundled interpreter.
+fn run_python(r: &Path, name: &str, code: &str) -> Result<(String, String), String> {
+    let dir = r.join("scripts");
+    std::fs::create_dir_all(&dir).map_err(|e| format!("create {}: {e}", dir.display()))?;
+    let py = dir.join(name);
+    std::fs::write(&py, code).map_err(|e| format!("write {name}: {e}"))?;
+    let mut cmd = std::process::Command::new(vs_dir(r).join("python.exe"));
+    cmd.arg(&py)
+        .current_dir(&dir)
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000);
+    }
+    let child = cmd.spawn().map_err(|e| format!("{name}: {e}"))?;
+    let id = std::sync::Arc::new(Mutex::new(Some(child)));
+    let (out, err) = {
+        let mut g = id.lock().map_err(|e| e.to_string())?;
+        let c = g.as_mut().ok_or("no process")?;
+        (c.stdout.take(), c.stderr.take())
+    };
+    // A graphics driver can hang: never wait for it forever.
+    let watched = id.clone();
+    let (done, waiting) = std::sync::mpsc::channel::<()>();
+    let watchdog = std::thread::spawn(move || {
+        if waiting.recv_timeout(CALIB_TIMEOUT).is_err() {
+            if let Some(c) = watched.lock().ok().as_mut().and_then(|g| g.as_mut()) {
+                let _ = c.kill();
+            }
+            return true;
+        }
+        false
+    });
+    use std::io::Read;
+    let errors = std::thread::spawn(move || {
+        let mut b = Vec::new();
+        let _ = err.map(|mut e| e.read_to_end(&mut b));
+        String::from_utf8_lossy(&b).into_owned()
+    });
+    let mut b = Vec::new();
+    let _ = out.map(|mut o| o.read_to_end(&mut b));
+    let stderr = errors.join().unwrap_or_default();
+    let _ = done.send(());
+    if watchdog.join().unwrap_or(false) {
+        return Err(format!("{name}: no answer from the graphics driver"));
+    }
+    if let Some(mut c) = id.lock().ok().and_then(|mut g| g.take()) {
+        let _ = c.wait();
+    }
+    Ok((String::from_utf8_lossy(&b).into_owned(), stderr))
 }
 
-/// Cached RIFE speed, or null when it still has to be measured.
-#[tauri::command]
-pub fn boost_calibration_cached(model: String, gpu_id: i32, threads: u32) -> Option<Calib> {
-    let r = root()?;
-    calib_cache(&r)
-        .get(&calib_key(&model, gpu_id, threads))
-        .and_then(|v| serde_json::from_value::<Calib>(v.clone()).ok())
+/// What went wrong, out of a Python traceback.
+fn last_error(stderr: &str) -> String {
+    stderr.lines().rev().map(str::trim).find(|l| !l.is_empty()).unwrap_or("no output").to_string()
 }
 
-fn calib_cache(r: &Path) -> serde_json::Map<String, serde_json::Value> {
+type Cache = serde_json::Map<String, serde_json::Value>;
+
+fn calib_cache(r: &Path) -> Cache {
     std::fs::read_to_string(r.join("calib.json"))
         .ok()
         .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
@@ -609,68 +561,200 @@ fn calib_cache(r: &Path) -> serde_json::Map<String, serde_json::Value> {
         .unwrap_or_default()
 }
 
-fn run_calibration(r: &Path, model: &str, gpu_id: i32, threads: u32) -> Result<Calib, String> {
-    let m = model_entry(model);
-    let script = CALIB_PY
-        .replace("__RIFE__", &rife_dir(r).join("librife.dll").to_string_lossy())
-        .replace("__MODEL__", &m.1.to_string())
-        .replace("__THREADS__", &threads.clamp(1, 6).to_string())
-        .replace("__GPU__", &gpu_id.clamp(-1, 16).to_string());
-    let dir = r.join("scripts");
-    std::fs::create_dir_all(&dir).map_err(|e| format!("create {}: {e}", dir.display()))?;
-    let py = dir.join("calibrate.py");
-    std::fs::write(&py, script).map_err(|e| format!("write calibrate.py: {e}"))?;
-    let mut cmd = std::process::Command::new(vs_dir(r).join("python.exe"));
-    cmd.arg(&py).current_dir(&dir);
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        cmd.creation_flags(0x0800_0000);
-    }
-    let out = cmd.output().map_err(|e| format!("calibration: {e}"))?;
-    let text = String::from_utf8_lossy(&out.stdout);
-    let line = text
-        .lines()
-        .find_map(|l| l.strip_prefix("RESULT "))
-        .ok_or_else(|| {
-            let err = String::from_utf8_lossy(&out.stderr);
-            format!("calibration failed: {}", err.lines().last().unwrap_or("no output"))
-        })?;
-    let v: serde_json::Value = serde_json::from_str(line).map_err(|e| format!("calibration: {e}"))?;
-    let f = |k: &str| v.get(k).and_then(|x| x.as_f64()).unwrap_or(0.0);
-    let c = Calib { fps720: f("720"), fps1080: f("1080") };
-    if c.fps1080 <= 0.0 {
-        return Err("calibration returned no result".into());
-    }
-    Ok(c)
+fn remember(r: &Path, key: String, value: serde_json::Value) {
+    let mut cache = calib_cache(r);
+    // Speeds of the first calibration counted untouched frames too.
+    cache.retain(|k, _| !k.starts_with("v2|"));
+    cache.insert(key, value);
+    let text = serde_json::to_string_pretty(&serde_json::Value::Object(cache)).unwrap_or_default();
+    let _ = std::fs::write(r.join("calib.json"), text);
 }
 
-/// Cached RIFE speed for this model/GPU, measuring it first when needed (~5-10 s).
+/// The card frame generation runs on: (number for ncnn, the card). A PC with
+/// one card needs no question; with more, ncnn is asked once for its order.
+fn resolve_gpu(r: &Path, requested: i32) -> (i32, Option<gpu::Adapter>) {
+    static CHOSEN: Mutex<Option<(String, Vec<(i32, String)>)>> = Mutex::new(None);
+    let (cards, _) = gpu::adapters();
+    if cards.len() <= 1 {
+        return (requested.clamp(-1, 16), cards.into_iter().next());
+    }
+    let signature = cards.iter().map(|c| format!("{} {}", c.name, c.driver)).collect::<Vec<_>>().join("|");
+    let mut known = CHOSEN.lock().ok().and_then(|g| g.clone()).filter(|k| k.0 == signature).map(|k| k.1);
+    if known.is_none() {
+        let code = format!(
+            "import vapoursynth as vs\nvs.core.std.LoadPlugin(r\"{}\")\nc = vs.core.std.BlankClip(width=64, height=64, format=vs.RGBS, length=2)\nvs.core.rife.RIFE(c, model=23, list_gpu=True)\n",
+            rife_dir(r).join("librife.dll").display()
+        );
+        let devices = run_python(r, "devices.py", &code).map(|(_, e)| gpu::parse_ncnn_devices(&e)).unwrap_or_default();
+        if let Ok(mut g) = CHOSEN.lock() {
+            *g = Some((signature, devices.clone()));
+        }
+        known = Some(devices);
+    }
+    let devices = known.unwrap_or_default();
+    if requested >= 0 {
+        let name = devices.iter().find(|d| d.0 == requested).map(|d| d.1.clone());
+        return (requested, name.and_then(|n| cards.into_iter().find(|c| c.name.eq_ignore_ascii_case(&n))));
+    }
+    match gpu::pick(&devices, &cards) {
+        Some((id, card)) => (id, Some(card)),
+        None => (-1, None),
+    }
+}
+
+fn gpu_label(card: Option<&gpu::Adapter>) -> String {
+    card.map(|c| format!("{} {}", c.name, c.driver)).unwrap_or_default()
+}
+
+/// Measured again whenever the card or its driver changes.
+fn calib_key(model: &str, flow_scale: u32, threads: u32, gpu_id: i32, gpu: &str) -> String {
+    format!("v3|{model}|{}|{threads}|{gpu_id}|{gpu}", if flow_scale < 75 { "half" } else { "full" })
+}
+
+fn cached(r: &Path, key: &str) -> Option<Calib> {
+    calib_cache(r).get(key).and_then(|v| serde_json::from_value::<Calib>(v.clone()).ok())
+}
+
+/// Cached RIFE speed, or null when it still has to be measured.
 #[tauri::command]
-pub async fn boost_calibrate(model: String, gpu_id: i32, threads: u32, force: bool) -> Result<Calib, String> {
+pub async fn boost_calibration_cached(model: String, gpu_id: i32, threads: u32, flow_scale: u32) -> Option<Calib> {
+    tokio::task::spawn_blocking(move || {
+        let r = root()?;
+        if !runtime_ready(&r) || !rife_ready(&r) {
+            return None;
+        }
+        let (id, card) = resolve_gpu(&r, gpu_id);
+        cached(&r, &calib_key(&model, flow_scale, threads, id, &gpu_label(card.as_ref())))
+    })
+    .await
+    .ok()
+    .flatten()
+}
+
+/// RIFE's speed for this model and card, measured first when needed (~10 s).
+/// `threads` 0 also finds the best number of GPU threads.
+#[tauri::command]
+pub async fn boost_calibrate(model: String, gpu_id: i32, threads: u32, flow_scale: u32, force: bool) -> Result<Calib, String> {
     let r = root().ok_or("LOCALAPPDATA is not set")?;
     if !runtime_ready(&r) || !rife_ready(&r) || !model_ready(&r, &model) {
         return Err("Frame generation is not installed yet".into());
     }
-    let key = calib_key(&model, gpu_id, threads);
-    let mut cache = calib_cache(&r);
-    if !force {
-        if let Some(c) = cache.get(&key).and_then(|v| serde_json::from_value::<Calib>(v.clone()).ok()) {
+    let _g = INSTALL_LOCK.lock().await;
+    tokio::task::spawn_blocking(move || {
+        let (id, card) = resolve_gpu(&r, gpu_id);
+        let label = gpu_label(card.as_ref());
+        let key = calib_key(&model, flow_scale, threads, id, &label);
+        if let Some(c) = (!force).then(|| cached(&r, &key)).flatten() {
             return Ok(c);
         }
+        let template = r.join("scripts").join("calibrate-chain.vpy");
+        std::fs::create_dir_all(r.join("scripts")).map_err(|e| e.to_string())?;
+        std::fs::write(&template, chain(&r, &model, flow_scale, true, id)).map_err(|e| format!("write script: {e}"))?;
+        let code = CALIB_PY
+            .replace("__CHAIN__", &template.to_string_lossy())
+            .replace("__THREADS__", &threads.min(6).to_string());
+        let (out, err) = run_python(&r, "calibrate.py", &code)?;
+        let line = out
+            .lines()
+            .find_map(|l| l.strip_prefix("RESULT "))
+            .ok_or_else(|| format!("calibration failed: {}", last_error(&err)))?;
+        let mut v: serde_json::Value = serde_json::from_str(line).map_err(|e| format!("calibration: {e}"))?;
+        v["gpu"] = label.into();
+        let c: Calib = serde_json::from_value(v.clone()).map_err(|e| format!("calibration: {e}"))?;
+        if c.gen1080 <= 0.0 || c.gen720 <= 0.0 {
+            return Err("calibration returned no result".into());
+        }
+        remember(&r, key, v);
+        Ok(c)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+// ---------------------------------------------------------------------------
+// What the player reads while Boost runs
+// ---------------------------------------------------------------------------
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BoostSystem {
+    windows: String,
+    cpu: String,
+    ram_mb: u64,
+    hags: &'static str,
+    gpus: Vec<gpu::Adapter>,
+    screens: Vec<gpu::Screen>,
+}
+
+/// This PC, for the header of boost-log.txt.
+#[tauri::command]
+pub async fn boost_system() -> Option<BoostSystem> {
+    tokio::task::spawn_blocking(|| {
+        let (gpus, screens) = gpu::adapters();
+        let ram_mb = crate::proc_mem::harbor_process_memory().total_phys / 1_048_576;
+        BoostSystem { windows: gpu::windows_version(), cpu: gpu::cpu(), ram_mb, hags: gpu::hags(), gpus, screens }
+    })
+    .await
+    .ok()
+}
+
+/// The screen the player window is on now.
+#[tauri::command]
+pub fn boost_screen(window: tauri::WebviewWindow) -> Option<gpu::Screen> {
+    #[cfg(windows)]
+    {
+        let hwnd = window.hwnd().ok()?;
+        gpu::screen_of(windows::Win32::Foundation::HWND(hwnd.0 as _))
     }
-    let _g = INSTALL_LOCK.lock().await;
-    let rr = r.clone();
-    let m = model.clone();
-    let c = tokio::task::spawn_blocking(move || run_calibration(&rr, &m, gpu_id, threads))
-        .await
-        .map_err(|e| e.to_string())??;
-    cache.insert(key, serde_json::to_value(&c).map_err(|e| e.to_string())?);
-    let _ = std::fs::write(
-        r.join("calib.json"),
-        serde_json::to_string_pretty(&serde_json::Value::Object(cache)).unwrap_or_default(),
-    );
-    Ok(c)
+    #[cfg(not(windows))]
+    {
+        let _ = window;
+        None
+    }
+}
+
+#[derive(Serialize)]
+pub struct BoostSample {
+    props: serde_json::Map<String, serde_json::Value>,
+    #[serde(flatten)]
+    load: gpu::Load,
+}
+
+/// One reading while playing: mpv properties (missing ones are left out) and
+/// the load of the card frame generation runs on.
+#[tauri::command]
+pub async fn boost_sample(app: tauri::AppHandle, names: Vec<String>, gpu_id: i32) -> BoostSample {
+    use tauri::Manager;
+    let mut props = serde_json::Map::new();
+    for name in names {
+        if let Ok(v) = crate::mpv::mpv_get_property(app.state::<crate::mpv::MpvState>(), name.clone()).await {
+            props.insert(name, v);
+        }
+    }
+    let load = tokio::task::spawn_blocking(move || {
+        static CARD: Mutex<Option<(i32, Option<String>)>> = Mutex::new(None);
+        let known = CARD.lock().ok().and_then(|g| g.clone()).filter(|c| c.0 == gpu_id);
+        let luid = match known {
+            Some((_, luid)) => luid,
+            None => {
+                let luid = root().and_then(|r| resolve_gpu(&r, gpu_id).1).map(|c| c.luid);
+                if let Ok(mut g) = CARD.lock() {
+                    *g = Some((gpu_id, luid.clone()));
+                }
+                luid
+            }
+        };
+        gpu::load(luid.as_deref())
+    })
+    .await
+    .unwrap_or_default();
+    BoostSample { props, load }
+}
+
+/// Boost is off: stop reading the graphics card.
+#[tauri::command]
+pub fn boost_sample_stop() {
+    gpu::stop();
 }
 
 /// Only sensible caps reach the script: 0 (source size) or an even height >= 480.
@@ -721,150 +805,6 @@ fn replace_define(src: &str, name: &str, value: &str) -> String {
         .join("\n")
 }
 
-// ---------------------------------------------------------------------------
-// Real GPU use, for the player's feedback loop (see src/lib/boost.ts).
-// Same figure Task Manager shows: per GPU engine, the busy share summed over
-// all processes, and the busiest engine is the GPU's use. NVIDIA cards answer
-// through nvidia-smi (fast); other cards through the GPU engine counters in
-// WMI, whose class names are not translated on non-English Windows.
-// ---------------------------------------------------------------------------
-
-#[derive(Clone, Copy, PartialEq)]
-enum GpuSource {
-    Unknown,
-    NvidiaSmi,
-    Wmi,
-    None,
-}
-
-struct GpuReader {
-    source: GpuSource,
-    last: Option<(std::time::Instant, f64)>,
-}
-
-static GPU_READER: Mutex<GpuReader> = Mutex::new(GpuReader { source: GpuSource::Unknown, last: None });
-
-#[cfg(windows)]
-fn hidden(cmd: &mut std::process::Command) -> &mut std::process::Command {
-    use std::os::windows::process::CommandExt;
-    cmd.creation_flags(0x0800_0000)
-}
-
-#[cfg(windows)]
-fn read_nvidia_smi() -> Option<f64> {
-    let out = hidden(&mut std::process::Command::new("nvidia-smi"))
-        .args(["--query-gpu=utilization.gpu", "--format=csv,noheader,nounits"])
-        .output()
-        .ok()?;
-    if !out.status.success() {
-        return None;
-    }
-    parse_nvidia_smi(&String::from_utf8_lossy(&out.stdout))
-}
-
-#[cfg(windows)]
-fn read_wmi() -> Option<f64> {
-    let out = hidden(&mut std::process::Command::new("powershell"))
-        .args([
-            "-NoProfile",
-            "-NonInteractive",
-            "-Command",
-            "Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine | ForEach-Object { \"$($_.Name)=$($_.UtilizationPercentage)\" }",
-        ])
-        .output()
-        .ok()?;
-    if !out.status.success() {
-        return None;
-    }
-    parse_gpu_engines(&String::from_utf8_lossy(&out.stdout))
-}
-
-/// Busiest GPU in nvidia-smi's `utilization.gpu` list (one line per card).
-fn parse_nvidia_smi(text: &str) -> Option<f64> {
-    text.lines()
-        .filter_map(|l| l.trim().parse::<f64>().ok())
-        .fold(None, |m: Option<f64>, v| Some(m.map_or(v, |m| m.max(v))))
-}
-
-/// `pid_12_luid_0x0_0x1_phys_0_eng_3_engtype_3D=41` lines → busiest engine,
-/// summed over processes (Task Manager's method).
-fn parse_gpu_engines(text: &str) -> Option<f64> {
-    let mut engines: std::collections::HashMap<String, f64> = std::collections::HashMap::new();
-    for line in text.lines() {
-        let Some((name, value)) = line.trim().rsplit_once('=') else { continue };
-        let Ok(v) = value.trim().parse::<f64>() else { continue };
-        // Drop the "pid_N_" prefix so all processes on one engine add up.
-        let engine = name.find("luid_").map(|i| &name[i..]).unwrap_or(name);
-        *engines.entry(engine.to_string()).or_default() += v;
-    }
-    engines.into_values().map(|v| v.min(100.0)).fold(None, |m: Option<f64>, v| Some(m.map_or(v, |m| m.max(v))))
-}
-
-/// Current total GPU use in percent, or null when it can't be read.
-#[tauri::command]
-pub async fn boost_gpu_usage() -> Option<f64> {
-    tokio::task::spawn_blocking(read_gpu_usage).await.ok().flatten()
-}
-
-fn read_gpu_usage() -> Option<f64> {
-    #[cfg(not(windows))]
-    {
-        let _ = &GPU_READER;
-        None
-    }
-    #[cfg(windows)]
-    {
-        let source = {
-            let g = GPU_READER.lock().ok()?;
-            // PowerShell is slow to start: reuse a reading for a few seconds.
-            if g.source == GpuSource::Wmi {
-                if let Some((at, v)) = g.last {
-                    if at.elapsed() < std::time::Duration::from_secs(5) {
-                        return Some(v);
-                    }
-                }
-            }
-            g.source
-        };
-        let (value, source) = match source {
-            GpuSource::None => return None,
-            GpuSource::NvidiaSmi => (read_nvidia_smi(), GpuSource::NvidiaSmi),
-            GpuSource::Wmi => (read_wmi(), GpuSource::Wmi),
-            GpuSource::Unknown => match read_nvidia_smi() {
-                Some(v) => (Some(v), GpuSource::NvidiaSmi),
-                None => match read_wmi() {
-                    Some(v) => (Some(v), GpuSource::Wmi),
-                    None => (None, GpuSource::None),
-                },
-            },
-        };
-        if let Ok(mut g) = GPU_READER.lock() {
-            g.source = source;
-            if let Some(v) = value {
-                g.last = Some((std::time::Instant::now(), v));
-            }
-        }
-        value
-    }
-}
-
-/// Append diagnostic lines (player/boost events) to boost\player-log.txt.
-#[tauri::command]
-pub fn boost_log(lines: Vec<String>) {
-    let Some(r) = root() else { return };
-    let _ = std::fs::create_dir_all(&r);
-    let path = r.join("player-log.txt");
-    if std::fs::metadata(&path).map(|m| m.len() > 2_000_000).unwrap_or(false) {
-        let _ = std::fs::rename(&path, r.join("player-log.old.txt"));
-    }
-    use std::io::Write;
-    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&path) {
-        for l in lines {
-            let _ = writeln!(f, "{}", l);
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -876,19 +816,26 @@ mod tests {
     }
 
     #[test]
-    fn script_template_has_no_placeholders_left() {
-        let s = VPY
-            .replace("__RIFE__", "C:\\x\\librife.dll")
-            .replace("__MODE__", "fixed")
-            .replace("__TARGET__", "60")
-            .replace("__MULT__", "2")
-            .replace("__SC__", "True")
-            .replace("__UHD__", "False")
-            .replace("__MODEL__", "23")
-            .replace("__THREADS__", "2")
-            .replace("__GPU__", "-1")
-            .replace("__MAXH__", "1440");
-        assert!(!s.contains("__"));
+    fn scripts_have_no_placeholders_left() {
+        let r = Path::new("C:\\x");
+        let c = chain(r, "4.26", 50, true, -1);
+        for left in ["__RIFE__", "__SC__", "__UHD__", "__MODEL__", "__GPU__"] {
+            assert!(!c.contains(left), "{left}");
+        }
+        assert!(c.contains("model=72") && c.contains("uhd = True"));
+        let full = c.replace("__NUM__", "5").replace("__DEN__", "2").replace("__THREADS__", "2").replace("__MAXH__", "800");
+        assert!(!full.contains("__"));
+        for key in ["__NUM__", "__DEN__", "__THREADS__", "__MAXH__"] {
+            assert!(c.contains(key), "{key}");
+        }
+        assert!(CALIB_PY.contains("__CHAIN__") && CALIB_PY.contains("__THREADS__"));
+    }
+
+    #[test]
+    fn a_new_driver_is_measured_again() {
+        let key = |driver: &str| calib_key("4.6", 100, 0, -1, &format!("RTX {driver}"));
+        assert_ne!(key("32.0.15.6094"), key("32.0.15.7628"));
+        assert_ne!(calib_key("4.6", 50, 0, -1, "a"), calib_key("4.6", 100, 0, -1, "a"));
     }
 
     #[test]
@@ -897,17 +844,5 @@ mod tests {
         assert_eq!(max_height(1440), 1440);
         assert_eq!(max_height(1081), 1080);
         assert_eq!(max_height(100), 480);
-    }
-
-    #[test]
-    fn gpu_parsers() {
-        assert_eq!(parse_nvidia_smi("37\n82\n"), Some(82.0));
-        assert_eq!(parse_nvidia_smi("[N/A]\n"), None);
-        let wmi = "pid_10_luid_0x0_0x1_phys_0_eng_0_engtype_3D=30\n\
-                   pid_11_luid_0x0_0x1_phys_0_eng_0_engtype_3D=25\n\
-                   pid_11_luid_0x0_0x1_phys_0_eng_2_engtype_Compute_0=40\n\
-                   pid_12_luid_0x0_0x1_phys_0_eng_5_engtype_VideoDecode=10\n";
-        assert_eq!(parse_gpu_engines(wmi), Some(55.0));
-        assert_eq!(parse_gpu_engines(""), None);
     }
 }

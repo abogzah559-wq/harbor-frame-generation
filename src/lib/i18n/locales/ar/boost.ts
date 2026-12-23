@@ -82,8 +82,40 @@ const boost: Record<string, string> = {
   "Boost keeps total GPU use under this, lowering frame rate or resolution when needed.":
     "Boost يخلي استهلاك الكرت كله تحت هذا الحد، وينزّل الفريمات أو الدقة لو احتاج.",
   "Measuring your GPU…": "جارٍ قياس قوة كرتك…",
-  "Now playing. Screen {hz} Hz, your GPU does {f} fps at 1080p with this model.":
-    "الحين: شاشتك {hz} هرتز، وكرتك يطلّع {f} فريم على 1080p بهذا النموذج.",
+  "Screen {hz} Hz. Your GPU makes {f} new frames a second at 1080p with this model.":
+    "شاشتك {hz} هرتز، وكرتك يصنع {f} فريم جديد في الثانية على 1080p بهذا النموذج.",
+  "Once only, about 10 seconds.": "مرة وحدة بس، حوالي 10 ثواني.",
+  "Once only, about 10 seconds. The video goes on by itself.": "مرة وحدة بس، حوالي 10 ثواني، وبعدها يكمل الفيديو لحاله.",
+  "Best quality this video can get, within your limit.": "أعلى جودة لهذا الفيديو، والكرت مرتاح تحت الحد.",
+  "This video already fills your screen's refresh rate": "الفيديو أصلًا على قد تردّد شاشتك",
+  "There are no frames to add, so your GPU stays free.": "ما فيه فريمات تنضاف، فالكرت يبقى مرتاح.",
+  "GPU use": "استهلاك الكرت",
+  "Measured now: {n}%": "الاستهلاك الفعلي الحين: {n}%",
+  "Auto uses the fewest that reach your card's full speed.": "التلقائي يختار أقل عدد يوصل كرتك لسرعته الكاملة.",
+  "Sync mode": "وضع المزامنة",
+  "Auto locks frames to the screen, and follows the sound instead on G-Sync and FreeSync screens.":
+    "التلقائي يربط الفريمات بالشاشة، ومع شاشات G-Sync وFreeSync يمشي مع الصوت.",
+  Screen: "الشاشة",
+  Sound: "الصوت",
+  "Boost log": "سجل Boost",
+  "A text file about how Boost runs on this PC. It stays here and is never sent; share it yourself if you need help.":
+    "ملف نصي يشرح كيف اشتغل Boost على جهازك. يبقى عندك وما ينرسل لأي مكان، وترسله أنت لو احتجت مساعدة.",
+  "Open the log file": "افتح ملف السجل",
+  "Smooth mode is on instead.": "شغّلنا الوضع السلس بداله.",
+  "AI frames could not run for this video. The reason is in the Boost log.":
+    "الذكاء الاصطناعي ما قدر يشتغل على هذا الفيديو. السبب مكتوب في سجل Boost.",
+  "Your graphics card ran out of memory. Close other programs that use it, or choose 720p processing.":
+    "ذاكرة كرت الشاشة ما كفت. سكّر البرامج الثانية اللي تستخدمه، أو اختر معالجة 720p.",
+  "The graphics driver stopped answering. Updating it usually helps.": "تعريف كرت الشاشة وقف عن الرد. تحديثه غالبًا يحلها.",
+  "The graphics driver doesn't support Vulkan properly. Update it, or choose another card in the advanced settings.":
+    "تعريف كرت الشاشة ما يدعم Vulkan زين. حدّثه، أو اختر كرت ثاني من الإعدادات المتقدمة.",
+  "Some Boost files are missing or blocked by an antivirus. Turn Boost off and on to download them again.":
+    "فيه ملفات من Boost ناقصة أو مانعها برنامج الحماية. طفّ Boost وشغّله عشان يحمّلها من جديد.",
+  "The VapourSynth runtime did not start. Restarting Harbor usually fixes it.": "بيئة VapourSynth ما اشتغلت. إعادة تشغيل Harbor غالبًا تحلها.",
+  "This video skipped frames Boost still needed.": "هذا الفيديو فوّت فريمات كان Boost يحتاجها.",
+  "This video's picture format isn't supported by frame generation.": "صيغة صورة هذا الفيديو ما يدعمها توليد الفريمات.",
+  "Something unexpected happened. The details are in the Boost log.": "صار شي غير متوقع. التفاصيل في سجل Boost.",
+  "This graphics card is too slow for AI frames with this model.": "كرت الشاشة أبطأ من إنه يولّد فريمات بهذا النموذج.",
   "Measure GPU again": "إعادة قياس الكرت",
   "Use after changing the graphics card or driver. Takes a few seconds.":
     "استخدمه لو غيّرت كرت الشاشة أو التعريف. ياخذ ثواني.",

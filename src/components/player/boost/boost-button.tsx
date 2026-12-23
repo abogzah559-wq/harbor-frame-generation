@@ -1,5 +1,6 @@
 import { Loader2, Settings2, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import {
@@ -147,7 +148,31 @@ export function BoostControl({
           {notice}
         </div>
       )}
+      {live && calibrating && <Measuring />}
       {settingsOpen && <BoostSettingsModal onClose={() => setSettingsOpen(false)} />}
     </div>
+  );
+}
+
+/** The video is paused for the measurement: say why, and that it goes on by itself. */
+function Measuring() {
+  const t = useT();
+  const host = (document.fullscreenElement as HTMLElement | null) ?? document.body;
+  return createPortal(
+    <div
+      role="status"
+      className="pointer-events-none fixed inset-0 z-[2147482900] flex items-center justify-center bg-black/45 p-6"
+    >
+      <div className="flex max-w-[440px] items-center gap-5 rounded-[24px] border border-edge bg-elevated px-7 py-6 text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)]">
+        <Loader2 size={34} className="shrink-0 animate-spin text-accent" />
+        <div className="flex flex-col gap-1">
+          <span className="text-[18px] font-semibold">{t("Measuring your GPU…")}</span>
+          <span className="text-[14.5px] leading-relaxed text-ink-muted">
+            {t("Once only, about 10 seconds. The video goes on by itself.")}
+          </span>
+        </div>
+      </div>
+    </div>,
+    host,
   );
 }

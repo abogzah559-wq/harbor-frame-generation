@@ -1,0 +1,100 @@
+/**
+ * What playback on this PC has shown about a measured speed: a correction
+ * factor, and the steps that failed. Forgotten after a week, so one bad
+ * evening (a game in the background, a hot room) never holds a card down, and
+ * tied to card, driver and model, so a change of any starts fresh.
+ */
+import { FACTOR_MAX, FACTOR_MIN, stepKey, type Step } from "./planner";
+
+const WEEK_MS = 7 * 24 * 3600 * 1000;
+const KEY = "harbor.boost.learned.v1";
+/** Corrections of the old controller; they only ever went down. */
+const OLD_KEYS = ["harbor.boost.speedscale.v2", "harbor.boost.speedscale.v3", "harbor.boost.speedscale.v4"];
+
+type Entry = {
+  factor: number;
+  at: number;
+  /** Failed steps → when, and under which GPU limit (null = could not keep up). */
+  failed: Record<string, { at: number; limit: number | null }>;
+};
+type Store = Record<string, Entry>;
+
+let store: Store | null = null;
+
+function all(): Store {
+  if (store) return store;
+  store = {};
+  try {
+    for (const k of OLD_KEYS) localStorage.removeItem(k);
+    const v = JSON.parse(localStorage.getItem(KEY) ?? "{}") as unknown;
+    if (v && typeof v === "object") store = v as Store;
+  } catch {
+    /* start empty */
+  }
+  return store;
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(store ?? {}));
+  } catch {
+    /* kept in memory */
+  }
+}
+
+function entry(key: string, now: number): Entry | null {
+  const e = all()[key];
+  return e && Number.isFinite(e.factor) && now - e.at < WEEK_MS ? e : null;
+}
+
+export function factorOf(key: string, now = Date.now()): number {
+  const f = entry(key, now)?.factor ?? 1;
+  return Math.min(FACTOR_MAX, Math.max(FACTOR_MIN, f));
+}
+
+export function setFactor(key: string, factor: number, now = Date.now()) {
+  all()[key] = { failed: {}, ...entry(key, now), factor, at: now };
+  save();
+}
+
+export function markFailed(key: string, step: Step, limit: number | null, now = Date.now()) {
+  const e = entry(key, now) ?? { factor: 1, at: now, failed: {} };
+  all()[key] = { ...e, failed: { ...e.failed, [stepKey(step)]: { at: now, limit } } };
+  save();
+}
+
+/** Steps that failed here in the last week. One that only went over the GPU
+ *  limit is free again when the user raises the limit. */
+export function failedSteps(key: string, limit: number, now = Date.now()): (s: Step) => boolean {
+  const failed = entry(key, now)?.failed ?? {};
+  return (s) => {
+    const f = failed[stepKey(s)];
+    return !!f && now - f.at < WEEK_MS && (f.limit == null || limit <= f.limit);
+  };
+}
+
+export function forget(key: string) {
+  delete all()[key];
+  save();
+}
+
+const VRR_KEY = "harbor.boost.vrr.v1";
+
+/** Screens whose refresh rate was seen following the video (G-Sync, FreeSync). */
+export function isVariable(screen: string, now = Date.now()): boolean {
+  try {
+    const v = JSON.parse(localStorage.getItem(VRR_KEY) ?? "{}") as Record<string, number>;
+    return now - (v[screen] ?? 0) < WEEK_MS;
+  } catch {
+    return false;
+  }
+}
+
+export function markVariable(screen: string, now = Date.now()) {
+  try {
+    const v = JSON.parse(localStorage.getItem(VRR_KEY) ?? "{}") as Record<string, number>;
+    localStorage.setItem(VRR_KEY, JSON.stringify({ ...v, [screen]: now }));
+  } catch {
+    /* found again next time */
+  }
+}

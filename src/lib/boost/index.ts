@@ -1,0 +1,789 @@
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import { useSyncExternalStore } from "react";
+import { isWindowsDesktop } from "@/lib/platform";
+import { t } from "@/lib/i18n";
+import {
+  BOOST_MODELS,
+  CONFIG_VERSION,
+  DEFAULT_BOOST_CONFIG,
+  readConfig,
+  type BoostConfig,
+  type BoostModel,
+  type BoostProfile,
+  type BoostSync,
+} from "./config";
+import { changed, gpuMedian, mayRaise, median, newController, observe, pace, SETTLE_SECONDS, type Pace } from "./controller";
+import { explainFailure } from "./failure";
+import { factorOf, failedSteps, forget, isVariable, markFailed, markVariable, setFactor } from "./learned";
+import {
+  choosePlan,
+  factorFromUse,
+  filterSizes,
+  learn,
+  planAt,
+  stepDown,
+  MIN_GAIN,
+  type Calib,
+  type Media,
+  type Plan,
+  type SyncMode,
+} from "./planner";
+import { guardPosition, mpvCmd, mpvGet, mpvNum, mpvSet, notePos, quietFor, readPos, samePath } from "./player";
+import {
+  describePlan,
+  LINE_PROPS,
+  openBoostLog,
+  report,
+  reportCalibration,
+  reportLine,
+  reportSettings,
+  reportSystem,
+  type Props,
+  type Screen,
+} from "./report";
+
+/**
+ * Harbor Boost — frame generation (RIFE through VapourSynth inside mpv) and
+ * GPU upscaling (FSR / NIS / CAS shaders), toggled from the player bar.
+ *
+ *   planner.ts     which size and rate a video gets: chosen once, from the
+ *                  speed measured on this PC (boost_calibrate, ~10 s, once)
+ *   controller.ts  when to leave that plan: almost never
+ *   learned.ts     what playback taught about the measured speed
+ *   report.ts      boost-log.txt
+ *   this file      applies it all to mpv and holds the state the UI shows
+ */
+
+export { BOOST_MODELS, DEFAULT_BOOST_CONFIG, openBoostLog };
+export type { BoostConfig, BoostModel, BoostProfile, BoostSync };
+export type BoostPlan = Plan;
+
+export type BoostStatus = {
+  supported: boolean;
+  runtime: boolean;
+  rife: boolean;
+  models: string[];
+  shaders: boolean;
+  primed: boolean | null;
+  primeError: string | null;
+};
+
+export type BoostProgress = { step: string; done: number; total: number };
+
+type State = {
+  config: BoostConfig;
+  on: boolean;
+  busy: boolean;
+  calibrating: boolean;
+  progress: BoostProgress | null;
+  error: string | null;
+  /** Neutral, non-error message (e.g. "Boost lowered its load"). */
+  notice: string | null;
+  plan: Plan | null;
+  /** RIFE could not run here; the light "Smooth" mode took over. */
+  fallback: boolean;
+  /** Measured GPU use in percent (median of the last seconds), null if unknown. */
+  gpuNow: number | null;
+};
+
+const STORAGE_KEY = "harbor.boost.v1";
+const ON_KEY = "harbor.boost.on";
+
+function stored(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function store(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* stays for this session */
+  }
+}
+
+const initialConfig = readConfig(stored(STORAGE_KEY));
+let state: State = {
+  config: initialConfig,
+  on: initialConfig.remember && stored(ON_KEY) === "1",
+  busy: false,
+  calibrating: false,
+  progress: null,
+  error: null,
+  notice: null,
+  plan: null,
+  fallback: false,
+  gpuNow: null,
+};
+const listeners = new Set<() => void>();
+
+function setState(patch: Partial<State>) {
+  state = { ...state, ...patch };
+  listeners.forEach((l) => l());
+}
+
+function subscribe(l: () => void) {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+}
+
+export function useBoost(): State {
+  return useSyncExternalStore(subscribe, () => state);
+}
+
+export function boostSupported(): boolean {
+  return isWindowsDesktop();
+}
+
+const errText = (e: unknown) => (typeof e === "string" ? e : e instanceof Error ? e.message : String(e));
+const persistOn = (on: boolean) => store(ON_KEY, on ? "1" : "0");
+const seconds = () => performance.now() / 1000;
+
+export function boostStatus(): Promise<BoostStatus> {
+  return invoke<BoostStatus>("boost_status");
+}
+
+// ---------------------------------------------------------------------------
+// Host (player) settings we must restore when switching off
+// ---------------------------------------------------------------------------
+
+type Host = { hwdec: "auto" | "on" | "off"; motionInterp: boolean };
+let host: Host = { hwdec: "auto", motionInterp: false };
+
+export function boostSetHost(h: Host) {
+  host = h;
+}
+
+/** Only touch hwdec when the user's mode can't feed VapourSynth (avoids a decoder reinit). */
+async function hwdecForFilter(on: boolean) {
+  if (host.hwdec === "on") await mpvSet("hwdec", on ? "auto-copy" : "yes").catch(() => {});
+}
+
+// ---------------------------------------------------------------------------
+// Measured speed
+// ---------------------------------------------------------------------------
+
+const calibs = new Map<string, Calib>();
+let calibrating: Promise<Calib> | null = null;
+
+const calibArgs = (p: BoostProfile) => ({ model: p.model, gpuId: p.gpuId, threads: p.gpuThreads, flowScale: p.flowScale });
+const calibKey = (p: BoostProfile) => [p.model, p.gpuId, p.gpuThreads, p.flowScale < 75 ? "half" : "full"].join("|");
+/** What was learned belongs to this card and driver as well. */
+const learnedKey = (p: BoostProfile, c: Calib) => `${calibKey(p)}|${(c as { gpu?: string }).gpu ?? ""}`;
+
+async function calibrate(p: BoostProfile, force = false): Promise<Calib> {
+  const key = calibKey(p);
+  const hit = calibs.get(key);
+  if (hit && !force) return hit;
+  if (calibrating) return calibrating;
+  calibrating = (async () => {
+    const args = calibArgs(p);
+    const cached = force ? null : await invoke<Calib | null>("boost_calibration_cached", args).catch(() => null);
+    if (cached && cached.gen1080 > 0) {
+      calibs.set(key, cached);
+      reportCalibration(key, cached);
+      return cached;
+    }
+    // Measure on an idle GPU: drop our filter and pause for the few seconds
+    // it takes, otherwise a running RIFE cuts the result to a third.
+    setState({ calibrating: true });
+    const wasPaused = (await mpvGet("pause")) === "yes";
+    try {
+      await removeFilter();
+      if (!wasPaused) await mpvSet("pause", true).catch(() => {});
+      const c = await invoke<Calib>("boost_calibrate", { ...args, force: true });
+      console.warn("[boost] calibration", { key, ...c });
+      reportCalibration(key, c);
+      calibs.set(key, c);
+      forget(learnedKey(p, c));
+      return c;
+    } finally {
+      if (!wasPaused) await mpvSet("pause", false).catch(() => {});
+      setState({ calibrating: false });
+    }
+  })().finally(() => {
+    calibrating = null;
+  });
+  return calibrating;
+}
+
+/** Measure this GPU again (e.g. after a driver or graphics card change). */
+export async function boostRecalibrate(): Promise<void> {
+  try {
+    await calibrate(state.config.profile, true);
+  } catch (e) {
+    failRife(errText(e));
+  }
+  video = null;
+  if (state.on) await runSync();
+}
+
+// ---------------------------------------------------------------------------
+// The plan for the video that is playing
+// ---------------------------------------------------------------------------
+
+type Video = {
+  /** Kept in memory only; it is never written to a log. */
+  path: string;
+  settings: string;
+  media: Media;
+  calib: Calib;
+  plan: Plan;
+  /** The rate setting in effect for this plan. */
+  sync: SyncMode;
+};
+let video: Video | null = null;
+let watch = newController();
+let appliedAt = Number.NEGATIVE_INFINITY;
+let screen: Screen | null = null;
+
+const settingsOf = (p: BoostProfile) =>
+  JSON.stringify([calibKey(p), p.fgMode, p.multiplier, p.target, p.procRes, p.maxGpu, p.sync]);
+
+const REFRESH_RATES = [50, 60, 75, 90, 100, 120, 144, 155, 160, 165, 170, 175, 180, 200, 240, 280, 300, 360, 480];
+
+/** The screen the player is on. mpv's own figure is finer (59.94 for 59), but
+ *  after a move between screens it can still be the old one's. */
+async function readRefresh(): Promise<number> {
+  screen = (await invoke<Screen | null>("boost_screen").catch(() => null)) ?? screen;
+  let hz = await mpvNum("display-fps");
+  if (!(hz > 20)) hz = await mpvNum("estimated-display-fps");
+  if (screen && screen.hz > 20 && !(Math.abs(hz - screen.hz) / screen.hz < 0.03)) hz = screen.hz;
+  if (!(hz > 20)) return 60;
+  const near = REFRESH_RATES.reduce((a, b) => (Math.abs(b - hz) < Math.abs(a - hz) ? b : a));
+  return Math.abs(near - hz) / near < 0.03 ? near : Math.round(hz);
+}
+
+function syncFor(p: BoostProfile): SyncMode {
+  if (p.sync !== "auto") return p.sync;
+  return screen && isVariable(screen.id) ? "audio" : "display";
+}
+
+async function readMedia(p: BoostProfile): Promise<Media | null> {
+  const [srcHeight, srcWidth, fps, refresh] = await Promise.all([
+    mpvNum("height"),
+    mpvNum("width"),
+    mpvNum("container-fps"),
+    readRefresh(),
+  ]);
+  if (!(srcHeight > 0)) return null;
+  return {
+    srcHeight,
+    srcWidth: srcWidth > 0 ? srcWidth : undefined,
+    srcFps: fps > 1 ? Math.round(fps * 1000) / 1000 : 23.976,
+    refresh,
+    sync: syncFor(p),
+  };
+}
+
+/** The current video's plan. Chosen once; made again only for another video,
+ *  other settings or another screen. */
+async function planVideo(p: BoostProfile): Promise<Video | null> {
+  const path = await mpvGet("path");
+  const media = await readMedia(p);
+  if (!media || !path) return null;
+  const settings = settingsOf(p);
+  const before = video;
+  const sameFile = before?.path === path && before.media.srcHeight === media.srcHeight;
+  if (before && sameFile && before.settings === settings && before.media.refresh === media.refresh) return before;
+
+  const c = await calibrate(p);
+  const key = learnedKey(p, c);
+  if (!sameFile) keepWhatUseShowed();
+  const plan = choosePlan(p, c, media, factorOf(key), failedSteps(key, p.maxGpu));
+  const why = !before ? "first video" : !sameFile ? "new video" : before.settings !== settings ? "settings changed" : "screen changed";
+  watch = newController();
+  video = { path, settings, media, calib: c, plan, sync: media.sync ?? "display" };
+  const codec = await mpvGet("video-codec-name");
+  const hdr = await mpvGet("video-params/gamma");
+  report("video", `${media.srcWidth ?? "?"}x${media.srcHeight} ${media.srcFps} fps ${codec} ${hdr} on ${media.refresh} Hz ${media.sync}${screen?.hdr ? " HDR" : ""}`);
+  report("plan", `${describePlan(plan)} | why: ${why}, correction ${factorOf(key).toFixed(2)}, limit ${p.maxGpu}%`);
+  setState({ plan });
+  if (plan.overBudget && !plan.idle && before?.settings !== settings) {
+    setState({ notice: t("Your GPU can't reach this output with these settings. Try RIFE 4.6 or Auto output.") });
+  }
+  return video;
+}
+
+function learnFromUse(key: string, plan: Plan) {
+  const use = gpuMedian(watch);
+  if (use == null || plan.idle) return;
+  const next = learn(factorOf(key), factorFromUse(plan, use));
+  report("learn", `GPU ${Math.round(use)}% where ${plan.gpu}% was expected: correction ${factorOf(key).toFixed(2)} -> ${next.toFixed(2)}`);
+  setFactor(key, next);
+}
+
+/** A video ends: if it left room on the card, the next one may use it. */
+function keepWhatUseShowed() {
+  const p = state.config.profile;
+  if (video && video.settings === settingsOf(p) && mayRaise(watch, seconds(), p.maxGpu, true)) {
+    learnFromUse(learnedKey(p, video.calib), video.plan);
+  }
+}
+
+/** Move this video to another step of its ladder. */
+async function changeTo(index: number, why: string) {
+  if (!video) return;
+  const p = state.config.profile;
+  const key = learnedKey(p, video.calib);
+  const plan = planAt(video.plan.ladder, index, p, video.calib, video.media, factorOf(key));
+  report("change", `${video.plan.height}p@${video.plan.outFps} -> ${describePlan(plan)} | why: ${why}`);
+  console.warn("[boost] plan", `${video.plan.height}p@${video.plan.outFps} → ${plan.height}p@${plan.outFps}`, why);
+  video = { ...video, plan };
+  changed(watch, seconds());
+  setState({ plan });
+  await runSync();
+}
+
+// ---------------------------------------------------------------------------
+// When RIFE can't run
+// ---------------------------------------------------------------------------
+
+/** Failures since the player opened; RIFE gets one more chance per video. */
+let failures = 0;
+let rifeFailed = false;
+
+/** Give the viewer smooth playback and a reason instead of a broken picture. */
+function failRife(detail: string, reason = explainFailure(detail)) {
+  if (rifeFailed) return;
+  rifeFailed = true;
+  failures++;
+  console.warn("[boost] frame generation failed", detail);
+  report("failed", `${detail || "no detail"} | ${reason} | using Smooth instead`);
+  setState({
+    fallback: true,
+    error: `${t("Frame generation failed to start")}. ${t(reason)} ${t("Smooth mode is on instead.")}`,
+  });
+}
+
+function retryRife() {
+  rifeFailed = false;
+  if (state.fallback) setState({ fallback: false });
+}
+
+// ---------------------------------------------------------------------------
+// Making mpv match
+// ---------------------------------------------------------------------------
+
+const VF_LABEL = "@harborfg";
+let appliedShader: string | null = null;
+let appliedVf: string | null = null;
+/** How Boost set mpv's timing, null while it is Harbor's own. */
+let appliedTiming: "display" | "audio" | "smooth" | null = null;
+/** Grows the filter's frame buffer after mpv reported it too small. */
+let bufferGrow = 1;
+let bufferRetryAt = 0;
+
+const filterPresent = async () => (await mpvGet("vf")).includes("harborfg");
+
+async function removeFilter() {
+  if (!(await filterPresent())) {
+    appliedVf = null;
+    return;
+  }
+  await guardPosition();
+  await mpvCmd(["vf", "remove", VF_LABEL]).catch(() => {});
+  await hwdecForFilter(false);
+  appliedVf = null;
+}
+
+/** mpv's clock: `display` locks frames to the screen, `audio` lets a
+ *  variable-refresh screen follow, `smooth` blends frames to the screen. */
+async function setTiming(want: typeof appliedTiming) {
+  if (want === appliedTiming) return;
+  const own = want == null;
+  const interpolation = own ? host.motionInterp : want === "smooth";
+  const lock = want === "display" || want === "smooth" || (own && host.motionInterp);
+  await mpvSet("video-sync", lock ? "display-resample" : "audio").catch(() => {});
+  await mpvSet("interpolation", interpolation).catch(() => {});
+  if (interpolation) await mpvSet("tscale", "oversample").catch(() => {});
+  appliedTiming = want;
+}
+
+async function syncShader(p: BoostProfile | null) {
+  const want =
+    p && p.scalingType !== "Off"
+      ? await invoke<string>("boost_shader", { kind: p.scalingType, sharpness: p.sharpness })
+      : null;
+  if (!want && !appliedShader) return;
+  const current = samePath(await mpvGet("glsl-shaders"));
+  if (appliedShader && (appliedShader !== want || !current.includes(samePath(appliedShader)))) {
+    await mpvCmd(["change-list", "glsl-shaders", "remove", appliedShader]).catch(() => {});
+    appliedShader = null;
+  }
+  if (want && !current.includes(samePath(want))) await mpvCmd(["change-list", "glsl-shaders", "append", want]);
+  appliedShader = want;
+}
+
+/** The filter this video needs: null for none, undefined while no video plays. */
+async function wantedFilter(p: BoostProfile): Promise<string | null | undefined> {
+  const v = await planVideo(p);
+  if (!v) return undefined;
+  const { plan } = v;
+  if (plan.idle) return null;
+  if (plan.gpu >= 100 && plan.overBudget) {
+    failRife(`needs ${Math.round(plan.share * 100)}% of this card at the lightest step`, "This graphics card is too slow for AI frames with this model.");
+    return null;
+  }
+  const threads = p.gpuThreads || v.calib.threads || 2;
+  const path = await invoke<string>("boost_framegen_script", {
+    opts: {
+      model: p.model,
+      num: plan.num,
+      den: plan.den,
+      flowScale: p.flowScale,
+      sceneDetect: p.sceneDetect,
+      gpuId: p.gpuId,
+      gpuThreads: threads,
+      maxHeight: plan.maxHeight,
+    },
+  });
+  const { conc, buffered } = filterSizes(p.lookahead, threads, plan, bufferGrow);
+  return `${VF_LABEL}:vapoursynth=file=[${path.replace(/\\/g, "/")}]:buffered-frames=${buffered}:concurrent-frames=${conc}`;
+}
+
+async function sync(): Promise<void> {
+  if (!state.on) {
+    await syncShader(null).catch(() => {});
+    await removeFilter();
+    await setTiming(null);
+    video = null;
+    if (state.plan) setState({ plan: null, gpuNow: null });
+    return;
+  }
+  const p = state.config.profile;
+  await syncShader(p);
+
+  let filter: string | null | undefined = null;
+  if (p.frameGeneration === "RIFE" && !rifeFailed) {
+    try {
+      filter = await wantedFilter(p);
+    } catch (e) {
+      failRife(errText(e));
+    }
+    if (filter === undefined) return; // no video yet: keep whatever is there
+  }
+  if (filter) {
+    const present = await filterPresent();
+    if (appliedVf !== filter || !present) {
+      await guardPosition();
+      if (present) await mpvCmd(["vf", "remove", VF_LABEL]).catch(() => {});
+      await hwdecForFilter(true);
+      await mpvCmd(["vf", "add", filter]);
+      appliedVf = filter;
+      appliedAt = seconds();
+      clock = [];
+      report("filter", filter.replace(/file=\[.*\/([^/\]]+)\]/, "$1"));
+      console.warn("[boost] apply", { model: p.model, plan: video ? `${video.plan.height}p@${video.plan.outFps}` : null });
+    }
+    await setTiming(video?.sync ?? "display");
+  } else {
+    if (appliedVf || (await filterPresent())) await removeFilter();
+    const smooth = p.frameGeneration === "Smooth" || (p.frameGeneration === "RIFE" && rifeFailed);
+    await setTiming(smooth ? "smooth" : null);
+    if (p.frameGeneration !== "RIFE" || rifeFailed) {
+      video = null;
+      if (state.plan) setState({ plan: null });
+    }
+  }
+}
+
+let syncing: Promise<void> | null = null;
+let syncAgain = false;
+function runSync(): Promise<void> {
+  if (syncing) {
+    syncAgain = true;
+    return syncing;
+  }
+  syncing = (async () => {
+    do {
+      syncAgain = false;
+      await sync().catch((e) => setState({ error: errText(e) }));
+    } while (syncAgain);
+  })().finally(() => {
+    syncing = null;
+  });
+  return syncing;
+}
+
+// ---------------------------------------------------------------------------
+// Watching playback, once a second
+// ---------------------------------------------------------------------------
+
+const WATCH_PROPS = [
+  "time-pos",
+  "speed",
+  "pause",
+  "paused-for-cache",
+  "seeking",
+  "demuxer-cache-duration",
+  "demuxer-via-network",
+  "vsync-jitter",
+];
+const VARIABLE_JITTER = 0.3;
+
+let clock: Pace = [];
+let recentGpu: number[] = [];
+let jitters: number[] = [];
+let ticks = 0;
+let watching = false;
+let wasPaused = false;
+let ramMb: number | null = null;
+
+async function look() {
+  const p = state.config.profile;
+  const v = video;
+  if (!state.on || state.busy || state.calibrating || !appliedVf || !v || syncing) return;
+  const full = ticks++ % 5 === 0;
+  const s = await invoke<{ props: Props; gpu: number | null; vramMb: number | null }>("boost_sample", {
+    names: full ? [...WATCH_PROPS, ...LINE_PROPS] : WATCH_PROPS,
+    gpuId: p.gpuId,
+  });
+  if (v !== video) return;
+  const now = seconds();
+  const pos = Number(s.props["time-pos"] ?? 0);
+  notePos(pos);
+  const paused = s.props.pause === "yes";
+  const cache = Number(s.props["demuxer-cache-duration"] ?? NaN);
+  const starving = s.props["paused-for-cache"] === "yes" || (cache < 2 && s.props["demuxer-via-network"] === "yes");
+  const waiting = paused || starving || s.props.seeking === "yes";
+  if (waiting) clock = [];
+  const { ratio, jumped } = waiting ? { ratio: null, jumped: false } : pace(clock, now, pos, Number(s.props.speed ?? 1));
+  const valid = !waiting && !jumped && now - appliedAt > SETTLE_SECONDS;
+
+  if (s.gpu != null) recentGpu = [...recentGpu.slice(-4), s.gpu];
+  const shown = median(recentGpu);
+  if (shown != null && Math.round(shown) !== state.gpuNow) setState({ gpuNow: Math.round(shown) });
+
+  const verdict = observe(watch, { t: now, gpu: s.gpu, ratio, valid }, p.maxGpu);
+  const key = learnedKey(p, v.calib);
+  if (full) {
+    if (ticks % 30 === 1) {
+      ramMb = await invoke<{ total: number }>("harbor_process_memory").then((m) => Math.round(m.total / 1048576)).catch(() => null);
+    }
+    reportLine({ plan: v.plan, props: s.props, ratio, gpu: recentGpu, gpuMedian: gpuMedian(watch), limit: p.maxGpu, vramMb: s.vramMb, ramMb, judged: valid });
+  }
+
+  if (verdict.action === "down") {
+    const { plan } = v;
+    const use = verdict.gpu;
+    const over = verdict.reason === "overload";
+    setFactor(key, learn(factorOf(key), over ? plan.share * verdict.ratio : factorFromUse(plan, use ?? 100)));
+    markFailed(key, plan, over ? null : p.maxGpu);
+    const why = over
+      ? `only ${Math.round(verdict.ratio * 100)}% of the frames arrived in time, GPU ${use == null ? "unknown" : `${Math.round(use)}%`}`
+      : `GPU ${Math.round(use ?? 0)}% stayed over the ${p.maxGpu}% limit`;
+    const next = stepDown(plan);
+    if (next >= 0) {
+      setState({ notice: t("Boost lowered its load to keep playback smooth.") });
+      await changeTo(next, why);
+    } else if (over) {
+      failRife(`${why}, nothing lighter left`, "This graphics card is too slow for AI frames with this model.");
+      await runSync();
+    }
+    return;
+  }
+
+  // A pause or a seek hides a filter reload: the only time to go up mid-video.
+  if (((paused && !wasPaused) || jumped) && mayRaise(watch, now, p.maxGpu, false)) {
+    learnFromUse(key, v.plan);
+    const better = choosePlan(p, v.calib, v.media, factorOf(key), failedSteps(key, p.maxGpu));
+    if (better.index < v.plan.index && better.share >= v.plan.share * (1 + MIN_GAIN)) {
+      await changeTo(better.index, "the card had room to spare for 10 minutes");
+    }
+  }
+  wasPaused = paused;
+
+  // Frames keep coming and the card is free, yet the screen's clock wanders:
+  // a variable-refresh screen. Let it follow the video instead.
+  if (p.sync === "auto" && v.sync === "display" && valid && (ratio ?? 0) >= 0.97 && (gpuMedian(watch) ?? 100) < 90) {
+    jitters = [...jitters.slice(-29), Number(s.props["vsync-jitter"] ?? 0)];
+    if (jitters.length === 30 && (median(jitters) ?? 0) > VARIABLE_JITTER && screen) {
+      report("screen", `refresh rate wanders (jitter ${median(jitters)?.toFixed(2)}): treating ${screen.id} as variable refresh`);
+      markVariable(screen.id);
+      video = { ...v, sync: "audio" };
+      await setTiming("audio");
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Actions
+// ---------------------------------------------------------------------------
+
+/** Download whatever the current profile needs, with progress. */
+async function ensureInstalled(p: BoostProfile): Promise<void> {
+  const s = await boostStatus();
+  const needFg = p.frameGeneration === "RIFE";
+  const missing =
+    (p.scalingType !== "Off" && !s.shaders) || (needFg && (!s.runtime || !s.rife || !s.models.includes(p.model)));
+  if (!missing) return;
+  const unlisten = await listen<BoostProgress>("boost-progress", (e) => setState({ progress: e.payload }));
+  try {
+    setState({ progress: { step: "Preparing", done: 0, total: 0 } });
+    await invoke("boost_install", { framegen: needFg, model: p.model });
+  } catch (e) {
+    report("install", errText(e));
+    throw e;
+  } finally {
+    unlisten();
+    setState({ progress: null });
+  }
+}
+
+export async function boostSetOn(on: boolean): Promise<void> {
+  if (!boostSupported() || state.busy) return;
+  setState({ busy: true, error: null });
+  try {
+    if (on) {
+      failures = 0;
+      retryRife();
+      void reportSystem().then(() => reportSettings(state.config.profile));
+      await ensureInstalled(state.config.profile);
+    }
+    setState({ on });
+    persistOn(on);
+    report("boost", on ? "on" : "off");
+    if (!on) void invoke("boost_sample_stop").catch(() => {});
+    await runSync();
+  } catch (e) {
+    setState({ on: false, error: errText(e) });
+    persistOn(false);
+    await runSync();
+  } finally {
+    setState({ busy: false });
+  }
+}
+
+export function boostToggle(): Promise<void> {
+  return boostSetOn(!state.on);
+}
+
+export async function boostSaveConfig(config: BoostConfig): Promise<void> {
+  const next = { ...config, v: CONFIG_VERSION };
+  store(STORAGE_KEY, JSON.stringify(next));
+  failures = 0;
+  retryRife();
+  setState({ config: next, error: null, notice: null });
+  reportSettings(next.profile);
+  if (!next.remember) persistOn(false);
+  if (!state.on || !boostSupported()) return;
+  setState({ busy: true });
+  try {
+    await ensureInstalled(next.profile);
+    await runSync();
+  } catch (e) {
+    setState({ error: errText(e) });
+  } finally {
+    setState({ busy: false });
+  }
+}
+
+export function boostClearError() {
+  setState({ error: null });
+}
+
+export function boostClearNotice() {
+  setState({ notice: null });
+}
+
+// ---------------------------------------------------------------------------
+// Life with the player
+// ---------------------------------------------------------------------------
+
+/** A new player knows none of our filters yet. */
+function resetPlayer() {
+  keepWhatUseShowed();
+  appliedShader = null;
+  appliedVf = null;
+  appliedTiming = null;
+  video = null;
+  clock = [];
+  recentGpu = [];
+  jitters = [];
+  bufferGrow = 1;
+  bufferRetryAt = 0;
+  setState({ plan: null, gpuNow: null });
+}
+
+function onVsError(e: Event) {
+  if (!state.on || state.config.profile.frameGeneration !== "RIFE" || rifeFailed) return;
+  // One failure logs several lines; the retry below already covers them.
+  if (Date.now() - bufferRetryAt < 3000) return;
+  const detail = String((e as CustomEvent).detail ?? "").trim();
+  if (detail.includes("only have frames starting from") && bufferGrow < 2) {
+    // mpv dropped a frame RIFE still needed: the buffer was too small for
+    // this plan. Reload with a bigger one rather than switching RIFE off.
+    bufferGrow *= 2;
+    bufferRetryAt = Date.now();
+    appliedVf = null;
+    report("filter", "buffer was too small, trying a bigger one");
+  } else {
+    failRife(detail);
+  }
+  void runSync();
+}
+
+/** Called by the player control while mounted: keeps mpv in sync across
+ *  episode changes and player restarts, and reacts to VapourSynth failures. */
+export function boostAttach(): () => void {
+  if (!boostSupported()) return () => {};
+  resetPlayer();
+  if (failures < 2) retryRife();
+  window.addEventListener("harbor:vapoursynth-error", onVsError);
+  if (state.on) void reportSystem().then(() => reportSettings(state.config.profile));
+
+  // Remembered from the previous episode: wait until the episode is really
+  // playing (first frames shown, resume seek done) before adding filters,
+  // otherwise Harbor's "no video yet" watchdog would switch streams.
+  const started = Date.now();
+  let ready = !state.on;
+  let starting = false;
+  const start = async () => {
+    const [width, pos] = [await mpvNum("width"), await readPos()];
+    if (!((width > 0 && pos > 0.5) || Date.now() - started > 60_000)) return;
+    if (!state.on || state.busy) return;
+    quietFor(15_000);
+    try {
+      await ensureInstalled(state.config.profile);
+      ready = true;
+    } catch (e) {
+      setState({ on: false, error: errText(e) });
+    }
+  };
+  const keep = window.setInterval(() => {
+    if (!state.on || state.busy || starting) return;
+    if (ready) return void runSync();
+    starting = true;
+    void start().finally(() => {
+      starting = false;
+      if (ready && state.on) void runSync();
+    });
+  }, 2500);
+  const eye = window.setInterval(() => {
+    if (watching || !ready) return;
+    watching = true;
+    void look()
+      .catch((e) => console.warn("[boost] watch", errText(e)))
+      .finally(() => {
+        watching = false;
+      });
+  }, 1000);
+
+  return () => {
+    window.removeEventListener("harbor:vapoursynth-error", onVsError);
+    window.clearInterval(keep);
+    window.clearInterval(eye);
+    void invoke("boost_sample_stop").catch(() => {});
+    resetPlayer();
+    if (!state.config.remember && state.on) {
+      setState({ on: false });
+      persistOn(false);
+    }
+  };
+}
