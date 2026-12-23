@@ -1,0 +1,14 @@
+/** Why frame generation failed, in words a viewer can act on (keys for t()). */
+const REASONS: Array<[RegExp, string]> = [
+  [/out of (device |host )?memory|OUT_OF_(DEVICE|HOST)_MEMORY|allocat|MemoryError/i, "Your graphics card ran out of memory. Close other programs that use it, or choose 720p processing."],
+  [/no answer from the graphics driver|device lost|DEVICE_LOST|\bTDR\b/i, "The graphics driver stopped answering. Updating it usually helps."],
+  [/vulkan|vkCreate|vkAlloc|vkQueue|invalid gpu|gpu device|gpu_id/i, "The graphics driver doesn't support Vulkan properly. Update it, or choose another card in the advanced settings."],
+  [/LoadPlugin|librife|No such file|failed to load|could not be loaded|missing|not installed|No entry point/i, "Some Boost files are missing or blocked by an antivirus. Turn Boost off and on to download them again."],
+  [/VSScript|vapoursynth.*(init|api)|python/i, "The VapourSynth runtime did not start. Restarting Harbor usually fixes it."],
+  [/only have frames starting from|requested frame/i, "This video skipped frames Boost still needed."],
+  [/format|subsampling|colorfamily|matrix|dimensions/i, "This video's picture format isn't supported by frame generation."],
+];
+
+export function explainFailure(detail: string): string {
+  return REASONS.find(([p]) => p.test(detail))?.[1] ?? "Something unexpected happened. The details are in the Boost log.";
+}

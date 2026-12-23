@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Download, Gauge, Loader2, Minus, Plus, RotateCcw, Sparkles, X } from "lucide-react";
+import { Check, ChevronDown, Download, FolderOpen, Gauge, Loader2, Minus, Plus, RotateCcw, Sparkles, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
@@ -8,8 +8,10 @@ import {
   boostSaveConfig,
   boostRecalibrate,
   boostStatus,
+  openBoostLog,
   useBoost,
   type BoostConfig,
+  type BoostPlan,
   type BoostProfile,
   type BoostStatus,
 } from "@/lib/boost";
@@ -205,13 +207,74 @@ function ModelList({ value, onChange, t }: { value: BoostProfile["model"]; onCha
   );
 }
 
+/** What Boost is doing to the video on screen right now. */
+function NowPlaying({
+  calibrating,
+  plan,
+  fallback,
+  gpuNow,
+  limit,
+  t,
+}: {
+  calibrating: boolean;
+  plan: BoostPlan | null;
+  fallback: boolean;
+  gpuNow: number | null;
+  limit: number;
+  t: T;
+}) {
+  let title: ReactNode = null;
+  let detail: string | null = null;
+  if (calibrating) {
+    title = t("Measuring your GPU…");
+    detail = t("Once only, about 10 seconds.");
+  } else if (fallback) {
+    title = t("Smooth mode is on instead.");
+    detail = t("AI frames could not run for this video. The reason is in the Boost log.");
+  } else if (plan?.idle) {
+    title = t("This video already fills your screen's refresh rate");
+    detail = t("There are no frames to add, so your GPU stays free.");
+  } else if (plan) {
+    title = (
+      <span dir="ltr">
+        {plan.srcHeight}p {plan.height < plan.srcHeight ? `→ ${plan.height}p ` : ""}· {Math.round(plan.srcFps)} → {Math.round(plan.outFps)} fps
+      </span>
+    );
+    detail =
+      plan.index === 0
+        ? t("Best quality this video can get, within your limit.")
+        : t("Screen {hz} Hz. Your GPU makes {f} new frames a second at 1080p with this model.", { hz: plan.refresh, f: plan.speed1080 });
+  }
+  return (
+    <div className="flex items-center gap-3 rounded-xl bg-accent-soft px-3 py-2.5">
+      {calibrating ? (
+        <Loader2 size={18} className="shrink-0 animate-spin text-accent" />
+      ) : (
+        <Gauge size={18} className="shrink-0 text-accent" />
+      )}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[13px] font-semibold text-ink">{title}</span>
+        {detail && <span className="text-[11.5px] text-ink-muted">{detail}</span>}
+      </div>
+      {plan && !plan.idle && !calibrating && gpuNow != null && (
+        <div className="flex shrink-0 flex-col items-end">
+          <span className={`text-[13px] font-semibold tabular-nums ${gpuNow > limit + 5 ? "text-danger" : "text-ink"}`} dir="ltr">
+            {gpuNow}% / {limit}%
+          </span>
+          <span className="text-[11.5px] text-ink-muted">{t("GPU use")}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function mb(n: number) {
   return `${(n / 1048576).toFixed(1)} MB`;
 }
 
 export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
   const t = useT();
-  const { config: saved, error, notice, progress, plan, calibrating, gpuNow } = useBoost();
+  const { config: saved, error, notice, progress, plan, calibrating, gpuNow, fallback } = useBoost();
   const [cfg, setCfg] = useState<BoostConfig>(saved);
   const [status, setStatus] = useState<BoostStatus | null>(null);
   const [saving, setSaving] = useState(false);
@@ -337,31 +400,8 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
               <Pills value={p.frameGeneration} options={fgOptions} onChange={(v) => set({ frameGeneration: v })} />
             </Field>
 
-            {p.frameGeneration === "RIFE" && (calibrating || plan) && (
-              <div className="flex items-center gap-3 rounded-xl bg-accent-soft px-3 py-2.5">
-                {calibrating ? (
-                  <Loader2 size={18} className="shrink-0 animate-spin text-accent" />
-                ) : (
-                  <Gauge size={18} className="shrink-0 text-accent" />
-                )}
-                <div className="flex min-w-0 flex-col">
-                  {calibrating ? (
-                    <span className="text-[13px] font-semibold text-ink">{t("Measuring your GPU…")}</span>
-                  ) : plan ? (
-                    <>
-                      <span className="text-[13px] font-semibold text-ink" dir="ltr">
-                        {plan.srcHeight}p {plan.height < plan.srcHeight ? `→ ${plan.height}p ` : ""}· {plan.outFps} fps · {gpuNow != null ? `GPU ${gpuNow}% / ${saved.profile.maxGpu}%` : `≈${plan.gpu}% GPU`}
-                      </span>
-                      <span className="text-[11.5px] text-ink-muted">
-                        {t("Now playing. Screen {hz} Hz, your GPU does {f} fps at 1080p with this model.", {
-                          hz: plan.refresh,
-                          f: plan.speed1080,
-                        })}
-                      </span>
-                    </>
-                  ) : null}
-                </div>
-              </div>
+            {p.frameGeneration === "RIFE" && (calibrating || plan || fallback) && (
+              <NowPlaying calibrating={calibrating} plan={plan} fallback={fallback} gpuNow={gpuNow} limit={saved.profile.maxGpu} t={t} />
             )}
 
             {p.frameGeneration === "RIFE" && (
@@ -421,6 +461,9 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
                   hint={t("Boost keeps total GPU use under this, lowering frame rate or resolution when needed.")}
                 >
                   <Range value={p.maxGpu} min={50} max={95} step={5} suffix="%" onChange={(v) => set({ maxGpu: v })} />
+                  {gpuNow != null && (
+                    <span className="text-[12px] text-ink-muted">{t("Measured now: {n}%", { n: gpuNow })}</span>
+                  )}
                 </Field>
 
                 <div className="flex flex-col gap-1 border-t border-edge-soft pt-2">
@@ -502,13 +545,47 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
                       {t("Measure now")}
                     </button>
                   </Field>
-                  <Field label={t("GPU threads")}>
-                    <Stepper value={p.gpuThreads} min={1} max={4} onChange={(v) => set({ gpuThreads: v })} />
+                  <Field label={t("GPU threads")} hint={t("Auto uses the fewest that reach your card's full speed.")}>
+                    <Pills
+                      value={p.gpuThreads}
+                      options={[{ value: 0, label: t("Auto") }, ...[1, 2, 3, 4].map((n) => ({ value: n, label: String(n) }))]}
+                      onChange={(v) => set({ gpuThreads: v })}
+                    />
+                  </Field>
+                  <Field
+                    label={t("Sync mode")}
+                    hint={t("Auto locks frames to the screen, and follows the sound instead on G-Sync and FreeSync screens.")}
+                  >
+                    <Pills
+                      value={p.sync}
+                      options={[
+                        { value: "auto", label: t("Auto") },
+                        { value: "display", label: t("Screen") },
+                        { value: "audio", label: t("Sound") },
+                      ]}
+                      onChange={(v) => set({ sync: v })}
+                    />
                   </Field>
                 </>
               )}
             </Section>
           )}
+
+          <Section title={t("Boost log")}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="min-w-0 flex-1 text-[12px] leading-snug text-ink-muted">
+                {t("A text file about how Boost runs on this PC. It stays here and is never sent; share it yourself if you need help.")}
+              </p>
+              <button
+                type="button"
+                onClick={() => void openBoostLog().catch(() => {})}
+                className="flex h-9 shrink-0 items-center gap-2 rounded-full bg-elevated/50 px-4 text-[12.5px] font-semibold text-ink ring-1 ring-edge-soft/60 hover:bg-raised"
+              >
+                <FolderOpen size={14} />
+                {t("Open the log file")}
+              </button>
+            </div>
+          </Section>
 
           <Section title={t("Components")}>
             <div className="flex flex-wrap gap-1.5">

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [frame-gen]
-    paths: ["src-tauri/src/boost.rs", ".github/scripts/sc_*.py", ".github/workflows/sc-test.yml"]
+    paths: ["src-tauri/src/boost/**", "src-tauri/src/boost.rs", "tests/boost/**", ".github/scripts/sc_*.py", ".github/workflows/sc-test.yml"]
 
 jobs:
   test:
@@ -42,7 +42,7 @@ jobs:
             ffmpeg -loglevel error -i $v.mp4 -t 120 -vf "scale=64:36:flags=bilinear,format=grayf32le" -f rawvideo $v.gray || continue
             nf=$(( $(stat -c %s $v.gray) / (64*36*4) ))
             ffmpeg -i $v.mp4 -t 120 -vf "scdet=t=10,metadata=print:file=res/$v.scdet.txt" -f null - 2> /dev/null || true
-            ./rt/python.exe .github/scripts/sc_test.py src-tauri/src/boost.rs $v.gray $nf res/$v
+            ./rt/python.exe .github/scripts/sc_test.py src-tauri/src/boost/framegen.vpy $v.gray $nf res/$v
             fps=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 $v.mp4 | python -c "import sys;a,b=sys.stdin.read().split('/');print(int(a)/int(b))")
             python .github/scripts/sc_report.py res/$v res/$v.scdet.txt res/$v.txt $fps
             # a strip of frames f-1..f+2 for each frame to check by eye
@@ -56,3 +56,40 @@ jobs:
           name: sc-results
           path: res
           retention-days: 3
+
+  # Boost's playback and calibration scripts through the real RIFE plugin, on a
+  # Vulkan driver that runs on the processor (GitHub's machines have no GPU).
+  rife:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Runtime (same files Harbor downloads)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url() { grep -oE "https://[^\"]*$1" src-tauri/src/boost.rs | head -1; }
+          curl -sSfL "$(url 'embed-amd64.zip')" -o py.zip
+          curl -sSfL "$(url 'Portable-R[0-9]+.zip')" -o vs.zip
+          mkdir -p rt/Lib/site-packages stg rife/models vk && unzip -q py.zip -d rt && unzip -q vs.zip -d stg
+          printf 'Lib\\site-packages\r\n' >> rt/python312._pth
+          unzip -q -o stg/wheel/*.whl -d rt/Lib/site-packages
+          curl -sSfL "$(url 'librife_windows_x86-64.dll')" -o rife/librife.dll
+          models="$(grep -oE 'https://raw[^"]*/models' src-tauri/src/boost.rs)"
+          m=rife-v4.6_ensembleFalse; mkdir -p rife/models/$m
+          for f in flownet.param flownet.bin; do curl -sSfL "$models/$m/$f" -o rife/models/$m/$f; done
+          gh release download -R pal1000/mesa-dist-win -p 'mesa3d-*-release-msvc.7z' -O mesa.7z
+          7z x -y mesa.7z -omesa > /dev/null
+          curl -sSfL https://sdk.lunarg.com/sdk/download/latest/windows/vulkan-runtime-components.zip -o rt.zip
+          unzip -q rt.zip -d vkrt && cp "$(find vkrt -path '*x64*' -name vulkan-1.dll | head -1)" rt/
+          icd="$(find mesa -path '*x64*' -name 'lvp_icd*.json' | head -1)"; echo "$icd"
+          echo "VK_DRIVER_FILES=$(cygpath -w "$PWD/$icd")" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$(cygpath -w "$PWD/$icd")" >> "$GITHUB_ENV"
+      - name: Scripts
+        shell: bash
+        run: |
+          set -o pipefail
+          ./rt/python.exe tests/boost/run.py rife/librife.dll 2> err.txt | tee out.txt || { tail -20 err.txt; echo "::error title=rife::$(cat out.txt <(tail -5 err.txt) | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"; exit 1; }
+          grep -m3 '^\[0 ' err.txt
+          echo "::notice title=rife::$(sed 's/%/%25/g' out.txt | awk '{printf "%s%%0A", $0}')"

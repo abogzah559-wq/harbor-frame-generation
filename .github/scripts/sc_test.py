@@ -1,8 +1,8 @@
-"""Runs Boost's scene-cut detector (the exact code in src-tauri/src/boost.rs)
+"""Runs Boost's scene-cut detector (the exact code in src-tauri/src/boost/framegen.vpy)
 inside the same VapourSynth R79 runtime Harbor ships, on real video, and
 compares it with the old rule (PlaneStatsDiff > 0.1) and ffmpeg's scdet.
 
-usage: python sc_test.py boost.rs video.gray64x36 nframes out_dir
+usage: python sc_test.py framegen.vpy video.gray64x36 nframes out_dir
 The .gray file is 64x36 float32 luma frames (ffmpeg -pix_fmt grayf32le).
 """
 import sys, re, json, os
