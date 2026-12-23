@@ -6,7 +6,7 @@ import { peekCachedLogo, resolveLogo } from "@/lib/logo";
 import { useOmdbScores } from "@/lib/providers/omdb";
 import { rpdbPoster } from "@/lib/providers/rpdb";
 import { tmdbCriticData, tmdbMovieImages, useTmdbImdbId, type CriticData, type CriticReview } from "@/lib/providers/tmdb";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { openUrl } from "@/lib/window";
@@ -188,10 +188,10 @@ export function CriticsPick({ meta }: { meta: Meta }) {
     <section className="flex flex-col gap-5">
       <div className="flex items-baseline justify-between">
         <h2 className="font-display text-[28px] font-medium leading-tight tracking-tight text-ink">
-          Critics' Pick
+          {uiText("Critics' Pick")}
         </h2>
         <span className="text-[12px] uppercase tracking-[0.22em] text-ink-subtle">
-          Loved by reviewers today
+          {uiText("Loved by reviewers today")}
         </span>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_360px] items-stretch gap-4">
@@ -432,7 +432,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
                       key={g}
                       className="rounded-full border border-edge-soft px-2.5 py-0.5 text-[11px] text-ink-muted"
                     >
-                      {g}
+                      {uiText(g)}
                     </span>
                   ))}
                 </div>
@@ -449,7 +449,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
               }}
               className="rounded-full bg-ink px-6 py-2 text-[13px] font-semibold text-canvas transition-colors duration-200 hover:bg-ink/90"
             >
-              Play
+              {uiText("Play")}
             </button>
           </div>
         </aside>

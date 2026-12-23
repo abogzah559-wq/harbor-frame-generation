@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ImdbIcon } from "@/components/icons/imdb-icon";
 import { MetaAwardsCorner } from "@/components/meta-awards-corner";
 import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { tmdbLogo, useTmdbImdbId } from "@/lib/providers/tmdb";
 import { useImdbRating } from "@/lib/imdb-rating";
 import { useSettings } from "@/lib/settings";
@@ -290,7 +290,7 @@ function PeekSlide({
                 </span>
               )}
               {meta.genres && meta.genres.length > 0 && (
-                <span>{meta.genres.slice(0, 2).join(" · ")}</span>
+                <span>{meta.genres.slice(0, 2).map((g) => uiText(g)).join(" · ")}</span>
               )}
             </div>
             <div className="flex items-center gap-2.5 pt-1">

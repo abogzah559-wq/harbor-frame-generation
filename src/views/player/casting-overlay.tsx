@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { CastIcon } from "@/components/player/cast-icon";
 import type { CastDeviceInfo } from "@/lib/cast";
 
@@ -50,7 +51,7 @@ export function CastingOverlay({
         </div>
         <div className="flex flex-col items-center gap-1.5">
           <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-ink-subtle">
-            {label}
+            {t(label)}
           </span>
           <span data-no-translate className="text-[28px] font-semibold leading-tight text-ink" style={{ fontFamily: "Fraunces, serif" }}>
             {device.name}

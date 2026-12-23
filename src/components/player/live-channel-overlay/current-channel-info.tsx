@@ -131,7 +131,7 @@ function Body({
         </span>
         {channel.group && (
           <span className="truncate text-[10.5px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
-            {channel.group}
+            {t(channel.group)}
           </span>
         )}
       </div>

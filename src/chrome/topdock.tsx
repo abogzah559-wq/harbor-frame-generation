@@ -5,7 +5,7 @@ import { CatAvatar } from "@/components/icons/cat-avatar";
 import { RecordingPill } from "@/chrome/recording-pill";
 import { TogetherButton } from "@/chrome/topbar";
 import { useAuth } from "@/lib/auth";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { useProfiles } from "@/lib/profiles";
 import { useSearch } from "@/lib/search-context";
 import { useSettings } from "@/lib/settings";
@@ -102,7 +102,7 @@ export function TopDock() {
             )}
             {themePreset?.id === "crunch" && (
               <span className="font-display text-[22px] font-bold leading-none text-ink">
-                Harbor
+                {uiText("Harbor")}
               </span>
             )}
           </button>

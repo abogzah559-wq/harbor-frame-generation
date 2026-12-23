@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import cloudflareLogo from "@/assets/cloudflare.webp";
 import { useEscape } from "@/lib/use-escape";
 import { isTauri } from "./internals";
-import { t } from "@/lib/i18n";
+import { t, t as uiText } from "@/lib/i18n";
 
 const SPEEDTEST_CHUNK = 25_000_000;
 const SPEEDTEST_URL = `https://speed.cloudflare.com/__down?bytes=${SPEEDTEST_CHUNK}`;
@@ -79,23 +79,21 @@ function SpeedResultBadge({ value }: { value: string }) {
               className="h-4 w-4 shrink-0 object-contain"
             />
             <span className="text-label font-semibold text-ink-muted">
-              How this is measured
+              {uiText("How this is measured")}
             </span>
           </div>
           <p className="mb-2.5 text-body text-ink-muted">
-            Harbor opens 4 parallel HTTP streams to{" "}
-            <span className="font-medium text-ink">speed.cloudflare.com</span>, runs for 8 seconds,
-            and discards the first 1.5s of warmup so TCP slow-start doesn't tank the result.
+            {uiText("Harbor opens 4 parallel HTTP streams to")}{" "}
+            <span className="font-medium text-ink">speed.cloudflare.com</span>{uiText(", runs for 8 seconds, and discards the first 1.5s of warmup so TCP slow-start doesn't tank the result.")}
           </p>
           <p className="mb-2 text-body text-ink-muted">
-            The reported number is your steady-state throughput, which is what fast.com and
-            speedtest.net also use.
+            {uiText("The reported number is your steady-state throughput, which is what fast.com and speedtest.net also use.")}
           </p>
           <div className="mt-2 flex items-center gap-2 border-t border-edge-soft pt-2 text-body text-ink-muted">
             <span className="h-1 w-1 rounded-full bg-ink-subtle/60" />
-            One test uses ~your speed × 7s of bandwidth
+            {uiText("One test uses ~your speed × 7s of bandwidth")}
             <span className="h-1 w-1 rounded-full bg-ink-subtle/60" />
-            60s cooldown
+            {uiText("60s cooldown")}
           </div>
         </div>
       )}
@@ -107,7 +105,7 @@ export function SpeedTestButton() {
   if (!isTauri) {
     return (
       <span className="flex h-8 shrink-0 items-center rounded-full border border-edge-soft px-3 text-caption font-semibold text-ink-muted">
-        Desktop only
+        {uiText("Desktop only")}
       </span>
     );
   }
@@ -199,7 +197,7 @@ function SpeedTestButtonInner() {
     return (
       <span className="flex h-8 shrink-0 items-center gap-2 text-label font-semibold tabular-nums text-ink">
         <Loader2 size={12} strokeWidth={2.4} className="animate-spin text-ink-subtle" />
-        {liveMbps != null ? formatMbps(liveMbps) : "warming up…"}
+        {liveMbps != null ? formatMbps(liveMbps) : uiText("warming up…")}
       </span>
     );
   }
@@ -210,7 +208,7 @@ function SpeedTestButtonInner() {
         onClick={run}
         className="flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-danger/40 px-3 text-label font-semibold text-danger transition-colors hover:bg-danger/10"
       >
-        Retry
+        {uiText("Retry")}
       </button>
     );
   }
@@ -221,7 +219,7 @@ function SpeedTestButtonInner() {
         onClick={run}
         className="flex h-10 shrink-0 items-center rounded-full border border-edge-soft px-3 text-label font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
       >
-        Run speed test
+        {uiText("Run speed test")}
       </button>
     );
   }

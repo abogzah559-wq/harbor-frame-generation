@@ -70,7 +70,7 @@ export function NavRow({
           onDragStart();
         }}
         onDragEnd={onDragEnd}
-        aria-label="Drag to reorder"
+        aria-label={t("Drag to reorder")}
         className="flex h-8 w-5 shrink-0 cursor-grab items-center justify-center text-ink-subtle transition-colors hover:text-ink active:cursor-grabbing"
       >
         <GripVertical size={16} strokeWidth={2} />
@@ -98,7 +98,7 @@ export function NavRow({
         />
       ) : (
         <span
-          title="This layout shows icons only, so labels are not displayed."
+          title={t("This layout shows icons only, so labels are not displayed.")}
           className="min-w-0 flex-1 truncate px-1.5 py-1 text-label font-medium text-ink-muted"
         >
           {name}
@@ -108,16 +108,16 @@ export function NavRow({
         <button
           type="button"
           onClick={() => onRename("")}
-          title="Reset to default name"
+          title={t("Reset to default name")}
           className="shrink-0 rounded-md bg-accent/15 px-2 py-0.5 text-label font-semibold text-accent transition-colors hover:bg-accent/25 min-h-10"
         >
-          Renamed
+          {t("Renamed")}
         </button>
       )}
       <button
         type="button"
         onClick={onToggleHidden}
-        title={hidden ? "Show in nav" : "Hide from nav"}
+        title={hidden ? t("Show in nav") : t("Hide from nav")}
         aria-pressed={hidden}
         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors ${
           hidden

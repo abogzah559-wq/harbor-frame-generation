@@ -131,7 +131,7 @@ export function AutoPlayTransition({
             strokeLinecap="round"
           />
         </svg>
-        Cancel
+        {t("Cancel")}
       </button>
     </main>
   );

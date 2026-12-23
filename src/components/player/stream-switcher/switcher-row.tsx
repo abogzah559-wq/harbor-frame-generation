@@ -76,7 +76,7 @@ export function SwitcherRow({
         />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <p className="whitespace-pre-line text-[14px] font-semibold leading-snug text-ink">
-            {headline}
+            {t(headline)}
           </p>
           {description && (
             <p className="whitespace-pre-line text-[12.5px] leading-snug text-ink-muted">

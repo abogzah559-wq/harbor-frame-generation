@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { ArrowDownToLine, Play } from "lucide-react";
 import { AddonLogo } from "@/components/addon-logo";
 import { CopyLinkButton, resolveStreamLink } from "@/components/player/copy-link-button";
@@ -46,7 +47,7 @@ export function StremioRow({
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
         <p className="whitespace-pre-line text-[16px] font-semibold leading-snug text-ink">
-          {headline}
+          {t(headline)}
         </p>
         {description && (
           <p className={`whitespace-pre-line text-[14.5px] leading-snug text-ink-muted${full ? "" : " line-clamp-3"}`}>
@@ -63,14 +64,14 @@ export function StremioRow({
           </div>
         )}
         {failed && (
-          <p className="text-[13px] font-medium text-danger">Unavailable, try another.</p>
+          <p className="text-[13px] font-medium text-danger">{t("Unavailable, try another.")}</p>
         )}
       </div>
       <div className="flex shrink-0 items-center gap-2 self-center">
         {link && <CopyLinkButton url={link} size={16} className="h-9 w-9" />}
         <button
           onClick={onPlay}
-          aria-label={download ? "Download" : "Play"}
+          aria-label={download ? t("Download") : t("Play")}
           className="flex h-16 w-16 items-center justify-center rounded-full bg-accent text-canvas transition-transform active:scale-95 hover:opacity-90"
         >
           {download ? (

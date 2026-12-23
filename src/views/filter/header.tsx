@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Building2, Calendar, ChevronDown, Clock, Globe, Languages, Tag, Tv } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { MOVIE_GENRES } from "@/lib/feed/tags";
 import { useView, type MetaFilter } from "@/lib/view";
 import { runtimeRange } from "./rails-config";
@@ -22,7 +22,7 @@ export function Header({ filter }: { filter: MetaFilter }) {
         <GenreSwitcher activeName={title} mediaType={filter.mediaType} />
       ) : (
         <h1 className="mt-3 font-display text-[64px] font-medium leading-[0.95] tracking-tight text-ink">
-          {title}
+          {uiText(title)}
         </h1>
       )}
       <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink-muted">{subtitle}</p>

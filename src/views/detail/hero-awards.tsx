@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { AwardLogo, laurelColorFor } from "@/components/icons/award-logo";
 import { Laurel } from "@/components/icons/laurel";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import type { AwardType } from "@/lib/providers/wikidata";
 import { awardNominations, awardTitle, awardWins } from "@/lib/i18n/awards";
 
@@ -83,7 +83,7 @@ export function HeroAwardsCorner({
           <div className="flex flex-col gap-0.5 text-[13px] font-medium leading-snug text-ink/70">
             {lines.map((l) => (
               <span key={l} className="truncate">
-                {l}
+                {uiText(l)}
               </span>
             ))}
           </div>

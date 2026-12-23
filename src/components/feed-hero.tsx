@@ -1,6 +1,6 @@
 import { Bookmark, BookmarkCheck, Info, Play, SkipForward, Star, ThumbsDown } from "lucide-react";
 import type { FeedItem } from "@/lib/feed";
-import { useT, runtimeText } from "@/lib/i18n";
+import { useT, runtimeText, t as uiText } from "@/lib/i18n";
 import { useTmdbImdbId } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 import { useLocalizedOverview } from "@/lib/use-localized-overview";
@@ -82,7 +82,7 @@ export function FeedHero({
           <div className="flex max-w-[760px] shrink-0 flex-col gap-3.5">
             <div className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.22em]">
               <span className="rounded-full bg-accent/90 px-3 py-1 text-canvas">
-                {item.tag}
+                {uiText(item.tag)}
               </span>
               {meta.type === "series" && item.tag.toLowerCase() !== "series" && (
                 <span className="rounded-full border border-ink/30 px-3 py-1 text-ink/85">
@@ -117,7 +117,7 @@ export function FeedHero({
             {meta.genres && meta.genres.length > 0 && (
               <>
                 <Dot />
-                <span>{meta.genres.slice(0, 3).join(", ")}</span>
+                <span>{meta.genres.slice(0, 3).map((g) => uiText(g)).join(", ")}</span>
               </>
             )}
           </div>

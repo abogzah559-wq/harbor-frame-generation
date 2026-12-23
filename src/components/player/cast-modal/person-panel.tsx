@@ -1,7 +1,7 @@
 import { Loader2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { IMG } from "@/lib/providers/tmdb/tmdb-client";
 import {
   creditToMeta,
@@ -110,7 +110,7 @@ export function PersonPanel({
               {facts.map((f, i) => (
                 <span key={i} className="inline-flex items-center gap-2.5">
                   {i > 0 && <span className="text-white/30">·</span>}
-                  {f}
+                  {uiText(f)}
                 </span>
               ))}
             </div>

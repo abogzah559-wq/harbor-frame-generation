@@ -1,7 +1,7 @@
 import { Check, ExternalLink, Eye, Info, Key, Lock } from "lucide-react";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { openUrl } from "@/lib/window";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { HoverPreviewCard } from "./setting-preview";
 
 export type SectionId =
@@ -79,7 +79,7 @@ export function Section({
     <section id={settingsAnchor(title)} className="scroll-mt-28 flex flex-col gap-5 rounded-2xl border border-edge-soft bg-elevated/40 p-7 max-[1000px]:p-5">
       <div className="flex flex-col gap-1">
         <h2 className="text-heading font-medium text-ink">{title}</h2>
-        {subtitle && <p className="text-body text-ink-muted">{subtitle}</p>}
+        {subtitle && <p className="text-body text-ink-muted">{uiText(subtitle)}</p>}
       </div>
       {children}
     </section>
@@ -371,10 +371,10 @@ export function ToggleRow({
         {leading && <span className={locked ? "opacity-50 saturate-50" : ""}>{leading}</span>}
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <span className={`text-label font-medium ${locked ? "text-ink-muted" : "text-ink"}`}>{label}</span>
+            <span className={`text-label font-medium ${locked ? "text-ink-muted" : "text-ink"}`}>{uiText(label)}</span>
             {badge && <Badge>{badge}</Badge>}
           </span>
-          {sub && <span className="text-body text-ink-muted">{sub}</span>}
+          {sub && <span className="text-body text-ink-muted">{(typeof sub === "string" ? uiText(sub) : sub)}</span>}
           {lockReason ? <Why icon="lock">{lockReason}</Why> : note ? <Why>{note}</Why> : null}
         </span>
       </span>
@@ -458,10 +458,10 @@ export function ChoiceRow({
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <span className="text-label font-semibold text-ink">{label}</span>
+          <span className="text-label font-semibold text-ink">{uiText(label)}</span>
           {badge && <Badge tone={badgeTone}>{badge}</Badge>}
         </span>
-        {sub && <span className="text-body text-ink-muted">{sub}</span>}
+        {sub && <span className="text-body text-ink-muted">{(typeof sub === "string" ? uiText(sub) : sub)}</span>}
       </span>
     </button>
   );

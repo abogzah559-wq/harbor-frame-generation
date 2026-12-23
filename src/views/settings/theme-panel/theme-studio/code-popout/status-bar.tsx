@@ -31,11 +31,11 @@ export function StatusBar({
       <span className="tabular-nums">{t("{n} lines", { n: lines })}</span>
       <span className="tabular-nums">{t("{n} characters", { n: formatNumber(chars) })}</span>
       <span className="ms-auto flex items-center gap-4">
-        <span>Spaces: 2</span>
+        <span>{t("Spaces: 2")}</span>
         <span>UTF-8</span>
         <span className="flex items-center gap-1.5" style={{ color: "#98c379" }}>
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: "#98c379" }} />
-          Live
+          {t("Live")}
         </span>
       </span>
     </footer>

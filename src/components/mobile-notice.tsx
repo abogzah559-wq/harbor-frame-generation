@@ -1,5 +1,5 @@
 import { HarborMark } from "@/components/icons/harbor-mark";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 
 export function MobileNotice() {
   const t = useT();
@@ -8,7 +8,7 @@ export function MobileNotice() {
       <div className="flex items-center gap-3 text-ink">
         <HarborMark className="h-9 w-9" />
         <span className="font-display text-[36px] font-semibold leading-none tracking-tight">
-          Harbor
+          {uiText("Harbor")}
         </span>
       </div>
       <div className="flex max-w-md flex-col gap-3.5">

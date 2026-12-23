@@ -75,7 +75,7 @@ export function CodePopout({
           <span style={{ color: IDE.textDim }}>{themeName}</span>
           <span style={{ color: IDE.textFaint }}>/</span>
           <span className="font-semibold" style={{ color: IDE.text }}>
-            Code
+            {t("Code")}
           </span>
         </span>
         <button
@@ -84,7 +84,7 @@ export function CodePopout({
           className="ms-auto flex h-10 items-center rounded-lg px-5 text-body font-semibold transition-opacity hover:opacity-90"
           style={{ background: IDE.accent, color: IDE.overlay }}
         >
-          Done
+          {t("Done")}
         </button>
       </header>
 
@@ -133,7 +133,7 @@ export function CodePopout({
                 type="button"
                 onClick={onUndo}
                 disabled={!canUndo}
-                title="Undo (Ctrl/Cmd + Z)"
+                title={t("Undo (Ctrl/Cmd + Z)")}
                 className="flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:bg-white/10 disabled:pointer-events-none disabled:opacity-30"
                 style={{ color: IDE.textDim }}
               >
@@ -143,7 +143,7 @@ export function CodePopout({
                 type="button"
                 onClick={onRedo}
                 disabled={!canRedo}
-                title="Redo (Ctrl/Cmd + Shift + Z)"
+                title={t("Redo (Ctrl/Cmd + Shift + Z)")}
                 className="flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:bg-white/10 disabled:pointer-events-none disabled:opacity-30"
                 style={{ color: IDE.textDim }}
               >
@@ -157,7 +157,7 @@ export function CodePopout({
                 style={{ color: IDE.textDim }}
               >
                 <BookOpen size={15} strokeWidth={2.2} />
-                Cheat sheet
+                {t("Cheat sheet")}
               </button>
               {tab === "js" && (
                 <button
@@ -168,7 +168,7 @@ export function CodePopout({
                   style={{ background: "#98c379", color: IDE.overlay }}
                 >
                   <Play size={14} strokeWidth={2.6} fill="currentColor" />
-                  Run
+                  {t("Run")}
                 </button>
               )}
               <button
@@ -178,7 +178,7 @@ export function CodePopout({
                 style={{ color: copied ? "#98c379" : IDE.textDim }}
               >
                 {copied ? <Check size={15} strokeWidth={2.6} /> : <Copy size={15} strokeWidth={2.2} />}
-                {copied ? "Copied" : "Copy"}
+                {copied ? t("Copied") : t("Copy")}
               </button>
               <button
                 type="button"
@@ -187,7 +187,7 @@ export function CodePopout({
                 style={{ color: IDE.textDim }}
               >
                 <Download size={15} strokeWidth={2.2} />
-                Download
+                {t("Download")}
               </button>
             </div>
           </div>

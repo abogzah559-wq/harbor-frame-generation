@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Check, ExternalLink, KeyRound, X } from "lucide-react";
 import { openUrl } from "@/lib/window";
 import { useEscape } from "@/lib/use-escape";
@@ -45,14 +46,14 @@ export function TmdbGuideModal({ open, onClose }: { open: boolean; onClose: () =
             </span>
             <div className="flex flex-col">
               <h2 className="font-display text-heading font-medium text-ink">
-                Get your free TMDB key
+                {t("Get your free TMDB key")}
               </h2>
-              <p className="text-body text-ink-muted">About 30 seconds. No payment, ever.</p>
+              <p className="text-body text-ink-muted">{t("About 30 seconds. No payment, ever.")}</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("Close")}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
           >
             <X size={18} strokeWidth={2.2} />
@@ -65,15 +66,13 @@ export function TmdbGuideModal({ open, onClose }: { open: boolean; onClose: () =
                 {i + 1}
               </span>
               <div className="flex min-w-0 flex-col gap-1.5">
-                <span className="text-label font-medium text-ink">{step.title}</span>
-                <p className="text-body text-ink-muted">{step.body}</p>
+                <span className="text-label font-medium text-ink">{t(step.title)}</span>
+                <p className="text-body text-ink-muted">{t(step.body)}</p>
                 {step.callout && (
                   <div className="mt-1 flex items-start gap-2 rounded-xl border border-accent/30 bg-accent/10 px-3.5 py-3">
                     <Check size={15} strokeWidth={2.6} className="mt-0.5 shrink-0 text-accent" />
                     <p className="text-body text-ink">
-                      For Application URL, type any address at all, like https://harbor.app or
-                      http://localhost. TMDB never visits it. The only thing you actually need is the
-                      API key.
+                      {t("For Application URL, type any address at all, like https://harbor.app or http://localhost. TMDB never visits it. The only thing you actually need is the API key.")}
                     </p>
                   </div>
                 )}
@@ -86,13 +85,13 @@ export function TmdbGuideModal({ open, onClose }: { open: boolean; onClose: () =
             onClick={onClose}
             className="rounded-full px-4 py-2 text-body font-semibold text-ink-muted transition-colors hover:text-ink min-h-10"
           >
-            Close
+            {t("Close")}
           </button>
           <button
             onClick={() => openUrl("https://www.themoviedb.org/settings/api")}
             className="flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-body font-semibold text-canvas transition-opacity hover:opacity-90"
           >
-            Open TMDB
+            {t("Open TMDB")}
             <ExternalLink size={14} strokeWidth={2.2} />
           </button>
         </div>

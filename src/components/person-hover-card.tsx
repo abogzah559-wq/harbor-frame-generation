@@ -100,7 +100,7 @@ export function PersonHoverCard({
       {knownFor.length > 0 && (
         <div className="flex items-baseline gap-1.5 px-4 pt-2 pb-1 text-[11.5px]">
           <span className="shrink-0 font-medium uppercase tracking-[0.14em] text-ink-subtle">
-            Known for
+            {t("Known for")}
           </span>
           <span className="truncate text-ink-muted">{knownFor.join(" · ")}</span>
         </div>

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useSettings } from "@/lib/settings";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { AI_MODELS, DEFAULT_AI_MODEL, GROQ_MODELS, providerForModel } from "@/lib/ai-models";
 import openrouterLogo from "@/assets/ai-logos/openrouter.png";
 import groqLogo from "@/assets/ai-logos/groq.png";
@@ -76,11 +76,9 @@ export function AiSearchSection() {
             saved={savedFlags.openrouter}
             help={
               <>
-                Adds an "Ask AI" button to search, so you can type things like{" "}
-                <em>popular French TV shows last year</em>. Get a key at{" "}
-                <ExtLink href="https://openrouter.ai/keys">openrouter.ai/keys</ExtLink>. It
-                only runs when you tap that button, so it never costs anything unless you
-                ask.
+                {uiText("Adds an \"Ask AI\" button to search, so you can type things like")}{" "}
+                <em>{uiText("popular French TV shows last year")}</em>{uiText(". Get a key at")}{" "}
+                <ExtLink href="https://openrouter.ai/keys">openrouter.ai/keys</ExtLink>{uiText(". It only runs when you tap that button, so it never costs anything unless you ask.")}
               </>
             }
           />
@@ -106,11 +104,9 @@ export function AiSearchSection() {
             saved={savedFlags.groq}
             help={
               <>
-                Adds an "Ask AI" button to search, so you can type things like{" "}
-                <em>popular French TV shows last year</em>. Get a key at{" "}
-                <ExtLink href="https://console.groq.com/keys">console.groq.com/keys</ExtLink>.
-                Groq runs open-source models on its LPU hardware with a generous free tier —
-                every model listed below runs on the free tier.
+                {uiText("Adds an \"Ask AI\" button to search, so you can type things like")}{" "}
+                <em>{uiText("popular French TV shows last year")}</em>{uiText(". Get a key at")}{" "}
+                <ExtLink href="https://console.groq.com/keys">console.groq.com/keys</ExtLink>{uiText(". Groq runs open-source models on its LPU hardware with a generous free tier — every model listed below runs on the free tier.")}
               </>
             }
           />
@@ -149,7 +145,7 @@ export function AiSearchSection() {
           saved={false}
           help={
             <>
-              Get a key at <ExtLink href="https://jina.ai/reader">jina.ai/reader</ExtLink>{" "}
+              {uiText("Get a key at")} <ExtLink href="https://jina.ai/reader">jina.ai/reader</ExtLink>{" "}
               {t("for higher rate limits; leave blank for the free anonymous tier.")}
             </>
           }

@@ -241,7 +241,7 @@ export function LocalEngineSection() {
                 <span className="font-medium text-ink">{step.label}</span>
                 {step.detail && (
                   <span className="ms-auto truncate ps-3 text-end font-mono text-body text-ink-muted">
-                    {step.detail}
+                    {t(step.detail)}
                   </span>
                 )}
               </li>

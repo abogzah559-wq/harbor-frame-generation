@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
@@ -72,9 +73,9 @@ export function MemoryHud() {
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="font-bold text-ink">PROFILER</span>
+          <span className="font-bold text-ink">{t("PROFILER")}</span>
           <span style={{ color: heapColor }}>
-            {heap.toFixed(1)}MB
+            {heap.toFixed(1)}{t("MB")}
           </span>
           <span className="text-ink-subtle">
             (Δ{delta >= 0 ? "+" : ""}{delta.toFixed(1)} · peak {peak.toFixed(1)})
@@ -85,7 +86,7 @@ export function MemoryHud() {
             type="button"
             onClick={() => api.reset()}
             className="rounded px-2 py-0.5 text-[10px] text-ink-muted hover:bg-elevated hover:text-ink"
-            title="Reset baseline"
+            title={t("Reset baseline")}
           >
             reset
           </button>
@@ -99,7 +100,7 @@ export function MemoryHud() {
               }
             }}
             className="rounded bg-accent/20 px-2 py-0.5 text-[10px] font-bold text-accent hover:bg-accent/30"
-            title="Download full report as a .txt file"
+            title={t("Download full report as a .txt file")}
           >
             dump
           </button>
@@ -107,7 +108,7 @@ export function MemoryHud() {
             type="button"
             onClick={() => setCollapsed((c) => !c)}
             className="rounded p-0.5 text-ink-muted hover:bg-elevated hover:text-ink"
-            title={collapsed ? "Expand" : "Collapse"}
+            title={collapsed ? "Expand" : t("Collapse")}
           >
             {collapsed ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
           </button>
@@ -120,7 +121,7 @@ export function MemoryHud() {
               } catch {}
             }}
             className="rounded p-0.5 text-ink-muted hover:bg-elevated hover:text-ink"
-            title="Close (Ctrl+Shift+M to reopen)"
+            title={t("Close (Ctrl+Shift+M to reopen)")}
           >
             <X size={12} />
           </button>
@@ -154,7 +155,7 @@ function NativeLine() {
     <div className="flex items-center justify-between gap-2 border-t border-edge-soft pt-1.5">
       <span className="font-bold text-ink">RSS</span>
       <span>
-        <span style={{ color }}>{m.total.toFixed(0)}MB</span>
+        <span style={{ color }}>{m.total.toFixed(0)}{t("MB")}</span>
         <span className="text-ink-subtle">
           {" "}
           · hb {m.harborRss.toFixed(0)} · wv {m.webviewRss.toFixed(0)} · {tier}
@@ -190,7 +191,7 @@ function NetLine({ netMB }: { netMB: number }) {
 function CacheTable({ caches }: { caches: Array<{ name: string; size: number }> }) {
   return (
     <div className="flex flex-col gap-0.5 border-t border-edge-soft pt-1.5">
-      <div className="text-[10px] uppercase tracking-wider text-ink-subtle">Caches (top)</div>
+      <div className="text-[10px] uppercase tracking-wider text-ink-subtle">{t("Caches (top)")}</div>
       {caches.map((c) => (
         <div key={c.name} className="flex items-baseline justify-between gap-2">
           <span className="truncate text-ink-muted">{c.name}</span>
@@ -205,7 +206,7 @@ function EventList({ samples }: { samples: Sample[] }) {
   if (samples.length === 0) return null;
   return (
     <div className="flex flex-col gap-0.5 border-t border-edge-soft pt-1.5">
-      <div className="text-[10px] uppercase tracking-wider text-ink-subtle">Recent events</div>
+      <div className="text-[10px] uppercase tracking-wider text-ink-subtle">{t("Recent events")}</div>
       {samples
         .filter((s) => s.kind !== "tick")
         .map((s, i) => (
@@ -214,7 +215,7 @@ function EventList({ samples }: { samples: Sample[] }) {
               [{s.kind}]
             </span>
             <span className="flex-1 truncate text-ink-muted">{s.label}</span>
-            <span className="shrink-0 text-ink">{s.heapMB.toFixed(0)}MB</span>
+            <span className="shrink-0 text-ink">{s.heapMB.toFixed(0)}{t("MB")}</span>
           </div>
         ))}
     </div>

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export function HoverTooltip({
@@ -57,7 +58,7 @@ export function HoverTooltip({
           <span className="block whitespace-normal break-words">{label}</span>
           {sublabel && (
             <span className="mt-0.5 block text-[10.5px] font-normal tracking-[0.04em] uppercase text-ink-subtle">
-              {sublabel}
+              {t(sublabel)}
             </span>
           )}
         </div>

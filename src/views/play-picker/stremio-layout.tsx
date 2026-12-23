@@ -158,7 +158,7 @@ export function StremioLayout({
               }`}
             >
               <CircleLogo addonId={null} addonName={t("All")} logo={null} />
-              <span className="flex-1 truncate">All sources</span>
+              <span className="flex-1 truncate">{t("All sources")}</span>
               <span className="text-[12px] text-ink-subtle">{streams.length}</span>
             </button>
             {addonOptions.map((opt) => (
@@ -311,7 +311,7 @@ function PendingChip({ addon }: { addon: Addon }) {
   const src = remoteLogo ?? bundled ?? null;
   return (
     <span className="flex items-center gap-2 text-[12px] text-ink">
-      <span className="text-ink-subtle">Waiting for</span>
+      <span className="text-ink-subtle">{t("Waiting for")}</span>
       <span className="flex items-center gap-1.5">
         {src ? (
           <img src={src} alt="" className="h-4 w-4 rounded-sm object-contain" />
@@ -320,7 +320,7 @@ function PendingChip({ addon }: { addon: Addon }) {
             {name.slice(0, 1).toUpperCase()}
           </span>
         )}
-        <span className="font-medium text-ink">{name}</span>
+        <span className="font-medium text-ink">{t(name)}</span>
       </span>
     </span>
   );

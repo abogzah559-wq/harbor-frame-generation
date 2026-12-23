@@ -221,7 +221,7 @@ export function EditorOverlay({
             className="text-display font-medium max-[1000px]:text-subtitle"
             style={{ fontFamily: '"Fraunces", "Iowan Old Style", "Georgia", serif' }}
           >
-            Click any control to edit it.
+            {t("Click any control to edit it.")}
           </h2>
         </div>
         <div className="flex min-w-0 items-center gap-2.5 whitespace-nowrap max-[1000px]:gap-1.5">
@@ -250,13 +250,13 @@ export function EditorOverlay({
             }`}
           >
             <Save size={14} strokeWidth={2.4} />
-            {justSaved ? "Saved" : "Save"}
+            {justSaved ? t("Saved") : t("Save")}
           </button>
           <button
             type="button"
             onClick={toggleFullscreen}
-            aria-label={isFs ? "Exit fullscreen" : "Enter fullscreen"}
-            title={isFs ? "Exit fullscreen" : "Enter fullscreen"}
+            aria-label={isFs ? t("Exit fullscreen") : t("Enter fullscreen")}
+            title={isFs ? t("Exit fullscreen") : t("Enter fullscreen")}
             className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/8 text-white/85 transition-colors hover:bg-white/15 hover:text-white"
           >
             {isFs ? <Minimize size={14} strokeWidth={2.4} /> : <Maximize size={14} strokeWidth={2.4} />}
@@ -264,11 +264,11 @@ export function EditorOverlay({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close editor"
+            aria-label={t("Close editor")}
             className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/8 ps-3 pe-5 text-body font-medium text-white/85 transition-colors hover:bg-white/15 hover:text-white max-[1000px]:px-0"
           >
             <X size={15} strokeWidth={2.4} />
-            <span className="max-[1000px]:hidden">Close</span>
+            <span className="max-[1000px]:hidden">{t("Close")}</span>
           </button>
         </div>
       </header>
@@ -365,7 +365,7 @@ function HiddenTray({
   if (hidden.length === 0) return null;
   return (
     <div className="flex shrink-0 items-center gap-3 overflow-x-auto border-b border-white/8 px-8 py-2.5 max-[1000px]:px-4 max-[1000px]:py-1.5">
-      <span className="shrink-0 text-label font-bold text-white/40">Hidden</span>
+      <span className="shrink-0 text-label font-bold text-white/40">{t("Hidden")}</span>
       <div className="flex items-center gap-1.5">
         {hidden.map((c) => (
           <button
@@ -379,7 +379,7 @@ function HiddenTray({
             className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/12 bg-white/5 py-1.5 ps-2.5 pe-3 text-body font-medium text-white/65 transition-colors hover:border-white/25 hover:bg-white/12 hover:text-white min-h-10"
           >
             <Plus size={12} strokeWidth={2.6} />
-            <span className="max-w-[260px] truncate">{CONTROL_META[c.id]?.label ?? c.id}</span>
+            <span className="max-w-[260px] truncate">{t(CONTROL_META[c.id]?.label) ?? c.id}</span>
           </button>
         ))}
       </div>
@@ -391,13 +391,13 @@ function ModeSwitch({ mode, onChange }: { mode: PlayerMode; onChange: (m: Player
   return (
     <div className="flex h-11 items-center gap-0.5 rounded-full border border-white/10 bg-white/4 p-1">
       <ModePill active={mode === "normal"} onClick={() => onChange("normal")} icon={<Film size={13} strokeWidth={2.4} />}>
-        Normal
+        {t("Normal")}
       </ModePill>
       <ModePill active={mode === "live"} onClick={() => onChange("live")} icon={<Tv size={13} strokeWidth={2.4} />}>
-        Live TV
+        {t("Live TV")}
       </ModePill>
       <ModePill active={mode === "together"} onClick={() => onChange("together")} icon={<Users size={13} strokeWidth={2.4} />}>
-        Together
+        {t("Together")}
       </ModePill>
     </div>
   );

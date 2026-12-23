@@ -10,7 +10,7 @@ import {
 } from "@/lib/stremboxd/client";
 import { invalidateLetterboxdCache } from "@/lib/stremboxd/cache";
 import { openUrl } from "@/lib/window";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { Section, Segmented, ToggleRow } from "./shared";
 import type { LetterboxdSettings } from "@/lib/settings/types";
 import { errorText } from "@/lib/i18n/errors";
@@ -183,7 +183,7 @@ export function LetterboxdPanel() {
                   setUsername(e.target.value);
                   setVerify(null);
                 }}
-                placeholder="e.g. karsten_runquist"
+                placeholder={uiText("e.g. karsten_runquist")}
                 spellCheck={false}
                 autoComplete="off"
                 className="field"
@@ -217,7 +217,7 @@ export function LetterboxdPanel() {
                   />
                 )}
                 {loginError && (
-                  <p className="text-body text-red-300">{loginError}</p>
+                  <p className="text-body text-red-300">{t(loginError)}</p>
                 )}
               </div>
             )}
@@ -415,7 +415,7 @@ export function LetterboxdPanel() {
                         onClick={() => update({ letterboxd: { ...lb, hiddenCatalogs: lb.hiddenCatalogs.filter((h) => h !== id) } })}
                         className="flex items-center gap-1.5 rounded-full border border-edge-soft bg-canvas/40 px-3 py-1.5 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink min-h-10"
                       >
-                        {label}
+                        {t(label)}
                         <span className="text-label text-accent">{t("Show")}</span>
                       </button>
                     );

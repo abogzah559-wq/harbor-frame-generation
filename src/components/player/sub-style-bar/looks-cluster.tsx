@@ -117,7 +117,7 @@ export function LooksCluster({ settings, update }: { settings: Settings; update:
                     : "text-ink-muted hover:bg-raised/60 hover:text-ink"
               }`}
             >
-              {p.name}
+              {t(p.name)}
               {isSel && dirty && <span aria-label={t("unsaved changes")} className="h-1.5 w-1.5 rounded-full bg-amber-400" />}
             </button>
           </PresetTip>

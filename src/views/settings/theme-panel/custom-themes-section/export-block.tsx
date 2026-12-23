@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Check, Copy, X } from "lucide-react";
 import { useState } from "react";
 
@@ -22,7 +23,7 @@ export function ExportBlock({
     <div className="flex flex-col gap-2 rounded-xl border border-edge-soft bg-canvas/40 p-4">
       <div className="flex items-center justify-between gap-2">
         <span className="text-label font-bold text-ink-muted">
-          Theme code
+          {t("Theme code")}
         </span>
         <div className="flex items-center gap-2">
           <button
@@ -31,7 +32,7 @@ export function ExportBlock({
             className="flex h-10 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-body font-semibold text-canvas transition-opacity hover:opacity-90"
           >
             {copied ? <Check size={12} strokeWidth={2.6} /> : <Copy size={12} strokeWidth={2.2} />}
-            {copied ? "Copied" : "Copy"}
+            {copied ? t("Copied") : t("Copy")}
           </button>
           <button
             type="button"

@@ -99,7 +99,7 @@ export function MagnetCard({ raw, onClose }: { raw: string; onClose: () => void 
         <Magnet size={22} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">Torrent link</span>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">{t("Torrent link")}</span>
         <span data-no-translate className="truncate text-[15px] font-semibold text-ink">{title}</span>
         <span className="text-[12.5px] text-ink-subtle">
           {t(error ?? "Streams directly from peers over your own connection.")}
@@ -116,7 +116,7 @@ export function MagnetCard({ raw, onClose }: { raw: string; onClose: () => void 
         ) : (
           <Play size={18} fill="currentColor" />
         )}
-        {mode === "starting" ? "Starting" : "Play"}
+        {mode === "starting" ? t("Starting") : t("Play")}
       </button>
     </div>
   );

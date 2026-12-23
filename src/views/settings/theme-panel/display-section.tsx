@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { FormatBadge, type BadgeKind } from "@/components/format-badge";
 import previewPoster from "@/assets/preview/poster1.webp";
 import { useSettings } from "@/lib/settings";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { Section, Segmented, ToggleRow } from "../shared";
 import { SliderRow } from "../slider";
 
@@ -303,7 +303,7 @@ function PxField({
     <button
       type="button"
       onClick={() => setEditing(true)}
-      title="Click to edit"
+      title={uiText("Click to edit")}
       className="min-h-10 min-w-16 rounded-lg px-2 text-end tabular-nums text-ink-muted transition-colors hover:bg-raised hover:text-ink"
     >
       {value}px

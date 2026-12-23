@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { BookOpen } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -86,7 +87,7 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
       className="fixed inset-0 z-[240] flex flex-col bg-canvas animate-[editorIn_220ms_ease-out]"
       style={SUITE_CHROME}
       role="dialog"
-      aria-label="Theme cheat sheet"
+      aria-label={t("Theme cheat sheet")}
     >
       <header
         data-tauri-drag-region
@@ -94,10 +95,10 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
       >
         <div className="flex items-center gap-2.5 text-ink">
           <BookOpen size={20} strokeWidth={2} />
-          <span className="text-subtitle font-semibold">Cheat sheet</span>
+          <span className="text-subtitle font-semibold">{t("Cheat sheet")}</span>
         </div>
         <span className="ms-2 hidden text-body text-ink-muted md:inline">
-          Every variable, selector, hook, and recipe for building custom Harbor themes.
+          {t("Every variable, selector, hook, and recipe for building custom Harbor themes.")}
         </span>
         <button
           type="button"
@@ -105,14 +106,14 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
           className="ms-auto flex h-11 items-center rounded-lg px-5 text-body font-semibold text-canvas transition-opacity hover:opacity-90"
           style={{ background: "var(--color-accent)" }}
         >
-          Done
+          {t("Done")}
         </button>
       </header>
 
       <div className="flex flex-1 overflow-hidden">
         <aside className="hidden w-60 shrink-0 border-e border-edge-soft bg-surface px-2.5 py-4 lg:block">
           <span className="block px-3 pb-2 text-label font-bold text-ink-muted">
-            Contents
+            {t("Contents")}
           </span>
           <nav className="flex flex-col gap-0.5">
             {SECTIONS.map((s) => (
@@ -126,7 +127,7 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
                     : "text-ink-muted hover:bg-white/[0.03] hover:text-ink"
                 }`}
               >
-                {s.label}
+                {t(s.label)}
               </button>
             ))}
           </nav>
@@ -134,19 +135,19 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
 
         <div ref={scrollRef} className="flex-1 overflow-y-auto">
           <div className="mx-auto flex max-w-[960px] flex-col gap-12 px-6 py-9 lg:px-10">
-            <Section id="tokens-color" title="Color tokens" sub="Every surface in Harbor maps to one of these 12 variables.">
+            <Section id="tokens-color" title={t("Color tokens")} sub="Every surface in Harbor maps to one of these 12 variables.">
               <TokenTable rows={COLOR_TOKENS} swatch />
             </Section>
 
-            <Section id="tokens-font" title="Font tokens" sub="Set on the root. Override any to swap typography.">
+            <Section id="tokens-font" title={t("Font tokens")} sub="Set on the root. Override any to swap typography.">
               <TokenTable rows={FONT_TOKENS} />
             </Section>
 
-            <Section id="tokens-easing" title="Easing tokens" sub="Shared transition curves. Use anywhere you transition.">
+            <Section id="tokens-easing" title={t("Easing tokens")} sub="Shared transition curves. Use anywhere you transition.">
               <TokenTable rows={EASING_TOKENS} />
             </Section>
 
-            <Section id="data-attrs" title="Root data attributes" sub="Set on <html>. Use them to scope styles to a specific layout/card/button choice.">
+            <Section id="data-attrs" title={t("Root data attributes")} sub="Set on <html>. Use them to scope styles to a specific layout/card/button choice.">
               <div className="flex flex-col gap-2.5">
                 {ROOT_DATA_ATTRS.map((d) => (
                   <div key={d.attr} className="rounded-lg border border-edge-soft bg-elevated/15 p-4">
@@ -164,14 +165,14 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
                         ))}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-body text-ink-muted">{d.desc}</p>
+                    <p className="mt-1.5 text-body text-ink-muted">{t(d.desc)}</p>
                     <CodeBlock code={d.example} compact />
                   </div>
                 ))}
               </div>
             </Section>
 
-            <Section id="utilities" title="Tailwind utility shortcuts" sub="The Tailwind classes that already exist on every component. Override one of these in CSS and you change everywhere it's used.">
+            <Section id="utilities" title={t("Tailwind utility shortcuts")} sub="The Tailwind classes that already exist on every component. Override one of these in CSS and you change everywhere it's used.">
               <div className="grid gap-1.5 sm:grid-cols-2">
                 {TAILWIND_UTILITIES.map((u) => (
                   <div
@@ -185,7 +186,7 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
               </div>
             </Section>
 
-            <Section id="selectors" title="Stable selectors" sub="Class names and data attributes that won't change between releases. Safe to target from your CSS.">
+            <Section id="selectors" title={t("Stable selectors")} sub="Class names and data attributes that won't change between releases. Safe to target from your CSS.">
               <div className="flex flex-col gap-1.5">
                 {STABLE_SELECTORS.map((s) => (
                   <div
@@ -194,17 +195,17 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
                   >
                     <div className="flex flex-wrap items-baseline gap-3">
                       <CopyName text={s.selector} />
-                      <span className="text-body text-ink-muted">{s.where}</span>
+                      <span className="text-body text-ink-muted">{t(s.where)}</span>
                     </div>
                     {s.tip && (
-                      <p className="mt-1 text-body italic text-ink-muted">{s.tip}</p>
+                      <p className="mt-1 text-body italic text-ink-muted">{t(s.tip)}</p>
                     )}
                   </div>
                 ))}
               </div>
             </Section>
 
-            <Section id="z-index" title="Z-index map" sub="Pick a z-index for your overlays that sits where you want it.">
+            <Section id="z-index" title={t("Z-index map")} sub="Pick a z-index for your overlays that sits where you want it.">
               <div className="flex flex-col gap-1">
                 {Z_INDEX_MAP.map((l) => (
                   <div
@@ -215,15 +216,15 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
                       {l.z}
                     </code>
                     <div className="flex min-w-0 flex-col">
-                      <span className="text-label font-semibold text-ink">{l.name}</span>
-                      <span className="text-body text-ink-muted">{l.what}</span>
+                      <span className="text-label font-semibold text-ink">{t(l.name)}</span>
+                      <span className="text-body text-ink-muted">{t(l.what)}</span>
                     </div>
                   </div>
                 ))}
               </div>
             </Section>
 
-            <Section id="events" title="Window events" sub="Dispatched on window. Listen from your theme JS to react to Harbor's lifecycle.">
+            <Section id="events" title={t("Window events")} sub="Dispatched on window. Listen from your theme JS to react to Harbor's lifecycle.">
               <div className="flex flex-col gap-1.5">
                 {WINDOW_EVENTS.map((e) => (
                   <div
@@ -238,13 +239,13 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
                         </code>
                       )}
                     </div>
-                    <p className="mt-1 text-body text-ink-muted">{e.when}</p>
+                    <p className="mt-1 text-body text-ink-muted">{t(e.when)}</p>
                   </div>
                 ))}
               </div>
             </Section>
 
-            <Section id="views" title="View identifiers" sub="Use these strings if you wire a custom navbar that needs to navigate.">
+            <Section id="views" title={t("View identifiers")} sub="Use these strings if you wire a custom navbar that needs to navigate.">
               <div className="flex flex-wrap gap-1.5">
                 {VIEW_NAMES.map((v) => (
                   <span
@@ -254,13 +255,13 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
                     <code className="rounded-full bg-canvas/70 px-2 py-0.5 font-mono text-caption text-ink">
                       {v.id}
                     </code>
-                    <span className="text-body text-ink-muted">{v.label}</span>
+                    <span className="text-body text-ink-muted">{t(v.label)}</span>
                   </span>
                 ))}
               </div>
             </Section>
 
-            <Section id="recipes" title="Recipes" sub="Copy-paste starters for common customizations.">
+            <Section id="recipes" title={t("Recipes")} sub="Copy-paste starters for common customizations.">
               <div className="flex flex-col gap-3">
                 {RECIPES.map((r) => (
                   <div key={r.title} className="rounded-lg border border-edge-soft bg-elevated/15 p-4">
@@ -268,9 +269,9 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
                       <span className="rounded bg-accent-soft px-1.5 py-0.5 text-caption font-bold text-accent">
                         {r.lang}
                       </span>
-                      <span className="text-label font-semibold text-ink">{r.title}</span>
+                      <span className="text-label font-semibold text-ink">{t(r.title)}</span>
                     </div>
-                    <p className="mb-2 text-body text-ink-muted">{r.why}</p>
+                    <p className="mb-2 text-body text-ink-muted">{t(r.why)}</p>
                     <CodeBlock
                       code={r.code}
                       filename={`${slug(r.title)}.${RECIPE_EXT[r.lang.toLowerCase()] ?? "txt"}`}
@@ -289,7 +290,7 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               onClick={() => jump(s.id)}
-              aria-label={s.label}
+              aria-label={t(s.label)}
               className="flex h-10 w-10 items-center justify-center"
             >
               <span
@@ -313,7 +314,7 @@ function Section({ id, title, sub, children }: { id: string; title: string; sub?
     <section id={`cs-${id}`} className="flex flex-col gap-4 scroll-mt-4">
       <div className="flex flex-col gap-0.5">
         <h3 className="text-heading font-semibold text-ink">{title}</h3>
-        {sub && <span className="text-body text-ink-muted">{sub}</span>}
+        {sub && <span className="text-body text-ink-muted">{t(sub)}</span>}
       </div>
       {children}
     </section>
@@ -340,7 +341,7 @@ function TokenTable({ rows, swatch }: { rows: TokenRow[]; swatch?: boolean }) {
             <CopyName text={r.name} />
             <code className="truncate font-mono text-body text-ink-muted">{r.defaultValue}</code>
           </div>
-          <span className="text-body text-ink-muted">{r.desc}</span>
+          <span className="text-body text-ink-muted">{t(r.desc)}</span>
         </div>
       ))}
     </div>

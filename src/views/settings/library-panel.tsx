@@ -32,7 +32,7 @@ import { useSettings } from "@/lib/settings";
 import { clearAllSnapshots, snapshotCount } from "@/lib/snapshots";
 import { Bookmark, HelpCircle, Popcorn } from "lucide-react";
 import { HoverTooltip } from "@/components/hover-tooltip";
-import { useT, t } from "@/lib/i18n";
+import { useT, t, t as uiText } from "@/lib/i18n";
 import { RegionField } from "./region-cascade";
 import { Dropdown, type DropdownOption } from "@/components/dropdown";
 import { ExtLink, GetKeyButton, KeyField, Section, Segmented, ToggleRow } from "./shared";
@@ -384,12 +384,11 @@ export function LibraryPanel({
           }
           help={
             <>
-              Highly recommended. This is what gives you the full Harbor experience: Popular,
-              Trending, In Theaters, and per-service rails. Free at{" "}
+              {uiText("Highly recommended. This is what gives you the full Harbor experience: Popular, Trending, In Theaters, and per-service rails. Free at")}{" "}
               <ExtLink href="https://www.themoviedb.org/settings/api">
                 themoviedb.org/settings/api
               </ExtLink>
-              . Use the v3 key, not the read access token.
+              {uiText(". Use the v3 key, not the read access token.")}
             </>
           }
         />
@@ -409,11 +408,11 @@ export function LibraryPanel({
           iconSrc={omdbLogo}
           help={
             <>
-              Free at{" "}
+              {uiText("Free at")}{" "}
               <ExtLink href="https://www.omdbapi.com/apikey.aspx">
                 omdbapi.com/apikey.aspx
               </ExtLink>
-              . They email an activation link the first time. Click it, then come back and save.
+              {uiText(". They email an activation link the first time. Click it, then come back and save.")}
             </>
           }
         />
@@ -427,10 +426,8 @@ export function LibraryPanel({
           iconSrc={rpdbLogo}
           help={
             <>
-              Paid plan at{" "}
-              <ExtLink href="https://ratingposterdb.com">ratingposterdb.com</ExtLink>. Once
-              saved, every poster gets re-rendered with IMDb, Rotten Tomatoes, and Metacritic
-              stamped on it.
+              {uiText("Paid plan at")}{" "}
+              <ExtLink href="https://ratingposterdb.com">ratingposterdb.com</ExtLink>{uiText(". Once saved, every poster gets re-rendered with IMDb, Rotten Tomatoes, and Metacritic stamped on it.")}
             </>
           }
         />
@@ -491,7 +488,7 @@ export function LibraryPanel({
           iconBg="#EE1066"
           help={
             <>
-              Powers the Identify-song button in the player. Get a token at{" "}
+              {uiText("Powers the Identify-song button in the player. Get a token at")}{" "}
               <ExtLink href="https://dashboard.audd.io/">dashboard.audd.io</ExtLink>.
             </>
           }
@@ -509,11 +506,10 @@ export function LibraryPanel({
           iconSrc={rpdbLogo}
           help={
             <>
-              Leave empty to use your RPDB key above. Or paste{" "}
-              <strong>Better Posters</strong> (<code>https://btttr.cc</code>), a bare
-              RPDB-compatible server (your RPDB key is still sent), or a full URL template using{" "}
-              <code>{"{imdbId}"}</code>, <code>{"{tmdbId}"}</code>, <code>{"{type}"}</code>, or{" "}
-              <code>{"{id}"}</code>. PostersPlus needs the template form, e.g.{" "}
+              {uiText("Leave empty to use your RPDB key above. Or paste")}{" "}
+              <strong>{uiText("Better Posters")}</strong> (<code>https://btttr.cc</code>{uiText("), a bare RPDB-compatible server (your RPDB key is still sent), or a full URL template using")}{" "}
+              <code>{"{imdbId}"}</code>, <code>{"{tmdbId}"}</code>, <code>{"{type}"}</code>{uiText(", or")}{" "}
+              <code>{"{id}"}</code>{uiText(". PostersPlus needs the template form, e.g.")}{" "}
               <code>{"postersplus.elfhosted.com/poster?tmdb_id={tmdbId}&imdb_id={imdbId}&type={type}"}</code>.
             </>
           }
@@ -540,11 +536,11 @@ export function LibraryPanel({
           iconSrc={fanartLogo}
           help={
             <>
-              Fills in where TMDB comes up empty (anime, older catalog). Free at{" "}
+              {uiText("Fills in where TMDB comes up empty (anime, older catalog). Free at")}{" "}
               <ExtLink href="https://fanart.tv/get-an-api-key/">
                 fanart.tv/get-an-api-key
               </ExtLink>
-              . Use the "personal" key, not the project one.
+              {uiText(". Use the \"personal\" key, not the project one.")}
             </>
           }
         />
@@ -574,12 +570,11 @@ export function LibraryPanel({
           }
           help={
             <>
-              Episode titles, alternate names, network info, and the arc/DVD/absolute orderings.
-              Layered on TMDB so the better source wins per field. Free for personal use at{" "}
+              {uiText("Episode titles, alternate names, network info, and the arc/DVD/absolute orderings. Layered on TMDB so the better source wins per field. Free for personal use at")}{" "}
               <ExtLink href="https://thetvdb.com/api-information">
                 thetvdb.com/api-information
               </ExtLink>
-              {'. Choose the "Less than $50k per year" tier.'}
+              {uiText(". Choose the \"Less than $50k per year\" tier.")}
             </>
           }
         />
@@ -1320,7 +1315,7 @@ function HomeModePicker({
                 selected ? "opacity-0" : "opacity-100 group-hover:opacity-0"
               }`}
             >
-              {opt.label}
+              {uiText(opt.label)}
             </span>
             <div
               className={`absolute inset-5 z-10 flex flex-col justify-center gap-2 transition-opacity duration-300 ${
@@ -1328,10 +1323,10 @@ function HomeModePicker({
               }`}
             >
               <span className="text-label font-semibold text-ink">
-                {opt.label}
+                {uiText(opt.label)}
               </span>
               <span className="max-w-[88%] text-body text-ink-muted">
-                {opt.sub}
+                {uiText(opt.sub)}
               </span>
             </div>
           </button>
@@ -1359,7 +1354,7 @@ function RetentionPicker({
   return (
     <div className="flex flex-col gap-1.5">
       <p className="text-label font-semibold text-ink-muted">
-        Keep frames for
+        {uiText("Keep frames for")}
       </p>
       <div className="flex flex-wrap gap-1.5">
         {options.map((opt) => {
@@ -1375,7 +1370,7 @@ function RetentionPicker({
                   : "bg-raised text-ink-muted hover:bg-elevated hover:text-ink"
               }`}
             >
-              {opt.label}
+              {uiText(opt.label)}
             </button>
           );
         })}
@@ -1405,11 +1400,11 @@ function ClearSnapshotsButton() {
   return (
     <div className="flex items-center justify-between gap-3 rounded-xl border border-edge-soft bg-canvas/40 px-3.5 py-2.5">
       <div className="flex flex-col gap-0.5">
-        <p className="text-label font-medium text-ink">Clear all saved frames</p>
+        <p className="text-label font-medium text-ink">{uiText("Clear all saved frames")}</p>
         <p className="text-body text-ink-muted">
           {count > 0
             ? t("{n} frames stored. Wiping rebuilds them next time you watch.", { n: count })
-            : "No frames stored yet. They'll appear here as you watch things."}
+            : uiText("No frames stored yet. They'll appear here as you watch things.")}
         </p>
       </div>
       <button
@@ -1422,7 +1417,7 @@ function ClearSnapshotsButton() {
             : "bg-raised text-ink-muted hover:bg-elevated hover:text-ink disabled:opacity-40"
         }`}
       >
-        {confirming ? "Confirm clear" : "Clear all"}
+        {confirming ? uiText("Confirm clear") : uiText("Clear all")}
       </button>
     </div>
   );
@@ -1487,8 +1482,8 @@ function PlacementPicker({
             </div>
             <div className="flex items-center justify-between gap-2 px-1">
               <div className="flex flex-col">
-                <span className="text-label font-semibold text-ink">{opt.label}</span>
-                <span className="text-body text-ink-muted">{opt.sub}</span>
+                <span className="text-label font-semibold text-ink">{uiText(opt.label)}</span>
+                <span className="text-body text-ink-muted">{uiText(opt.sub)}</span>
               </div>
               <span
                 className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${

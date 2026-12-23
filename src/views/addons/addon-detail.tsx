@@ -10,7 +10,7 @@ import { openInstallerViewport } from "@/components/installer-viewport";
 import { pushActivityHint } from "@/lib/discord/activity-hint";
 import { isWeb } from "@/lib/platform";
 import { openUrl } from "@/lib/window";
-import { useT, formatNumber } from "@/lib/i18n";
+import { useT, formatNumber, t as uiText } from "@/lib/i18n";
 import { AddonDescription } from "./addon-description";
 import { AddonDocumentation } from "./addon-documentation";
 import { categoryLabel } from "./addons-types";
@@ -325,7 +325,7 @@ export function AddonDetail({
           <h3 className="text-[13.5px] font-semibold text-amber-200">{t("Worth knowing")}</h3>
           <ul className="mt-2 ms-1 list-disc ps-4 text-[13px] text-ink-muted">
             {c.warnings.map((w) => (
-              <li key={w}>{w}</li>
+              <li key={w}>{uiText(w)}</li>
             ))}
           </ul>
         </section>

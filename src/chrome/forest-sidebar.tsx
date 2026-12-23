@@ -5,7 +5,7 @@ import { ProfileChip } from "@/chrome/sidebar/profile-chip";
 import { CollapseToggle } from "@/chrome/sidebar/collapse-toggle";
 import { ParentalPinModal } from "@/components/parental-pin-modal";
 import { NAV_ITEMS, applyNavCustomization, type NavItem } from "@/chrome/nav-items";
-import { isRtl, useT, useUiLanguage } from "@/lib/i18n";
+import { isRtl, useT, useUiLanguage, t as uiText } from "@/lib/i18n";
 import { useParental } from "@/lib/parental";
 import { useSettings } from "@/lib/settings";
 import { useView, type View } from "@/lib/view";
@@ -79,7 +79,7 @@ export function ForestSidebar() {
                   className="hidden text-[27px] font-medium leading-none lg:inline"
                   style={{ fontFamily: "var(--font-display)", letterSpacing: "-0.2px" }}
                 >
-                  Harbor
+                  {uiText("Harbor")}
                 </span>
               )}
             </button>

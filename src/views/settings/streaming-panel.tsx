@@ -94,7 +94,7 @@ export function RecommendedAddonCard({
         {error && <span className="text-body text-danger">{errorText(error)}</span>}
         {!debrid && !installed && (
           <span className="text-body text-ink-muted">
-            Save a debrid key above (TorBox, Real-Debrid, AllDebrid, Premiumize, or Debrid-Link) to enable this.
+            {t("Save a debrid key above (TorBox, Real-Debrid, AllDebrid, Premiumize, or Debrid-Link) to enable this.")}
           </span>
         )}
       </div>
@@ -104,7 +104,7 @@ export function RecommendedAddonCard({
           className="flex h-10 items-center gap-1.5 rounded-lg border border-edge bg-elevated px-3.5 text-body font-medium text-ink-muted transition-colors hover:border-danger/60 hover:bg-danger/10 hover:text-danger"
         >
           <Trash2 size={13} strokeWidth={2.2} />
-          Remove
+          {t("Remove")}
         </button>
       ) : (
         <button
@@ -113,7 +113,7 @@ export function RecommendedAddonCard({
           className="flex h-10 items-center gap-1.5 rounded-lg bg-ink px-4 text-body font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {busy ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} strokeWidth={2.2} />}
-          Install
+          {t("Install")}
         </button>
       )}
     </div>
@@ -180,7 +180,7 @@ export function ManualAddonCard({
             {installedId && (
               <span className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-caption font-bold text-accent ring-1 ring-accent/40">
                 <Check size={9} strokeWidth={3} />
-                Installed
+                {t("Installed")}
               </span>
             )}
           </div>
@@ -192,7 +192,7 @@ export function ManualAddonCard({
             className="flex h-10 items-center gap-1.5 rounded-lg border border-edge bg-elevated px-3.5 text-body font-medium text-ink-muted transition-colors hover:border-ink-subtle hover:text-ink"
           >
             <ExternalLink size={13} strokeWidth={2.2} />
-            Configure
+            {t("Configure")}
           </button>
           {installedId && (
             <button
@@ -200,7 +200,7 @@ export function ManualAddonCard({
               className="flex h-10 items-center gap-1.5 rounded-lg border border-edge bg-elevated px-3.5 text-body font-medium text-ink-muted transition-colors hover:border-danger/60 hover:bg-danger/10 hover:text-danger"
             >
               <Trash2 size={13} strokeWidth={2.2} />
-              Remove
+              {t("Remove")}
             </button>
           )}
         </div>
@@ -220,7 +220,7 @@ export function ManualAddonCard({
                   setDraft(text);
                 }
               }}
-              placeholder="Paste the manifest URL the configure page gave you"
+              placeholder={t("Paste the manifest URL the configure page gave you")}
               spellCheck={false}
               autoComplete="off"
               className="field-bare"
@@ -232,7 +232,7 @@ export function ManualAddonCard({
             className="flex h-11 items-center gap-1.5 rounded-lg bg-ink px-5 text-body font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {busy ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} strokeWidth={2.2} />}
-            Install
+            {t("Install")}
           </button>
         </div>
       )}

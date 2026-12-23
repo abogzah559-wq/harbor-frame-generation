@@ -1,3 +1,4 @@
+import { t as uiText } from "@/lib/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight, Check, Copy, ImagePlus, Loader2, Plus, Sparkles, Trash2, X } from "lucide-react";
@@ -91,18 +92,18 @@ export function ThemeUploadFlow({ onClose }: { onClose: () => void }) {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[220] flex flex-col bg-canvas" role="dialog" aria-label="Share a theme">
+    <div className="fixed inset-0 z-[220] flex flex-col bg-canvas" role="dialog" aria-label={uiText("Share a theme")}>
       <header data-tauri-drag-region className="flex shrink-0 items-center justify-between gap-4 border-b border-edge-soft bg-surface/40 px-10 py-5">
         <div data-tauri-drag-region className="flex items-center gap-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 text-accent">
             <Sparkles size={18} strokeWidth={2} />
           </span>
           <div className="flex flex-col">
-            <h1 className="pointer-events-none text-heading font-semibold text-ink">Share a theme</h1>
-            <p className="pointer-events-none text-body text-ink-muted">It goes to a quick review, then it's live for everyone.</p>
+            <h1 className="pointer-events-none text-heading font-semibold text-ink">{uiText("Share a theme")}</h1>
+            <p className="pointer-events-none text-body text-ink-muted">{uiText("It goes to a quick review, then it's live for everyone.")}</p>
           </div>
         </div>
-        <button onClick={onClose} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-elevated hover:text-ink">
+        <button onClick={onClose} aria-label={uiText("Close")} className="flex h-10 w-10 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-elevated hover:text-ink">
           <X size={18} strokeWidth={2.2} />
         </button>
       </header>
@@ -150,7 +151,7 @@ export function ThemeUploadFlow({ onClose }: { onClose: () => void }) {
             onClick={() => (step === 0 ? onClose() : setStep((s) => s - 1))}
             className="flex h-11 items-center gap-2 rounded-xl border border-edge-soft px-4 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
           >
-            <ArrowLeft size={15} className="dir-icon" /> {step === 0 ? "Cancel" : "Back"}
+            <ArrowLeft size={15} className="dir-icon" /> {step === 0 ? uiText("Cancel") : uiText("Back")}
           </button>
           {step < STEPS.length - 1 ? (
             <button
@@ -158,7 +159,7 @@ export function ThemeUploadFlow({ onClose }: { onClose: () => void }) {
               disabled={!canAdvance}
               className="flex h-11 items-center gap-2 rounded-xl bg-ink px-6 text-body font-semibold text-canvas transition-opacity hover:opacity-90 disabled:opacity-40"
             >
-              Continue <ArrowRight size={15} className="dir-icon" />
+              {uiText("Continue")} <ArrowRight size={15} className="dir-icon" />
             </button>
           ) : (
             <button
@@ -167,7 +168,7 @@ export function ThemeUploadFlow({ onClose }: { onClose: () => void }) {
               className="flex h-11 items-center gap-2 rounded-xl bg-accent px-6 text-body font-semibold text-canvas transition-opacity hover:opacity-90 disabled:opacity-40"
             >
               {submitting ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
-              {submitting ? "Submitting…" : "Submit for review"}
+              {submitting ? uiText("Submitting…") : uiText("Submit for review")}
             </button>
           )}
         </footer>
@@ -190,7 +191,7 @@ function StepRail({ step }: { step: number }) {
             >
               {i < step ? <Check size={14} strokeWidth={3} /> : i + 1}
             </span>
-            <span className={`text-label font-semibold ${i <= step ? "text-ink" : "text-ink-muted"}`}>{label}</span>
+            <span className={`text-label font-semibold ${i <= step ? "text-ink" : "text-ink-muted"}`}>{uiText(label)}</span>
           </div>
           {i < STEPS.length - 1 && (
             <div className="h-px flex-1 bg-edge-soft">
@@ -207,14 +208,14 @@ function ThemeStep({ themes, selected, onSelect }: { themes: CustomTheme[]; sele
   if (themes.length === 0) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-edge px-6 py-16 text-center">
-        <span className="text-label font-semibold text-ink">No themes to share yet</span>
-        <span className="max-w-[38ch] text-body text-ink-muted">Build one in the studio or import a theme file first, then come back to share it.</span>
+        <span className="text-label font-semibold text-ink">{uiText("No themes to share yet")}</span>
+        <span className="max-w-[38ch] text-body text-ink-muted">{uiText("Build one in the studio or import a theme file first, then come back to share it.")}</span>
       </div>
     );
   }
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-body text-ink-muted">Pick one of your themes to share.</p>
+      <p className="text-body text-ink-muted">{uiText("Pick one of your themes to share.")}</p>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {themes.map((t) => {
           const active = selected?.id === t.id;
@@ -231,7 +232,7 @@ function ThemeStep({ themes, selected, onSelect }: { themes: CustomTheme[]; sele
                   <div key={i} className="flex-1" style={{ background: c }} />
                 ))}
               </div>
-              <span className="truncate px-3.5 py-2.5 text-label font-semibold text-ink">{t.name}</span>
+              <span className="truncate px-3.5 py-2.5 text-label font-semibold text-ink">{uiText(t.name)}</span>
             </button>
           );
         })}
@@ -243,14 +244,14 @@ function ThemeStep({ themes, selected, onSelect }: { themes: CustomTheme[]; sele
 function ShotsStep({ shots, onAdd, onRemove }: { shots: { url: string }[]; onAdd: () => void; onRemove: (i: number) => void }) {
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-body text-ink-muted">Add up to 6 screenshots so people can see your theme in action. Optional, but they sell it.</p>
+      <p className="text-body text-ink-muted">{uiText("Add up to 6 screenshots so people can see your theme in action. Optional, but they sell it.")}</p>
       <div className="grid gap-3 sm:grid-cols-2">
         {shots.map((s, i) => (
           <div key={i} className="group relative aspect-video overflow-hidden rounded-xl border border-edge-soft">
             <img src={s.url} alt="" className="h-full w-full object-cover" />
             <button
               onClick={() => onRemove(i)}
-              aria-label="Remove"
+              aria-label={uiText("Remove")}
               className="absolute end-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur-sm transition-opacity hover:bg-black/75 group-hover:opacity-100"
             >
               <Trash2 size={13} />
@@ -263,7 +264,7 @@ function ShotsStep({ shots, onAdd, onRemove }: { shots: { url: string }[]; onAdd
             className="flex aspect-video flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-edge text-ink-subtle transition-colors hover:border-accent hover:text-ink"
           >
             {shots.length === 0 ? <ImagePlus size={24} strokeWidth={1.6} /> : <Plus size={22} strokeWidth={1.8} />}
-            <span className="text-label font-medium">Add screenshot</span>
+            <span className="text-label font-medium">{uiText("Add screenshot")}</span>
           </button>
         )}
       </div>
@@ -292,10 +293,10 @@ function DetailsStep({
         <input value={name} onChange={(e) => onName(e.target.value)} maxLength={60} className="field" />
       </Field>
       <Field label="Your name" hint="Shown as the author. Remembered for next time.">
-        <input value={author} onChange={(e) => onAuthor(e.target.value)} maxLength={60} placeholder="Anonymous" className="field" />
+        <input value={author} onChange={(e) => onAuthor(e.target.value)} maxLength={60} placeholder={uiText("Anonymous")} className="field" />
       </Field>
       <Field label="Tagline" hint="One line shown under the name.">
-        <textarea value={blurb} onChange={(e) => onBlurb(e.target.value)} maxLength={160} rows={2} className="field field-area resize-none" placeholder="A short, punchy description" />
+        <textarea value={blurb} onChange={(e) => onBlurb(e.target.value)} maxLength={160} rows={2} className="field field-area resize-none" placeholder={uiText("A short, punchy description")} />
       </Field>
     </div>
   );
@@ -304,9 +305,9 @@ function DetailsStep({
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-label font-semibold text-ink">{label}</span>
+      <span className="text-label font-semibold text-ink">{uiText(label)}</span>
       {children}
-      {hint && <span className="text-body text-ink-muted">{hint}</span>}
+      {hint && <span className="text-body text-ink-muted">{uiText(hint)}</span>}
     </label>
   );
 }
@@ -318,17 +319,17 @@ function SuccessView({ share, copied, onCopy, onDone }: { share: string; copied:
         <Check size={32} strokeWidth={2.5} />
       </span>
       <div className="flex flex-col gap-1.5">
-        <h2 className="font-display text-display font-medium text-ink">Submitted for review</h2>
-        <p className="max-w-[42ch] text-body text-ink-muted">Thanks for sharing. It'll appear in the library once it's approved. You can manage it any time from your uploads.</p>
+        <h2 className="font-display text-display font-medium text-ink">{uiText("Submitted for review")}</h2>
+        <p className="max-w-[42ch] text-body text-ink-muted">{uiText("Thanks for sharing. It'll appear in the library once it's approved. You can manage it any time from your uploads.")}</p>
       </div>
       <div className="flex items-center gap-2 rounded-xl border border-edge-soft bg-elevated/40 px-3 py-2">
         <span className="max-w-[280px] truncate text-body text-ink-muted">{share}</span>
         <button onClick={onCopy} className="flex h-10 items-center gap-1.5 rounded-lg bg-ink px-3 text-body font-semibold text-canvas">
-          {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? "Copied" : "Copy link"}
+          {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? uiText("Copied") : uiText("Copy link")}
         </button>
       </div>
       <button onClick={onDone} className="mt-2 h-11 rounded-xl bg-accent px-8 text-body font-semibold text-canvas transition-opacity hover:opacity-90">
-        Done
+        {uiText("Done")}
       </button>
     </div>
   );

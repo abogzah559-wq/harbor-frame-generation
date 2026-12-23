@@ -8,6 +8,7 @@
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { leftInEnglish } from "./english.mjs";
 import { fakeNetwork } from "./fake-network.mjs";
 import { open, serve } from "./harness.mjs";
 
@@ -38,7 +39,7 @@ const SCREENS = {
  *  Names of films, people and addons are marked in the page. */
 const NAMES =
   /^(harbor|harb|boost|stremio|torrentio|cinemeta|tmdb|imdb|trakt|simkl|anilist|mal|myanimelist|letterboxd|mdblist|letterboxd|rpdb|omdb|fanart|tvdb|gemini|google|claude|netflix|disney|hulu|prime|video|apple|max|hbo|paramount|peacock|crunchyroll|discord|telegram|github|youtube|vulkan|nvidia|rtx|rife|mpv|ffmpeg|webview|windows|hdr|sdr|dolby|vision|atmos|dts|bluray|remux|web|dl|uhd|fps|hz|mb|gb|kb|ms|ctrl|shift|alt|esc|tab|enter|space|del|url|api|json|m3u|m3u8|epg|iptv|p2p|vpn|socks5|wireguard|dlna|chromecast|airplay|real|debrid|alldebrid|premiumize|torbox|link|pg|tv|ma|nc|ft|mkv|mp4|srt|ass|vtt|opensubtitles|subdl|jikan|kitsu|wikidata|metacritic|rotten|tomatoes|popcornmeter|tomatometer|rt|cam|ts|imax|sync|id|ip|oscar|emmy|bafta|sag|taaf|jmaf|vip|pro|plus|n|x|k|libmpv|hevc|truehd|pin)$/i;
-const ADDRESS = /\b[\w-]+(\.[\w-]+)+\b|#[0-9a-f]{6}\b/gi;
+const ADDRESS = /[A-Z]:\\[^()]*|\b[\w-]+(\.[\w-]+)+\b|#[0-9a-f]{6}\b/gi;
 
 function measure() {
   const found = [];
@@ -149,6 +150,7 @@ async function tour([width, height]) {
     }
     if (busy > 100) add(`busy: ${name} never comes to rest`, `${at} (${busy} reads of the storage in 0.4 s)`);
     for (const f of found) add(`${f.kind}: ${f.text}  [${f.where}]`, at);
+    for (const text of await leftInEnglish(app.page)) add(`left in english: ${text}`, at);
     for (const w of words) {
       const left = (w.text.replace(ADDRESS, "").match(/[A-Za-z][A-Za-z']+/g) ?? []).filter((x) => !NAMES.test(x));
       if (left.length) add(`english: ${w.text}  [${w.where}]`, at);

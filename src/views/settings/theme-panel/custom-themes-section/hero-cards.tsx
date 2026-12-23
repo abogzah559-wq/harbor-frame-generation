@@ -21,7 +21,7 @@ export function HeroCards({
     <div className="grid gap-4 md:grid-cols-3">
       <HeroCard
         icon={<Library size={28} strokeWidth={2} />}
-        title="Theme Library"
+        title={t("Theme Library")}
         body={t("Browse all {n} themes. Apply with one click.", { n: libraryCount })}
         cta="Open library"
         onClick={onOpenLibrary}
@@ -30,14 +30,14 @@ export function HeroCards({
       />
       <HeroCard
         icon={<Palette size={28} strokeWidth={2} />}
-        title="Build a Theme"
+        title={t("Build a Theme")}
         body="Pick a layout, set colors and fonts. No code needed."
         cta="Open studio"
         onClick={onOpenStudio}
       />
       <HeroCard
         icon={<FileDown size={28} strokeWidth={2} />}
-        title="Import a Theme"
+        title={t("Import a Theme")}
         body="Got a theme a friend shared? Drop it in."
         cta="Choose file"
         onClick={onImport}
@@ -99,14 +99,14 @@ function HeroCard({
       </span>
       <div className="relative flex flex-col gap-1.5">
         <span className="text-heading font-semibold text-ink">{title}</span>
-        <span className="max-w-[28ch] text-body text-ink-muted">{body}</span>
+        <span className="max-w-[28ch] text-body text-ink-muted">{t(body)}</span>
       </div>
       <span
         className={`relative inline-flex items-center gap-1.5 text-label font-semibold transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 ${
           accent ? "text-accent" : "text-ink"
         }`}
       >
-        {cta}
+        {t(cta)}
         <ArrowRight size={14} strokeWidth={2.2} className="dir-icon" />
       </span>
     </button>
@@ -139,7 +139,7 @@ function ImportBadge({ name }: { name: string }) {
             style={{ position: "fixed", top: tip.top, right: tip.right, zIndex: 9999 }}
             className="pointer-events-none w-max max-w-[260px] rounded-lg border border-edge bg-elevated px-3 py-2 text-start text-body text-ink shadow-[0_18px_44px_-16px_rgba(0,0,0,0.75)]"
           >
-            <Interpolate text={t("{name} imported to your library")} values={{ name: <span className="font-semibold text-accent">{name}</span> }} />
+            <Interpolate text={t("{name} imported to your library")} values={{ name: <span className="font-semibold text-accent">{t(name)}</span> }} />
           </div>,
           document.body,
         )}

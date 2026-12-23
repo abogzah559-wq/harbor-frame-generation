@@ -73,11 +73,11 @@ export function TogetherHostLeavingPrompt() {
           <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-accent">
             {t("{name} left the video", { name: incomingHostLeaving.name })}
           </span>
-          <h3 className="text-[16px] font-semibold text-ink">Follow them out?</h3>
+          <h3 className="text-[16px] font-semibold text-ink">{t("Follow them out?")}</h3>
           <p className="text-[13.5px] text-ink-muted">
             {othersRemain
-              ? "You'll stay in the room either way. Keep watching with the others, or step out of the player."
-              : "You'll stay in the room either way. Keep watching alone, or step out of the player."}
+              ? t("You'll stay in the room either way. Keep watching with the others, or step out of the player.")
+              : t("You'll stay in the room either way. Keep watching alone, or step out of the player.")}
           </p>
         </div>
 
@@ -88,7 +88,7 @@ export function TogetherHostLeavingPrompt() {
             onChange={(e) => setRemember(e.target.checked)}
             className="h-4 w-4 rounded border border-edge bg-canvas accent-accent"
           />
-          Remember my choice
+          {t("Remember my choice")}
         </label>
 
         <div className="flex gap-2">
@@ -96,13 +96,13 @@ export function TogetherHostLeavingPrompt() {
             onClick={handleLeave}
             className="flex-1 rounded-full border border-edge bg-elevated px-4 py-3 text-[13.5px] font-medium text-ink transition-colors hover:bg-raised"
           >
-            Leave the video
+            {t("Leave the video")}
           </button>
           <button
             onClick={handleStay}
             className="flex-1 rounded-full bg-ink px-4 py-3 text-[13.5px] font-semibold text-canvas transition-colors hover:opacity-90"
           >
-            Keep watching
+            {t("Keep watching")}
           </button>
         </div>
       </div>

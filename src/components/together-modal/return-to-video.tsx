@@ -22,7 +22,7 @@ export function ReturnToVideo({ media, onReturn }: { media: SyncState; onReturn:
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
-          Now watching
+          {t("Now watching")}
         </span>
         <span data-no-translate className="truncate text-[13px] font-semibold text-ink">
           {media.mediaTitle ?? t("Untitled")}

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { animeStreamerInfo } from "@/lib/providers/anime-streamer";
 import type { KitsuStreamer } from "@/lib/providers/kitsu";
 import { openUrl } from "@/lib/window";
-import { useT } from "@/lib/i18n";
+import { useT, t } from "@/lib/i18n";
 
 export function StreamingLinks({ streamers }: { streamers: KitsuStreamer[] }) {
   const t = useT();
@@ -54,7 +54,7 @@ function StreamingLinkChip({ streamer }: { streamer: KitsuStreamer }) {
           className="text-[13.5px] font-semibold tracking-tight"
           style={{ color: info.brandColor }}
         >
-          {streamer.service}
+          {t(streamer.service)}
         </span>
       )}
     </button>

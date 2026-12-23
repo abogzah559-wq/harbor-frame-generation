@@ -31,7 +31,7 @@ import { RowIcon, Section, ToggleRow } from "./shared";
 import { Signature } from "./signature";
 import { CustomCodeCard, DownloadsSection } from "./player-panel";
 import { DesktopOnlyBlock } from "./player-panel/internals";
-import { useT, t } from "@/lib/i18n";
+import { useT, t, t as uiText } from "@/lib/i18n";
 import { errorText } from "@/lib/i18n/errors";
 import { Interpolate } from "@/components/interpolate";
 
@@ -147,7 +147,7 @@ function LegalDisclaimer() {
   return (
     <section className="rounded-2xl border border-edge-soft bg-canvas/30 p-5">
       <span className="block text-label font-bold text-ink-muted">
-        Legal
+        {uiText("Legal")}
       </span>
       <p className="mt-2 text-body text-ink-muted">
         <Interpolate
@@ -159,10 +159,7 @@ function LegalDisclaimer() {
         />
       </p>
       <p className="mt-2 text-body text-ink-muted">
-        Harbor itself does not host, distribute, or index any media. All streams come from
-        third-party addons, debrid services, or your own Stremio account that you configure
-        yourself. You are responsible for what you choose to play and for complying with the
-        laws of your jurisdiction.
+        {uiText("Harbor itself does not host, distribute, or index any media. All streams come from third-party addons, debrid services, or your own Stremio account that you configure yourself. You are responsible for what you choose to play and for complying with the laws of your jurisdiction.")}
       </p>
     </section>
   );

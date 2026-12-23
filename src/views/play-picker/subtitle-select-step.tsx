@@ -259,7 +259,7 @@ function TrackRow({
           )}
         </span>
         <span className="flex flex-wrap items-center gap-2 text-[12px] text-ink-subtle">
-          <span className="font-semibold capitalize text-ink-muted">{result.source}</span>
+          <span className="font-semibold capitalize text-ink-muted">{t(result.source)}</span>
           {result.format && (
             <>
               <span aria-hidden>·</span>

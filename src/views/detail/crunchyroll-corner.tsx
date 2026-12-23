@@ -4,7 +4,7 @@ import {
   groupWinsBySource,
   type AwardSourceId,
 } from "@/lib/anime-awards";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { animeAwardTitle, awardCategory } from "@/lib/i18n/awards";
 
 const MAX_LINES = 3;
@@ -64,7 +64,7 @@ export function CrunchyrollAwardsCorner({
           </span>
           <div className="flex flex-col gap-0.5 text-[13px] font-medium leading-snug text-ink/75">
             {lines.map((l, i) => (
-              <span key={i}>{l}</span>
+              <span key={i}>{uiText(l)}</span>
             ))}
             {overflow > 0 && (
               <span className="text-[12px] text-ink-subtle">{t("+{n} more", { n: overflow })}</span>

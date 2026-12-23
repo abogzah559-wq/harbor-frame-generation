@@ -10,7 +10,7 @@ import {
   type Severity,
 } from "@/lib/bug-report";
 import { useSettings } from "@/lib/settings";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { Section, ToggleRow } from "./shared";
 import { ContributorCard } from "./bug-report/contributor-card";
 import { DiagnosticsCard } from "./bug-report/diagnostics-card";
@@ -143,7 +143,7 @@ export function BugReportPanel() {
             value={steps}
             onChange={setSteps}
             rows={6}
-            placeholder={`1. Open Movies\n2. Click The Substance\n3. Press Play\n4. ...`}
+            placeholder={uiText("1. Open Movies\n2. Click The Substance\n3. Press Play\n4. ...")}
           />
         </Field>
 

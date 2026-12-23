@@ -6,7 +6,7 @@ import { addonSiteUrl, listAddons, type SAAddon } from "@/lib/providers/stremio-
 import { fetchManifestAt, installAddon, manifestToConfigureUrl } from "@/lib/addon-store";
 import { openInstallerViewport } from "@/components/installer-viewport";
 import { openUrl } from "@/lib/window";
-import { formatNumber, t } from "@/lib/i18n";
+import { formatNumber, t, t as uiText } from "@/lib/i18n";
 import { errorText } from "@/lib/i18n/errors";
 import { contentType } from "@/lib/i18n/content-type";
 
@@ -75,7 +75,7 @@ export function CommunityAddonsRail({
           </button>
           <div className="flex flex-col gap-1">
             <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-accent">
-              Community ratings
+              {uiText("Community ratings")}
             </span>
             <h3 className="text-[24px] font-medium tracking-tight text-ink">
               {t("Top on")}{" "}
@@ -100,7 +100,7 @@ export function CommunityAddonsRail({
             className="flex h-9 items-center gap-1.5 rounded-full border border-edge-soft px-3 text-[12px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
           >
             <ArrowUpRight size={12} strokeWidth={2.4} className="dir-icon" />
-            Browse all
+            {uiText("Browse all")}
           </button>
         </div>
       </div>
@@ -133,12 +133,12 @@ function TabBar({ value, onChange }: { value: SortMode; onChange: (v: SortMode) 
             key={t.id}
             type="button"
             onClick={() => onChange(t.id)}
-            title={t.sub}
+            title={uiText(t.sub)}
             className={`h-8 rounded-full px-3 text-[12px] font-semibold transition-colors ${
               active ? "bg-ink text-canvas" : "text-ink-muted hover:text-ink"
             }`}
           >
-            {t.label}
+            {uiText(t.label)}
           </button>
         );
       })}
@@ -294,7 +294,7 @@ function CommunityCard({
           {installed ? (
             <span className="flex h-8 items-center gap-1 rounded-full bg-accent/15 px-2.5 text-[11.5px] font-semibold text-accent">
               <Check size={11} strokeWidth={2.6} />
-              Installed
+              {uiText("Installed")}
             </span>
           ) : (
             <button
@@ -308,7 +308,7 @@ function CommunityCard({
               ) : (
                 <Plus size={11} strokeWidth={2.6} />
               )}
-              Install
+              {uiText("Install")}
             </button>
           )}
         </div>
@@ -333,7 +333,7 @@ function SkeletonRow() {
 function EmptyState() {
   return (
     <p className="rounded-xl border border-dashed border-edge bg-canvas/30 px-4 py-6 text-center text-[12.5px] text-ink-subtle">
-      No addons match these filters right now.
+      {uiText("No addons match these filters right now.")}
     </p>
   );
 }

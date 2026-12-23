@@ -1,3 +1,4 @@
+import { t as uiText } from "@/lib/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useEscape } from "@/lib/use-escape";
@@ -26,7 +27,7 @@ export function ColorPicker({
   return (
     <div className="flex flex-col gap-2 pt-1">
       <span className="text-label font-semibold text-ink-muted">
-        Your color
+        {uiText("Your color")}
       </span>
       <div className="flex flex-wrap items-center gap-2">
         {HARBOR_COLOR_SWATCHES.map((hex) => {
@@ -52,7 +53,7 @@ export function ColorPicker({
         />
       </div>
       <span className="text-body text-ink-muted">
-        Used for your cursor in Watch Together, your draw color, and your name pill in chat.
+        {uiText("Used for your cursor in Watch Together, your draw color, and your name pill in chat.")}
       </span>
     </div>
   );
@@ -133,7 +134,7 @@ export function ColorPopoverTrigger({
           className="h-3 w-3 rounded-full ring-1 ring-black/30"
           style={{ background: value }}
         />
-        <bdi>{label}</bdi>
+        <bdi>{uiText(label)}</bdi>
       </button>
       {open &&
         createPortal(
@@ -276,7 +277,7 @@ function CustomColorPanel({
           }}
           className="field w-24 font-mono"
         />
-        <span className="text-body text-ink-muted">click swatch or drag</span>
+        <span className="text-body text-ink-muted">{uiText("click swatch or drag")}</span>
       </div>
     </div>
   );

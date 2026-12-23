@@ -28,7 +28,7 @@ export function FileTree({
           className="text-label font-bold"
           style={{ color: IDE.textFaint }}
         >
-          Project
+          {t("Project")}
         </span>
       </div>
 

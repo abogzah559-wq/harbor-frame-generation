@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Check, Copy } from "lucide-react";
 import type { ThemePreset } from "@/lib/theme";
 
@@ -15,11 +16,11 @@ export function ActiveBanner({
       <div className="flex items-center justify-between rounded-2xl border border-edge-soft bg-canvas/40 px-5 py-4">
         <div>
           <span className="text-label font-bold text-ink-muted">
-            Now using
+            {t("Now using")}
           </span>
-          <h3 className="mt-1 text-subtitle font-semibold text-ink">Custom palette</h3>
+          <h3 className="mt-1 text-subtitle font-semibold text-ink">{t("Custom palette")}</h3>
           <p className="mt-0.5 text-body text-ink-muted">
-            Hand-tuned colors. Edit them in the section above.
+            {t("Hand-tuned colors. Edit them in the section above.")}
           </p>
         </div>
         <button
@@ -27,7 +28,7 @@ export function ActiveBanner({
           onClick={onCustomize}
           className="h-10 rounded-full bg-ink px-4 text-body font-semibold text-canvas transition-opacity hover:opacity-90"
         >
-          Edit colors
+          {t("Edit colors")}
         </button>
       </div>
     );
@@ -65,23 +66,23 @@ export function ActiveBanner({
             style={{ color: fgMuted }}
           >
             <Check size={11} strokeWidth={2.6} />
-            Now using
+            {t("Now using")}
           </div>
           <h3
             className="text-display font-semibold"
             style={{ fontFamily: "var(--font-display)", color: fg }}
           >
-            {theme.name}
+            {t(theme.name)}
           </h3>
           {theme.blurb && (
             <p className="line-clamp-2 max-w-[42rem] text-body" style={{ color: fgMuted }}>
-              {theme.blurb}
+              {t(theme.blurb)}
             </p>
           )}
           <div className="mt-1.5 flex flex-wrap gap-1.5">
-            <Chip bg={chipBg} ring={chipRing} fg={fg}>{labelForLayout(theme.layout)}</Chip>
-            <Chip bg={chipBg} ring={chipRing} fg={fg}>{labelForCard(theme.cardStyle)}</Chip>
-            {theme.bokeh && <Chip bg={chipBg} ring={chipRing} fg={fg}>Bokeh</Chip>}
+            <Chip bg={chipBg} ring={chipRing} fg={fg}>{t(labelForLayout(theme.layout))}</Chip>
+            <Chip bg={chipBg} ring={chipRing} fg={fg}>{t(labelForCard(theme.cardStyle))}</Chip>
+            {theme.bokeh && <Chip bg={chipBg} ring={chipRing} fg={fg}>{t("Bokeh")}</Chip>}
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -91,7 +92,7 @@ export function ActiveBanner({
             className="flex h-10 items-center gap-1.5 rounded-full border px-4 text-body font-semibold backdrop-blur-md transition-all hover:-translate-y-px"
             style={{ borderColor: editBorder, background: editBg, color: fg }}
           >
-            Edit colors
+            {t("Edit colors")}
           </button>
           <button
             type="button"
@@ -100,7 +101,7 @@ export function ActiveBanner({
             style={{ background: exportBg, color: exportFg }}
           >
             <Copy size={13} strokeWidth={2.2} />
-            Copy theme
+            {t("Copy theme")}
           </button>
         </div>
       </div>

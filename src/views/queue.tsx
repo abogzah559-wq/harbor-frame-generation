@@ -8,7 +8,7 @@ import { blockQueueItem, filterQueuePool, shuffleQueuePool, snoozeQueueItem } fr
 import { getDownvotedIds, getUpvotedIds } from "@/lib/feed/preferences";
 import { useSettings } from "@/lib/settings";
 import { useInWatchlist } from "@/lib/watchlist";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 
 const LOW_WATER_MARK = 6;
 
@@ -326,7 +326,7 @@ function Strip({
                 />
               )}
               <span className="absolute start-1.5 top-1.5 rounded-md bg-canvas/85 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-ink">
-                {item.tag}
+                {uiText(item.tag)}
               </span>
             </button>
           );

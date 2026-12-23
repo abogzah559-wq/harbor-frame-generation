@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Check, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
@@ -96,7 +97,7 @@ function NumberSection({
     <div className="flex items-center justify-between gap-4 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3">
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="text-label font-medium text-ink">{title}</span>
-        <span className="text-body text-ink-muted">{sub}</span>
+        <span className="text-body text-ink-muted">{t(sub)}</span>
       </div>
       <input
         type="number"
@@ -171,14 +172,14 @@ export function FilterBuilder({
         <div className="flex items-start justify-between gap-4 border-b border-edge-soft px-6 pb-4 pt-6">
           <div className="flex min-w-0 flex-col gap-1">
             <h2 className="font-display text-heading font-medium text-ink">
-              {isEdit ? "Edit filter" : "New filter"}
+              {isEdit ? t("Edit filter") : t("New filter")}
             </h2>
             <p className="truncate text-body text-ink-muted">{summary}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("Close")}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
           >
             <X size={18} />
@@ -187,12 +188,12 @@ export function FilterBuilder({
 
         <div className="flex flex-col gap-5 overflow-y-auto px-6 py-5">
           <div className="flex flex-col gap-2">
-            <span className="text-label font-semibold text-ink-muted">Name</span>
+            <span className="text-label font-semibold text-ink-muted">{t("Name")}</span>
             <input
               value={draft.name}
               autoFocus
               spellCheck={false}
-              placeholder="My filter"
+              placeholder={t("My filter")}
               onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && canSave) {
@@ -205,28 +206,28 @@ export function FilterBuilder({
           </div>
 
           <MultiSection
-            title="Resolution"
+            title={t("Resolution")}
             options={RESOLUTION_OPTIONS}
             dimension="resolution"
             selected={draft.resolution ?? []}
             onToggle={(v) => toggleMulti("resolution", v)}
           />
           <MultiSection
-            title="Source"
+            title={t("Source")}
             options={SOURCE_OPTIONS}
             dimension="source"
             selected={draft.source ?? []}
             onToggle={(v) => toggleMulti("source", v)}
           />
           <MultiSection
-            title="Codec"
+            title={t("Codec")}
             options={CODEC_OPTIONS}
             dimension="codec"
             selected={draft.codec ?? []}
             onToggle={(v) => toggleMulti("codec", v)}
           />
           <MultiSection
-            title="Audio"
+            title={t("Audio")}
             options={AUDIO_OPTIONS}
             dimension="audio"
             selected={draft.audio ?? []}
@@ -250,16 +251,16 @@ export function FilterBuilder({
 
           <div className="flex flex-col gap-2.5">
             <NumberSection
-              title="Min seeders"
+              title={t("Min seeders")}
               sub="Excludes direct and debrid streams with no seeders."
-              placeholder="Any"
+              placeholder={t("Any")}
               value={draft.minSeeders}
               onChange={(v) => setDraft((d) => ({ ...d, minSeeders: v }))}
             />
             <NumberSection
-              title="Max size (GB)"
+              title={t("Max size (GB)")}
               sub="Caps file size. Unknown sizes still pass."
-              placeholder="Any"
+              placeholder={t("Any")}
               value={draft.maxSizeGb}
               onChange={(v) => setDraft((d) => ({ ...d, maxSizeGb: v }))}
             />
@@ -267,7 +268,7 @@ export function FilterBuilder({
 
           {isFilterEmpty(draft) && (
             <p className="rounded-lg bg-raised/60 px-3.5 py-2.5 text-body text-ink-muted">
-              No dimensions set. This filter matches every stream.
+              {t("No dimensions set. This filter matches every stream.")}
             </p>
           )}
         </div>
@@ -280,7 +281,7 @@ export function FilterBuilder({
               className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-body font-semibold text-danger transition-colors hover:bg-danger/12 min-h-10"
             >
               <Trash2 size={15} />
-              Delete
+              {t("Delete")}
             </button>
           ) : (
             <span />
@@ -291,7 +292,7 @@ export function FilterBuilder({
               onClick={onClose}
               className="rounded-xl px-4 py-2.5 text-body font-semibold text-ink-muted transition-colors hover:text-ink"
             >
-              Cancel
+              {t("Cancel")}
             </button>
             <button
               type="button"
@@ -300,7 +301,7 @@ export function FilterBuilder({
               className="flex items-center gap-1.5 rounded-xl bg-ink px-5 py-2.5 text-body font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
             >
               <Check size={15} strokeWidth={2.6} />
-              {isEdit ? "Save" : "Create"}
+              {isEdit ? t("Save") : t("Create")}
             </button>
           </div>
         </div>

@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 
@@ -461,7 +461,7 @@ export function Row({
                 className={`truncate font-medium tracking-tight ${titleClassName}`}
                 style={{ fontSize: `${Math.round(17 * settings.rowTitleScale * titleScale)}px` }}
               >
-                {title}
+                {(typeof title === "string" ? uiText(title) : title)}
               </h3>
               {titleExtra}
             </div>

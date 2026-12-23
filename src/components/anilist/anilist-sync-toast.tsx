@@ -51,12 +51,12 @@ export function AnilistSyncToast() {
         <div className="flex min-w-0 flex-col">
           <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
             {syncing
-              ? "Syncing to AniList"
+              ? t("Syncing to AniList")
               : watching
-                ? "Now watching on AniList"
+                ? t("Now watching on AniList")
                 : ok
-                  ? "Synced to AniList"
-                  : "AniList sync"}
+                  ? t("Synced to AniList")
+                  : t("AniList sync")}
           </span>
           <span data-no-translate className="max-w-[300px] truncate text-[12.5px] font-semibold text-ink">
             {event.kind === "error"

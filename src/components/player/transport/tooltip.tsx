@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 export function Tooltip({
   label,
   children,
@@ -18,7 +19,7 @@ export function Tooltip({
           side === "top" ? "bottom-[calc(100%+8px)]" : "top-[calc(100%+8px)]"
         } ${align === "end" ? "end-0" : "left-1/2 -translate-x-1/2"}`}
       >
-        {label}
+        {t(label)}
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 export function DvrIcon({
   recording = false,
   size = 24,
@@ -49,7 +50,7 @@ export function DvrIcon({
         letterSpacing="0.3"
         fill="currentColor"
       >
-        DVR
+        {t("DVR")}
       </text>
     </svg>
   );

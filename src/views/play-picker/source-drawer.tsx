@@ -70,7 +70,7 @@ export function SourceDrawer({
           size={14}
           className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`}
         />
-        <span>{open ? "Hide all sources" : "All sources"}</span>
+        <span>{open ? t("Hide all sources") : t("All sources")}</span>
         <span className="text-ink-subtle/80">{count}</span>
         {usedAddons.length > 0 && (
           <span className="flex items-center gap-2">
@@ -203,7 +203,7 @@ function SourceRow({
               size="sm"
             />
             <span className="truncate">
-              {contributorLabel(stream)}
+              {t(contributorLabel(stream))}
               {summary.length > 0 && <span className="text-ink-subtle/60"> · {summary.join(" · ")}</span>}
             </span>
           </p>
@@ -231,12 +231,12 @@ function SourceRow({
           ) : addonCached ? (
             <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
               <Zap size={11} strokeWidth={2} />
-              Cached
+              {t("Cached")}
             </span>
           ) : !stream.url && !stream.infoHash && (stream.externalUrl || stream.ytId) ? (
             <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
               <ExternalLink size={11} strokeWidth={2.2} />
-              External
+              {t("External")}
             </span>
           ) : !stream.url ? (
             <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">

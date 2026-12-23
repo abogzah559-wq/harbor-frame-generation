@@ -60,7 +60,7 @@ export function GuideCard({ item, onPlay }: { item: NowItem; onPlay: (ch: IptvCh
             <span data-no-translate>{next.title}</span>
           </>
         ) : (
-          <span className="text-ink-subtle/70">{channel.group ?? t("Live")}</span>
+          <span className="text-ink-subtle/70">{(channel.group && t(channel.group)) ?? t("Live")}</span>
         )}
       </div>
     </button>

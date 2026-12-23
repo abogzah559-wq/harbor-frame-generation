@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { customColorsToTokens, type CustomColors } from "@/lib/theme";
 
 export function StyleSpecimen({ colors }: { colors: CustomColors }) {
@@ -11,24 +12,24 @@ export function StyleSpecimen({ colors }: { colors: CustomColors }) {
           <button className="group flex w-24 shrink-0 flex-col gap-2 text-start min-h-10">
             <div className="relative transition-transform duration-300 group-hover:-translate-y-1">
               <div className="flex aspect-[2/3] w-full items-end rounded-xl bg-elevated p-2 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.45)] transition-[box-shadow] duration-300 group-hover:shadow-[0_16px_32px_-12px_rgba(0,0,0,0.6),0_0_0_1.5px_var(--color-accent)]">
-                <span className="text-body font-semibold text-ink/80">Poster</span>
+                <span className="text-body font-semibold text-ink/80">{t("Poster")}</span>
               </div>
             </div>
-            <p className="truncate text-body font-medium text-ink">Sample title</p>
+            <p className="truncate text-body font-medium text-ink">{t("Sample title")}</p>
           </button>
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <div className="rounded-xl bg-surface p-3">
-              <p className="text-body font-semibold text-ink">Panel surface</p>
+              <p className="text-body font-semibold text-ink">{t("Panel surface")}</p>
               <p className="text-body text-ink-muted">
-                Secondary copy sits here.
+                {t("Secondary copy sits here.")}
               </p>
             </div>
             <div className="flex gap-2">
               <button className="flex h-10 flex-1 items-center justify-center rounded-lg bg-accent text-body font-semibold text-white">
-                Primary
+                {t("Primary")}
               </button>
               <button className="flex h-10 flex-1 items-center justify-center rounded-lg bg-ink text-body font-semibold text-canvas">
-                Secondary
+                {t("Secondary")}
               </button>
             </div>
           </div>

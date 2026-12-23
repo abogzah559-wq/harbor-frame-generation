@@ -2,7 +2,7 @@ import { ArrowLeft, Check, FlaskConical, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { BETA_THEMES, type ThemePreset } from "@/lib/theme";
 import { useEscape } from "@/lib/use-escape";
-import { t } from "@/lib/i18n";
+import { t, t as uiText } from "@/lib/i18n";
 
 export function BetaThemesCard({ count, onClick }: { count: number; onClick: () => void }) {
   return (
@@ -14,7 +14,7 @@ export function BetaThemesCard({ count, onClick }: { count: number; onClick: () 
       <div className="relative flex h-40 w-full items-center justify-center overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_28%_18%,#3574fc_0%,transparent_55%),radial-gradient(ellipse_70%_60%_at_82%_92%,#775bf4_0%,transparent_60%),linear-gradient(135deg,#0c0c0c,#111827)]" />
         <span className="relative flex items-center gap-1.5 rounded-full border border-white/20 bg-black/35 px-3 py-1 text-caption font-bold text-white backdrop-blur-sm">
-          <FlaskConical size={12} strokeWidth={2.4} /> Beta
+          <FlaskConical size={12} strokeWidth={2.4} /> {uiText("Beta")}
         </span>
         <div className="absolute bottom-0 left-0 right-0 flex h-2">
           <span className="flex-1 bg-[#3574fc]" />
@@ -23,7 +23,7 @@ export function BetaThemesCard({ count, onClick }: { count: number; onClick: () 
         </div>
       </div>
       <div className="flex flex-col gap-1 p-4">
-        <span className="text-subtitle font-semibold text-ink">Beta themes</span>
+        <span className="text-subtitle font-semibold text-ink">{uiText("Beta themes")}</span>
         <span className="text-body text-ink-muted">
           {t("{n} experimental themes copied from other apps. Click to explore.", { n: count })}
         </span>
@@ -51,7 +51,7 @@ export function BetaThemesModal({
     <div
       className="fixed inset-0 z-[215] flex flex-col bg-canvas/95 backdrop-blur-md"
       role="dialog"
-      aria-label="Beta themes"
+      aria-label={uiText("Beta themes")}
     >
       <header
         data-tauri-drag-region
@@ -64,24 +64,24 @@ export function BetaThemesModal({
             className="flex h-11 items-center gap-2 rounded-full border border-edge-soft bg-canvas/60 px-4 text-body font-semibold text-ink-muted transition-all hover:-translate-x-0.5 hover:border-edge hover:text-ink"
           >
             <ArrowLeft size={15} strokeWidth={2.2} />
-            Back
+            {uiText("Back")}
           </button>
           <div data-tauri-drag-region className="flex flex-col">
             <h1 className="pointer-events-none flex items-center gap-2 text-display font-semibold text-ink">
-              Beta themes
+              {uiText("Beta themes")}
               <span className="rounded-md bg-accent/15 px-2 py-0.5 text-caption font-bold text-accent">
-                Beta
+                {uiText("Beta")}
               </span>
             </h1>
             <p className="pointer-events-none text-body text-ink-muted">
-              Experimental 1:1 ports of other apps. Rough edges expected.
+              {uiText("Experimental 1:1 ports of other apps. Rough edges expected.")}
             </p>
           </div>
         </div>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={uiText("Close")}
           className="flex h-10 w-10 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
         >
           <X size={18} strokeWidth={2.2} />
@@ -135,7 +135,7 @@ function BetaCard({
       >
         {active && (
           <span className="absolute end-3 top-3 flex h-7 items-center gap-1.5 rounded-full bg-accent px-2.5 text-caption font-bold text-canvas">
-            <Check size={11} strokeWidth={3} /> Active
+            <Check size={11} strokeWidth={3} /> {uiText("Active")}
           </span>
         )}
         <div className="absolute bottom-0 left-0 right-0 flex h-2">
@@ -146,9 +146,9 @@ function BetaCard({
       </div>
       <div className="flex flex-col gap-3 p-4">
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-subtitle font-semibold text-ink">{theme.name}</span>
+          <span className="text-subtitle font-semibold text-ink">{uiText(theme.name)}</span>
           {theme.blurb && (
-            <span className="line-clamp-2 text-body text-ink-muted">{theme.blurb}</span>
+            <span className="line-clamp-2 text-body text-ink-muted">{uiText(theme.blurb)}</span>
           )}
         </div>
         <button
@@ -159,7 +159,7 @@ function BetaCard({
             active ? "bg-elevated/70 text-ink ring-1 ring-edge" : "bg-ink text-canvas hover:opacity-90"
           }`}
         >
-          {active ? "Active" : "Apply"}
+          {active ? uiText("Active") : uiText("Apply")}
         </button>
       </div>
     </div>

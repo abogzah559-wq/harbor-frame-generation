@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import type { AiProvider } from "@/lib/ai-models";
 import { ProviderLogo } from "@/components/ai-provider-logo";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 
 function StatusLine({ phrases }: { phrases: string[] }) {
   const [i, setI] = useState(0);
@@ -12,7 +12,7 @@ function StatusLine({ phrases }: { phrases: string[] }) {
   return (
     <span className="flex items-center text-[13px] text-ink-muted">
       <span key={i} className="animate-ai-status">
-        {phrases[i]}
+        {uiText(phrases[i])}
       </span>
       <span className="dots-anim ms-0.5" />
     </span>

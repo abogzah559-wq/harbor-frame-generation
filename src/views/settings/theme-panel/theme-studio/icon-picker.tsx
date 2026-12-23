@@ -41,7 +41,7 @@ export function IconPicker({
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search icons"
+            placeholder={t("Search icons")}
             className="field-bare"
           />
         </div>
@@ -53,7 +53,7 @@ export function IconPicker({
           className="flex h-10 shrink-0 items-center gap-1 rounded-md border border-edge-soft px-2.5 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
         >
           <Upload size={13} strokeWidth={2} />
-          Upload
+          {t("Upload")}
         </button>
         <input
           ref={fileRef}
@@ -88,13 +88,13 @@ export function IconPicker({
         ))}
         {filtered.length === 0 && (
           <p className="col-span-7 px-1 py-3 text-center text-body text-ink-muted">
-            No icons match that search. Try Upload.
+            {t("No icons match that search. Try Upload.")}
           </p>
         )}
       </div>
 
       <div className="flex h-5 items-center px-0.5 text-body capitalize text-ink-muted">
-        {caption}
+        {t(caption)}
       </div>
     </div>
   );

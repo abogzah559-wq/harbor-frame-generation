@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import flagAra from "@/assets/flags/flag-ara.svg";
 import flagBra from "@/assets/flags/flag-bra.svg";
 import flagCes from "@/assets/flags/flag-ces.svg";
@@ -94,7 +95,7 @@ export function Flag({
         className="inline-flex items-center gap-0 rounded-[3px] bg-accent/15 px-1.5 text-[9.5px] font-extrabold uppercase tracking-[0.18em] text-accent ring-1 ring-accent/35"
         style={{ height: FLAG_HEIGHT[size] + 4, lineHeight: 1 }}
       >
-        Multi
+        {t("Multi")}
       </span>
     );
   }
@@ -105,7 +106,7 @@ export function Flag({
   if (!src) {
     return showLabel ? (
       <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
-        {language}
+        {t(language)}
       </span>
     ) : null;
   }
@@ -131,7 +132,7 @@ export function Flag({
           className="font-semibold tracking-[0.01em] text-ink-muted"
           style={{ fontSize: LABEL_SIZE[size] }}
         >
-          {language}
+          {t(language)}
         </span>
       )}
     </span>

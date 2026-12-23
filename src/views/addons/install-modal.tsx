@@ -9,7 +9,7 @@ import {
 } from "@/lib/addon-store";
 import { openInstallerViewport } from "@/components/installer-viewport";
 import { isWeb } from "@/lib/platform";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import type { Addon } from "@/lib/addons";
 import { errorText } from "@/lib/i18n/errors";
 import { useEscape } from "@/lib/use-escape";
@@ -333,7 +333,7 @@ function PasteRow({
             onKeyDown={(e) => {
               if (e.key === "Enter" && value.trim() && !loading) onResolve();
             }}
-            placeholder="https://...manifest.json or stremio://..."
+            placeholder={uiText("https://...manifest.json or stremio://...")}
             spellCheck={false}
             autoComplete="off"
             className="flex-1 bg-transparent text-[13.5px] text-ink placeholder:text-ink-subtle outline-none"
@@ -412,7 +412,7 @@ function ManifestPreview({
               key={`t-${type}`}
               className="rounded-full bg-raised px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink-muted"
             >
-              {type}
+              {uiText(type)}
             </span>
           ))}
           {resources.map((r) => (
@@ -420,7 +420,7 @@ function ManifestPreview({
               key={`r-${r}`}
               className="rounded-full bg-elevated px-2.5 py-0.5 text-[10.5px] font-medium text-ink-subtle"
             >
-              {r}
+              {uiText(r)}
             </span>
           ))}
         </div>

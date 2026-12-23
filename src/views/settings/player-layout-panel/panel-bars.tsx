@@ -1,6 +1,6 @@
 import { Pencil, RotateCcw, Save, Undo2 } from "lucide-react";
 import type { ThemeId } from "@/lib/player-chrome";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 
 export function EditLayoutCard({
   theme,
@@ -27,7 +27,7 @@ export function EditLayoutCard({
         <p className="text-body text-ink-muted">
           {activeProfileName ? (
             <>
-              {t("Profile")} <span className="text-ink-muted">{activeProfileName}</span> · {visibleCount} {t("visible")}
+              {t("Profile")} <span className="text-ink-muted">{uiText(activeProfileName)}</span> · {visibleCount} {t("visible")}
             </>
           ) : (
             <>

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Check, ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -159,7 +160,7 @@ export function Dropdown({
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         disabled={disabled}
-        title={selected?.label}
+        title={t(selected?.label)}
         onClick={() => (open ? close() : show())}
         onKeyDown={onKeyDown}
         onBlur={close}
@@ -167,7 +168,7 @@ export function Dropdown({
       >
         <span className="flex min-w-0 items-center gap-2.5">
           {selected?.icon}
-          <span className={`truncate ${selected ? "text-ink" : "text-ink-subtle"}`}>{selected?.label ?? placeholder ?? ""}</span>
+          <span className={`truncate ${selected ? "text-ink" : "text-ink-subtle"}`}>{t(selected?.label) ?? placeholder ?? ""}</span>
         </span>
         <ChevronDown
           size={18}
@@ -208,7 +209,7 @@ export function Dropdown({
                   <span className="flex min-w-0 items-center gap-2.5">
                     {o.icon}
                     <span className="flex min-w-0 flex-col">
-                      <span className="break-words">{o.label}</span>
+                      <span className="break-words">{t(o.label)}</span>
                       {o.hint && <span className="text-body text-ink-muted">{o.hint}</span>}
                     </span>
                   </span>

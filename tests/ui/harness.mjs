@@ -20,6 +20,7 @@ import { createServer } from "node:net";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { inflateSync } from "node:zlib";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -203,6 +204,20 @@ function showFrame(frame) {
 
 const fnSource = (v) => (typeof v === "function" ? { __fn: v.toString() } : v);
 
+/** What src-tauri/src/fonts.rs serves. Null without the packed font: it is not in the repository. */
+function shippedFont(weight) {
+  const file = new URL("../../src-tauri/fonts/thmanyah.pak", import.meta.url);
+  if (!existsSync(file)) return null;
+  const pack = readFileSync(file);
+  const body = 5 + pack[4] * 10;
+  for (let i = 5, at = body; i < body; i += 10) {
+    const size = pack.readUInt32LE(i + 6);
+    if (pack.readUInt16LE(i) === weight) return inflateSync(pack.subarray(at, at + size));
+    at += size;
+  }
+  return null;
+}
+
 /**
  * Open the app. Options:
  *   width, height, scale   window size and device pixel ratio
@@ -234,6 +249,10 @@ export async function open(o = {}) {
   });
   await context.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, async (route) => {
     const r = route.request();
+    if (new URL(r.url()).hostname === "harborfont.localhost") {
+      const font = shippedFont(Number(r.url().match(/(\d+)\.otf$/)?.[1]));
+      return route.fulfill(font ? { contentType: "font/otf", body: font, headers: { "access-control-allow-origin": "*" } } : { status: 404 });
+    }
     const res = await answer({ url: r.url(), method: r.method(), headers: r.headers(), body: r.postData() ?? undefined, resource: r.resourceType() });
     if (res.status === 599) return route.abort().catch(() => {});
     await route

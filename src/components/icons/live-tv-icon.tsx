@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 export function LiveTvIcon({ active = false }: { active?: boolean }) {
   return (
     <svg
@@ -47,7 +48,7 @@ export function LiveTvIcon({ active = false }: { active?: boolean }) {
         letterSpacing="0.7"
         fill="currentColor"
       >
-        LIVE
+        {t("LIVE")}
       </text>
       <style>{`
         @keyframes live-ping {

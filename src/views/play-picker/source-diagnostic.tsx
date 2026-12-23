@@ -52,7 +52,7 @@ export function SourceDiagnostic({
           <span>{t("{n} left after removing duplicates", { n: result.picker.all.length })}</span>
           <span className="text-ink-subtle/40">·</span>
           {counts.length === 0 ? (
-            <span className="text-ink-subtle/60">no sources returned anything</span>
+            <span className="text-ink-subtle/60">{t("no sources returned anything")}</span>
           ) : (
             counts.map(([name, n], i) => (
               <span key={name} className="flex items-center gap-1.5">

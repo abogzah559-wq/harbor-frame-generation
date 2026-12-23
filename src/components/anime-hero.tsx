@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { awardSourceMeta, findTopAward, parseAwardYear } from "@/lib/anime-awards";
 import type { Meta } from "@/lib/cinemeta";
 import { isSaved, toggleSaved } from "@/lib/feed";
-import { useT, t } from "@/lib/i18n";
+import { useT, t, t as uiText } from "@/lib/i18n";
 import { kitsuCoverImage, parseKitsuId } from "@/lib/providers/kitsu";
 import { resolveHeroBackdrop } from "@/lib/anime-backdrop";
 import { resolveLogo } from "@/lib/logo";
@@ -363,14 +363,14 @@ function HeroTags({ meta }: { meta: Meta }) {
   if (meta.releaseInfo) parts.push(meta.releaseInfo);
   parts.push(t("Subtitled"));
   if (meta.genres && meta.genres.length > 0) {
-    parts.push(meta.genres.slice(0, 3).join(", "));
+    parts.push(meta.genres.slice(0, 3).map((g) => uiText(g)).join(", "));
   }
   return (
     <div className="flex flex-wrap items-center gap-x-2 text-[13px] text-ink-muted">
       {parts.map((p, i) => (
         <span key={`${p}-${i}`} className="inline-flex items-center gap-2">
           {i > 0 && <span aria-hidden className="text-ink-subtle">·</span>}
-          <span>{p}</span>
+          <span>{uiText(p)}</span>
         </span>
       ))}
     </div>

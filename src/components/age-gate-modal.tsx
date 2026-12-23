@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useT, useUiLanguage } from "@/lib/i18n";
+import { useT, useUiLanguage, t as uiText } from "@/lib/i18n";
 import { useEscape } from "@/lib/use-escape";
 
 type Question = {
@@ -619,7 +619,7 @@ export function AgeGateModal({
                         >
                           {picked && <span className="h-1.5 w-1.5 rounded-full bg-canvas" />}
                         </span>
-                        {opt}
+                        {uiText(opt)}
                       </button>
                     );
                   })}

@@ -106,6 +106,11 @@ function tmdb(url) {
     "discover/tv": () => page((i) => series(i, ja), 1 + p * 20),
   };
   if (lists[path]) return json(lists[path]());
+  if (/^search\//.test(path)) {
+    const found = [1, 2, 3, 4, 5, 6].flatMap((i) => [{ ...movie(i), media_type: "movie" }, { ...series(i), media_type: "tv" }]).concat([{ ...actor(500), media_type: "person" }, { ...actor(501), media_type: "person" }]);
+    const kind = path.slice(7);
+    return json({ results: kind === "multi" ? found : found.filter((x) => x.media_type === kind), total_results: 14 });
+  }
   const set = path.match(/^collection\/(\d+)$/);
   if (set) return json({ id: Number(set[1]), name: `سلسلة ${set[1]}`, backdrop_path: `/b${set[1]}.png`, parts: [movie(1), movie(2), movie(3)] });
   const person = path.match(/^person\/(\d+)/);

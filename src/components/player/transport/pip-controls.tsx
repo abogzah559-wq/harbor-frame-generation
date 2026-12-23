@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Tooltip } from "./tooltip";
 
 export function PipIconBtn({
@@ -49,7 +50,7 @@ export function PipStepBtn({
       >
         {icon}
         <span className="text-[8.5px] font-semibold uppercase leading-none tracking-[0.06em] text-white/70">
-          {stepText}
+          {t(stepText)}
         </span>
       </button>
     </Tooltip>

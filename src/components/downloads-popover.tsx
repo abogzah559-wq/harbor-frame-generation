@@ -10,7 +10,7 @@ import {
   useDownloads,
   type DownloadItem,
 } from "@/lib/download/downloads-store";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { useView } from "@/lib/view";
 import { useEscape } from "@/lib/use-escape";
 
@@ -127,7 +127,7 @@ function DownloadRow({ d, t, onOpen }: { d: DownloadItem; t: T; onOpen: () => vo
               {d.status === "done"
                 ? t("Completed")
                 : d.status === "error"
-                  ? d.error ?? t("Failed")
+                  ? (d.error && uiText(d.error)) ?? t("Failed")
                   : d.status === "interrupted"
                     ? t("Interrupted")
                     : t("Canceled")}

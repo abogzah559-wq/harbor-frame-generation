@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { errorText } from "@/lib/i18n/errors";
-import { t as tr } from "@/lib/i18n";
+import { t as tr, t as uiText } from "@/lib/i18n";
 
 type PipSubtitle = {
   url: string;
@@ -302,7 +302,7 @@ export function PipApp() {
               <path d="M3 15v4a2 2 0 0 0 2 2h4" />
               <path d="M21 15v4a2 2 0 0 1-2 2h-4" />
             </svg>
-            Exit PiP
+            {uiText("Exit PiP")}
           </button>
           {session?.title && (
             <span data-no-translate className="pointer-events-none truncate text-[12px] font-medium text-white/75">
@@ -337,7 +337,7 @@ export function PipApp() {
               <button
                 type="button"
                 onClick={playPause}
-                aria-label="Play / Pause"
+                aria-label={uiText("Play / Pause")}
                 className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/12 text-white transition-[background-color,transform] hover:bg-white/22 active:scale-95"
               >
                 {playing ? (
@@ -385,7 +385,7 @@ export function PipApp() {
                 value={muted ? 0 : vol}
                 onChange={onVol}
                 className="h-1 w-16 cursor-pointer appearance-none rounded-full bg-white/20"
-                aria-label="Volume"
+                aria-label={uiText("Volume")}
               />
             </div>
           </div>
@@ -408,7 +408,7 @@ function PipBtn({
     <button
       type="button"
       onClick={onClick}
-      aria-label={label}
+      aria-label={uiText(label)}
       className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/12 hover:text-white"
     >
       {children}

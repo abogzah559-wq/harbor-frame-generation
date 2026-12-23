@@ -12,7 +12,7 @@ import type { PlayEpisode } from "@/lib/view";
 import { EditionChip } from "./edition-chip";
 import { anyStreamCached, confirmationLabel, displayTitle, hasUncachedMarker, streamSummaryParts, torrentFilename } from "./picker-utils";
 import { PlayProvenance } from "./play-provenance";
-import { t } from "@/lib/i18n";
+import { t, t as uiText } from "@/lib/i18n";
 
 export function PrimaryCard({
   meta,
@@ -129,7 +129,7 @@ export function PrimaryCard({
               </div>
             ) : (
               <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-edge-soft/70 bg-canvas/60 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
-                Audio not labeled
+                {t("Audio not labeled")}
               </span>
             )}
             {titleConfirmation && (
@@ -152,7 +152,7 @@ export function PrimaryCard({
                 {summary.map((part, i) => (
                   <span key={`${part}-${i}`} className="flex items-center gap-3">
                     {i > 0 && <span aria-hidden className="h-1 w-1 rounded-full bg-ink-subtle/40" />}
-                    <span>{part}</span>
+                    <span>{uiText(part)}</span>
                   </span>
                 ))}
               </div>
@@ -173,7 +173,7 @@ export function PrimaryCard({
                 ) : addonCached ? (
                   <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold tracking-[0.04em] text-ink-muted">
                     <Zap size={13} fill="currentColor" strokeWidth={0} />
-                    Cached
+                    {t("Cached")}
                   </span>
                 ) : queued ? (
                   <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold tracking-[0.04em] text-emerald-300">
@@ -183,7 +183,7 @@ export function PrimaryCard({
                 ) : debrids.length > 0 && !stream.url ? (
                   <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium tracking-[0.04em] text-ink-subtle">
                     <Download size={12} strokeWidth={2.2} />
-                    Not cached yet
+                    {t("Not cached yet")}
                   </span>
                 ) : null}
                 {stream.remux && (
@@ -208,7 +208,7 @@ export function PrimaryCard({
                 className="group flex h-14 items-center gap-3 rounded-full border border-ink/30 bg-ink/[0.04] px-7 text-[14.5px] font-semibold tracking-[0.04em] text-ink transition-[transform,background-color,opacity] duration-200 hover:scale-[1.02] hover:bg-ink/[0.08] active:scale-[0.98]"
               >
                 <ExternalLink size={18} strokeWidth={2.2} />
-                Open in browser
+                {t("Open in browser")}
               </button>
             ) : isCached ? (
               <button
@@ -272,7 +272,7 @@ export function PrimaryCard({
                 disabled
                 className="flex h-14 items-center gap-3 rounded-full bg-canvas/60 px-7 text-[14px] font-semibold tracking-[0.04em] text-ink-subtle ring-1 ring-edge-soft"
               >
-                Not cached
+                {t("Not cached")}
               </button>
             )}
             <PlayProvenance stream={stream} debrids={debrids} isCached={isCached} addonLogo={addonLogo} />

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Check } from "lucide-react";
 import type { ThemeLayout } from "@/lib/theme";
 
@@ -80,8 +81,8 @@ export function LayoutPicker({
             </div>
             <div className="flex items-center justify-between">
               <div className="flex flex-col">
-                <span className="text-label font-semibold text-ink">{l.name}</span>
-                <span className="text-body text-ink-muted">{l.blurb}</span>
+                <span className="text-label font-semibold text-ink">{t(l.name)}</span>
+                <span className="text-body text-ink-muted">{t(l.blurb)}</span>
               </div>
               {active && (
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-canvas">

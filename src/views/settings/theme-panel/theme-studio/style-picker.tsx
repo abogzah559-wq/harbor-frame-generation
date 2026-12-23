@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Check, Pencil } from "lucide-react";
 
 const CARD_STYLES = [
@@ -49,8 +50,8 @@ export function StylePicker({
             <Swatch kind={kind} variant={s.id} active={active} />
             <div className="flex items-center justify-between">
               <div className="flex flex-col">
-                <span className="text-label font-semibold text-ink">{s.name}</span>
-                <span className="text-body text-ink-muted">{s.blurb}</span>
+                <span className="text-label font-semibold text-ink">{t(s.name)}</span>
+                <span className="text-body text-ink-muted">{t(s.blurb)}</span>
               </div>
               {active && (
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-canvas">
@@ -143,7 +144,7 @@ function Swatch({ kind, variant, active }: { kind: "card" | "button"; variant: s
               "inset 0 1px 0 rgba(255,255,255,0.5), 0 6px 18px -6px rgba(0,0,0,0.45)",
           }}
         >
-          Button
+          {t("Button")}
         </div>
       </div>
     );
@@ -160,7 +161,7 @@ function Swatch({ kind, variant, active }: { kind: "card" | "button"; variant: s
             boxShadow: "0 2px 6px -2px rgba(15,15,18,0.10)",
           }}
         >
-          Button
+          {t("Button")}
         </div>
       </div>
     );
@@ -171,7 +172,7 @@ function Swatch({ kind, variant, active }: { kind: "card" | "button"; variant: s
         className="rounded-full px-4 py-2 text-label font-semibold"
         style={{ background: "var(--color-accent)", color: "#fff" }}
       >
-        Button
+        {t("Button")}
       </div>
     </div>
   );

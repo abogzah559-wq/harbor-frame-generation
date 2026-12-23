@@ -15,6 +15,7 @@ import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
+import { leftInEnglish } from "./english.mjs";
 import { open, serve } from "./harness.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -284,6 +285,7 @@ async function check(combo, { server, browser, shots, only }) {
       // two frames for React and layout, then whatever the section loads by itself
       await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 130)))));
       const here = [...(await page.evaluate(measure, LIMITS)), ...(await page.evaluate(buried))];
+      for (const text of await leftInEnglish(page)) here.push({ kind: "english", where: "", text, detail: "its Arabic exists: use t()" });
       for (const f of here) findings.push({ ...f, section: name, combo: combo.name });
       if (shots) {
         const dir = join(shots, combo.name);

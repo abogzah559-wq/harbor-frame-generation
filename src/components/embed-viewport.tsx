@@ -82,7 +82,7 @@ function EmbedViewport({
       >
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-accent">
-            In-app browser
+            {t("In-app browser")}
           </span>
           <span data-no-translate className="hidden truncate text-[12.5px] font-medium text-ink-muted sm:inline">
             · {title}
@@ -95,12 +95,12 @@ function EmbedViewport({
             className="flex h-9 items-center gap-1.5 rounded-full border border-edge-soft px-3 text-[12px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
           >
             <ExternalLink size={12} strokeWidth={2.4} />
-            Open in browser
+            {t("Open in browser")}
           </button>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("Close")}
             className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-elevated/60 hover:text-ink"
           >
             <X size={16} strokeWidth={2.2} />
@@ -134,7 +134,7 @@ function EmbedViewport({
               className="flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90"
             >
               <ArrowUpRight size={13} strokeWidth={2.4} />
-              Open in browser
+              {t("Open in browser")}
             </button>
           </div>
         )}

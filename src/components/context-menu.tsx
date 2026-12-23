@@ -2,7 +2,7 @@ import { Bookmark, BookmarkCheck, CheckCheck, ClipboardPaste, Copy, Download, Ey
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useActiveAddon } from "@/lib/active-addon";
 import { useContextMenu, type ViewSummonable } from "@/lib/context-menu";
-import { useT } from "@/lib/i18n";
+import { useT, t } from "@/lib/i18n";
 import { usePlayerActions } from "@/lib/player-actions";
 import { useTogether } from "@/lib/together/provider";
 import type { ParticipantLocation } from "@/lib/together/protocol";
@@ -526,7 +526,7 @@ function Item({
       >
         {icon}
       </span>
-      {label}
+      {t(label)}
     </button>
   );
 }

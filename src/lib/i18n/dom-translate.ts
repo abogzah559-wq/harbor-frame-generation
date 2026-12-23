@@ -1,9 +1,10 @@
 /**
- * Arabic for text written straight into the markup (not through t()).
+ * A check for developers: Arabic for text written straight into the markup.
  *
- * Runs over the whole page of every window: each English text node,
- * placeholder, tooltip and aria-label that has an Arabic entry in the
- * dictionary is swapped in place, and kept swapped as React re-renders.
+ * Text belongs in t(), so it is Arabic from the first frame and costs nothing
+ * later. This runs in development only and names in the console what was
+ * forgotten: each English text node, placeholder, tooltip and aria-label that
+ * has an Arabic entry in the dictionary is swapped in place.
  *
  * Names given by others (films, people, channels, profiles) carry
  * `data-no-translate`: a film called "Home" is not a menu item.
@@ -18,6 +19,7 @@ function lookup(raw: string): string | null {
   if (!text || !/[A-Za-z]/.test(text)) return null;
   const hit = ar[text];
   if (!hit || hit === text) return null;
+  console.warn("[i18n] no t() around:", text);
   const lead = raw.match(/^\s*/)?.[0] ?? "";
   const trail = raw.match(/\s*$/)?.[0] ?? "";
   return lead + hit + trail;

@@ -28,7 +28,7 @@ import {
   type ThemePreset,
 } from "@/lib/theme";
 import { errorText } from "@/lib/i18n/errors";
-import { t as tr } from "@/lib/i18n";
+import { t as tr, t as uiText } from "@/lib/i18n";
 
 export function CustomThemesSection() {
   const { settings, update } = useSettings();
@@ -186,7 +186,7 @@ export function CustomThemesSection() {
             onClick={() => setError(null)}
             className="ms-auto rounded px-2 text-label font-semibold opacity-70 hover:opacity-100 min-h-10"
           >
-            Dismiss
+            {uiText("Dismiss")}
           </button>
         </div>
       )}

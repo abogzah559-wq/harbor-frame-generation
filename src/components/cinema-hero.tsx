@@ -11,7 +11,7 @@ import { useLocalizedOverview } from "@/lib/use-localized-overview";
 import { useArabicMeta } from "@/lib/arabic-meta";
 import { smartPlayEpisode } from "@/lib/smart-play";
 import { fetchTrailer, prefetchTrailer, trailerSrc, type TrailerInfo } from "@/lib/trailer";
-import { useT, runtimeText } from "@/lib/i18n";
+import { useT, runtimeText, t as uiText } from "@/lib/i18n";
 import { useView } from "@/lib/view";
 import { observe, usePageVisible } from "@/lib/visibility";
 
@@ -377,7 +377,7 @@ function CinemaSlide({
             )}
             {meta.genres && meta.genres.length > 0 && <Dot />}
             {meta.genres && meta.genres.length > 0 && (
-              <span>{meta.genres.slice(0, 3).join(" · ")}</span>
+              <span>{meta.genres.slice(0, 3).map((g) => uiText(g)).join(" · ")}</span>
             )}
           </div>
           {description && (

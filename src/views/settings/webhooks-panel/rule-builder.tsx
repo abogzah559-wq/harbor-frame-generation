@@ -1,6 +1,6 @@
 import { Plus, Trash2, X, Zap } from "lucide-react";
 import { useState } from "react";
-import { useT, t, formatDuration } from "@/lib/i18n";
+import { useT, t, formatDuration, t as uiText } from "@/lib/i18n";
 import { MOVIE_GENRES } from "@/lib/feed/tags";
 import type { Settings, WebhookTrigger } from "@/lib/settings";
 import { Dropdown } from "@/components/dropdown";
@@ -197,20 +197,20 @@ export function RuleBuilder({
               <button
                 type="button"
                 onClick={() => toggleEnabled(r.id)}
-                aria-label={r.enabled ? "Disable rule" : "Enable rule"}
+                aria-label={r.enabled ? uiText("Disable rule") : uiText("Enable rule")}
                 className="shrink-0 min-h-10"
               >
                 <Switch on={r.enabled} />
               </button>
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-label font-semibold text-ink">
-                  {r.name || EVENT_LABELS[r.trigger.event]}
+                  {r.name || uiText(EVENT_LABELS[r.trigger.event])}
                 </span>
                 <span className="truncate text-body text-ink-muted">
                   {describeTrigger(r.trigger, trackedPeople)} →{" "}
-                  {[r.channels.discord && "Discord", r.channels.telegram && "Telegram"]
+                  {[r.channels.discord && t("Discord"), r.channels.telegram && t("Telegram")]
                     .filter(Boolean)
-                    .join(" + ") || "no channel"}
+                    .join(" + ") || uiText("no channel")}
                 </span>
               </div>
               <button
@@ -218,12 +218,12 @@ export function RuleBuilder({
                 onClick={() => setEditing(r)}
                 className="rounded-full px-2.5 py-1 text-body font-medium text-ink-muted hover:bg-canvas/60 hover:text-ink min-h-10"
               >
-                Edit
+                {uiText("Edit")}
               </button>
               <button
                 type="button"
                 onClick={() => remove(r.id)}
-                aria-label="Delete rule"
+                aria-label={uiText("Delete rule")}
                 className="flex h-10 w-10 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-danger/15 hover:text-danger"
               >
                 <Trash2 size={12} strokeWidth={1.9} />
@@ -275,12 +275,12 @@ function RuleEditor({
       <div className="flex max-h-[88vh] w-full max-w-[560px] flex-col gap-5 overflow-y-auto rounded-2xl border border-edge-soft bg-elevated p-6 shadow-[0_28px_80px_-20px_rgba(0,0,0,0.7)]">
         <div className="flex items-start justify-between">
           <h2 className="text-heading font-semibold text-ink">
-            {rule.name ? "Edit rule" : "New rule"}
+            {rule.name ? uiText("Edit rule") : uiText("New rule")}
           </h2>
           <button
             type="button"
             onClick={onCancel}
-            aria-label="Close"
+            aria-label={uiText("Close")}
             className="flex h-10 w-10 items-center justify-center rounded-full text-ink-subtle hover:bg-canvas/70 hover:text-ink"
           >
             <X size={14} strokeWidth={2.2} />
@@ -292,7 +292,7 @@ function RuleEditor({
             type="text"
             value={draft.name}
             onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-            placeholder={EVENT_LABELS[draft.trigger.event]}
+            placeholder={uiText(EVENT_LABELS[draft.trigger.event])}
             maxLength={80}
             className="field w-full"
           />
@@ -401,14 +401,14 @@ function RuleEditor({
               }}
             />
             <p className="text-body text-ink-muted">
-              Harbor scans your IPTV playlists' EPG every 30 min for programs about to start.
+              {uiText("Harbor scans your IPTV playlists' EPG every 30 min for programs about to start.")}
             </p>
           </TriggerSubFields>
         )}
 
         {draft.trigger.event === "fromTrackedPerson" && trackedPeople.length === 0 && (
           <div className="rounded-lg border border-amber-200/30 bg-amber-200/5 px-3 py-2 text-body text-amber-200/85">
-            Add people in the Custom calendar manager first, then come back here.
+            {uiText("Add people in the Custom calendar manager first, then come back here.")}
           </div>
         )}
 
@@ -456,7 +456,7 @@ function RuleEditor({
             onClick={onCancel}
             className="h-10 rounded-xl px-4 text-body font-medium text-ink-muted hover:text-ink"
           >
-            Cancel
+            {uiText("Cancel")}
           </button>
           <button
             type="button"
@@ -464,7 +464,7 @@ function RuleEditor({
             disabled={!draft.channels.discord && !draft.channels.telegram}
             className="h-10 rounded-xl bg-ink px-5 text-body font-semibold text-canvas transition-opacity hover:opacity-90 disabled:opacity-40"
           >
-            Save rule
+            {uiText("Save rule")}
           </button>
         </div>
       </div>
@@ -475,7 +475,7 @@ function RuleEditor({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-label font-semibold text-ink-muted">{label}</span>
+      <span className="text-label font-semibold text-ink-muted">{uiText(label)}</span>
       {children}
     </label>
   );
@@ -524,7 +524,7 @@ function SubChips({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-label font-semibold text-ink-muted">{label}</span>
+      <span className="text-label font-semibold text-ink-muted">{uiText(label)}</span>
       <div className="flex flex-wrap gap-1.5">
         {items.map((it) => (
           <button
@@ -568,9 +568,9 @@ function ChannelToggle({
             ? "border-ink bg-ink text-canvas"
             : "border-edge-soft bg-canvas/40 text-ink-muted hover:border-edge hover:text-ink"
       }`}
-      title={disabled ? "Configure URL above first" : undefined}
+      title={disabled ? uiText("Configure URL above first") : undefined}
     >
-      {label}
+      {uiText(label)}
     </button>
   );
 }

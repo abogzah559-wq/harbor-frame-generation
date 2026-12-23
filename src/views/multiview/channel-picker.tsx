@@ -116,7 +116,7 @@ export function ChannelPicker({
         </div>
         <button
           onClick={onClose}
-          aria-label="Close"
+          aria-label={t("Close")}
           className="flex h-10 w-10 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-elevated hover:text-ink"
         >
           <X size={18} />
@@ -165,12 +165,12 @@ export function ChannelPicker({
               {groupKey === FAVS ? (
                 <>
                   <Star size={26} className="text-ink-subtle" />
-                  <p className="text-[13.5px]">No favorites yet. Star channels to pin them here.</p>
+                  <p className="text-[13.5px]">{t("No favorites yet. Star channels to pin them here.")}</p>
                 </>
               ) : (
                 <>
                   <Tv size={26} className="text-ink-subtle" />
-                  <p className="text-[13.5px]">No channels match. Try another group or paste a URL.</p>
+                  <p className="text-[13.5px]">{t("No channels match. Try another group or paste a URL.")}</p>
                 </>
               )}
             </div>
@@ -207,7 +207,7 @@ export function ChannelPicker({
           value={manual}
           onChange={(e) => setManual(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && submitManual()}
-          placeholder="Or paste a stream URL"
+          placeholder={t("Or paste a stream URL")}
           spellCheck={false}
           className="h-9 flex-1 bg-transparent text-[13.5px] text-ink outline-none placeholder:text-ink-subtle/60"
         />
@@ -216,7 +216,7 @@ export function ChannelPicker({
           disabled={!/^https?:\/\//i.test(manual.trim())}
           className="rounded-full bg-ink px-4 py-1.5 text-[12.5px] font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          Add
+          {t("Add")}
         </button>
       </footer>
     </div>
@@ -242,7 +242,7 @@ function RailItem({
         active ? "bg-ink text-canvas" : "text-ink-muted hover:bg-elevated hover:text-ink"
       }`}
     >
-      <span className="truncate">{label}</span>
+      <span className="truncate">{t(label)}</span>
       {count != null && (
         <span
           className={`ms-auto shrink-0 rounded-full px-1.5 py-px text-[10.5px] tabular-nums ${
@@ -291,7 +291,7 @@ function PlaylistDropdown({
         onClick={() => setOpen((v) => !v)}
         className="flex h-11 items-center gap-2 rounded-xl border border-edge-soft/55 bg-elevated px-3.5 text-[13px] font-medium text-ink transition-colors hover:bg-raised"
       >
-        <span className="max-w-[160px] truncate">{activeLabel}</span>
+        <span className="max-w-[160px] truncate">{t(activeLabel)}</span>
         <ChevronDown
           size={14}
           strokeWidth={2}
@@ -350,7 +350,7 @@ function PlaylistOption({
         active ? "bg-raised text-ink" : "text-ink-muted hover:bg-raised hover:text-ink"
       }`}
     >
-      <span className="truncate text-[13px] font-medium">{label}</span>
+      <span className="truncate text-[13px] font-medium">{t(label)}</span>
       <span className="text-[11px] text-ink-subtle">{sub}</span>
     </button>
   );

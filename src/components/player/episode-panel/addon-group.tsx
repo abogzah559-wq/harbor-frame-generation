@@ -33,7 +33,7 @@ export function AddonGroup({
       >
         <AddonLogo addonId={addonId} addonName={addonName} manifestLogo={addonLogo} size="sm" />
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-[13.5px] font-semibold text-ink">{addonName}</span>
+          <span className="truncate text-[13.5px] font-semibold text-ink">{t(addonName)}</span>
           <span className="text-[11px] text-ink-subtle">
             {streams.length === 1
               ? t("{n} source", { n: streams.length })

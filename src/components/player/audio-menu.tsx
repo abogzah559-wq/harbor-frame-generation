@@ -5,7 +5,7 @@ import { Flag } from "@/components/flag";
 import type { TrackInfo } from "@/lib/player/bridge";
 import { modalOverlayClose, modalOverlayEmitState, modalOverlayOpen } from "@/lib/modal-overlay";
 import { languageName } from "@/lib/subtitles/language";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { useMenuSide } from "./menu-side";
 import { Tooltip } from "./transport/tooltip";
 
@@ -219,7 +219,7 @@ function TrackSection({
             )}
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate text-[12.5px] font-medium leading-snug text-ink">
-                {trackTitle(t, tr)}
+                {uiText(trackTitle(t, tr))}
               </span>
               <span className="truncate text-[10.5px] uppercase tracking-[0.1em] text-ink-subtle">
                 {trackSubtitle(t, tr)}

@@ -349,7 +349,7 @@ function ResultRow({
             )}
           </span>
           <span className="flex items-center gap-2 text-[11.5px] text-ink-subtle">
-            <span className={`font-semibold capitalize ${sourceColor}`}>{result.source}</span>
+            <span className={`font-semibold capitalize ${sourceColor}`}>{t(result.source)}</span>
             {result.format && (
               <>
                 <span aria-hidden>·</span>

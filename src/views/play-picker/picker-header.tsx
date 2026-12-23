@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronLeft, RefreshCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import type { PlayEpisode } from "@/lib/view";
 
 export function PickerHeader({
@@ -29,7 +29,7 @@ export function PickerHeader({
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-elevated/70 ring-1 ring-edge-soft transition-colors group-hover/back:bg-elevated">
             <ChevronLeft size={26} strokeWidth={2.4} className="dir-icon" />
           </span>
-          Back
+          {uiText("Back")}
         </button>
         {onRefresh && (
           <button

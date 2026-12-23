@@ -1,4 +1,4 @@
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { errorText } from "@/lib/i18n/errors";
 import { useEscape } from "@/lib/use-escape";
 
@@ -58,7 +58,7 @@ export function CastErrorModal({
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/20 text-[11.5px] font-semibold text-accent">
                   {i + 1}
                 </span>
-                <span className="flex-1 pt-0.5">{step}</span>
+                <span className="flex-1 pt-0.5">{uiText(step)}</span>
               </li>
             ))}
           </ol>

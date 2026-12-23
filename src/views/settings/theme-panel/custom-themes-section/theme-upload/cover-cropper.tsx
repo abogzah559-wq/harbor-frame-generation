@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useCallback, useRef, useState } from "react";
 import { ImagePlus, Move, ZoomIn } from "lucide-react";
 import { Slider } from "../../../slider";
@@ -121,14 +122,14 @@ export function CoverCropper({ onChange }: { onChange: (blob: Blob | null) => vo
               ))}
             </div>
             <div className="pointer-events-none absolute bottom-2 start-2 flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-caption font-medium text-white/80 backdrop-blur-sm">
-              <Move size={11} /> drag to position
+              <Move size={11} /> {t("drag to position")}
             </div>
           </>
         ) : (
           <button type="button" onClick={pick} className="flex h-full w-full flex-col items-center justify-center gap-2 text-ink-subtle transition-colors hover:text-ink">
             <ImagePlus size={28} strokeWidth={1.6} />
-            <span className="text-label font-medium">Add a cover image</span>
-            <span className="text-body">A 16:9 shot of your theme looks best</span>
+            <span className="text-label font-medium">{t("Add a cover image")}</span>
+            <span className="text-body">{t("A 16:9 shot of your theme looks best")}</span>
           </button>
         )}
       </div>
@@ -136,7 +137,7 @@ export function CoverCropper({ onChange }: { onChange: (blob: Blob | null) => vo
         <div className="flex items-center gap-3">
           <ZoomIn size={15} className="shrink-0 text-ink-subtle" />
           <Slider
-            aria-label="Zoom"
+            aria-label={t("Zoom")}
             min={1}
             max={3}
             step={0.01}
@@ -150,7 +151,7 @@ export function CoverCropper({ onChange }: { onChange: (blob: Blob | null) => vo
             className="flex-1"
           />
           <button type="button" onClick={pick} className="shrink-0 text-body font-medium text-ink-muted transition-colors hover:text-ink min-h-10">
-            Replace
+            {t("Replace")}
           </button>
         </div>
       )}

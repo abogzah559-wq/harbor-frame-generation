@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { Severity } from "@/lib/bug-report";
 
 const OPTIONS: Array<{ id: Severity; label: string; sub: string }> = [
@@ -36,8 +37,8 @@ export function SeverityPicker({
                 : "border-edge-soft/60 bg-canvas/30 text-ink-muted hover:border-edge hover:text-ink"
             }`}
           >
-            <span className="text-label font-semibold">{o.label}</span>
-            <span className="text-body text-ink-muted">{o.sub}</span>
+            <span className="text-label font-semibold">{t(o.label)}</span>
+            <span className="text-body text-ink-muted">{t(o.sub)}</span>
           </button>
         );
       })}

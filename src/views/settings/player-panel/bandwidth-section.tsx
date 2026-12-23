@@ -23,9 +23,9 @@ export function BandwidthInput() {
     <div id="set-internet-speed" className="scroll-mt-28 flex flex-col gap-4 rounded-2xl border border-edge-soft bg-canvas/40 p-4">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-[1_1_17rem] flex-col gap-0.5">
-          <span className="text-label font-medium text-ink">Internet speed</span>
+          <span className="text-label font-medium text-ink">{t("Internet speed")}</span>
           <span className="text-body text-ink-muted">
-            Pick the cap your link can sustain. Run a real speed test if you need a number.
+            {t("Pick the cap your link can sustain. Run a real speed test if you need a number.")}
           </span>
         </div>
         <SpeedTestButton />
@@ -44,7 +44,7 @@ export function BandwidthInput() {
                   : "border-edge-soft bg-canvas/30 text-ink-muted hover:border-edge hover:text-ink"
               }`}
             >
-              {p.value === 0 ? p.label : p.value === 1000 ? p.label : `${p.label} Mbps`}
+              {p.value === 0 ? t(p.label) : p.value === 1000 ? t(p.label) : t(`${p.label} Mbps`)}
             </button>
           );
         })}

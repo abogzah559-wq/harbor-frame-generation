@@ -67,7 +67,7 @@ export function FontMenu({
         style={{ fontFamily: previewFamily(value) }}
       >
         <span className="truncate">
-          {current.id.startsWith("custom:") ? current.label : t(current.label)}
+          {current.id.startsWith("custom:") ? t(current.label) : t(current.label)}
         </span>
         <ChevronDown size={15} className="shrink-0 text-ink-subtle" />
       </button>
@@ -102,7 +102,7 @@ export function FontMenu({
                     style={{ fontFamily: previewFamily(it.id) }}
                   >
                     <span className="truncate">
-                      {it.id.startsWith("custom:") ? it.label : t(it.label)}
+                      {it.id.startsWith("custom:") ? t(it.label) : t(it.label)}
                     </span>
                     {active && <Check size={15} className="shrink-0 text-ink" />}
                   </button>

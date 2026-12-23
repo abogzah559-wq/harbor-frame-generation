@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { observe, usePageVisible } from "@/lib/visibility";
@@ -49,7 +50,7 @@ export function FeaturedBanner({ items }: { items: Meta[] }) {
       onMouseLeave={() => setPaused(false)}
     >
       <h2 className="font-display text-[28px] font-medium leading-tight tracking-tight text-ink">
-        Featured & Recommended
+        {t("Featured & Recommended")}
       </h2>
 
       <div className="grid grid-cols-[minmax(0,1fr)_320px] gap-4">

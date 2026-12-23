@@ -94,7 +94,7 @@ export function MultiviewView({
                   <button
                     key={l.id}
                     onClick={() => store.setLayout(l.id)}
-                    title={l.label}
+                    title={t(l.label)}
                     className={`flex h-9 items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-semibold transition-colors ${
                       isActive ? "bg-ink text-canvas" : "text-ink-muted hover:text-ink"
                     }`}
@@ -110,14 +110,14 @@ export function MultiviewView({
               className="flex h-9 items-center gap-2 rounded-xl border border-edge-soft/55 px-4 text-[12.5px] font-semibold text-ink-muted transition-colors hover:border-danger/40 hover:text-danger"
             >
               <StopCircle size={15} />
-              Clear all
+              {t("Clear all")}
             </button>
           </>
         )}
         <button
           onClick={() => setCollapsed((c) => !c)}
-          title={collapsed ? "Show controls" : "Hide controls, full grid"}
-          aria-label={collapsed ? "Show controls" : "Hide controls"}
+          title={collapsed ? t("Show controls") : t("Hide controls, full grid")}
+          aria-label={collapsed ? t("Show controls") : t("Hide controls")}
           className="ms-auto flex h-8 w-8 items-center justify-center rounded-lg text-ink-subtle transition-colors hover:bg-elevated hover:text-ink"
         >
           {collapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
@@ -133,7 +133,7 @@ export function MultiviewView({
           <button
             type="button"
             onClick={dismissBanner}
-            aria-label="Dismiss"
+            aria-label={t("Dismiss")}
             className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-elevated hover:text-ink"
           >
             <X size={12} strokeWidth={2.4} />

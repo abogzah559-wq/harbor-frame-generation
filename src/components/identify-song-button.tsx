@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useState } from "react";
 import { AudioLines } from "lucide-react";
 import { useSettings } from "@/lib/settings";
@@ -34,7 +35,7 @@ export function IdentifySongButton({
         type="button"
         onClick={onClick}
         disabled={pending}
-        aria-label="Identify song"
+        aria-label={t("Identify song")}
         className={
           className ??
           "pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full text-white/90 transition hover:bg-white/15 disabled:opacity-50"

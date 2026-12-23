@@ -70,7 +70,7 @@ export function FileDrop({
       >
         <ImagePlus size={22} strokeWidth={1.7} />
         <span className="text-label font-medium">
-          Drop screenshots or screen recordings, or click to browse
+          {t("Drop screenshots or screen recordings, or click to browse")}
         </span>
         <span className="text-body text-ink-muted">
           {t("PNG, JPG, WebP, GIF, MP4, WebM or MOV. Up to {n} files, 100 MB each.", { n: MAX_FILES })}
@@ -105,7 +105,7 @@ export function FileDrop({
               <button
                 type="button"
                 onClick={() => remove(i)}
-                aria-label="Remove"
+                aria-label={t("Remove")}
                 className="absolute end-1.5 top-1.5 flex h-10 w-10 items-center justify-center rounded-full bg-canvas/85 text-ink-muted opacity-0 transition-opacity hover:text-ink group-hover:opacity-100"
               >
                 <X size={13} strokeWidth={2.2} />

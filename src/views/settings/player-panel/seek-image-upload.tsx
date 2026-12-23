@@ -88,7 +88,7 @@ export function SeekImageUpload({
         </div>
         <div className="flex flex-1 flex-col gap-1">
           <p className="text-label font-medium text-ink">
-            {value ? "Custom image loaded" : emptyTitle}
+            {value ? t("Custom image loaded") : emptyTitle}
           </p>
           <p className="text-body text-ink-muted">{hint}</p>
         </div>
@@ -99,7 +99,7 @@ export function SeekImageUpload({
           className="flex h-10 items-center gap-1.5 rounded-full bg-raised px-3 text-body font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:cursor-wait disabled:opacity-60"
         >
           <Upload size={12} strokeWidth={2.2} />
-          {busy ? "Processing" : value ? "Replace" : "Upload"}
+          {busy ? t("Processing") : value ? t("Replace") : t("Upload")}
         </button>
         {value && (
           <button
@@ -109,7 +109,7 @@ export function SeekImageUpload({
               onClear();
             }}
             className="flex h-10 w-10 items-center justify-center rounded-full bg-raised text-ink-muted transition-colors hover:bg-danger hover:text-white"
-            aria-label="Remove image"
+            aria-label={t("Remove image")}
           >
             <X size={14} strokeWidth={2.2} />
           </button>

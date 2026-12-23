@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { Row } from "@/components/row";
-import { useT } from "@/lib/i18n";
+import { useT, t } from "@/lib/i18n";
 import { computeTvgIdCounts } from "@/lib/iptv/epg-resolver";
 import type { EpgIndex, IptvChannel } from "@/lib/iptv/types";
 import { isHydratableChannel } from "@/lib/iptv/channel-hydration";
@@ -200,7 +200,7 @@ function RailRow({
       className="group/see inline-flex items-center gap-2 text-ink transition-colors hover:text-ink-muted"
     >
       {rail.flagCode && <RailFlag code={rail.flagCode} />}
-      <span dir="auto">{rail.title}</span>
+      <span dir="auto">{t(rail.title)}</span>
       <ChevronRight
         size={18}
         strokeWidth={2.4}

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { TogetherDeployModal } from "@/components/together-deploy-modal";
 import { RelayDocs } from "./relay-docs";
 import { TogetherRelayPanel } from "./relay-panel";
@@ -21,7 +22,7 @@ export function RelaySection({
         className="animate-in fade-in slide-in-from-left-3 rtl:slide-in-from-right-3 duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)]"
       >
         <Section
-          title="Harbor Relay"
+          title={t("Harbor Relay")}
           subtitle={
             IS_WEB
               ? "Watch Together rooms are routed through Harbor's hosted relay."

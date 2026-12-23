@@ -59,11 +59,11 @@ export function CustomFontTiles({
                 className={`${previewSize} font-medium leading-none tracking-tight text-ink`}
                 style={{ fontFamily: family }}
               >
-                Harbor
+                {t("Harbor")}
               </span>
               {!compact && (
                 <span className="text-body text-ink-muted" style={{ fontFamily: family }}>
-                  The quick brown fox jumps over the lazy dog
+                  {t("The quick brown fox jumps over the lazy dog")}
                 </span>
               )}
               <span
@@ -117,9 +117,9 @@ export function CustomFontTiles({
           )}
         </span>
         <span className="text-label font-semibold text-ink">
-          {busy ? "Adding font..." : "Upload a font"}
+          {busy ? t("Adding font...") : t("Upload a font")}
         </span>
-        {!busy && <span className="text-body text-ink-muted">TTF, OTF, WOFF or WOFF2</span>}
+        {!busy && <span className="text-body text-ink-muted">{t("TTF, OTF, WOFF or WOFF2")}</span>}
       </button>
 
       {error && <p className="col-span-full text-label font-medium text-danger">{errorText(error)}</p>}

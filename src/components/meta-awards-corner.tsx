@@ -6,7 +6,7 @@ import type { Meta } from "@/lib/cinemeta";
 import { awardSummary, useAwards, type AwardType } from "@/lib/providers/wikidata";
 import { mergeBundledAwards } from "@/lib/awards-history";
 import { animeAwardTitle, awardCategory, awardNominations, awardTitle, awardWins } from "@/lib/i18n/awards";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 
 export function MetaAwardsCorner({ meta, imdbId }: { meta: Meta; imdbId?: string | null }) {
   const isAnime = meta.id.startsWith("kitsu:") || meta.id.startsWith("mal:");
@@ -112,7 +112,7 @@ function ClassicCorner({ imdbId, name, year }: { imdbId: string | null; name: st
         {!compact &&
           lines.slice(0, 2).map((l, i) => (
             <span key={i} className="truncate text-[13px] font-medium text-ink/85">
-              {l}
+              {uiText(l)}
             </span>
           ))}
       </div>

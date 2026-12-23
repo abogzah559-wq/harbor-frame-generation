@@ -293,7 +293,7 @@ export function EmptyState({ onClose, onOpenGuide }: { onClose: () => void; onOp
                 onClick={() => setFilterTab(s)}
                 accent={svc.tint}
               >
-                {svc.name}
+                {t(svc.name)}
               </FilterPill>
             );
           })}

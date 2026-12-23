@@ -66,7 +66,7 @@ export function FacetMenuRow({
       <button
         type="button"
         onClick={onNewFilter}
-        title={filters.length > 0 ? "New filter" : "Create a custom filter"}
+        title={filters.length > 0 ? t("New filter") : t("Create a custom filter")}
         className="flex items-center gap-1 rounded-full bg-elevated/50 px-2.5 py-1.5 text-[12.5px] font-semibold text-ink-muted ring-1 ring-edge-soft/60 transition-colors hover:bg-elevated hover:text-ink"
       >
         <Plus size={13} strokeWidth={2.6} />
@@ -78,7 +78,7 @@ export function FacetMenuRow({
           onClick={reset}
           className="px-2 py-1.5 text-[11.5px] font-semibold text-ink-subtle transition-colors hover:text-ink"
         >
-          Reset
+          {t("Reset")}
         </button>
       )}
     </div>
@@ -112,7 +112,7 @@ function FacetMenu({
             : "bg-elevated/50 text-ink-muted ring-1 ring-edge-soft/60 hover:bg-elevated hover:text-ink"
         }`}
       >
-        {active ? entry.value : entry.dim.label}
+        {active ? entry.value : t(entry.dim.label)}
         <ChevronDown
           size={12}
           strokeWidth={2.4}
@@ -125,7 +125,7 @@ function FacetMenu({
         <>
           <button
             type="button"
-            aria-label="Close menu"
+            aria-label={t("Close menu")}
             onClick={onClose}
             className="fixed inset-0 z-10 cursor-default"
           />
@@ -184,7 +184,7 @@ function MenuItem({
           {badge && <FormatBadge kind={badge} size="sm" />}
         </span>
       )}
-      <span className="flex-1 truncate">{label}</span>
+      <span className="flex-1 truncate">{t(label)}</span>
       <span className="text-[11.5px] text-ink-subtle">{count}</span>
       <Check
         size={13}

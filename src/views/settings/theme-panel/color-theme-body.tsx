@@ -7,7 +7,7 @@ import {
   type ActiveThemeId,
   type FontPairId,
 } from "@/lib/theme";
-import { useT } from "@/lib/i18n";
+import { useT, t } from "@/lib/i18n";
 import { CustomEditor } from "./custom-editor";
 
 const LAYOUT_PRESET_IDS = new Set(["crunch"]);
@@ -86,10 +86,10 @@ export function ColorThemeBody({
             </div>
             <div className="relative">
               <p className="text-label font-semibold" style={{ color: p.swatch[2] }}>
-                {p.name}
+                {t(p.name)}
               </p>
               <p className="mt-0.5 text-body" style={{ color: p.swatch[2], opacity: 0.85 }}>
-                {p.blurb}
+                {t(p.blurb)}
               </p>
             </div>
           </button>

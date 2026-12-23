@@ -86,7 +86,7 @@ function FrameToast({ toast }: { toast: FrameGrabToast }) {
         }`}
       >
         <Camera size={13} strokeWidth={2.2} className="shrink-0" />
-        <span className="whitespace-nowrap">{toast.text}</span>
+        <span className="whitespace-nowrap">{t(toast.text)}</span>
         {toast.kind === "ok" && toast.path && (
           <button
             type="button"

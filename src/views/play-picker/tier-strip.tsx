@@ -5,7 +5,7 @@ import { FormatBadge } from "@/components/format-badge";
 import { useDebridClients } from "@/lib/debrid/registry";
 import type { ScoredStream, Tier } from "@/lib/streams/types";
 import { formatSize, hasCachedMarker, hasUncachedMarker, streamLeadBadge, streamLeadLabel } from "./picker-utils";
-import { t } from "@/lib/i18n";
+import { t, t as uiText } from "@/lib/i18n";
 
 export function TierStrip({
   tiers,
@@ -26,7 +26,7 @@ export function TierStrip({
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2">
         <p className="text-[12px] font-bold uppercase tracking-[0.32em] text-ink-subtle">
-          Switch quality
+          {uiText("Switch quality")}
         </p>
         <QualityDisclaimer />
         {langFilterSlot}
@@ -61,7 +61,7 @@ export function TierStrip({
                     isActive ? "text-ink" : "text-ink-muted group-hover:text-ink"
                   }`}
                 >
-                  {accent}
+                  {uiText(accent)}
                 </span>
                 <span className="flex items-center gap-1.5 text-[12px] font-semibold tracking-[0.04em] text-ink-subtle">
                   {trulyInstantHere ? (
@@ -127,7 +127,7 @@ function QualityDisclaimer() {
           >
             <span className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-accent">
               <Info size={11} strokeWidth={2.4} />
-              Quality labels come from addons
+              {uiText("Quality labels come from addons")}
             </span>
             <p className="text-[12.5px] leading-snug text-ink-muted">
               {t("Each row's resolution badge is whatever the addon claimed. Some addons mislabel files: a 1080p or 4K tag on a brand-new theatrical release is often a CAM or TS rebadged. Harbor pushes obvious mismatches down the ranking, but if a top result looks suspicious, scroll the source list or pick the Theater Capture tier instead.")}

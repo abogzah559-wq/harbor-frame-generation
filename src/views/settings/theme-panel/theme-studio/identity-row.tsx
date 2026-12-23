@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { THEME_PRESETS, type ThemePreset } from "@/lib/theme";
 
 export function IdentityRow({
@@ -18,19 +19,19 @@ export function IdentityRow({
           label="Name"
           value={name}
           onChange={(v) => onChange({ name: v })}
-          placeholder="My Harbor"
+          placeholder={t("My Harbor")}
           required
         />
         <FieldInput
           label="Tagline"
           value={blurb}
           onChange={(v) => onChange({ blurb: v })}
-          placeholder="One short line shown in the picker"
+          placeholder={t("One short line shown in the picker")}
         />
       </div>
       <div className="mt-1 flex flex-col gap-2">
         <span className="text-label font-semibold text-ink-muted">
-          Or start from
+          {t("Or start from")}
         </span>
         <div className="flex flex-wrap gap-2">
           {Object.values(THEME_PRESETS).map((p) => (
@@ -45,7 +46,7 @@ export function IdentityRow({
                   <span key={i} className="flex-1" style={{ background: c }} />
                 ))}
               </span>
-              {p.name}
+              {t(p.name)}
             </button>
           ))}
         </div>
@@ -70,7 +71,7 @@ function FieldInput({
   return (
     <label className="flex flex-col gap-1.5">
       <span className="flex items-center gap-1 text-label font-semibold text-ink-muted">
-        {label}
+        {t(label)}
         {required && <span className="text-accent">*</span>}
       </span>
       <input

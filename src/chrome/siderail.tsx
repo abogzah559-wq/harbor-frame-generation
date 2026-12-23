@@ -8,7 +8,7 @@ import { TogetherButton } from "@/chrome/topbar";
 import { NAV_ITEMS, applyNavCustomization, type NavItem } from "@/chrome/nav-items";
 import { useSearch } from "@/lib/search-context";
 import { useSettings } from "@/lib/settings";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { useParental } from "@/lib/parental";
 import { useView, type View } from "@/lib/view";
 import { ParentalPinModal } from "@/components/parental-pin-modal";
@@ -78,7 +78,7 @@ export function SideRail() {
                 className="text-[25px] font-medium leading-none tracking-tight"
                 style={{ fontFamily: "var(--font-display)" }}
               >
-                Harbor
+                {uiText("Harbor")}
               </span>
             )}
           </button>

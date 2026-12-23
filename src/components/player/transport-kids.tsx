@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useRef, useState } from "react";
 import type { PlayerCapabilities, PlayerSnapshot } from "@/lib/player/bridge";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { fmtTime } from "./transport/transport-utils";
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
@@ -225,7 +225,7 @@ function KidsVolume({
     <div className="flex items-center gap-3">
       <button
         onClick={onMute}
-        aria-label={v === 0 ? "Unmute" : "Mute"}
+        aria-label={v === 0 ? uiText("Unmute") : uiText("Mute")}
         className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 active:scale-95"
       >
         {v === 0 ? <VolumeX size={28} strokeWidth={2.2} /> : <Volume2 size={28} strokeWidth={2.2} />}

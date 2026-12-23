@@ -5,7 +5,7 @@ import { isImageSubTrack } from "@/lib/player/sub-format";
 import { languageName } from "@/lib/subtitles/language";
 import { saveSubtitleToDisk } from "@/lib/subtitles/save-to-disk";
 import { useImportedSubs } from "@/lib/player/imported-subs";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 
 function subExt(track: TrackInfo): string {
   const fromName = track.externalFilename?.match(/\.([a-z0-9]+)$/i)?.[1];
@@ -89,7 +89,7 @@ export function VariantRow({
           <p className="truncate font-mono text-[10.5px] leading-snug text-ink-muted">{release}</p>
         )}
         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10.5px] text-ink-subtle">
-          <span className="font-semibold uppercase tracking-[0.1em]">{langName}</span>
+          <span className="font-semibold uppercase tracking-[0.1em]">{uiText(langName)}</span>
           <span aria-hidden>·</span>
           <span className={isImported ? "font-semibold text-accent" : ""}>{sourceLabel}</span>
           {codec && (

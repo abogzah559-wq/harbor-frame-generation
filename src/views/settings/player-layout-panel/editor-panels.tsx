@@ -125,7 +125,7 @@ function AvatarDockBody() {
           {["A", "J", "Y"][i]}
           {i === 0 && (
             <span
-              aria-label="Host"
+              aria-label={t("Host")}
               className="pointer-events-none absolute -top-2 -right-1 z-10 inline-flex h-5 w-5 items-center justify-center rounded-full bg-amber-300 text-black shadow-[0_2px_6px_rgba(0,0,0,0.45)] ring-2 ring-black/35"
             >
               <Crown size={11} strokeWidth={2.4} fill="currentColor" />
@@ -157,7 +157,7 @@ function EpisodesTabBody({ side }: { side: "left" | "right" }) {
         className="text-label font-semibold"
         style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
       >
-        Up Next
+        {t("Up Next")}
       </span>
     </div>
   );
@@ -176,12 +176,12 @@ function ChatPanelBody() {
           <span className="ms-1.5 text-white/90">{t("no way 😂")}</span>
         </p>
         <p>
-          <span className="font-semibold text-violet-300">You</span>
+          <span className="font-semibold text-violet-300">{t("You")}</span>
           <span className="ms-1.5 text-white/90">{t("didn't see that coming")}</span>
         </p>
       </div>
       <div className="mt-1 rounded-xl border border-white/10 bg-white/4 px-2.5 py-1.5 text-caption text-white/40">
-        Press T to chat...
+        {t("Press T to chat...")}
       </div>
     </div>
   );

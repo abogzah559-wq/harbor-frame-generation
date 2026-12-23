@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Check, FolderOpen, X } from "lucide-react";
 import { saveTextFileWithPath } from "@/lib/download-text";
@@ -63,7 +64,7 @@ export function DownloadMenu({
         }`}
       >
         <DownloadGlyph />
-        {busy ? "Saving…" : "Download"}
+        {busy ? t("Saving…") : t("Download")}
       </button>
       {open && (
         <div className="absolute end-0 top-[calc(100%+8px)] z-30 flex w-44 flex-col overflow-hidden rounded-xl border border-edge-soft bg-elevated shadow-[0_18px_50px_-15px_rgba(0,0,0,0.6)] backdrop-blur-md animate-in fade-in slide-in-from-top-1 duration-150">
@@ -83,7 +84,7 @@ function DownloadOption({ label, onClick }: { label: string; onClick: () => void
       onClick={onClick}
       className="flex w-full items-center px-3.5 py-2.5 text-start text-body text-ink-muted transition-colors hover:bg-raised hover:text-ink"
     >
-      {label}
+      {t(label)}
     </button>
   );
 }
@@ -120,7 +121,7 @@ export function SavePill({ path, onDismiss }: { path: string; onDismiss: () => v
           <Check size={13} strokeWidth={2.8} />
         </span>
         <div className="flex min-w-0 flex-col">
-          <span className="text-label font-semibold text-ink">Saved</span>
+          <span className="text-label font-semibold text-ink">{t("Saved")}</span>
           <span className="truncate text-body text-ink-muted" title={path}>
             {dir || name}
           </span>
@@ -131,12 +132,12 @@ export function SavePill({ path, onDismiss }: { path: string; onDismiss: () => v
           className="ms-1 flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-raised px-3 text-body font-semibold text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
         >
           <FolderOpen size={13} strokeWidth={2.2} />
-          Show
+          {t("Show")}
         </button>
         <button
           type="button"
           onClick={onDismiss}
-          aria-label="Dismiss"
+          aria-label={t("Dismiss")}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
         >
           <X size={14} strokeWidth={2.4} />

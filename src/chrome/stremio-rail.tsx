@@ -120,8 +120,8 @@ function RailAvatar() {
     <button
       type="button"
       onClick={() => openPicker({ kind: "list" })}
-      aria-label={label}
-      title={label}
+      aria-label={t(label)}
+      title={t(label)}
       className="group flex h-16 w-full flex-col items-center justify-center gap-1 rounded-xl text-white/55 transition-colors hover:bg-white/[0.05] hover:text-white/85"
     >
       <span
@@ -140,7 +140,7 @@ function RailAvatar() {
         )}
       </span>
       <span className="max-w-[5rem] truncate text-[10px] font-semibold leading-none opacity-0 transition-opacity group-hover:opacity-100">
-        {label}
+        {t(label)}
       </span>
     </button>
   );

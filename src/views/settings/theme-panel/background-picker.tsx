@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { AlertCircle, ImageDown, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Slider } from "../slider";
@@ -82,15 +83,15 @@ export function BackgroundPicker({
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-ink-subtle">
             <ImageDown size={32} strokeWidth={1.6} />
-            <p className="text-body">No background image</p>
+            <p className="text-body">{t("No background image")}</p>
           </div>
         )}
         <div className="relative z-10 flex h-full flex-col items-start justify-end gap-1 p-5">
           <p className="text-label font-bold text-ink-muted">
-            Live preview
+            {t("Live preview")}
           </p>
-          <p className="font-display text-display font-medium text-ink">Tonight's picks</p>
-          <p className="text-body text-ink-muted">Both serif and body text should stay legible at this dim.</p>
+          <p className="font-display text-display font-medium text-ink">{t("Tonight's picks")}</p>
+          <p className="text-body text-ink-muted">{t("Both serif and body text should stay legible at this dim.")}</p>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -111,7 +112,7 @@ export function BackgroundPicker({
           className="flex items-center gap-2 rounded-full bg-ink px-5 py-2 text-label font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 min-h-10"
         >
           <ImageDown size={14} strokeWidth={2.2} />
-          {busy ? "Compressing…" : imageData ? "Replace image" : "Choose image"}
+          {busy ? t("Compressing…") : imageData ? t("Replace image") : t("Choose image")}
         </button>
         {imageData && !busy && (
           <button
@@ -119,11 +120,11 @@ export function BackgroundPicker({
             className="flex items-center gap-2 rounded-full border border-edge-soft px-5 py-2 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink min-h-10"
           >
             <Trash2 size={13} strokeWidth={2.2} />
-            Remove
+            {t("Remove")}
           </button>
         )}
         <p className="ms-auto text-body text-ink-muted">
-          JPEG / PNG / WebP. Big files auto-compress to fit.
+          {t("JPEG / PNG / WebP. Big files auto-compress to fit.")}
         </p>
       </div>
       {error && (
@@ -134,7 +135,7 @@ export function BackgroundPicker({
       )}
       <div className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between">
-          <label className="text-label font-medium text-ink">Dim overlay</label>
+          <label className="text-label font-medium text-ink">{t("Dim overlay")}</label>
           <span className="text-body tabular-nums text-ink-muted">{Math.round(dim * 100)}%</span>
         </div>
         <Slider
@@ -144,7 +145,7 @@ export function BackgroundPicker({
           onChange={(v) => onDimChange(v / 100)}
         />
         <p className="text-body text-ink-muted">
-          0% shows the raw image. 100% covers it with the theme color. 60-80% is the readable sweet spot.
+          {t("0% shows the raw image. 100% covers it with the theme color. 60-80% is the readable sweet spot.")}
         </p>
       </div>
     </div>

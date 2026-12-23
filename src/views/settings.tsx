@@ -28,8 +28,7 @@ import { BackToTop } from "@/components/back-to-top";
 import { resetOmdbBudget } from "@/lib/providers/omdb";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
-import { useT, useUiLanguage } from "@/lib/i18n";
-import { keepTranslated } from "@/lib/i18n/dom-translate";
+import { useT } from "@/lib/i18n";
 import { SettingsUnsavedChanges } from "./settings/unsaved-changes";
 
 const IS_WEB = typeof window !== "undefined" && !("__TAURI_INTERNALS__" in window);
@@ -151,9 +150,6 @@ export function Settings({ active: activeView = true }: { active?: boolean }) {
   const [pendingAnchor, setPendingAnchor] = useState<readonly string[] | null>(null);
   const scrollRef = useRef<HTMLElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-  const uiLang = useUiLanguage();
-  // labels written straight into the markup get their Arabic too
-  useEffect(() => (rootRef.current ? keepTranslated(rootRef.current) : undefined), [uiLang]);
 
   const handleNav = (id: SectionId, anchor?: readonly string[]) => {
     setActive(id);

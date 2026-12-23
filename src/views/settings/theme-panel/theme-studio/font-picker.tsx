@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Check } from "lucide-react";
 import { FONT_PAIRS, type FontPairId } from "@/lib/theme";
 import { CustomFontTiles } from "../custom-font-tiles";
@@ -33,7 +34,7 @@ export function FontPicker({
                 className="truncate text-display"
                 style={{ fontFamily: p.display, fontWeight: 600 }}
               >
-                Harbor
+                {t("Harbor")}
               </span>
               {active && (
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-canvas">
@@ -42,10 +43,10 @@ export function FontPicker({
               )}
             </div>
             <span className="truncate text-body text-ink-muted" style={{ fontFamily: p.sans }}>
-              Pick up an episode
+              {t("Pick up an episode")}
             </span>
             <span className="mt-1 text-label font-semibold text-ink-muted">
-              {p.name}
+              {t(p.name)}
             </span>
           </button>
         );

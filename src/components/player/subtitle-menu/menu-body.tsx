@@ -2,7 +2,7 @@ import { Check, FolderOpen, Languages, Loader2, Search as SearchIcon, SlidersHor
 import { useEffect, useMemo, useState } from "react";
 import { Flag } from "@/components/flag";
 import { markImportedSub } from "@/lib/player/imported-subs";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { openSyncBar } from "@/lib/player/sub-sync";
 import { subsStateText } from "@/components/player/arabic-subs-badge";
 import { hasArabicLetters } from "@/lib/subtitles/ai/lines";
@@ -216,7 +216,7 @@ export function MenuBody(props: SubtitleMenuProps & { onClose: () => void }) {
                 }`}
               >
                 <Flag language={g.langDisplay} size="sm" showLabel={false} />
-                <span className="flex-1 truncate font-medium">{g.langDisplay}</span>
+                <span className="flex-1 truncate font-medium">{uiText(g.langDisplay)}</span>
                 {hasSelected && (
                   <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent" />
                 )}

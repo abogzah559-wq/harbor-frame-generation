@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useState } from "react";
 import { SERVICES } from "@/lib/providers/streaming";
 import type { StreamingService } from "@/lib/settings";
@@ -15,7 +16,7 @@ export function ServiceLogo({
   if (failed) {
     return (
       <span className="text-[14.5px] font-semibold tracking-tight" style={{ color: meta.tint }}>
-        {meta.name}
+        {t(meta.name)}
       </span>
     );
   }

@@ -4,7 +4,7 @@ import { browseThemes, downloadTheme, rateTheme, type StoreTheme } from "@/lib/t
 import { CommunityDetail } from "./community-detail";
 import { ThemeUploadFlow } from "./theme-upload-flow";
 import { errorText } from "@/lib/i18n/errors";
-import { t as tr } from "@/lib/i18n";
+import { t as tr, t as uiText } from "@/lib/i18n";
 
 const SORTS = [
   { id: "top", label: "Top rated" },
@@ -51,21 +51,21 @@ export function CommunityPane() {
               sort === s.id ? "border-ink bg-ink text-canvas" : "border-edge-soft bg-elevated/40 text-ink-muted hover:border-edge hover:text-ink"
             }`}
           >
-            {s.label}
+            {uiText(s.label)}
           </button>
         ))}
         <button
           onClick={() => setUploadOpen(true)}
           className="ms-auto flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-body font-semibold text-canvas transition-opacity hover:opacity-90"
         >
-          <Upload size={14} strokeWidth={2.2} /> Share a theme
+          <Upload size={14} strokeWidth={2.2} /> {uiText("Share a theme")}
         </button>
         <div className="field flex items-center gap-2">
           <Search size={15} className="text-ink-subtle" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search themes"
+            placeholder={uiText("Search themes")}
             className="field-bare w-44"
           />
         </div>
@@ -79,7 +79,7 @@ export function CommunityPane() {
         <div className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-8 text-center text-body text-danger">{errorText(error)}</div>
       ) : themes.length === 0 ? (
         <p className="rounded-xl border border-dashed border-edge px-4 py-12 text-center text-body text-ink-muted">
-          {debounced ? "No themes match your search." : "No community themes yet. Be the first to share one."}
+          {debounced ? uiText("No themes match your search.") : uiText("No community themes yet. Be the first to share one.")}
         </p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -155,7 +155,7 @@ function CommunityCard({ theme, onOpen }: { theme: StoreTheme; onOpen: () => voi
           <Star size={10} className="fill-amber-300 text-amber-300" /> {t.ratingAvg || "-"}
         </div>
         <div className="absolute inset-0 flex flex-col justify-end gap-2 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-          <div className="flex items-center justify-center gap-0.5" role="group" aria-label="Rate this theme">
+          <div className="flex items-center justify-center gap-0.5" role="group" aria-label={uiText("Rate this theme")}>
             {[1, 2, 3, 4, 5].map((n) => (
               <button key={n} onClick={(e) => rate(e, n)} aria-label={tr("Rate {n} stars", { n })} className="p-0.5 min-h-10">
                 <Star size={15} className={n <= shownRating ? "fill-amber-300 text-amber-300" : "text-white/60"} />
@@ -182,7 +182,7 @@ function CommunityCard({ theme, onOpen }: { theme: StoreTheme; onOpen: () => voi
             ) : (
               <Download size={14} />
             )}
-            {state === "done" ? "Added to library" : state === "error" ? "Failed" : state === "loading" ? "Downloading" : "Download"}
+            {state === "done" ? uiText("Added to library") : state === "error" ? uiText("Failed") : state === "loading" ? uiText("Downloading") : uiText("Download")}
           </button>
         </div>
         <div className="absolute bottom-0 left-0 right-0 flex h-1.5">

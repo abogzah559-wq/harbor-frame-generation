@@ -90,7 +90,7 @@ export function StartupDefaults() {
                           : "border-edge-soft bg-canvas/60 text-ink-muted hover:border-ink-subtle hover:text-ink"
                       }`}
                     >
-                      {label}
+                      {t(label)}
                     </button>
                   );
                 })}

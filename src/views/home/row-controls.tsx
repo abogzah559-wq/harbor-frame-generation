@@ -75,7 +75,7 @@ export function RowControls({
           />
         ) : (
           <span className="ms-2 min-w-0 flex-1 truncate text-[18px] font-extrabold text-[#0e3a43]">
-            {name}
+            {t(name)}
           </span>
         )}
         {editing ? (
@@ -206,7 +206,7 @@ export function RowControls({
         </>
       ) : (
         <>
-          <span className="flex-1 truncate text-[13px] font-medium text-ink">{name}</span>
+          <span className="flex-1 truncate text-[13px] font-medium text-ink">{t(name)}</span>
           {isRenamed && (
             <button
               onClick={onResetName}

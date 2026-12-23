@@ -33,7 +33,7 @@ export function P2pConfirmModal({
       <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black/85" />
       <div className="relative flex h-full flex-col items-center justify-center gap-6 px-8 text-center">
         <h1 className="max-w-2xl font-display text-[40px] font-medium leading-[1.06] text-white">
-          Stream this via peer-to-peer?
+          {t("Stream this via peer-to-peer?")}
         </h1>
         <p className="max-w-xl text-[14.5px] leading-relaxed text-white/75">
           {t("This source isn't cached on your debrid, so Harbor would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.")}
@@ -58,7 +58,7 @@ export function P2pConfirmModal({
             onChange={(e) => setRemember(e.target.checked)}
             className="h-4 w-4 accent-accent"
           />
-          Auto-play peer-to-peer sources from now on
+          {t("Auto-play peer-to-peer sources from now on")}
         </label>
         <div className="flex items-center gap-3 pt-1">
           <button
@@ -67,7 +67,7 @@ export function P2pConfirmModal({
             className="flex h-12 items-center gap-2 rounded-xl bg-accent px-6 text-[14px] font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97]"
           >
             <Radio size={15} strokeWidth={2.4} />
-            Stream via P2P
+            {t("Stream via P2P")}
           </button>
           <button
             type="button"
@@ -75,7 +75,7 @@ export function P2pConfirmModal({
             className="flex h-12 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 text-[14px] font-medium text-white/75 backdrop-blur-md transition-all hover:border-white/30 hover:bg-white/10 hover:text-white"
           >
             <X size={15} strokeWidth={2.2} />
-            Back to sources
+            {t("Back to sources")}
           </button>
         </div>
       </div>

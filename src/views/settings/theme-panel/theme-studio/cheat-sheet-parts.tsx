@@ -53,7 +53,7 @@ export function HoverTip({
             }}
             className="pointer-events-none z-[260] whitespace-nowrap rounded-md border border-edge bg-raised px-2.5 py-1 text-caption font-medium text-ink shadow-[0_10px_30px_-10px_rgba(0,0,0,0.7)]"
           >
-            {label}
+            {t(label)}
           </span>,
           document.body,
         )}
@@ -88,7 +88,7 @@ export function CopyName({ text }: { text: string }) {
           style={{ transform: copied ? "rotateX(0deg)" : "rotateX(-90deg)", opacity: copied ? 1 : 0 }}
         >
           <Check size={13} strokeWidth={2.6} className="text-accent" />
-          <code className="font-mono text-label font-semibold text-accent">Copied</code>
+          <code className="font-mono text-label font-semibold text-accent">{t("Copied")}</code>
         </span>
       </button>
     </HoverTip>
@@ -121,7 +121,7 @@ export function CodeBlock({ code, filename, compact }: { code: string; filename?
             className="flex h-10 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-ink-muted transition-colors hover:bg-white/[0.06] hover:text-ink"
           >
             <Download size={13} strokeWidth={2.2} />
-            Download
+            {t("Download")}
           </button>
         )}
         <button
@@ -130,7 +130,7 @@ export function CodeBlock({ code, filename, compact }: { code: string; filename?
           className="flex h-10 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-ink-muted transition-colors hover:bg-white/[0.06] hover:text-ink"
         >
           {copied ? <Check size={13} strokeWidth={2.6} /> : <Copy size={13} strokeWidth={2.2} />}
-          {copied ? "Copied" : "Copy"}
+          {copied ? t("Copied") : t("Copy")}
         </button>
       </div>
       <pre className="overflow-auto px-4 py-3 font-mono text-body text-ink-muted">{code}</pre>

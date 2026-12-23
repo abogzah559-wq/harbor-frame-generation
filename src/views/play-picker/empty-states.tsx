@@ -46,7 +46,7 @@ export function NoSourcesState({
     <div className="rounded-[24px] border border-edge-soft/70 bg-canvas/80 px-9 py-11">
       <div className="flex flex-col items-center gap-5 text-center">
         <p className="text-[10.5px] font-bold uppercase tracking-[0.42em] text-ink-subtle">
-          No source returned a stream
+          {t("No source returned a stream")}
         </p>
         <h2 className="font-display text-[28px] leading-tight text-ink">
           {t("Harbor asked {n} addons and got nothing back", { n: addonCount })}
@@ -80,7 +80,7 @@ export function FilteredOutState({
           {t("{n} sources", { n: rawCount })} · {t("none made it through")}
         </p>
         <h2 className="font-display text-[34px] font-medium leading-[1.05] tracking-tight text-ink">
-          Strict filters dropped everything
+          {t("Strict filters dropped everything")}
         </h2>
         <p className="max-w-lg text-[14px] leading-relaxed text-ink-muted">
           {t("Harbor blocks suspicious files and mismatched releases by default. For older shows and unusual titles this is sometimes too tight.")}
@@ -102,7 +102,7 @@ export function FilteredOutState({
             onClick={onSearchWider}
             className="mt-3 inline-flex h-12 items-center gap-2 rounded-full bg-ink px-7 text-[14px] font-semibold tracking-[0.04em] text-canvas shadow-[0_12px_36px_rgba(0,0,0,0.4)] transition-[transform,opacity] duration-200 hover:scale-[1.02] active:scale-[0.98]"
           >
-            Search wider
+            {t("Search wider")}
           </button>
         )}
         {!strictMode && (
@@ -139,7 +139,7 @@ export function TheatresEmptyState({
       <div className="absolute inset-0 bg-gradient-to-b from-canvas/60 via-canvas/80 to-canvas" />
       <div className="relative flex flex-col items-center gap-4 px-10 py-14 text-center">
         <p className="text-[10px] font-semibold uppercase tracking-[0.42em] text-ink-subtle">
-          Not out yet
+          {t("Not out yet")}
         </p>
         <h2 data-no-translate className="font-display text-[34px] font-medium leading-[1.05] tracking-tight text-ink">
           {meta.name}
@@ -152,7 +152,7 @@ export function TheatresEmptyState({
             onClick={onShowAll}
             className="mt-3 inline-flex h-11 items-center gap-2 rounded-full border border-edge bg-canvas/70 px-6 text-[13px] font-semibold tracking-[0.04em] text-ink-muted transition-[transform,background-color,color] duration-200 hover:scale-[1.02] hover:bg-canvas/90 hover:text-ink active:scale-[0.98]"
           >
-            Show everything anyway
+            {t("Show everything anyway")}
           </button>
         )}
         {showingAll && (

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Check } from "lucide-react";
 import { FONT_PAIRS, type FontPairId } from "@/lib/theme";
 import { CustomFontTiles } from "./custom-font-tiles";
@@ -26,7 +27,7 @@ export function FontGrid({
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className="text-label font-semibold text-ink">{p.name}</span>
+              <span className="text-label font-semibold text-ink">{t(p.name)}</span>
               {active && (
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ink text-canvas">
                   <Check size={12} strokeWidth={3} />
@@ -38,13 +39,13 @@ export function FontGrid({
                 className="text-display font-medium text-ink"
                 style={{ fontFamily: p.display }}
               >
-                Harbor
+                {t("Harbor")}
               </span>
               <span className="text-body text-ink-muted" style={{ fontFamily: p.sans }}>
-                The quick brown fox jumps over the lazy dog
+                {t("The quick brown fox jumps over the lazy dog")}
               </span>
             </div>
-            <p className="text-body text-ink-muted">{p.blurb}</p>
+            <p className="text-body text-ink-muted">{t(p.blurb)}</p>
           </button>
         );
       })}

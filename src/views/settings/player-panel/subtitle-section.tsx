@@ -2,7 +2,7 @@ import { Plus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import godfatherStill from "@/assets/godfather-offer.svg";
 import { useSettings } from "@/lib/settings";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { useEscape } from "@/lib/use-escape";
 import { ColorPopoverTrigger } from "../color-picker";
 import { ToggleRow } from "../shared";
@@ -356,7 +356,7 @@ function SubtitlePreview() {
               textAlign: align as "left" | "center" | "right",
             }}
           >
-                  I&apos;m gonna make him an offer he can&apos;t refuse.
+                  {uiText("I'm gonna make him an offer he can't refuse.")}
           </div>
         </div>
       </div>
@@ -469,7 +469,7 @@ function FontPicker() {
                 }`}
                 style={{ fontFamily: previewFamily(f.id) }}
               >
-                <span className="truncate">{f.custom ? f.label : t(f.label)}</span>
+                <span className="truncate">{f.custom ? uiText(f.label) : t(f.label)}</span>
               </button>
               {f.custom && (
                 <button

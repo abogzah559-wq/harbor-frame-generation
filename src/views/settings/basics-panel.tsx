@@ -56,7 +56,7 @@ export function BasicsPanel() {
           icon={<MonitorPlay size={19} strokeWidth={2} />}
           title={t("Player engine")}
           sub={t("Auto is best for most people. mpv handles the trickiest 4K, HDR, and audio formats.")}
-          status={ENGINE_LABEL[settings.playerEngine] ?? settings.playerEngine}
+          status={t(ENGINE_LABEL[settings.playerEngine] ?? settings.playerEngine)}
           onClick={() => setActive("player")}
         />
         <LaunchRow

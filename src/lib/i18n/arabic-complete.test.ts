@@ -43,21 +43,22 @@ function scan(): Found {
         key(e.right);
       }
     };
-    // Text straight in the markup is swapped whole by dom-translate, from the main dictionary only.
-    const markup = (n: ts.Node, raw: string) => {
+    // Text straight in the markup stays English: it belongs in t(). What goes to
+    // a component of our own is put through t() there, so it only needs its Arabic.
+    const markup = (n: ts.Node, raw: string, passedOn = false) => {
       const text = decode(raw).replace(/\s+/g, " ").trim();
-      if (isEnglish(text) && ar[text] === undefined) found.markup.push(`${at(n)}  ${text}`);
+      if (isEnglish(text) && (passedOn ? ar[text] === undefined : ar[text] !== text)) found.markup.push(`${at(n)}  ${text}`);
     };
 
     const walk = (n: ts.Node): void => {
-      if (ts.isCallExpression(n) && /^(?:t|tr|translate)$/.test(n.expression.getText().split(".").pop() ?? "") && n.arguments[0]) key(n.arguments[0]);
+      if (ts.isCallExpression(n) && /^(?:t|tr|uiText|translate)$/.test(n.expression.getText().split(".").pop() ?? "") && n.arguments[0]) key(n.arguments[0]);
       else if (ts.isCallExpression(n) && n.expression.getText() === "titled") n.arguments.forEach(key);
       else if (ts.isPropertyAssignment(n) && /^(?:kicker|blurb)$/.test(n.name.getText())) key(n.initializer);
       else if (ts.isJsxText(n)) {
         const inside = ts.isJsxElement(n.parent) ? n.parent.openingElement.tagName.getText() : "";
         if (!/^(?:code|pre|style)$/.test(inside)) markup(n, n.text);
       } else if (ts.isJsxAttribute(n) && /^(?:placeholder|title|aria-label|label|alt|subtitle|description|hint|tooltip|eyebrow|blurb)$/.test(n.name.getText())) {
-        if (n.initializer && ts.isStringLiteral(n.initializer)) markup(n, n.initializer.text);
+        if (n.initializer && ts.isStringLiteral(n.initializer)) markup(n, n.initializer.text, /^[A-Z]/.test(n.parent.parent.tagName.getText()));
       }
       ts.forEachChild(n, walk);
     };

@@ -1,3 +1,4 @@
+import { t as uiText } from "@/lib/i18n";
 import { ChevronDown, Code2, Layout as LayoutIcon, Palette } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import type { CodeLang } from "@/components/code-editor";
@@ -58,7 +59,7 @@ export function Inspector({
               }`}
             >
               {t.icon}
-              {t.label}
+              {uiText(t.label)}
             </button>
           );
         })}
@@ -68,7 +69,7 @@ export function Inspector({
         <div key={tab} className="animate-[studioTabIn_220ms_ease-out]">
         {tab === "look" && (
           <div className="flex flex-col">
-            <Group title="Identity" sub="What this theme is called.">
+            <Group title={uiText("Identity")} sub="What this theme is called.">
               <IdentityRow
                 name={draft.name}
                 blurb={draft.blurb}
@@ -76,11 +77,11 @@ export function Inspector({
                 onSeed={onSeed}
               />
             </Group>
-            <Group title="Colors" sub="Every surface in Harbor maps to one of these.">
+            <Group title={uiText("Colors")} sub="Every surface in Harbor maps to one of these.">
               <ColorsGrid colors={draft.colors} onChange={(colors) => onPatch({ colors })} />
               <StyleSpecimen colors={draft.colors} />
             </Group>
-            <Group title="Cards" sub="How thumbnails and panels render." defaultOpen={false}>
+            <Group title={uiText("Cards")} sub="How thumbnails and panels render." defaultOpen={false}>
               <StylePicker
                 kind="card"
                 value={draft.cardStyle}
@@ -88,14 +89,14 @@ export function Inspector({
                 onEditCustom={() => setCardCssOpen(true)}
               />
             </Group>
-            <Group title="Buttons" sub="Surface treatment for action buttons." defaultOpen={false}>
+            <Group title={uiText("Buttons")} sub="Surface treatment for action buttons." defaultOpen={false}>
               <StylePicker
                 kind="button"
                 value={draft.buttonStyle}
                 onChange={(v) => onPatch({ buttonStyle: v as ThemeButtonStyle })}
               />
             </Group>
-            <Group title="Typography" sub="Display + body type pairing, or upload your own font.">
+            <Group title={uiText("Typography")} sub="Display + body type pairing, or upload your own font.">
               <FontPicker
                 pairValue={draft.fontPair}
                 customValue={draft.customFontId}
@@ -103,7 +104,7 @@ export function Inspector({
                 onPickCustom={(id) => onPatch({ customFontId: id })}
               />
             </Group>
-            <Group title="Ambience" defaultOpen={false}>
+            <Group title={uiText("Ambience")} defaultOpen={false}>
               <BokehToggle value={draft.bokeh} onChange={(bokeh) => onPatch({ bokeh })} />
             </Group>
           </div>
@@ -111,7 +112,7 @@ export function Inspector({
 
         {tab === "layout" && (
           <div className="flex flex-col">
-            <Group title="Layout" sub="Where the navigation lives. Pick one to see it live.">
+            <Group title={uiText("Layout")} sub="Where the navigation lives. Pick one to see it live.">
               <LayoutPicker value={draft.layout} onChange={(layout) => onPatch({ layout })} />
             </Group>
             {draft.layout === "custom" && (
@@ -124,7 +125,7 @@ export function Inspector({
               />
             )}
             {draft.layout !== "custom" && (
-              <Group title="Navigation items" sub="Reorder, rename, or hide what appears in your nav.">
+              <Group title={uiText("Navigation items")} sub="Reorder, rename, or hide what appears in your nav.">
                 <NavEditor layout={draft.layout} />
               </Group>
             )}
@@ -132,7 +133,7 @@ export function Inspector({
         )}
 
         {tab === "code" && (
-          <Group title="Code" sub="CSS, HTML and JS layered over the whole app. Optional for built-in layouts, required for custom chrome.">
+          <Group title={uiText("Code")} sub="CSS, HTML and JS layered over the whole app. Optional for built-in layouts, required for custom chrome.">
             <CodeSection css={draft.css} js={draft.js} html={draft.html} onExpand={onExpand} />
           </Group>
         )}
@@ -178,7 +179,7 @@ function Group({
       </button>
       {open && (
         <div className="flex flex-col gap-3 px-5 pb-5 pt-3">
-          {sub && <p className="text-body text-ink-muted">{sub}</p>}
+          {sub && <p className="text-body text-ink-muted">{uiText(sub)}</p>}
           {children}
         </div>
       )}
@@ -196,8 +197,8 @@ function BokehToggle({ value, onChange }: { value: boolean; onChange: (v: boolea
       className="flex min-h-10 items-center justify-between gap-3 rounded-lg py-1 text-start"
     >
       <span className="flex min-w-0 flex-col">
-        <span className="text-label font-semibold text-ink">Bokeh background</span>
-        <span className="text-body text-ink-muted">Floating orbs over the canvas.</span>
+        <span className="text-label font-semibold text-ink">{uiText("Bokeh background")}</span>
+        <span className="text-body text-ink-muted">{uiText("Floating orbs over the canvas.")}</span>
       </span>
       <Switch on={value} />
     </button>

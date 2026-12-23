@@ -29,7 +29,7 @@ export function StreamPill({
             <FormatBadge key={k} kind={k} size="sm" />
           ))}
           <p className="min-w-0 whitespace-pre-line text-[13px] font-semibold leading-snug text-ink">
-            {headline}
+            {t(headline)}
           </p>
         </div>
         {description && (

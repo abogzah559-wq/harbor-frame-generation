@@ -4,7 +4,7 @@ import type { Meta } from "@/lib/cinemeta";
 import { useFavorites } from "@/lib/iptv/favorites";
 import { togglePin, usePinnedOrder } from "@/lib/iptv/pins";
 import type { EpgProgram, IptvChannel } from "@/lib/iptv/types";
-import { useT, t } from "@/lib/i18n";
+import { useT, t, t as uiText } from "@/lib/i18n";
 import { HoverTooltip } from "@/components/hover-tooltip";
 import { FavoriteButton } from "./favorite-button";
 
@@ -156,7 +156,7 @@ export function ChannelCard({
               )}
             </>
           ) : channel.group ? (
-            <div className="truncate text-[12.5px] text-ink-subtle">{channel.group}</div>
+            <div className="truncate text-[12.5px] text-ink-subtle">{uiText(channel.group)}</div>
           ) : (
             <div className="truncate text-[12.5px] text-ink-subtle">{t("No program info")}</div>
           )}

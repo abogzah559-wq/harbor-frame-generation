@@ -24,7 +24,7 @@ export function DebridDownModal({
       <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black/85" />
       <div className="relative flex h-full flex-col items-center justify-center gap-7 px-8 text-center">
         <span className="rounded-full bg-danger/20 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.24em] text-danger ring-1 ring-danger/40">
-          Debrid is down
+          {t("Debrid is down")}
         </span>
         <h1 className="max-w-2xl font-display text-[44px] font-medium leading-[1.05] text-white">
           {t("Your debrid service can't process this right now.")}
@@ -38,14 +38,14 @@ export function DebridDownModal({
             onClick={onTryAgain}
             className="flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-[14px] font-semibold text-black transition-colors hover:bg-white/90"
           >
-            Try again
+            {t("Try again")}
           </button>
           <button
             type="button"
             onClick={onBack}
             className="flex h-12 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 text-[14px] font-medium text-white/75 backdrop-blur-md transition-all hover:border-white/30 hover:bg-white/10 hover:text-white"
           >
-            Back
+            {t("Back")}
           </button>
         </div>
       </div>

@@ -24,7 +24,7 @@ export function PlayProvenance({
         manifestLogo={addonLogo}
         size="xs"
       />
-      <span>{stream.addonName}</span>
+      <span>{t(stream.addonName)}</span>
     </span>
   );
 
@@ -41,7 +41,7 @@ export function PlayProvenance({
       return (
         <div className="flex flex-col gap-1">
           <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-ink-muted">
-            Streams from peers
+            {t("Streams from peers")}
           </p>
           <p className="flex items-center gap-1.5 text-[10px] font-medium tracking-[0.18em] text-ink-subtle/70">
             <span>{t("found by")}</span>
@@ -53,7 +53,7 @@ export function PlayProvenance({
     return (
       <div className="flex flex-col gap-1">
         <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-danger/80">
-          No debrid configured
+          {t("No debrid configured")}
         </p>
         <p className="flex items-center gap-1.5 text-[10px] font-medium tracking-[0.18em] text-ink-subtle/80">
           {t("add one in settings")} · {t("found by")} {addonChip}

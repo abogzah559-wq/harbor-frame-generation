@@ -2,7 +2,7 @@ import { Clock, Gauge, Plus, Settings2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SLEEP_PRESETS, type SleepMode, type SleepTimerState } from "@/views/player/hooks/use-sleep-timer";
 import { useSettings } from "@/lib/settings";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { useMenuSide } from "../menu-side";
 import { Tooltip } from "./tooltip";
 
@@ -273,7 +273,7 @@ function Row({
             e.stopPropagation();
             onRemove();
           }}
-          aria-label="Remove preset"
+          aria-label={uiText("Remove preset")}
           className="absolute end-2 flex h-6 w-6 items-center justify-center rounded-md text-ink-subtle transition-colors hover:bg-danger/15 hover:text-danger"
         >
           <X size={13} strokeWidth={2.4} />
@@ -324,7 +324,7 @@ function AddPresetInput({
                 unit === i ? "bg-raised text-ink" : "text-ink-subtle hover:text-ink"
               }`}
             >
-              {u}
+              {uiText(u)}
             </button>
           ))}
         </div>
@@ -333,7 +333,7 @@ function AddPresetInput({
       )}
       <button
         onClick={submit}
-        aria-label="Add preset"
+        aria-label={uiText("Add preset")}
         className="flex h-7 w-7 items-center justify-center rounded-md bg-raised text-ink-muted transition-colors hover:bg-canvas/55 hover:text-ink"
       >
         <Plus size={15} strokeWidth={2.4} />

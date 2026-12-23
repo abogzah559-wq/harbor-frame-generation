@@ -73,6 +73,7 @@ export function HomeLanguagePicker() {
             >
               <span className="flex w-full items-center justify-between gap-2">
                 <span
+                  data-no-translate
                   className={`text-label font-medium ${on ? "text-ink" : "text-ink-muted group-hover:text-ink"}`}
                 >
                   {native}

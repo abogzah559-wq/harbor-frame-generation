@@ -103,7 +103,7 @@ export function GuideChannelCell({
               </span>
             ) : channel.group ? (
               <span dir="auto" className="truncate text-[11px] text-ink-subtle">
-                {channel.group}
+                {t(channel.group)}
               </span>
             ) : null}
           </div>
