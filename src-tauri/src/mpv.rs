@@ -30,6 +30,8 @@ use tauri::Manager;
 use tokio::sync::Mutex;
 use uuid::Uuid;
 
+use crate::mpv_audio::{self, AudioRequests, AudioWatch};
+
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MpvProbe {
     pub available: bool,
@@ -78,6 +80,7 @@ pub struct MpvState {
 
 struct MpvSession {
     mpv: Arc<Mpv>,
+    audio: Arc<AudioRequests>,
     #[cfg(any(windows, target_os = "linux"))]
     embedded: bool,
 }
@@ -208,9 +211,33 @@ pub async fn mpv_audio_devices(state: State<'_, MpvState>) -> Result<Vec<AudioDe
     if let Some(mpv) = existing {
         return Ok(read_audio_devices(&mpv));
     }
-    force_c_numeric_locale();
-    let mpv = Mpv::new().map_err(|e| format!("mpv init: {}", e))?;
-    Ok(read_audio_devices(&mpv))
+    tokio::task::spawn_blocking(|| {
+        force_c_numeric_locale();
+        let mpv = Mpv::new().map_err(|e| format!("mpv init: {}", e))?;
+        Ok(read_audio_devices(&mpv))
+    })
+    .await
+    .map_err(|e| format!("audio devices: {}", e))?
+}
+
+/// Name of the device the system plays through by default, if it can be told.
+#[tauri::command]
+pub async fn mpv_audio_default_device() -> Option<String> {
+    tokio::task::spawn_blocking(mpv_audio::default_output_name).await.ok().flatten()
+}
+
+#[tauri::command]
+pub async fn mpv_audio_test(
+    device: String,
+    options: String,
+    unmute: bool,
+) -> Result<mpv_audio::AudioTest, String> {
+    tokio::task::spawn_blocking(move || {
+        force_c_numeric_locale();
+        mpv_audio::play_test_tone(&device, &options, unmute)
+    })
+    .await
+    .map_err(|e| format!("audio test: {}", e))?
 }
 
 fn apply_pre_init(
@@ -224,7 +251,7 @@ fn apply_pre_init(
     set("title", "Harbor")?;
     set("audio-client-name", "Harbor")?;
     set("terminal", "no")?;
-    set("msg-level", "all=warn,vo=v,d3d11=v,gpu=v,win32=v")?;
+    set("msg-level", "all=warn,vo=v,d3d11=v,gpu=v,win32=v,ao=v,ad=v,af=v")?;
     let mut user_agent = "VLC/3.0.20 LibVLC/3.0.20".to_string();
     let mut header_fields: Vec<String> = Vec::new();
     if let Some(headers) = &args.headers {
@@ -419,8 +446,10 @@ pub async fn mpv_start(
         msg
     })?;
 
+    // Verbose, for what the audio output says about its device; the event loop
+    // passes on only what `forward_log` lets through.
     unsafe {
-        let level = std::ffi::CString::new("warn").unwrap();
+        let level = std::ffi::CString::new("v").unwrap();
         libmpv2_sys::mpv_request_log_messages(mpv.ctx.as_ptr(), level.as_ptr());
     }
     {
@@ -587,7 +616,15 @@ pub async fn mpv_start(
             eprintln!("[mpv] observe {} failed: {}", name, e);
         }
     }
-    spawn_event_loop(app.clone(), mpv_arc.clone(), event_ctx, want_embed, args.mac_edr.unwrap_or(false));
+    let audio = Arc::new(AudioRequests::default());
+    spawn_event_loop(
+        app.clone(),
+        mpv_arc.clone(),
+        event_ctx,
+        audio.clone(),
+        want_embed,
+        args.mac_edr.unwrap_or(false),
+    );
 
     eprintln!("[harbor::mpv] loadfile {}", args.url);
     mpv_argv_command(&*mpv_arc, &["loadfile", &args.url, "replace"]).map_err(|e| {
@@ -598,6 +635,7 @@ pub async fn mpv_start(
 
     *g = Some(MpvSession {
         mpv: mpv_arc,
+        audio,
         #[cfg(windows)]
         embedded: embed_hwnd.is_some(),
         #[cfg(target_os = "linux")]
@@ -638,15 +676,21 @@ fn apply_mac_edr(app: &AppHandle, mpv: &Arc<Mpv>, active: bool) {
     });
 }
 
+/// MPV_ERROR_AO_INIT_FAILED: how a file with nothing but sound ends when the
+/// output cannot be opened.
+const AUDIO_OUTPUT_FAILED: i32 = -14;
+
 fn spawn_event_loop(
     app: AppHandle,
     mpv_keepalive: Arc<Mpv>,
     mut ctx: EventContext,
+    audio: Arc<AudioRequests>,
     embedded: bool,
     mac_edr: bool,
 ) {
     std::thread::spawn(move || {
         let mut last_timepos: Option<std::time::Instant> = None;
+        let mut audio_watch = AudioWatch::default();
         #[cfg(windows)]
         let reassert_gen = Arc::new(std::sync::atomic::AtomicU64::new(0));
         #[cfg(not(windows))]
@@ -654,9 +698,13 @@ fn spawn_event_loop(
         #[cfg(not(target_os = "macos"))]
         let _ = mac_edr;
         loop {
-            let res = ctx.wait_event(0.5);
+            if let Some(p) = audio_watch.tick(&mpv_keepalive, &audio) {
+                let _ = app.emit("mpv://event", p);
+            }
+            let res = ctx.wait_event(audio_watch.wait());
             match res {
                 Some(Ok(event)) => {
+                    audio_watch.on_event(&event, &audio);
                     let mut shutdown = false;
                     if matches!(event, Event::Shutdown) {
                         shutdown = true;
@@ -728,9 +776,11 @@ fn spawn_event_loop(
                         break;
                     }
                 }
+                Some(Err(libmpv2::Error::Raw(AUDIO_OUTPUT_FAILED)))
+                    if audio_watch.restart_file(&mpv_keepalive) => {}
                 Some(Err(e)) => {
                     eprintln!("[mpv] event err: {}", e);
-                    if matches!(e, libmpv2::Error::Raw(-13 | -16)) {
+                    if matches!(e, libmpv2::Error::Raw(-13 | AUDIO_OUTPUT_FAILED | -16)) {
                         let _ = app.emit("mpv://event", json!({ "event": "end-file", "reason": "error" }));
                     }
                 }
@@ -770,7 +820,8 @@ fn event_to_payload(event: Event) -> Option<Value> {
         Event::Seek => Some(json!({ "event": "seek" })),
         Event::Shutdown => Some(json!({ "event": "shutdown" })),
         Event::LogMessage { prefix, level, text, .. } => {
-            Some(json!({ "event": "log", "prefix": prefix, "level": level, "text": text }))
+            mpv_audio::forward_log(prefix, level, text)
+                .then(|| json!({ "event": "log", "prefix": prefix, "level": level, "text": text }))
         }
         _ => None,
     }
@@ -848,14 +899,17 @@ pub async fn mpv_set_property(
     name: String,
     value: Value,
 ) -> Result<(), String> {
-    let mpv = {
+    let (mpv, audio) = {
         let g = state.inner.lock().await;
-        g.as_ref().map(|s| s.mpv.clone()).ok_or_else(|| "mpv not started".to_string())?
+        g.as_ref()
+            .map(|s| (s.mpv.clone(), s.audio.clone()))
+            .ok_or_else(|| "mpv not started".to_string())?
     };
     if mpv_property_blocked(&name) {
         return Err(format!("mpv property not allowed: {}", name));
     }
     let str_val = value_to_arg(&value);
+    audio.note(&mpv, &name, &str_val);
     mpv.set_property(&name, str_val.as_str()).map_err(|e| format!("set {}: {}", name, e))
 }
 

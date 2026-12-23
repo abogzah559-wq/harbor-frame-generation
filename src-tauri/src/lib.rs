@@ -17,6 +17,7 @@ mod http_fetch;
 mod local_lib;
 mod modal_overlay;
 mod mpv;
+mod mpv_audio;
 mod multiview;
 mod proc_mem;
 mod roku;
@@ -611,6 +612,8 @@ pub fn run() {
             mpv::mpv_set_property,
             mpv::mpv_get_property,
             mpv::mpv_audio_devices,
+            mpv::mpv_audio_default_device,
+            mpv::mpv_audio_test,
             mpv::mpv_set_geometry,
             mpv::mpv_force_below,
             mpv::mpv_export_log,
