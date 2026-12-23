@@ -635,9 +635,12 @@ async function look() {
   const waiting = paused || starving || s.props.seeking === "yes";
   // mpv calls it seeking until the first frame arrives, which a hung filter never sends.
   const noData = starving || (s.props["demuxer-via-network"] === "yes" && !(cache >= 2));
-  if (paused || noData || s.props["eof-reached"] === "yes") still = null;
+  // No position at all: mpv is still opening a file, or the last one has ended.
+  const noFile = s.props["time-pos"] == null || s.props["eof-reached"] === "yes";
+  if (paused || noData || noFile) still = null;
   else if (still?.pos !== pos) still = { pos, since: now };
-  else if (now - still.since >= STUCK_SECONDS) {
+  else if (now - Math.max(still.since, appliedAt) >= STUCK_SECONDS) {
+    still = null;
     failRife(`no answer from the graphics driver: no frame for ${STUCK_SECONDS} s`);
     await runSync();
     return;

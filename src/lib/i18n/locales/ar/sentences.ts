@@ -89,7 +89,7 @@ const sentences: Record<string, string> = {
   "Anime Awards & Recognition": "جوائز الأنمي",
   "Winners of {award}": "الفائزون بـ {award}",
   "{year} ceremony": "حفل {year}",
-  "Recognized at {award}.": "فاز في {award}.",
+  "Recognized at {award}.": "له تكريم من {award}.",
   "Scroll awards left": "حرّك الجوائز يسار",
   "Scroll awards right": "حرّك الجوائز يمين",
   "Guest {n}": "ضيف {n}",
@@ -155,7 +155,9 @@ const sentences: Record<string, string> = {
 
   // matches
   "Quarter {n}": "الربع {n}",
-  "End of quarter {n}": "نهاية الربع {n}",
+  "Half {n}": "الشوط {n}",
+  "Period {n}": "الفترة {n}",
+  "{part} has ended": "نهاية {part}",
   "Inning {n}": "الشوط {n}",
   "Round {n}": "الجولة {n}",
   "Place {n}": "المركز {n}",
@@ -299,7 +301,7 @@ const sentences: Record<string, string> = {
 
   // settings
   "Harbor is an independent, open-source desktop and web client. It is {no}, the maker of {stremio}, or with any company, addon author, or trademark holder referenced inside the app. Stremio, Cinemeta, OpenSubtitles, Real-Debrid, Premiumize, AllDebrid, TorBox, DebridLink, TMDB, Trakt, IMDb, Netflix, Disney+, and all other names, logos, and brand references are property of their respective owners and are used here only for compatibility and identification.":
-    "Harbor برنامج مستقل ومفتوح المصدر لسطح المكتب والويب. {no} بصانعي {stremio}، ولا بأي شركة أو مطوّر إضافة أو صاحب علامة تجارية مذكورة داخل التطبيق. Stremio وCinemeta وOpenSubtitles وReal-Debrid وPremiumize وAllDebrid وTorBox وDebridLink وTMDB وTrakt وIMDb وNetflix وDisney+، وجميع الأسماء والشعارات والعلامات الأخرى ملك لأصحابها، وتُذكر هنا للتوافق والتعريف فقط.",
+    "Harbor برنامج مستقل ومفتوح المصدر لسطح المكتب والويب. وهو {no}، الشركة المطوّرة لـ {stremio}، ولا من أي شركة أو مطوّر إضافة أو صاحب علامة تجارية مذكورة داخل التطبيق. Stremio وCinemeta وOpenSubtitles وReal-Debrid وPremiumize وAllDebrid وTorBox وDebridLink وTMDB وTrakt وIMDb وNetflix وDisney+، وجميع الأسماء والشعارات والعلامات الأخرى ملك لأصحابها، وتُذكر هنا للتوافق والتعريف فقط.",
   "Harbor test message ({name}). If you can read this, your alerts are set up right.":
     "رسالة تجربة من Harbor ({name}). إذا تقرأ هذا، فالتنبيهات مضبوطة.",
   "This spot is getting crowded ({n} of {limit}). It may not fit on narrow screens.":

@@ -22,6 +22,8 @@ class Pc {
   gpu: (i: number) => number = () => 60;
   reads = 0;
   scripts = 0;
+  /** What mpv says before a file is open and after it has ended: nothing about it. */
+  idle = false;
   seeks: number[] = [];
   private pos = 100;
   private at = 0;
@@ -84,7 +86,7 @@ class Pc {
       case "boost_screen":
         return { id: "\\\\.\\DISPLAY1", width: 2560, height: 1440, hz: 240, hdr: false, adapter: "", battery: this.battery };
       case "boost_sample":
-        return { props: Object.fromEntries(a.names.map((n: string) => [n, get(n)])), gpu: this.gpu(this.reads++), vramMb: 3000 };
+        return { props: this.idle ? { pause: "no", speed: "1" } : Object.fromEntries(a.names.map((n: string) => [n, get(n)])), gpu: this.gpu(this.reads++), vramMb: 3000 };
       case "boost_report":
         this.log.push(...a.lines);
         return;
@@ -211,6 +213,18 @@ describe("Boost on a simulated PC", () => {
     pc.props["demuxer-cache-duration"] = 30;
     await minutes(0.5);
     expect(pc.vf).toBeNull();
+  });
+
+  it("waits for a file that opens slowly, and leaves the end of a film alone", async () => {
+    await start();
+    await minutes(1);
+    pc.idle = true;
+    await minutes(1);
+    expect(pc.vf).not.toBeNull();
+    pc.idle = false;
+    await minutes(1);
+    expect(pc.vf).not.toBeNull();
+    expect(boost.useBoost().error).toBeNull();
   });
 
   it("ignores a stream that stalls", async () => {

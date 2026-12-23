@@ -54,7 +54,7 @@ function PersonCard({ person, tint }: { person: AwardPerson; tint: string }) {
       <div className="flex flex-col gap-0.5 px-0.5">
         <span data-no-translate className="line-clamp-1 text-[13.5px] font-semibold text-ink">{person.name}</span>
         {person.work && (
-          <span className="line-clamp-1 text-[11.5px] text-ink-subtle">{person.work}</span>
+          <span data-no-translate className="line-clamp-1 text-[11.5px] text-ink-subtle">{person.work}</span>
         )}
       </div>
     </button>

@@ -1,6 +1,5 @@
 import { safeFetch } from "@/lib/safe-fetch";
 import type { TmdbDetail } from "../tmdb/tmdb-details";
-import { formatDuration } from "@/lib/i18n";
 
 const BASE = "https://api.imdbapi.dev/titles";
 
@@ -69,7 +68,7 @@ async function fetchJson<T>(url: string): Promise<T | null> {
 function formatRuntime(seconds: number | undefined): string | undefined {
   if (!seconds) return undefined;
   const min = Math.round(seconds / 60);
-  return formatDuration(min);
+  return `${min} min`;
 }
 
 function toTmdbDetail(title: ImdbTitleResponse, cast: TmdbDetail["cast"]): TmdbDetail {

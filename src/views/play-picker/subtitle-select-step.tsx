@@ -243,7 +243,7 @@ function TrackRow({
   onPick: () => void;
 }) {
   const t = useT();
-  const title = result.title || languageName(result.lang);
+  const title = result.title || t(languageName(result.lang));
   return (
     <button
       onClick={onPick}

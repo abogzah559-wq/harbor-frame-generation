@@ -251,7 +251,7 @@ export async function fetchXtreamShortEpg(
     const endMs = Number(row.stop_timestamp) * 1000;
     if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) continue;
     out.push({
-      title: decodeBase64(row.title) || "Untitled",
+      title: decodeBase64(row.title) || t("Untitled"),
       description: decodeBase64(row.description) || null,
       startMs,
       endMs,

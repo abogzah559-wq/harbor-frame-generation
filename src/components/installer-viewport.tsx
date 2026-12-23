@@ -361,7 +361,7 @@ function InstallerViewport({
                 window.setTimeout(() => void submit(text), 60);
               }
             }}
-            placeholder="https://…/manifest.json"
+            placeholder={t("stremio://… or https://…/manifest.json")}
             className="h-10 flex-1 rounded-full border border-edge-soft bg-surface px-4 text-[13px] text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
             spellCheck={false}
             autoCapitalize="off"

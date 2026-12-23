@@ -51,13 +51,12 @@ export function formatDuration(minutes: number): string {
 /** A length as the catalogs write it ("124 min", "1h 30m", "48 min episodes", "3 seasons"). */
 export function runtimeText(raw: string | number | null | undefined): string {
   if (raw == null || raw === "") return "";
-  if (typeof raw === "number") return t("{n} min", { n: raw });
+  if (typeof raw === "number") return formatDuration(raw);
   const text = raw.trim();
   const seasons = /^(\d+)\s*seasons?$/i.exec(text);
   if (seasons) return t("{n} seasons", { n: Number(seasons[1]) });
   const time = /^(?:(\d+)\s*h(?:ours?|rs?)?\.?)?\s*(?:(\d+)\s*(?:m(?:in(?:ute)?s?)?\.?)?)?(\s+episodes?)?$/i.exec(text);
   if (!time || (!time[1] && !time[2])) return raw;
-  const minutes = Number(time[2] ?? 0);
-  const length = time[1] ? formatDuration(Number(time[1]) * 60 + minutes) : t("{n} min", { n: minutes });
+  const length = formatDuration(Number(time[1] ?? 0) * 60 + Number(time[2] ?? 0));
   return time[3] ? t("Episode: {length}", { length }) : length;
 }

@@ -150,7 +150,7 @@ export function TitlePanel({
           {genrePills.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {genrePills.slice(0, 5).map((g) => (
-                <button data-no-translate
+                <button
                   key={g.name}
                   type="button"
                   onClick={() =>
@@ -159,7 +159,7 @@ export function TitlePanel({
                   disabled={!onOpenGenre || !tmdbKey || g.id <= 0}
                   className="rounded-full bg-white/[0.08] px-3 py-1.5 text-[13px] font-medium text-white/75 ring-1 ring-white/10 transition-colors enabled:hover:bg-white/[0.16] enabled:hover:text-white disabled:cursor-default"
                 >
-                  {g.name}
+                  {t(g.name)}
                 </button>
               ))}
             </div>

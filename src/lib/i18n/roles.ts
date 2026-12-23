@@ -8,7 +8,7 @@ export function characterText(raw: string): string {
     .replace(/\s*\((?:uncredited|sin acreditar)\)/gi, "")
     .replace(/\s*\(archive footage\)/gi, ` (${t("from the archive")})`)
     .replace(/^((?:self|himself|herself)\s*-\s*)?host$/i, "$1Presenter")
-    .replace(/^(?:self|himself|herself|themselves)\b(?:\s*-\s*(guest|presenter|narrator|judge|contestant))?/i, (_, part?: string) =>
+    .replace(/^(?:self|himself|herself|themselves)(?:\s+-\s+(guest|presenter|narrator|judge|contestant))?(?=$|\s*[(/,;]|\s+-\s)/i, (_, part?: string) =>
       part ? t(part[0].toUpperCase() + part.slice(1).toLowerCase()) : t("As themselves"),
     )
     .replace(/^(narrator|presenter|various|additional voices)$/i, (whole) => t(whole[0].toUpperCase() + whole.slice(1).toLowerCase()))

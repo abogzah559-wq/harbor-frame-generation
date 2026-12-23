@@ -737,7 +737,7 @@ const settingsExtra: Record<string, string> = {
   "drag to position": "اسحب لتحديد المكان",
   "each poster": "كل بوستر",
   "imported to your library": "استوردت لمكتبتك",
-  "not affiliated with, endorsed by, sponsored by, or in any way associated with Stremio Ltd.": "غير تابع لشركة Stremio Ltd ولا معتمد أو مدعوم منها بأي شكل",
+  "not affiliated with, endorsed by, sponsored by, or in any way associated with Stremio Ltd.": "غير مرتبط ولا معتمد ولا مدعوم بأي شكل من Stremio Ltd",
   "on hover": "عند التمرير",
   "popular French TV shows last year": "مسلسلات فرنسية مشهورة السنة الماضية",
   "poster image": "صورة البوستر",

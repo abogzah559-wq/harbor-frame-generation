@@ -5,7 +5,6 @@ import { pickLogo, fetchMovieAssets } from "./tmdb-images";
 import { imageLangParam, imageLangRank } from "./tmdb-image-lang";
 import { pickTrailers, type Video } from "./tmdb-trailers";
 import type { PersonRef } from "./tmdb-people";
-import { formatDuration, t } from "@/lib/i18n";
 
 export type CastEntry = {
   id: number;
@@ -292,14 +291,15 @@ export async function tmdbDetails(key: string, meta: Meta): Promise<TmdbDetail |
       airDate: s.air_date ?? null,
     }));
 
+  // Data, not text for the viewer: `runtimeText` writes it out where it is shown.
   const runtime = kind === "movie"
     ? raw.runtime
-      ? formatDuration(raw.runtime)
+      ? `${raw.runtime} min`
       : undefined
     : raw.episode_run_time?.[0]
-      ? t("Episode: {length}", { length: formatDuration(raw.episode_run_time[0]) })
+      ? `${raw.episode_run_time[0]} min episodes`
       : raw.number_of_seasons
-        ? t("{n} seasons", { n: raw.number_of_seasons })
+        ? `${raw.number_of_seasons} season${raw.number_of_seasons === 1 ? "" : "s"}`
         : undefined;
 
   let overview = raw.overview ?? "";

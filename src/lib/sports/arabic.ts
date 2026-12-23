@@ -14,9 +14,15 @@ const PARTS: Record<string, string> = {
   "4th": "fourth",
 };
 
-function period(raw: string): string {
+function ordinal(raw: string): string {
   const name = PARTS[raw.toLowerCase()];
   return name ? t(name) : raw.replace(/(st|nd|rd|th)$/i, "");
+}
+
+function part(raw: string, kind = "quarter"): string {
+  if (/half/i.test(kind)) return t("Half {n}", { n: ordinal(raw) });
+  if (/period/i.test(kind)) return t("Period {n}", { n: raw.replace(/\D/g, "") });
+  return t("Quarter {n}", { n: ordinal(raw) });
 }
 
 const STATUS: Array<[RegExp, (m: RegExpExecArray) => string]> = [
@@ -30,16 +36,18 @@ const STATUS: Array<[RegExp, (m: RegExpExecArray) => string]> = [
   [/^(delayed|rain delay|suspended)$/i, () => t("Stopped for now")],
   [/^(tbd|tba|scheduled)$/i, () => t("Upcoming")],
   [/^(ot|overtime|et|extra time)$/i, () => t("Extra time")],
-  [/^end (?:of )?(\w+)(?: quarter| period)?$/i, (m) => t("End of quarter {n}", { n: period(m[1]) })],
-  [/^([\d:.]+) - (\d\w\w)(?: quarter| period)?$/i, (m) => `${m[1]} · ${t("Quarter {n}", { n: period(m[2]) })}`],
-  [/^([\d:.]+) - (?:ot|\d*ot)$/i, (m) => `${m[1]} · ${t("Extra time")}`],
+  [/^([\d:.]+) - \d*ot$/i, (m) => `${m[1]} · ${t("Extra time")}`],
+  [/^end (?:of )?(\d(?:st|nd|rd|th))(?: (quarter|period|half))?$/i, (m) => t("{part} has ended", { part: part(m[1], m[2]) })],
+  [/^([\d:.]+) - (\d(?:st|nd|rd|th))(?: (quarter|period|half))?$/i, (m) => `${m[1]} · ${part(m[2], m[3])}`],
+  [/^(\d(?:st|nd|rd|th)) (quarter|period|half)$/i, (m) => part(m[1], m[2])],
   [/^(?:top|mid(?:dle)?|bot(?:tom)?|end) (\d+)\w*$/i, (m) => t("Inning {n}", { n: m[1] })],
   [/^(?:round|r) ?(\d+)\b.*$/i, (m) => t("Round {n}", { n: m[1] })],
 ];
 
 /** "FT" → "انتهت"; the minute ("63'") and scores stay as they are. */
-export function matchStatus(game: Pick<SportsGame, "detail" | "state">): string {
-  const raw = game.detail.trim();
+export function matchStatus(game: Pick<SportsGame, "detail" | "state"> & { league?: string }): string {
+  // Hockey has three periods, and its feed often leaves the word out.
+  const raw = game.detail.trim().replace(/\d(?:st|nd|rd|th)$/i, (part) => (game.league === "NHL" ? `${part} period` : part));
   for (const [pattern, text] of STATUS) {
     const m = pattern.exec(raw);
     if (m) return text(m);

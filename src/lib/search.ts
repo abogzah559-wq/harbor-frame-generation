@@ -125,7 +125,7 @@ export async function searchAnime(query: string, limit = 8): Promise<AnimeHit[]>
     const data = (await res.json()) as { data?: JikanAnime[] };
     return (data.data ?? []).map((a) => {
       const year = a.year ?? (a.aired?.from ? Number(a.aired.from.slice(0, 4)) : null);
-      const name = a.title_english?.trim() || a.title?.trim() || "Untitled";
+      const name = a.title_english?.trim() || a.title?.trim() || t("Untitled");
       return {
         malId: a.mal_id,
         name,
@@ -214,7 +214,7 @@ export async function searchAll(
         id: r.id,
         name: r.name,
         profile: r.profile_path ?? null,
-        knownFor: known || (r.known_for_department ?? "Cast"),
+        knownFor: known || t(r.known_for_department ?? "Acting"),
         popularity: r.popularity ?? 0,
       });
     }
@@ -312,7 +312,7 @@ async function fuzzyPeopleFallback(
       id: r.id,
       name: r.name,
       profile: r.profile_path ?? null,
-      knownFor: known || (r.known_for_department ?? "Cast"),
+      knownFor: known || t(r.known_for_department ?? "Acting"),
       popularity: r.popularity ?? 0,
     });
   }

@@ -10,6 +10,10 @@ import { t } from "./translate";
 /** Order matters: the most exact comes first. $1 fills {n}. */
 const KNOWN: Array<[RegExp, string]> = [
   [/Playlist is too large \(([\d.]+) MB\)/i, "The playlist is too large ({n} MB). The limit is 80 MB."],
+  [/not an M3U playlist/i, "That address did not answer with a channel list. Check the link."],
+  [/Failed reading playlist body/i, "The channel list stopped loading half way. Try again."],
+  [/Profile data is too large \(([\d.]+) MB\)/i, "The profile is too large ({n} MB). Remove icons you don't use or delete an old profile, then try again."],
+  [/Unsupported profile version/i, "This profile comes from another version of Harbor. Update Harbor or pick an older profile."],
   [/EPG exceeds/i, "The guide file is larger than 200 MB."],
   [/Trakt.*HTTP (\d{3})|trakt.*: (\d{3})/i, "Trakt answered with an error ({n}). Try again shortly."],
   [/GitHub answered (\d{3})/i, "GitHub answered with an error ({n}). Try again shortly."],
@@ -49,7 +53,9 @@ function rawText(error: unknown): string {
 export function errorText(error: unknown, fallback = "Something went wrong."): string {
   const raw = rawText(error);
   if (!raw) return t(fallback);
-  if (/[\u0600-\u06FF]/.test(raw)) return raw;
+  // Names of folders and files may be Arabic while the message is not.
+  const said = raw.replace(/"[^"]*"|'[^']*'|`[^`]*`|\b[a-z]:\\.*?(?=: |$)|(?:^|\s)\/\S+/gi, "");
+  if (/[\u0600-\u06FF]/.test(said)) return raw;
   const own = t(raw);
   if (own !== raw) return own;
   keep(raw);

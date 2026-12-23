@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { CalendarFilter, CalendarItem } from "@/lib/calendar";
 import { type LibraryItem } from "@/lib/stremio";
 import type { Meta } from "@/lib/cinemeta";
@@ -46,14 +47,16 @@ function calendarBaseId(id: string): string {
 }
 
 function calendarBaseName(name: string): string {
-  return name.replace(/ S\d{2,}E\d{2,}.*$/, "").replace(/ \(premiere\)$/, "");
+  const mark = ` (${t("premiere")})`;
+  const plain = name.replace(/ S\d{2,}E\d{2,}.*$/, "");
+  return plain.endsWith(mark) ? plain.slice(0, -mark.length) : plain;
 }
 
 export function normalizeName(s: string): string {
   return s
     .toLowerCase()
     .replace(/[’‘“”'"`]/g, "")
-    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 }
 

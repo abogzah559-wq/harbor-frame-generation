@@ -30,7 +30,7 @@ const detail: Record<string, string> = {
   "Award Winner": "حائز على جائزة",
   "Award Nominee": "مرشّح لجائزة",
   "Award Winning Anime": "أنمي حائز على جوائز",
-  "Anime of the Year": "أنمي العام",
+  "Anime of the Year": "أنمي السنة",
   Winner: "فائز",
   Nominee: "مرشّح",
   "Also won": "كما فاز بـ",

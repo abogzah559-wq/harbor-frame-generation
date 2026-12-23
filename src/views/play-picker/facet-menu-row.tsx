@@ -70,7 +70,7 @@ export function FacetMenuRow({
         className="flex items-center gap-1 rounded-full bg-elevated/50 px-2.5 py-1.5 text-[12.5px] font-semibold text-ink-muted ring-1 ring-edge-soft/60 transition-colors hover:bg-elevated hover:text-ink"
       >
         <Plus size={13} strokeWidth={2.6} />
-        {filters.length === 0 && "Filter"}
+        {filters.length === 0 && t("Filter")}
       </button>
       {narrowed && (
         <button

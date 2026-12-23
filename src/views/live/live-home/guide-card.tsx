@@ -57,7 +57,7 @@ export function GuideCard({ item, onPlay }: { item: NowItem; onPlay: (ch: IptvCh
         {next ? (
           <>
             <span className="font-medium text-ink-muted">{t("Next {time}", { time: fmtClock(next.startMs) })} · </span>
-            {next.title}
+            <span data-no-translate>{next.title}</span>
           </>
         ) : (
           <span className="text-ink-subtle/70">{channel.group ?? t("Live")}</span>

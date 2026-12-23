@@ -34,7 +34,7 @@ const counts: Record<string, string> = {
   "Forward {n} seconds": "تقديم {n|ثانية|ثانيتين|# ثواني|# ثانية}",
   "{n} hr": "{n|ساعة|ساعتين|# ساعات|# ساعة}",
   "{n} years": "{n|سنة|سنتين|# سنوات|# سنة}",
-  "{length} before": "قبلها بـ {length}",
+  "{length} before": "قبلها بمدة {length}",
   "{n} min lead": "تنبيه قبلها بـ {n|دقيقة|دقيقتين|# دقائق|# دقيقة}",
   "Last synced {n}s ago.": "آخر مزامنة قبل {n|ثانية|ثانيتين|# ثواني|# ثانية}.",
   "Most stars gained in the last {n} days, counted on this device each time you open Harbor.":

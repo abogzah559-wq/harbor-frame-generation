@@ -19,12 +19,8 @@ function interpolate(template: string, vars?: Vars): string {
 }
 
 function resolve(lang: UiLanguage, key: string): string {
-  const active = catalogs[lang]?.[key];
-  if (active !== undefined) return active;
-  if (lang !== "en" && arNames[key] !== undefined) return arNames[key];
-  const fallback = catalogs.en[key];
-  if (fallback !== undefined) return fallback;
-  return key;
+  const all = lang === "en" ? [catalogs.en] : [catalogs[lang], arNames, catalogs.en];
+  return all.find((c) => Object.hasOwn(c, key))?.[key] ?? key;
 }
 
 export function t(key: string, vars?: Vars): string {

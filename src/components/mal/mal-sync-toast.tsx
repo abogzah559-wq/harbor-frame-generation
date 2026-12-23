@@ -58,7 +58,7 @@ export function MalSyncToast() {
                   ? "Synced to MyAnimeList"
                   : "MyAnimeList sync"}
           </span>
-          <span className="max-w-[300px] truncate text-[12.5px] font-semibold text-ink">
+          <span data-no-translate className="max-w-[300px] truncate text-[12.5px] font-semibold text-ink">
             {event.kind === "error"
               ? errorText(event.message)
               : event.kind === "watching"

@@ -36,7 +36,7 @@ export function mergeAniZipEpisodes(episodes: KitsuEpisode[], aniZip: AniZipMapp
     const az = aniZip.episodes[String(ep.number)];
     if (!az) continue;
     const enrichedTitle = pickEpisodeTitle(az);
-    if (enrichedTitle && (!ep.title || ep.title === t("Episode {n}", { n: ep.number }))) {
+    if (enrichedTitle && (!ep.title || ep.title === `Episode ${ep.number}` || ep.title === t("Episode {n}", { n: ep.number }))) {
       ep.title = enrichedTitle;
     }
     if (az.overview && !ep.synopsis) ep.synopsis = az.overview;

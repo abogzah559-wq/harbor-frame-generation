@@ -110,9 +110,12 @@ try {
   check("the interface is right to left", (await app.page.evaluate(() => document.documentElement.dir)) === "rtl");
   screenshot("1-first-start");
   await app.page.evaluate(() => {
-    const read = (k) => JSON.parse(localStorage.getItem(k) ?? "{}");
+    // The first profile's settings live under "shared"; "harbor.settings" is only a copy.
     const gone = "wasapi/{00000000-dead-beef-0000-000000000000}";
-    localStorage.setItem("harbor.settings", JSON.stringify({ ...read("harbor.settings"), audioDevice: gone }));
+    for (const key of ["harbor.settings.shared", "harbor.settings"]) {
+      const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
+      localStorage.setItem(key, JSON.stringify({ ...saved, audioDevice: gone }));
+    }
   });
   await sleep(8000); // the browser part writes to disk a few seconds later
   await app.close();
@@ -155,6 +158,7 @@ try {
     const goesOn = await until("the picture to move", async () => Number(await mpv(app.page, "time-pos")) > from + 3, 60);
     const still = JSON.stringify(await mpv(app.page, "vf")).includes("harborfg");
     check("the video goes on with Boost", goesOn, `after ${Math.round((Date.now() - at) / 1000)} s, frame generation ${still ? "running" : "replaced by Smooth"}`);
+    if (!still) console.log("::warning::This run does not show that frame generation works: the machine has no graphics card, so Smooth took over.");
     screenshot("3-boost");
     check("the app is still running", app.running());
     await sleep(2000);

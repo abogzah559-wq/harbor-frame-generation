@@ -6,6 +6,10 @@ const problems: Record<string, string> = {
   "Network error": "مشكلة في الاتصال",
 
   // known causes
+  "That address did not answer with a channel list. Check the link.": "هالرابط ما رجّع قائمة قنوات. تأكد من الرابط.",
+  "The channel list stopped loading half way. Try again.": "انقطع تحميل قائمة القنوات في النص. جرّب مرة ثانية.",
+  "The profile is too large ({n} MB). Remove icons you don't use or delete an old profile, then try again.": "الملف كبير ({n} MB). احذف أيقونات ما تستخدمها أو ملف قديم، ثم جرّب مرة ثانية.",
+  "This profile comes from another version of Harbor. Update Harbor or pick an older profile.": "هذا الملف من إصدار ثاني من Harbor. حدّث Harbor أو اختر ملف أقدم.",
   "The playlist is too large ({n} MB). The limit is 80 MB.": "قائمة القنوات كبيرة ({n} MB)، والحد 80 MB.",
   "The guide file is larger than 200 MB.": "ملف دليل البرامج أكبر من 200 MB.",
   "Trakt answered with an error ({n}). Try again shortly.": "Trakt رد بخطأ ({n}). جرّب بعد شوي.",

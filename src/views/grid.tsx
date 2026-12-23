@@ -292,7 +292,7 @@ function GridPane({ grid, scrollKey, tabBar }: { grid: GridSpec; scrollKey?: str
                 {hero.name}
               </h1>
               <p className="text-[18px] font-extrabold text-white/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
-                {metas.length} {metas.length === 1 ? t("title") : t("titles")}
+                {t("{n} titles", { n: metas.length })}
               </p>
             </div>
           </section>
