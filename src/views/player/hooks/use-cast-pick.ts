@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import {
   guessContentType,
   type CastDeviceInfo,
@@ -13,6 +13,7 @@ import { finishArabicFile } from "@/lib/subtitles/ai/state";
 import type { PlayerSrc } from "@/lib/view";
 import { resolveCompatibleCastUrl } from "../cast-resolve";
 import type { useCastSession } from "./use-cast-session";
+import { t as tr } from "@/lib/i18n";
 
 type CastSession = ReturnType<typeof useCastSession>;
 
@@ -75,6 +76,15 @@ export function useCastPick(params: {
     params;
   const [castIncompatError, setCastIncompatError] = useState<string | null>(null);
   const [castTranscoding, setCastTranscoding] = useState(false);
+  /** Finding a stream it can play and finishing the subtitle can take a while. */
+  const [castPreparing, setCastPreparing] = useState<CastDeviceInfo | null>(null);
+  const runRef = useRef(0);
+  const cancelCastPreparing = useCallback(() => {
+    runRef.current++;
+    setCastPreparing(null);
+  }, []);
+  // Also when the player is closed or goes on to something else.
+  useEffect(() => cancelCastPreparing, [src.url, src.episode?.season, src.episode?.episode, cancelCastPreparing]);
 
   useEffect(() => {
     if (!castIncompatError) return;
@@ -84,25 +94,36 @@ export function useCastPick(params: {
 
   const onPickDevice = useCallback(
     async (device: CastDeviceInfo) => {
+      cancelCastPreparing();
+      const run = runRef.current;
+      const cancelled = () => runRef.current !== run;
       if (device.audio_only) {
         setCastIncompatError(
-          `${device.name} is an audio-only device. Harbor can't transcode video to audio yet, so this device can only stream audio files. Pick a TV, Chromecast, or display-equipped device to stream video.`,
+          tr("{device} only plays audio. Pick a TV, a Chromecast or another device with a screen to play video.", { device: device.name }),
         );
         closeCastMenu();
         return;
       }
-      const snap = snapRef.current;
-      const resolved = await resolveCompatibleCastUrl(src, device, debrids, {
-        width: snap.videoWidth,
-        height: snap.videoHeight,
+      closeCastMenu();
+      setCastPreparing(device);
+      const { videoWidth: width, videoHeight: height } = snapRef.current;
+      const resolved = await resolveCompatibleCastUrl(src, device, debrids, { width, height }).catch((e) => {
+        console.warn("[cast] preparing failed", e);
+        return null;
       });
+      if (cancelled()) return;
+      if (!resolved) {
+        setCastPreparing(null);
+        setCastIncompatError(tr("Casting didn't work. Try again."));
+        return;
+      }
       if (resolved.kind === "incompatible") {
         const hint =
           resolved.candidatesChecked === 0
-            ? `${resolved.caps.label} can't play this stream (${resolved.reasons.join(", ")}). Click "Pick another" first to load alternatives, then try casting again.`
-            : `${resolved.caps.label} can't play this stream (${resolved.reasons.join(", ")}) and none of the ${resolved.candidatesChecked} available alternatives match its capabilities.`;
+            ? tr("{device} can't play this stream ({reasons}). Click “Pick another” first to load alternatives, then try casting again.", { device: tr(resolved.caps.label), reasons: resolved.reasons.join("، ") })
+            : tr("{device} can't play this stream ({reasons}), and none of the other {n} sources suit it.", { device: tr(resolved.caps.label), reasons: resolved.reasons.join("، "), n: resolved.candidatesChecked });
+        setCastPreparing(null);
         setCastIncompatError(hint);
-        closeCastMenu();
         return;
       }
       if (resolved.kind === "needs-ffmpeg") {
@@ -112,16 +133,16 @@ export function useCastPick(params: {
             ? "sudo apt install ffmpeg"
             : "winget install Gyan.FFmpeg";
         setCastErrorInfo({
-          title: "Install ffmpeg",
-          message: `${resolved.caps.label} can't decode this stream natively (${resolved.reasons.join(", ")}). Harbor uses ffmpeg to convert it into a format your TV understands.`,
+          title: tr("Install ffmpeg"),
+          message: tr("{device} can't play this stream as it is ({reasons}). Harbor uses ffmpeg to convert it into a format your TV understands.", { device: tr(resolved.caps.label), reasons: resolved.reasons.join("، ") }),
           steps: [
-            `Open a terminal and run: ${installCmd}`,
-            "Restart Harbor after the install completes.",
-            "Open the cast menu and try this device again.",
+            tr("Open a terminal and run: {command}", { command: installCmd }),
+            tr("Restart Harbor after the install completes."),
+            tr("Open the cast menu and try this device again."),
           ],
           deviceName: device.name,
         });
-        closeCastMenu();
+        setCastPreparing(null);
         return;
       }
       if (resolved.kind === "swapped") {
@@ -136,7 +157,9 @@ export function useCastPick(params: {
       }
       const isLiveIptv = src.meta.id?.startsWith("iptv:") ?? false;
       if (burnSubsOnTv) await finishArabicFile(20_000);
-      const burnSub = burnSubsOnTv ? buildCastSub(snap.subtitleTracks) : null;
+      if (cancelled()) return;
+      setCastPreparing(null);
+      const burnSub = burnSubsOnTv ? buildCastSub(snapRef.current.subtitleTracks) : null;
       const forceTranscode = resolved.kind === "transcode" || isLiveIptv || burnSub != null;
       const profile = forceTranscode ? UNIVERSAL_SAFE_PROFILE : undefined;
       setCastTranscoding(forceTranscode);
@@ -161,8 +184,8 @@ export function useCastPick(params: {
         () => bridgeRef.current?.pause(),
       );
     },
-    [src, debrids, snapRef, bridgeRef, settings, burnSubsOnTv, closeCastMenu, pickCastDevice, setCastErrorInfo],
+    [src, debrids, snapRef, bridgeRef, settings, burnSubsOnTv, closeCastMenu, pickCastDevice, setCastErrorInfo, cancelCastPreparing],
   );
 
-  return { castIncompatError, setCastIncompatError, castTranscoding, setCastTranscoding, onPickDevice };
+  return { castIncompatError, setCastIncompatError, castTranscoding, setCastTranscoding, castPreparing, cancelCastPreparing, onPickDevice };
 }
