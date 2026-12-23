@@ -137,7 +137,7 @@ impl PropertyKind {
 #[cfg(unix)]
 fn force_c_numeric_locale() {
     unsafe {
-        libc::setlocale(libc::LC_NUMERIC, b"C\0".as_ptr() as *const libc::c_char);
+        libc::setlocale(libc::LC_NUMERIC, c"C".as_ptr());
     }
 }
 
@@ -627,7 +627,7 @@ pub async fn mpv_start(
     );
 
     eprintln!("[harbor::mpv] loadfile {}", args.url);
-    mpv_argv_command(&*mpv_arc, &["loadfile", &args.url, "replace"]).map_err(|e| {
+    mpv_argv_command(&mpv_arc, &["loadfile", &args.url, "replace"]).map_err(|e| {
         eprintln!("[harbor::mpv] loadfile FAILED: {}", e);
         format!("loadfile: {}", e)
     })?;
@@ -1113,7 +1113,7 @@ pub async fn display_hdr_active(_app: AppHandle) -> Result<bool, String> {
             Ok(h) => h,
             Err(_) => return Ok(false),
         };
-        return Ok(monitor_hdr_active(hwnd.0 as isize));
+        Ok(monitor_hdr_active(hwnd.0 as isize))
     }
     #[cfg(not(windows))]
     {
@@ -1765,8 +1765,11 @@ unsafe extern "system" fn mpv_subclass_proc(
 static MPV_POS_LAST_COUNT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(usize::MAX);
 
 #[cfg(windows)]
-static MPV_POS_LAST_RECT: std::sync::Mutex<Option<(isize, i32, i32, u32, u32)>> =
-    std::sync::Mutex::new(None);
+static MPV_POS_LAST_RECT: std::sync::Mutex<Option<ChildRect>> = std::sync::Mutex::new(None);
+
+/// The parent window, then x, y, width and height of the picture in it.
+#[cfg(windows)]
+type ChildRect = (isize, i32, i32, u32, u32);
 
 #[cfg(windows)]
 static MPV_HDR_STAGE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);

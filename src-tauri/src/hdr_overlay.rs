@@ -26,7 +26,10 @@ fn set_no_activate(app: &AppHandle) {
     }
 }
 
-fn main_rect(app: &AppHandle) -> Result<((f64, f64), (f64, f64)), String> {
+type Pair = (f64, f64);
+
+/// Position and size of the main window.
+fn main_rect(app: &AppHandle) -> Result<(Pair, Pair), String> {
     let main = app
         .get_webview_window("main")
         .ok_or_else(|| "main missing".to_string())?;

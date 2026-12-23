@@ -131,7 +131,8 @@ async fn upload_with_retry(
     fallback: &Value,
 ) -> Result<(), String> {
     let mut last_err: Option<String> = None;
-    for attempt in 0..=NAMESPACE_RETRY_BACKOFF_MS.len() {
+    // one try more than there are pauses
+    for pause in NAMESPACE_RETRY_BACKOFF_MS.iter().map(Some).chain([None]) {
         let result = upload_worker(api_token, account_id, primary.to_string()).await;
         match result {
             Ok(()) => return Ok(()),
@@ -140,10 +141,8 @@ async fn upload_with_retry(
             }
             Err(e) if is_namespace_propagating(&e) => {
                 last_err = Some(e);
-                if attempt == NAMESPACE_RETRY_BACKOFF_MS.len() {
-                    break;
-                }
-                tokio::time::sleep(Duration::from_millis(NAMESPACE_RETRY_BACKOFF_MS[attempt])).await;
+                let Some(ms) = pause else { break };
+                tokio::time::sleep(Duration::from_millis(*ms)).await;
             }
             Err(e) => return Err(e),
         }

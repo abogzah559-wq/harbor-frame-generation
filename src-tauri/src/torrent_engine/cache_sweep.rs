@@ -92,7 +92,7 @@ fn newest_mtime(path: &Path) -> Option<SystemTime> {
     if let Ok(entries) = fs::read_dir(path) {
         for e in entries.flatten() {
             if let Some(t) = newest_mtime(&e.path()) {
-                if newest.map_or(true, |n| t > n) {
+                if newest.is_none_or(|n| t > n) {
                     newest = Some(t);
                 }
             }

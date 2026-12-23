@@ -17,7 +17,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 
 use serde::{Deserialize, Serialize};
-use tauri::AppHandle;
 use tokio::sync::Mutex as AsyncMutex;
 use torrentplayer_net::{
     Network, NetworkConfig, NetworkMode, NetworkOptions, NetworkStatus, Secret, Socks5Config,
@@ -256,7 +255,7 @@ impl Swarm {
     fn next_video(&self, hash: &str, file: usize) -> Option<usize> {
         let info = self.info(hash)?;
         let mut videos: Vec<_> = info.files.iter().filter(|f| is_video(&f.path)).collect();
-        videos.sort_by(|a, b| a.path.to_ascii_lowercase().cmp(&b.path.to_ascii_lowercase()));
+        videos.sort_by_key(|a| a.path.to_ascii_lowercase());
         let pos = videos.iter().position(|f| f.index == file)?;
         videos.get(pos + 1).map(|f| f.index)
     }

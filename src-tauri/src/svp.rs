@@ -182,7 +182,7 @@ pub fn svp_status() -> SvpStatus {
     let root = svp_root();
     let ready = root
         .as_ref()
-        .map_or(false, |r| svpflow_dir(r).is_some() && vsscript_dir(r).is_some());
+        .is_some_and(|r| svpflow_dir(r).is_some() && vsscript_dir(r).is_some());
     let (loadable, load_error) = match LAST_LOAD.lock().ok().and_then(|g| g.clone()) {
         Some(Ok(())) => (Some(true), None),
         Some(Err(msg)) => (Some(false), Some(msg)),
