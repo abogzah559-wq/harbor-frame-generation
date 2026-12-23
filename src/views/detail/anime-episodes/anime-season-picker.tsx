@@ -61,7 +61,7 @@ export function AnimeSeasonPicker({
 
   if (!current) return null;
   const tags = franchiseTags(franchise);
-  const positionLabel = tags[currentIdx]?.short ?? `S${currentIdx + 1}`;
+  const positionLabel = tags[currentIdx]?.short ?? t("S{n}", { n: currentIdx + 1 });
   const seasonIdxs = tags.map((tg, i) => (tg?.kind === "season" ? i : -1)).filter((i) => i >= 0);
   const extraIdxs = tags.map((tg, i) => (tg?.kind !== "season" ? i : -1)).filter((i) => i >= 0);
   const renderEntry = (i: number) => {

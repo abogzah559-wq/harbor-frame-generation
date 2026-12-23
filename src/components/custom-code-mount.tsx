@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { keepTranslated } from "@/lib/i18n/dom-translate";
 import { useSettings } from "@/lib/settings";
 import { getThemeById } from "@/lib/theme";
 import { useView } from "@/lib/view";
@@ -86,8 +87,11 @@ export function CustomCodeMount() {
   }, [themeExt?.js]);
 
   const html = `${settings.customHtml ?? ""}${themeExt?.html ?? ""}`;
+  const overlay = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => (html ? keepTranslated(overlay.current!) : undefined), [html]);
   return (
     <div
+      ref={overlay}
       id={OVERLAY_ID}
       aria-hidden
       className={`pointer-events-none fixed inset-0 z-[100] ${player ? "hidden" : ""}`}

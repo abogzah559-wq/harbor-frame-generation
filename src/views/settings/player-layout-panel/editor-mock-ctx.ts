@@ -2,6 +2,7 @@ import type { ControlContext } from "@/components/player/transport/control-rende
 import type { StremioRenderCtx } from "@/components/player/transport/control-renderer-stremio";
 import type { ControlVariant, CustomIconMap, PlayerControlId, TimeFormat, VolumeStyle } from "@/lib/player-chrome";
 import { emptySnapshot, type PlayerCapabilities } from "@/lib/player/bridge";
+import { t } from "@/lib/i18n";
 
 const NOOP = () => {};
 const NOOP_NUM = (_: number) => {};
@@ -73,8 +74,8 @@ export function buildDefaultCtx(opts: MockOptions): ControlContext {
     volumeStyle: opts.volumeStyle,
     seekBackStepSec: 10,
     seekForwardStepSec: 10,
-    title: isLive ? "Sample Channel" : "Sample Movie Title",
-    subtitle: isLive ? "Live now" : "Season 1 · Episode 3",
+    title: t(isLive ? "Sample Channel" : "Sample Movie Title"),
+    subtitle: isLive ? t("Live now") : `${t("Season {n}", { n: 1 })} · ${t("Episode {n}", { n: 3 })}`,
     titleClickable: !isLive,
     onBack: NOOP,
     onTitleClick: NOOP,

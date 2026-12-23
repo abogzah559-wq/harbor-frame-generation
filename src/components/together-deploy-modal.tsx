@@ -2,7 +2,7 @@ import { ArrowRight, Check, Copy, ExternalLink, Loader2 } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import cfTokenTutorial from "@/assets/cf-token-tutorial.png";
 import cloudflareLogoPng from "@/assets/cloudflare.png";
-import { useT, t as uiText } from "@/lib/i18n";
+import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { deployRelay, listAccounts, type CfAccount } from "@/lib/together/cf-deploy";
 import { openUrl } from "@/lib/window";
@@ -135,7 +135,7 @@ export function TogetherDeployModal({ onClose, inline = false }: { onClose: () =
                 <Interpolate text={t("On Cloudflare, click {b1}, then find {b2} and click {b3}.")} values={{
                   b1: <b>{t("Create Token")}</b>,
                   b2: <b>{t("Create Custom Token")}</b>,
-                  b3: <b data-no-translate>{uiText("Get started")}</b>,
+                  b3: <b data-no-translate>Get started</b>,
                 }} />
               </Step>
               <Step n={3}>
@@ -147,9 +147,9 @@ export function TogetherDeployModal({ onClose, inline = false }: { onClose: () =
                 />
                 <span className="mt-2 block text-body text-ink-muted">
                   <Interpolate text={t("Token name can be anything. The permission row must be exactly {b1} + {b2} + {b3}.")} values={{
-                    b1: <b data-no-translate>{uiText("Account")}</b>,
+                    b1: <b data-no-translate>Account</b>,
                     b2: <b>{t("Workers Scripts")}</b>,
-                    b3: <b data-no-translate>{uiText("Edit")}</b>,
+                    b3: <b data-no-translate>Edit</b>,
                   }} />
                 </span>
               </Step>
@@ -374,14 +374,14 @@ function ErrorPanel({
           <Step n={1}>{t("Click the button below to open Cloudflare's Workers page.")}</Step>
           <Step n={2}>
             <Interpolate text={t("Click {b1} in the top right. Pick the {b2} template (it's the default, should already be selected).")} values={{
-              b1: <b data-no-translate>{uiText("Create")}</b>,
+              b1: <b data-no-translate>Create</b>,
               b2: <b>{t("Hello World")}</b>
             }} />
           </Step>
           <Step n={3}>
             <Interpolate text={t("Cloudflare asks you to pick a name (this becomes {code}). Type any name (your first name works). Then click {b1}.")} values={{
               code: <span className="font-mono text-ink">yourname.workers.dev</span>,
-              b1: <b data-no-translate>{uiText("Deploy")}</b>
+              b1: <b data-no-translate>Deploy</b>
             }} />
           </Step>
           <Step n={4}>

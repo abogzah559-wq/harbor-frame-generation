@@ -21,6 +21,7 @@ import {
 import { tmdbAnimeLogo, tmdbDetails } from "@/lib/providers/tmdb";
 import type { CastEntry, TmdbDetail } from "@/lib/providers/tmdb";
 import type { Settings } from "@/lib/settings";
+import { t } from "@/lib/i18n";
 
 export type FranchiseEntry = {
   meta: Meta;
@@ -255,10 +256,10 @@ export function franchiseTags(franchise: FranchiseEntry[]): FranchiseTag[] {
   let s = 0;
   return franchise.map((f) => {
     if (f.meta.type === "movie" || (f.episodeCount ?? 0) === 1) {
-      return { kind: "movie", seasonNum: 0, short: "MOV" };
+      return { kind: "movie", seasonNum: 0, short: t("Movie") };
     }
     s += 1;
-    return { kind: "season", seasonNum: s, short: `S${s}` };
+    return { kind: "season", seasonNum: s, short: t("S{n}", { n: s }) };
   });
 }
 

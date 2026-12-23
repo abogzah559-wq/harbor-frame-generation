@@ -50,7 +50,7 @@ import { markMovieWatched } from "@/lib/mark-watched";
 import { useIsFavorite, useMediaFavorites } from "@/lib/media-favorites";
 import { openUrl } from "@/lib/window";
 import { profileFromDetail, trackEvent } from "@/lib/discover";
-import { MOVIE_GENRES, TV_GENRES } from "@/lib/feed/tags";
+import { genreById, MOVIE_GENRES, TV_GENRES } from "@/lib/feed/tags";
 import { useScrollMemory, useView, type PlayEpisode } from "@/lib/view";
 import { prefetchSegments } from "@/lib/skip-intro";
 import { useT, runtimeText, t as uiText } from "@/lib/i18n";
@@ -700,7 +700,6 @@ export function DetailView({
   );
   const rating = isAnime ? malRating : (imdbRatingValue ?? detail?.rating ?? meta.imdbRating);
   const runtime = detail?.runtime;
-  const genres = detail?.genres ?? meta.genres ?? [];
   const recommendations = detail?.recommendations ?? [];
   const similar = detail?.similar ?? [];
   const liveAwards = useAwards(detail?.imdbId ?? undefined);
@@ -732,6 +731,9 @@ export function DetailView({
   const isSeries = detail?.kind != null
     ? detail.kind === "tv"
     : meta.type === "series";
+  const genreType = isSeries ? "tv" : "movie";
+  const genres: Array<{ name: string; id?: number }> =
+    detail?.genresRich ?? (detail?.genres ?? meta.genres ?? []).map((name) => ({ name, id: (isSeries ? TV_GENRES : MOVIE_GENRES)[name] }));
   const traktResolution = useMemo((): IdResolution => {
     if (isAnime) return { ok: false, reason: "anime" };
     const imdbId = detail?.imdbId ?? (meta.id.startsWith("tt") ? meta.id : null);
@@ -1128,22 +1130,18 @@ export function DetailView({
                   </span>
                 ) : (
                   <div className="flex flex-wrap items-center gap-3">
-                    {genres.slice(0, 3).map((g) => {
-                      const map = isSeries ? TV_GENRES : MOVIE_GENRES;
-                      const id = map[g];
-                      return (
-                        <Pill
-                          key={g}
-                          onClick={
-                            id
-                              ? () => openFilter({ kind: "genre", mediaType: isSeries ? "tv" : "movie", name: g, id })
-                              : undefined
-                          }
-                        >
-                          {uiText(g)}
-                        </Pill>
-                      );
-                    })}
+                    {genres.slice(0, 3).map(({ name, id }) => (
+                      <Pill
+                        key={name}
+                        onClick={
+                          id
+                            ? () => openFilter({ kind: "genre", mediaType: genreType, name: genreById(genreType, id) ?? name, id })
+                            : undefined
+                        }
+                      >
+                        {uiText(name)}
+                      </Pill>
+                    ))}
                   </div>
                 )}
               </div>

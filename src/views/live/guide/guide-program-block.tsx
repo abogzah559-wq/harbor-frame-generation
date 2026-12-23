@@ -1,7 +1,7 @@
 import { RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useT } from "@/lib/i18n";
+import { useT, t as uiText } from "@/lib/i18n";
 import { formatTimeLabel, PX_PER_MS } from "./guide-utils";
 import type { EpgProgram } from "@/lib/iptv/types";
 
@@ -234,7 +234,7 @@ function ProgramTooltip({
       {program.category && (
         <div className="border-t border-edge-soft/40 px-3.5 py-2">
           <span className="rounded-full bg-canvas/55 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
-            {program.category}
+            {uiText(program.category)}
           </span>
         </div>
       )}

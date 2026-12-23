@@ -136,6 +136,9 @@ function tmdb(url) {
   return json({
     ...title,
     genres: [{ id: 28, name: "أكشن" }, { id: 18, name: "دراما" }],
+    original_language: "ja",
+    spoken_languages: [{ iso_639_1: "ja", english_name: "Japanese", name: "日本語" }],
+    production_countries: [{ iso_3166_1: "JP", name: "Japan" }, { iso_3166_1: "US", name: "United States of America" }],
     runtime: 124,
     status: one[1] === "tv" ? "Returning Series" : "Released",
     credits: { cast: CAST, crew: [{ id: 510, name: "مخرج العمل", job: "Director", department: "Directing", profile_path: "/p510.png" }] },

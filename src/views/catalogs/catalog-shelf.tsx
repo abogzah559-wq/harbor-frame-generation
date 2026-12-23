@@ -4,6 +4,7 @@ import { FeedShelf } from "@/components/feed-shelf";
 import { browseFetcher, type BrowseCatalog } from "@/lib/catalog-browse";
 import { useView } from "@/lib/view";
 import { contentType } from "@/lib/i18n/content-type";
+import { t as uiText } from "@/lib/i18n";
 
 export function CatalogShelf({ catalog }: { catalog: BrowseCatalog }) {
   const { openGrid } = useView();
@@ -59,7 +60,7 @@ export function CatalogShelf({ catalog }: { catalog: BrowseCatalog }) {
         scrollKey={`catalogs:${catalog.key}`}
         onViewAll={() =>
           openGrid({
-            title: catalog.name,
+            title: uiText(catalog.name),
             fetcher: browseFetcher(catalog, null),
             initial: items ?? undefined,
           })

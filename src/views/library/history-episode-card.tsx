@@ -7,6 +7,7 @@ import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { fetchSeasonEpisodes } from "@/lib/series-episodes";
 import { type HistoryEntry } from "./history-tab";
+import { episodeLabel } from "@/lib/i18n/format";
 
 export function HistoryEpisodeCard({
   entry,
@@ -137,7 +138,7 @@ export function HistoryEpisodeCard({
                 {entry.meta.name || entry.meta.id}
               </p>
               <p data-no-translate className="truncate text-[13px] font-medium text-ink">
-                S{entry.season} E{entry.episode}
+                {episodeLabel(entry.season!, entry.episode!)}
                 {epTitle ? ` - ${epTitle}` : ""}
               </p>
             </>

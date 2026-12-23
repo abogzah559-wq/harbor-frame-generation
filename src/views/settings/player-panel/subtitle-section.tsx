@@ -469,7 +469,7 @@ function FontPicker() {
                 }`}
                 style={{ fontFamily: previewFamily(f.id) }}
               >
-                <span className="truncate">{f.custom ? uiText(f.label) : t(f.label)}</span>
+                <span data-no-translate={f.custom || undefined} className="truncate">{f.custom ? f.label : t(f.label)}</span>
               </button>
               {f.custom && (
                 <button

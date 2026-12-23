@@ -129,7 +129,7 @@ export function CategorySidebar({
           <CategoryItem
             key={g}
             idx={i + (showFavs ? 2 : 1)}
-            label={g}
+            label={t(g)}
             count={counts.get(g) ?? 0}
             active={activeKey === g}
             onClick={() => onSelect(g)}
@@ -167,10 +167,10 @@ export function CategorySidebar({
                   key={g}
                   className="flex items-center gap-2 rounded-md px-2 py-1 text-[12px] text-ink-subtle"
                 >
-                  <span className="flex-1 truncate">{g}</span>
+                  <span className="flex-1 truncate">{t(g)}</span>
                   <button
                     onClick={() => toggleGroupHidden(sourceId, g)}
-                    aria-label={t("Unhide {name}", { name: g })}
+                    aria-label={t("Unhide {name}", { name: t(g) })}
                     className="flex h-6 w-6 items-center justify-center rounded text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
                   >
                     <Eye size={13} strokeWidth={2} />

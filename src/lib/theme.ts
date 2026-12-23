@@ -1003,14 +1003,14 @@ const elegantFinJs = `(function () {
       search = document.createElement("button");
       search.id = "ef-search";
       search.type = "button";
-      search.setAttribute("aria-label", "Search");
+      search.setAttribute("aria-label", "بحث");
       search.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>';
     }
     if (!prof) {
       prof = document.createElement("button");
       prof.id = "ef-profile";
       prof.type = "button";
-      prof.setAttribute("aria-label", "Profile");
+      prof.setAttribute("aria-label", "الملف الشخصي");
     }
     var controls = cluster.querySelector(":scope > div.ms-1");
     var anchor = controls || null;

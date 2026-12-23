@@ -1,10 +1,11 @@
 /**
- * A check for developers: Arabic for text written straight into the markup.
+ * Arabic for text that is already in the page: each English text node,
+ * placeholder, tooltip and aria-label that has an Arabic entry in the
+ * dictionary is swapped in place.
  *
- * Text belongs in t(), so it is Arabic from the first frame and costs nothing
- * later. This runs in development only and names in the console what was
- * forgotten: each English text node, placeholder, tooltip and aria-label that
- * has an Arabic entry in the dictionary is swapped in place.
+ * Harbor's own text belongs in t(), so it is Arabic from the first frame and
+ * costs nothing later. This is for the markup that themes bring along, and in
+ * development for the whole page, naming in the console what was forgotten.
  *
  * Names given by others (films, people, channels, profiles) carry
  * `data-no-translate`: a film called "Home" is not a menu item.
@@ -19,7 +20,7 @@ function lookup(raw: string): string | null {
   if (!text || !/[A-Za-z]/.test(text)) return null;
   const hit = ar[text];
   if (!hit || hit === text) return null;
-  console.warn("[i18n] no t() around:", text);
+  if (import.meta.env.DEV) console.warn("[i18n] no t() around:", text);
   const lead = raw.match(/^\s*/)?.[0] ?? "";
   const trail = raw.match(/\s*$/)?.[0] ?? "";
   return lead + hit + trail;
@@ -54,7 +55,7 @@ function translateNode(node: Node) {
   }
 }
 
-/** Keeps `root` translated while the UI language is Arabic. Returns a stop function. */
+/** Keeps `root` translated while the interface is Arabic. Returns a stop function. */
 export function keepTranslated(root: HTMLElement): () => void {
   if (getUiLanguage() !== "ar") return () => {};
   translateNode(root);

@@ -2,6 +2,7 @@ import { Bookmark, Check, ListVideo, Play, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { useT } from "@/lib/i18n";
 import { useSettingsPreviewArt, type PreviewArt } from "@/lib/settings-preview-art";
+import { episodeLabel } from "@/lib/i18n/format";
 
 export type HomeRowKind =
   | "all-addon-rows"
@@ -243,10 +244,10 @@ function CwAdvance({ art }: { art: PreviewArt | null }) {
     <>
       <div className="grid grid-cols-2 gap-2.5">
         <Panel tag={t("Off")}>
-          <CwCard ep="S1 · E4" meta={t("0m left")} progress={100} dim still={s[0]} />
+          <CwCard ep={episodeLabel(1, 4)} meta={t("0m left")} progress={100} dim still={s[0]} />
         </Panel>
         <Panel tag={t("On")} active>
-          <CwCard ep="S1 · E5" meta={t("24m")} progress={6} still={s[1] ?? s[0]} />
+          <CwCard ep={episodeLabel(1, 5)} meta={t("24m")} progress={6} still={s[1] ?? s[0]} />
         </Panel>
       </div>
       <Caption>{t("Finish an episode and the card jumps to the next one instead of sitting at 0m left.")}</Caption>

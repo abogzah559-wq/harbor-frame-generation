@@ -61,6 +61,22 @@ export function runtimeText(raw: string | number | null | undefined): string {
   return time[3] ? t("Episode: {length}", { length }) : length;
 }
 
+const names = {
+  region: new Intl.DisplayNames("ar", { type: "region", fallback: "none" }),
+  language: new Intl.DisplayNames("ar", { type: "language", fallback: "none" }),
+};
+function nameOf(kind: keyof typeof names, code: string, otherwise: string): string {
+  try {
+    return names[kind].of(code) ?? t(otherwise);
+  } catch {
+    return t(otherwise); // no such code
+  }
+}
+/** By its two letters: "EG" → "مصر". */
+export const countryName = (code: string, otherwise = code) => nameOf("region", code, otherwise);
+/** By its code: "ja" → "اليابانية". */
+export const languageName = (code: string, otherwise = code) => nameOf("language", code, otherwise);
+
 /** "م1 ح4": where an episode belongs, short enough for a card or a list row. */
 export function episodeLabel(season: number, episode: number): string {
   return t("S{s} E{e}", { s: season, e: episode });

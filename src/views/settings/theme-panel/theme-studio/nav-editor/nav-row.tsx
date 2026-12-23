@@ -1,7 +1,8 @@
 import { Eye, EyeOff, GripVertical } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { NavItem } from "@/chrome/nav-items";
 import { t } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export function NavRow({
   item,
@@ -36,6 +37,14 @@ export function NavRow({
 }) {
   const [draft, setDraft] = useState(name);
   useEffect(() => setDraft(name), [name]);
+  const field = useRef<HTMLInputElement>(null);
+  const [editing, setEditing] = useState(false);
+  const cancelled = useRef(false);
+  useEscape(editing, () => {
+    cancelled.current = true;
+    setDraft(name);
+    field.current?.blur();
+  });
 
   const posFrom = (e: { clientY: number; currentTarget: HTMLElement }): "before" | "after" => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -82,16 +91,15 @@ export function NavRow({
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          onBlur={commit}
+          ref={field}
+          onFocus={() => setEditing(true)}
+          onBlur={() => {
+            setEditing(false);
+            if (!cancelled.current) commit();
+            cancelled.current = false;
+          }}
           onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              commit();
-              e.currentTarget.blur();
-            }
-            if (e.key === "Escape") {
-              setDraft(name);
-              e.currentTarget.blur();
-            }
+            if (e.key === "Enter") e.currentTarget.blur();
           }}
           aria-label={t("Rename {name}", { name })}
           className="field min-w-0 flex-1 font-medium"

@@ -65,13 +65,19 @@ export function OrderedEpisodes({
     return null;
   }, [episodes, progressByKey]);
 
+  // The grid turns its pages around by itself.
+  const inOrder = useMemo(
+    () => (settings.episodeSort === "newest" ? episodes.slice().reverse() : episodes),
+    [episodes, settings.episodeSort],
+  );
+
   if (loading && episodes.length === 0) return <EpisodeGridSkeleton />;
 
   if (settings.episodeLayout !== "list") {
     return (
       <EpisodeStrip
         meta={meta}
-        episodes={episodes}
+        episodes={settings.episodeLayout === "grid" ? episodes : inOrder}
         layout={settings.episodeLayout === "grid" ? "grid" : "strip"}
         progressFor={(ep) => progressByKey.get(`${ep.seasonNumber}:${ep.episodeNumber}`)!}
         thumbnailFor={(ep) =>
@@ -95,7 +101,7 @@ export function OrderedEpisodes({
 
   return (
     <div className="flex flex-col gap-1">
-      {episodes.map((ep) => {
+      {inOrder.map((ep) => {
         const key = `${ep.seasonNumber}:${ep.episodeNumber}`;
         const progress = progressByKey.get(key)!;
         return (

@@ -135,7 +135,7 @@ export function TvdbOrderPanel({
                         on ? "bg-ink text-canvas" : "text-ink-muted hover:bg-elevated/60 hover:text-ink"
                       }`}
                     >
-                      {o.label}
+                      {t(o.label)}
                     </button>
                   );
                 })}

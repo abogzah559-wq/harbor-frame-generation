@@ -31,6 +31,13 @@ export const TV_GENRES: Record<string, number> = {
   War: 10768,
 };
 
+/** TMDB names a genre in the language it was asked in; its number stays. This is
+ *  the name the lists above and the genre page go by. */
+export function genreById(mediaType: "movie" | "tv", id: number): string | null {
+  const genres = mediaType === "tv" ? TV_GENRES : MOVIE_GENRES;
+  return Object.keys(genres).find((name) => genres[name] === id) ?? null;
+}
+
 export const GENRE_MOVIE_TO_TV: Record<number, number> = {
   28: 10759,
   12: 10759,

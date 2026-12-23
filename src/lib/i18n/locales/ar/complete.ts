@@ -628,7 +628,7 @@ const ar: Record<string, string> = {
   "What happens when you hit Play on a title. Instant just starts; Manual lets you pick the source.": "وش يصير لما تضغط تشغيل. \"فوري\" يبدأ على طول؛ \"يدوي\" يخليك تختار المصدر.",
   "How posters appear as they load. Blur up looks smoothest; Fade is lighter on older or low-power devices; Instant turns it off.": "طريقة ظهور البوسترات وهي تتحمل. \"تمويه\" الأنعم؛ \"تلاشي\" أخف للأجهزة الضعيفة؛ \"فوري\" يلغيها.",
   "How dark the gradient behind the featured title on Home is. 100% is the classic look; lower it to let more of the artwork show through.": "قد إيش يكون التدرّج المظلم ورا العمل المميز في الرئيسية. 100% الشكل الكلاسيكي؛ قلله عشان تبين الصورة أكثر.",
-  "Minimize to preview (Esc)": "صغّر للمعاينة (Esc)",
+  "Minimize to preview": "صغّر للمعاينة",
   "Undo (Ctrl/Cmd + Z)": "تراجع (Ctrl/Cmd + Z)",
   "Redo (Ctrl/Cmd + Shift + Z)": "إعادة (Ctrl/Cmd + Shift + Z)",
   "Set on <html>. Use them to scope styles to a specific layout/card/button choice.": "تنضاف على <html>. استخدمها لتخصيص الأنماط حسب الشكل أو الكرت أو الزر.",

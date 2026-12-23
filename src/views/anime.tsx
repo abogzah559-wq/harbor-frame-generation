@@ -592,7 +592,7 @@ export function AnimeView({ active = true }: { active?: boolean }) {
                   row.more && row.metas.length > 0
                     ? () =>
                         openGrid({
-                          title: row.name,
+                          title: t(row.name),
                           fetcher: createAddonCatalogFetcher(row.more!, {
                             initialPageSize: row.metas.length,
                             mapMeta: cleanMeta,

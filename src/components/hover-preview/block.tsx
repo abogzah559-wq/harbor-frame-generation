@@ -5,7 +5,7 @@ import { tmdbImdbCached } from "@/lib/providers/tmdb";
 import { toggleWatchlist, useInWatchlist } from "@/lib/watchlist";
 import { ImdbIcon } from "../icons/imdb-icon";
 import { MalLogo } from "../icons/mal-logo";
-import { t } from "@/lib/i18n";
+import { t, t as uiText } from "@/lib/i18n";
 
 function DecisionLine({ data }: { data: PreviewData }) {
   const parts: ReactNode[] = [];
@@ -25,7 +25,7 @@ function DecisionLine({ data }: { data: PreviewData }) {
   }
   if (data.year) parts.push(<span key="year">{data.year}</span>);
   if (data.length) parts.push(<span key="length">{data.length}</span>);
-  if (data.genre) parts.push(<span key="genre">{data.genre}</span>);
+  if (data.genre) parts.push(<span key="genre">{uiText(data.genre)}</span>);
   if (parts.length === 0) return null;
   return (
     <div data-stagger="1" className="truncate text-[12.5px] font-medium tabular-nums text-ink-muted">

@@ -11,6 +11,7 @@ import {
 } from "./providers/tmdb/tmdb-calendar";
 import { aniZipByAnilist, aniZipByKitsu, aniZipByMal, pickEpisodeTitle } from "./providers/anizip";
 import type { CalendarItem } from "./calendar";
+import { episodeLabel } from "@/lib/i18n/format";
 
 const SERIES_LIMIT = 80;
 const MOVIE_LIMIT = 80;
@@ -56,10 +57,6 @@ function wideWindow(): (iso: string) => boolean {
     const t = Date.parse(iso);
     return Number.isFinite(t) && t >= lo && t <= hi;
   };
-}
-
-function pad(n: number): string {
-  return String(n).padStart(2, "0");
 }
 
 function inMonthFactory(year: number, month: number): (iso: string) => boolean {
@@ -365,7 +362,7 @@ export async function resolveSavedCalendar(
     for (const ep of r.episodes) {
       if (ep.season === 0 && ep.number === 0) continue;
       if (!inMonth(ep.airDate)) continue;
-      const epLabel = `S${pad(ep.season)}E${pad(ep.number)}`;
+      const epLabel = episodeLabel(ep.season, ep.number);
       out.push({
         id: `${c.id}:${ep.season}:${ep.number}`,
         imdbId: c.id.startsWith("tt") ? c.id.split(":")[0] : null,

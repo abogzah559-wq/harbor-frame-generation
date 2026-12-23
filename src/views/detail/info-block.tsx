@@ -1,7 +1,8 @@
-import { MOVIE_GENRES, TV_GENRES } from "@/lib/feed/tags";
+import { genreById } from "@/lib/feed/tags";
 import type { TmdbDetail } from "@/lib/providers/tmdb";
 import { useView } from "@/lib/view";
 import { useT, formatNumber } from "@/lib/i18n";
+import { countryName, languageName } from "@/lib/i18n/format";
 import { formatAirDate } from "@/lib/dates";
 
 const ANIME_ROW_BY_GENRE: Record<string, string> = {
@@ -42,36 +43,27 @@ export function InfoBlock({ detail, isAnime = false }: { detail: TmdbDetail; isA
     label: c.name,
     onClick: () => openFilter({ kind: "studio", mediaType, name: c.name, id: c.id }),
   }));
-  const countryChips = detail.productionCountriesRich.map((c) => ({
-    label: c.name,
-    onClick: () => openFilter({ kind: "country", mediaType, name: c.name, iso: c.iso }),
-  }));
-  const langChips = detail.spokenLanguagesRich.slice(0, 1).map((l) => ({
-    label: l.name,
-    onClick: () => openFilter({ kind: "language", mediaType, name: l.name, iso: l.iso }),
-  }));
-  const genreChips = detail.genres
-    .map((name) => {
-      if (isAnime) {
-        const anchor = ANIME_ROW_BY_GENRE[name];
-        return {
-          label: name,
-          onClick: () => {
-            setView("anime");
-            if (anchor) {
-              window.setTimeout(() => focusAnimeRow(anchor), 60);
-            }
-          },
-        };
-      }
-      const id = (mediaType === "movie" ? MOVIE_GENRES : TV_GENRES)[name];
-      if (id == null) return null;
-      return {
-        label: name,
-        onClick: () => openFilter({ kind: "genre", mediaType, name, id }),
-      };
-    })
-    .filter((c): c is { label: string; onClick: () => void } => c !== null);
+  const countryChips = detail.productionCountriesRich.map(({ iso, name }) => {
+    const label = countryName(iso, name);
+    return { label, onClick: () => openFilter({ kind: "country", mediaType, name: label, iso }) };
+  });
+  const langChips = detail.spokenLanguagesRich.slice(0, 1).map(({ iso, name }) => {
+    const label = languageName(iso, name);
+    return { label, onClick: () => openFilter({ kind: "language", mediaType, name: label, iso }) };
+  });
+  const genreChips = isAnime
+    ? detail.genres.map((name) => ({
+        label: t(name),
+        onClick: () => {
+          setView("anime");
+          const anchor = ANIME_ROW_BY_GENRE[name];
+          if (anchor) window.setTimeout(() => focusAnimeRow(anchor), 60);
+        },
+      }))
+    : (detail.genresRich ?? []).map(({ id, name }) => ({
+        label: t(name),
+        onClick: () => openFilter({ kind: "genre", mediaType, name: genreById(mediaType, id) ?? name, id }),
+      }));
 
   type Row = { label: string } & (
     | { kind: "text"; value: string }

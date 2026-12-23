@@ -6,6 +6,7 @@ import type { Settings, WebhookTrigger } from "@/lib/settings";
 import { Dropdown } from "@/components/dropdown";
 import { useEscape } from "@/lib/use-escape";
 import { Switch, ToggleRow } from "../shared";
+import { countryName } from "@/lib/i18n/format";
 
 type Rule = Settings["webhookRules"][number];
 type TrackedPerson = Settings["customCalendar"]["trackedPeople"][number];
@@ -324,7 +325,7 @@ function RuleEditor({
               label="Genres"
               items={Object.entries(MOVIE_GENRES).map(([name, id]) => ({
                 key: String(id),
-                label: name,
+                label: uiText(name),
                 selected: (draft.trigger as Extract<WebhookTrigger, { event: "fromGenre" }>).genreIds.includes(id),
                 onToggle: () => {
                   const t = draft.trigger as Extract<WebhookTrigger, { event: "fromGenre" }>;
@@ -364,7 +365,7 @@ function RuleEditor({
               label="Countries"
               items={COUNTRIES.map((c) => ({
                 key: c.code,
-                label: c.name,
+                label: countryName(c.code, c.name),
                 selected: (draft.trigger as Extract<WebhookTrigger, { event: "fromCountry" }>).countryCodes.includes(c.code),
                 onToggle: () => {
                   const t = draft.trigger as Extract<WebhookTrigger, { event: "fromCountry" }>;

@@ -39,12 +39,14 @@ export function VideoTile({ v, onPlay, onDownload }: { v: GalleryVideo; onPlay: 
         <button
           type="button"
           onClick={onPlay}
+          aria-label={v.name || t("Trailer")}
           className="relative block aspect-video w-full overflow-hidden rounded-xl bg-elevated/40 text-start"
         >
           <img
             src={VIDEO_THUMB(v.ytId)}
-            alt={v.name}
+            alt=""
             loading="lazy"
+            onError={(e) => (e.currentTarget.hidden = true)}
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
           <span className="absolute inset-0 flex items-center justify-center bg-canvas/30 opacity-0 transition-opacity group-hover:opacity-100">
@@ -58,7 +60,7 @@ export function VideoTile({ v, onPlay, onDownload }: { v: GalleryVideo; onPlay: 
         </span>
       </div>
       <div className="flex flex-col gap-0.5 px-0.5">
-        <span data-no-translate className="truncate text-[13.5px] font-semibold text-ink">{v.name}</span>
+        <span data-no-translate className="truncate text-[13.5px] font-semibold text-ink">{v.name || t("Trailer")}</span>
         <span className="text-[11.5px] text-ink-subtle">{t(v.type)}</span>
       </div>
     </div>

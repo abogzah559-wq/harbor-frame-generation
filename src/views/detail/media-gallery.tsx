@@ -58,7 +58,7 @@ export function MediaGallery({ detail, title, logo }: { detail: TmdbDetail; titl
   const downloadVideo = useCallback(
     (v: GalleryVideo) => {
       flash(t("Downloading..."));
-      saveTrailerToDisk(v.ytId, resolveTrailerQuality(settings.trailerQuality), `${slug}-${baseName(v.name)}`)
+      saveTrailerToDisk(v.ytId, resolveTrailerQuality(settings.trailerQuality), `${slug}-${baseName(v.name || v.type)}`)
         .then((r) => flash(r.saved ? t("Saved to disk") : t("Download failed")))
         .catch(() => flash(t("Download failed")));
     },
@@ -180,7 +180,7 @@ function collectVideos(detail: TmdbDetail): GalleryVideo[] {
   for (const id of detail.trailerCandidates) {
     if (seen.has(id)) continue;
     seen.add(id);
-    out.push({ ytId: id, name: "Trailer", type: "Trailer" });
+    out.push({ ytId: id, name: "", type: "Trailer" });
   }
   for (const v of detail.extraVideos) {
     if (seen.has(v.ytId)) continue;

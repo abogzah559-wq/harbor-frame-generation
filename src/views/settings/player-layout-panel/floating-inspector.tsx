@@ -79,7 +79,7 @@ export function FloatingInspector({
       <div className="pointer-events-auto flex max-w-full items-stretch gap-1 overflow-x-auto rounded-2xl border border-white/12 bg-black/85 p-2 shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
         <div className="flex shrink-0 flex-col items-start justify-center px-3 py-1">
           <span className="text-label font-semibold text-white/40">
-            {meta.group}
+            {t(`group.${meta.group}`)}
           </span>
           <span className="whitespace-nowrap text-label font-semibold text-white">
             {t(meta.label)}
@@ -138,7 +138,7 @@ export function FloatingInspector({
                         active ? "bg-white/18 text-white" : "text-white/55 hover:text-white/85"
                       }`}
                     >
-                      {STATE_LABEL[s] ?? s}
+                      {t(STATE_LABEL[s] ?? s)}
                     </button>
                   );
                 })}
@@ -170,7 +170,7 @@ export function FloatingInspector({
               if (list.length === 0) return undefined;
               return list.map((s) => ({
                 id: s,
-                label: STATE_LABEL[s] ?? s,
+                label: t(STATE_LABEL[s] ?? s),
                 url: config.customIcons?.[iconKey(selectedId, s)],
               }));
             })()}

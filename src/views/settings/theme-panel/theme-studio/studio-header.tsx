@@ -27,7 +27,7 @@ export function StudioHeader({
         type="button"
         onClick={onHidePanel}
         aria-label={t("Minimize panel")}
-        title={t("Minimize to preview (Esc)")}
+        title={t("Minimize to preview")}
         className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
       >
         <PanelRightClose size={18} strokeWidth={2.2} className="dir-icon" />

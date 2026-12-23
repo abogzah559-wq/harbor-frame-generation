@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { DownloadMenu, SavePill } from "./relay-docs-export";
-import { useT, t as uiText } from "@/lib/i18n";
+import { useT } from "@/lib/i18n";
 
 export function RelayDocs({ onBack }: { onBack: () => void }) {
   const t = useT();
@@ -82,7 +82,7 @@ export function RelayDocs({ onBack }: { onBack: () => void }) {
             {t("Click")} <DocsKbd>{t("Deploy a relay")}</DocsKbd>.
           </li>
           <li>
-            {t("Generate a Cloudflare API token with")} <DocsCode>Workers Scripts: Edit</DocsCode> {t("and")} <DocsCode>{uiText("Account: Read")}</DocsCode> {t("permissions at")} <DocsCode>dash.cloudflare.com/profile/api-tokens</DocsCode>. {t("Paste it into Harbor.")}
+            {t("Generate a Cloudflare API token with")} <DocsCode>Workers Scripts: Edit</DocsCode> {t("and")} <DocsCode>Account: Read</DocsCode> {t("permissions at")} <DocsCode>dash.cloudflare.com/profile/api-tokens</DocsCode>. {t("Paste it into Harbor.")}
           </li>
           <li>{t("Pick the Cloudflare account to deploy under.")}</li>
           <li>

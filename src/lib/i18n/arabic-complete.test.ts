@@ -8,7 +8,7 @@ const FILES = import.meta.glob<string>(["../../**/*.{ts,tsx}", "!**/locales/**",
 /** Written in Latin letters in Arabic too: names of services, formats and things to type or run. */
 const LATIN = new Set([
   "AIOStatus", "Anime4K", "Cloudflare", "DHT", "DVD", "Esc", "HDR", "Jina Reader", "MAL", "REMUX", "RTX Video HDR",
-  "SIMKL", "TMDB", "TVDB", "WEB-DL", "UTF-8", "HTML · CSS · JS", "Workers Scripts: Edit", "GET /health", "GET /r/<code>", "wrangler deploy", "src-tauri/relay/worker.js",
+  "SIMKL", "TMDB", "TVDB", "WEB-DL", "UTF-8", "HTML · CSS · JS", "Workers Scripts: Edit", "Account: Read", "GET /health", "GET /r/<code>", "wrangler deploy", "src-tauri/relay/worker.js",
   "Harb", // the first half of the wordmark
 ]);
 
@@ -55,8 +55,10 @@ function scan(): Found {
       else if (ts.isCallExpression(n) && n.expression.getText() === "titled") n.arguments.forEach(key);
       else if (ts.isPropertyAssignment(n) && /^(?:kicker|blurb)$/.test(n.name.getText())) key(n.initializer);
       else if (ts.isJsxText(n)) {
-        const inside = ts.isJsxElement(n.parent) ? n.parent.openingElement.tagName.getText() : "";
-        if (!/^(?:code|pre|style)$/.test(inside)) markup(n, n.text);
+        const inside = ts.isJsxElement(n.parent) ? n.parent.openingElement : null;
+        // data-no-translate: a button of another website, named as it is written there
+        const asIs = !!inside && (/^(?:code|pre|style)$/.test(inside.tagName.getText()) || /\bdata-no-translate\b/.test(inside.attributes.getText()));
+        if (!asIs) markup(n, n.text);
       } else if (ts.isJsxAttribute(n) && /^(?:placeholder|title|aria-label|label|alt|subtitle|description|hint|tooltip|eyebrow|blurb)$/.test(n.name.getText())) {
         if (n.initializer && ts.isStringLiteral(n.initializer)) markup(n, n.initializer.text, /^[A-Z]/.test(n.parent.parent.tagName.getText()));
       }

@@ -38,9 +38,9 @@ export function ListingPreview({
           </div>
         </div>
         <div className="flex min-w-0 flex-col px-4 py-3">
-          <span className="truncate text-label font-semibold text-ink">{t(name) || t("Your theme")}</span>
+          <span className="truncate text-label font-semibold text-ink" data-no-translate>{name || t("Your theme")}</span>
           <span className="truncate text-body text-ink-muted">{author || t("you")} · {t("{n} downloads", { n: 0 })}</span>
-          {blurb && <span className="mt-1 line-clamp-2 text-body text-ink-muted">{t(blurb)}</span>}
+          {blurb && <span className="mt-1 line-clamp-2 text-body text-ink-muted" data-no-translate>{blurb}</span>}
         </div>
       </div>
     </div>

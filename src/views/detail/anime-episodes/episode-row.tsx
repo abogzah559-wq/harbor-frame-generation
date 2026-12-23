@@ -101,7 +101,7 @@ export function AnimeEpisodeRow({
           <p className="flex flex-wrap items-center gap-x-2 text-[12px] text-ink-subtle">
             <span>
               {[
-                `E${ep.number}`,
+                t("E{n}", { n: ep.number }),
                 ep.absoluteNumber && ep.absoluteNumber !== ep.number ? t("number {n} overall", { n: ep.absoluteNumber }) : null,
                 ep.length ? t("{n} min", { n: ep.length }) : null,
                 formatAirDate(ep.airdate) || null,

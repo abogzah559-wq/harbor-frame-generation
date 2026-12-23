@@ -133,7 +133,7 @@ function ManageRow({
         </span>
       )}
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[14px] font-medium text-ink">{catalog.name}</div>
+        <div className="truncate text-[14px] font-medium text-ink">{t(catalog.name)}</div>
         <div className="truncate text-[12px] text-ink-subtle">
           {catalog.addonName} · {contentType(catalog.type)}
         </div>

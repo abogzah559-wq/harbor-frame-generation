@@ -172,7 +172,7 @@ export function CatalogBrowser() {
   const browse = () => {
     if (!selected) return;
     openGrid({
-      title: genre ? `${selected.name} · ${genre}` : selected.name,
+      title: genre ? `${t(selected.name)} · ${t(genre)}` : t(selected.name),
       fetcher: browseFetcher(selected, genre),
     });
   };
@@ -189,10 +189,10 @@ export function CatalogBrowser() {
         />
         <PillSelect
           label={t("Catalog")}
-          value={selected?.name ?? "—"}
+          value={selected ? t(selected.name) : "—"}
           valueLogo={selected?.addonLogo}
           hasLogos
-          options={ofType.map((c) => ({ value: c.key, label: c.name, sub: c.addonName, logo: c.addonLogo }))}
+          options={ofType.map((c) => ({ value: c.key, label: t(c.name), sub: c.addonName, logo: c.addonLogo }))}
           onChange={(v) => {
             setCatKey(v);
             setGenre(null);
@@ -202,10 +202,10 @@ export function CatalogBrowser() {
         {selected && selected.genres.length > 0 && (
           <PillSelect
             label={t("Genre")}
-            value={genre ?? t("All genres")}
+            value={t(genre ?? "All genres")}
             options={[
               { value: "", label: t("All genres") },
-              ...selected.genres.map((g) => ({ value: g, label: g })),
+              ...selected.genres.map((g) => ({ value: g, label: t(g) })),
             ]}
             onChange={(v) => setGenre(v || null)}
             searchable

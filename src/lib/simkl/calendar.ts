@@ -1,6 +1,7 @@
 import { safeFetch as fetch } from "@/lib/safe-fetch";
 import type { CalendarItem } from "@/lib/calendar";
 import { SIMKL_APP_NAME, SIMKL_APP_VERSION, SIMKL_CLIENT_ID } from "./config";
+import { episodeLabel } from "@/lib/i18n/format";
 
 export type SimklCdnItem = {
   title: string;
@@ -31,10 +32,6 @@ function cdnUrl(path: string): string {
   return `https://data.simkl.in/calendar/${path}?client_id=${SIMKL_CLIENT_ID}&app-name=${SIMKL_APP_NAME}&app-version=${SIMKL_APP_VERSION}`;
 }
 
-function pad(n: number): string {
-  return String(n).padStart(2, "0");
-}
-
 function mapCdnItem(item: SimklCdnItem, type: "tv" | "movie", isAnime: boolean): CalendarItem {
   const tmdbId = item.ids?.tmdb ? String(item.ids.tmdb) : null;
   const id =
@@ -47,7 +44,7 @@ function mapCdnItem(item: SimklCdnItem, type: "tv" | "movie", isAnime: boolean):
 
   let name = item.title;
   if (type === "tv" && item.episode?.season !== undefined && item.episode?.episode !== undefined) {
-    name = `${item.title} S${pad(item.episode.season)}E${pad(item.episode.episode)}`;
+    name = `${item.title} ${episodeLabel(item.episode.season, item.episode.episode)}`;
   }
 
   const poster = item.poster ? `https://simkl.in/posters/${item.poster}_m.jpg` : null;
