@@ -1,6 +1,8 @@
 /**
  * Smoke test of the installed Windows app, driven from outside through
- * WebView2's debugging port: the app itself holds no test code.
+ * WebView2's debugging port: the app itself holds no test code. The port is
+ * opened by a machine policy, the only way an app that sets its own browser
+ * arguments leaves (the workflow runs as administrator).
  *
  *   node tests/smoke/smoke.mjs <folder with harbor.exe> <output folder>
  *
@@ -54,10 +56,7 @@ function screenshot(name) {
 }
 
 async function launch(...args) {
-  const app = spawn(exe, args, {
-    env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT} --remote-allow-origins=*` },
-    stdio: "ignore",
-  });
+  const app = spawn(exe, args, { stdio: "ignore" });
   let exit = null;
   app.on("exit", (code) => (exit = code));
   const browser = await until("the debugging port", () => chromium.connectOverCDP(`http://127.0.0.1:${PORT}`), 60);
@@ -91,7 +90,10 @@ const invoke = (page, cmd, args = {}) => page.evaluate(([c, a]) => window.__TAUR
 const mpv = (page, name) => invoke(page, "mpv_get_property", { name }).catch(() => null);
 const read = (f) => (fs.existsSync(path.join(data, f)) ? fs.readFileSync(path.join(data, f), "utf8") : "");
 
+const POLICY = "HKLM\\Software\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments";
+
 try {
+  execFileSync("reg", ["add", POLICY, "/v", "harbor.exe", "/d", `--remote-debugging-port=${PORT} --remote-allow-origins=*`, "/f"]);
   // Picture, sound and a subtitle track, made with the app's own ffmpeg.
   const clip = path.join(out, "clip.mkv");
   const srt = path.join(out, "clip.srt");
@@ -162,6 +164,11 @@ try {
 }
 for (const f of ["boost-log.txt", "player-log.txt", "calib.json"]) if (read(f)) fs.writeFileSync(path.join(out, f), read(f));
 fs.rmSync(path.join(out, "clip.mkv"), { force: true });
+try {
+  execFileSync("reg", ["delete", POLICY, "/v", "harbor.exe", "/f"]);
+} catch {
+  /* never set */
+}
 fs.writeFileSync(path.join(out, "result.json"), JSON.stringify(results, null, 2));
 const bad = results.filter((r) => !r.ok);
 const text = results.map((r) => `${r.ok ? "ok" : "FAIL"} ${r.name}${r.detail ? `: ${r.detail}` : ""}`).join("\n");
