@@ -71,7 +71,10 @@ export function ErrorView() {
           ? reason
           : reason?.message ?? "Unhandled promise rejection.";
       const name = typeof reason === "object" ? reason?.name ?? "Rejection" : "Rejection";
-      if (isNoisyError(reason, message)) return;
+      if (isNoisyError(reason, message)) {
+        e.preventDefault();
+        return;
+      }
       showHarborError({
         code: name,
         title: "Promise rejection",

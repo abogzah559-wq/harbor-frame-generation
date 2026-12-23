@@ -155,6 +155,7 @@ export function addToWatchlist(input: string | WatchlistInput): void {
 export function removeFromWatchlist(id: string): void {
   const map = read();
   map.delete(id);
+  if (aggregateIds.delete(id)) writeAggregateCache(aggregateIds);
   write(map);
 }
 

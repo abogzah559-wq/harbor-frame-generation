@@ -11,6 +11,16 @@ const REASONS: Array<[RegExp, string]> = [
   [/format|subsampling|colorfamily|matrix|dimensions/i, "This video's picture format isn't supported by frame generation."],
 ];
 
+/** Lines that say that a script failed and where, but not why. */
+const AROUND = /^(Script evaluation failed:?|Traceback\b.*|Python exception:?|File ".*|Creating filter 'vapoursynth' failed.*)?$/i;
+
+/** One failure is several log lines, with its cause near the end. */
+export function causeOf(lines: string[]): string {
+  const all = lines.map((l) => l.trim());
+  const why = all.filter((l) => !AROUND.test(l));
+  return (why.length > 0 ? why.slice(-4) : all.filter(Boolean)).join(" | ");
+}
+
 export function explainFailure(detail: string): string {
   return REASONS.find(([p]) => p.test(detail))?.[1] ?? "Something unexpected happened. The details are in the Boost log.";
 }

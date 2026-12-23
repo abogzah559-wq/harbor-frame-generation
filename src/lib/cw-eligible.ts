@@ -15,6 +15,6 @@ export function belongsInCw(i: LibraryItem, animeElsewhere: boolean): boolean {
 
 /** The same title under two ids has the same key; empty when it has no name. */
 export function cwNameKey(i: LibraryItem): string {
-  const name = (i.name ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "").trim();
+  const name = (i.name ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
   return name && `${i.type}:${name}`;
 }

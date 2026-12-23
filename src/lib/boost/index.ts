@@ -14,7 +14,7 @@ import {
   type BoostSync,
 } from "./config";
 import { changed, gpuMedian, mayRaise, median, newController, observe, pace, SETTLE_SECONDS, type Pace } from "./controller";
-import { explainFailure } from "./failure";
+import { causeOf, explainFailure } from "./failure";
 import { factorOf, failedSteps, forget, isVariable, markFailed, markVariable, setFactor } from "./learned";
 import {
   choosePlan,
@@ -587,6 +587,7 @@ function runSync(): Promise<void> {
 // ---------------------------------------------------------------------------
 
 const WATCH_PROPS = [
+  "eof-reached",
   "time-pos",
   "speed",
   "pause",
@@ -606,6 +607,11 @@ let ticks = 0;
 let watching = false;
 let wasPaused = false;
 let ramMb: number | null = null;
+
+/** A filter that gives no frame at all for this long has hung. The picture
+ *  stands still meanwhile, so it is not left to the controller's patience. */
+const STUCK_SECONDS = 12;
+let still: { pos: number; since: number } | null = null;
 
 const stopSampling = () => void invoke("boost_sample_stop").catch(() => {});
 
@@ -627,6 +633,15 @@ async function look() {
   const cache = Number(s.props["demuxer-cache-duration"] ?? NaN);
   const starving = s.props["paused-for-cache"] === "yes" || (cache < 2 && s.props["demuxer-via-network"] === "yes");
   const waiting = paused || starving || s.props.seeking === "yes";
+  // mpv calls it seeking until the first frame arrives, which a hung filter never sends.
+  const noData = starving || (s.props["demuxer-via-network"] === "yes" && !(cache >= 2));
+  if (paused || noData || s.props["eof-reached"] === "yes") still = null;
+  else if (still?.pos !== pos) still = { pos, since: now };
+  else if (now - still.since >= STUCK_SECONDS) {
+    failRife(`no answer from the graphics driver: no frame for ${STUCK_SECONDS} s`);
+    await runSync();
+    return;
+  }
   if (waiting) clock = [];
   const { ratio, jumped } = waiting ? { ratio: null, jumped: false } : pace(clock, now, pos, Number(s.props.speed ?? 1));
   const valid = !waiting && !jumped && Number(s.props.speed ?? 1) === v.speed && now - appliedAt > SETTLE_SECONDS;
@@ -796,12 +811,19 @@ function resetPlayer() {
   appliedTiming = null;
   video = null;
   clock = [];
+  still = null;
   recentGpu = [];
   jitters = [];
   bufferGrow = 1;
   bufferRetryAt = 0;
+  forgetErrors();
   setState({ plan: null, gpuNow: null });
 }
+
+/** mpv gives the cause of a failed script a few lines after the failure. */
+const CAUSE_MS = 300;
+let errorLines: string[] = [];
+let errorTimer: number | undefined;
 
 function onVsError(e: Event) {
   if (!state.on || state.config.profile.frameGeneration !== "RIFE" || rifeFailed) return;
@@ -815,10 +837,23 @@ function onVsError(e: Event) {
     bufferRetryAt = Date.now();
     appliedVf = null;
     report("filter", "buffer was too small, trying a bigger one");
-  } else {
-    failRife(detail);
+    void runSync();
+    return;
   }
-  void runSync();
+  errorLines.push(detail);
+  errorTimer ??= window.setTimeout(() => {
+    const cause = causeOf(errorLines);
+    forgetErrors();
+    if (!state.on) return;
+    failRife(cause);
+    void runSync();
+  }, CAUSE_MS);
+}
+
+function forgetErrors() {
+  window.clearTimeout(errorTimer);
+  errorTimer = undefined;
+  errorLines = [];
 }
 
 /** Called by the player control while mounted: keeps mpv in sync across
