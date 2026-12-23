@@ -1,8 +1,8 @@
-import lottie, { type AnimationItem } from "lottie-web";
 import { Check } from "lucide-react";
 import { useEffect, useRef } from "react";
 import installBoat from "@/assets/lottie/install-boat-white.json";
 import { t } from "@/lib/i18n";
+import { playLottie } from "@/lib/lottie";
 
 export type OverlayPhase =
   | { kind: "installing"; name: string | null }
@@ -18,14 +18,6 @@ function InstallBoat({ logo }: { logo: string | null }) {
   useEffect(() => {
     const host = ref.current;
     if (!host) return;
-    const anim: AnimationItem = lottie.loadAnimation({
-      container: host,
-      renderer: "svg",
-      loop: true,
-      autoplay: true,
-      animationData: installBoat,
-    });
-
     const keyLogo = () => {
       const url = logoRef.current;
       host.querySelectorAll<SVGImageElement>("image").forEach((img) => {
@@ -41,13 +33,10 @@ function InstallBoat({ logo }: { logo: string | null }) {
       });
     };
 
-    anim.addEventListener("DOMLoaded", keyLogo);
-    anim.addEventListener("loopComplete", keyLogo);
-    return () => {
-      anim.removeEventListener("DOMLoaded", keyLogo);
-      anim.removeEventListener("loopComplete", keyLogo);
-      anim.destroy();
-    };
+    return playLottie({ container: host, animationData: installBoat }, (anim) => {
+      anim.addEventListener("DOMLoaded", keyLogo);
+      anim.addEventListener("loopComplete", keyLogo);
+    });
   }, []);
 
   return <div ref={ref} className="h-60 w-60" aria-hidden />;

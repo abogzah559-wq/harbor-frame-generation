@@ -11,7 +11,8 @@
  *   2. Free Google Translate for whatever is still English (works for anyone,
  *      no key), so even without a key the story is readable in Arabic.
  *
- * Results are kept for 30 days, so each title is looked up once.
+ * Results are kept and always shown at once. After 30 days a title is looked up
+ * again behind the name already on screen.
  */
 import { useEffect, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
@@ -19,12 +20,13 @@ import { get as tmdbGet } from "@/lib/providers/tmdb/tmdb-client";
 import { externalToKitsu, kitsuToImdb } from "@/lib/providers/anime-mapping";
 import { safeFetch } from "@/lib/safe-fetch";
 
-/** n: Arabic name, d: Arabic story, s: story already tried (none to be had). */
+/** n: Arabic name, d: Arabic story, s: story already tried (none to be had), at: when it was looked up. */
 type Entry = { n?: string; d?: string; s?: boolean; at: number };
 
 const STORE_KEY = "harbor.ar-meta.v1";
 const MAX_ENTRIES = 4000;
 const TTL_MS = 30 * 24 * 3600 * 1000;
+const RETRY_MS = 10 * 60 * 1000;
 const MAX_PARALLEL = 4;
 
 const ARABIC_RX = /[؀-ۿ]/;
@@ -52,10 +54,7 @@ function load(): Map<string, Entry> {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) {
       const obj = JSON.parse(raw) as Record<string, Entry>;
-      const now = Date.now();
-      for (const [k, v] of Object.entries(obj)) {
-        if (v && typeof v.at === "number" && now - v.at < TTL_MS) cache.set(k, v);
-      }
+      for (const [k, v] of Object.entries(obj)) if (v && typeof v.at === "number") cache.set(k, v);
     }
   } catch {
     /* start empty */
@@ -63,23 +62,26 @@ function load(): Map<string, Entry> {
   return cache;
 }
 
+const old = (e: Entry | undefined): boolean => !e || Date.now() - e.at >= TTL_MS;
+
 function scheduleSave(): void {
   if (saveTimer) return;
-  saveTimer = window.setTimeout(() => {
-    saveTimer = 0;
-    const c = load();
-    // Keep the newest entries only.
-    const entries = [...c.entries()].sort((a, b) => b[1].at - a[1].at).slice(0, MAX_ENTRIES);
+  saveTimer = window.setTimeout(() => requestIdleCallback(save, { timeout: 2000 }), 1500);
+}
+
+function save(): void {
+  saveTimer = 0;
+  // Keep the newest entries only.
+  const entries = [...load().entries()].sort((a, b) => b[1].at - a[1].at).slice(0, MAX_ENTRIES);
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(Object.fromEntries(entries)));
+  } catch {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify(Object.fromEntries(entries)));
+      localStorage.setItem(STORE_KEY, JSON.stringify(Object.fromEntries(entries.slice(0, 1000))));
     } catch {
-      try {
-        localStorage.setItem(STORE_KEY, JSON.stringify(Object.fromEntries(entries.slice(0, 1000))));
-      } catch {
-        /* storage full; the in-memory cache still works this session */
-      }
+      /* storage full; the in-memory cache still works this session */
     }
-  }, 1500);
+  }
 }
 
 function notify(key: string): void {
@@ -204,7 +206,7 @@ function resolve(meta: Meta, wantStory: boolean): Promise<void> {
       try {
         const prev = load().get(key);
         const entry: Entry = { ...(prev ?? {}), at: Date.now() };
-        if (!prev) {
+        if (old(prev)) {
           const fromTmdb = await tmdbArabic(meta).catch(() => null);
           if (hasArabic(fromTmdb?.n)) entry.n = fromTmdb!.n!.trim();
           if (hasArabic(fromTmdb?.d)) entry.d = fromTmdb!.d!.trim();
@@ -221,9 +223,9 @@ function resolve(meta: Meta, wantStory: boolean): Promise<void> {
           else if (d == null) unreachable = true;
           else entry.s = true;
         }
-        // Translation service busy or offline: remember the gap for ten
-        // minutes only, then try again, instead of keeping English for a month.
-        if (unreachable) entry.at = Date.now() - TTL_MS + 10 * 60 * 1000;
+        // Translation service busy or offline: try again in ten minutes instead
+        // of keeping English for a month.
+        if (unreachable) entry.at = Date.now() - TTL_MS + RETRY_MS;
         load().set(key, entry);
         scheduleSave();
         notify(key);
@@ -250,10 +252,6 @@ export function arabicMetaNow(meta: Meta): Meta {
   if (!needsWork(meta)) return meta;
   const e = load().get(cacheId(meta));
   if (!e) return meta;
-  if (Date.now() - e.at >= TTL_MS) {
-    load().delete(cacheId(meta));
-    return meta;
-  }
   const name = !hasArabic(meta.name) && e.n ? e.n : meta.name;
   const description = meta.description && !hasArabic(meta.description) && e.d ? e.d : meta.description ?? e.d;
   if (name === meta.name && description === meta.description) return meta;
@@ -293,7 +291,7 @@ export function useArabicMeta<T extends Meta | null | undefined>(meta: T, withSt
       listeners.set(id, set);
     }
     set.add(onChange);
-    if (!load().has(id) || needStory()) void resolve(meta, withStory);
+    if (old(load().get(id)) || needStory()) void resolve(meta, withStory);
     return () => {
       const s = listeners.get(id);
       s?.delete(onChange);

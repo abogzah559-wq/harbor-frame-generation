@@ -1,13 +1,13 @@
 import { Search, X, Loader2, CornerDownLeft, CalendarRange, Tag } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { lazyView } from "@/lib/lazy-view";
 import { useT } from "@/lib/i18n";
 import { useSearch } from "@/lib/search-context";
 import { useView } from "@/lib/view";
 import { MOVIE_GENRES, TV_GENRES } from "@/lib/feed/tags";
 import { AnimeRow } from "./anime-row";
 import { EmptyState } from "./empty-state";
-import { GuideModal } from "./guide-modal";
 import { LiveTvRow } from "./live-tv-row";
 import { TopMatch } from "./top-match";
 import { PeopleRow } from "./people-row";
@@ -22,6 +22,8 @@ import { WebSearchButton } from "./web-search-button";
 import { AiExampleHint, SEARCH_EXAMPLES } from "@/components/ai-example-hint";
 import { useSettings } from "@/lib/settings";
 import { isMagnetInput, isDirectVideoUrl } from "@/lib/torrent/magnet";
+
+const GuideModal = lazyView(() => import("./guide-modal").then((m) => m.GuideModal));
 
 export function SearchOverlay() {
   const { open, setOpen, query, setQuery, results, status, clear, recordRecent } = useSearch();
@@ -276,7 +278,11 @@ export function SearchOverlay() {
           )}
         </div>
       </div>
-      {guideOpen && <GuideModal onClose={() => setGuideOpen(false)} />}
+      {guideOpen && (
+        <Suspense fallback={null}>
+          <GuideModal onClose={() => setGuideOpen(false)} />
+        </Suspense>
+      )}
     </div>,
     document.body,
   );

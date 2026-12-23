@@ -1,8 +1,8 @@
-import lottie, { type AnimationItem } from "lottie-web";
 import { useCallback, useEffect, useRef, useState } from "react";
 import whiteBoat from "@/assets/lottie/addons-boat-white.json";
 import darkBoat from "@/assets/lottie/addons-boat-dark.json";
 import harborBoat from "@/assets/lottie/harbor-loader.json";
+import { playLottie } from "@/lib/lottie";
 import { prefetchTopAddonLogos, prefetchedTopAddonLogos } from "@/lib/providers/addon-logo-prefetch";
 
 type Size = "sm" | "md" | "lg" | "xl";
@@ -88,28 +88,17 @@ export function HarborLoader({
 
   useEffect(() => {
     if (!ref.current) return;
-    const anim: AnimationItem = lottie.loadAnimation({
-      container: ref.current,
-      renderer: "svg",
-      loop: true,
-      autoplay: true,
-      animationData: cargo ? (dark ? whiteBoat : darkBoat) : harborBoat,
+    const boat = cargo ? (dark ? whiteBoat : darkBoat) : harborBoat;
+    return playLottie({ container: ref.current, animationData: boat }, (anim) => {
+      anim.addEventListener("DOMLoaded", () => {
+        cycleRef.current = 0;
+        paint();
+      });
+      anim.addEventListener("loopComplete", () => {
+        cycleRef.current += 3;
+        paint();
+      });
     });
-    const onLoaded = () => {
-      cycleRef.current = 0;
-      paint();
-    };
-    const onLoop = () => {
-      cycleRef.current += 3;
-      paint();
-    };
-    anim.addEventListener("DOMLoaded", onLoaded);
-    anim.addEventListener("loopComplete", onLoop);
-    return () => {
-      anim.removeEventListener("DOMLoaded", onLoaded);
-      anim.removeEventListener("loopComplete", onLoop);
-      anim.destroy();
-    };
   }, [dark, paint, cargo]);
 
   useEffect(() => {

@@ -19,6 +19,11 @@ export function lazyView<P extends object>(load: () => Promise<ComponentType<P>>
 
 const loaders: Array<() => Promise<unknown>> = [];
 
+/** Code that is not a screen but should be here before it is asked for. */
+export function alsoWhenIdle(load: () => Promise<unknown>): void {
+  loaders.push(load);
+}
+
 /** Fetch the code of every screen, one at a time, whenever nothing else is going on. */
 export function loadViewsWhenIdle(): () => void {
   let stopped = false;

@@ -1,12 +1,19 @@
 import { ChevronDown, Plus, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState, type ComponentProps } from "react";
 import { createPortal } from "react-dom";
+import { lazyView } from "@/lib/lazy-view";
 import { useT } from "@/lib/i18n";
 import { useProfiles } from "@/lib/profiles";
-import { EditorView } from "./editor-view";
 import { PasswordPrompt } from "./password-prompt";
 import { ProfileTile } from "./profile-tile";
 import { useEscape } from "@/lib/use-escape";
+
+const Editor = lazyView(() => import("./editor-view").then((m) => m.EditorView));
+const EditorView = (p: ComponentProps<typeof Editor>) => (
+  <Suspense fallback={null}>
+    <Editor {...p} />
+  </Suspense>
+);
 
 export function ProfilePickerModal() {
   const { profiles, pickerOpen, pickerView, setPickerView, selectProfile, closePicker } = useProfiles();
