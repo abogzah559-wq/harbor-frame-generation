@@ -76,6 +76,7 @@ import {
 } from "./home/home-rows";
 import type { HomeRow } from "./home/home-types";
 import { loadNuvioPresets } from "@/lib/nuvio/presets";
+import { titleKey } from "@/lib/title-key";
 import { RowSkeleton } from "./home/row-skeleton";
 import { AddSourceModal } from "@/components/add-source-modal";
 import type { SourceRow } from "@/lib/custom-sources";
@@ -479,13 +480,12 @@ export function Home({ active = true }: { active?: boolean }) {
       .map((i) => ({ i, k: cwSortKey(i) }))
       .sort((a, b) => b.k - a.k)
       .map((e) => e.i);
-    const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "").trim();
     const seenId = new Set<string>();
     const seenName = new Set<string>();
     const out: typeof eligible = [];
     for (const i of eligible) {
       if (seenId.has(i._id)) continue;
-      const nm = norm(i.name ?? "");
+      const nm = titleKey(i.name ?? "");
       const key = `${i.type}:${nm}`;
       if (nm && seenName.has(key)) continue;
       seenId.add(i._id);

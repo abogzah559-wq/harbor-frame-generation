@@ -8,6 +8,7 @@ import { useTrakt } from "@/lib/trakt/provider";
 import { traktItemToMeta } from "@/lib/trakt/to-meta";
 import type { TraktItem } from "@/lib/trakt/types";
 import { readLocalEntries, removeFromWatchlist, subscribeWatchlist, type LocalEntry } from "@/lib/watchlist";
+import { titleKey } from "@/lib/title-key";
 import { useT } from "@/lib/i18n";
 import {
   applyFilter,
@@ -216,7 +217,6 @@ function mergeWatchlist(
   stremio: LibraryItem[],
   trakt: TraktItem[],
 ): WatchlistMerged[] {
-  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "").trim();
   const byKey = new Map<string, WatchlistMerged>();
   const setOrUpgrade = (key: string, entry: WatchlistMerged) => {
     const existing = byKey.get(key);
@@ -238,13 +238,13 @@ function mergeWatchlist(
       poster: item.poster,
       background: item.background,
     };
-    const dedupKey = `${item.type}:${norm(item.name ?? "")}`;
+    const dedupKey = `${item.type}:${titleKey(item.name ?? "")}`;
     setOrUpgrade(dedupKey, { key: item._id, meta, date: parseTs(item._mtime), stremioId: item._id });
   }
   for (const t of trakt) {
     const m = traktItemToMeta(t);
     if (!m) continue;
-    const dedupKey = `${m.type}:${norm(m.name ?? "")}`;
+    const dedupKey = `${m.type}:${titleKey(m.name ?? "")}`;
     if (byKey.has(dedupKey)) continue;
     byKey.set(dedupKey, { key: m.id, meta: m, date: parseTs(t.contextDate) });
   }
@@ -254,7 +254,7 @@ function mergeWatchlist(
       if (v.meta.id === e.id) { dupById = true; break; }
     }
     if (dupById) continue;
-    const nameKey = e.name ? `${e.type}:${norm(e.name)}` : null;
+    const nameKey = e.name ? `${e.type}:${titleKey(e.name)}` : null;
     if (nameKey && byKey.has(nameKey)) continue;
     byKey.set(nameKey ?? `local:${e.id}`, {
       key: e.id,

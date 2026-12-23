@@ -1,5 +1,6 @@
 import { meta as cinemetaMeta } from "./cinemeta";
 import { library, type LibraryItem } from "./stremio";
+import { titleKey } from "./title-key";
 import { readLocalEntries } from "./watchlist";
 import { fetchWatchlist as fetchTraktWatchlist } from "./trakt/watchlist";
 import { tvmazeUpcoming } from "./providers/tvmaze";
@@ -388,7 +389,7 @@ export async function resolveSavedCalendar(
   for (const item of out) {
     const ep = item.name.match(/\sS(\d+)E(\d+)/i);
     const show = ep ? item.name.slice(0, item.name.indexOf(ep[0])) : item.name;
-    const norm = show.toLowerCase().replace(/[^a-z0-9]+/g, "");
+    const norm = titleKey(show);
     const key = ep
       ? `tv|${norm}|s${Number(ep[1])}e${Number(ep[2])}|${item.releaseDate}`
       : `movie|${norm}|${item.releaseDate}`;

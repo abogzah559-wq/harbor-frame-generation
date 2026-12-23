@@ -1,3 +1,5 @@
+import { titleKey } from "./title-key";
+
 export type PlaybackEntry = {
   infoHash?: string | null;
   fileIdx?: number | null;
@@ -145,7 +147,7 @@ export type WatchedSet = { ids: Set<string>; titles: Set<string> };
 
 export function watchTitleKey(name: string | null | undefined): string {
   if (!name) return "";
-  return name.toLowerCase().replace(/\(\d{4}\)/g, "").replace(/[^a-z0-9]+/g, "");
+  return titleKey(name.replace(/\(\d{4}\)/g, ""));
 }
 
 export function recentlyPlayed(): WatchedSet {

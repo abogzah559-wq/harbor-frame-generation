@@ -78,9 +78,9 @@ export function deleteCustomHover(id: string): void {
   write(read().filter((c) => c.id !== id));
 }
 
-export function newCustomHoverId(name: string, count: number): string {
+export function newCustomHoverId(name: string): string {
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24);
-  return `${slug || "style"}-${count}`;
+  return `${slug || "style"}-${Date.now().toString(36)}`;
 }
 
 export function scopeHoverCss(css: string, scopeClass: string): string {

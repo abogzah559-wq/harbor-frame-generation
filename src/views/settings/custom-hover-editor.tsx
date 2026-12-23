@@ -8,7 +8,6 @@ import { SliderRow } from "./slider";
 import {
   DEFAULT_CUSTOM,
   deleteCustomHover,
-  listCustomHovers,
   newCustomHoverId,
   scopeHoverCss,
   upsertCustomHover,
@@ -68,7 +67,7 @@ export function CustomHoverEditor({
   const set = (patch: Partial<CustomHoverConfig>) => setDraft((d) => ({ ...d, ...patch }));
   const save = () => {
     const name = draft.name.trim() || t("Custom style");
-    const id = draft.id || newCustomHoverId(name, listCustomHovers().length);
+    const id = draft.id || newCustomHoverId(name);
     upsertCustomHover({ ...draft, id, name });
     onSaved(id);
     onClose();
