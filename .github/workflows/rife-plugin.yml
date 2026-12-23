@@ -1,0 +1,108 @@
+name: rife-plugin
+
+# Builds the frame generation plugin (rife.dll) from its sources with one fix
+# of ncnn's added: src-tauri/rife/ncnn-robustness2.patch. Without it the plugin
+# can hang on NVIDIA drivers 565 and later. Then the plugin goes through the
+# same test as the published one in sc-test.yml.
+on:
+  workflow_dispatch:
+  push:
+    branches: [check-rife]
+
+permissions:
+  contents: read
+
+env:
+  PLUGIN: https://github.com/styler00dollar/VapourSynth-RIFE-ncnn-Vulkan
+  PLUGIN_COMMIT: c3ec6aabc07c8fa37a4f58d7fed9e2ad1fc1b13f
+  NCNN: https://github.com/Tencent/ncnn
+  NCNN_COMMIT: 305837fd4a722ebc47c5d72e72d8ec9ae970e932
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - run: git config --global core.autocrlf false # or the patch does not fit
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sources
+        run: |
+          at() { git init -q "$3" && git -C "$3" fetch -q --depth 1 "$1" "$2" && git -C "$3" checkout -q FETCH_HEAD; }
+          cd .. && at "$PLUGIN" "$PLUGIN_COMMIT" plugin
+          rmdir plugin/subprojects/ncnn 2> /dev/null || true
+          at "$NCNN" "$NCNN_COMMIT" plugin/subprojects/ncnn
+          cd plugin/subprojects/ncnn
+          git submodule update --init --depth 1 glslang
+          git apply --verbose "$GITHUB_WORKSPACE/src-tauri/rife/ncnn-robustness2.patch"
+      - name: Build
+        run: |
+          pip install --quiet meson==1.9.1 ninja==1.13.0
+          rm -f /usr/bin/link.exe # Git's own, in the way of the compiler's
+          cd ../plugin
+          meson setup build && ninja -C build
+          mkdir -p out && cp build/rife.dll out/librife.dll
+          cp LICENSE out/LICENSE-rife-plugin.txt
+          cp subprojects/ncnn/LICENSE.txt out/LICENSE-ncnn.txt
+          cp subprojects/ncnn/glslang/LICENSE.txt out/LICENSE-glslang.txt
+          ls -l out && sha256sum out/librife.dll
+          dumpbin //dependents out/librife.dll | grep -i '\.dll'
+          grep -c robustness2 out/librife.dll
+          mkdir -p "$GITHUB_WORKSPACE/out" && cp out/* "$GITHUB_WORKSPACE/out/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rife-plugin
+          path: out
+          retention-days: 30
+
+  test:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: rife-plugin
+          path: built
+      - name: Runtime (same files Harbor downloads)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url() { grep -oE "https://[^\"]*$1" src-tauri/src/boost.rs | head -1; }
+          curl -sSfL "$(url 'embed-amd64.zip')" -o py.zip
+          curl -sSfL "$(url 'Portable-R[0-9]+.zip')" -o vs.zip
+          mkdir -p rt/Lib/site-packages rife/models
+          7z x -y py.zip -ort > /dev/null && 7z x -y vs.zip -ostg > /dev/null
+          printf 'Lib\\site-packages\r\n' >> rt/python312._pth
+          7z x -y stg/wheel/*.whl -ort/Lib/site-packages > /dev/null
+          curl -sSfL "$(url 'librife_windows_x86-64.dll')" -o rife/published.dll
+          cp built/librife.dll rife/librife.dll
+          models="$(grep -oE 'https://raw[^"]*/models' src-tauri/src/boost.rs)"
+          m=rife-v4.6_ensembleFalse; mkdir -p rife/models/$m
+          for f in flownet.param flownet.bin; do curl -sSfL "$models/$m/$f" -o rife/models/$m/$f; done
+          gh release download -R pal1000/mesa-dist-win -p 'mesa3d-*-release-msvc.7z' -O mesa.7z
+          7z x -y mesa.7z -omesa > /dev/null
+          curl -sSfL https://sdk.lunarg.com/sdk/download/latest/windows/vulkan-runtime-components.zip -o rt.zip
+          7z x -y rt.zip -ovkrt > /dev/null && cp "$(find vkrt -path '*x64*' -name vulkan-1.dll | head -1)" rt/
+          icd="$(find mesa -path '*x64*' -name 'lvp_icd*.json' | head -1)"; echo "$icd"
+          echo "VK_DRIVER_FILES=$(cygpath -w "$PWD/$icd")" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$(cygpath -w "$PWD/$icd")" >> "$GITHUB_ENV"
+      - name: Scripts
+        shell: bash
+        run: |
+          set -o pipefail
+          ./rt/python.exe tests/boost/run.py rife/librife.dll 2> err.txt | tee out.txt || { tail -20 err.txt; echo "::error title=built plugin::$(cat out.txt <(tail -5 err.txt) | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"; exit 1; }
+          grep -m3 '^\[0 ' err.txt
+          echo "::notice title=built plugin::$(sed 's/%/%25/g' out.txt | awk '{printf "%s%%0A", $0}')"
+      - name: The published plugin, to compare the times
+        if: always()
+        run: ./rt/python.exe tests/boost/run.py rife/published.dll 2> /dev/null || true

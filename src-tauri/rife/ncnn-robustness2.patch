@@ -1,0 +1,271 @@
+diff --git a/src/allocator.cpp b/src/allocator.cpp
+index 98115cce..17c4e71c 100644
+--- a/src/allocator.cpp
++++ b/src/allocator.cpp
+@@ -606,6 +606,12 @@ VkBlobAllocator::VkBlobAllocator(const VulkanDevice* _vkdev, size_t preferred_bl
+         d->buffer_offset_alignment = least_common_multiple(d->buffer_offset_alignment, vkdev->info.non_coherent_atom_size());
+     }
+ 
++    if (vkdev->info.support_VK_KHR_robustness2() || vkdev->info.support_VK_EXT_robustness2())
++    {
++        size_t robust_storage_buffer_access_size_alignment = vkdev->info.queryRobustness2Properties().robustStorageBufferAccessSizeAlignment;
++        d->buffer_offset_alignment = least_common_multiple(d->buffer_offset_alignment, robust_storage_buffer_access_size_alignment);
++    }
++
+     d->block_size = alignSize(preferred_block_size, d->buffer_offset_alignment);
+ }
+ 
+@@ -1176,6 +1182,12 @@ VkWeightAllocator::VkWeightAllocator(const VulkanDevice* _vkdev, size_t preferre
+         d->buffer_offset_alignment = least_common_multiple(d->buffer_offset_alignment, vkdev->info.non_coherent_atom_size());
+     }
+ 
++    if (vkdev->info.support_VK_KHR_robustness2() || vkdev->info.support_VK_EXT_robustness2())
++    {
++        size_t robust_storage_buffer_access_size_alignment = vkdev->info.queryRobustness2Properties().robustStorageBufferAccessSizeAlignment;
++        d->buffer_offset_alignment = least_common_multiple(d->buffer_offset_alignment, robust_storage_buffer_access_size_alignment);
++    }
++
+     d->block_size = alignSize(preferred_block_size, d->buffer_offset_alignment);
+ }
+ 
+diff --git a/src/gpu.cpp b/src/gpu.cpp
+index 6616c413..e7047c70 100644
+--- a/src/gpu.cpp
++++ b/src/gpu.cpp
+@@ -333,6 +333,7 @@ public:
+     int support_VK_KHR_multiview;
+     int support_VK_KHR_portability_subset;
+     int support_VK_KHR_push_descriptor;
++    int support_VK_KHR_robustness2;
+     int support_VK_KHR_sampler_ycbcr_conversion;
+     int support_VK_KHR_shader_float16_int8;
+     int support_VK_KHR_shader_float_controls;
+@@ -347,6 +348,7 @@ public:
+     int support_VK_EXT_memory_budget;
+     int support_VK_EXT_memory_priority;
+     int support_VK_EXT_queue_family_foreign;
++    int support_VK_EXT_robustness2;
+     int support_VK_EXT_shader_atomic_float;
+     int support_VK_EXT_shader_atomic_float2;
+     int support_VK_EXT_subgroup_size_control;
+@@ -368,11 +370,13 @@ public:
+     VkPhysicalDeviceShaderSubgroupRotateFeaturesKHR queryShaderSubgroupRotateFeatures;
+     VkPhysicalDeviceShaderAtomicFloatFeaturesEXT queryShaderAtomicFloatFeatures;
+     VkPhysicalDeviceShaderAtomicFloat2FeaturesEXT queryShaderAtomicFloat2Features;
++    VkPhysicalDeviceRobustness2FeaturesKHR queryRobustness2Features;
+ 
+     // extension properties
+     void* queryDeviceProperties;
+     VkPhysicalDeviceSubgroupProperties querySubgroupProperties;
+     VkPhysicalDeviceDriverPropertiesKHR queryDriverProperties;
++    VkPhysicalDeviceRobustness2PropertiesKHR queryRobustness2Properties;
+     VkPhysicalDeviceSubgroupSizeControlPropertiesEXT querySubgroupSizeControlProperties;
+ };
+ 
+@@ -670,6 +674,7 @@ int GpuInfoPrivate::query_extensions()
+     support_VK_KHR_multiview = 0;
+     support_VK_KHR_portability_subset = 0;
+     support_VK_KHR_push_descriptor = 0;
++    support_VK_KHR_robustness2 = 0;
+     support_VK_KHR_sampler_ycbcr_conversion = 0;
+     support_VK_KHR_shader_float16_int8 = 0;
+     support_VK_KHR_shader_float_controls = 0;
+@@ -684,6 +689,7 @@ int GpuInfoPrivate::query_extensions()
+     support_VK_EXT_memory_budget = 0;
+     support_VK_EXT_memory_priority = 0;
+     support_VK_EXT_queue_family_foreign = 0;
++    support_VK_EXT_robustness2 = 0;
+     support_VK_EXT_shader_atomic_float = 0;
+     support_VK_EXT_shader_atomic_float2 = 0;
+     support_VK_EXT_subgroup_size_control = 0;
+@@ -731,6 +737,8 @@ int GpuInfoPrivate::query_extensions()
+             support_VK_KHR_portability_subset = exp.specVersion;
+         else if (strcmp(exp.extensionName, "VK_KHR_push_descriptor") == 0)
+             support_VK_KHR_push_descriptor = exp.specVersion;
++        else if (strcmp(exp.extensionName, "VK_KHR_robustness2") == 0)
++            support_VK_KHR_robustness2 = exp.specVersion;
+         else if (strcmp(exp.extensionName, "VK_KHR_sampler_ycbcr_conversion") == 0)
+             support_VK_KHR_sampler_ycbcr_conversion = exp.specVersion;
+         else if (strcmp(exp.extensionName, "VK_KHR_shader_float16_int8") == 0)
+@@ -759,6 +767,8 @@ int GpuInfoPrivate::query_extensions()
+             support_VK_EXT_memory_priority = exp.specVersion;
+         else if (strcmp(exp.extensionName, "VK_EXT_queue_family_foreign") == 0)
+             support_VK_EXT_queue_family_foreign = exp.specVersion;
++        else if (strcmp(exp.extensionName, "VK_EXT_robustness2") == 0)
++            support_VK_EXT_robustness2 = exp.specVersion;
+         else if (strcmp(exp.extensionName, "VK_EXT_shader_atomic_float") == 0)
+             support_VK_EXT_shader_atomic_float = exp.specVersion;
+         else if (strcmp(exp.extensionName, "VK_EXT_shader_atomic_float2") == 0)
+@@ -787,6 +797,12 @@ int GpuInfoPrivate::query_extensions()
+         support_VK_NV_cooperative_matrix = 0;
+     }
+ 
++    if (support_VK_KHR_robustness2)
++    {
++        // we prefer khr extension
++        support_VK_EXT_robustness2 = 0;
++    }
++
+     return 0;
+ }
+ 
+@@ -892,6 +908,16 @@ void GpuInfoPrivate::query_extension_features()
+         queryExtensionFeatures = &queryShaderAtomicFloat2Features;
+     }
+ 
++    // query robustness2
++    memset(&queryRobustness2Features, 0, sizeof(queryRobustness2Features));
++    queryRobustness2Features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ROBUSTNESS_2_FEATURES_KHR;
++    queryRobustness2Features.pNext = 0;
++    if (support_VK_KHR_robustness2 || support_VK_EXT_robustness2)
++    {
++        queryRobustness2Features.pNext = queryExtensionFeatures;
++        queryExtensionFeatures = &queryRobustness2Features;
++    }
++
+     if (support_VK_KHR_get_physical_device_properties2)
+     {
+         VkPhysicalDeviceFeatures2KHR queryFeatures;
+@@ -967,6 +993,16 @@ void GpuInfoPrivate::query_extension_properties()
+         queryDeviceProperties = &queryDriverProperties;
+     }
+ 
++    // query robustness2
++    memset(&queryRobustness2Properties, 0, sizeof(queryRobustness2Properties));
++    queryRobustness2Properties.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ROBUSTNESS_2_PROPERTIES_KHR;
++    queryRobustness2Properties.pNext = 0;
++    if (support_VK_KHR_robustness2 || support_VK_EXT_robustness2)
++    {
++        queryRobustness2Properties.pNext = queryDeviceProperties;
++        queryDeviceProperties = &queryRobustness2Properties;
++    }
++
+     // query subgroup size control
+     memset(&querySubgroupSizeControlProperties, 0, sizeof(querySubgroupSizeControlProperties));
+     querySubgroupSizeControlProperties.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SUBGROUP_SIZE_CONTROL_PROPERTIES_EXT;
+@@ -1564,6 +1600,11 @@ int GpuInfo::support_VK_KHR_portability_subset() const
+     return d->support_VK_KHR_portability_subset;
+ }
+ 
++int GpuInfo::support_VK_KHR_robustness2() const
++{
++    return d->support_VK_KHR_robustness2;
++}
++
+ int GpuInfo::support_VK_KHR_push_descriptor() const
+ {
+     return d->support_VK_KHR_push_descriptor;
+@@ -1634,6 +1675,11 @@ int GpuInfo::support_VK_EXT_memory_priority() const
+     return d->support_VK_EXT_memory_priority;
+ }
+ 
++int GpuInfo::support_VK_EXT_robustness2() const
++{
++    return d->support_VK_EXT_robustness2;
++}
++
+ int GpuInfo::support_VK_EXT_queue_family_foreign() const
+ {
+     return d->support_VK_EXT_queue_family_foreign;
+@@ -1726,6 +1772,16 @@ const VkPhysicalDeviceShaderAtomicFloat2FeaturesEXT& GpuInfo::queryShaderAtomicF
+     return d->queryShaderAtomicFloat2Features;
+ }
+ 
++const VkPhysicalDeviceRobustness2FeaturesKHR& GpuInfo::queryRobustness2Features() const
++{
++    return d->queryRobustness2Features;
++}
++
++const VkPhysicalDeviceRobustness2PropertiesKHR& GpuInfo::queryRobustness2Properties() const
++{
++    return d->queryRobustness2Properties;
++}
++
+ const void* GpuInfo::queryDeviceProperties() const
+ {
+     return d->queryDeviceProperties;
+@@ -2745,6 +2801,8 @@ VulkanDevice::VulkanDevice(int device_index)
+         enabledExtensions.push_back("VK_KHR_portability_subset");
+     if (info.support_VK_KHR_push_descriptor())
+         enabledExtensions.push_back("VK_KHR_push_descriptor");
++    if (info.support_VK_KHR_robustness2())
++        enabledExtensions.push_back("VK_KHR_robustness2");
+     if (info.support_VK_KHR_sampler_ycbcr_conversion())
+         enabledExtensions.push_back("VK_KHR_sampler_ycbcr_conversion");
+     if (info.support_VK_KHR_shader_float16_int8())
+@@ -2773,6 +2831,8 @@ VulkanDevice::VulkanDevice(int device_index)
+         enabledExtensions.push_back("VK_EXT_memory_priority");
+     if (info.support_VK_EXT_queue_family_foreign())
+         enabledExtensions.push_back("VK_EXT_queue_family_foreign");
++    if (info.support_VK_EXT_robustness2())
++        enabledExtensions.push_back("VK_EXT_robustness2");
+     if (info.support_VK_EXT_shader_atomic_float())
+         enabledExtensions.push_back("VK_EXT_shader_atomic_float");
+     if (info.support_VK_EXT_shader_atomic_float2())
+diff --git a/src/gpu.h b/src/gpu.h
+index b9541c01..e5cf56a1 100644
+--- a/src/gpu.h
++++ b/src/gpu.h
+@@ -318,6 +318,7 @@ public:
+     int support_VK_KHR_multiview() const;
+     int support_VK_KHR_portability_subset() const;
+     int support_VK_KHR_push_descriptor() const;
++    int support_VK_KHR_robustness2() const;
+     int support_VK_KHR_sampler_ycbcr_conversion() const;
+     int support_VK_KHR_shader_float16_int8() const;
+     int support_VK_KHR_shader_float_controls() const;
+@@ -332,6 +333,7 @@ public:
+     int support_VK_EXT_memory_budget() const;
+     int support_VK_EXT_memory_priority() const;
+     int support_VK_EXT_queue_family_foreign() const;
++    int support_VK_EXT_robustness2() const;
+     int support_VK_EXT_shader_atomic_float() const;
+     int support_VK_EXT_shader_atomic_float2() const;
+     int support_VK_EXT_subgroup_size_control() const;
+@@ -358,6 +360,8 @@ public:
+     const void* queryDeviceProperties() const;
+     const VkPhysicalDeviceSubgroupProperties& querySubgroupProperties() const;
+     const VkPhysicalDeviceDriverPropertiesKHR& queryDriverProperties() const;
++    const VkPhysicalDeviceRobustness2FeaturesKHR& queryRobustness2Features() const;
++    const VkPhysicalDeviceRobustness2PropertiesKHR& queryRobustness2Properties() const;
+     const VkPhysicalDeviceSubgroupSizeControlPropertiesEXT& querySubgroupSizeControlProperties() const;
+ 
+ private:
+diff --git a/src/vulkan_header_fix.h b/src/vulkan_header_fix.h
+index a55dc7ac..eb6c6ce6 100644
+--- a/src/vulkan_header_fix.h
++++ b/src/vulkan_header_fix.h
+@@ -1384,4 +1384,33 @@ typedef struct VkPhysicalDeviceShaderAtomicFloat2FeaturesEXT
+ } VkPhysicalDeviceShaderAtomicFloat2FeaturesEXT;
+ #endif // VK_EXT_shader_atomic_float2
+ 
++#ifndef VK_KHR_robustness2
++#define VK_KHR_robustness2                                            1
++#define VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ROBUSTNESS_2_FEATURES_KHR   (VkStructureType)1000286000
++#define VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ROBUSTNESS_2_PROPERTIES_KHR (VkStructureType)1000286001
++typedef struct VkPhysicalDeviceRobustness2FeaturesKHR
++{
++    VkStructureType sType;
++    void* pNext;
++    VkBool32 robustBufferAccess2;
++    VkBool32 robustImageAccess2;
++    VkBool32 nullDescriptor;
++} VkPhysicalDeviceRobustness2FeaturesKHR;
++typedef struct VkPhysicalDeviceRobustness2PropertiesKHR
++{
++    VkStructureType sType;
++    void* pNext;
++    VkDeviceSize robustStorageBufferAccessSizeAlignment;
++    VkDeviceSize robustUniformBufferAccessSizeAlignment;
++} VkPhysicalDeviceRobustness2PropertiesKHR;
++#endif // VK_KHR_robustness2
++
++#ifndef VK_EXT_robustness2
++#define VK_EXT_robustness2                                            1
++#define VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ROBUSTNESS_2_FEATURES_EXT   VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ROBUSTNESS_2_FEATURES_KHR
++#define VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ROBUSTNESS_2_PROPERTIES_EXT VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ROBUSTNESS_2_PROPERTIES_KHR
++typedef VkPhysicalDeviceRobustness2FeaturesKHR VkPhysicalDeviceRobustness2FeaturesEXT;
++typedef VkPhysicalDeviceRobustness2PropertiesKHR VkPhysicalDeviceRobustness2PropertiesEXT;
++#endif // VK_EXT_robustness2
++
+ #endif // NCNN_VULKAN_HEADER_FIX_H
