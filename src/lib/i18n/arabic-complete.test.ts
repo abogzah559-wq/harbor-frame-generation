@@ -51,6 +51,8 @@ function scan(): Found {
 
     const walk = (n: ts.Node): void => {
       if (ts.isCallExpression(n) && /^(?:t|tr|translate)$/.test(n.expression.getText().split(".").pop() ?? "") && n.arguments[0]) key(n.arguments[0]);
+      else if (ts.isCallExpression(n) && n.expression.getText() === "titled") n.arguments.forEach(key);
+      else if (ts.isPropertyAssignment(n) && /^(?:kicker|blurb)$/.test(n.name.getText())) key(n.initializer);
       else if (ts.isJsxText(n)) {
         const inside = ts.isJsxElement(n.parent) ? n.parent.openingElement.tagName.getText() : "";
         if (!/^(?:code|pre|style)$/.test(inside)) markup(n, n.text);
