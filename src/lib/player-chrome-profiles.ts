@@ -218,7 +218,7 @@ export function getActiveProfile(theme: ThemeId): LayoutProfile | null {
   const db = readProfileDb();
   const id = db.active[theme];
   if (!id) return null;
-  return db.profiles.find((p) => p.id === id) ?? null;
+  return db.profiles.find((p) => p.id === id && p.themeId === theme) ?? null;
 }
 
 export function setActiveProfile(theme: ThemeId, profileId: string): SaveResult {
