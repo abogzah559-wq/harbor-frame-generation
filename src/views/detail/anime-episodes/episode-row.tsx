@@ -119,7 +119,7 @@ export function AnimeEpisodeRow({
               </span>
             )}
           </p>
-          {ep.synopsis && (
+          {settings.showEpisodeDescription && ep.synopsis && (
             <p
               className={`line-clamp-2 text-[13.5px] leading-relaxed text-ink-muted ${
                 spoiler?.desc ? SPOILER_TEXT_CLASS : ""

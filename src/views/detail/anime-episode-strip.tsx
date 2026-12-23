@@ -189,7 +189,7 @@ function AnimeEpisodeStripCard({
             <EpisodeRatingBadge value={ep.rating} isImdb={!!ep.ratingIsImdb} />
           </span>
         )}
-        {ep.synopsis && (
+        {settings.showEpisodeDescription && ep.synopsis && (
           <div className="absolute inset-x-0 bottom-0 flex flex-col justify-end bg-gradient-to-t from-black/92 via-black/55 to-transparent p-2 pt-10 text-start pointer-events-none opacity-0 transition-opacity duration-200 group-hover:opacity-100">
             <p className="line-clamp-5 text-[9.5px] leading-[1.35] text-white/95 drop-shadow-md">
               {ep.synopsis}

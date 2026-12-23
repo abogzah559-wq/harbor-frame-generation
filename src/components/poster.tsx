@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState, type CSSProperties } from "react";
 import { usePicture } from "@/lib/image-cache/use-picture";
 import { savedPoster, savePoster } from "@/lib/localized-posters";
 import { needsImdbForPoster, needsTmdbForPoster, rpdbPoster } from "@/lib/providers/rpdb";
@@ -8,7 +8,7 @@ import {
   useTmdbIdFromImdb,
   useTmdbImdbId,
 } from "@/lib/providers/tmdb/tmdb-imdb-resolve";
-import { useSettings } from "@/lib/settings";
+import { useSettings, type Settings } from "@/lib/settings";
 import { whenNear } from "@/lib/visibility";
 import { externalToKitsu, kitsuToImdb, kitsuToTvdb } from "@/lib/providers/anime-mapping";
 import { tmdbLocalizedPoster } from "@/lib/providers/tmdb/tmdb-images";
@@ -176,6 +176,17 @@ function useNear(el: React.RefObject<Element | null>, wait: boolean): boolean {
   return near;
 }
 
+/** Settings › Poster › Load effect. */
+const LOAD_EFFECT: Record<Settings["posterEffect"], (ready: boolean) => CSSProperties | undefined> = {
+  blur: (ready) => ({
+    opacity: ready ? 1 : 0,
+    filter: ready ? "none" : "blur(14px)",
+    transition: "opacity 200ms ease-out, filter 380ms ease-out",
+  }),
+  fade: (ready) => ({ opacity: ready ? 1 : 0, transition: "opacity 300ms ease-out" }),
+  off: () => undefined,
+};
+
 export function Poster({
   src,
   seed,
@@ -199,7 +210,6 @@ export function Poster({
   fallbacks?: Array<string | null | undefined>;
 }) {
   const { settings } = useSettings();
-  const fade = settings.posterEffect !== "off";
   const box = useRef<HTMLDivElement>(null);
   const near = useNear(box, lazy);
   const standIn =
@@ -236,7 +246,7 @@ export function Poster({
           onLoad={() => setPainted({ seed, src: shown.src })}
           onError={onBroken}
           className="absolute inset-0 h-full w-full object-cover"
-          style={fade && !shown.instant ? { opacity: ready ? 1 : 0, transition: "opacity 300ms ease-out" } : undefined}
+          style={shown.instant ? undefined : LOAD_EFFECT[settings.posterEffect](ready)}
         />
       )}
       {children}

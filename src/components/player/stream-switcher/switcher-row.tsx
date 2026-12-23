@@ -2,6 +2,7 @@ import { Loader2, Zap } from "lucide-react";
 import { AddonLogo } from "@/components/addon-logo";
 import { CopyLinkButton, resolveStreamLink } from "@/components/player/copy-link-button";
 import { FlagStack } from "@/components/flag";
+import { useSettings } from "@/lib/settings";
 import { FormatBadge, streamBadges } from "@/components/format-badge";
 import type { ScoredStream } from "@/lib/streams/types";
 import { useT } from "@/lib/i18n";
@@ -46,10 +47,11 @@ export function SwitcherRow({
   match?: "same" | "close" | null;
 }) {
   const t = useT();
+  const { settings } = useSettings();
   const addonName = stream.addonName ?? t("Source");
   const headline = stripFlagEmoji(stream.name?.trim() || addonName) || addonName;
   const description = stripFlagEmoji(stream.title?.trim() || stream.description?.trim() || "");
-  const cornerBadges = streamBadges(stream);
+  const cornerBadges = settings.showQualityBadge ? streamBadges(stream) : [];
   const langs = stream.audioLanguages ?? [];
   const link = resolveStreamLink(stream);
   const filterReason = stream.reasons?.find((r) => r.signal.startsWith("filtered:"))?.signal.slice(9);

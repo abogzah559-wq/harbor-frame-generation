@@ -117,7 +117,7 @@ export function EpisodeRow({
               {episode.runtime != null && <span>{t("{n} min", { n: episode.runtime })}</span>}
             </div>
           )}
-          {episode.overview ? (
+          {!settings.showEpisodeDescription ? null : episode.overview ? (
             <p className={`text-[13px] leading-relaxed text-ink-muted ${spoiler?.desc ? SPOILER_TEXT_CLASS : ""}`}>
               {episode.overview}
             </p>
