@@ -473,7 +473,7 @@ export function LibraryPanel({
         />
         <ToggleRow
           label={t("Translate subtitles to Arabic automatically")}
-          sub={t("When a title has no Arabic subtitle, the selected one is translated once playback starts: with Gemini if you added a key, or with Google for free.")}
+          sub={t("When a title has no Arabic subtitle, one is translated as soon as playback starts: with Gemini when there is a key, else with Google.")}
           value={settings.aiAutoTranslate}
           onChange={(v) => update({ aiAutoTranslate: v })}
         />
