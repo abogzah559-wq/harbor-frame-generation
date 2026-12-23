@@ -49,10 +49,7 @@ pub async fn supports_legacy_airplay(host: &str, port: u16) -> bool {
         return false;
     }
     let body = resp.text().await.unwrap_or_default().to_lowercase();
-    if body.contains("requiressenderfeatures") || body.contains("hkpairing") {
-        return false;
-    }
-    true
+    !(body.contains("requiressenderfeatures") || body.contains("hkpairing"))
 }
 
 pub async fn discover(timeout_ms: u64) -> Vec<AirPlayDevice> {
