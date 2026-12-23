@@ -43,6 +43,7 @@ import { usePlayerBridge } from "./player/hooks/use-player-bridge";
 import { useTextSync } from "./player/hooks/use-text-sync";
 import { finishArabicFile } from "@/lib/subtitles/ai/state";
 import { useArabicSubtitles } from "./player/hooks/use-arabic-subtitles";
+import { useLoadedSource } from "./player/hooks/use-loaded-source";
 import { parseEngineStreamUrl, torrentEnginePlayhead } from "@/lib/torrent/local-engine";
 import { useT } from "@/lib/i18n";
 import { useEpisodeNavigation } from "./player/hooks/use-episode-navigation";
@@ -195,6 +196,8 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
 
   const season = src.episode?.season;
   const episode = src.episode?.episode;
+  const playedTitle = `${src.url}|${season ?? ""}|${episode ?? ""}`;
+  const loaded = useLoadedSource(playedTitle, snap.source);
   const inRoom = roomSnapshot.state === "joined" && roomSnapshot.participants.length >= 2;
   const isHost = inRoom && roomSnapshot.hostClientId === clientId;
   const canControl = !inRoom || hasStarted;
@@ -306,6 +309,8 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
 
   const { resolvedImdbId, subAssNative, subsDrawnByMpv, captureExitSnapshot, download, subDropToast } = usePlayerMedia({
     src,
+    title: playedTitle,
+    loaded,
     snap,
     engine,
     settings,
@@ -516,10 +521,11 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     syncToastTimerRef.current = window.setTimeout(() => setSyncToast(null), kind === "error" ? 5000 : 3000);
   }, []);
   const handleEnterSync = useCallback(() => {
-    void finishArabicFile(8_000).then(() => textSync.enter(src.url, src.headers));
-  }, [textSync.enter, src.url, src.headers]);
+    const { url, headers } = loaded ?? src;
+    void finishArabicFile(8_000).then(() => textSync.enter(url, headers));
+  }, [textSync.enter, loaded, src]);
 
-  useArabicSubtitles({ bridgeRef, bridgeReady, src, snap, settings, season, episode, subsDrawnByMpv });
+  useArabicSubtitles({ bridgeRef, bridgeReady, src, title: playedTitle, loaded, snap, settings, season, episode, subsDrawnByMpv });
 
   // Fast torrent engine: report the playhead once a second (and right
   // after a seek) so the part about to play is always fetched first.

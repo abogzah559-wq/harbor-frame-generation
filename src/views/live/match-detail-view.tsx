@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { useView } from "@/lib/view";
 import { fetchMatchSummary, type SportsGame, type SportsMatchDetail } from "@/lib/sports/espn";
+import { bodySize, leagueName, matchEventText, matchStatus } from "@/lib/sports/arabic";
 
 export function MatchDetailView({ game }: { game: SportsGame }) {
   const t = useT();
@@ -47,7 +48,7 @@ export function MatchDetailView({ game }: { game: SportsGame }) {
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-brand"></span>
               </span>
             )}
-            {game.league}
+            {leagueName(game.league)}
           </div>
           <div className="flex w-full items-center justify-center gap-4 md:gap-12">
             <div className="flex flex-1 flex-col items-center gap-4 text-center">
@@ -71,7 +72,7 @@ export function MatchDetailView({ game }: { game: SportsGame }) {
                 <span className="text-5xl font-black tabular-nums tracking-tighter text-ink drop-shadow-sm md:text-7xl">{game.away.score || "0"}</span>
               </div>
               <div className="rounded-full bg-ink px-4 py-1.5 text-[13px] font-bold tracking-wide text-canvas shadow-md">
-                {game.detail || (game.state === "in" ? t("Live") : game.state === "post" ? t("Final") : t("Upcoming"))}
+                {matchStatus(game)}
               </div>
             </div>
             <div className="flex flex-1 flex-col items-center gap-4 text-center">
@@ -179,7 +180,7 @@ function SummaryTab({ detail }: { detail: SportsMatchDetail }) {
               </div>
             )}
             <div className="flex flex-1 flex-col justify-center gap-1">
-              <span className="text-[14px] font-semibold text-ink">{e.text}</span>
+              <span className="text-[14px] font-semibold text-ink">{matchEventText(e)}</span>
               {e.participantName && <span className="text-[12px] text-ink-subtle">{e.participantName}</span>}
             </div>
             {playerImage && (
@@ -217,7 +218,7 @@ function LineupsTab({ detail }: { detail: SportsMatchDetail }) {
               </div>
               {detail.homeFormation && <span className="rounded-full bg-elevated px-3 py-1 text-xs font-bold text-ink-muted ring-1 ring-edge-soft/50">{t(detail.homeFormation)}</span>}
             </div>
-            <TeamPitch roster={detail.homeRoster} formation={detail.homeFormation || ""} teamAbbr={detail.home.abbr || "HOME"} isHome={true} />
+            <TeamPitch roster={detail.homeRoster} formation={detail.homeFormation || ""} teamAbbr={detail.home.abbr || t("HOME")} isHome={true} />
           </div>
           <div className="flex flex-1 flex-col gap-4">
             <div className="flex items-center justify-between border-b border-edge-soft/50 pb-2 px-2">
@@ -227,7 +228,7 @@ function LineupsTab({ detail }: { detail: SportsMatchDetail }) {
               </div>
               {detail.awayFormation && <span className="rounded-full bg-elevated px-3 py-1 text-xs font-bold text-ink-muted ring-1 ring-edge-soft/50">{t(detail.awayFormation)}</span>}
             </div>
-            <TeamPitch roster={detail.awayRoster} formation={detail.awayFormation || ""} teamAbbr={detail.away.abbr || "AWAY"} isHome={false} />
+            <TeamPitch roster={detail.awayRoster} formation={detail.awayFormation || ""} teamAbbr={detail.away.abbr || t("AWAY")} isHome={false} />
           </div>
         </div>
       )}
@@ -240,7 +241,7 @@ function LineupsTab({ detail }: { detail: SportsMatchDetail }) {
             {detail.homeRoster.map((p) => (
               <div key={p.id} className="flex items-center gap-3 text-sm">
                 <span className="flex w-6 items-center justify-center text-xs font-bold text-ink-subtle">{p.jersey || "-"}</span>
-                <span className={`flex-1 ${p.starter ? "font-bold text-ink" : "font-medium text-ink-muted"}`}>{p.name}</span>
+                <span data-no-translate className={`flex-1 ${p.starter ? "font-bold text-ink" : "font-medium text-ink-muted"}`}>{p.name}</span>
                 <span className="w-8 text-end text-[11px] font-semibold uppercase text-brand/80">{p.position}</span>
               </div>
             ))}
@@ -252,7 +253,7 @@ function LineupsTab({ detail }: { detail: SportsMatchDetail }) {
             {detail.awayRoster.map((p) => (
               <div key={p.id} className="flex items-center gap-3 text-sm">
                 <span className="flex w-6 items-center justify-center text-xs font-bold text-ink-subtle">{p.jersey || "-"}</span>
-                <span className={`flex-1 ${p.starter ? "font-bold text-ink" : "font-medium text-ink-muted"}`}>{p.name}</span>
+                <span data-no-translate className={`flex-1 ${p.starter ? "font-bold text-ink" : "font-medium text-ink-muted"}`}>{p.name}</span>
                 <span className="w-8 text-end text-[11px] font-semibold uppercase text-brand/80">{p.position}</span>
               </div>
             ))}
@@ -382,7 +383,7 @@ function MmaProfileTab({ detail }: { detail: SportsMatchDetail }) {
           <div className="font-bold text-lg mt-2">{detail.home.name}</div>
         </div>
         
-        <div className="shrink-0 flex items-center justify-center font-black text-ink-muted px-4 z-10 opacity-30 text-2xl">VS</div>
+        <div className="shrink-0 flex items-center justify-center font-black text-ink-muted px-4 z-10 opacity-30 text-2xl">{t("VS")}</div>
 
         <div className="flex-1 flex flex-col items-center z-10">
           <div className="h-64 sm:h-80 relative w-full flex justify-center">
@@ -396,10 +397,10 @@ function MmaProfileTab({ detail }: { detail: SportsMatchDetail }) {
 
       {/* Tale of the Tape */}
       <div className="flex flex-col gap-1 rounded-2xl bg-elevated/20 p-4 ring-1 ring-edge-soft/50 shadow-sm">
-        <StatRow label="Height" hVal={hP.height} aVal={aP.height} />
-        <StatRow label="Weight" hVal={hP.weight} aVal={aP.weight} />
+        <StatRow label="Height" hVal={bodySize(hP.height)} aVal={bodySize(aP.height)} />
+        <StatRow label="Weight" hVal={bodySize(hP.weight)} aVal={bodySize(aP.weight)} />
         <StatRow label="Age" hVal={hP.age} aVal={aP.age} />
-        <StatRow label="Reach" hVal={hP.reach} aVal={aP.reach} />
+        <StatRow label="Reach" hVal={bodySize(hP.reach)} aVal={bodySize(aP.reach)} />
         <StatRow label="Stance" hVal={t(hP.stance)} aVal={t(aP.stance)} />
       </div>
     </div>

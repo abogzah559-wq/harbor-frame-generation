@@ -1,4 +1,5 @@
 import { IDE, type ThemeFile } from "./files";
+import { formatNumber, t } from "@/lib/i18n";
 
 export function StatusBar({
   file,
@@ -25,10 +26,10 @@ export function StatusBar({
         {file.lang}
       </span>
       <span className="tabular-nums">
-        Ln {line}, Col {col}
+        {t("Line {line}, column {col}", { line, col })}
       </span>
-      <span className="tabular-nums">{lines} lines</span>
-      <span className="tabular-nums">{chars.toLocaleString()} chars</span>
+      <span className="tabular-nums">{t("{n} lines", { n: lines })}</span>
+      <span className="tabular-nums">{t("{n} characters", { n: formatNumber(chars) })}</span>
       <span className="ms-auto flex items-center gap-4">
         <span>Spaces: 2</span>
         <span>UTF-8</span>

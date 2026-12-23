@@ -110,7 +110,7 @@ function Avatar({
   const dim = isPauser || isStale || leftPlayer || !participant.ready;
   return (
     <div className="group/avatar pointer-events-auto flex items-center gap-2">
-      <span className="hidden whitespace-nowrap rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-medium text-white/90 backdrop-blur-md group-hover/avatar:inline-flex">
+      <span data-no-translate className="hidden whitespace-nowrap rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-medium text-white/90 backdrop-blur-md group-hover/avatar:inline-flex">
         {participant.name}
         {isSelf && t(" · you")}
         {isHost && t(" · host")}

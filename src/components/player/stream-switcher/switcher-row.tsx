@@ -6,6 +6,7 @@ import { useSettings } from "@/lib/settings";
 import { FormatBadge, streamBadges } from "@/components/format-badge";
 import type { ScoredStream } from "@/lib/streams/types";
 import { useT } from "@/lib/i18n";
+import { rejectionLabel } from "@/views/play-picker/picker-utils";
 
 export function streamKey(s: ScoredStream): string {
   return s.infoHash ?? s.url ?? `${s.addonId}:${s.title ?? ""}`;
@@ -86,7 +87,7 @@ export function SwitcherRow({
         <div className="flex shrink-0 items-center gap-2">
           {filterReason && (
             <span
-              title={t("Hidden by filter: {reason}", { reason: filterReason })}
+              title={t("Hidden by filter: {reason}", { reason: rejectionLabel(filterReason) })}
               className="rounded-md bg-danger/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-danger ring-1 ring-danger/30"
             >
               {t("Filtered")}

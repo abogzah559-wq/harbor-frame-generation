@@ -6,6 +6,9 @@ import { addonSiteUrl, listAddons, type SAAddon } from "@/lib/providers/stremio-
 import { fetchManifestAt, installAddon, manifestToConfigureUrl } from "@/lib/addon-store";
 import { openInstallerViewport } from "@/components/installer-viewport";
 import { openUrl } from "@/lib/window";
+import { formatNumber, t } from "@/lib/i18n";
+import { errorText } from "@/lib/i18n/errors";
+import { contentType } from "@/lib/i18n/content-type";
 
 const SITE_NAME = "stremio-addons.net";
 const SITE_URL = "https://stremio-addons.net";
@@ -60,7 +63,7 @@ export function CommunityAddonsRail({
           <button
             type="button"
             onClick={() => openUrl(SITE_URL)}
-            aria-label={`Open ${SITE_NAME}`}
+            aria-label={t("Open {name}", { name: SITE_NAME })}
             className="group/logo relative h-14 w-14 shrink-0 overflow-hidden rounded-full ring-1 ring-edge-soft transition-all hover:-translate-y-0.5 hover:ring-2 hover:ring-accent/50 hover:shadow-[0_12px_28px_-12px_var(--color-accent-soft)]"
           >
             <img
@@ -75,7 +78,7 @@ export function CommunityAddonsRail({
               Community ratings
             </span>
             <h3 className="text-[24px] font-medium tracking-tight text-ink">
-              Top on{" "}
+              {t("Top on")}{" "}
               <button
                 type="button"
                 onClick={() => openUrl(SITE_URL)}
@@ -85,7 +88,7 @@ export function CommunityAddonsRail({
               </button>
             </h3>
             <p className="max-w-[52ch] text-[12.5px] text-ink-muted">
-              Ranked by the {SITE_NAME} community from their public index.
+              {t("Ranked by the community of {site}.", { site: SITE_NAME })}
             </p>
           </div>
         </div>
@@ -245,7 +248,7 @@ function CommunityCard({
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-surface via-surface/30 to-transparent" />
         <div className="absolute end-2.5 top-2.5 flex items-center gap-1 rounded-full bg-canvas/70 px-2 py-0.5 text-[11px] font-bold text-accent ring-1 ring-accent/30 backdrop-blur-sm">
           <Star size={10} strokeWidth={2.6} fill="currentColor" className="harbor-rating-star" />
-          {addon.stars.toLocaleString()}
+          {formatNumber(addon.stars)}
         </div>
         {logo && (
           <img
@@ -260,14 +263,14 @@ function CommunityCard({
       </div>
       <div className="flex min-h-[120px] flex-1 flex-col gap-2 px-3.5 py-3">
         <div className="flex min-w-0 flex-col">
-          <button
+          <button data-no-translate
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               openUrl(addonSiteUrl(addon.slug));
             }}
             className="text-start text-[14px] font-semibold leading-tight text-ink transition-colors hover:text-accent hover:underline hover:underline-offset-4"
-            title={`Open ${name} on ${SITE_NAME}`}
+            title={t("Open {name} on {site}", { name, site: SITE_NAME })}
           >
             {name}
           </button>
@@ -284,7 +287,7 @@ function CommunityCard({
                 key={t}
                 className="rounded-full bg-elevated/60 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-ink-subtle"
               >
-                {t}
+                {contentType(t)}
               </span>
             ))}
           </div>
@@ -338,9 +341,9 @@ function EmptyState() {
 function ErrorState({ message }: { message: string }) {
   return (
     <p className="rounded-xl border border-dashed border-edge bg-canvas/30 px-4 py-6 text-center text-[12.5px] text-ink-subtle">
-      {SITE_NAME} should be reachable in a moment. They're deploying right now. Refresh once their docs go live.
+      {t("{site} is not answering right now. Try again in a moment.", { site: SITE_NAME })}
       <br />
-      <span className="text-[10.5px] opacity-70">({message})</span>
+      <span className="text-[10.5px] opacity-70">({errorText(message)})</span>
     </p>
   );
 }

@@ -32,7 +32,7 @@ export function AddonHits({ hits, onClose }: { hits: AddonHit[]; onClose: () => 
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <div className="flex items-center gap-2">
-                <span className="truncate text-[16px] font-semibold text-ink">{a.name}</span>
+                <span data-no-translate className="truncate text-[16px] font-semibold text-ink">{a.name}</span>
                 {a.installed && (
                   <span className="flex shrink-0 items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-[10.5px] font-semibold text-accent">
                     <Check size={10} strokeWidth={3} />

@@ -62,7 +62,7 @@ export function ProfileChip({ collapsed = false }: { collapsed?: boolean } = {})
       >
         <ProfileAvatar profile={activeProfile} user={user} fallbackAvatar={harborAvatar} />
         <div className={`hidden min-w-0 flex-1 ${collapsed ? "" : "lg:block"}`}>
-          <div className="truncate text-[14.5px] font-medium tracking-tight text-ink">
+          <div data-no-translate className="truncate text-[14.5px] font-medium tracking-tight text-ink">
             {activeProfile?.name ?? user?.fullname ?? user?.email?.split("@")[0] ?? t("profile.fallback")}
           </div>
           <div className="truncate text-[12px] text-ink-subtle">
@@ -97,7 +97,7 @@ export function ProfileChip({ collapsed = false }: { collapsed?: boolean } = {})
                     )}
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-[13.5px] font-medium text-ink">{p.name}</span>
+                    <span data-no-translate className="truncate text-[13.5px] font-medium text-ink">{p.name}</span>
                     {p.isPrimary && (
                       <span
                         className="text-[9px] font-bold uppercase tracking-[0.18em]"

@@ -32,7 +32,7 @@ import { useSettings } from "@/lib/settings";
 import { clearAllSnapshots, snapshotCount } from "@/lib/snapshots";
 import { Bookmark, HelpCircle, Popcorn } from "lucide-react";
 import { HoverTooltip } from "@/components/hover-tooltip";
-import { useT } from "@/lib/i18n";
+import { useT, t } from "@/lib/i18n";
 import { RegionField } from "./region-cascade";
 import { Dropdown, type DropdownOption } from "@/components/dropdown";
 import { ExtLink, GetKeyButton, KeyField, Section, Segmented, ToggleRow } from "./shared";
@@ -1408,7 +1408,7 @@ function ClearSnapshotsButton() {
         <p className="text-label font-medium text-ink">Clear all saved frames</p>
         <p className="text-body text-ink-muted">
           {count > 0
-            ? `${count} frame${count === 1 ? "" : "s"} stored. Wiping rebuilds them next time you watch.`
+            ? t("{n} frames stored. Wiping rebuilds them next time you watch.", { n: count })
             : "No frames stored yet. They'll appear here as you watch things."}
         </p>
       </div>

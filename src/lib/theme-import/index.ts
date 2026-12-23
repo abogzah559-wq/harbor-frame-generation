@@ -4,6 +4,7 @@ import { looksLikeBase16, parseBase16 } from "./parse-base16";
 import { looksLikeKodi, parseKodi } from "./parse-kodi";
 import { looksLikeSpicetify, parseSpicetify } from "./parse-spicetify";
 import { projectPalette, type PaletteBucket } from "./project-palette";
+import { t } from "@/lib/i18n";
 
 export type ForeignImport =
   | { ok: true; themes: CustomTheme[]; format: string }
@@ -24,8 +25,8 @@ function toTheme(bucket: PaletteBucket): CustomTheme {
   const projected = projectPalette(bucket);
   const theme: CustomTheme = {
     id: makeId(bucket.name),
-    name: bucket.name.slice(0, 60) || "Imported theme",
-    blurb: (bucket.blurb ?? "Imported theme").slice(0, 160),
+    name: bucket.name.slice(0, 60) || t("Imported theme"),
+    blurb: (bucket.blurb ?? t("Imported theme")).slice(0, 160),
     swatch: projected.swatch,
     tokens: projected.tokens,
   };

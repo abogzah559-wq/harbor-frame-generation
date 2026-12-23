@@ -7,6 +7,7 @@ import { svpApply, svpLaunch, svpStatus, type SvpStatus } from "@/lib/svp";
 import { boostSupported } from "@/lib/boost";
 import { svpNote } from "../conflicts";
 import { Section, ToggleRow, Segmented } from "../shared";
+import { errorText } from "@/lib/i18n/errors";
 
 export function SvpSection() {
   const { settings, update } = useSettings();
@@ -30,7 +31,7 @@ export function SvpSection() {
     try {
       await svpLaunch();
     } catch (e) {
-      setError(t("Couldn't start SVP Manager: {err}", { err: String(e) }));
+      setError(t("Couldn't start SVP Manager: {err}", { err: errorText(e) }));
     } finally {
       setBusy(false);
     }
@@ -48,7 +49,7 @@ export function SvpSection() {
       update({ playerSvp: true, svpVpyPath: vpy });
       svpStatus().then(setStatus).catch(() => {});
     } catch (e) {
-      setError(t("Couldn't set up SVP: {err}", { err: String(e) }));
+      setError(t("Couldn't set up SVP: {err}", { err: errorText(e) }));
     } finally {
       setBusy(false);
     }

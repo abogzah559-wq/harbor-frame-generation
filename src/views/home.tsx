@@ -25,14 +25,14 @@ import { useSettings } from "@/lib/settings";
 import { trackEvent } from "@/lib/discover";
 import { publishResumeStates } from "@/lib/hover-preview/store";
 import { readResumeEntry, saveResumeBatch } from "@/lib/resume";
-import { dismissCw, isCwDismissed, useCwDismissVersion } from "@/lib/cw-dismiss";
+import { dismissCw, useCwDismissVersion } from "@/lib/cw-dismiss";
+import { belongsInCw, cwNameKey } from "@/lib/cw-eligible";
 import { clearLocalCw, listLocalCw, localCwVersion, subscribeLocalCw } from "@/lib/local-cw";
 import { dismissManualWatched, manualWatchedLibraryItems, manualWatchedVersion, subscribeManualWatched } from "@/lib/manual-watched";
 import { repairLibraryNames } from "@/lib/stremio-repair";
 import {
   cwSortKey,
   episodeFromVideoId,
-  isAnimeCwItem,
   isCwMember,
   library,
   type LibraryItem,
@@ -61,6 +61,7 @@ import { useCwAdvanceState } from "./home/hooks/use-cw-advance";
 import { useHomeHero } from "./home/hooks/use-home-hero";
 import { useSavedRows } from "./home/hooks/use-saved-rows";
 import { useSteadyCw } from "./home/hooks/use-steady-cw";
+import { useOwned } from "./home/hooks/use-owned";
 import { usePinnedRows } from "./home/hooks/use-pinned-rows";
 import {
   buildAnimeHomeRows,
@@ -76,10 +77,14 @@ import {
 } from "./home/home-rows";
 import type { HomeRow } from "./home/home-types";
 import { loadNuvioPresets } from "@/lib/nuvio/presets";
-import { titleKey } from "@/lib/title-key";
 import { RowSkeleton } from "./home/row-skeleton";
 import { AddSourceModal } from "@/components/add-source-modal";
 import type { SourceRow } from "@/lib/custom-sources";
+
+const NO_ITEMS: LibraryItem[] = [];
+const NO_KEYS = new Set<string>();
+const NO_EPISODES = new Map<string, Set<string>>();
+const NO_STATUSES = new Map<string, WatchlistStatus>();
 
 export function Home({ active = true }: { active?: boolean }) {
   const { authKey, user } = useAuth();
@@ -90,23 +95,28 @@ export function Home({ active = true }: { active?: boolean }) {
   const [isAddSourceModalOpen, setAddSourceModalOpen] = useState(false);
   const [rows, setRows] = useState<HomeRow[]>([]);
   const [animeRows, setAnimeRows] = useState<HomeRow[]>([]);
-  const [simklCw, setSimklCw] = useState<LibraryItem[]>([]);
-  const [traktWatched, setTraktWatched] = useState<Set<string>>(() => new Set());
-  const [simklWatchedMap, setSimklWatchedMap] = useState<Map<string, Set<string>>>(() => new Map());
-  const [simklStatusMap, setSimklStatusMap] = useState<Map<string, WatchlistStatus>>(() => new Map());
-  const [anilistWatchedMap, setAnilistWatchedMap] = useState<Map<string, Set<string>>>(() => new Map());
   const [localWatched, setLocalWatched] = useState<WatchedSet>(() => recentlyPlayed());
   useEffect(() => subscribePlayback(() => setLocalWatched(recentlyPlayed())), []);
   const [heroPool, setHeroPool] = useState<Meta[]>([]);
-  const [items, setItems] = useState<LibraryItem[]>([]);
   const cwVersion = useCwDismissVersion();
   const [, setTmdbProvidedByAddon] = useState(false);
   const [addonsTick, setAddonsTick] = useState(0);
   const { isConnected: traktConnected, username: traktName } = useTrakt();
   const { isConnected: simklConnected, username: simklName } = useSimkl();
-  const { isConnected: anilistConnected } = useAnilist();
+  const { isConnected: anilistConnected, userName: anilistName } = useAnilist();
   const letterboxd = useLetterboxd();
   const profileId = useProfiles().activeId ?? "";
+  // Every profile has its own accounts: what one of them answered is kept with
+  // the account it is about.
+  const { value: items, known: libraryKnown, set: setItems } = useOwned(authKey, NO_ITEMS);
+  const traktOwner = traktConnected ? `${profileId}|${traktName ?? ""}` : null;
+  const { value: traktWatched, set: setTraktWatched } = useOwned(traktOwner, NO_KEYS);
+  const simklOwner = simklConnected ? `${profileId}|${simklName ?? ""}` : null;
+  const { value: simklCw, set: setSimklCw } = useOwned(simklOwner, NO_ITEMS);
+  const { value: simklWatchedMap, set: setSimklWatchedMap } = useOwned(simklOwner, NO_EPISODES);
+  const { value: simklStatusMap, set: setSimklStatusMap } = useOwned(simklOwner, NO_STATUSES);
+  const anilistOwner = anilistConnected ? `${profileId}|${anilistName ?? ""}` : null;
+  const { value: anilistWatchedMap, set: setAnilistWatchedMap } = useOwned(anilistOwner, NO_EPISODES);
   // The services that have answered since the start (or failed to).
   const [answered, setAnswered] = useState<ReadonlySet<string>>(() => new Set());
   const markAnswered = useCallback(
@@ -238,12 +248,12 @@ export function Home({ active = true }: { active?: boolean }) {
   const arabicRows = useSavedRows(
     "arabic",
     uiLang !== "ar" || settings.homeMode === "classic" || !settings.tmdbKey ? null : lang,
-    () => buildArabicHomeRows(settings.tmdbKey),
+    (onLost) => buildArabicHomeRows(settings.tmdbKey, onLost),
   );
   const traktRows = useSavedRows(
     "trakt",
     traktConnected ? `${profileId}|${traktName ?? ""}|${lang}|${settings.tmdbKey ? "t" : "-"}` : null,
-    () => buildTraktHomeRows(settings.tmdbKey),
+    (onLost) => buildTraktHomeRows(settings.tmdbKey, onLost),
   );
   const simklRows = useSavedRows(
     "simkl",
@@ -259,32 +269,25 @@ export function Home({ active = true }: { active?: boolean }) {
           JSON.stringify(settings.simklGranularFilters),
         ].join("|")
       : null,
-    () => buildSimklHomeRows(settings),
+    (onLost) => buildSimklHomeRows(settings, onLost),
   );
 
   useEffect(() => {
-    if (!traktConnected) {
-      setTraktWatched(new Set());
-      return;
-    }
+    if (!traktOwner) return;
     let cancelled = false;
     fetchWatchedKeySet()
       .then((set) => {
         if (!cancelled) setTraktWatched(set);
       })
       .catch(() => {})
-      .finally(() => !cancelled && markAnswered("trakt"));
+      .finally(() => !cancelled && markAnswered(`trakt:${traktOwner}`));
     return () => {
       cancelled = true;
     };
-  }, [traktConnected, settings.tmdbKey, markAnswered]);
+  }, [traktOwner, settings.tmdbKey, setTraktWatched, markAnswered]);
 
   useEffect(() => {
-    if (!simklConnected) {
-      setSimklWatchedMap(new Map());
-      setSimklStatusMap(new Map());
-      return;
-    }
+    if (!simklOwner) return;
     let cancelled = false;
     const watched = loadSimklWatchedMap()
       .then((map) => {
@@ -296,28 +299,25 @@ export function Home({ active = true }: { active?: boolean }) {
         if (!cancelled) setSimklStatusMap(map);
       })
       .catch(() => {});
-    void Promise.all([watched, status]).then(() => !cancelled && markAnswered("simkl-lists"));
+    void Promise.all([watched, status]).then(() => !cancelled && markAnswered(`simkl-lists:${simklOwner}`));
     return () => {
       cancelled = true;
     };
-  }, [simklConnected, markAnswered]);
+  }, [simklOwner, setSimklWatchedMap, setSimklStatusMap, markAnswered]);
 
   useEffect(() => {
-    if (!simklConnected) {
-      setSimklCw([]);
-      return;
-    }
+    if (!simklOwner) return;
     let cancelled = false;
     fetchSimklPlaybackItems()
       .then((cw) => {
         if (!cancelled) setSimklCw(cw);
       })
       .catch(() => {})
-      .finally(() => !cancelled && markAnswered("simkl"));
+      .finally(() => !cancelled && markAnswered(`simkl:${simklOwner}`));
     return () => {
       cancelled = true;
     };
-  }, [simklConnected, markAnswered]);
+  }, [simklOwner, setSimklCw, markAnswered]);
 
   // Full mode needs a session; public mode needs a configSegment.
   const letterboxdReady =
@@ -337,30 +337,29 @@ export function Home({ active = true }: { active?: boolean }) {
           letterboxd.listRefs?.map((l) => [l.id, l.name]),
         ])
       : null,
-    () =>
-      buildLetterboxdHomeRows({
-        configSegment: letterboxd.configSegment,
-        selectedCatalogs: letterboxd.selectedCatalogs,
-        hiddenCatalogs: letterboxd.hiddenCatalogs,
-        catalogOrder: letterboxd.catalogOrder,
-        session: letterboxd.session,
-        listRefs: letterboxd.listRefs,
-      }),
+    (onLost) =>
+      buildLetterboxdHomeRows(
+        {
+          configSegment: letterboxd.configSegment,
+          selectedCatalogs: letterboxd.selectedCatalogs,
+          hiddenCatalogs: letterboxd.hiddenCatalogs,
+          catalogOrder: letterboxd.catalogOrder,
+          session: letterboxd.session,
+          listRefs: letterboxd.listRefs,
+        },
+        onLost,
+      ),
   );
 
   const trackedRef = useRef<Set<string>>(new Set());
   useEffect(() => {
-    if (!authKey) {
-      setItems([]);
-      return;
-    }
+    if (!authKey) return;
     let cancelled = false;
     const load = () => {
       library(authKey)
         .then((libItems) => {
           if (cancelled) return;
           setItems(libItems);
-          markAnswered(`library:${authKey}`);
           const importKey = `harbor.discover.libImported.${user?._id ?? "anon"}`;
           let importedSince = 0;
           try {
@@ -407,7 +406,7 @@ export function Home({ active = true }: { active?: boolean }) {
         })
         .catch((e) => {
           console.error(e);
-          if (!cancelled) markAnswered("library-failed");
+          if (!cancelled) markAnswered(`library-failed:${authKey}`);
         });
     };
     load();
@@ -430,7 +429,7 @@ export function Home({ active = true }: { active?: boolean }) {
     return () => {
       cancelled = true;
     };
-  }, [authKey, active]);
+  }, [authKey, active, setItems, markAnswered]);
 
   const localCwVer = useSyncExternalStore(subscribeLocalCw, localCwVersion);
   const manualWatchedVer = useSyncExternalStore(subscribeManualWatched, manualWatchedVersion);
@@ -467,16 +466,14 @@ export function Home({ active = true }: { active?: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [localCwVer],
   );
+  const animeElsewhere = settings.animeOnlyInAnimeRoom;
+  const localCw = useMemo(
+    () => localCwItems.filter((i) => belongsInCw(i, animeElsewhere)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [localCwItems, animeElsewhere, cwVersion, animeDetectVer],
+  );
   const continueWatching = useMemo(() => {
-    const eligible = [...items, ...simklCw, ...localCwItems]
-      .filter(
-        (i) =>
-          (i.type as string) !== "other" &&
-          !i._id.startsWith("iptv:") &&
-          !isCwDismissed(i) &&
-          isCwMember(i) &&
-          !(settings.animeOnlyInAnimeRoom && isAnimeCwItem(i)),
-      )
+    const eligible = [...[...items, ...simklCw].filter((i) => belongsInCw(i, animeElsewhere)), ...localCw]
       .map((i) => ({ i, k: cwSortKey(i) }))
       .sort((a, b) => b.k - a.k)
       .map((e) => e.i);
@@ -485,16 +482,16 @@ export function Home({ active = true }: { active?: boolean }) {
     const out: typeof eligible = [];
     for (const i of eligible) {
       if (seenId.has(i._id)) continue;
-      const nm = titleKey(i.name ?? "");
-      const key = `${i.type}:${nm}`;
-      if (nm && seenName.has(key)) continue;
+      const name = cwNameKey(i);
+      if (name && seenName.has(name)) continue;
       seenId.add(i._id);
-      if (nm) seenName.add(key);
+      if (name) seenName.add(name);
       out.push(i);
       if (out.length >= 100) break;
     }
     return out;
-  }, [items, simklCw, localCwItems, cwVersion, settings.animeOnlyInAnimeRoom, animeDetectVer]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, simklCw, localCw, cwVersion, animeElsewhere, animeDetectVer]);
   const resurfaceLibrary = useMemo(() => {
     const manual = manualWatchedLibraryItems();
     if (manual.length === 0) return items;
@@ -505,10 +502,7 @@ export function Home({ active = true }: { active?: boolean }) {
     return [...items.filter((i) => !overrideIds.has(i._id)), ...usable];
   }, [items, manualWatchedVer]);
   useEffect(() => {
-    if (!anilistConnected) {
-      setAnilistWatchedMap((prev) => (prev.size ? new Map() : prev));
-      return;
-    }
+    if (!anilistOwner) return;
     let cancelled = false;
     const ids = continueWatching.filter((i) => /^(kitsu|mal|anilist):/.test(i._id)).map((i) => i._id);
     loadAnilistWatchedMap(ids)
@@ -516,11 +510,11 @@ export function Home({ active = true }: { active?: boolean }) {
         if (!cancelled) setAnilistWatchedMap(m);
       })
       .catch(() => {})
-      .finally(() => !cancelled && markAnswered("anilist"));
+      .finally(() => !cancelled && markAnswered(`anilist:${anilistOwner}`));
     return () => {
       cancelled = true;
     };
-  }, [anilistConnected, continueWatching, markAnswered]);
+  }, [anilistOwner, continueWatching, setAnilistWatchedMap, markAnswered]);
 
   const cwNow = useCwAdvanceState(
     continueWatching,
@@ -538,14 +532,14 @@ export function Home({ active = true }: { active?: boolean }) {
   const { items: cwItems, loading: cwLoading } = useSteadyCw({
     scope: `${profileId}:${user?._id ?? (authKey ? "?" : "local")}`,
     live: cwNow.items,
-    local: localCwItems,
-    library: !authKey || answered.has(`library:${authKey}`),
-    failed: answered.has("library-failed"),
+    local: localCw,
+    library: !authKey || libraryKnown,
+    failed: answered.has(`library-failed:${authKey}`),
     complete:
       cwNow.settled &&
-      (!traktConnected || answered.has("trakt")) &&
-      (!simklConnected || (answered.has("simkl") && answered.has("simkl-lists"))) &&
-      (!anilistConnected || answered.has("anilist")),
+      (!traktOwner || answered.has(`trakt:${traktOwner}`)) &&
+      (!simklOwner || (answered.has(`simkl:${simklOwner}`) && answered.has(`simkl-lists:${simklOwner}`))) &&
+      (!anilistOwner || answered.has(`anilist:${anilistOwner}`)),
     version: `${cwVersion}|${localCwVer}|${manualWatchedVer}`,
   });
 

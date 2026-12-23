@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { invoke } from "@tauri-apps/api/core";
 
 export type SongResult = {
@@ -45,20 +46,20 @@ export async function identifyNowPlaying(apiToken: string): Promise<void> {
   if (!token) {
     toast({
       kind: "error",
-      title: "Missing AudD key",
-      body: "Add it in Settings → Library & metadata",
+      title: t("Missing AudD key"),
+      body: t("Add it in Settings → Library & metadata"),
     });
     return;
   }
   busy = true;
-  toast({ kind: "info", title: "Listening…" });
+  toast({ kind: "info", title: t("Listening…") });
   try {
     const res = await invoke<SongResult>("recognize_now_playing", {
       apiToken: token,
       seconds: 7,
     });
     if (!res) {
-      toast({ kind: "error", title: "Couldn't identify the song" });
+      toast({ kind: "error", title: t("Couldn't identify the song") });
       return;
     }
     toast({
@@ -70,7 +71,7 @@ export async function identifyNowPlaying(apiToken: string): Promise<void> {
     });
   } catch (e) {
     console.error("song-id failed", e);
-    toast({ kind: "error", title: "Song identification failed" });
+    toast({ kind: "error", title: t("Song identification failed") });
   } finally {
     busy = false;
   }

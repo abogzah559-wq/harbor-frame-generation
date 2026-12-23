@@ -3,6 +3,7 @@ import { GENRE_TOPICS, type Topic } from "@/lib/feed/genre-topics";
 import { GENRE_MOVIE_TO_TV, GENRE_TV_TO_MOVIE, MOVIE_GENRES } from "@/lib/feed/tags";
 import type { MetaFilter } from "@/lib/view";
 import { languageRails } from "./language-rails";
+import { t } from "@/lib/i18n";
 
 export type StandardRail = {
   kind: "standard";
@@ -128,14 +129,14 @@ export function railsForFilter(f: MetaFilter): AnyRail[] {
         kind: "standard",
         id: "popular",
         title: "Most popular",
-        kicker: `Biggest hits from ${f.name}`,
+        kicker: t("Biggest hits from {name}", { name: f.name }),
         params: { with_companies: id, sort_by: "popularity.desc", "vote_count.gte": "100" },
       },
       {
         kind: "standard",
         id: "rated",
         title: "Highest rated",
-        kicker: `Critic and audience favorites`,
+        kicker: "Critic and audience favorites",
         params: { with_companies: id, sort_by: "vote_average.desc", "vote_count.gte": "500" },
       },
       {
@@ -171,7 +172,7 @@ export function railsForFilter(f: MetaFilter): AnyRail[] {
         kind: "standard",
         id: "popular",
         title: "Most popular",
-        kicker: `From ${f.name}`,
+        kicker: t("From {name}", { name: t(f.name) }),
         params: {
           with_origin_country: f.iso,
           sort_by: "popularity.desc",
@@ -214,7 +215,7 @@ export function railsForFilter(f: MetaFilter): AnyRail[] {
         kind: "standard",
         id: "popular",
         title: "Most popular",
-        kicker: `On ${f.name}`,
+        kicker: t("On {name}", { name: f.name }),
         params: { with_networks: id, sort_by: "popularity.desc", "vote_count.gte": "50" },
       },
       {
@@ -251,18 +252,22 @@ export function railsForFilter(f: MetaFilter): AnyRail[] {
   const isDoc = f.id === docId;
   const vc = (n: number) => String(isDoc ? Math.max(10, Math.round(n * 0.2)) : n);
   const interleavable: AnyRail[] = [];
+  const isMovie = f.mediaType === "movie";
+  const genre = t(f.name);
+  const titled = (movies: string, series: string, decade?: string) =>
+    t(isMovie ? movies : series, { genre, ...(decade ? { decade: t(decade) } : {}) });
 
   interleavable.push({
     kind: "standard",
     id: "trending",
-    title: `Trending in ${f.name}`,
+    title: titled("Trending {genre} Movies", "Trending {genre} Series"),
     kicker: "What's hot right now",
     params: { with_genres: g, sort_by: "popularity.desc", "vote_count.gte": vc(50) },
   });
   interleavable.push({
     kind: "standard",
     id: "top",
-    title: `Top Rated ${f.name}`,
+    title: titled("Top Rated {genre} Movies", "Top Rated {genre} Series"),
     kicker: "All-time bests",
     params: { with_genres: g, sort_by: "vote_average.desc", "vote_count.gte": vc(400) },
   });
@@ -279,7 +284,7 @@ export function railsForFilter(f: MetaFilter): AnyRail[] {
   interleavable.push({
     kind: "standard",
     id: "recent",
-    title: `Recent ${f.name}`,
+    title: titled("Recent {genre} Movies", "Recent {genre} Series"),
     kicker: "Last 5 years",
     params: {
       with_genres: g,
@@ -293,14 +298,13 @@ export function railsForFilter(f: MetaFilter): AnyRail[] {
     f.mediaType === "movie" ? GENRE_MOVIE_TO_TV[f.id] : GENRE_TV_TO_MOVIE[f.id];
   if (companionId) {
     const companionType: "movie" | "tv" = f.mediaType === "movie" ? "tv" : "movie";
-    const word = companionType === "tv" ? "Series" : "Movies";
     const cg = String(companionId);
     const companionDate = companionType === "movie" ? "primary_release_date" : "first_air_date";
     interleavable.push({
       kind: "standard",
       id: "companion-trending",
       mediaType: companionType,
-      title: `Trending ${f.name} ${word}`,
+      title: t(companionType === "tv" ? "Trending {genre} Series" : "Trending {genre} Movies", { genre }),
       kicker: "What's hot right now",
       params: { with_genres: cg, sort_by: "popularity.desc", "vote_count.gte": vc(40) },
     });
@@ -308,7 +312,7 @@ export function railsForFilter(f: MetaFilter): AnyRail[] {
       kind: "standard",
       id: "companion-top",
       mediaType: companionType,
-      title: `Top Rated ${f.name} ${word}`,
+      title: t(companionType === "tv" ? "Top Rated {genre} Series" : "Top Rated {genre} Movies", { genre }),
       kicker: "Critics + audiences",
       params: { with_genres: cg, sort_by: "vote_average.desc", "vote_count.gte": vc(200) },
     });
@@ -316,7 +320,7 @@ export function railsForFilter(f: MetaFilter): AnyRail[] {
       kind: "standard",
       id: "companion-recent",
       mediaType: companionType,
-      title: `Recent ${f.name} ${word}`,
+      title: t(companionType === "tv" ? "Recent {genre} Series" : "Recent {genre} Movies", { genre }),
       kicker: "Last 5 years",
       params: {
         with_genres: cg,
@@ -331,7 +335,7 @@ export function railsForFilter(f: MetaFilter): AnyRail[] {
     interleavable.push({
       kind: "standard",
       id: "documentaries",
-      title: `${f.name} Documentaries`,
+      title: t("{genre} Documentaries", { genre }),
       kicker: "True stories",
       params: {
         with_genres: `${g},${docId}`,
@@ -355,7 +359,7 @@ export function railsForFilter(f: MetaFilter): AnyRail[] {
   interleavable.push({
     kind: "standard",
     id: "decade-2010s",
-    title: `The 2010s in ${f.name}`,
+    title: titled("{genre} Movies from the {decade}", "{genre} Series from the {decade}", "2010s"),
     kicker: "Defining moments",
     params: {
       with_genres: g,
@@ -369,7 +373,7 @@ export function railsForFilter(f: MetaFilter): AnyRail[] {
   interleavable.push({
     kind: "standard",
     id: "decade-2000s",
-    title: `2000s ${f.name}`,
+    title: titled("{genre} Movies from the {decade}", "{genre} Series from the {decade}", "2000s"),
     kicker: "Millennium picks",
     params: {
       with_genres: g,
@@ -383,7 +387,7 @@ export function railsForFilter(f: MetaFilter): AnyRail[] {
   interleavable.push({
     kind: "standard",
     id: "decade-90s",
-    title: `90s ${f.name}`,
+    title: titled("{genre} Movies from the {decade}", "{genre} Series from the {decade}", "90s"),
     kicker: "VHS-era classics",
     params: {
       with_genres: g,
@@ -397,7 +401,7 @@ export function railsForFilter(f: MetaFilter): AnyRail[] {
   interleavable.push({
     kind: "standard",
     id: "decade-80s",
-    title: `80s ${f.name}`,
+    title: titled("{genre} Movies from the {decade}", "{genre} Series from the {decade}", "80s"),
     kicker: "Golden-era cuts",
     params: {
       with_genres: g,
@@ -411,7 +415,7 @@ export function railsForFilter(f: MetaFilter): AnyRail[] {
   interleavable.push({
     kind: "standard",
     id: "decade-70s",
-    title: `70s ${f.name}`,
+    title: titled("{genre} Movies from the {decade}", "{genre} Series from the {decade}", "70s"),
     kicker: "New Hollywood",
     params: {
       with_genres: g,
@@ -425,7 +429,7 @@ export function railsForFilter(f: MetaFilter): AnyRail[] {
   interleavable.push({
     kind: "standard",
     id: "decade-60s",
-    title: `60s ${f.name}`,
+    title: titled("{genre} Movies from the {decade}", "{genre} Series from the {decade}", "60s"),
     kicker: "Golden Years",
     params: {
       with_genres: g,
@@ -439,7 +443,7 @@ export function railsForFilter(f: MetaFilter): AnyRail[] {
   interleavable.push({
     kind: "standard",
     id: "decade-50s",
-    title: `Best of the 50s ${f.name}`,
+    title: titled("{genre} Movies from the {decade}", "{genre} Series from the {decade}", "50s"),
     kicker: "Classic Hollywood",
     params: {
       with_genres: g,
@@ -453,7 +457,7 @@ export function railsForFilter(f: MetaFilter): AnyRail[] {
   interleavable.push({
     kind: "standard",
     id: "decade-pre50",
-    title: `Pre-1950 ${f.name}`,
+    title: titled("{genre} Movies before 1950", "{genre} Series before 1950"),
     kicker: "The originals",
     params: {
       with_genres: g,
@@ -466,7 +470,7 @@ export function railsForFilter(f: MetaFilter): AnyRail[] {
   interleavable.push({
     kind: "standard",
     id: "gems",
-    title: `Hidden ${f.name} Gems`,
+    title: titled("Hidden {genre} Movie Gems", "Hidden {genre} Series Gems"),
     kicker: "Quiet favorites",
     noDedup: true,
     params: {
@@ -481,7 +485,7 @@ export function railsForFilter(f: MetaFilter): AnyRail[] {
   interleavable.push({
     kind: "standard",
     id: "international",
-    title: `International ${f.name}`,
+    title: titled("International {genre} Movies", "International {genre} Series"),
     kicker: "Beyond Hollywood",
     noDedup: true,
     params: {
@@ -495,7 +499,7 @@ export function railsForFilter(f: MetaFilter): AnyRail[] {
   interleavable.push({
     kind: "standard",
     id: "japanese",
-    title: `Japanese ${f.name}`,
+    title: titled("Japanese {genre} Movies", "Japanese {genre} Series"),
     kicker: "From Japan",
     noDedup: true,
     params: {
@@ -508,7 +512,7 @@ export function railsForFilter(f: MetaFilter): AnyRail[] {
   interleavable.push({
     kind: "standard",
     id: "korean",
-    title: `Korean ${f.name}`,
+    title: titled("Korean {genre} Movies", "Korean {genre} Series"),
     kicker: "From Korea",
     noDedup: true,
     params: {

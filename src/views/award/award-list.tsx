@@ -7,6 +7,7 @@ import type { AwardType } from "@/lib/providers/wikidata";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
+import { awardCategory } from "@/lib/i18n/awards";
 
 export function AwardList({ awardType, tint }: { awardType: AwardType; tint: string }) {
   const t = useT();
@@ -174,12 +175,10 @@ function CategorySection({ group, tint }: { group: CategoryHistory; tint: string
     <section className="flex flex-col gap-6">
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="font-display text-[28px] font-medium leading-tight tracking-tight text-ink">
-          {group.category.name}
+          {awardCategory(group.category.name)}
         </h2>
         <span className="text-[12px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
-          {group.entries.length === 1
-            ? t("{n} year", { n: group.entries.length })
-            : t("{n} years", { n: group.entries.length })}
+          {t("{n} years", { n: group.entries.length })}
         </span>
       </div>
       <ol className="flex flex-col">
@@ -238,7 +237,7 @@ function WinnerRow({
       </span>
       <div className="flex min-w-0 flex-col gap-1">
         {workClickable ? (
-          <button
+          <button data-no-translate
             type="button"
             onClick={onWorkClick}
             className="self-start text-start text-[16px] font-medium leading-tight text-ink transition-colors hover:text-accent"
@@ -246,7 +245,7 @@ function WinnerRow({
             {entry.workTitle}
           </button>
         ) : (
-          <span className="text-[16px] font-medium leading-tight text-ink">{entry.workTitle}</span>
+          <span data-no-translate className="text-[16px] font-medium leading-tight text-ink">{entry.workTitle}</span>
         )}
         {entry.recipients.length > 0 && (
           <span className="self-start text-[13px] leading-tight text-ink-muted">

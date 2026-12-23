@@ -12,7 +12,7 @@ import {
   Eye,
   Lock,
 } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { useT, timeAgo } from "@/lib/i18n";
 import { useAnilist } from "@/lib/anilist/provider";
 import { resolveAnilistMediaId } from "@/lib/anilist/sync";
 import { isAuthenticated, subscribeSession } from "@/lib/anilist/session";
@@ -52,19 +52,6 @@ function extractAnilistError(e: unknown, fallback: string): string {
     return e.body.slice(0, 160) || `HTTP ${e.status}`;
   }
   return fallback;
-}
-
-function timeAgo(timestamp: number): string {
-  const diff = Date.now() - timestamp * 1000;
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 30) return `${days}d ago`;
-  const months = Math.floor(days / 30);
-  return `${months}mo ago`;
 }
 
 function sanitizeHtml(html: string): string {
@@ -179,8 +166,8 @@ function CommentRow({
       <Avatar src={comment.user.avatar} name={comment.user.name} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <span className="text-[13px] font-semibold text-ink">{comment.user.name}</span>
-          <span className="text-[11px] text-ink-muted">{timeAgo(comment.createdAt)}</span>
+          <span data-no-translate className="text-[13px] font-semibold text-ink">{comment.user.name}</span>
+          <span className="text-[11px] text-ink-muted">{timeAgo(comment.createdAt * 1000)}</span>
         </div>
         <HtmlContent html={comment.commentHtml} className="mt-1.5 text-[13px] leading-relaxed text-ink" />
         <div className="mt-2 flex items-center gap-3 text-[12px] text-ink-muted">
@@ -233,13 +220,13 @@ function ThreadRow({
       <Avatar src={thread.user.avatar} name={thread.user.name} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <span className="truncate text-[14px] font-semibold text-ink">{thread.title}</span>
+          <span data-no-translate className="truncate text-[14px] font-semibold text-ink">{thread.title}</span>
           {thread.isLocked && <Lock size={12} className="shrink-0 text-ink-muted/60" />}
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-ink-muted">
-          <span>{thread.user.name}</span>
+          <span data-no-translate>{thread.user.name}</span>
           <span>·</span>
-          <span>{timeAgo(thread.createdAt)}</span>
+          <span>{timeAgo(thread.createdAt * 1000)}</span>
           <span>·</span>
           <span className="flex items-center gap-1"><MessageCircle size={11} /> {thread.replyCount}</span>
           <span>·</span>
@@ -539,15 +526,15 @@ export function AnilistComments({ harborId }: { harborId: string | null }) {
         {activeThread ? (
           <>
             <div className="mb-4 rounded-xl bg-elevated/60 p-4 ring-1 ring-edge">
-              <h3 className="text-[16px] font-semibold text-ink">{activeThread.title}</h3>
+              <h3 data-no-translate className="text-[16px] font-semibold text-ink">{activeThread.title}</h3>
               {activeThread.bodyHtml && (
                 <HtmlContent html={activeThread.bodyHtml} className="mt-1.5 text-[13px] leading-relaxed text-ink-muted" />
               )}
               <div className="mt-2 flex items-center gap-2 text-[11px] text-ink-muted">
                 <Avatar src={activeThread.user.avatar} name={activeThread.user.name} size="sm" />
-                <span>{activeThread.user.name}</span>
+                <span data-no-translate>{activeThread.user.name}</span>
                 <span>·</span>
-                <span>{timeAgo(activeThread.createdAt)}</span>
+                <span>{timeAgo(activeThread.createdAt * 1000)}</span>
                 {activeThread.siteUrl && (
                   <>
                     <span>·</span>

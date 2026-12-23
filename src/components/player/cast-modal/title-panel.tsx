@@ -1,7 +1,7 @@
 import { ArrowRight, Loader2, Play } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
-import { useT } from "@/lib/i18n";
+import { useT, runtimeText } from "@/lib/i18n";
 import { Check, Plus } from "lucide-react";
 import { openInAppBrowser } from "@/lib/window";
 import { queueToggle, useIsQueued } from "@/lib/queue";
@@ -17,6 +17,7 @@ import type { PersonRef } from "@/lib/providers/tmdb/tmdb-people";
 import { PeopleRail, PosterRail, RailSection, RailSkeleton, type Person } from "./rails";
 import { useModalRatings } from "./use-modal-ratings";
 import { useTitleDetail } from "./use-title-detail";
+import { characterText } from "@/lib/i18n/roles";
 
 function isAnimeId(id: string): boolean {
   return id.startsWith("kitsu:") || id.startsWith("mal:") || id.startsWith("anilist:");
@@ -85,7 +86,7 @@ export function TitlePanel({
   const cast: Person[] = (detail?.cast ?? []).slice(0, 30).map((c) => ({
     id: c.id,
     name: c.name,
-    role: c.character,
+    role: c.character ? characterText(c.character) : c.character,
     profilePath: c.profilePath,
   }));
   const recs = detail?.recommendations?.length ? detail.recommendations : (detail?.similar ?? []);
@@ -129,10 +130,10 @@ export function TitlePanel({
           </div>
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-          <h2 className="text-[30px] font-semibold leading-[1.08] text-white">{title}</h2>
+          <h2 data-no-translate className="text-[30px] font-semibold leading-[1.08] text-white">{title}</h2>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] font-medium text-white/65">
             {year && <span>{year}</span>}
-            {runtime && <span>{runtime}</span>}
+            {runtime && <span>{runtimeText(runtime)}</span>}
           </div>
           <HeroRatings
             bare
@@ -158,7 +159,7 @@ export function TitlePanel({
                   disabled={!onOpenGenre || !tmdbKey || g.id <= 0}
                   className="rounded-full bg-white/[0.08] px-3 py-1.5 text-[13px] font-medium text-white/75 ring-1 ring-white/10 transition-colors enabled:hover:bg-white/[0.16] enabled:hover:text-white disabled:cursor-default"
                 >
-                  {g.name}
+                  {t(g.name)}
                 </button>
               ))}
             </div>
@@ -242,7 +243,7 @@ export function TitlePanel({
               <span className="flex flex-wrap gap-x-1.5 text-white/85">
                 {g.people.map((p, i) => (
                   <span key={`${p.id}-${i}`}>
-                    <button
+                    <button data-no-translate
                       type="button"
                       onClick={() => onOpenPerson(p.id, p.name)}
                       disabled={p.id <= 0 || !tmdbKey}
@@ -260,11 +261,11 @@ export function TitlePanel({
       )}
 
       {loading && cast.length === 0 ? (
-        <RailSection label={t("Cast")}>
+        <RailSection label={t("Actors and crew")}>
           <RailSkeleton portrait />
         </RailSection>
       ) : cast.length > 0 ? (
-        <RailSection label={t("Cast")} count={detail?.cast.length}>
+        <RailSection label={t("Actors and crew")} count={detail?.cast.length}>
           <PeopleRail
             people={cast}
             onOpen={tmdbKey ? (p) => onOpenPerson(p.id, p.name) : undefined}

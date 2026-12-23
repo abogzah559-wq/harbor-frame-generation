@@ -11,6 +11,8 @@ import { openInstallerViewport } from "@/components/installer-viewport";
 import { isWeb } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
 import type { Addon } from "@/lib/addons";
+import { errorText } from "@/lib/i18n/errors";
+import { useEscape } from "@/lib/use-escape";
 
 type Mode =
   | { kind: "install"; url: string }
@@ -46,16 +48,7 @@ export function AddonInstallModal({
   const [installStage, setInstallStage] = useState<InstallStage[] | null>(null);
   const [done, setDone] = useState<{ replaced: boolean; manifest: Addon["manifest"] } | null>(null);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   const tryResolve = async (rawUrl: string) => {
     setLoading(true);
@@ -218,7 +211,7 @@ export function AddonInstallModal({
 
               {error && (
                 <p className="mt-3 rounded-lg bg-danger/15 px-3 py-2 text-[12.5px] text-danger ring-1 ring-danger/30">
-                  {error}
+                  {errorText(error)}
                 </p>
               )}
 
@@ -390,7 +383,7 @@ function ManifestPreview({
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex items-center gap-2">
-            <h3 className="truncate text-[16px] font-semibold text-ink">{manifest.name}</h3>
+            <h3 data-no-translate className="truncate text-[16px] font-semibold text-ink">{manifest.name}</h3>
             {matchKind !== "fresh" && (
               <span className="rounded-full bg-amber-300/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-amber-300 ring-1 ring-amber-300/30">
                 {t("Update")}
@@ -514,7 +507,7 @@ function SuccessPane({
         </h3>
         {manifest && (
           <p className="text-[13px] text-ink-muted">
-            <span className="font-semibold text-ink">{manifest.name}</span>{" "}
+            <span data-no-translate className="font-semibold text-ink">{manifest.name}</span>{" "}
             {replaced
               ? t("is now using your new configuration.")
               : t("is ready. Open Discover or hit Play on a title to use it.")}

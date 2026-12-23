@@ -7,6 +7,7 @@ import { normalizedAffinity, weightedPickWithoutReplacement } from "./daily-rows
 import { ANCHORS } from "./daily-rows-anchors";
 import { PEOPLE_TEMPLATES } from "./daily-rows-people";
 import { LAMBDA, movieGenre, relax, rng, type CatalogEntry, type ExpandedRow } from "./daily-rows-types";
+import { t } from "@/lib/i18n";
 
 export type { CatalogEntry, ExpandedRow } from "./daily-rows-types";
 export { setPersonLabels } from "./daily-rows-people";
@@ -55,7 +56,7 @@ const PARAMETERIZED: CatalogEntry[] = [
           });
           return {
             key: `top_genre:${name}`,
-            title: `Top Rated ${name}`,
+            title: t("Top Rated {genre} Movies", { genre: t(name) }),
             mediaType: "movie",
             endpoint: "discover",
             floorPrimary,
@@ -82,7 +83,7 @@ const PARAMETERIZED: CatalogEntry[] = [
           });
           return {
             key: `fresh_genre:${name}`,
-            title: `New in ${name}`,
+            title: t("New {genre} Movies", { genre: t(name) }),
             mediaType: "movie",
             endpoint: "discover",
             floorPrimary,
@@ -112,7 +113,7 @@ const PARAMETERIZED: CatalogEntry[] = [
         };
         out.push({
           key: `genre_blend:${names[i]}_${names[i + 1]}`,
-          title: `${names[i]} + ${names[i + 1]}`,
+          title: `${t(names[i])} + ${t(names[i + 1])}`,
           mediaType: "movie",
           endpoint: "discover",
           floorPrimary,
@@ -139,8 +140,8 @@ const PARAMETERIZED: CatalogEntry[] = [
         };
         return {
           key: `hidden_gem_decade:${d.label}`,
-          title: `Hidden Gems from the ${d.label}`,
-          kicker: `Quietly great, ${d.label}`,
+          title: t("Hidden Gems from the {decade}", { decade: t(d.label) }),
+          kicker: t("Quietly great"),
           mediaType: "movie",
           endpoint: "discover",
           floorPrimary,
@@ -163,7 +164,7 @@ const PARAMETERIZED: CatalogEntry[] = [
         };
         return {
           key: `best_decade:${d.label}`,
-          title: `Best of the ${d.label}`,
+          title: t("Best of the {decade}", { decade: t(d.label) }),
           mediaType: "movie",
           endpoint: "discover",
           floorPrimary,
@@ -211,7 +212,7 @@ const PARAMETERIZED: CatalogEntry[] = [
           };
           return {
             key: `country:${iso}`,
-            title: `${l.label.replace(/ Cinema$/, "")} Films`,
+            title: t(`${l.label.replace(/ Cinema$/, "")} Films`),
             kicker: "From the region",
             mediaType: "movie",
             endpoint: "discover",
@@ -239,7 +240,7 @@ const PARAMETERIZED: CatalogEntry[] = [
         };
         return {
           key: `runtime_short:${name}`,
-          title: `A Short Tonight: ${name} Under 90`,
+          title: t("A Short Tonight: {genre} Under 90", { genre: t(name) }),
           mediaType: "movie",
           endpoint: "discover",
           floorPrimary,
@@ -279,7 +280,7 @@ const PARAMETERIZED: CatalogEntry[] = [
             };
         out.push({
           key: `tv_genre:${isFresh ? "new" : "top"}:${name}`,
-          title: isFresh ? `New ${name} Series` : `Top Rated ${name} Series`,
+          title: isFresh ? t("New {genre} Series", { genre: t(name) }) : t("Top Rated {genre} Series", { genre: t(name) }),
           kicker: isFresh ? "Fresh on TV" : "Critically acclaimed TV",
           mediaType: "tv",
           endpoint: "discover",
@@ -315,7 +316,7 @@ const PARAMETERIZED: CatalogEntry[] = [
       return [
         {
           key: `provider:${svc}`,
-          title: `On ${service.name}, picked for you`,
+          title: t("On {service}, picked for you", { service: service.name }),
           mediaType: "movie",
           endpoint: "discover",
           floorPrimary,

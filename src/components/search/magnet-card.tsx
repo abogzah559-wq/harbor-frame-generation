@@ -9,6 +9,7 @@ import {
   type TorrentFile,
 } from "@/lib/torrent/stremio-stream";
 import { useView, type PlayerSrc } from "@/lib/view";
+import { t } from "@/lib/i18n";
 
 type Mode = "idle" | "starting" | "picking" | "error";
 
@@ -24,13 +25,13 @@ export function MagnetCard({ raw, onClose }: { raw: string; onClose: () => void 
       <div className="flex items-center gap-3 rounded-2xl border border-edge-soft bg-elevated/60 px-5 py-4">
         <AlertCircle size={22} className="shrink-0 text-ink-subtle" />
         <span className="text-[14px] text-ink-muted">
-          That does not look like a valid magnet link or infohash.
+          {t("That does not look like a valid magnet link or infohash.")}
         </span>
       </div>
     );
   }
 
-  const title = parsed.name ?? "Magnet stream";
+  const title = parsed.name ?? t("Magnet stream");
 
   const startPlay = (fileIdx: number | null, name?: string) => {
     const src: PlayerSrc = {
@@ -73,7 +74,7 @@ export function MagnetCard({ raw, onClose }: { raw: string; onClose: () => void 
         <div className="flex items-center gap-2 px-2 pb-1.5 pt-1">
           <FileVideo size={18} className="text-accent" />
           <span className="text-[12.5px] font-semibold uppercase tracking-[0.16em] text-ink-muted">
-            {files.length} playable files
+            {t("{n} playable files", { n: files.length })}
           </span>
         </div>
         {files.map((f) => (
@@ -84,7 +85,7 @@ export function MagnetCard({ raw, onClose }: { raw: string; onClose: () => void 
             className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-start transition-colors hover:bg-canvas/60"
           >
             <Play size={18} className="shrink-0 text-ink-muted" />
-            <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{f.name}</span>
+            <span data-no-translate className="min-w-0 flex-1 truncate text-[14px] text-ink">{f.name}</span>
             <span className="shrink-0 text-[12px] tabular-nums text-ink-subtle">{formatSize(f.length)}</span>
           </button>
         ))}
@@ -99,9 +100,9 @@ export function MagnetCard({ raw, onClose }: { raw: string; onClose: () => void 
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">Torrent link</span>
-        <span className="truncate text-[15px] font-semibold text-ink">{title}</span>
+        <span data-no-translate className="truncate text-[15px] font-semibold text-ink">{title}</span>
         <span className="text-[12.5px] text-ink-subtle">
-          {error ?? "Streams directly from peers over your own connection."}
+          {t(error ?? "Streams directly from peers over your own connection.")}
         </span>
       </div>
       <button

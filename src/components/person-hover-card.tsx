@@ -11,6 +11,7 @@ import {
   type PersonDetail,
 } from "@/lib/providers/tmdb/tmdb-people";
 import { awardSummary, useAwards } from "@/lib/providers/wikidata";
+import { t } from "@/lib/i18n";
 
 const CARD_W = 320;
 const CARD_H = 260;
@@ -76,7 +77,7 @@ export function PersonHoverCard({
           </div>
         )}
         <div className="flex min-w-0 flex-col justify-center gap-0.5">
-          <span className="truncate text-[15px] font-semibold leading-tight text-ink">
+          <span data-no-translate className="truncate text-[15px] font-semibold leading-tight text-ink">
             {person?.name ?? "…"}
           </span>
           {person?.knownForDepartment && (
@@ -142,12 +143,12 @@ function topKnownFor(person: PersonDetail | null): string[] {
 
 function roleLabel(dept: string): string {
   const d = dept.toLowerCase();
-  if (d === "acting") return "Actor";
-  if (d === "directing") return "Director";
-  if (d === "writing") return "Writer";
-  if (d === "production") return "Producer";
-  if (d === "sound") return "Composer";
-  if (d === "camera") return "Cinematographer";
+  if (d === "acting") return t("Actor");
+  if (d === "directing") return t("Director");
+  if (d === "writing") return t("Writer");
+  if (d === "production") return t("Producer");
+  if (d === "sound") return t("Composer");
+  if (d === "camera") return t("Cinematographer");
   return dept;
 }
 
@@ -158,7 +159,7 @@ function lifeLine(person: PersonDetail): string {
     return `${birthYear} – ${Number(person.deathday.slice(0, 4))}`;
   }
   const parts: string[] = [];
-  if (birthYear) parts.push(`Born ${birthYear}`);
+  if (birthYear) parts.push(t("Born {year}", { year: birthYear }));
   if (place) parts.push(place);
   return parts.join(" · ");
 }

@@ -20,6 +20,7 @@ import {
   tierChipBadges,
   torrentFilename,
 } from "./picker-utils";
+import { t } from "@/lib/i18n";
 
 export function SourceDrawer({
   open,
@@ -75,14 +76,14 @@ export function SourceDrawer({
           <span className="flex items-center gap-2">
             <AddonLogoStack addons={usedAddons} size="sm" max={5} />
             <span className="text-ink-subtle/80">
-              {addonCount} addon{addonCount === 1 ? "" : "s"}
+              {t("{n} addons", { n: addonCount })}
             </span>
           </span>
         )}
       </button>
       {open && addonOptions.length > 1 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <AddonPill active={addonFilter === "all"} onClick={() => setAddonFilter("all")} label="All" count={streams.length} />
+          <AddonPill active={addonFilter === "all"} onClick={() => setAddonFilter("all")} label={t("All")} count={streams.length} />
           {addonOptions.map((o) => (
             <AddonPill
               key={o.id}
@@ -186,11 +187,11 @@ function SourceRow({
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex min-w-0 items-center gap-2">
-            <p className="min-w-0 truncate font-mono text-[14px] text-ink">{title}</p>
+            <p data-no-translate className="min-w-0 truncate font-mono text-[14px] text-ink">{title}</p>
             <EditionChip stream={stream} />
           </div>
           {fname && fname !== title && (
-            <p className="min-w-0 break-all font-mono text-[11px] leading-snug text-ink-subtle/75 line-clamp-2">
+            <p data-no-translate className="min-w-0 break-all font-mono text-[11px] leading-snug text-ink-subtle/75 line-clamp-2">
               {fname}
             </p>
           )}
@@ -220,12 +221,12 @@ function SourceRow({
           {libraryDebrids.length > 0 ? (
             <span className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.14em] text-accent">
               <Zap size={12} fill="currentColor" strokeWidth={0} />
-              In {libraryDebrids.map((d) => d.name).join(" + ")}
+              {t("In {name}", { name: libraryDebrids.map((d) => d.name).join(" + ") })}
             </span>
           ) : cachedDebrids.length > 0 ? (
             <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
               <Zap size={11} strokeWidth={2} />
-              Cached on {cachedDebrids.map((d) => d.name).join(" + ")}
+              {t("Cached on {name}", { name: cachedDebrids.map((d) => d.name).join(" + ") })}
             </span>
           ) : addonCached ? (
             <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
@@ -240,7 +241,7 @@ function SourceRow({
           ) : !stream.url ? (
             <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
               <Download size={11} strokeWidth={2.2} />
-              {debrids.length === 0 && stream.infoHash ? "Stream" : "Cache"}
+              {debrids.length === 0 && stream.infoHash ? t("Start streaming") : t("Cache")}
             </span>
           ) : null}
           {resolving ? (

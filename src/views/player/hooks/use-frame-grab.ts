@@ -10,6 +10,8 @@ import {
 } from "@/lib/player/capture-path";
 import { getPlaybackPosition } from "@/lib/player/playback-clock";
 import type { PlayerSrc } from "@/lib/view";
+import { t } from "@/lib/i18n";
+import { errorText } from "@/lib/i18n/errors";
 
 export type FrameGrabToast = {
   id: number;
@@ -44,14 +46,14 @@ export function useFrameGrab(params: {
         setToast({
           id: Date.now(),
           kind: "ok",
-          text: `Screenshot saved to ${dir ? "Pictures/Harbor" : "downloads"}`,
+          text: t(dir ? "Screenshot saved to Pictures/Harbor" : "Screenshot saved to downloads"),
           path: result.path,
         });
       } else {
         setToast({
           id: Date.now(),
           kind: "error",
-          text: result.error || "Frame grab failed",
+          text: errorText(result.error, "Frame grab failed"),
         });
       }
       dismissTimer.current = window.setTimeout(() => setToast(null), 5200);

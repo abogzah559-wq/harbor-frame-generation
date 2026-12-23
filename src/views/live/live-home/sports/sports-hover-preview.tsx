@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
 import type { SportsGame, SportsMatchDetail } from "@/lib/sports/espn";
 import { fetchMatchSummary } from "@/lib/sports/espn";
+import { leagueName, matchEventText, matchStatus } from "@/lib/sports/arabic";
 
 export function SportsHoverPreview({
   game,
@@ -94,8 +95,8 @@ function PreviewPortal({
       style={{ top: pos.top, left: pos.left, transformOrigin: "bottom" }}
     >
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle">{game.league}</span>
-        <span className="text-[11px] font-bold text-ink-muted">{game.detail || t("Upcoming")}</span>
+        <span className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle">{leagueName(game.league)}</span>
+        <span className="text-[11px] font-bold text-ink-muted">{matchStatus(game)}</span>
       </div>
 
       <div className="flex items-center justify-between">
@@ -123,12 +124,12 @@ function PreviewPortal({
           {detail.events.slice(0, 3).map((e, i) => (
             <div key={i} className="flex items-center gap-2 text-[11px]">
               <span className="font-bold text-ink-muted">{e.time}</span>
-              <span className="flex-1 truncate text-ink">{e.text}</span>
+              <span className="flex-1 truncate text-ink">{matchEventText(e)}</span>
             </div>
           ))}
           {detail.events.length > 3 && (
             <span className="text-center text-[10px] font-semibold text-ink-subtle">
-              +{detail.events.length - 3} {t("more events")}
+              {t("+{n} more events", { n: detail.events.length - 3 })}
             </span>
           )}
         </div>

@@ -178,12 +178,12 @@ function ProfilePill({
             <CatAvatar className="h-full w-full" />
           )}
         </span>
-        <span className="hidden max-w-[9rem] truncate sm:inline">{name}</span>
+        <span data-no-translate className="hidden max-w-[9rem] truncate sm:inline">{name}</span>
       </button>
       {open && (
         <div className="absolute end-0 top-[calc(100%+10px)] z-50 w-64 overflow-hidden rounded-2xl border border-edge bg-surface shadow-[0_24px_60px_-20px_rgba(15,15,18,0.35)]">
           <div className="border-b border-edge-soft px-4 py-3">
-            <div className="text-[13.5px] font-semibold text-ink">{name}</div>
+            <div data-no-translate className="text-[13.5px] font-semibold text-ink">{name}</div>
             {user?.email && (
               <div className="truncate text-[11.5px] text-ink-subtle">{user.email}</div>
             )}
@@ -210,7 +210,7 @@ function ProfilePill({
                   >
                     {p.name.slice(0, 1).toUpperCase()}
                   </span>
-                  <span className="truncate text-[12.5px] text-ink">{p.name}</span>
+                  <span data-no-translate className="truncate text-[12.5px] text-ink">{p.name}</span>
                 </button>
               ))}
             </div>

@@ -35,7 +35,7 @@ function upcomingDateLabel(
   if (d === 1) return t("tomorrow");
   if (d < 7) return t("in {d} days", { d });
   if (d < 14) return t("next week");
-  if (d < 60) return t("in {n}wks", { n: Math.round(d / 7) });
+  if (d < 60) return t("in {n} weeks", { n: Math.round(d / 7) });
   if (date) return formatAirDate(date);
   return null;
 }

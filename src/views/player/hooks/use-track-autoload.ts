@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import type { PlayerBridge, PlayerSnapshot } from "@/lib/player/bridge";
+import type { PlayerBridge, PlayerSnapshot, PlayerSource } from "@/lib/player/bridge";
 import { langScore, normalizeLang, pickBestTrack } from "@/lib/subtitles/language";
 import { arabicOwnsScreen } from "@/lib/subtitles/ai/live";
 import { sendSubsSignal } from "@/lib/subtitles/ai/state";
 import { isArabicTrack } from "@/lib/subtitles/ai/tracks";
+import type { SubResult } from "@/lib/subtitles/types";
 import { searchSubtitles } from "@/lib/subtitles/search";
 import { readPlayerPrefs, type PerShowPrefs } from "@/lib/player-prefs";
 import { tmdbImdbId } from "@/lib/providers/tmdb";
@@ -12,18 +13,21 @@ import type { Addon } from "@/lib/addons";
 import { gatherSubtitleAddons } from "@/lib/subtitles/addon-source";
 import type { PlayerSrc } from "@/lib/view";
 import type { Settings } from "@/lib/settings";
+import { useViewerPick } from "./use-viewer-pick";
 
 export function useTrackAutoload(params: {
   bridgeRef: RefObject<PlayerBridge | null>;
   src: PlayerSrc;
+  title: string;
+  loaded: PlayerSource | null;
   snap: PlayerSnapshot;
   engine: "html5" | "mpv";
   settings: Settings;
   authKey: string | null;
 }) {
-  const { bridgeRef, src, snap, engine, settings, authKey } = params;
-  const snapRef = useRef(snap);
-  snapRef.current = snap;
+  const { bridgeRef, src, title, loaded, snap, engine, settings, authKey } = params;
+  const loadedRef = useRef(loaded);
+  loadedRef.current = loaded;
 
   const [resolvedImdbId, setResolvedImdbId] = useState<string | null>(null);
   const [resolvedImdbVerified, setResolvedImdbVerified] = useState(false);
@@ -80,15 +84,21 @@ export function useTrackAutoload(params: {
     };
   }, [authKey]);
 
-  const autoSubLoadKeyRef = useRef<string | null>(null);
+  const pick = useViewerPick({ bridgeRef, title, loaded, snap });
+
+  /** A file that is opened again gets the subtitles found the first time. */
+  const searchRef = useRef<{ key: string; results: Promise<SubResult[]> } | null>(null);
+  const addedForRef = useRef<PlayerSource | null>(null);
   useEffect(() => {
+    if (!loaded) return;
     if (!resolvedImdbId) {
-      if (resolutionSettled) sendSubsSignal({ type: "searched", url: src.url });
+      if (resolutionSettled) sendSubsSignal({ type: "searched", url: loaded.url });
       return;
     }
     if (snap.audioTracks.length === 0 && snap.durationSec === 0) return;
-    const key = `${resolvedImdbId}|${src.episode?.season ?? ""}|${src.episode?.episode ?? ""}|${src.url}`;
-    if (autoSubLoadKeyRef.current === key) return;
+    if (addedForRef.current === loaded) return;
+    addedForRef.current = loaded;
+    const key = `${resolvedImdbId}|${src.episode?.season ?? ""}|${src.episode?.episode ?? ""}|${loaded.url}`;
     const subIsAnime =
       !!src.meta.id?.startsWith("kitsu:") ||
       !!src.meta.id?.startsWith("mal:") ||
@@ -100,10 +110,12 @@ export function useTrackAutoload(params: {
     const langs = rawLangs.filter((l) => subIsAnime || !isJapanese(l));
     // Something to translate from when there is no Arabic.
     if (settings.aiAutoTranslate && langScore("en", langs) < 0) langs.push("English");
-    autoSubLoadKeyRef.current = key;
-    const searched = () => sendSubsSignal({ type: "searched", url: src.url });
+    const current = () => loadedRef.current === loaded;
+    const searched = () => {
+      if (current()) sendSubsSignal({ type: "searched", url: loaded.url });
+    };
     const enabled = settings.subProvidersEnabled ?? {};
-    void (async () => {
+    const search = async () => {
       console.info("[subs/autoload] starting", {
         imdbId: resolvedImdbId,
         season: src.episode?.season,
@@ -111,10 +123,10 @@ export function useTrackAutoload(params: {
         langs,
       });
       const { videoHash, videoSize } = settings.subtitleAutoSync
-        ? await resolveVideoHash(src)
+        ? await resolveVideoHash(loaded, src)
         : {};
       if (videoHash) console.info(`[subs/autoload] moviehash ${videoHash} (${videoSize})`);
-      const results = await searchSubtitles(
+      return searchSubtitles(
         {
           imdbId: resolvedImdbId,
           stremioId: src.meta.id,
@@ -141,6 +153,13 @@ export function useTrackAutoload(params: {
           },
         },
       );
+    };
+    void (async () => {
+      if (searchRef.current?.key !== key) searchRef.current = { key, results: search() };
+      const results = await searchRef.current.results.catch((e) => {
+        searchRef.current = null;
+        throw e;
+      });
       console.info(`[subs/autoload] search returned ${results.length} subs`);
       const b = bridgeRef.current;
       if (!b) {
@@ -159,6 +178,8 @@ export function useTrackAutoload(params: {
         const n = perLang.get(k) ?? 0;
         if (n >= maxForLang(r.lang ?? "")) continue;
         perLang.set(k, n + 1);
+        if (!current()) return; // another file is open by now
+        if (pick.brings(r.url)) continue;
         attempted++;
         const ok = await b.addSubtitle(r.url, r.lang, labelForTrack(r), false);
         if (ok) added++;
@@ -174,7 +195,7 @@ export function useTrackAutoload(params: {
     resolutionSettled,
     src.episode?.season,
     src.episode?.episode,
-    src.url,
+    loaded,
     snap.audioTracks.length,
     snap.durationSec,
     snap.subtitleTracks,
@@ -185,16 +206,16 @@ export function useTrackAutoload(params: {
   const prefsAppliedRef = useRef<string | null>(null);
   const autoSubIdRef = useRef<string | null>(null);
   useEffect(() => {
-    autoSubIdRef.current = null;
-  }, [src.url]);
+    autoSubIdRef.current = autoTrackKeyRef.current = null;
+  }, [loaded]);
 
-  const preselectAppliedRef = useRef<string | null>(null);
+  const preselectAppliedRef = useRef<PlayerSource | null>(null);
   useEffect(() => {
     const choice = src.subtitlePreselect;
-    if (!choice) return;
+    if (!choice || !loaded || pick.made()) return;
     if (snap.audioTracks.length === 0 && snap.subtitleTracks.length === 0 && snap.durationSec === 0) return;
-    if (preselectAppliedRef.current === src.url) return;
-    preselectAppliedRef.current = src.url;
+    if (preselectAppliedRef.current === loaded) return;
+    preselectAppliedRef.current = loaded;
     if (choice.off) {
       if (snap.subtitleTracks.some((t) => t.selected)) bridgeRef.current?.setSubtitleTrack(null);
       return;
@@ -202,11 +223,12 @@ export function useTrackAutoload(params: {
     if (choice.url) {
       void bridgeRef.current?.addSubtitle(choice.url, choice.lang, choice.title, true);
     }
-  }, [src.url, src.subtitlePreselect, snap.audioTracks.length, snap.subtitleTracks, snap.durationSec, bridgeRef]);
+  }, [loaded, src.subtitlePreselect, snap.audioTracks.length, snap.subtitleTracks, snap.durationSec, bridgeRef]);
   useEffect(() => {
+    if (!loaded) return;
     const subIdSig = snap.subtitleTracks.map((t) => t.id).join(",");
     const audioIdSig = snap.audioTracks.map((t) => t.id).join(",");
-    const key = `${src.url}|${audioIdSig}|${subIdSig}`;
+    const key = `${audioIdSig}|${subIdSig}`;
     if (autoTrackKeyRef.current === key) return;
     if (snap.audioTracks.length === 0 && snap.subtitleTracks.length === 0) return;
     autoTrackKeyRef.current = key;
@@ -248,10 +270,11 @@ export function useTrackAutoload(params: {
       effAudio = want ?? cur;
       if (want && (!cur || cur.id !== want.id)) bridgeRef.current?.setAudioTrack(want.id);
     }
-    const subsOff = subsOffFor(prefs, settings);
-    if (subsOff) {
+    if (pick.track()) {
+      // The viewer's own choice stays.
+    } else if (subsOffFor(prefs, settings)) {
       if (snap.subtitleTracks.some((t) => t.selected)) bridgeRef.current?.setSubtitleTrack(null);
-    } else if (!src.subtitlePreselect && snap.subtitleTracks.length > 0 && subLangs.length > 0) {
+    } else if (!pick.made() && !src.subtitlePreselect && snap.subtitleTracks.length > 0 && subLangs.length > 0) {
       const current = snap.subtitleTracks.find((t) => t.selected) ?? null;
       const userPicked =
         current != null && autoSubIdRef.current != null && current.id !== autoSubIdRef.current;
@@ -287,10 +310,10 @@ export function useTrackAutoload(params: {
         bridgeRef.current?.setSubDelay(prefs.subDelaySec);
       }
     }
-  }, [engine, src.url, src.meta.id, snap.audioTracks, snap.subtitleTracks, snap.rate, snap.subDelaySec, settings]);
+  }, [engine, loaded, src.meta.id, snap.audioTracks, snap.subtitleTracks, snap.rate, snap.subDelaySec, settings]);
 
   useEffect(() => {
-    if (!subsOffFor(readPlayerPrefs(src.meta.id), settings)) return;
+    if (pick.track() || !subsOffFor(readPlayerPrefs(src.meta.id), settings)) return;
     const selected = snap.subtitleTracks.find((t) => t.selected);
     if (selected) bridgeRef.current?.setSubtitleTrack(null);
   }, [src.meta.id, snap.subtitleTracks, settings]);
@@ -374,16 +397,17 @@ function raceTimeout<T>(p: Promise<T>, ms: number): Promise<T | null> {
 }
 
 async function resolveVideoHash(
+  file: PlayerSource,
   src: PlayerSrc,
 ): Promise<{ videoHash?: string; videoSize?: number }> {
-  if (isLoopback(src.url)) return {};
-  if (!src.url || src.url.startsWith("blob:")) return {};
+  if (isLoopback(file.url)) return {};
+  if (!file.url || file.url.startsWith("blob:")) return {};
   try {
     const mh = await raceTimeout(
       invoke<{ hash: string; size: number }>("compute_moviehash", {
-        url: src.url,
-        headers: src.headers,
-        size: src.streamRef?.size ?? undefined,
+        url: file.url,
+        headers: file.headers,
+        size: (file.url === src.url && src.streamRef?.size) || undefined,
       }),
       1800,
     );

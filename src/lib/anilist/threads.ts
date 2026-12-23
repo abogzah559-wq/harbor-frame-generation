@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { anilistRequest } from "./client";
 import { getSession } from "./session";
 
@@ -64,7 +65,7 @@ type RawThreadComment = {
 function mapUser(raw: RawUser | null): AnilistUser {
   return {
     id: raw?.id ?? 0,
-    name: raw?.name ?? "Unknown",
+    name: raw?.name ?? t("Unknown"),
     avatar: raw?.avatar?.medium ?? raw?.avatar?.large ?? null,
   };
 }

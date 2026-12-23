@@ -7,6 +7,7 @@ import { useAiSuggest } from "./ai-search/use-ai-suggest";
 import { AiSuggestButton } from "./ai-search/ai-suggest-button";
 import { AiThinking } from "./ai-search/ai-thinking";
 import { AiPicksHeader } from "./ai-search/ai-picks-header";
+import { errorText } from "@/lib/i18n/errors";
 
 export function AiSearchSection({
   query,
@@ -61,7 +62,7 @@ export function AiSearchSection({
           <span className="text-[13px] font-semibold text-ink">
             {t("AI search failed. Tap to retry.")}
           </span>
-          <span className="line-clamp-2 text-[12px] text-ink-muted">{error}</span>
+          <span className="line-clamp-2 text-[12px] text-ink-muted">{errorText(error)}</span>
         </button>
       )}
 

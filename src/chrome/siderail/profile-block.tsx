@@ -51,12 +51,12 @@ export function ProfileBlock({ onOpenSettings }: { onOpenSettings: () => void })
             <CatAvatar className="h-full w-full" />
           )}
         </span>
-        <span className="truncate text-[13px] text-ink">{name}</span>
+        <span data-no-translate className="truncate text-[13px] text-ink">{name}</span>
       </button>
       {open && (
         <div className="absolute bottom-full start-0 end-0 mb-2 overflow-hidden rounded-xl border border-edge bg-[#1a1d28] shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8)]">
           <div className="border-b border-white/10 px-4 py-3">
-            <div className="text-[13px] font-semibold text-ink">{name}</div>
+            <div data-no-translate className="text-[13px] font-semibold text-ink">{name}</div>
             {user?.email && (
               <div className="truncate text-[11.5px] text-ink-subtle">{user.email}</div>
             )}
@@ -83,7 +83,7 @@ export function ProfileBlock({ onOpenSettings }: { onOpenSettings: () => void })
                   >
                     {p.name.slice(0, 1).toUpperCase()}
                   </span>
-                  <span className="truncate text-[12.5px] text-ink">{p.name}</span>
+                  <span data-no-translate className="truncate text-[12.5px] text-ink">{p.name}</span>
                 </button>
               ))}
             </div>

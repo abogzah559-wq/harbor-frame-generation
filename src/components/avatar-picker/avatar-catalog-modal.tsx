@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Info, Plus, Search, X } from "lucide-react";
 import { AVATAR_CATALOG, avatarUrl } from "@/lib/avatars/catalog";
 import { useT } from "@/lib/i18n";
 import { useEscape } from "@/lib/use-escape";
+import { AVATAR_GROUP_NAMES, AVATAR_NAMES } from "@/lib/i18n/locales/ar-names/avatars";
 
 export function AvatarCatalogModal({
   current,
@@ -48,11 +49,22 @@ export function AvatarCatalogModal({
   const franchises = useMemo(() => AVATAR_CATALOG.map((g) => g.group), []);
   const query = q.trim().toLowerCase();
   const items = useMemo(() => {
-    let flat = AVATAR_CATALOG.flatMap((g) => g.items.map((it) => ({ ...it, group: g.group })));
+    let flat = AVATAR_CATALOG.flatMap((g) =>
+      g.items.map((it) => ({
+        ...it,
+        group: g.group,
+        label: AVATAR_NAMES[it.name] ?? it.name,
+        groupLabel: AVATAR_GROUP_NAMES[g.group] ?? g.group,
+      })),
+    );
     if (franchise) flat = flat.filter((it) => it.group === franchise);
     if (query)
       flat = flat.filter(
-        (it) => it.name.toLowerCase().includes(query) || it.group.toLowerCase().includes(query),
+        (it) =>
+          it.name.toLowerCase().includes(query) ||
+          it.group.toLowerCase().includes(query) ||
+          it.label.includes(query) ||
+          it.groupLabel.includes(query),
       );
     return flat;
   }, [franchise, query]);
@@ -114,7 +126,7 @@ export function AvatarCatalogModal({
             </FilterChip>
             {franchises.map((f) => (
               <FilterChip key={f} active={franchise === f} onClick={() => setFranchise(f)}>
-                {f}
+                {AVATAR_GROUP_NAMES[f] ?? f}
               </FilterChip>
             ))}
           </div>
@@ -134,7 +146,7 @@ export function AvatarCatalogModal({
                     key={it.id}
                     type="button"
                     onClick={() => onPick(it.id)}
-                    title={`${it.name} · ${it.group}`}
+                    title={`${it.label} · ${it.groupLabel}`}
                     className="group flex flex-col items-center gap-1.5"
                   >
                     <span
@@ -144,7 +156,7 @@ export function AvatarCatalogModal({
                     >
                       <img
                         src={url}
-                        alt={it.name}
+                        alt={it.label}
                         loading="lazy"
                         decoding="async"
                         draggable={false}
@@ -156,7 +168,7 @@ export function AvatarCatalogModal({
                         selected ? "font-semibold text-ink" : "text-ink-subtle group-hover:text-ink-muted"
                       }`}
                     >
-                      {it.name}
+                      {it.label}
                     </span>
                   </button>
                 );

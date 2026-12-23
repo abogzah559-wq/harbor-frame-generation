@@ -1,6 +1,7 @@
 import { safeFetch as fetch } from "@/lib/safe-fetch";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
 import { tmdbImdbId } from "./providers/tmdb";
+import { t } from "@/lib/i18n";
 
 const TMDB = "https://api.themoviedb.org/3";
 const IMG = "https://image.tmdb.org/t/p";
@@ -152,7 +153,7 @@ export async function fetchCalendarRange(
       id: `tmdb:movie:${m.id}`,
       imdbId: null,
       type: "movie" as const,
-      name: m.title || m.original_title || "Untitled",
+      name: m.title || m.original_title || t("Untitled"),
       poster: POSTER(m.poster_path),
       background: BACKDROP(m.backdrop_path),
       releaseDate: (m.release_date ?? "").slice(0, 10),
@@ -166,7 +167,7 @@ export async function fetchCalendarRange(
       id: `tmdb:tv:${s.id}`,
       imdbId: null,
       type: "tv" as const,
-      name: s.name || s.original_name || "Untitled",
+      name: s.name || s.original_name || t("Untitled"),
       poster: POSTER(s.poster_path),
       background: BACKDROP(s.backdrop_path),
       releaseDate: (s.first_air_date ?? "").slice(0, 10),
@@ -273,7 +274,7 @@ export async function fetchPersonUpcoming(
       id,
       imdbId: null,
       type: "movie",
-      name: m.title || m.original_title || "Untitled",
+      name: m.title || m.original_title || t("Untitled"),
       poster: POSTER(m.poster_path),
       background: BACKDROP(m.backdrop_path),
       releaseDate: (m.release_date ?? "").slice(0, 10),
@@ -291,7 +292,7 @@ export async function fetchPersonUpcoming(
       id,
       imdbId: null,
       type: "tv",
-      name: s.name || s.original_name || "Untitled",
+      name: s.name || s.original_name || t("Untitled"),
       poster: POSTER(s.poster_path),
       background: BACKDROP(s.backdrop_path),
       releaseDate: (s.first_air_date ?? "").slice(0, 10),
@@ -348,7 +349,7 @@ async function discoverFiltered(opts: {
           id: `tmdb:movie:${m.id}`,
           imdbId: null,
           type: "movie" as const,
-          name: m.title || m.original_title || "Untitled",
+          name: m.title || m.original_title || t("Untitled"),
           poster: POSTER(m.poster_path),
           background: BACKDROP(m.backdrop_path),
           releaseDate: (m.release_date ?? "").slice(0, 10),
@@ -362,7 +363,7 @@ async function discoverFiltered(opts: {
         id: `tmdb:tv:${s.id}`,
         imdbId: null,
         type: "tv" as const,
-        name: s.name || s.original_name || "Untitled",
+        name: s.name || s.original_name || t("Untitled"),
         poster: POSTER(s.poster_path),
         background: BACKDROP(s.backdrop_path),
         releaseDate: (s.first_air_date ?? "").slice(0, 10),
@@ -493,7 +494,7 @@ export async function fireWebhook(
         thumbnail: i.poster ? { url: i.poster } : undefined,
         fields: [
           {
-            name: "Release",
+            name: t("Release"),
             value: i.releaseDate,
             inline: true,
           },

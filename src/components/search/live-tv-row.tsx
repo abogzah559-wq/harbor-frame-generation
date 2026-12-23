@@ -2,6 +2,7 @@ import { Radio, Tv } from "lucide-react";
 import type { LiveTvHit } from "@/lib/search";
 import { useView } from "@/lib/view";
 import type { Meta } from "@/lib/cinemeta";
+import { t } from "@/lib/i18n";
 
 export function LiveTvRow({ items, onClose }: { items: LiveTvHit[]; onClose: () => void }) {
   const { openPlayer } = useView();
@@ -14,15 +15,15 @@ export function LiveTvRow({ items, onClose }: { items: LiveTvHit[]; onClose: () 
       poster: hit.logo ?? undefined,
       logo: hit.logo ?? undefined,
       background: hit.logo ?? undefined,
-      description: hit.group ? `Live channel · ${hit.group}` : "Live channel",
-      releaseInfo: "Live",
+      description: hit.group ? `${t("Live channel")} · ${hit.group}` : t("Live channel"),
+      releaseInfo: t("Live"),
     };
     onClose();
     openPlayer({
       meta,
       url: hit.url,
       title: hit.name,
-      subtitle: hit.group ?? "Live",
+      subtitle: hit.group ?? t("Live"),
       notWebReady: true,
     });
   };
@@ -56,9 +57,9 @@ export function LiveTvRow({ items, onClose }: { items: LiveTvHit[]; onClose: () 
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="flex items-center gap-1.5">
                 <span className="flex h-1.5 w-1.5 shrink-0 rounded-full bg-danger" />
-                <span className="truncate text-[13.5px] font-semibold text-ink">{hit.name}</span>
+                <span data-no-translate className="truncate text-[13.5px] font-semibold text-ink">{hit.name}</span>
               </span>
-              <span className="truncate text-[11.5px] text-ink-subtle">
+              <span data-no-translate className="truncate text-[11.5px] text-ink-subtle">
                 {hit.group ? `${hit.group} · ` : ""}
                 {hit.playlistName}
               </span>

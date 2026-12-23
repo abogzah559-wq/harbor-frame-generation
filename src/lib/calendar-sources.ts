@@ -10,6 +10,7 @@ import { resolveSavedCalendar, type SavedCandidate } from "./calendar-library";
 import { fetchWatchlist as fetchSimklWatchlist, fetchWatchingItems } from "./simkl/watchlist";
 import { fetchSimklCdnCalendar } from "./simkl/calendar";
 import { isAuthenticated as simklConnected } from "./simkl/session";
+import { t } from "@/lib/i18n";
 
 export { fetchLibraryCalendar } from "./calendar-library";
 
@@ -240,7 +241,7 @@ export async function fetchAnticipatedCalendar(
       id: `${id}:premiere`,
       imdbId: s.ids.imdb ?? null,
       type: "tv",
-      name: `${s.title} (premiere)`,
+      name: `${s.title} (${t("premiere")})`,
       poster: meta?.poster ?? s.poster,
       background: meta?.background ?? null,
       releaseDate: s.firstAired,

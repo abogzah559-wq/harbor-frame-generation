@@ -7,7 +7,7 @@ import { fetchEpisodeData } from "@/lib/episode-data-fetcher";
 import { meta as fetchCinemetaMeta } from "@/lib/cinemeta";
 import { useSettings, type Settings } from "@/lib/settings";
 import { useScrollMemory, useView, type PlayEpisode } from "@/lib/view";
-import { useT } from "@/lib/i18n";
+import { useT, formatDate } from "@/lib/i18n";
 import { openUrl } from "@/lib/window";
 import { useOmdbScores, omdbScores as fetchOmdbScores } from "@/lib/providers/omdb";
 import { harborImdbEpisodes } from "@/lib/providers/harbor-imdb";
@@ -22,7 +22,8 @@ import { Pill } from "@/views/detail/pill";
 import { PlayModeHint } from "@/views/detail/play-mode-hint";
 import { TraktComments } from "@/views/detail/trakt-comments";
 import { stremioIdToTraktTarget } from "@/lib/trakt/ids";
-import { dateLocale } from "@/lib/dates";
+import { errorText } from "@/lib/i18n/errors";
+import { episodeLabel } from "@/lib/i18n/format";
 
 export interface EpisodeDetailViewProps {
   seriesId: string;
@@ -174,7 +175,7 @@ export function EpisodeDetailView({
       <main className="flex min-h-screen flex-col items-center justify-center gap-6 px-12">
         <div className="max-w-md text-center">
           <h2 className="mb-4 text-[24px] font-semibold text-ink">{t("Episode Not Found")}</h2>
-          <p className="mb-6 text-[14px] text-ink-muted">{error}</p>
+          <p className="mb-6 text-[14px] text-ink-muted">{errorText(error)}</p>
           <div className="flex justify-center gap-3">
             <button
               onClick={goBack}
@@ -238,7 +239,7 @@ export function EpisodeDetailView({
 
           <div className="absolute inset-x-0 bottom-0 px-12 pb-14">
             <div className="max-w-3xl">
-              <button
+              <button data-no-translate
                 onClick={handleSeriesClick}
                 className="mb-4 inline-flex items-center gap-1 text-[14px] font-semibold text-ink-muted transition-colors hover:text-ink"
               >
@@ -247,7 +248,7 @@ export function EpisodeDetailView({
               </button>
 
               <TitlePlate
-                title={`S${episodeData.seasonNumber}E${episodeData.episodeNumber} — ${episodeData.name}`}
+                title={`${episodeLabel(episodeData.seasonNumber, episodeData.episodeNumber)} — ${episodeData.name}`}
                 loading={false}
               />
 
@@ -264,7 +265,7 @@ export function EpisodeDetailView({
                 )}
                 {episodeData.airDate && (
                   <Pill>
-                    {t("Aired {date}", { date: new Date(episodeData.airDate).toLocaleDateString(dateLocale()) })}
+                    {t("Aired {date}", { date: formatDate(episodeData.airDate, { year: "numeric", month: "long", day: "numeric" }) })}
                   </Pill>
                 )}
                 {episodeData.runtime && episodeData.runtime > 0 && (

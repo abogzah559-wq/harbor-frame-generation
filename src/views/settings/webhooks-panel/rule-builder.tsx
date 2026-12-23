@@ -1,6 +1,6 @@
 import { Plus, Trash2, X, Zap } from "lucide-react";
 import { useState } from "react";
-import { useT } from "@/lib/i18n";
+import { useT, t, formatDuration } from "@/lib/i18n";
 import { MOVIE_GENRES } from "@/lib/feed/tags";
 import type { Settings, WebhookTrigger } from "@/lib/settings";
 import { Dropdown } from "@/components/dropdown";
@@ -76,38 +76,43 @@ function defaultTrigger(event: WebhookTrigger["event"]): WebhookTrigger {
   }
 }
 
-function describeTrigger(t: WebhookTrigger, trackedPeople: TrackedPerson[]): string {
-  switch (t.event) {
-    case "newMovie": return "Any new movie";
-    case "newSeries": return "Any new series";
-    case "newAnime": return "Any new anime";
+function describeTrigger(trigger: WebhookTrigger, trackedPeople: TrackedPerson[]): string {
+  switch (trigger.event) {
+    case "newMovie": return t("Any new movie");
+    case "newSeries": return t("Any new series");
+    case "newAnime": return t("Any new anime");
     case "fromTrackedPerson": {
-      const ids = t.personIds ?? [];
-      if (ids.length === 0) return `Any of your ${trackedPeople.length} tracked people`;
+      const ids = trigger.personIds ?? [];
+      if (ids.length === 0) return t("Any of the {n} people you follow", { n: trackedPeople.length });
       const names = ids
         .map((id) => trackedPeople.find((p) => p.id === id)?.name)
         .filter(Boolean) as string[];
-      return names.join(", ") || "Tracked people";
+      return names.join("، ") || t("Tracked people");
     }
     case "fromGenre":
-      return t.genreIds.length === 0
-        ? "Any genre"
-        : `${t.mediaType === "movie" ? "Movies" : "Series"}: ${t.genreIds
+      return trigger.genreIds.length === 0
+        ? t("Any genre")
+        : `${trigger.mediaType === "movie" ? t("Movies") : t("Series")}: ${trigger.genreIds
             .map((id) => Object.entries(MOVIE_GENRES).find(([, gid]) => gid === id)?.[0])
-            .filter(Boolean)
-            .join(", ")}`;
+            .filter((name): name is string => !!name)
+            .map((name) => t(name))
+            .join("، ")}`;
     case "fromProvider":
-      return t.providerIds.length === 0
-        ? "Any streamer"
-        : t.providerIds.map((id) => PROVIDERS.find((p) => p.id === id)?.name).filter(Boolean).join(", ");
+      return trigger.providerIds.length === 0
+        ? t("Any streamer")
+        : trigger.providerIds.map((id) => PROVIDERS.find((p) => p.id === id)?.name).filter(Boolean).join(", ");
     case "fromCountry":
-      return t.countryCodes.length === 0
-        ? "Any country"
-        : t.countryCodes.map((c) => COUNTRIES.find((x) => x.code === c)?.name ?? c).join(", ");
-    case "fromTraktAnticipated": return "Trakt anticipated";
-    case "fromTraktWatchlist": return "Your Trakt watchlist";
+      return trigger.countryCodes.length === 0
+        ? t("Any country")
+        : trigger.countryCodes.map((c) => t(COUNTRIES.find((x) => x.code === c)?.name ?? c)).join("، ");
+    case "fromTraktAnticipated": return t("Trakt anticipated");
+    case "fromTraktWatchlist": return t("Your Trakt watchlist");
     case "liveTvEvent":
-      return `Live TV · ${t.favoritesOnly ? "favorites" : "all channels"} · ${t.leadMinutes ?? 15} min lead`;
+      return [
+        t("Live TV"),
+        trigger.favoritesOnly ? t("Favorites") : t("All channels"),
+        t("{length} before", { length: formatDuration(trigger.leadMinutes ?? 15) }),
+      ].join(" · ");
   }
 }
 
@@ -388,7 +393,7 @@ function RuleEditor({
               value={String((draft.trigger as Extract<WebhookTrigger, { event: "liveTvEvent" }>).leadMinutes ?? 15)}
               options={[5, 10, 15, 30, 60, 120].map((m) => ({
                 value: String(m),
-                label: t(m < 60 ? `${m} minutes before` : m === 60 ? "1 hour before" : `${m / 60} hours before`),
+                label: t("{length} before", { length: formatDuration(m) }),
               }))}
               onChange={(v) => {
                 const trigger = draft.trigger as Extract<WebhookTrigger, { event: "liveTvEvent" }>;

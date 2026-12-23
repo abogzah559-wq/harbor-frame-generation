@@ -2,6 +2,7 @@ import { Hash } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { scrollToDataEp } from "@/lib/episode-scroll";
+import { useEscape } from "@/lib/use-escape";
 
 const CHUNK_SIZE = 50;
 
@@ -29,20 +30,16 @@ export function EpisodeJumper({
     return out;
   }, [totalEpisodes]);
 
+  useEscape(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     inputRef.current?.focus();
     const onDown = (e: MouseEvent) => {
       if (!popoverRef.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
     };
   }, [open]);
 

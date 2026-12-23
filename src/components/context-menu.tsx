@@ -1,5 +1,5 @@
 import { Bookmark, BookmarkCheck, CheckCheck, ClipboardPaste, Copy, Download, EyeOff, Info, ListChecks, ListPlus, Maximize, Navigation, RotateCcw, Star, UserPlus, Wallpaper } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useActiveAddon } from "@/lib/active-addon";
 import { useContextMenu, type ViewSummonable } from "@/lib/context-menu";
 import { useT } from "@/lib/i18n";
@@ -14,9 +14,9 @@ import { useTmdbImdbId } from "@/lib/providers/tmdb";
 import { useIsFavorite, useMediaFavorites } from "@/lib/media-favorites";
 import { useInLocalWatchlist, useLocalWatchlist } from "@/lib/local-watchlist";
 import { clearTitleBackdrop, getTitleBackdrop, setTitleBackdrop } from "@/lib/title-backdrop";
+import { useEscape } from "@/lib/use-escape";
 
 const MENU_WIDTH = 220;
-const MENU_HEIGHT = 120;
 
 function isEditableTarget(el: EventTarget | null): el is HTMLElement {
   if (!(el instanceof HTMLElement)) return false;
@@ -122,33 +122,35 @@ export function ContextMenu() {
       const view = topKindToView(topKind);
       if (view) {
         e.preventDefault();
-        open(e, { kind: "view", view, label: VIEW_LABELS[view] });
+        open(e, { kind: "view", view, label: t(VIEW_LABELS[view]) });
       }
     };
     document.addEventListener("contextmenu", handler);
     return () => document.removeEventListener("contextmenu", handler);
-  }, [open, currentMeta, menuMeta, topKind, activeAddon]);
+  }, [open, currentMeta, menuMeta, topKind, activeAddon, t]);
 
+  useEscape(!!state, close);
   useEffect(() => {
     if (!state) return;
     const onDown = (e: MouseEvent) => {
       if (!ref.current?.contains(e.target as Node)) close();
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
     };
   }, [state, close]);
+
+  // The menu's height depends on what was clicked: move it up only as far as it needs.
+  useLayoutEffect(() => {
+    const menu = ref.current;
+    if (!state || !menu) return;
+    menu.style.top = `${Math.max(8, Math.min(state.pos.y, window.innerHeight - menu.offsetHeight - 8))}px`;
+  });
 
   if (!state) return null;
 
   const left = Math.min(state.pos.x, window.innerWidth - MENU_WIDTH - 8);
-  const top = Math.min(state.pos.y, window.innerHeight - MENU_HEIGHT - 8);
 
   const items: React.ReactNode[] = [];
 
@@ -309,7 +311,7 @@ export function ContextMenu() {
         <Item
           key="bring-page"
           icon={<UserPlus size={14} strokeWidth={2} />}
-          label={`Bring friends to ${label}`}
+          label={t("Bring friends to {place}", { place: label })}
           onClick={handleBringPage}
         />,
       );
@@ -325,7 +327,7 @@ export function ContextMenu() {
         <Item
           key="bring-addon"
           icon={<UserPlus size={14} strokeWidth={2} />}
-          label={`Bring friends to ${label}`}
+          label={t("Bring friends to {place}", { place: label })}
           onClick={handleBringAddon}
         />,
       );
@@ -427,7 +429,7 @@ export function ContextMenu() {
     <div
       ref={ref}
       role="menu"
-      style={{ left, top, width: MENU_WIDTH }}
+      style={{ left, top: state.pos.y, width: MENU_WIDTH }}
       className="fixed z-[145] flex flex-col rounded-xl border border-edge bg-elevated p-1 shadow-[0_18px_50px_-15px_rgba(0,0,0,0.7)] animate-popover-in"
     >
       {items}

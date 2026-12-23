@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export function Lightbox({
   images,
@@ -23,13 +24,14 @@ export function Lightbox({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowLeft") prev();
+      if (e.key === "ArrowLeft") prev();
       else if (e.key === "ArrowRight") next();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, prev, next]);
+  }, [prev, next]);
+
+  useEscape(true, onClose);
 
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
@@ -51,7 +53,7 @@ export function Lightbox({
         className="absolute start-8 top-8 flex flex-col gap-1"
         onClick={(e) => e.stopPropagation()}
       >
-        <span className="font-display text-[18px] font-medium tracking-tight text-ink">{title}</span>
+        <span data-no-translate className="font-display text-[18px] font-medium tracking-tight text-ink">{title}</span>
         <span className="text-[12px] uppercase tracking-[0.18em] text-ink-subtle">
           {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
         </span>

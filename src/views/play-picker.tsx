@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUp, Loader2 } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { useT, t } from "@/lib/i18n";
 import { resolveAddonLogo } from "@/components/addon-logo";
 import { torrentEngineStatus } from "@/lib/torrent/local-engine";
 import { useAuth } from "@/lib/auth";
@@ -56,6 +56,7 @@ import { findLocalEpisodeByIds, findLocalMovie } from "@/lib/local-library";
 import { localPlayerSrc } from "@/lib/local-library/player-src";
 import { LocalStreamCard } from "./play-picker/local-stream-card";
 import { SubtitleSelectStep } from "./play-picker/subtitle-select-step";
+import { errorText } from "@/lib/i18n/errors";
 
 const TIER_ORDER: Tier[] = ["4K_DV", "4K_HDR", "4K", "1080p_HDR", "1080p", "720p", "SD", "ROUGH"];
 
@@ -223,7 +224,7 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
         if (s.infoHash && byHash.get(s.infoHash)!.length >= 2) {
           if (seen.has(s.infoHash)) continue;
           seen.add(s.infoHash);
-          grouped.push({ ...s, name: `${s.name} (${byHash.get(s.infoHash)!.length} episodes)` });
+          grouped.push({ ...s, name: `${s.name} (${t("{n} episodes", { n: byHash.get(s.infoHash)!.length })})` });
         } else if (s.size != null && s.size > (isAnimeRequest ? 3 : 15) * 1024 * 1024 * 1024) {
           grouped.push(s);
         }
@@ -646,7 +647,7 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
 
         {isDownload && (
           <div className="rounded-2xl border border-edge-soft bg-elevated/60 px-5 py-3.5 text-[13.5px] text-ink-muted">
-            Choose a source to save offline. You can track progress on the Downloads page.
+            {t("Choose a source to save offline. You can track progress on the Downloads page.")}
           </div>
         )}
 
@@ -773,12 +774,12 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
         {resolveError && engineWarming && (
           <div className="flex items-center gap-3 rounded-2xl border border-edge-soft/60 bg-elevated/40 px-5 py-4 text-[13.5px] text-ink-muted">
             <Loader2 size={16} className="shrink-0 animate-spin text-ink-subtle" />
-            <span>{resolveError}</span>
+            <span>{errorText(resolveError)}</span>
           </div>
         )}
         {resolveError && !engineWarming && (
           <div className="rounded-2xl border border-danger/30 bg-danger/15 px-5 py-4 text-[13.5px] text-ink">
-            {resolveError}
+            {errorText(resolveError)}
           </div>
         )}
       </div>

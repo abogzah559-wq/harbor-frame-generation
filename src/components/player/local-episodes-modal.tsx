@@ -1,18 +1,18 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Play, Wifi, X } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { useT, timeAgo } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { useLocalLibrary, type LocalEntry } from "@/lib/local-library";
 import { meta as fetchCinemetaMeta, type Meta } from "@/lib/cinemeta";
 import { lastPlayedEpisode, readResumeEntry } from "@/lib/resume";
-import { formatRelativeWatched } from "@/lib/episode-progress";
 import {
   closeLocalEpisodes,
   getLocalEpisodes,
   subscribeLocalEpisodes,
   type LocalEpisodesPayload,
 } from "@/lib/player/local-episodes-modal";
+import { useEscape } from "@/lib/use-escape";
 
 export function LocalEpisodesModal() {
   const state = useSyncExternalStore(subscribeLocalEpisodes, getLocalEpisodes);
@@ -164,16 +164,7 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
         ? t("Descending")
         : t("Ascending");
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        closeLocalEpisodes();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  useEscape(true, closeLocalEpisodes);
 
   const play = (ep: LocalEntry) => {
     const fn = payload.onPlayLocal;
@@ -206,7 +197,7 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
             />
           )}
           <div className="flex min-w-0 flex-1 flex-col">
-            <h2 className="truncate font-display text-[18px] font-medium text-ink" title={payload.title}>
+            <h2 data-no-translate className="truncate font-display text-[18px] font-medium text-ink" title={payload.title}>
               {payload.title}
             </h2>
             <span className="text-[12px] text-ink-subtle">
@@ -322,7 +313,7 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
               const pr = ep.episode != null ? epProgress(ep.season ?? 0, ep.episode) : null;
               const ratio =
                 pr && ep.runtime && ep.runtime > 0 ? Math.min(1, pr.ms / (ep.runtime * 60_000)) : 0;
-              const watchedAgo = pr ? formatRelativeWatched(pr.t) : "";
+              const watchedAgo = pr ? timeAgo(pr.t) : "";
               return (
               <button
                 key={ep.id}
@@ -340,7 +331,7 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
                     {episodeNames.get(`${ep.season}x${ep.episode}`) ?? ep.filename}
                   </span>
                   {episodeNames.has(`${ep.season}x${ep.episode}`) && (
-                    <span className="truncate text-[11px] text-ink-subtle" title={ep.filename}>
+                    <span data-no-translate className="truncate text-[11px] text-ink-subtle" title={ep.filename}>
                       {ep.filename}
                     </span>
                   )}

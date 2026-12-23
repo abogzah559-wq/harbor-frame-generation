@@ -128,7 +128,7 @@ export function OwnedCard({
         )}
       </div>
       <button type="button" onClick={onActivate} className="text-start">
-        <p className="truncate text-[13px] font-medium text-ink transition-colors hover:text-accent" title={entry.filename}>
+        <p data-no-translate className="truncate text-[13px] font-medium text-ink transition-colors hover:text-accent" title={entry.filename}>
           {entry.title}
         </p>
         {epLabel ? (

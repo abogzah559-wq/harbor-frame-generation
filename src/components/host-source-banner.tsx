@@ -32,7 +32,7 @@ export function HostSourceBanner({
         <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-accent">
           {t("Host is watching")}
         </span>
-        <span className="truncate text-[12.5px] font-medium text-ink">
+        <span data-no-translate className="truncate text-[12.5px] font-medium text-ink">
           {source.title ?? t("Unknown release")}
         </span>
       </div>

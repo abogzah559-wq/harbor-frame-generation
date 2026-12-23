@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
 import { NewBadge } from "../badges";
+import { useEscape } from "@/lib/use-escape";
+import { menuRight } from "@/lib/menu-right";
 
 export type PickerItem = {
   key: string;
@@ -40,23 +42,19 @@ export function SeasonArcPicker({
   const mainItems = items.filter((i) => !i.extra);
   const extraItems = items.filter((i) => i.extra);
 
+  useEscape(!!menu, () => setMenu(null));
   useEffect(() => {
     if (!menu) return;
     const close = () => setMenu(null);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
     const onScroll = (e: Event) => {
       if (menuRef.current?.contains(e.target as Node)) return;
       close();
     };
     window.addEventListener("mousedown", close);
-    window.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", close);
     return () => {
       window.removeEventListener("mousedown", close);
-      window.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", close);
     };
@@ -70,7 +68,7 @@ export function SeasonArcPicker({
     const above = r.top - margin;
     const up = below < 240 && above > below;
     const maxH = Math.min(0.6 * window.innerHeight, up ? above : below);
-    const right = Math.max(margin, window.innerWidth - r.right);
+    const right = menuRight(r, 288, margin);
     setMenu(
       up
         ? { right, bottom: window.innerHeight - r.top + 8, maxH }

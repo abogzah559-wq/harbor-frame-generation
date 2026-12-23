@@ -1,5 +1,6 @@
 import { downloadText } from "@/lib/download-text";
 import { loadBgImage, loadOwnBgImages, saveBgImage } from "@/lib/theme-storage";
+import { t } from "@/lib/i18n";
 
 declare const __APP_VERSION__: string;
 
@@ -49,7 +50,7 @@ export async function downloadBackup(): Promise<boolean> {
   const backup = await buildBackup();
   const text = JSON.stringify(backup, null, 2);
   const stamp = new Date().toISOString().slice(0, 10);
-  return downloadText(`harbor-backup-${stamp}.harbx`, text, ["harbx"], "Harbor backup");
+  return downloadText(`harbor-backup-${stamp}.harbx`, text, ["harbx"], t("Harbor backup"));
 }
 
 export type ParsedBackup = { ok: true; backup: Backup } | { ok: false; error: string };

@@ -8,7 +8,8 @@ import {
 } from "@/lib/anime-awards";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber } from "@/lib/i18n";
+import { animeAwardTitle, awardCategory } from "@/lib/i18n/awards";
 
 const SOURCE_TINTS: Record<AwardSourceId, string> = {
   crunchyroll: "#f47521",
@@ -41,7 +42,7 @@ export function AnimeAwardView({ sourceId }: { sourceId: AwardSourceId }) {
         ...c,
         winners: c.winners.filter((w) => {
           if (year !== null && w.year !== year) return false;
-          if (q && !w.title.toLowerCase().includes(q) && !c.name.toLowerCase().includes(q)) {
+          if (q && !w.title.toLowerCase().includes(q) && !c.name.toLowerCase().includes(q) && !awardCategory(c.name).includes(q)) {
             return false;
           }
           return true;
@@ -141,12 +142,10 @@ function Banner({
             className="font-display text-[52px] font-medium leading-[0.98] tracking-tight text-ink"
             style={{ textWrap: "balance" }}
           >
-            {data.meta.name}
+            {animeAwardTitle(data.meta.id)}
           </h1>
           <p className="text-[14px] font-semibold uppercase tracking-[0.18em]" style={{ color: tint }}>
-            <span className="text-ink">{totalWins.toLocaleString()}</span> {t("recorded winners")} ·{" "}
-            <span className="text-ink">{data.categories.length}</span>{" "}
-            {data.categories.length === 1 ? t("category") : t("categories")}
+            {t("{n} recorded winners", { n: formatNumber(totalWins) })} · {t("{n} categories", { n: data.categories.length })}
             {yearSpan && (
               <>
                 {" "}· <span className="text-ink">{yearSpan}</span>
@@ -259,12 +258,10 @@ function CategoryBlock({ category, tint }: { category: AnimeAwardCategory; tint:
               {t("Grand")}
             </span>
           )}
-          {category.name}
+          {awardCategory(category.name)}
         </h2>
         <span className="shrink-0 text-[12px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
-          {category.winners.length === 1
-            ? t("{n} winner", { n: category.winners.length })
-            : t("{n} winners", { n: category.winners.length })}
+          {t("{n} winners", { n: category.winners.length })}
         </span>
       </div>
       <ul className="grid grid-cols-1 gap-x-10 gap-y-0.5 md:grid-cols-2">
@@ -312,7 +309,7 @@ function WinnerRow({ year, title, tint }: { year: number; title: string; tint: s
           disabled={resolving}
           className="group flex flex-1 items-center gap-1.5 text-start text-ink transition-colors hover:text-accent disabled:cursor-default disabled:opacity-60"
         >
-          <span className="flex-1">{title}</span>
+          <span data-no-translate className="flex-1">{title}</span>
           <ArrowUpRight
             size={13}
             className="dir-icon shrink-0 text-ink-subtle opacity-0 transition-opacity group-hover:opacity-100"
@@ -320,7 +317,7 @@ function WinnerRow({ year, title, tint }: { year: number; title: string; tint: s
           />
         </button>
       ) : (
-        <span className="flex-1 text-ink">{title}</span>
+        <span data-no-translate className="flex-1 text-ink">{title}</span>
       )}
     </li>
   );

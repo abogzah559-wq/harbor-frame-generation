@@ -4,13 +4,13 @@ import { SPOILER_TEXT_CLASS, SPOILER_THUMB_CLASS, type SpoilerMask } from "@/lib
 import type { PlayEpisode } from "@/lib/view";
 import { useSettings } from "@/lib/settings";
 import { EpisodeRatingBadge } from "@/views/detail/episode-rating-badge";
-import { useT } from "@/lib/i18n";
-import { dateLocale } from "@/lib/dates";
+import { useT, formatDate } from "@/lib/i18n";
+import { episodeLabel } from "@/lib/i18n/format";
 
 function formatAirDate(d: string): string {
   const date = new Date(d.length <= 10 ? `${d}T00:00:00` : d);
   if (Number.isNaN(date.getTime())) return d;
-  return date.toLocaleDateString(dateLocale(), { year: "numeric", month: "short", day: "numeric" });
+  return formatDate(date, { year: "numeric", month: "short", day: "numeric" });
 }
 
 export function EpisodeRow({
@@ -33,7 +33,7 @@ export function EpisodeRow({
   const t = useT();
   const { settings } = useSettings();
   const hasMeta = episode.rating != null || !!episode.airDate || episode.runtime != null;
-  const epLabel = `S${episode.imdbSeason ?? episode.season} · E${String(episode.imdbEpisode ?? episode.episode).padStart(2, "0")}`;
+  const epLabel = episodeLabel(episode.imdbSeason ?? episode.season, episode.imdbEpisode ?? episode.episode);
   const hasStill = !!episode.still;
   const [imgFailed, setImgFailed] = useState(false);
   return (
@@ -76,7 +76,7 @@ export function EpisodeRow({
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
           <div className="flex items-start justify-between gap-2">
-            <p className={`line-clamp-2 text-[14.5px] font-semibold leading-snug text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
+            <p data-no-translate className={`line-clamp-2 text-[14.5px] font-semibold leading-snug text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
               {episode.name ?? t("Episode {n}", { n: episode.episode })}
             </p>
             {isCurrent && (

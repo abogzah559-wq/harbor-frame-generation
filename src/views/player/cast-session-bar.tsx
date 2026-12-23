@@ -33,7 +33,7 @@ export function CastSessionBar({
         <span className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-ink-subtle">
           Casting to
         </span>
-        <span className="text-[12.5px] font-semibold text-ink">{device.name}</span>
+        <span data-no-translate className="text-[12.5px] font-semibold text-ink">{device.name}</span>
       </div>
       {transcoding && (
         <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-amber-200">

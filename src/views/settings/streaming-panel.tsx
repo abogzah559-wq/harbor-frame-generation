@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { AddonLogo } from "@/components/addon-logo";
 import { searchable } from "@/components/dropdown-keys";
 import { Flag } from "@/components/flag";
-import { useT } from "@/lib/i18n";
+import { useT, t } from "@/lib/i18n";
 import { ALL_LANGUAGE_NAMES } from "@/lib/subtitles/language";
 import { ServiceLogo } from "@/components/service-logo";
 import {
@@ -16,6 +16,7 @@ import {
 import { openUrl } from "@/lib/window";
 import { useSettings, type StreamingService } from "@/lib/settings";
 import { Why } from "./shared";
+import { errorText } from "@/lib/i18n/errors";
 
 export function pickDebridForAddon(s: ReturnType<typeof useSettings>["settings"]):
   | { service: string; key: string; label: string }
@@ -85,12 +86,12 @@ export function RecommendedAddonCard({
           {installed && (
             <span className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-caption font-bold text-accent ring-1 ring-accent/40">
               <Zap size={9} fill="currentColor" strokeWidth={0} />
-              Installed via {debrid?.label ?? "debrid"}
+              {t("Installed via {name}", { name: debrid?.label ?? "Debrid" })}
             </span>
           )}
         </div>
         <span className="text-body text-ink-muted">{blurb}</span>
-        {error && <span className="text-body text-danger">{error}</span>}
+        {error && <span className="text-body text-danger">{errorText(error)}</span>}
         {!debrid && !installed && (
           <span className="text-body text-ink-muted">
             Save a debrid key above (TorBox, Real-Debrid, AllDebrid, Premiumize, or Debrid-Link) to enable this.
@@ -235,7 +236,7 @@ export function ManualAddonCard({
           </button>
         </div>
       )}
-      {error && <span className="text-body text-danger">{error}</span>}
+      {error && <span className="text-body text-danger">{errorText(error)}</span>}
     </div>
   );
 }

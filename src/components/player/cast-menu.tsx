@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { discoverCastDevices, type CastDeviceInfo } from "@/lib/cast";
 import { useT } from "@/lib/i18n";
 import { CastIcon } from "./cast-icon";
+import { useEscape } from "@/lib/use-escape";
 
 export function CastMenu({
   open,
@@ -45,19 +46,15 @@ export function CastMenu({
     };
   }, [open, scanCount]);
 
+  useEscape(open, onClose);
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) onClose();
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
     window.addEventListener("mousedown", onDown);
-    window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("mousedown", onDown);
-      window.removeEventListener("keydown", onKey);
     };
   }, [open, onClose]);
 
@@ -155,7 +152,7 @@ export function CastMenu({
               </span>
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="flex items-center gap-1.5 truncate text-[13px] font-medium text-ink">
-                  <span className="truncate">{d.name}</span>
+                  <span data-no-translate className="truncate">{d.name}</span>
                   {d.audio_only && (
                     <span className="shrink-0 rounded-md bg-accent/20 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.12em] text-accent">
                       {t("Audio")}

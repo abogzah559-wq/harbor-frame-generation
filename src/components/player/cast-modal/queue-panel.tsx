@@ -1,7 +1,7 @@
 import { Check, Clock, Moon, Play, Plus, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
-import { useT } from "@/lib/i18n";
+import { useT, formatDuration } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { fetchUpcomingEpisodes } from "@/lib/series-episodes";
 import { useContinueWatching, type CwCard } from "@/lib/continue-watching";
@@ -16,6 +16,7 @@ import {
   type QueueItem,
 } from "@/lib/queue";
 import type { PlayEpisode } from "@/lib/view";
+import { episodeLabel as label } from "@/lib/i18n/format";
 
 function runtimeMinutes(item: QueueItem): number {
   if (item.episode?.runtime) return item.episode.runtime;
@@ -28,16 +29,12 @@ function runtimeMinutes(item: QueueItem): number {
 }
 
 function fmtTotal(mins: number): string {
-  if (mins <= 0) return "";
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  if (h > 0) return m > 0 ? `${h}h ${m}m` : `${h}h`;
-  return `${m}m`;
+  return mins > 0 ? formatDuration(mins) : "";
 }
 
 function episodeLabel(ep?: PlayEpisode): string | null {
   if (!ep) return null;
-  return `S${ep.imdbSeason ?? ep.season} · E${String(ep.imdbEpisode ?? ep.episode).padStart(2, "0")}`;
+  return label(ep.imdbSeason ?? ep.season, ep.imdbEpisode ?? ep.episode);
 }
 
 function cwMeta(c: CwCard): Meta {
@@ -61,7 +58,7 @@ function CwSuggestionRow({
   const episode = cwEpisode(card);
   const queued = useIsQueued(meta, episode);
   const pct = Math.round(card.progress * 100);
-  const epLabel = episode ? `S${episode.season} · E${String(episode.episode).padStart(2, "0")}` : null;
+  const epLabel = episode ? label(episode.season, episode.episode) : null;
   return (
     <div className="group flex items-center gap-3 rounded-xl bg-white/[0.04] p-2 transition-colors hover:bg-white/[0.07]">
       <button
@@ -80,7 +77,7 @@ function CwSuggestionRow({
         )}
       </button>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="line-clamp-1 text-[14.5px] font-semibold text-white">{card.name}</span>
+        <span data-no-translate className="line-clamp-1 text-[14.5px] font-semibold text-white">{card.name}</span>
         <span className="text-[12.5px] text-white/45">
           {[epLabel, pct > 0 ? t("{pct}% watched", { pct }) : null].filter(Boolean).join(" · ")}
         </span>
@@ -167,7 +164,7 @@ export function QueuePanel({
                     {ep.episode}
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="line-clamp-1 text-[14px] font-medium text-white/90">
+                    <span data-no-translate className="line-clamp-1 text-[14px] font-medium text-white/90">
                       {ep.name || t("Episode {n}", { n: ep.episode })}
                     </span>
                     <span className="text-[12px] text-white/45">{episodeLabel(ep)}</span>
@@ -248,9 +245,9 @@ export function QueuePanel({
                 )}
               </div>
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="line-clamp-1 text-[14.5px] font-semibold text-white">{item.meta.name}</span>
+                <span data-no-translate className="line-clamp-1 text-[14.5px] font-semibold text-white">{item.meta.name}</span>
                 <span className="text-[12.5px] text-white/45">
-                  {[epLabel, mins > 0 ? `${mins}m` : null].filter(Boolean).join(" · ")}
+                  {[epLabel, mins > 0 ? t("{n} min", { n: mins }) : null].filter(Boolean).join(" · ")}
                 </span>
               </div>
               <button

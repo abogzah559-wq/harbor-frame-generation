@@ -170,10 +170,10 @@ function describe(
   if (f.kind === "country") {
     return {
       kicker: t("Country"),
-      title: f.name,
+      title: t(f.name),
       subtitle: t("{media} from {name}: popular, acclaimed, and hidden alike.", {
         media: mediaWord,
-        name: f.name,
+        name: t(f.name),
       }),
       Icon: Globe,
     };
@@ -181,10 +181,10 @@ function describe(
   if (f.kind === "language") {
     return {
       kicker: t("Language"),
-      title: f.name,
+      title: t(f.name),
       subtitle: t(
         "Everything originally in {name}: movies and series across every genre, era, and hidden gems.",
-        { name: f.name },
+        { name: t(f.name) },
       ),
       Icon: Languages,
     };
@@ -204,7 +204,7 @@ function describe(
     title: f.name,
     subtitle: t(
       "The best {genre} {media}, layered by mood. Browse trending, dive into a director's run, sort by decade, find quiet gems.",
-      { genre: f.name.toLowerCase(), media: mediaWord.toLowerCase() },
+      { genre: t(f.name), media: mediaWord },
     ),
     Icon: Tag,
   };

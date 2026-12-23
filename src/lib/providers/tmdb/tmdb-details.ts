@@ -291,6 +291,7 @@ export async function tmdbDetails(key: string, meta: Meta): Promise<TmdbDetail |
       airDate: s.air_date ?? null,
     }));
 
+  // Data, not text for the viewer: `runtimeText` writes it out where it is shown.
   const runtime = kind === "movie"
     ? raw.runtime
       ? `${raw.runtime} min`

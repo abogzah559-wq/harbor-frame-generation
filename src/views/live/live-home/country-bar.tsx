@@ -1,7 +1,14 @@
 import { useState } from "react";
 import { Globe } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber } from "@/lib/i18n";
 import { flagUrl, type Country } from "@/lib/iptv/country-detect";
+
+const REGION_NAMES = new Intl.DisplayNames("ar", { type: "region" });
+
+/** Real countries by their code; the groups that are not one country ("Nordic") by their name. */
+function countryLabel(c: Country, t: (key: string) => string): string {
+  return /^[A-Z]{2}$/.test(c.code) ? REGION_NAMES.of(c.code) ?? t(c.name) : t(c.name);
+}
 
 export function CountryBar({
   countries,
@@ -30,7 +37,7 @@ export function CountryBar({
             key={c.code}
             active={sel.has(c.code)}
             onClick={() => onToggle(c.code)}
-            label={c.name}
+            label={countryLabel(c, t)}
             code={c.code}
             short={c.short}
             count={c.count}
@@ -79,7 +86,7 @@ function Chip({
       <span className="max-w-[150px] truncate">{label}</span>
       {count != null && (
         <span className={`text-[11.5px] tabular-nums ${active ? "text-canvas/65" : "text-ink-subtle"}`}>
-          {count.toLocaleString()}
+          {formatNumber(count)}
         </span>
       )}
     </button>

@@ -1,5 +1,5 @@
 import { Sparkles, Star } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber } from "@/lib/i18n";
 import { useCommunity } from "@/lib/providers/stremio-addons-index";
 
 const NEW_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
@@ -27,10 +27,10 @@ export function AddonStarBadge({
       {community.stars > 0 && (
         <span
           className={`${palette.bg} ${palette.fg} ${palette.ring} ${dims.pill} inline-flex shrink-0 items-center gap-1 rounded-full font-bold`}
-          title={t("{count} community ratings on stremio-addons.net", { count: community.stars.toLocaleString() })}
+          title={t("{count} community ratings on stremio-addons.net", { count: formatNumber(community.stars) })}
         >
           <Star size={dims.icon} strokeWidth={2.6} fill="currentColor" className="harbor-rating-star" />
-          {community.stars.toLocaleString()}
+          {formatNumber(community.stars)}
         </span>
       )}
       {isNew && (

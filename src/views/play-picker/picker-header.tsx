@@ -47,11 +47,11 @@ export function PickerHeader({
       </div>
       {episode ? (
         <>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-ink-subtle">
-            {meta.name} · Season {episode.imdbSeason ?? episode.season} · Episode {String(episode.imdbEpisode ?? episode.episode).padStart(2, "0")}
+          <p data-no-translate className="text-[11px] font-semibold uppercase tracking-[0.32em] text-ink-subtle">
+            {meta.name} · {t("Season {s} · Episode {e}", { s: episode.imdbSeason ?? episode.season, e: episode.imdbEpisode ?? episode.episode })}
           </p>
-          <h1 className="font-display text-[64px] font-medium leading-[0.96] tracking-tight text-ink">
-            {episode.name || `Episode ${episode.episode}`}
+          <h1 data-no-translate className="font-display text-[64px] font-medium leading-[0.96] tracking-tight text-ink">
+            {episode.name || t("Episode {n}", { n: episode.episode })}
           </h1>
           {episode.overview && <CollapsibleOverview text={episode.overview} />}
         </>
@@ -60,10 +60,10 @@ export function PickerHeader({
           {meta.releaseInfo && (
             <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-ink-subtle">
               {meta.releaseInfo}
-              {meta.genres?.length ? ` · ${meta.genres.slice(0, 2).join(" · ")}` : ""}
+              {meta.genres?.length ? ` · ${meta.genres.slice(0, 2).map((g) => t(g)).join(" · ")}` : ""}
             </p>
           )}
-          <h1 className="font-display text-[68px] font-medium leading-[0.96] tracking-tight text-ink">
+          <h1 data-no-translate className="font-display text-[68px] font-medium leading-[0.96] tracking-tight text-ink">
             {meta.name}
           </h1>
         </>

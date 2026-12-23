@@ -1,7 +1,7 @@
 import { Film, Search, Tv } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber } from "@/lib/i18n";
 import { getCachedPlaylist } from "@/lib/iptv/store";
 import type { IptvPlaylistSource } from "@/lib/iptv/types";
 import { buildVodLibrary, type VodEpisode, type VodMovie, type VodSeries } from "@/lib/iptv/vod";
@@ -13,6 +13,8 @@ import { useIptvPlaylist } from "./live/hooks/use-iptv-playlist";
 import { SeriesDetail } from "./playlist-vod/series-detail";
 import { useVodSources } from "./playlist-vod/use-vod-sources";
 import { VodCard } from "./playlist-vod/vod-card";
+import { errorText } from "@/lib/i18n/errors";
+import { episodeLabel } from "@/lib/i18n/format";
 
 type Tab = "movies" | "series";
 
@@ -81,7 +83,7 @@ export function PlaylistVodView({ active }: { active: boolean }) {
         episode: { season: ep.season, episode: ep.episode, name: ep.title },
         url: ep.url,
         title: ep.title,
-        subtitle: `${s.title} · S${ep.season} · E${ep.episode}`,
+        subtitle: `${s.title} · ${episodeLabel(ep.season, ep.episode)}`,
         notWebReady: true,
       });
     },
@@ -143,7 +145,7 @@ export function PlaylistVodView({ active }: { active: boolean }) {
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 pt-6 pb-16">
         {state.kind === "error" ? (
-          <Notice text={state.message} onRetry={refresh} />
+          <Notice text={errorText(state.message)} onRetry={refresh} />
         ) : state.kind === "loading" && !playlist ? (
           <Notice text={t("Loading playlist...")} />
         ) : selected ? (
@@ -234,7 +236,7 @@ function TabButton({ active, onClick, icon, label, count }: { active: boolean; o
       {label}
       {count > 0 && (
         <span className={`rounded-full px-1.5 text-[10.5px] tabular-nums ${active ? "bg-canvas/25" : "bg-canvas/70 text-ink-subtle"}`}>
-          {count.toLocaleString()}
+          {formatNumber(count)}
         </span>
       )}
     </button>
@@ -247,12 +249,12 @@ function CapNote({ shown, total, kind }: { shown: number; total: number; kind: "
   const text =
     kind === "movies"
       ? t("Showing {shown} of {total} movies. Search to find the rest.", {
-          shown: shown.toLocaleString(),
-          total: total.toLocaleString(),
+          shown: formatNumber(shown),
+          total: formatNumber(total),
         })
       : t("Showing {shown} of {total} shows. Search to find the rest.", {
-          shown: shown.toLocaleString(),
-          total: total.toLocaleString(),
+          shown: formatNumber(shown),
+          total: formatNumber(total),
         });
   return <p className="mb-4 text-[12.5px] text-ink-subtle">{text}</p>;
 }

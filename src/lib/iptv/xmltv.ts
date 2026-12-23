@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { EpgChannelMeta, EpgProgram, XmltvParseResult } from "./types";
 
 const MAX_BYTES = 200 * 1024 * 1024;
@@ -202,7 +203,7 @@ function parseProgramme(block: string): EpgProgram | null {
   if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) return null;
   return {
     channelTvgId: channel,
-    title: childText(block, "title") || "Untitled",
+    title: childText(block, "title") || t("Untitled"),
     description: childText(block, "desc"),
     category: childText(block, "category"),
     iconUrl: childAttr(block, "icon", "src"),

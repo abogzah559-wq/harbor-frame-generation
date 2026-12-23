@@ -83,7 +83,7 @@ export function MalEntryCard({
         </span>
       </button>
 
-      <button type="button" onClick={open} className="truncate text-start text-[13px] font-medium text-ink">
+      <button data-no-translate type="button" onClick={open} className="truncate text-start text-[13px] font-medium text-ink">
         {name}
       </button>
 

@@ -2,6 +2,7 @@ import { Delete, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 type Mode =
   | { kind: "unlock"; onUnlock: () => void; onCancel: () => void }
@@ -83,16 +84,7 @@ export function ParentalPinModal({
     };
   }, [pin]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        mode.onCancel();
-      }
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [mode]);
+  useEscape(true, mode.onCancel);
 
   const headerLabel =
     mode.kind === "unlock"

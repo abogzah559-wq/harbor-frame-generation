@@ -20,6 +20,8 @@ import { type PlayEpisode, type PlayerSrc } from "@/lib/view";
 import { openInAppBrowser, openUrl } from "@/lib/window";
 import { enqueueDownload } from "@/lib/download/downloads-store";
 import { formatStreamQuality, humanError, isDebridFailure } from "./picker-utils";
+import { t } from "@/lib/i18n";
+import { episodeLabel } from "@/lib/i18n/format";
 
 export function usePickHandler({
   meta,
@@ -167,7 +169,7 @@ export function usePickHandler({
           if (enqueued > 0) break;
         }
         if (enqueued > 0) {
-          onDownloadStarted?.(`${enqueued} episodes`);
+          onDownloadStarted?.(t("{n} episodes", { n: enqueued }));
           opened = true;
           setResolving(null);
           return;
@@ -267,9 +269,9 @@ export function usePickHandler({
         imdbIdVerified: imdbIdVerified === true,
         episode,
         url: playUrl,
-        title: episode ? episode.name || `Episode ${episode.episode}` : meta.name,
+        title: episode ? episode.name || t("Episode {n}", { n: episode.episode }) : meta.name,
         subtitle: episode
-          ? `${meta.name} · S${episode.imdbSeason ?? episode.season} · E${episode.imdbEpisode ?? episode.episode}`
+          ? `${meta.name} · ${episodeLabel(episode.imdbSeason ?? episode.season, episode.imdbEpisode ?? episode.episode)}`
           : meta.releaseInfo,
         notWebReady: r.data.notWebReady,
         subtitles: r.data.subtitles,

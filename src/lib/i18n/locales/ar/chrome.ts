@@ -132,7 +132,6 @@ const chrome: Record<string, string> = {
   "PIN on": "رمز PIN مفعّل",
   "PIN off": "رمز PIN معطّل",
   "no tab locks": "لا أقفال على التبويبات",
-  "{n} tabs locked": "{n} تبويبات مقفلة",
   "Security": "الأمان",
   "Profile security": "أمان الملف الشخصي",
   "PIN & sidebar locks": "رمز PIN وأقفال الشريط الجانبي",
@@ -144,8 +143,6 @@ const chrome: Record<string, string> = {
   "Sidebar access": "الوصول إلى الشريط الجانبي",
   "No locks. All sidebar tabs open without a PIN.":
     "لا أقفال. تُفتح جميع تبويبات الشريط الجانبي دون رمز PIN.",
-  "{n} tabs require this profile's PIN.":
-    "{n} تبويبات تتطلب رمز PIN لهذا الملف الشخصي.",
   "Lock sidebar tabs": "قفل تبويبات الشريط الجانبي",
   "Locks only activate once a PIN is set.": "تُفعَّل الأقفال فقط بعد تعيين رمز PIN.",
   "No tabs selected": "لم يتم تحديد أي تبويبات",

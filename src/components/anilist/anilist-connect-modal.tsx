@@ -2,6 +2,8 @@ import { Check, ExternalLink, Loader2, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { useAnilist } from "@/lib/anilist/provider";
+import { errorText } from "@/lib/i18n/errors";
+import { useEscape } from "@/lib/use-escape";
 
 export function AnilistConnectModal({ onClose }: { onClose: () => void }) {
   const { connectState, beginConnect, submitCode, cancelConnect } = useAnilist();
@@ -27,11 +29,7 @@ export function AnilistConnectModal({ onClose }: { onClose: () => void }) {
     onClose();
   }, [cancelConnect, onClose]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onCancel]);
+  useEscape(true, onCancel);
 
   const verify = () => {
     if (draftCode.trim()) submitCode(draftCode);
@@ -128,7 +126,7 @@ export function AnilistConnectModal({ onClose }: { onClose: () => void }) {
           <div className="flex flex-col gap-3 rounded-xl border border-red-400/25 bg-red-400/8 p-4">
             <div className="flex flex-col gap-0.5">
               <span className="text-[14px] font-medium text-ink">{t("Couldn't connect to AniList")}</span>
-              <span className="text-[12.5px] text-ink-muted">{connectState.message}</span>
+              <span className="text-[12.5px] text-ink-muted">{errorText(connectState.message)}</span>
             </div>
             <button
               onClick={beginConnect}

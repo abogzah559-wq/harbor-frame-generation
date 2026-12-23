@@ -7,7 +7,7 @@ import { useSettings } from "@/lib/settings";
 import { fetchTraktAvatar } from "@/lib/trakt/profile";
 import { useTrakt } from "@/lib/trakt/provider";
 import { openUrl } from "@/lib/window";
-import { useT } from "@/lib/i18n";
+import { useT, timeAgo } from "@/lib/i18n";
 import { Section, ToggleRow } from "./shared";
 import { WatchlistSync } from "./trakt-panel/watchlist-sync";
 
@@ -108,7 +108,7 @@ export function TraktPanel() {
                   {username ? `@${username}` : t("Connected")}
                 </span>
                 <span className="text-body text-ink-muted">
-                  {t("Authorized {when}", { when: sessionAge(t, session?.createdAt) })}
+                  {t("Authorized {when}", { when: timeAgo((session?.createdAt ?? 0) * 1000) })}
                 </span>
               </div>
             </div>
@@ -210,13 +210,4 @@ export function TraktPanel() {
       {modalOpen && <TraktDeviceModal onClose={() => setModalOpen(false)} />}
     </>
   );
-}
-
-function sessionAge(t: (key: string, vars?: Record<string, string | number>) => string, createdAt?: number): string {
-  if (!createdAt) return "";
-  const days = Math.floor((Date.now() / 1000 - createdAt) / 86400);
-  if (days < 1) return t("today");
-  if (days < 30) return days === 1 ? t("{n} day ago", { n: days }) : t("{n} days ago", { n: days });
-  const months = Math.floor(days / 30);
-  return months === 1 ? t("{n} month ago", { n: months }) : t("{n} months ago", { n: months });
 }

@@ -46,7 +46,7 @@ export function MinimalShell({
           )}
         </button>
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-[14px] font-semibold text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
+          <span data-no-translate className="truncate text-[14px] font-semibold text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
             {title}
           </span>
           <MinimalTime durationSec={snap.durationSec} visible={visible} />

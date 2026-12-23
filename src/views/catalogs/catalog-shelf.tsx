@@ -3,19 +3,10 @@ import type { Meta } from "@/lib/cinemeta";
 import { FeedShelf } from "@/components/feed-shelf";
 import { browseFetcher, type BrowseCatalog } from "@/lib/catalog-browse";
 import { useView } from "@/lib/view";
-import { useT } from "@/lib/i18n";
-
-const TYPE_LABELS: Record<string, string> = {
-  movie: "Movies",
-  series: "Series",
-  anime: "Anime",
-  tv: "TV",
-  channel: "Channels",
-};
+import { contentType } from "@/lib/i18n/content-type";
 
 export function CatalogShelf({ catalog }: { catalog: BrowseCatalog }) {
   const { openGrid } = useView();
-  const t = useT();
   const [items, setItems] = useState<Meta[] | null>(null);
   const pageRef = useRef(1);
   const startedRef = useRef(false);
@@ -61,7 +52,7 @@ export function CatalogShelf({ catalog }: { catalog: BrowseCatalog }) {
         shelf={{
           id: catalog.key,
           title: catalog.name,
-          kicker: t(TYPE_LABELS[catalog.type] ?? catalog.type),
+          kicker: contentType(catalog.type),
         }}
         items={items}
         onEndReached={loadMore}

@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import type { Meta } from "@/lib/cinemeta";
 import type { Rejection } from "@/lib/streams/trust";
 import { groupRejections } from "./picker-utils";
+import { t } from "@/lib/i18n";
 
 export function EmptyState({
   message,
@@ -12,13 +13,13 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-edge bg-canvas/70 px-6 py-12 text-center">
-      <p className="text-[14px] text-ink-muted">{message}</p>
+      <p className="text-[14px] text-ink-muted">{t(message)}</p>
       {action && (
         <button
           onClick={action.onClick}
           className="flex h-10 items-center gap-1.5 rounded-xl bg-ink px-5 text-[13px] font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.98]"
         >
-          {action.label}
+          {t(action.label)}
           <ArrowRight size={14} strokeWidth={2.2} />
         </button>
       )}
@@ -48,12 +49,12 @@ export function NoSourcesState({
           No source returned a stream
         </p>
         <h2 className="font-display text-[28px] leading-tight text-ink">
-          Harbor queried {addonCount} addon{addonCount === 1 ? "" : "s"} and got nothing back
+          {t("Harbor asked {n} addons and got nothing back", { n: addonCount })}
         </h2>
-        <p className="max-w-md text-[13.5px] leading-relaxed text-ink-muted">{tip}</p>
+        <p className="max-w-md text-[13.5px] leading-relaxed text-ink-muted">{t(tip)}</p>
         <p className="text-[10.5px] font-mono uppercase tracking-[0.18em] text-ink-subtle/70">
-          Tried IDs: {streamIds.slice(0, 3).join(" · ")}
-          {streamIds.length > 3 ? ` · +${streamIds.length - 3} more` : ""}
+          {t("Tried IDs")}: {streamIds.slice(0, 3).join(" · ")}
+          {streamIds.length > 3 ? ` · ${t("+{n} more", { n: streamIds.length - 3 })}` : ""}
         </p>
       </div>
     </div>
@@ -76,14 +77,13 @@ export function FilteredOutState({
     <div className="relative overflow-hidden rounded-[24px] border border-edge-soft/70 bg-canvas/80 px-9 py-11">
       <div className="flex flex-col items-center gap-5 text-center">
         <p className="text-[10.5px] font-bold uppercase tracking-[0.42em] text-ink-subtle">
-          {rawCount} sources · 0 made it through
+          {t("{n} sources", { n: rawCount })} · {t("none made it through")}
         </p>
         <h2 className="font-display text-[34px] font-medium leading-[1.05] tracking-tight text-ink">
           Strict filters dropped everything
         </h2>
         <p className="max-w-lg text-[14px] leading-relaxed text-ink-muted">
-          Harbor blocks suspicious files and mismatched releases by default. For older shows
-          and unusual titles this is sometimes too tight.
+          {t("Harbor blocks suspicious files and mismatched releases by default. For older shows and unusual titles this is sometimes too tight.")}
         </p>
         {groups.length > 0 && (
           <ul className="flex flex-wrap justify-center gap-2 pt-1">
@@ -107,7 +107,7 @@ export function FilteredOutState({
         )}
         {!strictMode && (
           <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-ink-subtle">
-            Wide search · still empty
+            {t("Wide search · still empty")}
           </p>
         )}
       </div>
@@ -141,12 +141,11 @@ export function TheatresEmptyState({
         <p className="text-[10px] font-semibold uppercase tracking-[0.42em] text-ink-subtle">
           Not out yet
         </p>
-        <h2 className="font-display text-[34px] font-medium leading-[1.05] tracking-tight text-ink">
+        <h2 data-no-translate className="font-display text-[34px] font-medium leading-[1.05] tracking-tight text-ink">
           {meta.name}
         </h2>
         <p className="max-w-md text-[14px] leading-relaxed text-ink-muted">
-          No clean release has surfaced yet. This may be too new. Harbor's filters dropped
-          everything that came back as wrong-movie noise.
+          {t("No clean release has surfaced yet. This may be too new. Harbor's filters dropped everything that came back as wrong-movie noise.")}
         </p>
         {onShowAll && !showingAll && (
           <button
@@ -158,7 +157,7 @@ export function TheatresEmptyState({
         )}
         {showingAll && (
           <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-ink-subtle">
-            Filters off · still empty
+            {t("Filters off · still empty")}
           </p>
         )}
       </div>

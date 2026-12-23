@@ -4,7 +4,7 @@ import type { Meta } from "@/lib/cinemeta";
 import { useFavorites } from "@/lib/iptv/favorites";
 import { togglePin, usePinnedOrder } from "@/lib/iptv/pins";
 import type { EpgProgram, IptvChannel } from "@/lib/iptv/types";
-import { useT } from "@/lib/i18n";
+import { useT, t } from "@/lib/i18n";
 import { HoverTooltip } from "@/components/hover-tooltip";
 import { FavoriteButton } from "./favorite-button";
 
@@ -124,14 +124,14 @@ export function ChannelCard({
         </div>
         <div className="flex flex-1 flex-col gap-1 px-3 py-2.5">
           <HoverTooltip label={displayName} sublabel={channel.group} side="top" className="min-w-0">
-            <div dir="auto" className="truncate text-[14.5px] font-semibold leading-tight text-ink">
+            <div data-no-translate dir="auto" className="truncate text-[14.5px] font-semibold leading-tight text-ink">
               {displayName}
             </div>
           </HoverTooltip>
           {current ? (
             <>
               <div className="flex items-baseline gap-2">
-                <div dir="auto" className="min-w-0 flex-1 truncate text-[12.5px] leading-tight text-ink-muted">
+                <div data-no-translate dir="auto" className="min-w-0 flex-1 truncate text-[12.5px] leading-tight text-ink-muted">
                   {current.title}
                 </div>
                 {timeLeft && (
@@ -149,7 +149,7 @@ export function ChannelCard({
                 </div>
               )}
               {next && (
-                <div className="mt-0.5 truncate text-[11px] leading-tight text-ink-subtle">
+                <div data-no-translate className="mt-0.5 truncate text-[11px] leading-tight text-ink-subtle">
                   <span className="font-medium text-ink-subtle/80">{t("Next:")} </span>
                   {next.title}
                 </div>
@@ -203,7 +203,7 @@ function channelMeta(ch: IptvChannel): Meta {
     poster: ch.logo ?? undefined,
     logo: ch.logo ?? undefined,
     background: ch.logo ?? undefined,
-    description: ch.group ? `Live channel · ${ch.group}` : "Live channel",
-    releaseInfo: "Live",
+    description: ch.group ? `${t("Live channel")} · ${ch.group}` : t("Live channel"),
+    releaseInfo: t("Live"),
   };
 }

@@ -1,9 +1,10 @@
 import type { Meta } from "@/lib/cinemeta";
 import { useView } from "@/lib/view";
+import { t } from "@/lib/i18n";
 
 export function NoSourcesConfiguredModal({ meta }: { meta: Meta }) {
   const { goBack, setView, openSettings } = useView();
-  const title = meta.name ?? "this title";
+  const title = meta.name ?? t("this title");
   return (
     <main className="fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-black px-6">
       <div className="w-full max-w-md rounded-2xl bg-elevated p-8 ring-1 ring-edge-soft">
@@ -14,11 +15,11 @@ export function NoSourcesConfiguredModal({ meta }: { meta: Meta }) {
           No streaming sources yet
         </h2>
         <p className="mt-3 text-[14px] leading-relaxed text-ink-muted">
-          Harbor needs at least one streaming source before it can play {title}. Pick one of the options below to get set up.
+          {t("Harbor needs at least one streaming source before it can play {name}. Pick one of the options below to get set up.", { name: title })}
         </p>
         <ul className="mt-3 space-y-1.5 text-[13.5px] leading-relaxed text-ink-muted">
-          <li>· Install a stream addon (Torrentio, Comet, MediaFusion).</li>
-          <li>· Add a debrid key (TorBox, Real-Debrid, AllDebrid, Premiumize, Debrid-Link).</li>
+          <li>· {t("Install a stream addon (Torrentio, Comet, MediaFusion).")}</li>
+          <li>· {t("Add a debrid key (TorBox, Real-Debrid, AllDebrid, Premiumize, Debrid-Link).")}</li>
         </ul>
         <div className="mt-7 flex flex-col gap-2.5">
           <button

@@ -7,6 +7,7 @@ import { openUrl } from "@/lib/window";
 import { LinkedReview } from "./linked-review";
 import type { PersonRef } from "./types";
 import { formatReviewDate } from "./utils";
+import { useEscape } from "@/lib/use-escape";
 
 export function OverviewModal({
   title,
@@ -34,12 +35,10 @@ export function OverviewModal({
   const t = useT();
   const contentRef = useRef<HTMLDivElement>(null);
 
+  useEscape(true, onClose);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-        return;
-      }
       if (!onNavReview || !reviewCount || reviewCount < 2) return;
       if (e.key === "ArrowRight") {
         e.preventDefault();
@@ -89,7 +88,7 @@ export function OverviewModal({
           <span className="text-[11.5px] uppercase tracking-[0.2em] text-ink-subtle">
             {review ? t("Reader review") : t("Synopsis")}
           </span>
-          <h3 className="font-display text-[24px] font-medium tracking-tight text-ink">{title}</h3>
+          <h3 data-no-translate className="font-display text-[24px] font-medium tracking-tight text-ink">{title}</h3>
         </div>
         {review ? (
           <>

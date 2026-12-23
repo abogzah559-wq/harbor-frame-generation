@@ -15,6 +15,7 @@ import {
 } from "@/lib/download/video-download";
 import { useSettings } from "@/lib/settings";
 import type { PlayEpisode } from "@/lib/view";
+import { t } from "@/lib/i18n";
 
 export type DownloadStatus =
   | { kind: "idle" }
@@ -54,7 +55,7 @@ export function useVideoDownload({ url, meta, episode }: Args) {
     try {
       path = await save({
         defaultPath,
-        filters: [{ name: "Video", extensions: [ext, "mkv", "mp4", "webm"] }],
+        filters: [{ name: t("Video"), extensions: [ext, "mkv", "mp4", "webm"] }],
       });
     } catch (e) {
       setStatus({

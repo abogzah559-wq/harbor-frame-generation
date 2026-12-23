@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import type { ScoredStream } from "@/lib/streams/types";
 import { formatSize, streamSummaryParts } from "./picker-utils";
+import { t } from "@/lib/i18n";
 
 export function P2pConfirmModal({
   meta,
@@ -17,8 +18,8 @@ export function P2pConfirmModal({
 }) {
   const [remember, setRemember] = useState(false);
   const backdrop = meta.background || meta.poster;
-  const title = stream.parsedTitle || stream.title || stream.name || "This source";
-  const summary = streamSummaryParts(stream).filter((p) => !/seed/i.test(p));
+  const title = stream.parsedTitle || stream.title || stream.name || t("This source");
+  const summary = streamSummaryParts(stream, false);
   return (
     <main className="fixed inset-0 z-[120] overflow-hidden bg-black">
       {backdrop && (
@@ -35,16 +36,15 @@ export function P2pConfirmModal({
           Stream this via peer-to-peer?
         </h1>
         <p className="max-w-xl text-[14.5px] leading-relaxed text-white/75">
-          This source isn&apos;t cached on your debrid, so Harbor would pull it directly from peers.
-          It can take a moment to start and may buffer on low-seed torrents.
+          {t("This source isn't cached on your debrid, so Harbor would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.")}
         </p>
         <div className="flex max-w-xl flex-col items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.06] px-5 py-3.5">
-          <span className="line-clamp-2 font-mono text-[13px] text-white/90">{title}</span>
+          <span data-no-translate className="line-clamp-2 font-mono text-[13px] text-white/90">{title}</span>
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12px] text-white/60">
             {stream.seeders != null && (
               <span className="flex items-center gap-1.5 text-white/80">
                 <Users size={12} strokeWidth={2.2} />
-                {stream.seeders} seeders
+                {t("{n} seeders", { n: stream.seeders })}
               </span>
             )}
             {stream.size != null && <span>{formatSize(stream.size)}</span>}

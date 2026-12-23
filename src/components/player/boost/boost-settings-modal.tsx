@@ -238,7 +238,7 @@ function NowPlaying({
   } else if (plan) {
     title = (
       <span dir="ltr">
-        {plan.srcHeight}p {plan.height < plan.srcHeight ? `→ ${plan.height}p ` : ""}· {Math.round(plan.srcFps)} → {Math.round(plan.outFps)} fps
+        {plan.srcHeight}p {plan.height < plan.srcHeight ? `→ ${plan.height}p ` : ""}· {Math.round(plan.srcFps)} → {Math.round(plan.outFps)} {t("frames per second")}
       </span>
     );
     detail =

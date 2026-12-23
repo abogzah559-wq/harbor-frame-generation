@@ -4,6 +4,7 @@ import { AwardLogo, laurelColorFor } from "@/components/icons/award-logo";
 import { Laurel } from "@/components/icons/laurel";
 import type { AwardType } from "@/lib/providers/wikidata";
 import { useT } from "@/lib/i18n";
+import { awardTitle } from "@/lib/i18n/awards";
 
 export function AwardLaurelStrip({
   chips,
@@ -133,7 +134,7 @@ function AwardChip({
     <button
       type="button"
       onClick={(e) => onClick(e.currentTarget.getBoundingClientRect())}
-      title={tr("{label} details", { label: labelFor(type) })}
+      title={tr("{label} details", { label: awardTitle(type) })}
       className="group relative flex h-14 shrink-0 items-center gap-2.5 rounded-full border border-edge-soft bg-canvas/50 ps-1.5 pe-4 transition-all hover:border-edge hover:bg-canvas/80 hover:scale-[1.03]"
     >
       <span className="text-ink-muted" style={tint ? { color: tint } : undefined}>
@@ -143,46 +144,15 @@ function AwardChip({
       </span>
       <div className="flex flex-col leading-tight text-start">
         <span className="text-[12.5px] font-semibold text-ink">
-          {wins > 0
-            ? wins === 1
-              ? tr("{n} win", { n: wins })
-              : tr("{n} wins", { n: wins })
-            : noms === 1
-              ? tr("{n} nom", { n: noms })
-              : tr("{n} noms", { n: noms })}
+          {wins > 0 ? tr("{n} awards", { n: wins }) : tr("{n} nominations", { n: noms })}
           {wins > 0 && noms > 0 && (
             <span className="ms-1.5 font-medium text-ink-subtle">
-              {noms === 1 ? tr("· {n} nom", { n: noms }) : tr("· {n} noms", { n: noms })}
+              · {tr("{n} nominations", { n: noms })}
             </span>
           )}
         </span>
-        <span className="text-[10.5px] uppercase tracking-[0.16em] text-ink-subtle">{labelFor(type)}</span>
+        <span className="text-[10.5px] uppercase tracking-[0.16em] text-ink-subtle">{awardTitle(type)}</span>
       </div>
     </button>
   );
-}
-
-function labelFor(type: AwardType): string {
-  switch (type) {
-    case "oscar":
-      return "Oscar";
-    case "emmy":
-      return "Emmy";
-    case "golden_globe":
-      return "Golden Globe";
-    case "bafta":
-      return "BAFTA";
-    case "sag":
-      return "SAG";
-    case "critics_choice":
-      return "Critics' Choice";
-    case "cannes":
-      return "Cannes";
-    case "venice":
-      return "Venice";
-    case "berlin":
-      return "Berlin";
-    default:
-      return "Award";
-  }
 }

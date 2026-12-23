@@ -1,5 +1,6 @@
 import { useSettings } from "@/lib/settings";
 import { SpeedTestButton } from "./speed-test";
+import { t } from "@/lib/i18n";
 
 const BANDWIDTH_PRESETS: Array<{ value: number; label: string }> = [
   { value: 0, label: "No limit" },
@@ -16,8 +17,8 @@ export function BandwidthInput() {
   const cap = settings.bandwidthMbps;
   const summary =
     cap === 0
-      ? "No filter. All bitrates considered equally."
-      : `Streams over ${cap} Mbps will rank lower, even when cached.`;
+      ? t("No filter. All bitrates considered equally.")
+      : t("Streams over {n} Mbps will rank lower, even when cached.", { n: cap });
   return (
     <div id="set-internet-speed" className="scroll-mt-28 flex flex-col gap-4 rounded-2xl border border-edge-soft bg-canvas/40 p-4">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">

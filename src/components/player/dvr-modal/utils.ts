@@ -1,4 +1,5 @@
 import type { EpgProgram } from "@/lib/iptv/types";
+import { formatDate, formatDuration } from "@/lib/i18n";
 
 export type DurationKind = "current" | "current-next" | "next" | "custom";
 
@@ -75,20 +76,11 @@ export function pad(n: number): string {
 }
 
 export function formatClock(ms: number): string {
-  const d = new Date(ms);
-  const h = d.getHours();
-  const m = pad(d.getMinutes());
-  const suffix = h >= 12 ? "PM" : "AM";
-  const hh = h % 12 || 12;
-  return `${hh}:${m} ${suffix}`;
+  return formatDate(ms, { hour: "numeric", minute: "2-digit" });
 }
 
 export function formatMinutes(sec: number): string {
-  const m = Math.round(sec / 60);
-  if (m < 60) return `${m} min`;
-  const h = Math.floor(m / 60);
-  const rem = m % 60;
-  return rem > 0 ? `${h}h ${rem}m` : `${h}h`;
+  return formatDuration(sec / 60);
 }
 
 export function formatRemaining(sec: number): string {

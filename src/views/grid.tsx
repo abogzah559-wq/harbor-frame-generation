@@ -6,9 +6,10 @@ import { Row } from "@/components/row";
 import { useFolderLogo } from "@/lib/nuvio/logos";
 import { useSettings } from "@/lib/settings";
 import type { Meta } from "@/lib/cinemeta";
-import { useT } from "@/lib/i18n";
+import { useT, t } from "@/lib/i18n";
 import { layoutHasGlobalBack } from "@/lib/theme";
 import { useScrollMemory, useView, type GridSpec } from "@/lib/view";
+import { errorText } from "@/lib/i18n/errors";
 
 const PAGE_CAP = 40;
 
@@ -59,7 +60,7 @@ function FolderHeader({ grid, onBack }: { grid: GridSpec; onBack: () => void }) 
       {!layoutHasGlobalBack() && (
         <button
           onClick={onBack}
-          aria-label="Back"
+          aria-label={t("Back")}
           className="absolute start-12 top-24 flex h-10 w-10 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/65"
         >
           <ArrowLeft size={18} strokeWidth={2.2} className="dir-icon" />
@@ -160,7 +161,7 @@ function LazyFolderRow({
         </div>
       ) : metas.length === 0 ? (
         <p className="text-[13px] text-ink-subtle">
-          {title}: {emptyLabel} {error ? `(${error})` : ""}
+          {title}: {emptyLabel} {error ? `(${errorText(error)})` : ""}
         </p>
       ) : (
         <Row
@@ -256,7 +257,7 @@ function GridPane({ grid, scrollKey, tabBar }: { grid: GridSpec; scrollKey?: str
           </div>
         ) : (
           <p className="py-20 text-center text-[14px] text-ink-subtle">
-            {t("Nothing here yet.")} {error ? `(${error})` : ""}
+            {t("Nothing here yet.")} {error ? `(${errorText(error)})` : ""}
           </p>
         ))}
     </>
@@ -287,11 +288,11 @@ function GridPane({ grid, scrollKey, tabBar }: { grid: GridSpec; scrollKey?: str
               className="pointer-events-none absolute bottom-0 end-0 h-[56%] w-auto max-w-[30%] object-contain object-bottom drop-shadow-[0_14px_28px_rgba(0,0,0,0.4)]"
             />
             <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-2 px-12 pb-9">
-              <h1 className="max-w-[62%] font-display text-[clamp(46px,7vw,88px)] font-extrabold leading-[0.92] tracking-tight text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.7)]">
+              <h1 data-no-translate className="max-w-[62%] font-display text-[clamp(46px,7vw,88px)] font-extrabold leading-[0.92] tracking-tight text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.7)]">
                 {hero.name}
               </h1>
               <p className="text-[18px] font-extrabold text-white/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
-                {metas.length} {metas.length === 1 ? t("title") : t("titles")}
+                {t("{n} titles", { n: metas.length })}
               </p>
             </div>
           </section>
@@ -306,7 +307,7 @@ function GridPane({ grid, scrollKey, tabBar }: { grid: GridSpec; scrollKey?: str
             {!layoutHasGlobalBack() && (
               <button
                 onClick={goBack}
-                aria-label="Back"
+                aria-label={t("Back")}
                 className="absolute start-12 top-24 flex h-10 w-10 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/65"
               >
                 <ArrowLeft size={18} strokeWidth={2.2} className="dir-icon" />
@@ -338,7 +339,7 @@ function GridPane({ grid, scrollKey, tabBar }: { grid: GridSpec; scrollKey?: str
             {!layoutHasGlobalBack() && (
               <button
                 onClick={goBack}
-                aria-label="Back"
+                aria-label={t("Back")}
                 className="flex h-10 w-10 items-center justify-center rounded-full bg-elevated text-ink-muted transition-colors hover:text-ink"
               >
                 <ArrowLeft size={18} strokeWidth={2.2} />
@@ -347,7 +348,7 @@ function GridPane({ grid, scrollKey, tabBar }: { grid: GridSpec; scrollKey?: str
             <h1 className="font-display text-[30px] font-medium leading-none tracking-tight text-ink">
               {grid.title}
             </h1>
-            <span className="text-[14px] text-ink-subtle">{metas.length} titles</span>
+            <span className="text-[14px] text-ink-subtle">{t("{n} titles", { n: metas.length })}</span>
           </div>
           {tabBar}
           {body}

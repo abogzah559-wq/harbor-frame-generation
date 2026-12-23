@@ -1,7 +1,7 @@
 import { Bookmark } from "lucide-react";
 import { type Meta } from "@/lib/cinemeta";
 import { useSettings } from "@/lib/settings";
-import { useT } from "@/lib/i18n";
+import { useT, t } from "@/lib/i18n";
 import { WatchlistCard } from "./watchlist-card";
 
 export { WatchlistCard } from "./watchlist-card";
@@ -127,11 +127,11 @@ export function countByType<T extends { meta: Meta }>(items: T[]) {
 }
 
 export function bucketFor(ms: number | null, nowMs: number): { rank: number; label: string } {
-  if (ms == null) return { rank: 1000, label: "No date" };
+  if (ms == null) return { rank: 1000, label: t("No date") };
   const days = (nowMs - ms) / 86400_000;
-  if (days < 1) return { rank: 0, label: "Today" };
-  if (days < 7) return { rank: 1, label: "This week" };
-  if (days < 30) return { rank: 2, label: "This month" };
+  if (days < 1) return { rank: 0, label: t("Today") };
+  if (days < 7) return { rank: 1, label: t("This week") };
+  if (days < 30) return { rank: 2, label: t("This month") };
   const year = new Date(ms).getFullYear();
   const thisYear = new Date(nowMs).getFullYear();
   return { rank: 10 + (thisYear - year), label: String(year) };

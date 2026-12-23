@@ -9,9 +9,11 @@ import { lastPlayedEpisode } from "@/lib/resume";
 import { Poster } from "@/components/poster";
 import { useSettings } from "@/lib/settings";
 import { useLocalAwareSeriesPlay } from "@/lib/local-library/use-series-play";
-import { useT } from "@/lib/i18n";
-import { dateLocale } from "@/lib/dates";
+import { useT, formatDate } from "@/lib/i18n";
 import { EpisodeDownloadButton } from "./episode-download-button";
+import { useEscape } from "@/lib/use-escape";
+import { menuRight } from "@/lib/menu-right";
+import { episodeLabel } from "@/lib/i18n/format";
 
 type Translator = (key: string, vars?: Record<string, string | number>) => string;
 
@@ -211,11 +213,11 @@ export function CinemetaEpisodeRow({
           )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <h4 className="truncate text-[16px] font-semibold text-ink">
+          <h4 data-no-translate className="truncate text-[16px] font-semibold text-ink">
             {ep.name || ep.title || formatAired(aired) || t("Episode {n}", { n: epNumber })}
           </h4>
           <p className="text-[12px] text-ink-subtle">
-            {[ep.season != null ? `S${ep.season} E${epNumber}` : null, formatAired(aired)]
+            {[ep.season != null ? episodeLabel(ep.season, epNumber) : null, formatAired(aired)]
               .filter(Boolean)
               .join("  ·  ")}
           </p>
@@ -241,23 +243,19 @@ function SeasonDropdown({
   const menuRef = useRef<HTMLDivElement>(null);
   const open = menu != null;
 
+  useEscape(!!menu, () => setMenu(null));
   useEffect(() => {
     if (!menu) return;
     const close = () => setMenu(null);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
     const onScroll = (e: Event) => {
       if (menuRef.current?.contains(e.target as Node)) return;
       close();
     };
     window.addEventListener("mousedown", close);
-    window.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", close);
     return () => {
       window.removeEventListener("mousedown", close);
-      window.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", close);
     };
@@ -271,7 +269,7 @@ function SeasonDropdown({
     const above = r.top - margin;
     const up = below < 240 && above > below;
     const maxH = Math.max(160, Math.min(0.6 * window.innerHeight, up ? above : below));
-    const right = Math.max(margin, window.innerWidth - r.right);
+    const right = menuRight(r, 176, margin);
     setMenu(
       up
         ? { right, bottom: window.innerHeight - r.top + 8, maxH }
@@ -339,5 +337,5 @@ function formatAired(date: string | null | undefined): string | null {
   if (!date) return null;
   const d = new Date(date);
   if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString(dateLocale(), { month: "short", day: "numeric", year: "numeric" });
+  return formatDate(d, { month: "short", day: "numeric", year: "numeric" });
 }

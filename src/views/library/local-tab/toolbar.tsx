@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 import type { LocalEntry } from "@/lib/local-library";
 import type { LocalGroup } from "./show-group";
+import { useEscape } from "@/lib/use-escape";
 
 export type LocalSortKey = "added" | "title" | "year" | "rating" | "runtime";
 export type SortDir = "asc" | "desc";
@@ -68,17 +69,15 @@ export function SortMenu({
     ["runtime", t("Duration")],
   ];
   const activeLabel = options.find(([k]) => k === sortKey)?.[1] ?? "";
+  useEscape(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       if (!ref.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
     };
   }, [open]);
   const dirLabel = sortDir === "asc" ? t("Ascending") : t("Descending");

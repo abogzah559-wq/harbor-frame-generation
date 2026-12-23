@@ -1,5 +1,6 @@
 import { apiUrl, xtreamFetch, type XtreamCreds } from "./xtream";
 import type { IptvChannel } from "./types";
+import { t } from "@/lib/i18n";
 
 type CategoryRow = { category_id: string; category_name?: string };
 type VodRow = {
@@ -82,7 +83,7 @@ export async function fetchXtreamVod(creds: XtreamCreds, baseId: string): Promis
     out.push({
       id: `${baseId}::xtvod::${r.stream_id}`,
       tvgId: null,
-      name: r.name?.trim() || `Movie ${r.stream_id}`,
+      name: r.name?.trim() || t("Movie {n}", { n: r.stream_id }),
       logo: r.stream_icon?.trim() || null,
       group: r.category_id ? cats.get(String(r.category_id)) ?? null : null,
       url: buildVodUrl(creds, r.stream_id, r.container_extension),
@@ -107,7 +108,7 @@ export async function fetchXtreamSeries(creds: XtreamCreds, baseId: string): Pro
   let throttled = false;
   const perSeries = await mapLimit(series, 6, async (s): Promise<IptvChannel[]> => {
     if (!s || s.series_id == null) return [];
-    const seriesName = s.name?.trim() || `Series ${s.series_id}`;
+    const seriesName = s.name?.trim() || t("Series {n}", { n: s.series_id });
     const group = s.category_id ? cats.get(String(s.category_id)) ?? null : null;
     const cover = s.cover?.trim() || null;
     const cacheKey = `${baseId}::${s.series_id}`;

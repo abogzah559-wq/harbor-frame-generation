@@ -5,6 +5,7 @@ import { ColorPopoverTrigger } from "@/views/settings/color-picker";
 import { previewFamily } from "@/views/settings/player-panel/internals";
 import { type Settings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export const SWATCHES = ["#FFFFFF", "#FFE45E", "#9AE6B4", "#93C5FD", "#FCA5A5", "#C4B5FD"];
 
@@ -34,6 +35,7 @@ export function FontMenu({
   const items = [...BUILT_IN_FONTS, ...(fonts ?? []).map((f) => ({ id: `custom:${f.id}`, label: f.name }))];
   const current = items.find((i) => i.id === value) ?? items[0];
 
+  useEscape(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const place = () => {
@@ -46,18 +48,13 @@ export function FontMenu({
       if (btnRef.current?.contains(target) || menuRef.current?.contains(target)) return;
       setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
     window.addEventListener("mousedown", onDown);
-    window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
       window.removeEventListener("mousedown", onDown);
-      window.removeEventListener("keydown", onKey);
     };
   }, [open]);
 

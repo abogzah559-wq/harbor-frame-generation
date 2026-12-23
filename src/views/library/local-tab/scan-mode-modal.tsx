@@ -1,7 +1,7 @@
-import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { FileText, Film, X } from "lucide-react";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export type ScanMode = "tmdb" | "nfo";
 
@@ -18,14 +18,7 @@ export function ScanModeModal({
 }) {
   const t = useT();
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [isOpen, onClose]);
+  useEscape(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -103,7 +96,7 @@ function ModeButton({
         {icon}
       </span>
       <span className="flex flex-col gap-0.5">
-        <span className="text-[14px] font-semibold text-ink">{title}</span>
+        <span data-no-translate className="text-[14px] font-semibold text-ink">{title}</span>
         <span className="text-[12px] leading-snug text-ink-muted">
           {disabled && disabledHint ? disabledHint : sub}
         </span>

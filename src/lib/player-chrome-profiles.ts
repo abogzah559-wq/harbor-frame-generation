@@ -15,6 +15,7 @@ import {
   type PlayerControlId,
   type ThemeId,
 } from "./player-chrome";
+import { t } from "@/lib/i18n";
 
 export type LayoutProfile = {
   id: string;
@@ -190,7 +191,7 @@ function migrateLegacyOnce(db: ProfileDb): ProfileDb {
       const cfg = sanitizeConfig(parsed, themeId);
       const profile: LayoutProfile = {
         id: newId(),
-        name: "My layout",
+        name: t("My layout"),
         themeId,
         config: cfg,
         createdAt: now,

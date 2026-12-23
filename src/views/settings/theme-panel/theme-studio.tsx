@@ -25,6 +25,7 @@ import { useSettings } from "@/lib/settings";
 import { pushOverlayPin } from "@/lib/overlay-pin";
 import { pushActivityHint } from "@/lib/discord/activity-hint";
 import { useEscape } from "@/lib/use-escape";
+import { t as tr } from "@/lib/i18n";
 
 function cssColorToHex(input: string): string {
   const s = input.trim();
@@ -73,7 +74,7 @@ function emptyDraft(seed?: ThemePreset): Draft {
     customFontId?: string | null;
   };
   return {
-    name: `${seed.name} copy`,
+    name: tr("{name} copy", { name: tr(seed.name) }),
     blurb: seed.blurb ?? "",
     layout: seed.layout ?? "sidebar",
     cardStyle: seed.cardStyle ?? "flat",

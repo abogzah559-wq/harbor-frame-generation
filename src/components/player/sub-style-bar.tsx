@@ -6,6 +6,7 @@ import { useT } from "@/lib/i18n";
 import { BoldToggle, ColorRow, FontMenu, SizeStepper } from "./sub-style-bar/controls";
 import { AdvancedMenu } from "./sub-style-bar/advanced-menu";
 import { LooksCluster } from "./sub-style-bar/looks-cluster";
+import { useEscape } from "@/lib/use-escape";
 
 const IDLE_MS = 7000;
 
@@ -20,14 +21,7 @@ export function SubStyleBar() {
   const open = useStyleBarOpen();
   const { settings, update } = useSettings();
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeStyleBar();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  useEscape(open, closeStyleBar);
 
   useEffect(() => {
     if (!open) return;

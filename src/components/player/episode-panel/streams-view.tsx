@@ -16,6 +16,7 @@ import { useStreamIds } from "@/views/play-picker/use-stream-ids";
 import { useT } from "@/lib/i18n";
 import { streamMatchesLangs, wantedLangs } from "../stream-switcher/lang-utils";
 import { AddonGroup } from "./addon-group";
+import { episodeLabel } from "@/lib/i18n/format";
 
 export function StreamsView({
   meta,
@@ -95,7 +96,7 @@ export function StreamsView({
   }, [streams, addons, isCached]);
 
   const totalStreams = streams.length;
-  const epLabel = `S${episode.imdbSeason ?? episode.season} · E${String(episode.imdbEpisode ?? episode.episode).padStart(2, "0")}`;
+  const epLabel = episodeLabel(episode.imdbSeason ?? episode.season, episode.imdbEpisode ?? episode.episode);
 
   return (
     <>
@@ -111,7 +112,7 @@ export function StreamsView({
           <p className="text-[10.5px] font-semibold uppercase tracking-[0.32em] text-ink-subtle">
             {epLabel}
           </p>
-          <h2 className="mt-0.5 truncate font-display text-[18px] font-semibold leading-tight text-ink">
+          <h2 data-no-translate className="mt-0.5 truncate font-display text-[18px] font-semibold leading-tight text-ink">
             {episode.name ?? t("Episode {n}", { n: episode.episode })}
           </h2>
         </div>

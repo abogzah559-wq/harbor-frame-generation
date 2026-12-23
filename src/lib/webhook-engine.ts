@@ -18,6 +18,7 @@ import { fetchAndParseXmltv, indexProgramsByChannel } from "./iptv/xmltv";
 import { computeTvgIdCounts, epgProgramsForChannel } from "./iptv/epg-resolver";
 import type { Settings, WebhookTrigger } from "./settings";
 import { getSession as getTraktSession } from "./trakt/session";
+import { t } from "@/lib/i18n";
 
 function traktConnected(): boolean {
   return !!getTraktSession();
@@ -352,7 +353,7 @@ export async function runWebhookTick(
     if (aborted) return aborted;
     for (const channel of targets) {
       const url = channel === "discord" ? discordUrl! : telegramUrl!;
-      const text = `Harbor rule "${rule.name}": ${newMatched.length} new ${newMatched.length === 1 ? "release" : "releases"}`;
+      const text = `Harbor · ${t("{n} new releases for your rule “{name}”", { n: newMatched.length, name: rule.name })}`;
       const result = await fireWebhook(channel, url, { text, items: newMatched });
       channelResults.push({ kind: `rule:${rule.id}/${channel}`, ...result });
       if (result.ok) totalFired += newMatched.length;
@@ -363,19 +364,18 @@ export async function runWebhookTick(
   return { fired: totalFired, channels: channelResults };
 }
 
-function headlineForSource(source: SourceKey, count: number): string {
-  const noun = count === 1 ? "release" : "releases";
+function headlineForSource(source: SourceKey, n: number): string {
   switch (source) {
     case "library":
-      return `Harbor: ${count} upcoming ${noun} from your library`;
+      return `Harbor: ${t("{n} upcoming releases from your library", { n })}`;
     case "all":
-      return `Harbor: ${count} new upcoming ${noun}`;
+      return `Harbor: ${t("{n} new upcoming releases", { n })}`;
     case "trakt":
-      return `Harbor: ${count} upcoming ${noun} from your Trakt watchlist`;
+      return `Harbor: ${t("{n} upcoming releases from your Trakt watchlist", { n })}`;
     case "anticipated":
-      return `Harbor: ${count} new entries on Trakt Anticipated`;
+      return `Harbor: ${t("{n} new titles on Trakt Anticipated", { n })}`;
     case "custom":
-      return `Harbor: ${count} new ${noun} in your custom feed`;
+      return `Harbor: ${t("{n} new releases in your custom feed", { n })}`;
   }
 }
 

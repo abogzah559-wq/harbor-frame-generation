@@ -43,7 +43,7 @@ export function CollectionRow({
     <Row
       scrollKey={`collection-${collection.id}`}
       title={
-        <button
+        <button data-no-translate
           onClick={() => openCollection(collection.id)}
           className="group inline-flex items-center gap-1.5 text-start transition-colors hover:text-ink"
         >

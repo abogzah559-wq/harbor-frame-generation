@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
 import { createList, MAX_LISTS, useCustomLists } from "@/lib/custom-lists";
 import { useT } from "@/lib/i18n";
 import { emitListToast } from "./list-toast";
+import { useEscape } from "@/lib/use-escape";
 
 export function CreateListModal({
   onClose,
@@ -16,11 +17,7 @@ export function CreateListModal({
   const [name, setName] = useState("");
   const atMax = lists.length >= MAX_LISTS;
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();

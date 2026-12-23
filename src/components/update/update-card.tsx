@@ -8,6 +8,8 @@ import {
   checkForUpdate,
   useUpdate,
 } from "@/lib/updater/use-update";
+import { t } from "@/lib/i18n";
+import { errorText } from "@/lib/i18n/errors";
 
 function mb(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -87,7 +89,7 @@ export function UpdateCard() {
                 {u.status === "downloaded"
                   ? "Download complete"
                   : determinate
-                    ? `${mb(u.downloadedBytes)} of ${mb(u.totalBytes)}`
+                    ? t("{shown} of {total}", { shown: mb(u.downloadedBytes), total: mb(u.totalBytes) })
                     : "Fetching the latest build"}
               </span>
               {u.status === "downloading" && determinate && <span>{pct}%</span>}
@@ -97,7 +99,7 @@ export function UpdateCard() {
 
         {u.status === "error" && (
           <div className="mx-5 mb-1 rounded-xl border border-danger/40 bg-danger/10 px-3.5 py-3 text-[12.5px] leading-relaxed text-ink-muted">
-            {u.error ?? "Something went wrong reaching the update server."}
+            {errorText(u.error, "Something went wrong reaching the update server.")}
           </div>
         )}
 
@@ -114,7 +116,7 @@ export function UpdateCard() {
             <>
               <GhostButton onClick={dismissUpdate}>Later</GhostButton>
               <PrimaryButton onClick={() => void installUpdate()}>
-                <RotateCw size={16} strokeWidth={2.2} /> Install & restart
+                <RotateCw size={16} strokeWidth={2.2} /> {t("Install & restart")}
               </PrimaryButton>
             </>
           )}

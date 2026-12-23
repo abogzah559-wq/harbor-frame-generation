@@ -2,6 +2,7 @@ import lottie, { type AnimationItem } from "lottie-web";
 import { Check } from "lucide-react";
 import { useEffect, useRef } from "react";
 import installBoat from "@/assets/lottie/install-boat-white.json";
+import { t } from "@/lib/i18n";
 
 export type OverlayPhase =
   | { kind: "installing"; name: string | null }
@@ -54,7 +55,7 @@ function InstallBoat({ logo }: { logo: string | null }) {
 
 export function InstallOverlay({ phase, logo }: { phase: OverlayPhase; logo: string | null }) {
   const installing = phase.kind === "installing";
-  const name = phase.kind === "success" ? phase.name : phase.name ?? "Resolving manifest";
+  const name = phase.kind === "success" ? phase.name : phase.name ?? t("Reading the addon");
   const cargoLogo = logo ?? (phase.kind === "success" ? phase.logo : null);
   return (
     <div className="absolute inset-0 z-20 flex items-center justify-center bg-canvas/92 backdrop-blur-xl animate-in fade-in duration-200">

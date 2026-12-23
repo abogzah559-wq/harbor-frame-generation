@@ -29,7 +29,7 @@ export function SeriesDetail({ series, onBack, onPlay }: Props) {
           <Poster src={series.logo ?? undefined} seed={series.title} className="w-full" />
         </div>
         <div className="min-w-0 pt-1">
-          <h2 className="truncate text-[22px] font-semibold tracking-tight text-ink">{series.title}</h2>
+          <h2 data-no-translate className="truncate text-[22px] font-semibold tracking-tight text-ink">{series.title}</h2>
           <p className="mt-1 text-[13px] text-ink-muted">
             {series.episodes.length === 1
               ? t("{n} episode", { n: 1 })
@@ -66,7 +66,7 @@ export function SeriesDetail({ series, onBack, onPlay }: Props) {
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-elevated text-[13px] font-semibold tabular-nums text-ink-muted group-hover:bg-raised group-hover:text-ink">
               {ep.episode}
             </span>
-            <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{ep.title}</span>
+            <span data-no-translate className="min-w-0 flex-1 truncate text-[14px] text-ink">{ep.title}</span>
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-subtle opacity-0 transition-opacity group-hover:opacity-100">
               <Play size={15} fill="currentColor" />
             </span>

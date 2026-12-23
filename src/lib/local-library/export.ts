@@ -8,6 +8,7 @@ import {
 import type { Meta } from "@/lib/cinemeta";
 import type { LocalEntry } from "@/lib/local-library";
 import { resolveArtworkPaths, artworkUrl, type ArtworkPaths } from "./artwork";
+import { t } from "@/lib/i18n";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -152,7 +153,7 @@ function buildTvShowNfo(detail: TmdbDetail, art: ArtworkPaths, sizes: ExportSize
 }
 
 function buildEpisodeNfo(entry: LocalEntry, detail: TmdbDetail, ep: Episode | undefined): string {
-  const title = ep?.name || (entry.episode != null ? `Episode ${entry.episode}` : entry.title);
+  const title = ep?.name || (entry.episode != null ? t("Episode {n}", { n: entry.episode }) : entry.title);
   return assemble([
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
     "<episodedetails>",

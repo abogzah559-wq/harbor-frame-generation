@@ -19,12 +19,17 @@ Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harbor
 - **Smoother on G-Sync and FreeSync screens**, and on films in 24 frames shown on 60, 120, 144 and 240 Hz.
 - **The right graphics card** is chosen on PCs and laptops with two.
 - **A clear reason instead of a broken picture.** If frame generation cannot run, the light Smooth mode takes over and the panel says why.
+- **The picture never stays frozen.** If a graphics card accepts the work but delivers nothing, Boost notices within seconds, gives the picture back and carries on in Smooth mode.
 - A small text log (boost-log.txt, opened from the Boost panel) explains every decision. It holds no names, links or keys.
 
 ### Arabic subtitles
 - **Arabic from the first line.** When a video has no Arabic subtitles, the lines are translated while it plays, from the subtitles inside the file, starting where you are. The first Arabic line usually shows within a second.
 - **A ready Arabic subtitle always wins**, and a track you pick yourself is never replaced. "Off" stays off.
 - **Better Arabic.** Names stay the same through the film, two speakers get two lines, long lines are split where a reader would pause, and punctuation sits on the right side. Finished translations are kept, so watching again needs no translation.
+
+### Arabic everywhere
+- About 1,500 texts that were still English are now Arabic: messages, menus, the source list, the player, sports, errors and the texts read aloud by screen readers. Dates, times and counts follow Arabic grammar.
+- Names of films, people, channels and addons are left as they are. A film called "Home" no longer shows as the menu item.
 
 ### Home
 - **Opens with pictures.** The banner, Continue Watching and posters you saw last time appear at once, also on a slow connection, and are refreshed quietly behind them.
@@ -39,6 +44,9 @@ Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harbor
 
 ### Fixed
 - Opening a video or a stremio:// link while Harbor is closed now plays it. Before, Harbor only opened the home page.
+- A title removed from the watchlist loses its mark everywhere at once.
+- Closing the subtitle timing editor without saving brings the earlier subtitle back.
+- Titles whose names are written in Arabic letters no longer disappear from Continue Watching.
 
 ## boost-13
 

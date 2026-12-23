@@ -34,7 +34,7 @@ export function EpisodeResultRow({
         </div>
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-[14.5px] font-semibold text-ink">
+        <span data-no-translate className="truncate text-[14.5px] font-semibold text-ink">
           {video.name || t("Episode {n}", { n: video.episode ?? 0 })}
         </span>
         <span className="text-[12.5px] font-medium text-accent">

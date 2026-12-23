@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronUp, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import type { Diagnostics } from "@/lib/bug-report";
+import { useT } from "@/lib/i18n";
 
 export function DiagnosticsCard({ diag }: { diag: Diagnostics | null }) {
   const [open, setOpen] = useState(false);
@@ -58,10 +59,11 @@ export function DiagnosticsCard({ diag }: { diag: Diagnostics | null }) {
 }
 
 function Pair({ k, v }: { k: string; v: string }) {
+  const t = useT();
   return (
     <>
-      <span className="text-ink-subtle">{k}</span>
-      <span className="truncate text-ink">{v || "n/a"}</span>
+      <span className="text-ink-subtle">{t(k)}</span>
+      <span className="truncate text-ink">{v ? t(v) : t("n/a")}</span>
     </>
   );
 }

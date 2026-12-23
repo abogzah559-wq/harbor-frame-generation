@@ -2,6 +2,7 @@ import { AlertTriangle, Loader2, Plus, RefreshCw, Repeat2, Volume2, VolumeX, X }
 import { useEffect, useRef, useState } from "react";
 import type { SlotChannel } from "@/lib/multiview/store";
 import { MultiPlayer } from "./multi-player";
+import { t } from "@/lib/i18n";
 
 export type SlotStatus = "loading" | "playing" | "retrying" | "offline";
 
@@ -107,7 +108,7 @@ export function Cell({
       style={{ background: "oklch(0.13 0.004 260)" }}
     >
       <div className="flex h-9 shrink-0 items-center gap-2 border-b border-edge-soft/60 px-3">
-        <span className="truncate text-[12px] font-medium text-ink">{channel.name}</span>
+        <span data-no-translate className="truncate text-[12px] font-medium text-ink">{channel.name}</span>
         <div className="ml-auto flex items-center gap-1">
           <button
             onClick={(e) => {
@@ -164,8 +165,7 @@ export function Cell({
                 <span className="text-[12px] font-medium text-ink-muted">Stream offline</span>
                 {exhausted && (
                   <p className="max-w-[260px] text-center text-[11px] leading-snug text-ink-subtle">
-                    If multiple streams are running, your IPTV provider may limit concurrent
-                    connections.
+                    {t("If multiple streams are running, your IPTV provider may limit concurrent connections.")}
                   </p>
                 )}
                 <button

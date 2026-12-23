@@ -2,6 +2,7 @@ import { ArrowLeft, Check, FlaskConical, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { BETA_THEMES, type ThemePreset } from "@/lib/theme";
 import { useEscape } from "@/lib/use-escape";
+import { t } from "@/lib/i18n";
 
 export function BetaThemesCard({ count, onClick }: { count: number; onClick: () => void }) {
   return (
@@ -24,7 +25,7 @@ export function BetaThemesCard({ count, onClick }: { count: number; onClick: () 
       <div className="flex flex-col gap-1 p-4">
         <span className="text-subtitle font-semibold text-ink">Beta themes</span>
         <span className="text-body text-ink-muted">
-          {count} experimental 1:1 ports. Click to explore.
+          {t("{n} experimental themes copied from other apps. Click to explore.", { n: count })}
         </span>
       </div>
     </button>

@@ -2,9 +2,10 @@ import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { TvdbSeasonTypeOption } from "@/lib/providers/tvdb";
-import { useT } from "@/lib/i18n";
-import { dateLocale } from "@/lib/dates";
+import { useT, formatDate } from "@/lib/i18n";
 import type { PickerItem } from "./season-arc-picker";
+import { useEscape } from "@/lib/use-escape";
+import { menuRight } from "@/lib/menu-right";
 
 type MenuPos = { right: number; top?: number; bottom?: number; maxH: number };
 
@@ -12,7 +13,7 @@ function fmtMonth(d?: string): string {
   if (!d) return "";
   const date = new Date(d.length <= 10 ? `${d}T00:00:00` : d);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString(dateLocale(), { month: "short", year: "numeric" });
+  return formatDate(date, { month: "short", year: "numeric" });
 }
 
 function isOngoing(to?: string): boolean {
@@ -60,23 +61,19 @@ export function TvdbOrderPanel({
   const open = menu != null;
   const current = items.find((i) => i.key === activeKey) ?? items[0];
 
+  useEscape(!!menu, () => setMenu(null));
   useEffect(() => {
     if (!menu) return;
     const close = () => setMenu(null);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
     const onScroll = (e: Event) => {
       if (menuRef.current?.contains(e.target as Node)) return;
       close();
     };
     window.addEventListener("mousedown", close);
-    window.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", close);
     return () => {
       window.removeEventListener("mousedown", close);
-      window.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", close);
     };
@@ -90,7 +87,7 @@ export function TvdbOrderPanel({
     const above = r.top - margin;
     const up = below < 300 && above > below;
     const maxH = Math.min(0.6 * window.innerHeight, up ? above : below);
-    const right = Math.max(margin, window.innerWidth - r.right);
+    const right = menuRight(r, 340, margin);
     setMenu(
       up
         ? { right, bottom: window.innerHeight - r.top + 8, maxH }

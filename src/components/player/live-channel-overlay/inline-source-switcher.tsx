@@ -2,6 +2,7 @@ import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { IptvPlaylistSource } from "@/lib/iptv/types";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export function InlineSourceSwitcher({
   sources,
@@ -16,19 +17,15 @@ export function InlineSourceSwitcher({
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
+  useEscape(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
@@ -42,7 +39,7 @@ export function InlineSourceSwitcher({
         className="flex h-11 items-center gap-2.5 rounded-xl border border-edge-soft/55 bg-elevated px-3.5 pe-3 text-[13.5px] font-medium text-ink transition-colors hover:bg-raised"
       >
         <span className="flex h-2 w-2 shrink-0 rounded-full bg-danger" />
-        <span className="max-w-[200px] truncate">{active?.name ?? t("Pick playlist")}</span>
+        <span data-no-translate className="max-w-[200px] truncate">{active?.name ?? t("Pick playlist")}</span>
         <ChevronDown
           size={15}
           strokeWidth={2}
@@ -73,7 +70,7 @@ export function InlineSourceSwitcher({
                       isActive ? "bg-danger" : "bg-ink-subtle/45"
                     }`}
                   />
-                  <span className="truncate">{s.name}</span>
+                  <span data-no-translate className="truncate">{s.name}</span>
                 </button>
               );
             })}

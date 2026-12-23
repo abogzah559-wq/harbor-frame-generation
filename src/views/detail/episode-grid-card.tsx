@@ -106,7 +106,7 @@ export function EpisodeGridCard({
         </div>
         <div className="flex flex-col gap-0.5 px-0.5">
           <span className="flex items-center gap-1.5">
-            <span className={`line-clamp-2 text-[13.5px] font-semibold text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
+            <span data-no-translate className={`line-clamp-2 text-[13.5px] font-semibold text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
               {g.title}
             </span>
             {g.filler && <FillerBadge />}
@@ -215,10 +215,10 @@ function EpisodePreview({
         </div>
       </button>
       <div className="flex flex-col gap-1.5 p-3.5">
-        <span className="truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+        <span data-no-translate className="truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
           {meta.name}
         </span>
-        <h4 className="line-clamp-1 text-[14px] font-semibold leading-snug text-ink">{g.title}</h4>
+        <h4 data-no-translate className="line-clamp-1 text-[14px] font-semibold leading-snug text-ink">{g.title}</h4>
         <span className="flex items-center gap-1.5 text-[11.5px] text-ink-subtle">
           <span className="font-semibold text-ink-muted">E{g.number}</span>
           {g.airDate && (

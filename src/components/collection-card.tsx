@@ -84,7 +84,7 @@ export function CollectionCard({
         {count != null ? t("{count} films", { count }) : t("Collection")}
       </span>
       <h3 className="harbor-tile-title absolute inset-x-4 bottom-3.5 font-display text-[21px] font-medium leading-[1.08] tracking-tight text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.7)]">
-        {localName ?? name}
+        {localName ?? t(name)}
       </h3>
     </TileCard>
   );

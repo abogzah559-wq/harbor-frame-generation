@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { Play } from "lucide-react";
 import type { SyncState } from "@/lib/together/protocol";
 
@@ -23,8 +24,8 @@ export function ReturnToVideo({ media, onReturn }: { media: SyncState; onReturn:
         <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
           Now watching
         </span>
-        <span className="truncate text-[13px] font-semibold text-ink">
-          {media.mediaTitle ?? "Untitled"}
+        <span data-no-translate className="truncate text-[13px] font-semibold text-ink">
+          {media.mediaTitle ?? t("Untitled")}
         </span>
         {media.episode && (
           <span className="font-mono text-[10.5px] tracking-[0.1em] text-ink-subtle">

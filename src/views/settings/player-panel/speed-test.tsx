@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import cloudflareLogo from "@/assets/cloudflare.webp";
 import { useEscape } from "@/lib/use-escape";
 import { isTauri } from "./internals";
+import { t } from "@/lib/i18n";
 
 const SPEEDTEST_CHUNK = 25_000_000;
 const SPEEDTEST_URL = `https://speed.cloudflare.com/__down?bytes=${SPEEDTEST_CHUNK}`;
@@ -231,7 +232,7 @@ function SpeedTestButtonInner() {
         type="button"
         onClick={run}
         disabled={cooling}
-        aria-label={cooling ? `Wait ${Math.ceil(cooldownRemaining / 1000)}s` : "Re-test"}
+        aria-label={cooling ? t("Wait {n} seconds", { n: Math.ceil(cooldownRemaining / 1000) }) : t("Re-test")}
         className={`flex h-10 items-center justify-center rounded-full text-ink-muted transition-colors ${
           cooling
             ? "w-auto cursor-not-allowed px-2 text-body font-semibold tabular-nums"

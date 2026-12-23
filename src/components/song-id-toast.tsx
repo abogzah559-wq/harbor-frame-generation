@@ -3,6 +3,7 @@ import { ArrowUpRight, Music } from "lucide-react";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useSettings } from "@/lib/settings";
 import { onSongIdToast, type SongIdToastMsg } from "@/lib/song-id";
+import { t } from "@/lib/i18n";
 
 type SongCardStyle = "compact" | "cinematic";
 
@@ -58,7 +59,7 @@ export function SongIdToast() {
   return (
     <div className="pointer-events-none absolute left-1/2 top-8 z-30 flex -translate-x-1/2 flex-col items-center gap-3">
       <span className="rounded-full bg-black/70 px-4 py-1.5 text-sm font-semibold text-white/90 shadow-lg backdrop-blur">
-        ▶ Now Playing
+        ▶ {t("Now Playing")}
       </span>
 
       {style === "compact" ? (
@@ -73,7 +74,7 @@ export function SongIdToast() {
         >
           <Vinyl art={msg.art} size="h-20 w-20" listening={listening} />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="truncate text-lg font-semibold leading-tight">{msg.title}</span>
+            <span data-no-translate className="truncate text-lg font-semibold leading-tight">{msg.title}</span>
             {body ? <span className="truncate text-sm text-white/65">{body}</span> : null}
             {isResult ? (
               <span className="mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-[12px] font-semibold text-white/85 transition-colors group-hover:bg-white/16 group-hover:text-white">
@@ -95,7 +96,7 @@ export function SongIdToast() {
         >
           <Vinyl art={msg.art} size={isResult ? "h-44 w-44" : "h-32 w-32"} listening={listening} />
           <div className="flex w-full min-w-0 flex-col items-center gap-1">
-            <span className="truncate text-xl font-bold leading-tight">{msg.title}</span>
+            <span data-no-translate className="truncate text-xl font-bold leading-tight">{msg.title}</span>
             {body ? <span className="truncate text-sm text-white/65">{body}</span> : null}
             {isResult ? (
               <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-[13px] font-semibold text-white/85 transition-colors group-hover:bg-white/16 group-hover:text-white">

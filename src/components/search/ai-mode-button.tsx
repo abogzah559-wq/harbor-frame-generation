@@ -3,6 +3,7 @@ import { AI_MODELS, GROQ_MODELS, PROVIDER_NAME, providerForModel } from "@/lib/a
 import { ProviderLogo } from "@/components/ai-provider-logo";
 import { HoverTooltip } from "@/components/hover-tooltip";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 const ALL_MODELS = [...GROQ_MODELS, ...AI_MODELS];
 
@@ -24,22 +25,16 @@ export function AiModeButton({
   const wrapRef = useRef<HTMLDivElement>(null);
   const provider = providerForModel(currentModel);
 
+  useEscape(open, () => setOpen(false));
+
   useEffect(() => {
     if (!open) return;
     const onDoc = (e: MouseEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        setOpen(false);
-      }
-    };
     window.addEventListener("mousedown", onDoc);
-    window.addEventListener("keydown", onKey, true);
     return () => {
       window.removeEventListener("mousedown", onDoc);
-      window.removeEventListener("keydown", onKey, true);
     };
   }, [open]);
 

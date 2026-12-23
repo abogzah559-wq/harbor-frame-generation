@@ -4,18 +4,7 @@ import { useAuth } from "@/lib/auth";
 import { browseFetcher, listBrowseCatalogs, type BrowseCatalog } from "@/lib/catalog-browse";
 import { useT } from "@/lib/i18n";
 import { useView } from "@/lib/view";
-
-const TYPE_LABELS: Record<string, string> = {
-  movie: "Movies",
-  series: "Series",
-  anime: "Anime",
-  tv: "TV",
-  channel: "Channels",
-};
-
-function typeLabel(ty: string): string {
-  return TYPE_LABELS[ty] ?? ty.charAt(0).toUpperCase() + ty.slice(1);
-}
+import { contentType } from "@/lib/i18n/content-type";
 
 type Option = { value: string; label: string; sub?: string; logo?: string };
 
@@ -194,8 +183,8 @@ export function CatalogBrowser() {
       <div className="flex w-fit max-w-full flex-wrap items-center gap-2 rounded-2xl bg-elevated/30 p-2 ring-1 ring-edge-soft/50">
         <PillSelect
           label={t("Type")}
-          value={typeLabel(type)}
-          options={types.map((ty) => ({ value: ty, label: typeLabel(ty) }))}
+          value={contentType(type)}
+          options={types.map((ty) => ({ value: ty, label: contentType(ty) }))}
           onChange={(v) => setType(v)}
         />
         <PillSelect

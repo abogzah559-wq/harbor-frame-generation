@@ -11,7 +11,7 @@ import { useLocalizedOverview } from "@/lib/use-localized-overview";
 import { useArabicMeta } from "@/lib/arabic-meta";
 import { smartPlayEpisode } from "@/lib/smart-play";
 import { fetchTrailer, prefetchTrailer, trailerSrc, type TrailerInfo } from "@/lib/trailer";
-import { useT } from "@/lib/i18n";
+import { useT, runtimeText } from "@/lib/i18n";
 import { useView } from "@/lib/view";
 import { observe, usePageVisible } from "@/lib/visibility";
 
@@ -367,7 +367,7 @@ function CinemaSlide({
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px] tracking-wide text-ink-muted">
             {meta.releaseInfo && <span>{meta.releaseInfo}</span>}
             {meta.runtime && <Dot />}
-            {meta.runtime && <span>{meta.runtime}</span>}
+            {meta.runtime && <span>{runtimeText(meta.runtime)}</span>}
             {settings.showImdbBadge && imdbRating && <Dot />}
             {settings.showImdbBadge && imdbRating && (
               <span className="flex items-center gap-1.5">
@@ -439,7 +439,7 @@ function CinemaTitlePlate({
           }}
         />
       ) : resolved ? (
-        <h2
+        <h2 data-no-translate
           className="font-display text-[72px] font-medium leading-[0.95] tracking-tight text-ink"
           style={{ animation: "harbor-fade-in 420ms cubic-bezier(0.32, 0.72, 0.24, 1) both" }}
         >

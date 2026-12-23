@@ -5,6 +5,7 @@ import { get, IMG } from "@/lib/providers/tmdb/tmdb-client";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import type { LocalEntry } from "@/lib/local-library";
+import { useEscape } from "@/lib/use-escape";
 
 type Candidate = {
   tmdbId: number;
@@ -91,14 +92,7 @@ export function IdentifyModal({
     setResults([]);
   }, [head?.id]);
 
-  useEffect(() => {
-    if (!head) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [head, onClose]);
+  useEscape(!!head, onClose);
 
   useEffect(() => {
     if (!head || !key) return;
@@ -223,7 +217,7 @@ export function IdentifyModal({
                 </div>
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <span className="flex items-center gap-2 text-[13.5px] font-semibold text-ink">
-                    <span className="truncate">{c.title}</span>
+                    <span data-no-translate className="truncate">{c.title}</span>
                     {c.year && <span className="shrink-0 text-[12px] font-normal text-ink-subtle">{c.year}</span>}
                     {picking === c.tmdbId && <Loader2 size={13} className="shrink-0 animate-spin text-ink-subtle" />}
                   </span>

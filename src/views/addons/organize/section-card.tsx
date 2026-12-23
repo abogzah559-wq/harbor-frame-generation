@@ -138,7 +138,7 @@ function OrganizeRow({
       </span>
       <AddonLogo addonId={entry.addonId} addonName={entry.name} manifestLogo={entry.logo} size="lg" />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-[15px] font-medium text-ink">{entry.name}</span>
+        <span data-no-translate className="truncate text-[15px] font-medium text-ink">{entry.name}</span>
         <span className="truncate text-[12px] text-ink-subtle">{entry.host}</span>
       </div>
       <div className="flex shrink-0 items-center gap-0.5">

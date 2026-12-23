@@ -137,7 +137,7 @@ function Body({
       </div>
       <div className="flex min-w-0 items-center gap-2">
         <HoverTooltip label={title} sublabel={channel.group} className="min-w-0">
-          <h2 className="truncate text-[20px] font-semibold leading-tight text-ink">{title}</h2>
+          <h2 data-no-translate className="truncate text-[20px] font-semibold leading-tight text-ink">{title}</h2>
         </HoverTooltip>
         <FavoriteButton
           active={isFav}
@@ -149,7 +149,7 @@ function Body({
       {current ? (
         <>
           <div className="flex items-center gap-2 text-[13px] text-ink-muted">
-            <span className="truncate font-medium text-ink">{current.title}</span>
+            <span data-no-translate className="truncate font-medium text-ink">{current.title}</span>
             <span className="text-ink-subtle">·</span>
             <span className="tabular-nums">
               {formatTimeLabel(current.startMs)} – {formatTimeLabel(current.endMs)}

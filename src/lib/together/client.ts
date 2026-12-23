@@ -11,6 +11,7 @@ import {
   type SyncState,
 } from "./protocol";
 import { diagnoseRelayFailure, type RoomEvent, type RoomSnapshot } from "./client-types";
+import { t } from "@/lib/i18n";
 
 export type { ClientState, RoomEvent, RoomSnapshot } from "./client-types";
 
@@ -431,7 +432,7 @@ export class TogetherClient {
       }
       case "participant-left": {
         const leftName =
-          msg.name ?? this.snapshot.participants.find((p) => p.id === msg.clientId)?.name ?? "Someone";
+          msg.name ?? this.snapshot.participants.find((p) => p.id === msg.clientId)?.name ?? t("Someone");
         this.emit({ kind: "participant-left", clientId: msg.clientId, name: leftName });
         this.update({
           participants: this.snapshot.participants.filter((p) => p.id !== msg.clientId),

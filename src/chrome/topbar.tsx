@@ -24,6 +24,7 @@ import { useView } from "@/lib/view";
 import { useWindowFullscreen } from "@/lib/use-window-fullscreen";
 import { toggleWindowFullscreen } from "@/lib/fullscreen-state";
 import { close, minimize } from "@/lib/window";
+import { useEscape } from "@/lib/use-escape";
 
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -206,19 +207,15 @@ export function TogetherButton({
   const live = snapshot.state === "joined";
   const wrapRef = useRef<HTMLDivElement>(null);
 
+  useEscape(!!modalOpen, closeModal);
   useEffect(() => {
     if (!modalOpen) return;
     const onDown = (e: MouseEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) closeModal();
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeModal();
-    };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
     };
   }, [modalOpen, closeModal]);
 

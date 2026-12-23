@@ -7,6 +7,8 @@ import { useSettings } from "@/lib/settings";
 import { deployRelay, listAccounts, type CfAccount } from "@/lib/together/cf-deploy";
 import { openUrl } from "@/lib/window";
 import { useEscape } from "@/lib/use-escape";
+import { errorText } from "@/lib/i18n/errors";
+import { Interpolate } from "@/components/interpolate";
 
 type Phase = "intro" | "token" | "account" | "deploying" | "done" | "error";
 
@@ -189,7 +191,7 @@ export function TogetherDeployModal({ onClose, inline = false }: { onClose: () =
               />
             </label>
             {error && (
-              <p className="rounded-lg bg-danger/15 px-3 py-2 text-body text-danger">{error}</p>
+              <p className="rounded-lg bg-danger/15 px-3 py-2 text-body text-danger">{errorText(error)}</p>
             )}
             <div className="flex gap-2">
               <button
@@ -449,20 +451,5 @@ function linkifyMessage(text: string): React.ReactNode {
     ) : (
       <span key={i}>{part}</span>
     ),
-  );
-}
-
-function Interpolate({ text, values }: { text: string; values: Record<string, React.ReactNode> }) {
-  const parts = text.split(/({[a-zA-Z0-9]+})/g);
-  return (
-    <>
-      {parts.map((part, i) => {
-        const match = part.match(/^{([a-zA-Z0-9]+)}$/);
-        if (match && values[match[1]]) {
-          return <span key={i}>{values[match[1]]}</span>;
-        }
-        return <span key={i}>{part}</span>;
-      })}
-    </>
   );
 }

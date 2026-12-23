@@ -47,6 +47,7 @@ import mdblistLogo from "@/assets/addon-logos/mdblist.png";
 import letterboxdLogo from "@/assets/addon-logos/letterboxd.png";
 import traktLogo from "@/assets/trakt.svg";
 import simklLogo from "@/assets/simkl.png";
+import { animeAwardTitle, awardCategory } from "@/lib/i18n/awards";
 
 const WATCHLIST_POS: Record<string, string> = {
   topStart: "top-1.5 start-1.5",
@@ -525,7 +526,7 @@ export const PickCard = memo(function PickCard({
         </div>
       </div>
       {!settings.hidePosterTitles && (
-        <p
+        <p data-no-translate
           className={
             kids
               ? "line-clamp-2 min-h-9 text-[15px] font-bold leading-snug text-[#0e3a43]"
@@ -793,7 +794,7 @@ function AnimeAwardBadge({
       className={`pointer-events-none absolute start-2 inline-flex max-w-[calc(100%-1rem)] items-center gap-1 rounded-md bg-canvas/85 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-ink backdrop-blur-md ring-1 ring-edge-soft/60 ${
         stacked ? "top-[28px]" : "top-2"
       }`}
-      title={`${src.name} · ${win.categoryName} (${win.year})`}
+      title={`${animeAwardTitle(win.source)} · ${awardCategory(win.categoryName)} (${win.year})`}
     >
       <img
         src={src.iconSmall}

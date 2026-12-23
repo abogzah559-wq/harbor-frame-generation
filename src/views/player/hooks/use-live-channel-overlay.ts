@@ -4,6 +4,8 @@ import { headersFromChannel } from "@/lib/iptv/channel-headers";
 import type { IptvChannel, IptvPlaylistSource } from "@/lib/iptv/types";
 import type { Meta } from "@/lib/cinemeta";
 import type { PlayerSrc } from "@/lib/view";
+import { t } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export function useLiveChannelOverlay(params: {
   src: PlayerSrc;
@@ -63,14 +65,7 @@ export function useLiveChannelOverlay(params: {
     setQuery("");
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  useEscape(open, () => setOpen(false));
 
   const currentChannelId = useMemo(() => {
     if (!isLive) return null;
@@ -109,14 +104,14 @@ export function useLiveChannelOverlay(params: {
         poster: channel.logo ?? undefined,
         logo: channel.logo ?? undefined,
         background: channel.logo ?? undefined,
-        description: channel.group ? `Live channel: ${channel.group}` : "Live channel",
-        releaseInfo: "Live",
+        description: channel.group ? `${t("Live channel")} · ${channel.group}` : t("Live channel"),
+        releaseInfo: t("Live"),
       };
       const newSrc: PlayerSrc = {
         meta: newMeta,
         url: channel.url,
         title: channel.name,
-        subtitle: channel.group ?? "Live",
+        subtitle: channel.group ?? t("Live"),
         notWebReady: true,
         isLive: true,
         headers: headersFromChannel(channel),

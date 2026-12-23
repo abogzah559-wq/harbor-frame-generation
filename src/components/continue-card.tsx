@@ -9,7 +9,7 @@ import { useContextMenu } from "@/lib/context-menu";
 import { readCwArt, saveCwArt, type CwArt } from "@/lib/cw-saved";
 import { useT } from "@/lib/i18n";
 import { savePicture } from "@/lib/image-cache";
-import { usePicture } from "@/lib/image-cache/use-picture";
+import { usePicture, useWidePicture } from "@/lib/image-cache/use-picture";
 import { readSnapshot, useSnapshotVersion } from "@/lib/snapshots";
 import { episodeFromVideoId, isAnimeCwItem, libraryMetaType, type LibraryItem } from "@/lib/stremio";
 import { useHasNewEpisode } from "@/lib/new-episodes";
@@ -23,6 +23,7 @@ import { playLocalAware } from "@/lib/local-library/playback";
 import { localPlayerSrc } from "@/lib/local-library/player-src";
 import { fetchSeasonEpisodes } from "@/lib/series-episodes";
 import { whenNear } from "@/lib/visibility";
+import { episodeLabel } from "@/lib/i18n/format";
 
 /** A title seen for the first time is drawn once its picture and logo are known,
  *  or after this long with what the library says about it. */
@@ -72,9 +73,9 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
       : null;
   const sub =
     animeEp && Number.isFinite(animeEp) && animeEp > 0
-      ? `Ep ${animeEp}`
+      ? t("Episode {n}", { n: animeEp })
       : ep
-        ? `S${ep.season}E${ep.episode}`
+        ? episodeLabel(ep.season, ep.episode)
         : "";
   const [hydratedMeta, setHydratedMeta] = useState<Meta | null>(null);
   const [kitsuVideo, setKitsuVideo] = useState<AnimeKitsuVideo | null>(null);
@@ -91,8 +92,9 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
   const thumb = upNext ? undefined : (snapshot ?? undefined);
   const [badThumb, setBadThumb] = useState<string | null>(null);
   const useThumb = !!thumb && thumb !== badThumb;
-  const { shown: picture, onBroken } = usePicture(
-    [art?.background, item.background, item.poster].map((u) => downscaleTmdb(u)),
+  const { shown: picture, onBroken } = useWidePicture(
+    [art?.background, item.background].map((u) => downscaleTmdb(u)),
+    downscaleTmdb(item.poster),
     { owner: item._id, el: cardRef, hold: !art || useThumb, steady: true },
   );
   const [noLogo, setNoLogo] = useState(false);
@@ -370,7 +372,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
             ) : episodeTitle ? (
               <>
                 {sub && <span className="shrink-0 text-ink-subtle">·</span>}
-                <span className="min-w-0 truncate text-ink-muted">{episodeTitle}</span>
+                <span data-no-translate className="min-w-0 truncate text-ink-muted">{episodeTitle}</span>
               </>
             ) : (
               remaining && (
@@ -404,7 +406,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
         </div>
       </div>
       </div>
-      <p className="truncate text-[13px] font-medium text-ink">
+      <p data-no-translate className="truncate text-[13px] font-medium text-ink">
         {arTitle}
       </p>
       </button>

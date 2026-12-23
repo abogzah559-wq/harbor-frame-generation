@@ -1,4 +1,5 @@
 import { Star } from "lucide-react";
+import { t } from "@/lib/i18n";
 
 export function ListingPreview({
   name,
@@ -38,7 +39,7 @@ export function ListingPreview({
         </div>
         <div className="flex min-w-0 flex-col px-4 py-3">
           <span className="truncate text-label font-semibold text-ink">{name || "Your theme"}</span>
-          <span className="truncate text-body text-ink-muted">{author || "you"} · 0 downloads</span>
+          <span className="truncate text-body text-ink-muted">{author || t("you")} · {t("{n} downloads", { n: 0 })}</span>
           {blurb && <span className="mt-1 line-clamp-2 text-body text-ink-muted">{blurb}</span>}
         </div>
       </div>

@@ -113,7 +113,7 @@ export function Header({
   const t = useT();
   return (
     <div className="flex items-baseline justify-between gap-4">
-      <h2 className="flex items-center gap-3 font-display text-[30px] font-medium leading-tight tracking-tight text-ink">
+      <h2 data-no-translate className="flex items-center gap-3 font-display text-[30px] font-medium leading-tight tracking-tight text-ink">
         <span aria-hidden className="h-7 w-1 rounded-full" style={{ backgroundColor: tint }} />
         {title}
       </h2>

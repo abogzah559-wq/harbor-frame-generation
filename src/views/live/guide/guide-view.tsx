@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link2, Loader2 } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber } from "@/lib/i18n";
 import { computeTvgIdCounts, epgProgramsForChannel } from "@/lib/iptv/epg-resolver";
 import { useEpgMapVersion } from "@/lib/iptv/epg-map";
 import { channelHasCatchup } from "@/lib/iptv/catchup";
@@ -145,8 +145,8 @@ export function GuideView({
             <div className="flex items-center gap-2 text-[12px] text-ink-subtle">
               <Loader2 size={13} className="animate-spin" />
               {t("Loading more channels ({shown} of {total})", {
-                shown: channels.length.toLocaleString(),
-                total: allChannels.length.toLocaleString(),
+                shown: formatNumber(channels.length),
+                total: formatNumber(allChannels.length),
               })}
             </div>
           </div>
@@ -295,16 +295,16 @@ export function GuideView({
           <div className="flex items-center gap-2 text-[12px] text-ink-subtle">
             <Loader2 size={13} className="animate-spin" />
             {t("Loading more channels ({shown} of {total})", {
-              shown: channels.length.toLocaleString(),
-              total: allChannels.length.toLocaleString(),
+              shown: formatNumber(channels.length),
+              total: formatNumber(allChannels.length),
             })}
           </div>
         </div>
       ) : allChannels.length > channels.length ? (
         <div className="mx-6 mt-3 mb-2 rounded-xl border border-edge-soft/55 bg-elevated/60 px-4 py-2.5 text-center text-[12px] text-ink-subtle">
           {t("Showing first {shown} of {total} channels. Use search or a category to narrow down.", {
-            shown: channels.length.toLocaleString(),
-            total: allChannels.length.toLocaleString(),
+            shown: formatNumber(channels.length),
+            total: formatNumber(allChannels.length),
           })}
         </div>
       ) : null}

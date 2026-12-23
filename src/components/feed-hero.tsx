@@ -1,6 +1,6 @@
 import { Bookmark, BookmarkCheck, Info, Play, SkipForward, Star, ThumbsDown } from "lucide-react";
 import type { FeedItem } from "@/lib/feed";
-import { useT } from "@/lib/i18n";
+import { useT, runtimeText } from "@/lib/i18n";
 import { useTmdbImdbId } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 import { useLocalizedOverview } from "@/lib/use-localized-overview";
@@ -90,7 +90,7 @@ export function FeedHero({
                 </span>
               )}
             </div>
-            <h1 className="font-display text-[clamp(34px,4.2vw,52px)] font-medium leading-[1.05] tracking-tight text-ink drop-shadow-[0_2px_28px_rgba(0,0,0,0.55)] line-clamp-2 pb-[0.12em]">
+            <h1 data-no-translate className="font-display text-[clamp(34px,4.2vw,52px)] font-medium leading-[1.05] tracking-tight text-ink drop-shadow-[0_2px_28px_rgba(0,0,0,0.55)] line-clamp-2 pb-[0.12em]">
               {meta.name}
             </h1>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-ink/85">
@@ -98,7 +98,7 @@ export function FeedHero({
             {meta.runtime && (
               <>
                 <Dot />
-                <span>{meta.runtime}</span>
+                <span>{runtimeText(meta.runtime)}</span>
               </>
             )}
             {live.value && (

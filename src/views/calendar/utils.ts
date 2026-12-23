@@ -1,19 +1,19 @@
+import { t } from "@/lib/i18n";
 import type { CalendarFilter, CalendarItem } from "@/lib/calendar";
 import { type LibraryItem } from "@/lib/stremio";
 import type { Meta } from "@/lib/cinemeta";
-import { dateLocale } from "@/lib/dates";
 import type { Cell } from "./types";
+import { formatDate } from "@/lib/i18n";
 
-export const MONTH_NAMES = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
-
-export const WEEKDAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+/** "ديسمبر 2026" */
+export function monthTitle(year: number, month: number): string {
+  return formatDate(new Date(year, month, 1), { month: "long", year: "numeric" });
+}
 
 export function orderedWeekdayNames(weekStartsMonday: boolean): string[] {
-  if (!weekStartsMonday) return WEEKDAY_NAMES;
-  return [...WEEKDAY_NAMES.slice(1), WEEKDAY_NAMES[0]];
+  // 4 January 2026 is a Sunday.
+  const first = weekStartsMonday ? 5 : 4;
+  return Array.from({ length: 7 }, (_, i) => formatDate(new Date(2026, 0, first + i), { weekday: "short" }));
 }
 
 export const FILTERS: Array<{ id: CalendarFilter; label: string }> = [
@@ -47,14 +47,16 @@ function calendarBaseId(id: string): string {
 }
 
 function calendarBaseName(name: string): string {
-  return name.replace(/ S\d{2,}E\d{2,}.*$/, "").replace(/ \(premiere\)$/, "");
+  const mark = ` (${t("premiere")})`;
+  const plain = name.replace(/ S\d{2,}E\d{2,}.*$/, "");
+  return plain.endsWith(mark) ? plain.slice(0, -mark.length) : plain;
 }
 
 export function normalizeName(s: string): string {
   return s
     .toLowerCase()
     .replace(/[’‘“”'"`]/g, "")
-    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 }
 
@@ -87,7 +89,7 @@ export function buildMonthCells(year: number, month: number, weekStartsMonday = 
 export function formatDateLong(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
   const date = new Date(y, (m ?? 1) - 1, d ?? 1);
-  return date.toLocaleDateString(dateLocale(), {
+  return formatDate(date, {
     weekday: "long",
     month: "long",
     day: "numeric",

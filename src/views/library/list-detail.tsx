@@ -1,8 +1,7 @@
 import { ArrowLeft, Layers, X } from "lucide-react";
 import type { Meta } from "@/lib/cinemeta";
 import { MAX_ITEMS, removeFromList, useList, type ListItem } from "@/lib/custom-lists";
-import { relativeTime } from "@/lib/dates";
-import { useT } from "@/lib/i18n";
+import { useT, timeAgo } from "@/lib/i18n";
 import { PickCard } from "@/components/pick-card";
 import { AddTitleSearch } from "./list-detail/add-title-search";
 import { ListSettingsMenu } from "./list-detail/list-settings-menu";
@@ -31,10 +30,10 @@ export function ListDetail({ listId, onBack }: { listId: string; onBack: () => v
 
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1.5">
-          <h1 className="font-display text-[34px] font-medium leading-[1.05] text-ink">{list.name}</h1>
+          <h1 data-no-translate className="font-display text-[34px] font-medium leading-[1.05] text-ink">{list.name}</h1>
           <p className="text-[12.5px] text-ink-muted">
             {t("{n} / {max} items", { n: list.items.length, max: MAX_ITEMS })}
-            {list.updatedAt > 0 && ` · ${t("Updated {when}", { when: relativeTime(list.updatedAt) })}`}
+            {list.updatedAt > 0 && ` · ${t("Updated {when}", { when: timeAgo(list.updatedAt) })}`}
           </p>
         </div>
         <ListSettingsMenu list={list} onDeleted={onBack} />

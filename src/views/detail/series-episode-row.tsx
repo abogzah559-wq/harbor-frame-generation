@@ -4,17 +4,17 @@ import { EpisodeRatingBadge } from "./episode-rating-badge";
 import { Poster } from "@/components/poster";
 import type { Meta } from "@/lib/cinemeta";
 import { formatAirDate } from "@/lib/dates";
-import { formatRelativeWatched } from "@/lib/episode-progress";
 import type { Episode } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 import { SPOILER_TEXT_CLASS, SPOILER_THUMB_CLASS, type SpoilerMask } from "@/lib/spoilers";
 import { useView } from "@/lib/view";
 import { useLocalAwareSeriesPlay } from "@/lib/local-library/use-series-play";
-import { useT } from "@/lib/i18n";
+import { useT, timeAgo } from "@/lib/i18n";
 import { prefetchSegments } from "@/lib/skip-intro";
 import { NewBadge, UpcomingBadge } from "./badges";
 import { EpisodeDownloadButton } from "./episode-download-button";
 import { isNewEpisode, isUpcomingEpisode } from "./helpers";
+import { episodeLabel } from "@/lib/i18n/format";
 
 export function EpisodeRow({
   meta,
@@ -59,7 +59,7 @@ export function EpisodeRow({
     setImgIdx(0);
   }, [ep.id]);
   const still = candidates[imgIdx];
-  const watchedAgo = progress.startedAt > 0 ? formatRelativeWatched(progress.startedAt) : "";
+  const watchedAgo = progress.startedAt > 0 ? timeAgo(progress.startedAt) : "";
   const resolvedImdbId = useMemo(() => {
     const v = cinemetaVideos?.find((x) => x.season === ep.seasonNumber && x.episode === ep.episodeNumber);
     return v?.id ?? undefined;
@@ -134,7 +134,7 @@ export function EpisodeRow({
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <h4 className="flex items-center gap-2 truncate text-[16px] font-semibold text-ink">
-            <span className={`truncate ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
+            <span data-no-translate className={`truncate ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
               {ep.name || t("Episode {n}", { n: ep.episodeNumber })}
             </span>
             {isUpcomingEpisode(ep) ? <UpcomingBadge /> : isNewEpisode(ep) && <NewBadge />}
@@ -142,7 +142,7 @@ export function EpisodeRow({
           <p className="flex flex-wrap items-center gap-x-2 text-[12px] text-ink-subtle">
             <span>
               {[
-                `S${ep.seasonNumber} E${ep.episodeNumber}`,
+                episodeLabel(ep.seasonNumber, ep.episodeNumber),
                 ep.runtime ? t("{n} min", { n: ep.runtime }) : null,
                 formatAirDate(ep.airDate) || null,
               ]

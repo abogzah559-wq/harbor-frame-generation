@@ -159,7 +159,7 @@ export function Movies({ active = true }: { active?: boolean }) {
         if (list.length === 0) continue;
         built.push({
           key: `cinemeta-genre-${genreList[i].toLowerCase().replace(/[^a-z]/g, "")}`,
-          title: `Top ${genreList[i]}`,
+          title: t("Top {genre} Movies", { genre: t(genreList[i]) }),
           metas: list.slice(0, 30),
           page: 1,
           hasMore: false,

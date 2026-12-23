@@ -9,6 +9,7 @@ import {
 } from "react";
 import type { HiddenTabs } from "./lockable-tabs";
 import type { ContentFilters } from "./settings";
+import { t } from "@/lib/i18n";
 
 export const PROFILE_COLORS = [
   "#7dd3fc",
@@ -111,7 +112,7 @@ function readLegacyParental(): { hiddenTabs: HiddenTabs | null; hadPin: boolean 
 }
 
 function generateGuestName(): string {
-  return `Guest ${1000 + Math.floor(Math.random() * 9000)}`;
+  return t("Guest {n}", { n: 1000 + Math.floor(Math.random() * 9000) });
 }
 
 const PLACEHOLDER_NAMES = new Set(["Me", "You", "Profile"]);
@@ -121,7 +122,7 @@ export function isPlaceholderName(name: string | null | undefined): boolean {
   const trimmed = name.trim();
   if (!trimmed) return true;
   if (PLACEHOLDER_NAMES.has(trimmed)) return true;
-  return /^Guest \d+$/.test(trimmed);
+  return /^(Guest|ضيف) \d+$/.test(trimmed);
 }
 
 function defaultPrimaryName(): string {

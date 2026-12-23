@@ -19,12 +19,18 @@ export function readSaved(text: string | null): Saved | null {
   }
 }
 
+/** The last write: the next session reads what the one before is still saving. */
+let saving: Promise<unknown> = Promise.resolve();
+
 export async function loadSaved(name: string): Promise<Saved | null> {
+  await saving;
   return readSaved(await invoke<string | null>("subtitle_cache_read", { name: `${name}.json` }).catch(() => null));
 }
 
 export async function writeSaved(name: string, data: Saved): Promise<void> {
-  await invoke("subtitle_cache_write", { name: `${name}.json`, contents: JSON.stringify(data) }).catch(() => {});
+  const contents = JSON.stringify(data);
+  saving = saving.then(() => invoke("subtitle_cache_write", { name: `${name}.json`, contents })).catch(() => {});
+  await saving;
 }
 
 /** The full path of the written subtitle, or null. */

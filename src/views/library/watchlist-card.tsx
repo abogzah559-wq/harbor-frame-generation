@@ -123,7 +123,7 @@ export function WatchlistCard({ meta, onRemove }: { meta: Meta; onRemove?: () =>
         )}
       </div>
       <button type="button" onClick={open} className="text-start">
-        <p className="truncate text-[13px] font-medium text-ink transition-colors hover:text-accent">
+        <p data-no-translate className="truncate text-[13px] font-medium text-ink transition-colors hover:text-accent">
           {display.name || meta.id}
         </p>
         {display.releaseInfo && (

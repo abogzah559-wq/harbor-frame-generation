@@ -29,11 +29,11 @@ function AiResultRow({ result, onClose, index }: { result: AiResult; onClose: ()
             {t("S{s} · E{e}", { s: season, e: episode })}
           </span>
         )}
-        <span className="truncate text-[16px] font-semibold text-ink">
+        <span data-no-translate className="truncate text-[16px] font-semibold text-ink">
           {isEpisode && episodeTitle ? episodeTitle : meta.name}
         </span>
         <div className="flex items-center gap-2 text-[12.5px] text-ink-muted">
-          {isEpisode && <span className="truncate">{meta.name}</span>}
+          {isEpisode && <span data-no-translate className="truncate">{meta.name}</span>}
           {isEpisode && meta.releaseInfo && <span aria-hidden className="h-1 w-1 rounded-full bg-ink-subtle" />}
           {meta.releaseInfo && <span>{meta.releaseInfo}</span>}
           {meta.imdbRating && (

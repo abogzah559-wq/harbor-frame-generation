@@ -5,6 +5,7 @@
 
 import type { Meta } from "@/lib/cinemeta";
 import type { EpisodeDetail } from "@/lib/providers/tmdb/tmdb-episode-types";
+import { t } from "@/lib/i18n";
 
 /**
  * Extract episode details from Cinemeta series metadata
@@ -34,7 +35,7 @@ export async function cinemetaEpisodeDetail(
     return {
       episodeNumber: episode,
       seasonNumber: season,
-      name: video.name || video.title || `Episode ${episode}`,
+      name: video.name || video.title || t("Episode {n}", { n: episode }),
       overview: "", // Cinemeta doesn't provide episode descriptions
       stillPath: video.thumbnail || null,
       airDate: video.released || video.firstAired || null,

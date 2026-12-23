@@ -2,9 +2,10 @@ import { ArrowUpToLine, Check, ChevronDown, ChevronUp, Copy, Download, MoreHoriz
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { confirmDialog } from "@/lib/dialog";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber, timeAgo } from "@/lib/i18n";
 import type { IptvPlaylistSource } from "@/lib/iptv/types";
 import { EMPTY_FORM, PlaylistForm, type PlaylistFormValue } from "./source-picker/playlist-form";
+import { useEscape } from "@/lib/use-escape";
 
 type ActionsState = { id: string; copied: boolean };
 
@@ -51,20 +52,17 @@ export function SourcePicker({
     const onDown = (e: MouseEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) close();
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (actions) setActions(null);
-        else if (mode !== "list") setMode("list");
-        else close();
-      }
-    };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
     };
   }, [open, mode, actions]);
+
+  useEscape(open, () => {
+    if (actions) setActions(null);
+    else if (mode !== "list") setMode("list");
+    else close();
+  });
 
   const close = () => {
     setOpen(false);
@@ -75,7 +73,7 @@ export function SourcePicker({
 
   const editing = editingId ? sources.find((s) => s.id === editingId) ?? null : null;
   const active = sources.find((s) => s.id === activeId);
-  const ago = fetchedAt ? formatAgo(Date.now() - fetchedAt, t) : null;
+  const ago = fetchedAt ? timeAgo(fetchedAt) : null;
 
   const copyUrl = async (url: string, id: string) => {
     try {
@@ -97,10 +95,10 @@ export function SourcePicker({
           className="flex h-11 items-center gap-2.5 rounded-xl border border-edge-soft/55 bg-elevated px-3.5 pe-3 text-[13.5px] font-medium text-ink transition-colors hover:bg-raised"
         >
           <span className="flex h-2 w-2 shrink-0 rounded-full bg-danger" />
-          <span className="max-w-[200px] truncate">{active?.name ?? t("No playlist")}</span>
+          <span data-no-translate className="max-w-[200px] truncate">{active?.name ?? t("No playlist")}</span>
           {channelCount != null && (
             <span className="rounded-full bg-canvas/70 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-ink-muted">
-              {channelCount.toLocaleString()}
+              {formatNumber(channelCount)}
             </span>
           )}
           <ChevronDown
@@ -268,7 +266,7 @@ function SourceRow({
               isActive ? "bg-danger" : "bg-ink-subtle/45"
             }`}
           />
-          <span className="truncate">{source.name}</span>
+          <span data-no-translate className="truncate">{source.name}</span>
         </button>
         {onMove && total > 1 && (
           <div className="flex shrink-0 flex-col opacity-0 transition-opacity group-hover:opacity-100">
@@ -454,14 +452,4 @@ function MenuItem({
       {children}
     </button>
   );
-}
-
-function formatAgo(ms: number, t: (key: string, vars?: Record<string, string | number>) => string): string {
-  const s = Math.floor(ms / 1000);
-  if (s < 60) return t("just now");
-  const m = Math.floor(s / 60);
-  if (m < 60) return t("{m}m ago", { m });
-  const h = Math.floor(m / 60);
-  if (h < 24) return t("{h}h ago", { h });
-  return t("{d}d ago", { d: Math.floor(h / 24) });
 }

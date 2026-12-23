@@ -19,6 +19,7 @@ import type { SimklTarget } from "@/lib/simkl/types";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { SimklRatingPicker } from "./simkl-rating-picker";
+import { errorText } from "@/lib/i18n/errors";
 
 type Translator = (key: string, vars?: Record<string, string | number>) => string;
 
@@ -204,7 +205,7 @@ export function AddToSimklButton({
       )}
       {error && (
         <div className="absolute start-0 top-full z-40 mt-1.5 whitespace-nowrap rounded-lg bg-danger px-2.5 py-1 text-[11.5px] font-semibold text-white shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
-          {error}
+          {errorText(error)}
         </div>
       )}
     </div>

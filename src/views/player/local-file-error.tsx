@@ -23,7 +23,7 @@ export function LocalFileError({
         </span>
         <div className="flex flex-col gap-2">
           <h2 className="font-display text-[24px] font-semibold text-white">{t("Couldn't open this file")}</h2>
-          <p className="text-[13.5px] leading-relaxed text-white/70">
+          <p data-no-translate className="text-[13.5px] leading-relaxed text-white/70">
             {filename}
           </p>
         </div>

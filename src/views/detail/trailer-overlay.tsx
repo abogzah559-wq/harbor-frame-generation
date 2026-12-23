@@ -9,6 +9,7 @@ import { useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
 import { NativeTrailerPlayer } from "./native-trailer-player";
 import { Tooltip } from "./tooltip";
+import { useEscape } from "@/lib/use-escape";
 
 export function TrailerOverlay({
   id,
@@ -66,13 +67,7 @@ export function TrailerOverlay({
     setTimeout(onClose, 280);
   }, [onClose]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") dismiss();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [dismiss]);
+  useEscape(true, dismiss);
 
   return createPortal(
     <div
@@ -164,7 +159,7 @@ function YouTubeEmbed({ id, title }: { id: string; title: string }) {
     <>
       <iframe
         src={`https://www.youtube-nocookie.com/embed/${id}?${params.toString()}`}
-        title={`${title} trailer`}
+        title={t("Trailer for {name}", { name: title })}
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
         allowFullScreen
         referrerPolicy="strict-origin-when-cross-origin"
@@ -195,7 +190,7 @@ function ExternalTrailerFallback({ id, title, logo }: { id: string; title: strin
           className="max-h-24 w-auto max-w-[55%] object-contain opacity-90 drop-shadow-[0_18px_45px_rgba(0,0,0,0.55)]"
         />
       ) : (
-        <p className="font-display text-[40px] font-medium leading-[0.98] tracking-tight text-white drop-shadow-[0_18px_45px_rgba(0,0,0,0.55)]">
+        <p data-no-translate className="font-display text-[40px] font-medium leading-[0.98] tracking-tight text-white drop-shadow-[0_18px_45px_rgba(0,0,0,0.55)]">
           {title}
         </p>
       )}
@@ -227,7 +222,7 @@ function TrailerLoader({ title, logo }: { title: string; logo?: string }) {
           className="max-h-32 w-auto max-w-[60%] animate-loader-pulse object-contain drop-shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
         />
       ) : (
-        <p className="animate-loader-pulse font-display text-[56px] font-medium leading-[0.96] tracking-tight text-white drop-shadow-[0_18px_45px_rgba(0,0,0,0.55)]">
+        <p data-no-translate className="animate-loader-pulse font-display text-[56px] font-medium leading-[0.96] tracking-tight text-white drop-shadow-[0_18px_45px_rgba(0,0,0,0.55)]">
           {title}
         </p>
       )}

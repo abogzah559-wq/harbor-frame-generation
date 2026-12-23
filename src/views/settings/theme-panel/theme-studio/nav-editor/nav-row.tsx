@@ -1,6 +1,7 @@
 import { Eye, EyeOff, GripVertical } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { NavItem } from "@/chrome/nav-items";
+import { t } from "@/lib/i18n";
 
 export function NavRow({
   item,
@@ -92,7 +93,7 @@ export function NavRow({
               e.currentTarget.blur();
             }
           }}
-          aria-label={`Rename ${name}`}
+          aria-label={t("Rename {name}", { name })}
           className="field min-w-0 flex-1 font-medium"
         />
       ) : (

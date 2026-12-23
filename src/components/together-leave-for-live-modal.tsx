@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { Tv } from "lucide-react";
 import { useView } from "@/lib/view";
+import { t } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export function TogetherLeaveForLiveModal() {
   const { pendingLiveSrc, confirmLeavePartyForLive, cancelLeavePartyForLive } = useView();
@@ -8,12 +10,13 @@ export function TogetherLeaveForLiveModal() {
   useEffect(() => {
     if (!pendingLiveSrc) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") cancelLeavePartyForLive();
       if (e.key === "Enter") confirmLeavePartyForLive();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [pendingLiveSrc, cancelLeavePartyForLive, confirmLeavePartyForLive]);
+  }, [pendingLiveSrc, confirmLeavePartyForLive]);
+
+  useEscape(!!pendingLiveSrc, cancelLeavePartyForLive);
 
   if (!pendingLiveSrc) return null;
   const name = pendingLiveSrc.title || "this channel";
@@ -34,7 +37,7 @@ export function TogetherLeaveForLiveModal() {
           <div className="flex flex-col gap-1.5">
             <h2 className="text-[17px] font-semibold text-ink">Watch Live TV?</h2>
             <p className="text-[14px] leading-relaxed text-ink-muted">
-              Live TV can't be synced in a watch party, so playing {name} will leave your party. Everyone else can keep watching together.
+              {t("Live TV can't be synced in a watch party, so playing {name} will leave your party. Everyone else can keep watching together.", { name })}
             </p>
           </div>
         </div>
@@ -51,7 +54,7 @@ export function TogetherLeaveForLiveModal() {
             onClick={confirmLeavePartyForLive}
             className="inline-flex h-11 items-center rounded-xl bg-ink px-5 text-[14px] font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.98]"
           >
-            Leave & watch live
+            {t("Leave & watch live")}
           </button>
         </div>
       </div>

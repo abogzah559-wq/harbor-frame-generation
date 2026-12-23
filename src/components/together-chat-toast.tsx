@@ -93,7 +93,7 @@ function ChatBubble({
         </span>
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span
+        <span data-no-translate
           className="text-[11px] font-medium"
           style={{ color: color ?? undefined }}
         >

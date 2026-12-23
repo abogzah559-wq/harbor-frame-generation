@@ -20,7 +20,6 @@ const rails: Record<string, string> = {
   "Action Hits": "روائع الأكشن",
   "Sci-Fi & Fantasy": "خيال علمي وفانتازيا",
   Thrillers: "أفلام الإثارة",
-  "Animated Movies": "أفلام الرسوم المتحركة",
   Horror: "رعب",
   Romance: "رومانسي",
   Adventure: "مغامرة",
@@ -45,9 +44,6 @@ const rails: Record<string, string> = {
   "Essential 90s": "كلاسيكيات التسعينيات",
   "80s Classics": "كلاسيكيات الثمانينيات",
   "70s Auteurs": "مخرجو السبعينيات",
-  "Japanese Cinema": "السينما اليابانية",
-  "Korean Cinema": "السينما الكورية",
-  "French Cinema": "السينما الفرنسية",
   "Documentary Spotlight": "أضواء على الأفلام الوثائقية",
 
   "On Tonight": "تُعرض الليلة",

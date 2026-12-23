@@ -73,8 +73,8 @@ export function DownloadDirBar() {
         )}
       </div>
       <ToggleRow
-        label="Organize downloads into folders"
-        sub="Create a folder by movie or series name"
+        label={t("Organize downloads into folders")}
+        sub={t("Create a folder by movie or series name")}
         value={settings.downloadCreateFolders}
         onChange={(v) => update({ downloadCreateFolders: v })}
       />

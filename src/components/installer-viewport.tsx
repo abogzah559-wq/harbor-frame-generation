@@ -9,6 +9,9 @@ import { isLinuxDesktop, isWeb } from "@/lib/platform";
 import { openUrl } from "@/lib/window";
 import { HarborLoader } from "@/components/harbor-loader";
 import { InstallOverlay } from "./installer-viewport/install-overlay";
+import { errorText } from "@/lib/i18n/errors";
+import { t } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 const EVENT = "harbor:open-installer";
 
@@ -118,13 +121,9 @@ function InstallerViewport({
     return pushActivityHint({ details: label, state: "Addon setup", largeImage, largeText: title });
   }, [url, title, logo, phase.kind]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && phase.kind !== "installing") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose, phase.kind]);
+  useEscape(true, () => {
+    if (phase.kind !== "installing") onClose();
+  });
 
   useEffect(() => {
     blockedTimerRef.current = window.setTimeout(() => {
@@ -257,7 +256,7 @@ function InstallerViewport({
             </span>
           )}
           <span className="truncate text-[10.5px] font-bold uppercase tracking-[0.24em] text-accent">
-            Setup · {title}
+            {t("Setup · {name}", { name: title })}
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -300,17 +299,16 @@ function InstallerViewport({
       <div className="relative flex-1 overflow-hidden bg-white">
         {!loaded && !blocked && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-canvas">
-            <HarborLoader size="lg" caption={`Loading ${title}`} />
+            <HarborLoader size="lg" caption={t("Loading {name}…", { name: title })} />
           </div>
         )}
         {blocked && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-canvas px-6 text-center">
             <p className="text-[14px] font-semibold text-ink">
-              {title} won&apos;t load inside Harbor.
+              {t("{name} won't load inside Harbor.", { name: title })}
             </p>
             <p className="max-w-[44ch] text-[12.5px] text-ink-muted">
-              Open it in a regular browser, set it up there, then come back and paste the install
-              link below.
+              {t("Open it in a regular browser, set it up there, then come back and paste the install link below.")}
             </p>
             <button
               type="button"
@@ -360,7 +358,7 @@ function InstallerViewport({
                 window.setTimeout(() => void submit(text), 60);
               }
             }}
-            placeholder="stremio://… or https://…/manifest.json"
+            placeholder={t("stremio://… or https://…/manifest.json")}
             className="h-10 flex-1 rounded-full border border-edge-soft bg-surface px-4 text-[13px] text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
             spellCheck={false}
             autoCapitalize="off"
@@ -387,7 +385,7 @@ function InstallerViewport({
         </form>
         {phase.kind === "error" && (
           <div className="flex items-start gap-2 rounded-xl border border-danger/40 bg-danger/10 px-3 py-2 text-[12px] text-danger">
-            <span className="flex-1">{phase.message}</span>
+            <span className="flex-1">{errorText(phase.message)}</span>
             <button
               type="button"
               onClick={dismissError}

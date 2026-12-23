@@ -7,6 +7,7 @@ import { openUrl } from "@/lib/window";
 import { ToggleRow, settingsAnchor } from "../shared";
 import { isTauri } from "./internals";
 import { useT } from "@/lib/i18n";
+import { errorText } from "@/lib/i18n/errors";
 
 const WEB_PORT = 11471;
 
@@ -198,7 +199,7 @@ export function ServerAddressSection() {
       {lanIp && <AddressRow label={t("From other devices on your Wi-Fi")} url={`http://${lanIp}:11470`} />}
       {engine === "stopped" && lastError && (
         <div className="rounded-xl border border-danger/30 bg-danger/8 px-3.5 py-2.5 text-body text-danger">
-          <span className="font-semibold">{t("Server couldn't start:")}</span> {lastError}
+          <span className="font-semibold">{t("Server couldn't start:")}</span> {errorText(lastError)}
           {/not bundled/i.test(lastError) && (
             <span className="mt-1.5 block text-ink-muted">
               {t("This usually means antivirus removed the server file (stremio-server.exe). Add Harbor's install folder to your antivirus exclusions, then reinstall.")}

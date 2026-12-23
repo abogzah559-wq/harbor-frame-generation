@@ -1,6 +1,7 @@
 import { Ban, Search, Upload } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { CHROME_ICONS } from "./chrome-icons";
+import { t } from "@/lib/i18n";
 
 export function IconPicker({
   value,
@@ -30,7 +31,7 @@ export function IconPicker({
         ? "Upload your own image"
         : hover
           ? hover.replace(/-/g, " ")
-          : `${CHROME_ICONS.length} icons, or upload your own`;
+          : t("{n} icons, or upload your own", { n: CHROME_ICONS.length });
 
   return (
     <div className="flex flex-col gap-2 border-t border-edge-soft px-2.5 py-2.5">

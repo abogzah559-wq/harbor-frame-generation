@@ -1,11 +1,12 @@
 import { X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { EpgProgram } from "@/lib/iptv/types";
 import { useDvr } from "@/lib/dvr/provider";
 import { HoverTooltip } from "@/components/hover-tooltip";
 import { useT } from "@/lib/i18n";
 import { ActiveView } from "./active-view";
 import { NewRecordingView } from "./new-view";
+import { useEscape } from "@/lib/use-escape";
 
 export function DvrModal({
   open,
@@ -33,14 +34,7 @@ export function DvrModal({
     [sessions, channelName],
   );
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey, true);
-    return () => document.removeEventListener("keydown", onKey, true);
-  }, [open, onClose]);
+  useEscape(open, onClose);
 
   if (!open) return null;
 
@@ -100,7 +94,7 @@ function Header({
           {t("Record from live TV")}
         </span>
         <HoverTooltip label={channelName} className="min-w-0">
-          <span className="block truncate text-[18px] font-semibold leading-tight tracking-[-0.005em] text-ink">
+          <span data-no-translate className="block truncate text-[18px] font-semibold leading-tight tracking-[-0.005em] text-ink">
             {channelName}
           </span>
         </HoverTooltip>

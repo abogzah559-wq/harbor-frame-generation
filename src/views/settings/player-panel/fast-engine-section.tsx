@@ -3,6 +3,7 @@ import { Loader2, ShieldCheck, ShieldAlert } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { fastEngineGet, fastEngineSet, type FastEngineNet, type FastEngineState } from "@/lib/torrent/local-engine";
 import { Section, Segmented, ToggleRow } from "../shared";
+import { errorText } from "@/lib/i18n/errors";
 
 const EMPTY_NET: FastEngineNet = {
   mode: "direct",
@@ -159,7 +160,7 @@ export function FastEngineSection() {
             ) : null}
             <span>{stateText}</span>
           </div>
-          {error && <p className="text-body text-red-400">{error}</p>}
+          {error && <p className="text-body text-red-400">{errorText(error)}</p>}
         </div>
       )}
     </Section>

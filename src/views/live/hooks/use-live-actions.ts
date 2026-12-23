@@ -10,6 +10,7 @@ import type { EpgIndex, EpgProgram, IptvChannel, IptvPlaylist } from "@/lib/iptv
 import type { Meta } from "@/lib/cinemeta";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
+import { t } from "@/lib/i18n";
 
 export function synthChannelMeta(ch: IptvChannel): Meta {
   return {
@@ -19,8 +20,8 @@ export function synthChannelMeta(ch: IptvChannel): Meta {
     poster: ch.logo ?? undefined,
     logo: ch.logo ?? undefined,
     background: ch.logo ?? undefined,
-    description: ch.group ? `Live channel: ${ch.group}` : "Live channel",
-    releaseInfo: "Live",
+    description: ch.group ? `${t("Live channel")} · ${ch.group}` : t("Live channel"),
+    releaseInfo: t("Live"),
   };
 }
 
@@ -42,7 +43,7 @@ export function useLiveActions(params: {
         meta: synthChannelMeta(ch),
         url: ch.url,
         title: ch.name,
-        subtitle: ch.group ?? "Live",
+        subtitle: ch.group ?? t("Live"),
         notWebReady: true,
         isLive: true,
         headers: headersFromChannel(ch),
@@ -63,7 +64,7 @@ export function useLiveActions(params: {
         meta: synthChannelMeta(ch),
         url,
         title: program.title || ch.name,
-        subtitle: `${ch.name} · catch up`,
+        subtitle: `${ch.name} · ${t("Catch-up")}`,
         notWebReady: true,
         isLive: true,
         headers: headersFromChannel(ch),
@@ -81,7 +82,7 @@ export function useLiveActions(params: {
       try {
         const target = await saveDialog({
           defaultPath: filename,
-          filters: [{ name: "M3U Playlist", extensions: ["m3u", "m3u8"] }],
+          filters: [{ name: t("M3U playlist"), extensions: ["m3u", "m3u8"] }],
         });
         if (!target) return;
         await writeTextFile(target, buildM3u(playlist.channels, playlist.epgUrl));

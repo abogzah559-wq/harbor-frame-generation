@@ -122,7 +122,7 @@ export function AddTitleSearch({ list }: { list: CustomList }) {
                       <Poster src={m.poster} seed={m.id} ratio="portrait" className="!rounded-md" />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate text-[13.5px] font-medium text-ink">{m.name}</span>
+                      <span data-no-translate className="truncate text-[13.5px] font-medium text-ink">{m.name}</span>
                       <span className="text-[11.5px] text-ink-subtle">
                         {m.type === "movie" ? t("Movie") : t("Series")}
                         {m.releaseInfo ? ` · ${m.releaseInfo.slice(0, 4)}` : ""}

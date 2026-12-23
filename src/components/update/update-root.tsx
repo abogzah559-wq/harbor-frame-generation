@@ -9,6 +9,7 @@ import {
   useUpdate,
 } from "@/lib/updater/use-update";
 import { UpdateCard } from "./update-card";
+import { t } from "@/lib/i18n";
 
 export function UpdateRoot() {
   const u = useUpdate();
@@ -22,10 +23,10 @@ export function UpdateRoot() {
 
   const label =
     u.status === "downloading"
-      ? `Downloading ${Math.round(u.progress * 100)}%`
+      ? `${t("Downloading")} ${Math.round(u.progress * 100)}%`
       : u.status === "downloaded"
-        ? "Restart to update"
-        : "Update ready";
+        ? t("Restart to update")
+        : t("Update ready");
 
   return createPortal(
     <div className="fixed bottom-5 end-5 z-[120] flex items-center gap-1.5">

@@ -1,5 +1,6 @@
-import { useEffect } from "react";
 import { useT } from "@/lib/i18n";
+import { errorText } from "@/lib/i18n/errors";
+import { useEscape } from "@/lib/use-escape";
 
 export type CastErrorInfo = {
   title: string;
@@ -16,20 +17,14 @@ export function CastErrorModal({
   onDismiss: () => void;
 }) {
   const t = useT();
-  useEffect(() => {
-    if (!error) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onDismiss();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [error, onDismiss]);
+  useEscape(!!error, onDismiss);
 
   if (!error) return null;
 
   return (
     <div className="pointer-events-auto fixed inset-0 z-50 flex animate-[harbor-cast-err-in_180ms_ease-out] items-center justify-center bg-canvas/85 backdrop-blur-md">
       <div
+        dir="rtl"
         className="relative mx-6 w-full max-w-[440px] rounded-[20px] border border-edge bg-elevated p-7 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]"
         onClick={(e) => e.stopPropagation()}
       >
@@ -49,13 +44,13 @@ export function CastErrorModal({
               {error.title}
             </h2>
             {error.deviceName && (
-              <p className="mt-1 text-[12px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
+              <p data-no-translate className="mt-1 text-[12px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
                 {error.deviceName}
               </p>
             )}
           </div>
         </div>
-        <p className="text-[14px] leading-relaxed text-ink-muted">{error.message}</p>
+        <p className="text-[14px] leading-relaxed text-ink-muted">{errorText(error.message)}</p>
         {error.steps && error.steps.length > 0 && (
           <ol className="mt-5 space-y-2.5">
             {error.steps.map((step, i) => (

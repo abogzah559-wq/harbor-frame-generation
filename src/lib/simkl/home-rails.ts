@@ -1,3 +1,4 @@
+import type { Meta } from "@/lib/cinemeta";
 import type { HomeRow } from "@/views/home/home-types";
 import type { Settings } from "@/lib/settings";
 import { fetchWatchingItems, fetchWatchlist } from "./watchlist";
@@ -16,7 +17,9 @@ export { hydrateSimklItems };
 
 const PER_RAIL = 24;
 
-export async function buildSimklHomeRows(settings: Settings): Promise<HomeRow[]> {
+/** `onLost`: the key of a row that is missing because its list, or the titles on
+ *  it, could not be had, and not because there is nothing on it. */
+export async function buildSimklHomeRows(settings: Settings, onLost?: (key: string) => void): Promise<HomeRow[]> {
   if (!settings.simklHomeRailsEnabled) {
     void fetchWatchlist().catch(() => []);
     void fetchWatchingItems().catch(() => []);
@@ -25,11 +28,12 @@ export async function buildSimklHomeRows(settings: Settings): Promise<HomeRow[]>
 
   const tmdbKey = settings.tmdbKey;
   const cache = getLocalCache();
-  const upcomingShows = cache ? await computeUpNextShows(cache) : [];
+  const lost = { plan: false, watching: false, upcoming: !cache };
+  const upcomingShows = cache ? await computeUpNextShows(cache, () => (lost.upcoming = true)) : [];
 
   const [plan, watching, trendingItems] = await Promise.all([
-    fetchWatchlist().catch(() => []),
-    fetchWatchingItems().catch(() => []),
+    fetchWatchlist(() => (lost.plan = true)).catch(() => ((lost.plan = true), [])),
+    fetchWatchingItems(() => (lost.watching = true)).catch(() => ((lost.watching = true), [])),
     fetchSimklTrending().catch(() => []),
   ]);
 
@@ -68,6 +72,17 @@ export async function buildSimklHomeRows(settings: Settings): Promise<HomeRow[]>
     hydrateSimklItems(upcomingShows.slice(0, PER_RAIL), tmdbKey),
     hydrateSimklItems(trendingItems.slice(0, PER_RAIL), tmdbKey),
   ]);
+
+  const missing = (key: string, metas: Meta[], min: number, failed: boolean, listed: number) => {
+    if (metas.length < min && (failed || listed >= min)) onLost?.(key);
+  };
+  missing("simkl-watching-shows", watchingShowsMetas, 1, lost.watching, watchingShows.length);
+  missing("simkl-watching-anime", watchingAnimeMetas, 1, lost.watching, watchingAnime.length);
+  missing("simkl-plantowatch-movies", planMoviesMetas, 4, lost.plan, planMovies.length);
+  missing("simkl-plantowatch-shows", planShowsMetas, 4, lost.plan, planShows.length);
+  missing("simkl-plantowatch-anime", planAnimeMetas, 4, lost.plan, planAnime.length);
+  missing("simkl-upcoming", upcomingMetas, 1, lost.upcoming, upcomingShows.length);
+  missing("simkl-trending", trendingMetas, 4, trendingItems.length === 0, trendingItems.length);
 
   const rows: HomeRow[] = [];
 

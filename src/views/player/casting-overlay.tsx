@@ -52,11 +52,11 @@ export function CastingOverlay({
           <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-ink-subtle">
             {label}
           </span>
-          <span className="text-[28px] font-semibold leading-tight text-ink" style={{ fontFamily: "Fraunces, serif" }}>
+          <span data-no-translate className="text-[28px] font-semibold leading-tight text-ink" style={{ fontFamily: "Fraunces, serif" }}>
             {device.name}
           </span>
           {title && !connecting && (
-            <span className="mt-3 max-w-[28rem] truncate text-[14px] font-medium text-ink-muted">
+            <span data-no-translate className="mt-3 max-w-[28rem] truncate text-[14px] font-medium text-ink-muted">
               {title}
             </span>
           )}

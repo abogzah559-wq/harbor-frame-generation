@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { useDvr } from "@/lib/dvr/provider";
 import { useT } from "@/lib/i18n";
 import type { DvrSession } from "@/lib/dvr/types";
+import { errorText } from "@/lib/i18n/errors";
+import { useEscape } from "@/lib/use-escape";
 
 export function RecordingPill() {
   const { sessions, stop, reveal, dismiss } = useDvr();
@@ -12,19 +14,15 @@ export function RecordingPill() {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
+  useEscape(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
@@ -128,8 +126,8 @@ function SessionRow({
           }`}
         />
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-[13px] font-semibold text-ink">{title}</span>
-          <span className="truncate text-[11.5px] text-ink-muted">{session.channelName}</span>
+          <span data-no-translate className="truncate text-[13px] font-semibold text-ink">{title}</span>
+          <span data-no-translate className="truncate text-[11.5px] text-ink-muted">{session.channelName}</span>
         </div>
         <span className="font-mono text-[11px] tabular-nums text-ink-subtle">
           {isActive ? formatRemaining(remaining) : formatBytes(session.bytesWritten)}
@@ -144,7 +142,7 @@ function SessionRow({
         </div>
       )}
       {session.error && (
-        <p className="text-[11.5px] text-amber-300">{session.error}</p>
+        <p className="text-[11.5px] text-amber-300">{errorText(session.error)}</p>
       )}
       <div className="flex items-center gap-2">
         <button

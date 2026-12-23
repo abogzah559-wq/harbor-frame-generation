@@ -128,10 +128,10 @@ export function AwardView({ awardType }: { awardType: AwardType }) {
 
       <div className="relative mx-auto flex max-w-[1180px] flex-col gap-12 px-12 pb-32 pt-14">
         <section className="flex max-w-3xl flex-col gap-3">
-          <p className="text-[16.5px] leading-[1.65] text-ink-muted">{meta.description}</p>
+          <p className="text-[16.5px] leading-[1.65] text-ink-muted">{t(meta.description)}</p>
           {meta.tagline && (
             <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
-              {meta.tagline}
+              {t(meta.tagline)}
             </p>
           )}
         </section>

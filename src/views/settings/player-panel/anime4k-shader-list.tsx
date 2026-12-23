@@ -11,6 +11,7 @@ import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { anime4kTierNote } from "../conflicts";
 import { Why } from "../shared";
+import { errorText } from "@/lib/i18n/errors";
 
 export function Anime4kShaderList() {
   const { settings, update } = useSettings();
@@ -77,7 +78,7 @@ export function Anime4kShaderList() {
           </span>
           {error && (
             <span className="rounded-lg bg-danger/15 px-3 py-2 text-caption text-danger ring-1 ring-danger/30">
-              {error}
+              {errorText(error)}
             </span>
           )}
           <button
@@ -159,7 +160,7 @@ export function Anime4kShaderList() {
           </div>
           {error && (
             <span className="rounded-lg bg-danger/15 px-3 py-2 text-caption text-danger ring-1 ring-danger/30">
-              {error}
+              {errorText(error)}
             </span>
           )}
         </>

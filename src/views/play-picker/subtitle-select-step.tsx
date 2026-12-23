@@ -8,6 +8,8 @@ import type { PlayEpisode, PlayerSrc } from "@/lib/view";
 import { useWindowFullscreen } from "@/lib/use-window-fullscreen";
 import { BackdropLayer } from "./backdrop-layer";
 import { useSubtitleChoices } from "./hooks/use-subtitle-choices";
+import { useEscape } from "@/lib/use-escape";
+import { episodeLabel } from "@/lib/i18n/format";
 
 type Selection = string | "off" | null;
 
@@ -39,13 +41,8 @@ export function SubtitleSelectStep({
     }
   }, [loading, bestId, groups]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCancel();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onCancel]);
+  const pageRef = useRef<HTMLElement>(null);
+  useEscape(true, onCancel, pageRef);
 
   const start = () => {
     if (selected === "off") {
@@ -69,7 +66,7 @@ export function SubtitleSelectStep({
   const total = results?.length ?? 0;
 
   return (
-    <main className="absolute inset-0 z-50 flex flex-col overflow-hidden bg-canvas">
+    <main ref={pageRef} className="absolute inset-0 z-50 flex flex-col overflow-hidden bg-canvas">
       <BackdropLayer src={src.episode?.still || src.meta.background || src.meta.poster} />
       <div aria-hidden data-tauri-drag-region={fs ? "false" : "true"} className="absolute inset-x-0 top-0 z-10 h-20" />
 
@@ -182,7 +179,7 @@ export function SubtitleSelectStep({
 
 function episodeContext(episode: PlayEpisode | undefined, name: string): string {
   if (!episode) return name;
-  const label = `S${episode.imdbSeason ?? episode.season} · E${episode.imdbEpisode ?? episode.episode}`;
+  const label = episodeLabel(episode.imdbSeason ?? episode.season, episode.imdbEpisode ?? episode.episode);
   return episode.name ? `${name} · ${label} · ${episode.name}` : `${name} · ${label}`;
 }
 
@@ -243,7 +240,7 @@ function TrackRow({
   onPick: () => void;
 }) {
   const t = useT();
-  const title = result.title || languageName(result.lang);
+  const title = result.title || t(languageName(result.lang));
   return (
     <button
       onClick={onPick}
@@ -254,7 +251,7 @@ function TrackRow({
       <SelectDot selected={selected} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex items-center gap-2">
-          <span className="truncate text-[14.5px] text-ink">{title}</span>
+          <span data-no-translate className="truncate text-[14.5px] text-ink">{title}</span>
           {isBest && (
             <span className="shrink-0 rounded-full bg-accent/18 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-accent">
               {t("Best match")}

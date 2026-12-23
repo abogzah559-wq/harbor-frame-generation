@@ -109,7 +109,7 @@ function KidsHeroCard({
           className="absolute inset-x-3 bottom-3 mx-auto max-h-11 w-auto max-w-[86%] object-contain drop-shadow-[0_2px_9px_rgba(0,0,0,0.75)]"
         />
       ) : (
-        <span className="absolute inset-x-2.5 bottom-2.5 line-clamp-2 text-center font-display text-[15px] font-semibold leading-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
+        <span data-no-translate className="absolute inset-x-2.5 bottom-2.5 line-clamp-2 text-center font-display text-[15px] font-semibold leading-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
           {meta.name}
         </span>
       )}

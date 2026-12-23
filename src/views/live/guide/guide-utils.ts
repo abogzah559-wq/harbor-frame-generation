@@ -1,5 +1,4 @@
-import { dateLocale } from "@/lib/dates";
-
+import { formatDate } from "@/lib/i18n";
 export const PX_PER_MIN = 5;
 export const PX_PER_MS = PX_PER_MIN / 60_000;
 export const CHANNEL_COL_PX = 200;
@@ -14,36 +13,8 @@ export function startOfWindow(nowMs: number, paddingBeforeMinutes = 60): number 
   return aligned;
 }
 
-export function formatTimeLabel(ms: number, locale = dateLocale()): string {
-  const d = new Date(ms);
-  return new Intl.DateTimeFormat(locale, {
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(d);
-}
-
-export function formatDayLabel(ms: number, todayMs: number): string {
-  const d = new Date(ms);
-  const today = new Date(todayMs);
-  const sameDay =
-    d.getFullYear() === today.getFullYear() &&
-    d.getMonth() === today.getMonth() &&
-    d.getDate() === today.getDate();
-  if (sameDay) return "Today";
-  const diff = Math.round((startOfDay(d).getTime() - startOfDay(today).getTime()) / 86_400_000);
-  if (diff === 1) return "Tomorrow";
-  if (diff === -1) return "Yesterday";
-  return new Intl.DateTimeFormat(dateLocale(), {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  }).format(d);
-}
-
-function startOfDay(d: Date): Date {
-  const out = new Date(d);
-  out.setHours(0, 0, 0, 0);
-  return out;
+export function formatTimeLabel(ms: number): string {
+  return formatDate(ms, { hour: "numeric", minute: "2-digit" });
 }
 
 export function clampDuration(startMs: number, endMs: number, windowStart: number, windowEnd: number): {

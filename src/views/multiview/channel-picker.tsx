@@ -6,6 +6,8 @@ import { findCurrent } from "@/lib/iptv/xmltv";
 import type { EpgIndex, IptvChannel, IptvPlaylist, IptvPlaylistSource } from "@/lib/iptv/types";
 import type { SlotChannel } from "@/lib/multiview/store";
 import { ChannelCard } from "@/views/live/channel-card";
+import { formatNumber, t } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 const ALL = "__ALL__";
 const FAVS = "__FAVS__";
@@ -46,11 +48,7 @@ export function ChannelPicker({
 
   const tvgIdCounts = useMemo(() => computeTvgIdCounts(scopedChannels), [scopedChannels]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   const groups = useMemo(() => {
     const seen = new Set<string>();
@@ -81,7 +79,7 @@ export function ChannelPicker({
   const submitManual = () => {
     const v = manual.trim();
     if (!/^https?:\/\//i.test(v)) return;
-    onPick({ name: "Custom stream", url: v });
+    onPick({ name: t("Custom stream"), url: v });
   };
 
   const showLoading = loading && scopedChannels.length === 0;
@@ -91,7 +89,7 @@ export function ChannelPicker({
       <style>{MVPICKER_KEYFRAMES}</style>
       <header className="flex shrink-0 items-center gap-3 border-b border-edge-soft/60 px-7 py-4">
         <span className="font-display text-[18px] font-medium tracking-tight text-ink">
-          Add to tile {slot + 1}
+          {t("Add to tile {n}", { n: slot + 1 })}
         </span>
         {sources.length > 1 && (
           <PlaylistDropdown
@@ -109,8 +107,8 @@ export function ChannelPicker({
             onChange={(e) => setQ(e.target.value)}
             placeholder={
               showLoading
-                ? "Loading channels…"
-                : `Search ${scopedChannels.length.toLocaleString()} channels`
+                ? t("Loading channels…")
+                : t("Search {n} channels", { n: formatNumber(scopedChannels.length) })
             }
             className="flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-subtle/60"
           />
@@ -133,7 +131,7 @@ export function ChannelPicker({
             <>
               <RailItem
                 k={FAVS}
-                label="★ Favorites"
+                label={`★ ${t("Favorites")}`}
                 count={favorites.count}
                 active={groupKey === FAVS}
                 onClick={() => setGroupKey(FAVS)}
@@ -195,7 +193,7 @@ export function ChannelPicker({
               </div>
               {filtered.length > RENDER_CAP && (
                 <p className="mt-6 text-center text-[12.5px] text-ink-subtle">
-                  Showing {RENDER_CAP} of {filtered.length}. Refine the search to see more.
+                  {t("Showing {shown} of {total}. Refine the search to see more.", { shown: RENDER_CAP, total: formatNumber(filtered.length) })}
                 </p>
               )}
             </>
@@ -304,7 +302,7 @@ function PlaylistDropdown({
         <div className="absolute start-0 top-[calc(100%+6px)] z-[310] w-[240px] overflow-hidden rounded-xl border border-edge-soft bg-elevated shadow-[0_18px_50px_-15px_rgba(0,0,0,0.6)]">
           <PlaylistOption
             label="All playlists"
-            sub={`${sumChannels(playlists)} channels`}
+            sub={t("{n} channels", { n: sumChannels(playlists) })}
             active={value === ALL_PLAYLISTS}
             onClick={() => {
               onChange(ALL_PLAYLISTS);
@@ -318,7 +316,7 @@ function PlaylistDropdown({
               <PlaylistOption
                 key={s.id}
                 label={s.name}
-                sub={pl ? `${pl.channels.length.toLocaleString()} channels` : "Loading…"}
+                sub={pl ? t("{n} channels", { n: formatNumber(pl.channels.length) }) : t("Loading…")}
                 active={value === s.id}
                 onClick={() => {
                   onChange(s.id);
@@ -361,7 +359,7 @@ function PlaylistOption({
 function sumChannels(playlists: Map<string, IptvPlaylist>): string {
   let total = 0;
   for (const p of playlists.values()) total += p.channels.length;
-  return total.toLocaleString();
+  return formatNumber(total);
 }
 
 function RailSkeleton() {

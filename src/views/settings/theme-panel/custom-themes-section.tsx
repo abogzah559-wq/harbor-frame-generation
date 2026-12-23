@@ -27,6 +27,8 @@ import {
   type ActiveThemeId,
   type ThemePreset,
 } from "@/lib/theme";
+import { errorText } from "@/lib/i18n/errors";
+import { t as tr } from "@/lib/i18n";
 
 export function CustomThemesSection() {
   const { settings, update } = useSettings();
@@ -75,7 +77,7 @@ export function CustomThemesSection() {
           const first = foreign.themes[0];
           setImportedNotice(
             foreign.themes.length > 1
-              ? `${first.name} +${foreign.themes.length - 1} more (${foreign.format})`
+              ? `${first.name} ${tr("+{n} more", { n: foreign.themes.length - 1 })} (${foreign.format})`
               : `${first.name} (${foreign.format})`,
           );
           activateTheme(first.id, first.navCustomization);
@@ -178,7 +180,7 @@ export function CustomThemesSection() {
       {error && (
         <div className="flex items-center gap-2 rounded-xl border border-danger/40 bg-danger/10 px-3.5 py-2.5 text-body text-danger">
           <AlertCircle size={14} strokeWidth={2.2} />
-          <span>{error}</span>
+          <span>{errorText(error)}</span>
           <button
             type="button"
             onClick={() => setError(null)}

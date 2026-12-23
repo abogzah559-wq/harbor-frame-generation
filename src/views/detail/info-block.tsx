@@ -1,7 +1,8 @@
 import { MOVIE_GENRES, TV_GENRES } from "@/lib/feed/tags";
 import type { TmdbDetail } from "@/lib/providers/tmdb";
 import { useView } from "@/lib/view";
-import { useT } from "@/lib/i18n";
+import { useT, formatNumber } from "@/lib/i18n";
+import { formatAirDate } from "@/lib/dates";
 
 const ANIME_ROW_BY_GENRE: Record<string, string> = {
   Action: "genre-action",
@@ -78,7 +79,7 @@ export function InfoBlock({ detail, isAnime = false }: { detail: TmdbDetail; isA
   );
 
   const rows: Array<Row | null> = [
-    detail.status ? { label: t("Status"), kind: "text", value: detail.status } : null,
+    detail.status ? { label: t("Status"), kind: "text", value: t(detail.status) } : null,
     detail.kind === "tv" && detail.numberOfSeasons > 0
       ? {
           label: t("Seasons"),
@@ -87,10 +88,10 @@ export function InfoBlock({ detail, isAnime = false }: { detail: TmdbDetail; isA
         }
       : null,
     detail.kind === "tv" && detail.firstAirDate
-      ? { label: t("First aired"), kind: "text", value: detail.firstAirDate }
+      ? { label: t("First aired"), kind: "text", value: formatAirDate(detail.firstAirDate) }
       : null,
     detail.kind === "tv" && detail.lastAirDate
-      ? { label: t("Last aired"), kind: "text", value: detail.lastAirDate }
+      ? { label: t("Last aired"), kind: "text", value: formatAirDate(detail.lastAirDate) }
       : null,
     networkChips.length > 0 ? { label: t("Networks"), kind: "chips", chips: networkChips } : null,
     studioChips.length > 0 ? { label: t("Studio"), kind: "chips", chips: studioChips } : null,
@@ -112,7 +113,7 @@ export function InfoBlock({ detail, isAnime = false }: { detail: TmdbDetail; isA
       ? {
           label: t("Rating"),
           kind: "text",
-          value: `${detail.rating} · ${t("{n} votes", { n: detail.voteCount.toLocaleString() })}`,
+          value: `${detail.rating} · ${t("{n} votes", { n: formatNumber(detail.voteCount) })}`,
         }
       : null,
   ];

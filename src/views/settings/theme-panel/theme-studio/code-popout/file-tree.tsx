@@ -1,6 +1,7 @@
 import { ChevronDown, Download, Folder } from "lucide-react";
 import type { CodeLang } from "@/components/code-editor";
 import { IDE, type ThemeFile } from "./files";
+import { formatNumber, t } from "@/lib/i18n";
 
 export function FileTree({
   files,
@@ -70,14 +71,14 @@ export function FileTree({
                     className="shrink-0 tabular-nums text-body transition-opacity group-hover/row:opacity-0"
                     style={{ color: IDE.textFaint }}
                   >
-                    {len.toLocaleString()}
+                    {formatNumber(len)}
                   </span>
                 )}
               </button>
               <button
                 type="button"
                 onClick={() => onDownload(f.id)}
-                aria-label={`Download ${f.name}`}
+                aria-label={t("Download {name}", { name: f.name })}
                 className="absolute end-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md opacity-0 transition-opacity hover:bg-white/10 group-hover/row:opacity-100"
                 style={{ color: IDE.textDim }}
               >

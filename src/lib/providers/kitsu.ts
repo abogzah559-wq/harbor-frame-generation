@@ -2,6 +2,7 @@ import { lruSet } from "@/lib/cache";
 import type { Meta } from "@/lib/cinemeta";
 import { registerEvictable } from "@/lib/maintenance";
 import { adultContentHidden } from "@/lib/addons-store/adult-filter";
+import { t } from "@/lib/i18n";
 
 const KITSU = "https://kitsu.io/api/edge";
 
@@ -330,7 +331,7 @@ export async function kitsuEpisodes(id: number, limit = 60): Promise<KitsuEpisod
       id: Number(ep.id),
       number: a.number ?? 0,
       seasonNumber: a.seasonNumber ?? 1,
-      title: a.canonicalTitle || `Episode ${a.number ?? "?"}`,
+      title: a.canonicalTitle || t("Episode {n}", { n: a.number ?? "?" }),
       synopsis: a.synopsis || a.description || "",
       thumbnail: pickImg(a.thumbnail) ?? null,
       airdate: a.airdate ?? null,

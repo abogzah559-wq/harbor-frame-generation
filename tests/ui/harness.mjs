@@ -186,7 +186,7 @@ function tauriStandIn({ overrides }) {
 }
 
 /** Runs in the page: puts any screen on top, the way the app itself does. */
-function putOnTop(frame) {
+function showFrame(frame) {
   const box = document.getElementById("root");
   let start = box[Object.keys(box).find((k) => k.startsWith("__reactContainer$"))];
   start = start.stateNode.current ?? start;
@@ -282,8 +282,8 @@ export async function open(o = {}) {
       await page.evaluate((v) => window.harbor.navigate(v), view);
       await page.waitForTimeout(400);
     },
-    /** Open any screen by its frame, e.g. { kind: "meta", meta }. False when the app is not up yet. */
-    show: (frame) => page.evaluate(putOnTop, frame),
+    /** Open any screen with what it needs, e.g. { kind: "meta", meta }. */
+    show: (frame) => page.evaluate(showFrame, frame),
     close: async () => {
       await context.close();
       if (!o.browser) await browser.close();

@@ -15,6 +15,7 @@ import {
   type FieldStatus,
 } from "./webhooks-panel/webhook-field";
 import { TelegramComposedField } from "./webhooks-panel/telegram-field";
+import { errorText } from "@/lib/i18n/errors";
 
 const idleStatus: FieldStatus = { state: "idle", message: null };
 
@@ -95,16 +96,16 @@ export function WebhooksPanel() {
     const setStatus = kind === "discord" ? setDiscordStatus : setTelegramStatus;
     if (!url) return;
     inFlightRef.current[kind] = true;
-    setStatus({ state: "busy", message: "Sending…" });
+    setStatus({ state: "busy", message: t("Sending…") });
     const testPayload: WebhookPayload = {
-      text: `Harbor test message (${kind === "discord" ? "Discord" : "Telegram"}). If you can read this, your webhook is wired up.`,
+      text: t("Harbor test message ({name}). If you can read this, your alerts are set up right.", { name: kind === "discord" ? "Discord" : "Telegram" }),
       items: [],
     };
     try {
       const res = await fireWebhook(kind, url, testPayload);
       setStatus({
         state: res.ok ? "ok" : "error",
-        message: res.ok ? "Sent. Check your channel." : res.error ?? "Failed",
+        message: res.ok ? t("Sent. Check your channel.") : errorText(res.error, "Sending failed. Check the link and try again."),
       });
     } finally {
       inFlightRef.current[kind] = false;

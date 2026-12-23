@@ -75,7 +75,7 @@ function AddonResultRow({ meta, onClose }: { meta: Meta; onClose: () => void }) 
         />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="truncate text-[16px] font-semibold text-ink">{meta.name}</span>
+        <span data-no-translate className="truncate text-[16px] font-semibold text-ink">{meta.name}</span>
         <div className="flex items-center gap-2 text-[12.5px] text-ink-muted">
           {meta.releaseInfo && <span>{meta.releaseInfo}</span>}
           {meta.releaseInfo && meta.imdbRating && (

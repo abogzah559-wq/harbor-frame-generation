@@ -1,7 +1,6 @@
 import { Layers } from "lucide-react";
 import type { CustomList } from "@/lib/custom-lists";
-import { relativeTime } from "@/lib/dates";
-import { useT } from "@/lib/i18n";
+import { useT, timeAgo } from "@/lib/i18n";
 import { Poster, posterPlate } from "@/components/poster";
 
 export function ListCard({
@@ -45,13 +44,13 @@ export function ListCard({
       </div>
 
       <div className="flex flex-col gap-1 px-4 pt-3 pb-4">
-        <h3 className="line-clamp-1 font-display text-[16px] font-medium leading-tight text-ink">
+        <h3 data-no-translate className="line-clamp-1 font-display text-[16px] font-medium leading-tight text-ink">
           {list.name}
         </h3>
         <p className="text-[12px] text-ink-subtle">
           {count === 1 ? t("1 item") : t("{n} items", { n: count })}
           {list.updatedAt > 0 &&
-            ` · ${t("Updated {when}", { when: relativeTime(list.updatedAt) })}`}
+            ` · ${t("Updated {when}", { when: timeAgo(list.updatedAt) })}`}
         </p>
       </div>
     </button>

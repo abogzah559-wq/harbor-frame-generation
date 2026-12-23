@@ -158,6 +158,7 @@ export function AddonLogo({
   if (src) {
     return (
       <img
+        data-no-translate
         src={src}
         alt={addonName}
         title={addonName}

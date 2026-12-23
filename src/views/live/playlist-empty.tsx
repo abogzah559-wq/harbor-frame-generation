@@ -16,6 +16,7 @@ import {
   type PlaylistFormValue,
   type PlaylistKind,
 } from "./source-picker/playlist-form";
+import { useEscape } from "@/lib/use-escape";
 
 export function PlaylistEmpty({
   onSave,
@@ -163,13 +164,8 @@ function Form({
     firstFieldRef.current?.focus();
   }, [kind]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onBack();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onBack]);
+  const pageRef = useRef<HTMLDivElement>(null);
+  useEscape(true, onBack, pageRef);
 
   const canSave = (() => {
     if (kind === "m3u") return /^https?:\/\//i.test(url.trim());
@@ -201,7 +197,7 @@ function Form({
   };
 
   return (
-    <div className="relative flex min-h-full flex-col px-12 py-20">
+    <div ref={pageRef} className="relative flex min-h-full flex-col px-12 py-20">
       <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col justify-center gap-8">
         <button
           onClick={onBack}

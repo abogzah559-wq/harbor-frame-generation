@@ -4,6 +4,7 @@ import { useT } from "@/lib/i18n";
 import { useTogether } from "@/lib/together/provider";
 import { useView } from "@/lib/view";
 import type { Meta } from "@/lib/cinemeta";
+import { episodeLabel } from "@/lib/i18n/format";
 
 const AUTO_JOIN_MS = 4000;
 const TICK_MS = 60;
@@ -59,7 +60,7 @@ export function TogetherInviteToast() {
   const { name, invite } = incomingInvite;
   const guestPick = invite.guestPick === true;
   const subtitle = invite.episode
-    ? `S${invite.episode.imdbSeason ?? invite.episode.season} · E${String(invite.episode.imdbEpisode ?? invite.episode.episode).padStart(2, "0")}`
+    ? episodeLabel(invite.episode.imdbSeason ?? invite.episode.season, invite.episode.imdbEpisode ?? invite.episode.episode)
     : null;
 
   const onJoin = () => {
@@ -98,7 +99,7 @@ export function TogetherInviteToast() {
             {guestPick ? t("Pick your source") : t("{name} started watching", { name })}
           </span>
           <span className="flex items-center gap-2 truncate text-[13.5px] font-semibold text-ink">
-            <span className="max-w-[280px] truncate">{invite.mediaTitle}</span>
+            <span data-no-translate className="max-w-[280px] truncate">{invite.mediaTitle}</span>
             {subtitle && (
               <span className="font-mono text-[11px] tracking-[0.1em] text-ink-subtle">{subtitle}</span>
             )}

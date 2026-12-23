@@ -51,7 +51,7 @@ export function ChatPanel({
             <div key={`${m.at}-${i}`} className="flex items-start gap-2">
               <Avatar name={m.name} src={avatarSrc} color={color} size={18} />
               <div className="flex min-w-0 flex-col">
-                <span className="text-[10.5px] font-medium" style={{ color: color ?? undefined }}>
+                <span data-no-translate className="text-[10.5px] font-medium" style={{ color: color ?? undefined }}>
                   {m.name}
                 </span>
                 <span className="text-[12.5px] leading-tight text-ink">{m.text}</span>

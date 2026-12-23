@@ -12,6 +12,7 @@ import {
 } from "@/lib/download/downloads-store";
 import { useT } from "@/lib/i18n";
 import { useView } from "@/lib/view";
+import { useEscape } from "@/lib/use-escape";
 
 type T = (key: string) => string;
 
@@ -23,19 +24,15 @@ export function DownloadsButton() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const activeCount = downloads.filter((d) => d.status === "downloading").length;
 
+  useEscape(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
@@ -106,7 +103,7 @@ function DownloadRow({ d, t, onOpen }: { d: DownloadItem; t: T; onOpen: () => vo
           {d.poster && <img src={d.poster} alt="" className="h-full w-full object-cover" />}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="truncate text-[13px] font-medium text-ink">{d.title}</span>
+          <span data-no-translate className="truncate text-[13px] font-medium text-ink">{d.title}</span>
           {d.subtitle && <span className="truncate text-[11px] text-ink-subtle">{d.subtitle}</span>}
           {active ? (
             <span className="mt-0.5 flex items-center gap-2">

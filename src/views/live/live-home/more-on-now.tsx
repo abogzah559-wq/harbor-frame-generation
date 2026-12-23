@@ -76,7 +76,7 @@ function Pick({
           {t("Live")}
         </span>
       </div>
-      <p className="line-clamp-2 text-[12.5px] font-medium leading-snug text-ink">
+      <p data-no-translate className="line-clamp-2 text-[12.5px] font-medium leading-snug text-ink">
         {current?.title || hydrated?.name || channel.name}
       </p>
     </button>

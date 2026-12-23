@@ -5,6 +5,7 @@ import { consumeRecentStubEvent } from "@/lib/dead-streams";
 import { useActiveKid } from "@/lib/profiles";
 import { type PlayEpisode } from "@/lib/view";
 import { LogoOrText } from "./logo-or-text";
+import { t } from "@/lib/i18n";
 
 export function AutoPlayTransition({
   meta,
@@ -28,9 +29,9 @@ export function AutoPlayTransition({
   useEffect(() => {
     const ev = consumeRecentStubEvent(8000);
     if (!ev) return;
-    setStubNotice("Last source wasn't actually cached on your debrid yet. Trying another.");
-    const t = window.setTimeout(() => setStubNotice(null), 6000);
-    return () => window.clearTimeout(t);
+    setStubNotice(t("Last source wasn't actually cached on your debrid yet. Trying another."));
+    const timer = window.setTimeout(() => setStubNotice(null), 6000);
+    return () => window.clearTimeout(timer);
   }, []);
   return (
     <main className={`fixed inset-0 z-[120] overflow-hidden ${kid ? "bg-[#0c4a6e]" : "bg-black"}`}>
@@ -98,8 +99,7 @@ export function AutoPlayTransition({
         />
         {episode && (
           <p className="text-[12.5px] font-semibold uppercase tracking-[0.32em] text-white/70">
-            S{episode.imdbSeason ?? episode.season} · E
-            {String(episode.imdbEpisode ?? episode.episode).padStart(2, "0")}
+            {t("Season {s} · Episode {e}", { s: episode.imdbSeason ?? episode.season, e: episode.imdbEpisode ?? episode.episode })}
             {episode.name ? ` · ${episode.name}` : ""}
           </p>
         )}
@@ -107,10 +107,10 @@ export function AutoPlayTransition({
           size="md"
           caption={
             download
-              ? "Preparing download"
+              ? t("Preparing download")
               : attemptIdx && attemptIdx > 0
-                ? `Trying source ${attemptIdx + 1}`
-                : "Connecting"
+                ? t("Trying source {n}", { n: attemptIdx + 1 })
+                : t("Connecting")
           }
         />
         {stubNotice && (

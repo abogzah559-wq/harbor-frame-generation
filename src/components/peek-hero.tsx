@@ -253,7 +253,12 @@ function PeekSlide({
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
       {active && <MetaAwardsCorner meta={meta} imdbId={resolvedImdb} />}
       <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3.5 px-9 pb-9">
-        <div className="flex min-h-[68px] items-end">
+        {/* A neighbour lies half behind the middle slide, so its title would be cut in mid-word. */}
+        <div
+          className="flex min-h-[68px] items-end transition-opacity duration-500"
+          style={{ opacity: active ? 1 : 0 }}
+          aria-hidden={!active}
+        >
           {logo ? (
             <img
               src={logo}
@@ -267,7 +272,7 @@ function PeekSlide({
               }}
             />
           ) : (
-            <h3 className="font-display text-[40px] font-medium leading-[0.95] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
+            <h3 data-no-translate className="font-display text-[40px] font-medium leading-[0.95] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
               {meta.name}
             </h3>
           )}

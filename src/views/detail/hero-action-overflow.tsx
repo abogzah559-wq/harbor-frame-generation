@@ -9,6 +9,7 @@ import { AddToListMenu } from "@/components/lists/add-to-list-menu";
 import type { ListItemInput } from "@/lib/custom-lists";
 import { AnilistMenuItems, SimklMenuItems, TraktMenuItems } from "./overflow-sync-items";
 import { PreviewIcon } from "./preview-icon";
+import { useEscape } from "@/lib/use-escape";
 
 const CIRCLES_SAVED_ESTIMATE = 132;
 
@@ -105,18 +106,14 @@ export function HeroActionOverflow({
   const failed = dl?.status === "error";
   const pct = Math.round((dl?.ratio ?? 0) * 100);
 
+  useEscape(!!menu, () => setMenu(null));
   useEffect(() => {
     if (!menu) return;
     const close = () => setMenu(null);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
     window.addEventListener("mousedown", close);
-    window.addEventListener("keydown", onKey);
     window.addEventListener("scroll", close, true);
     return () => {
       window.removeEventListener("mousedown", close);
-      window.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", close, true);
     };
   }, [menu]);

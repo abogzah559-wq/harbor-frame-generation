@@ -2,6 +2,7 @@ import { createHtml5Bridge } from "@/lib/player/html5";
 import { createMpvBridge, probeMpv, type MpvRect } from "@/lib/player/mpv";
 import type { PlayerBridge } from "@/lib/player/bridge";
 import { isLinuxDesktop, isMacDesktop } from "@/lib/platform";
+import { t } from "@/lib/i18n";
 
 export const SYNC_DRIFT_TOLERANCE_S = 0.6;
 export const SYNC_SUPPRESS_MS = 1400;
@@ -52,8 +53,8 @@ export function embedFlags(
 export function formatNames(names: string[]): string {
   if (names.length === 0) return "";
   if (names.length === 1) return names[0];
-  if (names.length === 2) return `${names[0]} and ${names[1]}`;
-  return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+  if (names.length === 2) return t("{a} and {b}", { a: names[0], b: names[1] });
+  return t("{a} and {b}", { a: names.slice(0, -1).join("، "), b: names[names.length - 1] });
 }
 
 export async function pickBridge(
