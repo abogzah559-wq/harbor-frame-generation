@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import { audioDeviceForMpv } from "./audio-device";
+import { knownAudioDevice } from "./audio-device";
 import { createAudioFilters } from "./audio-filters";
 import { announceAudio, audioLogger, type AudioReport } from "./audio-reports";
 import {
@@ -107,11 +107,20 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
   const audioFilters = createAudioFilters();
   let logAudio = audioLogger();
   /** A connected device that would not open; left alone for this playback,
-   *  unless it is picked again. */
+   *  unless it is picked again or was away in the meantime. */
   let refusedAudioDevice: string | null = null;
+  /** The sound does not come from the chosen device: hear when it is back. */
+  let awaitingDevice = false;
+  const awaitDevice = () => {
+    awaitingDevice = true;
+    if (mpvStarted) invoke("mpv_watch_audio_devices").catch(() => {});
+  };
   const handleAudioReport = (report: AudioReport) => {
     if (report.state === "recovered") {
-      if (report.device) refusedAudioDevice = report.device;
+      if (report.device) {
+        refusedAudioDevice = report.device;
+        awaitDevice();
+      }
       if (report.steps.includes("clear-filters")) audioFilters.onCleared();
     }
     announceAudio(report);
@@ -311,6 +320,7 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
       snap.status = "loading";
       snap.errorCode = null;
       snap.errorMessage = null;
+      snap.source = { ...src };
       snap.audioTracks = [];
       snap.subtitleTracks = [];
       snap.subText = "";
@@ -330,6 +340,7 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
       }
       try {
         const opts = mpvOptions ?? { anime4k: false, hdrToSdr: true };
+        refusedAudioDevice = null;
         if (mpvStarted) {
           try {
             suppressEndFileUntil = Date.now() + 1500;
@@ -368,7 +379,6 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
           }
         }
         audioFilters.reset();
-        refusedAudioDevice = null;
         await invoke("mpv_start", {
           args: {
             url: src.url,
@@ -386,6 +396,7 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
           },
         });
         mpvStarted = true;
+        if (awaitingDevice) awaitDevice();
         if (opts.embed) {
           await invoke("mpv_set_property", { name: "sub-visibility", value: false }).catch(() => {});
         }
@@ -528,6 +539,7 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
     },
     async addSubtitle(url, lang, title, select): Promise<boolean> {
       if (destroyed) return false;
+      const file = snap.source; // another one can be open once the download is done
       let mpvUrl = url;
       if (/^https?:/i.test(url)) {
         const host = subHost(url);
@@ -552,7 +564,7 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
           console.warn("[mpv] sub_download failed, falling back to URL", e);
         }
       }
-      if (destroyed) return false;
+      if (destroyed || snap.source !== file) return false;
       urlByExternalFilename.set(mpvUrl, url);
       try {
         await invoke("mpv_sub_add", {
@@ -585,7 +597,11 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
     },
     setAudioDevice(saved, picked) {
       if (picked) refusedAudioDevice = null;
-      const id = audioDeviceForMpv(saved);
+      const { id, state } = knownAudioDevice(saved);
+      if (state === "missing") {
+        refusedAudioDevice = null;
+        if (!awaitingDevice) awaitDevice();
+      }
       const value = id === refusedAudioDevice ? "auto" : id;
       invoke("mpv_set_property", { name: "audio-device", value }).catch(() => {});
     },

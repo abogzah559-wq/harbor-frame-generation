@@ -10,7 +10,7 @@ import { isAssTrack, isImageSubTrack } from "@/lib/player/sub-format";
 import { clearImportedSubs } from "@/lib/player/imported-subs";
 import { readPlayerVolume } from "@/lib/player-volume";
 import { setPlayerActions } from "@/lib/player-actions";
-import type { PlayerBridge, PlayerSnapshot } from "@/lib/player/bridge";
+import type { PlayerBridge, PlayerSnapshot, PlayerSource } from "@/lib/player/bridge";
 import { useSettings } from "@/lib/settings";
 import { isLocalEngineUrl } from "@/lib/stremio-server";
 import { useSimklScrobble } from "@/lib/simkl/scrobble-hook";
@@ -33,6 +33,8 @@ const HDR_NATIVE_GAMMAS = new Set(["pq", "hlg"]);
 
 export function usePlayerMedia(params: {
   src: PlayerSrc;
+  title: string;
+  loaded: PlayerSource | null;
   snap: PlayerSnapshot;
   engine: "html5" | "mpv";
   settings: ReturnType<typeof useSettings>["settings"];
@@ -48,6 +50,8 @@ export function usePlayerMedia(params: {
 }) {
   const {
     src,
+    title,
+    loaded,
     snap,
     engine,
     settings,
@@ -105,6 +109,8 @@ export function usePlayerMedia(params: {
   const { resolvedImdbId, resolvedImdbVerified, resolutionSettled } = useTrackAutoload({
     bridgeRef,
     src,
+    title,
+    loaded,
     snap,
     engine,
     settings,
@@ -113,7 +119,7 @@ export function usePlayerMedia(params: {
 
   const audioNotice = useAudioOutput({ bridgeRef, bridgeReady, src, snap, engine, settings });
 
-  useAutoSync({ bridgeRef, src, snap, engine, settings });
+  useAutoSync({ bridgeRef, loaded, snap, engine, settings });
 
   const subEmbed = engine === "mpv" && settings.playerMpvEmbed;
   const hdrNativeSurface =
@@ -175,6 +181,7 @@ export function usePlayerMedia(params: {
   useSimklScrobble({ src, snap });
   const download = useVideoDownload({ url: src.url, meta: src.meta, episode: src.episode });
 
+  const { url: playingUrl, headers: playingHeaders } = loaded ?? src;
   const doDownloadSubtitle = useCallback(async () => {
     const b = bridgeRef.current;
     if (!b) return;
@@ -183,11 +190,11 @@ export function usePlayerMedia(params: {
       : src.meta.name ?? "Subtitle";
     const fileName = `${base.replace(/[\\/:*?"<>|]+/g, " ").trim() || "Subtitle"}.srt`;
     await finishArabicFile(45_000);
-    const res = await getCuesAnySource(b, src.url, src.headers);
+    const res = await getCuesAnySource(b, playingUrl, playingHeaders);
     if (res.ok && res.source.cues.length > 0) {
       await downloadText(fileName, toSrt(res.source.cues), ["srt"], "Subtitle");
     }
-  }, [bridgeRef, src.meta.name, src.episode, src.url, src.headers]);
+  }, [bridgeRef, src.meta.name, src.episode, playingUrl, playingHeaders]);
   const canDownloadSub = snap.subtitleTracks.some((trk) => trk.selected);
 
   useEffect(() => {

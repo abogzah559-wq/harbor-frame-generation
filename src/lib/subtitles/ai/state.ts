@@ -47,7 +47,7 @@ export type Signal =
   /** "Translate to Arabic" was pressed. */
   | { type: "translate" }
   /** The viewer chose a subtitle, or none, in the menu or with the keyboard. */
-  | { type: "picked"; off: boolean; ours: boolean }
+  | { type: "picked"; off: boolean; ours: boolean; id?: string }
   /** Addons have answered and their subtitles were added. */
   | { type: "searched"; url: string };
 

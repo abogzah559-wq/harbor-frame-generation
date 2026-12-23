@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { t } from "@/lib/i18n";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -70,7 +71,7 @@ export async function castLoad(opts: {
   subtitle?: CastSubInfo | null;
   subStyle?: CastSubStyle | null;
 }): Promise<{ ok: boolean; error: string | null }> {
-  if (!isTauri) return { ok: false, error: "Casting requires the desktop build." };
+  if (!isTauri) return { ok: false, error: t("Casting requires the desktop build.") };
   try {
     await invoke("cast_load", {
       host: opts.host,

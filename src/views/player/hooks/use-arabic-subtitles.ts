@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import type { PlayerBridge, PlayerSnapshot } from "@/lib/player/bridge";
+import type { PlayerBridge, PlayerSnapshot, PlayerSource } from "@/lib/player/bridge";
 import { getPlaybackPosition, subscribePlaybackClock } from "@/lib/player/playback-clock";
 import { isImageSubTrack } from "@/lib/player/sub-format";
 import { readPlayerPrefs, writePlayerPrefs } from "@/lib/player-prefs";
@@ -42,30 +42,40 @@ export function useArabicSubtitles(params: {
   bridgeRef: RefObject<PlayerBridge | null>;
   bridgeReady: boolean;
   src: PlayerSrc;
+  title: string;
+  loaded: PlayerSource | null;
   snap: PlayerSnapshot;
   settings: Settings;
   season: number | undefined;
   episode: number | undefined;
   subsDrawnByMpv: boolean;
 }) {
-  const { bridgeRef, bridgeReady, src, snap, settings, season, episode, subsDrawnByMpv } = params;
+  const { bridgeRef, bridgeReady, src, title, loaded, snap, settings, season, episode, subsDrawnByMpv } = params;
   const snapRef = useRef(snap);
   snapRef.current = snap;
   const srcRef = useRef(src);
   srcRef.current = src;
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
+  const loadedRef = useRef(loaded);
+  loadedRef.current = loaded;
   const sessionRef = useRef<ArabicSession | null>(null);
+  /** The viewer's decision outlives the source it was made with. */
+  const decidedRef = useRef<{ title: string } & ArabicSession["decision"]>(null);
 
   const key = settings.geminiKey?.trim() ?? "";
   const metaId = src.meta.id;
   const live = src.isLive === true || metaId?.startsWith("iptv:");
+  // The same file opened again goes on with the same session.
+  const file = loaded && JSON.stringify([loaded.url, loaded.headers]);
   useEffect(() => {
-    if (live || !bridgeReady) return;
+    const open = loadedRef.current;
+    if (live || !bridgeReady || !open) return;
     const s = srcRef.current;
+    const decided = decidedRef.current?.title === title ? decidedRef.current : null;
     const name = episodeFile(metaId, season, episode);
     const words = blockWords(settingsRef.current);
-    const align = settingsRef.current.subtitleAutoSync && !isLoopback(s.url);
+    const align = settingsRef.current.subtitleAutoSync && !isLoopback(open.url);
     const session = new ArabicSession(
       {
         now: Date.now,
@@ -89,12 +99,12 @@ export function useArabicSubtitles(params: {
           const readable = await resolveReadableUrl(url);
           return readable ? fetchAndParse(readable) : [];
         },
-        openEmbedded: (index, events) => embeddedFeed(playerReader(s.url, index, s.headers), events),
+        openEmbedded: (index, events) => embeddedFeed(playerReader(open.url, index, open.headers), events),
         align: align
           ? async (cues) => {
               const r = await estimateSubtitleOffset({
-                mediaUrl: s.url,
-                headers: s.headers,
+                mediaUrl: open.url,
+                headers: open.headers,
                 cues: cues.map((c) => [c.start, c.end] as [number, number]),
                 durationSec: snapRef.current.durationSec,
                 infoHash: null,
@@ -107,11 +117,12 @@ export function useArabicSubtitles(params: {
         setState: setSubsState,
       },
       {
-        url: s.url,
+        url: open.url,
         title: s.meta.name ?? "",
         auto: settingsRef.current.aiAutoTranslate,
-        choice: earlierChoice(s, settingsRef.current),
-        searched: alreadySearched(s.url),
+        choice: decided ? decided.choice : earlierChoice(s, settingsRef.current),
+        forced: decided?.forced,
+        searched: alreadySearched(open.url),
       },
     );
     sessionRef.current = session;
@@ -134,11 +145,12 @@ export function useArabicSubtitles(params: {
       offSignal();
       setFinishArabic(null);
       sessionRef.current = null;
+      decidedRef.current = { title, ...session.decision };
       session.close();
     };
-  }, [bridgeReady, live, src.url, metaId, season, episode, key, settings.aiAutoTranslate, settings.subtitleAutoSync, bridgeRef]);
+  }, [bridgeReady, live, file, title, metaId, season, episode, key, settings.aiAutoTranslate, settings.subtitleAutoSync, bridgeRef]);
 
-  useEffect(() => forgetSearch, [src.url]);
+  useEffect(() => forgetSearch, [file]);
 
   const playing = snap.status === "playing";
   const open = snap.durationSec > 0 || snap.audioTracks.length > 0 || snap.subtitleTracks.length > 0;
@@ -151,7 +163,7 @@ export function useArabicSubtitles(params: {
       playing,
       native: subsDrawnByMpv,
     });
-  }, [open, snap.subtitleTracks, audioLang, playing, subsDrawnByMpv, bridgeReady, src.url, key]);
+  }, [open, snap.subtitleTracks, audioLang, playing, subsDrawnByMpv, bridgeReady, file, title, key]);
 
   useEffect(() => {
     setLivePlayback({ playing, rate: snap.rate, delaySec: snap.subDelaySec });

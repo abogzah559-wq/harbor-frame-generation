@@ -6,8 +6,16 @@ import { normalizeLang } from "../language";
 const nameOf = (t: TrackInfo) => `${t.title ?? ""} ${t.label ?? ""}`;
 
 /** Our own translation, a file in the "ai-subs" cache folder. */
-export function isOurTrack(t: TrackInfo | null | undefined): boolean {
+export function isOurTrack(t: Pick<TrackInfo, "url" | "externalFilename"> | null | undefined): boolean {
   return !!t && /[\\/]ai-subs[\\/]/.test(t.url ?? t.externalFilename ?? "");
+}
+
+/**
+ * What was picked in the menu; null means none. The list can be empty for a
+ * moment, so a track that is not in it is still a track.
+ */
+export function pickedTrack(tracks: TrackInfo[], id: string | null): TrackInfo | { id: string } | null {
+  return id === null ? null : (tracks.find((t) => t.id === id) ?? { id });
 }
 
 export function isArabicTrack(t: TrackInfo): boolean {
