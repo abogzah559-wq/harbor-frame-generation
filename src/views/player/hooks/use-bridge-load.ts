@@ -59,13 +59,12 @@ export function useBridgeLoad(params: {
     const bridge = bridgeRef.current;
     if (!bridge) return;
     const playUrl = transcodedUrl ?? src.url;
+    const opened = openedRef.current === playUrl;
+    openedRef.current = null;
     const loadKey = `${playUrl}|s${season ?? ""}e${episode ?? ""}`;
     if (lastLoadedUrlRef.current === loadKey) return;
     lastLoadedUrlRef.current = loadKey;
-    if (openedRef.current === playUrl) {
-      openedRef.current = null;
-      return;
-    }
+    if (opened) return;
     const isFirstLoad = firstLoadRef.current;
     firstLoadRef.current = false;
     const isAutoRetry = (src.attempt ?? 0) > 0;
@@ -96,6 +95,8 @@ export function useBridgeLoad(params: {
         resolved.finished || (durationMs > 0 && startMs / durationMs >= RESTART_THRESHOLD);
       const startSec = (!resumePlaybackRef.current || finishedNearEnd ? 0 : startMs) / 1000;
       console.warn("[resume] load", { id: src.meta.id.startsWith("local:") ? "local" : src.meta.id, season, episode, startMs, fromRemote: resolved.fromRemote, finished: resolved.finished, finishedNearEnd, resumePlayback: resumePlaybackRef.current, attempt: src.attempt ?? 0, isFirstLoad, startFromZero: !!src.startFromZero, url: playUrl.slice(0, 80) });
+      // Another source or episode was opened while the saved position was looked up.
+      if (lastLoadedUrlRef.current !== loadKey || openedRef.current !== null) return;
       const guestInRoom = inRoomRef.current && !isHostRef.current;
       const eligibleForPrompt =
         isFirstLoad &&

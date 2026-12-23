@@ -157,6 +157,7 @@ export function useAutoRetry(params: {
     }
     if (getPlaybackPosition() > 5) return;
     if (isP2pEngine && !engineFailure && Date.now() - urlAtRef.current < ENGINE_FIRST_FRAME_GRACE_MS) return;
+    const startAtSec = snap.source?.startAtSec; // where the failed start was going
     const failoverHash = src.streamRef?.infoHash;
     if (failoverHash && debrids.length > 0 && !debridFailoverTriedRef.current) {
       debridFailoverTriedRef.current = true;
@@ -178,7 +179,7 @@ export function useAutoRetry(params: {
               }
             }
             console.warn(`[player] debrid failover via ${r.via}`);
-            void b.load({ url, subtitles: src.subtitles, notWebReady: r.data.notWebReady ?? src.notWebReady });
+            void b.load({ url, subtitles: src.subtitles, notWebReady: r.data.notWebReady ?? src.notWebReady, startAtSec });
           } else {
             triggerAutoRetry(`playback error "${snap.errorCode}"`);
           }
@@ -197,6 +198,7 @@ export function useAutoRetry(params: {
           notWebReady: src.notWebReady,
           isLive,
           headers: src.headers,
+          startAtSec,
         });
         return;
       }
@@ -212,10 +214,6 @@ export function useAutoRetry(params: {
       void probeStremioServer().then((ok) => {
         if (ok) {
           console.warn("[player] decode error — retrying via p2p transcoding");
-          if (bridgeRef.current) {
-            bridgeRef.current.destroy();
-            bridgeRef.current = null;
-          }
           setTranscodedUrl(buildTranscodedUrl(src.url));
         } else {
           triggerAutoRetry(`playback error "${snap.errorCode}"`);

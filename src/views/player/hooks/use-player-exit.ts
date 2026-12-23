@@ -100,9 +100,9 @@ export function usePlayerExit(params: {
       bridgeRef.current.destroy();
       bridgeRef.current = null;
     }
-    if (src.streamRef) {
+    if (liveStreamRef) {
       const remembered = readPlayback(src.meta.id, season, episode);
-      if (remembered && streamMatchesEntry(src.streamRef, remembered)) {
+      if (remembered && streamMatchesEntry(liveStreamRef, remembered)) {
         clearPlayback(src.meta.id, season, episode);
       }
     }
@@ -116,7 +116,7 @@ export function usePlayerExit(params: {
       src.episode,
       instantPlay || inRoom ? { autoPlay: true, attempt: nextAttempt } : { autoPlay: false },
     );
-  }, [src.attempt, src.meta, src.episode, src.streamRef, season, episode, openPicker, instantPlay, inRoom, closePlayer, bridgeRef]);
+  }, [src.attempt, src.meta, src.episode, liveStreamRef, season, episode, openPicker, instantPlay, inRoom, closePlayer, bridgeRef]);
 
   return { closePlayer, shrinkToDetail, onStubEject };
 }

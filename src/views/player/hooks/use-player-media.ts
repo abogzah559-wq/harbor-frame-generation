@@ -34,6 +34,8 @@ const HDR_NATIVE_GAMMAS = new Set(["pq", "hlg"]);
 
 export function usePlayerMedia(params: {
   src: PlayerSrc;
+  /** `src`, or the source picked in its place while it played. */
+  current: PlayerSrc;
   title: string;
   loaded: PlayerSource | null;
   snap: PlayerSnapshot;
@@ -51,6 +53,7 @@ export function usePlayerMedia(params: {
 }) {
   const {
     src,
+    current,
     title,
     loaded,
     snap,
@@ -75,7 +78,7 @@ export function usePlayerMedia(params: {
 
   const prevEngineHashRef = useRef<string | null>(null);
   useEffect(() => {
-    const hash = isLocalEngineUrl(src.url) ? src.streamRef?.infoHash ?? null : null;
+    const hash = isLocalEngineUrl(current.url) ? current.streamRef?.infoHash ?? null : null;
     const prev = prevEngineHashRef.current;
     const purge = () =>
       settings.streamCacheRetentionHours === 0 ||
@@ -89,7 +92,7 @@ export function usePlayerMedia(params: {
     return () => {
       if (hash) scheduleTorrentRemoval(hash, purge());
     };
-  }, [src.url, src.streamRef?.infoHash]);
+  }, [current.url, current.streamRef?.infoHash]);
 
   const volumeRestoredRef = useRef(false);
   useEffect(() => {
@@ -109,7 +112,7 @@ export function usePlayerMedia(params: {
 
   const { resolvedImdbId, resolvedImdbVerified, resolutionSettled } = useTrackAutoload({
     bridgeRef,
-    src,
+    src: current,
     title,
     loaded,
     snap,
@@ -208,7 +211,7 @@ export function usePlayerMedia(params: {
     return () => setPlayerActions(null);
   }, [download.start, toggleFullscreen, src.url, doDownloadSubtitle, canDownloadSub]);
 
-  useResumeAutosave({ src, snap, season, episode });
+  useResumeAutosave({ src: current, snap, season, episode });
   useStremioSync({ src, snap, authKey, resolvedImdbId, resolvedImdbVerified, resolutionSettled, castActiveRef });
   usePowerInhibit(snap);
   const subDropToast = useSubDrop(bridgeRef, src.meta.id);

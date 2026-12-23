@@ -54,10 +54,9 @@ export function useStreamSwitcher(params: {
 
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [swapResolvingKey, setSwapResolvingKey] = useState<string | null>(null);
-  const title = `${src.meta.id}|${src.url}|${src.episode?.season ?? ""}|${src.episode?.episode ?? ""}`;
-  const [switched, setSwitched] = useState<{ title: string; to: Switched } | null>(null);
-  // Belongs to the title it was picked for: the next one starts with its own source.
-  const to = switched?.title === title ? switched.to : null;
+  const [switched, setSwitched] = useState<{ from: PlayerSrc; to: Switched } | null>(null);
+  // Belongs to what was opened when it was picked: the next one starts with its own source.
+  const to = switched?.from === src ? switched.to : null;
   const current = useMemo<PlayerSrc>(() => (to ? { ...src, ...to } : src), [src, to]);
 
   const swapAcRef = useRef<AbortController | null>(null);
@@ -101,10 +100,12 @@ export function useStreamSwitcher(params: {
           const proxied = await registerStreamProxy(r.data.url, r.data.headers);
           playUrl = proxied.url;
         } catch {
+          if (ac.signal.aborted) return;
           setSwapResolvingKey(null);
           return;
         }
       }
+      if (ac.signal.aborted) return;
       const b = bridgeRef.current;
       if (!b) {
         setSwapResolvingKey(null);
@@ -119,7 +120,7 @@ export function useStreamSwitcher(params: {
       const next = { url: playUrl, subtitles: r.data.subtitles, notWebReady: r.data.notWebReady };
       openedRef.current = playUrl;
       const opening = b.load({ ...next, startAtSec: resumeAt > 5 ? resumeAt : undefined });
-      setSwitched({ title, to: { ...next, headers: undefined, streamRef } });
+      setSwitched({ from: src, to: { ...next, headers: undefined, streamRef } });
       try {
         await opening;
         await b.play().catch(() => {});
@@ -139,10 +140,17 @@ export function useStreamSwitcher(params: {
       checkShownRef.current = false;
       setStreamCheckOpen(false);
     },
-    [debrids, title, src, bridgeRef, openedRef],
+    [debrids, src, bridgeRef, openedRef],
   );
 
-  useEffect(() => () => swapAcRef.current?.abort(), []);
+  // A source still being prepared is not for the episode opened meanwhile.
+  useEffect(
+    () => () => {
+      swapAcRef.current?.abort();
+      setSwapResolvingKey(null);
+    },
+    [src],
+  );
 
   return {
     streamCheckOpen,

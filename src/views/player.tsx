@@ -326,6 +326,7 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
 
   const { resolvedImdbId, subAssNative, subsDrawnByMpv, captureExitSnapshot, download, subDropToast } = usePlayerMedia({
     src,
+    current,
     title: playedTitle,
     loaded,
     snap,
@@ -419,14 +420,14 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     if (snap.status !== "error" || autoAdvancedRef.current) return;
     if (!src.autoFired || hasStarted || src.isLive || inRoom) return;
     autoAdvancedRef.current = true;
-    if (src.streamRef) markStreamDead(src.streamRef, "load-failed", STUB_TTL_MS);
+    if (current.streamRef) markStreamDead(current.streamRef, "load-failed", STUB_TTL_MS);
     exitPlayback();
     openPicker(src.meta, src.episode, {
       autoPlay: true,
       attempt: (src.attempt ?? 0) + 1,
       resume: src.resume,
     });
-  }, [snap.status, src, hasStarted, inRoom, exitPlayback, openPicker]);
+  }, [snap.status, src, current.streamRef, hasStarted, inRoom, exitPlayback, openPicker]);
 
   const [dvrOpen, setDvrOpen] = useState(false);
   const pickAnotherOrGuide = useCallback(() => {
@@ -652,7 +653,7 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     inRoomRef,
   });
 
-  useStubDetection({ src, snap, onStub: onStubEject, instantPlay: settings.instantPlay });
+  useStubDetection({ src: current, snap, onStub: onStubEject, instantPlay: settings.instantPlay });
 
   const isLiveLike =
     liveOverlay.isLive ||
@@ -660,13 +661,13 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     (!!src.meta.type && !["movie", "series", "anime"].includes(String(src.meta.type).toLowerCase()));
   const reloadLive = useCallback(() => {
     bridgeRef.current?.load({
-      url: src.url,
-      subtitles: src.subtitles,
-      notWebReady: src.notWebReady,
+      url: current.url,
+      subtitles: current.subtitles,
+      notWebReady: current.notWebReady,
       isLive: true,
-      headers: src.headers,
+      headers: current.headers,
     });
-  }, [src.url, src.subtitles, src.notWebReady, src.headers]);
+  }, [current.url, current.subtitles, current.notWebReady, current.headers]);
 
   useAutoEndExit({
     src,

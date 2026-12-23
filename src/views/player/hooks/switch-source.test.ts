@@ -21,10 +21,10 @@ vi.mock("@/lib/settings", async () => {
   const { DEFAULT } = await import("@/lib/settings/defaults");
   return { useSettings: () => ({ settings: DEFAULT, update: () => {} }) };
 });
-vi.mock("@/lib/stremio", () => ({ libraryGetOne: async () => null, cloudWriteId: () => "", episodeFromVideoId: () => null }));
+vi.mock("@/lib/stremio", () => ({ libraryGetOne: () => library(), cloudWriteId: () => "", episodeFromVideoId: () => null }));
 vi.mock("./use-stremio-sync", () => ({ videoIdFor: () => null }));
 vi.mock("@/lib/streams/resolve", () => ({
-  resolveStream: async (s: ScoredStream) => ({ ok: true, data: { url: s.url, subtitles: [], notWebReady: true } }),
+  resolveStream: async (s: ScoredStream) => (await preparing(), { ok: true, data: { url: s.url, subtitles: [], notWebReady: true } }),
   resolveViaDebrids: async () => ({ ok: false }),
 }));
 vi.mock("mpegts.js", () => ({ default: {} })); // wants a page
@@ -37,6 +37,8 @@ const film = (id: string, url: string) =>
   ({ url, title: id, startFromZero: true, headers: { Referer: "https://a.example/" }, meta: { id, type: "movie", name: id }, streamRef: { infoHash: null, resolution: "1080p" } }) as PlayerSrc;
 const other = { url: "https://b.example/film.mkv", resolution: "4K", audio: { codec: "Other" }, cached: {} } as unknown as ScoredStream;
 const openPicker = vi.fn();
+let library = async (): Promise<unknown> => null; // the account's saved position
+let preparing = async (): Promise<void> => {}; // of the picked source
 
 function usePlayer({ src, settings }: { src: PlayerSrc; settings: Settings }) {
   const refs = useRef({
@@ -66,6 +68,8 @@ beforeEach(async () => {
   vi.useFakeTimers();
   for (const level of ["warn", "info", "error"] as const) vi.spyOn(console, level).mockImplementation(() => {});
   openPicker.mockClear();
+  library = async () => null;
+  preparing = async () => {};
   world.mpv = fakeMpv();
   player = await renderHook(usePlayer, props);
   await wait(1);
@@ -109,6 +113,35 @@ it("tries the picked source again when it fails to start", async () => {
   await wait(1);
   expect(player.result.current.snap.source?.url).toBe(other.url);
   expect(opened().slice(2)).toEqual([other.url]);
+  expect(player.result.current.snap.source?.startAtSec).toBe(600);
+});
+
+it("plays the first source when it is opened again later", async () => {
+  await player.rerender({ ...props, src: film("tt2", "https://a.example/next.mkv") });
+  await wait(1);
+  await player.rerender({ ...props, src: { ...props.src } });
+  await wait(1);
+  expect([player.result.current.current.url, opened().at(-1)]).toEqual([props.src.url, props.src.url]);
+});
+
+it("does not put a source that was still being prepared over the next title", async () => {
+  preparing = () => new Promise((done) => setTimeout(done, 3000));
+  await player.act(async () => void player.result.current.onSwitchStream({ ...other, url: "https://c.example/slow.mkv" }));
+  const next = film("tt2", "https://a.example/next.mkv");
+  await player.rerender({ ...props, src: next });
+  await wait(5);
+  expect([player.result.current.current.url, opened().at(-1)]).toEqual([next.url, next.url]);
+});
+
+it("does not put the first source over the picked one when the saved position comes late", async () => {
+  library = () => new Promise((done) => setTimeout(() => done(null), 3000));
+  const next = { ...film("tt2", "https://a.example/next.mkv"), startFromZero: false };
+  await player.rerender({ ...props, src: next });
+  await wait(1);
+  await player.act(() => player.result.current.onSwitchStream(other));
+  await wait(5);
+  expect([player.result.current.current.url, opened().at(-1)]).toEqual([other.url, other.url]);
+  expect(opened()).not.toContain(next.url);
 });
 
 it("starts the next title with its own source", async () => {
