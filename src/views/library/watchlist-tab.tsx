@@ -7,7 +7,7 @@ import { fetchWatchlist } from "@/lib/trakt/watchlist";
 import { useTrakt } from "@/lib/trakt/provider";
 import { traktItemToMeta } from "@/lib/trakt/to-meta";
 import type { TraktItem } from "@/lib/trakt/types";
-import { readLocalEntries, removeFromWatchlist, setWatchlistAggregate, subscribeWatchlist, type LocalEntry } from "@/lib/watchlist";
+import { readLocalEntries, removeFromWatchlist, subscribeWatchlist, type LocalEntry } from "@/lib/watchlist";
 import { useT } from "@/lib/i18n";
 import {
   applyFilter,
@@ -107,19 +107,6 @@ export function WatchlistTab() {
     () => mergeWatchlist(localEntries, stremio, trakt),
     [localEntries, stremio, trakt],
   );
-
-  useEffect(() => {
-    const ids = new Set<string>();
-    for (const it of stremio) ids.add(it._id);
-    for (const t of trakt) {
-      if (t.ids.imdb) ids.add(t.ids.imdb);
-      if (t.ids.tmdb) {
-        ids.add(t.type === "movie" ? `tmdb:movie:${t.ids.tmdb}` : `tmdb:tv:${t.ids.tmdb}`);
-      }
-    }
-    for (const e of localEntries) ids.add(e.id);
-    setWatchlistAggregate(ids);
-  }, [stremio, trakt, localEntries]);
 
   const [type, setType] = useState<TypeKey>("all");
   const [query, setQuery] = useState("");

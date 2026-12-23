@@ -145,6 +145,17 @@ async function tour([width, height]) {
     await app.page.waitForTimeout(250);
     if (shots) await app.page.screenshot({ path: join(shots, `${name}-${width}.png`) });
     const { found, words } = await app.page.evaluate(measure);
+    // A screen that is done must come to rest: endless rendering heats the PC
+    // and keeps screens that load later from ever appearing.
+    const busy = await app.page.evaluate(async () => {
+      const get = Storage.prototype.getItem;
+      let n = 0;
+      Storage.prototype.getItem = function (k) { n++; return get.call(this, k); };
+      await new Promise((r) => setTimeout(r, 400));
+      Storage.prototype.getItem = get;
+      return n;
+    });
+    if (busy > 100) add(`busy: ${name} never comes to rest`, `${at} (${busy} reads of the storage in 0.4 s)`);
     for (const f of found) add(`${f.kind}: ${f.text}  [${f.where}]`, at);
     for (const w of words) {
       const left = (w.text.match(/[A-Za-z][A-Za-z']+/g) ?? []).filter((x) => !NAMES.test(x));
