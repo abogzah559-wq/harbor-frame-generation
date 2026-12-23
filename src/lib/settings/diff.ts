@@ -16,11 +16,15 @@ function valueEqual(a: unknown, b: unknown): boolean {
   return false;
 }
 
+/** Kept next to `audioDevice` to find the device again; no choice of their own. */
+const COMPANIONS = new Set(["audioDeviceName", "audioDeviceAway"]);
+
 export function changedSettingKeys(a: Settings, b: Settings): string[] {
   if (a === b) return [];
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
   const out: string[] = [];
   for (const k of keys) {
+    if (COMPANIONS.has(k)) continue;
     if (!valueEqual(a[k as keyof Settings], b[k as keyof Settings])) out.push(k);
   }
   return out;

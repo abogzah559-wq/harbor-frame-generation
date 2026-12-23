@@ -1,4 +1,5 @@
 import type { SubCue } from "@/lib/subtitles/parser";
+import type { SavedAudioDevice } from "./audio-device";
 
 export type TrackInfo = {
   id: string;
@@ -86,7 +87,7 @@ export type PlayerBridge = {
   getSelectedTrackUrl: () => string | null;
   setAudioNormalize: (on: boolean) => void;
   setAudioProfile?: (profile: string) => void;
-  setAudioDevice?: (name: string) => void;
+  setAudioDevice?: (saved: SavedAudioDevice) => void;
   setMediaInfo?: (info: { title: string; artist?: string; artwork?: string }) => void;
   screenshot: (path: string) => Promise<{ ok: boolean; path?: string; error?: string }>;
   setAbLoop: (a: number | null, b: number | null) => void;

@@ -285,7 +285,12 @@ export type Settings = {
   jimakuToken: string;
   audioNormalize: boolean;
   audioProfile: "off" | "bass" | "voice" | "bass-reduce" | "night";
+  /** mpv id of the output device; empty for the system default. */
   audioDevice: string;
+  /** What the chosen device is called, to find it again when its id changes. */
+  audioDeviceName: string;
+  /** Id of the chosen device while it is not connected and the default is used. */
+  audioDeviceAway: string;
   bandwidthMbps: number;
   nextEpisodeLeadSec: number;
   autoPlayNextEpisode: boolean;

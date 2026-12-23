@@ -20,6 +20,7 @@ import together from "./ar/together";
 import boost from "./ar/boost";
 import settingsExtra from "./ar/settings-extra";
 import complete from "./ar/complete";
+import audio from "./ar/audio";
 
 const ar: Record<string, string> = {
   ...chrome,
@@ -44,6 +45,7 @@ const ar: Record<string, string> = {
   ...boost,
   ...settingsExtra,
   ...complete,
+  ...audio,
 };
 
 export default ar;

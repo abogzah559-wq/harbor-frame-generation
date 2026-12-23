@@ -253,6 +253,8 @@ export const DEFAULT: Settings = {
   audioNormalize: false,
   audioProfile: "off",
   audioDevice: "",
+  audioDeviceName: "",
+  audioDeviceAway: "",
   bandwidthMbps: 0,
   nextEpisodeLeadSec: -1,
   autoPlayNextEpisode: true,

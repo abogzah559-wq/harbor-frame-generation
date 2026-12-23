@@ -192,10 +192,6 @@ export function useTrackAutoload(params: {
     }
   }, [src.url, src.subtitlePreselect, snap.audioTracks.length, snap.subtitleTracks, snap.durationSec, bridgeRef]);
   useEffect(() => {
-    if (engine !== "mpv") return;
-    bridgeRef.current?.setAudioDevice?.(settings.audioDevice);
-  }, [engine, settings.audioDevice, bridgeRef]);
-  useEffect(() => {
     const subIdSig = snap.subtitleTracks.map((t) => t.id).join(",");
     const audioIdSig = snap.audioTracks.map((t) => t.id).join(",");
     const key = `${src.url}|${audioIdSig}|${subIdSig}`;
@@ -204,7 +200,7 @@ export function useTrackAutoload(params: {
     autoTrackKeyRef.current = key;
     bridgeRef.current?.setAudioNormalize(settings.audioNormalize);
     bridgeRef.current?.setAudioProfile?.(settings.audioProfile);
-    bridgeRef.current?.setAudioDevice?.(settings.audioDevice);
+    bridgeRef.current?.setAudioDevice?.(settings);
 
     const prefs = readPlayerPrefs(src.meta.id);
     const isAnime =

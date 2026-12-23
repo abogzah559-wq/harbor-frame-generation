@@ -1,5 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { audioDeviceForMpv } from "./audio-device";
+import { createAudioFilters } from "./audio-filters";
+import { announceAudio, audioLogger, type AudioReport } from "./audio-reports";
 import {
   emptySnapshot,
   type PlayerBridge,
@@ -53,16 +56,6 @@ export async function probeMpv(): Promise<MpvProbe> {
   }
 }
 
-export type MpvAudioDevice = { name: string; description: string };
-
-export async function listMpvAudioDevices(): Promise<MpvAudioDevice[]> {
-  try {
-    return await invoke<MpvAudioDevice[]>("mpv_audio_devices");
-  } catch {
-    return [];
-  }
-}
-
 type MpvEvent =
   | {
       event: "property-change";
@@ -95,13 +88,6 @@ export type MpvOptions = {
   getEmbedRect?: () => Promise<MpvRect | null> | MpvRect | null;
 };
 
-const AUDIO_PROFILE_AF: Record<string, string> = {
-  bass: "lavfi=[bass=g=7:f=110:w=0.6]",
-  voice: "lavfi=[equalizer=f=300:t=q:w=1:g=-3,equalizer=f=2800:t=q:w=1:g=5]",
-  "bass-reduce": "lavfi=[bass=g=-8:f=110:w=0.6]",
-  night: "lavfi=[acompressor=ratio=3:threshold=-20dB:attack=20:release=300:makeup=4dB]",
-};
-
 const DEFAULT_UA = "VLC/3.0.20 LibVLC/3.0.20";
 
 async function applyHeaderProps(headers?: Record<string, string>): Promise<void> {
@@ -118,13 +104,16 @@ async function applyHeaderProps(headers?: Record<string, string>): Promise<void>
 export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
   let host: HTMLElement | null = null;
   let snap: PlayerSnapshot = { ...emptySnapshot };
-  let profileAf = "";
-  const applyAudioFilters = () => {
-    const parts: string[] = [];
-    if (snap.audioNormalize) parts.push("dynaudnorm=f=500:g=31:p=0.9:m=4");
-    if (profileAf) parts.push(profileAf);
-    if (parts.length > 0) parts.push("lavfi=[alimiter=limit=0.97]");
-    invoke("mpv_command", { cmd: ["af", "set", parts.join(",")] }).catch(() => {});
+  const audioFilters = createAudioFilters();
+  let logAudio = audioLogger();
+  /** A connected device that would not open; left alone for this playback. */
+  let refusedAudioDevice: string | null = null;
+  const handleAudioReport = (report: AudioReport) => {
+    if (report.state === "recovered") {
+      if (report.device) refusedAudioDevice = report.device;
+      if (report.steps.includes("clear-filters")) audioFilters.onCleared();
+    }
+    announceAudio(report);
   };
   const listeners = new Set<(s: PlayerSnapshot) => void>();
   let unlistenEvent: UnlistenFn | null = null;
@@ -162,6 +151,7 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
       const prefix = String((raw as { prefix?: unknown }).prefix ?? "");
       const level = String((raw as { level?: unknown }).level ?? "");
       const text = String((raw as { text?: unknown }).text ?? "");
+      logAudio(prefix, level, text);
       if (
         text.includes("Creating filter 'vapoursynth' failed") ||
         (prefix.includes("vapoursynth") && (level === "fatal" || level === "error"))
@@ -171,6 +161,10 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
           window.dispatchEvent(new CustomEvent("harbor:vapoursynth-error", { detail: text }));
         }
       }
+      return;
+    }
+    if (raw.event === "audio") {
+      handleAudioReport(raw as unknown as AudioReport);
       return;
     }
     if (raw.event === "property-change") {
@@ -312,6 +306,7 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
     },
     async load(src: PlayerSource) {
       svpFilterFailed = false;
+      logAudio = audioLogger();
       snap.status = "loading";
       snap.errorCode = null;
       snap.errorMessage = null;
@@ -371,6 +366,8 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
             mpvStarted = false;
           }
         }
+        audioFilters.reset();
+        refusedAudioDevice = null;
         await invoke("mpv_start", {
           args: {
             url: src.url,
@@ -579,18 +576,16 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
     },
     setAudioNormalize(on) {
       snap.audioNormalize = on;
-      applyAudioFilters();
+      audioFilters.set({ normalize: on });
       emit();
     },
     setAudioProfile(profile) {
-      profileAf = AUDIO_PROFILE_AF[profile] ?? "";
-      applyAudioFilters();
+      audioFilters.set({ profile });
     },
-    setAudioDevice(name) {
-      invoke("mpv_set_property", {
-        name: "audio-device",
-        value: name && name !== "auto" ? name : "auto",
-      }).catch(() => {});
+    setAudioDevice(saved) {
+      const id = audioDeviceForMpv(saved);
+      const value = id === refusedAudioDevice ? "auto" : id;
+      invoke("mpv_set_property", { name: "audio-device", value }).catch(() => {});
     },
     setMediaInfo(info) {
       invoke("mpv_set_property", { name: "force-media-title", value: info.title }).catch(() => {});

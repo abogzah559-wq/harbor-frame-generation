@@ -23,6 +23,7 @@ import { useSubDrop } from "./use-sub-drop";
 import { useSubStyleApply } from "./use-sub-style-apply";
 import { useTrackAutoload } from "./use-track-autoload";
 import { useAutoSync } from "./use-auto-sync";
+import { useAudioOutput } from "./use-audio-output";
 import { useVideoDownload } from "./use-video-download";
 import { useWebviewMemory } from "./use-webview-memory";
 
@@ -107,6 +108,8 @@ export function usePlayerMedia(params: {
     settings,
     authKey,
   });
+
+  const audioNotice = useAudioOutput({ bridgeRef, bridgeReady, src, snap, engine, settings });
 
   useAutoSync({ bridgeRef, src, snap, engine, settings });
 
@@ -210,5 +213,5 @@ export function usePlayerMedia(params: {
     });
   }, [engine, src.url, src.meta.name, src.meta.poster, src.episode, snap.durationSec]);
 
-  return { resolvedImdbId, subAssNative: suppressHtmlSubs, captureExitSnapshot, download, subDropToast };
+  return { resolvedImdbId, subAssNative: suppressHtmlSubs, captureExitSnapshot, download, subDropToast: subDropToast ?? audioNotice };
 }

@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { audioDeviceForMpv } from "./audio-device";
 import { emptySnapshot, type PlayerBridge, type PlayerCapabilities, type PlayerSnapshot } from "./bridge";
 
 export type ForwardingBridge = PlayerBridge & {
@@ -86,8 +87,8 @@ export function createForwardingMpvBridge(): ForwardingBridge {
     },
     setAudioNormalize() {},
     setAudioProfile() {},
-    setAudioDevice(name) {
-      void set("audio-device", name && name !== "auto" ? name : "auto");
+    setAudioDevice(saved) {
+      void set("audio-device", audioDeviceForMpv(saved));
     },
     getSelectedTrackCues() { return null; },
     getSelectedTrackUrl() { return null; },
