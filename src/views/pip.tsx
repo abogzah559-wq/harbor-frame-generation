@@ -1,6 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { errorText } from "@/lib/i18n/errors";
+import { t as tr } from "@/lib/i18n";
 
 type PipSubtitle = {
   url: string;
@@ -70,7 +72,7 @@ export function PipApp() {
         setVol(s.volume);
         setPlaying(s.playing);
       } catch (e) {
-        if (!cancelled) setError(`Failed to read session: ${e instanceof Error ? e.message : String(e)}`);
+        if (!cancelled) setError(e instanceof Error ? e.message : String(e));
       }
     })();
     listen("pip://session-replaced", () => {
@@ -111,7 +113,7 @@ export function PipApp() {
         t.src = s.url;
         t.kind = "subtitles";
         t.srclang = s.lang ?? "und";
-        t.label = s.label ?? s.lang ?? `Subtitle ${i + 1}`;
+        t.label = s.label ?? s.lang ?? tr("Subtitle {n}", { n: i + 1 });
         if (session.subtitle === s.url) t.default = true;
         v.appendChild(t);
       });
@@ -280,7 +282,7 @@ export function PipApp() {
         />
         {error && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/85 text-[13px] text-white/85">
-            {error}
+            {errorText(error)}
           </div>
         )}
 

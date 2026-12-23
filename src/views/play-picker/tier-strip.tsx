@@ -5,6 +5,7 @@ import { FormatBadge } from "@/components/format-badge";
 import { useDebridClients } from "@/lib/debrid/registry";
 import type { ScoredStream, Tier } from "@/lib/streams/types";
 import { formatSize, hasCachedMarker, hasUncachedMarker, streamLeadBadge, streamLeadLabel } from "./picker-utils";
+import { t } from "@/lib/i18n";
 
 export function TierStrip({
   tiers,
@@ -31,22 +32,22 @@ export function TierStrip({
         {langFilterSlot}
       </div>
       <div className="flex flex-wrap gap-2.5">
-        {tiers.map((t) => {
-          const stream = byTier[t]!;
-          const isActive = selected === t;
+        {tiers.map((tier) => {
+          const stream = byTier[tier]!;
+          const isActive = selected === tier;
           const cachedHere =
             debrids.some((d) => stream.cached[d.slug]) || hasCachedMarker(stream);
           const trulyInstantHere =
             (stream.url != null && !stream.infoHash && !hasUncachedMarker(stream)) ||
             debrids.some((d) => stream.inLibrary[d.slug]);
           const sizeStr = stream.size != null ? formatSize(stream.size) : null;
-          const badgeKind = streamLeadBadge(stream, t);
-          const accent = streamLeadLabel(stream, t);
+          const badgeKind = streamLeadBadge(stream, tier);
+          const accent = streamLeadLabel(stream, tier);
           const statusLabel = trulyInstantHere ? "Instant" : cachedHere ? "Cached" : "Cache";
           return (
             <button
-              key={t}
-              onClick={() => onSelect(t)}
+              key={tier}
+              onClick={() => onSelect(tier)}
               className={`group flex min-h-[56px] items-center gap-3 rounded-[14px] border px-4 py-2.5 text-start transition-[border-color,background-color,opacity] duration-200 ${
                 isActive
                   ? "border-ink/35 bg-ink/[0.05]"
@@ -68,7 +69,7 @@ export function TierStrip({
                   ) : cachedHere ? (
                     <Zap size={10} strokeWidth={2} className="text-ink-muted/70" />
                   ) : null}
-                  {statusLabel} · {sizeStr ?? "size unknown"}
+                  {t(statusLabel)} · {sizeStr ?? t("size unknown")}
                 </span>
               </div>
             </button>
@@ -129,7 +130,7 @@ function QualityDisclaimer() {
               Quality labels come from addons
             </span>
             <p className="text-[12.5px] leading-snug text-ink-muted">
-              Each row's resolution badge is whatever the addon claimed. Some addons mislabel files: a 1080p or 4K tag on a brand-new theatrical release is often a CAM or TS rebadged. Harbor pushes obvious mismatches down the ranking, but if a top result looks suspicious, scroll the source list or pick the Theater Capture tier instead.
+              {t("Each row's resolution badge is whatever the addon claimed. Some addons mislabel files: a 1080p or 4K tag on a brand-new theatrical release is often a CAM or TS rebadged. Harbor pushes obvious mismatches down the ranking, but if a top result looks suspicious, scroll the source list or pick the Theater Capture tier instead.")}
             </p>
           </div>,
           document.body,

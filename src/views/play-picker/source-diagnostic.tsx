@@ -4,6 +4,7 @@ import { useDebridClients } from "@/lib/debrid/registry";
 import type { PipelineResult } from "@/lib/streams/pipeline";
 import type { Stream } from "@/lib/streams/types";
 import { hasCachedMarker } from "@/lib/streams/cached";
+import { t } from "@/lib/i18n";
 
 export function SourceDiagnostic({
   result,
@@ -18,7 +19,7 @@ export function SourceDiagnostic({
     const all: Stream[] = fromRaw.length > 0 ? fromRaw : result.picker.all;
     const m = new Map<string, number>();
     for (const s of all) {
-      const key = s.addonName ?? s.addonId ?? "Unknown";
+      const key = s.addonName ?? s.addonId ?? t("Unknown");
       m.set(key, (m.get(key) ?? 0) + 1);
     }
     return [...m.entries()].sort((a, b) => b[1] - a[1]);
@@ -30,7 +31,6 @@ export function SourceDiagnostic({
       debrids.some((d) => s.cached[d.slug] || s.inLibrary[d.slug]) ||
       hasCachedMarker(s),
   ).length;
-  const sourceWord = counts.length === 1 ? "source" : "sources";
   return (
     <div className="flex flex-col gap-2">
       <button
@@ -38,9 +38,9 @@ export function SourceDiagnostic({
         onClick={() => setExpanded((v) => !v)}
         className="flex items-center gap-2 self-start text-[12px] text-ink-subtle/80 transition-colors hover:text-ink-muted"
       >
-        <span className="font-semibold text-ink-muted">{cachedTotal} cached</span>
+        <span className="font-semibold text-ink-muted">{t("{n} cached", { n: cachedTotal })}</span>
         <span className="text-ink-subtle/40">·</span>
-        <span>{totalRaw} found across {counts.length} {sourceWord}</span>
+        <span>{t("{n} streams from {addons}", { n: totalRaw, addons: t("{n} addons", { n: counts.length }) })}</span>
         <ChevronDown
           size={13}
           strokeWidth={2}
@@ -49,7 +49,7 @@ export function SourceDiagnostic({
       </button>
       {expanded && (
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 ps-1 text-[11px] text-ink-subtle/70">
-          <span>{result.picker.all.length} kept after dedupe</span>
+          <span>{t("{n} left after removing duplicates", { n: result.picker.all.length })}</span>
           <span className="text-ink-subtle/40">·</span>
           {counts.length === 0 ? (
             <span className="text-ink-subtle/60">no sources returned anything</span>

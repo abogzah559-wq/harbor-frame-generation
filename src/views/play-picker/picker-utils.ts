@@ -12,6 +12,7 @@ import type { Addon } from "@/lib/addons";
 import type { ScoredStream, Stream, Tier } from "@/lib/streams/types";
 import { hasCachedMarker } from "@/lib/streams/cached";
 import type { PlayEpisode } from "@/lib/view";
+import { t } from "@/lib/i18n";
 
 export async function cinemetaImdbFallback(
   name: string,
@@ -44,7 +45,7 @@ export function contributorLabel(s: ScoredStream): string {
   const contribs = s.contributors;
   if (!contribs || contribs.length <= 1) return s.addonName;
   if (contribs.length === 2) return `${contribs[0].name} + ${contribs[1].name}`;
-  return `${contribs[0].name} + ${contribs.length - 1} more`;
+  return t("{name} + {n} more", { name: contribs[0].name, n: contribs.length - 1 });
 }
 
 export function addonInstanceKey(s: { addonUrl?: string; addonId: string }): string {
@@ -240,20 +241,20 @@ export function groupRejections(rejected: Rejection[]): Array<{ label: string; c
 }
 
 export function rejectionLabel(reason: string): string {
-  if (reason.startsWith("suspicious-extension:")) return "sketchy files";
-  if (reason.startsWith("cinema-window-")) return "cam rips";
-  if (reason === "size-stub") return "tiny stubs";
-  if (reason.startsWith("size-too-large-")) return "oversized";
-  if (reason.startsWith("year-mismatch")) return "year mismatch";
+  if (reason.startsWith("suspicious-extension:")) return t("sketchy files");
+  if (reason.startsWith("cinema-window-")) return t("cam rips");
+  if (reason === "size-stub") return t("tiny stubs");
+  if (reason.startsWith("size-too-large-")) return t("oversized");
+  if (reason.startsWith("year-mismatch")) return t("year mismatch");
   if (reason.startsWith("season-mismatch") || reason.startsWith("episode-mismatch"))
-    return "wrong episode";
-  if (reason === "season-pack-no-file-idx") return "season packs";
-  if (reason.startsWith("scam-score-")) return "scam metadata";
-  if (reason === "dead-torrent-zero-seeders") return "dead torrents";
-  if (reason === "language-mismatch") return "language";
-  if (reason === "trailer-or-extra") return "trailers/extras";
-  if (reason === "movie-stub-too-small") return "stub files";
-  if (reason === "title-mismatch") return "wrong movie";
+    return t("wrong episode");
+  if (reason === "season-pack-no-file-idx") return t("season packs");
+  if (reason.startsWith("scam-score-")) return t("scam metadata");
+  if (reason === "dead-torrent-zero-seeders") return t("dead torrents");
+  if (reason === "language-mismatch") return t("language");
+  if (reason === "trailer-or-extra") return t("trailers/extras");
+  if (reason === "movie-stub-too-small") return t("stub files");
+  if (reason === "title-mismatch") return t("wrong movie");
   return reason;
 }
 
@@ -269,13 +270,13 @@ export function confirmationLabel(meta: Meta, stream: ScoredStream): string | nu
     (meta.releaseDate ? new Date(meta.releaseDate).getFullYear() : null);
   if (year && !Number.isNaN(year)) parts.push(String(year));
   if (isRoughSource(stream)) {
-    if (stream.source === "CAM") parts.push("In Theatres");
-    else if (stream.source === "TS" || stream.source === "HDTS") parts.push("Theatrical Capture");
-    else if (stream.source === "TC") parts.push("Telecine Print");
-    else if (stream.source === "SCR") parts.push("Screener Copy");
+    if (stream.source === "CAM") parts.push(t("In Theatres"));
+    else if (stream.source === "TS" || stream.source === "HDTS") parts.push(t("Theatrical Capture"));
+    else if (stream.source === "TC") parts.push(t("Telecine Print"));
+    else if (stream.source === "SCR") parts.push(t("Screener Copy"));
   } else if (meta.type === "movie") {
-    if (stream.source === "BDRip") parts.push("Disc Source");
-    else if (stream.source === "WEB-DL" || stream.source === "WEBRip") parts.push("Web Release");
+    if (stream.source === "BDRip") parts.push(t("Disc Source"));
+    else if (stream.source === "WEB-DL" || stream.source === "WEBRip") parts.push(t("Web Release"));
   }
   return parts.length > 0 ? parts.join(" · ") : null;
 }
@@ -325,7 +326,7 @@ export function torrentFilename(s: ScoredStream): string {
   return firstLine ?? "";
 }
 
-export function streamSummaryParts(s: ScoredStream): string[] {
+export function streamSummaryParts(s: ScoredStream, withSeeders = true): string[] {
   const parts: string[] = [];
   if (s.size != null) parts.push(formatSize(s.size));
   if (s.audio.codec !== "Other") parts.push(s.audio.codec);
@@ -335,7 +336,7 @@ export function streamSummaryParts(s: ScoredStream): string[] {
   }
   if (s.codec !== "Other") parts.push(s.codec);
   if (s.hdrFormat) parts.push(s.hdrFormat);
-  if (s.seeders != null) parts.push(`${s.seeders} seeds`);
+  if (withSeeders && s.seeders != null) parts.push(t("{n} seeders", { n: s.seeders }));
   return parts;
 }
 
@@ -467,7 +468,7 @@ export function humanError(code: string): string {
     case "aborted":
       return "Cancelled.";
     default:
-      return `Couldn't play this stream (${code}).`;
+      return t("Couldn't play this stream ({code}).", { code });
   }
 }
 

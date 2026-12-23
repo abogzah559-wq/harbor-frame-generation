@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { usePlaybackDownloadedGated, usePlaybackPositionGated } from "@/lib/player/playback-clock";
 import { fmtTime } from "./transport-utils";
 import type { TimeFormat } from "@/lib/player-chrome";
+import { t } from "@/lib/i18n";
 
 function CachedDot({ active }: { active: boolean }): ReactNode {
   const downloaded = usePlaybackDownloadedGated(active);
@@ -9,13 +10,13 @@ function CachedDot({ active }: { active: boolean }): ReactNode {
   return (
     <span
       className="ms-2 inline-block h-2 w-2 shrink-0 rounded-full bg-[#22c55e] align-middle shadow-[0_0_4px_rgba(34,197,94,0.7)]"
-      title="Cached"
+      title={t("Cached")}
     />
   );
 }
 
 function cycleTitle(fmt: TimeFormat): string {
-  return fmt === "remaining" ? "Show total length" : "Show time left";
+  return t(fmt === "remaining" ? "Show total length" : "Show time left");
 }
 
 export function TimeStart({

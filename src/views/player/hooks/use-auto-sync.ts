@@ -9,6 +9,7 @@ import { applySync } from "@/lib/subtitles/text-sync";
 import { toSrt, toVtt } from "@/lib/subtitles/serialize";
 import { isOurTrack } from "@/lib/subtitles/ai/tracks";
 import { estimateSubtitleOffset, type AutoSyncResult } from "@/lib/subtitles/auto-sync";
+import { t as tr } from "@/lib/i18n";
 
 export type AutoSyncStatus = "idle" | "analyzing" | "synced" | "declined" | "error";
 
@@ -125,6 +126,6 @@ async function applyResult(
   const dir = await pathMod.join(await pathMod.tempDir(), "harbor-subs");
   const filePath = await pathMod.join(dir, `autosync-${Date.now()}.${fmt}`);
   await invoke("save_text_file", { path: filePath, contents: text });
-  await b.addSubtitle(filePath, undefined, `Synced (${fmt.toUpperCase()})`, true);
+  await b.addSubtitle(filePath, undefined, `${tr("Synced")} (${fmt.toUpperCase()})`, true);
   b.setSubDelay(0);
 }

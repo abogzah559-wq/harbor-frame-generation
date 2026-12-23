@@ -4,6 +4,7 @@ import { FormatBadge, type BadgeKind } from "@/components/format-badge";
 import { summarizeFilter, type CustomStreamFilter } from "@/lib/streams/custom-filters";
 import { facetBadge } from "./filter-builder/badge-maps";
 import type { FacetDim, FacetOption } from "./stream-facets";
+import { t } from "@/lib/i18n";
 
 export type FacetRowEntry = {
   dim: FacetDim;
@@ -225,7 +226,7 @@ function SavedChip({
       <button
         type="button"
         onClick={onEdit}
-        aria-label={`Edit ${filter.name}`}
+        aria-label={t("Edit {name}", { name: filter.name })}
         className={`flex h-[26px] w-6 items-center justify-center rounded-full pe-1 transition-colors ${
           active ? "text-canvas/70 hover:text-canvas" : "text-ink-subtle hover:text-ink"
         }`}

@@ -13,6 +13,7 @@ import type { SubTrack } from "./types";
 import { bufferedAhead, readAudioTracks, videoAudio } from "./audio-tracks";
 import { mapErrorCode, mapErrorMessage } from "./error-map";
 import { mountCustomPip } from "./pip";
+import { t as tr } from "@/lib/i18n";
 
 let DOCUMENT_PIP_KNOWN_BROKEN = false;
 
@@ -100,7 +101,7 @@ export function createHtml5Bridge(): PlayerBridge {
     const cur = hls.audioTrack;
     return hls.audioTracks.map((t, i) => ({
       id: `hls-${i}`,
-      label: t.name || (t.lang ? t.lang.toUpperCase() : `Audio ${i + 1}`),
+      label: t.name || (t.lang ? t.lang.toUpperCase() : tr("Audio {n}", { n: i + 1 })),
       lang: t.lang || undefined,
       title: t.name || undefined,
       kind: "audio" as const,

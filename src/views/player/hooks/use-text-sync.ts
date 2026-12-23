@@ -7,6 +7,7 @@ import { getCuesAnySource } from "@/lib/subtitles/extract";
 import { toSrt, toVtt } from "@/lib/subtitles/serialize";
 import { applyLinear, deltaFn, type SyncPoint, type SyncSegment } from "@/lib/subtitles/text-sync";
 import { writePlayerPrefs } from "@/lib/player-prefs";
+import { t as tr } from "@/lib/i18n";
 
 const round3 = (v: number) => Math.round(v * 1000) / 1000;
 
@@ -174,7 +175,7 @@ export function useTextSync(bridge: PlayerBridge | null, metaId: string) {
       const path = await writeTemp(text, cur.sourceFormat, `synced-${Date.now()}`);
       let applied = false;
       if (path) {
-        const ok = await b?.addSubtitle(path, undefined, `Synced (${cur.sourceFormat.toUpperCase()})`, true);
+        const ok = await b?.addSubtitle(path, undefined, `${tr("Synced")} (${cur.sourceFormat.toUpperCase()})`, true);
         applied = ok === true;
       }
       if (!applied) {

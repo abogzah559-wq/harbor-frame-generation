@@ -14,6 +14,7 @@ import {
 } from "@/lib/boost";
 import { Tooltip } from "../transport/tooltip";
 import { BoostSettingsModal } from "./boost-settings-modal";
+import { errorText } from "@/lib/i18n/errors";
 
 /**
  * Player-bar control: click toggles frame generation + upscaling inside
@@ -136,7 +137,7 @@ export function BoostControl({
           onClick={() => boostClearError()}
           className="pointer-events-auto absolute bottom-[calc(100%+10px)] end-0 w-[320px] cursor-pointer rounded-xl border border-red-400/30 bg-black/85 px-3 py-2 text-[12.5px] leading-snug text-red-200 shadow-xl backdrop-blur-md"
         >
-          {error}
+          {errorText(error)}
         </div>
       )}
       {notice && !error && (

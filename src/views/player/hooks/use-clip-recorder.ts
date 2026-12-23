@@ -9,6 +9,8 @@ import {
 } from "@/lib/player/capture-path";
 import type { FrameGrabToast } from "./use-frame-grab";
 import type { PlayerSrc } from "@/lib/view";
+import { t } from "@/lib/i18n";
+import { errorText } from "@/lib/i18n/errors";
 
 const CLIP_SECONDS = 30;
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -54,14 +56,14 @@ export function useClipRecorder(params: { src: PlayerSrc }): {
         setToast({
           id: Date.now(),
           kind: "ok",
-          text: `Clip saved to ${dir ? "Pictures/Harbor" : "downloads"}`,
+          text: t(dir ? "Clip saved to Pictures/Harbor" : "Clip saved to downloads"),
           path: result.path,
         });
       } catch (e) {
         setToast({
           id: Date.now(),
           kind: "error",
-          text: typeof e === "string" ? e : "Clip save failed",
+          text: errorText(e, "Clip save failed"),
         });
       } finally {
         setSaving(false);

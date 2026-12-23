@@ -4,6 +4,7 @@ import { headersFromChannel } from "@/lib/iptv/channel-headers";
 import type { IptvChannel, IptvPlaylistSource } from "@/lib/iptv/types";
 import type { Meta } from "@/lib/cinemeta";
 import type { PlayerSrc } from "@/lib/view";
+import { t } from "@/lib/i18n";
 
 export function useLiveChannelOverlay(params: {
   src: PlayerSrc;
@@ -109,14 +110,14 @@ export function useLiveChannelOverlay(params: {
         poster: channel.logo ?? undefined,
         logo: channel.logo ?? undefined,
         background: channel.logo ?? undefined,
-        description: channel.group ? `Live channel: ${channel.group}` : "Live channel",
-        releaseInfo: "Live",
+        description: channel.group ? `${t("Live channel")} · ${channel.group}` : t("Live channel"),
+        releaseInfo: t("Live"),
       };
       const newSrc: PlayerSrc = {
         meta: newMeta,
         url: channel.url,
         title: channel.name,
-        subtitle: channel.group ?? "Live",
+        subtitle: channel.group ?? t("Live"),
         notWebReady: true,
         isLive: true,
         headers: headersFromChannel(channel),

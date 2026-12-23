@@ -1,5 +1,6 @@
 import type { ParsedStream } from "@/lib/streams/types";
 import { randomUuid } from "@/lib/uuid";
+import { t } from "@/lib/i18n";
 
 export type CustomFilterResolution = "4K" | "1080p" | "720p" | "480p" | "SD";
 
@@ -148,7 +149,7 @@ function summarizeMulti(values: string[] | undefined): string | null {
 }
 
 export function summarizeFilter(filter: CustomStreamFilter): string {
-  if (isFilterEmpty(filter)) return "Any";
+  if (isFilterEmpty(filter)) return t("Any");
   const parts: string[] = [];
   const res = summarizeMulti(filter.resolution);
   if (res) parts.push(res);
@@ -159,8 +160,8 @@ export function summarizeFilter(filter: CustomStreamFilter): string {
   const audio = summarizeMulti(filter.audio);
   if (audio) parts.push(audio);
   if (filter.requireHdr === true) parts.push("HDR");
-  if (filter.cachedOnly === true) parts.push("Cached");
-  if (isPositive(filter.minSeeders)) parts.push(`${filter.minSeeders}+ seeds`);
-  if (isPositive(filter.maxSizeGb)) parts.push(`<= ${filter.maxSizeGb} GB`);
+  if (filter.cachedOnly === true) parts.push(t("Cached"));
+  if (isPositive(filter.minSeeders)) parts.push(t("{n} seeders or more", { n: filter.minSeeders }));
+  if (isPositive(filter.maxSizeGb)) parts.push(t("up to {n} GB", { n: filter.maxSizeGb }));
   return parts.join(" / ");
 }

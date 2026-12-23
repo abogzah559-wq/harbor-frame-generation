@@ -1,7 +1,7 @@
 import { Check, Clock, Moon, Play, Plus, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
-import { useT } from "@/lib/i18n";
+import { useT, formatDuration } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { fetchUpcomingEpisodes } from "@/lib/series-episodes";
 import { useContinueWatching, type CwCard } from "@/lib/continue-watching";
@@ -28,11 +28,7 @@ function runtimeMinutes(item: QueueItem): number {
 }
 
 function fmtTotal(mins: number): string {
-  if (mins <= 0) return "";
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  if (h > 0) return m > 0 ? `${h}h ${m}m` : `${h}h`;
-  return `${m}m`;
+  return mins > 0 ? formatDuration(mins) : "";
 }
 
 function episodeLabel(ep?: PlayEpisode): string | null {
@@ -250,7 +246,7 @@ export function QueuePanel({
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="line-clamp-1 text-[14.5px] font-semibold text-white">{item.meta.name}</span>
                 <span className="text-[12.5px] text-white/45">
-                  {[epLabel, mins > 0 ? `${mins}m` : null].filter(Boolean).join(" · ")}
+                  {[epLabel, mins > 0 ? t("{n} min", { n: mins }) : null].filter(Boolean).join(" · ")}
                 </span>
               </div>
               <button

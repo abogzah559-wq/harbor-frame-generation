@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useT } from "@/lib/i18n";
+import { errorText } from "@/lib/i18n/errors";
 
 export type CastErrorInfo = {
   title: string;
@@ -55,7 +56,7 @@ export function CastErrorModal({
             )}
           </div>
         </div>
-        <p className="text-[14px] leading-relaxed text-ink-muted">{error.message}</p>
+        <p className="text-[14px] leading-relaxed text-ink-muted">{errorText(error.message)}</p>
         {error.steps && error.steps.length > 0 && (
           <ol className="mt-5 space-y-2.5">
             {error.steps.map((step, i) => (

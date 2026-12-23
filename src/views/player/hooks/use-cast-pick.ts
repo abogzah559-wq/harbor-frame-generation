@@ -13,6 +13,7 @@ import { finishArabicFile } from "@/lib/subtitles/ai/state";
 import type { PlayerSrc } from "@/lib/view";
 import { resolveCompatibleCastUrl } from "../cast-resolve";
 import type { useCastSession } from "./use-cast-session";
+import { t as tr } from "@/lib/i18n";
 
 type CastSession = ReturnType<typeof useCastSession>;
 
@@ -86,7 +87,7 @@ export function useCastPick(params: {
     async (device: CastDeviceInfo) => {
       if (device.audio_only) {
         setCastIncompatError(
-          `${device.name} is an audio-only device. Harbor can't transcode video to audio yet, so this device can only stream audio files. Pick a TV, Chromecast, or display-equipped device to stream video.`,
+          tr("{device} only plays audio. Pick a TV, a Chromecast or another device with a screen to play video.", { device: device.name }),
         );
         closeCastMenu();
         return;
@@ -99,8 +100,8 @@ export function useCastPick(params: {
       if (resolved.kind === "incompatible") {
         const hint =
           resolved.candidatesChecked === 0
-            ? `${resolved.caps.label} can't play this stream (${resolved.reasons.join(", ")}). Click "Pick another" first to load alternatives, then try casting again.`
-            : `${resolved.caps.label} can't play this stream (${resolved.reasons.join(", ")}) and none of the ${resolved.candidatesChecked} available alternatives match its capabilities.`;
+            ? tr("{device} can't play this stream ({reasons}). Click “Pick another” first to load alternatives, then try casting again.", { device: tr(resolved.caps.label), reasons: resolved.reasons.join("، ") })
+            : tr("{device} can't play this stream ({reasons}), and none of the other {n} sources suit it.", { device: tr(resolved.caps.label), reasons: resolved.reasons.join("، "), n: resolved.candidatesChecked });
         setCastIncompatError(hint);
         closeCastMenu();
         return;
@@ -112,12 +113,12 @@ export function useCastPick(params: {
             ? "sudo apt install ffmpeg"
             : "winget install Gyan.FFmpeg";
         setCastErrorInfo({
-          title: "Install ffmpeg",
-          message: `${resolved.caps.label} can't decode this stream natively (${resolved.reasons.join(", ")}). Harbor uses ffmpeg to convert it into a format your TV understands.`,
+          title: tr("Install ffmpeg"),
+          message: tr("{device} can't play this stream as it is ({reasons}). Harbor uses ffmpeg to convert it into a format your TV understands.", { device: tr(resolved.caps.label), reasons: resolved.reasons.join("، ") }),
           steps: [
-            `Open a terminal and run: ${installCmd}`,
-            "Restart Harbor after the install completes.",
-            "Open the cast menu and try this device again.",
+            tr("Open a terminal and run: {command}", { command: installCmd }),
+            tr("Restart Harbor after the install completes."),
+            tr("Open the cast menu and try this device again."),
           ],
           deviceName: device.name,
         });

@@ -5,6 +5,7 @@ import { getPlayerShell, type PlayerShellProps } from "@/lib/player-shells/regis
 import { writePlayerPrefs } from "@/lib/player-prefs";
 import { writePlayerVolume } from "@/lib/player-volume";
 import type { useVideoDownload } from "./hooks/use-video-download";
+import { t } from "@/lib/i18n";
 
 export function ShellLayer({
   shellId,
@@ -182,7 +183,7 @@ export function ShellLayer({
       onFullscreen={onFullscreen}
       onCast={() => {
         const btn = (document.querySelector(
-          '[aria-label="Cast"]',
+          `[aria-label="${CSS.escape(t("Cast"))}"]`,
         ) as HTMLElement | null);
         if (btn) {
           const r = btn.getBoundingClientRect();

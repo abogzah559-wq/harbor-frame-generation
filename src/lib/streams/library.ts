@@ -1,6 +1,7 @@
 import { parse } from "parse-torrent-title";
 import type { DebridSlug, DebridStore, LibraryEntry } from "@/lib/debrid/types";
 import type { Stream } from "./types";
+import { t } from "@/lib/i18n";
 
 export type LibraryQuery = {
   type: "movie" | "series";
@@ -87,11 +88,11 @@ function buildLibraryStream(slug: DebridSlug, entry: LibraryEntry, m: MatchInfo)
   const cacheTag = `[${slug.toUpperCase()}+]`;
   return {
     name: filename,
-    title: `${cacheTag} ${displayName(slug)} Library`,
+    title: `${cacheTag} ${t("Your {name} library", { name: displayName(slug) })}`,
     infoHash: entry.hash,
     fileIdx: m.fileIdx,
     addonId: `${slug}-library`,
-    addonName: `${displayName(slug)} Library`,
+    addonName: t("Your {name} library", { name: displayName(slug) }),
   };
 }
 

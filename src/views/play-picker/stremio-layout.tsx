@@ -10,6 +10,7 @@ import { useSettings } from "@/lib/settings";
 import { matchesCustomFilter, type CustomStreamFilter } from "@/lib/streams/custom-filters";
 import { FacetMenuRow } from "./facet-menu-row";
 import { FilterBuilder } from "./filter-builder";
+import { t } from "@/lib/i18n";
 
 export function StremioLayout({
   streams,
@@ -119,8 +120,8 @@ export function StremioLayout({
     });
   }, [customFiltered, facet, filter, addonRank, preserveOrder]);
   const filterLabel = filter === "all"
-    ? "All"
-    : addonOptions.find((o) => o.id === filter)?.name ?? "All";
+    ? t("All")
+    : addonOptions.find((o) => o.id === filter)?.name ?? t("All");
   const filterLogo = filter === "all" ? null : addonLogoMap.get(filter) ?? null;
   return (
     <div className="flex flex-col gap-3">
@@ -156,7 +157,7 @@ export function StremioLayout({
                 filter === "all" ? "text-ink font-semibold" : "text-ink-muted"
               }`}
             >
-              <CircleLogo addonId={null} addonName="All" logo={null} />
+              <CircleLogo addonId={null} addonName={t("All")} logo={null} />
               <span className="flex-1 truncate">All sources</span>
               <span className="text-[12px] text-ink-subtle">{streams.length}</span>
             </button>
@@ -267,8 +268,8 @@ function PendingAddonsPill({
   const [tick, setTick] = useState(0);
   useEffect(() => {
     if (pending.length <= 1) return;
-    const t = window.setInterval(() => setTick((v) => v + 1), 1800);
-    return () => window.clearInterval(t);
+    const timer = window.setInterval(() => setTick((v) => v + 1), 1800);
+    return () => window.clearInterval(timer);
   }, [pending.length]);
   if (pending.length === 0 && fallbackCount === 0) return null;
   const current = pending.length > 0 ? pending[tick % pending.length] : null;
@@ -284,8 +285,8 @@ function PendingAddonsPill({
         ) : (
           <span className="text-[12px] text-ink-muted">
             {fallbackCount > 0
-              ? `${fallbackCount} ${fallbackCount === 1 ? "addon" : "addons"} loading`
-              : "Loading more sources"}
+              ? t("{n} addons still loading", { n: fallbackCount })
+              : t("Loading more sources")}
           </span>
         )}
       </div>

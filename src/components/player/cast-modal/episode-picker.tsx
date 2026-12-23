@@ -13,6 +13,7 @@ import { useArcGroups } from "@/views/detail/series-episodes/use-arc-groups";
 import { useEpisodeOrder } from "@/views/detail/series-episodes/use-episode-order";
 import { useSeriesTvdbStills } from "@/views/detail/series-episodes/use-series-tvdb-stills";
 import { useWatchedSets } from "@/views/detail/series-episodes/use-watched-sets";
+import { formatAirDate } from "@/lib/dates";
 
 type DropOption = { key: string; label: string };
 
@@ -226,7 +227,7 @@ export function EpisodePicker({
           {activeEpisodes.map((ep) => {
             const thumb = thumbFor(ep);
             const prog = progressFor(ep);
-            const sub = [ep.airDate?.slice(0, 10), ep.runtime ? `${ep.runtime}m` : null]
+            const sub = [formatAirDate(ep.airDate), ep.runtime ? t("{n} min", { n: ep.runtime }) : null]
               .filter(Boolean)
               .join(" · ");
             return (

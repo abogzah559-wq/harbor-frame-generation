@@ -12,6 +12,7 @@ import type { PlayEpisode } from "@/lib/view";
 import { EditionChip } from "./edition-chip";
 import { anyStreamCached, confirmationLabel, displayTitle, hasUncachedMarker, streamSummaryParts, torrentFilename } from "./picker-utils";
 import { PlayProvenance } from "./play-provenance";
+import { t } from "@/lib/i18n";
 
 export function PrimaryCard({
   meta,
@@ -122,7 +123,7 @@ export function PrimaryCard({
                 ))}
                 {knownLanguages.length > 6 && (
                   <span className="text-[13px] font-semibold tracking-[0.04em] text-ink-subtle">
-                    +{knownLanguages.length - 6} more
+                    {t("+{n} more", { n: knownLanguages.length - 6 })}
                   </span>
                 )}
               </div>
@@ -162,12 +163,12 @@ export function PrimaryCard({
                 {libraryDebrids.length > 0 ? (
                   <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold tracking-[0.04em] text-accent">
                     <Zap size={13} fill="currentColor" strokeWidth={0} />
-                    In your {libraryDebrids.map((d) => d.name).join(" + ")} library
+                    {t("In your {name} library", { name: libraryDebrids.map((d) => d.name).join(" + ") })}
                   </span>
                 ) : cachedDebrids.length > 0 ? (
                   <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold tracking-[0.04em] text-ink-muted">
                     <Zap size={13} fill="currentColor" strokeWidth={0} />
-                    Cached on {cachedDebrids.map((d) => d.name).join(" + ")}
+                    {t("Cached on {name}", { name: cachedDebrids.map((d) => d.name).join(" + ") })}
                   </span>
                 ) : addonCached ? (
                   <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold tracking-[0.04em] text-ink-muted">
@@ -177,7 +178,7 @@ export function PrimaryCard({
                 ) : queued ? (
                   <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold tracking-[0.04em] text-emerald-300">
                     <Check size={13} strokeWidth={2.5} />
-                    Queued on {queueTarget?.name ?? "debrid"}
+                    {t("Queued on {name}", { name: queueTarget?.name ?? "Debrid" })}
                   </span>
                 ) : debrids.length > 0 && !stream.url ? (
                   <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium tracking-[0.04em] text-ink-subtle">
@@ -225,7 +226,7 @@ export function PrimaryCard({
                     className="transition-transform group-hover:translate-x-0.5"
                   />
                 )}
-                {resolving ? "Connecting" : inSession ? "Play Together" : "Play"}
+                {t(resolving ? "Connecting" : inSession ? "Play Together" : "Play")}
               </button>
             ) : queued ? (
               <button
@@ -233,7 +234,7 @@ export function PrimaryCard({
                 className="flex h-14 items-center gap-3 rounded-full bg-emerald-400/15 px-7 text-[14px] font-semibold tracking-[0.04em] text-emerald-300 ring-1 ring-emerald-400/40"
               >
                 <Check size={18} strokeWidth={2.5} />
-                Queued on {queueTarget?.name ?? "debrid"}
+                {t("Queued on {name}", { name: queueTarget?.name ?? "Debrid" })}
               </button>
             ) : queueTarget ? (
               <button
@@ -246,7 +247,7 @@ export function PrimaryCard({
                 ) : (
                   <Download size={18} strokeWidth={2.4} />
                 )}
-                {resolving ? "Sending to TorBox" : `Cache on ${queueTarget.name}`}
+                {resolving ? t("Sending to {name}", { name: queueTarget.name }) : t("Cache on {name}", { name: queueTarget.name })}
               </button>
             ) : canStream ? (
               <button
@@ -264,7 +265,7 @@ export function PrimaryCard({
                     className="transition-transform group-hover:translate-x-0.5"
                   />
                 )}
-                {resolving ? "Connecting" : inSession ? "Stream Together" : "Stream"}
+                {t(resolving ? "Connecting" : inSession ? "Stream Together" : "Start streaming")}
               </button>
             ) : (
               <button

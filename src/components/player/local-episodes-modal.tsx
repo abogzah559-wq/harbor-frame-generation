@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Play, Wifi, X } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { useT, timeAgo } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { useLocalLibrary, type LocalEntry } from "@/lib/local-library";
 import { meta as fetchCinemetaMeta, type Meta } from "@/lib/cinemeta";
 import { lastPlayedEpisode, readResumeEntry } from "@/lib/resume";
-import { formatRelativeWatched } from "@/lib/episode-progress";
 import {
   closeLocalEpisodes,
   getLocalEpisodes,
@@ -322,7 +321,7 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
               const pr = ep.episode != null ? epProgress(ep.season ?? 0, ep.episode) : null;
               const ratio =
                 pr && ep.runtime && ep.runtime > 0 ? Math.min(1, pr.ms / (ep.runtime * 60_000)) : 0;
-              const watchedAgo = pr ? formatRelativeWatched(pr.t) : "";
+              const watchedAgo = pr ? timeAgo(pr.t) : "";
               return (
               <button
                 key={ep.id}
