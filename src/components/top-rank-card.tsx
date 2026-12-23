@@ -109,7 +109,7 @@ export const TopRankCard = memo(function TopRankCard({ meta: rawMeta, rank }: { 
           onError={poster.onError}
           seed={meta.id}
           ratio="portrait"
-          className="harbor-card-ring rounded-xl shadow-[0_0_0_rgba(0,0,0,0)] transition-shadow duration-300 group-hover:shadow-[0_28px_50px_-14px_rgba(0,0,0,0.7)] group-focus-visible:shadow-[0_28px_50px_-14px_rgba(0,0,0,0.7)]"
+          className="harbor-card-ring rounded-xl"
         />
         {inWatchlist && <WatchlistDot />}
         <AwardDot name={meta.name} year={parseAwardYear(meta.releaseInfo)} />
@@ -176,7 +176,7 @@ export const AnimeRankCard = memo(function AnimeRankCard({ meta: rawMeta, rank }
           onError={poster.onError}
           seed={meta.id}
           ratio="portrait"
-          className="harbor-card-ring rounded-xl shadow-[0_0_0_rgba(0,0,0,0)] transition-shadow duration-300 group-hover:shadow-[0_28px_50px_-14px_rgba(0,0,0,0.7)] group-focus-visible:shadow-[0_28px_50px_-14px_rgba(0,0,0,0.7)]"
+          className="harbor-card-ring rounded-xl"
         />
         {inWatchlist && <WatchlistDot />}
         <AwardDot name={meta.name} year={parseAwardYear(meta.releaseInfo)} />

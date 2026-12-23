@@ -199,8 +199,9 @@ export const PickCard = memo(function PickCard({
     ((posterNeedsImdb && resolvedImdb === undefined) ||
       (wantTmdbPoster && resolvedTmdb === undefined));
   const posterCandidates = useMemo(() => {
-    if (posterPending) return [];
     const base = localizedPoster ?? meta.poster;
+    // The poster we have is shown while the better one is looked up.
+    if (posterPending) return base ? [base] : [];
     const seen = new Set<string>();
     const out: string[] = [];
     for (const u of [
@@ -442,15 +443,16 @@ export const PickCard = memo(function PickCard({
         onPointerEnter={(e) => hoverPreviewEnter(meta, e.currentTarget, e.buttons)}
         onPointerLeave={(e) => hoverPreviewLeave(e.currentTarget)}
         style={customProps?.style}
-        className="relative w-full transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] will-change-transform group-hover:[-webkit-transform:translate3d(0,-0.5rem,0)] group-hover:[transform:translate3d(0,-0.5rem,0)]"
+        className="harbor-lift relative w-full"
       >
         <Poster
           src={posterSrc}
+          fallbacks={posterCandidates}
           seed={meta.id}
           lowResImdb={imdbId}
           ratio="portrait"
           onError={() => setImgIdx((i) => i + 1)}
-          className={`harbor-card-ring rounded-[var(--poster-radius,12px)] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.06)] transition-[box-shadow] duration-300 group-hover:shadow-[0_24px_48px_-14px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] ${
+          className={`harbor-card-ring rounded-[var(--poster-radius,12px)] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.06)] ${
             customProps ? customProps.className : cardHoverPosterClass(inCardHover)
           }`}
         />

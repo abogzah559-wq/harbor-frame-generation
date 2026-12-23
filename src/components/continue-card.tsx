@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { useArabicMeta } from "@/lib/arabic-meta";
 import { Check, Play, X } from "lucide-react";
 import simklLogo from "@/assets/simkl.png";
@@ -6,7 +6,10 @@ import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { animeKitsuMeta, type AnimeKitsuVideo } from "@/lib/providers/anime-kitsu-addon";
 import { tmdbLiteMeta } from "@/lib/providers/tmdb/tmdb-lite";
 import { useContextMenu } from "@/lib/context-menu";
+import { readCwArt, saveCwArt, type CwArt } from "@/lib/cw-saved";
 import { useT } from "@/lib/i18n";
+import { savePicture } from "@/lib/image-cache";
+import { usePicture } from "@/lib/image-cache/use-picture";
 import { readSnapshot, useSnapshotVersion } from "@/lib/snapshots";
 import { episodeFromVideoId, isAnimeCwItem, libraryMetaType, type LibraryItem } from "@/lib/stremio";
 import { useHasNewEpisode } from "@/lib/new-episodes";
@@ -19,6 +22,13 @@ import { getWatchedBy } from "@/lib/watched-by";
 import { playLocalAware } from "@/lib/local-library/playback";
 import { localPlayerSrc } from "@/lib/local-library/player-src";
 import { fetchSeasonEpisodes } from "@/lib/series-episodes";
+import { whenNear } from "@/lib/visibility";
+
+/** A title seen for the first time is drawn once its picture and logo are known,
+ *  or after this long with what the library says about it. */
+const ART_WAIT_MS = 2500;
+/** The logo appears together with the picture; it is not waited for longer. */
+const LOGO_WAIT_MS = 1000;
 
 type Props = {
   item: LibraryItem;
@@ -66,58 +76,84 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
       : ep
         ? `S${ep.season}E${ep.episode}`
         : "";
-  const [logo, setLogo] = useState<string | undefined>();
-  const [metaBg, setMetaBg] = useState<string | undefined>();
   const [hydratedMeta, setHydratedMeta] = useState<Meta | null>(null);
   const [kitsuVideo, setKitsuVideo] = useState<AnimeKitsuVideo | null>(null);
   const [epTitle, setEpTitle] = useState<string | null>(null);
-  const [imgIdx, setImgIdx] = useState(0);
   const cardRef = useRef<HTMLButtonElement>(null);
 
-  const candidates = useMemo(() => {
-    const thumb = upNext ? undefined : snapshot;
-    const seen = new Set<string>();
-    const out: string[] = [];
-    for (const u of [thumb, metaBg, item.background, item.poster]) {
-      if (!u) continue;
-      const d = downscaleTmdb(u)!;
-      if (seen.has(d)) continue;
-      seen.add(d);
-      out.push(d);
-    }
-    return out;
-  }, [snapshot, metaBg, item.background, item.poster, upNext]);
-
-  const src = candidates[imgIdx];
+  // The artwork is chosen once and stays while the card is on screen; what the
+  // network finds later is saved for the next time.
+  const [chosen, setChosen] = useState<{ id: string; art: CwArt } | null>(() => {
+    const saved = readCwArt(item._id);
+    return saved?.background ? { id: item._id, art: saved } : null;
+  });
+  const art = chosen?.id === item._id ? chosen.art : null;
+  const thumb = upNext ? undefined : (snapshot ?? undefined);
+  const [badThumb, setBadThumb] = useState<string | null>(null);
+  const useThumb = !!thumb && thumb !== badThumb;
+  const { shown: picture, onBroken } = usePicture(
+    [art?.background, item.background, item.poster].map((u) => downscaleTmdb(u)),
+    { owner: item._id, el: cardRef, hold: !art || useThumb, steady: true },
+  );
+  const [noLogo, setNoLogo] = useState(false);
+  const { shown: logo, onBroken: onBrokenLogo } = usePicture([art?.logo], {
+    owner: `${item._id}|${art?.logo ?? ""}`,
+    hold: !art,
+    onFail: () => setNoLogo(true),
+  });
+  const src = !art ? undefined : useThumb ? thumb : picture?.src;
+  const [drawn, setDrawn] = useState<{ picture?: string; logo?: string }>({});
+  const pictureReady = !!src && drawn.picture === src;
+  const complete = pictureReady && (!art?.logo || noLogo || (!!logo && drawn.logo === logo.src));
+  const [revealed, setRevealed] = useState<string | null>(null);
+  const isRevealed = revealed === item._id;
+  useEffect(() => {
+    if (isRevealed || !pictureReady) return;
+    if (complete) return setRevealed(item._id);
+    const timer = window.setTimeout(() => setRevealed(item._id), LOGO_WAIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [isRevealed, pictureReady, complete, item._id]);
 
   useEffect(() => {
-    setLogo(undefined);
-    setMetaBg(undefined);
     setHydratedMeta(null);
     setKitsuVideo(null);
-    setImgIdx(0);
+    const saved = readCwArt(item._id);
+    setChosen((prev) => (prev?.id === item._id ? prev : saved?.background ? { id: item._id, art: saved } : null));
     const el = cardRef.current;
     if (!el) return;
     let cancelled = false;
-    let started = false;
+    let timer = 0;
+    const choose = (found: CwArt) =>
+      setChosen((prev) => (prev?.id === item._id ? prev : { id: item._id, art: found }));
+    /** Everything about the title is known: draw it if it is not drawn yet, and
+     *  keep it, with its pictures, for the next start. */
+    const settle = (found: { background?: string; logo?: string; name?: string }) => {
+      if (cancelled) return;
+      window.clearTimeout(timer);
+      const next: CwArt = { ...found, background: downscaleTmdb(found.background) };
+      saveCwArt(item._id, next);
+      choose(next);
+      for (const url of [next.background, next.logo]) if (url) void savePicture(url);
+    };
+    const unknown = () => {
+      if (!cancelled) choose({});
+    };
     const start = () => {
-      if (started) return;
-      started = true;
+      timer = window.setTimeout(unknown, ART_WAIT_MS);
       if (/^(kitsu|mal|anilist|anidb):/.test(item._id)) {
         animeKitsuMeta(item._id)
           .then((m) => {
-            if (cancelled || !m) return;
+            if (cancelled || !m) return unknown();
+            const name = m.name?.trim() ? m.name : item.name;
             setHydratedMeta({
               id: item._id,
               type: libraryMetaType(item.type),
-              name: m.name?.trim() ? m.name : item.name,
+              name,
               poster: m.poster,
               background: m.background,
               logo: m.logo,
             });
-            if (m.logo) setLogo(m.logo);
-            const bg = m.background || (item.background ? undefined : m.poster);
-            if (bg) setMetaBg(bg);
+            settle({ background: m.background || item.background || m.poster || undefined, logo: m.logo, name });
             if (kitsuThreeSeg) {
               const vid =
                 m.videos.find((v) => v.id === item.state?.video_id) ??
@@ -125,65 +161,54 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
               if (vid) setKitsuVideo(vid);
             }
           })
-          .catch(() => {});
+          .catch(unknown);
         return;
       }
       if (item._id.startsWith("tmdb:")) {
         tmdbLiteMeta(settingsRef.current.tmdbKey, item._id)
           .then((m) => {
-            if (cancelled || !m) return;
+            if (cancelled || !m) return unknown();
+            const name = m.name?.trim() ? m.name : item.name;
             setHydratedMeta({
               id: item._id,
               type: libraryMetaType(item.type),
-              name: m.name?.trim() ? m.name : item.name,
+              name,
               poster: m.poster ?? item.poster,
               background: m.background ?? item.background,
             });
-            const bg = m.background || (item.background ? undefined : m.poster);
-            if (bg) setMetaBg(bg);
+            settle({ background: m.background || item.background || m.poster || undefined, name });
           })
-          .catch(() => {});
+          .catch(unknown);
         return;
       }
       const looksEpisodic = item.type === "movie" && episodeFromVideoId(item.state?.video_id);
       fetchMeta(looksEpisodic ? "series" : narrowMediaType(item.type), item._id)
         .then((full) => {
-          if (cancelled || !full) return;
+          if (cancelled || !full) return unknown();
           setHydratedMeta(full);
+          const found = { background: full.background || item.background || full.poster || undefined, name: full.name };
           // Cinemeta's logo is English-only; resolveLogo honours the artwork
           // language preference and falls back to it when nothing else exists.
           const key = settingsRef.current.tmdbKey;
           const cachedLogo = peekCachedLogo(key, full);
-          if (cachedLogo) setLogo(cachedLogo);
-          else
-            void resolveLogo(key, full)
-              .then((l) => {
-                if (!cancelled && l) setLogo(l);
-              })
-              .catch(() => {});
-          const bg = full.background || (item.background ? undefined : full.poster);
-          if (bg) setMetaBg(bg);
+          if (cachedLogo) return settle({ ...found, logo: cachedLogo });
+          return resolveLogo(key, full)
+            .catch(() => undefined)
+            .then((logo) => settle({ ...found, logo }));
         })
-        .catch(() => {});
+        .catch(unknown);
     };
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          start();
-          io.disconnect();
-        }
-      },
-      { rootMargin: "200px 0px" },
-    );
-    io.observe(el);
+    const stop = whenNear(el, start, "300px");
     return () => {
       cancelled = true;
-      io.disconnect();
+      window.clearTimeout(timer);
+      stop();
     };
   }, [item._id, item.type, item.state?.video_id]);
 
   useEffect(() => {
-    setEpTitle(null);
+    const known = readCwArt(item._id)?.episode;
+    setEpTitle(ep && known?.season === ep.season && known.episode === ep.episode ? known.title : null);
     if (!ep || kitsuThreeSeg) return;
     if (/^(kitsu|mal|anilist|anidb):/.test(item._id)) return;
     let cancelled = false;
@@ -192,7 +217,9 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
       .then((eps) => {
         if (cancelled) return;
         const found = eps.find((e) => e.episode === ep.episode);
-        if (found?.name) setEpTitle(found.name);
+        if (!found?.name) return;
+        setEpTitle(found.name);
+        saveCwArt(item._id, { episode: { ...ep, title: found.name } });
       })
       .catch(() => {});
     return () => {
@@ -213,7 +240,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
         background: item.background,
       };
   // The card's title in Arabic (name only; no story is needed here).
-  const arTitle = useArabicMeta({ ...meta, name: hydratedMeta?.name?.trim() || item.name, description: undefined }).name;
+  const arTitle = useArabicMeta({ ...meta, name: hydratedMeta?.name?.trim() || art?.name || item.name, description: undefined }).name;
 
   const onClick = () => {
     openMeta(meta, ep ? { episodeHint: ep } : undefined);
@@ -272,16 +299,18 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
         onContextMenu={(e) => openContextMenu(e, { kind: "meta", meta })}
         className="flex w-full min-w-0 flex-col gap-2.5 text-start"
       >
-      <div className="harbor-poster relative aspect-[16/9] overflow-hidden rounded-xl bg-elevated shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.06)] will-change-transform [transform:translate3d(0,0,0)] transition-transform duration-[220ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.02]">
+      <div className="harbor-lift relative w-full [--card-radius:var(--radius-xl)]">
+      <div className="harbor-poster relative aspect-[16/9] overflow-hidden rounded-xl bg-elevated shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.06)]">
         <div className="absolute inset-0 bg-gradient-to-br from-raised via-elevated to-surface" />
         {src && (
           <img
-            key={src}
             src={src}
             alt=""
             decoding="sync"
-            onError={() => setImgIdx((i) => i + 1)}
+            onLoad={() => setDrawn((d) => ({ ...d, picture: src }))}
+            onError={() => (useThumb ? setBadThumb(thumb ?? null) : onBroken())}
             className="absolute inset-0 h-full w-full object-cover brightness-95"
+            style={{ opacity: isRevealed ? 1 : 0 }}
           />
         )}
         <div className="absolute inset-0 shadow-[inset_0_0_100px_rgba(0,0,0,0.45)]" />
@@ -310,12 +339,16 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
           </span>
         )}
         {logo && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6">
+          <div
+            className="pointer-events-none absolute inset-0 flex items-center justify-center px-6"
+            style={{ opacity: isRevealed ? 1 : 0 }}
+          >
             <img
-              src={logo}
+              src={logo.src}
               alt=""
-              loading="lazy"
-              decoding="async"
+              decoding="sync"
+              onLoad={() => setDrawn((d) => ({ ...d, logo: logo.src }))}
+              onError={onBrokenLogo}
               className="max-h-[55%] w-auto max-w-[78%] object-contain opacity-80 transition-opacity duration-[220ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:opacity-25"
             />
           </div>
@@ -370,11 +403,12 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
           <div className="h-full bg-accent" style={{ width: `${progress * 100}%` }} />
         </div>
       </div>
+      </div>
       <p className="truncate text-[13px] font-medium text-ink">
         {arTitle}
       </p>
       </button>
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex aspect-[16/9] items-center justify-center opacity-0 transition-opacity duration-[220ms] group-hover:opacity-100 group-focus-within:opacity-100">
+      <div className="harbor-lift-along pointer-events-none absolute inset-x-0 top-0 z-10 flex aspect-[16/9] items-center justify-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
         <button
           type="button"
           onClick={onPlay}
@@ -393,7 +427,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
             onDismiss(item);
           }}
           aria-label={t("Remove from Continue Watching")}
-          className="group/x absolute end-0.5 top-0.5 z-10 flex h-11 w-11 items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-visible:opacity-100"
+          className="harbor-lift-along group/x absolute end-0.5 top-0.5 z-10 flex h-11 w-11 items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
         >
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-canvas/85 text-ink-muted ring-1 ring-white/12 backdrop-blur-sm transition-colors group-hover/x:bg-canvas group-hover/x:text-ink">
             <X size={20} strokeWidth={2.4} />

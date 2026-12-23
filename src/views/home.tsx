@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { BackToTop } from "@/components/back-to-top";
-import { HeroCarousel, type Slide } from "@/components/hero-carousel";
+import { HeroCarousel } from "@/components/hero-carousel";
 import { ThmanyahNudge, TmdbNudge } from "@/components/nudge";
 import { Row, ScrollRootContext } from "@/components/row";
 import {
@@ -50,13 +50,17 @@ import { useAnilist } from "@/lib/anilist/provider";
 import { loadAnilistWatchedMap } from "@/lib/anilist/watched-map";
 import { useLetterboxd } from "@/lib/stremboxd/provider";
 import { buildLetterboxdHomeRows } from "@/lib/stremboxd/home-rails";
+import { useProfiles } from "@/lib/profiles";
 import { useMediaFavorites, type MediaEntry } from "@/lib/media-favorites";
 import { useLocalWatchlist } from "@/lib/local-watchlist";
 import { useScrollMemory, useView } from "@/lib/view";
 import { CustomizableRows } from "./home/customizable-rows";
 import { CustomizeBar } from "./home/customize-bar";
 import { CWSection } from "./home/cw-section";
-import { useCwAdvance } from "./home/hooks/use-cw-advance";
+import { useCwAdvanceState } from "./home/hooks/use-cw-advance";
+import { useHomeHero } from "./home/hooks/use-home-hero";
+import { useSavedRows } from "./home/hooks/use-saved-rows";
+import { useSteadyCw } from "./home/hooks/use-steady-cw";
 import { usePinnedRows } from "./home/hooks/use-pinned-rows";
 import {
   buildAnimeHomeRows,
@@ -72,7 +76,6 @@ import {
 } from "./home/home-rows";
 import type { HomeRow } from "./home/home-types";
 import { loadNuvioPresets } from "@/lib/nuvio/presets";
-import { HERO_REFRESH_MS, interleaveHero, isRecent, launchOrder, looksAnime, recentHeroMix } from "./home/hero-mix";
 import { RowSkeleton } from "./home/row-skeleton";
 import { AddSourceModal } from "@/components/add-source-modal";
 import type { SourceRow } from "@/lib/custom-sources";
@@ -86,10 +89,6 @@ export function Home({ active = true }: { active?: boolean }) {
   const [isAddSourceModalOpen, setAddSourceModalOpen] = useState(false);
   const [rows, setRows] = useState<HomeRow[]>([]);
   const [animeRows, setAnimeRows] = useState<HomeRow[]>([]);
-  const [arabicRows, setArabicRows] = useState<HomeRow[]>([]);
-  const [traktRows, setTraktRows] = useState<HomeRow[]>([]);
-  const [simklRows, setSimklRows] = useState<HomeRow[]>([]);
-  const [letterboxdRows, setLetterboxdRows] = useState<HomeRow[]>([]);
   const [simklCw, setSimklCw] = useState<LibraryItem[]>([]);
   const [traktWatched, setTraktWatched] = useState<Set<string>>(() => new Set());
   const [simklWatchedMap, setSimklWatchedMap] = useState<Map<string, Set<string>>>(() => new Map());
@@ -98,15 +97,21 @@ export function Home({ active = true }: { active?: boolean }) {
   const [localWatched, setLocalWatched] = useState<WatchedSet>(() => recentlyPlayed());
   useEffect(() => subscribePlayback(() => setLocalWatched(recentlyPlayed())), []);
   const [heroPool, setHeroPool] = useState<Meta[]>([]);
-  const [heroMix, setHeroMix] = useState<{ general: Meta[]; anime: Meta[]; done?: boolean }>({ general: [], anime: [] });
   const [items, setItems] = useState<LibraryItem[]>([]);
   const cwVersion = useCwDismissVersion();
   const [, setTmdbProvidedByAddon] = useState(false);
   const [addonsTick, setAddonsTick] = useState(0);
-  const { isConnected: traktConnected } = useTrakt();
-  const { isConnected: simklConnected } = useSimkl();
+  const { isConnected: traktConnected, username: traktName } = useTrakt();
+  const { isConnected: simklConnected, username: simklName } = useSimkl();
   const { isConnected: anilistConnected } = useAnilist();
   const letterboxd = useLetterboxd();
+  const profileId = useProfiles().activeId ?? "";
+  // The services that have answered since the start (or failed to).
+  const [answered, setAnswered] = useState<ReadonlySet<string>>(() => new Set());
+  const markAnswered = useCallback(
+    (name: string) => setAnswered((prev) => (prev.has(name) ? prev : new Set(prev).add(name))),
+    [],
+  );
   const rowsRef = useRef<HomeRow[]>([]);
   const loadingRef = useRef<Set<string>>(new Set());
   useEffect(() => {
@@ -165,7 +170,11 @@ export function Home({ active = true }: { active?: boolean }) {
       let built: { rows: HomeRow[]; hero: Meta[] } = { rows: [], hero: [] };
       if (!isClassic) {
         built = settings.tmdbKey
-          ? await buildTmdbRows(settings).catch(() => ({ rows: [] as HomeRow[], hero: [] as Meta[] }))
+          ? await buildTmdbRows(settings, (partial) => {
+              if (cancelled || cached) return;
+              setRows(mergeRows(partial.rows, []));
+              setHeroPool(partial.hero);
+            }).catch(() => ({ rows: [] as HomeRow[], hero: [] as Meta[] }))
           : await buildCinemetaRows().catch(() => ({ rows: [] as HomeRow[], hero: [] as Meta[] }));
         if (built.rows.length === 0) {
           built = await buildCinemetaRows().catch(() => ({ rows: [] as HomeRow[], hero: [] as Meta[] }));
@@ -224,66 +233,50 @@ export function Home({ active = true }: { active?: boolean }) {
     };
   }, [settings.hideContent.anime, settings.homeMode]);
 
-  useEffect(() => {
-    if (uiLang !== "ar" || settings.homeMode === "classic" || !settings.tmdbKey) {
-      setArabicRows([]);
-      return;
-    }
-    let cancelled = false;
-    buildArabicHomeRows(settings.tmdbKey)
-      .then((rs) => {
-        if (!cancelled) setArabicRows(rs);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [uiLang, settings.homeMode, settings.tmdbKey, settings.tmdbLanguage]);
+  const lang = settings.tmdbLanguage || "ar";
+  const arabicRows = useSavedRows(
+    "arabic",
+    uiLang !== "ar" || settings.homeMode === "classic" || !settings.tmdbKey ? null : lang,
+    () => buildArabicHomeRows(settings.tmdbKey),
+  );
+  const traktRows = useSavedRows(
+    "trakt",
+    traktConnected ? `${profileId}|${traktName ?? ""}|${lang}|${settings.tmdbKey ? "t" : "-"}` : null,
+    () => buildTraktHomeRows(settings.tmdbKey),
+  );
+  const simklRows = useSavedRows(
+    "simkl",
+    simklConnected
+      ? [
+          profileId,
+          simklName ?? "",
+          lang,
+          settings.tmdbKey ? "t" : "-",
+          settings.simklHomeRailsEnabled,
+          settings.simklUpNextRailEnabled,
+          settings.simklTrendingRailEnabled,
+          JSON.stringify(settings.simklGranularFilters),
+        ].join("|")
+      : null,
+    () => buildSimklHomeRows(settings),
+  );
 
   useEffect(() => {
     if (!traktConnected) {
-      setTraktRows([]);
       setTraktWatched(new Set());
       return;
     }
     let cancelled = false;
-    buildTraktHomeRows(settings.tmdbKey)
-      .then((rs) => {
-        if (!cancelled) setTraktRows(rs);
-      })
-      .catch(() => {});
     fetchWatchedKeySet()
       .then((set) => {
         if (!cancelled) setTraktWatched(set);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => !cancelled && markAnswered("trakt"));
     return () => {
       cancelled = true;
     };
-  }, [traktConnected, settings.tmdbKey]);
-
-  useEffect(() => {
-    if (!simklConnected) {
-      setSimklRows([]);
-      return;
-    }
-    let cancelled = false;
-    buildSimklHomeRows(settings)
-      .then((rs) => {
-        if (!cancelled) setSimklRows(rs);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    simklConnected,
-    settings.tmdbKey,
-    settings.simklHomeRailsEnabled,
-    settings.simklUpNextRailEnabled,
-    settings.simklTrendingRailEnabled,
-    settings.simklGranularFilters,
-  ]);
+  }, [traktConnected, settings.tmdbKey, markAnswered]);
 
   useEffect(() => {
     if (!simklConnected) {
@@ -292,20 +285,21 @@ export function Home({ active = true }: { active?: boolean }) {
       return;
     }
     let cancelled = false;
-    loadSimklWatchedMap()
+    const watched = loadSimklWatchedMap()
       .then((map) => {
         if (!cancelled) setSimklWatchedMap(map);
       })
       .catch(() => {});
-    loadSimklStatusMap()
+    const status = loadSimklStatusMap()
       .then((map) => {
         if (!cancelled) setSimklStatusMap(map);
       })
       .catch(() => {});
+    void Promise.all([watched, status]).then(() => !cancelled && markAnswered("simkl-lists"));
     return () => {
       cancelled = true;
     };
-  }, [simklConnected]);
+  }, [simklConnected, markAnswered]);
 
   useEffect(() => {
     if (!simklConnected) {
@@ -317,52 +311,41 @@ export function Home({ active = true }: { active?: boolean }) {
       .then((cw) => {
         if (!cancelled) setSimklCw(cw);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => !cancelled && markAnswered("simkl"));
     return () => {
       cancelled = true;
     };
-  }, [simklConnected]);
+  }, [simklConnected, markAnswered]);
 
-  useEffect(() => {
-    if (!letterboxd.isActive) {
-      setLetterboxdRows([]);
-      return;
-    }
-    // Full mode needs session; public mode needs configSegment
-    if (letterboxd.mode === "full" && !letterboxd.session) {
-      setLetterboxdRows([]);
-      return;
-    }
-    if (letterboxd.mode === "public" && !letterboxd.configSegment) {
-      setLetterboxdRows([]);
-      return;
-    }
-    let cancelled = false;
-    buildLetterboxdHomeRows({
-      configSegment: letterboxd.configSegment,
-      selectedCatalogs: letterboxd.selectedCatalogs,
-      hiddenCatalogs: letterboxd.hiddenCatalogs,
-      catalogOrder: letterboxd.catalogOrder,
-      session: letterboxd.session,
-      listRefs: letterboxd.listRefs,
-    })
-      .then((rs) => {
-        if (!cancelled) setLetterboxdRows(rs);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    letterboxd.isActive,
-    letterboxd.mode,
-    letterboxd.configSegment,
-    letterboxd.selectedCatalogs,
-    letterboxd.hiddenCatalogs,
-    letterboxd.catalogOrder,
-    letterboxd.session,
-    letterboxd.listRefs,
-  ]);
+  // Full mode needs a session; public mode needs a configSegment.
+  const letterboxdReady =
+    letterboxd.isActive && (letterboxd.mode === "full" ? !!letterboxd.session : !!letterboxd.configSegment);
+  const letterboxdRows = useSavedRows(
+    "letterboxd",
+    letterboxdReady
+      ? JSON.stringify([
+          profileId,
+          letterboxd.mode,
+          letterboxd.username,
+          letterboxd.session?.userId ?? "",
+          letterboxd.configSegment,
+          letterboxd.selectedCatalogs,
+          letterboxd.hiddenCatalogs,
+          letterboxd.catalogOrder,
+          letterboxd.listRefs?.map((l) => [l.id, l.name]),
+        ])
+      : null,
+    () =>
+      buildLetterboxdHomeRows({
+        configSegment: letterboxd.configSegment,
+        selectedCatalogs: letterboxd.selectedCatalogs,
+        hiddenCatalogs: letterboxd.hiddenCatalogs,
+        catalogOrder: letterboxd.catalogOrder,
+        session: letterboxd.session,
+        listRefs: letterboxd.listRefs,
+      }),
+  );
 
   const trackedRef = useRef<Set<string>>(new Set());
   useEffect(() => {
@@ -376,6 +359,7 @@ export function Home({ active = true }: { active?: boolean }) {
         .then((libItems) => {
           if (cancelled) return;
           setItems(libItems);
+          markAnswered(`library:${authKey}`);
           const importKey = `harbor.discover.libImported.${user?._id ?? "anon"}`;
           let importedSince = 0;
           try {
@@ -420,7 +404,10 @@ export function Home({ active = true }: { active?: boolean }) {
           } catch {}
           void repairLibraryNames(authKey, libItems, user?._id ?? "", settings.tmdbKey);
         })
-        .catch(console.error);
+        .catch((e) => {
+          console.error(e);
+          if (!cancelled) markAnswered("library-failed");
+        });
     };
     load();
     if (active) {
@@ -452,8 +439,8 @@ export function Home({ active = true }: { active?: boolean }) {
     for (const i of items) if ((i.state?.flaggedWatched ?? 0) > 0) s.add(i._id);
     return s;
   }, [items]);
-  const continueWatching = useMemo(() => {
-    const localCwItems: LibraryItem[] = listLocalCw().map((e) => ({
+  const localCwItems = useMemo<LibraryItem[]>(
+    () => listLocalCw().map((e) => ({
       _id: e.id,
       type: e.type,
       name: e.name,
@@ -475,7 +462,11 @@ export function Home({ active = true }: { active?: boolean }) {
       _ctime: new Date(e.t).toISOString(),
       _mtime: new Date(e.t).toISOString(),
       local: true,
-    }));
+    })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [localCwVer],
+  );
+  const continueWatching = useMemo(() => {
     const eligible = [...items, ...simklCw, ...localCwItems]
       .filter(
         (i) =>
@@ -503,7 +494,7 @@ export function Home({ active = true }: { active?: boolean }) {
       if (out.length >= 100) break;
     }
     return out;
-  }, [items, simklCw, localCwVer, cwVersion, settings.animeOnlyInAnimeRoom, animeDetectVer]);
+  }, [items, simklCw, localCwItems, cwVersion, settings.animeOnlyInAnimeRoom, animeDetectVer]);
   const resurfaceLibrary = useMemo(() => {
     const manual = manualWatchedLibraryItems();
     if (manual.length === 0) return items;
@@ -524,13 +515,14 @@ export function Home({ active = true }: { active?: boolean }) {
       .then((m) => {
         if (!cancelled) setAnilistWatchedMap(m);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => !cancelled && markAnswered("anilist"));
     return () => {
       cancelled = true;
     };
-  }, [anilistConnected, continueWatching]);
+  }, [anilistConnected, continueWatching, markAnswered]);
 
-  const cwItems = useCwAdvance(
+  const cwNow = useCwAdvanceState(
     continueWatching,
     settings.tmdbKey,
     settings.cwAdvanceNext,
@@ -543,6 +535,19 @@ export function Home({ active = true }: { active?: boolean }) {
     simklStatusMap,
     animeDetectVer,
   );
+  const { items: cwItems, loading: cwLoading } = useSteadyCw({
+    scope: `${profileId}:${user?._id ?? (authKey ? "?" : "local")}`,
+    live: cwNow.items,
+    local: localCwItems,
+    library: !authKey || answered.has(`library:${authKey}`),
+    failed: answered.has("library-failed"),
+    complete:
+      cwNow.settled &&
+      (!traktConnected || answered.has("trakt")) &&
+      (!simklConnected || (answered.has("simkl") && answered.has("simkl-lists"))) &&
+      (!anilistConnected || answered.has("anilist")),
+    version: `${cwVersion}|${localCwVer}|${manualWatchedVer}`,
+  });
 
   useEffect(() => {
     void detectAnimeForCw(items);
@@ -586,71 +591,9 @@ export function Home({ active = true }: { active?: boolean }) {
     return hit && hit.metas.some((m) => m.background || m.poster) ? hit : null;
   }, [settings.homeRows.heroSource, personalRows, traktRows, simklRows, letterboxdRows, rows, animeRows]);
 
-  useEffect(() => {
-    let cancelled = false;
-    const load = () =>
-      void recentHeroMix(settings.tmdbKey, !settings.hideContent.anime, settings.geminiKey).then((mix) => {
-        if (cancelled) return;
-        // a failed refresh keeps the banner that is already showing
-        if (mix.general.length || mix.anime.length) setHeroMix({ ...mix, done: true });
-        else setHeroMix((prev) => (prev.done ? prev : { ...mix, done: true }));
-      });
-    load();
-    const timer = window.setInterval(load, HERO_REFRESH_MS);
-    return () => {
-      cancelled = true;
-      window.clearInterval(timer);
-    };
-  }, [settings.tmdbKey, settings.hideContent.anime, settings.geminiKey]);
-
-  /** Banner: alternating film/series and anime, only titles from the last
-   *  two years, each with a sharp backdrop and a synopsis; rebuilt every
-   *  few hours. */
-  const mixedHero = useMemo<Meta[]>(() => {
-    const HERO_COUNT = 8;
-    // wait for the TMDB mix so the banner doesn't swap titles a second after launch
-    if (settings.tmdbKey && !heroMix.done) return [];
-    let general = heroMix.general;
-    let anime = heroMix.anime;
-    if (general.length < 2) {
-      // no TMDB key (or it failed): use what the home rows already loaded
-      const loaded = [...heroPool, ...rows.flatMap((r) => r.metas.slice(0, 20))];
-      general = launchOrder(loaded.filter((m) => !!m.background && !!m.description?.trim() && isRecent(m) && !looksAnime(m)));
-    }
-    if (anime.length < 1 && !settings.hideContent.anime) {
-      anime = launchOrder(
-        animeRows.flatMap((r) => r.metas.slice(0, 30)).filter((m) => !!m.background && !!m.description?.trim() && isRecent(m)),
-      );
-    }
-    return interleaveHero(general, anime, HERO_COUNT);
-  }, [heroMix, heroPool, rows, animeRows, settings.hideContent.anime, settings.tmdbKey]);
-
-  const heroSlides = useMemo<Slide[]>(() => {
-    if (mixedHero.length >= 2) {
-      return mixedHero.map((m, i) => ({
-        meta: m,
-        rank: { label: looksAnime(m) || /^(kitsu|mal):/.test(m.id) ? "Anime" : m.type === "series" ? "TV" : "Movies", position: i + 1 },
-      }));
-    }
-    if (settings.tmdbKey && !heroMix.done) return [];
-    const pool = (
-      heroSourceRow
-        ? [
-            ...heroSourceRow.metas.filter((m) => m.background),
-            ...heroSourceRow.metas.filter((m) => !m.background && m.poster),
-          ]
-        : heroPool
-    ).filter((m) => typeof m.id === "string");
-    const seen = new Set<string>();
-    const out: Slide[] = [];
-    for (const m of pool) {
-      if (seen.has(m.id)) continue;
-      seen.add(m.id);
-      out.push({ meta: m, rank: { label: m.type === "series" ? "TV" : "Movies", position: out.length + 1 } });
-      if (out.length >= 4) break;
-    }
-    return out;
-  }, [heroPool, heroSourceRow, mixedHero, settings.tmdbKey, heroMix.done]);
+  const hero = useHomeHero(settings, { pool: heroPool, rows, animeRows, sourceRow: heroSourceRow });
+  const heroSlidesRef = useRef(hero.slides);
+  heroSlidesRef.current = hero.slides;
 
   const scrollRef = useRef<HTMLElement>(null);
   const [scrollEl, setScrollEl] = useState<HTMLElement | null>(null);
@@ -668,7 +611,9 @@ export function Home({ active = true }: { active?: boolean }) {
   const displayed = useMemo(() => {
     const FIRST_PAGE = 20;
     const seen = new Set<string>();
-    for (const s of heroSlides) seen.add(s.meta.id);
+    // Read when the rows change, not when the banner does: a new slide must not
+    // make cards jump in rows that are already on screen.
+    for (const s of heroSlidesRef.current) seen.add(s.meta.id);
     const isClassic = settings.homeMode === "classic";
     if (isClassic) {
       return { top10: [] as Meta[], top10Title: "", rest: rows };
@@ -687,7 +632,7 @@ export function Home({ active = true }: { active?: boolean }) {
       rest.push({ ...row, metas: [...filteredHead, ...tail] });
     }
     return { top10, top10Title: firstRow?.name ?? "", rest };
-  }, [rows, heroSlides, settings.homeMode]);
+  }, [rows, settings.homeMode]);
 
   const top10 = displayed.top10;
   const restRows = displayed.rest;
@@ -868,7 +813,8 @@ export function Home({ active = true }: { active?: boolean }) {
                 />
               )}
               <HeroCarousel
-                slides={heroSlides}
+                key={hero.key}
+                slides={hero.slides}
                 full={settings.heroFull}
                 fullQuality={settings.heroFullQuality}
               />
@@ -904,6 +850,7 @@ export function Home({ active = true }: { active?: boolean }) {
           <div data-scroll-anchor="cw">
             <CWSection
               signedIn={!!authKey}
+              loading={cwLoading}
               items={cwItems}
               watchedSet={traktWatched}
               onDismiss={onDismissCw}

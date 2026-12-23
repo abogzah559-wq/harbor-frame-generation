@@ -10,12 +10,14 @@ import { isLibraryItemWatched } from "@/lib/trakt/library-key";
 
 type Props = {
   signedIn: boolean;
+  /** the library has not answered yet */
+  loading: boolean;
   items: LibraryItem[];
   watchedSet?: Set<string>;
   onDismiss: (item: LibraryItem) => void;
 };
 
-export function CWSection({ signedIn, items, watchedSet, onDismiss }: Props) {
+export function CWSection({ signedIn, loading, items, watchedSet, onDismiss }: Props) {
   const t = useT();
   const [showAuth, setShowAuth] = useState(false);
 
@@ -53,6 +55,18 @@ export function CWSection({ signedIn, items, watchedSet, onDismiss }: Props) {
         </Row>
         {authModal}
       </>
+    );
+  }
+  if (signedIn && loading) {
+    return (
+      <Row title={t("Continue Watching")} min={260} shape="landscape" scrollKey="home:cw">
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i} className="flex flex-col gap-2.5" aria-hidden>
+            <div className="aspect-[16/9] rounded-xl bg-elevated/40" />
+            <div className="h-3 w-3/5 rounded bg-elevated/30" />
+          </div>
+        ))}
+      </Row>
     );
   }
   return (

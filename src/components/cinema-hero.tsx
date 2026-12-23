@@ -1,5 +1,6 @@
 import { ChevronRight, Info, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { HeroPicture } from "@/components/hero-picture";
 import { ImdbIcon } from "@/components/icons/imdb-icon";
 import { MetaAwardsCorner } from "@/components/meta-awards-corner";
 import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
@@ -220,7 +221,7 @@ function CinemaSlide({
   const videoRef = useRef<HTMLVideoElement>(null);
   const pageVisible = usePageVisible();
   const wantsPlayback = active && !!trailerInfo && pageVisible;
-  const bg = upsizeTmdb(meta.background || meta.poster);
+  const bg = meta.background || meta.poster;
 
   useEffect(() => {
     if (!active) return;
@@ -317,13 +318,13 @@ function CinemaSlide({
       className="relative h-full w-full"
     >
       {bg && (
-        <img
-          src={bg}
-          alt=""
-          decoding="async"
-          fetchPriority={active ? "high" : "low"}
-          className="absolute inset-0 h-full w-full object-cover transition-opacity duration-700"
-          style={{ opacity: wantsPlayback && videoReady ? 0 : 1 }}
+        <HeroPicture
+          owner={meta.id}
+          url={bg}
+          fallback={meta.poster}
+          fullQuality={settings.heroFullQuality}
+          hidden={wantsPlayback && videoReady}
+          className="absolute inset-0"
         />
       )}
       {trailerInfo && (
@@ -451,9 +452,4 @@ function CinemaTitlePlate({
 
 function Dot() {
   return <span className="h-1 w-1 rounded-full bg-ink-subtle/60" />;
-}
-
-function upsizeTmdb(url?: string): string | undefined {
-  if (!url) return url;
-  return url.replace("/t/p/w780/", "/t/p/w1280/");
 }
