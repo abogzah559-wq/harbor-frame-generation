@@ -137,7 +137,7 @@ async function tour([width, height]) {
     else if (!(await app.page.evaluate(show_, frame))) add(`no way to open ${name}`, at);
     // An empty screen would pass every check below: wait for its content.
     const drawn = await app.page
-      .waitForFunction(() => [...document.querySelectorAll("main *, [data-player] *, video, [role=dialog] *")].filter((e) => e.childElementCount === 0 && e.textContent.trim().length > 1 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).length > 3, null, { timeout: 12_000 })
+      .waitForFunction(() => [...document.querySelectorAll("#root *, [role=dialog] *")].filter((e) => e.childElementCount === 0 && e.getBoundingClientRect().top > 70 && e.textContent.trim().length > 1 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).length > 3, null, { timeout: 12_000 })
       .catch(() => null);
     if (!drawn) add("empty screen", at);
     await app.page.waitForTimeout(name === "home" ? 2500 : 900);

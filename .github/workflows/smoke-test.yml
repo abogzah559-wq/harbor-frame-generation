@@ -7,10 +7,16 @@ on:
     inputs:
       release_tag:
         description: "Release to test, e.g. boost-14-rc1"
-        required: true
+        required: false
+        default: ""
+      build_run:
+        description: "Or a test build: the number of its windows-build run"
+        required: false
+        default: ""
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   smoke:
@@ -23,8 +29,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.release_tag }}
+          BUILD_RUN: ${{ inputs.build_run }}
         run: |
-          gh release download "$TAG" -R "${{ github.repository }}" -p "*.exe" -O setup.exe
+          if [ -n "$BUILD_RUN" ]; then
+            gh run download "$BUILD_RUN" -R "${{ github.repository }}" -n harbor-frame-generation-windows -D build
+            mv "$(find build -name '*.exe' | head -1)" setup.exe
+          else
+            gh release download "$TAG" -R "${{ github.repository }}" -p "*.exe" -O setup.exe
+          fi
           powershell -NoProfile -Command "Start-Process -Wait -FilePath ./setup.exe -ArgumentList '/S'"
           npm i --prefix ../pw playwright-core@1.63.0 > /dev/null
       - name: Use it
