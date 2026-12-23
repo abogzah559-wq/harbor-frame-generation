@@ -4,13 +4,14 @@
 //! file. `subtitle_stream_start` sends the lines around the playhead as they
 //! are found and stops at a given time, so nothing beyond it is downloaded.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::sync::Mutex;
 use std::time::Duration;
 
 use serde::Serialize;
 use tauri::{AppHandle, Emitter};
 use tokio::io::{AsyncBufReadExt, BufReader};
+use tokio::task::AbortHandle;
 
 const EXTRACT_TIMEOUT: Duration = Duration::from_secs(90);
 const MAX_SRT_BYTES: usize = 4 * 1024 * 1024;
@@ -114,17 +115,58 @@ struct Job {
     until: f64,
 }
 
-/// The one running read. Starting another, or stopping, ends it together with
-/// its ffmpeg process.
-static RUNNING: Mutex<Option<(String, tokio::task::AbortHandle)>> = Mutex::new(None);
+/// How many reads stopped ahead of their start are remembered.
+const MAX_STOPPED: usize = 32;
 
-fn stop_running(only: Option<&str>) {
-    let mut g = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
-    if only.is_none() || g.as_ref().map(|(id, _)| id.as_str()) == only {
-        if let Some((_, task)) = g.take() {
+/// The one running read, ended together with its ffmpeg process by starting
+/// another or by stopping it.
+struct Reads {
+    running: Option<(String, AbortHandle)>,
+    /// Stopped before they began: the interface sends both at nearly the same
+    /// time, and the stop can overtake the start.
+    stopped: VecDeque<String>,
+}
+
+static READS: Mutex<Reads> = Mutex::new(Reads::new());
+
+impl Reads {
+    const fn new() -> Self {
+        Self { running: None, stopped: VecDeque::new() }
+    }
+
+    fn end(&mut self) {
+        if let Some((_, task)) = self.running.take() {
             task.abort();
         }
     }
+
+    /// Lets `begin` take the place of the running read, unless `id` has been
+    /// stopped already.
+    fn start(&mut self, id: String, begin: impl FnOnce() -> AbortHandle) {
+        if let Some(at) = self.stopped.iter().position(|s| *s == id) {
+            self.stopped.remove(at);
+            return;
+        }
+        self.end();
+        self.running = Some((id, begin()));
+    }
+
+    /// Stops the read with this id, or whichever is running.
+    fn stop(&mut self, id: Option<&str>) {
+        match id {
+            Some(id) if self.running.as_ref().is_none_or(|(running, _)| running != id) => {
+                if self.stopped.len() == MAX_STOPPED {
+                    self.stopped.pop_front();
+                }
+                self.stopped.push_back(id.to_string());
+            }
+            _ => self.end(),
+        }
+    }
+}
+
+fn reads() -> std::sync::MutexGuard<'static, Reads> {
+    READS.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 #[tauri::command]
@@ -144,9 +186,8 @@ pub async fn subtitle_stream_start(
         from: from_sec.max(0.0),
         until: until_sec,
     };
-    stop_running(None);
     let event_id = id.clone();
-    let task = tokio::spawn(async move {
+    let read = async move {
         let send = |cues, up_to, done, error| {
             let _ = app.emit(LINES_EVENT, LinesEvent { id: event_id.clone(), cues, up_to, done, error });
         };
@@ -156,15 +197,14 @@ pub async fn subtitle_stream_start(
             Ok(false) => send(Vec::new(), None, Some("limit"), None),
             Err(e) => send(Vec::new(), None, None, Some(e)),
         }
-    });
-    *RUNNING.lock().unwrap_or_else(|e| e.into_inner()) = Some((id, task.abort_handle()));
+    };
+    reads().start(id, || tokio::spawn(read).abort_handle());
     Ok(())
 }
 
-/// Stops the read with this id, or whichever is running.
 #[tauri::command]
 pub fn subtitle_stream_stop(id: Option<String>) {
-    stop_running(id.as_deref());
+    reads().stop(id.as_deref());
 }
 
 /// Ok(true) when the file has no lines after the requested time.
@@ -212,6 +252,7 @@ async fn read_with_ffmpeg(job: &Job, from: f64, emit: &mut (dyn FnMut(Progress) 
     let mut up_to: Option<f64> = None;
     let mut tick_ms = 1.0; // milliseconds per packet time unit
     let mut errors = String::new();
+    let mut cut = false;
     let (mut lines_open, mut notes_open) = (true, true);
     let mut flush = tokio::time::interval(FLUSH);
     flush.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
@@ -249,9 +290,12 @@ async fn read_with_ffmpeg(job: &Job, from: f64, emit: &mut (dyn FnMut(Progress) 
                             break true;
                         }
                         up_to = Some(up_to.unwrap_or(from).max(at));
-                    } else if !l.starts_with('#') && errors.len() < 400 {
-                        errors.push_str(&l);
-                        errors.push(' ');
+                    } else if !l.starts_with('#') {
+                        cut |= reading_failed(&l);
+                        if errors.len() < 400 {
+                            errors.push_str(&l);
+                            errors.push(' ');
+                        }
                     }
                 }
                 _ => notes_open = false,
@@ -279,7 +323,17 @@ async fn read_with_ffmpeg(job: &Job, from: f64, emit: &mut (dyn FnMut(Progress) 
         let text = errors.replace(&job.source, &host_of(&job.source));
         return Err(format!("ffmpeg failed: {}", text.chars().take(200).collect::<String>().trim()));
     }
+    if cut {
+        return Err("the connection to the source was lost".into());
+    }
     Ok(true)
+}
+
+/// ffmpeg ends without an error code when the source breaks off in the middle,
+/// as if the file ended there; only its messages tell. "Stream ends prematurely"
+/// is not one of them: it is also said when the connection was taken up again.
+fn reading_failed(message: &str) -> bool {
+    message.contains("Error during demuxing") || message.contains("Input/output error")
 }
 
 /// Lines go to stdout as ASS events, as soon as each is read. The video is not
@@ -422,6 +476,104 @@ mod tests {
         assert!(!local.contains("-user_agent") && !local.contains("-ss") && !local.contains("0:V:0?"));
     }
 
+    #[tokio::test]
+    async fn a_stop_that_overtakes_its_start_still_counts() {
+        let mut reads = Reads::new();
+        let begin = || tokio::spawn(std::future::pending::<()>()).abort_handle();
+        reads.start("b".into(), begin);
+        reads.stop(Some("a"));
+        reads.start("a".into(), || panic!("it was stopped before"));
+        assert_eq!(reads.running.as_ref().unwrap().0, "b", "the newer read goes on");
+        reads.start("a".into(), begin);
+        let task = reads.running.as_ref().unwrap().1.clone();
+        reads.stop(Some("a"));
+        tokio::task::yield_now().await;
+        assert!(reads.running.is_none() && task.is_finished());
+        for i in 0..1000 {
+            reads.stop(Some(&i.to_string()));
+        }
+        assert_eq!(reads.stopped.len(), MAX_STOPPED);
+    }
+
+    /// A film of one minute with a line every second, or None without ffmpeg.
+    fn film(name: &str) -> Option<Vec<u8>> {
+        let ffmpeg = crate::transcode::locate_ffmpeg()?;
+        let dir = std::env::temp_dir().join(format!("harbor-{}-{}", name, std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let (srt, mkv) = (dir.join("a.srt"), dir.join("a.mkv"));
+        let lines: String = (0..60).map(|i| format!("{}\n00:00:{i:02},000 --> 00:00:{i:02},900\nLine {i}.\n\n", i + 1)).collect();
+        std::fs::write(&srt, lines).unwrap();
+        let done = std::process::Command::new(ffmpeg)
+            .args(["-nostdin", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=10:duration=60", "-i"])
+            .arg(&srt)
+            .args(["-map", "0", "-map", "1", "-c:v", "mpeg4", "-c:s", "srt"])
+            .arg(&mkv)
+            .status()
+            .unwrap();
+        assert!(done.success());
+        let data = std::fs::read(&mkv).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        Some(data)
+    }
+
+    /// Serves `film` and breaks off half way: every time, or only the first
+    /// time while the rest can be asked for.
+    async fn breaking_server(film: Vec<u8>, only_once: bool) -> String {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let server = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/film.mkv", server.local_addr().unwrap());
+        tokio::spawn(async move {
+            let mut broken = false;
+            loop {
+                let (mut socket, _) = server.accept().await.unwrap();
+                let mut request = vec![0; 4096];
+                let n = socket.read(&mut request).await.unwrap_or(0);
+                let request = String::from_utf8_lossy(&request[..n]).to_lowercase();
+                let from: usize = match request.split_once("range: bytes=") {
+                    Some((_, range)) if only_once => range.split('-').next().unwrap().parse().unwrap(),
+                    _ => 0,
+                };
+                let half = film.len() / 2;
+                let to = if from < half && !(only_once && broken) { half } else { film.len() };
+                broken |= to == half;
+                let status = if only_once { "206 Partial Content" } else { "200 OK" };
+                let mut head = format!("HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n", film.len() - from);
+                if only_once {
+                    head += &format!("Accept-Ranges: bytes\r\nContent-Range: bytes {from}-{}/{}\r\n", film.len() - 1, film.len());
+                }
+                let _ = socket.write_all(format!("{head}\r\n").as_bytes()).await;
+                let _ = socket.write_all(&film[from..to]).await;
+                let _ = socket.shutdown().await;
+            }
+        });
+        url
+    }
+
+    async fn read_all(url: &str) -> (Result<bool, String>, usize, f64) {
+        let (mut lines, mut up_to) = (0, 0.0);
+        let end = read_with_ffmpeg(&job(url, 0.0, 9999.0), 0.0, &mut |p: Progress| {
+            lines += p.cues.len();
+            up_to = p.up_to.unwrap_or(up_to);
+        })
+        .await;
+        (end, lines, up_to)
+    }
+
+    #[tokio::test]
+    async fn a_lost_connection_is_not_the_end_of_the_file() {
+        let Some(film) = film("lost") else { return };
+        let (end, lines, up_to) = read_all(&breaking_server(film, false).await).await;
+        assert_eq!(end, Err("the connection to the source was lost".into()));
+        assert!(lines > 10 && lines < 50 && up_to < 50.0, "what came before counts: {lines} lines up to {up_to}");
+    }
+
+    #[tokio::test]
+    async fn a_connection_taken_up_again_reads_to_the_end() {
+        let Some(film) = film("again") else { return };
+        let (end, lines, _) = read_all(&breaking_server(film, true).await).await;
+        assert_eq!((end, lines), (Ok(true), 60));
+    }
+
     /// Against real files: SUBS_TEST_URL=http://127.0.0.1:8901/film.mkv
     /// cargo test --lib real_file -- --ignored --nocapture
     #[tokio::test]
@@ -461,13 +613,13 @@ mod tests {
             let j = job(&u, 100.0, 9999.0);
             read_with_ffmpeg(&j, 100.0, &mut |_| {}).await
         });
-        *RUNNING.lock().unwrap() = Some(("a".into(), task.abort_handle()));
+        reads().start("a".into(), || task.abort_handle());
         tokio::time::sleep(Duration::from_millis(1500)).await;
         assert_eq!(running(&url), 1);
-        stop_running(Some("another"));
+        reads().stop(Some("another"));
         tokio::time::sleep(Duration::from_millis(300)).await;
         assert_eq!(running(&url), 1, "only its own id stops it");
-        stop_running(Some("a"));
+        reads().stop(Some("a"));
         tokio::time::sleep(Duration::from_millis(500)).await;
         assert_eq!(running(&url), 0);
     }

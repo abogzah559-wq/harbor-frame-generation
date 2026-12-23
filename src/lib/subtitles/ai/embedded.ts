@@ -47,7 +47,9 @@ export type EmbeddedEvents = {
   failed(reason: string): void;
 };
 
-let nextId = 1;
+/** Also different from those before the interface was reloaded: a stopped number
+ *  would never start again. */
+let nextId = Date.now();
 
 export function embeddedFeed(reader: Reader, events: EmbeddedEvents, now: () => number = Date.now): Feed {
   let job: { id: string; from: number; reached: number; until: number } | null = null;
