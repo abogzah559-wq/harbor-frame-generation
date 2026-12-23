@@ -80,9 +80,9 @@ export function NowCard({
               className="h-4 w-auto max-w-[52px] object-contain"
             />
           )}
-          <span className="truncate">{channel.name}</span>
+          <span data-no-translate className="truncate">{channel.name}</span>
         </div>
-        <div dir="auto" className="truncate text-[14.5px] font-semibold leading-tight text-ink">
+        <div data-no-translate dir="auto" className="truncate text-[14.5px] font-semibold leading-tight text-ink">
           {current?.title || hydrated?.name || channel.group || t("Live channel")}
         </div>
         {progress != null && (

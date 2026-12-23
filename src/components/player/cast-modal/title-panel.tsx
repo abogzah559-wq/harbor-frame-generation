@@ -130,7 +130,7 @@ export function TitlePanel({
           </div>
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-          <h2 className="text-[30px] font-semibold leading-[1.08] text-white">{title}</h2>
+          <h2 data-no-translate className="text-[30px] font-semibold leading-[1.08] text-white">{title}</h2>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] font-medium text-white/65">
             {year && <span>{year}</span>}
             {runtime && <span>{runtimeText(runtime)}</span>}
@@ -150,7 +150,7 @@ export function TitlePanel({
           {genrePills.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {genrePills.slice(0, 5).map((g) => (
-                <button
+                <button data-no-translate
                   key={g.name}
                   type="button"
                   onClick={() =>
@@ -243,7 +243,7 @@ export function TitlePanel({
               <span className="flex flex-wrap gap-x-1.5 text-white/85">
                 {g.people.map((p, i) => (
                   <span key={`${p.id}-${i}`}>
-                    <button
+                    <button data-no-translate
                       type="button"
                       onClick={() => onOpenPerson(p.id, p.name)}
                       disabled={p.id <= 0 || !tmdbKey}

@@ -65,7 +65,7 @@ export function ProfileTile({
         )}
       </div>
       <div className="flex flex-col items-center gap-0.5">
-        <span className={`font-medium text-ink ${fontName}`}>{profile.name}</span>
+        <span data-no-translate className={`font-medium text-ink ${fontName}`}>{profile.name}</span>
         {profile.isPrimary && size !== "sm" && (
           <span
             className="text-caption font-bold"

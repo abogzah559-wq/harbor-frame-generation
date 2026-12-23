@@ -106,7 +106,7 @@ function DownloadRow({ d, t, onOpen }: { d: DownloadItem; t: T; onOpen: () => vo
           {d.poster && <img src={d.poster} alt="" className="h-full w-full object-cover" />}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="truncate text-[13px] font-medium text-ink">{d.title}</span>
+          <span data-no-translate className="truncate text-[13px] font-medium text-ink">{d.title}</span>
           {d.subtitle && <span className="truncate text-[11px] text-ink-subtle">{d.subtitle}</span>}
           {active ? (
             <span className="mt-0.5 flex items-center gap-2">

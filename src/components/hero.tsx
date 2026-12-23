@@ -349,7 +349,7 @@ function HeroTitlePlate({
   return (
     <div className="relative flex min-h-[112px] items-end">
       {asText ? (
-        <h2
+        <h2 data-no-translate
           className="font-display text-[68px] font-medium leading-[0.98] tracking-tight text-ink"
           style={{ animation: "harbor-fade-in 420ms cubic-bezier(0.32, 0.72, 0.24, 1) both" }}
         >

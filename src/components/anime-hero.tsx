@@ -302,7 +302,7 @@ function HeroLogo({ title, logo }: { title: string; logo?: string }) {
     );
   }
   return (
-    <h1 className="font-display text-[56px] font-medium leading-[0.98] tracking-tight text-ink drop-shadow-[0_2px_22px_rgba(0,0,0,0.6)]">
+    <h1 data-no-translate className="font-display text-[56px] font-medium leading-[0.98] tracking-tight text-ink drop-shadow-[0_2px_22px_rgba(0,0,0,0.6)]">
       {title}
     </h1>
   );
@@ -350,7 +350,7 @@ function CrunchyrollBadge({ name, year }: { name: string; year?: number }) {
         <div className="mt-1 text-[13.5px] font-semibold text-ink">
           {category}
         </div>
-        <div className="mt-0.5 text-[11.5px] text-ink-muted">
+        <div data-no-translate className="mt-0.5 text-[11.5px] text-ink-muted">
           {t("{year} ceremony", { year: win.year })} · {win.title}
         </div>
       </div>

@@ -86,7 +86,7 @@ function FrostedOverlay({ meta, onPlay, preview }: { meta: Meta; onPlay: () => v
             : "translate-y-full opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
         }`}
       >
-        <span className="line-clamp-1 text-[13px] font-semibold text-white">{meta.name}</span>
+        <span data-no-translate className="line-clamp-1 text-[13px] font-semibold text-white">{meta.name}</span>
         <div className="flex items-center justify-between gap-2">
           {ratingLine(meta)}
           <span
@@ -142,7 +142,7 @@ function SpotlightOverlay({ meta, preview }: { meta: Meta; preview?: boolean }) 
         style={{ boxShadow: "inset 0 0 0 2px rgba(242,196,102,0.85), inset 0 0 34px rgba(242,196,102,0.3)" }}
       />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 rounded-b-[var(--poster-radius,12px)] bg-gradient-to-t from-black/85 via-black/25 to-transparent px-3 pb-3 pt-9">
-      <span
+      <span data-no-translate
         className={`block translate-y-2 text-[13px] font-semibold text-white transition-[transform,opacity] duration-300 ${EASE} ${
           preview ? "translate-y-0 opacity-100" : "opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
         }`}

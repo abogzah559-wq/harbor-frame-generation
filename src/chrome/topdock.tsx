@@ -269,12 +269,12 @@ function ProfileChipCompact({
             <CatAvatar className="h-full w-full" />
           )}
         </span>
-        <span className="hidden max-w-[8rem] truncate sm:inline">{name}</span>
+        <span data-no-translate className="hidden max-w-[8rem] truncate sm:inline">{name}</span>
       </button>
       {open && (
         <div className="harbor-profile-dropdown absolute end-0 top-[calc(100%+8px)] z-40 w-60 overflow-hidden rounded-2xl border border-white/15 bg-canvas/95 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8)] backdrop-blur-2xl">
           <div className="border-b border-white/10 px-4 py-3">
-            <div className="text-[13.5px] font-semibold text-ink">{name}</div>
+            <div data-no-translate className="text-[13.5px] font-semibold text-ink">{name}</div>
             {user?.email && (
               <div className="truncate text-[11.5px] text-ink-subtle">{user.email}</div>
             )}
@@ -308,7 +308,7 @@ function ProfileChipCompact({
                       p.name.slice(0, 1).toUpperCase()
                     )}
                   </span>
-                  <span className="truncate text-[12.5px] text-ink">{p.name}</span>
+                  <span data-no-translate className="truncate text-[12.5px] text-ink">{p.name}</span>
                 </button>
               ))}
             </div>

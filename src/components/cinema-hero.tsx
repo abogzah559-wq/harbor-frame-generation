@@ -439,7 +439,7 @@ function CinemaTitlePlate({
           }}
         />
       ) : resolved ? (
-        <h2
+        <h2 data-no-translate
           className="font-display text-[72px] font-medium leading-[0.95] tracking-tight text-ink"
           style={{ animation: "harbor-fade-in 420ms cubic-bezier(0.32, 0.72, 0.24, 1) both" }}
         >

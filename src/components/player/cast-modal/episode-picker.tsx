@@ -270,7 +270,7 @@ export function EpisodePicker({
                   )}
                 </div>
                 <div className="flex flex-col gap-0.5 px-0.5">
-                  <span className={`line-clamp-1 text-[13px] font-semibold ${prog.watched ? "text-white/55" : "text-white/90"}`}>
+                  <span data-no-translate className={`line-clamp-1 text-[13px] font-semibold ${prog.watched ? "text-white/55" : "text-white/90"}`}>
                     {ep.name || t("Episode {n}", { n: ep.episode })}
                   </span>
                   {sub && <span className="text-[11.5px] text-white/45">{sub}</span>}

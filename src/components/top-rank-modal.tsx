@@ -203,7 +203,7 @@ function PersonRow({
       </button>
 
       <div className="flex min-w-0 flex-1 flex-col gap-2 overflow-hidden">
-        <button
+        <button data-no-translate
           onClick={() => onOpenPerson(person.id)}
           className="truncate text-start text-[15px] font-semibold leading-tight text-ink transition-colors hover:text-accent"
         >
@@ -261,7 +261,7 @@ function KnownChip({ entry, onClick }: { entry: KnownForEntry; onClick: () => vo
           <span className="block h-full w-full bg-gradient-to-br from-canvas to-elevated" />
         )}
       </span>
-      <span className="truncate text-[11.5px] font-medium text-ink group-hover/chip:text-accent">
+      <span data-no-translate className="truncate text-[11.5px] font-medium text-ink group-hover/chip:text-accent">
         {entry.title}
       </span>
       {entry.releaseInfo && (

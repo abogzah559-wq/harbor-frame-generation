@@ -117,7 +117,7 @@ function PersonCard({ person, onOpen }: { person: Person; onOpen?: (p: Person) =
         )}
       </div>
       <div className="flex flex-col gap-0.5 px-0.5">
-        <span className="line-clamp-1 text-[12.5px] font-semibold leading-tight text-white/90">
+        <span data-no-translate className="line-clamp-1 text-[12.5px] font-semibold leading-tight text-white/90">
           {person.name}
         </span>
         {person.role && (
@@ -176,7 +176,7 @@ function PosterCard({
             className={`h-full w-full object-cover ${watched ? "brightness-[0.6]" : ""}`}
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center px-2 text-center text-[12px] font-medium text-white/45">
+          <div data-no-translate className="flex h-full w-full items-center justify-center px-2 text-center text-[12px] font-medium text-white/45">
             {meta.name}
           </div>
         )}
@@ -196,7 +196,7 @@ function PosterCard({
           </span>
         )}
       </div>
-      <span className="line-clamp-1 text-[12.5px] font-medium text-white/90">{meta.name}</span>
+      <span data-no-translate className="line-clamp-1 text-[12.5px] font-medium text-white/90">{meta.name}</span>
       {meta.releaseInfo && <span className="text-[11px] text-white/40">{meta.releaseInfo}</span>}
     </button>
   );

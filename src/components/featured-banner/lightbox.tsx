@@ -54,7 +54,7 @@ export function Lightbox({
         className="absolute start-8 top-8 flex flex-col gap-1"
         onClick={(e) => e.stopPropagation()}
       >
-        <span className="font-display text-[18px] font-medium tracking-tight text-ink">
+        <span data-no-translate className="font-display text-[18px] font-medium tracking-tight text-ink">
           {title}
         </span>
         <span className="text-[12px] uppercase tracking-[0.18em] text-ink-subtle">

@@ -44,7 +44,7 @@ export function ListCard({
       </div>
 
       <div className="flex flex-col gap-1 px-4 pt-3 pb-4">
-        <h3 className="line-clamp-1 font-display text-[16px] font-medium leading-tight text-ink">
+        <h3 data-no-translate className="line-clamp-1 font-display text-[16px] font-medium leading-tight text-ink">
           {list.name}
         </h3>
         <p className="text-[12px] text-ink-subtle">

@@ -208,7 +208,7 @@ function EpisodeCard({
           </span>
         </span>
       </div>
-      <p className="line-clamp-1 text-[15px] font-bold text-[#0e3a43]">{ep.name}</p>
+      <p data-no-translate className="line-clamp-1 text-[15px] font-bold text-[#0e3a43]">{ep.name}</p>
     </button>
   );
 }

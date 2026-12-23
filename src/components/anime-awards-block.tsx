@@ -56,7 +56,7 @@ function SourceGroup({ source, wins }: { source: AwardSourceId; wins: AwardWin[]
           <img src={meta.icon} alt={title} className={logoClass} draggable={false} />
         </button>
         <div className="flex flex-col gap-1.5">
-          <button
+          <button data-no-translate
             type="button"
             onClick={() => openAnimeAward(source)}
             className="group flex items-center gap-1.5 text-start text-[18px] font-medium tracking-tight text-ink transition-colors hover:text-accent"
@@ -105,7 +105,7 @@ function WinRow({ win }: { win: AwardWin }) {
         <span className="font-medium leading-tight text-ink">
           {win.isAOTY ? t("Anime of the Year") : awardCategory(win.categoryName)}
         </span>
-        <span className="truncate text-[12px] leading-tight text-ink-subtle" title={win.title}>
+        <span data-no-translate className="truncate text-[12px] leading-tight text-ink-subtle" title={win.title}>
           {win.title}
         </span>
       </div>

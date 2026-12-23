@@ -40,11 +40,11 @@ export function GuideCard({ item, onPlay }: { item: NowItem; onPlay: (ch: IptvCh
         </span>
         <span className="ms-auto flex items-center gap-1 truncate text-[11.5px] text-ink-subtle">
           {chno && <span className="tabular-nums">{chno}</span>}
-          <span className="truncate">{channel.name}</span>
+          <span data-no-translate className="truncate">{channel.name}</span>
         </span>
       </div>
       <div>
-        <div dir="auto" className="truncate text-[14px] font-semibold leading-tight text-ink">
+        <div data-no-translate dir="auto" className="truncate text-[14px] font-semibold leading-tight text-ink">
           {current?.title || channel.name}
         </div>
         {progress != null && (

@@ -97,7 +97,7 @@ export function SourcePicker({
           className="flex h-11 items-center gap-2.5 rounded-xl border border-edge-soft/55 bg-elevated px-3.5 pe-3 text-[13.5px] font-medium text-ink transition-colors hover:bg-raised"
         >
           <span className="flex h-2 w-2 shrink-0 rounded-full bg-danger" />
-          <span className="max-w-[200px] truncate">{active?.name ?? t("No playlist")}</span>
+          <span data-no-translate className="max-w-[200px] truncate">{active?.name ?? t("No playlist")}</span>
           {channelCount != null && (
             <span className="rounded-full bg-canvas/70 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-ink-muted">
               {formatNumber(channelCount)}
@@ -268,7 +268,7 @@ function SourceRow({
               isActive ? "bg-danger" : "bg-ink-subtle/45"
             }`}
           />
-          <span className="truncate">{source.name}</span>
+          <span data-no-translate className="truncate">{source.name}</span>
         </button>
         {onMove && total > 1 && (
           <div className="flex shrink-0 flex-col opacity-0 transition-opacity group-hover:opacity-100">

@@ -138,7 +138,7 @@ export function PrimaryCard({
               </p>
             )}
             <HostMatchChip match={match} long />
-            <p className="break-all font-mono text-[15.5px] leading-relaxed text-ink">
+            <p data-no-translate className="break-all font-mono text-[15.5px] leading-relaxed text-ink">
               {title}
             </p>
             {fname && fname !== title && (

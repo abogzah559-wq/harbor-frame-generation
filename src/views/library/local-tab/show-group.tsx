@@ -171,7 +171,7 @@ export function ShowGroupCard({
         )}
       </div>
       <button type="button" onClick={onActivate} className="text-start">
-        <p className="truncate text-[13px] font-medium text-ink transition-colors hover:text-accent" title={head.title}>
+        <p data-no-translate className="truncate text-[13px] font-medium text-ink transition-colors hover:text-accent" title={head.title}>
           {head.title}
         </p>
         <p className="-mt-1.5 truncate text-[11.5px] text-ink-subtle">{countLabel}</p>

@@ -54,13 +54,13 @@ export function OverlayChannelRow({
               {t("On now")}
             </span>
           )}
-          <span className="truncate text-[14.5px] font-semibold text-ink">
+          <span data-no-translate className="truncate text-[14.5px] font-semibold text-ink">
             {channel.name}
           </span>
         </div>
         {current ? (
           <>
-            <span className="truncate text-[12.5px] text-ink-muted">{current.title}</span>
+            <span data-no-translate className="truncate text-[12.5px] text-ink-muted">{current.title}</span>
             {progress != null && (
               <div className="mt-0.5 h-[2px] w-full overflow-hidden rounded-full bg-canvas/55">
                 <div

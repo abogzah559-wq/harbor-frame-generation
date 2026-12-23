@@ -52,7 +52,7 @@ export function ResumePrompt({
           draggable={false}
           className="pointer-events-none absolute bottom-[10%] right-[10%] h-20 w-auto opacity-75"
         />
-        <h2 className="relative line-clamp-2 max-w-4xl font-display text-[clamp(36px,6vw,64px)] font-bold leading-none tracking-tight drop-shadow-[0_3px_12px_rgba(0,0,0,0.4)]">
+        <h2 data-no-translate className="relative line-clamp-2 max-w-4xl font-display text-[clamp(36px,6vw,64px)] font-bold leading-none tracking-tight drop-shadow-[0_3px_12px_rgba(0,0,0,0.4)]">
           {title}
         </h2>
         <p className="relative mt-5 text-[22px] font-bold text-white/90">
@@ -84,7 +84,7 @@ export function ResumePrompt({
         <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-ink-subtle">
           {t("Pick up where you left off")}
         </p>
-        <h2 className="mt-3 line-clamp-2 font-display text-[24px] font-semibold leading-tight text-ink">
+        <h2 data-no-translate className="mt-3 line-clamp-2 font-display text-[24px] font-semibold leading-tight text-ink">
           {title}
         </h2>
         <p className="mt-2 text-[13.5px] text-ink-muted">

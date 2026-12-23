@@ -241,7 +241,7 @@ function LineupsTab({ detail }: { detail: SportsMatchDetail }) {
             {detail.homeRoster.map((p) => (
               <div key={p.id} className="flex items-center gap-3 text-sm">
                 <span className="flex w-6 items-center justify-center text-xs font-bold text-ink-subtle">{p.jersey || "-"}</span>
-                <span className={`flex-1 ${p.starter ? "font-bold text-ink" : "font-medium text-ink-muted"}`}>{p.name}</span>
+                <span data-no-translate className={`flex-1 ${p.starter ? "font-bold text-ink" : "font-medium text-ink-muted"}`}>{p.name}</span>
                 <span className="w-8 text-end text-[11px] font-semibold uppercase text-brand/80">{p.position}</span>
               </div>
             ))}
@@ -253,7 +253,7 @@ function LineupsTab({ detail }: { detail: SportsMatchDetail }) {
             {detail.awayRoster.map((p) => (
               <div key={p.id} className="flex items-center gap-3 text-sm">
                 <span className="flex w-6 items-center justify-center text-xs font-bold text-ink-subtle">{p.jersey || "-"}</span>
-                <span className={`flex-1 ${p.starter ? "font-bold text-ink" : "font-medium text-ink-muted"}`}>{p.name}</span>
+                <span data-no-translate className={`flex-1 ${p.starter ? "font-bold text-ink" : "font-medium text-ink-muted"}`}>{p.name}</span>
                 <span className="w-8 text-end text-[11px] font-semibold uppercase text-brand/80">{p.position}</span>
               </div>
             ))}

@@ -70,7 +70,7 @@ export default function ListsView({ active }: { active: boolean }) {
           ) : (
             <>
               <div className="mb-7 flex items-baseline gap-3">
-                <h1 className="font-display text-[30px] font-medium leading-none tracking-tight text-ink">
+                <h1 data-no-translate className="font-display text-[30px] font-medium leading-none tracking-tight text-ink">
                   {activeList.name}
                 </h1>
                 <span className="text-[13px] text-ink-subtle">

@@ -187,7 +187,7 @@ function SourceRow({
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex min-w-0 items-center gap-2">
-            <p className="min-w-0 truncate font-mono text-[14px] text-ink">{title}</p>
+            <p data-no-translate className="min-w-0 truncate font-mono text-[14px] text-ink">{title}</p>
             <EditionChip stream={stream} />
           </div>
           {fname && fname !== title && (

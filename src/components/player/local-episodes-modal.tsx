@@ -205,7 +205,7 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
             />
           )}
           <div className="flex min-w-0 flex-1 flex-col">
-            <h2 className="truncate font-display text-[18px] font-medium text-ink" title={payload.title}>
+            <h2 data-no-translate className="truncate font-display text-[18px] font-medium text-ink" title={payload.title}>
               {payload.title}
             </h2>
             <span className="text-[12px] text-ink-subtle">

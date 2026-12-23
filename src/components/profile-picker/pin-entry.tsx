@@ -121,7 +121,7 @@ export function PinEntry({
         <span className="text-[11px] font-bold uppercase tracking-[0.32em] text-ink-subtle">
           {t("Profile PIN")}
         </span>
-        <h1 className="font-display text-[28px] font-medium tracking-tight text-ink">
+        <h1 data-no-translate className="font-display text-[28px] font-medium tracking-tight text-ink">
           {displayTitle}
         </h1>
         <p className="text-center text-[13.5px] text-ink-muted">{displaySub}</p>

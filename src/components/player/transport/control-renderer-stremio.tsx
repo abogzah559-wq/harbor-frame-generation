@@ -184,7 +184,7 @@ export function RenderedStremioControl({
           >
             <span className="flex min-w-0 flex-col">
               <span className="flex min-w-0 items-center gap-2 truncate">
-                <h1 className="truncate text-[19px] font-medium leading-tight">{ctx.title}</h1>
+                <h1 data-no-translate className="truncate text-[19px] font-medium leading-tight">{ctx.title}</h1>
                 {ctx.subtitle && (
                   <span className="shrink-0 text-[13px] font-normal text-white/55">{ctx.subtitle}</span>
                 )}
@@ -204,7 +204,7 @@ export function RenderedStremioControl({
       }
       return (
         <div className="pointer-events-none min-w-0 truncate text-white/90">
-          <h1 className="truncate text-[19px] font-medium leading-tight">{ctx.title}</h1>
+          <h1 data-no-translate className="truncate text-[19px] font-medium leading-tight">{ctx.title}</h1>
           {showQuality ? (
             <>
               {ctx.subtitle && <p className="truncate text-[13px] text-white/55">{ctx.subtitle}</p>}

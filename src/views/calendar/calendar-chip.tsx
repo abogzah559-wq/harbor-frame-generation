@@ -51,7 +51,7 @@ export function CalendarChip({
           />
         ) : null}
       </div>
-      <span className="flex-1 truncate text-[11.5px] font-medium text-ink">{item.name}</span>
+      <span data-no-translate className="flex-1 truncate text-[11.5px] font-medium text-ink">{item.name}</span>
       <span
         className={`hidden shrink-0 rounded-sm px-1 py-px text-[9px] font-bold uppercase tracking-[0.12em] xl:inline ${tagClass}`}
       >
@@ -126,7 +126,7 @@ function ChipTooltip({
           <span className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-ink-subtle">
             {tag}
           </span>
-          <p className="text-[14px] font-semibold leading-tight text-ink">{item.name}</p>
+          <p data-no-translate className="text-[14px] font-semibold leading-tight text-ink">{item.name}</p>
           <p className="text-[12px] text-ink-muted">{dateLabel}</p>
           {item.voteAverage > 0 && (
             <p className="text-[11.5px] text-ink-muted">

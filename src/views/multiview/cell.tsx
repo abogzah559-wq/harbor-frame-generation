@@ -108,7 +108,7 @@ export function Cell({
       style={{ background: "oklch(0.13 0.004 260)" }}
     >
       <div className="flex h-9 shrink-0 items-center gap-2 border-b border-edge-soft/60 px-3">
-        <span className="truncate text-[12px] font-medium text-ink">{channel.name}</span>
+        <span data-no-translate className="truncate text-[12px] font-medium text-ink">{channel.name}</span>
         <div className="ml-auto flex items-center gap-1">
           <button
             onClick={(e) => {

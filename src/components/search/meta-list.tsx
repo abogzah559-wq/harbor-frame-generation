@@ -63,7 +63,7 @@ export function MetaList({
   return (
     <section className="min-w-0">
       {title && (
-        <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-[0.2em] text-ink-subtle">
+        <h3 data-no-translate className="mb-3 text-[12px] font-semibold uppercase tracking-[0.2em] text-ink-subtle">
           {title}
         </h3>
       )}

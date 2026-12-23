@@ -65,7 +65,7 @@ export function AddToListMenu({
                   >
                     {inList && <Check size={13} strokeWidth={2.6} />}
                   </span>
-                  <span className="flex-1 truncate">{l.name}</span>
+                  <span data-no-translate className="flex-1 truncate">{l.name}</span>
                   <span className="shrink-0 text-[11px] tabular-nums text-ink-subtle">
                     {l.items.length}
                   </span>

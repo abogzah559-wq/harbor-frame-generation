@@ -235,7 +235,7 @@ export function EpisodeDetailView({
 
           <div className="absolute inset-x-0 bottom-0 px-12 pb-14">
             <div className="max-w-3xl">
-              <button
+              <button data-no-translate
                 onClick={handleSeriesClick}
                 className="mb-4 inline-flex items-center gap-1 text-[14px] font-semibold text-ink-muted transition-colors hover:text-ink"
               >

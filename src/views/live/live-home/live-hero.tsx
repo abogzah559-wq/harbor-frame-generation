@@ -110,7 +110,7 @@ export function LiveHero({
             </span>
           )}
         </div>
-        <h2 className="max-w-[88%] font-display text-[40px] font-semibold leading-[1.04] tracking-tight text-ink line-clamp-2">
+        <h2 data-no-translate className="max-w-[88%] font-display text-[40px] font-semibold leading-[1.04] tracking-tight text-ink line-clamp-2">
           {title}
         </h2>
         {meta && <div className="text-[14px] font-medium text-ink-muted">{meta}</div>}

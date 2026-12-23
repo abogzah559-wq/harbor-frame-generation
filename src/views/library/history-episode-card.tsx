@@ -133,7 +133,7 @@ export function HistoryEpisodeCard({
         <div className="flex min-w-0 flex-col gap-1">
           {isEpisode ? (
             <>
-              <p className="truncate text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+              <p data-no-translate className="truncate text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
                 {entry.meta.name || entry.meta.id}
               </p>
               <p className="truncate text-[13px] font-medium text-ink">
@@ -142,7 +142,7 @@ export function HistoryEpisodeCard({
               </p>
             </>
           ) : (
-            <p className="truncate text-[13px] font-medium text-ink">
+            <p data-no-translate className="truncate text-[13px] font-medium text-ink">
               {entry.meta.name || entry.meta.id}
             </p>
           )}

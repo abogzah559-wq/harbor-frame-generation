@@ -210,7 +210,7 @@ export function CinemetaEpisodeRow({
           )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <h4 className="truncate text-[16px] font-semibold text-ink">
+          <h4 data-no-translate className="truncate text-[16px] font-semibold text-ink">
             {ep.name || ep.title || formatAired(aired) || t("Episode {n}", { n: epNumber })}
           </h4>
           <p className="text-[12px] text-ink-subtle">

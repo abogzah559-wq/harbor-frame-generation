@@ -309,7 +309,7 @@ function WinnerRow({ year, title, tint }: { year: number; title: string; tint: s
           disabled={resolving}
           className="group flex flex-1 items-center gap-1.5 text-start text-ink transition-colors hover:text-accent disabled:cursor-default disabled:opacity-60"
         >
-          <span className="flex-1">{title}</span>
+          <span data-no-translate className="flex-1">{title}</span>
           <ArrowUpRight
             size={13}
             className="dir-icon shrink-0 text-ink-subtle opacity-0 transition-opacity group-hover:opacity-100"
@@ -317,7 +317,7 @@ function WinnerRow({ year, title, tint }: { year: number; title: string; tint: s
           />
         </button>
       ) : (
-        <span className="flex-1 text-ink">{title}</span>
+        <span data-no-translate className="flex-1 text-ink">{title}</span>
       )}
     </li>
   );

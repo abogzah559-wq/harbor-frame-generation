@@ -247,7 +247,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
                   }}
                 />
               ) : (
-                <h3 className="font-display text-[36px] font-medium leading-[1.0] tracking-tight text-ink drop-shadow-[0_2px_22px_rgba(0,0,0,0.55)]">
+                <h3 data-no-translate className="font-display text-[36px] font-medium leading-[1.0] tracking-tight text-ink drop-shadow-[0_2px_22px_rgba(0,0,0,0.55)]">
                   {meta.name}
                 </h3>
               )}
@@ -416,7 +416,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
               {data.director && (
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="text-[10.5px] uppercase tracking-[0.2em] text-ink-subtle">{t("Director")}</span>
-                  <button
+                  <button data-no-translate
                     type="button"
                     onClick={() => openPerson(data.director!.id)}
                     className="truncate text-ink underline-offset-2 transition-colors hover:underline"

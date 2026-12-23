@@ -90,22 +90,6 @@ function measure() {
   return { found, words: words.filter((w) => /[A-Za-z]{2,}/.test(w.text)).map((w) => ({ text: w.text.trim().slice(0, 120), where: w.el.tagName.toLowerCase() })) };
 }
 
-/** Runs in the page: puts any screen on top, the way the app itself does. */
-function show_(frame) {
-  const box = document.getElementById("root");
-  let start = box[Object.keys(box).find((k) => k.startsWith("__reactContainer$"))];
-  start = start.stateNode.current ?? start;
-  const todo = [start];
-  while (todo.length) {
-    const f = todo.pop();
-    for (let h = f.tag === 0 || f.tag === 15 || f.tag === 11 ? f.memoizedState : null; h && typeof h === "object"; h = h.next)
-      if (Array.isArray(h.memoizedState) && h.memoizedState[0]?.kind === "home" && h.queue?.dispatch) return h.queue.dispatch(frame.kind === "home" ? [frame] : [{ kind: "home" }, frame]), true;
-    if (f.sibling) todo.push(f.sibling);
-    if (f.child) todo.push(f.child);
-  }
-  return false;
-}
-
 const shots = arg("shots");
 if (shots) await mkdir(shots, { recursive: true });
 const sizes = arg("size") ? [arg("size").split("x").map(Number)] : SIZES;
@@ -134,7 +118,7 @@ async function tour([width, height]) {
     const frame = SCREENS[name];
     if (frame === "search") await app.page.evaluate(() => window.harbor.search());
     else if (frame === "player") await app.emit("harbor:open-file", "C:\\Films\\فيلم.mkv");
-    else if (!(await app.page.evaluate(show_, frame))) add(`no way to open ${name}`, at);
+    else if (!(await app.show(frame))) add(`no way to open ${name}`, at);
     // An empty screen would pass every check below: wait for its content.
     const drawn = await app.page
       .waitForFunction(() => [...document.querySelectorAll("#root *, [role=dialog] *")].filter((e) => e.childElementCount === 0 && e.getBoundingClientRect().top > 70 && e.textContent.trim().length > 1 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).length > 3, null, { timeout: 12_000 })

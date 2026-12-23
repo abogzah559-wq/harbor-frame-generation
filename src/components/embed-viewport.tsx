@@ -89,7 +89,7 @@ function EmbedViewport({
           <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-accent">
             In-app browser
           </span>
-          <span className="hidden truncate text-[12.5px] font-medium text-ink-muted sm:inline">
+          <span data-no-translate className="hidden truncate text-[12.5px] font-medium text-ink-muted sm:inline">
             · {title}
           </span>
         </div>

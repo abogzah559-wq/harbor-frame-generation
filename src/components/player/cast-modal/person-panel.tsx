@@ -104,7 +104,7 @@ export function PersonPanel({
           )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <h2 className="text-[26px] font-semibold leading-[1.1] text-white">{displayName}</h2>
+          <h2 data-no-translate className="text-[26px] font-semibold leading-[1.1] text-white">{displayName}</h2>
           {facts.length > 0 && (
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] font-medium text-white/60">
               {facts.map((f, i) => (

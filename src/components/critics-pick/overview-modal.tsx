@@ -89,7 +89,7 @@ export function OverviewModal({
           <span className="text-[11.5px] uppercase tracking-[0.2em] text-ink-subtle">
             {review ? t("Reader review") : t("Synopsis")}
           </span>
-          <h3 className="font-display text-[24px] font-medium tracking-tight text-ink">{title}</h3>
+          <h3 data-no-translate className="font-display text-[24px] font-medium tracking-tight text-ink">{title}</h3>
         </div>
         {review ? (
           <>

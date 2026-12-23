@@ -252,7 +252,7 @@ function TitlePlate({ title, logo }: { title: string; logo?: string }) {
           }}
         />
       ) : (
-        <h3 className="font-display text-[42px] font-medium leading-[1.0] tracking-tight text-ink drop-shadow-[0_2px_22px_rgba(0,0,0,0.6)]">
+        <h3 data-no-translate className="font-display text-[42px] font-medium leading-[1.0] tracking-tight text-ink drop-shadow-[0_2px_22px_rgba(0,0,0,0.6)]">
           {title}
         </h3>
       )}

@@ -84,7 +84,7 @@ export function GuideChannelCell({
             )}
           </div>
           <div className="flex min-w-0 flex-1 flex-col">
-            <span
+            <span data-no-translate
               dir="auto"
               className={`truncate text-[13px] font-semibold ${current ? "text-accent" : "text-ink"}`}
             >

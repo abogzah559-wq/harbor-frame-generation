@@ -59,7 +59,7 @@ export const VodCard = memo(function VodCard({ kind, title, year, logo, seed, su
         </div>
       </Poster>
       <div className="min-w-0">
-        <p className="truncate text-[13px] font-medium text-ink">{title}</p>
+        <p data-no-translate className="truncate text-[13px] font-medium text-ink">{title}</p>
         {(subtitle || year) && (
           <p className="truncate text-[11.5px] text-ink-subtle">{subtitle ?? year}</p>
         )}

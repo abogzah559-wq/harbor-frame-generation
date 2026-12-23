@@ -163,7 +163,7 @@ function ShowGroup({ group }: { group: Extract<DownloadGroup, { kind: "show" }> 
           <Poster src={poster.src} onError={poster.onError} seed={group.metaId} ratio="portrait" />
         </div>
         <div className="flex min-w-0 flex-col">
-          <span className="truncate text-[14px] font-semibold text-ink">{group.title}</span>
+          <span data-no-translate className="truncate text-[14px] font-semibold text-ink">{group.title}</span>
           <span className="text-[11.5px] text-ink-subtle">
             {t("{n} episodes", { n: episodes.length })}
             {totalBytes > 0 ? `  ·  ${fmtBytes(totalBytes)}` : ""}

@@ -305,7 +305,7 @@ export function PipApp() {
             Exit PiP
           </button>
           {session?.title && (
-            <span className="pointer-events-none truncate text-[12px] font-medium text-white/75">
+            <span data-no-translate className="pointer-events-none truncate text-[12px] font-medium text-white/75">
               {session.title}
             </span>
           )}

@@ -66,7 +66,7 @@ export function RateViewport({
           <span className="truncate text-[10.5px] font-bold uppercase tracking-[0.22em] text-accent">
             Rate · powered by stremio-addons.net
           </span>
-          <span className="hidden truncate text-[12.5px] font-medium text-ink-muted sm:inline">
+          <span data-no-translate className="hidden truncate text-[12.5px] font-medium text-ink-muted sm:inline">
             · {title}
           </span>
         </div>

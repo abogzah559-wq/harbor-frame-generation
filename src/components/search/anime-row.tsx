@@ -65,7 +65,7 @@ function AnimeRowItem({ hit, onOpen }: { hit: AnimeHit; onOpen: (hit: AnimeHit) 
         )}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="truncate text-[14px] font-semibold text-ink">{hit.name}</span>
+        <span data-no-translate className="truncate text-[14px] font-semibold text-ink">{hit.name}</span>
         <span className="flex items-center gap-2 text-[11.5px] text-ink-subtle">
           {hit.year && <span>{hit.year}</span>}
           {hit.score > 0 && (

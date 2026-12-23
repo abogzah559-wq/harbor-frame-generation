@@ -76,7 +76,7 @@ function CwSuggestionRow({
         )}
       </button>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="line-clamp-1 text-[14.5px] font-semibold text-white">{card.name}</span>
+        <span data-no-translate className="line-clamp-1 text-[14.5px] font-semibold text-white">{card.name}</span>
         <span className="text-[12.5px] text-white/45">
           {[epLabel, pct > 0 ? t("{pct}% watched", { pct }) : null].filter(Boolean).join(" · ")}
         </span>
@@ -163,7 +163,7 @@ export function QueuePanel({
                     {ep.episode}
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="line-clamp-1 text-[14px] font-medium text-white/90">
+                    <span data-no-translate className="line-clamp-1 text-[14px] font-medium text-white/90">
                       {ep.name || t("Episode {n}", { n: ep.episode })}
                     </span>
                     <span className="text-[12px] text-white/45">{episodeLabel(ep)}</span>
@@ -244,7 +244,7 @@ export function QueuePanel({
                 )}
               </div>
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="line-clamp-1 text-[14.5px] font-semibold text-white">{item.meta.name}</span>
+                <span data-no-translate className="line-clamp-1 text-[14.5px] font-semibold text-white">{item.meta.name}</span>
                 <span className="text-[12.5px] text-white/45">
                   {[epLabel, mins > 0 ? t("{n} min", { n: mins }) : null].filter(Boolean).join(" · ")}
                 </span>

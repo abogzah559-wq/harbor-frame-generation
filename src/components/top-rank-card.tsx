@@ -115,7 +115,7 @@ export const TopRankCard = memo(function TopRankCard({ meta: rawMeta, rank }: { 
         {inWatchlist && <WatchlistDot />}
         <AwardDot name={meta.name} year={parseAwardYear(meta.releaseInfo)} />
       </div>
-      <p className="absolute bottom-0 end-0 w-[63%] truncate text-[12px] text-ink-subtle transition-colors duration-300 group-hover:text-ink group-focus-visible:text-ink">
+      <p data-no-translate className="absolute bottom-0 end-0 w-[63%] truncate text-[12px] text-ink-subtle transition-colors duration-300 group-hover:text-ink group-focus-visible:text-ink">
         {meta.name}
       </p>
     </button>
@@ -182,7 +182,7 @@ export const AnimeRankCard = memo(function AnimeRankCard({ meta: rawMeta, rank }
         {inWatchlist && <WatchlistDot />}
         <AwardDot name={meta.name} year={parseAwardYear(meta.releaseInfo)} />
       </div>
-      <p className="absolute bottom-0 end-0 w-[63%] truncate text-[12px] text-ink-subtle transition-colors duration-300 group-hover:text-ink group-focus-visible:text-ink">
+      <p data-no-translate className="absolute bottom-0 end-0 w-[63%] truncate text-[12px] text-ink-subtle transition-colors duration-300 group-hover:text-ink group-focus-visible:text-ink">
         {meta.name}
       </p>
     </button>

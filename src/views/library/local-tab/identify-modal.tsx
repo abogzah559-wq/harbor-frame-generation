@@ -223,7 +223,7 @@ export function IdentifyModal({
                 </div>
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <span className="flex items-center gap-2 text-[13.5px] font-semibold text-ink">
-                    <span className="truncate">{c.title}</span>
+                    <span data-no-translate className="truncate">{c.title}</span>
                     {c.year && <span className="shrink-0 text-[12px] font-normal text-ink-subtle">{c.year}</span>}
                     {picking === c.tmdbId && <Loader2 size={13} className="shrink-0 animate-spin text-ink-subtle" />}
                   </span>

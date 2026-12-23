@@ -37,7 +37,7 @@ export function CastCard({ cast }: { cast: CastEntry }) {
         {r && <RankBadge rank={r} dept="Acting" />}
       </div>
       <div className="flex flex-col gap-0.5">
-        <p className="line-clamp-1 text-[13px] font-medium text-ink">{cast.name}</p>
+        <p data-no-translate className="line-clamp-1 text-[13px] font-medium text-ink">{cast.name}</p>
         {cast.character && (
           <p className="line-clamp-2 text-[12px] leading-tight text-ink-subtle">{characterText(cast.character)}</p>
         )}

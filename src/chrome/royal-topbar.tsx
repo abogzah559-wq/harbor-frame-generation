@@ -301,12 +301,12 @@ function RoyalProfileMenu({
             <CatAvatar className="h-full w-full" />
           )}
         </span>
-        <span className="hidden max-w-[8rem] truncate md:inline">{name}</span>
+        <span data-no-translate className="hidden max-w-[8rem] truncate md:inline">{name}</span>
       </button>
       {open && (
         <div className="harbor-royal-menu absolute end-0 top-[calc(100%+10px)] z-40 w-60 overflow-hidden rounded-[10px] border border-[color-mix(in_srgb,var(--color-accent)_24%,var(--color-edge))] bg-canvas/95 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.85)] backdrop-blur-2xl">
           <div className="border-b border-edge-soft px-4 py-3">
-            <div
+            <div data-no-translate
               className="text-[14px] leading-tight text-ink"
               style={{ fontFamily: "var(--font-display)" }}
             >
@@ -334,7 +334,7 @@ function RoyalProfileMenu({
                   >
                     {p.name.slice(0, 1).toUpperCase()}
                   </span>
-                  <span className="truncate text-[12.5px] text-ink">{p.name}</span>
+                  <span data-no-translate className="truncate text-[12.5px] text-ink">{p.name}</span>
                 </button>
               ))}
             </div>

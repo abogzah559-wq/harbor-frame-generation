@@ -58,7 +58,7 @@ export function VideoTile({ v, onPlay, onDownload }: { v: GalleryVideo; onPlay: 
         </span>
       </div>
       <div className="flex flex-col gap-0.5 px-0.5">
-        <span className="truncate text-[13.5px] font-semibold text-ink">{v.name}</span>
+        <span data-no-translate className="truncate text-[13.5px] font-semibold text-ink">{v.name}</span>
         <span className="text-[11.5px] text-ink-subtle">{v.type}</span>
       </div>
     </div>

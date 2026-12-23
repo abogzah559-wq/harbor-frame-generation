@@ -128,7 +128,7 @@ export function GuideModal({ onClose }: { onClose: () => void }) {
 function EmptyMessage({ title, body }: { title: string; body: string }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-      <span className="text-[16px] font-semibold text-ink">{title}</span>
+      <span data-no-translate className="text-[16px] font-semibold text-ink">{title}</span>
       <p className="max-w-md text-[13.5px] text-ink-muted">{body}</p>
     </div>
   );

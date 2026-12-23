@@ -205,7 +205,7 @@ export function EpisodePanel({
                 <p className="text-[10.5px] font-semibold uppercase tracking-[0.32em] text-ink-subtle">
                   {t("Up Next")}
                 </p>
-                <h2 className="mt-1 font-display text-[22px] font-semibold leading-tight text-ink">
+                <h2 data-no-translate className="mt-1 font-display text-[22px] font-semibold leading-tight text-ink">
                   {meta.name}
                 </h2>
               </div>

@@ -216,11 +216,11 @@ function PersonLink({ name }: { name: string }) {
   };
 
   if (cached === null) {
-    return <span>{name}</span>;
+    return <span data-no-translate>{name}</span>;
   }
 
   return (
-    <button
+    <button data-no-translate
       onClick={onClick}
       disabled={busy}
       className={`inline rounded-sm transition-colors hover:text-ink ${

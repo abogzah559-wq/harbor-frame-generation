@@ -254,7 +254,7 @@ function TrackRow({
       <SelectDot selected={selected} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex items-center gap-2">
-          <span className="truncate text-[14.5px] text-ink">{title}</span>
+          <span data-no-translate className="truncate text-[14.5px] text-ink">{title}</span>
           {isBest && (
             <span className="shrink-0 rounded-full bg-accent/18 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-accent">
               {t("Best match")}

@@ -57,7 +57,7 @@ export function LiveTvRow({ items, onClose }: { items: LiveTvHit[]; onClose: () 
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="flex items-center gap-1.5">
                 <span className="flex h-1.5 w-1.5 shrink-0 rounded-full bg-danger" />
-                <span className="truncate text-[13.5px] font-semibold text-ink">{hit.name}</span>
+                <span data-no-translate className="truncate text-[13.5px] font-semibold text-ink">{hit.name}</span>
               </span>
               <span className="truncate text-[11.5px] text-ink-subtle">
                 {hit.group ? `${hit.group} · ` : ""}

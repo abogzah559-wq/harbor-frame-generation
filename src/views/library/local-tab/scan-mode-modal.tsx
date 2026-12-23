@@ -103,7 +103,7 @@ function ModeButton({
         {icon}
       </span>
       <span className="flex flex-col gap-0.5">
-        <span className="text-[14px] font-semibold text-ink">{title}</span>
+        <span data-no-translate className="text-[14px] font-semibold text-ink">{title}</span>
         <span className="text-[12px] leading-snug text-ink-muted">
           {disabled && disabledHint ? disabledHint : sub}
         </span>

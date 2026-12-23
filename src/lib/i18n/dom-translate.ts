@@ -4,6 +4,9 @@
  * Runs over the whole page of every window: each English text node,
  * placeholder, tooltip and aria-label that has an Arabic entry in the
  * dictionary is swapped in place, and kept swapped as React re-renders.
+ *
+ * Names given by others (films, people, channels, profiles) carry
+ * `data-no-translate`: a film called "Home" is not a menu item.
  */
 import ar from "./locales/ar";
 import { getUiLanguage } from "./store";
@@ -20,6 +23,14 @@ function lookup(raw: string): string | null {
   return lead + hit + trail;
 }
 
+function translateLabels(el: Element) {
+  if (el.closest("[data-no-translate]")) return;
+  for (const a of ATTRS) {
+    const next = lookup(el.getAttribute(a) ?? "");
+    if (next != null) el.setAttribute(a, next);
+  }
+}
+
 function translateNode(node: Node) {
   if (node.nodeType === Node.TEXT_NODE) {
     const parent = node.parentElement;
@@ -30,28 +41,13 @@ function translateNode(node: Node) {
   }
   if (node.nodeType !== Node.ELEMENT_NODE) return;
   const el = node as Element;
-  for (const a of ATTRS) {
-    const v = el.getAttribute(a);
-    if (v) {
-      const next = lookup(v);
-      if (next != null) el.setAttribute(a, next);
-    }
-  }
+  translateLabels(el);
   if (el.matches("code, pre, textarea, [data-no-translate]")) return;
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
   let n = walker.nextNode();
   while (n) {
     if (n.nodeType === Node.TEXT_NODE) translateNode(n);
-    else {
-      const e = n as Element;
-      for (const a of ATTRS) {
-        const v = e.getAttribute(a);
-        if (v) {
-          const next = lookup(v);
-          if (next != null) e.setAttribute(a, next);
-        }
-      }
-    }
+    else translateLabels(n as Element);
     n = walker.nextNode();
   }
 }

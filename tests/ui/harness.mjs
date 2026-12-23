@@ -177,6 +177,22 @@ function tauriStandIn({ overrides }) {
   };
 }
 
+/** Runs in the page: puts any screen on top, the way the app itself does. */
+function showFrame(frame) {
+  const box = document.getElementById("root");
+  let start = box[Object.keys(box).find((k) => k.startsWith("__reactContainer$"))];
+  start = start.stateNode.current ?? start;
+  const todo = [start];
+  while (todo.length) {
+    const f = todo.pop();
+    for (let h = f.tag === 0 || f.tag === 15 || f.tag === 11 ? f.memoizedState : null; h && typeof h === "object"; h = h.next)
+      if (Array.isArray(h.memoizedState) && h.memoizedState[0]?.kind === "home" && h.queue?.dispatch) return h.queue.dispatch(frame.kind === "home" ? [frame] : [{ kind: "home" }, frame]), true;
+    if (f.sibling) todo.push(f.sibling);
+    if (f.child) todo.push(f.child);
+  }
+  return false;
+}
+
 const fnSource = (v) => (typeof v === "function" ? { __fn: v.toString() } : v);
 
 /**
@@ -251,6 +267,8 @@ export async function open(o = {}) {
       await page.evaluate((v) => window.harbor.navigate(v), view);
       await page.waitForTimeout(400);
     },
+    /** Open any screen with what it needs, e.g. { kind: "meta", meta }. */
+    show: (frame) => page.evaluate(showFrame, frame),
     close: async () => {
       await context.close();
       if (!o.browser) await browser.close();

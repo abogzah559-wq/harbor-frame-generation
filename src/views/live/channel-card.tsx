@@ -124,14 +124,14 @@ export function ChannelCard({
         </div>
         <div className="flex flex-1 flex-col gap-1 px-3 py-2.5">
           <HoverTooltip label={displayName} sublabel={channel.group} side="top" className="min-w-0">
-            <div dir="auto" className="truncate text-[14.5px] font-semibold leading-tight text-ink">
+            <div data-no-translate dir="auto" className="truncate text-[14.5px] font-semibold leading-tight text-ink">
               {displayName}
             </div>
           </HoverTooltip>
           {current ? (
             <>
               <div className="flex items-baseline gap-2">
-                <div dir="auto" className="min-w-0 flex-1 truncate text-[12.5px] leading-tight text-ink-muted">
+                <div data-no-translate dir="auto" className="min-w-0 flex-1 truncate text-[12.5px] leading-tight text-ink-muted">
                   {current.title}
                 </div>
                 {timeLeft && (
@@ -149,7 +149,7 @@ export function ChannelCard({
                 </div>
               )}
               {next && (
-                <div className="mt-0.5 truncate text-[11px] leading-tight text-ink-subtle">
+                <div data-no-translate className="mt-0.5 truncate text-[11px] leading-tight text-ink-subtle">
                   <span className="font-medium text-ink-subtle/80">{t("Next:")} </span>
                   {next.title}
                 </div>

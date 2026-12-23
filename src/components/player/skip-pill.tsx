@@ -171,7 +171,7 @@ function UpNextCard({
               <div className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/55">
                 {t("Up next in {s}s", { s: seconds })}
               </div>
-              <div className="mt-0.5 truncate text-[13.5px] font-semibold text-white">
+              <div data-no-translate className="mt-0.5 truncate text-[13.5px] font-semibold text-white">
                 {title}
               </div>
               {title !== epLabel && (

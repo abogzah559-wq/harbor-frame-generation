@@ -60,7 +60,7 @@ export function PersonLink({
 
   return (
     <>
-      <button
+      <button data-no-translate
         ref={btnRef}
         type="button"
         onMouseEnter={scheduleOpen}

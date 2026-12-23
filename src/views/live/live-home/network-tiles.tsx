@@ -37,7 +37,7 @@ function Tile({ channel, onPlay }: { channel: IptvChannel; onPlay: (ch: IptvChan
           className="max-h-9 max-w-full object-contain"
         />
       ) : (
-        <span className="truncate text-[13px] font-semibold text-ink">{channel.name}</span>
+        <span data-no-translate className="truncate text-[13px] font-semibold text-ink">{channel.name}</span>
       )}
     </button>
   );

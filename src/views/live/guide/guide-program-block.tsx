@@ -118,7 +118,7 @@ export function GuideProgramBlock({
         }}
       >
         <div className="flex h-full flex-col justify-between gap-1 px-2.5 py-1.5">
-          <div
+          <div data-no-translate
             dir="auto"
             className={`truncate font-semibold leading-tight ${
               isPast ? "text-ink-muted" : "text-ink"
@@ -210,7 +210,7 @@ function ProgramTooltip({
             </span>
           )}
         </div>
-        <h3 dir="auto" className="text-[14px] font-semibold leading-tight text-ink">
+        <h3 data-no-translate dir="auto" className="text-[14px] font-semibold leading-tight text-ink">
           {program.title}
         </h3>
         <div className="flex items-center gap-1.5 text-[11.5px] tabular-nums text-ink-muted">

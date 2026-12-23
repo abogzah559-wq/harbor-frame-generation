@@ -90,7 +90,7 @@ export function ListPicker({
         <span
           className={`flex h-2 w-2 shrink-0 rounded-full ${active ? SOURCE_DOT[active.source] : "bg-ink-subtle/45"}`}
         />
-        <span className="max-w-[200px] truncate">{active?.name ?? t("No lists yet")}</span>
+        <span data-no-translate className="max-w-[200px] truncate">{active?.name ?? t("No lists yet")}</span>
         {count != null && (
           <span className="rounded-full bg-canvas/70 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-ink-muted">
             {formatNumber(count)}
@@ -226,7 +226,7 @@ function ListRow({
           <span
             className={`h-2 w-2 shrink-0 rounded-full ${isActive ? SOURCE_DOT[list.source] : "bg-ink-subtle/45"}`}
           />
-          <span className="truncate">{list.name}</span>
+          <span data-no-translate className="truncate">{list.name}</span>
         </button>
         <button
           ref={triggerRef}

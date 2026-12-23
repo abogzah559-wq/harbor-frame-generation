@@ -209,7 +209,7 @@ function Bubble({
         </span>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white/55">
+        <span data-no-translate className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white/55">
           {message.name}
         </span>
         <span className="break-words text-[13.5px] leading-snug text-white">{message.text}</span>

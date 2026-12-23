@@ -43,7 +43,7 @@ export function DownloadStarted({
           <p className="font-display text-[30px] font-medium leading-tight text-white drop-shadow-[0_12px_30px_rgba(0,0,0,0.6)]">
             Saving to Downloads
           </p>
-          <p className="text-[14px] text-white/75">{title}</p>
+          <p data-no-translate className="text-[14px] text-white/75">{title}</p>
           {label && (
             <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-white/45">{label}</p>
           )}

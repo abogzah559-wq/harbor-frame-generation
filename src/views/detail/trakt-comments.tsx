@@ -181,7 +181,7 @@ function CommentCard({
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <span className="text-[13px] font-semibold text-ink">
+          <span data-no-translate className="text-[13px] font-semibold text-ink">
             {comment.user.name ?? comment.user.username}
           </span>
           <span className="text-[11px] text-ink-muted">{timeAgo(Date.parse(comment.createdAt))}</span>
@@ -286,7 +286,7 @@ function CommentCard({
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-semibold text-ink">{r.user.name ?? r.user.username}</span>
+                    <span data-no-translate className="text-[11px] font-semibold text-ink">{r.user.name ?? r.user.username}</span>
                     <span className="text-[10px] text-ink-muted">{timeAgo(Date.parse(r.createdAt))}</span>
                   </div>
                   {r.spoiler ? (

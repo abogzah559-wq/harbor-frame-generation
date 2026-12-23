@@ -294,7 +294,7 @@ export function TogetherPopover({
                     className="flex items-center gap-1.5 rounded-full bg-elevated/70 py-0.5 ps-0.5 pe-2.5"
                   >
                     <Avatar name={p.name} src={avatarSrc} color={color} />
-                    <span className="text-[12px] text-ink">{p.name}</span>
+                    <span data-no-translate className="text-[12px] text-ink">{p.name}</span>
                   </li>
                 );
               })}

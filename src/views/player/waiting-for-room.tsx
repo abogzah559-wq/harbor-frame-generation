@@ -63,7 +63,7 @@ export function WaitingForRoom(props: {
             {participants.map((p) => {
               const stale = staleIds.has(p.id);
               return (
-                <span
+                <span data-no-translate
                   key={p.id}
                   className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] ${readyPillClass(p.ready, stale)}`}
                 >

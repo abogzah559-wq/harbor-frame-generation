@@ -223,7 +223,7 @@ export function SpotlightSection({
           <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
             {t(spotlight.sub)}
           </span>
-          <span className="font-display text-[26px] font-medium leading-[0.98] tracking-tight text-ink drop-shadow-[0_2px_18px_rgba(0,0,0,0.4)]">
+          <span data-no-translate className="font-display text-[26px] font-medium leading-[0.98] tracking-tight text-ink drop-shadow-[0_2px_18px_rgba(0,0,0,0.4)]">
             {spotlight.name}
           </span>
         </div>

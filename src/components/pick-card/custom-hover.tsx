@@ -36,7 +36,7 @@ export function CustomHoverOverlay({
 
   const info = (config.showTitle || config.showMeta) && (
     <div className="flex min-w-0 flex-col gap-1">
-      {config.showTitle && <span className="line-clamp-1 text-[13px] font-semibold text-white">{meta.name}</span>}
+      {config.showTitle && <span data-no-translate className="line-clamp-1 text-[13px] font-semibold text-white">{meta.name}</span>}
       {config.showMeta && (
         <span className="flex items-center gap-2 text-[11px] text-white/85">
           {meta.imdbRating && (

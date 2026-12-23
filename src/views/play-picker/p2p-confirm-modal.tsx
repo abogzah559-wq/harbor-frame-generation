@@ -39,7 +39,7 @@ export function P2pConfirmModal({
           {t("This source isn't cached on your debrid, so Harbor would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.")}
         </p>
         <div className="flex max-w-xl flex-col items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.06] px-5 py-3.5">
-          <span className="line-clamp-2 font-mono text-[13px] text-white/90">{title}</span>
+          <span data-no-translate className="line-clamp-2 font-mono text-[13px] text-white/90">{title}</span>
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12px] text-white/60">
             {stream.seeders != null && (
               <span className="flex items-center gap-1.5 text-white/80">

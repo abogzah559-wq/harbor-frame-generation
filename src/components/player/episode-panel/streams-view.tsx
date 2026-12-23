@@ -103,7 +103,7 @@ export function StreamsView({
           <p className="text-[10.5px] font-semibold uppercase tracking-[0.32em] text-ink-subtle">
             {epLabel}
           </p>
-          <h2 className="mt-0.5 truncate font-display text-[18px] font-semibold leading-tight text-ink">
+          <h2 data-no-translate className="mt-0.5 truncate font-display text-[18px] font-semibold leading-tight text-ink">
             {episode.name ?? t("Episode {n}", { n: episode.episode })}
           </h2>
         </div>

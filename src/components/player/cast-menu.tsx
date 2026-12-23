@@ -155,7 +155,7 @@ export function CastMenu({
               </span>
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="flex items-center gap-1.5 truncate text-[13px] font-medium text-ink">
-                  <span className="truncate">{d.name}</span>
+                  <span data-no-translate className="truncate">{d.name}</span>
                   {d.audio_only && (
                     <span className="shrink-0 rounded-md bg-accent/20 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.12em] text-accent">
                       {t("Audio")}

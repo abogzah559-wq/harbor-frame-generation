@@ -117,7 +117,7 @@ function DayModalRow({
             </span>
           )}
         </div>
-        <p className="text-[14px] font-semibold leading-tight text-ink">{item.name}</p>
+        <p data-no-translate className="text-[14px] font-semibold leading-tight text-ink">{item.name}</p>
         {item.overview && (
           <p className="line-clamp-2 text-[12px] leading-relaxed text-ink-muted">{item.overview}</p>
         )}

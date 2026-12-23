@@ -88,7 +88,7 @@ export function PeopleRow({ people, onClose }: { people: SearchPerson[]; onClose
                 )}
               </div>
               <div className="flex w-full flex-col px-1">
-                <span className="truncate text-[14px] font-semibold text-ink">{p.name}</span>
+                <span data-no-translate className="truncate text-[14px] font-semibold text-ink">{p.name}</span>
                 <span className="truncate text-[12px] text-ink-subtle">{p.knownFor}</span>
               </div>
             </button>

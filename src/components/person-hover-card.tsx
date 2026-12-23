@@ -77,7 +77,7 @@ export function PersonHoverCard({
           </div>
         )}
         <div className="flex min-w-0 flex-col justify-center gap-0.5">
-          <span className="truncate text-[15px] font-semibold leading-tight text-ink">
+          <span data-no-translate className="truncate text-[15px] font-semibold leading-tight text-ink">
             {person?.name ?? "…"}
           </span>
           {person?.knownForDepartment && (

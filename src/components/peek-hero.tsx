@@ -272,7 +272,7 @@ function PeekSlide({
               }}
             />
           ) : (
-            <h3 className="font-display text-[40px] font-medium leading-[0.95] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
+            <h3 data-no-translate className="font-display text-[40px] font-medium leading-[0.95] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
               {meta.name}
             </h3>
           )}

@@ -141,7 +141,7 @@ export function TheatresEmptyState({
         <p className="text-[10px] font-semibold uppercase tracking-[0.42em] text-ink-subtle">
           Not out yet
         </p>
-        <h2 className="font-display text-[34px] font-medium leading-[1.05] tracking-tight text-ink">
+        <h2 data-no-translate className="font-display text-[34px] font-medium leading-[1.05] tracking-tight text-ink">
           {meta.name}
         </h2>
         <p className="max-w-md text-[14px] leading-relaxed text-ink-muted">
