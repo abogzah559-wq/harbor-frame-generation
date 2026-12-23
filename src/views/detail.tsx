@@ -1134,7 +1134,7 @@ export function DetailView({
                         key={name}
                         onClick={
                           id
-                            ? () => openFilter({ kind: "genre", mediaType: genreType, name: genreById(genreType, id) ?? name, id })
+                            ? () => openFilter({ kind: "genre", mediaType: genreType, name: (detail?.genresRich && genreById(genreType, id)) ?? name, id })
                             : undefined
                         }
                       >
