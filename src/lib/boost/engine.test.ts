@@ -10,6 +10,11 @@ class Pc {
   vf: string | null = null;
   adds: string[] = [];
   sets: Array<[string, unknown]> = [];
+  /** RTX HDR's own filters, by name. */
+  rtx = new Set<string>();
+  /** What the script and the shader were last asked for. */
+  script: Record<string, unknown> = {};
+  shader: Record<string, unknown> | null = null;
   log: string[] = [];
   /** Frames per second this card really generates at 1080p. */
   real = 60;
@@ -61,6 +66,12 @@ class Pc {
           this.seeks.push(a.cmd[1]);
           this.pos = a.cmd[1];
         }
+        if (a.cmd[0] === "vf" && a.cmd[2].startsWith("@harborrtx")) {
+          const [name] = a.cmd[2].split(":");
+          if (a.cmd[1] === "add") this.rtx.add(name);
+          else this.rtx.delete(name);
+          return;
+        }
         if (a.cmd[0] === "vf") {
           this.vf = a.cmd[1] === "add" ? a.cmd[2] : null;
           if (a.cmd[1] === "add") this.adds.push(a.cmd[2]);
@@ -78,8 +89,10 @@ class Pc {
         return this.calib;
       case "boost_framegen_script":
         this.scripts++;
+        this.script = a.opts;
         return `C:\\Users\\Me\\x\\${a.opts.num}of${a.opts.den}at${a.opts.maxHeight}.vpy`;
       case "boost_shader":
+        this.shader = a;
         return "C:\\x\\FSR.glsl";
       case "boost_screen":
         return { id: "\\\\.\\DISPLAY1", width: 2560, height: 1440, hz: 240, hdr: false, adapter: "", battery: this.battery };
@@ -454,5 +467,114 @@ describe("Boost on a simulated PC", () => {
     for (const tag of ["[start]", "[settings]", "[speed]", "[video]", "[plan]", "[play]"]) expect(text).toContain(tag);
     expect(text).toMatch(/\[play\] 00:\d\d:\d\d 1080p@48 delivered 100%/);
     expect(text).not.toMatch(/srv\.example|token|Some\.Show|Users\\Me/);
+  });
+});
+
+describe("each option of Boost", () => {
+  /** The filter and what was asked for, with these options changed. */
+  const run = async (profile: Partial<import("./config").BoostProfile>) => {
+    pc.real = 400;
+    await boost.boostSaveConfig({ ...boost.DEFAULT_BOOST_CONFIG, profile: { ...boost.DEFAULT_BOOST_CONFIG.profile, ...profile } });
+    await start();
+    return pc;
+  };
+  const filter = (name: string) => Number(pc.vf!.match(new RegExp(`${name}=(\\d+)`))![1]);
+
+  it("the choices RIFE gets as they are", async () => {
+    await run({ model: "4.6", flowScale: 50, sceneDetect: false, gpuId: 1, gpuThreads: 3 });
+    expect(pc.script).toMatchObject({ model: "4.6", flowScale: 50, sceneDetect: false, gpuId: 1, gpuThreads: 3 });
+  });
+
+  it("the size RIFE works at", async () => {
+    await run({ procRes: "720" });
+    expect(plan()).toMatch(/at720$/);
+  });
+
+  it("the output rate: a multiple or a target", async () => {
+    pc.calib = { ...pc.calib, gen720: 900, gen1080: 400 };
+    await run({ fgMode: "fixed", multiplier: 3 });
+    expect(plan()).toMatch(/^3of1/);
+    await boost.boostSaveConfig({ ...boost.DEFAULT_BOOST_CONFIG, profile: { ...boost.DEFAULT_BOOST_CONFIG.profile, fgMode: "target", target: 120 } });
+    await minutes(0.1);
+    expect(plan()).toMatch(/^5of1/); // 24 x 5
+  });
+
+  it("the limit on the card", async () => {
+    await run({ maxGpu: 95 });
+    const high = boost.useBoost().plan!.gpu;
+    await boost.boostSaveConfig({ ...boost.DEFAULT_BOOST_CONFIG, profile: { ...boost.DEFAULT_BOOST_CONFIG.profile, maxGpu: 50 } });
+    await minutes(0.1);
+    expect(boost.useBoost().plan!.gpu).toBeLessThan(high);
+  });
+
+  it("the head start", async () => {
+    await run({ lookahead: 0 });
+    const none = filter("concurrent-frames");
+    await boost.boostSaveConfig({ ...boost.DEFAULT_BOOST_CONFIG, profile: { ...boost.DEFAULT_BOOST_CONFIG.profile, lookahead: 2 } });
+    await minutes(0.1);
+    expect(filter("concurrent-frames")).toBeGreaterThan(none);
+  });
+
+  it("the clock", async () => {
+    await run({ sync: "audio" });
+    expect(pc.props["video-sync"]).toBe("audio");
+    await boost.boostSaveConfig({ ...boost.DEFAULT_BOOST_CONFIG, profile: { ...boost.DEFAULT_BOOST_CONFIG.profile, sync: "display" } });
+    await minutes(0.1);
+    expect(pc.props["video-sync"]).toBe("display-resample");
+  });
+
+  it("the sharpening and its strength", async () => {
+    await run({ scalingType: "NIS", sharpness: 4 });
+    expect(pc.shader).toMatchObject({ kind: "NIS", sharpness: 4 });
+  });
+
+  it("no frame generation, or the light kind", async () => {
+    await run({ frameGeneration: "Off" });
+    expect([pc.vf, pc.props.interpolation]).not.toContain("yes");
+    await boost.boostSaveConfig({ ...boost.DEFAULT_BOOST_CONFIG, profile: { ...boost.DEFAULT_BOOST_CONFIG.profile, frameGeneration: "Smooth" } });
+    await minutes(0.1);
+    expect([pc.vf, pc.props.interpolation]).toEqual([null, "yes"]);
+  });
+
+  it("staying on for the next time", async () => {
+    await run({});
+    expect(localStorage.getItem("harbor.boost.on")).toBe("1");
+    await boost.boostSaveConfig({ ...boost.DEFAULT_BOOST_CONFIG, remember: false });
+    expect(localStorage.getItem("harbor.boost.on")).toBe("0");
+  });
+});
+
+describe("Boost and the settings it stands in for", () => {
+  const RTX = ["@harborrtx", "@harborrtxfmt"];
+
+  it("RTX HDR waits while the filter runs and comes back after", async () => {
+    pc.rtx = new Set(RTX);
+    boost.boostSetHost({ hwdec: "auto", motionInterp: false, rtxHdr: true });
+    await start();
+    expect([pc.rtx.size, boost.boostRules()]).toEqual([0, { timing: true, filters: true }]);
+    await boost.boostSetOn(false);
+    expect([[...pc.rtx], boost.boostRules()]).toEqual([RTX, { timing: false, filters: false }]);
+  });
+
+  it("follows what was chosen meanwhile", async () => {
+    boost.boostSetHost({ hwdec: "auto", motionInterp: false, rtxHdr: false });
+    await start();
+    boost.boostSetHost({ hwdec: "auto", motionInterp: true, rtxHdr: true });
+    await boost.boostSetOn(false);
+    expect([[...pc.rtx], pc.props.interpolation]).toEqual([RTX, "yes"]);
+
+    await boost.boostSetOn(true);
+    await minutes(0.1);
+    boost.boostSetHost({ hwdec: "auto", motionInterp: false, rtxHdr: false });
+    await boost.boostSetOn(false);
+    expect([pc.rtx.size, pc.props.interpolation]).toEqual([0, "no"]);
+  });
+
+  it("a decoder that can't feed the filter is changed for as long as it runs", async () => {
+    boost.boostSetHost({ hwdec: "on", motionInterp: false });
+    await start();
+    expect(pc.props.hwdec).toBe("auto-copy");
+    await boost.boostSetOn(false);
+    expect(pc.props.hwdec).toBe("yes");
   });
 });

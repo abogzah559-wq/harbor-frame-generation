@@ -434,9 +434,10 @@ let rtxHeld = false;
 export const boostRules = () => ({ timing: appliedTiming !== null, filters: appliedVf !== null });
 
 async function holdRtx(hold: boolean) {
-  if (hold ? !host.rtxHdr || rtxHeld : !rtxHeld) return;
+  if (hold === rtxHeld) return;
   rtxHeld = hold;
-  await applyRtxHdr(!hold && !!host.rtxHdr);
+  // Taken out if it was on, and put in if it is on by then.
+  if (host.rtxHdr) await applyRtxHdr(!hold);
 }
 /** Grows the filter's frame buffer after mpv reported it too small. */
 let bufferGrow = 1;
