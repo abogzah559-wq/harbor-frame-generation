@@ -436,7 +436,7 @@ impl Index {
             emit(Progress { cues, up_to: Some(up_to) });
         }
         emit(Progress { cues: Vec::new(), up_to: Some(until) });
-        Ok(self.entries.last().map_or(true, |e| e.start < until))
+        Ok(self.entries.last().is_none_or(|e| e.start < until))
     }
 }
 

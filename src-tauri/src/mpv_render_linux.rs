@@ -80,24 +80,24 @@ fn symbol_as_loader(name: &[u8]) -> Option<GlProcLoader> {
     (!sym.is_null()).then(|| unsafe { std::mem::transmute(sym) })
 }
 
-fn proc_loader() -> Option<unsafe extern "C" fn(*const c_char) -> *mut c_void> {
+fn proc_loader() -> Option<GlProcLoader> {
     if let Some(epoxy) = symbol_as_loader(b"epoxy_get_proc_address\0") {
         return Some(epoxy);
     }
     let primary = if PROC_WAYLAND.load(Ordering::Relaxed) {
-        b"eglGetProcAddress\0".as_ptr()
+        c"eglGetProcAddress".as_ptr()
     } else {
-        b"glXGetProcAddressARB\0".as_ptr()
+        c"glXGetProcAddressARB".as_ptr()
     };
-    let sym = unsafe { dlsym(RTLD_DEFAULT, primary as *const c_char) };
+    let sym = unsafe { dlsym(RTLD_DEFAULT, primary) };
     if !sym.is_null() {
-        return Some(unsafe { std::mem::transmute(sym) });
+        return Some(unsafe { std::mem::transmute::<*mut c_void, GlProcLoader>(sym) });
     }
-    let egl = unsafe { dlsym(RTLD_DEFAULT, b"eglGetProcAddress\0".as_ptr() as *const c_char) };
+    let egl = unsafe { dlsym(RTLD_DEFAULT, c"eglGetProcAddress".as_ptr()) };
     if egl.is_null() {
         return None;
     }
-    Some(unsafe { std::mem::transmute(egl) })
+    Some(unsafe { std::mem::transmute::<*mut c_void, GlProcLoader>(egl) })
 }
 
 fn get_proc_address(_ctx: &(), name: &str) -> *mut c_void {
@@ -295,7 +295,7 @@ pub fn install(gtk_window: &gtk::ApplicationWindow, vbox: &gtk::Box) -> Result<(
         if slot.is_none() {
             match build_render_context(mpv, backend, display_native) {
                 Ok(mut rc) => {
-                    rc.set_update_callback(|| schedule_redraw());
+                    rc.set_update_callback(schedule_redraw);
                     *slot = Some(rc);
                 }
                 Err(e) => {

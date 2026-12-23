@@ -477,9 +477,9 @@ pub fn run() {
                 }
             }
             #[cfg(windows)]
-            make_main_transparent(&app.handle());
+            make_main_transparent(app.handle());
             #[cfg(windows)]
-            install_maximize_guard(&app.handle());
+            install_maximize_guard(app.handle());
             #[cfg(windows)]
             {
                 use tauri::Manager;
@@ -490,7 +490,7 @@ pub fn run() {
                     }
                 }
             }
-            ensure_window_on_screen(&app.handle());
+            ensure_window_on_screen(app.handle());
             #[cfg(target_os = "macos")]
             {
                 use tauri::Manager;
@@ -506,14 +506,14 @@ pub fn run() {
                     }
                 }
             }
-            cast_server::ensure_started_on_setup(&app.handle());
-            torrent_engine::ensure_started_on_setup(&app.handle());
+            cast_server::ensure_started_on_setup(app.handle());
+            torrent_engine::ensure_started_on_setup(app.handle());
             {
                 let handle = app.handle().clone();
                 std::thread::spawn(move || discord_rp::run_loop(handle));
             }
             #[cfg(desktop)]
-            if let Err(e) = tray::build(&app.handle()) {
+            if let Err(e) = tray::build(app.handle()) {
                 eprintln!("[harbor::tray] build failed: {:?}", e);
             }
             Ok(())

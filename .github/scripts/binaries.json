@@ -1,0 +1,32 @@
+{
+  "mpv": {
+    "tag": "20261210",
+    "asset": "mpv-x86_64-20261210-git-afd386480c.7z",
+    "files": {
+      "mpv.exe": "96339a3869bdbaeb4dde87bd38bada73dfdd7ac36a9b8b3139a27d947e5dc1f0",
+      "d3dcompiler_43.dll": "4b074a3976399dc735484f5d43d04b519b7bdee8ac719d9ab8ed6bd4e6be0345"
+    }
+  },
+  "ffmpeg": {
+    "tag": "autobuild-2026-11-30-12-45",
+    "asset": "ffmpeg-N-129410-g7deb6639f9-win64-gpl-shared.zip",
+    "files": {
+      "ffmpeg.exe": "29b119bdb8bab0d7fad671de3323b8b4618733e2bbdf16860f4cf794e18fad2f",
+      "ffprobe.exe": "cdd26def80080581309c8528e3d3c96d1e100654f8ecf52cf4a60bf58bcd402c",
+      "avcodec-63.dll": "3cb2ca31910fa6f953911d4e3ffa587169a133392e53bb378a8ef658230a81b5",
+      "avdevice-63.dll": "8908f7f0eab29c31e35acb08310eeb454f8c7c41b933bf4cb71de24684f4f0f7",
+      "avfilter-12.dll": "afc186c81a8a4c28137fccaec3f981e663f3b9554b813e7cad88d83cce1818f3",
+      "avformat-63.dll": "c42c6ce0e0be1e806678d3c58848046446a72e85cfdfaf375538518482111e60",
+      "avutil-61.dll": "b7ada233b2a2f8ba5edb2a06dd4083866319d1b49cf2f1feeb60f4245ef06983",
+      "swresample-7.dll": "b39194d547df93549fd912a50d715c056246a1628cea090ab48b29be678fb323",
+      "swscale-10.dll": "1716cb6e089d9ee644c25da76c237d0fd9126d01b173b8b053cfabc39643a08f"
+    }
+  },
+  "yt-dlp": {
+    "tag": "2026.12.12",
+    "asset": "yt-dlp.exe",
+    "files": {
+      "yt-dlp.exe": "4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6"
+    }
+  }
+}
