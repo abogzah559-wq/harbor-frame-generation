@@ -189,6 +189,30 @@ describe("Boost on a simulated PC", () => {
     expect(pc.props.interpolation).toBe("yes");
   });
 
+  it("gives the picture back when the card delivers nothing at all", async () => {
+    await start();
+    await minutes(1);
+    pc.real = 0;
+    pc.props.seeking = "yes"; // what mpv says until a first frame arrives
+    await minutes(0.15);
+    expect(pc.vf).not.toBeNull();
+    await minutes(0.15);
+    expect(pc.vf).toBeNull();
+    expect(pc.props.interpolation).toBe("yes");
+    expect(boost.useBoost().error).toContain("stopped answering");
+  });
+
+  it("does not take waiting for the network for a hung card", async () => {
+    await start();
+    pc.real = 0;
+    Object.assign(pc.props, { seeking: "yes", "demuxer-via-network": "yes" });
+    await minutes(2);
+    expect(pc.vf).not.toBeNull();
+    pc.props["demuxer-cache-duration"] = 30;
+    await minutes(0.5);
+    expect(pc.vf).toBeNull();
+  });
+
   it("ignores a stream that stalls", async () => {
     await start();
     for (let i = 0; i < 10; i++) {
