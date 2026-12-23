@@ -36,6 +36,18 @@ const settingsNotes: Record<string, string> = {
 
   "+{n} more, search to find yours": "و{n} غيرها، ابحث عن لغتك",
 
+  // dialogs opened from settings
+  "Picture (adjustments & aspect)": "الصورة (التعديلات والأبعاد)",
+  "HDR to SDR toggle": "تحويل HDR إلى SDR",
+  "Window buttons (minimize, maximize, close)": "أزرار النافذة (تصغير وتكبير وإغلاق)",
+  "Surfaces": "الأسطح",
+  "Lines": "الخطوط الفاصلة",
+  "Accents": "الألوان المميزة",
+  "Create": "إنشاء",
+  "Sample Movie Title": "عنوان فلم للتجربة",
+  "Sample Channel": "قناة للتجربة",
+  "Season 1 · Episode 3": "الموسم 1 · الحلقة 3",
+
   // region
   "Put {language} first?": "نخلي {language} أول لغة؟",
   "Sets it as the first language for streams and audio. The interface, titles and first subtitle language stay Arabic.":

@@ -37,6 +37,8 @@ import flagTr from "@/assets/regions/tr.svg";
 import flagTw from "@/assets/regions/tw.svg";
 import flagUs from "@/assets/regions/us.svg";
 import flagZa from "@/assets/regions/za.svg";
+import { searchable } from "@/components/dropdown-keys";
+import { useEscape } from "@/lib/use-escape";
 
 const REGIONS: Array<{ code: string; label: string }> = [
   { code: "US", label: "United States" },
@@ -161,19 +163,15 @@ export function RegionPicker({
   const inputRef = useRef<HTMLInputElement>(null);
   const current = REGIONS.find((r) => r.code === value) ?? { code: value, label: value };
 
+  useEscape(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
@@ -187,17 +185,16 @@ export function RegionPicker({
   }, [open]);
 
   const filtered: Array<{ code: string; label: string }> = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = searchable(query);
     if (!q) return REGIONS;
-    return REGIONS.filter(
-      (r) => r.label.toLowerCase().includes(q) || r.code.toLowerCase().includes(q),
-    );
-  }, [query]);
+    return REGIONS.filter((r) => [r.label, t(r.label), r.code].some((name) => searchable(name).includes(q)));
+  }, [query, t]);
 
   return (
     <div ref={wrapRef} className="relative">
       <button
         type="button"
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className={`flex h-14 w-full items-center gap-3.5 rounded-2xl border bg-elevated px-4 text-start transition-all ${
           open
@@ -210,7 +207,7 @@ export function RegionPicker({
           <span className="text-label font-semibold text-ink-muted">
             {t("Region")}
           </span>
-          <span className="truncate text-label font-medium text-ink">{current.label}</span>
+          <span className="truncate text-label font-medium text-ink">{t(current.label)}</span>
         </span>
         <ChevronDown
           size={16}
@@ -221,14 +218,14 @@ export function RegionPicker({
       {open && (
         <>
           <div
-            className="fixed inset-0 z-20"
+            className="fixed inset-0 z-40"
             onMouseDown={(e) => {
               e.stopPropagation();
               setOpen(false);
             }}
           />
         <div
-          className="absolute left-0 right-0 z-30 mt-2 flex max-h-[420px] flex-col overflow-hidden rounded-2xl border border-edge bg-elevated shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
+          className="absolute left-0 right-0 z-50 mt-2 flex max-h-[420px] flex-col overflow-hidden rounded-2xl border border-edge bg-elevated shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
           style={{ animation: "harbor-fade-in 140ms ease-out both" }}
         >
           <div className="flex items-center gap-2 border-b border-edge-soft px-4 py-3">
@@ -240,7 +237,14 @@ export function RegionPicker({
               ref={inputRef}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key !== "Enter" || !filtered[0]) return;
+                e.preventDefault();
+                onChange(filtered[0].code);
+                setOpen(false);
+              }}
               placeholder={t("Search countries...")}
+              aria-label={t("Search countries...")}
               className="field-bare"
             />
           </div>
@@ -262,7 +266,7 @@ export function RegionPicker({
                     }`}
                   >
                     <FlagChip code={r.code} size={30} />
-                    <span className="flex-1 truncate text-label font-medium">{r.label}</span>
+                    <span className="flex-1 truncate text-label font-medium">{t(r.label)}</span>
                     <span className="shrink-0 font-mono text-body text-ink-muted">
                       {r.code}
                     </span>

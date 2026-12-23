@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
 import { requestAddonsTab } from "@/views/addons";
+import { useEscape } from "@/lib/use-escape";
 
 export function SyncedAddonsCard() {
   const t = useT();
@@ -97,19 +98,15 @@ function AddonStackPeek({ addons, max }: { addons: Addon[]; max: number }) {
   const wrap = useRef<HTMLDivElement>(null);
   const overflow = addons.length - max;
 
+  useEscape(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => {
       if (!wrap.current?.contains(e.target as Node)) setOpen(false);
     };
-    const esc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
     window.addEventListener("mousedown", close);
-    window.addEventListener("keydown", esc);
     return () => {
       window.removeEventListener("mousedown", close);
-      window.removeEventListener("keydown", esc);
     };
   }, [open]);
 

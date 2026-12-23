@@ -1,4 +1,5 @@
-// Uses the settings drop-down the way a person does: mouse, keyboard, no room below.
+// Uses the settings drop-down and a dialog the way a person does: mouse, keyboard,
+// Escape, no room below.
 //
 //   pnpm build && node tests/ui/settings-dropdown.mjs
 import assert from "node:assert/strict";
@@ -155,6 +156,16 @@ try {
     s = await key("Home");
     assert.ok(s.activeSeen, JSON.stringify(s));
     await key("Escape");
+  });
+  await test("Escape closes a dialog, and only the dialog", async () => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await section(10); // stream filters
+    await page.locator("main button").filter({ hasText: "فلتر جديد" }).first().click();
+    const name = page.getByPlaceholder("فلتري");
+    await name.waitFor();
+    await page.keyboard.press("Escape");
+    await name.waitFor({ state: "detached", timeout: 2000 });
+    assert.ok(await page.locator(NAV).first().isVisible(), "settings are still on screen");
   });
   await test("no errors on the page", () => assert.deepEqual(app.errors.filter((e) => e.startsWith("pageerror")), []));
 } finally {

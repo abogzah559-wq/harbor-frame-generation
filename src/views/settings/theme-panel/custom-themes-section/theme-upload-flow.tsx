@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight, Check, Copy, ImagePlus, Loader2, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { exportThemeJson, getCustomThemes, type CustomTheme } from "@/lib/custom-themes";
 import { recordUpload, uploadTheme } from "@/lib/theme-store";
+import { useEscape } from "@/lib/use-escape";
 import { CoverCropper } from "./theme-upload/cover-cropper";
 import { ListingPreview } from "./theme-upload/listing-preview";
 import { scaleToBlob } from "./theme-upload/upload-utils";
@@ -23,6 +24,11 @@ export function ThemeUploadFlow({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ share: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  useEscape(true, () => {
+    if (submitting) return;
+    if (step > 0 && !result) setStep(step - 1);
+    else onClose();
+  });
 
   useEffect(() => {
     if (theme) {

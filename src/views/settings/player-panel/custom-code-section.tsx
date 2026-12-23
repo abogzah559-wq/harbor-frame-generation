@@ -92,6 +92,7 @@ export function CustomCodePanel() {
           value={t("{n} chars", { n: String((settings[f.id] ?? "").length) })}
         >
           <textarea
+            dir="ltr"
             value={settings[f.id] ?? ""}
             onChange={(e) => update({ [f.id]: e.target.value } as Partial<Settings>)}
             placeholder={f.placeholder}

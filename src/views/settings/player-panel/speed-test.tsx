@@ -1,6 +1,7 @@
 import { Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import cloudflareLogo from "@/assets/cloudflare.webp";
+import { useEscape } from "@/lib/use-escape";
 import { isTauri } from "./internals";
 
 const SPEEDTEST_CHUNK = 25_000_000;
@@ -21,19 +22,15 @@ function SpeedResultBadge({ value }: { value: string }) {
   const [pinned, setPinned] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
+  useEscape(pinned, () => setPinned(false));
   useEffect(() => {
     if (!pinned) return;
     const onDown = (e: MouseEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setPinned(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setPinned(false);
-    };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
     };
   }, [pinned]);
 

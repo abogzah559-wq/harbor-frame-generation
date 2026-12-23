@@ -1,7 +1,7 @@
 import { ArrowLeft, Check, FlaskConical, X } from "lucide-react";
-import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { BETA_THEMES, type ThemePreset } from "@/lib/theme";
+import { useEscape } from "@/lib/use-escape";
 
 export function BetaThemesCard({ count, onClick }: { count: number; onClick: () => void }) {
   return (
@@ -42,14 +42,7 @@ export function BetaThemesModal({
   onActivate: (id: string) => void;
   onClose: () => void;
 }) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  useEscape(open, onClose);
 
   if (!open) return null;
 

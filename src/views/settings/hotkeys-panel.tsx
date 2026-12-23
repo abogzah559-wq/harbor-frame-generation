@@ -15,6 +15,7 @@ import {
 import { SEEK_STEP_OPTIONS } from "@/lib/seek-step";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 import { Section, ToggleRow, Why } from "./shared";
 
 export function HotkeysPanel() {
@@ -39,15 +40,12 @@ export function HotkeysPanel() {
 
   const resetAll = () => update({ hotkeys: {} });
 
+  useEscape(capturing !== null, () => setCapturing(null));
   useEffect(() => {
     if (!capturing) return;
     const onKey = (e: KeyboardEvent) => {
       e.preventDefault();
       e.stopPropagation();
-      if (e.key === "Escape") {
-        setCapturing(null);
-        return;
-      }
       if (isModifierOnly(e)) return;
       const binding = eventToBinding(e);
       setBinding(capturing, binding);

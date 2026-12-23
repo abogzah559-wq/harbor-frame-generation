@@ -1125,12 +1125,7 @@ export function SettingsNav({
 
   const relayLive = settings.togetherRelayUrl ? "live" : null;
   const langChip =
-    settings.preferredLanguages.length === 0
-      ? null
-      : settings.preferredLanguages.length > 1
-      ? "Multiple"
-      : LANG_ABBR[settings.preferredLanguages[0]] ??
-        settings.preferredLanguages[0].slice(0, 3).toUpperCase();
+    settings.preferredSubLangs.length > 1 ? "Multiple" : LANG_ABBR[settings.preferredSubLangs[0]] ?? null;
 
   const webhookActive =
     (settings.webhooks.discordUrl || settings.webhooks.telegramUrl) &&

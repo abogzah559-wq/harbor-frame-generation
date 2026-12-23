@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Info, Plus, Search, X } from "lucide-react";
 import { AVATAR_CATALOG, avatarUrl } from "@/lib/avatars/catalog";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export function AvatarCatalogModal({
   current,
@@ -19,13 +20,7 @@ export function AvatarCatalogModal({
   const [canStart, setCanStart] = useState(false);
   const [canEnd, setCanEnd] = useState(false);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   const updateArrows = () => {
     const el = scrollRef.current;

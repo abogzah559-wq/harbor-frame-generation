@@ -160,7 +160,7 @@ export function SettingsJumpBar({
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
         onWheel={onWheel}
-        className={`pointer-events-auto flex max-w-[760px] min-w-0 select-none items-center gap-1 overflow-x-auto rounded-full border border-edge bg-surface/85 px-1.5 py-1.5 shadow-[0_10px_34px_rgba(0,0,0,0.4)] backdrop-blur-xl [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+        className={`pointer-events-auto flex max-w-[760px] min-w-0 select-none items-center gap-1 overflow-x-auto rounded-full border border-edge bg-surface px-1.5 py-1.5 shadow-[0_10px_34px_rgba(0,0,0,0.4)] [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
       >
         <span className="shrink-0 ps-2.5 pe-1.5 text-body font-semibold text-ink-muted max-[1000px]:hidden">
           {t("On this page")}

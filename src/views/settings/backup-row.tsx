@@ -3,6 +3,7 @@ import { useRef, useState, type ChangeEvent } from "react";
 import { createPortal } from "react-dom";
 import { applyBackup, backupKeyCount, downloadBackup, parseBackup, type Backup } from "@/lib/backup";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export function BackupRow() {
   const t = useT();
@@ -125,6 +126,7 @@ function RestoreConfirm({
   onCancel: () => void;
 }) {
   const t = useT();
+  useEscape(!applying, onCancel);
   const when = backup.exportedAt ? new Date(backup.exportedAt).toLocaleString() : t("an unknown date");
   return createPortal(
     <div

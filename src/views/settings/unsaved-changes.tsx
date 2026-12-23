@@ -5,6 +5,7 @@ import { useT } from "@/lib/i18n";
 import { setNavGuard } from "@/lib/nav-guard";
 import { useSettings, type Settings } from "@/lib/settings";
 import { changedSettingKeys } from "@/lib/settings/diff";
+import { useEscape } from "@/lib/use-escape";
 
 /** Settings apply live so previews keep working. This snapshots them on entry
  *  and offers Save (accept the current values) or Reset (restore the snapshot),
@@ -150,16 +151,7 @@ function ConfirmDialog({
   onCancel: () => void;
   actions: Action[];
 }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onCancel();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onCancel]);
+  useEscape(true, onCancel);
 
   const tone: Record<Action["tone"], string> = {
     ghost: "text-ink-muted hover:bg-raised hover:text-ink",

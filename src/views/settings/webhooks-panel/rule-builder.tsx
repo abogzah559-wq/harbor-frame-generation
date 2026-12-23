@@ -4,6 +4,7 @@ import { useT } from "@/lib/i18n";
 import { MOVIE_GENRES } from "@/lib/feed/tags";
 import type { Settings, WebhookTrigger } from "@/lib/settings";
 import { Dropdown } from "@/components/dropdown";
+import { useEscape } from "@/lib/use-escape";
 import { Switch, ToggleRow } from "../shared";
 
 type Rule = Settings["webhookRules"][number];
@@ -258,6 +259,7 @@ function RuleEditor({
 }) {
   const t = useT();
   const [draft, setDraft] = useState<Rule>(rule);
+  useEscape(true, onCancel);
 
   const setEvent = (event: WebhookTrigger["event"]) => {
     setDraft((d) => ({ ...d, trigger: defaultTrigger(event) }));

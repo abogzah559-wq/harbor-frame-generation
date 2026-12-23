@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import godfatherStill from "@/assets/godfather-offer.svg";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 import { ColorPopoverTrigger } from "../color-picker";
 import { ToggleRow } from "../shared";
 import { Slider } from "../slider";
@@ -530,16 +531,7 @@ function ConfirmDeleteFont({
   onConfirm: () => void;
 }) {
   const t = useT();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onCancel();
-      }
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [onCancel]);
+  useEscape(true, onCancel);
 
   return (
     <div

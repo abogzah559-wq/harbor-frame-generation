@@ -16,6 +16,7 @@ import {
 } from "./cheat-sheet-data";
 import { RECIPES } from "./cheat-sheet-recipes";
 import { SUITE_CHROME } from "./suite-theme";
+import { useEscape } from "@/lib/use-escape";
 
 const RECIPE_EXT: Record<string, string> = { css: "css", js: "js", harborstyle: "harborstyle", html: "html" };
 
@@ -46,13 +47,7 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
   const [active, setActive] = useState<(typeof SECTIONS)[number]["id"]>("tokens-color");
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   useEffect(() => {
     const el = scrollRef.current;

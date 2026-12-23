@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, Download, Loader2, Share2, Star, X } from "lucide-react";
 import { downloadTheme, rateTheme, type StoreTheme } from "@/lib/theme-store";
+import { useEscape } from "@/lib/use-escape";
 
 export function CommunityDetail({
   theme,
@@ -49,6 +50,7 @@ export function CommunityDetail({
     }
   };
 
+  useEscape(true, onClose);
   const shownRating = myRating || Math.round(t.ratingAvg);
 
   return createPortal(

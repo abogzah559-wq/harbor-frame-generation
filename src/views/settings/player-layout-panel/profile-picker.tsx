@@ -11,6 +11,7 @@ import {
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { createPortal } from "react-dom";
 import type { LayoutProfile } from "@/lib/player-chrome-profiles";
+import { useEscape } from "@/lib/use-escape";
 
 type Dialog =
   | { kind: "input"; title: string; placeholder: string; initial: string; confirmLabel: string; onConfirm: (value: string) => void }
@@ -44,19 +45,15 @@ export function ProfilePicker({
   const wrapRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  useEscape(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const onDoc = (e: PointerEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
     window.addEventListener("pointerdown", onDoc);
-    window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("pointerdown", onDoc);
-      window.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
@@ -243,13 +240,7 @@ function LayoutDialog({ dialog, onClose }: { dialog: Dialog; onClose: () => void
     el.select();
   }, [dialog]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   const canConfirm = dialog.kind !== "input" || value.trim().length > 0;
 

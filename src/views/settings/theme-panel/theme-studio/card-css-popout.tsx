@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { CodeEditor } from "@/components/code-editor";
 import { topMovies, type Meta } from "@/lib/cinemeta";
+import { useEscape } from "@/lib/use-escape";
 
 const STARTER = `/* Custom cards: .your-card targets each poster. */
 .your-card {
@@ -42,6 +43,7 @@ export function CardCssPopout({
   onClose: () => void;
 }) {
   const [picks, setPicks] = useState(FALLBACK);
+  useEscape(true, onClose);
 
   useEffect(() => {
     let cancelled = false;

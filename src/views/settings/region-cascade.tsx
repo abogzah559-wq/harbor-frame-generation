@@ -4,6 +4,7 @@ import { setUiLanguage, useT } from "@/lib/i18n";
 import { localeForRegion, localeLabel, type LocaleProfile } from "@/lib/region/locale-map";
 import { useSettings } from "@/lib/settings";
 import type { Settings } from "@/lib/settings";
+import { useEscape } from "@/lib/use-escape";
 import { RegionPicker } from "./region-picker";
 
 export { RegionPicker };
@@ -104,13 +105,7 @@ function LocaleConfirm({
   onDismiss: () => void;
   t: (key: string, vars?: Record<string, string | number>) => string;
 }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onDismiss();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onDismiss]);
+  useEscape(true, onDismiss);
   return (
     <div
       className="fixed inset-0 z-[200] flex items-center justify-center bg-canvas/70 p-6 backdrop-blur-sm animate-in fade-in duration-150"

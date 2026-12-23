@@ -5,6 +5,7 @@ import { setCustomThemePreview } from "@/lib/custom-themes";
 import { BETA_THEMES, type ThemePreset } from "@/lib/theme";
 import { BetaThemesCard, BetaThemesModal } from "./beta-themes-modal";
 import { clearUnseenDownloads, getUnseenDownloads, subscribeUnseen } from "@/lib/theme-store";
+import { useEscape } from "@/lib/use-escape";
 import { CommunityPane } from "./community-browser";
 import type { LibraryEntry } from "./library-grid";
 import { fileToPreviewDataUrl } from "./theme-upload/upload-utils";
@@ -33,13 +34,7 @@ export function LibraryBrowser({
     };
   }, []);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   const [tab, setTab] = useState<"library" | "community">("library");
   const [betaOpen, setBetaOpen] = useState(false);

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { hasOpenLayer, isBackKey } from './use-escape';
 
 type Dir = 'up' | 'down' | 'left' | 'right';
 
@@ -33,9 +34,6 @@ const KEYCODE_TO_DIR: Record<number, Dir> = {
 const CENTER_KEYCODES = new Set([13, 23, 32]);
 
 // 4 = Android TV / Android WebView hardware BACK (KEYCODE_BACK)
-const BACK_KEYCODES = new Set([27, 4, 461, 10009, 166]);
-const BACK_KEYS = new Set(['Escape', 'Esc', 'BrowserBack', 'GoBack', 'Back']);
-
 // FIX #3: was 5px — way too tight for TV-scale layouts where cards/rows
 // are large and have padding/margins that create small axis offsets.
 // A small tolerance rejected valid neighbors or accepted wrong ones,
@@ -106,12 +104,6 @@ function getDirection(e: KeyboardEvent): Dir | null {
   if (KEY_TO_DIR[e.key]) return KEY_TO_DIR[e.key];
   if (CODE_TO_DIR[e.code]) return CODE_TO_DIR[e.code];
   return KEYCODE_TO_DIR[e.keyCode] ?? null;
-}
-
-function isBackKey(e: KeyboardEvent): boolean {
-  if (BACK_KEYS.has(e.key)) return true;
-  if (BACK_KEYCODES.has(e.keyCode)) return true;
-  return false;
 }
 
 function getInitialFocus(list: HTMLElement[]) {
@@ -237,6 +229,7 @@ export function useKeyboardNavigation(options: TVNavigationOptions = {}) {
       if (target?.matches('[role="combobox"][aria-expanded="true"]')) return;
 
       if (isBackKey(e)) {
+        if (hasOpenLayer()) return;
         e.preventDefault();
         e.stopPropagation();
         const handled = onBack ? onBack() : false;

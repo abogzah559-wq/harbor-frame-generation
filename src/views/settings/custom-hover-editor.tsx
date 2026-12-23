@@ -18,6 +18,7 @@ import {
 const PREVIEW_SCOPE = "harbor-ch-editing";
 const EDITOR_STYLE_ID = "harbor-ch-editor-css";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export function CustomHoverEditor({
   initial,
@@ -44,11 +45,7 @@ export function CustomHoverEditor({
       alive = false;
     };
   }, []);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   useEffect(() => {
     const css = (draft.css ?? "").trim();

@@ -1,6 +1,6 @@
 import { Check, ExternalLink, KeyRound, X } from "lucide-react";
-import { useEffect } from "react";
 import { openUrl } from "@/lib/window";
+import { useEscape } from "@/lib/use-escape";
 
 const STEPS: { title: string; body: string; callout?: boolean }[] = [
   {
@@ -27,14 +27,7 @@ const STEPS: { title: string; body: string; callout?: boolean }[] = [
 ];
 
 export function TmdbGuideModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  useEscape(open, onClose);
   if (!open) return null;
   return (
     <div

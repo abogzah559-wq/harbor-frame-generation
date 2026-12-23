@@ -24,6 +24,7 @@ import {
 import { useSettings } from "@/lib/settings";
 import { pushOverlayPin } from "@/lib/overlay-pin";
 import { pushActivityHint } from "@/lib/discord/activity-hint";
+import { useEscape } from "@/lib/use-escape";
 
 function cssColorToHex(input: string): string {
   const s = input.trim();
@@ -209,15 +210,14 @@ export function ThemeStudio({ seed, onClose }: { seed?: ThemePreset; onClose: ()
     };
   }, [restoreRef]);
 
+  useEscape(true, () => {
+    if (confirmClose) setConfirmClose(false);
+    else if (popoutTab) setPopoutTab(null);
+    else if (inspectorHidden) setInspectorHidden(false);
+    else requestClose();
+  });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (confirmClose) setConfirmClose(false);
-        else if (popoutTab) setPopoutTab(null);
-        else if (inspectorHidden) setInspectorHidden(false);
-        else requestClose();
-        return;
-      }
       if ((e.metaKey || e.ctrlKey) && (e.key === "z" || e.key === "Z")) {
         const el = e.target as HTMLElement | null;
         if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;

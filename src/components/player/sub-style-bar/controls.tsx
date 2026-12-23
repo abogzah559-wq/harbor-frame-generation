@@ -188,7 +188,7 @@ export function ColorRow({ value, onChange }: { value: string; onChange: (c: str
           style={{ background: c }}
         />
       ))}
-      <ColorPopoverTrigger value={value} onChange={onChange} label="" direction="down" portal />
+      <ColorPopoverTrigger value={value} onChange={onChange} label="" direction="down" />
     </div>
   );
 }

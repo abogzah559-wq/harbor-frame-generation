@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useEscape } from "@/lib/use-escape";
 
 export const HARBOR_COLOR_SWATCHES = [
   "#7dd3fc",
@@ -64,7 +65,6 @@ export function ColorPopoverTrigger({
   highlighted,
   align = "left",
   direction = "down",
-  portal = false,
 }: {
   value: string;
   onChange: (hex: string) => void;
@@ -72,13 +72,13 @@ export function ColorPopoverTrigger({
   highlighted?: boolean;
   align?: "left" | "right";
   direction?: "up" | "down";
-  portal?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
 
+  useEscape(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => {
@@ -86,29 +86,27 @@ export function ColorPopoverTrigger({
       if (wrapRef.current?.contains(t) || panelRef.current?.contains(t)) return;
       setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
     window.addEventListener("mousedown", close);
-    window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("mousedown", close);
-      window.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
   useEffect(() => {
-    if (!open || !portal) return;
+    if (!open) return;
     const place = () => {
       const r = wrapRef.current?.getBoundingClientRect();
-      if (!r) return;
-      const width = 280;
-      const left =
-        align === "right"
-          ? Math.max(8, r.right - width)
-          : Math.min(Math.max(8, r.left), window.innerWidth - width - 8);
-      const top = direction === "up" ? r.top - 8 : r.bottom + 8;
-      setPos({ top, left });
+      const panel = panelRef.current;
+      if (!r || !panel) return;
+      const { offsetWidth: width, offsetHeight: height } = panel;
+      const above = r.top - height - 8;
+      const below = r.bottom + 8;
+      const fits = direction === "up" ? above >= 8 : below + height <= window.innerHeight - 8;
+      const top = (direction === "up") === fits ? above : below;
+      setPos({
+        top: Math.max(8, Math.min(top, window.innerHeight - height - 8)),
+        left: Math.max(8, Math.min(align === "right" ? r.right - width : r.left, window.innerWidth - width - 8)),
+      });
     };
     place();
     window.addEventListener("resize", place);
@@ -117,16 +115,7 @@ export function ColorPopoverTrigger({
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
     };
-  }, [open, portal, align, direction]);
-
-  const panel = (
-    <div
-      ref={panelRef}
-      className="animate-nudge-in w-[280px] rounded-2xl border border-edge bg-elevated/95 p-3 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] backdrop-blur-md"
-    >
-      <CustomColorPanel value={value} onChange={onChange} />
-    </div>
-  );
+  }, [open, align, direction]);
 
   return (
     <div ref={wrapRef} className="relative">
@@ -146,27 +135,7 @@ export function ColorPopoverTrigger({
         />
         <bdi>{label}</bdi>
       </button>
-      {open && !portal && (
-        <>
-          <div
-            className="fixed inset-0 z-20"
-            onMouseDown={(e) => {
-              e.stopPropagation();
-              setOpen(false);
-            }}
-          />
-          <div
-            className={`absolute z-30 ${
-              direction === "up" ? "bottom-[calc(100%+8px)]" : "top-[calc(100%+8px)]"
-            } ${align === "right" ? "end-0" : "start-0"}`}
-          >
-            {panel}
-          </div>
-        </>
-      )}
       {open &&
-        portal &&
-        pos &&
         createPortal(
           <>
             <div
@@ -177,14 +146,11 @@ export function ColorPopoverTrigger({
               }}
             />
             <div
-              className="fixed z-[320]"
-              style={{
-                top: pos.top,
-                left: pos.left,
-                ...(direction === "up" ? { transform: "translateY(-100%)" } : null),
-              }}
+              ref={panelRef}
+              className="animate-nudge-in fixed z-[320] w-[280px] rounded-2xl border border-edge bg-elevated p-3 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)]"
+              style={pos ?? { top: 0, left: 0, visibility: "hidden" }}
             >
-              {panel}
+              <CustomColorPanel value={value} onChange={onChange} />
             </div>
           </>,
           document.body,

@@ -1,8 +1,8 @@
 import { X } from "lucide-react";
-import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
 import type { AioService, AioStatusSnapshot } from "@/lib/streams/aiostatus";
+import { useEscape } from "@/lib/use-escape";
 
 const PALETTE: Record<AioService["status"], { dot: string; text: string }> = {
   expired: { dot: "bg-rose-300", text: "text-rose-200" },
@@ -19,13 +19,7 @@ export function AioStatusModal({
   onClose: () => void;
 }) {
   const t = useT();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   return createPortal(
     <div
