@@ -311,6 +311,7 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
       snap.status = "loading";
       snap.errorCode = null;
       snap.errorMessage = null;
+      snap.source = { ...src };
       snap.audioTracks = [];
       snap.subtitleTracks = [];
       snap.subText = "";
@@ -528,6 +529,7 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
     },
     async addSubtitle(url, lang, title, select): Promise<boolean> {
       if (destroyed) return false;
+      const file = snap.source; // another one can be open once the download is done
       let mpvUrl = url;
       if (/^https?:/i.test(url)) {
         const host = subHost(url);
@@ -552,7 +554,7 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
           console.warn("[mpv] sub_download failed, falling back to URL", e);
         }
       }
-      if (destroyed) return false;
+      if (destroyed || snap.source !== file) return false;
       urlByExternalFilename.set(mpvUrl, url);
       try {
         await invoke("mpv_sub_add", {
