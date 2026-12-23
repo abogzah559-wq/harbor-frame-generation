@@ -120,9 +120,13 @@ const ARABIC_KEYS: Record<string, string> = {
   "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4", "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9",
 };
 
+/** With Shift the same layout types other signs. Some of them sit on another key
+ *  of a Latin keyboard, so these go by the key itself. */
+const ARABIC_SHIFTED: Record<string, string> = { "KeyZ ~": "z", "KeyX \u0652": "x", "Comma ,": "<", "Period .": ">" };
+
 export function eventToBinding(e: KeyboardEvent): string {
   const mods: string[] = [];
-  let key = ARABIC_KEYS[e.key] ?? e.key;
+  let key = (e.shiftKey && ARABIC_SHIFTED[`${e.code} ${e.key}`]) || ARABIC_KEYS[e.key] || e.key;
   const isLetter = key.length === 1 && /[a-zA-Z]/.test(key);
   if (e.ctrlKey) mods.push("ctrl");
   if (e.shiftKey && !isLetter) mods.push("shift");
