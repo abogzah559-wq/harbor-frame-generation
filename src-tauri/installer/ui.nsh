@@ -702,8 +702,8 @@ Function ${UN}UiProgress
   System::Store L
 FunctionEnd
 
-; When the work was cut short: say why, show the details, and give back the
-; window's own Close button. Stack: title, line for when the reason is about a
+; When the work was cut short: say why, show the details, and offer to close.
+; Stack: title, line for when the reason is about a
 ; file: a path is hard to read inside an Arabic sentence, and is in the details.
 Function ${UN}UiFailed
   System::Store S
@@ -731,7 +731,7 @@ Function ${UN}UiFailed
   StrCpy $UiClientH 520
   Call ${UN}UiSizeWindow
   !insertmacro UI_PLACE $UiSub 40 38 480 44 ; room for two lines
-  ; The button belongs to the window, not to the page: leave it a strip.
+  ; Leave a strip under the page for the button
   IntOp $3 ${UI_TOP} - $UiShift
   !insertmacro UI_PX $3 $3
   !insertmacro UI_PX $4 ${UI_W}
@@ -747,26 +747,33 @@ Function ${UN}UiFailed
   SendMessage $1 0x1026 0 0x00141212
   SendMessage $1 0x1024 0 0x00A8A1A1
   !insertmacro UI_SETFONT $1 $UiFontSmall
-  !insertmacro UI_PX $2 460
-  SendMessage $1 0x101E 0 $2 ; its column is as wide as the list
   !insertmacro UI_PLACE $1 40 94 480 166
+  SendMessage $1 0x101E 0 -2 ; its column is as wide as the list
   System::Call 'user32::SetWindowPos(p r1, p 0, i 0, i 0, i 0, i 0, i 0x37)'
+  ; Round corners, and without the line that ends the column on the left
+  !insertmacro UI_PX $6 480
+  !insertmacro UI_PX $7 166
+  !insertmacro UI_PX $8 16
+  System::Call 'gdi32::CreateRoundRectRgn(i 2, i 0, i r6, i r7, i r8, i r8) p .r9'
+  System::Call 'user32::SetWindowRgn(p r1, p r9, i 1)'
   ShowWindow $1 ${SW_SHOW}
-  GetDlgItem $1 $HWNDPARENT 2
-  System::Call 'uxtheme::#133(p r1, i 1)'
-  System::Call 'uxtheme::SetWindowTheme(p r1, w "DarkMode_Explorer", p 0)'
-  !insertmacro UI_SETFONT $1 $UiFontBody
-  IntOp $3 457 - $UiShift
-  !insertmacro UI_PLACE $1 205 $3 150 46
-  ; Only the flat middle of it shows, with round corners.
-  !insertmacro UI_PX $3 5
-  !insertmacro UI_PX $4 146
-  !insertmacro UI_PX $5 42
-  !insertmacro UI_PX $6 18
-  System::Call 'gdi32::CreateRoundRectRgn(i r3, i r3, i r4, i r5, i r6, i r6) p .r7'
-  System::Call 'user32::SetWindowRgn(p r1, p r7, i 1)'
-  ShowWindow $1 ${SW_SHOW}
+
+  ; One of our own buttons, on a page of its own under the details. It stands
+  ; for the window's Cancel button, which ends a failed run.
+  nsDialogs::Create 1018
+  Pop $2
+  SetCtlColors $2 "" ${UI_BLACK}
+  !insertmacro UI_BUTTON "${UN}" $1 "neutral" "$(uiClose)" ${WS_TABSTOP} ${UN}UiFailedClose
+  !insertmacro UI_PLACE $1 187 4 186 50
+  IntOp $3 $3 + $5
+  !insertmacro UI_PX $5 72
+  System::Call 'user32::SetWindowPos(p r2, p 0, i 0, i r3, i r4, i r5, i 0x54)'
   System::Store L
+FunctionEnd
+
+Function ${UN}UiFailedClose
+  Pop $0
+  System::Call 'user32::PostMessageW(p $HWNDPARENT, i ${WM_COMMAND}, p 2, p 0)'
 FunctionEnd
 
 !macroend

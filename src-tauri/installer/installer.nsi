@@ -77,9 +77,8 @@ Name "${PRODUCTNAME}"
 Caption "$(uiInstallCaption)"
 UninstallCaption "$(uiUninstallCaption)"
 BrandingText " "
-; The only button of the classic wizard that is ever seen: it closes the window
-; after a failed install.
-MiscButtonText "<" ">" "$(uiClose)" "$(uiClose)"
+; The classic wizard's own buttons, which ui.nsh keeps out of sight
+MiscButtonText "<" ">" "$(uiCancel)" "$(uiClose)"
 FileErrorText "$(uiFileError)" "$(uiFileError)"
 OutFile "${OUTFILE}"
 
