@@ -36,10 +36,11 @@ export function motionConflict(s: SvpSettings, boost: boolean): Conflict {
   return {};
 }
 
-/** Both are video filters on the same picture: the player leaves RTX out while SVP is on. */
-export function rtxConflict(s: SvpSettings & Pick<Settings, "mpvHwdec">): Conflict {
+/** All three are video filters on the same picture: RTX is left out while SVP is on, and waits while Boost has a filter. */
+export function rtxConflict(s: SvpSettings & Pick<Settings, "mpvHwdec">, boost = false): Conflict {
   if (svpActive(s)) return { lock: "Off while SVP is on: both work on the same picture. Turn off SVP in Anime to use it." };
   if (s.mpvHwdec === "off") return { note: "It needs the graphics card to decode the video, and Hardware acceleration is set to the CPU." };
+  if (boost) return { note: "While Boost generates frames, RTX HDR waits, then comes back when you turn Boost off." };
   return {};
 }
 
@@ -67,4 +68,40 @@ export function subtitleNotes(s: SubtitleSettings): { embedded?: string; forced?
       ? "What you pick there replaces the automatic options above. Episodes that start on their own still use them."
       : undefined,
   };
+}
+
+type TorrentSettings = Pick<
+  Settings,
+  "directTorrentStream" | "remoteStreamServerUrl" | "remoteStreamServerStrict" | "streamCacheRetentionHours"
+>;
+
+/** A server of your own plays torrents whatever this PC is allowed to do. */
+export function torrentConflicts(s: TorrentSettings): { direct?: string; consent?: string; watched?: string } {
+  const remote = !!s.remoteStreamServerUrl;
+  return {
+    direct:
+      remote && !s.remoteStreamServerStrict && !s.directTorrentStream
+        ? "Your streaming server still plays torrents. This only stops this PC from doing it."
+        : undefined,
+    consent:
+      !remote && !s.directTorrentStream
+        ? "Direct torrent streaming is off, so there is nothing to confirm. Turn it on above to use this."
+        : undefined,
+    watched:
+      s.streamCacheRetentionHours === 0
+        ? "“Keep cached files for” is off, so every file already goes when you leave the player."
+        : undefined,
+  };
+}
+
+/** The first switch builds the Simkl rows; the two below add rows to them. */
+export function simklRailsLock(s: Pick<Settings, "simklHomeRailsEnabled">): string | undefined {
+  return s.simklHomeRailsEnabled ? undefined : "Turn on “Show Simkl rails on Home” above first.";
+}
+
+/** The weak-PC picture profile also keeps Anime4K on its light shaders. */
+export function anime4kTierNote(s: Pick<Settings, "mpvQuality" | "playerAnime4kTier">): string | undefined {
+  return s.mpvQuality === "performance" && s.playerAnime4kTier === "hq"
+    ? "“Smooth on weak PCs” is chosen in Video, so Anime4K runs its light version until you change that."
+    : undefined;
 }

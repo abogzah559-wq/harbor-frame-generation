@@ -5,11 +5,8 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
-import {
-  torrentEngineHardReset,
-  torrentEngineSetOptions,
-  torrentEngineStatus,
-} from "@/lib/torrent/local-engine";
+import { torrentEngineHardReset, torrentEngineStatus } from "@/lib/torrent/local-engine";
+import { torrentConflicts } from "../conflicts";
 import { Section, ToggleRow } from "../shared";
 import { FastEngineSection } from "./fast-engine-section";
 
@@ -52,29 +49,15 @@ export function P2PAdvancedSection() {
     })();
   }, []);
 
+  const conflicts = torrentConflicts(settings);
   const retention = settings.streamCacheRetentionHours;
   const maxGb = settings.streamCacheMaxGb;
   const customDir = settings.streamCacheDir;
   const cachePath = customDir ? `${customDir}/harbor-stream-cache` : defaultPath;
 
-  const setRetention = (h: number) => {
-    update({ streamCacheRetentionHours: h });
-    void torrentEngineSetOptions(customDir || null, h, maxGb, false);
-  };
-  const setMaxGb = (g: number) => {
-    update({ streamCacheMaxGb: g });
-    void torrentEngineSetOptions(customDir || null, retention, g, false);
-  };
   const pickDir = async () => {
     const picked = await open({ directory: true, defaultPath: customDir || undefined });
-    if (typeof picked === "string") {
-      update({ streamCacheDir: picked });
-      void torrentEngineSetOptions(picked, retention, maxGb, true);
-    }
-  };
-  const resetDir = () => {
-    update({ streamCacheDir: "" });
-    void torrentEngineSetOptions(null, retention, maxGb, true);
+    if (typeof picked === "string") update({ streamCacheDir: picked });
   };
   const clearCache = async () => {
     if (!confirmClear) {
@@ -138,7 +121,7 @@ export function P2PAdvancedSection() {
               <button
                 key={r.h}
                 type="button"
-                onClick={() => setRetention(r.h)}
+                onClick={() => update({ streamCacheRetentionHours: r.h })}
                 className={`h-10 rounded-lg px-3.5 text-body font-semibold transition-colors ${
                   retention === r.h
                     ? "bg-ink text-canvas"
@@ -161,7 +144,7 @@ export function P2PAdvancedSection() {
               <button
                 key={c.gb}
                 type="button"
-                onClick={() => setMaxGb(c.gb)}
+                onClick={() => update({ streamCacheMaxGb: c.gb })}
                 className={`h-10 rounded-lg px-3.5 text-body font-semibold transition-colors ${
                   maxGb === c.gb
                     ? "bg-ink text-canvas"
@@ -179,6 +162,8 @@ export function P2PAdvancedSection() {
           sub={t("When you finish an episode or movie, remove its downloaded file right away. Something you stop partway through is kept so you can resume.")}
           value={settings.deleteWatchedDownloads}
           onChange={(v) => update({ deleteWatchedDownloads: v })}
+          lockReason={conflicts.watched && t(conflicts.watched)}
+          forced
         />
 
         {isTauri && (
@@ -200,7 +185,7 @@ export function P2PAdvancedSection() {
               {!!customDir && (
                 <button
                   type="button"
-                  onClick={resetDir}
+                  onClick={() => update({ streamCacheDir: "" })}
                   className="flex h-10 items-center gap-2 rounded-lg border border-edge-soft px-4 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
                 >
                   <RotateCcw size={14} strokeWidth={2.2} />
@@ -243,12 +228,14 @@ export function P2PAdvancedSection() {
           value={settings.directTorrentStream}
           onChange={(v) => update({ directTorrentStream: v })}
           lockReason={strictRemote ? t("Disabled while strict remote streaming is on") : undefined}
+          note={conflicts.direct && t(conflicts.direct)}
         />
         <ToggleRow
           label={t("Auto-confirm peer-to-peer streaming")}
           sub={t("Skip the 'stream over peer-to-peer?' prompt and start uncached torrents immediately. Harbor remembers your choice after the first confirmation anyway.")}
           value={settings.p2pAutoConsent}
           onChange={(v) => update({ p2pAutoConsent: v })}
+          lockReason={conflicts.consent && t(conflicts.consent)}
         />
 
         <div className="flex flex-wrap items-center gap-2 pt-1">

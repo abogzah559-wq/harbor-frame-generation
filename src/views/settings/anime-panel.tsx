@@ -37,6 +37,14 @@ export function AnimePanel() {
         />
         {settings.playerAnime4k && (
           <ToggleRow
+            label={t("Anime only")}
+            sub={t("Films and series that aren't anime keep their own look. Off runs it on everything you watch.")}
+            value={settings.playerAnime4kAnimeOnly}
+            onChange={(v) => update({ playerAnime4kAnimeOnly: v })}
+          />
+        )}
+        {settings.playerAnime4k && (
+          <ToggleRow
             label={t("Show Anime4K indicator")}
             sub={t("A small badge over the video (with live FPS) that only appears when Anime4K is actually running. Follows your anime-only setting.")}
             value={settings.playerAnime4kIndicator}

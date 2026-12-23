@@ -2,12 +2,14 @@ import { Check, ExternalLink, Link2, LogOut, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SimklDeviceModal } from "@/components/simkl/simkl-device-modal";
 import { useProfiles } from "@/lib/profiles";
+import { avatarFrom } from "@/lib/avatar-source";
 import { useSettings } from "@/lib/settings";
 import { fetchSimklAvatar } from "@/lib/simkl/profile";
 import { useSimkl } from "@/lib/simkl/provider";
 import { openUrl } from "@/lib/window";
 import { Dropdown } from "@/components/dropdown";
 import { useT } from "@/lib/i18n";
+import { simklRailsLock } from "./conflicts";
 import { Section, ToggleRow } from "./shared";
 import { clearCalendarCache } from "@/lib/simkl/calendar";
 import { clearHomeRailsCache } from "@/lib/simkl/home-rails";
@@ -48,10 +50,11 @@ export function SimklPanel() {
     }
   }, [settings.useSimklAvatar, simklAvatar]);
 
+  const railsLock = simklRailsLock(settings);
   const toggleSimklAvatar = (on: boolean) => {
     if (on) {
       if (simklAvatar) pushAvatar(simklAvatar);
-      update({ useSimklAvatar: true });
+      update(avatarFrom("simkl"));
     } else {
       update({ useSimklAvatar: false });
       if (settings.harborAvatar === simklAvatar) pushAvatar(null);
@@ -148,12 +151,14 @@ export function SimklPanel() {
               label={t("Show Up Next on Simkl rail")}
               sub={t("Display upcoming episodes from your watching and plan-to-watch lists.")}
               value={settings.simklUpNextRailEnabled}
+              lockReason={railsLock && t(railsLock)}
               onChange={(val) => update({ simklUpNextRailEnabled: val })}
             />
             <ToggleRow
               label={t("Show Simkl Trending Today rail")}
               sub={t("Display today's trending movies, TV shows, and anime from Simkl.")}
               value={settings.simklTrendingRailEnabled}
+              lockReason={railsLock && t(railsLock)}
               onChange={(val) => update({ simklTrendingRailEnabled: val })}
             />
             <ToggleRow

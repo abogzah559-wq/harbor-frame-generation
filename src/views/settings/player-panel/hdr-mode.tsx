@@ -1,3 +1,4 @@
+import { boostSupported } from "@/lib/boost";
 import { useSettings } from "@/lib/settings";
 import { isWindowsDesktop } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
@@ -29,7 +30,7 @@ export function HdrModePicker() {
   const { settings, update } = useSettings();
   const t = useT();
   const current = deriveMode(settings);
-  const rtx = rtxConflict(settings);
+  const rtx = rtxConflict(settings, boostSupported());
 
   const options: Array<{
     id: HdrMode;

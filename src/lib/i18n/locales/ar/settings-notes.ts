@@ -15,8 +15,40 @@ const settingsNotes: Record<string, string> = {
     "يحتاج كرت الشاشة يفك الفيديو، وأنت مخلّي «تسريع الأجهزة» على المعالج.",
   "Don't turn on frame generation from Boost while SVP is on. Both would generate frames, which is heavy and looks worse.":
     "لا تشغّل توليد الفريمات من Boost و SVP شغّال: الاثنين بيولّدون فريمات، فيثقل الجهاز وتسوء الصورة.",
+  "While Boost generates frames, RTX HDR waits, then comes back when you turn Boost off.":
+    "وقت ما يولّد Boost الفريمات، RTX HDR ينتظر، ويرجع أول ما تطفّي Boost.",
+  "“Smooth on weak PCs” is chosen in Video, so Anime4K runs its light version until you change that.":
+    "مختار «سلس على الأجهزة الضعيفة» في الفيديو، فـ Anime4K يشتغل بنسخته الخفيفة لين تغيّره.",
+
+  // Anime4K
+  "Films and series that aren't anime keep their own look. Off runs it on everything you watch.":
+    "الأفلام والمسلسلات العادية تبقى على شكلها. إذا طفّيته يشتغل على كل اللي تشوفه.",
+  "Mode A": "الوضع A",
+  "Mode B": "الوضع B",
+  "Mode C": "الوضع C",
+  "Mode A+A": "الوضع A+A",
+  "Mode B+B": "الوضع B+B",
+  "Mode C+A": "الوضع C+A",
+  "Restore + upscale. The best all-rounder for most anime.": "ترميم مع رفع الدقة. الأنسب لأغلب الأنمي.",
+  "Softer restore. Kinder to compressed or noisy sources.": "ترميم أنعم. ألطف مع المصادر المضغوطة أو المشوّشة.",
+  "Denoise + upscale. Lightest, cleanest on already-sharp video.":
+    "إزالة تشويش مع رفع الدقة. الأخف والأنظف إذا كان الفيديو واضح من الأساس.",
+  "Double restore. Sharpest detail, for high-quality sources.": "ترميم مرتين. أوضح تفاصيل، للمصادر العالية الجودة.",
+  "Double soft restore. For heavy compression artifacts.": "ترميم ناعم مرتين. للفيديو المضغوط بقوة.",
+  "Denoise then restore. Balanced cleanup and detail.": "إزالة تشويش ثم ترميم. توازن بين النظافة والتفاصيل.",
+
+  // torrents and rows that wait for another switch
+  "Your streaming server still plays torrents. This only stops this PC from doing it.":
+    "خادم البث حقك يظل يشغّل التورنت. هذا يمنع جهازك هذا بس.",
+  "Direct torrent streaming is off, so there is nothing to confirm. Turn it on above to use this.":
+    "بث التورنت المباشر مطفّي، فما فيه شي نأكّده. شغّله من فوق عشان تستخدم هذا.",
+  "“Keep cached files for” is off, so every file already goes when you leave the player.":
+    "«احتفظ بالملفات المؤقتة لمدة» مطفّي، فكل ملف ينحذف أصلًا أول ما تطلع من المشغّل.",
+  "Turn on “Show Simkl rails on Home” above first.": "شغّل «اعرض صفوف Simkl في الرئيسية» من فوق أول.",
 
   // automatic subtitles
+  "Keep them when the player shrinks into the small floating window. Off hides them there only.":
+    "تبقى الترجمة لما يصغر المشغّل في النافذة العايمة. إذا طفّيته تختفي هناك بس.",
   "Arabic is always first. The other languages are used when a title has no Arabic subtitle.":
     "العربية دايمًا أول لغة. اللغات الثانية تُستخدم إذا ما فيه ترجمة عربية.",
   "Subtitles always start on in this Arabic edition. Turn them off in the player and Harbor remembers it for that title.":
@@ -119,6 +151,13 @@ const settingsNotes: Record<string, string> = {
   // region
   "Used for streaming availability and the Now Playing release window. Pick a country and Harbor can also add its audio and subtitle languages. The interface stays in Arabic.":
     "يحدد وش المتوفر في بلدك ومتى تنزل أفلام السينما. وإذا اخترت دولة، يقدر هاربور يضيف لغة الصوت والترجمة حقتها. الواجهة تبقى بالعربي.",
+
+  // player layout
+  "Elapsed and total": "المنقضي والمدة كاملة",
+  "How much has played, then the full length: 00:23 and 1:35.": "كم مشى من الفيديو ثم مدته كاملة: 00:23 و 1:35.",
+  "How much has played, then what is left: 00:23 and -1:12.": "كم مشى من الفيديو ثم كم باقي: 00:23 و -1:12.",
+  "Just how much has played: 00:23.": "كم مشى من الفيديو بس: 00:23.",
+  "Minus and plus buttons, 5% at a time.": "زر ناقص وزر زائد، كل ضغطة 5%.",
 
   // choices
   "5s": "5 ث",
