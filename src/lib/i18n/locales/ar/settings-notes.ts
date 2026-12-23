@@ -114,7 +114,6 @@ const settingsNotes: Record<string, string> = {
     "فريق هاربور الأصلي وقّف العمل عليه. هذي النسخة، Harbor Frame Generation، تكمّل المشوار مع Boost (توليد الفريمات ورفع الدقة وضبط حمل كرت الشاشة داخل المشغّل) والتحديثات التلقائية والإصلاحات المستمرة. يصنعها ويطوّرها 3zT. والفضل في هاربور نفسه يرجع لفريقه الأصلي.",
 
   // the sentence in the subtitle preview
-  "I'm gonna make him an offer he can't refuse.": "بقدّم له عرض ما يقدر يرفضه.",
 
   // region
   "Used for streaming availability and the Now Playing release window. Pick a country and Harbor can also add its audio and subtitle languages. The interface stays in Arabic.":
@@ -197,8 +196,6 @@ const settingsNotes: Record<string, string> = {
   "is empty. Start typing to restyle Harbor.": "فاضي. ابدأ اكتب عشان تغيّر شكل هاربور.",
   "No icon (text only)": "بدون أيقونة (نص فقط)",
   "macOS-style bottom dock.": "شريط تحت بأسلوب macOS.",
-  "Your changes to this theme aren't saved yet. They'll be lost if you leave now.":
-    "تغييراتك على هذي السمة ما انحفظت. بتروح إذا طلعت الحين.",
   "For Application URL, type any address at all, like https://harbor.app or http://localhost. TMDB never visits it. The only thing you actually need is the API key.":
     "في خانة Application URL اكتب أي عنوان، مثل https://harbor.app أو http://localhost. موقع TMDB ما يفتحه أبدًا. كل اللي تحتاجه هو مفتاح API.",
 

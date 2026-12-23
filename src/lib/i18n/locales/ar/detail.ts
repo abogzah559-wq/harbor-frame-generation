@@ -1,5 +1,5 @@
 const detail: Record<string, string> = {
-  Cast: "طاقم العمل",
+  Cast: "عرض على التلفزيون",
   Creator: "صانع العمل",
   Creators: "صنّاع العمل",
   Director: "المخرج",
@@ -158,7 +158,6 @@ const detail: Record<string, string> = {
   "Mark season as watched": "تعليم الموسم كمُشاهَد",
   "Mark season as unwatched": "تعليم الموسم كغير مُشاهَد",
   "Watch again": "إعادة المشاهدة",
-  "{n}m left": "{n}د متبقية",
   "{n}m": "{n}د",
   "First page": "الصفحة الأولى",
   "Last page": "الصفحة الأخيرة",

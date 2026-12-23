@@ -2,8 +2,6 @@ const downloads: Record<string, string> = {
   Downloads: "التحميلات",
   "Saved movies and episodes for offline watching": "الأفلام والمسلسلات المحفوظة للمشاهدة بدون اتصال",
   "1 item": "عنصر واحد",
-  "{count} items": "{count} عناصر",
-  "{count} downloading": "جارٍ تنزيل {count}",
   "{size} saved": "تم حفظ {size}",
   "No downloads yet": "لا توجد تنزيلات بعد",
   "Open any movie or show, hover an episode, and click the download icon. Pick the exact source you want and it saves here for offline watching.": "افتح أي فيلم أو مسلسل، مرر المؤشر فوق حلقة، وانقر على أيقونة التنزيل. اختر المصدر الذي تريده بدقة وسيتم حفظه هنا للمشاهدة بدون اتصال.",
@@ -50,8 +48,6 @@ const downloads: Record<string, string> = {
   Filename: "اسم الملف",
   File: "ملف",
   "Same file": "الملف نفسه",
-  "{shown} of {total} file from your computer": "{shown} من {total} ملف من جهازك",
-  "{shown} of {total} files from your computer": "{shown} من {total} ملف من جهازك",
 
   "Point Harbor at a folder. We scan it for movies and shows, parse titles from filenames, and enrich them with TMDB so they look the same as everything else here. We just remember the path; nothing is copied or moved.":
     "وجّه Harbor إلى مجلد. نفحصه بحثًا عن الأفلام والمسلسلات، ونستخرج العناوين من أسماء الملفات، ونُثريها بـ TMDB لتبدو مثل كل شيء آخر هنا. نتذكّر المسار فقط؛ لا يُنسخ أو يُنقل شيء.",

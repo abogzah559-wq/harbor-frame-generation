@@ -5,7 +5,7 @@ const sync: Record<string, string> = {
   "Open invite link panel": "فتح لوحة رابط الدعوة",
   "Close invite link panel": "إغلاق لوحة رابط الدعوة",
   "Invite": "دعوة",
-  "Watch Together needs a relay.": "تحتاج المشاهدة معًا إلى مُرحِّل.",
+  "Watch Together needs a relay.": "المشاهدة الجماعية تحتاج مُرحّل.",
   "A relay is a tiny Cloudflare Worker that passes play/pause/seek messages between you and your friends. No video data ever touches it. Deploy your own in one click (free tier is plenty), or paste a friend's invite link to use theirs.":
     "المُرحِّل عبارة عن Cloudflare Worker صغير يمرّر رسائل التشغيل/الإيقاف/التقديم بينك وبين أصدقائك. لا تمرّ به أي بيانات فيديو إطلاقًا. انشر مُرحِّلك الخاص بنقرة واحدة (الباقة المجانية تكفي)، أو ألصق رابط دعوة صديق لاستخدام مُرحِّله.",
   "Paste invite link": "ألصق رابط الدعوة",
@@ -17,7 +17,6 @@ const sync: Record<string, string> = {
   "or paste an invite link": "أو ألصق رابط دعوة",
   "Room code": "رمز الغرفة",
   "Copy room code": "نسخ رمز الغرفة",
-  "{n} watching": "{n} يشاهدون",
   "Show cursors": "إظهار المؤشرات",
   "Leave room": "مغادرة الغرفة",
   "Chat": "الدردشة",
@@ -148,9 +147,7 @@ const sync: Record<string, string> = {
   "Disconnect": "إلغاء الارتباط",
   "today": "اليوم",
   "1 day ago": "قبل يوم واحد",
-  "{count} days ago": "قبل {count} أيام",
   "1 month ago": "قبل شهر واحد",
-  "{count} months ago": "قبل {count} أشهر",
 
   "Connect your Simkl account": "ربط حسابك على Simkl",
   "Sync and track movies, shows, and anime across everything you use. Harbor marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.": "زامن وتتبع الأفلام والمسلسلات والأنمي عبر كل ما تستخدمه. يقوم Harbor بتعليم ما تكمله كمُشاهَد في Simkl ويُبقي قائمة \"أنوي مشاهدتها\" محدثة. مجانًا على simkl.com.",

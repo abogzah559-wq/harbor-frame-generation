@@ -24,7 +24,6 @@ const catalog: Record<string, string> = {
   Upcoming: "قادم",
   "Up next": "التالي",
   "Up Next": "التالي",
-  "Up next in {s}s": "التالي خلال {s} ثانية",
   "Movies · {n}": "أفلام · {n}",
   "Series · {n}": "مسلسلات · {n}",
   "TV Shows · {n}": "مسلسلات تلفزيونية · {n}",

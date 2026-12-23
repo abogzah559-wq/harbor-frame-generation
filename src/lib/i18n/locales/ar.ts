@@ -22,6 +22,9 @@ import settingsExtra from "./ar/settings-extra";
 import settingsNotes from "./ar/settings-notes";
 import complete from "./ar/complete";
 import audio from "./ar/audio";
+import sentences from "./ar/sentences";
+import problems from "./ar/problems";
+import counts from "./ar/counts";
 
 const ar: Record<string, string> = {
   ...chrome,
@@ -48,6 +51,9 @@ const ar: Record<string, string> = {
   ...settingsNotes,
   ...complete,
   ...audio,
+  ...sentences,
+  ...problems,
+  ...counts,
 };
 
 export default ar;

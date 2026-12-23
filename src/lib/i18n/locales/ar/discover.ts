@@ -51,14 +51,12 @@ const discover: Record<string, string> = {
   "Collections": "المجموعات",
   "Collection": "مجموعة",
   "Films": "الأفلام",
-  "{count} films": "{count} أفلام",
   "Featured": "مختارة",
   "All": "الكل",
   "Every saga in one place. Search anything: if it exists, it's here.":
     "كل سلسلة في مكان واحد. ابحث عن أي شيء: إن كان موجودًا، فهو هنا.",
   "Search every collection on TMDB...": "ابحث في كل مجموعة على TMDB...",
   "{label} · {n} collection": "{label} · مجموعة واحدة",
-  "{label} · {n} collections": "{label} · {n} مجموعات",
   "More {category}": "المزيد من {category}",
   "That's every {category} collection we could find.":
     "هذه كل مجموعات {category} التي تمكّنا من إيجادها.",
