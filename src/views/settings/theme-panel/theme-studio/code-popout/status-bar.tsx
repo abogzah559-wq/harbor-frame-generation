@@ -15,11 +15,11 @@ export function StatusBar({
 }) {
   return (
     <footer
-      className="flex h-9 shrink-0 items-center gap-4 px-4 text-[13px]"
+      className="flex h-9 shrink-0 items-center gap-4 px-4 text-body"
       style={{ background: IDE.panel, borderTop: `1px solid ${IDE.border}`, color: IDE.textDim }}
     >
       <span
-        className="flex items-center rounded-md px-2 py-0.5 text-[12.5px] font-semibold"
+        className="flex items-center rounded-md px-2 py-0.5 text-body font-semibold"
         style={{ background: `${file.tint}22`, color: file.tint }}
       >
         {file.lang}

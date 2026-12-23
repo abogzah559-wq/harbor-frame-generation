@@ -6,6 +6,7 @@ import { useProfiles } from "@/lib/profiles";
 import { EditorView } from "./editor-view";
 import { PasswordPrompt } from "./password-prompt";
 import { ProfileTile } from "./profile-tile";
+import { useEscape } from "@/lib/use-escape";
 
 export function ProfilePickerModal() {
   const { profiles, pickerOpen, pickerView, setPickerView, selectProfile, closePicker } = useProfiles();
@@ -28,10 +29,14 @@ export function ProfilePickerModal() {
     };
   }, [pickerView.kind, pickerOpen]);
 
+  const showClose = pickerView.kind === "create" || pickerView.kind === "edit";
+  useEscape(pickerOpen, () => {
+    if (showClose) closePicker();
+  });
+
   if (!pickerOpen) return null;
 
   const goList = () => setPickerView({ kind: "list" });
-  const showClose = pickerView.kind === "create" || pickerView.kind === "edit";
 
   return createPortal(
     <div

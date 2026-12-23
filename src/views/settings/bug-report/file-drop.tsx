@@ -68,10 +68,10 @@ export function FileDrop({
         }`}
       >
         <ImagePlus size={22} strokeWidth={1.7} />
-        <span className="text-[13.5px] font-medium">
+        <span className="text-label font-medium">
           Drop screenshots or screen recordings, or click to browse
         </span>
-        <span className="text-[11.5px] text-ink-subtle">
+        <span className="text-body text-ink-muted">
           PNG, JPG, WebP, GIF, MP4, WebM, MOV. Up to {MAX_FILES} files, 100 MB each.
         </span>
       </button>
@@ -87,7 +87,7 @@ export function FileDrop({
         }}
       />
       {reject && (
-        <p className="text-[11.5px] text-danger">{reject}</p>
+        <p className="text-body text-danger">{reject}</p>
       )}
       {files.length > 0 && (
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -97,7 +97,7 @@ export function FileDrop({
               className="group relative overflow-hidden rounded-xl border border-edge-soft bg-canvas/50"
             >
               <FilePreview file={f} />
-              <div className="flex items-center gap-2 px-2.5 py-2 text-[11px] text-ink-muted">
+              <div className="flex items-center gap-2 px-2.5 py-2 text-body text-ink-muted">
                 <span className="truncate" title={f.name}>{f.name}</span>
                 <span className="ms-auto shrink-0 text-ink-subtle">{fmtBytes(f.size)}</span>
               </div>
@@ -105,7 +105,7 @@ export function FileDrop({
                 type="button"
                 onClick={() => remove(i)}
                 aria-label="Remove"
-                className="absolute end-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-canvas/85 text-ink-muted opacity-0 transition-opacity hover:text-ink group-hover:opacity-100"
+                className="absolute end-1.5 top-1.5 flex h-10 w-10 items-center justify-center rounded-full bg-canvas/85 text-ink-muted opacity-0 transition-opacity hover:text-ink group-hover:opacity-100"
               >
                 <X size={13} strokeWidth={2.2} />
               </button>

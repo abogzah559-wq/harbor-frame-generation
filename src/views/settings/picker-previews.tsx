@@ -32,24 +32,24 @@ function CondensedMock() {
           </div>
           <div className="flex min-w-0 flex-col justify-between gap-3">
             <div className="flex flex-col gap-2">
-              <span className="inline-flex w-fit items-center rounded-full border border-edge-soft/70 bg-canvas/60 px-2.5 py-1 text-[9.5px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
+              <span className="inline-flex w-fit items-center rounded-full border border-edge-soft/70 bg-canvas/60 px-2.5 py-1 text-caption font-semibold text-ink-muted">
                 Audio not labeled
               </span>
-              <p className="line-clamp-2 break-all font-mono text-[12px] leading-relaxed text-ink">
+              <p className="line-clamp-2 break-all font-mono text-body text-ink">
                 Dune.Part.Two.2024.2160p.WEB-DL.x265-NTb
               </p>
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-ink-muted">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-label font-semibold text-ink-muted">
                 <span>WEB-DL</span>
                 <span className="h-1 w-1 rounded-full bg-ink-subtle/40" />
                 <span>18.4 GB</span>
               </div>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.04em] text-ink-muted">
+              <span className="inline-flex items-center gap-1.5 text-body font-semibold text-ink-muted">
                 <Zap size={12} fill="currentColor" strokeWidth={0} />
                 Cached on Real-Debrid
               </span>
             </div>
             <div className="flex items-center gap-3">
-              <span className="flex h-11 items-center gap-2 rounded-full bg-ink px-7 text-[14px] font-semibold tracking-[0.04em] text-canvas shadow-[0_12px_36px_rgba(0,0,0,0.45)]">
+              <span className="flex h-11 items-center gap-2 rounded-full bg-ink px-7 text-label font-semibold text-canvas shadow-[0_12px_36px_rgba(0,0,0,0.45)]">
                 <Play size={18} fill="currentColor" strokeWidth={0} />
                 Play
               </span>
@@ -60,7 +60,7 @@ function CondensedMock() {
       </section>
 
       <div className="flex flex-col gap-2.5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.32em] text-ink-subtle">Switch quality</p>
+        <p className="text-label font-bold text-ink-muted">Switch quality</p>
         <div className="flex flex-wrap gap-2">
           {TIERS.map((tier, i) => (
             <div
@@ -71,8 +71,8 @@ function CondensedMock() {
             >
               <FormatBadge kind={tier.badge} size="md" />
               <div className="flex flex-col items-start gap-0.5">
-                <span className="text-[11.5px] font-bold uppercase tracking-[0.16em] text-ink">{tier.label}</span>
-                <span className="flex items-center gap-1 text-[10.5px] font-semibold tracking-[0.04em] text-ink-subtle">
+                <span className="text-label font-bold text-ink">{tier.label}</span>
+                <span className="flex items-center gap-1 text-body font-semibold text-ink-muted">
                   {tier.instant ? (
                     <Zap size={9} fill="currentColor" strokeWidth={0} className="text-accent/80" />
                   ) : (
@@ -87,7 +87,7 @@ function CondensedMock() {
       </div>
 
       <div className="flex items-center justify-between rounded-2xl bg-elevated/40 px-4 py-3 ring-1 ring-edge-soft/50">
-        <span className="text-[13px] font-medium text-ink-muted">All sources</span>
+        <span className="text-body font-medium text-ink-muted">All sources</span>
         <ChevronDown size={16} className="text-ink-subtle" />
       </div>
     </>
@@ -147,10 +147,10 @@ function SourceRow({ src, filename }: { src: (typeof SOURCES)[number]; filename?
         <AddonLogo addonId={src.addonId} addonName={src.addonName} size="xl" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
-        <p className="truncate text-[14px] font-semibold leading-snug text-ink">{src.headline}</p>
-        <p className="truncate text-[12.5px] leading-snug text-ink-muted">{src.desc}</p>
+        <p dir="ltr" className="text-end text-label font-semibold text-ink">{src.headline}</p>
+        <p dir="ltr" className="text-end text-body text-ink-muted">{src.desc}</p>
         {filename && (
-          <p className="truncate font-mono text-[11px] leading-snug text-ink-subtle/80">{src.file}</p>
+          <p dir="ltr" className="break-all text-end font-mono text-body text-ink-muted">{src.file}</p>
         )}
         <div className="flex flex-wrap items-center gap-1.5">
           {src.badges.map((k) => (
@@ -170,7 +170,7 @@ function SourceRow({ src, filename }: { src: (typeof SOURCES)[number]; filename?
 function StremioMock() {
   return (
     <>
-      <div className="flex items-center justify-between gap-3 rounded-2xl bg-elevated/60 px-4 py-2.5 text-[14px] font-medium text-ink ring-1 ring-edge-soft">
+      <div className="flex items-center justify-between gap-3 rounded-2xl bg-elevated/60 px-4 py-2.5 text-label font-medium text-ink ring-1 ring-edge-soft">
         <div className="flex items-center gap-3">
           <GridIcon />
           <span>All</span>
@@ -210,10 +210,10 @@ export function StreamDescriptionPreview({ full }: { full: boolean }) {
           <AddonLogo addonId="aiostreams" addonName="AIOStreams" size="xl" />
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
-          <p className="truncate text-[14px] font-semibold leading-snug text-ink">
+          <p dir="ltr" className="text-end text-label font-semibold text-ink">
             Dune: Part Two 2024 2160p WEB-DL
           </p>
-          <p className={`whitespace-pre-line text-[12.5px] leading-snug text-ink-muted ${full ? "" : "line-clamp-3"}`}>
+          <p className={`whitespace-pre-line text-body text-ink-muted ${full ? "" : "line-clamp-3"}`}>
             {DESC}
           </p>
           <div className="flex flex-wrap items-center gap-1.5">

@@ -70,7 +70,7 @@ export function CodePopout({
         className="flex h-14 shrink-0 items-center gap-3 px-4"
         style={{ background: IDE.panel, borderBottom: `1px solid ${IDE.border}` }}
       >
-        <span className="flex items-center gap-2 text-[14px]">
+        <span className="flex items-center gap-2 text-body">
           <span style={{ color: IDE.textDim }}>{themeName}</span>
           <span style={{ color: IDE.textFaint }}>/</span>
           <span className="font-semibold" style={{ color: IDE.text }}>
@@ -80,7 +80,7 @@ export function CodePopout({
         <button
           type="button"
           onClick={requestClose}
-          className="ms-auto flex h-10 items-center rounded-lg px-5 text-[14.5px] font-semibold transition-opacity hover:opacity-90"
+          className="ms-auto flex h-10 items-center rounded-lg px-5 text-body font-semibold transition-opacity hover:opacity-90"
           style={{ background: IDE.accent, color: IDE.overlay }}
         >
           Done
@@ -111,7 +111,7 @@ export function CodePopout({
                     key={f.id}
                     type="button"
                     onClick={() => setTab(f.id)}
-                    className="flex items-center gap-2 px-4 text-[14px] transition-colors"
+                    className="flex items-center gap-2 px-4 text-body transition-colors min-h-10"
                     style={{
                       background: on ? IDE.editor : "transparent",
                       borderRight: `1px solid ${IDE.border}`,
@@ -133,7 +133,7 @@ export function CodePopout({
                 onClick={onUndo}
                 disabled={!canUndo}
                 title="Undo (Ctrl/Cmd + Z)"
-                className="flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:bg-white/10 disabled:pointer-events-none disabled:opacity-30"
+                className="flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:bg-white/10 disabled:pointer-events-none disabled:opacity-30"
                 style={{ color: IDE.textDim }}
               >
                 <Undo2 size={16} strokeWidth={2.2} />
@@ -143,7 +143,7 @@ export function CodePopout({
                 onClick={onRedo}
                 disabled={!canRedo}
                 title="Redo (Ctrl/Cmd + Shift + Z)"
-                className="flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:bg-white/10 disabled:pointer-events-none disabled:opacity-30"
+                className="flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:bg-white/10 disabled:pointer-events-none disabled:opacity-30"
                 style={{ color: IDE.textDim }}
               >
                 <Redo2 size={16} strokeWidth={2.2} />
@@ -152,7 +152,7 @@ export function CodePopout({
               <button
                 type="button"
                 onClick={() => setCheatOpen(true)}
-                className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13.5px] font-medium transition-colors hover:bg-white/10"
+                className="flex h-10 items-center gap-1.5 rounded-lg px-3 text-body font-medium transition-colors hover:bg-white/10"
                 style={{ color: IDE.textDim }}
               >
                 <BookOpen size={15} strokeWidth={2.2} />
@@ -163,7 +163,7 @@ export function CodePopout({
                   type="button"
                   onClick={onRunJs}
                   disabled={!value.trim()}
-                  className="flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[13.5px] font-semibold transition-opacity hover:opacity-90 disabled:opacity-30"
+                  className="flex h-10 items-center gap-1.5 rounded-lg px-3.5 text-body font-semibold transition-opacity hover:opacity-90 disabled:opacity-30"
                   style={{ background: "#98c379", color: IDE.overlay }}
                 >
                   <Play size={14} strokeWidth={2.6} fill="currentColor" />
@@ -173,7 +173,7 @@ export function CodePopout({
               <button
                 type="button"
                 onClick={copy}
-                className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13.5px] font-medium transition-colors hover:bg-white/10"
+                className="flex h-10 items-center gap-1.5 rounded-lg px-3 text-body font-medium transition-colors hover:bg-white/10"
                 style={{ color: copied ? "#98c379" : IDE.textDim }}
               >
                 {copied ? <Check size={15} strokeWidth={2.6} /> : <Copy size={15} strokeWidth={2.2} />}
@@ -182,7 +182,7 @@ export function CodePopout({
               <button
                 type="button"
                 onClick={() => download(tab)}
-                className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13.5px] font-medium transition-colors hover:bg-white/10"
+                className="flex h-10 items-center gap-1.5 rounded-lg px-3 text-body font-medium transition-colors hover:bg-white/10"
                 style={{ color: IDE.textDim }}
               >
                 <Download size={15} strokeWidth={2.2} />
@@ -203,7 +203,7 @@ export function CodePopout({
             />
             {!value && (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <span className="text-[14px]" style={{ color: IDE.textFaint }}>
+                <span className="text-body" style={{ color: IDE.textFaint }}>
                   {meta.name} is empty. Start typing to restyle Harbor.
                 </span>
               </div>

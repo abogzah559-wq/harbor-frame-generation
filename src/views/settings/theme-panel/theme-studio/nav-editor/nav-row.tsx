@@ -93,12 +93,12 @@ export function NavRow({
             }
           }}
           aria-label={`Rename ${name}`}
-          className="min-w-0 flex-1 rounded-md bg-transparent px-1.5 py-1 text-[15px] font-medium text-ink outline-none transition-colors hover:bg-canvas/40 focus:bg-canvas/55"
+          className="field min-w-0 flex-1 font-medium"
         />
       ) : (
         <span
           title="This layout shows icons only, so labels are not displayed."
-          className="min-w-0 flex-1 truncate px-1.5 py-1 text-[15px] font-medium text-ink-muted"
+          className="min-w-0 flex-1 truncate px-1.5 py-1 text-label font-medium text-ink-muted"
         >
           {name}
         </span>
@@ -108,7 +108,7 @@ export function NavRow({
           type="button"
           onClick={() => onRename("")}
           title="Reset to default name"
-          className="shrink-0 rounded-md bg-accent/15 px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-accent transition-colors hover:bg-accent/25"
+          className="shrink-0 rounded-md bg-accent/15 px-2 py-0.5 text-label font-semibold text-accent transition-colors hover:bg-accent/25 min-h-10"
         >
           Renamed
         </button>
@@ -118,7 +118,7 @@ export function NavRow({
         onClick={onToggleHidden}
         title={hidden ? "Show in nav" : "Hide from nav"}
         aria-pressed={hidden}
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors ${
           hidden
             ? "bg-danger/15 text-danger hover:bg-danger/25"
             : "text-ink-subtle hover:bg-raised hover:text-ink"

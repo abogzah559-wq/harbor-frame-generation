@@ -85,10 +85,10 @@ export function ColorThemeBody({
               {active && <Check size={14} strokeWidth={3} style={{ color: p.swatch[0] }} />}
             </div>
             <div className="relative">
-              <p className="text-[14.5px] font-semibold" style={{ color: p.swatch[2] }}>
+              <p className="text-label font-semibold" style={{ color: p.swatch[2] }}>
                 {p.name}
               </p>
-              <p className="mt-0.5 text-[11.5px]" style={{ color: p.swatch[2], opacity: 0.6 }}>
+              <p className="mt-0.5 text-body" style={{ color: p.swatch[2], opacity: 0.85 }}>
                 {p.blurb}
               </p>
             </div>
@@ -129,8 +129,8 @@ function CustomTile({
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-elevated/60">
           <Plus size={18} strokeWidth={2.2} />
         </span>
-        <p className="text-[14px] font-semibold">{t("Custom")}</p>
-        <p className="text-[11.5px] text-ink-subtle">{t("Build your own palette")}</p>
+        <p className="text-label font-semibold">{t("Custom")}</p>
+        <p className="text-body text-ink-muted">{t("Build your own palette")}</p>
       </button>
     );
   }
@@ -161,7 +161,7 @@ function CustomTile({
           e.stopPropagation();
           onEdit();
         }}
-        className="absolute end-3 bottom-3 z-10 flex h-7 w-7 items-center justify-center rounded-full border transition-colors"
+        className="absolute end-3 bottom-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border transition-colors"
         style={{
           background: custom.elevated,
           borderColor: custom.edge + "8c",
@@ -172,7 +172,7 @@ function CustomTile({
         <Pencil size={12} strokeWidth={2.2} />
       </button>
       <div className="relative">
-        <p className="text-[14.5px] font-semibold" style={{ color: custom.ink }}>
+        <p className="text-label font-semibold" style={{ color: custom.ink }}>
           {t("Custom")}
         </p>
       </div>

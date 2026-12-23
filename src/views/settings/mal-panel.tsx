@@ -58,10 +58,10 @@ export function MalPanel() {
       {!isConnected ? (
         <section className="flex flex-col gap-5 rounded-2xl border border-edge-soft bg-elevated/40 p-7">
           <div className="flex flex-col gap-2">
-            <h2 className="text-[19px] font-medium tracking-tight text-ink">
+            <h2 className="text-heading font-medium text-ink">
               {t("Connect your MyAnimeList account")}
             </h2>
-            <p className="text-[13.5px] leading-relaxed text-ink-muted">
+            <p className="text-body text-ink-muted">
               {t("Sync your MyAnimeList watch progress and list as you finish episodes.")}
             </p>
           </div>
@@ -69,14 +69,14 @@ export function MalPanel() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setModalOpen(true)}
-              className="flex h-11 items-center gap-2.5 rounded-xl bg-ink px-5 text-[13.5px] font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97]"
+              className="flex h-11 items-center gap-2.5 rounded-xl bg-ink px-5 text-body font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97]"
             >
               <Link2 size={15} strokeWidth={2.2} />
               {t("Connect MyAnimeList")}
             </button>
             <button
               onClick={() => openUrl("https://myanimelist.net")}
-              className="flex h-11 items-center gap-2 rounded-xl border border-edge-soft px-4 text-[13.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+              className="flex h-11 items-center gap-2 rounded-xl border border-edge-soft px-4 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
             >
               {t("About MyAnimeList")}
               <ExternalLink size={13} strokeWidth={2.2} />
@@ -116,10 +116,10 @@ export function MalPanel() {
                 <Check size={16} strokeWidth={2.4} />
               </span>
               <div className="flex flex-col gap-0.5">
-                <span className="text-[14px] font-medium text-ink">
+                <span className="text-label font-medium text-ink">
                   {userName || t("Connected")}
                 </span>
-                <span className="text-[12px] text-ink-subtle">
+                <span className="text-body text-ink-muted">
                   {t("Authorized {when}", { when: sessionAge(t, session?.createdAt) })}
                 </span>
               </div>
@@ -129,7 +129,7 @@ export function MalPanel() {
                 onClick={() =>
                   openUrl(`https://myanimelist.net/profile/${encodeURIComponent(userName)}`)
                 }
-                className="flex h-9 items-center gap-1.5 rounded-lg border border-edge-soft px-3 text-[12.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                className="flex h-10 items-center gap-1.5 rounded-lg border border-edge-soft px-3 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
               >
                 {t("Open profile")}
                 <ExternalLink size={11} strokeWidth={2.2} />
@@ -139,20 +139,20 @@ export function MalPanel() {
           {!confirmDisconnect ? (
             <button
               onClick={() => setConfirmDisconnect(true)}
-              className="flex items-center gap-2 self-start rounded-lg px-2 py-1.5 text-[12.5px] font-medium text-ink-subtle transition-colors hover:text-red-300"
+              className="flex items-center gap-2 self-start rounded-lg px-2 py-1.5 text-body font-medium text-ink-muted transition-colors hover:text-red-300 min-h-10"
             >
               <Trash2 size={12} />
               {t("Disconnect from MyAnimeList")}
             </button>
           ) : (
             <div className="flex items-center justify-between gap-3 rounded-lg border border-red-400/30 bg-red-400/5 p-3">
-              <span className="text-[12.5px] text-red-200">
+              <span className="text-body text-red-200">
                 {t("Disconnect MyAnimeList? Your progress will stop syncing until you reconnect.")}
               </span>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setConfirmDisconnect(false)}
-                  className="rounded-md px-2.5 py-1 text-[12px] text-ink-muted hover:text-ink"
+                  className="rounded-md px-2.5 py-1 text-body text-ink-muted hover:text-ink min-h-10"
                 >
                   {t("Cancel")}
                 </button>
@@ -165,7 +165,7 @@ export function MalPanel() {
                     disconnect();
                     setConfirmDisconnect(false);
                   }}
-                  className="flex items-center gap-1.5 rounded-md bg-red-400/20 px-3 py-1 text-[12px] font-semibold text-red-200 hover:bg-red-400/30"
+                  className="flex items-center gap-1.5 rounded-md bg-red-400/20 px-3 py-1 text-body font-semibold text-red-200 hover:bg-red-400/30 min-h-10"
                 >
                   <LogOut size={11} strokeWidth={2.4} />
                   {t("Disconnect")}

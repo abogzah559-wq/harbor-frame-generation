@@ -148,19 +148,19 @@ export function TraktConnectCard() {
         <div className="flex items-start gap-4">
           <TraktBadge />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="text-[14.5px] font-medium text-ink">{t("Authorize Harbor on Trakt")}</span>
-            <span className="text-[12.5px] leading-snug text-ink-muted">
+            <span className="text-label font-medium text-ink">{t("Authorize Harbor on Trakt")}</span>
+            <span className="text-body text-ink-muted">
               {t("We opened {url} in your browser. Enter the code below.", { url: code?.verification_url ?? "" })}
             </span>
           </div>
         </div>
         <div className="flex items-center justify-center gap-3 rounded-xl border border-edge-soft bg-elevated/60 py-4">
-          <span className="font-mono text-[28px] font-bold tracking-[0.4em] text-ink">
+          <span className="font-mono text-display font-bold text-ink">
             {code?.user_code ?? ""}
           </span>
           <button
             onClick={copy}
-            className="flex h-9 items-center gap-1.5 rounded-lg border border-edge-soft px-3 text-[12px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="flex h-10 items-center gap-1.5 rounded-lg border border-edge-soft px-3 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
           >
             {copied ? <Check size={13} /> : <Copy size={13} />}
             {copied ? t("Copied") : t("Copy")}
@@ -169,20 +169,20 @@ export function TraktConnectCard() {
         <div className="flex items-center justify-between gap-2">
           <button
             onClick={cancel}
-            className="flex h-10 items-center rounded-xl border border-edge-soft px-4 text-[12.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="flex h-10 items-center rounded-xl border border-edge-soft px-4 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
           >
             {t("Cancel")}
           </button>
           {phase === "awaiting" ? (
             <button
               onClick={() => setPhase("polling")}
-              className="flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13px] font-semibold text-canvas transition-transform hover:scale-[1.02]"
+              className="flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-body font-semibold text-canvas transition-transform hover:scale-[1.02]"
             >
               {t("I authorized it")}
               <ArrowRight size={13} strokeWidth={2.2} className="dir-icon" />
             </button>
           ) : (
-            <span className="flex h-10 items-center gap-2 px-3 text-[12.5px] text-ink-muted">
+            <span className="flex h-10 items-center gap-2 px-3 text-body text-ink-muted">
               <Loader2 size={13} className="animate-spin" />
               {t("Waiting for Trakt…")}
             </span>
@@ -197,10 +197,10 @@ export function TraktConnectCard() {
       <div className="flex items-center gap-4">
         <TraktBadge />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[14.5px] font-medium text-ink">
+          <span className="text-label font-medium text-ink">
             {connected ? t("Connected as @{user}", { user: settings.traktUsername ?? "user" }) : t("Connect Trakt")}
           </span>
-          <span className="text-[12.5px] leading-snug text-ink-muted">
+          <span className="text-body text-ink-muted">
             {connected
               ? t("Plays + ratings sync from Harbor to Trakt.tv.")
               : t("Mirror plays + ratings to Trakt.tv. Uses Trakt's device flow: enter a short code in your browser.")}
@@ -209,7 +209,7 @@ export function TraktConnectCard() {
         {connected ? (
           <button
             onClick={disconnect}
-            className="flex h-10 shrink-0 items-center rounded-xl border border-edge-soft px-4 text-[12.5px] font-medium text-ink-subtle transition-colors hover:border-danger/40 hover:text-danger"
+            className="flex h-10 shrink-0 items-center rounded-xl border border-edge-soft px-4 text-body font-medium text-ink-muted transition-colors hover:border-danger/40 hover:text-danger"
           >
             {t("Disconnect")}
           </button>
@@ -217,7 +217,7 @@ export function TraktConnectCard() {
           <button
             onClick={start}
             disabled={phase === "starting"}
-            className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13px] font-semibold text-canvas transition-transform hover:scale-[1.02] disabled:opacity-60"
+            className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-ink px-4 text-body font-semibold text-canvas transition-transform hover:scale-[1.02] disabled:opacity-60"
           >
             {phase === "starting" ? <Loader2 size={13} className="animate-spin" /> : null}
             {phase === "starting" ? t("Starting…") : t("Connect")}
@@ -226,20 +226,20 @@ export function TraktConnectCard() {
         ) : (
           <button
             onClick={() => setPhase(phase === "configuring" ? "idle" : "configuring")}
-            className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-edge-soft px-4 text-[12.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-edge-soft px-4 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
           >
             {phase === "configuring" ? t("Hide") : t("Set up")}
           </button>
         )}
       </div>
       {error && (
-        <div className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-[12px] text-danger">
+        <div className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-caption text-danger">
           {error}
         </div>
       )}
       {phase === "configuring" && !connected && (
         <div className="flex flex-col gap-3 border-t border-edge-soft/60 pt-3">
-          <p className="text-[12.5px] text-ink-muted">
+          <p className="text-body text-ink-muted">
             Register a Trakt app at{" "}
             <ExtLink href="https://trakt.tv/oauth/applications/new">
               trakt.tv/oauth/applications/new
@@ -253,14 +253,14 @@ export function TraktConnectCard() {
               value={clientIdDraft}
               onChange={(e) => setClientIdDraft(e.target.value)}
               placeholder={t("Client ID")}
-              className="h-11 rounded-xl border border-edge bg-canvas px-3.5 font-mono text-[13px] text-ink outline-none focus:border-ink"
+              className="field font-mono"
             />
             <input
               type="password"
               value={clientSecretDraft}
               onChange={(e) => setClientSecretDraft(e.target.value)}
               placeholder={t("Client secret")}
-              className="h-11 rounded-xl border border-edge bg-canvas px-3.5 font-mono text-[13px] text-ink outline-none focus:border-ink"
+              className="field font-mono"
             />
             <button
               onClick={() => {
@@ -271,7 +271,7 @@ export function TraktConnectCard() {
                 setPhase("idle");
               }}
               disabled={!clientIdDraft.trim() || !clientSecretDraft.trim()}
-              className="flex h-10 items-center justify-center rounded-xl bg-ink text-[13px] font-semibold text-canvas transition-transform hover:scale-[1.01] disabled:opacity-50 disabled:hover:scale-100"
+              className="flex h-10 items-center justify-center rounded-xl bg-ink text-body font-semibold text-canvas transition-transform hover:scale-[1.01] disabled:opacity-50 disabled:hover:scale-100"
             >
               {t("Save credentials")}
             </button>

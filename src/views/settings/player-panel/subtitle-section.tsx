@@ -3,8 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import godfatherStill from "@/assets/godfather-offer.svg";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 import { ColorPopoverTrigger } from "../color-picker";
 import { ToggleRow } from "../shared";
+import { Slider } from "../slider";
 import { Label, SubField, previewFamily } from "./internals";
 
 export function SubtitleStylePanel() {
@@ -78,8 +80,8 @@ export function SubtitleStylePanel() {
                   sel ? "border-ink bg-elevated" : "border-edge-soft bg-canvas/40 hover:border-edge"
                 }`}
               >
-                <span className="text-[13px] font-semibold text-ink">{s.label}</span>
-                <span className="text-[11.5px] leading-snug text-ink-muted">{s.sub}</span>
+                <span className="text-label font-semibold text-ink">{s.label}</span>
+                <span className="text-body text-ink-muted">{s.sub}</span>
               </button>
             );
           })}
@@ -100,41 +102,37 @@ export function SubtitleStylePanel() {
                   sel ? "border-ink bg-elevated" : "border-edge-soft bg-canvas/40 hover:border-edge"
                 }`}
               >
-                <span className="text-[13px] font-semibold text-ink">{m.label}</span>
-                <span className="text-[11.5px] leading-snug text-ink-muted">{m.sub}</span>
+                <span className="text-label font-semibold text-ink">{m.label}</span>
+                <span className="text-body text-ink-muted">{m.sub}</span>
               </button>
             );
           })}
         </div>
-        <p className="text-[11.5px] leading-snug text-ink-muted">
+        <p className="text-body text-ink-muted">
           {t("Seeing empty boxes instead of letters? Choose Arabic under Font and switch to Use my style.")}
         </p>
       </div>
 
       {settings.subStyle === "box" && (
         <SubField label={t("Background opacity")} value={`${Math.round(settings.subBoxOpacity * 100)}%`}>
-          <input
-            type="range"
+          <Slider
             min={0.2}
             max={1}
             step={0.05}
             value={settings.subBoxOpacity}
-            onChange={(e) => update({ subBoxOpacity: parseFloat(e.target.value) })}
-            className="h-1 w-full appearance-none rounded-full bg-edge-soft accent-ink"
+            onChange={(v) => update({ subBoxOpacity: v })}
           />
         </SubField>
       )}
 
       {settings.subStyle === "outline" && (
         <SubField label={t("Outline thickness")} value={`${settings.subBorderSize}px`}>
-          <input
-            type="range"
+          <Slider
             min={1}
             max={6}
             step={1}
             value={Math.max(1, settings.subBorderSize)}
-            onChange={(e) => update({ subBorderSize: parseInt(e.target.value, 10) })}
-            className="h-1 w-full appearance-none rounded-full bg-edge-soft accent-ink"
+            onChange={(v) => update({ subBorderSize: v })}
           />
         </SubField>
       )}
@@ -156,47 +154,40 @@ export function SubtitleStylePanel() {
       />
 
       <SubField label={t("Size")} value={`${settings.subFontSize}px`}>
-        <input
-          type="range"
+        <Slider
           min={16}
           max={120}
           step={1}
           value={settings.subFontSize}
-          onChange={(e) => update({ subFontSize: parseInt(e.target.value, 10) })}
-          className="h-1 w-full appearance-none rounded-full bg-edge-soft accent-ink"
+          onChange={(v) => update({ subFontSize: v })}
         />
       </SubField>
 
       <SubField label={t("Opacity")} value={`${Math.round((settings.subOpacity ?? 1) * 100)}%`}>
-        <input
-          type="range"
+        <Slider
           min={0.2}
           max={1}
           step={0.05}
           value={settings.subOpacity ?? 1}
-          onChange={(e) => {
-            const v = parseFloat(e.target.value);
+          onChange={(v) => {
             if (Number.isFinite(v)) update({ subOpacity: Math.max(0.2, Math.min(1, v)) });
           }}
-          className="h-1 w-full appearance-none rounded-full bg-edge-soft accent-ink"
         />
       </SubField>
 
       <SubField label={t("Distance from bottom")} value={`${settings.subMarginY}%`}>
-        <input
-          type="range"
+        <Slider
           min={0}
           max={100}
           step={1}
           value={settings.subMarginY}
-          onChange={(e) => update({ subMarginY: parseInt(e.target.value, 10) })}
-          className="h-1 w-full appearance-none rounded-full bg-edge-soft accent-ink"
+          onChange={(v) => update({ subMarginY: v })}
         />
       </SubField>
 
       <div className="flex flex-col gap-2.5">
         <Label>{t("Alignment")}</Label>
-        <div className="grid grid-cols-3 gap-2">
+        <div dir="ltr" className="grid grid-cols-3 gap-2">
           {aligns.map((a) => {
             const sel = settings.subAlignX === a.id;
             return (
@@ -204,7 +195,7 @@ export function SubtitleStylePanel() {
                 key={a.id}
                 type="button"
                 onClick={() => update({ subAlignX: a.id })}
-                className={`flex h-10 items-center justify-center rounded-xl border text-[12.5px] font-semibold transition-colors ${
+                className={`flex h-10 items-center justify-center rounded-xl border text-body font-semibold transition-colors ${
                   sel ? "border-ink bg-elevated text-ink" : "border-edge-soft bg-canvas/40 text-ink-muted hover:border-edge hover:text-ink"
                 }`}
               >
@@ -230,7 +221,7 @@ export function SubtitleStylePanel() {
               <button
                 type="button"
                 onClick={() => update({ subFontColor: "#FFFFFF" })}
-                className="ms-auto rounded-md px-2 py-1 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
+                className="ms-auto rounded-md px-2 py-1 text-label font-semibold text-ink-muted transition-colors hover:bg-raised hover:text-ink min-h-10"
               >
                 {t("Reset")}
               </button>
@@ -252,7 +243,7 @@ export function SubtitleStylePanel() {
               <button
                 type="button"
                 onClick={() => update({ subBorderColor: "#000000" })}
-                className="ms-auto rounded-md px-2 py-1 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
+                className="ms-auto rounded-md px-2 py-1 text-label font-semibold text-ink-muted transition-colors hover:bg-raised hover:text-ink min-h-10"
               >
                 {t("Reset")}
               </button>
@@ -276,7 +267,7 @@ export function SubtitleStylePanel() {
               <button
                 type="button"
                 onClick={() => update({ subBoxColor: "#000000" })}
-                className="ms-auto rounded-md px-2 py-1 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
+                className="ms-auto rounded-md px-2 py-1 text-label font-semibold text-ink-muted transition-colors hover:bg-raised hover:text-ink min-h-10"
               >
                 {t("Reset")}
               </button>
@@ -290,7 +281,7 @@ export function SubtitleStylePanel() {
           type="button"
           onClick={resetDefaults}
           disabled={isDefault}
-          className="flex h-9 items-center gap-2 rounded-full border border-edge-soft bg-canvas/40 px-4 text-[12.5px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-edge-soft disabled:hover:text-ink-muted"
+          className="flex h-10 items-center gap-2 rounded-full border border-edge-soft bg-canvas/40 px-4 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-edge-soft disabled:hover:text-ink-muted"
         >
           {t("Reset to defaults")}
         </button>
@@ -456,7 +447,7 @@ function FontPicker() {
       <div className="flex items-center justify-between">
         <Label>{t("Font")}</Label>
         {customFonts.length > 0 && (
-          <span className="text-[10.5px] uppercase tracking-[0.16em] text-ink-subtle">
+          <span className="text-label text-ink-muted">
             {t("{n} custom", { n: customFonts.length })}
           </span>
         )}
@@ -469,7 +460,7 @@ function FontPicker() {
               <button
                 type="button"
                 onClick={() => update({ subFontFamily: f.id })}
-                className={`flex h-11 w-full items-center justify-center rounded-xl border px-2 text-[13px] font-semibold transition-colors ${
+                className={`flex h-11 w-full items-center justify-center rounded-xl border px-2 text-body font-semibold transition-colors ${
                   sel
                     ? "border-ink bg-elevated text-ink"
                     : "border-edge-soft bg-canvas/40 text-ink-muted hover:border-edge hover:text-ink"
@@ -486,7 +477,7 @@ function FontPicker() {
                     setConfirmId(f.id.slice("custom:".length));
                   }}
                   aria-label={t("Remove {name}", { name: f.label })}
-                  className="absolute -end-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-canvas text-ink-muted ring-1 ring-edge transition-colors hover:bg-danger hover:text-white"
+                  className="absolute -end-1.5 -top-1.5 flex h-10 w-10 items-center justify-center rounded-full bg-canvas text-ink-muted ring-1 ring-edge transition-colors hover:bg-danger hover:text-white"
                 >
                   <X size={10} strokeWidth={2.6} />
                 </button>
@@ -497,7 +488,7 @@ function FontPicker() {
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-dashed border-edge bg-canvas/30 text-[12.5px] font-semibold text-ink-muted transition-colors hover:border-ink hover:bg-elevated hover:text-ink"
+          className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-dashed border-edge bg-canvas/30 text-body font-semibold text-ink-muted transition-colors hover:border-ink hover:bg-elevated hover:text-ink"
         >
           <Plus size={13} strokeWidth={2.4} />
           {t("Upload font")}
@@ -515,7 +506,7 @@ function FontPicker() {
         }}
       />
       {error && (
-        <p className="rounded-lg bg-danger/15 px-2.5 py-2 text-[11.5px] leading-snug text-danger ring-1 ring-danger/30">
+        <p className="rounded-lg bg-danger/15 px-2.5 py-2 text-body text-danger ring-1 ring-danger/30">
           {error}
         </p>
       )}
@@ -540,16 +531,7 @@ function ConfirmDeleteFont({
   onConfirm: () => void;
 }) {
   const t = useT();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onCancel();
-      }
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [onCancel]);
+  useEscape(true, onCancel);
 
   return (
     <div
@@ -559,8 +541,8 @@ function ConfirmDeleteFont({
       }}
     >
       <div className="w-[min(92vw,360px)] rounded-2xl border border-edge bg-elevated p-5 shadow-[0_28px_72px_-20px_rgba(0,0,0,0.85)] animate-in zoom-in-95 fade-in duration-150">
-        <p className="text-[15px] font-semibold text-ink">{t("Delete this font?")}</p>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-ink-muted">
+        <p className="text-label font-semibold text-ink">{t("Delete this font?")}</p>
+        <p className="mt-1.5 text-body text-ink-muted">
           <span className="font-semibold text-ink">{name}</span>{" "}
           {t("will be removed from Harbor. Anything you've set to use it will fall back to Inter.")}
         </p>
@@ -568,14 +550,14 @@ function ConfirmDeleteFont({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-full bg-raised px-4 py-2 text-[12.5px] font-semibold text-ink-muted transition-colors hover:bg-canvas/55 hover:text-ink"
+            className="rounded-full bg-raised px-4 py-2 text-body font-semibold text-ink-muted transition-colors hover:bg-canvas/55 hover:text-ink min-h-10"
           >
             {t("Cancel")}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="rounded-full bg-danger px-4 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-danger/90"
+            className="rounded-full bg-danger px-4 py-2 text-body font-semibold text-white transition-colors hover:bg-danger/90 min-h-10"
           >
             {t("Delete")}
           </button>

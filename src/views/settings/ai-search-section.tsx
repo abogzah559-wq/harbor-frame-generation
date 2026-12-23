@@ -48,7 +48,7 @@ export function AiSearchSection() {
       subtitle={t("Type what you want in plain language and let a model find it. Bring your own API key.")}
     >
       <div className="flex flex-col gap-1.5">
-        <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+        <span className="text-label font-semibold text-ink-muted">
           {t("Provider")}
         </span>
         <Segmented
@@ -125,10 +125,10 @@ export function AiSearchSection() {
 
       <div className="mt-1 flex flex-col gap-3 border-t border-edge-soft pt-5">
         <div className="flex flex-col gap-0.5">
-          <span className="text-[15px] font-medium tracking-tight text-ink">
+          <span className="text-label font-medium text-ink">
             {t("Live web (Jina Reader)")}
           </span>
-          <p className="text-[13px] leading-relaxed text-ink-muted">
+          <p className="text-body text-ink-muted">
             {t("Augments AI picks with current web results before asking the model. Powered by")}{" "}
             <ExtLink href="https://jina.ai/reader">Jina Reader</ExtLink>
             {t(". Works without a key at low volume; add a key for higher quotas.")}

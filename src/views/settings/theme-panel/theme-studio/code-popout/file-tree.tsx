@@ -24,7 +24,7 @@ export function FileTree({
     >
       <div className="px-4 pb-1.5 pt-4">
         <span
-          className="text-[11px] font-bold uppercase tracking-[0.24em]"
+          className="text-label font-bold"
           style={{ color: IDE.textFaint }}
         >
           Project
@@ -34,7 +34,7 @@ export function FileTree({
       <div className="flex items-center gap-2 px-3.5 py-2">
         <ChevronDown size={16} strokeWidth={2.4} style={{ color: IDE.textDim }} />
         <Folder size={17} strokeWidth={2} style={{ color: IDE.accent }} />
-        <span className="truncate text-[14.5px] font-semibold" style={{ color: IDE.text }}>
+        <span className="truncate text-label font-semibold" style={{ color: IDE.text }}>
           {projectName}
         </span>
       </div>
@@ -60,14 +60,14 @@ export function FileTree({
               >
                 <Icon size={18} strokeWidth={2} style={{ color: f.tint }} />
                 <span
-                  className="flex-1 truncate text-[14px]"
+                  className="flex-1 truncate text-body"
                   style={{ color: on ? "#fff" : IDE.text, fontWeight: on ? 600 : 500 }}
                 >
                   {f.name}
                 </span>
                 {len > 0 && (
                   <span
-                    className="shrink-0 tabular-nums text-[11.5px] transition-opacity group-hover/row:opacity-0"
+                    className="shrink-0 tabular-nums text-body transition-opacity group-hover/row:opacity-0"
                     style={{ color: IDE.textFaint }}
                   >
                     {len.toLocaleString()}
@@ -78,7 +78,7 @@ export function FileTree({
                 type="button"
                 onClick={() => onDownload(f.id)}
                 aria-label={`Download ${f.name}`}
-                className="absolute end-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md opacity-0 transition-opacity hover:bg-white/10 group-hover/row:opacity-100"
+                className="absolute end-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md opacity-0 transition-opacity hover:bg-white/10 group-hover/row:opacity-100"
                 style={{ color: IDE.textDim }}
               >
                 <Download size={16} strokeWidth={2.2} />

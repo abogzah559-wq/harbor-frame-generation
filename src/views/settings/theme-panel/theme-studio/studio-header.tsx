@@ -32,10 +32,10 @@ export function StudioHeader({
         <PanelRightClose size={18} strokeWidth={2.2} className="dir-icon" />
       </button>
       <div className="flex min-w-0 flex-1 flex-col px-1">
-        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-ink-subtle">
+        <span className="text-label font-bold text-ink-muted">
           Theme studio
         </span>
-        <span className="truncate text-[14px] font-semibold text-ink">
+        <span className="truncate text-label font-semibold text-ink">
           {name || "Untitled theme"}
         </span>
       </div>
@@ -46,7 +46,7 @@ export function StudioHeader({
           disabled={!canUndo}
           aria-label="Undo"
           title="Undo (Ctrl/Cmd + Z)"
-          className="flex h-10 w-9 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:pointer-events-none disabled:opacity-30"
+          className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:pointer-events-none disabled:opacity-30"
         >
           <Undo2 size={17} strokeWidth={2.2} />
         </button>
@@ -56,7 +56,7 @@ export function StudioHeader({
           disabled={!canRedo}
           aria-label="Redo"
           title="Redo (Ctrl/Cmd + Shift + Z)"
-          className="flex h-10 w-9 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:pointer-events-none disabled:opacity-30"
+          className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:pointer-events-none disabled:opacity-30"
         >
           <Redo2 size={17} strokeWidth={2.2} />
         </button>

@@ -77,10 +77,10 @@ export function FloatingInspector({
     <div className="pointer-events-none absolute inset-x-0 top-6 z-30 flex flex-col items-center gap-2 px-6">
       <div className="pointer-events-auto flex max-w-full items-stretch gap-1 overflow-x-auto rounded-2xl border border-white/12 bg-black/85 p-2 shadow-[0_24px_60px_rgba(0,0,0,0.55)] backdrop-blur-2xl">
         <div className="flex shrink-0 flex-col items-start justify-center px-3 py-1">
-          <span className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-white/40">
+          <span className="text-label font-semibold text-white/40">
             {meta.group}
           </span>
-          <span className="whitespace-nowrap text-[13px] font-semibold text-white">
+          <span className="whitespace-nowrap text-label font-semibold text-white">
             {meta.label}
           </span>
         </div>
@@ -133,7 +133,7 @@ export function FloatingInspector({
                       key={s}
                       type="button"
                       onClick={() => onSetPreviewState(selectedId, s)}
-                      className={`h-8 whitespace-nowrap rounded-md px-2.5 text-[11px] font-medium transition-colors ${
+                      className={`h-10 whitespace-nowrap rounded-md px-2.5 text-body font-medium transition-colors ${
                         active ? "bg-white/18 text-white" : "text-white/55 hover:text-white/85"
                       }`}
                     >
@@ -207,7 +207,7 @@ export function FloatingInspector({
       </div>
 
       {crowded && (
-        <div className="pointer-events-auto rounded-full border border-amber-300/30 bg-amber-300/10 px-3.5 py-1.5 text-[11px] font-medium text-amber-200/90 backdrop-blur-xl">
+        <div className="pointer-events-auto rounded-full border border-amber-300/30 bg-amber-300/10 px-3.5 py-1.5 text-body font-medium text-amber-200/90 backdrop-blur-xl">
           Slot is getting crowded ({peers.length}/{limit}). May overflow on narrow screens.
         </div>
       )}
@@ -218,7 +218,7 @@ export function FloatingInspector({
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex shrink-0 flex-col items-center gap-1 px-1.5 py-1">
-      <span className="text-[8.5px] font-semibold uppercase tracking-[0.18em] text-white/35">
+      <span className="text-caption font-semibold text-white/60">
         {label}
       </span>
       <div className="flex items-center gap-1">{children}</div>
@@ -250,7 +250,7 @@ function IconBtn({
       disabled={disabled}
       title={title}
       aria-label={title}
-      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-all duration-150 active:scale-[0.94] ${
+      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-all duration-150 active:scale-[0.94] ${
         disabled ? "cursor-not-allowed text-white/25" : tone
       }`}
     >
@@ -262,7 +262,7 @@ function IconBtn({
 function Chip({ children, mono }: { children: React.ReactNode; mono?: boolean }) {
   return (
     <span
-      className={`flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg bg-white/10 px-3 text-[11.5px] text-white/90 ${
+      className={`flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg bg-white/10 px-3 text-caption text-white/90 ${
         mono ? "font-mono tabular-nums" : "font-medium"
       }`}
     >
@@ -311,10 +311,10 @@ function PanelInspector({
     <div className="pointer-events-none absolute inset-x-0 top-6 z-40 flex flex-col items-center gap-2 px-6">
       <div className="pointer-events-auto flex max-w-full items-stretch gap-1 overflow-x-auto rounded-2xl border border-white/12 bg-black/85 p-2 shadow-[0_24px_60px_rgba(0,0,0,0.55)] backdrop-blur-2xl">
         <div className="flex shrink-0 flex-col items-start justify-center px-3 py-1">
-          <span className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-white/40">
+          <span className="text-label font-semibold text-white/40">
             {eyebrow}
           </span>
-          <span className="whitespace-nowrap text-[13px] font-semibold text-white">
+          <span className="whitespace-nowrap text-label font-semibold text-white">
             {meta.label}
           </span>
         </div>
@@ -322,7 +322,7 @@ function PanelInspector({
         <Divider />
 
         <div className="flex shrink-0 flex-col items-center gap-1 px-1.5 py-1">
-          <span className="text-[8.5px] font-semibold uppercase tracking-[0.18em] text-white/35">
+          <span className="text-caption font-semibold text-white/60">
             {meta.placementMode === "side" ? "Side" : "Corner"}
           </span>
           <div className="flex items-center gap-1">
@@ -336,7 +336,7 @@ function PanelInspector({
                       type="button"
                       onClick={() => onSetCorner(panelId, targetCorner)}
                       title={SIDE_LABEL[side]}
-                      className={`flex h-9 items-center whitespace-nowrap rounded-lg px-2.5 text-[11.5px] font-medium transition-colors ${
+                      className={`flex h-10 items-center whitespace-nowrap rounded-lg px-2.5 text-body font-medium transition-colors ${
                         active ? "bg-white/18 text-white" : "text-white/55 hover:text-white/85"
                       }`}
                     >
@@ -352,7 +352,7 @@ function PanelInspector({
                       type="button"
                       onClick={() => onSetCorner(panelId, c)}
                       title={CORNER_LABEL[c]}
-                      className={`flex h-9 items-center whitespace-nowrap rounded-lg px-2.5 text-[11.5px] font-medium transition-colors ${
+                      className={`flex h-10 items-center whitespace-nowrap rounded-lg px-2.5 text-body font-medium transition-colors ${
                         active ? "bg-white/18 text-white" : "text-white/55 hover:text-white/85"
                       }`}
                     >
@@ -408,7 +408,7 @@ function VariantPicker({
             key={opt.value}
             type="button"
             onClick={() => onChange(opt.value)}
-            className={`h-8 whitespace-nowrap rounded-md px-2.5 text-[11px] font-medium transition-colors ${
+            className={`h-10 whitespace-nowrap rounded-md px-2.5 text-body font-medium transition-colors ${
               active ? "bg-white/18 text-white" : "text-white/55 hover:text-white/85"
             }`}
           >

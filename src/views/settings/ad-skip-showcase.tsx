@@ -15,7 +15,7 @@ export function AdSkipShowcase() {
       />
       <div className="flex items-center gap-2 border-t border-edge-soft/60 px-4 py-2.5">
         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-        <span className="text-[11.5px] text-ink-muted">
+        <span className="text-body text-ink-muted">
           {t("When a flagged ad plays, a Skip button slides in so you jump straight past it.")}
         </span>
       </div>

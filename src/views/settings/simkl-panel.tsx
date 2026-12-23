@@ -6,6 +6,7 @@ import { useSettings } from "@/lib/settings";
 import { fetchSimklAvatar } from "@/lib/simkl/profile";
 import { useSimkl } from "@/lib/simkl/provider";
 import { openUrl } from "@/lib/window";
+import { Dropdown } from "@/components/dropdown";
 import { useT } from "@/lib/i18n";
 import { Section, ToggleRow } from "./shared";
 import { clearCalendarCache } from "@/lib/simkl/calendar";
@@ -62,24 +63,24 @@ export function SimklPanel() {
       {!isConnected ? (
         <section className="flex flex-col gap-5 rounded-2xl border border-edge-soft bg-elevated/40 p-7">
           <div className="flex flex-col gap-2">
-            <h2 className="text-[19px] font-medium tracking-tight text-ink">
+            <h2 className="text-heading font-medium text-ink">
               {t("Connect your Simkl account")}
             </h2>
-            <p className="text-[13.5px] leading-relaxed text-ink-muted">
+            <p className="text-body text-ink-muted">
               {t("Sync and track movies, shows, and anime across everything you use. Harbor marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.")}
             </p>
           </div>
           <div className="flex items-center gap-3">
             <button
               onClick={() => setModalOpen(true)}
-              className="flex h-11 items-center gap-2.5 rounded-xl bg-ink px-5 text-[13.5px] font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97]"
+              className="flex h-11 items-center gap-2.5 rounded-xl bg-ink px-5 text-body font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97]"
             >
               <Link2 size={15} strokeWidth={2.2} />
               {t("Connect Simkl")}
             </button>
             <button
               onClick={() => openUrl("https://simkl.com")}
-              className="flex h-11 items-center gap-2 rounded-xl border border-edge-soft px-4 text-[13.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+              className="flex h-11 items-center gap-2 rounded-xl border border-edge-soft px-4 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
             >
               {t("About Simkl")}
               <ExternalLink size={13} strokeWidth={2.2} />
@@ -107,14 +108,14 @@ export function SimklPanel() {
                   </span>
                 )}
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-[14px] font-medium text-ink">{username || t("Connected")}</span>
-                  <span className="text-[12px] text-ink-subtle">{t("Authorized on this device")}</span>
+                  <span className="text-label font-medium text-ink">{username || t("Connected")}</span>
+                  <span className="text-body text-ink-muted">{t("Authorized on this device")}</span>
                 </div>
               </div>
               {username && (
                 <button
                   onClick={() => openUrl(`https://simkl.com/${encodeURIComponent(username)}`)}
-                  className="flex h-9 items-center gap-1.5 rounded-lg border border-edge-soft px-3 text-[12.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                  className="flex h-10 items-center gap-1.5 rounded-lg border border-edge-soft px-3 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
                 >
                   {t("Open profile")}
                   <ExternalLink size={11} strokeWidth={2.2} />
@@ -174,37 +175,39 @@ export function SimklPanel() {
               onChange={(val) => update({ simklEnableUserRatings: val })}
             />
             <div className="flex flex-col gap-1.5 pt-1">
-              <p className="text-[13px] font-medium text-ink">{t("Anime Title Language")}</p>
-              <p className="text-[12px] leading-relaxed text-ink-subtle">
+              <p className="text-label font-medium text-ink">{t("Anime Title Language")}</p>
+              <p className="text-body text-ink-muted">
                 {t("Preferred language for anime titles displayed on poster cards.")}
               </p>
-              <select
+              <Dropdown
+                aria-label={t("Anime Title Language")}
                 value={settings.simklAnimeTitleLanguage}
-                onChange={(e) => update({ simklAnimeTitleLanguage: e.target.value as "english" | "romaji" | "native" })}
-                className="h-11 w-full max-w-[340px] rounded-xl border border-edge-soft bg-canvas/40 px-3.5 text-[13.5px] text-ink outline-none transition-colors hover:border-edge focus:border-accent cursor-pointer"
-              >
-                <option value="english" className="bg-elevated text-ink">{t("English")}</option>
-                <option value="romaji" className="bg-elevated text-ink">{t("Romaji")}</option>
-                <option value="native" className="bg-elevated text-ink">{t("Native/Japanese")}</option>
-              </select>
+                onChange={(v) => update({ simklAnimeTitleLanguage: v as "english" | "romaji" | "native" })}
+                options={[
+                  { value: "english", label: t("English") },
+                  { value: "romaji", label: t("Romaji") },
+                  { value: "native", label: t("Native/Japanese") },
+                ]}
+                className="mt-1 w-full max-w-[380px]"
+              />
             </div>
             {!confirmDisconnect ? (
               <button
                 onClick={() => setConfirmDisconnect(true)}
-                className="flex items-center gap-2 self-start rounded-lg px-2 py-1.5 text-[12.5px] font-medium text-ink-subtle transition-colors hover:text-red-300"
+                className="flex items-center gap-2 self-start rounded-lg px-2 py-1.5 text-body font-medium text-ink-muted transition-colors hover:text-red-300 min-h-10"
               >
                 <Trash2 size={12} />
                 {t("Disconnect from Simkl")}
               </button>
             ) : (
               <div className="flex items-center justify-between gap-3 rounded-lg border border-red-400/30 bg-red-400/5 p-3">
-                <span className="text-[12.5px] text-red-200">
+                <span className="text-body text-red-200">
                   {t("Disconnect Simkl? Syncing will stop until you reconnect.")}
                 </span>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setConfirmDisconnect(false)}
-                    className="rounded-md px-2.5 py-1 text-[12px] text-ink-muted hover:text-ink"
+                    className="rounded-md px-2.5 py-1 text-body text-ink-muted hover:text-ink min-h-10"
                   >
                     {t("Cancel")}
                   </button>
@@ -236,7 +239,7 @@ export function SimklPanel() {
                       disconnect();
                       setConfirmDisconnect(false);
                     }}
-                    className="flex items-center gap-1.5 rounded-md bg-red-400/20 px-3 py-1 text-[12px] font-semibold text-red-200 hover:bg-red-400/30"
+                    className="flex items-center gap-1.5 rounded-md bg-red-400/20 px-3 py-1 text-body font-semibold text-red-200 hover:bg-red-400/30 min-h-10"
                   >
                     <LogOut size={11} strokeWidth={2.4} />
                     {t("Disconnect")}
@@ -252,7 +255,7 @@ export function SimklPanel() {
           >
             <div className="flex flex-col gap-6">
               <div className="flex flex-col gap-2 rounded-xl border border-edge-soft/60 bg-canvas/30 p-4">
-                <h3 className="text-[14px] font-bold text-ink">{t("Movies")}</h3>
+                <h3 className="text-label font-bold text-ink">{t("Movies")}</h3>
                 <ToggleRow
                   label={t("Plan to Watch")}
                   value={settings.simklGranularFilters.movies.plantowatch}
@@ -268,7 +271,7 @@ export function SimklPanel() {
               </div>
 
               <div className="flex flex-col gap-2 rounded-xl border border-edge-soft/60 bg-canvas/30 p-4">
-                <h3 className="text-[14px] font-bold text-ink">{t("TV Shows")}</h3>
+                <h3 className="text-label font-bold text-ink">{t("TV Shows")}</h3>
                 <ToggleRow
                   label={t("Watching")}
                   value={settings.simklGranularFilters.shows.watching}
@@ -296,7 +299,7 @@ export function SimklPanel() {
               </div>
 
               <div className="flex flex-col gap-2 rounded-xl border border-edge-soft/60 bg-canvas/30 p-4">
-                <h3 className="text-[14px] font-bold text-ink">{t("Anime")}</h3>
+                <h3 className="text-label font-bold text-ink">{t("Anime")}</h3>
                 <ToggleRow
                   label={t("Watching")}
                   value={settings.simklGranularFilters.anime.watching}

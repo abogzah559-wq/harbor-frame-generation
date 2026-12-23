@@ -1,6 +1,8 @@
 import { useSettings } from "@/lib/settings";
 import { isWindowsDesktop } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
+import { rtxConflict } from "../conflicts";
+import { ChoiceRow, ToggleRow } from "../shared";
 import { DisplayPanelSelector } from "./display-panel-selector";
 
 type HdrMode = "sdr" | "hdrWindow" | "hdrEmbedded";
@@ -27,6 +29,7 @@ export function HdrModePicker() {
   const { settings, update } = useSettings();
   const t = useT();
   const current = deriveMode(settings);
+  const rtx = rtxConflict(settings);
 
   const options: Array<{
     id: HdrMode;
@@ -55,85 +58,34 @@ export function HdrModePicker() {
   ];
 
   return (
-    <div className="flex flex-col gap-2">
-      <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+    <div className="flex flex-col gap-2.5 pt-3">
+      <span className="text-label font-semibold text-ink-muted">
         {t("HDR")}
       </span>
       <div className="flex flex-col gap-2.5">
-        {options.map((o) => {
-          const selected = current === o.id;
-          return (
-            <button
-              key={o.id}
-              type="button"
-              onClick={() => update(MODE_FLAGS[o.id])}
-              className={`flex items-start gap-3.5 rounded-2xl border px-5 py-4 text-start transition-colors ${
-                selected
-                  ? "border-ink bg-elevated"
-                  : "border-edge-soft bg-canvas/40 hover:border-edge hover:bg-canvas/60"
-              }`}
-            >
-              <span
-                className={`mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-                  selected ? "border-ink" : "border-edge"
-                }`}
-              >
-                {selected && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}
-              </span>
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-[15px] font-semibold text-ink">{o.label}</span>
-                  {o.recommended && (
-                    <span className="rounded-md bg-accent/15 px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-accent">
-                      {t("Recommended")}
-                    </span>
-                  )}
-                  {o.experimental && (
-                    <span className="rounded-md bg-ink/10 px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-ink-muted">
-                      {t("Experimental")}
-                    </span>
-                  )}
-                </div>
-                <span className="text-[12.5px] leading-snug text-ink-muted">{o.sub}</span>
-              </div>
-            </button>
-          );
-        })}
+        {options.map((o) => (
+          <ChoiceRow
+            key={o.id}
+            label={o.label}
+            sub={o.sub}
+            badge={o.recommended ? t("Recommended") : o.experimental ? t("Experimental") : undefined}
+            badgeTone={o.recommended ? "accent" : "plain"}
+            selected={current === o.id}
+            onSelect={() => update(MODE_FLAGS[o.id])}
+          />
+        ))}
       </div>
       <DisplayPanelSelector />
       {isWindowsDesktop() && (
-        <button
-          type="button"
-          onClick={() => update({ playerRtxHdr: !settings.playerRtxHdr })}
-          className={`mt-1 flex items-center justify-between gap-4 rounded-2xl border px-5 py-4 text-start transition-colors ${
-            settings.playerRtxHdr
-              ? "border-ink bg-elevated"
-              : "border-edge-soft bg-canvas/40 hover:border-edge hover:bg-canvas/60"
-          }`}
-        >
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <span className="text-[15px] font-semibold text-ink">{t("RTX Video HDR")}</span>
-              <span className="rounded-md bg-ink/10 px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-ink-muted">
-                {t("Nvidia only")}
-              </span>
-            </div>
-            <span className="text-[12.5px] leading-snug text-ink-muted">
-              {t("Upconverts SDR video to HDR on an Nvidia RTX GPU (turn on RTX Video HDR in the Nvidia app; needs GPU decode). Experimental. Off if you use SVP.")}
-            </span>
-          </div>
-          <span
-            className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-              settings.playerRtxHdr ? "bg-ink" : "bg-edge"
-            }`}
-          >
-            <span
-              className={`absolute top-0.5 h-5 w-5 rounded-full bg-canvas transition-transform ${
-                settings.playerRtxHdr ? "translate-x-[22px]" : "translate-x-0.5"
-              }`}
-            />
-          </span>
-        </button>
+        <ToggleRow
+          label={t("RTX Video HDR")}
+          badge={t("Nvidia only")}
+          sub={t("Upconverts SDR video to HDR on an Nvidia RTX GPU (turn on RTX Video HDR in the Nvidia app; needs GPU decode). Experimental. Off if you use SVP.")}
+          lockReason={rtx.lock && t(rtx.lock)}
+          note={settings.playerRtxHdr && rtx.note ? t(rtx.note) : undefined}
+          value={settings.playerRtxHdr}
+          onChange={(v) => update({ playerRtxHdr: v })}
+        />
       )}
     </div>
   );

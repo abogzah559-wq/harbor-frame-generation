@@ -298,7 +298,7 @@ export function LibraryPanel({
             />
             {settings.cardHoverStyle === "default" && (
               <div className="flex items-center justify-between gap-3 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3">
-            <span className="text-[13px] text-ink-muted">{t("Open preview")}</span>
+            <span className="text-body text-ink-muted">{t("Open preview")}</span>
             <div className="flex gap-1.5">
               {(
                 [
@@ -310,7 +310,7 @@ export function LibraryPanel({
                   key={o.v}
                   type="button"
                   onClick={() => update({ hoverPreviewPlacement: o.v })}
-                  className={`rounded-lg border px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${
+                  className={`rounded-lg border px-3 py-1.5 text-body font-semibold transition-colors min-h-10 ${
                     settings.hoverPreviewPlacement === o.v
                       ? "border-accent bg-accent/15 text-accent"
                       : "border-edge-soft bg-canvas/60 text-ink-muted hover:border-edge hover:text-ink"
@@ -346,7 +346,7 @@ export function LibraryPanel({
 
       <Section
         title={t("Region & language")}
-        subtitle={t("Used for streaming availability and the Now Playing release window. Pick a country and Harbor can match the interface, metadata, and subtitle languages to it.")}
+        subtitle={t("Used for streaming availability and the Now Playing release window. Pick a country and Harbor can also add its audio and subtitle languages. The interface stays in Arabic.")}
       >
         <RegionField />
       </Section>
@@ -375,7 +375,7 @@ export function LibraryPanel({
               <button
                 type="button"
                 onClick={() => setTmdbGuide(true)}
-                className="flex items-center gap-1 rounded-full px-2 py-1 text-[11.5px] font-semibold text-accent transition-colors hover:bg-accent/10"
+                className="flex items-center gap-1 rounded-full px-2 py-1 text-body font-semibold text-accent transition-colors hover:bg-accent/10 min-h-10"
               >
                 <HelpCircle size={13} strokeWidth={2.4} />
                 {t("How to get this")}
@@ -565,7 +565,7 @@ export function LibraryPanel({
               <button
                 type="button"
                 onClick={() => setTvdbGuide(true)}
-                className="flex items-center gap-1 rounded-full px-2 py-1 text-[11.5px] font-semibold text-accent transition-colors hover:bg-accent/10"
+                className="flex items-center gap-1 rounded-full px-2 py-1 text-body font-semibold text-accent transition-colors hover:bg-accent/10 min-h-10"
               >
                 <HelpCircle size={13} strokeWidth={2.4} />
                 {t("How to get this")}
@@ -585,7 +585,7 @@ export function LibraryPanel({
         />
         <EpisodeOrderSetting />
         <div className="mt-2 border-t border-edge-soft/60 pt-4">
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+          <p className="mb-2 text-label font-semibold text-ink-muted">
             {t("Card overlays")}
           </p>
           <div className="flex flex-col gap-2">
@@ -603,7 +603,7 @@ export function LibraryPanel({
             />
             {settings.showDetailRatings && (
               <div className="ms-3 flex flex-col gap-1 border-s border-edge-soft/50 ps-4">
-                <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+                <p className="mb-1 text-label font-semibold text-ink-muted">
                   {t("Which sources show on detail pages")}
                 </p>
                 <ToggleRow
@@ -718,8 +718,8 @@ export function LibraryPanel({
             {settings.showMalBadge && (
               <div className="flex items-center justify-between gap-4 rounded-xl bg-canvas/40 px-4 py-3">
                 <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="text-[13.5px] font-medium text-ink">{t("Anime card rating source")}</span>
-                  <span className="text-[12px] leading-snug text-ink-muted">
+                  <span className="text-label font-medium text-ink">{t("Anime card rating source")}</span>
+                  <span className="text-body text-ink-muted">
                     {t("Pick which score anime cards show. IMDb falls back to MAL when a title has no IMDb rating yet.")}
                   </span>
                 </div>
@@ -735,7 +735,7 @@ export function LibraryPanel({
                       type="button"
                       onClick={() => update({ animeCardRating: s.id })}
                       aria-pressed={settings.animeCardRating === s.id}
-                      className={`rounded-full px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${
+                      className={`rounded-full px-3 py-1.5 text-body font-semibold transition-colors min-h-10 ${
                         settings.animeCardRating === s.id
                           ? "bg-ink text-canvas"
                           : "bg-elevated/50 text-ink-muted ring-1 ring-edge-soft/60 hover:bg-elevated hover:text-ink"
@@ -794,7 +794,7 @@ export function LibraryPanel({
             />
           </div>
 
-          <p className="mb-3 mt-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+          <p className="mb-3 mt-6 text-label font-semibold text-ink-muted">
             {t("Badge position")}
           </p>
           <PlacementPicker
@@ -804,7 +804,7 @@ export function LibraryPanel({
             watchlistBadge={settings.watchlistBadge}
             limit={settings.cardBadgeLimit}
           />
-          <p className="mb-3 mt-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+          <p className="mb-3 mt-6 text-label font-semibold text-ink-muted">
             {t("Max badges per card")}
           </p>
           <div className="flex gap-2">
@@ -818,9 +818,9 @@ export function LibraryPanel({
                   type="button"
                   disabled={disabled}
                   onClick={() => update({ cardBadgeLimit: n })}
-                  className={`h-9 w-9 rounded-lg border text-[13px] font-semibold transition-colors ${
+                  className={`h-10 w-10 rounded-lg border text-body font-semibold transition-colors ${
                     disabled
-                      ? "cursor-not-allowed border-edge-soft/40 bg-canvas/30 text-ink-subtle/40"
+                      ? "cursor-not-allowed border-edge-soft/40 bg-canvas/30 text-ink-muted opacity-50"
                       : effLimit === n
                         ? "border-accent bg-accent/15 text-accent"
                         : "border-edge-soft bg-canvas/60 text-ink-muted hover:border-edge hover:text-ink"
@@ -831,10 +831,10 @@ export function LibraryPanel({
               );
             })}
           </div>
-          <p className="mt-2 text-[12px] text-ink-subtle">
+          <p className="mt-2 text-body text-ink-muted">
             {t("{n} score badges enabled.", { n: enabledBadgeCount })}
           </p>
-          <p className="mb-3 mt-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+          <p className="mb-3 mt-6 text-label font-semibold text-ink-muted">
             {t("Watchlist badge")}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -851,7 +851,7 @@ export function LibraryPanel({
                 key={o.v}
                 type="button"
                 onClick={() => update({ watchlistBadge: o.v })}
-                className={`h-9 rounded-lg border px-3 text-[13px] font-semibold transition-colors ${
+                className={`h-10 rounded-lg border px-3 text-body font-semibold transition-colors ${
                   settings.watchlistBadge === o.v
                     ? "border-accent bg-accent/15 text-accent"
                     : "border-edge-soft bg-canvas/60 text-ink-muted hover:border-edge hover:text-ink"
@@ -900,8 +900,8 @@ export function LibraryPanel({
         />
         <div className="flex items-center justify-between gap-4 rounded-xl bg-canvas/40 px-4 py-3.5">
           <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-[13.5px] font-medium text-ink">{t("Minimum file size")}</span>
-            <span className="text-[12px] leading-snug text-ink-muted">
+            <span className="text-label font-medium text-ink">{t("Minimum file size")}</span>
+            <span className="text-body text-ink-muted">
               {t("Files smaller than this are skipped when scanning a folder, so clips and samples stay out. Set to 0 to include everything.")}
             </span>
           </div>
@@ -913,15 +913,15 @@ export function LibraryPanel({
               onChange={(e) =>
                 update({ localMinFileSizeMb: Math.max(0, Math.round(Number(e.target.value) || 0)) })
               }
-              className="h-10 w-20 rounded-lg border border-edge-soft bg-canvas/60 px-3 text-[13.5px] text-ink outline-none focus:border-edge"
+              className="field w-20"
             />
-            <span className="text-[13px] text-ink-muted">{t("MB")}</span>
+            <span className="text-body text-ink-muted">{t("MB")}</span>
           </div>
         </div>
         <div className="flex flex-col gap-2 rounded-xl bg-canvas/40 px-4 py-3.5">
           <div className="flex flex-col gap-0.5">
-            <span className="text-[13.5px] font-medium text-ink">{t("When a title is in your local library")}</span>
-            <span className="text-[12px] leading-snug text-ink-muted">
+            <span className="text-label font-medium text-ink">{t("When a title is in your local library")}</span>
+            <span className="text-body text-ink-muted">
               {t("What Play does when a movie or episode also exists on your disk. Autoplay always prefers the local copy unless set to Stream.")}
             </span>
           </div>
@@ -935,7 +935,7 @@ export function LibraryPanel({
             ]}
           />
         </div>
-        <div className="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
           <ExportSizeField
             label={t("Poster size")}
             value={settings.nfoPosterSize}
@@ -989,12 +989,13 @@ function ExportSizeField({
   options: DropdownOption[];
   onChange: (v: string) => void;
 }) {
+  const t = useT();
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+      <span className="text-label font-semibold text-ink-muted">
         {label}
       </span>
-      <Dropdown value={value} options={options} onChange={onChange} />
+      <Dropdown aria-label={label} value={value} options={options.map((o) => ({ ...o, label: t(o.label) }))} onChange={onChange} />
     </div>
   );
 }
@@ -1049,7 +1050,7 @@ function PopcornBadge() {
 
 function MetacriticBadge() {
   return (
-    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-emerald-500 text-[14px] font-bold text-white shadow-[0_1px_2px_rgba(0,0,0,0.25)]">
+    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-emerald-500 text-label font-bold text-white shadow-[0_1px_2px_rgba(0,0,0,0.25)]">
       M
     </span>
   );
@@ -1226,7 +1227,7 @@ function PreviewCard({
   const cap = Math.max(1, limit);
   const badgePos = position === "top" ? "top-1.5" : "bottom-1.5";
   return (
-    <div className="relative aspect-[2/3] w-full overflow-hidden rounded-lg shadow-[0_4px_14px_rgba(0,0,0,0.45)]">
+    <div aria-hidden data-preview className="relative aspect-[2/3] w-full overflow-hidden rounded-lg shadow-[0_4px_14px_rgba(0,0,0,0.45)]">
       <img
         src={normalPoster}
         alt=""
@@ -1315,7 +1316,7 @@ function HomeModePicker({
               {selected && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}
             </span>
             <span
-              className={`absolute bottom-4 start-5 z-10 text-[14.5px] font-semibold tracking-tight text-ink drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] transition-opacity duration-300 ${
+              className={`absolute bottom-4 start-5 z-10 text-label font-semibold text-ink drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] transition-opacity duration-300 ${
                 selected ? "opacity-0" : "opacity-100 group-hover:opacity-0"
               }`}
             >
@@ -1326,10 +1327,10 @@ function HomeModePicker({
                 selected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
               }`}
             >
-              <span className="text-[15px] font-semibold tracking-tight text-ink">
+              <span className="text-label font-semibold text-ink">
                 {opt.label}
               </span>
-              <span className="max-w-[88%] text-[12px] leading-relaxed text-ink-muted">
+              <span className="max-w-[88%] text-body text-ink-muted">
                 {opt.sub}
               </span>
             </div>
@@ -1357,7 +1358,7 @@ function RetentionPicker({
   ];
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
+      <p className="text-label font-semibold text-ink-muted">
         Keep frames for
       </p>
       <div className="flex flex-wrap gap-1.5">
@@ -1368,7 +1369,7 @@ function RetentionPicker({
               key={opt.days}
               type="button"
               onClick={() => onChange(opt.days)}
-              className={`rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors ${
+              className={`rounded-full px-3.5 py-1.5 text-body font-semibold transition-colors min-h-10 ${
                 selected
                   ? "bg-ink text-canvas"
                   : "bg-raised text-ink-muted hover:bg-elevated hover:text-ink"
@@ -1404,8 +1405,8 @@ function ClearSnapshotsButton() {
   return (
     <div className="flex items-center justify-between gap-3 rounded-xl border border-edge-soft bg-canvas/40 px-3.5 py-2.5">
       <div className="flex flex-col gap-0.5">
-        <p className="text-[12.5px] font-medium text-ink">Clear all saved frames</p>
-        <p className="text-[11.5px] leading-snug text-ink-subtle">
+        <p className="text-label font-medium text-ink">Clear all saved frames</p>
+        <p className="text-body text-ink-muted">
           {count > 0
             ? `${count} frame${count === 1 ? "" : "s"} stored. Wiping rebuilds them next time you watch.`
             : "No frames stored yet. They'll appear here as you watch things."}
@@ -1415,7 +1416,7 @@ function ClearSnapshotsButton() {
         type="button"
         onClick={onClick}
         disabled={count === 0 && !confirming}
-        className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-semibold transition-colors ${
+        className={`shrink-0 rounded-full px-3.5 py-2 text-body font-semibold transition-colors min-h-10 ${
           confirming
             ? "bg-danger text-white hover:bg-danger/90"
             : "bg-raised text-ink-muted hover:bg-elevated hover:text-ink disabled:opacity-40"
@@ -1486,8 +1487,8 @@ function PlacementPicker({
             </div>
             <div className="flex items-center justify-between gap-2 px-1">
               <div className="flex flex-col">
-                <span className="text-[13px] font-semibold text-ink">{opt.label}</span>
-                <span className="text-[11px] text-ink-subtle">{opt.sub}</span>
+                <span className="text-label font-semibold text-ink">{opt.label}</span>
+                <span className="text-body text-ink-muted">{opt.sub}</span>
               </div>
               <span
                 className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${

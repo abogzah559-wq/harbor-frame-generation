@@ -5,6 +5,7 @@ import { setCustomThemePreview } from "@/lib/custom-themes";
 import { BETA_THEMES, type ThemePreset } from "@/lib/theme";
 import { BetaThemesCard, BetaThemesModal } from "./beta-themes-modal";
 import { clearUnseenDownloads, getUnseenDownloads, subscribeUnseen } from "@/lib/theme-store";
+import { useEscape } from "@/lib/use-escape";
 import { CommunityPane } from "./community-browser";
 import type { LibraryEntry } from "./library-grid";
 import { fileToPreviewDataUrl } from "./theme-upload/upload-utils";
@@ -33,13 +34,7 @@ export function LibraryBrowser({
     };
   }, []);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   const [tab, setTab] = useState<"library" | "community">("library");
   const [betaOpen, setBetaOpen] = useState(false);
@@ -66,14 +61,14 @@ export function LibraryBrowser({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-11 items-center gap-2 rounded-full border border-edge-soft bg-canvas/60 px-4 text-[13px] font-semibold text-ink-muted transition-all hover:-translate-x-0.5 rtl:hover:translate-x-0.5 hover:border-edge hover:text-ink"
+            className="flex h-11 items-center gap-2 rounded-full border border-edge-soft bg-canvas/60 px-4 text-body font-semibold text-ink-muted transition-all hover:-translate-x-0.5 rtl:hover:translate-x-0.5 hover:border-edge hover:text-ink"
           >
             <ArrowLeft size={15} strokeWidth={2.2} className="dir-icon" />
             Back to settings
           </button>
           <div data-tauri-drag-region className="flex flex-col">
-            <h1 className="pointer-events-none text-[24px] font-semibold tracking-tight text-ink">Theme Library</h1>
-            <p className="pointer-events-none text-[13px] text-ink-subtle">
+            <h1 className="pointer-events-none text-display font-semibold text-ink">Theme Library</h1>
+            <p className="pointer-events-none text-body text-ink-muted">
               {entries.length} themes. Click Apply on any card to use it.
             </p>
           </div>
@@ -92,7 +87,7 @@ export function LibraryBrowser({
         <TabBtn active={tab === "library"} onClick={() => setTab("library")}>
           My library
           {unseen > 0 && (
-            <span className="harbor-pop ms-1.5 inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-canvas">
+            <span className="harbor-pop ms-1.5 inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-accent px-1.5 text-caption font-bold text-canvas">
               {unseen}
             </span>
           )}
@@ -187,7 +182,7 @@ function TabBtn({ active, onClick, children }: { active: boolean; onClick: () =>
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex h-9 items-center rounded-full px-4 text-[13px] font-semibold transition-colors ${
+      className={`inline-flex h-10 items-center rounded-full px-4 text-body font-semibold transition-colors ${
         active ? "bg-ink text-canvas" : "text-ink-muted hover:bg-elevated hover:text-ink"
       }`}
     >
@@ -208,8 +203,8 @@ function BrowserSection({
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col">
-        <h3 className="text-[17px] font-semibold tracking-tight text-ink">{title}</h3>
-        <p className="text-[13px] text-ink-subtle">{subtitle}</p>
+        <h3 className="text-subtitle font-semibold text-ink">{title}</h3>
+        <p className="text-body text-ink-muted">{subtitle}</p>
       </div>
       {children}
     </section>
@@ -306,7 +301,7 @@ function BrowserCard({
         }
       >
         {active && (
-          <span className="absolute end-3 top-3 flex h-7 items-center gap-1.5 rounded-full bg-accent px-2.5 text-[10.5px] font-bold uppercase tracking-[0.18em] text-canvas shadow-[0_4px_12px_-4px_rgba(0,0,0,0.4)]">
+          <span className="absolute end-3 top-3 flex h-7 items-center gap-1.5 rounded-full bg-accent px-2.5 text-caption font-bold text-canvas shadow-[0_4px_12px_-4px_rgba(0,0,0,0.4)]">
             <Check size={11} strokeWidth={3} /> Active
           </span>
         )}
@@ -320,7 +315,7 @@ function BrowserCard({
             type="button"
             onClick={addImage}
             disabled={busy}
-            className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-canvas/45 text-[12px] font-semibold text-ink-muted opacity-0 backdrop-blur-[1px] transition-opacity hover:text-ink group-hover:opacity-100"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-canvas/45 text-body font-semibold text-ink-muted opacity-0 backdrop-blur-[1px] transition-opacity hover:text-ink group-hover:opacity-100"
           >
             {busy ? <Loader2 size={18} className="animate-spin" /> : <ImagePlus size={18} strokeWidth={1.9} />}
             {busy ? "Adding" : "Add image"}
@@ -329,9 +324,9 @@ function BrowserCard({
       </div>
       <div className="flex flex-col gap-3 p-4">
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-[16px] font-semibold tracking-tight text-ink">{theme.name}</span>
+          <span className="text-subtitle font-semibold text-ink">{theme.name}</span>
           {theme.blurb && (
-            <span className="line-clamp-2 text-[12.5px] leading-relaxed text-ink-muted">{theme.blurb}</span>
+            <span className="line-clamp-2 text-body text-ink-muted">{theme.blurb}</span>
           )}
         </div>
         <div className="flex items-center gap-1.5">
@@ -339,7 +334,7 @@ function BrowserCard({
             type="button"
             onClick={onActivate}
             disabled={active}
-            className={`h-10 flex-1 rounded-xl text-[13px] font-semibold transition-opacity ${
+            className={`h-10 flex-1 rounded-xl text-body font-semibold transition-opacity ${
               active
                 ? "bg-elevated/70 text-ink ring-1 ring-edge"
                 : "bg-ink text-canvas hover:opacity-90"

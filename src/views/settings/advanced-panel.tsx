@@ -27,7 +27,7 @@ import { BackupRow } from "./backup-row";
 import { SettingsRecoverRow } from "./settings-recover-row";
 import { PrivacyRow } from "./privacy-row";
 import { TrayRow } from "./tray-row";
-import { Section } from "./shared";
+import { RowIcon, Section, ToggleRow } from "./shared";
 import { Signature } from "./signature";
 import { CustomCodeCard, DownloadsSection } from "./player-panel";
 import { DesktopOnlyBlock } from "./player-panel/internals";
@@ -144,10 +144,10 @@ export function AdvancedPanel() {
 function LegalDisclaimer() {
   return (
     <section className="rounded-2xl border border-edge-soft bg-canvas/30 p-5">
-      <span className="block text-[10.5px] font-bold uppercase tracking-[0.22em] text-ink-subtle">
+      <span className="block text-label font-bold text-ink-muted">
         Legal
       </span>
-      <p className="mt-2 text-[12px] leading-relaxed text-ink-muted">
+      <p className="mt-2 text-body text-ink-muted">
         Harbor is an independent, open-source desktop and web client. It is{" "}
         <span className="font-semibold text-ink">not affiliated with, endorsed by, sponsored by, or in any way associated with Stremio Ltd.</span>,{" "}
         the maker of <span className="font-semibold text-ink">Stremio</span>, or with any company,
@@ -158,7 +158,7 @@ function LegalDisclaimer() {
         and all other names, logos, and brand references are property of their respective owners
         and are used here only for compatibility and identification.
       </p>
-      <p className="mt-2 text-[12px] leading-relaxed text-ink-muted">
+      <p className="mt-2 text-body text-ink-muted">
         Harbor itself does not host, distribute, or index any media. All streams come from
         third-party addons, debrid services, or your own Stremio account that you configure
         yourself. You are responsible for what you choose to play and for complying with the
@@ -187,23 +187,23 @@ function WebBuildBanner() {
         </div>
       </div>
       <div className="relative z-10 flex max-w-[54%] flex-col gap-3">
-        <span className="w-fit rounded-full border border-edge-soft bg-canvas/60 px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
+        <span className="w-fit rounded-full border border-edge-soft bg-canvas/60 px-2.5 py-0.5 text-caption font-semibold text-ink-muted">
           {t("Web build")}
         </span>
-        <h2 className="text-[19px] font-medium tracking-tight text-ink">
+        <h2 className="text-heading font-medium text-ink">
           {t("Where your data lives")}
         </h2>
-        <p className="text-[13.5px] leading-relaxed text-ink-muted">
+        <p className="text-body text-ink-muted">
           {t("Everything you save here stays in this browser. Your Stremio login, API keys, watch progress, picker cache, dismissed tips. Harbor servers never see any of it. Clearing your browser data wipes it.")}
         </p>
-        <p className="text-[13.5px] leading-relaxed text-ink-muted">
+        <p className="text-body text-ink-muted">
           {t("The web build can't run mpv, the trickplay generator, the local bandwidth probe, or your own Cloudflare relay. If you want HDR passthrough, TrueHD or DTS-HD audio, and smoother seeking, grab the desktop app.")}
         </p>
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => openUrl(DOWNLOAD_URL)}
-            className="flex h-10 w-fit items-center gap-2 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97]"
+            className="flex h-10 w-fit items-center gap-2 rounded-xl bg-ink px-4 text-body font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97]"
           >
             <Download size={14} strokeWidth={2.4} />
             {t("Get Harbor for desktop")}
@@ -211,7 +211,7 @@ function WebBuildBanner() {
           <button
             type="button"
             onClick={() => openUrl(SOURCE_URL)}
-            className="flex h-10 w-fit items-center gap-2 rounded-xl border border-edge bg-elevated/60 px-4 text-[13.5px] font-semibold text-ink transition-colors hover:border-ink hover:bg-elevated"
+            className="flex h-10 w-fit items-center gap-2 rounded-xl border border-edge bg-elevated/60 px-4 text-body font-semibold text-ink transition-colors hover:border-ink hover:bg-elevated"
           >
             <Github size={14} strokeWidth={2.2} />
             {t("Source code")}
@@ -228,44 +228,23 @@ function StremioDeeplinkRow() {
   const on = settings.stremioDeeplinkInstall;
   return (
     <div className="flex flex-col gap-2.5">
-      <div className="flex items-start gap-3 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3.5">
-        <span
-          className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-            on ? "bg-accent/15 text-accent" : "bg-raised text-ink-subtle"
-          }`}
-        >
-          <Link2 size={15} strokeWidth={2.2} />
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="text-[14px] font-medium text-ink">
-            {t("Catch stremio:// install links inside Harbor")}
-          </span>
-          <p className="text-[12.5px] leading-relaxed text-ink-subtle">
-            {t("Harbor's in-app installer animates the manifest install and keeps you in context. Anything Harbor installs is also synced to your Stremio account, so the official app stays the canonical library. Turn this off and Stremio becomes the only handler for stremio:// links; Harbor still installs anything you trigger from inside the app (Configure & install, paste, drag-and-drop).")}
-          </p>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={on}
-          onClick={() => update({ stremioDeeplinkInstall: !on })}
-          className={`mt-1 flex h-6 w-11 shrink-0 items-center rounded-full px-0.5 transition-colors ${
-            on ? "bg-accent" : "bg-raised"
-          }`}
-        >
-          <span
-            className={`h-5 w-5 rounded-full bg-canvas shadow-sm transition-transform ${
-              on ? "translate-x-5 rtl:-translate-x-5" : "translate-x-0"
-            }`}
-          />
-        </button>
-      </div>
+      <ToggleRow
+        label={t("Catch stremio:// install links inside Harbor")}
+        sub={t("Harbor's in-app installer animates the manifest install and keeps you in context. Anything Harbor installs is also synced to your Stremio account, so the official app stays the canonical library. Turn this off and Stremio becomes the only handler for stremio:// links; Harbor still installs anything you trigger from inside the app (Configure & install, paste, drag-and-drop).")}
+        leading={
+          <RowIcon on={on}>
+            <Link2 size={18} strokeWidth={2.2} />
+          </RowIcon>
+        }
+        value={on}
+        onChange={(v) => update({ stremioDeeplinkInstall: v })}
+      />
       {on ? (
-        <p className="px-1 text-[11.5px] leading-relaxed text-ink-subtle">
+        <p className="px-1 text-body text-ink-muted">
           {t("Heads up: if Stremio is also installed, Windows may ask which app to use the first time a stremio:// link fires. Pick Harbor to make it stick.")}
         </p>
       ) : (
-        <p className="px-1 text-[11.5px] leading-relaxed text-ink-subtle">
+        <p className="px-1 text-body text-ink-muted">
           {t("stremio:// links now open in the Stremio app. Harbor will only install when you trigger it from inside Harbor.")}
         </p>
       )}
@@ -300,21 +279,21 @@ function UpdatesRow() {
         <RotateCw size={18} strokeWidth={2} className={busy ? "animate-spin" : ""} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[14px] font-medium text-ink">
+        <span className="text-label font-medium text-ink">
           {ready && u.tag ? t("{tag} available", { tag: u.tag }) : `boost-${HARBOR_BUILD}`}
         </span>
-        <span className="text-[12.5px] text-ink-subtle">{status}</span>
+        <span className="text-body text-ink-muted">{status}</span>
       </div>
       <button
         onClick={() => openUrl(RELEASES_URL)}
-        className="flex h-10 shrink-0 items-center rounded-lg px-3 text-[13px] font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+        className="flex h-10 shrink-0 items-center rounded-lg px-3 text-body font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink"
       >
         {t("Release notes")}
       </button>
       {ready ? (
         <button
           onClick={installSelfUpdateNow}
-          className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-accent px-4 text-[13px] font-semibold text-[#1b1304] transition-[filter] hover:brightness-105"
+          className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-accent px-4 text-body font-semibold text-[#1b1304] transition-[filter] hover:brightness-105"
         >
           <Download size={15} strokeWidth={2.2} /> {t("Restart now")}
         </button>
@@ -322,7 +301,7 @@ function UpdatesRow() {
         <button
           onClick={() => void checkSelfUpdate()}
           disabled={busy}
-          className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-edge px-3.5 text-[13px] font-medium text-ink transition-colors hover:bg-raised disabled:opacity-60"
+          className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-edge px-3.5 text-body font-medium text-ink transition-colors hover:bg-raised disabled:opacity-60"
         >
           {busy ? <Loader2 size={15} className="animate-spin" /> : <RotateCw size={15} strokeWidth={2.2} />}
           {busy ? t("Checking") : t("Check for updates")}
@@ -338,114 +317,58 @@ function DiscordPresenceRow() {
   const on = settings.discordRichPresence;
   return (
     <div className="flex flex-col gap-2.5">
-      <div className="flex items-start gap-3 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3.5">
-        <img
-          src={harborDiscord}
-          alt=""
-          draggable={false}
-          className="h-14 w-auto shrink-0 self-center object-contain"
-        />
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="text-[14px] font-medium text-ink">{t("Show on Discord")}</span>
-          <p className="text-[12.5px] leading-relaxed text-ink-subtle">
-            {t("Display what you are watching on your Discord profile, with the show poster and a live progress bar. Requires the Discord desktop app to be running.")}
-          </p>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={on}
-          onClick={() => update({ discordRichPresence: !on })}
-          className={`mt-1 flex h-6 w-11 shrink-0 items-center rounded-full px-0.5 transition-colors ${
-            on ? "bg-accent" : "bg-raised"
-          }`}
-        >
-          <span
-            className={`h-5 w-5 rounded-full bg-canvas shadow-sm transition-transform ${
-              on ? "translate-x-5 rtl:-translate-x-5" : "translate-x-0"
-            }`}
-          />
-        </button>
-      </div>
+      <ToggleRow
+        label={t("Show on Discord")}
+        sub={t("Display what you are watching on your Discord profile, with the show poster and a live progress bar. Requires the Discord desktop app to be running.")}
+        leading={
+          <img src={harborDiscord} alt="" draggable={false} className="h-14 w-auto max-w-none shrink-0 object-contain" />
+        }
+        value={on}
+        onChange={(v) => update({ discordRichPresence: v })}
+      />
       {on && (
         <div className="flex flex-col gap-1.5 ps-4">
-          <DiscordSubToggle
+          <ToggleRow
             label={t("Hide the title")}
-            hint={t("Show 'Watching something' with no show name or poster.")}
-            on={settings.discordHideTitle}
-            onToggle={() => update({ discordHideTitle: !settings.discordHideTitle })}
+            sub={t("Show 'Watching something' with no show name or poster.")}
+            value={settings.discordHideTitle}
+            onChange={(v) => update({ discordHideTitle: v })}
           />
-          <DiscordSubToggle
+          <ToggleRow
             label={t("Show while paused")}
-            hint={t("Keep the presence visible when playback is paused.")}
-            on={settings.discordShowWhenPaused}
-            onToggle={() => update({ discordShowWhenPaused: !settings.discordShowWhenPaused })}
+            sub={t("Keep the presence visible when playback is paused.")}
+            value={settings.discordShowWhenPaused}
+            onChange={(v) => update({ discordShowWhenPaused: v })}
           />
-          <DiscordSubToggle
+          <ToggleRow
             label={t("Show while browsing")}
-            hint={t("Display 'Browsing Harbor' when nothing is playing.")}
-            on={settings.discordShowWhenBrowsing}
-            onToggle={() => update({ discordShowWhenBrowsing: !settings.discordShowWhenBrowsing })}
+            sub={t("Display 'Browsing Harbor' when nothing is playing.")}
+            value={settings.discordShowWhenBrowsing}
+            onChange={(v) => update({ discordShowWhenBrowsing: v })}
           />
-          <DiscordSubToggle
+          <ToggleRow
             label={t("Show poster")}
-            hint={t("Reveal the show or movie artwork. Off keeps the title but hides the poster.")}
-            on={settings.discordShowPoster}
-            onToggle={() => update({ discordShowPoster: !settings.discordShowPoster })}
+            sub={t("Reveal the show or movie artwork. Off keeps the title but hides the poster.")}
+            value={settings.discordShowPoster}
+            onChange={(v) => update({ discordShowPoster: v })}
           />
-          <DiscordSubToggle
+          <ToggleRow
             label={t("Show elapsed time")}
-            hint={t("Display the live progress bar showing how far into the title you are.")}
-            on={settings.discordShowTimestamp}
-            onToggle={() => update({ discordShowTimestamp: !settings.discordShowTimestamp })}
+            sub={t("Display the live progress bar showing how far into the title you are.")}
+            value={settings.discordShowTimestamp}
+            onChange={(v) => update({ discordShowTimestamp: v })}
           />
-          <DiscordSubToggle
+          <ToggleRow
             label={t("Watch party join button")}
-            hint={t("Add a Join button with your room link while you're in a watch party.")}
-            on={settings.discordShowPartyJoin}
-            onToggle={() => update({ discordShowPartyJoin: !settings.discordShowPartyJoin })}
+            sub={t("Add a Join button with your room link while you're in a watch party.")}
+            value={settings.discordShowPartyJoin}
+            onChange={(v) => update({ discordShowPartyJoin: v })}
           />
-          <p className="px-1 pt-1 text-[11.5px] leading-snug text-ink-subtle">
+          <p className="px-1 pt-1 text-body text-ink-muted">
             {t("And for the naughty ones: browsing or rating an adult addon never shows on Discord.")}
           </p>
         </div>
       )}
-    </div>
-  );
-}
-
-function DiscordSubToggle({
-  label,
-  hint,
-  on,
-  onToggle,
-}: {
-  label: string;
-  hint: string;
-  on: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <div className="flex items-center gap-3 rounded-lg border border-edge-soft/60 bg-canvas/30 px-3.5 py-2.5">
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[13px] font-medium text-ink">{label}</span>
-        <span className="text-[11.5px] leading-snug text-ink-subtle">{hint}</span>
-      </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={on}
-        onClick={onToggle}
-        className={`flex h-5 w-9 shrink-0 items-center rounded-full px-0.5 transition-colors ${
-          on ? "bg-accent" : "bg-raised"
-        }`}
-      >
-        <span
-          className={`h-4 w-4 rounded-full bg-canvas shadow-sm transition-transform ${
-            on ? "translate-x-4 rtl:-translate-x-4" : "translate-x-0"
-          }`}
-        />
-      </button>
     </div>
   );
 }
@@ -533,7 +456,7 @@ function OnboardingRow() {
 function AboutRow() {
   const t = useT();
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3.5 text-[13px] text-ink-muted">
+    <div className="flex flex-col gap-2 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3.5 text-body text-ink-muted">
       <InfoLine label={t("Version")} value={`boost-${HARBOR_BUILD} (Harbor ${__APP_VERSION__})`} />
       <InfoLine label={t("Build")} value={isTauri ? t("Desktop (Tauri 2 / WebView2)") : t("Web")} />
       <InfoLine label={t("Maintained by")} value="3zT" />
@@ -544,10 +467,10 @@ function AboutRow() {
 function InfoLine({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-4">
-      <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+      <span className="text-label font-semibold text-ink-muted">
         {label}
       </span>
-      <span className="text-[13.5px] tabular-nums text-ink">{value}</span>
+      <span className="text-body tabular-nums text-ink">{value}</span>
     </div>
   );
 }
@@ -576,15 +499,15 @@ function ActionRow({
       }`}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[14px] font-medium text-ink">{label}</span>
-        <span className="text-[12.5px] text-ink-subtle">{sub}</span>
+        <span className="text-label font-medium text-ink">{label}</span>
+        <span className="text-body text-ink-muted">{sub}</span>
       </div>
       {cta && (
         <button
           type="button"
           onClick={onClick}
           disabled={disabled}
-          className={`flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-[12.5px] font-semibold transition-all ${
+          className={`flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-body font-semibold transition-all ${
             tone === "success"
               ? "bg-accent/15 text-accent"
               : "border border-edge bg-elevated text-ink hover:border-ink hover:scale-[1.02] active:scale-[0.97]"

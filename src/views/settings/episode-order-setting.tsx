@@ -18,7 +18,7 @@ function Seg<T extends string>({
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
-          className={`h-8 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium transition-colors ${
+          className={`h-10 whitespace-nowrap rounded-full px-3 text-body font-medium transition-colors ${
             value === o.value ? "bg-ink text-canvas" : "text-ink-muted hover:text-ink"
           }`}
         >
@@ -36,8 +36,8 @@ export function EpisodeOrderSetting() {
     <div className="mt-2 flex flex-col gap-3 border-t border-edge-soft/60 pt-4">
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 flex-col">
-          <span className="text-[13.5px] font-medium text-ink">{t("Episode ordering")}</span>
-          <span className="text-[12px] leading-relaxed text-ink-subtle">
+          <span className="text-label font-medium text-ink">{t("Episode ordering")}</span>
+          <span className="text-body text-ink-muted">
             {t(
               "How episodes are grouped for shows and anime. Default keeps TMDB's aired order; TVDB gives the arc/season orderings anime fans prefer. Each episode still plays and marks watched the same.",
             )}
@@ -54,7 +54,7 @@ export function EpisodeOrderSetting() {
       </div>
       {settings.episodeOrderProvider === "tvdb" && !settings.tvdbOrderPanel && (
         <div className="flex items-center justify-between gap-4 ps-1">
-          <span className="text-[13px] text-ink-muted">{t("TVDB order")}</span>
+          <span className="text-body text-ink-muted">{t("TVDB order")}</span>
           <Seg
             options={[
               { value: "aired", label: t("Aired") },

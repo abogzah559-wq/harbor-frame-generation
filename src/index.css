@@ -83,6 +83,115 @@
   --duration-slow: 400ms;
 }
 
+/* Size scale. Arabic needs taller lines than Latin at the same size, so every
+   step carries its own line height. Controls: 40px to click, 44px to type in. */
+@theme {
+  --text-caption: 13px; /* chips, key caps, counters */
+  --text-caption--line-height: 1.5;
+  --text-body: 14px; /* descriptions, button labels */
+  --text-body--line-height: 1.65;
+  --text-label: 15px; /* row titles, sub-headings, side navigation */
+  --text-label--line-height: 1.55;
+  --text-field: 16px; /* text typed or picked by the user */
+  --text-field--line-height: 1.5;
+  --text-subtitle: 17px;
+  --text-subtitle--line-height: 1.5;
+  --text-heading: 20px;
+  --text-heading--line-height: 1.45;
+  --text-display: 26px;
+  --text-display--line-height: 1.35;
+  --text-page: 42px;
+  --text-page--line-height: 1.25;
+
+  --height-field: 44px;
+}
+
+/* A text field, or the frame around a borderless one (`field-bare`). */
+@utility field {
+  min-height: var(--height-field);
+  border: 1px solid var(--color-edge);
+  border-radius: 12px;
+  background-color: color-mix(in oklab, var(--color-canvas) 60%, transparent);
+  padding-inline: 16px;
+  font-size: var(--text-field);
+  line-height: var(--text-field--line-height);
+  color: var(--color-ink);
+  outline: none;
+  transition: border-color var(--duration-fast), box-shadow var(--duration-fast), background-color var(--duration-fast);
+  &::placeholder {
+    color: var(--color-ink-subtle);
+    opacity: 1;
+  }
+  &:hover:not(:disabled) {
+    border-color: color-mix(in oklab, var(--color-ink) 28%, transparent);
+  }
+  &:focus,
+  &:focus-within,
+  &[aria-expanded="true"] {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 28%, transparent);
+  }
+}
+
+@utility field-area {
+  padding-block: 11px;
+  line-height: 1.65;
+}
+
+@utility field-bare {
+  min-width: 0;
+  min-height: 42px;
+  flex: 1 1 0%;
+  background: transparent;
+  font-size: var(--text-field);
+  line-height: var(--text-field--line-height);
+  color: var(--color-ink);
+  outline: none;
+  &::placeholder {
+    color: var(--color-ink-subtle);
+    opacity: 1;
+  }
+}
+
+/* A range input whose filled part follows --fill (0–100%). The whole 40px is
+   draggable, the visible track is 6px. */
+@utility slider {
+  height: 40px;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  --slider-to: right;
+  &:dir(rtl) {
+    --slider-to: left;
+  }
+  &::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: linear-gradient(to var(--slider-to), var(--color-accent) var(--fill, 0%), var(--color-edge) var(--fill, 0%));
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -7px;
+    border-radius: 9999px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.45);
+    transition: box-shadow var(--duration-fast);
+  }
+  &:hover:not(:disabled)::-webkit-slider-thumb {
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.45), 0 0 0 6px color-mix(in oklab, var(--color-accent) 22%, transparent);
+  }
+  &:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px var(--color-canvas), 0 0 0 6px var(--color-accent);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+}
+
 :root {
   color-scheme: dark;
   font-family: var(--font-sans);

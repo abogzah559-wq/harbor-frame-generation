@@ -70,7 +70,7 @@ export const HOTKEYS: HotkeyDef[] = [
   { id: "playerPanscanUp", scope: "Player", group: "Playback", label: "Zoom in", description: "Step zoom in to crop baked-in black bars (Zoom mode).", defaultBinding: "=" },
   { id: "playerScreenshot", scope: "Player", group: "Playback", label: "Screenshot", description: "Save the current frame (video only, no subtitles) as a PNG to Pictures/Harbor.", defaultBinding: "p" },
   { id: "playerGifRecord", scope: "Player", group: "Playback", label: "Record GIF", description: "Start or stop recording a GIF of the video (no subtitles). Saves to Pictures/Harbor.", defaultBinding: "o" },
-  { id: "playerClipRecord", scope: "Player", group: "Playback", label: "Save video clip", description: "Save the last 30 seconds as a video clip with audio, choosing subtitles on or off. Saves to Pictures/Harbor.", defaultBinding: "c" },
+  { id: "playerClipRecord", scope: "Player", group: "Playback", label: "Save video clip", description: "Save the last 30 seconds as a video clip with audio, choosing subtitles on or off. Saves to Pictures/Harbor.", defaultBinding: "k" },
   { id: "playerAnime4kToggle", scope: "Player", group: "Playback", label: "Toggle Anime4K", description: "Turn Anime4K upscaling on (auto) or off. Only active when shaders are available.", defaultBinding: "a" },
   { id: "playerAnime4kOn", scope: "Player", group: "Playback", label: "Anime4K on", description: "Turn Anime4K upscaling on. Only active when shaders are available.", defaultBinding: "ctrl+1" },
   { id: "playerAnime4kOff", scope: "Player", group: "Playback", label: "Anime4K off", description: "Turn Anime4K upscaling off.", defaultBinding: "ctrl+0" },
@@ -146,6 +146,23 @@ export function effectiveBinding(id: HotkeyId, overrides: Record<string, string>
   const ov = overrides[id];
   if (typeof ov === "string" && ov.length > 0) return ov;
   return HOTKEY_MAP[id].defaultBinding;
+}
+
+/** Shortcuts of the same scope on one key: only one of them can ever run. */
+export function sharedBindings(overrides: Record<string, string>): Map<HotkeyId, HotkeyDef> {
+  const clash = new Map<HotkeyId, HotkeyDef>();
+  const first = new Map<string, HotkeyDef>();
+  for (const def of HOTKEYS) {
+    const key = `${def.scope} ${effectiveBinding(def.id, overrides)}`;
+    const other = first.get(key);
+    if (!other) {
+      first.set(key, def);
+      continue;
+    }
+    clash.set(def.id, other);
+    if (!clash.has(other.id)) clash.set(other.id, def);
+  }
+  return clash;
 }
 
 export function formatBindingForDisplay(binding: string): string {

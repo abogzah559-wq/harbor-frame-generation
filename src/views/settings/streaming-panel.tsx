@@ -1,7 +1,9 @@
-import { Check, Download, ExternalLink, Key, Loader2, Search, Trash2, X, Zap } from "lucide-react";
+import { Check, Download, ExternalLink, Key, Loader2, Lock, Search, Trash2, X, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AddonLogo } from "@/components/addon-logo";
+import { searchable } from "@/components/dropdown-keys";
 import { Flag } from "@/components/flag";
+import { useT } from "@/lib/i18n";
 import { ALL_LANGUAGE_NAMES } from "@/lib/subtitles/language";
 import { ServiceLogo } from "@/components/service-logo";
 import {
@@ -13,6 +15,7 @@ import {
 } from "@/lib/addon-store";
 import { openUrl } from "@/lib/window";
 import { useSettings, type StreamingService } from "@/lib/settings";
+import { Why } from "./shared";
 
 export function pickDebridForAddon(s: ReturnType<typeof useSettings>["settings"]):
   | { service: string; key: string; label: string }
@@ -78,18 +81,18 @@ export function RecommendedAddonCard({
       <AddonLogo addonId={id} addonName={title} size="lg" />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex items-center gap-2">
-          <span className="text-[15px] font-medium text-ink">{title}</span>
+          <span className="text-label font-medium text-ink">{title}</span>
           {installed && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.18em] text-accent ring-1 ring-accent/40">
+            <span className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-caption font-bold text-accent ring-1 ring-accent/40">
               <Zap size={9} fill="currentColor" strokeWidth={0} />
               Installed via {debrid?.label ?? "debrid"}
             </span>
           )}
         </div>
-        <span className="text-[12.5px] leading-relaxed text-ink-muted">{blurb}</span>
-        {error && <span className="text-[12px] text-danger">{error}</span>}
+        <span className="text-body text-ink-muted">{blurb}</span>
+        {error && <span className="text-body text-danger">{error}</span>}
         {!debrid && !installed && (
-          <span className="text-[12px] text-ink-subtle">
+          <span className="text-body text-ink-muted">
             Save a debrid key above (TorBox, Real-Debrid, AllDebrid, Premiumize, or Debrid-Link) to enable this.
           </span>
         )}
@@ -97,7 +100,7 @@ export function RecommendedAddonCard({
       {installed ? (
         <button
           onClick={onUninstall}
-          className="flex h-10 items-center gap-1.5 rounded-lg border border-edge bg-elevated px-3.5 text-[13px] font-medium text-ink-muted transition-colors hover:border-danger/60 hover:bg-danger/10 hover:text-danger"
+          className="flex h-10 items-center gap-1.5 rounded-lg border border-edge bg-elevated px-3.5 text-body font-medium text-ink-muted transition-colors hover:border-danger/60 hover:bg-danger/10 hover:text-danger"
         >
           <Trash2 size={13} strokeWidth={2.2} />
           Remove
@@ -106,7 +109,7 @@ export function RecommendedAddonCard({
         <button
           onClick={onInstall}
           disabled={!debrid || busy}
-          className="flex h-10 items-center gap-1.5 rounded-lg bg-ink px-4 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-10 items-center gap-1.5 rounded-lg bg-ink px-4 text-body font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {busy ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} strokeWidth={2.2} />}
           Install
@@ -172,20 +175,20 @@ export function ManualAddonCard({
         <AddonLogo addonId={localId} addonName={title} size="lg" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <div className="flex items-center gap-2">
-            <span className="text-[15px] font-medium text-ink">{title}</span>
+            <span className="text-label font-medium text-ink">{title}</span>
             {installedId && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.18em] text-accent ring-1 ring-accent/40">
+              <span className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-caption font-bold text-accent ring-1 ring-accent/40">
                 <Check size={9} strokeWidth={3} />
                 Installed
               </span>
             )}
           </div>
-          <span className="text-[12.5px] leading-relaxed text-ink-muted">{blurb}</span>
+          <span className="text-body text-ink-muted">{blurb}</span>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <button
             onClick={() => openUrl(configureUrl)}
-            className="flex h-10 items-center gap-1.5 rounded-lg border border-edge bg-elevated px-3.5 text-[13px] font-medium text-ink-muted transition-colors hover:border-ink-subtle hover:text-ink"
+            className="flex h-10 items-center gap-1.5 rounded-lg border border-edge bg-elevated px-3.5 text-body font-medium text-ink-muted transition-colors hover:border-ink-subtle hover:text-ink"
           >
             <ExternalLink size={13} strokeWidth={2.2} />
             Configure
@@ -193,7 +196,7 @@ export function ManualAddonCard({
           {installedId && (
             <button
               onClick={onUninstall}
-              className="flex h-10 items-center gap-1.5 rounded-lg border border-edge bg-elevated px-3.5 text-[13px] font-medium text-ink-muted transition-colors hover:border-danger/60 hover:bg-danger/10 hover:text-danger"
+              className="flex h-10 items-center gap-1.5 rounded-lg border border-edge bg-elevated px-3.5 text-body font-medium text-ink-muted transition-colors hover:border-danger/60 hover:bg-danger/10 hover:text-danger"
             >
               <Trash2 size={13} strokeWidth={2.2} />
               Remove
@@ -203,7 +206,7 @@ export function ManualAddonCard({
       </div>
       {!installedId && (
         <div className="flex items-center gap-2">
-          <div className="flex flex-1 items-center gap-2.5 rounded-lg border border-edge bg-canvas px-3.5 transition-colors focus-within:border-ink-subtle">
+          <div className="field flex min-w-0 flex-1 items-center gap-2.5">
             <Key size={15} className="text-ink-subtle" />
             <input
               type="text"
@@ -219,20 +222,20 @@ export function ManualAddonCard({
               placeholder="Paste the manifest URL the configure page gave you"
               spellCheck={false}
               autoComplete="off"
-              className="h-11 flex-1 bg-transparent text-[14.5px] text-ink placeholder:text-ink-subtle/60 outline-none"
+              className="field-bare"
             />
           </div>
           <button
             onClick={onInstall}
             disabled={!draft.trim() || busy}
-            className="flex h-11 items-center gap-1.5 rounded-lg bg-ink px-5 text-[14px] font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-11 items-center gap-1.5 rounded-lg bg-ink px-5 text-body font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {busy ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} strokeWidth={2.2} />}
             Install
           </button>
         </div>
       )}
-      {error && <span className="text-[12px] text-danger">{error}</span>}
+      {error && <span className="text-body text-danger">{error}</span>}
     </div>
   );
 }
@@ -244,12 +247,16 @@ export function LanguagesPicker({
   onChange,
   options = LANGUAGE_OPTIONS,
   placeholder = "Search languages (Tamil, Telugu, ...)",
+  pinned,
 }: {
   value: string[];
   onChange: (next: string[]) => void;
   options?: string[];
   placeholder?: string;
+  /** A language that always stays first and can't be taken off the list. */
+  pinned?: string;
 }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const selected = new Set(value);
   const toggle = (lang: string) => {
@@ -258,70 +265,81 @@ export function LanguagesPicker({
     else next.add(lang);
     onChange([...next]);
   };
-  const q = query.trim().toLowerCase();
+  const q = searchable(query.trim());
   const available = options.filter((l) => !selected.has(l));
-  const matches = q ? available.filter((l) => l.toLowerCase().includes(q)) : available;
+  const matches = q ? available.filter((l) => searchable(l).includes(q) || searchable(t(l)).includes(q)) : available;
   const COMMON = 24;
   const shown = q ? matches : matches.slice(0, COMMON);
   const moreCount = q ? 0 : matches.length - shown.length;
+  const chip = "inline-flex min-h-10 items-center gap-2 rounded-full border border-accent/40 bg-accent/15 px-4 py-1.5 text-body font-semibold text-accent";
 
   return (
     <div className="flex flex-col gap-3">
       {value.length > 0 && (
-        <div className="flex flex-wrap gap-2 rounded-xl border border-edge-soft bg-canvas/40 px-3 py-2.5">
-          {value.map((lang) => (
-            <button
-              key={lang}
-              onClick={() => toggle(lang)}
-              className="group inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/15 px-3 py-1.5 text-[12.5px] font-semibold text-accent transition-colors hover:bg-accent/25"
-            >
-              <Flag language={lang} size="sm" showLabel={false} />
-              <span>{lang}</span>
-              <X size={11} strokeWidth={2.4} className="opacity-70 group-hover:opacity-100" />
-            </button>
-          ))}
+        <div className="flex flex-col gap-1 rounded-xl border border-edge-soft bg-canvas/40 px-3 py-3">
+          <div className="flex flex-wrap gap-2">
+            {value.map((lang) =>
+              lang === pinned ? (
+                <span key={lang} className={chip}>
+                  <Flag language={lang} size="sm" showLabel={false} />
+                  <span>{t(lang)}</span>
+                  <Lock size={13} strokeWidth={2.4} aria-hidden className="opacity-70" />
+                </span>
+              ) : (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => toggle(lang)}
+                  className={`group transition-colors hover:bg-accent/25 ${chip}`}
+                >
+                  <Flag language={lang} size="sm" showLabel={false} />
+                  <span>{t(lang)}</span>
+                  <X size={13} strokeWidth={2.4} className="opacity-70 group-hover:opacity-100" />
+                </button>
+              ),
+            )}
+          </div>
+          {pinned === "Arabic" && (
+            <Why icon="lock">{t("Arabic is always first. The other languages are used when a title has no Arabic subtitle.")}</Why>
+          )}
         </div>
       )}
-      <div className="relative">
-        <Search
-          size={15}
-          strokeWidth={2.2}
-          className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-ink-subtle"
-        />
+      <div className="field flex items-center gap-2.5">
+        <Search size={17} strokeWidth={2.2} className="shrink-0 text-ink-muted" />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={placeholder}
+          placeholder={t(placeholder)}
           spellCheck={false}
-          className="h-10 w-full rounded-xl border border-edge bg-canvas ps-9 pe-3 text-[13.5px] text-ink outline-none transition-colors focus:border-ink placeholder:text-ink-subtle/60"
+          className="field-bare"
         />
       </div>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-2">
         {shown.map((lang) => (
           <button
             key={lang}
+            type="button"
             onClick={() => toggle(lang)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-edge-soft bg-canvas/30 px-2.5 py-1.5 text-[12px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full border border-edge-soft bg-canvas/30 px-3.5 py-1.5 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
           >
             <Flag language={lang} size="sm" showLabel={false} />
-            <span>{lang}</span>
+            <span>{t(lang)}</span>
           </button>
         ))}
         {moreCount > 0 && (
-          <span className="inline-flex items-center px-2 py-1.5 text-[12px] text-ink-subtle">
-            +{moreCount} more, search to find yours
+          <span className="inline-flex items-center px-2 py-1.5 text-body text-ink-muted">
+            {t("+{n} more, search to find yours", { n: moreCount })}
           </span>
         )}
         {q.length > 0 && matches.length === 0 && (
-          <span className="inline-flex items-center px-2 py-1.5 text-[12px] text-ink-subtle">
-            No language matches that search.
+          <span className="inline-flex items-center px-2 py-1.5 text-body text-ink-muted">
+            {t("No language matches that search.")}
           </span>
         )}
       </div>
     </div>
   );
 }
-
 
 export function ServiceCard({
   service,

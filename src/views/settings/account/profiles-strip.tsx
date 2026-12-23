@@ -25,26 +25,26 @@ export function ProfilesStrip() {
         <button
           type="button"
           onClick={() => openPicker({ kind: "create" })}
-          className="group flex flex-col items-center gap-2"
+          className="group flex flex-col items-center gap-2 min-h-10"
           aria-label={t("Add profile")}
         >
           <span className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-dashed border-edge-soft text-ink-subtle transition-colors group-hover:border-ink-subtle group-hover:text-ink">
             <Plus size={22} strokeWidth={2.2} />
           </span>
-          <span className="text-[12px] font-medium text-ink-subtle transition-colors group-hover:text-ink">
+          <span className="text-body font-medium text-ink-muted transition-colors group-hover:text-ink">
             {t("Add")}
           </span>
         </button>
       </div>
       {solo ? (
-        <p className="max-w-md text-[12.5px] leading-relaxed text-ink-subtle">
+        <p className="max-w-md text-body text-ink-muted">
           {t("Add a profile for someone else and everyone keeps their own Continue Watching, watch history, and progress.")}
         </p>
       ) : (
         <button
           type="button"
           onClick={() => openPicker({ kind: "list" })}
-          className="flex h-9 w-fit items-center rounded-lg border border-edge-soft px-3.5 text-[12.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+          className="flex h-10 w-fit items-center rounded-lg border border-edge-soft px-3.5 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
         >
           {t("Switch profile")}
         </button>

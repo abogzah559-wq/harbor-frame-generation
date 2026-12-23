@@ -36,8 +36,8 @@ export function SeverityPicker({
                 : "border-edge-soft/60 bg-canvas/30 text-ink-muted hover:border-edge hover:text-ink"
             }`}
           >
-            <span className="text-[13.5px] font-semibold">{o.label}</span>
-            <span className="text-[11px] text-ink-subtle">{o.sub}</span>
+            <span className="text-label font-semibold">{o.label}</span>
+            <span className="text-body text-ink-muted">{o.sub}</span>
           </button>
         );
       })}

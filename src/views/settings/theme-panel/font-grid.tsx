@@ -26,7 +26,7 @@ export function FontGrid({
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[13.5px] font-semibold text-ink">{p.name}</span>
+              <span className="text-label font-semibold text-ink">{p.name}</span>
               {active && (
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ink text-canvas">
                   <Check size={12} strokeWidth={3} />
@@ -35,16 +35,16 @@ export function FontGrid({
             </div>
             <div className="flex flex-col gap-1">
               <span
-                className="text-[28px] font-medium leading-none tracking-tight text-ink"
+                className="text-display font-medium text-ink"
                 style={{ fontFamily: p.display }}
               >
                 Harbor
               </span>
-              <span className="text-[13px] text-ink-muted" style={{ fontFamily: p.sans }}>
+              <span className="text-body text-ink-muted" style={{ fontFamily: p.sans }}>
                 The quick brown fox jumps over the lazy dog
               </span>
             </div>
-            <p className="text-[11.5px] text-ink-subtle">{p.blurb}</p>
+            <p className="text-body text-ink-muted">{p.blurb}</p>
           </button>
         );
       })}

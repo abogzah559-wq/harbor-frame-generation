@@ -33,8 +33,6 @@ const settings: Record<string, string> = {
     "يضبط هذا لغات الواجهة والبيانات الوصفية والترجمة والصوت لتتطابق.",
   "Titles, overviews, and taglines from TMDB display in this language when a translation exists. Needs a TMDB key.":
     "تُعرض العناوين والملخصات والشعارات من TMDB بهذه اللغة عند توفّر ترجمة. يتطلب مفتاح TMDB.",
-  "Used for streaming availability and the Now Playing release window. Pick a country and Harbor can match the interface, metadata, and subtitle languages to it.":
-    "يُستخدم لتوفّر البث ونافذة إصدار \"يُعرض الآن\". اختر دولة ليتمكّن Harbor من مطابقة لغات الواجهة والبيانات الوصفية والترجمة معها.",
 
   "A free TMDB key is highly recommended. It unlocks the full Harbor experience. The rest are optional, and Cinemeta works out of the box without any.":
     "يُنصح بشدة بمفتاح TMDB المجاني. فهو يفتح تجربة Harbor الكاملة. والبقية اختيارية، وتعمل Cinemeta مباشرةً بدون أي مفتاح.",
@@ -707,11 +705,9 @@ const settings: Record<string, string> = {
   "On Cloudflare, click {b1}, then find {b2} and click {b3}.": "في Cloudflare، انقر على {b1}، ثم ابحث عن {b2} وانقر على {b3}.",
   "Create Token": "Create Token",
   "Create Custom Token": "Create Custom Token",
-  "Get started": "Get started",
   "Cloudflare token form filled with name 'Harbor Relay' and one permission row set to Account / Workers Scripts / Edit": "نموذج رمز Cloudflare المليء بالاسم 'Harbor Relay' وصف أذونات واحد تم تعيينه على Account / Workers Scripts / Edit",
   "Token name can be anything. The permission row must be exactly {b1} + {b2} + {b3}.": "يمكن أن يكون اسم الرمز المميز أي شيء. يجب أن يكون صف الأذونات بالتحديد {b1} + {b2} + {b3}.",
   "Workers Scripts": "Workers Scripts",
-  "Edit": "Edit",
   "Leave everything below it alone. Scroll down, click {b1}, then {b2}. Copy the long string it shows you (you only see it once) and bring it back here.": "اترك كل شيء تحته كما هو. مرر لأسفل، انقر على {b1}، ثم {b2}. انسخ النص الطويل الذي يظهر لك (ستراه مرة واحدة فقط) وأحضره إلى هنا.",
   "Continue to summary": "Continue to summary",
   "Continue": "متابعة",
@@ -719,10 +715,8 @@ const settings: Record<string, string> = {
   "Something went wrong.": "حدث خطأ ما.",
   "Your account hasn't picked its free {code} address yet. Cloudflare only asks the first time. Quick to set up.": "لم يقم حسابك باختيار عنوان {code} المجاني الخاص به بعد. يطلب Cloudflare ذلك في المرة الأولى فقط. الإعداد سريع.",
   "Click {b1} in the top right. Pick the {b2} template (it's the default, should already be selected).": "انقر على {b1} في أعلى اليمين. اختر قالب {b2} (إنه الافتراضي، ويجب أن يكون محدداً بالفعل).",
-  "Create": "Create",
   "Hello World": "Hello World",
   "Cloudflare asks you to pick a name (this becomes {code}). Type any name (your first name works). Then click {b1}.": "يطلب منك Cloudflare اختيار اسم (سيصبح هذا {code}). اكتب أي اسم (اسمك الأول مناسب). ثم انقر على {b1}.",
-  "Deploy": "Deploy",
   "Come back here and hit {b1}. The Hello World can stay where it is. It's free and harmless.": "عد إلى هنا واضغط على {b1}. يمكن أن يبقى Hello World حيث هو. إنه مجاني وغير ضار.",
   "Close": "إغلاق",
   "Try again": "حاول مرة أخرى",
@@ -1230,7 +1224,7 @@ const settings: Record<string, string> = {
   "Fresh tomato for 60%+, splat for under.":
     "طماطم طازجة لـ 60% فأكثر، ورشّة لما دون ذلك.",
   "RPDB key above, https://btttr.cc, or a {imdbId} template":
-    "مفتاح RPDB أعلاه، أو https://btttr.cc، أو قالب {imdbId}",
+    "مفتاح RPDB، أو رابط، أو قالب {imdbId}",
   "Hide titles under posters": "إخفاء العناوين أسفل الملصقات",
   "Cleaner grid when your poster service already prints the title on the artwork.":
     "شبكة أنظف عندما تطبع خدمة الملصقات لديك العنوان على العمل الفنّي بالفعل.",
@@ -1442,7 +1436,7 @@ const settings: Record<string, string> = {
   "Couldn't install. Double-check the URL and try again.":
     "تعذّر التثبيت. تحقّق من الرابط وحاول مجددًا.",
   "Paste the manifest URL the configure page gave you":
-    "الصق رابط البيان الذي أعطته إياك صفحة الإعداد",
+    "الصق رابط البيان هنا",
 
   Usenet: "Usenet",
   "View all": "عرض الكل",

@@ -4,6 +4,7 @@ import { setUiLanguage, useT } from "@/lib/i18n";
 import { localeForRegion, localeLabel, type LocaleProfile } from "@/lib/region/locale-map";
 import { useSettings } from "@/lib/settings";
 import type { Settings } from "@/lib/settings";
+import { useEscape } from "@/lib/use-escape";
 import { RegionPicker } from "./region-picker";
 
 export { RegionPicker };
@@ -104,13 +105,7 @@ function LocaleConfirm({
   onDismiss: () => void;
   t: (key: string, vars?: Record<string, string | number>) => string;
 }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onDismiss();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onDismiss]);
+  useEscape(true, onDismiss);
   return (
     <div
       className="fixed inset-0 z-[200] flex items-center justify-center bg-canvas/70 p-6 backdrop-blur-sm animate-in fade-in duration-150"
@@ -127,18 +122,18 @@ function LocaleConfirm({
               <Globe size={18} strokeWidth={2.2} />
             </span>
             <div className="flex flex-col">
-              <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">
-                {t("Switch Harbor to {language}?", { language: label })}
+              <h2 className="font-display text-heading font-medium text-ink">
+                {t("Put {language} first?", { language: label })}
               </h2>
-              <p className="text-[12.5px] text-ink-muted">
-                {t("This sets the interface, metadata, subtitle, and audio languages to match.")}
+              <p className="text-body text-ink-muted">
+                {t("Sets it as the first language for streams and audio. The interface, titles and first subtitle language stay Arabic.")}
               </p>
             </div>
           </div>
           <button
             onClick={onDismiss}
             aria-label={t("Close")}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
           >
             <X size={18} strokeWidth={2.2} />
           </button>
@@ -146,13 +141,13 @@ function LocaleConfirm({
         <div className="flex items-center justify-end gap-2.5 px-6 py-4">
           <button
             onClick={onDismiss}
-            className="rounded-full px-4 py-2.5 text-[13.5px] font-semibold text-ink-muted transition-colors hover:text-ink"
+            className="rounded-full px-4 py-2.5 text-body font-semibold text-ink-muted transition-colors hover:text-ink"
           >
             {t("Just change region")}
           </button>
           <button
             onClick={onConfirm}
-            className="rounded-full bg-ink px-5 py-2.5 text-[13.5px] font-semibold text-canvas transition-opacity hover:opacity-90"
+            className="rounded-full bg-ink px-5 py-2.5 text-body font-semibold text-canvas transition-opacity hover:opacity-90"
           >
             {t("Apply {language}", { language: label })}
           </button>

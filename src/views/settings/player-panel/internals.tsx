@@ -8,7 +8,7 @@ export function DesktopOnlyBlock({ children }: { children: ReactNode }) {
     <div className="relative">
       <div className="pointer-events-none select-none opacity-40">{children}</div>
       <div className="pointer-events-none absolute inset-0 flex items-start justify-center pt-3">
-        <span className="rounded-full border border-edge-soft bg-elevated/95 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-ink-subtle backdrop-blur-sm">
+        <span className="rounded-full border border-edge-soft bg-elevated/95 px-3 py-1 text-caption font-semibold text-ink-muted backdrop-blur-sm">
           Desktop only
         </span>
       </div>
@@ -18,7 +18,7 @@ export function DesktopOnlyBlock({ children }: { children: ReactNode }) {
 
 export function Label({ children }: { children: React.ReactNode }) {
   return (
-    <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
+    <span className="text-label font-semibold text-ink-muted">
       {children}
     </span>
   );
@@ -37,7 +37,7 @@ export function SubField({
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
         <Label>{label}</Label>
-        {value && <span className="font-mono text-[12px] tabular-nums text-ink-muted">{value}</span>}
+        {value && <span className="text-body tabular-nums text-ink-muted"><bdi dir="auto">{value}</bdi></span>}
       </div>
       {children}
     </div>

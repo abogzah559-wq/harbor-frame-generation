@@ -19,6 +19,7 @@ import sync from "./ar/sync";
 import together from "./ar/together";
 import boost from "./ar/boost";
 import settingsExtra from "./ar/settings-extra";
+import settingsNotes from "./ar/settings-notes";
 import complete from "./ar/complete";
 import audio from "./ar/audio";
 
@@ -44,6 +45,7 @@ const ar: Record<string, string> = {
   ...addons,
   ...boost,
   ...settingsExtra,
+  ...settingsNotes,
   ...complete,
   ...audio,
 };

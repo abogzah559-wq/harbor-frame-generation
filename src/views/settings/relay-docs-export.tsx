@@ -56,7 +56,7 @@ export function DownloadMenu({
         disabled={busy}
         aria-haspopup="menu"
         aria-expanded={open}
-        className={`flex h-9 items-center gap-2 rounded-full border px-3.5 text-[12.5px] font-semibold transition-colors disabled:opacity-60 ${
+        className={`flex h-10 items-center gap-2 rounded-full border px-3.5 text-body font-semibold transition-colors disabled:opacity-60 ${
           open
             ? "border-edge bg-elevated text-ink"
             : "border-edge-soft text-ink-muted hover:border-edge hover:bg-elevated/60 hover:text-ink"
@@ -81,7 +81,7 @@ function DownloadOption({ label, onClick }: { label: string; onClick: () => void
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center px-3.5 py-2.5 text-start text-[12.5px] text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+      className="flex w-full items-center px-3.5 py-2.5 text-start text-body text-ink-muted transition-colors hover:bg-raised hover:text-ink"
     >
       {label}
     </button>
@@ -120,15 +120,15 @@ export function SavePill({ path, onDismiss }: { path: string; onDismiss: () => v
           <Check size={13} strokeWidth={2.8} />
         </span>
         <div className="flex min-w-0 flex-col">
-          <span className="text-[12.5px] font-semibold leading-tight text-ink">Saved</span>
-          <span className="truncate text-[11px] leading-tight text-ink-subtle" title={path}>
+          <span className="text-label font-semibold text-ink">Saved</span>
+          <span className="truncate text-body text-ink-muted" title={path}>
             {dir || name}
           </span>
         </div>
         <button
           type="button"
           onClick={reveal}
-          className="ms-1 flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-raised px-3 text-[11.5px] font-semibold text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
+          className="ms-1 flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-raised px-3 text-body font-semibold text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
         >
           <FolderOpen size={13} strokeWidth={2.2} />
           Show
@@ -137,7 +137,7 @@ export function SavePill({ path, onDismiss }: { path: string; onDismiss: () => v
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
         >
           <X size={14} strokeWidth={2.4} />
         </button>

@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { useSettings, type Settings } from "@/lib/settings";
 import { useTrakt } from "@/lib/trakt/provider";
 import { useT } from "@/lib/i18n";
-import { Section } from "./shared";
+import { Section, Switch } from "./shared";
 import { RuleBuilder } from "./webhooks-panel/rule-builder";
 import {
   DiscordMark,
@@ -217,24 +217,13 @@ function SourceToggle({
           {source.icon()}
         </span>
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-[13.5px] font-semibold text-ink">{t(source.label)}</span>
-          <span className={`text-[12px] ${blocker ? "text-amber-200/85" : "text-ink-subtle"}`}>
+          <span className="text-label font-semibold text-ink">{t(source.label)}</span>
+          <span className={`text-body ${blocker ? "text-amber-200/85" : "text-ink-muted"}`}>
             {blocker ? t(blocker) : t(source.description)}
           </span>
         </div>
       </div>
-      <span
-        aria-hidden
-        className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${
-          effective ? "bg-ink" : "bg-edge"
-        }`}
-      >
-        <span
-          className={`absolute start-0 top-0.5 h-4 w-4 rounded-full bg-canvas transition-transform ${
-            effective ? "translate-x-[18px] rtl:-translate-x-[18px]" : "translate-x-0.5 rtl:-translate-x-0.5"
-          }`}
-        />
-      </span>
+      <Switch on={effective} />
     </button>
   );
 }
@@ -252,7 +241,7 @@ function ChipToggle({
   return (
     <button
       onClick={() => onToggle(!on)}
-      className={`rounded-full px-4 py-1.5 text-[12.5px] font-semibold transition-colors ${
+      className={`rounded-full px-4 py-1.5 text-body font-semibold transition-colors min-h-10 ${
         on ? "bg-ink text-canvas" : "border border-edge-soft text-ink-muted hover:border-edge hover:text-ink"
       }`}
     >

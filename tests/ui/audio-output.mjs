@@ -64,7 +64,7 @@ await run("a saved device that is gone is replaced by the default", { settings: 
   const row = await openRow(app);
   await sees(app, /الجهاز اللي اخترته قبل ما عاد موجود/);
   await sees(app, `الصوت طالع من: ${apart(SPEAKERS.description)}`);
-  assert.equal(await row.getByRole("button").first().innerText(), "افتراضي النظام");
+  assert.equal(await row.getByRole("combobox").innerText(), "افتراضي النظام");
   assert.ok(!(await row.innerText()).includes("18a8f417"), "the raw id is not shown");
   assert.equal(await unsaved(app), 0, "a correction is not the viewer's unsaved edit");
   await shot(app, "row-dead-device");
@@ -128,7 +128,7 @@ await run(
     await shot(app, "row-mixer-muted");
     await app.page.getByRole("button", { name: "إلغاء الكتم وإعادة الاختبار" }).click();
     await sees(app, /^اشتغلت النغمة/);
-    await row.getByRole("button").first().click();
+    await row.getByRole("combobox").click();
     await app.page.getByRole("listbox").waitFor();
     await app.page.waitForTimeout(400);
     await shot(app, "row-list");
@@ -152,7 +152,7 @@ await run(
     await app.page.evaluate(() =>
       window.addEventListener("harbor:audio-device-picked", (e) => (window.__picked = e.detail)),
     );
-    await row.getByRole("button").first().click();
+    await row.getByRole("combobox").click();
     await app.page.getByRole("option", { name: HEADSET.description }).click();
     assert.deepEqual(await app.page.evaluate(() => window.__picked), {
       audioDevice: HEADSET.name,
