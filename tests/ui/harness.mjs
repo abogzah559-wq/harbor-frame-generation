@@ -13,7 +13,7 @@
 // second run is fast and shows the same data.
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
@@ -28,6 +28,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CACHE = process.env.HARBOR_UI_CACHE || join(homedir(), ".cache", "harbor-ui");
 const WINDOWS_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0";
+
+/** Marks saved settings as written by this version, so that loading them does
+ *  not bring them up to date from an older one first. */
+export const CURRENT = Object.fromEntries(
+  [...readFileSync(join(ROOT, "src/lib/settings/load.ts"), "utf8").match(/const DONE[^{]*\{([^}]*)\}/)[1].matchAll(/(_\w+): true/g)].map((m) => [m[1], true]),
+);
 
 const freePort = () =>
   new Promise((ok, no) => {
@@ -139,6 +145,8 @@ function tauriStandIn({ overrides }) {
     "plugin:event|unlisten": ({ event, eventId }) => void listeners.get(event)?.delete(eventId),
     "plugin:event|emit": ({ event, payload }) => emit(event, payload),
     "plugin:app|version": () => "0.9.87",
+    "plugin:path|resolve_directory": ({ path }) => ["C:\\Users\\me\\AppData\\Local\\harbor", path].filter(Boolean).join("\\"),
+    "plugin:path|join": ({ paths }) => paths.join("\\"),
     boost_status: () => ({ supported: true, runtime: true, rife: true, models: ["4.6"], shaders: true, primed: true, primeError: null }),
     mpv_audio_devices: () => [
       { name: "auto", description: "Autoselect device" },
@@ -177,6 +185,22 @@ function tauriStandIn({ overrides }) {
   };
 }
 
+/** Runs in the page: puts any screen on top, the way the app itself does. */
+function putOnTop(frame) {
+  const box = document.getElementById("root");
+  let start = box[Object.keys(box).find((k) => k.startsWith("__reactContainer$"))];
+  start = start.stateNode.current ?? start;
+  const todo = [start];
+  while (todo.length) {
+    const f = todo.pop();
+    for (let h = f.tag === 0 || f.tag === 15 || f.tag === 11 ? f.memoizedState : null; h && typeof h === "object"; h = h.next)
+      if (Array.isArray(h.memoizedState) && h.memoizedState[0]?.kind === "home" && h.queue?.dispatch) return h.queue.dispatch(frame.kind === "home" ? [frame] : [{ kind: "home" }, frame]), true;
+    if (f.sibling) todo.push(f.sibling);
+    if (f.child) todo.push(f.child);
+  }
+  return false;
+}
+
 const fnSource = (v) => (typeof v === "function" ? { __fn: v.toString() } : v);
 
 /**
@@ -188,6 +212,7 @@ const fnSource = (v) => (typeof v === "function" ? { __fn: v.toString() } : v);
  *   route                  async (request) => ({ status, contentType, body } | null): answers before cache and network
  *   offline                never use the network, only the cache
  *   query                  URL query, e.g. "?pip=1"
+ *   steady                 true: Math.random gives the same numbers in every run
  *   zoom                   the app's "interface size" (webview zoom), e.g. 1.15
  */
 export async function open(o = {}) {
@@ -230,6 +255,12 @@ export async function open(o = {}) {
   );
   const overrides = Object.fromEntries(Object.entries(o.invoke ?? {}).map(([k, v]) => [k, fnSource(v)]));
   await context.addInitScript(tauriStandIn, { overrides });
+  if (o.steady) {
+    await context.addInitScript(() => {
+      let n = 1;
+      Math.random = () => (n = (n * 16807) % 2147483647) / 2147483647;
+    });
+  }
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
@@ -251,6 +282,8 @@ export async function open(o = {}) {
       await page.evaluate((v) => window.harbor.navigate(v), view);
       await page.waitForTimeout(400);
     },
+    /** Open any screen by its frame, e.g. { kind: "meta", meta }. False when the app is not up yet. */
+    show: (frame) => page.evaluate(putOnTop, frame),
     close: async () => {
       await context.close();
       if (!o.browser) await browser.close();
