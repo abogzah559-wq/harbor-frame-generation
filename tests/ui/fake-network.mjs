@@ -86,6 +86,8 @@ const series = (i, ja = false) => ({
   genre_ids: ja ? [16] : [18],
   original_language: ja ? "ja" : "en",
 });
+const actor = (id) => ({ id, name: `ممثل ${id - 499}`, profile_path: `/p${id}.png`, known_for_department: "Acting" });
+const CAST = [500, 501, 502, 503, 504, 505].map((id, i) => ({ ...actor(id), character: `شخصية ${i + 1}`, order: i }));
 const page = (make, from) => ({ results: Array.from({ length: 20 }, (_, i) => make(from + i)) });
 
 function tmdb(url) {
@@ -106,6 +108,14 @@ function tmdb(url) {
   if (lists[path]) return json(lists[path]());
   const set = path.match(/^collection\/(\d+)$/);
   if (set) return json({ id: Number(set[1]), name: `سلسلة ${set[1]}`, backdrop_path: `/b${set[1]}.png`, parts: [movie(1), movie(2), movie(3)] });
+  const person = path.match(/^person\/(\d+)/);
+  if (person) return json({ ...actor(Number(person[1])), birthday: "1980-05-04", place_of_birth: "الرياض", biography: "ممثل بدأ مسيرته على المسرح قبل أن ينتقل إلى السينما.", external_ids: {}, combined_credits: { cast: [1, 2, 3, 4, 5].map((i) => ({ ...movie(i), media_type: "movie", character: `شخصية ${i}` })), crew: [] } });
+  const season = path.match(/^tv\/(\d+)\/season\/(\d+)(\/episode\/(\d+))?/);
+  if (season) {
+    const episodes = Array.from({ length: 10 }, (_, i) => ({ id: 9000 + i, episode_number: i + 1, season_number: Number(season[2]), name: `الحلقة ${i + 1}`, overview: "تتصاعد الأحداث حين يصل ضيف لا يتوقعه أحد.", still_path: `/b${9000 + i}.png`, air_date: isoDay(Date.now() - (90 - i * 7) * DAY), runtime: 48, vote_average: 8.2 }));
+    return json(season[4] ? { ...episodes[Number(season[4]) - 1], credits: { cast: CAST, crew: [], guest_stars: [] }, images: { stills: [] } } : { id: 1, season_number: Number(season[2]), name: `الموسم ${season[2]}`, episodes });
+  }
+  if (/^genre\//.test(path)) return json({ genres: [{ id: 28, name: "أكشن" }, { id: 18, name: "دراما" }, { id: 16, name: "رسوم متحركة" }] });
   const one = path.match(/^(movie|tv)\/(\d+)(\/images|\/external_ids)?$/);
   if (!one) return json({ results: [] });
   const id = Number(one[2]);
@@ -117,7 +127,23 @@ function tmdb(url) {
       posters: [{ file_path: `/p${id}.png`, iso_639_1: "en", vote_average: 5 }],
     });
   }
-  return json(id >= 3000 ? series(id - 3000, true) : one[1] === "tv" ? series(id - 2000) : movie(id - 1000));
+  const title = id >= 3000 ? series(id - 3000, true) : one[1] === "tv" ? series(id - 2000) : movie(id - 1000);
+  return json({
+    ...title,
+    genres: [{ id: 28, name: "أكشن" }, { id: 18, name: "دراما" }],
+    runtime: 124,
+    status: one[1] === "tv" ? "Returning Series" : "Released",
+    credits: { cast: CAST, crew: [{ id: 510, name: "مخرج العمل", job: "Director", department: "Directing", profile_path: "/p510.png" }] },
+    aggregate_credits: { cast: CAST.map((c) => ({ ...c, roles: [{ character: c.character, episode_count: 10 }] })), crew: [] },
+    recommendations: { results: [11, 12, 13, 14, 15, 16].map((i) => (one[1] === "tv" ? series(i) : movie(i))) },
+    similar: { results: [21, 22, 23].map((i) => (one[1] === "tv" ? series(i) : movie(i))) },
+    videos: { results: [{ key: "abc", site: "YouTube", type: "Trailer", name: "الإعلان الرسمي" }] },
+    external_ids: { imdb_id: `tt${7000000 + id}` },
+    keywords: { keywords: [], results: [] },
+    ...(one[1] === "tv"
+      ? { number_of_seasons: 2, number_of_episodes: 20, episode_run_time: [48], seasons: [1, 2].map((n) => ({ id: n, season_number: n, name: `الموسم ${n}`, episode_count: 10, poster_path: `/p${id}.png`, air_date: title.first_air_date })) }
+      : {}),
+  });
 }
 
 const LIBRARY = Array.from({ length: 6 }, (_, i) => {
