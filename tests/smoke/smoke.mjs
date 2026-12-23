@@ -1,0 +1,172 @@
+/**
+ * Smoke test of the installed Windows app, driven from outside through
+ * WebView2's debugging port: the app itself holds no test code.
+ *
+ *   node tests/smoke/smoke.mjs <folder with harbor.exe> <output folder>
+ *
+ * Opens the app, saves an audio device that no longer exists, plays a short
+ * clip (picture, sound, embedded subtitles) the way a double-clicked file
+ * does, then switches Boost on. Writes result.json, both logs and screenshots.
+ */
+import { execFileSync, spawn } from "node:child_process";
+import fs from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+
+const { chromium } = createRequire(import.meta.url)("playwright-core");
+const [dir, out] = process.argv.slice(2).map((p) => path.resolve(p));
+fs.mkdirSync(out, { recursive: true });
+const exe = path.join(dir, fs.readdirSync(dir).find((f) => /^harbor\.exe$/i.test(f)) ?? "harbor.exe");
+const data = path.join(process.env.LOCALAPPDATA, "app.harbor", "boost");
+const PORT = 9333;
+const results = [];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function check(name, ok, detail = "") {
+  results.push({ name, ok: !!ok, detail: String(detail).slice(0, 400) });
+  console.log(`${ok ? "ok  " : "FAIL"} ${name}${detail === "" ? "" : `: ${String(detail).slice(0, 400)}`}`);
+}
+
+async function until(what, f, seconds, every = 500) {
+  const end = Date.now() + seconds * 1000;
+  let last;
+  while (Date.now() < end) {
+    try {
+      last = await f();
+      if (last) return last;
+    } catch (e) {
+      last = e.message;
+    }
+    await sleep(every);
+  }
+  console.log(`     (waited ${seconds} s for ${what}; last: ${String(last).slice(0, 200)})`);
+  return null;
+}
+
+function screenshot(name) {
+  const file = path.join(out, `${name}.png`);
+  const ps = `Add-Type -AssemblyName System.Windows.Forms,System.Drawing;$b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds;$i=New-Object System.Drawing.Bitmap $b.Width,$b.Height;[System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size);$i.Save('${file}')`;
+  try {
+    execFileSync("powershell", ["-NoProfile", "-Command", ps]);
+  } catch (e) {
+    console.log("     screenshot failed", e.message);
+  }
+}
+
+async function launch(...args) {
+  const app = spawn(exe, args, {
+    env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT} --remote-allow-origins=*` },
+    stdio: "ignore",
+  });
+  let exit = null;
+  app.on("exit", (code) => (exit = code));
+  const browser = await until("the debugging port", () => chromium.connectOverCDP(`http://127.0.0.1:${PORT}`), 60);
+  if (!browser) throw new Error(`the app did not open (exit code ${exit})`);
+  const page = await until(
+    "the main window",
+    async () => {
+      for (const p of browser.contexts().flatMap((c) => c.pages())) {
+        if (await p.evaluate(() => window.__TAURI_INTERNALS__?.metadata?.currentWindow?.label === "main").catch(() => false)) return p;
+      }
+    },
+    40,
+  );
+  if (!page) throw new Error("no main window");
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  return {
+    page,
+    errors,
+    running: () => exit == null,
+    close: async () => {
+      await browser.close().catch(() => {});
+      app.kill();
+      await until("the app to close", () => exit != null, 15);
+      await sleep(2500);
+    },
+  };
+}
+
+const invoke = (page, cmd, args = {}) => page.evaluate(([c, a]) => window.__TAURI_INTERNALS__.invoke(c, a), [cmd, args]);
+const mpv = (page, name) => invoke(page, "mpv_get_property", { name }).catch(() => null);
+const read = (f) => (fs.existsSync(path.join(data, f)) ? fs.readFileSync(path.join(data, f), "utf8") : "");
+
+try {
+  // Picture, sound and a subtitle track, made with the app's own ffmpeg.
+  const clip = path.join(out, "clip.mkv");
+  const srt = path.join(out, "clip.srt");
+  fs.writeFileSync(srt, "1\n00:00:01,000 --> 00:01:00,000\nSmoke test line\n");
+  execFileSync(path.join(dir, "ffmpeg.exe"), [
+    ..."-v error -y -f lavfi -i testsrc2=s=128x72:r=24 -f lavfi -i sine=440:r=48000".split(" "), "-i", srt,
+    ..."-t 240 -map 0 -map 1 -map 2 -c:v libx264 -preset ultrafast -g 48 -c:a aac -c:s srt -metadata:s:s:0 language=ara".split(" "), clip,
+  ]);
+  check("bundled ffmpeg works", fs.statSync(clip).size > 10_000);
+
+  let app = await launch();
+  const drawn = await until("the interface", () => app.page.evaluate(() => (document.getElementById("root")?.innerText ?? "").length > 40), 40);
+  check("the interface draws", drawn, await app.page.evaluate(() => document.getElementById("root")?.innerText.slice(0, 120)));
+  check("the interface is right to left", (await app.page.evaluate(() => document.documentElement.dir)) === "rtl");
+  screenshot("1-first-start");
+  await app.page.evaluate(() => {
+    const read = (k) => JSON.parse(localStorage.getItem(k) ?? "{}");
+    const gone = "wasapi/{00000000-dead-beef-0000-000000000000}";
+    localStorage.setItem("harbor.settings", JSON.stringify({ ...read("harbor.settings"), audioDevice: gone }));
+  });
+  await app.close();
+
+  app = await launch(clip);
+  const playing = await until("playback", async () => (await mpv(app.page, "time-pos")) > 3, 60);
+  check("a local file plays for 3 seconds", playing, `time-pos ${await mpv(app.page, "time-pos")}`);
+  check("picture", (await mpv(app.page, "width")) === 128, `${await mpv(app.page, "current-vo")} ${await mpv(app.page, "hwdec-current")}`);
+  check("sound track selected", Number(await mpv(app.page, "aid")) > 0, `aid ${await mpv(app.page, "aid")} ao ${await mpv(app.page, "current-ao")} device ${await mpv(app.page, "audio-device")}`);
+  check("a missing audio device is not kept", !String(await mpv(app.page, "audio-device")).includes("dead-beef"));
+  check("not muted", (await mpv(app.page, "mute")) !== "yes" && Number(await mpv(app.page, "volume")) > 0, `volume ${await mpv(app.page, "volume")}`);
+  check("subtitle track found", JSON.stringify(await mpv(app.page, "track-list")).includes("sub"));
+  await sleep(1500);
+  screenshot("2-playing");
+
+  // Boost, on a processor pretending to be a graphics card: a real measurement
+  // would take minutes there, so a slow one is put in place first.
+  const name = await invoke(app.page, "boost_system").then((s) => (s?.gpus.length === 1 ? `${s.gpus[0].name} ${s.gpus[0].driver}` : "")).catch(() => null);
+  if (name == null) {
+    console.log("     this build has no boost_system: Boost is not tested");
+  } else {
+    fs.mkdirSync(data, { recursive: true });
+    fs.writeFileSync(
+      path.join(data, "calib.json"),
+      JSON.stringify({ [`v3|4.6|full|0|-1|${name}`]: { gen720: 90, gen1080: 40, gen1080Uhd: 30, threads: 1, gpu: name } }),
+    );
+    const status = await invoke(app.page, "boost_install", { framegen: true, model: "4.6" }).catch((e) => ({ error: String(e) }));
+    check("Boost's files download", status.runtime && status.rife && status.shaders, JSON.stringify(status));
+    check("VapourSynth loads inside the app", status.primed === true, status.primeError ?? "");
+    await app.page.mouse.move(400, 300);
+    await app.page.evaluate(() => document.querySelector('[aria-pressed][aria-label*="الفريمات"]')?.click());
+    const vf = await until("the filter", async () => JSON.stringify(await mpv(app.page, "vf")).includes("harborfg"), 45);
+    check("frame generation filter is in place", vf, JSON.stringify(await mpv(app.page, "vf")));
+    const from = await mpv(app.page, "time-pos");
+    await sleep(12_000);
+    const to = await mpv(app.page, "time-pos");
+    check("the video goes on with frame generation", to > from + 2, `${from} -> ${to}, output ${await mpv(app.page, "estimated-vf-fps")} fps`);
+    screenshot("3-boost");
+    check("the app is still running", app.running());
+    await sleep(2000);
+    const log = read("boost-log.txt");
+    for (const tag of ["[start]", "[pc]", "[settings]", "[video]", "[plan]"]) check(`boost-log.txt has ${tag}`, log.includes(tag), log.split("\n").find((l) => l.includes(tag)) ?? "");
+    check("logs name no files or user", !/clip\.mkv|Users\\\\?[a-z]/i.test(log + read("player-log.txt").split("[diag] Harbor started").pop()));
+  }
+  check("no script errors", app.errors.length === 0, app.errors.join(" | "));
+  await app.close();
+} catch (e) {
+  check("the test ran to the end", false, e.stack);
+  screenshot("0-failure");
+}
+for (const f of ["boost-log.txt", "player-log.txt", "calib.json"]) if (read(f)) fs.writeFileSync(path.join(out, f), read(f));
+fs.rmSync(path.join(out, "clip.mkv"), { force: true });
+fs.writeFileSync(path.join(out, "result.json"), JSON.stringify(results, null, 2));
+const bad = results.filter((r) => !r.ok);
+const text = results.map((r) => `${r.ok ? "ok" : "FAIL"} ${r.name}${r.detail ? `: ${r.detail}` : ""}`).join("\n");
+if (process.env.GITHUB_ACTIONS) {
+  const esc = text.replace(/%/g, "%25").replace(/\r?\n/g, "%0A");
+  console.log(`::${bad.length ? "error" : "notice"} title=smoke::${esc}`);
+}
+process.exit(bad.length ? 1 : 0);
