@@ -29,7 +29,7 @@ const addon = (id: string) =>
   ({ transportUrl: `https://${id}.example/manifest.json`, manifest: { id, name: id, version: "1", resources: ["stream"], types: ["movie"], idPrefixes: ["tt"] } }) as unknown as Addon;
 
 let DEFAULT: Settings;
-let list: (change?: Partial<Settings>, addons?: Addon[]) => Promise<string[]>;
+let list: (change?: Partial<Settings>, addons?: Addon[], meta?: Meta) => Promise<string[]>;
 
 beforeEach(async () => {
   vi.resetModules();
@@ -39,10 +39,10 @@ beforeEach(async () => {
   ({ DEFAULT } = await import("@/lib/settings/defaults"));
   const { runPipeline } = await import("./pipeline");
   const { buildEpisodePipelineInput } = await import("./episode-pipeline-input");
-  list = async (change = {}, addons = [addon("one")]) => {
+  list = async (change = {}, addons = [addon("one")], meta = film) => {
     const settings = { ...DEFAULT, preferredLanguages: [], ...change };
     const input = buildEpisodePipelineInput({
-      meta: film,
+      meta,
       episode: undefined,
       imdbId: film.id,
       streamIds: [film.id],
@@ -71,6 +71,14 @@ describe("the source settings", () => {
   it("streamFilterLevel: another film goes with strict, and stays with off", async () => {
     expect(await list({ streamFilterLevel: "strict" })).not.toContain("6");
     expect(await list({ streamFilterLevel: "off" })).toContain("6");
+  });
+
+  it("streamFilterLevel: a film shown under its Arabic name is still told apart from others", async () => {
+    const arabic = { ...film, name: "ضوء الشمال", releaseTitle: film.name };
+    const strict = await list({ streamFilterLevel: "strict" });
+    expect(await list({ streamFilterLevel: "strict" }, undefined, arabic)).toEqual(strict);
+    // Without a name to compare with, nothing is thrown away for its title.
+    expect(await list({ streamFilterLevel: "strict" }, undefined, { ...film, name: "ضوء الشمال" })).toEqual(expect.arrayContaining(strict));
   });
 
   it("bandwidthMbps: a file too big for the line goes down", async () => {

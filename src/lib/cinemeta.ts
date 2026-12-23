@@ -12,6 +12,8 @@ export type Meta = {
   id: string;
   type: MetaType;
   name: string;
+  /** The English name, as files carry it, when `name` is in another language. */
+  releaseTitle?: string;
   poster?: string;
   background?: string;
   logo?: string;

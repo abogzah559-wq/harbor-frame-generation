@@ -93,19 +93,17 @@ export function useAddons(authKey: string | null, settings: Settings): {
           a.transportUrl?.includes("stremio.torbox.app"),
       );
       console.info(
-        `[picker] authKey=${authKey ? "yes" : "no"} tbKey=${settings.tbKey ? `set(${settings.tbKey.slice(0, 8)}…)` : "EMPTY"} stremioAddons=${stremioAddons.length} installed=${installed.length} merged=${merged.length} userStreamCount=${userStreamCount} hasTorbox=${existingTorboxIdx >= 0} torboxAutoAddable=${!!torbox}`,
+        `[picker] authKey=${authKey ? "yes" : "no"} tbKey=${settings.tbKey ? "set" : "EMPTY"} stremioAddons=${stremioAddons.length} installed=${installed.length} merged=${merged.length} userStreamCount=${userStreamCount} hasTorbox=${existingTorboxIdx >= 0} torboxAutoAddable=${!!torbox}`,
       );
       if (torbox) {
         if (existingTorboxIdx >= 0) {
           const existing = list[existingTorboxIdx];
           if (existing.transportUrl !== torbox.transportUrl) {
-            console.info(
-              `[picker] overriding stale TorBox URL: ${existing.transportUrl} → ${torbox.transportUrl}`,
-            );
+            console.info("[picker] overriding stale TorBox URL");
             list[existingTorboxIdx] = torbox;
           }
         } else {
-          console.info(`[picker] auto-adding TorBox addon: ${torbox.transportUrl}`);
+          console.info("[picker] auto-adding TorBox addon");
           list.push(torbox);
         }
       }

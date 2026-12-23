@@ -54,6 +54,11 @@ function genresFromIds(ids: number[] | undefined, kind: "movie" | "tv"): string[
   return names.length > 0 ? names : undefined;
 }
 
+/** Only for titles made in English: what a French film is called in file names is not known here. */
+function releaseTitle(language: string | undefined, original: string | undefined, shown: string): { releaseTitle?: string } {
+  return language === "en" && original && original !== shown ? { releaseTitle: original } : {};
+}
+
 export const movieMeta = (m: RawMovie): Meta => {
   const st = storedSettings();
   const translate = st.translateTitles;
@@ -61,6 +66,7 @@ export const movieMeta = (m: RawMovie): Meta => {
     id: `tmdb:movie:${m.id}`,
     type: "movie",
     name: translate ? m.title : m.original_title || m.title,
+    ...releaseTitle(m.original_language, m.original_title, m.title),
     poster: poster(m.poster_path),
     background: back(m.backdrop_path),
     description: m.overview,
@@ -79,6 +85,7 @@ export const seriesMeta = (s: RawSeries): Meta => {
     id: `tmdb:tv:${s.id}`,
     type: "series",
     name: translate ? s.name : s.original_name || s.name,
+    ...releaseTitle(s.original_language, s.original_name, s.name),
     poster: poster(s.poster_path),
     background: back(s.backdrop_path),
     description: s.overview,

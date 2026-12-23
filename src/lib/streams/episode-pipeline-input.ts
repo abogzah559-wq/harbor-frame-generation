@@ -76,7 +76,7 @@ export function buildEpisodePipelineInput(params: {
     query: {
       type: episode ? "series" : meta.type === "series" ? "series" : "movie",
       imdbId: imdbId ?? "",
-      title: meta.name,
+      title: meta.releaseTitle ?? meta.name,
       year: parseInt(meta.releaseInfo ?? "", 10) || undefined,
       season: animeReq && episode?.imdbSeason == null ? undefined : effSeason,
       episode: animeReq && episode?.imdbEpisode == null ? episode?.episode : effEpisode,
@@ -87,7 +87,7 @@ export function buildEpisodePipelineInput(params: {
     presetStreams: embedded.length > 0 ? embedded : undefined,
     trust: {
       kind: episode ? "series" : meta.type === "series" ? "series" : "movie",
-      expectedTitle: meta.name,
+      expectedTitle: meta.releaseTitle ?? meta.name,
       releaseDate: meta.releaseDate ?? null,
       expectedYear: parseInt(meta.releaseInfo ?? "", 10) || null,
       expectedSeason: effSeason ?? null,

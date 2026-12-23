@@ -257,7 +257,7 @@ export function arabicMetaNow(meta: Meta): Meta {
   const name = !hasArabic(meta.name) && e.n ? e.n : meta.name;
   const description = meta.description && !hasArabic(meta.description) && e.d ? e.d : meta.description ?? e.d;
   if (name === meta.name && description === meta.description) return meta;
-  return { ...meta, name, description };
+  return name === meta.name ? { ...meta, description } : { ...meta, name, releaseTitle: meta.releaseTitle ?? meta.name, description };
 }
 
 /** Arabic text for a story shown on its own (detail pages, hero). */
