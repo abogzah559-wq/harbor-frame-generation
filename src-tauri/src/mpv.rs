@@ -872,6 +872,7 @@ pub async fn mpv_command(
 
 const MPV_ALLOWED_COMMANDS: &[&str] = &[
     "af", "seek", "stop", "frame-step", "frame-back-step", "loadfile", "vf", "change-list",
+    "sub-remove",
 ];
 
 fn mpv_property_blocked(name: &str) -> bool {

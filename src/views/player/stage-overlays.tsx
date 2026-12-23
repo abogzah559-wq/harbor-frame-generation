@@ -1,3 +1,4 @@
+import { ArabicSubsBadge } from "@/components/player/arabic-subs-badge";
 import { Anime4kIndicator } from "@/components/player/anime4k-indicator";
 import { MutedBadge } from "@/components/player/muted-badge";
 import { SvpIndicator } from "@/components/player/svp-indicator";
@@ -14,6 +15,7 @@ import type { PlayerSnapshot } from "@/lib/player/bridge";
 import type { ParentalCategory } from "@/lib/providers/harbor-imdb";
 import { ContentAdvisoryToast } from "@/components/player/content-advisory-toast";
 import { useT } from "@/lib/i18n";
+import { useLiveArabic } from "@/lib/subtitles/ai/live";
 
 export function StageOverlays({
   snap,
@@ -49,13 +51,20 @@ export function StageOverlays({
   chromeVisible: boolean;
 }) {
   const t = useT();
+  const arabic = useLiveArabic();
+  const own = arabic.mode === "off";
   const showVolumeIndicator = volumeIndicator.visible;
   const topVolumeShowing = showVolumeIndicator && volumeHudPosition === "top";
   return (
     <>
       {(!pipMode || subShowInPip) && !subAssNative && (
-        <SubtitleOverlay text={snap.subText} startSec={snap.subStartSec} scale={pipMode ? 0.45 : 1} />
+        <SubtitleOverlay
+          text={own ? snap.subText : arabic.text}
+          startSec={own ? snap.subStartSec : arabic.startSec}
+          scale={pipMode ? 0.45 : 1}
+        />
       )}
+      {!pipMode && <ArabicSubsBadge chromeVisible={chromeVisible} />}
       {showStats && !pipMode && <StatsOverlay snap={snap} engine={engine} />}
       {!pipMode && <Anime4kIndicator engine={engine} chromeVisible={chromeVisible} suppressed={topVolumeShowing} />}
       {!pipMode && <SvpIndicator engine={engine} chromeVisible={chromeVisible} suppressed={topVolumeShowing} />}

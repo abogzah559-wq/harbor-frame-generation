@@ -41,7 +41,8 @@ import { useStreamSwitcher } from "./player/hooks/use-stream-switcher";
 import { useMpvEmbed } from "./player/hooks/use-mpv-embed";
 import { usePlayerBridge } from "./player/hooks/use-player-bridge";
 import { useTextSync } from "./player/hooks/use-text-sync";
-import { resetAiTranslate, TRANSLATE_EVENT, translateCurrentSubtitle } from "@/lib/subtitles/ai-translate";
+import { finishArabicFile } from "@/lib/subtitles/ai/state";
+import { useArabicSubtitles } from "./player/hooks/use-arabic-subtitles";
 import { parseEngineStreamUrl, torrentEnginePlayhead } from "@/lib/torrent/local-engine";
 import { useT } from "@/lib/i18n";
 import { useEpisodeNavigation } from "./player/hooks/use-episode-navigation";
@@ -303,7 +304,7 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
   const clip = useClipRecorder({ src });
   const svpToast = useSvpGuard(settings.playerSvp && !!settings.svpVpyPath);
 
-  const { resolvedImdbId, subAssNative, captureExitSnapshot, download, subDropToast } = usePlayerMedia({
+  const { resolvedImdbId, subAssNative, subsDrawnByMpv, captureExitSnapshot, download, subDropToast } = usePlayerMedia({
     src,
     snap,
     engine,
@@ -515,27 +516,10 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     syncToastTimerRef.current = window.setTimeout(() => setSyncToast(null), kind === "error" ? 5000 : 3000);
   }, []);
   const handleEnterSync = useCallback(() => {
-    void textSync.enter(src.url, src.headers);
+    void finishArabicFile(8_000).then(() => textSync.enter(src.url, src.headers));
   }, [textSync.enter, src.url, src.headers]);
 
-  // "Translate to Arabic" in the subtitle menu
-  useEffect(() => {
-    resetAiTranslate();
-    const onTranslate = () => {
-      const b = bridgeRef.current;
-      if (!b) return;
-      void translateCurrentSubtitle({
-        bridge: b,
-        key: settings.geminiKey,
-        sourceUrl: src.url,
-        headers: src.headers,
-        title: src.meta.name,
-        cacheId: `${src.meta.id}|${season ?? ""}|${episode ?? ""}`,
-      });
-    };
-    window.addEventListener(TRANSLATE_EVENT, onTranslate);
-    return () => window.removeEventListener(TRANSLATE_EVENT, onTranslate);
-  }, [settings.geminiKey, src.url, src.headers, src.meta.id, src.meta.name, season, episode]);
+  useArabicSubtitles({ bridgeRef, bridgeReady, src, snap, settings, season, episode, subsDrawnByMpv });
 
   // Fast torrent engine: report the playhead once a second (and right
   // after a seek) so the part about to play is always fetched first.
@@ -559,49 +543,6 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     lastReportedRef.current = snap.positionSec;
     torrentEnginePlayhead(enginePlayhead.infoHash, enginePlayhead.fileIdx, snap.positionSec, snap.durationSec || null);
   }, [enginePlayhead, snap.positionSec, snap.durationSec]);
-
-  // Automatic Arabic: with a Gemini key and the option on, a title that has
-  // no Arabic subtitle gets its subtitle translated once playback is under
-  // way. Picks a subtitle (English first) when none is selected.
-  const autoTranslatedRef = useRef<string | null>(null);
-  const autoTranslateKey = `${src.meta.id}|${season ?? ""}|${episode ?? ""}|${src.url}`;
-  const subTracks = snap.subtitleTracks;
-  const isPlayingNow = snap.status === "playing";
-  useEffect(() => {
-    // Works with a Gemini key (best quality) or without one (free Google).
-    if (!settings.aiAutoTranslate || !isPlayingNow) return;
-    if (autoTranslatedRef.current === autoTranslateKey) return;
-    if (subTracks.length === 0) return;
-    const isArabic = (tr: { lang?: string; label: string; title?: string }) =>
-      /^(ar|ara)\b/i.test(tr.lang ?? "") || /arabic|عربي|العربية/i.test(`${tr.label} ${tr.title ?? ""}`);
-    if (subTracks.some(isArabic)) {
-      autoTranslatedRef.current = autoTranslateKey;
-      return;
-    }
-    // Wait a little: subtitle addons often add their tracks (maybe an
-    // Arabic one) a few seconds after playback starts.
-    const timer = window.setTimeout(() => {
-      const b = bridgeRef.current;
-      const tracks = snapRef.current.subtitleTracks;
-      if (!b || tracks.length === 0) return;
-      autoTranslatedRef.current = autoTranslateKey;
-      if (tracks.some(isArabic)) return;
-      // Translate from a downloaded subtitle when there is one: reading a
-      // subtitle built into a torrent means pulling the whole file first.
-      const english = (tr: (typeof tracks)[number]) => /^(en|eng)\b/i.test(tr.lang ?? "") && !tr.forced;
-      const pick =
-        tracks.find((tr) => english(tr) && tr.external) ??
-        tracks.find(english) ??
-        tracks.find((tr) => tr.external && !tr.forced) ??
-        tracks.find((tr) => !tr.forced) ??
-        tracks[0];
-      const current = tracks.find((tr) => tr.selected);
-      if (!current || (!current.external && pick.external)) b.setSubtitleTrack(pick.id);
-      // give mpv a moment to switch tracks before reading the cues
-      window.setTimeout(() => window.dispatchEvent(new Event(TRANSLATE_EVENT)), 600);
-    }, 3500);
-    return () => window.clearTimeout(timer);
-  }, [settings.geminiKey, settings.aiAutoTranslate, isPlayingNow, subTracks, autoTranslateKey]);
 
   const volumeIndicatorTimerRef = useRef<number | null>(null);
   const [volumeIndicator, setVolumeIndicator] = useState<VolumeIndicatorState>({

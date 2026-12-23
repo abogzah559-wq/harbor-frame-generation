@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { PlayerBridge, PlayerSnapshot } from "@/lib/player/bridge";
-import { langScore, pickBestTrack } from "@/lib/subtitles/language";
+import { langScore, normalizeLang, pickBestTrack } from "@/lib/subtitles/language";
+import { arabicOwnsScreen } from "@/lib/subtitles/ai/live";
+import { sendSubsSignal } from "@/lib/subtitles/ai/state";
+import { isArabicTrack } from "@/lib/subtitles/ai/tracks";
 import { searchSubtitles } from "@/lib/subtitles/search";
 import { readPlayerPrefs, type PerShowPrefs } from "@/lib/player-prefs";
 import { tmdbImdbId } from "@/lib/providers/tmdb";
@@ -79,7 +82,10 @@ export function useTrackAutoload(params: {
 
   const autoSubLoadKeyRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!resolvedImdbId) return;
+    if (!resolvedImdbId) {
+      if (resolutionSettled) sendSubsSignal({ type: "searched", url: src.url });
+      return;
+    }
     if (snap.audioTracks.length === 0 && snap.durationSec === 0) return;
     const key = `${resolvedImdbId}|${src.episode?.season ?? ""}|${src.episode?.episode ?? ""}|${src.url}`;
     if (autoSubLoadKeyRef.current === key) return;
@@ -91,8 +97,11 @@ export function useTrackAutoload(params: {
       settings.preferredSubLangs,
       settings.preferredLanguages,
     );
-    const langs = subIsAnime ? rawLangs : rawLangs.filter((l) => !isJapanese(l));
+    const langs = rawLangs.filter((l) => subIsAnime || !isJapanese(l));
+    // Something to translate from when there is no Arabic.
+    if (settings.aiAutoTranslate && langScore("en", langs) < 0) langs.push("English");
     autoSubLoadKeyRef.current = key;
+    const searched = () => sendSubsSignal({ type: "searched", url: src.url });
     const enabled = settings.subProvidersEnabled ?? {};
     void (async () => {
       console.info("[subs/autoload] starting", {
@@ -140,6 +149,7 @@ export function useTrackAutoload(params: {
       }
       const matches = results.filter((r) => langScore(r.lang ?? "", langs) >= 0);
       console.info(`[subs/autoload] ${matches.length} match preferred langs`);
+      const arabicComing = matches.some((r) => normalizeLang(r.lang) === "ar");
       const perLang = new Map<string, number>();
       const maxForLang = (lang: string) => (langScore(lang, langs) > 0 ? 25 : 6);
       let attempted = 0;
@@ -152,14 +162,16 @@ export function useTrackAutoload(params: {
         attempted++;
         const ok = await b.addSubtitle(r.url, r.lang, labelForTrack(r), false);
         if (ok) added++;
+        if (added === 1 && !arabicComing) searched();
       }
       console.info(
         `[subs/autoload] ${added}/${attempted} subs added (selection handled by priority effect)`,
       );
-    })();
+    })().finally(searched);
   }, [
     engine,
     resolvedImdbId,
+    resolutionSettled,
     src.episode?.season,
     src.episode?.episode,
     src.url,
@@ -250,13 +262,15 @@ export function useTrackAutoload(params: {
           settings.forcedSubsWhenNativeAudio &&
           effAudio != null &&
           langScore(effAudio.lang ?? "", subLangs) >= 0;
-        const want = nativeAudio
+        const best = nativeAudio
           ? (snap.subtitleTracks
             .filter(isForcedTrack)
             .sort(
               (a, b) => langScore(b.lang ?? "", subLangs) - langScore(a.lang ?? "", subLangs),
             )[0] ?? null)
           : pickDesiredSub(allow(snap.subtitleTracks), subLangs, settings.preferEmbeddedSubs);
+        // Arabic is on its way: no other language in the meantime.
+        const want = best && arabicOwnsScreen() && !isArabicTrack(best) ? null : best;
         if (want) {
           if (want.id !== current?.id) bridgeRef.current?.setSubtitleTrack(want.id);
           autoSubIdRef.current = want.id;
@@ -284,11 +298,11 @@ export function useTrackAutoload(params: {
   return { resolvedImdbId, resolvedImdbVerified, resolutionSettled };
 }
 
-function blockWords(s: Settings): string[] {
+export function blockWords(s: Settings): string[] {
   return (s.trackBlockWords ?? []).map((w) => w.trim().toLowerCase()).filter(Boolean);
 }
 
-function trackMatchesWords(t: { title?: string; label?: string }, words: string[]): boolean {
+export function trackMatchesWords(t: { title?: string; label?: string }, words: string[]): boolean {
   const hay = `${t.title ?? ""} ${t.label ?? ""}`.toLowerCase();
   return words.some((w) => hay.includes(w));
 }

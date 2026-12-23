@@ -4,7 +4,9 @@ import { Flag } from "@/components/flag";
 import { markImportedSub } from "@/lib/player/imported-subs";
 import { useT } from "@/lib/i18n";
 import { openSyncBar } from "@/lib/player/sub-sync";
-import { TRANSLATE_EVENT, useAiTranslateState } from "@/lib/subtitles/ai-translate";
+import { subsStateText } from "@/components/player/arabic-subs-badge";
+import { hasArabicLetters } from "@/lib/subtitles/ai/lines";
+import { sendSubsSignal, useSubsState } from "@/lib/subtitles/ai/state";
 import { Tooltip } from "../transport/tooltip";
 import { SearchSection } from "./search-section";
 import { VariantRow } from "./variant-row";
@@ -431,45 +433,41 @@ function EmptyState({ searchSettled, veryNewMovie }: { searchSettled: boolean; v
   );
 }
 
-/** Translate the subtitle being watched (any language) into Arabic with Gemini. */
+/** Translates the subtitle being watched into Arabic, and says how it is going. */
 function AiTranslateButton({ disabled }: { disabled: boolean }) {
   const tr = useT();
-  const st = useAiTranslateState();
-  const busy = st.status === "extracting" || st.status === "translating";
-  const label =
-    st.status === "extracting"
-      ? tr("Getting subtitle…")
-      : st.status === "translating"
-        ? tr("Translating {pct}%", { pct: Math.round(st.progress * 100) })
-        : st.status === "done"
-          ? tr("Arabic ready")
-          : tr("Translate to Arabic");
-  const error =
-    st.status === "error"
-      ? st.error === "no-key"
-        ? tr("Add a Gemini key in Settings › Library & Metadata")
-        : st.error === "bad-key"
-          ? tr("The Gemini key was rejected. Check it in Settings › Library & Metadata")
-        : st.error === "no-cues" || st.error?.startsWith("extract")
-          ? tr("No subtitle to translate")
-          : `${tr("Translation failed")}: ${st.error ?? ""}`
-      : null;
+  const st = useSubsState();
+  const working = st.phase === "looking" || st.phase === "reading" || st.phase === "translating" || st.phase === "waiting";
+  const label = working
+    ? st.phase === "translating"
+      ? tr("Translating {pct}%", { pct: Math.round(st.progress * 100) })
+      : tr("Getting subtitle…")
+    : st.phase === "ready"
+      ? tr("Arabic ready")
+      : tr("Translate to Arabic");
+  const note = st.problem || st.phase === "images" || st.phase === "nothing" ? subsStateText(st, tr) : null;
+  const usage = st.usage.total > 0 ? tr("Gemini used on this episode: {n} tokens", { n: st.usage.total.toLocaleString("en-US") }) : null;
   return (
     <div className="mt-1.5 flex flex-col gap-1">
       <button
         type="button"
-        disabled={disabled || busy}
-        onClick={() => window.dispatchEvent(new Event(TRANSLATE_EVENT))}
+        disabled={disabled || working || st.phase === "ready"}
+        onClick={() => sendSubsSignal({ type: "translate" })}
         className="flex items-center gap-2 rounded-md bg-accent/15 px-2.5 py-2 text-start text-[12.5px] font-semibold text-accent ring-1 ring-accent/30 transition-colors hover:bg-accent/25 disabled:opacity-60"
       >
-        {busy ? (
+        {working ? (
           <Loader2 size={14} strokeWidth={2.2} className="shrink-0 animate-spin" />
         ) : (
           <Sparkles size={14} strokeWidth={2.2} className="shrink-0" />
         )}
         <span className="flex-1 leading-tight">{label}</span>
       </button>
-      {error && <p className="px-1 text-[10.5px] leading-snug text-red-400">{error}</p>}
+      {note && <p dir={hasArabicLetters(note) ? "rtl" : "ltr"} className="px-1 text-[10.5px] leading-snug text-ink-muted">{note}</p>}
+      {usage && (
+        <p dir={hasArabicLetters(usage) ? "rtl" : "ltr"} className="px-1 text-[10.5px] leading-snug tabular-nums text-ink-subtle">
+          {usage}
+        </p>
+      )}
     </div>
   );
 }

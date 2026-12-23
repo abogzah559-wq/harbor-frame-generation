@@ -1,5 +1,16 @@
+//! Subtitles built into a video, read with ffmpeg.
+//!
+//! `subtitle_extract` returns a whole track, which means reading the whole
+//! file. `subtitle_stream_start` sends the lines around the playhead as they
+//! are found and stops at a given time, so nothing beyond it is downloaded.
+
 use std::collections::HashMap;
+use std::sync::Mutex;
 use std::time::Duration;
+
+use serde::Serialize;
+use tauri::{AppHandle, Emitter};
+use tokio::io::{AsyncBufReadExt, BufReader};
 
 const EXTRACT_TIMEOUT: Duration = Duration::from_secs(90);
 const MAX_SRT_BYTES: usize = 4 * 1024 * 1024;
@@ -42,7 +53,7 @@ pub async fn subtitle_extract(
         Err(_) => return Err("subtitle extraction timed out".to_string()),
     };
     if !output.status.success() {
-        let err = String::from_utf8_lossy(&output.stderr);
+        let err = String::from_utf8_lossy(&output.stderr).replace(&source, &host_of(&source));
         return Err(format!(
             "ffmpeg failed: {}",
             err.chars().take(200).collect::<String>()
@@ -57,4 +68,407 @@ pub async fn subtitle_extract(
         return Err("no subtitle content extracted".to_string());
     }
     Ok(text)
+}
+
+/// The player's own default, some hosts refuse anything unknown.
+const DEFAULT_UA: &str = "VLC/3.0.20 LibVLC/3.0.20";
+const LINES_EVENT: &str = "subs://lines";
+/// Lines found together are sent together.
+const FLUSH: Duration = Duration::from_millis(60);
+/// No byte of progress for this long: the source is stuck.
+const STALL: Duration = Duration::from_secs(45);
+/// The index sits at the end of the file: reading the video wins over a slow one.
+const INDEX_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// One subtitle line, timed like the player's clock (the file starts at 0).
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Cue {
+    pub start: f64,
+    pub end: f64,
+    pub text: String,
+    pub style: String,
+}
+
+/// Lines found so far; every line before `up_to` has been sent.
+pub struct Progress {
+    pub cues: Vec<Cue>,
+    pub up_to: Option<f64>,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct LinesEvent {
+    id: String,
+    cues: Vec<Cue>,
+    up_to: Option<f64>,
+    /// "limit": stopped at the requested time. "eof": no more lines in the file.
+    done: Option<&'static str>,
+    error: Option<String>,
+}
+
+struct Job {
+    source: String,
+    stream_index: usize,
+    headers: HashMap<String, String>,
+    from: f64,
+    until: f64,
+}
+
+/// The one running read. Starting another, or stopping, ends it together with
+/// its ffmpeg process.
+static RUNNING: Mutex<Option<(String, tokio::task::AbortHandle)>> = Mutex::new(None);
+
+fn stop_running(only: Option<&str>) {
+    let mut g = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
+    if only.is_none() || g.as_ref().map(|(id, _)| id.as_str()) == only {
+        if let Some((_, task)) = g.take() {
+            task.abort();
+        }
+    }
+}
+
+#[tauri::command]
+pub async fn subtitle_stream_start(
+    app: AppHandle,
+    id: String,
+    source: String,
+    stream_index: Option<u32>,
+    headers: Option<HashMap<String, String>>,
+    from_sec: f64,
+    until_sec: f64,
+) -> Result<(), String> {
+    let job = Job {
+        source: local_path(&source),
+        stream_index: stream_index.unwrap_or(0) as usize,
+        headers: headers.unwrap_or_default(),
+        from: from_sec.max(0.0),
+        until: until_sec,
+    };
+    stop_running(None);
+    let event_id = id.clone();
+    let task = tokio::spawn(async move {
+        let send = |cues, up_to, done, error| {
+            let _ = app.emit(LINES_EVENT, LinesEvent { id: event_id.clone(), cues, up_to, done, error });
+        };
+        let end = read_lines(&job, &mut |p: Progress| send(p.cues, p.up_to, None, None)).await;
+        match end {
+            Ok(true) => send(Vec::new(), None, Some("eof"), None),
+            Ok(false) => send(Vec::new(), None, Some("limit"), None),
+            Err(e) => send(Vec::new(), None, None, Some(e)),
+        }
+    });
+    *RUNNING.lock().unwrap_or_else(|e| e.into_inner()) = Some((id, task.abort_handle()));
+    Ok(())
+}
+
+/// Stops the read with this id, or whichever is running.
+#[tauri::command]
+pub fn subtitle_stream_stop(id: Option<String>) {
+    stop_running(id.as_deref());
+}
+
+/// Ok(true) when the file has no lines after the requested time.
+async fn read_lines(job: &Job, emit: &mut (dyn FnMut(Progress) + Send)) -> Result<bool, String> {
+    let mut from = job.from;
+    // MP4 files are skipped: ffmpeg already jumps from line to line in them.
+    if !is_mp4(&job.source) {
+        let open = crate::sub_index::open_cached(&job.source, &job.headers, job.stream_index);
+        let read = match tokio::time::timeout(INDEX_TIMEOUT, open).await {
+            Ok(Ok(index)) => {
+                let mut note = |p: Progress| {
+                    from = p.up_to.unwrap_or(from).max(from);
+                    emit(p);
+                };
+                index.stream(job.from, job.until, &mut note).await
+            }
+            Ok(Err(e)) => Err(e),
+            Err(_) => Err("index timed out".into()),
+        };
+        match read {
+            Ok(eof) => return Ok(eof),
+            Err(e) => eprintln!("[harbor::subs] no index ({}), reading {} with ffmpeg", e, host_of(&job.source)),
+        }
+    }
+    read_with_ffmpeg(job, from, emit).await
+}
+
+async fn read_with_ffmpeg(job: &Job, from: f64, emit: &mut (dyn FnMut(Progress) + Send)) -> Result<bool, String> {
+    let ffmpeg = crate::transcode::locate_ffmpeg().ok_or_else(|| "ffmpeg not found".to_string())?;
+    let mut cmd = tokio::process::Command::new(&ffmpeg);
+    cmd.args(ffmpeg_args(job, from));
+    #[cfg(windows)]
+    {
+        cmd.creation_flags(0x0800_0000);
+    }
+    cmd.kill_on_drop(true);
+    cmd.stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped());
+    let mut child = cmd.spawn().map_err(|e| format!("ffmpeg spawn: {}", e))?;
+    let mut lines = BufReader::new(child.stdout.take().ok_or("no output")?).lines();
+    let mut notes = BufReader::new(child.stderr.take().ok_or("no output")?).lines();
+
+    let mut waiting: Vec<Cue> = Vec::new();
+    let mut up_to: Option<f64> = None;
+    let mut tick_ms = 1.0; // milliseconds per packet time unit
+    let mut errors = String::new();
+    let (mut lines_open, mut notes_open) = (true, true);
+    let mut flush = tokio::time::interval(FLUSH);
+    flush.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    let mut last_sign = tokio::time::Instant::now();
+    let mut sent_to = from;
+    let reached = loop {
+        if !lines_open && !notes_open {
+            break false;
+        }
+        tokio::select! {
+            line = lines.next_line(), if lines_open => match line {
+                Ok(Some(l)) => {
+                    last_sign = tokio::time::Instant::now();
+                    if let Some(cue) = parse_dialogue(&l) {
+                        if cue.start >= job.until {
+                            break true;
+                        }
+                        // Without video packets to follow, lines mark the way.
+                        up_to = Some(up_to.unwrap_or(from).max(cue.start));
+                        if cue.end >= from {
+                            waiting.push(cue);
+                        }
+                    }
+                }
+                _ => lines_open = false,
+            },
+            note = notes.next_line(), if notes_open => match note {
+                Ok(Some(l)) => {
+                    last_sign = tokio::time::Instant::now();
+                    if let Some(ms) = parse_time_base(&l) {
+                        tick_ms = ms;
+                    } else if let Some(t) = parse_packet_time(&l) {
+                        let at = t as f64 * tick_ms / 1000.0;
+                        if at >= job.until {
+                            break true;
+                        }
+                        up_to = Some(up_to.unwrap_or(from).max(at));
+                    } else if !l.starts_with('#') && errors.len() < 400 {
+                        errors.push_str(&l);
+                        errors.push(' ');
+                    }
+                }
+                _ => notes_open = false,
+            },
+            _ = flush.tick() => {
+                let moved = up_to.is_some_and(|t| t - sent_to >= 5.0);
+                if !waiting.is_empty() || moved {
+                    sent_to = up_to.unwrap_or(sent_to);
+                    emit(Progress { cues: std::mem::take(&mut waiting), up_to });
+                }
+                if last_sign.elapsed() > STALL {
+                    return Err("no data from the source".into());
+                }
+            }
+        }
+    };
+    if !waiting.is_empty() || up_to.is_some() {
+        emit(Progress { cues: waiting, up_to: if reached { Some(job.until) } else { up_to } });
+    }
+    if reached {
+        return Ok(false); // dropping the child ends ffmpeg
+    }
+    let status = child.wait().await.map_err(|e| e.to_string())?;
+    if !status.success() {
+        let text = errors.replace(&job.source, &host_of(&job.source));
+        return Err(format!("ffmpeg failed: {}", text.chars().take(200).collect::<String>().trim()));
+    }
+    Ok(true)
+}
+
+/// Lines go to stdout as ASS events, as soon as each is read. The video is not
+/// decoded: its packet times, on stderr, tell how far the file has been read
+/// when nobody is speaking.
+fn ffmpeg_args(job: &Job, from: f64) -> Vec<String> {
+    let mut a: Vec<String> = Vec::new();
+    let mut add = |items: &[&str]| a.extend(items.iter().map(|s| s.to_string()));
+    add(&["-nostdin", "-hide_banner", "-loglevel", "error"]);
+    if job.source.starts_with("http://") || job.source.starts_with("https://") {
+        let ua = job.headers.iter().find(|(k, _)| k.eq_ignore_ascii_case("user-agent")).map(|(_, v)| v.as_str());
+        add(&["-user_agent", ua.unwrap_or(DEFAULT_UA)]);
+        let rest: String = job
+            .headers
+            .iter()
+            .filter(|(k, _)| !k.eq_ignore_ascii_case("user-agent"))
+            .map(|(k, v)| format!("{}: {}\r\n", k, v))
+            .collect();
+        if !rest.is_empty() {
+            add(&["-headers", &rest]);
+        }
+        add(&["-reconnect", "1", "-reconnect_delay_max", "5"]);
+    }
+    add(&["-probesize", "2M", "-analyzeduration", "1000000"]);
+    // Times of the file itself, counted from its start like the player does.
+    add(&["-copyts", "-start_at_zero"]);
+    if from > 0.5 {
+        add(&["-ss", &format!("{:.3}", from)]);
+    }
+    add(&["-i", &job.source, "-map", &format!("0:s:{}", job.stream_index)]);
+    add(&["-c:s", "ass", "-f", "ass", "-ignore_readorder", "1", "-flush_packets", "1", "pipe:1"]);
+    if !is_mp4(&job.source) {
+        add(&["-map", "0:V:0?", "-c", "copy", "-f", "framecrc", "-flush_packets", "1", "pipe:2"]);
+    }
+    a
+}
+
+/// `Dialogue: 0,0:04:50.02,0:04:52.52,Default,,0,0,0,,text`
+fn parse_dialogue(line: &str) -> Option<Cue> {
+    let mut parts = line.strip_prefix("Dialogue:")?.splitn(10, ',');
+    let start = parse_clock(parts.nth(1)?)?;
+    let end = parse_clock(parts.next()?)?;
+    let style = parts.next()?.trim().to_string();
+    let text = parts.nth(5)?.trim_end().to_string();
+    if text.is_empty() {
+        return None;
+    }
+    Some(Cue { start, end, text, style })
+}
+
+fn parse_clock(s: &str) -> Option<f64> {
+    let mut parts = s.trim().split(':');
+    let h: f64 = parts.next()?.parse().ok()?;
+    let m: f64 = parts.next()?.parse().ok()?;
+    let sec: f64 = parts.next()?.parse().ok()?;
+    Some(h * 3600.0 + m * 60.0 + sec)
+}
+
+/// `#tb 0: 1/1000`, as milliseconds per unit.
+fn parse_time_base(line: &str) -> Option<f64> {
+    let (num, den) = line.strip_prefix("#tb 0:")?.trim().split_once('/')?;
+    let (num, den): (f64, f64) = (num.parse().ok()?, den.parse().ok()?);
+    (den > 0.0).then(|| num * 1000.0 / den)
+}
+
+/// `0,     288023,     288023,       41,    51291, 0x674e905a`
+fn parse_packet_time(line: &str) -> Option<i64> {
+    let mut parts = line.split(',');
+    parts.next()?.trim().parse::<u32>().ok()?;
+    let dts = parts.next()?.trim().parse().ok()?;
+    parts.next()?.trim().parse::<i64>().ok()?;
+    Some(dts)
+}
+
+fn is_mp4(source: &str) -> bool {
+    let path = source.split(['?', '#']).next().unwrap_or(source).to_ascii_lowercase();
+    [".mp4", ".m4v", ".mov"].iter().any(|e| path.ends_with(e))
+}
+
+fn local_path(source: &str) -> String {
+    if !source.starts_with("file://") {
+        return source.to_string();
+    }
+    url::Url::parse(source)
+        .ok()
+        .and_then(|u| u.to_file_path().ok())
+        .map(|p| p.to_string_lossy().to_string())
+        .unwrap_or_else(|| source.to_string())
+}
+
+/// What may be shown of a source: links can hold access tokens.
+fn host_of(source: &str) -> String {
+    match url::Url::parse(source) {
+        Ok(u) if u.host_str().is_some() => u.host_str().unwrap_or_default().to_string(),
+        _ => "local file".to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn job(source: &str, from: f64, until: f64) -> Job {
+        Job { source: source.into(), stream_index: 0, headers: HashMap::new(), from, until }
+    }
+
+    #[test]
+    fn dialogue_line() {
+        let c = parse_dialogue("Dialogue: 0,1:04:50.02,1:04:52.52,Main,,0,0,0,,Yes, sir.\\N{\\i1}Now").unwrap();
+        assert!((c.start - 3890.02).abs() < 1e-6 && (c.end - 3892.52).abs() < 1e-6);
+        assert_eq!((c.style.as_str(), c.text.as_str()), ("Main", "Yes, sir.\\N{\\i1}Now"));
+        assert_eq!(parse_dialogue("Format: Layer, Start, End"), None);
+        assert_eq!(parse_dialogue("Dialogue: 0,0:00:00.00,0:00:01.00,Main,,0,0,0,,"), None);
+    }
+
+    #[test]
+    fn packet_times() {
+        assert_eq!(parse_time_base("#tb 0: 1/90000").map(|t| t * 90000.0), Some(1000.0));
+        assert_eq!(parse_packet_time("0,     288023,     288065,       41,    51291, 0x674e905a, F=0x0"), Some(288023));
+        assert_eq!(parse_packet_time("#dimensions 0: 640x360"), None);
+        assert_eq!(parse_packet_time("Error opening input: Server returned 404"), None);
+    }
+
+    #[test]
+    fn links_are_never_shown() {
+        assert_eq!(host_of("https://cdn.example.com/dl/TOKEN/film.mkv?key=SECRET"), "cdn.example.com");
+        assert_eq!(host_of("C:\\Users\\me\\film.mkv"), "local file");
+    }
+
+    #[test]
+    fn arguments_follow_the_source() {
+        let mut j = job("https://x.test/a.mkv?token=1", 290.0, 600.0);
+        j.headers.insert("User-Agent".into(), "UA".into());
+        j.headers.insert("Referer".into(), "https://r.test/".into());
+        let a = ffmpeg_args(&j, 290.0).join(" ");
+        assert!(a.contains("-user_agent UA -headers Referer: https://r.test/\r\n"));
+        assert!(a.contains("-copyts -start_at_zero -ss 290.000 -i https://x.test/a.mkv?token=1 -map 0:s:0"));
+        assert!(a.contains("0:V:0?"));
+        let local = ffmpeg_args(&job("/films/a.mp4", 0.0, 60.0), 0.0).join(" ");
+        assert!(!local.contains("-user_agent") && !local.contains("-ss") && !local.contains("0:V:0?"));
+    }
+
+    /// Against real files: SUBS_TEST_URL=http://127.0.0.1:8901/film.mkv
+    /// cargo test --lib real_file -- --ignored --nocapture
+    #[tokio::test]
+    #[ignore]
+    async fn real_file() {
+        let url = std::env::var("SUBS_TEST_URL").expect("SUBS_TEST_URL");
+        let num = |k: &str, d: f64| std::env::var(k).ok().and_then(|v| v.parse().ok()).unwrap_or(d);
+        let j = job(&url, num("SUBS_FROM", 0.0), num("SUBS_UNTIL", 480.0));
+        let begun = std::time::Instant::now();
+        let mut all = 0;
+        let mut show = |p: Progress| {
+            all += p.cues.len();
+            for c in &p.cues {
+                println!("{:7.3}s  {:8.3} -> {:8.3}  {}", begun.elapsed().as_secs_f64(), c.start, c.end, c.text);
+            }
+            println!("{:7.3}s  up to {:?}", begun.elapsed().as_secs_f64(), p.up_to);
+        };
+        let end = if std::env::var("SUBS_FFMPEG").is_ok() {
+            read_with_ffmpeg(&j, j.from, &mut show).await
+        } else {
+            read_lines(&j, &mut show).await
+        };
+        println!("end {:?}, {} lines, {:.3}s", end, all, begun.elapsed().as_secs_f64());
+    }
+
+    /// Needs the same SUBS_TEST_URL, slow enough not to finish at once.
+    #[tokio::test]
+    #[ignore]
+    async fn real_file_stops() {
+        let url = std::env::var("SUBS_TEST_URL").expect("SUBS_TEST_URL");
+        let running = |url: &str| {
+            let out = std::process::Command::new("pgrep").args(["-fc", &format!("^[^ ]*ffmpeg.*{}", url)]).output().unwrap();
+            String::from_utf8_lossy(&out.stdout).trim().parse::<u32>().unwrap()
+        };
+        let u = url.clone();
+        let task = tokio::spawn(async move {
+            let j = job(&u, 100.0, 9999.0);
+            read_with_ffmpeg(&j, 100.0, &mut |_| {}).await
+        });
+        *RUNNING.lock().unwrap() = Some(("a".into(), task.abort_handle()));
+        tokio::time::sleep(Duration::from_millis(1500)).await;
+        assert_eq!(running(&url), 1);
+        stop_running(Some("another"));
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        assert_eq!(running(&url), 1, "only its own id stops it");
+        stop_running(Some("a"));
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        assert_eq!(running(&url), 0);
+    }
 }

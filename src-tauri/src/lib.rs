@@ -35,7 +35,9 @@ mod song_id;
 mod stream_proxy;
 mod streams;
 mod stremio_auth;
+mod sub_cache;
 mod sub_extract;
+mod sub_index;
 mod selfupdate;
 mod subsync;
 mod svp;
@@ -574,6 +576,10 @@ pub fn run() {
             subsync::moviehash::compute_moviehash,
             subsync::sync_subtitle,
             sub_extract::subtitle_extract,
+            sub_extract::subtitle_stream_start,
+            sub_extract::subtitle_stream_stop,
+            sub_cache::subtitle_cache_read,
+            sub_cache::subtitle_cache_write,
             cast_server::stop_stremio_sidecar,
             cast_server::cast_server_stop,
             web_server::web_serve_start,
