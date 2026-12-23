@@ -62,12 +62,11 @@ export function WatchlistTab() {
   const handleRemove = useCallback(
     async (stremioId: string) => {
       if (!authKey) return;
-      const wasLocal = readLocalEntries().some((e) => e.id === stremioId);
       setStremio((prev) => prev.filter((i) => i._id !== stremioId));
       setRawCount((c) => Math.max(0, c - 1));
       try {
         await removeStremioLibraryItem(authKey, stremioId);
-        if (wasLocal) removeFromWatchlist(stremioId);
+        removeFromWatchlist(stremioId);
       } catch {
         library(authKey)
           .then((items) => {

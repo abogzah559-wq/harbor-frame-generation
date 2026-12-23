@@ -235,11 +235,15 @@ describe("Boost on a simulated PC", () => {
 
   it("falls back to Smooth with a reason when RIFE fails, and back again when switched on anew", async () => {
     await start();
-    window.dispatchEvent(new CustomEvent("harbor:vapoursynth-error", { detail: "vkAllocateMemory failed -2" }));
+    // The way mpv writes it: one event per line, the cause near the end.
+    for (const detail of ["Script evaluation failed:", "Python exception: vkAllocateMemory failed -2", "", "Traceback (most recent call last):", '  File "src/cython/vapoursynth.pyx", line 3121, in vapoursynth._vpy_evaluate', "vapoursynth.Error: vkAllocateMemory failed -2", "Creating filter 'vapoursynth' failed."]) {
+      window.dispatchEvent(new CustomEvent("harbor:vapoursynth-error", { detail }));
+    }
     await minutes(0.1);
     expect(pc.vf).toBeNull();
     expect(pc.props.interpolation).toBe("yes");
     expect(pc.log.some((l) => l.includes("[failed]") && l.includes("vkAllocateMemory"))).toBe(true);
+    expect(boost.useBoost().error).toContain("ran out of memory");
     await boost.boostSetOn(false);
     expect(pc.props.interpolation).toBe("no");
     expect(pc.props["video-sync"]).toBe("audio");

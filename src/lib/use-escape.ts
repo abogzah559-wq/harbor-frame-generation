@@ -14,7 +14,7 @@ const layers: Layer[] = [];
 
 /** The layer Escape belongs to now. Pages stay mounted for a while after the
  *  viewer leaves them; what such a page had open must not take the key. */
-const top = () => layers.filter((l) => !l.page || !!l.page.current?.checkVisibility()).at(-1);
+const top = () => layers.filter((l) => !l.page || !!l.page.current?.checkVisibility({ visibilityProperty: true })).at(-1);
 
 /** True while a dialog or a pop-over is waiting for Escape: "back" belongs to it, not to the page. */
 export function hasOpenLayer(): boolean {

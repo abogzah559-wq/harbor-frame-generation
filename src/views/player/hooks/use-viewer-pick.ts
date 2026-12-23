@@ -4,6 +4,7 @@ import { LIST_SETTLED_MS } from "@/lib/subtitles/ai/session";
 import { onSubsSignal } from "@/lib/subtitles/ai/state";
 import { isOurTrack } from "@/lib/subtitles/ai/tracks";
 import { isAutoSynced } from "./use-auto-sync";
+import { isSyncPreview } from "./use-text-sync";
 
 type Pick = {
   title: string;
@@ -14,6 +15,9 @@ type Pick = {
 };
 
 const addressOf = (t: TrackInfo) => t.url ?? t.externalFilename;
+
+/** Not chosen by the viewer: made by the sync tools while they work. */
+const isInterim = (path: string | undefined) => isAutoSynced(path) || isSyncPreview(path);
 
 /**
  * The subtitle the viewer chose for this title. Nothing else is selected after
@@ -53,8 +57,9 @@ export function useViewerPick(params: {
       pick.file = loaded;
       const { track } = pick;
       if (track?.external) {
-        const url = addressOf(track);
-        if (url) void bridgeRef.current?.addSubtitle(url, track.lang, track.title, true);
+        const add = (from: string | undefined) => !!from && bridgeRef.current?.addSubtitle(from, track.lang, track.title, true);
+        // The copy on this PC is still there when the site refuses.
+        void Promise.resolve(add(addressOf(track))).then((ok) => ok || (now.current.loaded === loaded && add(track.externalFilename)));
       } else if (track) {
         const same = tracks.filter((t) => !t.external && t.lang === track.lang && t.title === track.title && t.codec === track.codec);
         const again = same.find((t) => t.id === track.id) ?? same[0];
@@ -66,7 +71,7 @@ export function useViewerPick(params: {
     const listed = listedRef.current?.file === loaded ? listedRef.current : { file: loaded, since: Date.now(), ids: null };
     const selected = tracks.find((t) => t.selected);
     const arrived = listed.ids && Date.now() - listed.since > LIST_SETTLED_MS && selected?.external && !listed.ids.has(selected.id);
-    if (selected && arrived && !isOurTrack(selected) && !isAutoSynced(addressOf(selected))) pickRef.current = { title, file: loaded, track: selected };
+    if (selected && arrived && !isOurTrack(selected) && !isInterim(addressOf(selected))) pickRef.current = { title, file: loaded, track: selected };
     listedRef.current = { file: loaded, since: listed.since, ids: new Set([...(listed.ids ?? []), ...tracks.map((t) => t.id)]) };
   }, [title, loaded, snap.subtitleTracks, snap.audioTracks.length, snap.durationSec, bridgeRef]);
 

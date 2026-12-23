@@ -14,7 +14,7 @@ import {
   type BoostSync,
 } from "./config";
 import { changed, gpuMedian, mayRaise, median, newController, observe, pace, SETTLE_SECONDS, type Pace } from "./controller";
-import { explainFailure } from "./failure";
+import { causeOf, explainFailure } from "./failure";
 import { factorOf, failedSteps, forget, isVariable, markFailed, markVariable, setFactor } from "./learned";
 import {
   choosePlan,
@@ -800,8 +800,14 @@ function resetPlayer() {
   jitters = [];
   bufferGrow = 1;
   bufferRetryAt = 0;
+  forgetErrors();
   setState({ plan: null, gpuNow: null });
 }
+
+/** mpv gives the cause of a failed script a few lines after the failure. */
+const CAUSE_MS = 300;
+let errorLines: string[] = [];
+let errorTimer: number | undefined;
 
 function onVsError(e: Event) {
   if (!state.on || state.config.profile.frameGeneration !== "RIFE" || rifeFailed) return;
@@ -815,10 +821,23 @@ function onVsError(e: Event) {
     bufferRetryAt = Date.now();
     appliedVf = null;
     report("filter", "buffer was too small, trying a bigger one");
-  } else {
-    failRife(detail);
+    void runSync();
+    return;
   }
-  void runSync();
+  errorLines.push(detail);
+  errorTimer ??= window.setTimeout(() => {
+    const cause = causeOf(errorLines);
+    forgetErrors();
+    if (!state.on) return;
+    failRife(cause);
+    void runSync();
+  }, CAUSE_MS);
+}
+
+function forgetErrors() {
+  window.clearTimeout(errorTimer);
+  errorTimer = undefined;
+  errorLines = [];
 }
 
 /** Called by the player control while mounted: keeps mpv in sync across

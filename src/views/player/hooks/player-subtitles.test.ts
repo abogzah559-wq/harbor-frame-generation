@@ -227,6 +227,36 @@ it("brings a file back that the viewer added", async () => {
   }
 });
 
+it("does not take the preview of the timing editor for a choice", async () => {
+  player = await play(film("http://x/film.mkv"), { "http://x/film.mkv": [AUDIO, ENGLISH] }, { aiAutoTranslate: false });
+  const { mpv, wait, bridge, act } = player;
+  await wait(8);
+  expect(mpv.selected()?.id).toBe(1);
+  await act(() => bridge().addSubtitle("C:\\temp\\harbor-subs\\preview.srt", undefined, "Preview", true));
+  await wait(1);
+  await act(() => bridge().load({ url: "http://x/film.mkv" }));
+  await wait(8);
+  expect(mpv.subs().some((t) => t.title === "Preview")).toBe(false);
+  expect(mpv.selected()?.id).toBe(1);
+});
+
+it("uses the copy on this PC when the site of a picked subtitle refuses", async () => {
+  world.found = [found("Spanish", "es.srt")];
+  player = await play(film("http://x/film.mkv"), { "http://x/film.mkv": [AUDIO, ENGLISH] });
+  const { mpv, wait, bridge, act } = player;
+  await wait(8);
+  await act(() => bridge().addSubtitle("https://subs.example/es.srt", "spa", "es", true));
+  await wait(2);
+  const file = "C:\\temp\\harbor-subs\\es.srt";
+  expect(mpv.selected()?.["external-filename"]).toBe(file);
+  mpv.answers.sub_download = async () => {
+    throw "status 403";
+  };
+  await act(() => bridge().load({ url: "http://x/film.mkv" }));
+  await wait(8);
+  expect(mpv.selected()?.["external-filename"]).toBe(file);
+});
+
 it("keeps subtitles off after the file is opened again", async () => {
   player = await play(film("http://x/film.mkv"), { "http://x/film.mkv": [AUDIO, ENGLISH] });
   const { mpv, wait, choose, read, bridge, act } = player;

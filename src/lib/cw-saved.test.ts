@@ -26,6 +26,11 @@ describe("withNewer", () => {
     const again = { ...item("x", 6000), name: "B" };
     expect(ids(withNewer(saved, [again]))).toBe("xa");
   });
+  it("tells two series with Arabic names and the same number apart", () => {
+    const list = { at: 5000, items: [{ ...item("a", 4000), name: "الهيبة 2" }] };
+    expect(ids(withNewer(list, [{ ...item("x", 6000), name: "باب الحارة 2" }]))).toBe("xa");
+    expect(ids(withNewer(list, [{ ...item("x", 6000), name: "الهيبة: 2" }]))).toBe("x");
+  });
   it("does not take titles without a latin name for the same one", () => {
     const list = { at: 5000, items: [{ ...item("a", 4000), name: "فيلم" }] };
     expect(ids(withNewer(list, [{ ...item("b", 6000), name: "مسلسل" }]))).toBe("ba");

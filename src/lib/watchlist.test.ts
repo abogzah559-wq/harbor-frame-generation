@@ -6,7 +6,7 @@ vi.stubGlobal("localStorage", {
   setItem: (k: string, v: string) => void data.set(k, v),
   removeItem: (k: string) => void data.delete(k),
 });
-const { setWatchlistAggregate, subscribeWatchlist, watchlistHas } = await import("./watchlist");
+const { removeFromWatchlist, setWatchlistAggregate, subscribeWatchlist, watchlistHas } = await import("./watchlist");
 
 describe("the list the linked services hold", () => {
   beforeEach(() => data.clear());
@@ -23,5 +23,11 @@ describe("the list the linked services hold", () => {
     expect(watchlistHas("tt1")).toBe(true); // the listener put it back
     expect(told).toBe(3);
     stop();
+  });
+
+  it("lets go of a title removed in the library", () => {
+    setWatchlistAggregate(["tt1", "tt2"]);
+    removeFromWatchlist("tt1");
+    expect([watchlistHas("tt1"), watchlistHas("tt2")]).toEqual([false, true]);
   });
 });

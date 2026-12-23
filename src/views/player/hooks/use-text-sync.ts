@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import type { PlayerBridge } from "@/lib/player/bridge";
+import type { PlayerBridge, TrackInfo } from "@/lib/player/bridge";
 import { getPlaybackPosition } from "@/lib/player/playback-clock";
 import type { SubCue } from "@/lib/subtitles/parser";
 import { getCuesAnySource } from "@/lib/subtitles/extract";
@@ -36,6 +36,8 @@ const INITIAL: State = {
   sourceFormat: "srt",
 };
 
+export const isSyncPreview = (path: string | undefined) => /[\\/]harbor-subs[\\/]preview\./.test(path ?? "");
+
 export type SaveResult = { ok: true } | { ok: false; reason: string };
 
 export function useTextSync(bridge: PlayerBridge | null, metaId: string) {
@@ -47,6 +49,8 @@ export function useTextSync(bridge: PlayerBridge | null, metaId: string) {
   const stateRef = useRef(state);
   stateRef.current = state;
   const regenTimer = useRef<number | null>(null);
+  /** The subtitle on screen before the first preview took its place. */
+  const shownRef = useRef<string | null>(null);
 
   const constant = state.points.length <= 1 && state.segments.length === 0;
 
@@ -66,7 +70,9 @@ export function useTextSync(bridge: PlayerBridge | null, metaId: string) {
           const corrected = applyLinear(cues, points, nudge, segments);
           const text = sourceFormat === "vtt" ? toVtt(corrected) : toSrt(corrected);
           const path = await writeTemp(text, sourceFormat);
-          if (path) {
+          if (path && stateRef.current.syncMode === "active") {
+            const shown = selectedSub(b);
+            if (shown && !isSyncPreview(shown.externalFilename)) shownRef.current = shown.id;
             await b.addSubtitle(path, undefined, "Preview", true);
             b.setSubDelay(0);
           }
@@ -159,6 +165,8 @@ export function useTextSync(bridge: PlayerBridge | null, metaId: string) {
     const b = bridgeRef.current;
     const mid = metaIdRef.current;
     b?.setSubDelay(stateRef.current.baseOffset);
+    if (b && shownRef.current && isSyncPreview(selectedSub(b)?.externalFilename)) b.setSubtitleTrack(shownRef.current);
+    shownRef.current = null;
     if (mid) writePlayerPrefs(mid, { subDelaySec: stateRef.current.baseOffset });
     exit();
   }, [exit]);
@@ -210,6 +218,14 @@ export function useTextSync(bridge: PlayerBridge | null, metaId: string) {
     discard,
     exit,
   };
+}
+
+function selectedSub(b: PlayerBridge): TrackInfo | null {
+  let tracks: TrackInfo[] = [];
+  b.subscribe((s) => {
+    tracks = s.subtitleTracks;
+  })();
+  return tracks.find((t) => t.selected) ?? null;
 }
 
 async function writeTemp(text: string, ext: "srt" | "vtt", name?: string): Promise<string | null> {
