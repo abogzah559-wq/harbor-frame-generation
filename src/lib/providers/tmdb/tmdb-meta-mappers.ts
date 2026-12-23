@@ -1,6 +1,6 @@
 import type { Meta } from "../../cinemeta";
 import { MOVIE_GENRES, TV_GENRES } from "../../feed/tags";
-import { loadStoredSettings } from "../../settings/load";
+import { storedSettings } from "../../settings/load";
 import { IMG } from "./tmdb-client";
 
 export type RawMovie = {
@@ -55,7 +55,7 @@ function genresFromIds(ids: number[] | undefined, kind: "movie" | "tv"): string[
 }
 
 export const movieMeta = (m: RawMovie): Meta => {
-  const st = loadStoredSettings();
+  const st = storedSettings();
   const translate = st.translateTitles;
   return {
     id: `tmdb:movie:${m.id}`,
@@ -73,7 +73,7 @@ export const movieMeta = (m: RawMovie): Meta => {
 };
 
 export const seriesMeta = (s: RawSeries): Meta => {
-  const st = loadStoredSettings();
+  const st = storedSettings();
   const translate = st.translateTitles;
   return {
     id: `tmdb:tv:${s.id}`,

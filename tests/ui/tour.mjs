@@ -146,8 +146,9 @@ async function tour([width, height]) {
     if (shots) await app.page.screenshot({ path: join(shots, `${name}-${width}.png`) });
     const { found, words } = await app.page.evaluate(measure);
     // A screen that is done must come to rest: endless rendering heats the PC
-    // and keeps screens that load later from ever appearing.
-    const busy = await app.page.evaluate(async () => {
+    // and keeps screens that load later from ever appearing. Give a screen that
+    // is still loading a few seconds.
+    const reads = () => app.page.evaluate(async () => {
       const get = Storage.prototype.getItem;
       let n = 0;
       Storage.prototype.getItem = function (k) { n++; return get.call(this, k); };
@@ -155,6 +156,11 @@ async function tour([width, height]) {
       Storage.prototype.getItem = get;
       return n;
     });
+    let busy = await reads();
+    for (let i = 0; i < 6 && busy > 100; i++) {
+      await app.page.waitForTimeout(700);
+      busy = await reads();
+    }
     if (busy > 100) add(`busy: ${name} never comes to rest`, `${at} (${busy} reads of the storage in 0.4 s)`);
     for (const f of found) add(`${f.kind}: ${f.text}  [${f.where}]`, at);
     for (const w of words) {

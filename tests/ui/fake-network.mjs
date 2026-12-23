@@ -97,13 +97,13 @@ function tmdb(url) {
   const lists = {
     "trending/movie/week": () => page(movie, 1 + p * 20),
     "trending/tv/week": () => page(series, 1 + p * 20),
-    "movie/popular": () => page(movie, 41),
-    "movie/top_rated": () => page(movie, 61),
-    "discover/movie": () => page(movie, ja ? 200 : 81),
-    "tv/popular": () => page(series, 41),
-    "tv/top_rated": () => page(series, 61),
-    "tv/on_the_air": () => page(series, 81),
-    "discover/tv": () => page((i) => series(i, ja), 1),
+    "movie/popular": () => page(movie, 41 + p * 20),
+    "movie/top_rated": () => page(movie, 61 + p * 20),
+    "discover/movie": () => page(movie, (ja ? 200 : 81) + p * 20),
+    "tv/popular": () => page(series, 41 + p * 20),
+    "tv/top_rated": () => page(series, 61 + p * 20),
+    "tv/on_the_air": () => page(series, 81 + p * 20),
+    "discover/tv": () => page((i) => series(i, ja), 1 + p * 20),
   };
   if (lists[path]) return json(lists[path]());
   const set = path.match(/^collection\/(\d+)$/);
