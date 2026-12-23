@@ -160,7 +160,11 @@ def shows(text, seconds=20):
 
 
 def move_to(h):
-    x0, y0, x1, y1 = rect_of(h)
+    before = None
+    while before != rect_of(h):  # the window may still be sliding open
+        before = rect_of(h)
+        time.sleep(0.15)
+    x0, y0, x1, y1 = before
     user32.SetCursorPos((x0 + x1) // 2, (y0 + y1) // 2)
     time.sleep(0.35)
 

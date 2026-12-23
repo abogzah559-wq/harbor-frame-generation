@@ -162,6 +162,8 @@ Function ${UN}UiInit
     System::Call 'user32::GetDlgCtrlID(p r0) i .r1'
     ${If} $1 <> 1018
       ShowWindow $0 ${SW_HIDE}
+      ; NSIS shows some of them again from page to page
+      System::Call 'user32::SetWindowPos(p r0, p 0, i 0, i 0, i 0, i 0, i 0x14)'
     ${EndIf}
   ${Loop}
 
@@ -744,6 +746,9 @@ Function ${UN}UiFailed
   SendMessage $1 0x1001 0 0x00141212 ; background, behind text, text
   SendMessage $1 0x1026 0 0x00141212
   SendMessage $1 0x1024 0 0x00A8A1A1
+  !insertmacro UI_SETFONT $1 $UiFontSmall
+  !insertmacro UI_PX $2 460
+  SendMessage $1 0x101E 0 $2 ; its column is as wide as the list
   !insertmacro UI_PLACE $1 40 94 480 166
   System::Call 'user32::SetWindowPos(p r1, p 0, i 0, i 0, i 0, i 0, i 0x37)'
   ShowWindow $1 ${SW_SHOW}
@@ -751,8 +756,15 @@ Function ${UN}UiFailed
   System::Call 'uxtheme::#133(p r1, i 1)'
   System::Call 'uxtheme::SetWindowTheme(p r1, w "DarkMode_Explorer", p 0)'
   !insertmacro UI_SETFONT $1 $UiFontBody
-  IntOp $3 462 - $UiShift
-  !insertmacro UI_PLACE $1 210 $3 140 36
+  IntOp $3 457 - $UiShift
+  !insertmacro UI_PLACE $1 205 $3 150 46
+  ; Only the flat middle of it shows, with round corners.
+  !insertmacro UI_PX $3 5
+  !insertmacro UI_PX $4 146
+  !insertmacro UI_PX $5 42
+  !insertmacro UI_PX $6 18
+  System::Call 'gdi32::CreateRoundRectRgn(i r3, i r3, i r4, i r5, i r6, i r6) p .r7'
+  System::Call 'user32::SetWindowRgn(p r1, p r7, i 1)'
   ShowWindow $1 ${SW_SHOW}
   System::Store L
 FunctionEnd
