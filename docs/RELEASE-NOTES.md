@@ -11,7 +11,7 @@ Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harbor
 - **Only a user name is used now**, for what is public: watchlist, liked films, the popular list, the Top 250, lists you add by link, and reviews, those of your friends included. A watchlist you keep private no longer shows.
 - Gone with the sign-in: the diary, friends and recommended rows, and rating or marking a film on Letterboxd from its page. If those rows were the only ones you had chosen, choose others in **Settings → Letterboxd**.
 - Stremboxd's developer also says that lists asked for by apps like Harbor now get a notice instead, so the public rows may stay away as well. For any of these rows, get your own address at [stremboxd.com](https://stremboxd.com) and add it to Harbor like any other addon.
-- Backup files no longer carry the sign-in. One you made earlier still does: keep it to yourself, or make a new one.
+- Backup files no longer carry the sign-in. One you made while signed in still does: delete it and make a new one.
 
 ## boost-17
 

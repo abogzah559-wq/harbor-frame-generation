@@ -120,8 +120,8 @@ const problems: Record<string, string> = {
   // Letterboxd
   "Unexpected manifest from Stremboxd.": "وصلنا رد غير متوقع من Stremboxd.",
   "No catalogs returned for this configuration.": "لم تصل أي كتالوجات بهذه الإعدادات.",
-  "Letterboxd did not return a watchlist for this username. Check the username is correct and public.":
-    "لم يُرجع Letterboxd قائمة مشاهدة لهذا الاسم. تأكد من أن الاسم صحيح والحساب عام.",
+  "No watchlist came back for this username. Check that it is correct and public. Stremboxd may also be refusing links made by apps.":
+    "لم تصل قائمة مشاهدة لهذا الاسم. تأكد من أن الاسم صحيح والحساب عام. وقد يكون السبب أن Stremboxd يرفض الروابط التي تصنعها التطبيقات.",
   "Invalid configuration.": "الإعدادات غير صحيحة.",
   "Could not reach Stremboxd. Check your connection.": "تعذّر الوصول إلى Stremboxd. تأكد من اتصالك.",
 

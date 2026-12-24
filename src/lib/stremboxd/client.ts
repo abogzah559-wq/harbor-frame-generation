@@ -335,7 +335,7 @@ export async function validateStremboxdConfig(
       return {
         ok: false,
         reason: "invalid",
-        message: "Letterboxd did not return a watchlist for this username. Check the username is correct and public.",
+        message: "No watchlist came back for this username. Check that it is correct and public. Stremboxd may also be refusing links made by apps.",
       };
     }
     return { ok: true, catalogs: manifest.catalogs.length, hasWatchlist };

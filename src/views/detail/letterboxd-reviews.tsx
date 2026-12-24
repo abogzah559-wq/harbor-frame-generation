@@ -1,4 +1,4 @@
-import { Component, useCallback, useEffect, useState, type ErrorInfo, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from "react";
 import { ExternalLink, Heart, Loader2, MessageCircle, RefreshCw, Users } from "lucide-react";
 import type { Meta } from "@/lib/cinemeta";
 import { useLetterboxd } from "@/lib/stremboxd/provider";
@@ -53,7 +53,10 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
 
   const shown = lb.isActive && meta.type !== "series";
 
+  const run = useRef(0); // answers to an earlier question are not shown
+
   const fetchReviews = useCallback(async () => {
+    const mine = ++run.current;
     if (!shown) return;
     if (!effectiveImdbId) {
       setTried(true);
@@ -62,35 +65,41 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
     setLoading(true);
     setReviews([]);
     setFriendsReviews([]);
+    setLoadingFriends(false);
     setShowAll(false);
     let slug: string | null = null;
     try {
       const result = await fetchLetterboxdReviewsDirect(effectiveImdbId);
+      if (mine !== run.current) return;
       setReviews(result.reviews);
       slug = result.reviews[0]?.url.match(/letterboxd\.com\/film\/([^/]+)/)?.[1] ?? null;
       if (slug) setFilmSlug(slug);
     } catch (e) {
       console.error("[Letterboxd Reviews] fetch error:", e);
     } finally {
-      setLoading(false);
-      setTried(true);
+      if (mine === run.current) {
+        setLoading(false);
+        setTried(true);
+      }
     }
 
     // Those of friends are public too: the name is enough
     if (slug) {
       setLoadingFriends(true);
       try {
-        setFriendsReviews(await fetchLetterboxdFriendsReviews(lb.username, slug));
+        const friends = await fetchLetterboxdFriendsReviews(lb.username, slug);
+        if (mine === run.current) setFriendsReviews(friends);
       } catch (e) {
         console.error("[Letterboxd Reviews] friends fetch error:", e);
       } finally {
-        setLoadingFriends(false);
+        if (mine === run.current) setLoadingFriends(false);
       }
     }
   }, [shown, effectiveImdbId, lb.username]);
 
   useEffect(() => {
     fetchReviews();
+    return () => void run.current++;
   }, [fetchReviews]);
 
   if (!shown) return null;
