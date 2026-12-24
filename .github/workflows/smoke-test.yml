@@ -1,9 +1,10 @@
 name: smoke-test
 
 # Installs a published release (or pre-release) on a clean Windows machine and
-# uses it: opens, plays a clip with sound and subtitles, turns Boost on. The
-# machine has neither a sound card nor a graphics card: a virtual sound cable
-# and Mesa's Vulkan driver, which runs on the processor, stand in for them.
+# uses it: opens, lets a film get Arabic subtitles by itself, plays a clip with
+# sound and subtitles, turns Boost on. The machine has neither a sound card nor
+# a graphics card: a virtual sound cable and Mesa's Vulkan driver, which runs on
+# the processor, stand in for them.
 on:
   workflow_dispatch:
     inputs:
