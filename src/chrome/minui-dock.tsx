@@ -82,8 +82,8 @@ export function MinUIDock() {
       {!settings.theme?.backgroundImage && (
         <div
           aria-hidden
-          className={`pointer-events-none fixed bottom-0 left-1/2 z-30 h-[9.5rem] max-w-full -translate-x-1/2 bg-gradient-to-t from-canvas from-65% to-transparent [mask-image:linear-gradient(to_right,transparent,#000_3.5rem,#000_calc(100%-3.5rem),transparent)] transition-opacity duration-300 ${chromeHidden ? "opacity-0" : "opacity-100"}`}
-          style={{ width: visible.length * (ICON_BASE + ICON_GAP) + 120 }}
+          className={`pointer-events-none fixed bottom-0 left-1/2 z-30 h-[9.5rem] max-w-full -translate-x-1/2 bg-gradient-to-t from-canvas from-80% to-transparent [mask-image:linear-gradient(to_right,transparent,#000_1.25rem,#000_calc(100%-1.25rem),transparent)] transition-opacity duration-300 ${chromeHidden ? "opacity-0" : "opacity-100"}`}
+          style={{ width: visible.length * (ICON_BASE + ICON_GAP) + 60 }}
         />
       )}
       <div

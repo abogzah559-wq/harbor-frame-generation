@@ -583,7 +583,7 @@ function EdgeArrow({
           onClick={onClick}
           aria-label={label}
           tabIndex={visible ? 0 : -1}
-          className={`harbor-row-arrow mx-1 flex h-11 w-11 items-center justify-center rounded-full border border-edge bg-raised text-ink shadow-[0_6px_20px_-6px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-110 active:scale-95 ${
+          className={`harbor-row-arrow ${at ? "-mx-7" : "mx-1"} flex h-11 w-11 items-center justify-center rounded-full border border-edge bg-raised text-ink shadow-[0_6px_20px_-6px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-110 active:scale-95 ${
             visible ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >
