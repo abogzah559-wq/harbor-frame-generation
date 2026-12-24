@@ -131,6 +131,5 @@ export type {
 };
 
 // Test successful if this compiles without errors
-console.log("Episode types verification: All types are properly defined");
 
 export { testCacheEntry, testApiResponse, isValidEpisodeDetail };

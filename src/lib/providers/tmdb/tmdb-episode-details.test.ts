@@ -44,8 +44,6 @@ async function testTmdbEpisodeDetail(): Promise<void> {
       "stills should be limited to 12 items"
     );
   }
-
-  console.log("✓ tmdbEpisodeDetail type checks passed");
 }
 
 // Verify function can be imported and called
@@ -104,14 +102,12 @@ function testDataTransformation(): void {
     mockTmdbResponse.images.stills.length === 15,
     "Mock should have 15 stills"
   );
-  console.log("✓ Mock data has 15 stills (will be limited to 12 in transform)");
 
   // Verify guest_stars transformation
   console.assert(
     mockTmdbResponse.credits.guest_stars[0].profile_path === "/guest.jpg",
     "Guest star should have profile_path"
   );
-  console.log("✓ Data transformation structure is correct");
 }
 
 // Run tests
@@ -119,5 +115,3 @@ testDataTransformation();
 testTmdbEpisodeDetail().catch((error) => {
   console.error("Test failed:", error);
 });
-
-console.log("tmdb-episode-details tests completed");
