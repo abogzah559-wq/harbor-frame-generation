@@ -1702,7 +1702,9 @@ export function applyTheme(theme: ThemeSettings): void {
   const layout: ThemeLayout = preset?.layout ?? "sidebar";
   const cardStyle: ThemeCardStyle = preset?.cardStyle ?? "flat";
   const buttonStyle: ThemeButtonStyle = preset?.buttonStyle ?? "flat";
-  root.style.setProperty("--theme-foot", (!theme.backgroundImage && preset?.background?.foot) || "var(--color-canvas)");
+  // Nothing fades into a picture whose colour at the foot is not known.
+  const ground: Partial<ThemeBackground> | undefined = theme.backgroundImage ? {} : preset?.background;
+  root.style.setProperty("--theme-foot", ground ? ground.foot ?? "transparent" : "var(--color-canvas)");
   root.dataset.themeLayout = layout;
   root.dataset.themeCard = cardStyle;
   root.dataset.themeButton = buttonStyle;

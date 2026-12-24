@@ -57,7 +57,7 @@ export function AddonsMosaicBackdrop() {
 
   const fade = useMemo(
     () =>
-      "radial-gradient(ellipse 80% 60% at 50% 0%, transparent 0%, var(--color-canvas) 70%), linear-gradient(180deg, transparent 0%, transparent 30%, var(--color-canvas) 100%)",
+      "linear-gradient(to top, var(--theme-foot) 9.5rem, transparent 45%), radial-gradient(ellipse 80% 60% at 50% 0%, transparent 0%, var(--color-canvas) 70%), linear-gradient(180deg, transparent 0%, transparent 30%, var(--color-canvas) 100%)",
     [],
   );
 

@@ -13,6 +13,7 @@ const ICON_GAP = 6;
 /** The pages that show the ground of the theme; the others have the plain page colour. */
 const ON_GROUND: ReadonlySet<Frame["kind"]> = new Set<Frame["kind"]>([
   "home", "anime", "discover", "catalogs", "hub", "library", "calendar", "service", "collection",
+  "addons", "addon-detail",
 ]);
 /** These end above the dock or fade out by themselves (index.css). */
 const FADES_ITSELF: ReadonlySet<Frame["kind"]> = new Set<Frame["kind"]>(["settings", "live", "vod"]);
