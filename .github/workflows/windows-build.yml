@@ -84,6 +84,33 @@ jobs:
       - name: Fetch fonts
         run: pnpm run setup:fonts
 
+      # The font's licence allows it inside a packaged program and forbids
+      # passing the font files on, so the packed file is not in this repository:
+      # each build takes it, unchanged, out of the newest installer that has it.
+      - name: Take the Thmanyah font from the last installer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: 9f2757e51bf004b3bac680e61e2100a96d1135b5597b5618c9330e96819a0f40
+          TAG: ${{ inputs.release_tag || github.ref_name }}
+        run: |
+          good() { echo "$SHA *$1" | sha256sum -c --status 2>/dev/null; }
+          for tag in $(gh release list -R "$GITHUB_REPOSITORY" --exclude-drafts --limit 5 --json tagName --jq '.[].tagName'); do
+            rm -rf last && mkdir last
+            gh release download "$tag" -R "$GITHUB_REPOSITORY" -p "*.exe" -D last || continue
+            7z e -y -r last/*.exe thmanyah.pak -olast > /dev/null || true
+            if good last/thmanyah.pak; then
+              cp last/thmanyah.pak src-tauri/fonts/
+              echo "taken from $tag"
+              break
+            fi
+          done
+          rm -rf last
+          if ! good src-tauri/fonts/thmanyah.pak; then
+            if [[ "$TAG" =~ ^boost-[0-9]+$ ]]; then echo "::error::No installer holds thmanyah.pak"; exit 1; fi
+            echo "::warning::No installer holds thmanyah.pak: this build has no Thmanyah font"
+          fi
+
       - name: Fetch mpv, ffmpeg and yt-dlp
         shell: bash
         env:

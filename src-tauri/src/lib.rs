@@ -467,6 +467,9 @@ pub fn run() {
             .unwrap()
     });
 
+    let app_builder = app_builder
+        .register_uri_scheme_protocol("harborfont", |ctx, request| fonts::serve(ctx.app_handle(), request.uri().path()));
+
     app_builder
         .setup(move |app| {
             #[cfg(any(windows, target_os = "linux"))]
