@@ -97,7 +97,7 @@ try {
   // Picture, sound and a subtitle track, made with the app's own ffmpeg.
   const clip = path.join(out, "clip.mkv");
   const srt = path.join(out, "clip.srt");
-  fs.writeFileSync(srt, "1\n00:00:01,000 --> 00:01:00,000\nSmoke test line\n");
+  fs.writeFileSync(srt, "1\n00:00:01,000 --> 00:01:00,000\nسطر تجربة 123\n");
   execFileSync(path.join(dir, "ffmpeg.exe"), [
     ..."-v error -y -f lavfi -i testsrc2=s=128x72:r=24 -f lavfi -i sine=440:r=48000".split(" "), "-i", srt,
     ..."-t 240 -map 0 -map 1 -map 2 -c:v libx264 -preset ultrafast -g 48 -c:a aac -c:s srt -metadata:s:s:0 language=ara".split(" "), clip,
@@ -108,6 +108,17 @@ try {
   const drawn = await until("the interface", () => app.page.evaluate(() => (document.getElementById("root")?.innerText ?? "").length > 40), 40);
   check("the interface draws", drawn, await app.page.evaluate(() => document.getElementById("root")?.innerText.slice(0, 120)));
   check("the interface is right to left", (await app.page.evaluate(() => document.documentElement.dir)) === "rtl");
+  // The font comes packed since boost-16. This computer does not have it, so what
+  // loads here is Harbor's own.
+  const packed = fs.existsSync(path.join(dir, "fonts", "thmanyah.pak"));
+  if (packed) {
+    const font = await app.page.evaluate(async () => {
+      const faces = [...document.fonts].filter((f) => f.family.replace(/["']/g, "") === "Thmanyah");
+      const loaded = await Promise.all(faces.map((f) => f.load().then(() => f.weight, () => null)));
+      return { loaded, used: getComputedStyle(document.body).fontFamily };
+    });
+    check("the Thmanyah font loads in every weight", font.loaded.length === 5 && font.loaded.every(Boolean) && /thmanyah/i.test(font.used), JSON.stringify(font));
+  }
   screenshot("1-first-start");
   await app.page.evaluate(() => {
     // The first profile's settings live under "shared"; "harbor.settings" is only a copy.
@@ -130,6 +141,11 @@ try {
   check("the log says why another device is used", await until("the log line", () => read("player-log.txt").includes(fellBack), 20));
   check("not muted", (await mpv(app.page, "mute")) !== "yes" && Number(await mpv(app.page, "volume")) > 0, `volume ${await mpv(app.page, "volume")}`);
   check("subtitle track found", JSON.stringify(await mpv(app.page, "track-list")).includes("sub"));
+  if (packed) {
+    const from = String(await mpv(app.page, "sub-fonts-dir"));
+    const there = fs.existsSync(from) ? fs.readdirSync(from).filter((f) => f.startsWith("thmanyah-")) : [];
+    check("subtitles have the Thmanyah font", there.length === 2, `${there.join(" ")} font ${await mpv(app.page, "sub-font")}`);
+  }
   await sleep(1500);
   screenshot("2-playing");
 
