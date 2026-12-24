@@ -75,7 +75,7 @@ function emptyDraft(seed?: ThemePreset): Draft {
   };
   return {
     name: tr("{name} copy", { name: tr(seed.name) }),
-    blurb: seed.blurb ?? "",
+    blurb: seed.blurb ? tr(seed.blurb) : "",
     layout: seed.layout ?? "sidebar",
     cardStyle: seed.cardStyle ?? "flat",
     buttonStyle: seed.buttonStyle ?? "flat",
