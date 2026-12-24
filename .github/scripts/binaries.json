@@ -28,5 +28,19 @@
     "files": {
       "yt-dlp.exe": "4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6"
     }
+  },
+  "rife": {
+    "tag": "rife-r9-1",
+    "asset": "rife-plugin.zip",
+    "files": {
+      "librife.dll": "77332bbbdf05109cca9566d7e4590e49a7572cc3b03033f13d769beeaa28c557",
+      "msvcp140.dll": "59d325227321d52b9a523ea401ce6787a5d59f78229a0ff3a6f124e5d3445685",
+      "msvcp140_atomic_wait.dll": "8b10c6bd4c3c427ce7c8be96ef0fef0f8187bc236962be62a03caef834b37dcd",
+      "vcomp140.dll": "294397f642d824a97de354aa625f993a97f34d729eca1bde56d5a897ae574888",
+      "LICENSE-glslang.txt": "a6fbe02c6ec1786ba0a5a3f0f5c43de8923b699e740b1a4bef6920c4fd41b3b8",
+      "LICENSE-ncnn.txt": "6495f972a09ad7f64ccd953e79adba91a93d862edc7135e6d95210bbf4002a01",
+      "LICENSE-rife-ncnn-vulkan.txt": "a73beab18143600af0b10c6050a953ec233775ce31c2bf3373a794db535329fd",
+      "LICENSE-rife-plugin.txt": "b27f329141af1146d12350cd3f2a264efc49a227cecc58c0603d484e1fca2812"
+    }
   }
 }

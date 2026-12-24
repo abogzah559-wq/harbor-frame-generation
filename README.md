@@ -38,7 +38,7 @@ This is a Windows build of [Harbor](docs/HARBOR-UPSTREAM.md), a desktop client f
 2. The installer is not code-signed. If SmartScreen warns, choose **More info → Run anyway**.
 3. Play something and press **✦** on the player bar. The gear next to it opens the Boost settings.
 
-The first time frame generation is switched on, about 60 MB (Python, VapourSynth, the RIFE engine and one model) is downloaded once.
+The first time frame generation is switched on, about 60 MB (Python, VapourSynth and one model) is downloaded once. The RIFE engine comes with Harbor, built from its sources by [this workflow](.github/workflows/rife-plugin.yml) with a fix for NVIDIA drivers newer than 565.
 
 ## Recommended settings
 
