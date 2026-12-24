@@ -57,7 +57,8 @@ export function CollectionCard({
     el: ref,
     active: near && !!settings.tmdbKey && id !== 0 && !(named && knownCount != null && (ours || knownBackdrop)),
   });
-  const backdrop = ours ? catalogPicture(ours) : (knownBackdrop ?? found?.backdrop);
+  const theirs = knownBackdrop ?? found?.backdrop;
+  const backdrop = ours ? catalogPicture(ours) : theirs;
   const count = knownCount ?? found?.count;
 
   const hue = (id * 47) % 360;
@@ -73,7 +74,7 @@ export function CollectionCard({
       faceClassName=""
       faceStyle={{ backgroundImage: `linear-gradient(140deg, ${from}, ${to})` }}
     >
-      {backdrop && <TilePicture owner={`collection:${id}:${name}`} url={backdrop} />}
+      {backdrop && <TilePicture owner={`collection:${id}:${name}`} url={backdrop} spare={[theirs]} />}
       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/30 to-transparent" />
       <span className="absolute end-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-1 text-caption font-semibold text-white/85">
         <Layers size={14} strokeWidth={2} />
