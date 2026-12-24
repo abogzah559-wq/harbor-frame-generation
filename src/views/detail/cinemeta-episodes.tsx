@@ -1,5 +1,5 @@
-import { useArabicEpisode } from "@/lib/arabic-text";
-import { Check, ChevronDown, Play } from "lucide-react";
+import { untilArabic, useArabicEpisode } from "@/lib/arabic-text";
+import { ChevronDown } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { Meta } from "@/lib/cinemeta";
@@ -13,6 +13,7 @@ import { useSettings } from "@/lib/settings";
 import { useLocalAwareSeriesPlay } from "@/lib/local-library/use-series-play";
 import { useT, formatDate } from "@/lib/i18n";
 import { EpisodeDownloadButton } from "./episode-download-button";
+import { EpisodeNumber, EpisodePlayMark, EpisodeWatched } from "./episode-marks";
 import { useEscape } from "@/lib/use-escape";
 import { menuRight } from "@/lib/menu-right";
 import { episodeLabel } from "@/lib/i18n/format";
@@ -182,7 +183,7 @@ export function CinemetaEpisodeRow({
     <div
       data-no-card-ring
       onContextMenu={onContextMenu ? (e) => onContextMenu(e, season, epNumber, watched) : undefined}
-      className="group -mx-4 flex items-center gap-4 rounded-xl px-4 py-5 transition-colors hover:bg-elevated/30"
+      className="group -mx-4 flex items-center gap-2 rounded-lg px-4 py-4 transition-colors hover:bg-elevated"
     >
       <button
         onClick={() =>
@@ -192,32 +193,20 @@ export function CinemetaEpisodeRow({
             opts: { autoPlay: settings.instantPlay || settings.seasonSourceLock },
           })
         }
-        className="flex min-w-0 flex-1 gap-6 text-start"
+        className="flex min-w-0 flex-1 items-center gap-6 text-start"
       >
-        <div className="relative w-[200px] shrink-0 overflow-hidden rounded-lg">
+        <div className="relative w-[clamp(200px,13vw,280px)] shrink-0 overflow-hidden rounded-lg">
           <Poster
             src={ep.thumbnail}
             seed={ep.id ?? `${meta.id}-${ep.season}-${epNumber}`}
             ratio="landscape"
           />
-          <div className="absolute inset-0 flex items-center justify-center bg-canvas/40 opacity-0 transition-opacity group-hover:opacity-100">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-canvas">
-              <Play size={18} fill="currentColor" />
-            </div>
-          </div>
-          {ep.season != null && (
-            <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-caption font-semibold text-ink">
-              {epNumber}
-            </span>
-          )}
-          {watched && (
-            <span className="absolute end-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-accent text-canvas shadow-[0_2px_8px_rgba(0,0,0,0.4)]">
-              <Check size={13} strokeWidth={3} />
-            </span>
-          )}
+          <EpisodePlayMark />
+          {ep.season != null && <EpisodeNumber n={epNumber} />}
+          {watched && <EpisodeWatched />}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <FitText as="h4" lines={2} data-no-translate className="text-subtitle font-semibold text-ink">
+          <FitText as="h4" lines={2} data-no-translate className={`text-subtitle font-semibold text-ink ${untilArabic(ep.waiting)}`}>
             {ep.name || ep.title || formatAired(aired) || t("Episode {n}", { n: epNumber })}
           </FitText>
           <p className="text-body text-ink-subtle">

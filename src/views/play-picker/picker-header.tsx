@@ -62,10 +62,10 @@ function AboutEpisode({ meta, episode, pending }: { meta: Meta; episode: PlayEpi
   const place = t("Season {s} · Episode {e}", { s: episode.imdbSeason ?? episode.season, e: episode.imdbEpisode ?? episode.episode });
   return (
     <About
-      name={told.name || t("Episode {n}", { n: episode.episode })}
+      name={told.waiting ? "\u00a0" : told.name || t("Episode {n}", { n: episode.episode })}
       place={[name, place]}
-      story={told.overview}
-      pending={pending && !told.overview}
+      story={told.waiting ? undefined : told.overview}
+      pending={told.waiting ? !!told.overview : pending && !told.overview}
     />
   );
 }

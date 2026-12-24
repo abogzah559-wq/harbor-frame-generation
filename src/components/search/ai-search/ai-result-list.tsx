@@ -1,5 +1,5 @@
 import { FitText } from "@/components/fit-text";
-import { useArabicEpisode } from "@/lib/arabic-text";
+import { untilArabic, useArabicEpisode } from "@/lib/arabic-text";
 import { Star } from "lucide-react";
 import type { AiResult } from "@/lib/ai-search";
 import { useArabicMeta } from "@/lib/arabic-meta";
@@ -12,7 +12,7 @@ function AiResultRow({ result, onClose, index }: { result: AiResult; onClose: ()
   const { openMeta } = useView();
   const t = useT();
   const { meta, season, episode } = result;
-  const episodeTitle = useArabicEpisode({ name: result.episodeTitle ?? "" }).name;
+  const { name: episodeTitle, waiting } = useArabicEpisode({ name: result.episodeTitle ?? "" });
   const description = useLocalizedOverview(meta);
   const name = useArabicMeta(meta).name;
   const isEpisode = season != null && episode != null;
@@ -34,7 +34,7 @@ function AiResultRow({ result, onClose, index }: { result: AiResult; onClose: ()
             {t("S{s} · E{e}", { s: season, e: episode })}
           </span>
         )}
-        <FitText lines={2} data-no-translate className="text-subtitle font-semibold text-ink">
+        <FitText lines={2} data-no-translate className={`text-subtitle font-semibold text-ink ${untilArabic(waiting)}`}>
           {isEpisode && episodeTitle ? episodeTitle : name}
         </FitText>
         <div className="flex items-center gap-2 text-body text-ink-muted">

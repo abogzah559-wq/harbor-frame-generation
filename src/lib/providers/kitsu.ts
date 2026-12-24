@@ -117,10 +117,6 @@ export type KitsuCharacter = {
   name: string;
   role: string;
   image: string | null;
-  voiceActor: string | null;
-  voiceActorId: number | null;
-  voiceActorImage: string | null;
-  language: string | null;
 };
 
 export type KitsuRelated = {
@@ -397,65 +393,18 @@ export async function kitsuEpisodes(id: number, limit = 60): Promise<KitsuEpisod
 }
 
 type AnimeCharAttrs = { role?: string };
-type CastingAttrs = { locale?: string; notes?: string };
-type PersonAttrs = { name?: string; image?: Img | null };
 
+/** Without the voices: the people Kitsu gives for them are not the right ones. */
 export async function kitsuCharacters(id: number, limit = 30): Promise<KitsuCharacter[]> {
-  const j = await getList<AnimeCharAttrs, KitsuCharacterAttrs | CastingAttrs | PersonAttrs>(
-    `/anime/${id}/anime-characters?include=character,castings.person&sort=role`,
-    limit,
-  );
-  const charById = new Map<string, Resource<KitsuCharacterAttrs>>();
-  const castingById = new Map<string, Resource<CastingAttrs>>();
-  const personById = new Map<string, Resource<PersonAttrs>>();
-  for (const inc of j.included) {
-    if (inc.type === "characters") charById.set(inc.id, inc as Resource<KitsuCharacterAttrs>);
-    else if (inc.type === "animeCastings") castingById.set(inc.id, inc as Resource<CastingAttrs>);
-    else if (inc.type === "people") personById.set(inc.id, inc as Resource<PersonAttrs>);
-  }
-
+  const j = await getList<AnimeCharAttrs, KitsuCharacterAttrs>(`/anime/${id}/anime-characters?include=character&sort=role`, limit);
+  const charById = new Map(j.included.map((inc) => [inc.id, inc]));
   const out: KitsuCharacter[] = [];
   for (const ac of j.data) {
     const charRef = ac.relationships?.character;
-    const charId = charRef && !Array.isArray(charRef.data) ? charRef.data?.id : undefined;
-    if (!charId) continue;
-    const ch = charById.get(charId);
-    if (!ch) continue;
-
-    const castingsRef = ac.relationships?.castings;
-    const castingIds: string[] = [];
-    if (castingsRef && Array.isArray(castingsRef.data)) {
-      for (const c of castingsRef.data) castingIds.push(c.id);
-    }
-
-    let chosen: Resource<CastingAttrs> | null = null;
-    for (const cid of castingIds) {
-      const c = castingById.get(cid);
-      if (!c) continue;
-      if ((c.attributes.locale || "").toLowerCase() === "ja") {
-        chosen = c;
-        break;
-      }
-      if (!chosen) chosen = c;
-    }
-
-    let va: Resource<PersonAttrs> | null = null;
-    if (chosen) {
-      const personRef = chosen.relationships?.person;
-      const pid = personRef && !Array.isArray(personRef.data) ? personRef.data?.id : undefined;
-      if (pid) va = personById.get(pid) ?? null;
-    }
-
-    out.push({
-      id: Number(ch.id),
-      name: ch.attributes.canonicalName || ch.attributes.names?.en || "Character",
-      role: ac.attributes.role || "supporting",
-      image: pickImg(ch.attributes.image) ?? null,
-      voiceActor: va?.attributes.name ?? null,
-      voiceActorId: va ? Number(va.id) : null,
-      voiceActorImage: pickImg(va?.attributes.image ?? null) ?? null,
-      language: chosen?.attributes.locale ?? null,
-    });
+    const ch = charRef && !Array.isArray(charRef.data) && charRef.data ? charById.get(charRef.data.id) : undefined;
+    const name = ch?.attributes.canonicalName || ch?.attributes.names?.en;
+    if (!ch || !name) continue;
+    out.push({ id: Number(ch.id), name, role: ac.attributes.role || "supporting", image: pickImg(ch.attributes.image) ?? null });
   }
   return out;
 }

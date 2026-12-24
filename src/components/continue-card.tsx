@@ -221,7 +221,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item._id, ep?.season, ep?.episode, kitsuThreeSeg]);
 
-  const episodeTitle = useArabicEpisode({ name: epTitle ?? kitsuVideo?.title ?? "" }).name;
+  const { name: episodeTitle, waiting } = useArabicEpisode({ name: epTitle ?? kitsuVideo?.title ?? "" });
 
   const meta: Meta = hydratedMeta
     ? { ...hydratedMeta, id: item._id, type: libraryMetaType(item.type) }
@@ -237,7 +237,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
 
   const named = hasArabic(name);
   const nameIsLate = useElapsed(!named, NAME_WAIT_MS);
-  const detail = [sub, upNext ? t("Up Next") : episodeTitle || remaining].filter(Boolean).join(" · ");
+  const detail = [sub, upNext ? t("Up Next") : waiting ? null : episodeTitle || remaining].filter(Boolean).join(" · ");
 
   const onClick = () => {
     openMeta(meta, ep ? { episodeHint: ep } : undefined);

@@ -1,9 +1,9 @@
-import { useArabicEpisode } from "@/lib/arabic-text";
+import { untilArabic, useArabicEpisode } from "@/lib/arabic-text";
 import { Check, ChevronDown, Hourglass, Play, RotateCcw } from "lucide-react";
 import { SPOILER_TEXT_CLASS, SPOILER_THUMB_CLASS, type SpoilerMask } from "@/lib/spoilers";
 import type { PlayEpisode } from "@/lib/view";
 import { useSettings } from "@/lib/settings";
-import { EpisodeRatingBadge } from "@/views/detail/episode-rating-badge";
+import { EpisodeRating } from "@/views/detail/episode-marks";
 import { useT, formatDate } from "@/lib/i18n";
 import { episodeLabel } from "@/lib/i18n/format";
 import { FitText } from "@/components/fit-text";
@@ -63,7 +63,7 @@ export function EpisodeRow({
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
           <div className="flex items-start justify-between gap-2">
-            <FitText as="p" lines={2} data-no-translate className={`text-field font-semibold leading-snug text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
+            <FitText as="p" lines={2} data-no-translate className={`text-field font-semibold leading-snug text-ink ${untilArabic(episode.waiting)} ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
               {episode.name || t("Episode {n}", { n: episode.episode })}
             </FitText>
             {isCurrent && (
@@ -99,14 +99,14 @@ export function EpisodeRow({
           {hasMeta && (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body font-semibold text-ink-subtle">
               {settings.showEpisodeRating && episode.rating != null && episode.rating > 0 && (
-                <EpisodeRatingBadge value={episode.rating} isImdb={false} />
+                <EpisodeRating value={episode.rating} isImdb={false} />
               )}
               {episode.airDate && <span>{formatAirDate(episode.airDate)}</span>}
               {episode.runtime != null && <span>{t("{n} min", { n: episode.runtime })}</span>}
             </div>
           )}
           {!settings.showEpisodeDescription ? null : episode.overview ? (
-            <p className={`text-label leading-relaxed text-ink-muted ${spoiler?.desc ? SPOILER_TEXT_CLASS : ""}`}>
+            <p className={`text-label leading-relaxed text-ink-muted ${untilArabic(episode.waiting)} ${spoiler?.desc ? SPOILER_TEXT_CLASS : ""}`}>
               {episode.overview}
             </p>
           ) : (

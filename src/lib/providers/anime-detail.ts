@@ -1,5 +1,7 @@
+import { personInArabic } from "@/lib/anime-names";
 import { splitSeason } from "@/lib/anime-season";
 import type { Meta } from "@/lib/cinemeta";
+import { t } from "@/lib/i18n";
 import { aniZipByKitsu } from "@/lib/providers/anizip";
 import { buildKitsuEpisodes, mergeAniZipEpisodes, tidyEpisodes } from "@/lib/providers/anime-episode-build";
 import { animeKitsuMeta } from "@/lib/providers/anime-kitsu-addon";
@@ -37,7 +39,17 @@ const STUDIO_ROLE_RANK: Record<string, number> = {
   licensor: 2,
 };
 
-const FRANCHISE_CAST_CACHE = new Map<string, CastEntry[]>();
+/** The characters, as long as the page is ready to wait for them. */
+const CAST_WAIT_MS = 2000;
+
+const kitsuCast = async (kitsuId: number): Promise<CastEntry[]> =>
+  (await kitsuCharacters(kitsuId, 30)).map((c, order) => ({
+    id: -c.id,
+    name: personInArabic(c.name),
+    character: t(c.role === "main" ? "Main character" : "Supporting character"),
+    profilePath: c.image,
+    order,
+  }));
 
 export async function animeDetails(
   settings: Settings,
@@ -66,11 +78,12 @@ export async function animeDetails(
   ]);
   if (!anime) return null;
 
+  const castPromise = anilistCast(kitsuId);
   const franchisePromise = buildFranchise(kitsuId, anime).catch(() => [] as FranchiseEntry[]);
 
-  const [kitsuRawEpisodes, characters, related, studios, streamers, genreSimilar, aniZip] = await Promise.all([
+  const [kitsuRawEpisodes, cast, related, studios, streamers, genreSimilar, aniZip] = await Promise.all([
     kitsuEpisodes(kitsuId, 100),
-    kitsuCharacters(kitsuId, 30),
+    Promise.race([castPromise, new Promise<CastEntry[]>((none) => setTimeout(none, CAST_WAIT_MS, []))]),
     kitsuRelated(kitsuId),
     kitsuStudios(kitsuId),
     kitsuStreamingLinks(kitsuId),
@@ -93,18 +106,6 @@ export async function animeDetails(
   }
 
   const kind: "movie" | "tv" = anime.subtype === "movie" ? "movie" : "tv";
-
-  const toCast = (chars: typeof characters): CastEntry[] =>
-    chars.map((c, i) => ({
-      id: c.id,
-      name: c.name,
-      character: c.voiceActor ?? (c.role === "main" ? "Main" : "Supporting"),
-      profilePath: c.image ?? null,
-      order: i,
-    }));
-  const cast: CastEntry[] = toCast(characters);
-  const castKeys = [meta.id, `kitsu:${kitsuId}`];
-  if (cast.length > 0) for (const k of castKeys) FRANCHISE_CAST_CACHE.set(k, cast);
 
   const franchiseIds = new Set<string>([meta.id, `kitsu:${kitsuId}`]);
   for (const r of related) franchiseIds.add(r.meta.id);
@@ -235,19 +236,8 @@ export async function animeDetails(
       keywords: tmdbFull?.keywords ?? [],
     };
     if (cast.length === 0) {
-      let fallback: CastEntry[] | undefined;
-      for (const k of castKeys) {
-        const c = FRANCHISE_CAST_CACHE.get(k);
-        if (c?.length) {
-          fallback = c;
-          break;
-        }
-      }
-      if (!fallback && tmdbFull?.cast?.length) {
-        fallback = tmdbFull.cast;
-        for (const k of castKeys) FRANCHISE_CAST_CACHE.set(k, tmdbFull.cast);
-      }
-      patch.cast = fallback ?? (await anilistCast(kitsuId));
+      const late = await castPromise;
+      patch.cast = late.length > 0 ? late : tmdbFull?.cast.length ? tmdbFull.cast : await kitsuCast(kitsuId);
     }
     return patch;
   })().catch(() => ({}) as AnimeDetailExtras);

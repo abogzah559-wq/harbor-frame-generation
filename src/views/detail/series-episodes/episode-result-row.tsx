@@ -1,5 +1,5 @@
 import { FitText } from "@/components/fit-text";
-import { useArabicEpisode } from "@/lib/arabic-text";
+import { untilArabic, useArabicEpisode } from "@/lib/arabic-text";
 import { Play } from "lucide-react";
 import type { Meta } from "@/lib/cinemeta";
 import { Poster } from "@/components/poster";
@@ -37,7 +37,7 @@ export function EpisodeResultRow({
         </div>
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <FitText lines={2} data-no-translate className="text-field font-semibold text-ink">
+        <FitText lines={2} data-no-translate className={`text-field font-semibold text-ink ${untilArabic(video.waiting)}`}>
           {video.name || t("Episode {n}", { n: video.episode ?? 0 })}
         </FitText>
         <span className="text-body font-medium text-accent">

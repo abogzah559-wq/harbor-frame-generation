@@ -1,6 +1,6 @@
 import { FitText } from "@/components/fit-text";
 import { Picture } from "@/components/picture";
-import { useArabicEpisode } from "@/lib/arabic-text";
+import { untilArabic, useArabicEpisode } from "@/lib/arabic-text";
 import { ChevronDown, ChevronLeft, ChevronRight, Play, Tv } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
@@ -210,7 +210,7 @@ function EpisodeCard({
           </span>
         </span>
       </div>
-      <FitText lines={2} data-no-translate className="text-field font-bold text-[#0e3a43]">
+      <FitText lines={2} data-no-translate className={`text-field font-bold text-[#0e3a43] ${untilArabic(ep.waiting)}`}>
         {ep.name || t("Episode {n}", { n: ep.episodeNumber })}
       </FitText>
     </button>

@@ -1,4 +1,4 @@
-import { useArabicEpisode } from "@/lib/arabic-text";
+import { untilArabic, useArabicEpisode } from "@/lib/arabic-text";
 import { ChevronsRight, FastForward, Play, X } from "lucide-react";
 import { AdSkipIcon } from "@/components/icons/adskip-icon";
 import { useEffect, useState } from "react";
@@ -166,7 +166,7 @@ function UpNextCard({
               <div className="text-caption font-semibold text-white/55">
                 {t("Up next in {s}s", { s: seconds })}
               </div>
-              <FitText as="div" lines={2} data-no-translate className="mt-0.5 text-label font-semibold text-white">
+              <FitText as="div" lines={2} data-no-translate className={`mt-0.5 text-label font-semibold text-white ${untilArabic(ep.waiting)}`}>
                 {title}
               </FitText>
               {title !== epLabel && (

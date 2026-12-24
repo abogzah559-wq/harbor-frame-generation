@@ -36,6 +36,8 @@ it("names and stories of a season go out together, once, and stay known", async 
   const shown = [];
   for (const e of episodes) shown.push(await renderHook((p: { e: { name: string; overview?: string } }) => m.useArabicEpisode(p.e), { e }));
   expect(shown.map((h) => h.result.current.name)).toEqual(["Pilot", "", "M*A*S*H", "عودة"]);
+  // Held back until they are Arabic.
+  expect(shown.map((h) => !!h.result.current.waiting)).toEqual([true, false, true, false]);
   await quiet();
   expect(shown.map((h) => h.result.current)).toEqual([{ name: "الحلقة التجريبية", overview: "ليلة طويلة." }, { name: "", overview: "" }, { name: "M*A*S*H" }, { name: "عودة" }]);
   expect(sent).toEqual(["Pilot\nA long night.\nM*A*S*H"]);
@@ -52,7 +54,7 @@ it("without the translation service the English stays, and it is asked for again
   const m = await import("./arabic-text");
   const first = await renderHook(() => m.useArabicEpisode({ name: "Pilot" }), {});
   await quiet();
-  expect(first.result.current.name).toBe("Pilot");
+  expect(first.result.current).toEqual({ name: "Pilot" });
   online = true;
   const later = await renderHook(() => m.useArabicEpisode({ name: "Pilot" }), {});
   await quiet();

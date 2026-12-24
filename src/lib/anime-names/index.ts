@@ -10,6 +10,7 @@ import { safeFetch } from "@/lib/safe-fetch";
 import { arabicNameHas, arabicWords } from "@/lib/search-relevance";
 import { isRomaji, romajiInArabic } from "./romaji";
 import { FAMILIES, PIECES, SHOWS, WORKS } from "./table";
+import { foreignName } from "./people";
 import { foreignWord } from "./words";
 
 const FAMILY_NAMES = FAMILIES.split("|");
@@ -81,6 +82,11 @@ async function bySound(words: string[]): Promise<Map<string, string> | null> {
     return null;
   }
 }
+
+/** A character, or who speaks for them, in Arabic letters; as it came when a part
+ *  of the name is of no language known here. */
+export const personInArabic = (name: string): string =>
+  romajiInArabic(name, (w) => foreignName(w) ?? foreignWord(w)) ?? name;
 
 /** The name written by its sounds. null: nobody could be asked about a word of
  *  it; undefined: it cannot be written. */

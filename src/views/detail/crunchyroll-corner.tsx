@@ -75,19 +75,16 @@ export function CrunchyrollAwardsCorner({
       {otherGroups.length > 0 && (
         <div className="flex items-center gap-2 rounded-full bg-canvas/45 px-3 py-1.5 text-caption text-ink-subtle">
           <span className="text-micro font-semibold text-ink/45">{t("Also won")}</span>
-          {otherGroups.map((g) => {
-            const meta = awardSourceMeta(g.source);
-            return (
-              <span
-                key={g.source}
-                className="font-semibold text-ink/70"
-                title={`${animeAwardTitle(g.source)}: ${t("{n} awards", { n: g.wins.length })}`}
-              >
-                {meta.shortName}
-                {g.wins.length > 1 ?` x${g.wins.length}` : ""}
-              </span>
-            );
-          })}
+          {otherGroups.map((g) => (
+            <span
+              key={g.source}
+              className="font-semibold text-ink/70"
+              title={`${animeAwardTitle(g.source)}: ${t("{n} awards", { n: g.wins.length })}`}
+            >
+              {t(awardSourceMeta(g.source).shortName)}
+              {g.wins.length > 1 ? ` ×${g.wins.length}` : ""}
+            </span>
+          ))}
         </div>
       )}
     </button>

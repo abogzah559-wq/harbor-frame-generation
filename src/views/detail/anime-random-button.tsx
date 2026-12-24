@@ -4,6 +4,7 @@ import type { KitsuEpisode } from "@/lib/providers/kitsu";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
+import { playEpisodeOf } from "./helpers";
 
 export function AnimeRandomButton({ meta, episodes }: { meta: Meta; episodes: KitsuEpisode[] }) {
   const t = useT();
@@ -15,21 +16,7 @@ export function AnimeRandomButton({ meta, episodes }: { meta: Meta; episodes: Ki
     const pool = aired.length > 0 ? aired : episodes;
     if (pool.length === 0) return;
     const ep = pool[Math.floor(Math.random() * pool.length)];
-    openPicker(
-      meta,
-      {
-        season: ep.seasonNumber || 1,
-        episode: ep.number,
-        name: ep.title,
-        still: ep.thumbnail ?? undefined,
-        overview: ep.synopsis || undefined,
-        kitsuStreamId: ep.streamId,
-        imdbId: ep.imdbId,
-        imdbSeason: ep.imdbSeason,
-        imdbEpisode: ep.imdbEpisode,
-      },
-      { autoPlay: settings.instantPlay || settings.seasonSourceLock },
-    );
+    openPicker(meta, playEpisodeOf(ep), { autoPlay: settings.instantPlay || settings.seasonSourceLock });
   };
   return (
     <button

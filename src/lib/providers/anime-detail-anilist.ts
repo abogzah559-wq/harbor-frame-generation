@@ -1,4 +1,5 @@
 import { anilistRequest } from "@/lib/anilist/client";
+import { personInArabic } from "@/lib/anime-names";
 import type { Meta } from "@/lib/cinemeta";
 import { cleanStory } from "@/lib/clean-story";
 import { t } from "@/lib/i18n";
@@ -59,9 +60,10 @@ const toCast = (raw: RawCast): CastEntry[] =>
   (raw.characters?.edges ?? []).flatMap(({ role, node, voiceActors }, order) =>
     node?.name.full
       ? {
-          id: node.id,
-          name: node.name.full,
-          character: voiceActors?.[0]?.name.full ?? (role === "MAIN" ? "Main" : "Supporting"),
+          // Not a person of TMDB: a page of that number would be somebody else's.
+          id: -node.id,
+          name: personInArabic(node.name.full),
+          character: voiceActors?.[0]?.name.full ? personInArabic(voiceActors[0].name.full) : t(role === "MAIN" ? "Main character" : "Supporting character"),
           profilePath: node.image?.large ?? null,
           order,
         }
@@ -71,11 +73,18 @@ const toCast = (raw: RawCast): CastEntry[] =>
 const ask = <T>(query: string, id: number) =>
   anilistRequest<{ Media: T | null }>(query, { id }, undefined, false).then((r) => r.Media).catch(() => null);
 
-/** The characters of an entry for which Kitsu has none. */
+const casts = new Map<number, CastEntry[]>();
+
+/** The characters of an entry, the best known first, and who speaks for them.
+ *  None when AniList cannot be had. */
 export async function anilistCast(kitsuId: number): Promise<CastEntry[]> {
+  const known = casts.get(kitsuId);
+  if (known) return known;
   const id = await kitsuToAnilist(kitsuId);
   const media = id ? await ask<RawCast>(CAST_QUERY, id) : null;
-  return media ? toCast(media) : [];
+  const cast = media ? toCast(media) : [];
+  if (cast.length > 0) casts.set(kitsuId, cast);
+  return cast;
 }
 
 /** The page of an anime only AniList knows, as the newest often are. */

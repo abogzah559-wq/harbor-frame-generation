@@ -1,6 +1,8 @@
-﻿import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { arabicEpisodeNow, translateAhead } from "@/lib/arabic-text";
 import type { Meta } from "@/lib/cinemeta";
 import { scrollToDataEp } from "@/lib/episode-scroll";
+import { arabicAwareMatch } from "@/lib/iptv/rtl";
 import type { FranchiseEntry } from "@/lib/providers/anime-franchise";
 import type { KitsuEpisode } from "@/lib/providers/kitsu";
 import { useSettings } from "@/lib/settings";
@@ -11,6 +13,7 @@ import { useMalWatched } from "@/lib/mal/use-mal-watched";
 import { EpisodeWatchedMenu, type WatchedMenuTarget } from "@/components/episode-watched-menu";
 import { manualWatchedVersion, subscribeManualWatched } from "@/lib/manual-watched";
 import { useT } from "@/lib/i18n";
+import { whenIdle } from "@/lib/when-idle";
 import { AnimeEpisodeRow } from "./anime-episodes/episode-row";
 import { MovieEntryCard } from "./anime-episodes/movie-entry-card";
 import { useAnimeOrder } from "./anime-episodes/use-anime-order";
@@ -35,6 +38,7 @@ import { parseKitsuId } from "@/lib/providers/kitsu";
 import { providerForModel } from "@/lib/ai-models";
 
 const WINDOW_STEP = 60;
+const SEARCHED_IN_ARABIC = 300;
 
 export function AnimeEpisodes({
   meta,
@@ -175,6 +179,10 @@ export function AnimeEpisodes({
     },
     [orderedEpisodes],
   );
+  // The next ones are in Arabic before they are reached.
+  useEffect(() => {
+    if (windowed) whenIdle(() => translateAhead(orderedEpisodes.slice(renderCount, renderCount + WINDOW_STEP)));
+  }, [windowed, orderedEpisodes, renderCount]);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const listEpisodes = windowed ? orderedEpisodes.slice(0, renderCount) : orderedEpisodes;
 
@@ -183,12 +191,16 @@ export function AnimeEpisodes({
   const [aiMode, setAiMode] = useState(false);
   const aiProvider = providerForModel(settings.aiSearchModel);
   const ai = useAnimeAiSearch(meta.name, displayEpisodes, settings.aiSearchKey, settings.aiSearchModel);
+  // They are searched by their Arabic names too.
+  useEffect(() => {
+    if (searchOpen) translateAhead(displayEpisodes.slice(0, SEARCHED_IN_ARABIC).map(({ title }) => ({ title })));
+  }, [searchOpen, displayEpisodes]);
   const filteredEpisodes = useMemo(() => {
     if (aiMode && ai.matched) return displayEpisodes.filter((e) => ai.matched!.has(e.number));
     const q = query.trim().toLowerCase();
     if (!q) return null;
     return displayEpisodes.filter(
-      (e) => String(e.number).includes(q) || (e.title ?? "").toLowerCase().includes(q),
+      (e) => String(e.number).includes(q) || arabicAwareMatch(`${e.title ?? ""}\n${arabicEpisodeNow(e).title ?? ""}`, q),
     );
   }, [query, displayEpisodes, aiMode, ai.matched]);
   const gridEpisodes = filteredEpisodes ?? displayEpisodes;

@@ -20,8 +20,8 @@ function sounds(word: string): Array<{ consonant: string; vowel: string }> | nul
   const out: Array<{ consonant: string; vowel: string }> = [];
   let i = 0;
   while (i < word.length) {
-    // "kk", "tch": a pause that Arabic does not write.
-    if (word[i] === word[i + 1] && /[kgstdpbzjfhrm]/.test(word[i])) i++;
+    // "kk", "nn", "tch": Arabic writes the letter once.
+    if (word[i] === word[i + 1] && /[kgstdpbzjfhrmn]/.test(word[i])) i++;
     else if (word.startsWith("tch", i)) i++;
     SYLLABLE.lastIndex = i;
     const m = SYLLABLE.exec(word);
@@ -70,5 +70,5 @@ export function romajiInArabic(name: string, other: (word: string) => string | u
     if (arabic == null) whole = false;
     return arabic ?? word;
   });
-  return whole && /[؀-ۿ]/.test(out) ? out.replace(/\s+/g, " ").trim() : null;
+  return whole && /[؀-ۿ]/.test(out) ? out.replace(/دكتور\./g, "دكتور").replace(/\s+/g, " ").trim() : null;
 }

@@ -1,6 +1,5 @@
 import { FitText } from "@/components/fit-text";
-import { useArabicEpisode } from "@/lib/arabic-text";
-import { Check, Play } from "lucide-react";
+import { untilArabic, useArabicEpisode } from "@/lib/arabic-text";
 import { Poster } from "@/components/poster";
 import type { Meta } from "@/lib/cinemeta";
 import { formatAirDate } from "@/lib/dates";
@@ -10,9 +9,9 @@ import { SPOILER_TEXT_CLASS, SPOILER_THUMB_CLASS, type SpoilerMask } from "@/lib
 import { useView } from "@/lib/view";
 import { useT, timeAgo } from "@/lib/i18n";
 import { FillerBadge, UpcomingBadge } from "../badges";
-import { EpisodeRatingBadge } from "../episode-rating-badge";
+import { EpisodeNumber, EpisodePageButton, EpisodePlayMark, EpisodeProgress, EpisodeRatingMark, EpisodeWatched } from "../episode-marks";
 import { EpisodeDownloadButton } from "../episode-download-button";
-import { isUpcomingDate } from "../helpers";
+import { isUpcomingDate, playEpisodeOf } from "../helpers";
 
 export function AnimeEpisodeRow({
   meta,
@@ -41,17 +40,7 @@ export function AnimeEpisodeRow({
   const { settings } = useSettings();
   const epMeta = metaForEp ? metaForEp(ep) : meta;
   const watchedAgo = progress.startedAt > 0 ? timeAgo(progress.startedAt) : "";
-  const playEpisode = {
-    season: ep.seasonNumber || 1,
-    episode: ep.number,
-    name: ep.title,
-    still: ep.thumbnail ?? undefined,
-    overview: ep.synopsis || undefined,
-    kitsuStreamId: ep.streamId,
-    imdbId: ep.imdbId,
-    imdbSeason: ep.imdbSeason,
-    imdbEpisode: ep.imdbEpisode,
-  };
+  const playEpisode = playEpisodeOf(ep);
   return (
     <div
       data-ep={ep.number}
@@ -59,49 +48,31 @@ export function AnimeEpisodeRow({
       onContextMenu={(e) =>
         onContextMenu?.(e, ep.seasonNumber || 1, ep.number, progress.watched, ep.sourceMetaId)
       }
-      className="group -mx-4 flex gap-6 rounded-xl px-4 py-5 transition-colors hover:bg-elevated/30"
+      className="group -mx-4 flex items-center gap-2 rounded-lg px-4 py-4 transition-colors hover:bg-elevated"
     >
       <button
         onClick={() => openPicker(epMeta, playEpisode, { autoPlay: settings.instantPlay })}
-        className="flex min-w-0 flex-1 gap-6 text-start"
+        className="flex min-w-0 flex-1 items-center gap-6 text-start"
       >
-        <div className="relative w-[200px] shrink-0">
-          <div className={spoiler?.thumb ? `overflow-hidden rounded-lg ${SPOILER_THUMB_CLASS}` : undefined}>
-            <Poster src={ep.thumbnail ?? undefined} seed={String(ep.id)} ratio="landscape" className="rounded-lg" fallbacks={[ep.thumbnailFallback, meta.background]} />
+        <div className="relative w-[clamp(200px,13vw,280px)] shrink-0 overflow-hidden rounded-lg">
+          <div className={spoiler?.thumb ? SPOILER_THUMB_CLASS : undefined}>
+            <Poster src={ep.thumbnail ?? undefined} seed={String(ep.id)} ratio="landscape" fallbacks={[ep.thumbnailFallback, meta.background]} />
           </div>
-          <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-canvas/40 opacity-0 transition-opacity group-hover:opacity-100">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-canvas">
-              <Play size={18} fill="currentColor" />
-            </div>
-          </div>
-          <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-caption font-semibold text-ink">
-            {ep.number}
-          </span>
-          {settings.showEpisodeRating && ep.rating != null && ep.rating > 0 && (
-            <span className="absolute bottom-2 start-2 z-[6] drop-shadow-md">
-              <EpisodeRatingBadge value={ep.rating} isImdb={!!ep.ratingIsImdb} />
-            </span>
-          )}
-          {progress.watched && (
-            <span className="absolute end-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-950/80 text-emerald-200 ring-1 ring-emerald-400/40">
-              <Check size={12} strokeWidth={3} />
-            </span>
-          )}
-          {progress.ratio > 0.01 && (
-            <div className="absolute inset-x-1 bottom-1 h-[3px] overflow-hidden rounded-full bg-black/55">
-              <div className="h-full rounded-full bg-accent" style={{ width: `${Math.max(2, progress.ratio * 100)}%` }} />
-            </div>
-          )}
+          <EpisodePlayMark />
+          <EpisodeNumber n={ep.number} />
+          {progress.watched && <EpisodeWatched />}
+          {settings.showEpisodeRating && <EpisodeRatingMark value={ep.rating} isImdb={!!ep.ratingIsImdb} />}
+          <EpisodeProgress ratio={progress.ratio} />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <h4 className="flex items-center gap-2 text-subtitle font-semibold text-ink">
-            <FitText lines={2} data-no-translate className={spoiler?.title ? SPOILER_TEXT_CLASS : ""}>
+            <FitText lines={2} data-no-translate className={`${untilArabic(ep.waiting)} ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
               {ep.title || t("Episode {n}", { n: ep.number })}
             </FitText>
             {ep.filler && <FillerBadge />}
             {isUpcomingDate(ep.airdate) ? <UpcomingBadge /> : null}
           </h4>
-          <p className="flex flex-wrap items-center gap-x-2 text-body text-ink-subtle">
+          <p className="flex flex-wrap items-center gap-x-2 text-body text-ink-muted">
             <span>
               {[
                 t("E{n}", { n: ep.number }),
@@ -123,7 +94,7 @@ export function AnimeEpisodeRow({
           </p>
           {settings.showEpisodeDescription && ep.synopsis && (
             <p
-              className={`line-clamp-2 text-label leading-relaxed text-ink-muted ${
+              className={`line-clamp-2 text-label leading-relaxed text-ink-muted ${untilArabic(ep.waiting)} ${
                 spoiler?.desc ? SPOILER_TEXT_CLASS : ""
               }`}
             >
@@ -132,7 +103,10 @@ export function AnimeEpisodeRow({
           )}
         </div>
       </button>
-      <EpisodeDownloadButton meta={epMeta} episode={playEpisode} />
+      <div className="-me-2 ms-2 flex shrink-0 items-center gap-1">
+        <EpisodeDownloadButton meta={epMeta} episode={playEpisode} />
+        <EpisodePageButton meta={epMeta} season={ep.seasonNumber || 1} episode={ep.number} />
+      </div>
     </div>
   );
 }

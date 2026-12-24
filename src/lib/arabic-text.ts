@@ -155,22 +155,46 @@ export function realEpisodeName(name: string | null | undefined): string {
 type EpisodeTexts = { name?: string | null; title?: string | null; overview?: string | null; synopsis?: string | null };
 const FIELDS = ["name", "title", "overview", "synopsis"] as const;
 
-/** An episode with its name and story in Arabic; English ones are replaced once their translation is here. */
-export function useArabicEpisode<T extends EpisodeTexts | null | undefined>(episode: T): T {
-  const [, bump] = useState(0);
+const missingOf = (texts: string[]) => texts.filter((text) => text && !hasArabic(text) && !load().has(text));
+
+/** Asks for the names and stories of episodes that are about to be shown. */
+export function translateAhead(episodes: EpisodeTexts[]): void {
+  for (const text of missingOf(episodes.flatMap(textsOf))) void ask(text);
+}
+
+/** How long English is held back while its translation is on the way. */
+const HOLD_MS = 3000;
+
+/** An episode with its name and story in Arabic. `waiting`: they are still
+ *  English and their translation is on the way; see `untilArabic`. */
+export function useArabicEpisode<T extends EpisodeTexts | null | undefined>(episode: T): T & { waiting?: boolean } {
   const texts = textsOf(episode);
+  const key = texts.join("\n");
+  const [shown, show] = useState("");
+  const [, bump] = useState(0);
+  const missing = missingOf(texts);
   useEffect(() => {
-    const missing = texts.filter((text) => text && !hasArabic(text) && !load().has(text));
     if (missing.length === 0) return;
     let alive = true;
-    void Promise.all(missing.map(ask)).then(() => alive && bump((n) => n + 1));
+    const enough = window.setTimeout(show, HOLD_MS, key);
+    void Promise.all(missing.map(ask)).then(() => {
+      window.clearTimeout(enough);
+      if (!alive) return;
+      show(key);
+      bump((n) => n + 1);
+    });
     return () => {
       alive = false;
+      window.clearTimeout(enough);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, texts);
-  return arabicEpisodeNow(episode);
+  }, [key]);
+  const now = arabicEpisodeNow(episode);
+  return now && missing.length > 0 && shown !== key ? { ...now, waiting: true } : (now as T & { waiting?: boolean });
 }
+
+/** For the place of a text: it keeps its room, and comes in once it is Arabic. */
+export const untilArabic = (waiting: boolean | undefined): string => (waiting ? "opacity-0" : "transition-opacity duration-200");
 
 /** A paragraph too long for one request, cut where a sentence ends. */
 function pieces(paragraph: string): string[] {

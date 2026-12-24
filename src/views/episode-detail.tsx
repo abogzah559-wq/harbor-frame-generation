@@ -1,5 +1,5 @@
 import { useArabicMeta } from "@/lib/arabic-meta";
-import { useArabicEpisode } from "@/lib/arabic-text";
+import { untilArabic, useArabicEpisode } from "@/lib/arabic-text";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Eye, Play } from "lucide-react";
 import { useTitleArt } from "@/lib/anime-art";
@@ -233,7 +233,9 @@ export function EpisodeDetailView({
                 {seriesName}
               </button>
 
-              <PlateName>{episodeData.name || t("Episode {n}", { n: episodeData.episodeNumber })}</PlateName>
+              <div className={untilArabic(episodeData.waiting)}>
+                <PlateName>{episodeData.name || t("Episode {n}", { n: episodeData.episodeNumber })}</PlateName>
+              </div>
 
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-field font-medium text-ink">
                 <Pill>
@@ -272,7 +274,7 @@ export function EpisodeDetailView({
 
               {episodeData.overview && (
                 <div className="mt-4">
-                  <MoreText text={episodeData.overview} className="text-subtitle leading-[1.75] text-ink-muted" />
+                  <MoreText text={episodeData.overview} className={`text-subtitle leading-[1.75] text-ink-muted ${untilArabic(episodeData.waiting)}`} />
                 </div>
               )}
 

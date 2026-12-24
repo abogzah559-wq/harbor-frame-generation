@@ -1,5 +1,4 @@
-import { useArabicEpisode } from "@/lib/arabic-text";
-import { Check, Eye } from "lucide-react";
+import { untilArabic, useArabicEpisode } from "@/lib/arabic-text";
 import { useMemo } from "react";
 import { DragStrip } from "@/components/drag-strip";
 import { FitText } from "@/components/fit-text";
@@ -14,8 +13,9 @@ import { useT } from "@/lib/i18n";
 import { EpisodeGrid } from "./episode-grid";
 import type { GridEpisode } from "./episode-grid-types";
 import { FillerBadge, UpcomingBadge } from "./badges";
-import { isUpcomingDate } from "./helpers";
-import { EpisodeRatingBadge } from "./episode-rating-badge";
+import { isUpcomingDate, playEpisodeOf } from "./helpers";
+import { EpisodeNumber, EpisodePageButton, EpisodeProgress, EpisodeRatingMark, EpisodeWatched } from "./episode-marks";
+import { EpisodeDownloadButton } from "./episode-download-button";
 
 type Progress = { ratio: number; watched: boolean; startedAt: number };
 
@@ -68,21 +68,7 @@ export function AnimeEpisodeStrip({
           meta: epMeta,
           sourceMetaId: ep.sourceMetaId,
           play: () =>
-            openPicker(
-              epMeta,
-              {
-                season: ep.seasonNumber || 1,
-                episode: ep.number,
-                name: ep.title,
-                still: ep.thumbnail ?? undefined,
-                overview: ep.synopsis || undefined,
-                kitsuStreamId: ep.streamId,
-                imdbId: ep.imdbId,
-                imdbSeason: ep.imdbSeason,
-                imdbEpisode: ep.imdbEpisode,
-              },
-              { autoPlay: settings.instantPlay },
-            ),
+            openPicker(epMeta, playEpisodeOf(ep), { autoPlay: settings.instantPlay }),
         };
       }),
     [episodes, meta, metaForEp, openPicker, settings.instantPlay, t],
@@ -142,26 +128,12 @@ function AnimeEpisodeStripCard({
 }) {
   const ep = useArabicEpisode(given);
   const t = useT();
-  const { openPicker, openEpisodeDetail } = useView();
+  const { openPicker } = useView();
   const { settings } = useSettings();
   const upcoming = isUpcomingDate(ep.airdate);
 
   const handlePlayClick = () => {
-    openPicker(
-      meta,
-      {
-        season: ep.seasonNumber || 1,
-        episode: ep.number,
-        name: ep.title,
-        still: ep.thumbnail ?? undefined,
-        overview: ep.synopsis || undefined,
-        kitsuStreamId: ep.streamId,
-        imdbId: ep.imdbId,
-        imdbSeason: ep.imdbSeason,
-        imdbEpisode: ep.imdbEpisode,
-      },
-      { autoPlay: settings.instantPlay },
-    );
+    openPicker(meta, playEpisodeOf(ep), { autoPlay: settings.instantPlay });
   };
 
   return (
@@ -187,32 +159,18 @@ function AnimeEpisodeStripCard({
           </span>
         )}
 
-        {settings.showEpisodeRating && ep.rating != null && ep.rating > 0 && (
-          <span className="absolute start-2 top-2 z-[6] opacity-0 drop-shadow-md transition-opacity duration-200 group-hover:opacity-100">
-            <EpisodeRatingBadge value={ep.rating} isImdb={!!ep.ratingIsImdb} />
-          </span>
-        )}
+        {settings.showEpisodeRating && <EpisodeRatingMark value={ep.rating} isImdb={!!ep.ratingIsImdb} comes />}
         {settings.showEpisodeDescription && ep.synopsis && (
           <div className="absolute inset-x-0 bottom-0 flex flex-col justify-end bg-gradient-to-t from-black/92 via-black/55 to-transparent p-2 pt-10 text-start pointer-events-none opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-            <p className="line-clamp-5 text-micro leading-[1.35] text-white/95 drop-shadow-md">
+            <p className={`line-clamp-5 text-micro leading-[1.35] text-white/95 drop-shadow-md ${untilArabic(ep.waiting)}`}>
               {ep.synopsis}
             </p>
           </div>
         )}
 
-        <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-caption font-semibold text-ink transition-opacity group-hover:opacity-0">
-          {ep.number}
-        </span>
-        {progress.watched && (
-          <span className="absolute end-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-950/80 text-emerald-200 ring-1 ring-emerald-400/40 transition-opacity group-hover:opacity-0">
-            <Check size={12} strokeWidth={3} />
-          </span>
-        )}
-        {progress.ratio > 0.01 && (
-          <div className="absolute inset-x-0 bottom-0 z-10 h-[3px] bg-black/55 transition-opacity group-hover:opacity-0">
-            <div className="h-full bg-accent" style={{ width: `${Math.max(2, progress.ratio * 100)}%` }} />
-          </div>
-        )}
+        <EpisodeNumber n={ep.number} leaves />
+        {progress.watched && <EpisodeWatched leaves />}
+        <EpisodeProgress ratio={progress.ratio} leaves />
       </button>
       <div className="flex items-start justify-between gap-2 px-0.5">
         <button
@@ -221,7 +179,7 @@ function AnimeEpisodeStripCard({
           className="flex min-w-0 flex-1 flex-col gap-0.5 text-start focus-visible:outline-none"
         >
           <span className="flex items-center gap-2">
-            <FitText lines={2} data-no-translate className={`text-label font-semibold text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
+            <FitText lines={2} data-no-translate className={`text-label font-semibold text-ink ${untilArabic(ep.waiting)} ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
               {ep.title || t("Episode {n}", { n: ep.number })}
             </FitText>
             {ep.filler && <FillerBadge />}
@@ -232,15 +190,10 @@ function AnimeEpisodeStripCard({
             {upcoming && ep.airdate ? ` · ${formatAirDate(ep.airdate)}` : ""}
           </span>
         </button>
-        <button
-          type="button"
-          onClick={() => openEpisodeDetail(meta.id, ep.seasonNumber || 1, ep.number, meta)}
-          aria-label={t("Episode details")}
-          title={t("Episode details")}
-          className="flex shrink-0 items-center justify-center rounded-full p-1.5 text-ink-subtle transition-colors hover:bg-elevated hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
-        >
-          <Eye size={16} strokeWidth={2} />
-        </button>
+        <div className="flex shrink-0 items-center gap-0.5">
+          <EpisodeDownloadButton meta={meta} episode={playEpisodeOf(ep)} size={30} />
+          <EpisodePageButton meta={meta} season={ep.seasonNumber || 1} episode={ep.number} small />
+        </div>
       </div>
     </div>
   );

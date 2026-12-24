@@ -45,11 +45,11 @@ export function LoaderTitle({ meta, episode: given }: { meta: Meta; episode?: Pl
 
 function EpisodeLine({ episode }: { episode: PlayEpisode }) {
   const t = useT();
-  const { name } = useArabicEpisode({ name: episode.name ?? "", overview: "" });
+  const { name, waiting } = useArabicEpisode({ name: episode.name ?? "" });
   return (
     <p className="text-body font-semibold text-white/70">
       {t("Season {s} · Episode {e}", { s: episode.imdbSeason ?? episode.season, e: episode.imdbEpisode ?? episode.episode })}
-      {name && (
+      {name && !waiting && (
         <>
           {" · "}
           <bdi data-no-translate>{name}</bdi>

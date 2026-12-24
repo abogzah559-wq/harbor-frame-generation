@@ -29,7 +29,7 @@ export function HistoryEpisodeCard({
   const [still, setStill] = useState<string | undefined>();
   const [epTitle, setEpTitle] = useState<string | null>(null);
   const name = useArabicMeta(entry.meta).name || entry.meta.id;
-  const epName = useArabicEpisode({ name: epTitle ?? "" }).name;
+  const { name: epName, waiting } = useArabicEpisode({ name: epTitle ?? "" });
 
   const isEpisode = entry.meta.type === "series" && !!entry.season && !!entry.episode;
 
@@ -117,7 +117,7 @@ export function HistoryEpisodeCard({
             <>
               <FitText data-no-translate className="text-caption font-semibold uppercase text-ink-subtle">{name}</FitText>
               <FitText dir="rtl" lines={2} data-no-translate className="text-label font-medium text-ink">
-                {[episodeLabel(entry.season!, entry.episode!), epName].filter(Boolean).join(" · ")}
+                {[episodeLabel(entry.season!, entry.episode!), !waiting && epName].filter(Boolean).join(" · ")}
               </FitText>
             </>
           ) : (

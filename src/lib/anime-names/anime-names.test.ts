@@ -9,7 +9,7 @@ vi.mock("@/lib/safe-fetch", () => ({
     return { ok: true, json: async () => answer };
   },
 }));
-const { animeByName, animeNameById, animeNameBySound, tmdbName } = await import("./index");
+const { animeByName, animeNameById, animeNameBySound, personInArabic, tmdbName } = await import("./index");
 
 beforeEach(() => {
   asked.length = 0;
@@ -49,6 +49,12 @@ it("a foreign word it does not know is asked for by its sound", async () => {
   answer = ["SUCCESS", [["mardock scramble", ["مردوك سكرامبل"]]]];
   expect(await animeNameBySound("Mardock Scramble")).toBe("مردوك سكرامبل");
   expect(asked).toEqual(["mardock scramble"]);
+});
+
+it("writes the characters of an anime as they are said, or leaves them", () => {
+  expect(["Kenzou Tenma", "Levi", "Usopp", "Rem", "Kite", "Nobutoshi Kanna", "Dr. Nakabachi", "Hesap Lütfen"].map(personInArabic)).toEqual([
+    "كينزو تينما", "ليفاي", "أوسوب", "ريم", "كايت", "نوبوتوشي كانا", "دكتور ناكاباتشي", "Hesap Lütfen",
+  ]);
 });
 
 it("tells being offline from a name that cannot be written", async () => {

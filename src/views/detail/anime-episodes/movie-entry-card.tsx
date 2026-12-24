@@ -5,6 +5,7 @@ import type { KitsuEpisode } from "@/lib/providers/kitsu";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { useView } from "@/lib/view";
+import { playEpisodeOf } from "../helpers";
 
 export function MovieEntryCard({
   meta,
@@ -21,23 +22,7 @@ export function MovieEntryCard({
   return (
     <button
       onClick={() =>
-        openPicker(
-          meta,
-          ep
-            ? {
-                season: ep.seasonNumber || 1,
-                episode: ep.number,
-                name: ep.title,
-                still: ep.thumbnail ?? undefined,
-                overview: ep.synopsis || undefined,
-                kitsuStreamId: ep.streamId,
-                imdbId: ep.imdbId,
-                imdbSeason: ep.imdbSeason,
-                imdbEpisode: ep.imdbEpisode,
-              }
-            : { season: 1, episode: 1 },
-          { autoPlay: settings.instantPlay },
-        )
+        openPicker(meta, ep ? playEpisodeOf(ep) : { season: 1, episode: 1 }, { autoPlay: settings.instantPlay })
       }
       className="group relative block h-[300px] w-full overflow-hidden rounded-xl border border-edge-soft/50 text-start"
     >

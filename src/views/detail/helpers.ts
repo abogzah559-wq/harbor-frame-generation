@@ -1,6 +1,21 @@
 import { daysFromTodayLocal } from "@/lib/dates";
 import type { Meta } from "@/lib/cinemeta";
+import type { KitsuEpisode } from "@/lib/providers/kitsu";
 import type { Episode, Season, TmdbDetail } from "@/lib/providers/tmdb";
+import type { PlayEpisode } from "@/lib/view";
+
+/** What the source list and the player need to know of an anime's episode. */
+export const playEpisodeOf = (ep: KitsuEpisode): PlayEpisode => ({
+  season: ep.seasonNumber || 1,
+  episode: ep.number,
+  name: ep.title,
+  still: ep.thumbnail ?? undefined,
+  overview: ep.synopsis || undefined,
+  kitsuStreamId: ep.streamId,
+  imdbId: ep.imdbId,
+  imdbSeason: ep.imdbSeason,
+  imdbEpisode: ep.imdbEpisode,
+});
 
 export function isUpcomingDate(date: string | null | undefined): boolean {
   const d = daysFromTodayLocal(date);

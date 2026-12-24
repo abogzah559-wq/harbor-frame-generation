@@ -1,10 +1,10 @@
 import { useArabicMeta } from "@/lib/arabic-meta";
 import { FitText } from "@/components/fit-text";
-import { useArabicEpisode } from "@/lib/arabic-text";
+import { untilArabic, useArabicEpisode } from "@/lib/arabic-text";
 import { CalendarDays, Check, Info, Play, RotateCcw } from "lucide-react";
 import { EpisodeDownloadButton } from "./episode-download-button";
 import { useEffect, useRef, useState } from "react";
-import { EpisodeRatingBadge } from "./episode-rating-badge";
+import { EpisodeNumber, EpisodeProgress, EpisodeRatingMark } from "./episode-marks";
 import { Poster } from "@/components/poster";
 import type { Meta } from "@/lib/cinemeta";
 import { prefetchSegments } from "@/lib/skip-intro";
@@ -88,29 +88,19 @@ export function EpisodeGridCard({
           <div className={thumbDim}>
             <Poster src={still} seed={g.key} ratio="landscape" onError={() => setImgIdx((i) => i + 1)} />
           </div>
-          <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-caption font-semibold text-ink">
-            {g.number}
-          </span>
+          <EpisodeNumber n={g.number} />
           {g.upcoming && (
             <span className="absolute bottom-2 start-2">
               <UpcomingBadge />
             </span>
           )}
           <StatusTag watched={watched} minsLeft={minsLeft} runtime={g.runtime} t={t} />
-          {settings.showEpisodeRating && g.rating && g.rating > 0 && (
-            <div className="pointer-events-none absolute bottom-2 start-2 z-[5] flex items-center gap-1.5 rounded-md bg-black/70 px-1.5 py-0.5 drop-shadow-md">
-              <EpisodeRatingBadge value={g.rating} isImdb={!!g.ratingIsImdb} />
-            </div>
-          )}
-          {partial && (
-            <div className="absolute inset-x-0 bottom-0 h-[3px] bg-black/55">
-              <div className="h-full bg-accent" style={{ width: `${Math.max(2, progress.ratio * 100)}%` }} />
-            </div>
-          )}
+          {settings.showEpisodeRating && !g.upcoming && <EpisodeRatingMark value={g.rating} isImdb={!!g.ratingIsImdb} />}
+          {partial && <EpisodeProgress ratio={progress.ratio} />}
         </div>
         <div className="flex flex-col gap-0.5 px-0.5">
           <span className="flex items-center gap-1.5">
-            <FitText lines={2} data-no-translate className={`text-label font-semibold text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
+            <FitText lines={2} data-no-translate className={`text-label font-semibold text-ink ${untilArabic(g.waiting)} ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
               {g.title || t("Episode {n}", { n: g.number })}
             </FitText>
             {g.filler && <FillerBadge />}
@@ -121,7 +111,7 @@ export function EpisodeGridCard({
           </span>
           {settings.showEpisodeDescription && g.overview && (
             <p
-              className={`mt-0.5 line-clamp-2 text-body leading-relaxed text-ink-muted ${spoiler?.desc ? SPOILER_TEXT_CLASS : ""}`}
+              className={`mt-0.5 line-clamp-2 text-body leading-relaxed text-ink-muted ${untilArabic(g.waiting)} ${spoiler?.desc ? SPOILER_TEXT_CLASS : ""}`}
             >
               {g.overview}
             </p>
@@ -157,20 +147,20 @@ function StatusTag({
 }) {
   if (watched)
     return (
-      <span className="absolute bottom-2 end-2 flex items-center gap-1 rounded-md bg-canvas/90 px-1.5 py-0.5 text-caption font-semibold text-emerald-300">
+      <span className="absolute bottom-2 end-2 flex items-center gap-1 rounded-sm bg-black/75 px-1.5 py-0.5 text-caption font-semibold text-emerald-300">
         <Check size={11} strokeWidth={3} />
         {t("Watched")}
       </span>
     );
   if (minsLeft > 0)
     return (
-      <span className="absolute bottom-2 end-2 rounded-md bg-canvas/90 px-1.5 py-0.5 text-caption font-semibold text-accent">
+      <span className="absolute bottom-2 end-2 rounded-sm bg-black/75 px-1.5 py-0.5 text-caption font-semibold text-white">
         {t("{n}m left", { n: minsLeft })}
       </span>
     );
   if (runtime)
     return (
-      <span className="absolute bottom-2 end-2 rounded-md bg-canvas/85 px-1.5 py-0.5 text-caption font-medium text-ink-muted">
+      <span className="absolute bottom-2 end-2 rounded-sm bg-black/75 px-1.5 py-0.5 text-caption font-medium text-white">
         {t("{n}m", { n: runtime })}
       </span>
     );
@@ -204,17 +194,13 @@ function EpisodePreview({
         <div className="relative aspect-video overflow-hidden">
           <Poster src={still} seed={g.key} ratio="landscape" />
           {watched && <div className="absolute inset-0 bg-canvas/45" />}
-          <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-caption font-semibold text-ink">
-            {g.number}
-          </span>
+          <EpisodeNumber n={g.number} />
           {minsLeft > 0 && (
             <>
-              <span className="absolute bottom-2 end-2 rounded-md bg-canvas/90 px-1.5 py-0.5 text-caption font-semibold text-accent">
+              <span className="absolute bottom-2 end-2 rounded-sm bg-black/75 px-1.5 py-0.5 text-caption font-semibold text-white">
                 {t("{n}m left", { n: minsLeft })}
               </span>
-              <div className="absolute inset-x-0 bottom-0 h-[3px] bg-black/55">
-                <div className="h-full bg-accent" style={{ width: `${Math.max(2, ratio * 100)}%` }} />
-              </div>
+              <EpisodeProgress ratio={ratio} />
             </>
           )}
         </div>
