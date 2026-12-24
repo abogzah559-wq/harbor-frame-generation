@@ -144,6 +144,8 @@ export function IdentifyModal({
 
   return createPortal(
     <div
+      role="dialog"
+      aria-modal="true"
       className="pointer-events-auto fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-black/72 py-[8vh] backdrop-blur-md animate-in fade-in duration-200"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();

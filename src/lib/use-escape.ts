@@ -32,6 +32,16 @@ function onKey(e: KeyboardEvent) {
   layer.close();
 }
 
+/** What was closed took the focus with it: it goes back to where it was before. */
+function giveBack(from: Element | null) {
+  if (!(from instanceof HTMLElement) || from === document.body) return;
+  requestAnimationFrame(() => {
+    const now = document.activeElement;
+    const lost = !now || now === document.body || !!now.closest("[inert]");
+    if (lost && from.isConnected && from.checkVisibility({ visibilityProperty: true })) from.focus({ preventScroll: true });
+  });
+}
+
 /** While `active`, Escape runs `onClose`. The layer opened last gets it first.
  *  Something that is part of a page, not above it, passes its element as `page`. */
 export function useEscape(active: boolean, onClose: () => void, page?: RefObject<HTMLElement | null>) {
@@ -40,11 +50,13 @@ export function useEscape(active: boolean, onClose: () => void, page?: RefObject
   useEffect(() => {
     if (!active) return;
     const layer: Layer = { close: () => latest.current(), page };
+    const from = document.activeElement;
     if (layers.length === 0) window.addEventListener("keydown", onKey, true);
     layers.push(layer);
     return () => {
       layers.splice(layers.indexOf(layer), 1);
       if (layers.length === 0) window.removeEventListener("keydown", onKey, true);
+      giveBack(from);
     };
   }, [active, page]);
 }

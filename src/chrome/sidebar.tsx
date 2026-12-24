@@ -48,6 +48,8 @@ export function Sidebar() {
         onClick={() => setOpen(true)}
         aria-label={t("Expand sidebar")}
         title={t("Expand sidebar")}
+        aria-expanded={open}
+        tabIndex={open || chromeHidden ? -1 : 0}
         className={`harbor-menu-fab fixed start-[calc(var(--spacing-gutter)-10px)] top-[18px] z-[58] flex h-11 w-11 items-center justify-center rounded-full text-ink transition-[opacity,background-color] duration-300 [filter:drop-shadow(0_1px_6px_var(--color-canvas))] hover:bg-ink/12 ${
           open || chromeHidden ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
@@ -64,6 +66,9 @@ export function Sidebar() {
       <aside
         inert={!open || chromeHidden}
         data-harbor-sidebar
+        role={open ? "dialog" : undefined}
+        aria-modal={open || undefined}
+        aria-label={open ? t("Main menu") : undefined}
         className={`fixed inset-y-0 start-0 z-[60] flex flex-col overflow-hidden border-e border-edge-soft bg-surface transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           open && !chromeHidden
             ? "w-[304px] translate-x-0 opacity-100 shadow-[0_0_90px_rgba(0,0,0,0.7)]"

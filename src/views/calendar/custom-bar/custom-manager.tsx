@@ -90,6 +90,8 @@ export function CustomManager({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
       className="fixed inset-0 z-[120] flex items-center justify-center bg-canvas/85 p-6 backdrop-blur-md"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();

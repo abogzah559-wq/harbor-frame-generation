@@ -211,7 +211,7 @@ export function EditorOverlay({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[300] flex flex-col bg-black text-white">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-[300] flex flex-col bg-black text-white">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-white/8 px-8 py-4 max-[1000px]:px-4 max-[1000px]:py-2">
         <div className="flex flex-col gap-0.5">
           <span className="text-label font-bold text-white/45 max-[1000px]:hidden">

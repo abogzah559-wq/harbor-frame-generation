@@ -561,6 +561,8 @@ export function AgeGateModal({
       onClick={(e) => {
         if (e.target === e.currentTarget && !verified) onClose();
       }}
+      role="dialog"
+      aria-modal="true"
       className="fixed inset-0 z-[200] flex items-center justify-center bg-black/72 px-4 backdrop-blur-md animate-fade-in"
     >
       {verified ? (

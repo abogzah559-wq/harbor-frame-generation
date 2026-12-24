@@ -66,7 +66,7 @@ export function GuideModal({ onClose }: { onClose: () => void }) {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[260] flex flex-col bg-canvas">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-[260] flex flex-col bg-canvas">
       <header className="flex shrink-0 items-center justify-between gap-4 border-b border-edge-soft px-gutter py-4">
         <div className="flex items-center gap-4">
           <h2 className="section-title">{t("TV Guide")}</h2>

@@ -46,6 +46,8 @@ export function MediaLightbox({
   return (
     <div
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
       className="fixed inset-0 z-[120] flex cursor-zoom-out items-center justify-center"
       style={{
         backgroundColor: open ? "rgba(0,0,0,0.85)" : "rgba(0,0,0,0)",

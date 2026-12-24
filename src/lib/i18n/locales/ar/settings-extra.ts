@@ -871,6 +871,7 @@ const settingsExtra: Record<string, string> = {
     "تأكّد من اتصالك بالإنترنت. هاربور يحاول وحده فور رجوع الاتصال.",
   "Add an addon that has lists, and its rows appear here.":
     "أضف إضافة فيها قوائم، وتظهر صفوفها هنا.",
+  "Main menu": "القائمة الرئيسية",
   "Nothing found here.": "لم نجد شيئًا هنا.",
 };
 

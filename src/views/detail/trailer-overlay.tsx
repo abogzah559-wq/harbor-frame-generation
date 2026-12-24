@@ -73,6 +73,8 @@ export function TrailerOverlay({
   return createPortal(
     <div
       onClick={dismiss}
+      role="dialog"
+      aria-modal="true"
       className="fixed inset-0 z-[120] flex cursor-zoom-out items-center justify-center"
       style={{
         backgroundColor: open ? (isMacDesktop() ? "rgba(0,0,0,1)" : "rgba(0,0,0,0.82)") : "rgba(0,0,0,0)",

@@ -175,9 +175,19 @@ export function PersonView({ personId }: { personId: number }) {
                 </button>
               )}
             </div>
-            <h1 data-no-translate className="title-room font-display text-[clamp(44px,5vw,104px)] font-bold leading-[1.35] text-ink">
-              {person?.name ?? (loading ? "" : t("Unknown"))}
-            </h1>
+            {loading ? (
+              <>
+                <div className="flex h-[1.35em] items-center text-[clamp(44px,5vw,104px)]">
+                  <div className="harbor-loading h-[0.8em] w-[min(8em,40vw)] rounded-lg" />
+                </div>
+                <div className="harbor-loading h-6 w-56 rounded-md" />
+                <div className="harbor-loading h-24 max-w-3xl rounded-lg" />
+              </>
+            ) : (
+              <h1 data-no-translate className="title-room font-display text-[clamp(44px,5vw,104px)] font-bold leading-[1.35] text-ink">
+                {person?.name ?? t("Unknown")}
+              </h1>
+            )}
 
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-label text-ink-muted">
               {person?.birthday && (

@@ -32,6 +32,8 @@ export function CreateListModal({
 
   return createPortal(
     <div
+      role="dialog"
+      aria-modal="true"
       className="animate-fade-in fixed inset-0 z-[230] flex items-center justify-center bg-canvas/80"
       onClick={onClose}
     >

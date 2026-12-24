@@ -183,6 +183,8 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
 
   return createPortal(
     <div
+      role="dialog"
+      aria-modal="true"
       className="animate-fade-in fixed inset-0 z-[210] flex items-center justify-center bg-canvas/80 p-4 backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget) closeLocalEpisodes();

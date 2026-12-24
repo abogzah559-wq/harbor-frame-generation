@@ -73,6 +73,8 @@ export function AvatarCatalogModal({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
       className="fixed inset-0 z-[300] flex items-center justify-center p-4 sm:p-8"
       onClick={onClose}
     >

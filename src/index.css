@@ -2046,6 +2046,11 @@ summary:focus-visible,
   outline: 2px solid var(--color-accent) !important;
   outline-offset: 2px;
 }
+/* What shows only under the pointer shows for the keyboard as well. */
+:is(button, a, [role="button"]).opacity-0:not(.pointer-events-none):focus-visible,
+.opacity-0:not(.pointer-events-none):has(:focus-visible) {
+  opacity: 1;
+}
 /* A card with its name written under it: the ring goes around the picture. */
 button:focus-visible:has(.focus-frame) {
   outline: none !important;

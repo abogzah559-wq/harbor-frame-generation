@@ -53,6 +53,7 @@ export function LibraryBrowser({
 
   return createPortal(
     <div
+      aria-modal="true"
       className="fixed inset-0 z-[210] flex flex-col bg-canvas"
       role="dialog"
       aria-label={t("Theme library")}

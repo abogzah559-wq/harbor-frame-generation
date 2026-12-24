@@ -23,6 +23,8 @@ export function TogetherLeaveForLiveModal() {
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
       className="fixed inset-0 z-[130] flex items-center justify-center bg-black/60 px-6 animate-fade-in"
       onClick={cancelLeavePartyForLive}
     >
