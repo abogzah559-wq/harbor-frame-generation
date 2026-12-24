@@ -4,7 +4,7 @@ import { AnimeGenrePicker } from "@/components/anime-genre-picker";
 import { AnimeHero } from "@/components/anime-hero";
 import { BackToTop } from "@/components/back-to-top";
 import { ContinueCard } from "@/components/continue-card";
-import { hasBackdrop } from "@/lib/anime-art";
+import { hasBackdrop, useWithBackdrop } from "@/lib/anime-art";
 import { isCwDismissed, removeFromCw, useCwDismissVersion } from "@/lib/cw-dismiss";
 import { PickCard } from "@/components/pick-card";
 import { RowSkeleton } from "@/components/row-skeleton";
@@ -40,6 +40,7 @@ import {
 } from "./anime/anime-rows";
 import { animeFranchiseKey, stripFranchiseSuffix } from "@/lib/providers/jikan";
 import { rowNameNow } from "@/lib/row-names";
+import { useElapsed } from "@/lib/use-elapsed";
 import { useSettings } from "@/lib/settings";
 import { isAdultAnime } from "@/lib/addons-store/adult-filter";
 import { isAnimeCwItem, isCwMember, library, type LibraryItem } from "@/lib/stremio";
@@ -51,6 +52,14 @@ import { useSimkl } from "@/lib/simkl/provider";
 import { useScrollMemory, useView } from "@/lib/view";
 
 export { isAnimeRow } from "./anime/anime-rows";
+
+const SLIDES = 4;
+const SPARE_SLIDES = 3;
+const NO_SLIDES: Meta[] = [];
+/** Rows asked for together; the banner comes from the first ones. */
+const BATCH = 6;
+/** The banner does not wait longer than this for the slow ones among them. */
+const BANNER_WAIT_MS = 3500;
 
 function cleanMeta(m: Meta): Meta {
   const cleaned = stripFranchiseSuffix(m.name);
@@ -74,7 +83,6 @@ export function AnimeView({ active = true }: { active?: boolean }) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const BATCH = 6;
       const GAP_MS = 350;
       for (let i = 0; i < SPECS.length; i += BATCH) {
         if (cancelled) return;
@@ -140,7 +148,8 @@ export function AnimeView({ active = true }: { active?: boolean }) {
   }, []);
 
   const rowsLoading = SPECS.some((s) => !rowsByKey[s.key]?.ready);
-  const heroMetas = useMemo<Meta[]>(() => {
+  const lateRows = useElapsed(true, BANNER_WAIT_MS);
+  const [awarded, listed] = useMemo<[Meta[], Meta[]]>(() => {
     const allWithBg = new Map<string, Meta>();
     for (const spec of SPECS) {
       const r = rowsByKey[spec.key];
@@ -156,26 +165,20 @@ export function AnimeView({ active = true }: { active?: boolean }) {
     }
     winners.sort((a, b) => b.year - a.year);
 
-    const seen = new Set<string>();
-    const out: Meta[] = [];
-    for (const w of winners) {
-      if (out.length >= 3) break;
-      if (seen.has(w.meta.id)) continue;
-      seen.add(w.meta.id);
-      out.push(cleanMeta(w.meta));
-    }
-    for (const spec of SPECS) {
-      if (out.length >= 4) break;
-      if (!HERO_KEYS.has(spec.key)) continue;
-      const r = rowsByKey[spec.key];
-      if (!r || !r.ready) continue;
-      const pick = r.metas.find((m) => hasBackdrop(m) && !seen.has(m.id));
-      if (!pick) continue;
-      seen.add(pick.id);
-      out.push(cleanMeta(pick));
-    }
-    return out;
-  }, [rowsByKey]);
+    // The best is chosen among all of them, not among the first to arrive.
+    if (!SPECS.slice(0, BATCH).every((s) => rowsByKey[s.key]?.ready) && !lateRows) return [NO_SLIDES, NO_SLIDES];
+    // One of each row, then the next one of each: more than are shown, for those
+    // that turn out to have no picture.
+    const rows = SPECS.filter((s) => HERO_KEYS.has(s.key) && rowsByKey[s.key]?.ready).map((s) => rowsByKey[s.key].metas.filter(hasBackdrop));
+    const listed = Array.from({ length: SPARE_SLIDES }, (_, i) => rows.flatMap((metas) => metas[i] ?? [])).flat();
+    return [winners.slice(0, 3 * SPARE_SLIDES).map((w) => cleanMeta(w.meta)), listed.map(cleanMeta)];
+  }, [rowsByKey, lateRows]);
+  const winnerSlides = useWithBackdrop(awarded);
+  const listSlides = useWithBackdrop(listed);
+  const heroMetas = useMemo(
+    () => [...new Map([...winnerSlides.slice(0, 3), ...listSlides].map((m) => [m.id, m])).values()].slice(0, SLIDES),
+    [winnerSlides, listSlides],
+  );
 
   const { settings, update } = useSettings();
   const { openGrid } = useView();

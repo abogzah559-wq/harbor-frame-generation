@@ -3,11 +3,11 @@ import type { FeedItem } from "@/lib/feed";
 import { useT, runtimeText, t as uiText } from "@/lib/i18n";
 import { useTmdbImdbId } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
-import { useStory } from "@/lib/use-localized-overview";
 import { smartPlayEpisode } from "@/lib/smart-play";
 import { useView } from "@/lib/view";
 import { toggleWatchlist, useInWatchlist } from "@/lib/watchlist";
 import { useLiveImdbRating } from "@/lib/live-imdb";
+import { BannerStory } from "@/components/banner-story";
 import { HeroPicture } from "./hero-picture";
 import { ImdbIcon } from "./icons/imdb-icon";
 import { MetaAwardsCorner } from "./meta-awards-corner";
@@ -35,7 +35,6 @@ export function FeedHero({
   const { openMeta, openPicker } = useView();
   const t = useT();
   const meta = item.meta;
-  const { story } = useStory(meta);
   const resolvedImdb = useTmdbImdbId(meta.id);
   const live = useLiveImdbRating(meta);
   const saved = useInWatchlist(meta.id, [resolvedImdb]);
@@ -74,7 +73,7 @@ export function FeedHero({
             <span className="text-ink-muted">{meta.genres.slice(0, 3).map((g) => uiText(g)).join(" · ")}</span>
           )}
         </div>
-        {story && <p className="mt-4 line-clamp-2 max-w-[68ch] text-subtitle leading-[1.75] text-ink-muted">{story}</p>}
+        <BannerStory meta={meta} lines={2} className="max-w-[68ch]" />
         <div className="mt-7 flex flex-wrap items-center gap-3">
           <button
             type="button"

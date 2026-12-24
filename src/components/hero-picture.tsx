@@ -9,6 +9,8 @@ import { PosterBackdrop } from "./poster-backdrop";
 /** A slow network: the small version is good enough to show after this long. */
 const SMALL_WILL_DO_MS = 3000;
 const FADE_MS = 320;
+/** The picture that covers a poster has faded in after this long. */
+const COVERED_MS = 1000;
 
 /** An <img> that says when it can be painted without a gap. */
 function Drawable({ src, className, style, onDrawable, onBroken, onFaded }: {
@@ -52,17 +54,44 @@ type Props = {
 export function HeroPicture({ meta, first, ...props }: Props & { meta: Meta; first?: string }) {
   const { backdrop, card, settled } = useTitleArt(meta);
   const [failed, setFailed] = useState<string[]>([]);
-  const url = [first, backdrop].find((u) => u && !failed.includes(u));
+  const wide = [...new Set([first, backdrop])].filter((u): u is string => !!u);
+  const url = wide.find((u) => !failed.includes(u));
   const none = settled && !url;
   const tell = useRef(props.onReady);
   tell.current = props.onReady;
+  // A poster that stood in stays until the picture that came after all covers it.
+  const [standIn, setStandIn] = useState(false);
+  const [covered, setCovered] = useState(false);
   useEffect(() => {
-    if (none) tell.current?.();
+    if (!none) return;
+    setStandIn(true);
+    setCovered(false);
+    tell.current?.();
   }, [none]);
+  useEffect(() => {
+    if (none || !standIn || !covered) return;
+    const timer = window.setTimeout(() => setStandIn(false), COVERED_MS);
+    return () => window.clearTimeout(timer);
+  }, [none, standIn, covered]);
   return (
     <>
-      {none && <PosterBackdrop owner={meta.id} poster={card} className={props.className} />}
-      {url && <WidePicture key={url} url={url} focus={pictureFocus(meta.id)} onFail={() => setFailed((all) => [...all, url])} {...props} />}
+      {(none || standIn) && <PosterBackdrop owner={meta.id} poster={card} className={props.className} />}
+      {/* When all of them failed, all of them go on being tried. */}
+      {(url ? [url] : wide).map((u) => (
+        <WidePicture
+          key={u}
+          url={u}
+          focus={pictureFocus(meta.id)}
+          onFail={() => setFailed((all) => [...all, u])}
+          {...props}
+          hidden={props.hidden || u !== url}
+          onReady={() => {
+            setCovered(true);
+            if (u === url) tell.current?.();
+            else setFailed((all) => all.filter((f) => f !== u));
+          }}
+        />
+      ))}
     </>
   );
 }

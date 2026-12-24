@@ -3,7 +3,7 @@
  * card, banner, title page, server picker, "continue watching". They are the
  * largest its official sources have, are searched once and kept on this machine.
  */
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { isAnimeId } from "@/lib/providers/anime-links";
 import { imageLangPriority } from "@/lib/providers/tmdb/tmdb-image-lang";
@@ -65,8 +65,21 @@ export function findArt(kind: Kind, id: string): Promise<void> {
   return run;
 }
 
-/** Whether a title can stand in a banner. An anime can before its picture is known. */
-export const hasBackdrop = (meta: Meta): boolean => !!meta.background || isAnimeId(meta.id);
+/** Whether a title can stand in a banner. An anime can before its picture is known,
+ *  and cannot once it is known that there is none. */
+export function hasBackdrop(meta: Meta): boolean {
+  if (!isAnimeId(meta.id)) return !!meta.background;
+  const kept = readChoice("backdrop", meta.id);
+  return !kept || !!kept.url || !!getTitleBackdrop(meta.id);
+}
+
+/** Those of `metas` that can stand in a banner. One that turns out to have no
+ *  picture for it leaves. */
+export function useWithBackdrop(metas: Meta[]): Meta[] {
+  const without = useSyncExternalStore(onChoice, () => metas.flatMap((m) => (hasBackdrop(m) ? [] : m.id)).join());
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => metas.filter(hasBackdrop), [metas, without]);
+}
 
 /** The backdrop `useTitleArt` gives, for work that no component waits for. */
 export async function titleBackdrop(meta: Meta): Promise<string | undefined> {

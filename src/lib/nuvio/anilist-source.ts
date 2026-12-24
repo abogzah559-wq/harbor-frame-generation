@@ -19,14 +19,16 @@ export type AnilistParams = {
   tag?: string;
   startGreater?: number;
   startLesser?: number;
+  /** out of 100, and more than this */
+  scoreGreater?: number;
   studio?: number;
 };
 
-const FIELDS = `id idMal title { romaji english native userPreferred } coverImage { extraLarge large medium } bannerImage format episodes averageScore seasonYear`;
+const FIELDS = `id idMal title { romaji english native userPreferred } coverImage { extraLarge large medium } bannerImage format episodes averageScore seasonYear genres description(asHtml: false)`;
 
-const MEDIA_QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $status: MediaStatus, $format: MediaFormat, $season: MediaSeason, $seasonYear: Int, $genre: String, $tag: String, $startGreater: FuzzyDateInt, $startLesser: FuzzyDateInt) {
+const MEDIA_QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $status: MediaStatus, $format: MediaFormat, $season: MediaSeason, $seasonYear: Int, $genre: String, $tag: String, $startGreater: FuzzyDateInt, $startLesser: FuzzyDateInt, $scoreGreater: Int) {
   Page(page: $page, perPage: $perPage) {
-    media(type: ANIME, isAdult: false, sort: $sort, status: $status, format: $format, season: $season, seasonYear: $seasonYear, genre: $genre, tag: $tag, startDate_greater: $startGreater, startDate_lesser: $startLesser) { ${FIELDS} }
+    media(type: ANIME, isAdult: false, sort: $sort, status: $status, format: $format, season: $season, seasonYear: $seasonYear, genre: $genre, tag: $tag, startDate_greater: $startGreater, startDate_lesser: $startLesser, averageScore_greater: $scoreGreater) { ${FIELDS} }
   }
 }`;
 
@@ -74,6 +76,7 @@ export async function anilistCatalog(p: AnilistParams, page: number): Promise<Me
       tag: p.tag,
       startGreater: p.startGreater,
       startLesser: p.startLesser,
+      scoreGreater: p.scoreGreater,
     },
     undefined,
     true,

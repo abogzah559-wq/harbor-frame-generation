@@ -1,6 +1,7 @@
 import { Kashida } from "@/components/kashida";
 import { memo, useEffect, useState } from "react";
 import { Bookmark, BookmarkCheck, Play, TrendingUp } from "lucide-react";
+import { BannerStory } from "@/components/banner-story";
 import { HeroPicture } from "@/components/hero-picture";
 import { ImdbIcon } from "@/components/icons/imdb-icon";
 import { MetaAwardsCorner } from "@/components/meta-awards-corner";
@@ -12,7 +13,6 @@ import { omdbPrefetch, useOmdbScores } from "@/lib/providers/omdb";
 import { useImdbRating } from "@/lib/imdb-rating";
 import { tmdbImdbId, tmdbMovieImages, useTmdbImdbId } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
-import { useStory } from "@/lib/use-localized-overview";
 import { useView } from "@/lib/view";
 import type { Slide } from "@/views/home/hero-slides";
 import { toggleWatchlist, useInWatchlist } from "@/lib/watchlist";
@@ -36,7 +36,6 @@ export const Hero = memo(function Hero({
   const { settings } = useSettings();
   const { openMeta } = useView();
   const t = useT();
-  const { story, pending: storyPending } = useStory(meta);
   const resolvedImdb = useTmdbImdbId(meta.id);
   const inWatchlist = useInWatchlist(meta.id, [resolvedImdb]);
   const [bgUrl, setBgUrl] = useState<string | undefined>(meta.background);
@@ -127,15 +126,7 @@ export const Hero = memo(function Hero({
             {meta.runtime && <span aria-label={`${t("Runtime")} ${runtimeText(meta.runtime)}`}>{runtimeText(meta.runtime)}</span>}
             {!!meta.genres?.length && <span className="text-ink-muted">{meta.genres.slice(0, 3).map((g) => t(g)).join(" · ")}</span>}
           </div>
-          {(story || storyPending) && (
-            <p
-              className="mt-4 line-clamp-3 max-w-[620px] text-subtitle leading-[1.75] text-ink-muted"
-              // room for the three lines that are coming, so nothing moves when they do
-              style={storyPending ? { minHeight: "3lh" } : undefined}
-            >
-              {story}
-            </p>
-          )}
+          <BannerStory meta={meta} className="max-w-[620px]" />
           <div className="mt-7 flex flex-wrap gap-3">
             <button
               onClick={(e) => {

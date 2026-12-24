@@ -1,9 +1,9 @@
-import { useState, type ReactNode } from "react";
-import { useBanner } from "@/lib/use-banner";
+import type { ReactNode } from "react";
 import { useInSight } from "@/lib/visibility";
-import { keepShown, saysOf, type Slide } from "@/views/home/hero-slides";
+import type { Slide } from "@/views/home/hero-slides";
 import { Hero } from "./hero";
 import { HeroPager } from "./hero-pager";
+import { useSteadyBanner } from "./use-steady-banner";
 
 /** How long each slide stays; the active dot fills up over this time. */
 const STAY_MS = 13000;
@@ -24,18 +24,7 @@ export function HeroCarousel({
   /** what the page shows at the end of the banner's last line */
   tools?: ReactNode;
 }) {
-  const told = saysOf(given);
-  const [shown, setShown] = useState({ told, slides: given, active: 0 });
-  const { slides, active } = shown;
-  const banner = useBanner({
-    ids: slides.map((s) => s.meta.id),
-    active,
-    onActive: (i) => setShown((s) => ({ ...s, active: i })),
-  });
-  // A new list replaces the slides around the one on screen, which stays.
-  if (shown.told !== told && !banner.moving && !banner.dragging) {
-    setShown({ told, ...keepShown(slides, active, given) });
-  }
+  const { slides, active, banner } = useSteadyBanner(given);
   const { ref, inSight } = useInSight();
   const empty = slides.length === 0;
 

@@ -1,5 +1,5 @@
 import { Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Play } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { awardSourceMeta, findTopAward, parseAwardYear } from "@/lib/anime-awards";
 import { RowSkeleton } from "@/components/row-skeleton";
 import type { Meta } from "@/lib/cinemeta";
@@ -7,15 +7,16 @@ import { isSaved, toggleSaved } from "@/lib/feed";
 import { useT, t, t as uiText } from "@/lib/i18n";
 import { useMalRating } from "@/lib/mal-rating";
 import { useSettings } from "@/lib/settings";
-import { SLIDE_EASE, SLIDE_MS, useBanner, useWatched } from "@/lib/use-banner";
-import { useStory } from "@/lib/use-localized-overview";
+import { SLIDE_EASE, SLIDE_MS, useWatched } from "@/lib/use-banner";
 import { useView } from "@/lib/view";
+import { BannerStory } from "./banner-story";
 import { HeroPager } from "./hero-pager";
 import { HeroPicture } from "./hero-picture";
 import { MalLogo } from "./icons/mal-logo";
 import { PickCard } from "./pick-card";
 import { Row } from "./row";
 import { TitlePlate } from "./title-plate";
+import { useSteadyBanner } from "./use-steady-banner";
 import { animeAwardTitle, awardCategory, awardWinner } from "@/lib/i18n/awards";
 
 const ROTATE_MS = 14000;
@@ -23,7 +24,7 @@ const FADE = { transition: `opacity ${SLIDE_MS}ms ${SLIDE_EASE}` };
 
 /** Without slides it keeps their room, until they are there. */
 export function AnimeHero({
-  slides,
+  slides: given,
   topPicks,
 }: {
   slides: Meta[];
@@ -31,11 +32,9 @@ export function AnimeHero({
 }) {
   const { settings } = useSettings();
   const t = useT();
-  const [at, setActive] = useState(0);
-  const active = at < slides.length ? at : 0;
+  const { slides, active, banner } = useSteadyBanner(useMemo(() => given.map((meta) => ({ meta })), [given]));
   const { around, free } = useWatched();
-  const banner = useBanner({ ids: slides.map((m) => m.id), active, onActive: setActive });
-  const drawn = slides.flatMap((meta, i) => {
+  const drawn = slides.flatMap(({ meta }, i) => {
     const place = banner.placeOf(i);
     return place === undefined ? [] : [{ meta, active: place === 0 }];
   });
@@ -111,7 +110,6 @@ export function AnimeHero({
 function SlideText({ meta, active }: { meta: Meta; active: boolean }) {
   const { openMeta } = useView();
   const t = useT();
-  const { story } = useStory(meta);
   const rating = useMalRating(meta);
   const [saved, setSaved] = useState(() => isSaved(meta.id));
   return (
@@ -119,7 +117,7 @@ function SlideText({ meta, active }: { meta: Meta; active: boolean }) {
       <CrunchyrollBadge name={meta.name} year={parseAwardYear(meta.releaseInfo)} />
       <TitlePlate meta={meta} as="h1" active={active} />
       <HeroTags meta={meta} rating={rating} />
-      {story && <p className="mt-4 line-clamp-2 text-subtitle leading-[1.75] text-ink-muted">{story}</p>}
+      <BannerStory meta={meta} lines={2} />
       <div className="mt-7 flex items-center gap-3">
         <button type="button" onClick={() => openMeta(meta)} className="btn btn-lg btn-primary">
           <Play size={18} fill="currentColor" />

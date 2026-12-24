@@ -1,6 +1,7 @@
 import { Kashida } from "@/components/kashida";
 import { Info, Play } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { BannerStory } from "@/components/banner-story";
 import { HeroPager } from "@/components/hero-pager";
 import { HeroPicture } from "@/components/hero-picture";
 import { ImdbIcon } from "@/components/icons/imdb-icon";
@@ -11,7 +12,6 @@ import { tmdbTrailerList, useTmdbImdbId } from "@/lib/providers/tmdb";
 import { useImdbRating } from "@/lib/imdb-rating";
 import { useSettings } from "@/lib/settings";
 import { useBanner, useRotation, useWatched } from "@/lib/use-banner";
-import { useStory } from "@/lib/use-localized-overview";
 import { smartPlayEpisode } from "@/lib/smart-play";
 import { fetchTrailer, prefetchTrailer, trailerSrc, type TrailerInfo } from "@/lib/trailer";
 import { useT, runtimeText, t as uiText } from "@/lib/i18n";
@@ -93,7 +93,6 @@ function CinemaSlide({
   const t = useT();
   const { settings } = useSettings();
   const { openMeta, openPicker } = useView();
-  const { story } = useStory(meta);
   const resolvedImdb = useTmdbImdbId(meta.id);
   const imdbRating = useImdbRating(meta, resolvedImdb);
   const [trailerCandidates, setTrailerCandidates] = useState<string[]>([]);
@@ -220,7 +219,7 @@ function CinemaSlide({
               <span className="text-ink-muted">{meta.genres.slice(0, 3).map((g) => uiText(g)).join(" · ")}</span>
             )}
           </div>
-          {story && <p className="mt-4 line-clamp-3 text-subtitle leading-[1.75] text-ink-muted">{story}</p>}
+          <BannerStory meta={meta} />
           <div className="mt-7 flex items-center gap-3">
             <button
               onClick={() => openPicker(meta, smartPlayEpisode(meta), { autoPlay: settings.instantPlay })}

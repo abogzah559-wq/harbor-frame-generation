@@ -61,6 +61,10 @@ export function PlateName({
   );
 }
 
+/** "(2026)" at the end tells two titles apart in a list. Where one is shown large
+ *  its year is written under it. */
+const withoutYear = (name: string) => name.replace(/(\S)\s*\((?:19|20)\d\d\)$/, "$1");
+
 /**
  * The name of a title where it is shown large: its Arabic logo when it has one,
  * its Arabic name otherwise. Once the name is written out it stays for as long
@@ -88,7 +92,7 @@ export function TitlePlate({
   className?: string;
 }) {
   const own = useArabicMeta(meta).name;
-  const name = given && hasArabic(given) ? given : hasArabic(own) ? own : given || own;
+  const name = withoutYear(given && hasArabic(given) ? given : hasArabic(own) ? own : given || own);
   const logo = useArabicLogo(meta);
   const [failed, setFailed] = useState(false);
   const { shown, onBroken } = usePicture([logo], { owner: logo ?? "", urgent: true, onFail: () => setFailed(true) });

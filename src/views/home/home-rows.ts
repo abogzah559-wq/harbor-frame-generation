@@ -2,12 +2,13 @@ import { createAddonCatalogFetcher, normalizeName, type AddonRow } from "@/lib/a
 import { topMovies, topSeries, type Meta } from "@/lib/cinemeta";
 import {
   jikanNewReleases,
+  jikanReachable,
   jikanTopAiring,
   jikanTopPopular,
   jikanUpcoming,
   stripFranchiseSuffix,
 } from "@/lib/providers/jikan";
-import { anilistCatalog, type AnilistParams } from "@/lib/nuvio/anilist-source";
+import { anilistCatalog } from "@/lib/nuvio/anilist-source";
 import { tmdbMovieRow, tmdbSeriesRow, tmdbTrending } from "@/lib/providers/tmdb";
 import { type Settings } from "@/lib/settings";
 import type { HomeRow, RowSpec } from "./home-types";
@@ -147,25 +148,6 @@ export async function buildCinemetaRows() {
   return { rows, hero };
 }
 
-/** One quick probe: on networks where the MyAnimeList API can't be reached,
- *  go straight to AniList instead of waiting out a dozen timeouts. */
-let jikanProbe: Promise<boolean> | null = null;
-function jikanReachable(): Promise<boolean> {
-  jikanProbe ??= (async () => {
-    const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), 5000);
-    try {
-      const r = await fetch("https://api.jikan.moe/v4/top/anime?limit=1", { signal: ac.signal });
-      return r.ok || r.status === 429;
-    } catch {
-      return false;
-    } finally {
-      clearTimeout(timer);
-    }
-  })();
-  return jikanProbe;
-}
-
 export async function buildAnimeHomeRows(): Promise<HomeRow[]> {
   const cleanMetas = (list: Meta[]): Meta[] =>
     list.map((m) => {
@@ -191,25 +173,14 @@ export async function buildAnimeHomeRows(): Promise<HomeRow[]> {
     return out;
   };
   try {
-    const jikanUp = await jikanReachable();
-    let [airing, newest, popular, upcoming] = jikanUp
-      ? await Promise.all([
-          fetchMany(jikanTopAiring, 3),
-          fetchMany(jikanNewReleases, 3),
-          fetchMany(jikanTopPopular, 3),
-          fetchMany(jikanUpcoming, 3),
-        ])
-      : [[], [], [], []] as Meta[][];
-    // Jikan (the MyAnimeList API) isn't reachable from every network: use AniList then
-    if (airing.length + newest.length + popular.length + upcoming.length === 0) {
-      const al = (p: AnilistParams) => fetchMany((page) => anilistCatalog(p, page), 2);
-      [airing, newest, popular, upcoming] = await Promise.all([
-        al({ status: "RELEASING", sort: "TRENDING_DESC" }),
-        al({ status: "RELEASING", sort: "START_DATE_DESC" }),
-        al({ sort: "POPULARITY_DESC" }),
-        al({ status: "NOT_YET_RELEASED", sort: "POPULARITY_DESC" }),
-      ]);
-    }
+    // Without Jikan these come from AniList, which has 30 titles on a page, not 25.
+    const pages = (await jikanReachable()) ? 3 : 2;
+    const [airing, newest, popular, upcoming] = await Promise.all([
+      fetchMany(jikanTopAiring, pages),
+      fetchMany(jikanNewReleases, pages),
+      fetchMany(pages === 3 ? jikanTopPopular : (page) => anilistCatalog({ sort: "POPULARITY_DESC" }, page), pages),
+      fetchMany(jikanUpcoming, pages),
+    ]);
     const out: HomeRow[] = [];
     if (airing.length >= 6) {
       out.push({
@@ -340,13 +311,14 @@ export function homeCacheKey(settings: Settings, authKey: string | null): string
   return `${HOME_CACHE_PREFIX}:${settings.homeMode}:${lang}:${settings.region}:${authKey ? "a" : "-"}:${settings.tmdbKey ? "t" : "-"}`;
 }
 
-/** `scope`: whose rows these are; rows saved for another one are not returned. */
+/** `scope`: whose rows these are; rows saved for another one are not returned.
+ *  Those of versions before 21 do not all say it. */
 export function readHomeCache(key: string, specs: RowSpec[], scope?: string): { rows: HomeRow[]; hero: Meta[] } | null {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
     const data = JSON.parse(raw) as CachedHome;
-    if (!data || !Array.isArray(data.rows) || data.rows.length === 0 || data.scope !== scope) return null;
+    if (!data || !Array.isArray(data.rows) || data.rows.length === 0 || (data.scope && data.scope !== scope)) return null;
     const fetchers = new Map(specs.map((s) => [s.key, s.fetcher]));
     const rows: HomeRow[] = data.rows
       .filter((r) => r && typeof r.key === "string" && Array.isArray(r.metas) && r.metas.length > 0)

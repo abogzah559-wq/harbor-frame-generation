@@ -3,6 +3,7 @@ import { excerpt } from "@/lib/excerpt";
 import { registerEvictable } from "@/lib/maintenance";
 import { adultContentHidden, isAdultText } from "@/lib/addons-store/adult-filter";
 import { noteUnanswered } from "@/lib/feed/unanswered";
+import { anilistCatalog, type AnilistParams } from "@/lib/nuvio/anilist-source";
 
 const JIKAN = "https://api.jikan.moe/v4";
 const ARM = "https://relations.yuna.moe/api/ids";
@@ -313,7 +314,33 @@ function throttledJikanFetch(url: string, timeoutMs: number): Promise<Response> 
   return result;
 }
 
-export async function jikanQuery(path: string, params: Record<string, string | number> = {}): Promise<Meta[]> {
+const REACH_WAIT_MS = 5000;
+/** Out of reach: asked again after this long. Until then AniList's lists are kept. */
+const REACH_AGAIN_MS = 10 * 60 * 1000;
+let reach: { answer: Promise<boolean>; until: number } | null = null;
+
+/** Not every network can reach Jikan, and it has days when nobody can. One quick
+ *  question instead of waiting out a time limit for every list. */
+export function jikanReachable(): Promise<boolean> {
+  if (reach && Date.now() < reach.until) return reach.answer;
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), REACH_WAIT_MS);
+  const now = {
+    until: Infinity,
+    answer: fetch(`${JIKAN}/top/anime?limit=1`, { signal: stop.signal })
+      .then((r) => r.ok || r.status === 429, () => false)
+      .then((ok) => {
+        clearTimeout(timer);
+        if (!ok) now.until = Date.now() + REACH_AGAIN_MS;
+        return ok;
+      }),
+  };
+  reach = now;
+  return now.answer;
+}
+
+/** `standIn`: the same list at AniList, for when Jikan cannot be reached. */
+export async function jikanQuery(path: string, params: Record<string, string | number> = {}, standIn?: AnilistParams): Promise<Meta[]> {
   const effective = adultContentHidden() ? { sfw: "true", ...params } : params;
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(effective)) qs.set(k, String(v));
@@ -325,7 +352,14 @@ export async function jikanQuery(path: string, params: Record<string, string | n
   const existing = inflight.get(key);
   if (existing) return existing;
 
+  const fromAnilist = async (): Promise<Meta[]> => {
+    if (!standIn) return [];
+    const metas = await anilistCatalog(standIn, Number(params.page ?? 1)).catch(() => []);
+    if (metas.length > 0) cache.set(key, { metas, t: Date.now() - CACHE_TTL + REACH_AGAIN_MS });
+    return metas;
+  };
   const p = (async () => {
+    if (standIn && !(await jikanReachable())) return fromAnilist();
     const url = `${JIKAN}${path}${qs.toString() ? `?${qs.toString()}` : ""}`;
     for (let attempt = 0; attempt < 4; attempt++) {
       try {
@@ -340,8 +374,9 @@ export async function jikanQuery(path: string, params: Record<string, string | n
           continue;
         }
         if (!r.ok) {
-          if (r.status >= 500) noteUnanswered();
-          return [];
+          if (r.status < 500) return [];
+          noteUnanswered();
+          return fromAnilist();
         }
         const j = await r.json();
         const items: JikanAnime[] = j?.data ?? [];
@@ -354,7 +389,7 @@ export async function jikanQuery(path: string, params: Record<string, string | n
       }
     }
     noteUnanswered();
-    return [];
+    return fromAnilist();
   })();
 
   inflight.set(key, p);
@@ -365,21 +400,23 @@ export async function jikanQuery(path: string, params: Record<string, string | n
   }
 }
 
-export const jikanAiringNow = (page = 1) => jikanQuery("/seasons/now", { page });
-export const jikanUpcoming = (page = 1) => jikanQuery("/seasons/upcoming", { page });
+// Those without a list of AniList are shown as MyAnimeList's own.
+export const jikanAiringNow = (page = 1) => jikanQuery("/seasons/now", { page }, { status: "RELEASING", sort: "POPULARITY_DESC" });
+export const jikanUpcoming = (page = 1) => jikanQuery("/seasons/upcoming", { page }, { status: "NOT_YET_RELEASED", sort: "POPULARITY_DESC" });
 export const jikanTopAnime = (page = 1) => jikanQuery("/top/anime", { page });
-export const jikanTopAiring = (page = 1) => jikanQuery("/top/anime", { filter: "airing", page });
+export const jikanTopAiring = (page = 1) => jikanQuery("/top/anime", { filter: "airing", page }, { status: "RELEASING", sort: "TRENDING_DESC", scoreGreater: 60 });
 export const jikanTopPopular = (page = 1) => jikanQuery("/top/anime", { filter: "bypopularity", page });
 export const jikanTopMovies = (page = 1) => jikanQuery("/top/anime", { type: "movie", page });
 export const jikanTopTv = (page = 1) => jikanQuery("/top/anime", { type: "tv", page });
+const NEW_FOR_MS = 100 * 24 * 60 * 60 * 1000;
+const fuzzyDate = (at: number) => Number(new Date(at).toISOString().slice(0, 10).replaceAll("-", ""));
 export const jikanNewReleases = (page = 1) =>
-  jikanQuery("/anime", {
-    order_by: "start_date",
-    sort: "desc",
-    status: "airing",
-    min_score: 6,
-    page,
-  });
+  jikanQuery(
+    "/anime",
+    { order_by: "start_date", sort: "desc", status: "airing", min_score: 6, page },
+    // Sorted by date AniList begins with shorts that nobody knows.
+    { status: "RELEASING", sort: "POPULARITY_DESC", startGreater: fuzzyDate(Date.now() - NEW_FOR_MS), scoreGreater: 60 },
+  );
 
 export const GENRE = {
   Action: 1,
@@ -400,15 +437,15 @@ export const GENRE = {
   Psychological: 40,
 } as const;
 
+/** What AniList calls a genre: the name here, but for two. */
+const ANILIST_GENRE = new Map(Object.entries(GENRE).map(([name, id]) => [id as number, name.replace("SciFi", "Sci-Fi").replace("SliceOfLife", "Slice of Life")]));
+
 export const jikanByGenre = (genreId: number, page = 1) =>
-  jikanQuery("/anime", {
-    genres: genreId,
-    order_by: "score",
-    sort: "desc",
-    min_score: 7,
-    sfw: "true",
-    page,
-  });
+  jikanQuery(
+    "/anime",
+    { genres: genreId, order_by: "score", sort: "desc", min_score: 7, sfw: "true", page },
+    ANILIST_GENRE.has(genreId) ? { genre: ANILIST_GENRE.get(genreId), sort: "SCORE_DESC" } : undefined,
+  );
 
 export const jikanSearchByTitle = (title: string, limit = 1) =>
   jikanQuery("/anime", {
@@ -452,15 +489,11 @@ export async function jikanRecommendationsForMalId(malId: number): Promise<Meta[
 }
 
 export const jikanByEra = (start: string, end: string, page = 1) =>
-  jikanQuery("/anime", {
-    start_date: start,
-    end_date: end,
-    order_by: "score",
-    sort: "desc",
-    min_score: 7.5,
-    sfw: "true",
-    page,
-  });
+  jikanQuery(
+    "/anime",
+    { start_date: start, end_date: end, order_by: "score", sort: "desc", min_score: 7.5, sfw: "true", page },
+    { startGreater: Number(start.replaceAll("-", "")) - 1, startLesser: Number(end.replaceAll("-", "")) + 1, sort: "SCORE_DESC" },
+  );
 
 const GEM_MEMBER_CEILING = 350_000;
 const GEM_SCORED_BY_FLOOR = 4_000;

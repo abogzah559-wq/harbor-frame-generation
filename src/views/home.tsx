@@ -137,12 +137,17 @@ export function Home({ active = true }: { active?: boolean }) {
     return () => window.removeEventListener("harbor:addons-changed", onAddonsChanged);
   }, []);
 
+  const owner = user?._id;
+  const rowsOf = useRef(owner);
   useEffect(() => {
     let cancelled = false;
     setAskedFor(-1);
     const cacheKey = homeCacheKey(settings, authKey);
-    const saved = readHomeCache(cacheKey, settings.tmdbKey ? buildTmdbSpecs(settings) : []);
+    const saved = readHomeCache(cacheKey, settings.tmdbKey ? buildTmdbSpecs(settings) : [], owner);
     const cached = authKey ? saved : withoutDeletedAddons(saved);
+    // The rows of another account's addons are not for this one.
+    if (rowsOf.current !== owner) setRows((prev) => cached?.rows ?? prev.filter(isOwnRow));
+    rowsOf.current = owner;
     if (cached) {
       setRows((prev) => (prev.length > 0 ? prev : cached.rows));
       setHeroPool((prev) => (prev.length > 0 ? prev : cached.hero));
@@ -198,7 +203,7 @@ export function Home({ active = true }: { active?: boolean }) {
         { dedup: dedupRows },
       );
       setRows(finalRows);
-      writeHomeCache(cacheKey, finalRows, built.hero.length > 0 ? built.hero : (cached?.hero ?? []));
+      writeHomeCache(cacheKey, finalRows, built.hero.length > 0 ? built.hero : (cached?.hero ?? []), owner);
       // One addon that never answers is no reason to ask for all the rest again.
       setFailed(isClassic ? addons.length === 0 && lost.size > 0 : noOwn);
       setAskedFor(again);
@@ -212,7 +217,7 @@ export function Home({ active = true }: { active?: boolean }) {
     return () => {
       cancelled = true;
     };
-  }, [authKey, settings.tmdbKey, settings.tmdbLanguage, settings.region, settings.homeMode, settings.homeShowAllAddonRows, addonsTick, again, setFailed]);
+  }, [authKey, owner, settings.tmdbKey, settings.tmdbLanguage, settings.region, settings.homeMode, settings.homeShowAllAddonRows, addonsTick, again, setFailed]);
 
   useEffect(() => {
     if (settings.hideContent.anime || settings.homeMode === "classic") {

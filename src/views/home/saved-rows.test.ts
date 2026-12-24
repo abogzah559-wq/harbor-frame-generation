@@ -86,6 +86,20 @@ describe("rows of a deleted addon", () => {
   });
 });
 
+describe("rows of an account", () => {
+  const settings = { homeMode: "harbor", region: "SA" } as unknown as Settings;
+  const key = homeCacheKey(settings, "key");
+  it("are not shown to the next one", () => {
+    writeHomeCache(key, [{ ...row("a"), metas: [{ id: "tt1", type: "movie", name: "x" }] }], [], "first");
+    expect(readHomeCache(key, [], "second")).toBeNull();
+    expect(readHomeCache(key, [], "first")?.rows.map((r) => r.key)).toEqual(["a"]);
+  });
+  it("saved by a version that did not say whose they are still open the home", () => {
+    writeHomeCache(key, [{ ...row("a"), metas: [{ id: "tt1", type: "movie", name: "x" }] }], []);
+    expect(readHomeCache(key, [], "first")?.rows).toHaveLength(1);
+  });
+});
+
 describe("rows that are missing", () => {
   beforeEach(() => {
     net.answers = {};

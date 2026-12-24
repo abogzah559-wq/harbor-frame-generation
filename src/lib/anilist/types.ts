@@ -39,6 +39,7 @@ export type AnilistMedia = {
   seasonYear: number | null;
   /** only when it was asked for */
   description?: string | null;
+  genres?: string[];
 };
 
 export type AnilistMediaEntry = {
