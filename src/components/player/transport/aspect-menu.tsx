@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { CROP_PRESETS } from "@/views/player/hooks/use-video-fill";
 import { PICTURE_KEYS, PICTURE_TEMPLATES, TweakSlider, useTweaks } from "@/views/settings/mpv-panel/dials";
 import { useT } from "@/lib/i18n";
+import { useDismiss } from "@/lib/use-dismiss";
 import { useMenuSide } from "../menu-side";
 import { MenuHeader, MenuPanel, PickRow } from "./menu-parts";
 import { Tooltip } from "./tooltip";
@@ -24,14 +25,7 @@ export function AspectMenu({
   useEffect(() => {
     onOpenChange?.(open);
   }, [open, onOpenChange]);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent) => {
-      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
-    };
-    window.addEventListener("mousedown", close);
-    return () => window.removeEventListener("mousedown", close);
-  }, [open]);
+  useDismiss(open, wrap, () => setOpen(false));
   const aspectActive = mode !== "fit";
   const pictureActive = PICTURE_KEYS.some((k) => tweaks[k] != null && tweaks[k] !== "");
   const accent = open || aspectActive || pictureActive;
@@ -57,7 +51,7 @@ export function AspectMenu({
         </button>
       </Tooltip>
       {open && (
-        <MenuPanel right={right} className="max-h-[70vh] w-[360px]">
+        <MenuPanel right={right} className="w-[360px]">
           <MenuHeader title={t("Picture")} onClose={() => setOpen(false)}>
             {pictureActive && (
               <button

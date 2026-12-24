@@ -1,12 +1,37 @@
 import { Check, X } from "lucide-react";
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { useT } from "@/lib/i18n";
 import { FitText } from "@/components/fit-text";
 
-/** A menu over the player's bottom row; `right` comes from useMenuSide(). */
-export function MenuPanel({ right, className, children }: { right: number; className: string; children: ReactNode }) {
+/** What stands at the top of the player: the window's buttons and the title. */
+const TOP_ROW = 76;
+
+/** A menu over the player's bottom row; `right` comes from useMenuSide(). It ends
+ *  under the top row, however low the window is. */
+export function MenuPanel({
+  right,
+  tallest = "70vh",
+  className,
+  children,
+}: {
+  right: number;
+  tallest?: string;
+  className: string;
+  children: ReactNode;
+}) {
+  const panel = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const fit = () => {
+      const el = panel.current!;
+      el.style.maxHeight = `min(${tallest}, ${Math.round(el.getBoundingClientRect().bottom - TOP_ROW)}px)`;
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [tallest]);
   return (
     <div
+      ref={panel}
       dir="rtl"
       style={{ right }}
       className={`absolute bottom-[var(--over-bar,calc(100%+14px))] flex max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-lg border border-edge bg-elevated shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)] ${className}`}

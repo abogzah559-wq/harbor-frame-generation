@@ -225,7 +225,7 @@ export function TogetherDeployModal({ onClose, inline = false }: { onClose: () =
                   className="flex h-12 items-center justify-between rounded-xl border border-edge px-4 text-start text-body text-ink transition-colors hover:bg-elevated"
                 >
                   <span>{a.name}</span>
-                  <span className="font-mono text-body text-ink-muted">{a.id.slice(0, 8)}…</span>
+                  <span className="font-mono text-body text-ink-muted">{a.id.slice(0, 8)}</span>
                 </button>
               ))}
             </div>

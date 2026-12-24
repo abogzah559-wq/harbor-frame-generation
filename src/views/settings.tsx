@@ -200,15 +200,10 @@ export function Settings({ active: activeView = true }: { active?: boolean }) {
       const el = findTarget();
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "start" });
-        el.style.transition = "box-shadow 0.5s ease";
-        el.style.boxShadow = "0 0 0 2px var(--color-accent)";
-        window.setTimeout(() => {
-          el.style.boxShadow = "0 0 0 0 transparent";
-        }, 1300);
-        window.setTimeout(() => {
-          el.style.transition = "";
-          el.style.boxShadow = "";
-        }, 1900);
+        el.classList.add("harbor-found");
+        el.addEventListener("animationend", () => el.classList.remove("harbor-found"), { once: true });
+        if (!el.matches("button, a, input, select, textarea, [tabindex]")) el.tabIndex = -1;
+        el.focus({ preventScroll: true });
         setPendingAnchor(null);
         return;
       }

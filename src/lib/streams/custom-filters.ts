@@ -144,12 +144,11 @@ export function matchesCustomFilter(stream: ParsedStream, filter: CustomStreamFi
 
 function summarizeMulti(values: string[] | undefined): string | null {
   if (!values || values.length === 0) return null;
-  if (values.length === 1) return values[0];
-  return `${values[0]} +${values.length - 1}`;
+  return values.map((v) => `\u2068${t(v)}\u2069`).join("، ");
 }
 
 export function summarizeFilter(filter: CustomStreamFilter): string {
-  if (isFilterEmpty(filter)) return t("Any");
+  if (isFilterEmpty(filter)) return t("All sources");
   const parts: string[] = [];
   const res = summarizeMulti(filter.resolution);
   if (res) parts.push(res);
@@ -163,5 +162,5 @@ export function summarizeFilter(filter: CustomStreamFilter): string {
   if (filter.cachedOnly === true) parts.push(t("Cached"));
   if (isPositive(filter.minSeeders)) parts.push(t("{n} seeders or more", { n: filter.minSeeders }));
   if (isPositive(filter.maxSizeGb)) parts.push(t("up to {n} GB", { n: filter.maxSizeGb }));
-  return parts.join(" / ");
+  return parts.join(" · ");
 }

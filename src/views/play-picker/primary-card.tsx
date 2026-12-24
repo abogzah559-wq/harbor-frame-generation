@@ -112,13 +112,13 @@ export function PrimaryCard({
                 </span>
               ) : null}
               {stream.remux && (
-                <span className="inline-flex h-[26px] items-center rounded-full bg-canvas/95 px-2.5 text-caption font-extrabold uppercase text-ink ring-1 ring-edge">
+                <span className="inline-flex h-[26px] items-center rounded-full bg-canvas/95 px-2.5 text-caption font-extrabold text-ink ring-1 ring-edge">
                   REMUX
                 </span>
               )}
               {stream.releaseGroupNormalized && (
-                <span className="inline-flex h-[26px] items-center rounded-full bg-canvas/45 px-2.5 text-caption font-bold uppercase text-ink-muted ring-1 ring-edge-soft">
-                  {stream.releaseGroupNormalized}
+                <span className="inline-flex h-[26px] items-center rounded-full bg-canvas/45 px-2.5 text-caption font-bold text-ink-muted ring-1 ring-edge-soft">
+                  {stream.releaseGroup ?? stream.releaseGroupNormalized}
                 </span>
               )}
               <EditionChip stream={stream} />

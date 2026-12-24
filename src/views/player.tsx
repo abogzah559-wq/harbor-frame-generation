@@ -250,7 +250,7 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     sendDraw,
   });
 
-  const { chromeVisible, wakeChrome, hideForResume, setAnyMenuOpen, cursorStyle } = useChromeVisibility({
+  const { chromeVisible, wakeChrome, hideForResume, anyMenuOpen, setAnyMenuOpen, cursorStyle } = useChromeVisibility({
     playing,
     drawMode,
     pipMode,
@@ -871,6 +871,7 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     fullscreen,
     showDraw: inRoom && roomSnapshot.participants.length > 1 && !cast.castDevice,
     metaId: src.meta.id,
+    anyMenuOpen,
     setAnyMenuOpen,
     onSeekStep: seekStep,
     rememberSubChoice,

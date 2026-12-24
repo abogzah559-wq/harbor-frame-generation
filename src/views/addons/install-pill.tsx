@@ -20,27 +20,27 @@ export function InstallPill({
   onOpen: () => void;
 }) {
   const t = useT();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"installing" | "removing" | null>(null);
 
   const runInstall = async (e: React.MouseEvent) => {
     e.stopPropagation();
     if (busy) return;
-    setBusy(true);
+    setBusy("installing");
     try {
       await withMinDuration(onInstall(), MIN_INSTALL_FEEDBACK_MS);
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
 
   const runUninstall = async (e: React.MouseEvent) => {
     e.stopPropagation();
     if (busy) return;
-    setBusy(true);
+    setBusy("removing");
     try {
       await withMinDuration(onUninstall(), 450);
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
 
@@ -51,7 +51,7 @@ export function InstallPill({
         className="btn btn-sm btn-quiet shrink-0"
       >
         <Loader2 size={14} strokeWidth={2.4} className="animate-spin" />
-        {t("Installing")}
+        {t(busy === "installing" ? "Installing" : "Removing")}
       </button>
     );
   }

@@ -9,13 +9,13 @@ import {
   FlipHorizontal2,
   Trash2,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { byShownName } from "@/lib/arabic-meta";
 import { useT } from "@/lib/i18n";
 import type { LocalEntry } from "@/lib/local-library";
 import type { LocalGroup } from "./show-group";
 import { localMeta } from "./use-local-name";
-import { useEscape } from "@/lib/use-escape";
+import { useDismiss } from "@/lib/use-dismiss";
 
 export type LocalSortKey = "added" | "title" | "year" | "rating" | "runtime";
 export type SortDir = "asc" | "desc";
@@ -69,17 +69,7 @@ export function SortMenu({
     ["runtime", t("Duration")],
   ];
   const activeLabel = options.find(([k]) => k === sortKey)?.[1] ?? "";
-  useEscape(open, () => setOpen(false));
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-    };
-  }, [open]);
+  useDismiss(open, ref, () => setOpen(false));
   const dirLabel = sortDir === "asc" ? t("Ascending") : t("Descending");
   return (
     <div className="flex items-center gap-1.5">

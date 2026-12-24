@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { LogOut, Pencil, Search, Settings as SettingsIcon, Users } from "lucide-react";
 import { HarborMark } from "@/components/icons/harbor-mark";
 import { WordMark } from "@/components/word-mark";
@@ -19,6 +19,7 @@ import { close, minimize, toggleMaximize, useMaximized } from "@/lib/window";
 import { OverflowNav, type NavEntry } from "@/chrome/nav-overflow";
 import { NAV_ITEMS, applyNavCustomization, type NavItem } from "@/chrome/nav-items";
 import { FitText } from "@/components/fit-text";
+import { useDismiss } from "@/lib/use-dismiss";
 
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -236,14 +237,7 @@ function ProfileChipCompact({
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [open]);
+  useDismiss(open, ref, () => setOpen(false));
 
   const name =
     activeProfile?.name ?? user?.fullname ?? user?.email?.split("@")[0] ?? t("profile.fallback");
@@ -283,7 +277,7 @@ function ProfileChipCompact({
           </div>
           {otherProfiles.length > 0 && (
             <div className="flex flex-col gap-0.5 border-b border-white/10 p-1.5">
-              <span className="px-2.5 pb-1 pt-1 text-micro font-bold uppercase text-ink-subtle">
+              <span className="px-2.5 pb-1 pt-1 text-micro font-bold text-ink-subtle">
                 {t("profile.switch")}
               </span>
               {otherProfiles.map((p) => (

@@ -54,7 +54,7 @@ function AbLoopChip({ ab, visible }: { ab: AbLoopState; visible: boolean }) {
           {ab.b != null ? formatTime(ab.b) : "—"}
         </span>
         {!ab.active && (
-          <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-micro uppercase text-white/70">
+          <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-micro text-white/70">
             {ab.a == null ? "⇧ I" : "⇧ O"}
           </span>
         )}

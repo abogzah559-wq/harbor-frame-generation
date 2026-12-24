@@ -54,7 +54,7 @@ export function TvdbOrderPanel({
 
   return (
     <SeasonMenu label={current?.name ?? t("Seasons")} width={340} room={300}>
-      {({ close, maxHeight }) => (
+      {(close) => (
         <>
           {orderTypes.length > 1 && (
             <div className="flex flex-wrap items-center gap-1 border-b border-edge-soft/60 p-2">
@@ -79,7 +79,7 @@ export function TvdbOrderPanel({
             <span>{t("Season")}</span>
             <span>{t("Episodes")}</span>
           </div>
-          <div className="overflow-y-auto pb-1.5" style={{ maxHeight }}>
+          <div className="min-h-0 overflow-y-auto pb-1.5">
             {items.map((item) => {
               const ongoing = isOngoing(item.to);
               return (

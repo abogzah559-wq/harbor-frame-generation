@@ -3,6 +3,7 @@ import { Check, ChevronDown, Play } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
+import { useDismiss } from "@/lib/use-dismiss";
 import { useSettings } from "@/lib/settings";
 import { getEpisodeProgress, resumeDefaultSeason } from "@/lib/episode-progress";
 import { fetchEpisodeList } from "@/lib/series-episodes";
@@ -31,13 +32,7 @@ function SeasonDropdown({
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const onDoc = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", onDoc);
-    return () => document.removeEventListener("mousedown", onDoc);
-  }, []);
+  useDismiss(open, ref, () => setOpen(false));
   const activeLabel = options.find((o) => o.key === activeKey)?.label ?? options[0]?.label ?? "";
   return (
     <div ref={ref} className="relative w-fit">
@@ -224,7 +219,7 @@ export function EpisodePicker({
           ))}
         </div>
       ) : activeEpisodes.length === 0 ? (
-        <p className="px-1 text-label text-white/50">{t("No episodes found.")}</p>
+        <p className="text-label text-white/50">{t("No episodes found.")}</p>
       ) : (
         <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3">
           {activeEpisodes.map((ep) => {
@@ -263,7 +258,7 @@ export function EpisodePicker({
                     </div>
                   )}
                 </div>
-                <div className="flex flex-col gap-0.5 px-0.5">
+                <div className="flex flex-col gap-0.5">
                   <FitText lines={2} data-no-translate className={`text-label font-semibold ${prog.watched ? "text-white/55" : "text-white/90"}`}>
                     <EpisodeName name={ep.name} number={ep.episode} />
                   </FitText>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { WindowCorner } from "@/chrome/page-bar";
 import snip404 from "@/assets/snip404.svg";
 import { HarborMark } from "@/components/icons/harbor-mark";
 import { WordMark } from "@/components/word-mark";
@@ -151,6 +152,8 @@ export function ErrorView() {
         <HarborMark className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
         <WordMark className="text-title sm:text-display" />
       </div>
+
+      <WindowCorner />
 
       <img
         src={snip404}

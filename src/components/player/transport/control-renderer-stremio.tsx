@@ -194,7 +194,7 @@ export function RenderedStremioControl({
                   <FitText data-no-translate style={small} className="font-normal text-white/55">{secondary}</FitText>
                 )}
                 {!showQuality && res && (
-                  <span className="shrink-0 rounded-md bg-white/15 px-1.5 py-0.5 text-caption font-bold uppercase text-white/80">
+                  <span className="shrink-0 rounded-md bg-white/15 px-1.5 py-0.5 text-caption font-bold text-white/80">
                     {res}
                   </span>
                 )}
@@ -220,7 +220,7 @@ export function RenderedStremioControl({
               <p style={small} className="flex items-center gap-1.5 text-white/55">
                 {secondary && <FitText data-no-translate>{secondary}</FitText>}
                 {res && (
-                  <span className="shrink-0 rounded-md bg-white/15 px-1.5 py-0.5 text-micro font-bold uppercase text-white/80">
+                  <span className="shrink-0 rounded-md bg-white/15 px-1.5 py-0.5 text-micro font-bold text-white/80">
                     {res}
                   </span>
                 )}

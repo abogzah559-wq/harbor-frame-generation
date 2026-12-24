@@ -1,5 +1,6 @@
-import { ArrowLeft, Check, FlaskConical, X } from "lucide-react";
+import { Check, FlaskConical } from "lucide-react";
 import { createPortal } from "react-dom";
+import { PageBar } from "@/chrome/page-bar";
 import { BETA_THEMES, type ThemePreset } from "@/lib/theme";
 import { useEscape } from "@/lib/use-escape";
 import { t, t as uiText } from "@/lib/i18n";
@@ -54,42 +55,13 @@ export function BetaThemesModal({
       role="dialog"
       aria-label={uiText("Beta themes")}
     >
-      <header
-        data-tauri-drag-region
-        className="flex shrink-0 items-center justify-between gap-4 border-b border-edge-soft bg-surface/40 px-10 py-5"
-      >
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="btn"
-          >
-            <ArrowLeft size={15} strokeWidth={2.2} />
-            {uiText("Back")}
-          </button>
-          <div data-tauri-drag-region className="flex flex-col">
-            <h1 className="pointer-events-none flex items-center gap-2 text-display font-semibold text-ink">
-              {uiText("Beta themes")}
-              <span className="rounded-md bg-accent/15 px-2 py-0.5 text-caption font-bold text-accent">
-                {uiText("Beta")}
-              </span>
-            </h1>
-            <p className="pointer-events-none text-body text-ink-muted">
-              {uiText("Experimental 1:1 ports of other apps. Rough edges expected.")}
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={uiText("Close")}
-          className="flex h-10 w-10 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
-        >
-          <X size={18} strokeWidth={2.2} />
-        </button>
-      </header>
+      <PageBar
+        title={uiText("Beta themes")}
+        text={uiText("Experimental 1:1 ports of other apps. Rough edges expected.")}
+        onBack={onClose}
+      />
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-10 py-10">
+      <div className="min-h-0 flex-1 overflow-y-auto px-gutter py-8">
         <div className="mx-auto grid max-w-[900px] gap-5 sm:grid-cols-2">
           {BETA_THEMES.map((t) => (
             <BetaCard key={t.id} theme={t} active={activeId === t.id} onActivate={() => onActivate(t.id)} />

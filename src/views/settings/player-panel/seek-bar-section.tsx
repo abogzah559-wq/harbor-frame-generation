@@ -264,6 +264,7 @@ function Preview({ settings }: { settings: Settings }) {
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent px-7 pb-3 pt-6">
         <div
           ref={trackRef}
+          dir="ltr"
           onPointerEnter={() => setHover(true)}
           onPointerLeave={() => setHover(false)}
           onPointerDown={(e) => {

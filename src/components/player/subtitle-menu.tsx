@@ -4,6 +4,7 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { modalOverlayClose, modalOverlayEmitState, modalOverlayOpen } from "@/lib/modal-overlay";
 import { openStyleBar } from "@/lib/player/sub-presets";
 import { useT } from "@/lib/i18n";
+import { useDismiss } from "@/lib/use-dismiss";
 import { MenuBody } from "./subtitle-menu/menu-body";
 import type { SubtitleMenuProps } from "./subtitle-menu/types";
 import { buildOverlayState } from "./subtitle-menu/utils";
@@ -29,15 +30,7 @@ export function SubtitleMenu(props: Props) {
     onOpenChange?.(open && (forceInline || !useOverlay));
   }, [open, forceInline, useOverlay, onOpenChange]);
 
-  useEffect(() => {
-    if (useOverlay) return;
-    if (!open) return;
-    const close = (e: MouseEvent) => {
-      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
-    };
-    window.addEventListener("mousedown", close);
-    return () => window.removeEventListener("mousedown", close);
-  }, [open, useOverlay]);
+  useDismiss(open && (forceInline || !useOverlay), wrap, () => setOpen(false));
 
   useEffect(() => {
     if (!useOverlay) return;
@@ -131,7 +124,7 @@ export function SubtitleMenu(props: Props) {
         </button>
       </Tooltip>
       {open && (forceInline || !useOverlay) && (
-        <MenuPanel right={right} className="h-[440px] max-h-[70vh] w-[640px]">
+        <MenuPanel right={right} className="h-[440px] w-[640px]">
           <MenuBody {...props} onClose={() => setOpen(false)} onOpenStyleBar={openStyleBar} />
         </MenuPanel>
       )}

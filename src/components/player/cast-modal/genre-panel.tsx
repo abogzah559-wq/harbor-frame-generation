@@ -148,7 +148,7 @@ export function GenrePanel({
           ))}
         </div>
       ) : items.length === 0 ? (
-        <p className="px-1 text-label text-white/50">{t("No titles match these filters.")}</p>
+        <p className="text-label text-white/50">{t("No titles match these filters.")}</p>
       ) : (
         <>
           <PosterGrid items={items} onOpen={onOpenTitle} />

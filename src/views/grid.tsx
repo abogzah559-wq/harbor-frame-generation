@@ -74,7 +74,7 @@ function PictureHeader({ grid, picture, poster, note }: { grid: GridSpec; pictur
   const [noLogo, setNoLogo] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
   return (
-    <section ref={ref} className="relative h-[46vh] min-h-[340px] w-full overflow-hidden">
+    <section ref={ref} className="relative h-[round(46vh,4px)] min-h-[340px] w-full overflow-hidden">
       <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-white/[0.06] via-transparent to-transparent" />
       {poster && (!picture || failed === picture) && <PosterBackdrop owner={grid.title} poster={poster} />}
       {/* A strip of the picture, from its upper part: that is where the faces are. */}
@@ -155,7 +155,7 @@ function GridPane({ grid }: { grid: GridSpec }) {
   return (
     <GridPage scrollRef={scrollRef}>
       {kids ? (
-        <section className="relative h-[66vh] min-h-[460px] w-full overflow-hidden">
+        <section className="relative h-[round(66vh,4px)] min-h-[460px] w-full overflow-hidden">
           <div className={`absolute inset-0 bg-gradient-to-br ${kids.grad}`} />
           {picture && <Picture owner={kids.name} sources={[picture]} />}
           <div className={`pointer-events-none absolute inset-0 bg-gradient-to-tr ${kids.grad} opacity-25 mix-blend-overlay`} />

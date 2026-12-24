@@ -1,8 +1,8 @@
 import { ChevronDown } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { IptvPlaylistSource } from "@/lib/iptv/types";
 import { useT } from "@/lib/i18n";
-import { useEscape } from "@/lib/use-escape";
+import { useDismiss } from "@/lib/use-dismiss";
 import { FitText } from "@/components/fit-text";
 
 export function InlineSourceSwitcher({
@@ -18,17 +18,7 @@ export function InlineSourceSwitcher({
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
-  useEscape(open, () => setOpen(false));
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-    };
-  }, [open]);
+  useDismiss(open, wrapRef, () => setOpen(false));
 
   if (sources.length <= 1) return null;
   const active = sources.find((s) => s.id === selectedId);

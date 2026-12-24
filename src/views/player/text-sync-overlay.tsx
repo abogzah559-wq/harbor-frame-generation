@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Check, Loader2, RotateCcw, Scissors, Search, X } from "lucide-react";
 import { findActiveCue } from "@/lib/subtitles/parser";
 import { deltaFn } from "@/lib/subtitles/text-sync";
 import { usePlaybackPosition } from "@/lib/player/playback-clock";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 import type { useTextSync } from "./hooks/use-text-sync";
 import { TextSyncList } from "./text-sync-list";
 
@@ -24,16 +25,7 @@ export function TextSyncOverlay({
   const [query, setQuery] = useState("");
   const cues = api.cues;
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        api.discard();
-      }
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [api]);
+  useEscape(true, () => api.discard());
 
   const activeIndex = useMemo(() => {
     if (!cues) return null;

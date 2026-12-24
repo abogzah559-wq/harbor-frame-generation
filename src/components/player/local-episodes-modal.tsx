@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Play, Wifi, X } from "lucide-react";
 import { useT, timeAgo } from "@/lib/i18n";
+import { episodeLabel } from "@/lib/i18n/format";
 import { useSettings } from "@/lib/settings";
 import { useLocalLibrary, type LocalEntry } from "@/lib/local-library";
 import { meta as fetchCinemetaMeta, type Meta } from "@/lib/cinemeta";
@@ -179,7 +180,7 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
   };
 
   const cols = Array.from({ length: globalMax }, (_, i) => i + 1);
-  const seasonLabel = (s: number) => (s === 0 ? t("Specials") : `S${String(s).padStart(2, "0")}`);
+  const seasonLabel = (s: number) => (s === 0 ? t("Specials") : t("S{s}", { s }));
 
   return createPortal(
     <div
@@ -263,8 +264,8 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
                                   }${isHighlight ?" ring-2 ring-accent ring-offset-2 ring-offset-canvas" : ""}`}
                                   title={
                                     isLocal
-                                      ? `${seasonLabel(s)}E${String(c).padStart(2, "0")} · ${t("on disk")}`
-                                      : `${seasonLabel(s)}E${String(c).padStart(2, "0")} · ${t("not downloaded")}`
+                                      ? `${episodeLabel(s, c)} · ${t("on disk")}`
+                                      : `${episodeLabel(s, c)} · ${t("not downloaded")}`
                                   }
                                 />
                               </span>
@@ -353,7 +354,7 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
                     ))}
                 </span>
                 {ep.resolution && (
-                  <span className="shrink-0 rounded-md bg-raised px-2 py-0.5 text-caption font-semibold uppercase text-ink-muted">
+                  <span className="shrink-0 rounded-md bg-raised px-2 py-0.5 text-caption font-semibold text-ink-muted">
                     {ep.resolution}
                   </span>
                 )}

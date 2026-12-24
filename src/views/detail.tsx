@@ -103,7 +103,7 @@ function animeAwardLookupName(
 }
 import { Pill } from "./detail/pill";
 import { Credit } from "./detail/credit";
-import { PlayModeHint } from "./detail/play-mode-hint";
+import { PlayModeHint, usePlayModeHint } from "./detail/play-mode-hint";
 import { UpcomingCta } from "./detail/upcoming-cta";
 import { CastCard } from "./detail/cast-card";
 import { PreviewIcon } from "./detail/preview-icon";
@@ -347,6 +347,7 @@ export function DetailView({
   const trailerCandidate =
     detail?.trailerCandidates?.[0] ?? meta.trailerStreams?.[0]?.ytId ?? null;
   const actionRowRef = useRef<HTMLDivElement | null>(null);
+  const playHint = usePlayModeHint();
   const actionStage = useHeroActionOverflow(actionRowRef, [meta.id]);
   const addToListRef = useRef<HTMLButtonElement | null>(null);
   const [addToListOpen, setAddToListOpen] = useState(false);
@@ -1038,7 +1039,7 @@ export function DetailView({
       <section className="relative">
         <div
           data-tauri-drag-region
-          className="harbor-bleed-stremio relative h-[84vh] min-h-[640px] overflow-hidden"
+          className="harbor-bleed-stremio relative h-[round(84vh,4px)] min-h-[640px] overflow-hidden"
         >
           {(idAnime || heroArt) && backdropSettled ? (
             <HeroBackdrop owner={meta.id} url={backdrop} poster={art.card} />
@@ -1059,7 +1060,7 @@ export function DetailView({
                 </p>
               )}
               <TitlePlate meta={meta} name={heroTitle} as="h1" lines={3} />
-              <div data-facts className={`${factsReady ? "transition-opacity duration-200" : "opacity-0"} mt-2 flex min-h-[1.5em] flex-wrap items-center gap-x-4 gap-y-2 text-field font-medium text-ink`}>
+              <div data-facts className={`${factsReady ? "transition-opacity duration-200" : "opacity-0"} mt-2 flex ${isAnime ? "min-h-8" : "min-h-[1.5em]"} flex-wrap items-center gap-x-4 gap-y-2 text-field font-medium text-ink`}>
                 {year && (
                   <Pill
                     onClick={() => {
@@ -1137,7 +1138,7 @@ export function DetailView({
                     ))}
                   </div>
                 )}
-                {/* last and no higher than the row: it comes later than the rest */}
+                {/* last, and the row has the height for it: it comes later than the rest */}
                 {seasonPillLabel && (
                   <button
                     onClick={() => {
@@ -1145,7 +1146,7 @@ export function DetailView({
                         .querySelector('[data-anime-episodes]')
                         ?.scrollIntoView({ behavior: "smooth", block: "start" });
                     }}
-                    className="-my-1.5 flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/12 px-3 py-1 text-body font-semibold text-accent transition-colors hover:bg-accent/20"
+                    className="flex h-8 items-center gap-1.5 rounded-full border border-accent/40 bg-accent/12 px-3 text-body font-semibold text-accent transition-colors hover:bg-accent/20"
                   >
                     {seasonPillLabel}
                   </button>
@@ -1162,116 +1163,79 @@ export function DetailView({
                   )}
                 </div>
               )}
-              <div ref={actionRowRef} className="mt-7 flex items-center gap-3 [&>*]:shrink-0">
-                {upcoming ? (
-                  <UpcomingCta detail={detail} onTry={() => smartPlay()} />
-                ) : (
-                  <PlayModeHint>
-                  <button
-                    onClick={() => smartPlay(false)}
-                    onContextMenu={(e) => {
-                      e.preventDefault();
-                      void smartPlay(true);
-                    }}
-                    className="btn btn-lg btn-primary"
-                  >
-                    <Play size={18} fill="currentColor" />
-                    {smartPlayLabel}
-                  </button>
-                  </PlayModeHint>
-                )}
-                {actionStage < 2 && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      toggleWatchlist({
-                        id: meta.id,
-                        type: meta.type,
-                        name: title || meta.name,
-                        poster: meta.poster ?? detail?.poster,
-                        imdbId: detail?.imdbId,
-                        altIds,
-                      })
-                    }
-                    title={traktConnected ? t("Synced to Trakt") : t("Saved locally. Connect Trakt in Settings to sync.")}
-                    className="btn btn-lg btn-glass"
-                  >
-                    {inWatchlist ? (
-                      <>
-                        <BookmarkCheck size={18} className="text-accent" />
-                        {t("In Watchlist")}
-                      </>
-                    ) : (
-                      <>
-                        <Bookmark size={18} />
-                        {t("Add to Watchlist")}
-                      </>
-                    )}
-                  </button>
-                )}
-                {actionStage < 2 && isAnime && (
-                  <AddToAnilistButton
-                    harborId={animeCanonicalId ?? meta.id}
-                    title={title || meta.name}
-                  />
-                )}
-                {actionStage < 2 && isAnime && (
-                  <AddToMalButton
-                    harborId={animeCanonicalId ?? meta.id}
-                    title={title || meta.name}
-                  />
-                )}
-                {actionStage < 2 && (
-                  <AddToSimklButton
-                    harborId={isAnime ? (animeCanonicalId ?? meta.id) : meta.id}
-                    title={title || meta.name}
-                    type={meta.type === "movie" ? "movie" : "series"}
-                  />
-                )}
-                {actionStage >= 1 ? (
-                  <HeroActionOverflow
-                    meta={meta}
-                    isFav={isFav}
-                    onToggleFavorite={() =>
-                      toggleFavorite({
-                        id: meta.id,
-                        type: meta.type,
-                        name: title || meta.name,
-                        poster: meta.poster ?? detail?.poster,
-                        altIds,
-                      })
-                    }
-                    hasTrailer={!!trailerCandidate}
-                    onTrailer={() => setTrailerOpen(true)}
-                    canDownload={meta.type === "movie"}
-                    showWatched={settings.showWatchedButton && meta.type === "movie"}
-                    watchedMark={watchedMark}
-                    onWatched={markThisMovieWatched}
-                    showSync={actionStage >= 2}
-                    listItem={listSeed}
-                    inWatchlist={inWatchlist}
-                    onToggleWatchlist={() =>
-                      toggleWatchlist({
-                        id: meta.id,
-                        type: meta.type,
-                        name: title || meta.name,
-                        poster: meta.poster ?? detail?.poster,
-                        imdbId: detail?.imdbId,
-                        altIds,
-                      })
-                    }
-                    simkl={{
-                      harborId: isAnime ? (animeCanonicalId ?? meta.id) : meta.id,
-                      type: meta.type === "movie" ? "movie" : "series",
-                    }}
-                    anilist={isAnime ? { harborId: animeCanonicalId ?? meta.id } : null}
-                    mal={isAnime ? { harborId: animeCanonicalId ?? meta.id } : null}
-                  />
-                ) : (
-                  <>
+              <div className="relative mt-7">
+                <div ref={actionRowRef} className="flex items-center gap-3 [&>*]:shrink-0">
+                  {upcoming ? (
+                    <UpcomingCta detail={detail} onTry={() => smartPlay()} />
+                  ) : (
+                    <button
+                      onClick={() => {
+                        if (playHint.visible) playHint.close();
+                        void smartPlay(false);
+                      }}
+                      onContextMenu={(e) => {
+                        e.preventDefault();
+                        void smartPlay(true);
+                      }}
+                      className="btn btn-lg btn-primary"
+                    >
+                      <Play size={18} fill="currentColor" />
+                      {smartPlayLabel}
+                    </button>
+                  )}
+                  {actionStage < 2 && (
                     <button
                       type="button"
                       onClick={() =>
+                        toggleWatchlist({
+                          id: meta.id,
+                          type: meta.type,
+                          name: title || meta.name,
+                          poster: meta.poster ?? detail?.poster,
+                          imdbId: detail?.imdbId,
+                          altIds,
+                        })
+                      }
+                      title={traktConnected ? t("Synced to Trakt") : t("Saved locally. Connect Trakt in Settings to sync.")}
+                      className="btn btn-lg btn-glass"
+                    >
+                      {inWatchlist ? (
+                        <>
+                          <BookmarkCheck size={18} className="text-accent" />
+                          {t("In Watchlist")}
+                        </>
+                      ) : (
+                        <>
+                          <Bookmark size={18} />
+                          {t("Add to Watchlist")}
+                        </>
+                      )}
+                    </button>
+                  )}
+                  {actionStage < 2 && isAnime && (
+                    <AddToAnilistButton
+                      harborId={animeCanonicalId ?? meta.id}
+                      title={title || meta.name}
+                    />
+                  )}
+                  {actionStage < 2 && isAnime && (
+                    <AddToMalButton
+                      harborId={animeCanonicalId ?? meta.id}
+                      title={title || meta.name}
+                    />
+                  )}
+                  {actionStage < 2 && (
+                    <AddToSimklButton
+                      harborId={isAnime ? (animeCanonicalId ?? meta.id) : meta.id}
+                      title={title || meta.name}
+                      type={meta.type === "movie" ? "movie" : "series"}
+                    />
+                  )}
+                  {actionStage >= 1 ? (
+                    <HeroActionOverflow
+                      meta={meta}
+                      isFav={isFav}
+                      onToggleFavorite={() =>
                         toggleFavorite({
                           id: meta.id,
                           type: meta.type,
@@ -1280,75 +1244,116 @@ export function DetailView({
                           altIds,
                         })
                       }
-                      aria-label={isFav ? t("Remove from favorites") : t("Add to favorites")}
-                      title={isFav ? t("Favorited") : t("Favorite")}
-                      className={`btn btn-lg btn-icon btn-glass ${isFav ? "text-accent" : ""}`}
-                    >
-                      <Star size={20} strokeWidth={isFav ? 0 : 1.9} fill={isFav ? "currentColor" : "none"} />
-                    </button>
-                    <button
-                      ref={addToListRef}
-                      type="button"
-                      onClick={() => setAddToListOpen((v) => !v)}
-                      aria-label={t("Add to list")}
-                      title={t("Add to list")}
-                      className="btn btn-lg btn-icon btn-glass group"
-                    >
-                      <Layers size={20} strokeWidth={1.9} />
-                    </button>
-                    <AddToListMenu
-                      item={listSeed}
-                      anchorRef={addToListRef}
-                      open={addToListOpen}
-                      onClose={() => setAddToListOpen(false)}
+                      hasTrailer={!!trailerCandidate}
+                      onTrailer={() => setTrailerOpen(true)}
+                      canDownload={meta.type === "movie"}
+                      showWatched={settings.showWatchedButton && meta.type === "movie"}
+                      watchedMark={watchedMark}
+                      onWatched={markThisMovieWatched}
+                      showSync={actionStage >= 2}
+                      listItem={listSeed}
+                      inWatchlist={inWatchlist}
+                      onToggleWatchlist={() =>
+                        toggleWatchlist({
+                          id: meta.id,
+                          type: meta.type,
+                          name: title || meta.name,
+                          poster: meta.poster ?? detail?.poster,
+                          imdbId: detail?.imdbId,
+                          altIds,
+                        })
+                      }
+                      simkl={{
+                        harborId: isAnime ? (animeCanonicalId ?? meta.id) : meta.id,
+                        type: meta.type === "movie" ? "movie" : "series",
+                      }}
+                      anilist={isAnime ? { harborId: animeCanonicalId ?? meta.id } : null}
+                      mal={isAnime ? { harborId: animeCanonicalId ?? meta.id } : null}
                     />
-                    {settings.showWatchedButton && meta.type === "movie" && (
+                  ) : (
+                    <>
                       <button
                         type="button"
-                        onClick={markThisMovieWatched}
-                        aria-label={t("Mark watched")}
-                        title={watchedMark ? t("Marked watched") : t("Mark watched")}
-                        className={`btn btn-lg btn-icon btn-glass ${watchedMark ? "text-accent" : ""}`}
+                        onClick={() =>
+                          toggleFavorite({
+                            id: meta.id,
+                            type: meta.type,
+                            name: title || meta.name,
+                            poster: meta.poster ?? detail?.poster,
+                            altIds,
+                          })
+                        }
+                        aria-label={isFav ? t("Remove from favorites") : t("Add to favorites")}
+                        title={isFav ? t("Favorited") : t("Favorite")}
+                        className={`btn btn-lg btn-icon btn-glass ${isFav ? "text-accent" : ""}`}
                       >
-                        <Check size={20} strokeWidth={2.4} />
+                        <Star size={20} strokeWidth={isFav ? 0 : 1.9} fill={isFav ? "currentColor" : "none"} />
                       </button>
-                    )}
-                    {meta.type === "movie" && <EpisodeDownloadButton meta={meta} variant="bar" />}
-                    {(isSeries || isAnime) && (
-                      <EpisodeDownloadButton
-                        meta={meta}
-                        episode={{ season: currentSeason, episode: 1 }}
-                        variant="bar"
-                        intent="download-season"
-                      />
-                    )}
-                    {/* Last: it is known later than the others, and would push them aside. */}
-                    {trailerCandidate && (
                       <button
+                        ref={addToListRef}
                         type="button"
-                        onClick={() => setTrailerOpen(true)}
-                        aria-label={t("Watch trailer")}
-                        title={t("Watch trailer")}
+                        onClick={() => setAddToListOpen((v) => !v)}
+                        aria-label={t("Add to list")}
+                        title={t("Add to list")}
                         className="btn btn-lg btn-icon btn-glass group"
                       >
-                        <PreviewIcon size={20} />
+                        <Layers size={20} strokeWidth={1.9} />
                       </button>
-                    )}
-                  </>
-                )}
-                {liveContext && (
-                  <button
-                    type="button"
-                    onClick={promoteMetaToRoot}
-                    className="btn btn-lg btn-glass"
-                  >
-                    {meta.type === "series" || meta.type === "tv"
-                      ? t("Open in TV Shows")
-                      : meta.type === "anime"
-                        ? t("Open in Anime")
-                        : t("Open in Movies")}
-                  </button>
-                )}
+                      <AddToListMenu
+                        item={listSeed}
+                        anchorRef={addToListRef}
+                        open={addToListOpen}
+                        onClose={() => setAddToListOpen(false)}
+                      />
+                      {settings.showWatchedButton && meta.type === "movie" && (
+                        <button
+                          type="button"
+                          onClick={markThisMovieWatched}
+                          aria-label={t("Mark watched")}
+                          title={watchedMark ? t("Marked watched") : t("Mark watched")}
+                          className={`btn btn-lg btn-icon btn-glass ${watchedMark ? "text-accent" : ""}`}
+                        >
+                          <Check size={20} strokeWidth={2.4} />
+                        </button>
+                      )}
+                      {meta.type === "movie" && <EpisodeDownloadButton meta={meta} variant="bar" />}
+                      {(isSeries || isAnime) && (
+                        <EpisodeDownloadButton
+                          meta={meta}
+                          episode={{ season: currentSeason, episode: 1 }}
+                          variant="bar"
+                          intent="download-season"
+                        />
+                      )}
+                      {/* Last: it is known later than the others, and would push them aside. */}
+                      {trailerCandidate && (
+                        <button
+                          type="button"
+                          onClick={() => setTrailerOpen(true)}
+                          aria-label={t("Watch trailer")}
+                          title={t("Watch trailer")}
+                          className="btn btn-lg btn-icon btn-glass group"
+                        >
+                          <PreviewIcon size={20} />
+                        </button>
+                      )}
+                    </>
+                  )}
+                  {liveContext && (
+                    <button
+                      type="button"
+                      onClick={promoteMetaToRoot}
+                      className="btn btn-lg btn-glass"
+                    >
+                      {meta.type === "series" || meta.type === "tv"
+                        ? t("Open in TV Shows")
+                        : meta.type === "anime"
+                          ? t("Open in Anime")
+                          : t("Open in Movies")}
+                    </button>
+                  )}
+                </div>
+                {!upcoming && playHint.visible && <PlayModeHint onClose={playHint.close} />}
               </div>
             </div>
           </div>
@@ -1452,7 +1457,7 @@ export function DetailView({
               label: t("Actors and crew"),
               minHeight: 240,
               node: (
-                <Row title={t("Cast · {n}", { n: detail.cast.length })} min={128} shape="person">
+                <Row title={t(detail.cast[0].isCharacter ? "Characters · {n}" : "Cast · {n}", { n: detail.cast.length })} min={128} shape="person">
                   {detail.cast.map((c, i) => (
                     <CastCard key={`${c.id}-${i}`} cast={c} />
                   ))}

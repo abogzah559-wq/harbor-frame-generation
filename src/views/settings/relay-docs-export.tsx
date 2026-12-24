@@ -1,7 +1,8 @@
 import { t } from "@/lib/i18n";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Check, FolderOpen, X } from "lucide-react";
 import { saveTextFileWithPath } from "@/lib/download-text";
+import { useDismiss } from "@/lib/use-dismiss";
 
 export function DownloadMenu({
   docsRef,
@@ -14,14 +15,7 @@ export function DownloadMenu({
   const [busy, setBusy] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent) => {
-      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
-    };
-    window.addEventListener("mousedown", close);
-    return () => window.removeEventListener("mousedown", close);
-  }, [open]);
+  useDismiss(open, wrap, () => setOpen(false));
 
   const exportAs = async (kind: "txt" | "json" | "pdf") => {
     setOpen(false);

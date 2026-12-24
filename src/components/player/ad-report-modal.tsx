@@ -2,6 +2,7 @@ import { HelpCircle, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { usePlaybackPosition } from "@/lib/player/playback-clock";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 import type { AdRange } from "@/lib/ad-report/submit";
 import { AboutPanel } from "./ad-report-modal/about-panel";
 import { RangeRow } from "./ad-report-modal/range-row";
@@ -20,6 +21,8 @@ export function AdReportModal({
   const [view, setView] = useState<"report" | "about">("report");
   const [ranges, setRanges] = useState<AdRange[]>([]);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+
+  useEscape(open, () => (view === "about" ? setView("report") : onClose()));
 
   if (!open) return null;
 

@@ -159,6 +159,8 @@ export type PipelineResult = {
   notices: AddonNotice[];
   /** links of an ended subscription that were left out */
   hidden: number;
+  /** not one of the addons answered */
+  unreached?: boolean;
 };
 
 export async function runPipeline(
@@ -206,11 +208,12 @@ export async function runPipeline(
       return s;
     }),
     presets.length > 0
-      ? Promise.resolve(presets)
+      ? Promise.resolve({ streams: presets, unreached: false })
       : fetchAddonStreams(input.addons, input.request, signal, emitPartial),
   ]);
   if (librarySettled.status === "fulfilled") library = librarySettled.value;
-  const addonStreams = addonSettled.status === "fulfilled" ? addonSettled.value : [];
+  const { streams: addonStreams, unreached } =
+    addonSettled.status === "fulfilled" ? addonSettled.value : { streams: [], unreached: true };
   const merged = mergeAndDedupe(library, addonStreams);
 
   const { videos, notices, hidden } = readRows(merged, input);
@@ -283,7 +286,7 @@ export async function runPipeline(
       dlog(`[pipeline] (core) trust kept ${core.picker.all.length}/${parsed.length} · rejected: ${summary}`);
     }
     const fin = finalizeWithRescue(core.picker, core.rejected, input.trust ?? {}, input.score);
-    return { picker: settle(fin.picker), rejected: fin.rejected, raw: { addon: addonStreams, library }, notices, hidden };
+    return { picker: settle(fin.picker), rejected: fin.rejected, raw: { addon: addonStreams, library }, notices, hidden, unreached };
   }
   const { keep, rejected } = applyTrust(parsed, input.trust ?? {});
   if (rejected.length > 0) {
@@ -302,7 +305,7 @@ export async function runPipeline(
   const scored = keep.map((s) => scoreStream(s, input.score, corpus));
   const picker = rankAndPick(scored, input.score.activeDebrids, PREFER_AAC, input.score.respectAddonOrder === true);
   const fin = finalizeWithRescue(picker, rejected, input.trust ?? {}, input.score);
-  return { picker: settle(fin.picker), rejected: fin.rejected, raw: { addon: addonStreams, library }, notices, hidden };
+  return { picker: settle(fin.picker), rejected: fin.rejected, raw: { addon: addonStreams, library }, notices, hidden, unreached };
 }
 
 async function runCorePipeline(

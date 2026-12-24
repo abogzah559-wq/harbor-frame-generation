@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useT } from "@/lib/i18n";
-import { useEscape } from "@/lib/use-escape";
+import { useDismiss } from "@/lib/use-dismiss";
 
 export type NavEntry = {
   key: string;
@@ -101,17 +101,7 @@ function MoreMenu({ entries, buttonClassName }: { entries: NavEntry[]; buttonCla
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  useEscape(open, () => setOpen(false));
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-    };
-  }, [open]);
+  useDismiss(open, ref, () => setOpen(false));
 
   const anyActive = entries.some((e) => e.active);
 

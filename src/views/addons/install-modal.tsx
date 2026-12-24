@@ -9,7 +9,8 @@ import {
 } from "@/lib/addon-store";
 import { openInstallerViewport } from "@/components/installer-viewport";
 import { isWeb } from "@/lib/platform";
-import { useT, t as uiText } from "@/lib/i18n";
+import { useT } from "@/lib/i18n";
+import { resourceLabels, typeLabels } from "./addons-utils";
 import type { Addon } from "@/lib/addons";
 import { errorText } from "@/lib/i18n/errors";
 import { useEscape } from "@/lib/use-escape";
@@ -224,7 +225,7 @@ export function AddonInstallModal({
           <footer className="flex items-center justify-end gap-2 border-t border-edge-soft px-6 py-4">
             <button
               onClick={onClose}
-              className="btn btn-sm"
+              className="btn"
             >
               {t("Cancel")}
             </button>
@@ -327,7 +328,8 @@ function PasteRow({
             onKeyDown={(e) => {
               if (e.key === "Enter" && value.trim() && !loading) onResolve();
             }}
-            placeholder={uiText("https://...manifest.json or stremio://...")}
+            dir="ltr"
+            placeholder={t("Paste manifest URL or stremio:// link")}
             spellCheck={false}
             autoComplete="off"
             className="flex-1 bg-transparent text-label text-ink placeholder:text-ink-subtle outline-none"
@@ -359,10 +361,8 @@ function ManifestPreview({
   replaceName: string | null;
 }) {
   const t = useT();
-  const types = manifest.types ?? [];
-  const resources = (manifest.resources ?? []).map((r) =>
-    typeof r === "string" ? r : r.name,
-  );
+  const types = typeLabels(manifest.types);
+  const resources = resourceLabels(manifest.resources);
   return (
     <div className="mt-5 flex flex-col gap-4 rounded-xl border border-edge bg-canvas/30 p-4 animate-in fade-in slide-in-from-bottom-1 duration-200">
       <div className="flex items-start gap-4">
@@ -383,8 +383,8 @@ function ManifestPreview({
             )}
           </div>
           {manifest.version && (
-            <span className="text-caption font-medium uppercase text-ink-subtle">
-              v{manifest.version}
+            <span className="text-caption font-medium text-ink-subtle">
+              {t("Version")} <bdi>{manifest.version}</bdi>
             </span>
           )}
           {manifest.description && (
@@ -404,7 +404,7 @@ function ManifestPreview({
               key={`t-${type}`}
               className="rounded-full bg-raised px-2.5 py-0.5 text-caption font-semibold text-ink-muted"
             >
-              {uiText(type)}
+              {type}
             </span>
           ))}
           {resources.map((r) => (
@@ -412,7 +412,7 @@ function ManifestPreview({
               key={`r-${r}`}
               className="rounded-full bg-elevated px-2.5 py-0.5 text-caption font-medium text-ink-subtle"
             >
-              {uiText(r)}
+              {r}
             </span>
           ))}
         </div>

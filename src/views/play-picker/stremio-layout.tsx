@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { AnchoredMenu } from "@/components/anchored-menu";
 import { addonLogoSrc, resolveAddonLogo } from "@/components/addon-logo";
 import type { Addon } from "@/lib/addons";
 import type { ScoredStream } from "@/lib/streams/types";
@@ -10,6 +11,7 @@ import { useSettings } from "@/lib/settings";
 import { matchesCustomFilter, type CustomStreamFilter } from "@/lib/streams/custom-filters";
 import { FacetMenuRow } from "./facet-menu-row";
 import { FilterBuilder } from "./filter-builder";
+import { FitText } from "@/components/fit-text";
 import { t } from "@/lib/i18n";
 
 export function StremioLayout({
@@ -38,6 +40,7 @@ export function StremioLayout({
 }) {
   const [filter, setFilter] = useState<string>("all");
   const [filterOpen, setFilterOpen] = useState(false);
+  const filterButton = useRef<HTMLButtonElement>(null);
   const [facet, setFacet] = useState<FacetState>({});
   const { settings, update } = useSettings();
   const customFilters = settings.customStreamFilters;
@@ -128,8 +131,9 @@ export function StremioLayout({
   const filterLogo = filter === "all" ? null : addonLogoMap.get(filter) ?? null;
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative flex items-stretch gap-3">
+      <div className="flex items-stretch gap-3">
         <button
+          ref={filterButton}
           onClick={() => setFilterOpen((v) => !v)}
           aria-expanded={filterOpen}
           className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-lg border border-edge-soft bg-elevated px-4 py-3 text-start text-field font-medium text-ink transition-colors hover:bg-raised"
@@ -140,7 +144,7 @@ export function StremioLayout({
               addonName={filterLabel}
               logo={filterLogo}
             />
-            <span className="truncate">{filterLabel}</span>
+            <FitText>{filterLabel}</FitText>
           </div>
           <ChevronDown
             size={18}
@@ -151,43 +155,34 @@ export function StremioLayout({
           />
         </button>
         {tools}
-        {filterOpen && (
-          <div className="absolute inset-x-0 top-full z-10 mt-2 max-h-80 overflow-y-auto rounded-lg bg-elevated p-1.5 ring-1 ring-edge shadow-[0_18px_44px_-14px_rgba(0,0,0,0.7)]">
-            <button
-              onClick={() => {
+        <AnchoredMenu anchorRef={filterButton} open={filterOpen} onClose={() => setFilterOpen(false)}>
+          <div className="menu-card">
+            <AddonRow
+              id={null}
+              name={t("All sources")}
+              count={streams.length}
+              on={filter === "all"}
+              onPick={() => {
                 setFilter("all");
                 setFilterOpen(false);
               }}
-              className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-start text-label transition-colors hover:bg-raised ${
-                filter === "all" ? "text-ink font-semibold" : "text-ink-muted"
-              }`}
-            >
-              <CircleLogo addonId={null} addonName={t("All")} logo={null} />
-              <span className="flex-1 truncate">{t("All sources")}</span>
-              <span className="text-body text-ink-subtle">{streams.length}</span>
-            </button>
+            />
             {addonOptions.map((opt) => (
-              <button
+              <AddonRow
                 key={opt.id}
-                onClick={() => {
+                id={opt.id}
+                name={opt.name}
+                logo={addonLogoMap.get(opt.id)}
+                count={opt.count}
+                on={filter === opt.id}
+                onPick={() => {
                   setFilter(opt.id);
                   setFilterOpen(false);
                 }}
-                className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-start text-label transition-colors hover:bg-raised ${
-                  filter === opt.id ? "text-ink font-semibold" : "text-ink-muted"
-                }`}
-              >
-                <CircleLogo
-                  addonId={opt.id}
-                  addonName={opt.name}
-                  logo={addonLogoMap.get(opt.id) ?? null}
-                />
-                <span className="flex-1 truncate">{opt.name}</span>
-                <span className="text-body text-ink-subtle">{opt.count}</span>
-              </button>
+              />
             ))}
           </div>
-        )}
+        </AnchoredMenu>
       </div>
       <FacetMenuRow
         facets={facetData}
@@ -246,6 +241,37 @@ export function StremioLayout({
         }}
       />
     </div>
+  );
+}
+
+function AddonRow({
+  id,
+  name,
+  logo = null,
+  count,
+  on,
+  onPick,
+}: {
+  id: string | null;
+  name: string;
+  logo?: string | null;
+  count: number;
+  on: boolean;
+  onPick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-current={on}
+      onClick={onPick}
+      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start text-label transition-colors hover:bg-raised ${
+        on ? "font-semibold text-ink" : "text-ink-muted"
+      }`}
+    >
+      <CircleLogo addonId={id} addonName={id ? name : t("All")} logo={logo} />
+      <FitText className="flex-1">{name}</FitText>
+      <span className="text-body tabular-nums text-ink-subtle">{count}</span>
+    </button>
   );
 }
 

@@ -252,11 +252,23 @@
   color: var(--color-canvas) !important;
   background-color: var(--color-ink) !important;
 }
+/* A menu under a button. */
+@utility menu-card {
+  max-height: min(20rem, var(--menu-room, 60vh));
+  overflow-y: auto;
+  border: 1px solid var(--color-edge);
+  border-radius: 12px;
+  background: var(--color-elevated);
+  padding: 4px;
+  box-shadow: 0 18px 44px -14px rgb(0 0 0 / 0.7);
+}
+
 @utility page-title {
   font-family: var(--font-display);
   font-size: clamp(34px, 2.6vw, 68px);
   font-weight: 700;
   line-height: 1.35;
+  text-wrap: balance;
 }
 /* A big title cut after its last line: the dots under that line need room of
    their own, which takes none from what follows. */
@@ -734,10 +746,30 @@ main[data-kids="on"]::-webkit-scrollbar-thumb:hover {
     -webkit-user-drag: none;
   }
 
+  /* The system's own small grey arrows. */
+  input[type="number"] {
+    appearance: textfield;
+  }
+  ::-webkit-inner-spin-button,
+  ::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
   /* The box of a hint is lower than the line it stands on: the dots under its
      last letters were cut away. */
   ::placeholder {
     overflow: visible;
+    /* A hint in Latin letters keeps its order, on the side every hint is. */
+    unicode-bidi: plaintext;
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+  }
+
+  /* Addresses and keys read from the left, and stand where all text stands. */
+  input:is([type="url"], [type="email"], [type="password"], [dir="ltr"]) {
+    direction: ltr;
+    text-align: right;
   }
 
   /* No word alone on the last line. */
@@ -751,7 +783,8 @@ main[data-kids="on"]::-webkit-scrollbar-thumb:hover {
   height: 8px;
 }
 
-::-webkit-scrollbar-track {
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
   background: transparent;
 }
 
@@ -2064,6 +2097,19 @@ summary:focus-visible,
 .opacity-0:not(.pointer-events-none):has(:focus-visible) {
   opacity: 1;
 }
+/* views/settings.tsx: the setting that was looked for. */
+.harbor-found {
+  outline: 2px solid transparent !important;
+  outline-offset: 12px !important;
+  border-radius: var(--radius-xl);
+  animation: harbor-found 1.9s ease-in-out;
+}
+@keyframes harbor-found {
+  0%,
+  100% { outline-color: transparent; }
+  15%,
+  70% { outline-color: var(--color-accent); }
+}
 /* A card with its name written under it: the ring goes around the picture. */
 button:focus-visible:has(.focus-frame) {
   outline: none !important;
@@ -2732,6 +2778,10 @@ html[data-title-kashida] i[data-kashida]::before {
 .fit-one[data-cut] > span {
   animation-name: harbor-cut-line;
 }
+/* lib/fit-text.ts */
+::highlight(past-the-end) {
+  color: transparent;
+}
 @supports (animation-timeline: scroll()) {
   .truncate {
     animation: harbor-cut-line linear both;
@@ -2751,12 +2801,12 @@ html[data-title-kashida] i[data-kashida]::before {
     mask-image: linear-gradient(var(--edge), #000 calc(100% - 2.2em), transparent);
   }
 }
-/* All lines but the last in full, and the last one fading out. */
+/* All lines but the last in full, with the dots under them, and the last one fading out. */
 @keyframes harbor-cut-lines {
   from,
   to {
     mask:
-      linear-gradient(#000 0 0) top / 100% calc(100% - 1lh - 0.16em) no-repeat,
+      linear-gradient(#000 0 0) top / 100% calc(100% - 1lh - 0.06em) no-repeat,
       linear-gradient(var(--edge), #000 40%, transparent 92%) bottom / 100% calc(1lh + 0.16em) no-repeat;
   }
 }

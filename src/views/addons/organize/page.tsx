@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronDown, History, Info, Loader2 } from "lucide-react";
+import { ChevronDown, History, Info, Loader2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getUserAddonsRaw, type Addon } from "@/lib/addons";
 import { loadInstalled, reorderInstalled, type InstalledAddon } from "@/lib/addon-store";
@@ -20,7 +20,9 @@ import { BackupsPanel } from "./backups-card";
 import { OrganizeList, SectionCard, SkeletonRows } from "./section-card";
 import { entriesOf, noticeFor, stepLabel as stepLabelFor, urlsOf, type Notice } from "./utils";
 import { useDragList } from "./use-drag-list";
-import { FitText } from "@/components/fit-text";
+import { PageBar } from "@/chrome/page-bar";
+import { useDismiss } from "@/lib/use-dismiss";
+import { useEscape } from "@/lib/use-escape";
 
 type Phase =
   | { kind: "loading" }
@@ -90,48 +92,16 @@ export function OrganizeAddonsPage({
   );
 
   const search = useSearch();
-  const escBlockRef = useRef(false);
-  const backupsOpenRef = useRef(false);
-  const onCloseRef = useRef(onClose);
-  useEffect(() => {
-    escBlockRef.current =
-      search.open ||
-      phase.kind === "saving" ||
-      cloudDrag.dragIndex != null ||
-      deviceDrag.dragIndex != null;
-    backupsOpenRef.current = backupsOpen;
-    onCloseRef.current = onClose;
+  const saving = phase.kind === "saving";
+  const dragging = cloudDrag.dragIndex != null || deviceDrag.dragIndex != null;
+  useEscape(true, () => {
+    if (!saving && !dragging && !search.open) onClose();
   });
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (backupsOpenRef.current) {
-        e.preventDefault();
-        setBackupsOpen(false);
-        return;
-      }
-      if (escBlockRef.current) return;
-      e.preventDefault();
-      onCloseRef.current();
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, []);
-
-  useEffect(() => {
-    if (!backupsOpen) return;
-    const onDown = (e: PointerEvent) => {
-      if (!backupsWrapRef.current?.contains(e.target as Node)) setBackupsOpen(false);
-    };
-    window.addEventListener("pointerdown", onDown);
-    return () => window.removeEventListener("pointerdown", onDown);
-  }, [backupsOpen]);
+  useDismiss(backupsOpen, backupsWrapRef, () => setBackupsOpen(false));
 
   const cloudDirty = !sequencesEqual(urlsOf(workingCloud), urlsOf(baselineCloud));
   const deviceDirty = !sequencesEqual(urlsOf(workingDevice), urlsOf(baselineDevice));
   const dirty = cloudDirty || deviceDirty;
-  const saving = phase.kind === "saving";
 
   const mirrorLocal = () => {
     const urls = [...urlsOf(workingCloud), ...urlsOf(workingDevice)];
@@ -208,96 +178,74 @@ export function OrganizeAddonsPage({
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-[140] flex flex-col bg-canvas animate-in fade-in duration-150">
-      <header
-        data-tauri-drag-region
-        className="relative z-50 shrink-0 border-b border-edge-soft bg-canvas/85"
-      >
-        <div className="mx-auto flex w-full max-w-[1160px] items-center gap-4 px-gutter py-5 ">
-          <button
-            onClick={onClose}
-            disabled={saving}
-            className="btn btn-icon"
-            aria-label={t("Back to addons")}
-            title={t("Back to addons")}
-          >
-            <ArrowLeft size={18} strokeWidth={2.2} className="dir-icon" />
-          </button>
-          <div className="flex min-w-0 flex-1 flex-col">
-            <FitText as="h1" className="page-title text-ink">
-              {t("Organize addons")}
-            </FitText>
-            <p className="line-clamp-2 text-label text-ink-muted max-sm:hidden">
-              {t("The order decides who answers first when you press Play. Drag, use the arrows, or jump anything straight to the top.")}
-            </p>
-          </div>
-          {showBackups && (
-            <div ref={backupsWrapRef} className="relative shrink-0">
-              <button
-                onClick={() => setBackupsOpen((v) => !v)}
-                className={`flex h-11 items-center gap-2 rounded-full px-4 text-label font-semibold ring-1 transition-colors ${
-                  backupsOpen
-                    ? "bg-raised text-ink ring-edge"
-                    : "bg-elevated text-ink-muted ring-edge-soft hover:bg-raised hover:text-ink"
-                }`}
-              >
-                <History size={15} strokeWidth={2.2} />
-                {t("Backups")}
-                {backupCount > 0 && (
-                  <span className="rounded-full bg-accent/15 px-2 text-caption font-bold text-accent">
-                    {backupCount}
-                  </span>
-                )}
-                <ChevronDown
-                  size={14}
-                  strokeWidth={2.4}
-                  className={`transition-transform duration-200 ${backupsOpen ? "rotate-180" : ""}`}
-                />
-              </button>
-              {backupsOpen && (
-                <div className="absolute end-0 top-[calc(100%+12px)] z-20 max-h-[64vh] w-[min(92vw,420px)] overflow-y-auto rounded-lg border border-edge bg-elevated shadow-[0_28px_72px_-20px_rgba(0,0,0,0.7)] animate-popover-in">
-                  <BackupsPanel
-                    refreshKey={backupsKey}
-                    busy={saving}
-                    canBackup={workingCloud.length > 0 && phase.kind === "ready"}
-                    onBackupNow={handleBackupNow}
-                    onRestore={handleRestore}
-                  />
-                </div>
+      <PageBar title={t("Organize addons")} onBack={onClose} backLabel={t("Back to addons")} busy={saving}>
+        {showBackups && (
+          <div ref={backupsWrapRef} className="relative shrink-0">
+            <button
+              onClick={() => setBackupsOpen((v) => !v)}
+              className={`flex h-11 items-center gap-2 rounded-full px-4 text-label font-semibold ring-1 transition-colors ${
+                backupsOpen
+                  ? "bg-raised text-ink ring-edge"
+                  : "bg-elevated text-ink-muted ring-edge-soft hover:bg-raised hover:text-ink"
+              }`}
+            >
+              <History size={15} strokeWidth={2.2} />
+              {t("Backups")}
+              {backupCount > 0 && (
+                <span className="rounded-full bg-accent/15 px-2 text-caption font-bold text-accent">
+                  {backupCount}
+                </span>
               )}
-            </div>
-          )}
-          {phase.kind !== "loadError" && (
-            <div className="flex shrink-0 items-center gap-2.5">
-              <button
-                onClick={onClose}
-                disabled={saving}
-                className="btn"
-              >
-                {t("Cancel")}
-              </button>
-              <button
-                onClick={() => void handleSave()}
-                disabled={!dirty || phase.kind !== "ready"}
-                className={`flex h-11 items-center gap-2 rounded-full bg-ink px-6 text-label font-semibold text-canvas transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 ${
-                  dirty && !saving ? "ring-2 ring-accent/50" : ""
-                }`}
-              >
-                {stepLabel ? (
-                  <>
-                    <Loader2 size={15} className="animate-spin" />
-                    {stepLabel}
-                  </>
-                ) : (
-                  t("Save order")
-                )}
-              </button>
-            </div>
-          )}
-        </div>
-      </header>
+              <ChevronDown
+                size={14}
+                strokeWidth={2.4}
+                className={`transition-transform duration-200 ${backupsOpen ? "rotate-180" : ""}`}
+              />
+            </button>
+            {backupsOpen && (
+              <div className="absolute end-0 top-[calc(100%+12px)] z-20 max-h-[64vh] w-[min(92vw,420px)] overflow-y-auto rounded-lg border border-edge bg-elevated shadow-[0_28px_72px_-20px_rgba(0,0,0,0.7)] animate-popover-in">
+                <BackupsPanel
+                  refreshKey={backupsKey}
+                  busy={saving}
+                  canBackup={workingCloud.length > 0 && phase.kind === "ready"}
+                  onBackupNow={handleBackupNow}
+                  onRestore={handleRestore}
+                />
+              </div>
+            )}
+          </div>
+        )}
+        {phase.kind !== "loadError" && (
+          <>
+            <button
+              onClick={onClose}
+              disabled={saving}
+              className="btn"
+            >
+              {t("Cancel")}
+            </button>
+            <button
+              onClick={() => void handleSave()}
+              disabled={!dirty || phase.kind !== "ready"}
+              className={`flex h-11 items-center gap-2 rounded-full bg-ink px-6 text-label font-semibold text-canvas transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 ${
+                dirty && !saving ? "ring-2 ring-accent/50" : ""
+              }`}
+            >
+              {stepLabel ? (
+                <>
+                  <Loader2 size={15} className="animate-spin" />
+                  {stepLabel}
+                </>
+              ) : (
+                t("Save order")
+              )}
+            </button>
+          </>
+        )}
+      </PageBar>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-[1160px] px-gutter py-8 ">
+        <div className="mx-auto w-full max-w-[1160px] px-gutter py-8">
           {phase.kind === "loadError" ? (
             <div className="mx-auto flex max-w-md flex-col items-center gap-5 py-20 text-center">
               <p className="text-field leading-relaxed text-ink-muted">
@@ -321,6 +269,9 @@ export function OrganizeAddonsPage({
           ) : (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
               <div className="flex min-w-0 flex-col gap-6">
+                <p className="text-label leading-relaxed text-ink-muted">
+                  {t("The order decides who answers first when you press Play. Drag, use the arrows, or jump anything straight to the top.")}
+                </p>
                 {notice && (
                   <div
                     className={`flex flex-col gap-3 rounded-xl px-5 py-4 text-label ring-1 ${

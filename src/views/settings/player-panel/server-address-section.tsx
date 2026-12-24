@@ -236,12 +236,14 @@ export function ServerAddressSection() {
 
       <div className="h-px bg-edge-soft" />
 
-      <ToggleRow
-        label={t("Harbor in your browser")}
-        sub={t("Serves this exact install of Harbor as a web app on your network. Open it on a phone, laptop, or TV browser, sign in there, and it streams through this computer.")}
-        value={settings.serveWebUi}
-        onChange={(v) => update({ serveWebUi: v })}
-      />
+      <div className="-mx-5 flex flex-col">
+        <ToggleRow
+          label={t("Harbor in your browser")}
+          sub={t("Serves this exact install of Harbor as a web app on your network. Open it on a phone, laptop, or TV browser, sign in there, and it streams through this computer.")}
+          value={settings.serveWebUi}
+          onChange={(v) => update({ serveWebUi: v })}
+        />
+      </div>
       {settings.serveWebUi && (
         <>
           <AddressRow label={t("On this computer")} url={`http://127.0.0.1:${WEB_PORT}`} openable />

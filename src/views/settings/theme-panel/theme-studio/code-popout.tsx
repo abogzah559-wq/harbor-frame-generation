@@ -1,5 +1,6 @@
 import { BookOpen, Check, Copy, Download, Play, Redo2, Undo2 } from "lucide-react";
 import { useState } from "react";
+import { WindowControls } from "@/chrome/window-controls";
 import { CodeEditor, type CodeLang } from "@/components/code-editor";
 import { downloadText } from "@/lib/download-text";
 import { CheatSheet } from "./cheat-sheet";
@@ -70,7 +71,8 @@ export function CodePopout({
       style={{ background: IDE.overlay, color: IDE.text }}
     >
       <header
-        className="flex h-14 shrink-0 items-center gap-3 px-4"
+        data-tauri-drag-region
+        className="flex h-20 shrink-0 items-center gap-3 px-gutter"
         style={{ background: IDE.panel, borderBottom: `1px solid ${IDE.border}` }}
       >
         <span className="flex items-center gap-2 text-body">
@@ -88,6 +90,7 @@ export function CodePopout({
         >
           {t("Done")}
         </button>
+        <WindowControls bare />
       </header>
 
       <div className="flex min-h-0 flex-1">

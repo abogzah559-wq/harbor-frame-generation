@@ -15,7 +15,7 @@ import { SeekBar } from "./transport/seek-bar";
 import { LiveBadge, GoToLive, LiveSeekBar } from "./transport/live-controls";
 import { PipChrome } from "./transport/pip-chrome";
 import { fmtTime } from "./transport/transport-utils";
-import { fitBar } from "./transport/fit-bar";
+import { barEnd, barMiddle, barRow, barStart, fitBar } from "./transport/fit-bar";
 import {
   controlsInSlot,
   PLAYER_CHROME_CHANGED_EVENT,
@@ -459,26 +459,18 @@ export function Transport({
             </>
           )}
         </div>
-        {/* The icons sit in 48px buttons: pulled out by the empty rim, the first and
-            the last one end exactly under the times above them. */}
-        <div
-          ref={fitBar}
-          className={`group/bar pointer-events-auto -mx-[13px] grid grid-cols-[1fr_auto_1fr] items-center data-[fit=lines]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] data-[fit=narrow]:[--bar-button:2rem] ${
-            // Narrower buttons keep play in the middle when all of them are there.
-            mid ? "gap-1.5 [--bar-button:clamp(37px,3.9vw,3rem)]" : "gap-4"
-          }`}
-        >
-          <div className="flex items-center gap-2 justify-self-start group-data-[fit=lines]/bar:flex-wrap-reverse">
+        <div ref={fitBar} className={`pointer-events-auto ${barRow(mid)}`}>
+          <div className={barStart}>
             {controlsInSlot(chromeConfig, "bottom-left").map((c) => (
               <Fragment key={c.id}>{renderControl(c.id, ctx)}</Fragment>
             ))}
           </div>
-          <div className={`flex items-center justify-center group-data-[fit=lines]/bar:flex-wrap-reverse ${mid ? "gap-0.5" : "gap-1.5"}`}>
+          <div className={barMiddle(mid)}>
             {controlsInSlot(chromeConfig, "bottom-center").map((c) => (
               <Fragment key={c.id}>{renderControl(c.id, ctx)}</Fragment>
             ))}
           </div>
-          <div className={`flex items-center justify-end justify-self-end group-data-[fit=lines]/bar:flex-wrap-reverse ${mid ? "mr-[calc((3rem-var(--bar-button))/2)]" : "gap-1.5"}`}>
+          <div className={barEnd(mid)}>
             {controlsInSlot(chromeConfig, "bottom-right").map((c) => (
               <Fragment key={c.id}>{renderControl(c.id, ctx)}</Fragment>
             ))}

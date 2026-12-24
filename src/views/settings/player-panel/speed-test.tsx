@@ -1,7 +1,7 @@
 import { Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import cloudflareLogo from "@/assets/cloudflare.webp";
-import { useEscape } from "@/lib/use-escape";
+import { useDismiss } from "@/lib/use-dismiss";
 import { isTauri } from "./internals";
 import { t, t as uiText } from "@/lib/i18n";
 
@@ -23,17 +23,7 @@ function SpeedResultBadge({ value }: { value: string }) {
   const [pinned, setPinned] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
-  useEscape(pinned, () => setPinned(false));
-  useEffect(() => {
-    if (!pinned) return;
-    const onDown = (e: MouseEvent) => {
-      if (!wrapRef.current?.contains(e.target as Node)) setPinned(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-    };
-  }, [pinned]);
+  useDismiss(pinned, wrapRef, () => setPinned(false));
 
   const open = hovered || pinned;
 

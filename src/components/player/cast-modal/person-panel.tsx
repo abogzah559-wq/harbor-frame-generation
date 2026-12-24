@@ -159,7 +159,7 @@ export function PersonPanel({
             </RailSection>
           )}
           {!loading && knownFor.length === 0 && movies.length === 0 && shows.length === 0 && !bio && (
-            <p className="px-1 text-label text-white/55">
+            <p className="text-label text-white/55">
               {t("No details available for this person.")}
             </p>
           )}

@@ -78,9 +78,10 @@ export function InfoBlock({ detail, isAnime = false }: { detail: TmdbDetail; isA
     detail.status ? { label: t("Status"), kind: "text", value: t(detail.status) } : null,
     detail.kind === "tv" && detail.numberOfSeasons > 0
       ? {
-          label: t("Seasons"),
+          // An entry of an anime is one season; the page says above which of how many.
+          label: t(isAnime ? "Episodes" : "Seasons"),
           kind: "text",
-          value: `${detail.numberOfSeasons} · ${t("{n} episodes", { n: detail.numberOfEpisodes })}`,
+          value: [!isAnime && detail.numberOfSeasons, t("{n} episodes", { n: detail.numberOfEpisodes })].filter(Boolean).join(" · "),
         }
       : null,
     detail.kind === "tv" && detail.firstAirDate

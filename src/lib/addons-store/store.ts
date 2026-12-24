@@ -349,39 +349,25 @@ export function matchesRail(r: ResolvedAddon, railId: string): boolean {
   }
 }
 
-function shuffled<T>(arr: T[]): T[] {
-  const out = arr.slice();
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
-
-export function buildRail(
-  byId: Map<string, ResolvedAddon>,
-  railId: string,
-  hardCap = 16,
-): ResolvedAddon[] {
-  const all = [...byId.values()].filter((r) => matchesRail(r, railId));
+/** The best first, the equal ones in another order at every visit. `places`
+ *  remembers the order of one visit: what is installed keeps its place, so the
+ *  next card does not slide under the pointer. */
+export function buildRail(byId: Map<string, ResolvedAddon>, railId: string, places: Map<string, number>, hardCap = 16): ResolvedAddon[] {
   const tier = (r: ResolvedAddon) => {
     const rec = r.curated?.recommended ?? -1;
     if (rec >= 90) return 0;
     if (rec >= 80) return 1;
     if (rec >= 70) return 2;
     if (r.curated) return 3;
-    if (r.installed) return 4;
-    return 5;
+    return r.installed ? 4 : 5;
   };
-  const groups = new Map<number, ResolvedAddon[]>();
-  for (const r of all) {
-    const t = tier(r);
-    if (!groups.has(t)) groups.set(t, []);
-    groups.get(t)!.push(r);
-  }
-  const out: ResolvedAddon[] = [];
-  for (const t of [...groups.keys()].sort((a, b) => a - b)) {
-    out.push(...shuffled(groups.get(t)!));
-  }
-  return out.slice(0, hardCap);
+  const place = (r: ResolvedAddon) => {
+    const id = r.manifest?.id ?? r.curated?.id ?? r.transportUrl;
+    if (!places.has(id)) places.set(id, tier(r) + Math.random());
+    return places.get(id)!;
+  };
+  return [...byId.values()]
+    .filter((r) => matchesRail(r, railId))
+    .sort((a, b) => place(a) - place(b))
+    .slice(0, hardCap);
 }

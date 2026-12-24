@@ -1,5 +1,5 @@
 import { Lock, LogIn, LogOut, Pencil, Plus, Users } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { AuthModal } from "@/components/auth-modal";
 import { CatAvatar } from "@/components/icons/cat-avatar";
 import { ParentalPinModal } from "@/components/parental-pin-modal";
@@ -8,7 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { verifyProfilePassword } from "@/lib/profile-password";
 import { useProfiles, type Profile } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
-import { useEscape } from "@/lib/use-escape";
+import { useDismiss } from "@/lib/use-dismiss";
 import type { User } from "@/lib/stremio";
 import { openUrl } from "@/lib/window";
 import { FitText } from "@/components/fit-text";
@@ -38,15 +38,7 @@ export function ProfileChip({ collapsed = false }: { collapsed?: boolean } = {})
     doSwitch(p);
   };
 
-  useEscape(menuOpen, () => setMenuOpen(false));
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onDown = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setMenuOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [menuOpen]);
+  useDismiss(menuOpen, ref, () => setMenuOpen(false));
 
   const otherProfiles = profiles.filter((p) => p.id !== activeProfile?.id);
   const kid = !!activeProfile?.kid;

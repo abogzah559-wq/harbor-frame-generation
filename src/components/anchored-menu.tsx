@@ -1,54 +1,77 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useEscape } from "@/lib/use-escape";
 
+/** between the button and its menu, and between a menu and the window's edge */
+const GAP = 6;
+const EDGE = 8;
+
+/** A menu that belongs to a button but lies above everything. It opens below it,
+ *  above it where there is more room, and the two share their right edge. It is
+ *  at least as wide as the button; `width` makes it wider, `fit` as wide as its
+ *  longest line. `--menu-room` is the height it can have. */
 export function AnchoredMenu({
   anchorRef,
   open,
   onClose,
-  width,
+  width = 0,
+  fit = false,
   children,
 }: {
   anchorRef: RefObject<HTMLElement | null>;
   open: boolean;
   onClose: () => void;
   width?: number;
+  fit?: boolean;
   children: ReactNode;
 }) {
-  const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const place = useRef(() => {});
+  place.current = () => {
+    const menu = menuRef.current;
+    const button = anchorRef.current?.getBoundingClientRect();
+    if (!menu || !button) return;
+    menu.style[fit ? "minWidth" : "width"] = `${Math.max(button.width, width)}px`;
+    const below = window.innerHeight - button.bottom - GAP - EDGE;
+    const above = button.top - GAP - EDGE;
+    menu.style.setProperty("--menu-room", `${Math.max(below, above)}px`);
+    const height = menu.offsetHeight;
+    const up = height > below && above > below;
+    menu.style.setProperty("--menu-room", `${up ? above : below}px`);
+    menu.style.top = `${up ? button.top - GAP - Math.min(height, above) : button.bottom + GAP}px`;
+    const w = menu.offsetWidth;
+    menu.style.left = `${Math.max(EDGE, Math.min(button.right - w, window.innerWidth - w - EDGE))}px`;
+  };
 
   useEscape(open, onClose);
+  // on every drawing: what is in the menu may have grown
+  useLayoutEffect(() => {
+    if (open) place.current();
+  });
   useEffect(() => {
     if (!open) return;
-    const place = () => {
-      const r = anchorRef.current?.getBoundingClientRect();
-      if (!r) return;
-      const w = Math.max(r.width, width ?? 0);
-      const left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
-      const menuH = menuRef.current?.offsetHeight ?? 240;
-      const spaceBelow = window.innerHeight - r.bottom - 8;
-      const openUp = menuH + 6 > spaceBelow && r.top - 8 > spaceBelow;
-      const top = openUp ? Math.max(8, r.top - 6 - menuH) : r.bottom + 6;
-      setPos({ top, left, width: w });
-    };
-    place();
-    const raf = requestAnimationFrame(place);
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
+    const move = () => place.current();
+    window.addEventListener("resize", move);
+    window.addEventListener("scroll", move, true);
+    const menu = menuRef.current;
+    if (menu && !menu.contains(document.activeElement)) {
+      const current = menu.querySelector<HTMLElement>('[aria-current="true"]');
+      current?.scrollIntoView({ block: "nearest" });
+      const first = menu.querySelector<HTMLElement>("input") ?? current ?? menu.querySelector<HTMLElement>("button:not([disabled])");
+      first?.focus({ preventScroll: true });
+    }
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("resize", move);
+      window.removeEventListener("scroll", move, true);
     };
-  }, [open, anchorRef, width, onClose]);
+  }, [open]);
 
-  if (!open || !pos) return null;
+  if (!open) return null;
 
   return createPortal(
     <>
       <div className="fixed inset-0 z-[300]" onMouseDown={onClose} />
-      <div ref={menuRef} className="fixed z-[310]" style={{ top: pos.top, left: pos.left, width: pos.width }}>
+      <div ref={menuRef} role="dialog" aria-modal="true" className={`fixed z-[310] ${fit ? "w-max max-w-[calc(100vw-16px)]" : ""}`}>
         {children}
       </div>
     </>,

@@ -188,7 +188,7 @@ function InstalledRow({
       <button
         onClick={handleUninstall}
         disabled={busy}
-        className={busy ? "btn btn-sm text-danger" : "btn btn-sm hover:bg-danger/15 hover:text-danger"}
+        className={busy ? "btn btn-sm text-danger" : "btn btn-sm group/pill hover:bg-danger/15 hover:text-danger focus-visible:bg-danger/15 focus-visible:text-danger"}
       >
         {busy ? (
           <>
@@ -196,7 +196,10 @@ function InstalledRow({
             <DotsAnim />
           </>
         ) : (
-          t("Installed")
+          <span className="grid *:col-start-1 *:row-start-1">
+            <span className="group-hover/pill:invisible group-focus-visible/pill:invisible">{t("Installed")}</span>
+            <span className="invisible group-hover/pill:visible group-focus-visible/pill:visible">{t("Remove")}</span>
+          </span>
         )}
       </button>
     </div>

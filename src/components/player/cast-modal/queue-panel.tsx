@@ -151,7 +151,7 @@ export function QueuePanel({
         </div>
         {upcoming.length > 0 && currentMeta && (
           <section className="flex flex-col gap-3">
-            <h3 className="px-1 text-body font-bold text-white/45">
+            <h3 className="text-body font-bold text-white/45">
               {t("Up next from {name}", { name: currentMeta.name ?? "" })}
             </h3>
             <div className="flex flex-col gap-2">
@@ -179,7 +179,7 @@ export function QueuePanel({
         )}
         {cwList.length > 0 && (
           <section className="flex flex-col gap-3">
-            <h3 className="px-1 text-body font-bold text-white/45">
+            <h3 className="text-body font-bold text-white/45">
               {t("Continue watching")}
             </h3>
             <div className="flex flex-col gap-2">

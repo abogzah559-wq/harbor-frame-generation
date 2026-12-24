@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 import {
   closeLeaveConfirm,
   getLeaveConfirm,
@@ -15,14 +16,11 @@ export function LeaveConfirmModal() {
     if (state.open) setRemember(false);
   }, [state.open]);
 
+  useEscape(state.open, closeLeaveConfirm);
   useEffect(() => {
     if (!state.open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        closeLeaveConfirm();
-      } else if (e.key === "Enter") {
+      if (e.key === "Enter") {
         e.preventDefault();
         e.stopImmediatePropagation();
         const fn = state.onConfirm;

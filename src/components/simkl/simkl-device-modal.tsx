@@ -2,6 +2,7 @@ import { Check, Copy, ExternalLink, Loader2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { useSimkl } from "@/lib/simkl/provider";
+import { useEscape } from "@/lib/use-escape";
 import { openUrl } from "@/lib/window";
 import { errorText } from "@/lib/i18n/errors";
 
@@ -27,6 +28,7 @@ export function SimklDeviceModal({ onClose }: { onClose: () => void }) {
     cancelConnect();
     onClose();
   };
+  useEscape(true, onCancel);
 
   const onCopy = async () => {
     if (connectState.kind !== "awaiting") return;

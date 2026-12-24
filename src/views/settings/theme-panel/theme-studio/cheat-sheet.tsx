@@ -1,5 +1,5 @@
+import { PageBar } from "@/chrome/page-bar";
 import { t } from "@/lib/i18n";
-import { BookOpen } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { CodeBlock, CopyName, HoverTip } from "./cheat-sheet-parts";
@@ -90,25 +90,11 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
       role="dialog"
       aria-label={t("Theme cheat sheet")}
     >
-      <header
-        data-tauri-drag-region
-        className="flex h-16 shrink-0 items-center gap-3 border-b border-edge-soft bg-surface px-6"
-      >
-        <div className="flex items-center gap-2.5 text-ink">
-          <BookOpen size={20} strokeWidth={2} />
-          <span className="text-subtitle font-semibold">{t("Cheat sheet")}</span>
-        </div>
-        <span className="ms-2 hidden text-body text-ink-muted md:inline">
-          {t("Every variable, selector, hook, and recipe for building custom Harbor themes.")}
-        </span>
-        <button
-          type="button"
-          onClick={onClose}
-          className="btn btn-sm btn-accent ms-auto"
-        >
-          {t("Done")}
-        </button>
-      </header>
+      <PageBar
+        title={t("Cheat sheet")}
+        text={t("Every variable, selector, hook, and recipe for building custom Harbor themes.")}
+        onBack={onClose}
+      />
 
       <div className="flex flex-1 overflow-hidden">
         <aside className="hidden w-60 shrink-0 border-e border-edge-soft bg-surface px-2.5 py-4 lg:block">

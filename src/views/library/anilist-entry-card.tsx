@@ -158,6 +158,7 @@ function StatusDropdown({
             <button
               key={s}
               type="button"
+              aria-current={s === value}
               onClick={() => {
                 onChange(s);
                 setOpen(false);

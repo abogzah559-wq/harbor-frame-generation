@@ -32,7 +32,7 @@ const CONTROLS = {
   "subProvidersEnabled.addons": ["ترجمات من إضافاتك", "ترجمات من إضافاتك", flip, false],
   stremioServerTranscode: ["دع الخادم يحوّل", "دع الخادم يحوّل ما لا يعمل على هذا الجهاز", flip, true],
   feedLocaleBias: ["قدّم لغاتي", "قدّم لغاتي في «اكتشف»", flip, false],
-  tvdbPin: ["رمز المشترك", "THETVDB · رمز المشترك", async (row, page) => {
+  tvdbPin: ["رمز المشترك", "TheTVDB · رمز المشترك", async (row, page) => {
     await row.locator("input").fill("AB12");
     await page.keyboard.press("Enter");
   }, "AB12"],

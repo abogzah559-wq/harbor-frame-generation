@@ -45,6 +45,7 @@ const CAST_WAIT_MS = 2000;
 const kitsuCast = async (kitsuId: number): Promise<CastEntry[]> =>
   (await kitsuCharacters(kitsuId, 30)).map((c, order) => ({
     id: -c.id,
+    isCharacter: true as const,
     name: personInArabic(c.name),
     character: t(c.role === "main" ? "Main character" : "Supporting character"),
     profilePath: c.image,

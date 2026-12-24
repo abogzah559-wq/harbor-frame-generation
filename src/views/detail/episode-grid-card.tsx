@@ -111,7 +111,8 @@ export function EpisodeGridCard({
           </span>
           {settings.showEpisodeDescription && g.overview && (
             <p
-              className={`mt-0.5 line-clamp-2 text-body leading-relaxed text-ink-muted ${untilArabic(g.waiting)} ${spoiler?.desc ? SPOILER_TEXT_CLASS : ""}`}
+              dir="auto"
+              className={`mt-0.5 [text-align:match-parent] line-clamp-2 text-body leading-relaxed text-ink-muted ${untilArabic(g.waiting)} ${spoiler?.desc ? SPOILER_TEXT_CLASS : ""}`}
             >
               {g.overview}
             </p>
@@ -206,7 +207,7 @@ function EpisodePreview({
         </div>
       </button>
       <div className="flex flex-col gap-1.5 p-3.5">
-        <FitText data-no-translate className="text-micro font-semibold uppercase text-ink-subtle">{show}</FitText>
+        <FitText data-no-translate className="text-micro font-semibold text-ink-subtle">{show}</FitText>
         <FitText as="h4" lines={2} data-no-translate className="text-label font-semibold leading-snug text-ink">
           {g.title || t("Episode {n}", { n: g.number })}
         </FitText>

@@ -105,7 +105,7 @@ export function TraktPanel() {
               )}
               <div className="flex flex-col gap-0.5">
                 <span className="text-label font-medium text-ink">
-                  {username ? `@${username}` : t("Connected")}
+                  {username ? <bdi>@{username}</bdi> : t("Connected")}
                 </span>
                 <span className="text-body text-ink-muted">
                   {t("Authorized {when}", { when: timeAgo((session?.createdAt ?? 0) * 1000) })}

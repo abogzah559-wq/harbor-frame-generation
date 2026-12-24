@@ -231,7 +231,7 @@ const titleOf = async (app) => {
   return app.page.evaluate(() => { const h = [...document.querySelectorAll("h1")].find((e) => e.checkVisibility()); return h && [h.innerText.trim(), getComputedStyle(h).fontSize]; });
 };
 seen("playerTitleScale", { playerTitleScale: 1.6 }, { src: episode }, titleOf, [["الحلقة 1", "21px"], ["الحلقة 1", "34px"]]);
-seen("playerTitleSeriesFirst", { playerTitleSeriesFirst: true }, { src: episode }, async (app) => (await titleOf(app))[0], ["الحلقة 1", "مسلسل رقم 1 · S1:E1"]);
+seen("playerTitleSeriesFirst", { playerTitleSeriesFirst: true }, { src: episode }, async (app) => (await titleOf(app))[0], ["الحلقة 1", "مسلسل رقم 1 · م1 ح1"]);
 const near = { src: episode, world: { at: 1405 }, wait: 1500 };
 const nextCard = (app) => has(app, "التالي بعد");
 seen("nextEpisodeLeadSec", { nextEpisodeLeadSec: 0 }, near, nextCard, [true, false]);
@@ -326,7 +326,7 @@ seen("seekPreviewEnabled", { seekPreviewEnabled: false }, { src: { ...movie, url
 // The bar with everything on it, in both looks. Two controls wait for more than
 // a layout: drawing needs a room with guests, recording a live channel.
 const IDS = "back title-info window-controls time-start time-end volume prev-episode seek-back play-pause seek-forward next-episode pick-another audio-menu subtitle-menu aspect-menu anime4k-menu hdr-toggle frame-gen speed-menu screenshot song-id pip cast fullscreen".split(" ");
-const NAMES = ["رجوع", "تصغير", "كتم الصوت", "الحلقة السابقة", "رجوع 10", "إيقاف مؤقت", "تقديم 10", "الحلقة التالية", "تبديل البث", "الصوت", "الترجمات", "الصورة", "تحسين Anime4K", "بدّل HDR", "تشغيل/إيقاف توليد الفريمات", "السرعة ومؤقت", "لقطة شاشة", "تعرّف على الأغنية", "صورة داخل صورة", "عرض على التلفزيون", "ملء الشاشة"];
+const NAMES = ["رجوع", "تصغير", "كتم الصوت", "الحلقة السابقة", "رجوع 10", "إيقاف مؤقت", "تقديم 10", "الحلقة التالية", "تغيير المصدر", "الصوت", "الترجمات", "الصورة", "تحسين Anime4K", "بدّل HDR", "تشغيل/إيقاف توليد الفريمات", "السرعة ومؤقت", "لقطة شاشة", "تعرّف على الأغنية", "صورة داخل صورة", "العرض على التلفزيون", "ملء الشاشة"];
 const slotOf = (id) => (/^(back|title-info)$/.test(id) ? "top-left" : id === "window-controls" ? "top-right" : /menu|toggle|gen|shot|song|pip|cast|full|pick/.test(id) ? "bottom-right" : "bottom-left");
 for (const theme of ["default", "stremio"]) {
   scenario(`playerChromeTheme ${theme}: every control`, async (check) => {

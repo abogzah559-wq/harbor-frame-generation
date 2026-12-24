@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { AI_MODELS, GROQ_MODELS, PROVIDER_NAME, providerForModel } from "@/lib/ai-models";
 import { ProviderLogo } from "@/components/ai-provider-logo";
 import { FitText } from "@/components/fit-text";
 import { HoverTooltip } from "@/components/hover-tooltip";
 import { useT } from "@/lib/i18n";
-import { useEscape } from "@/lib/use-escape";
+import { useDismiss } from "@/lib/use-dismiss";
 
 const ALL_MODELS = [...GROQ_MODELS, ...AI_MODELS];
 
@@ -26,18 +26,7 @@ export function AiModeButton({
   const wrapRef = useRef<HTMLDivElement>(null);
   const provider = providerForModel(currentModel);
 
-  useEscape(open, () => setOpen(false));
-
-  useEffect(() => {
-    if (!open) return;
-    const onDoc = (e: MouseEvent) => {
-      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    window.addEventListener("mousedown", onDoc);
-    return () => {
-      window.removeEventListener("mousedown", onDoc);
-    };
-  }, [open]);
+  useDismiss(open, wrapRef, () => setOpen(false));
 
   const clearHold = () => {
     if (holdTimer.current) {

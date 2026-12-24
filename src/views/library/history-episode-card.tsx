@@ -115,7 +115,7 @@ export function HistoryEpisodeCard({
         <div className="flex min-w-0 flex-col gap-1">
           {isEpisode ? (
             <>
-              <FitText data-no-translate className="text-caption font-semibold uppercase text-ink-subtle">{name}</FitText>
+              <FitText data-no-translate className="text-caption font-semibold text-ink-subtle">{name}</FitText>
               <FitText dir="rtl" lines={2} data-no-translate className="text-label font-medium text-ink">
                 {[episodeLabel(entry.season!, entry.episode!), !waiting && epName].filter(Boolean).join(" · ")}
               </FitText>

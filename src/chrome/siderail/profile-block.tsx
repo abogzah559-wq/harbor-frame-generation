@@ -1,11 +1,12 @@
 import { LogOut, Pencil, Settings as SettingsIcon, Users } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { CatAvatar } from "@/components/icons/cat-avatar";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import { useProfiles } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
 import { FitText } from "@/components/fit-text";
+import { useDismiss } from "@/lib/use-dismiss";
 
 export function ProfileBlock({ onOpenSettings }: { onOpenSettings: () => void }) {
   const { user, signOut } = useAuth();
@@ -15,14 +16,7 @@ export function ProfileBlock({ onOpenSettings }: { onOpenSettings: () => void })
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [open]);
+  useDismiss(open, ref, () => setOpen(false));
 
   const name =
     activeProfile?.name ?? user?.fullname ?? user?.email?.split("@")[0] ?? t("profile.fallback");

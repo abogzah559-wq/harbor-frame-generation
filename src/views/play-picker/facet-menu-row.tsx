@@ -1,5 +1,6 @@
 import { Check, ChevronDown, Pencil, Plus } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { AnchoredMenu } from "@/components/anchored-menu";
 import { FormatBadge, type BadgeKind } from "@/components/format-badge";
 import { summarizeFilter, type CustomStreamFilter } from "@/lib/streams/custom-filters";
 import { facetBadge } from "./filter-builder/badge-maps";
@@ -53,7 +54,7 @@ export function FacetMenuRow({
           }}
         />
       ))}
-      {(visible.length > 0 || filters.length > 0) && <span className="mx-1 h-4 w-px shrink-0 bg-edge-soft" />}
+      {visible.length > 0 && <span className="mx-1 h-4 w-px shrink-0 bg-edge-soft" />}
       {filters.map((f) => (
         <SavedChip
           key={f.id}
@@ -100,15 +101,17 @@ function FacetMenu({
 }) {
   const active = entry.value !== "all";
   const badgeSlot = entry.options.some((o) => facetBadge(entry.dim.key, o.key) !== null);
+  const chip = useRef<HTMLButtonElement>(null);
   return (
-    <div className="relative">
+    <>
       <button
+        ref={chip}
         type="button"
         onClick={onToggle}
         aria-expanded={open}
         className={`chip ${active ? "chip-on" : ""}`}
       >
-        {active ? entry.value : t(entry.dim.label)}
+        <bdi>{t(active ? entry.value : entry.dim.label)}</bdi>
         <ChevronDown
           size={12}
           strokeWidth={2.4}
@@ -117,38 +120,30 @@ function FacetMenu({
           }`}
         />
       </button>
-      {open && (
-        <>
-          <button
-            type="button"
-            aria-label={t("Close menu")}
-            onClick={onClose}
-            className="fixed inset-0 z-10 cursor-default"
+      <AnchoredMenu anchorRef={chip} open={open} onClose={onClose} width={176} fit>
+        <div className="menu-card">
+          <MenuItem
+            label="All"
+            count={entry.total}
+            selected={!active}
+            badge={null}
+            badgeSlot={badgeSlot}
+            onClick={() => onPick("all")}
           />
-          <div className="absolute start-0 top-full z-20 mt-2 min-w-[176px] rounded-md bg-elevated p-1 ring-1 ring-edge shadow-[0_18px_44px_-14px_rgba(0,0,0,0.7)]">
+          {entry.options.map((o) => (
             <MenuItem
-              label="All"
-              count={entry.total}
-              selected={!active}
-              badge={null}
+              key={o.key}
+              label={o.key}
+              count={o.count}
+              selected={entry.value === o.key}
+              badge={facetBadge(entry.dim.key, o.key)}
               badgeSlot={badgeSlot}
-              onClick={() => onPick("all")}
+              onClick={() => onPick(o.key)}
             />
-            {entry.options.map((o) => (
-              <MenuItem
-                key={o.key}
-                label={o.key}
-                count={o.count}
-                selected={entry.value === o.key}
-                badge={facetBadge(entry.dim.key, o.key)}
-                badgeSlot={badgeSlot}
-                onClick={() => onPick(o.key)}
-              />
-            ))}
-          </div>
-        </>
-      )}
-    </div>
+          ))}
+        </div>
+      </AnchoredMenu>
+    </>
   );
 }
 
@@ -170,6 +165,7 @@ function MenuItem({
   return (
     <button
       type="button"
+      aria-current={selected}
       onClick={onClick}
       className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-label transition-colors hover:bg-raised ${
         selected ? "font-semibold text-ink" : "text-ink-muted"
@@ -180,7 +176,9 @@ function MenuItem({
           {badge && <FormatBadge kind={badge} size="xs" />}
         </span>
       )}
-      <span className="flex-1 truncate">{t(label)}</span>
+      <span className="flex-1 truncate">
+        <bdi>{t(label)}</bdi>
+      </span>
       <span className="text-caption text-ink-subtle">{count}</span>
       <Check
         size={13}

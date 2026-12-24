@@ -145,30 +145,27 @@ export function CastModal({
             tmdbKey={tmdbKey}
           />
         ) : backdrop ? (
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-72">
-            <div
-              className="absolute inset-0 bg-cover bg-center opacity-40"
-              style={{ backgroundImage: `url(${backdrop})` }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-neutral-950/30 via-neutral-950/70 to-neutral-950" />
-          </div>
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-cover bg-center opacity-35 [mask-image:linear-gradient(#000,transparent)]"
+            style={{ backgroundImage: `url(${backdrop})` }}
+          />
         ) : null}
 
         <header
           ref={headerRef}
-          className="relative z-10 flex shrink-0 items-center justify-between gap-3 px-5 py-3.5"
+          className="relative z-10 flex shrink-0 items-center justify-between gap-3 px-6 py-3.5 sm:px-8"
         >
           {canBack ? (
             <button
               type="button"
               onClick={back}
-              className="flex items-center gap-1 rounded-full py-1.5 ps-2 pe-3.5 text-label font-semibold text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+              className="flex items-center gap-1 -ms-2 rounded-full py-1.5 ps-2 pe-3.5 text-label font-semibold text-white/80 transition-colors hover:bg-white/10 hover:text-white"
             >
               <ChevronLeft size={18} strokeWidth={2.3} className="dir-icon" />
               {t("Back")}
             </button>
           ) : (
-            <span className="ps-1 text-caption font-bold text-white/45">
+            <span className="text-caption font-bold text-white/60">
               {t("About this title")}
             </span>
           )}

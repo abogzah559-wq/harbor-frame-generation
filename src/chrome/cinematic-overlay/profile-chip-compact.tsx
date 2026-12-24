@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { LogOut, Pencil, Settings as SettingsIcon, Users } from "lucide-react";
 import { CatAvatar } from "@/components/icons/cat-avatar";
 import { useAuth } from "@/lib/auth";
@@ -6,6 +6,7 @@ import { useT } from "@/lib/i18n";
 import { useProfiles } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
 import { FitText } from "@/components/fit-text";
+import { useDismiss } from "@/lib/use-dismiss";
 
 export function ProfileChipCompact({
   onOpenSettings,
@@ -21,14 +22,7 @@ export function ProfileChipCompact({
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [open]);
+  useDismiss(open, ref, () => setOpen(false));
 
   const name =
     activeProfile?.name ??
@@ -79,7 +73,7 @@ export function ProfileChipCompact({
           </div>
           {otherProfiles.length > 0 && (
             <div className="flex flex-col gap-0.5 border-b border-white/10 p-1.5">
-              <span className="px-2.5 pb-1 pt-1 text-micro font-bold uppercase text-ink-subtle">
+              <span className="px-2.5 pb-1 pt-1 text-micro font-bold text-ink-subtle">
                 {t("profile.switch")}
               </span>
               {otherProfiles.map((p) => (

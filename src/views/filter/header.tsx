@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { Kashida } from "@/components/kashida";
 import { useT, t as uiText } from "@/lib/i18n";
 import { MOVIE_GENRES } from "@/lib/feed/tags";
-import { useEscape } from "@/lib/use-escape";
+import { useDismiss } from "@/lib/use-dismiss";
 import { useView, type MetaFilter } from "@/lib/view";
 import { runtimeRange } from "./rails-config";
 
@@ -60,15 +60,7 @@ function GenreSwitcher({
   const { openFilter } = useView();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    window.addEventListener("mousedown", onDown);
-    return () => window.removeEventListener("mousedown", onDown);
-  }, [open]);
-  useEscape(open, () => setOpen(false));
+  useDismiss(open, wrapRef, () => setOpen(false));
   const names = Object.keys(MOVIE_GENRES);
   return (
     <div ref={wrapRef} className="relative mt-1 flex w-fit">

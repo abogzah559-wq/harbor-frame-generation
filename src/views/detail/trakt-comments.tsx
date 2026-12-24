@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useId } from "react";
 import { Heart, MessageCircle, ChevronDown, Settings, Loader2, Send, AlertCircle, Trash2 } from "lucide-react";
 import { PictureImg } from "@/components/picture";
+import { useDismiss } from "@/lib/use-dismiss";
 import { useT, timeAgo } from "@/lib/i18n";
 import {
   fetchComments,
@@ -421,15 +422,7 @@ export function TraktComments({ resolution }: { resolution: IdResolution | null 
     setLoadingMore(false);
   }, [target, sort, page, hasMore, loadingMore]);
 
-  useEffect(() => {
-    function handleClick(e: MouseEvent) {
-      if (sortRef.current && !sortRef.current.contains(e.target as Node)) {
-        setShowSort(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, []);
+  useDismiss(showSort, sortRef, () => setShowSort(false));
 
   const handleOpenTrakt = useCallback(() => {
     if (!target) return;

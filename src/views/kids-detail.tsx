@@ -63,7 +63,7 @@ export function KidsDetailView({
 
   return (
     <main ref={scrollRef} className="relative h-full overflow-y-auto bg-canvas">
-      <section className="relative h-[66vh] min-h-[460px] w-full overflow-hidden">
+      <section className="relative h-[round(66vh,4px)] min-h-[460px] w-full overflow-hidden">
         <Picture owner={meta.id} sources={[detail?.backdrop, base?.background, meta.background, meta.poster]} />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-canvas via-canvas/35 to-transparent" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-black/30 via-transparent to-transparent" />

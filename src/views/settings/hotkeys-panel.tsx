@@ -110,7 +110,7 @@ export function HotkeysPanel() {
             <div className="flex flex-col gap-6">
               {Array.from(subgroups.entries()).map(([groupName, items]) => (
                 <div key={groupName} className="flex flex-col gap-1.5">
-                  <h4 className="px-1 text-label font-semibold text-ink-muted">
+                  <h4 className="text-label font-semibold text-ink-muted">
                     {t(groupName)}
                   </h4>
                   {items.map((def) => {

@@ -60,7 +60,7 @@ export function StreamFile({ stream, full = false, wrap = full }: { stream: Scor
     <>
       {full &&
         extraLines(stream).map((line) => (
-          <p key={line} className="source-text break-words">
+          <p key={line} className="break-words">
             <SourceLines text={line} />
           </p>
         ))}

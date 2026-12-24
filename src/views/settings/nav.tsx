@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { searchable } from "@/components/dropdown-keys";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { activeLayout } from "@/lib/theme";
+import { useEscape } from "@/lib/use-escape";
 import { useView } from "@/lib/view";
 import { settingsAnchor, type SectionId } from "./shared";
 import { markSectionSeen, useSettingsNew } from "./settings-new";
@@ -1101,6 +1102,23 @@ export function SettingsNav({
       )
     : null;
   const optionMatches = trimmed ? SETTINGS_OPTIONS.filter((o) => hits(o.label) || o.keywords?.some(hits)) : null;
+  const navRef = useRef<HTMLElement>(null);
+  useEscape(!!query, () => setQuery(""), navRef);
+  const openSection = (id: SectionId) => {
+    onChange(id);
+    markSectionSeen(id);
+    setQuery("");
+    // The list it was found in is gone: its place is in the menu again.
+    requestAnimationFrame(() => navRef.current?.querySelector<HTMLElement>('[aria-current="page"]')?.focus());
+  };
+  /** The arrows go from the field into what was found, and on through it. */
+  const walkResults = (e: React.KeyboardEvent) => {
+    const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+    if (!step || !matches) return;
+    const stops = [...e.currentTarget.querySelectorAll<HTMLElement>("input, .harbor-settings-list button")];
+    e.preventDefault();
+    stops[stops.indexOf(document.activeElement as HTMLElement) + step]?.focus();
+  };
   const openOption = (o: SettingsOption) => {
     onChange(o.section, o.anchorTitle ? [settingsAnchor(t(o.anchorTitle)), settingsAnchor(o.anchorTitle)] : undefined);
     setQuery("");
@@ -1166,11 +1184,7 @@ export function SettingsNav({
         key={id}
         type="button"
         aria-current={isActive ? "page" : undefined}
-        onClick={() => {
-          onChange(id);
-          markSectionSeen(id);
-          setQuery("");
-        }}
+        onClick={() => openSection(id)}
         className={`group flex min-h-14 w-full items-center gap-3 rounded-xl px-2.5 py-1.5 text-start transition-colors ${
           isActive
             ? "bg-raised text-ink shadow-[inset_0_0_0_1px_var(--color-edge)]"
@@ -1197,7 +1211,7 @@ export function SettingsNav({
   };
 
   return (
-    <nav className="relative flex w-[300px] shrink-0 flex-col max-[1000px]:w-[236px] bg-surface pt-24 shadow-[1px_0_0_var(--color-edge)]">
+    <nav ref={navRef} onKeyDown={walkResults} className="relative flex w-[300px] shrink-0 flex-col max-[1000px]:w-[236px] bg-surface pt-24 shadow-[1px_0_0_var(--color-edge)]">
       <div data-tauri-drag-region className="h-3 shrink-0" />
       {showBack && (
         <div className="px-3 pb-1.5">
@@ -1227,16 +1241,9 @@ export function SettingsNav({
             aria-label={t("Search settings")}
             className="field-bare"
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                if (matches && matches.length > 0) {
-                  onChange(matches[0].id);
-                  setQuery("");
-                } else if (optionMatches && optionMatches.length > 0) {
-                  openOption(optionMatches[0]);
-                }
-              } else if (e.key === "Escape") {
-                setQuery("");
-              }
+              if (e.key !== "Enter") return;
+              if (matches?.length) openSection(matches[0].id);
+              else if (optionMatches?.length) openOption(optionMatches[0]);
             }}
           />
           {query && (

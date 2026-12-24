@@ -1,10 +1,10 @@
 import { CircleStop, FolderOpen } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useDvr } from "@/lib/dvr/provider";
 import { useT } from "@/lib/i18n";
 import type { DvrSession } from "@/lib/dvr/types";
 import { errorText } from "@/lib/i18n/errors";
-import { useEscape } from "@/lib/use-escape";
+import { useDismiss } from "@/lib/use-dismiss";
 import { FitText } from "@/components/fit-text";
 
 export function RecordingPill() {
@@ -15,17 +15,7 @@ export function RecordingPill() {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
-  useEscape(open, () => setOpen(false));
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-    };
-  }, [open]);
+  useDismiss(open, wrapRef, () => setOpen(false));
 
   if (active.length === 0 && recent.length === 0) return null;
 

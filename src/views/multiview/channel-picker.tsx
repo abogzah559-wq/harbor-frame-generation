@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, Link2, Loader2, Search, Star, Tv, X } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { ChevronDown, Link2, Loader2, Search, Star, Tv } from "lucide-react";
+import { PageBar } from "@/chrome/page-bar";
 import { useFavorites } from "@/lib/iptv/favorites";
 import { computeTvgIdCounts, epgProgramsForChannel } from "@/lib/iptv/epg-resolver";
 import { findCurrent } from "@/lib/iptv/xmltv";
@@ -9,6 +10,7 @@ import { ChannelCard } from "@/views/live/channel-card";
 import { formatNumber, t } from "@/lib/i18n";
 import { useEscape } from "@/lib/use-escape";
 import { FitText } from "@/components/fit-text";
+import { useDismiss } from "@/lib/use-dismiss";
 
 const ALL = "__ALL__";
 const FAVS = "__FAVS__";
@@ -88,8 +90,7 @@ export function ChannelPicker({
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-[300] flex animate-[mvpicker-in_180ms_ease-out] flex-col bg-canvas">
       <style>{MVPICKER_KEYFRAMES}</style>
-      <header className="flex shrink-0 items-center gap-3 border-b border-edge-soft px-gutter py-4">
-        <h2 className="section-title me-3">{t("Add to tile {n}", { n: slot + 1 })}</h2>
+      <PageBar title={t("Add to tile {n}", { n: slot + 1 })} onBack={onClose}>
         {sources.length > 1 && (
           <PlaylistDropdown
             sources={sources}
@@ -98,7 +99,7 @@ export function ChannelPicker({
             onChange={setPlaylistId}
           />
         )}
-        <div className="field flex min-w-[260px] max-w-[560px] flex-1 items-center gap-3 rounded-pill!">
+        <div className="field flex w-[clamp(240px,30vw,560px)] items-center gap-3 rounded-pill!">
           <Search size={18} strokeWidth={2} className="shrink-0 text-ink-subtle" />
           <input
             autoFocus
@@ -113,14 +114,7 @@ export function ChannelPicker({
           />
           {showLoading && <Loader2 size={14} className="animate-spin text-ink-subtle" />}
         </div>
-        <button
-          onClick={onClose}
-          aria-label={t("Close")}
-          className="btn btn-icon ms-auto"
-        >
-          <X size={20} />
-        </button>
-      </header>
+      </PageBar>
 
       <div className="flex min-h-0 flex-1">
         <aside className="ms-gutter flex w-[232px] shrink-0 flex-col gap-1 overflow-y-auto pb-6 pt-5">
@@ -265,14 +259,7 @@ function PlaylistDropdown({
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [open]);
+  useDismiss(open, wrapRef, () => setOpen(false));
 
   const activeLabel =
     value === ALL_PLAYLISTS

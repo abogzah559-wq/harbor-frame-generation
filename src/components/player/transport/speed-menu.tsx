@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentProps } from "react
 import { SLEEP_PRESETS, type SleepMode, type SleepTimerState } from "@/views/player/hooks/use-sleep-timer";
 import { useSettings } from "@/lib/settings";
 import { useT, t as uiText } from "@/lib/i18n";
+import { useDismiss } from "@/lib/use-dismiss";
 import { useMenuSide } from "../menu-side";
 import { MenuHeader, MenuPanel, PickRow } from "./menu-parts";
 import { Tooltip } from "./tooltip";
@@ -45,14 +46,7 @@ export function SpeedMenu({
   useEffect(() => {
     if (!open) setEditing(false);
   }, [open]);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent) => {
-      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
-    };
-    window.addEventListener("mousedown", close);
-    return () => window.removeEventListener("mousedown", close);
-  }, [open]);
+  useDismiss(open, wrap, () => setOpen(false));
 
   const speedList = useMemo(() => {
     const entries = new Map<number, boolean>();
@@ -139,7 +133,7 @@ export function SpeedMenu({
         </button>
       </Tooltip>
       {open && (
-        <MenuPanel right={right} className="max-h-[70vh] w-[400px]">
+        <MenuPanel right={right} className="w-[400px]">
           <MenuHeader title={sleep ? t("Speed & sleep") : t("Playback speed")} onClose={() => setOpen(false)} />
           <div className={`grid min-h-0 overflow-y-auto ${sleep ? "grid-cols-2" : "grid-cols-1"}`}>
             <Section title={sleep ? t("Playback speed") : undefined}>

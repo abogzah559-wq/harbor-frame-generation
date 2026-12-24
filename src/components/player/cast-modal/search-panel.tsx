@@ -94,7 +94,7 @@ export function SearchPanel({
             )}
           </>
         ) : (
-          <p className="px-1 text-label leading-relaxed text-white/50">
+          <p className="text-label leading-relaxed text-white/50">
             {t("Find a movie, show, or person and jump straight to it without leaving the player.")}
           </p>
         )
@@ -103,7 +103,7 @@ export function SearchPanel({
           <RailSkeleton />
         </RailSection>
       ) : !hasResults ? (
-        <p className="px-1 text-label text-white/50">{results && !results.unanswered ? t("No results found.") : t("Couldn't connect")}</p>
+        <p className="text-label text-white/50">{results && !results.unanswered ? t("No results found.") : t("Couldn't connect")}</p>
       ) : (
         <>
           {movies.length > 0 && (

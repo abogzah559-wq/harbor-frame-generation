@@ -1,9 +1,9 @@
-import { ArrowUpRight, ExternalLink, Loader2, X } from "lucide-react";
+import { ArrowUpRight, ExternalLink, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { PageBar } from "@/chrome/page-bar";
 import { t } from "@/lib/i18n";
 import { useEscape } from "@/lib/use-escape";
-import { FitText } from "@/components/fit-text";
 
 const EVENT = "harbor:open-embed-viewport";
 
@@ -72,38 +72,12 @@ function EmbedViewport({
 
   return createPortal(
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-[235] flex flex-col bg-black/82 backdrop-blur-md">
-      <header
-        data-tauri-drag-region
-        className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-canvas/70 px-5 text-ink"
-      >
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="text-caption font-bold text-accent">
-            {t("In-app browser")}
-          </span>
-          <span aria-hidden className="hidden text-ink-subtle sm:block">·</span>
-          <FitText data-no-translate className="hidden text-body font-medium text-ink-muted sm:block">
-            {title}
-          </FitText>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={openExternally}
-            className="btn btn-sm"
-          >
-            <ExternalLink size={12} strokeWidth={2.4} />
-            {t("Open in browser")}
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t("Close")}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-elevated/60 hover:text-ink"
-          >
-            <X size={16} strokeWidth={2.2} />
-          </button>
-        </div>
-      </header>
+      <PageBar title={<span data-no-translate>{title}</span>} text={t("In-app browser")} onBack={onClose}>
+        <button type="button" onClick={openExternally} className="btn btn-sm">
+          <ExternalLink size={14} strokeWidth={2.4} />
+          {t("Open in browser")}
+        </button>
+      </PageBar>
 
       <div className="relative flex-1 overflow-hidden bg-white">
         {!loaded && !blocked && (

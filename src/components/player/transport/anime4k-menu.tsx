@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ANIME4K_MODES } from "@/lib/player/anime4k-modes";
 import type { Anime4kChoice } from "@/views/player/hooks/use-anime4k";
 import { useT } from "@/lib/i18n";
+import { useDismiss } from "@/lib/use-dismiss";
 import { useMenuSide } from "../menu-side";
 import { MenuHeader, MenuPanel, PickRow } from "./menu-parts";
 import { Tooltip } from "./tooltip";
@@ -29,14 +30,7 @@ export function Anime4kMenu({
   useEffect(() => {
     onOpenChange?.(open);
   }, [open, onOpenChange]);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent) => {
-      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
-    };
-    window.addEventListener("mousedown", close);
-    return () => window.removeEventListener("mousedown", close);
-  }, [open]);
+  useDismiss(open, wrap, () => setOpen(false));
   const active = mode !== "auto" && mode !== "off";
   const accent = open || active;
   const current = OPTIONS.find((o) => o.id === mode);
@@ -62,7 +56,7 @@ export function Anime4kMenu({
         </button>
       </Tooltip>
       {open && (
-        <MenuPanel right={right} className="max-h-[70vh] w-[320px]">
+        <MenuPanel right={right} className="w-[320px]">
           <MenuHeader title={t("Anime4K")} onClose={() => setOpen(false)} />
           <p className="px-4 pt-3 text-body leading-snug text-ink-muted">
             {sub ? t(sub) : t("Real-time anime upscaling. GPU-intensive.")}

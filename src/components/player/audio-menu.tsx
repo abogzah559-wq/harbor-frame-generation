@@ -11,6 +11,7 @@ import { useMenuSide } from "./menu-side";
 import { MenuHeader, MenuPanel, PickMark } from "./transport/menu-parts";
 import { Tooltip } from "./transport/tooltip";
 import { FitText } from "@/components/fit-text";
+import { useDismiss } from "@/lib/use-dismiss";
 
 type Props = {
   tracks: TrackInfo[];
@@ -46,15 +47,7 @@ export function AudioMenu(props: Props) {
     onOpenChange?.(open && (forceInline || !useOverlay));
   }, [open, forceInline, useOverlay, onOpenChange]);
 
-  useEffect(() => {
-    if (useOverlay) return;
-    if (!open) return;
-    const close = (e: MouseEvent) => {
-      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
-    };
-    window.addEventListener("mousedown", close);
-    return () => window.removeEventListener("mousedown", close);
-  }, [open, useOverlay]);
+  useDismiss(open && (forceInline || !useOverlay), wrap, () => setOpen(false));
 
   useEffect(() => {
     if (!useOverlay) return;
@@ -123,7 +116,7 @@ export function AudioMenu(props: Props) {
         </button>
       </Tooltip>
       {open && (forceInline || !useOverlay) && (
-        <MenuPanel right={right} className="max-h-[400px] w-[360px]">
+        <MenuPanel right={right} tallest="400px" className="w-[360px]">
           <AudioMenuBody {...props} onClose={() => setOpen(false)} />
         </MenuPanel>
       )}

@@ -25,7 +25,7 @@ import { NoAnswer } from "@/components/no-answer";
 import { Picture, PictureImg } from "@/components/picture";
 import { PlateName } from "@/components/title-plate";
 import { Pill } from "@/views/detail/pill";
-import { PlayModeHint } from "@/views/detail/play-mode-hint";
+import { PlayModeHint, usePlayModeHint } from "@/views/detail/play-mode-hint";
 import { TraktComments } from "@/views/detail/trakt-comments";
 import { stremioIdToTraktTarget } from "@/lib/trakt/ids";
 import { errorText } from "@/lib/i18n/errors";
@@ -46,6 +46,7 @@ export function EpisodeDetailView({
   seriesMeta: initialSeriesMeta,
 }: EpisodeDetailViewProps) {
   const t = useT();
+  const playHint = usePlayModeHint();
   const { settings } = useSettings();
   const { openPicker, openMeta, goBack } = useView();
 
@@ -196,7 +197,7 @@ export function EpisodeDetailView({
     return (
       <main className="absolute inset-0 z-30 overflow-y-auto bg-canvas">
         <section className="relative">
-          <div className="harbor-loading relative h-[78vh] min-h-[640px]">
+          <div className="harbor-loading relative h-[round(78vh,4px)] min-h-[640px]">
             <span className="sr-only">{t("Loading episode details...")}</span>
           </div>
         </section>
@@ -212,7 +213,7 @@ export function EpisodeDetailView({
       <section className="relative">
         <div
           data-tauri-drag-region
-          className="harbor-bleed-stremio relative h-[78vh] min-h-[640px] overflow-hidden"
+          className="harbor-bleed-stremio relative h-[round(78vh,4px)] min-h-[640px] overflow-hidden"
         >
           <Picture
             owner={episodeKey}
@@ -278,16 +279,18 @@ export function EpisodeDetailView({
                 </div>
               )}
 
-              <div className="mt-7 flex gap-3">
-                <PlayModeHint>
-                  <button
-                    onClick={handlePlay}
-                    className="btn btn-lg btn-primary"
-                  >
-                    <Play size={18} fill="currentColor" />
-                    {t("Play Episode")}
-                  </button>
-                </PlayModeHint>
+              <div className="relative mt-7 flex gap-3">
+                <button
+                  onClick={() => {
+                    if (playHint.visible) playHint.close();
+                    handlePlay();
+                  }}
+                  className="btn btn-lg btn-primary"
+                >
+                  <Play size={18} fill="currentColor" />
+                  {t("Play Episode")}
+                </button>
+                {playHint.visible && <PlayModeHint onClose={playHint.close} />}
               </div>
             </div>
           </div>

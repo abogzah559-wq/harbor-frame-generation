@@ -7,6 +7,7 @@ import {
   type PlayerSlot,
   type ThemeId,
 } from "@/lib/player-chrome";
+import { barEnd, barMiddle, barRow, barStart, fitBar, stremioBarRow } from "@/components/player/transport/fit-bar";
 import { useSettings } from "@/lib/settings";
 
 export function TopRow({
@@ -69,10 +70,13 @@ export function FauxBackdrop({
       />
       <div className="absolute inset-x-0 top-[28%] flex flex-col items-center gap-3 text-center opacity-[0.07]">
         <span
-          className="font-mono text-subtitle text-white"
+          className="text-subtitle text-white"
           style={{ fontFeatureSettings: '"tnum" 1' }}
         >
-          {width} x {height} · {sizeLabel.toUpperCase()}
+          <bdi>
+            {width} × {height}
+          </bdi>{" "}
+          · {sizeLabel}
         </span>
         <span
           className="text-[180px] font-medium leading-none tracking-tight text-white"
@@ -148,14 +152,14 @@ export function DefaultLayout({
           </>
         )}
       </div>
-      <div className={`grid grid-cols-[minmax(0,1fr)_auto_1fr] items-center ${mid ? "gap-2" : "gap-4"}`}>
-        <div className="flex min-w-0 items-center gap-2 justify-self-start">
+      <div ref={fitBar} className={barRow(mid)}>
+        <div className={barStart}>
           <SlotZone slot="bottom-left" config={config} selectedId={selectedId} onSelect={onSelect} renderOne={renderOne} />
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className={barMiddle(mid)}>
           <SlotZone slot="bottom-center" config={config} selectedId={selectedId} onSelect={onSelect} renderOne={renderOne} />
         </div>
-        <div className={`flex items-center justify-self-end ${mid ? "gap-0.5" : "gap-1.5"}`}>
+        <div className={barEnd(mid)}>
           <SlotZone slot="bottom-right" config={config} selectedId={selectedId} onSelect={onSelect} renderOne={renderOne} />
         </div>
       </div>
@@ -175,7 +179,7 @@ export function StremioLayout({ config, selectedId, onSelect, renderOne, isLive 
           </div>
         )}
       </div>
-      <div className="flex items-center gap-1 xl:gap-3">
+      <div ref={fitBar} className={stremioBarRow}>
         <SlotZone slot="bottom-left" config={config} selectedId={selectedId} onSelect={onSelect} renderOne={renderOne} />
         <SlotZone slot="bottom-center" config={config} selectedId={selectedId} onSelect={onSelect} renderOne={renderOne} />
         <div className="flex-1" />
@@ -256,7 +260,7 @@ function ControlPick({
         e.stopPropagation();
         onSelect(selected ? null : id);
       }}
-      className={`relative cursor-pointer rounded-xl p-1 transition-all duration-150 ${
+      className={`relative cursor-pointer rounded-xl transition-all duration-150 ${
         selected ? "bg-accent/15 ring-2 ring-accent" : "ring-2 ring-transparent hover:bg-white/8"
       }`}
     >

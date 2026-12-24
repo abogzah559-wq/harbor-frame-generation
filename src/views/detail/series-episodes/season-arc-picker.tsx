@@ -91,7 +91,7 @@ export function SeasonArcPicker({
       dot={hasUnseenNew}
       className="py-1.5"
     >
-      {({ close, maxHeight }) => (
+      {(close) => (
         <>
           {mode && onModeChange && (
             <div className="flex items-center gap-1 border-b border-edge-soft/60 px-2 pb-2 pt-1">
@@ -108,7 +108,7 @@ export function SeasonArcPicker({
               ))}
             </div>
           )}
-          <div className="overflow-y-auto" style={{ maxHeight }}>
+          <div className="min-h-0 overflow-y-auto">
             {groups.map((group, i) => (
               <div key={group.title ?? ""}>
                 {group.title && (

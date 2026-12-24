@@ -1,5 +1,5 @@
 import { Download, FolderOpen, Pause, Play, Trash2, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { FitText } from "@/components/fit-text";
 import { PictureImg } from "@/components/picture";
 import type { Meta } from "@/lib/cinemeta";
@@ -15,7 +15,7 @@ import {
 import { useDownloadName } from "@/lib/download/use-download-name";
 import { useT, t as uiText } from "@/lib/i18n";
 import { useView } from "@/lib/view";
-import { useEscape } from "@/lib/use-escape";
+import { useDismiss } from "@/lib/use-dismiss";
 
 type T = (key: string) => string;
 
@@ -27,17 +27,7 @@ export function DownloadsButton() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const activeCount = downloads.filter((d) => d.status === "downloading").length;
 
-  useEscape(open, () => setOpen(false));
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-    };
-  }, [open]);
+  useDismiss(open, wrapRef, () => setOpen(false));
 
   if (downloads.length === 0) return null;
 

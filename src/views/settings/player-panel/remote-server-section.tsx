@@ -96,7 +96,7 @@ export function RemoteServerSection() {
 
       <div className="flex items-center gap-2">
         <input
-          type="text"
+          type="url"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {

@@ -20,6 +20,7 @@ import { StreamsView } from "./streams-view";
 import { useSeasonBrowser } from "./use-season-browser";
 import { episodeLabel } from "@/lib/i18n/format";
 import { FitText } from "@/components/fit-text";
+import { useEscape } from "@/lib/use-escape";
 
 function sameEpisode(a: PlayEpisode, b: PlayEpisode): boolean {
   if (a.kitsuStreamId && b.kitsuStreamId) return a.kitsuStreamId === b.kitsuStreamId;
@@ -76,6 +77,7 @@ export function EpisodePanel({
       setResolvingFor(null);
     }
   }, [open]);
+  useEscape(open, () => (pickingFor ? setPickingFor(null) : onClose()));
   const manualMode = !settings.instantPlay;
   const handlePlay = (ep: PlayEpisode) => {
     if (roomGuest) return;

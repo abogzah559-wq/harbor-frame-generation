@@ -5,6 +5,7 @@ import { PictureImg } from "@/components/picture";
 import { MOVIE_GENRES, TV_GENRES } from "@/lib/feed/tags";
 import { searchAll, type SearchPerson } from "@/lib/search";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 import traktLogo from "@/assets/trakt.svg";
 import { COUNTRIES, WATCH_PROVIDERS, type CustomCalendar } from "./constants";
 import { ChipMultiselect, PillToggle, Section, ToggleRow } from "./controls";
@@ -37,6 +38,7 @@ export function CustomManager({
   onClose: () => void;
 }) {
   const t = useT();
+  useEscape(true, onClose);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchPerson[]>([]);
   const [busy, setBusy] = useState(false);

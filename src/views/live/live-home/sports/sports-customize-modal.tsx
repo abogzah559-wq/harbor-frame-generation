@@ -5,6 +5,7 @@ import { useT, useUiLanguage } from "@/lib/i18n";
 import { LEAGUES, LEAGUE_GROUPS, getLeagueLabel, getGroupLabel, type LeagueDef } from "@/lib/sports/espn";
 import { FitText } from "@/components/fit-text";
 import { PictureOr } from "@/components/picture-or";
+import { useEscape } from "@/lib/use-escape";
 
 interface SportsCustomizeModalProps {
   selected: string[];
@@ -15,6 +16,7 @@ interface SportsCustomizeModalProps {
 export function SportsCustomizeModal({ selected, onSave, onClose }: SportsCustomizeModalProps) {
   const t = useT();
   useUiLanguage();
+  useEscape(true, onClose);
   const [draft, setDraft] = useState<Set<string>>(new Set(selected));
   const [activeGroup, setActiveGroup] = useState<string>("all");
 

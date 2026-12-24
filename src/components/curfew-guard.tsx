@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { WindowCorner } from "@/chrome/page-bar";
 import { HarborMark } from "@/components/icons/harbor-mark";
 import { loadCurfew, saveCurfew, type CurfewRecord } from "@/lib/curfew";
 import { useT } from "@/lib/i18n";
@@ -82,6 +83,7 @@ function CurfewLockdown({
 
   return createPortal(
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-[300] flex flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#3aa6c4] via-[#1c789f] to-[#0a3d5c] px-8 text-center text-white">
+      <WindowCorner />
       <Bubbles />
       <div className="curfew-bob pointer-events-none absolute bottom-[14%] left-[8%]">
         <img

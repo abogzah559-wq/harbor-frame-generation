@@ -173,7 +173,7 @@ export function SourceFilterMenu({
                 {SOURCE_BADGE[opt.id] ? (
                   <FormatBadge kind={SOURCE_BADGE[opt.id]} size="sm" />
                 ) : (
-                  <span className="flex h-7 w-7 items-center justify-center rounded-md bg-raised text-micro font-bold uppercase text-ink-subtle">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-md bg-raised text-micro font-bold text-ink-subtle">
                     {opt.name.slice(0, 2)}
                   </span>
                 )}

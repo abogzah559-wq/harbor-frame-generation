@@ -82,7 +82,7 @@ await test("the panel of episodes", {}, { src: show }, async (page) => {
   assert.equal((await page.evaluate(shown, [EN, 640]))?.whole, true, "the name of the show is cut");
 });
 await test("the list of sources", {}, { src: show }, async (page) => {
-  await open(page, "تبديل البث");
+  await open(page, "تغيير المصدر");
   assert.deepEqual(await page.evaluate(leftToRight, "[data-harbor-player]"), []);
 });
 // Files name their languages by a code or in English.

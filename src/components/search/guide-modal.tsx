@@ -1,6 +1,7 @@
-import { Loader2, X } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { PageBar } from "@/chrome/page-bar";
 import type { Meta } from "@/lib/cinemeta";
 import { getCachedPlaylist } from "@/lib/iptv/store";
 import type { IptvChannel, IptvPlaylistSource } from "@/lib/iptv/types";
@@ -67,29 +68,17 @@ export function GuideModal({ onClose }: { onClose: () => void }) {
 
   return createPortal(
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-[260] flex flex-col bg-canvas">
-      <header className="flex shrink-0 items-center justify-between gap-4 border-b border-edge-soft px-gutter py-4">
-        <div className="flex items-center gap-4">
-          <h2 className="section-title">{t("TV Guide")}</h2>
-          {m3uSources.length > 1 && (
-            <Dropdown
-              value={sourceId ?? ""}
-              options={m3uSources.map((s) => ({ value: s.id, label: s.name }))}
-              onChange={setSourceId}
-              aria-label={t("Playlist")}
-              className="w-[260px]"
-            />
-          )}
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={t("Close")}
-          title={t("Close")}
-          className="btn btn-icon btn-glass"
-        >
-          <X size={20} strokeWidth={2} />
-        </button>
-      </header>
+      <PageBar title={t("TV Guide")} onBack={onClose}>
+        {m3uSources.length > 1 && (
+          <Dropdown
+            value={sourceId ?? ""}
+            options={m3uSources.map((s) => ({ value: s.id, label: s.name }))}
+            onChange={setSourceId}
+            aria-label={t("Playlist")}
+            className="w-[260px]"
+          />
+        )}
+      </PageBar>
       <div className="flex min-h-0 flex-1 flex-col px-gutter pb-6 pt-5">
         {!source && (
           <EmptyMessage

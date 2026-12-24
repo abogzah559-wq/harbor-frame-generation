@@ -8,15 +8,21 @@ import { WindowGlyph } from "./window-glyph";
 
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
+/** Whether the window has Harbor's own buttons, and not a title bar of the system. */
+export function useOwnWindowButtons(): boolean {
+  const { settings } = useSettings();
+  return IS_TAURI && !settings.useNativeTitleBar;
+}
+
 /** `bare` leaves out the round frames, like the buttons of the main top bar. The middle button
  *  fills the whole screen, or with `maximize` only what the taskbar leaves. It leaves the whole screen either way. */
 export function WindowControls({ bare = false, maximize = false }: { bare?: boolean; maximize?: boolean }) {
-  const { settings } = useSettings();
+  const shown = useOwnWindowButtons();
   const fullscreen = useWindowFullscreen();
   const maximized = useMaximized();
   const large = fullscreen || (maximize && maximized);
   const t = useT();
-  if (!IS_TAURI || settings.useNativeTitleBar) return null;
+  if (!shown) return null;
   return (
     <div data-tauri-drag-region="false" className="flex items-center gap-2">
       <Ctl bare={bare} glyph="minimize" label={t("chrome.minimize")} onClick={minimize} />

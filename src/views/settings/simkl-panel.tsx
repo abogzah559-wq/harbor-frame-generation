@@ -16,6 +16,14 @@ import { clearHomeRailsCache } from "@/lib/simkl/home-rails";
 import { clearCalendarSourceCache } from "@/lib/calendar-sources";
 import { clearAnimeGroupingCache } from "@/lib/simkl/anime-grouping";
 
+const WATCHING = ["watching", "Watching"] as const;
+const PLANNED = ["plantowatch", "Plan to Watch"] as const;
+const RAIL_LISTS = [
+  { kind: "movies", title: "Movies", lists: [PLANNED] },
+  { kind: "shows", title: "TV Shows", lists: [WATCHING, PLANNED] },
+  { kind: "anime", title: "Anime", lists: [WATCHING, PLANNED] },
+] as const;
+
 export function SimklPanel() {
   const t = useT();
   const { isConnected, username, disconnect } = useSimkl();
@@ -267,77 +275,26 @@ export function SimklPanel() {
             subtitle={t("Choose which Simkl rails appear on your home screen.")}
           >
             <div className="flex flex-col gap-6">
-              <div className="flex flex-col gap-2 rounded-xl bg-surface p-5">
-                <h3 className="text-label font-bold text-ink">{t("Movies")}</h3>
-                <ToggleRow
-                  label={t("Plan to Watch")}
-                  value={settings.simklGranularFilters.movies.plantowatch}
-                  onChange={(val) =>
-                    update({
-                      simklGranularFilters: {
-                        ...settings.simklGranularFilters,
-                        movies: { ...settings.simklGranularFilters.movies, plantowatch: val },
-                      },
-                    })
-                  }
-                />
-              </div>
-
-              <div className="flex flex-col gap-2 rounded-xl bg-surface p-5">
-                <h3 className="text-label font-bold text-ink">{t("TV Shows")}</h3>
-                <ToggleRow
-                  label={t("Watching")}
-                  value={settings.simklGranularFilters.shows.watching}
-                  onChange={(val) =>
-                    update({
-                      simklGranularFilters: {
-                        ...settings.simklGranularFilters,
-                        shows: { ...settings.simklGranularFilters.shows, watching: val },
-                      },
-                    })
-                  }
-                />
-                <ToggleRow
-                  label={t("Plan to Watch")}
-                  value={settings.simklGranularFilters.shows.plantowatch}
-                  onChange={(val) =>
-                    update({
-                      simklGranularFilters: {
-                        ...settings.simklGranularFilters,
-                        shows: { ...settings.simklGranularFilters.shows, plantowatch: val },
-                      },
-                    })
-                  }
-                />
-              </div>
-
-              <div className="flex flex-col gap-2 rounded-xl bg-surface p-5">
-                <h3 className="text-label font-bold text-ink">{t("Anime")}</h3>
-                <ToggleRow
-                  label={t("Watching")}
-                  value={settings.simklGranularFilters.anime.watching}
-                  onChange={(val) =>
-                    update({
-                      simklGranularFilters: {
-                        ...settings.simklGranularFilters,
-                        anime: { ...settings.simklGranularFilters.anime, watching: val },
-                      },
-                    })
-                  }
-                />
-                <ToggleRow
-                  label={t("Plan to Watch")}
-                  value={settings.simklGranularFilters.anime.plantowatch}
-                  onChange={(val) =>
-                    update({
-                      simklGranularFilters: {
-                        ...settings.simklGranularFilters,
-                        anime: { ...settings.simklGranularFilters.anime, plantowatch: val },
-                      },
-                    })
-                  }
-                />
-              </div>
+              {RAIL_LISTS.map(({ kind, title, lists }) => (
+                <div key={kind} className="flex flex-col gap-2 rounded-xl bg-surface py-5">
+                  <h3 className="px-5 text-label font-bold text-ink">{t(title)}</h3>
+                  {lists.map(([list, label]) => (
+                    <ToggleRow
+                      key={list}
+                      label={t(label)}
+                      value={(settings.simklGranularFilters[kind] as Record<string, boolean>)[list]}
+                      onChange={(val) =>
+                        update({
+                          simklGranularFilters: {
+                            ...settings.simklGranularFilters,
+                            [kind]: { ...settings.simklGranularFilters[kind], [list]: val },
+                          },
+                        })
+                      }
+                    />
+                  ))}
+                </div>
+              ))}
             </div>
           </Section>
         </>

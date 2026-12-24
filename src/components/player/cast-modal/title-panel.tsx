@@ -212,7 +212,7 @@ export function TitlePanel({
       </div>
 
       {overview && (
-        <div className="max-w-3xl px-0.5">
+        <div className="max-w-3xl">
           <p
             ref={overviewRef}
             className={`text-field leading-relaxed text-white/78 ${expanded ? "" : "line-clamp-3"}`}
@@ -232,7 +232,7 @@ export function TitlePanel({
       )}
 
       {crewGroups.length > 0 && (
-        <div className="flex flex-col gap-2 px-0.5">
+        <div className="flex flex-col gap-2">
           {crewGroups.map((g) => (
             <div key={g.label} className="flex items-baseline gap-3 text-label">
               <span className="w-16 shrink-0 text-caption font-bold text-white/40">
@@ -270,7 +270,7 @@ export function TitlePanel({
           />
         </RailSection>
       ) : needsKey ? (
-        <p className="px-1 text-label leading-relaxed text-white/55">
+        <p className="text-label leading-relaxed text-white/55">
           {t("Add a TMDB key in Settings to see the cast, crew and recommendations for every title.")}
         </p>
       ) : null}

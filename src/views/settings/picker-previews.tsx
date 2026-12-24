@@ -1,6 +1,7 @@
 import { t } from "@/lib/i18n";
 import { ChevronDown, Play, Zap } from "lucide-react";
 import { AddonLogo } from "@/components/addon-logo";
+import { SourceLines } from "@/components/source-lines";
 import { FormatBadge, type BadgeKind } from "@/components/format-badge";
 import previewPoster from "@/assets/preview/poster1.webp";
 
@@ -201,7 +202,7 @@ const DESC = [
   "🌐 English · Spanish · French · German",
   "🎞️ HDR10 · Dolby Atmos 7.1 · HEVC",
   "📁 Dune Part Two (2024) [2160p WEB-DL]",
-].join("\n");
+];
 
 export function StreamDescriptionPreview({ full }: { full: boolean }) {
   return (
@@ -214,9 +215,11 @@ export function StreamDescriptionPreview({ full }: { full: boolean }) {
           <p dir="ltr" className="text-end text-label font-semibold text-ink">
             Dune: Part Two 2024 2160p WEB-DL
           </p>
-          <p className={`whitespace-pre-line text-body text-ink-muted ${full ? "" : "line-clamp-3"}`}>
-            {DESC}
-          </p>
+          {(full ? DESC : DESC.slice(0, 3)).map((line) => (
+            <p key={line} className="text-body text-ink-muted">
+              <SourceLines text={line} />
+            </p>
+          ))}
           <div className="flex flex-wrap items-center gap-1.5">
             {(["4k-uhd", "webdl", "hevc", "hdr", "atmos"] as BadgeKind[]).map((k) => (
               <FormatBadge key={k} kind={k} size="sm" />

@@ -1,7 +1,8 @@
+import { PageBar } from "@/chrome/page-bar";
 import { t as uiText } from "@/lib/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, ArrowRight, Check, Copy, ImagePlus, Loader2, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, ImagePlus, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
 import { exportThemeJson, getCustomThemes, type CustomTheme } from "@/lib/custom-themes";
 import { recordUpload, uploadTheme } from "@/lib/theme-store";
 import { useEscape } from "@/lib/use-escape";
@@ -94,20 +95,11 @@ export function ThemeUploadFlow({ onClose }: { onClose: () => void }) {
 
   return createPortal(
     <div aria-modal="true" className="fixed inset-0 z-[220] flex flex-col bg-canvas" role="dialog" aria-label={uiText("Share a theme")}>
-      <header data-tauri-drag-region className="flex shrink-0 items-center justify-between gap-4 border-b border-edge-soft bg-surface/40 px-10 py-5">
-        <div data-tauri-drag-region className="flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 text-accent">
-            <Sparkles size={18} strokeWidth={2} />
-          </span>
-          <div className="flex flex-col">
-            <h1 className="pointer-events-none text-heading font-semibold text-ink">{uiText("Share a theme")}</h1>
-            <p className="pointer-events-none text-body text-ink-muted">{uiText("It goes to a quick review, then it's live for everyone.")}</p>
-          </div>
-        </div>
-        <button onClick={onClose} aria-label={uiText("Close")} className="flex h-10 w-10 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-elevated hover:text-ink">
-          <X size={18} strokeWidth={2.2} />
-        </button>
-      </header>
+      <PageBar
+        title={uiText("Share a theme")}
+        text={uiText("It goes to a quick review, then it's live for everyone.")}
+        onBack={onClose}
+      />
 
       {result ? (
         <SuccessView

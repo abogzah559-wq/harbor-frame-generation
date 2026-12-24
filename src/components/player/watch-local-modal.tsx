@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Check, HardDrive, RotateCcw, Wifi } from "lucide-react";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 import {
   closeWatchLocalConfirm,
   getWatchLocalConfirm,
@@ -33,14 +34,11 @@ export function WatchLocalModal() {
     fn?.(choice, remember);
   };
 
+  useEscape(state.open, closeWatchLocalConfirm);
   useEffect(() => {
     if (!state.open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        closeWatchLocalConfirm();
-      } else if (e.key === "Enter") {
+      if (e.key === "Enter") {
         e.preventDefault();
         e.stopImmediatePropagation();
         choose("local");

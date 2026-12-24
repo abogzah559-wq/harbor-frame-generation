@@ -501,6 +501,7 @@ export function audioBadge(s: ParsedStream): BadgeKind | null {
   if (s.audio.codec === "DTS-HD MA") return "dts-hd";
   if (s.audio.codec === "DTS") return "dts";
   if (s.audio.codec === "DD+") return "ddp";
+  if (s.audio.codec === "AC3") return "ac3";
   if (s.audio.codec === "FLAC") return "flac";
   if (s.audio.codec === "AAC") return "aac";
   if (s.audio.channels === 1) return "mono";
@@ -517,7 +518,8 @@ export function sourceBadge(s: ParsedStream): BadgeKind | null {
 export function releaseSourceBadge(s: ParsedStream): BadgeKind | null {
   if (s.remux) return "remux";
   if (s.source === "BluRay" || s.source === "BDRip") return "bluray";
-  if (s.source === "WEB-DL" || s.source === "WEBRip" || s.source === "HDRip") return "webdl";
+  if (s.source === "WEB-DL") return "webdl";
+  if (s.source === "WEBRip") return "webrip";
   if (s.source === "HDTV") return "hdtv";
   return null;
 }
@@ -550,5 +552,7 @@ export function streamBadges(s: ParsedStream | ScoredStream): BadgeKind[] {
   if (h) out.push(h);
   const a = audioBadge(s);
   if (a) out.push(a);
+  if (s.audio.channels === 8) out.push("7.1");
+  else if (s.audio.channels === 6) out.push("5.1");
   return out;
 }

@@ -4,6 +4,7 @@ import { useT, formatNumber } from "@/lib/i18n";
 import { getEpgOverride, setEpgOverride } from "@/lib/iptv/epg-map";
 import type { EpgIndex, IptvChannel } from "@/lib/iptv/types";
 import { FitText } from "@/components/fit-text";
+import { useEscape } from "@/lib/use-escape";
 
 export function EpgMatchModal({
   channel,
@@ -15,6 +16,7 @@ export function EpgMatchModal({
   onClose: () => void;
 }) {
   const t = useT();
+  useEscape(true, onClose);
   const [query, setQuery] = useState(channel.name);
   const current = getEpgOverride(channel.id);
 

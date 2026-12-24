@@ -62,8 +62,9 @@ const toCast = (raw: RawCast): CastEntry[] =>
       ? {
           // Not a person of TMDB: a page of that number would be somebody else's.
           id: -node.id,
+          isCharacter: true as const,
           name: personInArabic(node.name.full),
-          character: voiceActors?.[0]?.name.full ? personInArabic(voiceActors[0].name.full) : t(role === "MAIN" ? "Main character" : "Supporting character"),
+          character: voiceActors?.[0]?.name.full ? t("Voiced by {name}", { name: personInArabic(voiceActors[0].name.full) }) : t(role === "MAIN" ? "Main character" : "Supporting character"),
           profilePath: node.image?.large ?? null,
           order,
         }

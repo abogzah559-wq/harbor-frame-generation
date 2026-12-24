@@ -51,13 +51,9 @@ function installed(address) {
   return reply(address.endsWith("manifest.json") ? manifest : { metas: LISTED.map((m) => ({ ...m, name: "فيلم 5" })) });
 }
 
-/** Texts of the interface that end in dots by themselves: "loading…". */
-const OWN = Object.values(ARABIC).filter((v) => /(…|\.\.\.)$/.test(v)).map((v) => v.split(/\{\w+\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".*"));
-
 /** Runs in the page: dots in what is on screen now, and names that fade out at
  *  their beginning, as English ones do in a line written from the right. */
-function dots(OWN) {
-  const own = new RegExp(`^(${OWN.join("|")})$`);
+function dots() {
   const found = [];
   const hides = (v) => v !== "visible";
   for (const el of document.body.querySelectorAll("*")) {
@@ -67,7 +63,7 @@ function dots(OWN) {
     if (!text || el.closest("svg, script, style, textarea, [aria-hidden=true], [data-preview]")) continue;
     const css = getComputedStyle(el);
     const drawn = (css.textOverflow === "ellipsis" && hides(css.overflowX)) || (css.webkitLineClamp !== "none" && hides(css.overflowY));
-    const written = [...el.childNodes].some((n) => n.nodeType === 3 && /(…|\.\.\.)["”»]*$/.test(n.data.trim())) && !own.test(text);
+    const written = [...el.childNodes].some((n) => n.nodeType === 3 && /(…|\.\.\.)["”»]*$/.test(n.data.trim()));
     const faded = css.maskImage !== "none" && el.scrollWidth > el.clientWidth + 1 && !el.querySelector("img, svg, button");
     if (!drawn && !written && !faded) continue;
     if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
@@ -107,7 +103,7 @@ const add = (what, where) => faults.set(what, (faults.get(what) ?? new Set()).ad
 async function look(app, name, width) {
   for (let step = 0; step < DEEP; step++) {
     if (shots) await app.page.screenshot({ path: join(shots, `${name}-${width}-${step}.png`) });
-    const see = async () => [...(await app.page.evaluate(dots, OWN)), ...(await app.page.evaluate(measure)).found];
+    const see = async () => [...(await app.page.evaluate(dots)), ...(await app.page.evaluate(measure)).found];
     let found = await see();
     if (found.length) {
       // On a busy machine a name can be seen in the frame before it is measured.

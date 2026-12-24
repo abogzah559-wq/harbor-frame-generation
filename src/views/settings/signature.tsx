@@ -17,7 +17,7 @@ export function Signature() {
       </p>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1 text-body text-ink-muted transition-colors hover:text-ink-muted min-h-10"
+        className="flex min-h-10 items-center gap-1 rounded-lg px-2 text-body text-ink-muted transition-colors hover:text-ink"
       >
         {uiText("Know more")}
         <ChevronDown

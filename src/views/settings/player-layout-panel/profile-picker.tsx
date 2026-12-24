@@ -11,6 +11,7 @@ import {
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { createPortal } from "react-dom";
 import type { LayoutProfile } from "@/lib/player-chrome-profiles";
+import { useDismiss } from "@/lib/use-dismiss";
 import { useEscape } from "@/lib/use-escape";
 import { t } from "@/lib/i18n";
 import { FitText } from "@/components/fit-text";
@@ -47,17 +48,7 @@ export function ProfilePicker({
   const wrapRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  useEscape(open, () => setOpen(false));
-  useEffect(() => {
-    if (!open) return;
-    const onDoc = (e: PointerEvent) => {
-      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    window.addEventListener("pointerdown", onDoc);
-    return () => {
-      window.removeEventListener("pointerdown", onDoc);
-    };
-  }, [open]);
+  useDismiss(open, wrapRef, () => setOpen(false));
 
   const active = profiles.find((p) => p.id === activeProfileId) ?? null;
   const label = active?.name ?? "No profile";

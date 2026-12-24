@@ -55,7 +55,7 @@ export function AutoPlayTransition({
       </div>
       <button
         onClick={onCancel}
-        className="btn btn-glass absolute bottom-10 z-10 cursor-pointer"
+        className="btn btn-glass absolute inset-x-0 bottom-10 z-10 mx-auto w-fit"
       >
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
           <path

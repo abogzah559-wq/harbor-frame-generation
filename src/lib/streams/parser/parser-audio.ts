@@ -6,14 +6,15 @@ const AUDIO_CODEC_RX: Array<[RegExp, AudioCodec]> = [
   [/\bTrueHD\b/i, "TrueHD"],
   [/\bDTS-HD\.?MA\b|\bDTS\.?HD\.?MA\b/i, "DTS-HD MA"],
   [/\bDTS\b/i, "DTS"],
-  [/\bDDP?5?\.?1\+?\b|\bE-?AC3\b|\bDD\+\b/i, "DD+"],
-  [/\bAC3\b/i, "AC3"],
-  [/\bAAC\b/i, "AAC"],
-  [/\bFLAC\b/i, "FLAC"],
+  [/\bDDPA?(?:\d\.\d)?\b|\bDD\+|\bE-?AC-?3\b/i, "DD+"],
+  [/\bAC-?3\b|\bDD(?:\d\.\d)?\b/i, "AC3"],
+  [/\bAAC(?:\d\.\d)?\b/i, "AAC"],
+  [/\bFLAC(?:\d\.\d)?\b/i, "FLAC"],
   [/\bOpus\b/i, "Opus"],
 ];
 
-const CHANNELS_RX = /\b(7\.1|5\.1|6\.1|2\.1|2\.0)\b/;
+// also right after the name of the sound: DDP5.1, AAC2.0
+const CHANNELS_RX = /(?<!\d)(?<!(?<!AC)\d\.)(7\.1|5\.1|6\.1|2\.1|2\.0)(?!\d|\.\d)/;
 const BIT_DEPTH_RX = /\b(8|10|12)\s*bit\b/i;
 
 export function parseAudio(text: string, ptt: DefaultParserResult): AudioInfo {

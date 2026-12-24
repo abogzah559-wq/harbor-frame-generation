@@ -1,9 +1,10 @@
 import { Check, ChevronDown } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { AiModel, PROVIDER_NAME } from "@/lib/ai-models";
 import { ProviderLogo } from "@/components/ai-provider-logo";
 import { FitText } from "@/components/fit-text";
+import { AnchoredMenu } from "@/components/anchored-menu";
 
 export function AiModelSelect({
   value,
@@ -18,21 +19,16 @@ export function AiModelSelect({
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    window.addEventListener("mousedown", onDown);
-    return () => window.removeEventListener("mousedown", onDown);
-  }, [open]);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const current = models.find((m) => m.id === value) ?? models.find((m) => m.id === defaultModel);
   return (
-    <div className="flex items-center gap-2.5 px-1">
+    <div className="flex items-center gap-2.5">
       <span className="shrink-0 text-body text-ink-muted">{t("Model")}</span>
-      <div ref={ref} className="relative flex-1">
+      <div className="min-w-0 flex-1">
         <button
+          ref={buttonRef}
+          type="button"
+          aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
           className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-start transition-colors min-h-10 ${
             open ? "border-edge bg-elevated" : "border-transparent bg-surface hover:bg-elevated"
@@ -56,18 +52,20 @@ export function AiModelSelect({
             className={`shrink-0 text-ink-muted transition-transform ${open ? "rotate-180" : ""}`}
           />
         </button>
-        {open && (
-          <div className="absolute inset-x-0 top-[calc(100%+6px)] z-30 flex max-h-[320px] flex-col overflow-y-auto rounded-lg border border-edge bg-canvas py-1.5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.7)]">
+        <AnchoredMenu anchorRef={buttonRef} open={open} onClose={() => setOpen(false)}>
+          <div className="menu-card">
             {models.map((m) => {
               const sel = m.id === value;
               return (
                 <button
                   key={m.id}
+                  type="button"
+                  aria-current={sel}
                   onClick={() => {
                     onChange(m.id);
                     setOpen(false);
                   }}
-                  className={`flex items-center gap-2.5 px-3.5 py-2 text-start transition-colors min-h-10 ${
+                  className={`flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start transition-colors ${
                     sel ? "bg-elevated" : "hover:bg-elevated/60"
                   }`}
                 >
@@ -97,7 +95,7 @@ export function AiModelSelect({
               );
             })}
           </div>
-        )}
+        </AnchoredMenu>
       </div>
     </div>
   );

@@ -14,6 +14,8 @@ export type CastEntry = {
   character: string;
   profilePath: string | null;
   order: number;
+  /** somebody of the story, not somebody who plays in it */
+  isCharacter?: true;
 };
 
 export type CrewEntry = {

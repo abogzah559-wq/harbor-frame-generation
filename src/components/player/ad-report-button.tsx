@@ -70,7 +70,7 @@ export function AdReportButton({
   return (
     <>
       <div
-        className={`absolute end-7 bottom-40 z-30 transition-opacity duration-200 ${
+        className={`absolute end-gutter bottom-40 z-30 transition-opacity duration-200 ${
           buttonVisible ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       >

@@ -104,7 +104,7 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
       ? findLocalEpisodeByIds(episode.season, episode.episode, tmdbId, imdbId)
       : findLocalMovie(tmdbId, imdbId);
   }, [meta.id, imdbId, episode]);
-  const { addons } = useAddons(authKey, settings);
+  const { addons, userHasStreamAddons } = useAddons(authKey, settings);
   const [resolving, setResolving] = useState<{ stream: ScoredStream } | null>(null);
   const [failedStreams, setFailedStreams] = useState<Set<ScoredStream>>(new Set());
   const [selectedTier, setSelectedTier] = useState<Tier | null>(null);
@@ -634,9 +634,11 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
     );
   }
 
-  const asList = (settings.pickerLayout === "stremio" || isDownload) && !!filteredPicker && filteredPicker.all.length > 0;
+  const waiting = !addonsSettled && allCount === 0;
+  const wantsList = settings.pickerLayout === "stremio" || isDownload;
+  const asList = wantsList && !!filteredPicker && filteredPicker.all.length > 0;
   // With nothing to list, the notice that says why has a button of its own.
-  const offerAgain = !asList && (!explained || allCount > 0);
+  const offerAgain = !asList && !waiting && (allCount > 0 || (!explained && !result?.unreached));
   const again = (
     <button type="button" onClick={refresh} disabled={loading} title={t("Refresh sources")} className={`btn disabled:cursor-not-allowed ${asList ? "h-auto rounded-lg border border-edge-soft bg-elevated hover:bg-raised" : "btn-glass"}`}>
       <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
@@ -661,7 +663,7 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
         />
         <div className="flex min-w-0 flex-col gap-5 [&_.empty-state]:min-h-0">
         {(offerAgain || (debrids.length > 0 && allCount > 0)) && (
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-3">
               {debrids.length > 0 && allCount > 0 && <CachedTip />}
               {!asList && !loading && result && rawCount > 0 && <SourceDiagnostic result={result} debrids={debrids} />}
@@ -690,7 +692,7 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
           </div>
         )}
 
-        {!addonsSettled && allCount === 0 && <PickerWaiting />}
+        {waiting && <PickerWaiting asList={wantsList} />}
 
         <PickerEmptyLadder
           meta={meta}
@@ -705,6 +707,9 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
           strictMode={strictMode}
           forceShowAll={forceShowAll}
           explained={explained}
+          noAddon={!userHasStreamAddons}
+          onOpenAddons={() => setView("addons")}
+          onRefresh={refresh}
           onOpenLibrarySettings={() => openSettings("library")}
           onOpenStreamingSettings={() => openSettings("streaming")}
           onShowAll={() => setForceShowAll(true)}

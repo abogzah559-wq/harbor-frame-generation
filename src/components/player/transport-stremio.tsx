@@ -14,7 +14,7 @@ import { CastModal } from "./cast-modal";
 import { SongIdToast } from "@/components/song-id-toast";
 import type { DownloadStatus } from "@/views/player/hooks/use-video-download";
 import { SeekBar } from "./transport/seek-bar";
-import { fitBar } from "./transport/fit-bar";
+import { fitBar, stremioBarRow } from "./transport/fit-bar";
 import { LiveBadge, GoToLive, LiveSeekBar } from "./transport/live-controls";
 import {
   RenderedStremioControl,
@@ -317,7 +317,7 @@ export function TransportStremio(p: TransportStremioProps) {
           )}
         </div>
 
-        <div ref={fitBar} className="pointer-events-auto -mx-[13px] flex items-center gap-1 data-[fit=lines]:flex-wrap-reverse data-[fit=narrow]:[--bar-button:2.25rem] xl:gap-3">
+        <div ref={fitBar} className={`pointer-events-auto ${stremioBarRow}`}>
           {renderSlot("bottom-left")}
           {renderSlot("bottom-center")}
           <div className="flex-1" />

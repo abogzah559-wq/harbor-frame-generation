@@ -51,7 +51,7 @@ export function CustomCodeCard() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex items-start justify-between gap-3 text-start min-h-10"
+        className="flex items-start justify-between gap-3 rounded-lg text-start min-h-10"
       >
         <div className="flex flex-col gap-1">
           <h2 className="text-heading font-medium text-ink">{t("Custom code")}</h2>

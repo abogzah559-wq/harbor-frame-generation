@@ -180,7 +180,7 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
               {primary}
             </FitText>
             {qual && (
-              <span className="shrink-0 rounded-md bg-white/15 px-1.5 py-0.5 text-caption font-bold uppercase text-white/85">
+              <span className="shrink-0 rounded-md bg-white/15 px-1.5 py-0.5 text-caption font-bold text-white/85">
                 {qual}
               </span>
             )}

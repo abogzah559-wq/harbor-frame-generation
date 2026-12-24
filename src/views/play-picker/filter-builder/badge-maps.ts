@@ -22,7 +22,6 @@ const SOURCE_BADGE: Partial<Record<CustomFilterSource, BadgeKind>> = {
   "WEB-DL": "webdl",
   WEBRip: "webrip",
   BDRip: "bluray",
-  HDRip: "webrip",
   DVDRip: "dvd",
   HDTV: "hdtv",
   CAM: "cam",

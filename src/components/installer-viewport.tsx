@@ -1,6 +1,7 @@
-import { ArrowUpRight, ClipboardCopy, ExternalLink, RotateCw, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, ClipboardCopy, ExternalLink, RotateCw, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { PageBar } from "@/chrome/page-bar";
 import { installFromUrl } from "@/lib/addon-store";
 import { isAdultText } from "@/lib/addons-store/adult-filter";
 import { pushActivityHint } from "@/lib/discord/activity-hint";
@@ -12,7 +13,6 @@ import { InstallOverlay } from "./installer-viewport/install-overlay";
 import { errorText } from "@/lib/i18n/errors";
 import { t } from "@/lib/i18n";
 import { useEscape } from "@/lib/use-escape";
-import { FitText } from "@/components/fit-text";
 
 const EVENT = "harbor:open-installer";
 
@@ -238,64 +238,23 @@ function InstallerViewport({
 
   return createPortal(
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-[240] flex flex-col bg-black/82 backdrop-blur-md">
-      <header
-        data-tauri-drag-region
-        className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-canvas/70 px-5 text-ink"
-      >
-        <div className="flex min-w-0 items-center gap-2.5">
-          {logo && (
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-elevated ring-1 ring-edge-soft">
-              <img
-                src={logo}
-                alt=""
-                draggable={false}
-                className="h-full w-full object-cover"
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
-                }}
-              />
-            </span>
-          )}
-          <FitText className="text-caption font-bold text-accent">
-            {t("Setup · {name}", { name: title })}
-          </FitText>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={reload}
-            aria-label={t("Reload")}
-            className="btn btn-sm"
-          >
-            <RotateCw
-              size={12}
-              strokeWidth={2.4}
-              style={{
-                transform: `rotate(${reloadKey * 360}deg)`,
-                transition: "transform 0.6s cubic-bezier(0.22,0.61,0.36,1)",
-              }}
-            />
-            {t("Reload")}
-          </button>
-          <button
-            type="button"
-            onClick={() => openUrl(url)}
-            className="btn btn-sm"
-          >
-            <ExternalLink size={12} strokeWidth={2.4} />
-            {t("Open in browser")}
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t("Close")}
-            disabled={phase.kind === "installing"}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-elevated/60 hover:text-ink disabled:opacity-40"
-          >
-            <X size={16} strokeWidth={2.2} />
-          </button>
-        </div>
-      </header>
+      <PageBar title={t("Setup · {name}", { name: title })} onBack={onClose} busy={phase.kind === "installing"}>
+        <button type="button" onClick={reload} className="btn btn-sm">
+          <RotateCw
+            size={14}
+            strokeWidth={2.4}
+            style={{
+              transform: `rotate(${reloadKey * 360}deg)`,
+              transition: "transform 0.6s cubic-bezier(0.22,0.61,0.36,1)",
+            }}
+          />
+          {t("Reload")}
+        </button>
+        <button type="button" onClick={() => openUrl(url)} className="btn btn-sm">
+          <ExternalLink size={14} strokeWidth={2.4} />
+          {t("Open in browser")}
+        </button>
+      </PageBar>
 
       <div className="relative flex-1 overflow-hidden bg-white">
         {!loaded && !blocked && (
@@ -359,7 +318,8 @@ function InstallerViewport({
                 window.setTimeout(() => void submit(text), 60);
               }
             }}
-            placeholder={t("stremio://… or https://…/manifest.json")}
+            dir="ltr"
+            placeholder={t("Paste manifest URL or stremio:// link")}
             className="h-10 flex-1 rounded-full border border-edge-soft bg-surface px-4 text-label text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
             spellCheck={false}
             autoCapitalize="off"

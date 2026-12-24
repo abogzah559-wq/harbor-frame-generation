@@ -44,8 +44,9 @@ export function SubStyleBar() {
   if (!open) return null;
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex justify-center px-7 pt-[68px] animate-in fade-in slide-in-from-top-2 duration-200">
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex justify-center px-7 pt-[84px] animate-in fade-in slide-in-from-top-2 duration-200">
       <div
+        dir="rtl"
         role="toolbar"
         aria-label={t("Subtitle appearance")}
         className="pointer-events-auto flex max-w-[calc(100vw-56px)] flex-wrap items-center justify-center gap-2 rounded-xl border border-edge bg-elevated px-2 py-2 shadow-[0_18px_44px_-22px_rgba(0,0,0,0.85)]"

@@ -2,6 +2,7 @@ import { Check, ChevronDown, Download, FolderOpen, Gauge, Loader2, Minus, Plus, 
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 import {
   BOOST_MODELS,
   DEFAULT_BOOST_CONFIG,
@@ -295,16 +296,7 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     boostStatus().then(setStatus).catch(() => setStatus(null));
   }, [progress]);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [onClose]);
+  useEscape(true, onClose);
 
   const save = async () => {
     setSaving(true);
@@ -633,7 +625,7 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
                 <div className="flex flex-col gap-1.5">
                   <div className="flex justify-between text-body text-ink-muted">
                     <span>
-                      {stepLabel(progress.step)}…
+                      {stepLabel(progress.step)}
                     </span>
                     <span className="tabular-nums">
                       {progress.total ? `${mb(progress.done)} / ${mb(progress.total)}` : mb(progress.done)}

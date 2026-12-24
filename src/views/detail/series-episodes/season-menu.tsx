@@ -9,6 +9,8 @@ import { useEscape } from "@/lib/use-escape";
 type MenuPos = { right: number; top?: number; bottom?: number; maxH: number };
 
 const MARGIN = 16;
+/** between the button and the list */
+const GAP = 8;
 
 /** The button that names the season on show, and the list that opens under it, or
  *  above it when there is less than `room` below. */
@@ -28,7 +30,8 @@ export function SeasonMenu({
   width?: number;
   room?: number;
   className?: string;
-  children: (menu: { close: () => void; maxHeight: number }) => ReactNode;
+  /** its long part takes what is left of the height: `min-h-0 overflow-y-auto` */
+  children: (close: () => void) => ReactNode;
 }) {
   const t = useT();
   const [menu, setMenu] = useState<MenuPos | null>(null);
@@ -60,12 +63,12 @@ export function SeasonMenu({
   const openMenu = () => {
     const r = btnRef.current?.getBoundingClientRect();
     if (!r) return;
-    const below = window.innerHeight - r.bottom - MARGIN;
-    const above = r.top - MARGIN;
+    const below = window.innerHeight - r.bottom - GAP - MARGIN;
+    const above = r.top - GAP - MARGIN;
     const up = below < room && above > below;
     const maxH = Math.min(0.6 * window.innerHeight, up ? above : below);
-    const right = menuRight(r, width, MARGIN);
-    setMenu(up ? { right, bottom: window.innerHeight - r.top + 8, maxH } : { right, top: r.bottom + 8, maxH });
+    const right = menuRight(r, width);
+    setMenu(up ? { right, bottom: window.innerHeight - r.top + GAP, maxH } : { right, top: r.bottom + GAP, maxH });
   };
 
   return (
@@ -99,10 +102,10 @@ export function SeasonMenu({
             aria-modal="true"
             aria-label={t("Seasons")}
             onMouseDown={(e) => e.stopPropagation()}
-            style={{ right: menu.right, top: menu.top, bottom: menu.bottom, width }}
-            className={`animate-fade-in fixed z-[200] overflow-hidden rounded-xl border border-edge-soft bg-canvas shadow-2xl ${className}`}
+            style={{ right: menu.right, top: menu.top, bottom: menu.bottom, maxHeight: menu.maxH, width }}
+            className={`animate-fade-in fixed z-[200] flex flex-col overflow-hidden [&_button]:-outline-offset-2 rounded-xl border border-edge-soft bg-canvas shadow-2xl ${className}`}
           >
-            {children({ close, maxHeight: menu.maxH })}
+            {children(close)}
           </div>,
           document.body,
         )}

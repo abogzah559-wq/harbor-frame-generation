@@ -42,9 +42,9 @@ export function CustomThemesSection() {
   useEffect(() => subscribeCustomThemes(() => setThemes(getCustomThemes())), []);
 
   useEffect(() => {
-    if (!libraryOpen || studioOpen) return;
+    if (!libraryOpen) return;
     return pushActivityHint({ details: "Browsing the theme library" });
-  }, [libraryOpen, studioOpen]);
+  }, [libraryOpen]);
 
   const activeId = settings.theme.preset;
   const activeTheme = activeId === "custom" ? null : getThemeById(activeId);
@@ -130,18 +130,12 @@ export function CustomThemesSection() {
     await downloadText(`${safeName}.harborstyle`, text, ["harborstyle"]);
   };
 
-  if (studioOpen) {
-    return (
-      <ThemeStudio
-        seed={activeTheme ?? undefined}
-        onClose={() => setStudioOpen(false)}
-      />
-    );
-  }
+  const exportBlock = exportText && <ExportBlock text={exportText} onClose={() => setExportText("")} />;
 
-  if (libraryOpen) {
-    return (
-      <div className="flex flex-col gap-6">
+  return (
+    <div className="flex flex-col gap-6">
+      {studioOpen && <ThemeStudio seed={activeTheme ?? undefined} onClose={() => setStudioOpen(false)} />}
+      {libraryOpen && (
         <LibraryBrowser
           entries={entries}
           activeId={activeId}
@@ -150,14 +144,10 @@ export function CustomThemesSection() {
           onDownload={downloadThemeFile}
           onRemove={remove}
           onClose={() => setLibraryOpen(false)}
-        />
-        {exportText && <ExportBlock text={exportText} onClose={() => setExportText("")} />}
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex flex-col gap-6">
+        >
+          {exportBlock}
+        </LibraryBrowser>
+      )}
       <ActiveBanner
         theme={activeTheme}
         onExport={() => activeTheme && showExport(activeTheme.id)}
@@ -191,7 +181,7 @@ export function CustomThemesSection() {
         </div>
       )}
 
-      {exportText && <ExportBlock text={exportText} onClose={() => setExportText("")} />}
+      {!libraryOpen && exportBlock}
     </div>
   );
 }

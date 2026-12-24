@@ -80,7 +80,7 @@ export function TransportKids({
         <div className="pointer-events-none flex min-w-0 items-center gap-3 text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
           <FitText data-no-translate className="font-display text-title font-bold">{title}</FitText>
           {resolution && (
-            <span className="shrink-0 rounded-full bg-white/20 px-3 py-1 text-label font-extrabold uppercase">
+            <span className="shrink-0 rounded-full bg-white/20 px-3 py-1 text-label font-extrabold">
               {resolution}
             </span>
           )}

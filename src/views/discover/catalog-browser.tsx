@@ -7,6 +7,7 @@ import { browseFetcher, listBrowseCatalogs, type BrowseCatalog } from "@/lib/cat
 import { useT } from "@/lib/i18n";
 import { useView } from "@/lib/view";
 import { contentType } from "@/lib/i18n/content-type";
+import { useDismiss } from "@/lib/use-dismiss";
 
 type Option = { value: string; label: string; sub?: string; logo?: string };
 
@@ -46,14 +47,9 @@ function PillSelect({
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const ref = useRef<HTMLDivElement>(null);
+  useDismiss(open, ref, () => setOpen(false));
   useEffect(() => {
-    if (!open) return;
-    setQ("");
-    const onDown = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    window.addEventListener("mousedown", onDown);
-    return () => window.removeEventListener("mousedown", onDown);
+    if (open) setQ("");
   }, [open]);
   const filtered =
     searchable && q

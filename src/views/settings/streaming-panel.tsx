@@ -68,7 +68,7 @@ export function ManualAddonCard({
         <AddonLogo addonId={localId} addonName={title} size="lg" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <div className="flex items-center gap-2">
-            <span className="text-label font-medium text-ink">{title}</span>
+            <bdi className="text-label font-medium text-ink">{title}</bdi>
             {installedId && (
               <span className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-caption font-bold text-accent ring-1 ring-accent/40">
                 <Check size={9} strokeWidth={3} />
@@ -112,6 +112,7 @@ export function ManualAddonCard({
                   setDraft(text);
                 }
               }}
+              dir="ltr"
               placeholder={t("Paste the manifest URL the configure page gave you")}
               spellCheck={false}
               autoComplete="off"

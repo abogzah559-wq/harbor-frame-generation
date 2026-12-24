@@ -135,6 +135,7 @@ export function AddToAnilistButton({ harborId, title }: { harborId: string; titl
             <button
               key={s}
               type="button"
+              aria-current={s === status}
               onClick={() => void setTo(s)}
               className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-start text-label transition-colors ${
                 s === status ? "text-ink" : "text-ink-muted hover:bg-elevated/60 hover:text-ink"

@@ -164,7 +164,6 @@ function YouTubeEmbed({ id, title }: { id: string; title: string }) {
         src={`https://www.youtube-nocookie.com/embed/${id}?${params.toString()}`}
         title={t("Trailer for {name}", { name: title })}
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-        allowFullScreen
         referrerPolicy="strict-origin-when-cross-origin"
         className="absolute inset-0 h-full w-full border-0"
       />

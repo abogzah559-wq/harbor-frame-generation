@@ -121,7 +121,7 @@ await run(
     const row = await openRow(app);
     const test = app.page.getByRole("button", { name: "اختبار الصوت" });
     await test.click();
-    await sees(app, "جارٍ تشغيل النغمة…");
+    await sees(app, "جارٍ تشغيل النغمة");
     await app.page.evaluate(() => window.__endTone());
     await sees(app, /هاربور مكتوم في خالط الصوت/);
     await row.scrollIntoViewIfNeeded();
@@ -168,7 +168,7 @@ await run(
   { settings: { audioDevice: DEAD }, invoke: { mpv_audio_devices: () => new Promise(() => {}) } },
   async (app) => {
     await openPanel(app);
-    await sees(app, "جارٍ البحث عن الأجهزة...");
+    await sees(app, "جارٍ البحث عن الأجهزة");
     await sees(app, "الجهاز المحفوظ");
     assert.equal((await savedDevice(app))[0], DEAD);
   },

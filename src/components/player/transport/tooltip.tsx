@@ -10,7 +10,8 @@ function keepInside(e: React.PointerEvent<HTMLElement>) {
   if (over) tip.style.marginLeft = `${over}px`;
 }
 
-/** In the player's bottom row `--over-bar` lifts tips and menus above the seek bar. */
+/** In the player's bottom row `--over-bar` lifts tips and menus above the seek bar.
+ *  A press ends the tip: what it opens may take its place. */
 export function Tooltip({
   label,
   children,
@@ -23,11 +24,20 @@ export function Tooltip({
   align?: "center" | "end";
 }) {
   return (
-    <div className="group/tip relative inline-flex" onPointerEnter={keepInside}>
+    <div
+      className="group/tip relative inline-flex"
+      onPointerEnter={(e) => {
+        delete e.currentTarget.dataset.pressed;
+        keepInside(e);
+      }}
+      onPointerDown={(e) => {
+        e.currentTarget.dataset.pressed = "";
+      }}
+    >
       {children}
       <div
         role="tooltip"
-        className={`pointer-events-none absolute z-30 whitespace-nowrap rounded-lg border border-white/10 bg-black/90 px-2.5 py-1 text-body font-medium text-white opacity-0 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.7)] transition-opacity duration-150 group-hover/tip:opacity-100 group-has-[[aria-expanded=true]]/tip:opacity-0 ${
+        className={`pointer-events-none absolute z-30 whitespace-nowrap rounded-lg border border-white/10 bg-black/90 px-2.5 py-1 text-body font-medium text-white opacity-0 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.7)] transition-opacity duration-150 group-hover/tip:opacity-100 group-has-[[aria-expanded=true]]/tip:opacity-0 group-data-pressed/tip:opacity-0 ${
           side === "top" ? "bottom-[var(--over-bar,calc(100%+8px))]" : "top-[calc(100%+8px)]"
         } ${align === "end" ? "end-0" : "left-1/2 -translate-x-1/2"}`}
       >

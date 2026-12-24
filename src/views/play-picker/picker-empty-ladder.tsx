@@ -1,4 +1,4 @@
-import { SearchX } from "lucide-react";
+import { Puzzle, SearchX, WifiOff } from "lucide-react";
 import { useMemo } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { EmptyState, FilteredOutState, NoSourcesState, TheatresEmptyState } from "./empty-states";
@@ -20,6 +20,9 @@ export function PickerEmptyLadder({
   strictMode,
   forceShowAll,
   explained,
+  noAddon,
+  onOpenAddons,
+  onRefresh,
   onOpenLibrarySettings,
   onOpenStreamingSettings,
   onShowAll,
@@ -38,6 +41,10 @@ export function PickerEmptyLadder({
   forceShowAll: boolean;
   /** The notice above the list says why sources are missing. */
   explained: boolean;
+  /** the user has installed no addon that finds sources */
+  noAddon: boolean;
+  onOpenAddons: () => void;
+  onRefresh: () => void;
   onOpenLibrarySettings: () => void;
   onOpenStreamingSettings: () => void;
   onShowAll: () => void;
@@ -72,6 +79,29 @@ export function PickerEmptyLadder({
 
   if (explained && addonsSettled && !!streamIds?.length && allCount === 0 && !result?.rejected.length) {
     return <EmptyState icon={SearchX} title="Nothing else has this title now" message="Once what is said above is settled, the sources show here." />;
+  }
+
+  if (addonsSettled && !!streamIds?.length && allCount === 0 && rawCount === 0) {
+    if (result?.unreached) {
+      return (
+        <EmptyState
+          icon={WifiOff}
+          title="The addons did not answer"
+          message="None of them could be reached. Check the internet connection, then refresh."
+          action={{ label: "Refresh", onClick: onRefresh }}
+        />
+      );
+    }
+    if (noAddon) {
+      return (
+        <EmptyState
+          icon={Puzzle}
+          title="No sources to play"
+          message="No addon that finds sources is installed yet. Install one, and its sources show here."
+          action={{ label: "Open the addons", onClick: onOpenAddons }}
+        />
+      );
+    }
   }
 
   return (
@@ -113,7 +143,7 @@ export function PickerEmptyLadder({
         />
       )}
 
-      {pipelineDone && allCount > 0 && allCount <= 2 && (
+      {pipelineDone && !explained && allCount > 0 && allCount <= 2 && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300/30 bg-amber-300/[0.06] px-5 py-4 text-label text-ink">
           <div className="flex min-w-0 flex-1 flex-col">
             <p className="font-semibold text-amber-200">

@@ -34,6 +34,6 @@ describe("an anime only AniList knows", () => {
 
   it("gives its characters to a page where Kitsu has none", async () => {
     vi.mocked(anilistRequest).mockResolvedValue({ Media: { characters } });
-    expect((await anilistCast(1)).map((c) => [c.id, c.name, c.character])).toEqual([[-7, "جوني جوستار", "شوغو ساكاتا"], [-8, "Horse", "شخصية مساندة"]]);
+    expect((await anilistCast(1)).map((c) => [c.id, c.name, c.character])).toEqual([[-7, "جوني جوستار", "بصوت شوغو ساكاتا"], [-8, "Horse", "شخصية مساندة"]]);
   });
 });

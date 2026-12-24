@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { DownloadMenu, SavePill } from "./relay-docs-export";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export function RelayDocs({ onBack }: { onBack: () => void }) {
   const t = useT();
   const docsRef = useRef<HTMLDivElement>(null);
+  useEscape(true, onBack, docsRef);
   const [savedPath, setSavedPath] = useState<string | null>(null);
   useEffect(() => {
     if (!savedPath) return;

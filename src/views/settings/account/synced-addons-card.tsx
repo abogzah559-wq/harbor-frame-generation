@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
 import { requestAddonsTab } from "@/views/addons";
-import { useEscape } from "@/lib/use-escape";
+import { useDismiss } from "@/lib/use-dismiss";
 import { FitText } from "@/components/fit-text";
 
 export function SyncedAddonsCard() {
@@ -99,17 +99,7 @@ function AddonStackPeek({ addons, max }: { addons: Addon[]; max: number }) {
   const wrap = useRef<HTMLDivElement>(null);
   const overflow = addons.length - max;
 
-  useEscape(open, () => setOpen(false));
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent) => {
-      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
-    };
-    window.addEventListener("mousedown", close);
-    return () => {
-      window.removeEventListener("mousedown", close);
-    };
-  }, [open]);
+  useDismiss(open, wrap, () => setOpen(false));
 
   return (
     <div ref={wrap} className="relative flex items-center gap-2">

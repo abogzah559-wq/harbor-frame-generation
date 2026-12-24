@@ -2,6 +2,7 @@ import { ArrowLeft, RotateCcw, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { applyCustomColorsPreview, CustomColors, type FontPairId } from "@/lib/theme";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 import { ColorPopoverTrigger } from "../color-picker";
 
 const COLOR_FIELDS: Array<{ key: keyof CustomColors; label: string; hint: string; group: string }> = [
@@ -32,6 +33,7 @@ export function CustomEditor({
 }) {
   const t = useT();
   const [draft, setDraft] = useState<CustomColors>(seed);
+  useEscape(true, () => onSave(draft));
 
   useEffect(() => {
     applyCustomColorsPreview(draft, fontPair);

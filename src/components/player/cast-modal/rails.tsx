@@ -22,7 +22,7 @@ export function RailSection({
 }) {
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex items-baseline gap-2 px-1">
+      <div className="flex items-baseline gap-2">
         <h3 className="text-caption font-bold text-white/45">{label}</h3>
         {count != null && count > 0 && <span className="text-caption text-white/30">{count}</span>}
       </div>
@@ -31,7 +31,7 @@ export function RailSection({
   );
 }
 
-const RAIL = "flex gap-3 overflow-x-auto px-0.5 py-2 [scrollbar-width:none] [scroll-snap-type:x_proximity] [&::-webkit-scrollbar]:hidden";
+const RAIL = "flex gap-3 overflow-x-auto -mx-0.5 px-0.5 py-2 [scrollbar-width:none] [scroll-snap-type:x_proximity] [&::-webkit-scrollbar]:hidden";
 
 function ScrollRail({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -113,7 +113,7 @@ function PersonCard({ person, onOpen }: { person: Person; onOpen?: (p: Person) =
           <span className="text-title font-semibold text-white/40">{initials(person.name)}</span>
         </PictureOr>
       </div>
-      <div className="flex flex-col gap-0.5 px-0.5">
+      <div className="flex flex-col gap-0.5">
         <FitText lines={2} data-no-translate className="text-body font-semibold leading-tight text-white/90">
           {person.name}
         </FitText>

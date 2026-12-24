@@ -265,19 +265,20 @@ function CustomColorPanel({
           style={{ left: `${(hsv.h / 360) * 100}%` }}
         />
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2.5">
         <span
           className="h-7 w-7 shrink-0 rounded-md ring-1 ring-edge-soft"
           style={{ background: value }}
         />
         <input
+          dir="ltr"
           value={hexDraft.toUpperCase()}
           onChange={(e) => {
             const v = e.target.value;
             setHexDraft(v);
             if (/^#[0-9a-f]{6}$/i.test(v)) onChange(v.toLowerCase());
           }}
-          className="field w-24 font-mono"
+          className="field w-32 shrink-0 font-mono"
         />
         <span className="text-body text-ink-muted">{uiText("click swatch or drag")}</span>
       </div>

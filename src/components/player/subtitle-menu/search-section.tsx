@@ -225,7 +225,7 @@ function LangGroup({
         className="flex w-full items-center gap-2 bg-canvas/40 px-4 py-2 text-start transition-colors hover:bg-canvas/60"
       >
         <Flag language={lang} size="sm" showLabel={false} />
-        <span className="text-caption font-bold uppercase text-ink-muted">
+        <span className="text-caption font-bold text-ink-muted">
           {trackLanguage(lang)}
         </span>
         <span className="text-caption tabular-nums text-ink-subtle">{items.length}</span>

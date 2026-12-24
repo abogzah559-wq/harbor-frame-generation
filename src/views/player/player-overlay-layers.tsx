@@ -101,6 +101,7 @@ export type PlayerOverlayLayersProps = {
   fullscreen: boolean;
   showDraw: boolean;
   metaId: string;
+  anyMenuOpen: boolean;
   setAnyMenuOpen: (v: boolean) => void;
   onSeekStep: (delta: number) => void;
   rememberSubChoice: Shell["rememberSubChoice"];
@@ -391,7 +392,7 @@ export function PlayerOverlayLayers(p: PlayerOverlayLayersProps) {
         onDismissForeign={p.onDismissForeign}
       />
 
-      {p.streamPillVariant && !p.switcherOpen && (
+      {p.streamPillVariant && !p.switcherOpen && !p.anyMenuOpen && !p.episodePanelOpen && (
         <StreamCheckPill
           variant={p.streamPillVariant}
           visible

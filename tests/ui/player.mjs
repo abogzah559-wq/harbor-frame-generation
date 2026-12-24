@@ -19,7 +19,7 @@ export const episode = {
   imdbId: "tt9002001",
   url: "C:\\Series\\Show.S01E01.mkv",
   title: "الحلقة 1",
-  subtitle: `${show.name} · S1:E1`,
+  subtitle: `${show.name} · م1 ح1`,
   notWebReady: true,
   episode: { season: 1, episode: 1, name: "الحلقة 1" },
 };

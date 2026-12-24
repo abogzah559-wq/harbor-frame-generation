@@ -48,6 +48,53 @@ function tooLarge(f: Fit): { by: number } | null {
   return text.offsetHeight > line * (f.lines + 0.5) ? { by: 1 + STEP } : null;
 }
 
+/** The lines after the last one that is shown. Hidden by its box alone, the tops
+ *  of the next line (a hamza, a high letter) would stand under the name. */
+const past = new WeakMap<Fit, Range>();
+const pastTheEnd = (): Highlight | undefined => {
+  if (typeof Highlight === "undefined" || !CSS.highlights) return undefined;
+  if (!CSS.highlights.has("past-the-end")) CSS.highlights.set("past-the-end", new Highlight());
+  return CSS.highlights.get("past-the-end");
+};
+
+function showRest(f: Fit): void {
+  const range = past.get(f);
+  if (range) pastTheEnd()?.delete(range);
+  past.delete(f);
+}
+
+function hideRest(f: Fit): void {
+  const highlight = pastTheEnd();
+  const { text, lines } = f;
+  if (!highlight || lines === 1 || !text.offsetHeight) return;
+  const box = text.getBoundingClientRect();
+  const line = (parseFloat(getComputedStyle(text).lineHeight) || 0) * (box.height / text.offsetHeight);
+  const end = box.top + line * lines;
+  const range = document.createRange();
+  const isPast = (node: Node, at: number) => {
+    range.setStart(node, at);
+    range.setEnd(node, at + 1);
+    const { top, bottom } = range.getBoundingClientRect();
+    return (top + bottom) / 2 > end;
+  };
+  const words = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+  for (let node = words.nextNode(); node; node = words.nextNode()) {
+    const length = node.nodeValue?.length ?? 0;
+    if (!length || !isPast(node, length - 1)) continue;
+    let [low, high] = [0, length - 1];
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (isPast(node, middle)) high = middle;
+      else low = middle + 1;
+    }
+    range.setStart(node, low);
+    range.setEndAfter(text.lastChild!);
+    highlight.add(range);
+    past.set(f, range);
+    return;
+  }
+}
+
 function flush(): void {
   queued = false;
   // What is not laid out now (a page kept behind another, a row far away) waits
@@ -60,6 +107,7 @@ function flush(): void {
   for (const f of turn) {
     f.text.style.fontSize = "";
     f.box.removeAttribute("data-cut");
+    showRest(f);
   }
   for (let round = 0; turn.length > 0 && round < 12; round++) {
     const found = turn.map((f) => [f, tooLarge(f)] as const);
@@ -78,7 +126,10 @@ function flush(): void {
       turn.push(f);
     }
   }
-  for (const f of sizes.keys()) widths.set(f.box, f.box.clientWidth);
+  for (const f of sizes.keys()) {
+    widths.set(f.box, f.box.clientWidth);
+    if (f.box.hasAttribute("data-cut")) hideRest(f);
+  }
 }
 
 export function measure(f: Fit): void {
@@ -128,6 +179,7 @@ export function watch(f: Fit): () => void {
       document.removeEventListener("contentvisibilityautostatechange", comesBack, true);
     }
     waiting.delete(f);
+    showRest(f);
     resizes?.unobserve(f.box);
   };
 }

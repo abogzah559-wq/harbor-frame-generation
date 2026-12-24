@@ -41,7 +41,7 @@ export function TooHeavyCard({ chromeVisible }: { chromeVisible: boolean }) {
       data-boost-too-heavy
       // the player itself is laid out left to right
       dir="rtl"
-      className={`absolute bottom-44 left-7 z-30 flex w-[420px] max-w-[calc(100vw-56px)] flex-col gap-4 rounded-2xl border border-edge bg-elevated/95 p-5 text-ink shadow-[0_24px_60px_-18px_rgba(0,0,0,0.85)] transition-[opacity,visibility] duration-300 ${
+      className={`absolute bottom-44 left-gutter z-30 flex w-[420px] max-w-[calc(100vw-2*var(--spacing-gutter))] flex-col gap-4 rounded-2xl border border-edge bg-elevated/95 p-5 text-ink shadow-[0_24px_60px_-18px_rgba(0,0,0,0.85)] transition-[opacity,visibility] duration-300 ${
         shown ? "pointer-events-auto visible opacity-100" : "pointer-events-none invisible opacity-0"
       }`}
     >

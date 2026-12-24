@@ -36,8 +36,8 @@ export async function fetchAddonStreams(
   req: StreamRequest,
   signal: AbortSignal,
   onPartial?: (current: Stream[]) => void,
-): Promise<Stream[]> {
-  const namedTasks: Array<{ name: string; p: Promise<Stream[]> }> = [];
+): Promise<{ streams: Stream[]; /** not one of the asked addons answered */ unreached: boolean }> {
+  const namedTasks: Array<{ name: string; p: Promise<Stream[] | null> }> = [];
   const skipped: string[] = [];
   for (let i = 0; i < addons.length; i++) {
     const addon = addons[i];
@@ -56,7 +56,7 @@ export async function fetchAddonStreams(
       namedTasks.push({
         name,
         p: fetchOne(addon, req.type, id, signal).then((ss) =>
-          ss.map((s, idx) => ({ ...s, addonPriority: priority, addonReturnIdx: idx })),
+          ss && ss.map((s, idx) => ({ ...s, addonPriority: priority, addonReturnIdx: idx })),
         ),
       });
     }
@@ -65,9 +65,12 @@ export async function fetchAddonStreams(
   console.info(`[addons] querying ${namedTasks.length}: ${namedTasks.map((t) => t.name).join(", ")}`);
 
   const accumulated: Stream[] = [];
+  let answers = 0;
   const wrapped = namedTasks.map(({ name, p }) =>
     p
       .then((streams) => {
+        if (!streams) return;
+        answers++;
         console.info(`[addons] ${name}: ${streams.length} streams`);
         accumulated.push(...streams);
         if (onPartial) onPartial(accumulated.slice());
@@ -78,7 +81,7 @@ export async function fetchAddonStreams(
   );
 
   await Promise.allSettled(wrapped);
-  return dedupeStreams(accumulated);
+  return { streams: dedupeStreams(accumulated), unreached: namedTasks.length > 0 && answers === 0 };
 }
 
 const PREFIX_PRIORITY = ["kitsu", "mal", "anidb", "anilist", "tt", "tmdb"];
@@ -131,12 +134,13 @@ function addonAcceptsId(addon: Addon, type: string, id: string): boolean {
   return true;
 }
 
+/** null: the addon did not answer. */
 async function fetchOne(
   addon: Addon,
   type: string,
   id: string,
   signal: AbortSignal,
-): Promise<Stream[]> {
+): Promise<Stream[] | null> {
   const base = addon.transportUrl.replace(/\/manifest\.json$/, "");
   const url = `${base}/stream/${type}/${id}.json`;
   const limit = timeoutFor(addon);
@@ -160,7 +164,7 @@ async function fetchOne(
     });
     if (!res.ok) {
       dwarn(`[addons] ${addon.manifest.name} returned ${res.status} for ${type}/${id}`);
-      return [];
+      return res.status >= 500 || res.status === 429 ? null : [];
     }
     const json = (await res.json()) as { streams?: RawStream[] };
     const list = json.streams ?? [];
@@ -190,7 +194,7 @@ async function fetchOne(
     } else if (!signal.aborted) {
       dwarn(`[addons] ${addon.manifest.name} failed`, e);
     }
-    return [];
+    return null;
   } finally {
     clearTimeout(timer);
     signal.removeEventListener("abort", onParentAbort);

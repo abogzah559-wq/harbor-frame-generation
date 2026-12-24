@@ -1,6 +1,7 @@
-import { ArrowLeft, Check, Copy, Download, ImagePlus, Loader2, Trash2, X } from "lucide-react";
+import { Check, Copy, Download, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { PageBar } from "@/chrome/page-bar";
 import { setCustomThemePreview } from "@/lib/custom-themes";
 import { BETA_THEMES, type ThemePreset } from "@/lib/theme";
 import { BetaThemesCard, BetaThemesModal } from "./beta-themes-modal";
@@ -19,6 +20,7 @@ export function LibraryBrowser({
   onDownload,
   onRemove,
   onClose,
+  children,
 }: {
   entries: LibraryEntry[];
   activeId: string;
@@ -27,6 +29,8 @@ export function LibraryBrowser({
   onDownload: (id: string) => void;
   onRemove: (id: string) => void;
   onClose: () => void;
+  /** the code of the theme that was copied */
+  children?: React.ReactNode;
 }) {
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -58,34 +62,14 @@ export function LibraryBrowser({
       role="dialog"
       aria-label={t("Theme library")}
     >
-      <header data-tauri-drag-region className="flex shrink-0 items-center justify-between gap-4 border-b border-edge-soft bg-surface/40 px-10 py-5">
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="btn"
-          >
-            <ArrowLeft size={15} strokeWidth={2.2} className="dir-icon" />
-            {t("Back to settings")}
-          </button>
-          <div data-tauri-drag-region className="flex flex-col">
-            <h1 className="pointer-events-none text-display font-semibold text-ink">{t("Theme Library")}</h1>
-            <p className="pointer-events-none text-body text-ink-muted">
-              {t("{n} themes. Click Apply on any card to use it.", { n: entries.length })}
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={t("Close")}
-          className="flex h-10 w-10 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
-        >
-          <X size={18} strokeWidth={2.2} />
-        </button>
-      </header>
+      <PageBar
+        title={t("Theme Library")}
+        text={t("{n} themes. Click Apply on any card to use it.", { n: entries.length })}
+        onBack={onClose}
+        backLabel={t("Back to settings")}
+      />
 
-      <div className="flex shrink-0 items-center gap-2 border-b border-edge-soft bg-surface/20 px-10 py-3">
+      <div className="flex shrink-0 items-center gap-2 border-b border-edge-soft bg-surface/20 px-gutter py-3">
         <TabBtn active={tab === "library"} onClick={() => setTab("library")}>
           {t("My library")}
           {unseen > 0 && (
@@ -99,7 +83,8 @@ export function LibraryBrowser({
         </TabBtn>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-10 py-10">
+      {children && <div className="shrink-0 px-gutter pt-6">{children}</div>}
+      <div className="min-h-0 flex-1 overflow-y-auto px-gutter py-8">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-12">
           {tab === "community" ? (
             <CommunityPane />
@@ -292,7 +277,7 @@ function BrowserCard({
           hasImage
             ? {
                 backgroundImage: `url(${theme.previewImage})`,
-                backgroundSize: "contain",
+                backgroundSize: "cover",
                 backgroundPosition: "center",
                 backgroundRepeat: "no-repeat",
                 backgroundColor: theme.swatch[0],
@@ -322,7 +307,7 @@ function BrowserCard({
           </button>
         )}
       </div>
-      <div className="flex flex-col gap-3 p-4">
+      <div className="flex flex-1 flex-col justify-between gap-3 p-4">
         <div className="flex min-w-0 flex-col gap-1">
           <span className="text-subtitle font-semibold text-ink">{t(theme.name)}</span>
           {theme.blurb && (

@@ -2,9 +2,10 @@ import { FitText } from "@/components/fit-text";
 import { Picture } from "@/components/picture";
 import { untilArabic, useArabicEpisode } from "@/lib/arabic-text";
 import { ChevronDown, ChevronLeft, ChevronRight, Play, Tv } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
+import { useDismiss } from "@/lib/use-dismiss";
 import { tmdbSeasonEpisodes, type Episode, type Season } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
@@ -86,6 +87,8 @@ function SeasonPicker({
   t: (k: string, p?: Record<string, string | number>) => string;
 }) {
   const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useDismiss(open, ref, () => setOpen(false));
   if (seasons.length <= 7) {
     return (
       <div className="flex flex-wrap gap-2">
@@ -112,7 +115,7 @@ function SeasonPicker({
     if (n) setSeason(n.seasonNumber);
   };
   return (
-    <div className="relative flex items-center gap-2">
+    <div ref={ref} className="relative flex items-center gap-2">
       <Step onClick={() => go(-1)} disabled={idx <= 0}>
         <ChevronLeft size={26} strokeWidth={2.6} className="dir-icon" />
       </Step>
@@ -128,8 +131,6 @@ function SeasonPicker({
         <ChevronRight size={26} strokeWidth={2.6} className="dir-icon" />
       </Step>
       {open && (
-        <>
-          <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
           <div className="absolute start-14 top-14 z-20 grid max-h-[260px] w-[320px] grid-cols-5 gap-2 overflow-y-auto rounded-lg bg-white p-3 shadow-[0_20px_50px_-16px_rgba(20,60,70,0.5)] ring-1 ring-[#1f8f88]/20">
             {seasons.map((s) => (
               <button
@@ -149,7 +150,6 @@ function SeasonPicker({
               </button>
             ))}
           </div>
-        </>
       )}
     </div>
   );

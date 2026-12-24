@@ -133,11 +133,12 @@ export function AddonsView() {
     return r ? { entry: h, resolved: r } : null;
   }, [byId]);
 
+  const places = useRef(new Map<string, number>());
   const railsData = useMemo(
     () =>
       CURATED_RAILS.map((rail) => ({
         rail,
-        items: buildRail(byId, rail.id, 16),
+        items: buildRail(byId, rail.id, places.current),
       })).filter((r) => r.items.length > 0),
     [byId],
   );
@@ -264,7 +265,7 @@ export function AddonsView() {
   }
 
   return (
-    <main ref={scrollRef} className="relative h-full overflow-y-auto">
+    <main ref={scrollRef} className="relative h-full overflow-y-auto [scrollbar-gutter:stable]">
       {tab === "discover" && <AddonsMosaicBackdrop />}
       <AgeGateModal
         open={ageGateOpen}

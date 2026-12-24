@@ -98,7 +98,7 @@ function PreviewCard({
           {title}
         </span>
         <span className="text-body text-ink-muted">
-          E{n} · {t("{n} min", { n: runtime })}
+          {t("E{n}", { n })} · {t("{n} min", { n: runtime })}
         </span>
         <p
           className={`mt-0.5 min-h-[40px] text-body text-ink-muted ${

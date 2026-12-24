@@ -20,7 +20,7 @@ export function SettingsScopeCard() {
   };
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl bg-surface p-3">
+    <div className="flex flex-col gap-2 pt-3">
       <span className="text-label font-medium text-ink">{t("Settings for this profile")}</span>
       <div className="flex flex-col gap-2">
         {OPTIONS.map(([key, label, desc]) => {

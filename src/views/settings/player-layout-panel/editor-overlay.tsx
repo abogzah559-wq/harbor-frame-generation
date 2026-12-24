@@ -1,4 +1,4 @@
-import { Film, Maximize, Minimize, Plus, Save, Tv, Users, X } from "lucide-react";
+import { ArrowLeft, Film, Maximize, Minimize, Plus, Save, Tv, Users } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -18,6 +18,7 @@ import {
 } from "@/components/player/transport/control-renderer-stremio";
 import { setPlaybackClock } from "@/lib/player/playback-clock";
 import { useEscape } from "@/lib/use-escape";
+import { useOwnWindowButtons, WindowControls } from "@/chrome/window-controls";
 import { DefaultLayout, FauxBackdrop, StremioLayout, TopRow } from "./editor-chrome";
 import { buildDefaultCtx, buildStremioCtx, type PlayerMode } from "./editor-mock-ctx";
 import { EditorPanels } from "./editor-panels";
@@ -93,6 +94,8 @@ export function EditorOverlay({
     w: window.innerWidth,
     h: window.innerHeight,
   }));
+  // Their middle button fills the screen: no need for a second one.
+  const ownButtons = useOwnWindowButtons();
   const [isFs, setIsFs] = useState(false);
   const [mode, setMode] = useState<PlayerMode>("normal");
   const previewBg = usePreviewBackdrop();
@@ -157,7 +160,7 @@ export function EditorOverlay({
   const mid = chromeW > 0 && chromeW < 1300;
   const compact = chromeW > 0 && chromeW < 1000;
   const tight = chromeW > 0 && chromeW < 600;
-  const sizeLabel = tight ? "Tight" : compact ? "Compact" : mid ? "Mid" : "Wide";
+  const sizeLabel = tight ? t("Very narrow window") : compact ? t("Narrow window") : mid ? t("Medium window") : t("Wide window");
 
   const controlVariants = useMemo(
     () => Object.fromEntries(config.controls.map((c) => [c.id, c.variant ?? "auto"])),
@@ -212,8 +215,17 @@ export function EditorOverlay({
 
   return createPortal(
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-[300] flex flex-col bg-black text-white">
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-white/8 px-8 py-4 max-[1000px]:px-4 max-[1000px]:py-2">
-        <div className="flex flex-col gap-0.5">
+      <header data-tauri-drag-region className="flex shrink-0 items-center gap-4 border-b border-white/8 px-gutter py-4 max-[1000px]:py-2">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t("Close editor")}
+          title={t("Close editor")}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/8 text-white/85 transition-colors hover:bg-white/15 hover:text-white"
+        >
+          <ArrowLeft size={19} strokeWidth={2.2} className="dir-icon" />
+        </button>
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-label font-bold text-white/45 max-[1000px]:hidden">
             {t("Layout editor")} · {theme === "stremio" ? "Stremio" : t("Default")}
           </span>
@@ -252,24 +264,18 @@ export function EditorOverlay({
             <Save size={14} strokeWidth={2.4} />
             {justSaved ? t("Saved") : t("Save")}
           </button>
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            aria-label={isFs ? t("Exit fullscreen") : t("Enter fullscreen")}
-            title={isFs ? t("Exit fullscreen") : t("Enter fullscreen")}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/8 text-white/85 transition-colors hover:bg-white/15 hover:text-white"
-          >
-            {isFs ? <Minimize size={14} strokeWidth={2.4} /> : <Maximize size={14} strokeWidth={2.4} />}
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t("Close editor")}
-            className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/8 ps-3 pe-5 text-body font-medium text-white/85 transition-colors hover:bg-white/15 hover:text-white max-[1000px]:px-0"
-          >
-            <X size={15} strokeWidth={2.4} />
-            <span className="max-[1000px]:hidden">{t("Close")}</span>
-          </button>
+          {!ownButtons && (
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              aria-label={isFs ? t("Exit fullscreen") : t("Enter fullscreen")}
+              title={isFs ? t("Exit fullscreen") : t("Enter fullscreen")}
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/8 text-white/85 transition-colors hover:bg-white/15 hover:text-white"
+            >
+              {isFs ? <Minimize size={14} strokeWidth={2.4} /> : <Maximize size={14} strokeWidth={2.4} />}
+            </button>
+          )}
+          <WindowControls bare />
         </div>
       </header>
 
@@ -365,7 +371,7 @@ function HiddenTray({
   const hidden = config.controls.filter((c) => c.hidden);
   if (hidden.length === 0) return null;
   return (
-    <div className="flex shrink-0 items-center gap-3 overflow-x-auto border-b border-white/8 px-8 py-2.5 max-[1000px]:px-4 max-[1000px]:py-1.5">
+    <div className="flex shrink-0 items-center gap-3 overflow-x-auto border-b border-white/8 px-gutter py-2.5 max-[1000px]:py-1.5">
       <span className="shrink-0 text-label font-bold text-white/40">{t("Hidden")}</span>
       <div className="flex items-center gap-1.5">
         {hidden.map((c) => (

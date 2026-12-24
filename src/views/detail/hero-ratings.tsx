@@ -206,7 +206,7 @@ export function HeroRatings({
     items.push(
       <ScoreItem
         key="simkl"
-        label={t("SIMKL")}
+        label="Simkl"
         sublabel={t("Average /10")}
         onClick={imdbId ? () => onOpenUrl(`https://simkl.com/search/id/?i=${imdbId}`) : undefined}
       >

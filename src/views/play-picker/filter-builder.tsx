@@ -38,7 +38,7 @@ function MultiPill({
       {badge && (
         <FormatBadge kind={badge} size="xs" />
       )}
-      {label}
+      <bdi>{t(label)}</bdi>
     </button>
   );
 }

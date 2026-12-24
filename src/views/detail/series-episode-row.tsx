@@ -138,7 +138,8 @@ export function EpisodeRow({
           </p>
           {settings.showEpisodeDescription && ep.overview && (
             <p
-              className={`line-clamp-2 text-label leading-relaxed text-ink-muted ${untilArabic(ep.waiting)} ${
+              dir="auto"
+              className={`[text-align:match-parent] line-clamp-2 text-label leading-relaxed text-ink-muted ${untilArabic(ep.waiting)} ${
                 spoiler?.desc ? SPOILER_TEXT_CLASS : ""
               }`}
             >

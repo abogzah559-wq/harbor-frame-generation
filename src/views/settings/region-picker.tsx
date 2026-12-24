@@ -38,7 +38,7 @@ import flagTw from "@/assets/regions/tw.svg";
 import flagUs from "@/assets/regions/us.svg";
 import flagZa from "@/assets/regions/za.svg";
 import { searchable } from "@/components/dropdown-keys";
-import { useEscape } from "@/lib/use-escape";
+import { AnchoredMenu } from "@/components/anchored-menu";
 import { FitText } from "@/components/fit-text";
 
 export const REGIONS: Array<{ code: string; label: string }> = [
@@ -160,29 +160,11 @@ export function RegionPicker({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const t = useT();
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const current = REGIONS.find((r) => r.code === value) ?? { code: value, label: value };
 
-  useEscape(open, () => setOpen(false));
   useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-    };
-  }, [open]);
-
-  useEffect(() => {
-    if (open) {
-      const t = setTimeout(() => inputRef.current?.focus(), 50);
-      return () => clearTimeout(t);
-    } else {
-      setQuery("");
-    }
+    if (!open) setQuery("");
   }, [open]);
 
   const filtered: Array<{ code: string; label: string }> = useMemo(() => {
@@ -192,8 +174,9 @@ export function RegionPicker({
   }, [query, t]);
 
   return (
-    <div ref={wrapRef} className="relative">
+    <>
       <button
+        ref={buttonRef}
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
@@ -216,17 +199,9 @@ export function RegionPicker({
           className={`text-ink-subtle transition-transform ${open ? "rotate-180" : ""}`}
         />
       </button>
-      {open && (
-        <>
-          <div
-            className="fixed inset-0 z-40"
-            onMouseDown={(e) => {
-              e.stopPropagation();
-              setOpen(false);
-            }}
-          />
+      <AnchoredMenu anchorRef={buttonRef} open={open} onClose={() => setOpen(false)}>
         <div
-          className="absolute left-0 right-0 z-50 mt-2 flex max-h-[420px] flex-col overflow-hidden rounded-lg border border-edge bg-elevated shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
+          className="flex max-h-[min(420px,var(--menu-room))] flex-col overflow-hidden rounded-lg border border-edge bg-elevated shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
           style={{ animation: "harbor-fade-in 140ms ease-out both" }}
         >
           <div className="flex items-center gap-2 border-b border-edge-soft px-4 py-3">
@@ -235,7 +210,6 @@ export function RegionPicker({
               <path d="M16 16l4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" className="text-ink-subtle" />
             </svg>
             <input
-              ref={inputRef}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
@@ -258,6 +232,7 @@ export function RegionPicker({
                 return (
                   <button
                     key={r.code}
+                    aria-current={selected}
                     onClick={() => {
                       onChange(r.code);
                       setOpen(false);
@@ -278,8 +253,7 @@ export function RegionPicker({
             )}
           </div>
         </div>
-        </>
-      )}
-    </div>
+      </AnchoredMenu>
+    </>
   );
 }

@@ -1,7 +1,5 @@
 import { untilArabic, useArabicEpisode } from "@/lib/arabic-text";
-import { ChevronDown } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
 import type { Meta } from "@/lib/cinemeta";
 import { EpisodeWatchedMenu, type WatchedMenuTarget } from "@/components/episode-watched-menu";
 import { FitText } from "@/components/fit-text";
@@ -14,8 +12,7 @@ import { useLocalAwareSeriesPlay } from "@/lib/local-library/use-series-play";
 import { useT, formatDate } from "@/lib/i18n";
 import { EpisodeDownloadButton } from "./episode-download-button";
 import { EpisodeNumber, EpisodePlayMark, EpisodeWatched } from "./episode-marks";
-import { useEscape } from "@/lib/use-escape";
-import { menuRight } from "@/lib/menu-right";
+import { SeasonMenu } from "./series-episodes/season-menu";
 import { episodeLabel } from "@/lib/i18n/format";
 
 type Translator = (key: string, vars?: Record<string, string | number>) => string;
@@ -231,92 +228,28 @@ function SeasonDropdown({
   onChange: (n: number) => void;
 }) {
   const t = useT();
-  const [menu, setMenu] = useState<{ right: number; top?: number; bottom?: number; maxH: number } | null>(null);
-  const btnRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const open = menu != null;
-
-  useEscape(!!menu, () => setMenu(null));
-  useEffect(() => {
-    if (!menu) return;
-    const close = () => setMenu(null);
-    const onScroll = (e: Event) => {
-      if (menuRef.current?.contains(e.target as Node)) return;
-      close();
-    };
-    window.addEventListener("mousedown", close);
-    window.addEventListener("scroll", onScroll, true);
-    window.addEventListener("resize", close);
-    return () => {
-      window.removeEventListener("mousedown", close);
-      window.removeEventListener("scroll", onScroll, true);
-      window.removeEventListener("resize", close);
-    };
-  }, [menu]);
-
-  const openMenu = () => {
-    const r = btnRef.current?.getBoundingClientRect();
-    if (!r) return;
-    const margin = 16;
-    const below = window.innerHeight - r.bottom - margin;
-    const above = r.top - margin;
-    const up = below < 240 && above > below;
-    const maxH = Math.max(160, Math.min(0.6 * window.innerHeight, up ? above : below));
-    const right = menuRight(r, 176, margin);
-    setMenu(
-      up
-        ? { right, bottom: window.innerHeight - r.top + 8, maxH }
-        : { right, top: r.bottom + 8, maxH },
-    );
-  };
-
   return (
-    <>
-      <button
-        ref={btnRef}
-        onMouseDown={(e) => e.stopPropagation()}
-        onClick={() => (menu ? setMenu(null) : openMenu())}
-        className="flex h-10 items-center gap-2 rounded-full border border-edge-soft bg-canvas/90 ps-4 pe-3 text-label font-medium text-ink transition-colors hover:bg-canvas"
-      >
-        <span>{seasonLabel(t, active)}</span>
-        <ChevronDown
-          size={15}
-          className={`text-ink-muted transition-transform ${open ? "rotate-180" : ""}`}
-        />
-      </button>
-      {menu &&
-        createPortal(
-          <div
-            ref={menuRef}
-            onMouseDown={(e) => e.stopPropagation()}
-            style={{ right: menu.right, top: menu.top, bottom: menu.bottom }}
-            className="animate-fade-in fixed z-[200] w-44 overflow-hidden rounded-xl border border-edge-soft bg-canvas py-1.5 shadow-2xl"
-          >
-            <div className="overflow-y-auto" style={{ maxHeight: menu.maxH }}>
-              {seasons.map((s) => {
-                const isActive = s === active;
-                return (
-                  <button
-                    key={s}
-                    onClick={() => {
-                      onChange(s);
-                      setMenu(null);
-                    }}
-                    className={`flex w-full items-center px-4 py-2.5 text-start text-label transition-colors ${
-                      isActive
-                        ? "bg-ink/10 text-ink"
-                        : "text-ink-muted hover:bg-elevated/60 hover:text-ink"
-                    }`}
-                  >
-                    {seasonLabel(t, s)}
-                  </button>
-                );
-              })}
-            </div>
-          </div>,
-          document.body,
-        )}
-    </>
+    <SeasonMenu label={seasonLabel(t, active)} width={176}>
+      {(close) => (
+        <div className="min-h-0 overflow-y-auto py-1.5">
+          {seasons.map((s) => (
+            <button
+              key={s}
+              aria-current={s === active || undefined}
+              onClick={() => {
+                onChange(s);
+                close();
+              }}
+              className={`flex w-full items-center px-4 py-2.5 text-start text-label transition-colors ${
+                s === active ? "bg-ink/10 text-ink" : "text-ink-muted hover:bg-elevated/60 hover:text-ink"
+              }`}
+            >
+              {seasonLabel(t, s)}
+            </button>
+          ))}
+        </div>
+      )}
+    </SeasonMenu>
   );
 }
 
