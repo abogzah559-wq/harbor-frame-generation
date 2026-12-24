@@ -22,9 +22,9 @@ const own = (app) => app.errors.filter((e) => !/Failed to load resource/.test(e)
 const ARABIC = /[؀-ۿ]/;
 const json = (data) => ({ status: 200, contentType: "application/json", body: JSON.stringify(data) });
 
-/** An internet where few things are easy: every third title has its story in
- *  English only, every ninth cannot be translated, and each has a logo in English
- *  and Japanese; every fourth also one in Arabic. */
+/** An internet where few things are easy: every fourth title has its story in
+ *  Arabic, the others in English only, every ninth cannot be translated. Each has
+ *  a logo in English and Japanese; every fourth also one in Arabic. */
 function network() {
   const net = fakeNetwork();
   net.extra = async (address) => {
@@ -39,8 +39,9 @@ function network() {
     const own = await net.answer(url, {});
     const data = JSON.parse(own.body);
     const foreign = (x) => (x.id % 9 === 0 ? "An impossible story that no service can put into another language." : "A story that TMDB only has in English, long enough for a banner.");
-    for (const x of data.results ?? []) if (x.overview && x.id % 3 === 0) x.overview = foreign(x);
-    if (data.overview && data.id % 3 === 0) data.overview = url.searchParams.get("language") === "en-US" ? foreign(data) : "";
+    const abroad = (x) => x.id % 9 === 0 || x.id % 4 !== 0;
+    for (const x of data.results ?? []) if (x.overview && abroad(x)) x.overview = foreign(x);
+    if (data.overview && abroad(data)) data.overview = url.searchParams.get("language") === "en-US" ? foreign(data) : "";
     const one = url.pathname.match(/\/(\d+)\/images$/);
     if (one) {
       const asked = (url.searchParams.get("include_image_language") ?? "").split(",");
