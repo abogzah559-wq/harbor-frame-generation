@@ -3,7 +3,7 @@ import { AuthProvider } from "@/lib/auth";
 import { SettingsProvider } from "@/lib/settings";
 import { ShellLayer } from "./player/shell-layer";
 import { DragClickStage } from "./player/drag-click-stage";
-import { TooHeavyCard } from "@/components/player/boost/too-heavy-card";
+import { TooHeavyNote } from "@/components/player/boost/too-heavy-note";
 import { ArabicSubsBadge } from "@/components/player/arabic-subs-badge";
 import { emptySnapshot, type PlayerSnapshot } from "@/lib/player/bridge";
 import { createForwardingMpvBridge } from "@/lib/player/mpv-forward";
@@ -226,7 +226,7 @@ function HdrOverlayChrome() {
       {!payload.pipMode && (
         <>
           <ArabicSubsBadge chromeVisible={payload.visible} />
-          <TooHeavyCard chromeVisible={payload.visible} />
+          <TooHeavyNote playing={snap.status === "playing"} />
         </>
       )}
     </div>

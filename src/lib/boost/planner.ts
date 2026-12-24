@@ -91,6 +91,11 @@ export type Plan = Step & {
 /** Share of the GPU left for decoding, the renderer and upscaling. What a PC
  *  really uses is learned on top of it (`factor`). */
 export const BASE_LOAD = 10;
+/** The lightest step may be this much over the limit: what it takes is an
+ *  estimate, and the other choice is a film without any new frames. */
+const TIGHT = 1.1;
+/** But never this much of all the card can do. */
+const NEARLY_ALL = 0.9;
 /** A filter reload is a visible hitch: only worth it for this much. */
 export const MIN_GAIN = 0.1;
 export const FACTOR_MIN = 0.7;
@@ -243,7 +248,9 @@ export function choosePlan(
   const index = steps.findIndex((s) => s.share <= room && !blocked(s));
   if (index >= 0 || steps.length === 0) return planAt(steps, Math.max(0, index), p, c, m, factor);
   const lightest = steps.reduce((best, s, i) => (s.share < steps[best].share ? i : best), 0);
-  return { ...planAt(steps, lightest, p, c, m, factor), overBudget: true };
+  const { share } = steps[lightest];
+  const tight = share <= room * TIGHT && share <= NEARLY_ALL * factor && !blocked(steps[lightest]);
+  return { ...planAt(steps, lightest, p, c, m, factor), overBudget: !tight };
 }
 
 /** The next step down: worth a filter reload and within `fits`, the share the

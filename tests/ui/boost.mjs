@@ -1,5 +1,5 @@
-// A video too heavy for the graphics card: Boost asks, the film goes on, and
-// every key stays the player's.
+// A video too heavy for the graphics card: Boost says so for three seconds, the
+// film goes on, and what can be done about it is in Boost's settings.
 //
 //   node tests/ui/boost.mjs [folder for pictures]
 import { open } from "./harness.mjs";
@@ -38,60 +38,58 @@ async function player(size = {}) {
   for (const [k, v] of [["duration", 5400], ["dwidth", 3840], ["dheight", 2160], ["pause", false], ["volume", 80], ["mute", false], ["track-list", tracks]]) await tell(k, v);
   let at = 65;
   const play = async (seconds) => { for (let i = 0; i < seconds * 4; i++) { await tell("time-pos", (at += 0.25)); await page.waitForTimeout(250); } };
-  const card = page.locator("[data-boost-too-heavy]");
-  for (let i = 0; i < 40 && !(await card.count()); i++) await play(0.5);
-  return { app, page, play, card, pauses: async () => (await app.calls()).filter((c) => JSON.stringify(c).includes('"pause"')).length };
+  const note = page.locator("[data-boost-note]");
+  for (let i = 0; i < 80 && !(await note.count()); i++) await play(0.25);
+  const settings = async () => {
+    await page.mouse.move(905, 505);
+    await page.mouse.move(900, 500);
+    await page.locator('[aria-label="إعدادات توليد الفريمات"]').click();
+    await page.waitForTimeout(600);
+    return page.locator("[data-boost-answers] button");
+  };
+  return { app, page, play, note, settings };
 }
 
 {
-  const { app, page, play, card, pauses } = await player();
-  await play(5);
-  check(await card.isVisible(), "the card is on screen without the controls");
-  check((await card.locator("button").count()) === 2, "it has two answers");
-  check(await page.evaluate(() => document.activeElement === document.body), "it takes no focus");
-  if (pictures) await page.screenshot({ path: `${pictures}/boost-asks.png` });
-  const before = await pauses();
-  await page.keyboard.press("Space");
-  await play(0.5);
-  check((await pauses()) > before && (await card.isVisible()), "Space is still the player's");
-  await page.keyboard.press("Space");
-  await play(16);
-  check(!(await card.isVisible()), "after a while it leaves the picture");
+  const { app, page, play, note, settings } = await player();
+  const from = Date.now();
+  check(await note.isVisible(), "it says so without the controls");
+  check((await note.locator("button").count()) === 0 && (await page.evaluate(() => document.activeElement === document.body)), "with nothing to press, and it takes no focus");
+  await page.waitForTimeout(400);
+  if (pictures) await page.screenshot({ path: `${pictures}/boost-note.png` });
+  while ((await note.count()) && Date.now() - from < 9000) await play(0.25);
+  const ms = Date.now() - from;
+  check(ms > 2000 && ms < 4500, `it goes by itself after three seconds (${ms} ms)`);
   await page.mouse.move(900, 700);
-  await play(0.5);
-  check(await card.isVisible(), "and comes back with the controls");
-  await card.locator("button").first().click();
-  await play(4);
-  check((await card.count()) === 0 && (await page.evaluate(() => window.__size)) === undefined, "without Boost: the card is gone and there is no filter");
-  await page.mouse.move(905, 705);
-  await page.locator('[aria-label="إعدادات توليد الفريمات"]').click();
-  await page.waitForTimeout(600);
-  check((await page.locator("body").innerText()).includes("هذا الفيديو يعمل بدون فريمات جديدة"), "the settings say that this video has none");
-  if (pictures) await page.screenshot({ path: `${pictures}/boost-without.png` });
+  await play(1);
+  check((await note.count()) === 0, "and does not come back with the controls");
+  const answers = await settings();
+  check((await answers.count()) === 2, "the settings have both answers");
+  check((await page.locator("body").innerText()).includes("هذا الفيديو يعمل بدون فريمات جديدة"), "and say that this video has none");
+  if (pictures) await page.screenshot({ path: `${pictures}/boost-answers.png` });
+  await answers.nth(1).click();
+  await play(3);
+  check((await answers.count()) === 1 && (await page.evaluate(() => window.__size)) === undefined, "without Boost: there is no filter, and smaller frames can still be allowed");
   await app.close();
 }
 {
-  const { app, page, play, card } = await player({ width: 1100, height: 640 });
-  await page.mouse.move(500, 300);
-  await play(0.5);
-  const box = await card.boundingBox();
-  check(box.x >= 0 && box.y >= 0 && box.x + box.width <= 1100 && box.y + box.height <= 640, "all of it is inside a small window");
-  if (pictures) await page.screenshot({ path: `${pictures}/boost-asks-small.png` });
-  await card.locator("button").nth(1).click();
+  const { app, page, play, note, settings } = await player({ width: 1100, height: 640 });
+  await page.waitForTimeout(400);
+  const box = await note.boundingBox();
+  check(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= 1100 && box.y + box.height <= 640, "all of it is inside a small window");
+  if (pictures) await page.screenshot({ path: `${pictures}/boost-note-small.png` });
+  await play(3.5);
+  await (await settings()).first().click();
   await play(4);
-  check((await card.count()) === 0 && (await page.evaluate(() => window.__size)) === 1080, "smaller frames allowed: they are made at 1080p");
-  await page.mouse.move(505, 305);
-  await page.locator('[aria-label="إعدادات توليد الفريمات"]').click();
-  await page.waitForTimeout(600);
+  check((await page.locator("[data-boost-answers]").count()) === 0 && (await page.evaluate(() => window.__size)) === 1080, "smaller frames allowed: they are made at 1080p");
   check((await page.locator('[role="switch"]').filter({ hasText: "السماح بدقة أقل للفريمات الجديدة" }).getAttribute("aria-checked")) === "true", "and the switch in the settings is on");
   await app.close();
 }
 {
-  const { app, page, card } = await player();
+  const { app, page } = await player();
   await page.keyboard.press("Escape");
   await page.waitForTimeout(1200);
-  const left = (await app.calls()).some((c) => c.cmd === "window_fullscreen_exit");
-  check(left && (await card.isVisible()), "Escape leaves the full screen, as without the card");
+  check((await app.calls()).some((c) => c.cmd === "window_fullscreen_exit"), "Escape leaves the full screen, as without the note");
   await app.close();
 }
 process.exit(failed ? 1 : 0);

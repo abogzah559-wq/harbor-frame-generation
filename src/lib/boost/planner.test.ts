@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  BASE_LOAD,
   choosePlan,
   evenRates,
   FACTOR_MAX,
@@ -63,8 +64,24 @@ describe("choosePlan", () => {
     for (const c of Object.values(CARDS))
       for (const limit of [50, 60, 70, 80, 90, 95]) {
         const p = choosePlan(auto(limit), c, film);
-        if (!p.overBudget) expect(p.gpu).toBeLessThanOrEqual(limit);
+        if (p.overBudget) continue;
+        const lightest = p.ladder.every((s) => s.share >= p.share);
+        expect(p.gpu).toBeLessThanOrEqual(lightest ? BASE_LOAD + (limit - BASE_LOAD) * 1.1 : limit);
       }
+  });
+
+  it("tries the lightest step when only the estimate is a little over the limit", () => {
+    const card: Calib = { gen720: 60.3, gen1080: 25.27, gen1080Uhd: 25.55 };
+    const padded: Media = { srcHeight: 1088, srcWidth: 1920, srcFps: 23.976, refresh: 240 };
+    // 95 % by the estimate, 83 to 89 % when it was measured.
+    expect(choosePlan(auto(90), card, padded, 1.13)).toMatchObject({ outFps: 48, overBudget: false });
+    const tight: Calib = { gen720: 66, gen1080: 28.5 };
+    expect(choosePlan(auto(90), tight, film)).toMatchObject({ height: 1080, outFps: 48, overBudget: false });
+    expect(choosePlan(auto(90), tight, film).gpu).toBe(94);
+    // Not what has failed here, not twice what the card can do, not a much lower limit.
+    expect(choosePlan(auto(90), tight, film, 1, () => true).overBudget).toBe(true);
+    expect(choosePlan(auto(90), tight, { ...film, srcHeight: 2160 }).overBudget).toBe(true);
+    expect(choosePlan(auto(80), tight, film).overBudget).toBe(true);
   });
 
   it("uses more of the card when the limit goes up", () => {

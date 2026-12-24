@@ -55,8 +55,8 @@ const boost: Record<string, string> = {
   "Your graphics card can't generate frames at this file's resolution.": "كرتك لا يكفي لتوليد الفريمات على دقة هذا الملف.",
   "Your graphics card can't generate frames at {h}p.": "كرتك لا يكفي لتوليد الفريمات على دقة {h}p.",
   "It needs about {n}% of the card, and your limit is {limit}%.": "يحتاج حوالي {n}% من الكرت، وحدّك {limit}%.",
-  "The video plays without them for now. A smaller size is only for the new frames; the video's own stay at full size.":
-    "الفيديو يعمل الآن بدونها. الدقة الأقل للفريمات المولَّدة وحدها، وفريمات الفيديو نفسها تبقى كاملة.",
+  "The film plays without them. You can change that in Boost's settings.":
+    "الفيديو يعمل بدونها، وتقدر تغيّر هذا من إعدادات Boost.",
   "At this speed the video needs more frames than your card can make, so it plays without new ones.":
     "بهذه السرعة يحتاج الفيديو فريمات أكثر مما يصنعه كرتك، فيعمل بدون فريمات جديدة.",
   "Play this video without Boost": "تشغيل هذا الفيديو بدون Boost",

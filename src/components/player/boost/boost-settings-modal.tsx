@@ -6,6 +6,8 @@ import { useEscape } from "@/lib/use-escape";
 import {
   BOOST_MODELS,
   DEFAULT_BOOST_CONFIG,
+  boostAllowSmaller,
+  boostPlayWithout,
   boostSaveConfig,
   boostRecalibrate,
   boostStatus,
@@ -18,7 +20,7 @@ import {
   type TooHeavy,
   stepLabel,
 } from "@/lib/boost";
-import { tooHeavyText } from "./too-heavy-card";
+import { tooHeavyText } from "./too-heavy-note";
 
 /*
  * Boost settings, drawn with Harbor's own tokens (canvas / elevated / edge /
@@ -219,6 +221,7 @@ function NowPlaying({
   fallback,
   gpuNow,
   limit,
+  onAllowSmaller,
   t,
 }: {
   calibrating: boolean;
@@ -227,6 +230,7 @@ function NowPlaying({
   fallback: boolean;
   gpuNow: number | null;
   limit: number;
+  onAllowSmaller: () => void;
   t: T;
 }) {
   let title: ReactNode = null;
@@ -257,7 +261,7 @@ function NowPlaying({
           : t("Screen {hz} Hz. Your GPU makes {f} new frames a second at 1080p with this model.", { hz: plan.refresh, f: plan.speed1080 });
   }
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-accent-soft px-3 py-2.5">
+    <div className="flex flex-wrap items-center gap-3 rounded-xl bg-accent-soft px-3 py-2.5">
       {calibrating ? (
         <Loader2 size={18} className="shrink-0 animate-spin text-accent" />
       ) : (
@@ -273,6 +277,18 @@ function NowPlaying({
             {gpuNow}% / {limit}%
           </span>
           <span className="text-caption text-ink-muted">{t("GPU use")}</span>
+        </div>
+      )}
+      {tooHeavy && !tooHeavy.speed && !calibrating && (
+        <div data-boost-answers className="flex w-full flex-col gap-2">
+          <button type="button" onClick={onAllowSmaller} className="btn btn-sm h-auto min-h-10 whitespace-normal py-2">
+            {t("Allow a smaller size for new frames only")}
+          </button>
+          {tooHeavy.ask && (
+            <button type="button" onClick={() => boostPlayWithout()} className="btn btn-sm h-auto min-h-10 whitespace-normal py-2">
+              {t("Play this video without Boost")}
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -406,7 +422,19 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
               </Field>
 
               {p.frameGeneration === "RIFE" && (calibrating || plan || tooHeavy || fallback) && (
-                <NowPlaying calibrating={calibrating} plan={plan} tooHeavy={tooHeavy} fallback={fallback} gpuNow={gpuNow} limit={saved.profile.maxGpu} t={t} />
+                <NowPlaying
+                  calibrating={calibrating}
+                  plan={plan}
+                  tooHeavy={tooHeavy}
+                  fallback={fallback}
+                  gpuNow={gpuNow}
+                  limit={saved.profile.maxGpu}
+                  onAllowSmaller={() => {
+                    set({ allowSmaller: true }); // what is saved from here later says so too
+                    void boostAllowSmaller();
+                  }}
+                  t={t}
+                />
               )}
 
               {p.frameGeneration === "RIFE" && (

@@ -52,8 +52,20 @@ function entry(key: string, now: number): Entry | null {
   return e && Number.isFinite(e.factor) && now - e.at < WEEK_MS ? e : null;
 }
 
+/** The part of a key that is not the model or its settings. */
+const cardOf = (key: string) => key.split("|").slice(4).join("|");
+
+/** What another model showed on the same card says more than nothing: how much
+ *  a measured speed is off by depends on the PC. */
+function neighbour(key: string, now: number): Entry | null {
+  const card = cardOf(key);
+  if (!card) return null;
+  const same = Object.keys(all()).filter((k) => cardOf(k) === card).flatMap((k) => entry(k, now) ?? []);
+  return same.sort((a, b) => b.at - a.at)[0] ?? null;
+}
+
 export function factorOf(key: string, now = Date.now()): number {
-  const f = entry(key, now)?.factor ?? 1;
+  const f = (entry(key, now) ?? neighbour(key, now))?.factor ?? 1;
   return Math.min(FACTOR_MAX, Math.max(FACTOR_MIN, f));
 }
 
@@ -63,7 +75,7 @@ export function setFactor(key: string, factor: number, now = Date.now()) {
 }
 
 export function markFailed(key: string, step: Step, limit: number | null, passing = false, now = Date.now()) {
-  const e = entry(key, now) ?? { factor: 1, at: now, failed: [] };
+  const e = entry(key, now) ?? { factor: factorOf(key, now), at: now, failed: [] };
   const until = now + (passing ? EVENING_MS : WEEK_MS);
   all()[key] = { ...e, failed: [...running(e, now), { share: step.share, until, limit }].slice(-8) };
   save();

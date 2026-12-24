@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import {
+  NOTE_MS,
   boostAttach,
   boostClearError,
   boostClearNotice,
@@ -67,7 +68,7 @@ export function BoostControl({
 
   useEffect(() => {
     if (!notice) return;
-    const id = window.setTimeout(() => boostClearNotice(), 9000);
+    const id = window.setTimeout(() => boostClearNotice(), NOTE_MS);
     return () => window.clearTimeout(id);
   }, [notice]);
 

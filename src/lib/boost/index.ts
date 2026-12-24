@@ -73,6 +73,9 @@ export type BoostStatus = {
   primeError: string | null;
 };
 
+/** How long Boost's own messages stay on the picture. */
+export const NOTE_MS = 3000;
+
 export type BoostProgress = { step: string; done: number; total: number };
 
 /** The card can't make frames for this video at its size, and nothing smaller
