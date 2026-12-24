@@ -1479,12 +1479,12 @@ main:has(~ .harbor-unsaved-bar) {
 html[data-theme-layout="minui"] .harbor-settings-page::after {
   content: "";
   position: absolute;
-  inset: auto 0 0;
+  inset: auto 12px 0; /* clear of the scroll bar */
   height: 9.5rem;
   background: linear-gradient(to top, var(--color-canvas) 80%, transparent);
   pointer-events: none;
 }
-html[data-theme-layout="minui"] main.overflow-y-auto {
+html[data-theme-layout="minui"] main.overflow-y-auto:where(:not([data-kids])) {
   padding-bottom: 9.5rem !important;
 }
 html[data-theme-layout="minui"] .harbor-settings-list {
@@ -1525,7 +1525,7 @@ html[data-theme-layout="minui"] main[data-rail-flush].pt-20:not(.overflow-y-auto
   position: absolute;
   inset: auto 0 7.5rem;
   height: 2.5rem;
-  background: linear-gradient(to top, var(--color-canvas), transparent);
+  background: linear-gradient(to top, var(--theme-foot), transparent);
   pointer-events: none;
 }
 html[data-theme-layout="minui"] .harbor-settings-top {

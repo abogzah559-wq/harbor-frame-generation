@@ -112,8 +112,8 @@ try {
   // loads here is Harbor's own.
   const packed = fs.existsSync(path.join(dir, "fonts", "thmanyah.pak"));
   if (!packed) {
-    const release = /^boost-(\d+)$/.exec(process.env.TAG ?? "");
-    if (release && Number(release[1]) >= 16) check("the Thmanyah font comes with the installer", false);
+    const [, build, trial] = /^boost-(\d+)(-rc\d+)?$/.exec(process.env.TAG ?? "") ?? [];
+    if (Number(build) >= (trial ? 17 : 16)) check("the Thmanyah font comes with the installer", false);
     else console.log("     no Thmanyah font in this installer: its checks are skipped");
   } else {
     const font = await app.page.evaluate(async () => {

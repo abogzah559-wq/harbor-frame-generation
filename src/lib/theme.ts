@@ -39,6 +39,8 @@ export type FontPairId =
   | "system";
 
 export type ThemeBackground = {
+  /** colour of the image at the foot of the window, for what fades into it */
+  foot?: string;
   image: string;
   dim?: number;
 };
@@ -1473,6 +1475,7 @@ export const FEATURED_CUSTOM_THEMES: ThemePreset[] = [
     background: {
       image:
         "radial-gradient(ellipse 120% 70% at 50% -10%, #ffffff 0%, #f4f4f6 45%, #ececef 100%)",
+      foot: "#ececef",
       dim: 0,
     },
     layout: "minui",
@@ -1699,6 +1702,7 @@ export function applyTheme(theme: ThemeSettings): void {
   const layout: ThemeLayout = preset?.layout ?? "sidebar";
   const cardStyle: ThemeCardStyle = preset?.cardStyle ?? "flat";
   const buttonStyle: ThemeButtonStyle = preset?.buttonStyle ?? "flat";
+  root.style.setProperty("--theme-foot", (!theme.backgroundImage && preset?.background?.foot) || "var(--color-canvas)");
   root.dataset.themeLayout = layout;
   root.dataset.themeCard = cardStyle;
   root.dataset.themeButton = buttonStyle;

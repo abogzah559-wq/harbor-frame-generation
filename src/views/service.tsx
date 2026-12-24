@@ -379,7 +379,7 @@ function CategoryFab({
   }, [open]);
 
   return (
-    <div data-filter-fab className="fixed bottom-[var(--float-bottom,2.5rem)] start-1/2 z-40 -translate-x-1/2 rtl:translate-x-1/2">
+    <div data-filter-fab className="fixed bottom-[var(--float-bottom,2.5rem)] start-1/2 z-50 -translate-x-1/2 rtl:translate-x-1/2">
       {open && (
         <div className="absolute bottom-full start-1/2 mb-2 max-h-[60vh] w-52 -translate-x-1/2 overflow-y-auto rounded-xl border border-edge bg-elevated p-1.5 shadow-2xl rtl:translate-x-1/2">
           {CATEGORIES.map((c) => (

@@ -71,7 +71,7 @@ jobs:
       - name: Use it
         shell: bash
         env:
-          TAG: ${{ inputs.release_tag }}
+          TAG: ${{ inputs.build_run == '' && inputs.release_tag || '' }}
         run: |
           app="$(dirname "$(find "$LOCALAPPDATA" -maxdepth 3 -iname 'harbor.exe' | head -1)")"
           export NODE_PATH="$(cygpath -w "$PWD/../pw/node_modules")"
