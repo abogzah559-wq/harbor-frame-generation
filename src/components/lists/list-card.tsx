@@ -1,4 +1,5 @@
 import { Layers } from "lucide-react";
+import { FitText } from "@/components/fit-text";
 import type { CustomList } from "@/lib/custom-lists";
 import { useT, timeAgo } from "@/lib/i18n";
 import { Poster, posterPlate } from "@/components/poster";
@@ -44,9 +45,9 @@ export function ListCard({
       </div>
 
       <div className="flex flex-col gap-1 px-4 pt-3 pb-4">
-        <h3 data-no-translate className="line-clamp-1 font-display text-subtitle font-medium leading-tight text-ink">
+        <FitText as="h3" lines={2} data-no-translate className="font-display text-subtitle font-medium leading-tight text-ink">
           {list.name}
-        </h3>
+        </FitText>
         <p className="text-body text-ink-subtle">
           {count === 1 ? t("1 item") : t("{n} items", { n: count })}
           {list.updatedAt > 0 &&

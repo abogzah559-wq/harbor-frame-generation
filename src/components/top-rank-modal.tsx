@@ -1,8 +1,11 @@
 import { ArrowUp, ExternalLink, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useArabicMeta } from "@/lib/arabic-meta";
+import { FitText } from "@/components/fit-text";
 import tmdbLogo from "@/assets/addon-logos/tmdb.png";
 import { ImdbIcon } from "@/components/icons/imdb-icon";
+import { Picture, PictureImg } from "@/components/picture";
 import { Poster, usePosterChain } from "@/components/poster";
 import { useRankings, type KnownForEntry, type PersonEntry } from "@/lib/rankings";
 import { useSettings } from "@/lib/settings";
@@ -186,7 +189,7 @@ function PersonRow({
         aria-label={t("Open {name}", { name: person.name })}
       >
         {photo ? (
-          <img src={photo} alt={person.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <Picture owner={photo} sources={[photo]} />
         ) : (
           <Poster src={undefined} seed={String(person.id)} ratio="portrait" className="absolute inset-0" />
         )}
@@ -199,12 +202,12 @@ function PersonRow({
       <div className="flex min-w-0 flex-1 flex-col gap-2 overflow-hidden">
         <button data-no-translate
           onClick={() => onOpenPerson(person.id)}
-          className="truncate text-start text-field font-semibold leading-tight text-ink transition-colors hover:text-accent"
+          className="min-w-0 text-start text-field font-semibold leading-tight text-ink transition-colors hover:text-accent"
         >
-          {person.name}
+          <FitText>{person.name}</FitText>
         </button>
         <p className="text-caption text-ink-subtle">{t("Best known for")}</p>
-        <div className="flex max-h-[68px] flex-wrap gap-1.5 overflow-hidden">
+        <div className="flex max-h-[74px] flex-wrap gap-1.5 overflow-hidden">
           {bestKnown.map((k) => (
             <KnownChip key={`${k.mediaType}:${k.id}`} entry={k} onClick={() => onOpenMedia(toMeta(k))} />
           ))}
@@ -235,6 +238,7 @@ function PersonRow({
 
 function KnownChip({ entry, onClick }: { entry: KnownForEntry; onClick: () => void }) {
   const { settings } = useSettings();
+  const name = useArabicMeta(toMeta(entry)).name;
   const rawPoster = entry.posterPath ? `https://image.tmdb.org/t/p/w92${entry.posterPath}` : undefined;
   const poster = usePosterChain(
     settings.rpdbKey,
@@ -245,19 +249,18 @@ function KnownChip({ entry, onClick }: { entry: KnownForEntry; onClick: () => vo
   return (
     <button
       onClick={onClick}
-      className="group/chip inline-flex max-w-[170px] items-center gap-1.5 rounded-full border border-edge-soft bg-elevated/40 py-0.5 ps-0.5 pe-2.5 transition-colors hover:border-edge hover:bg-elevated"
-      title={entry.title}
+      className="group/chip inline-flex max-w-full items-center gap-1.5 rounded-full border border-edge-soft bg-elevated/40 py-0.5 ps-0.5 pe-2.5 transition-colors hover:border-edge hover:bg-elevated"
     >
       <span className="h-7 w-5 shrink-0 overflow-hidden rounded-full bg-canvas">
         {poster.src ? (
-          <img src={poster.src} alt="" loading="lazy" onError={poster.onError} className="h-full w-full object-cover" />
+          <PictureImg src={poster.src} onFail={poster.onError} className="h-full w-full object-cover" />
         ) : (
           <span className="block h-full w-full bg-gradient-to-br from-canvas to-elevated" />
         )}
       </span>
-      <span data-no-translate className="truncate text-caption font-medium text-ink group-hover/chip:text-accent">
-        {entry.title}
-      </span>
+      <FitText data-no-translate className="text-caption font-medium text-ink group-hover/chip:text-accent">
+        {name}
+      </FitText>
       {entry.releaseInfo && (
         <span className="text-micro text-ink-subtle">{entry.releaseInfo}</span>
       )}

@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { FitText } from "@/components/fit-text";
 import {
   awardSourceMeta,
   findAnyAwardWins,
@@ -105,9 +106,9 @@ function WinRow({ win }: { win: AwardWin }) {
         <span className="font-medium leading-tight text-ink">
           {win.isAOTY ? t("Anime of the Year") : awardCategory(win.categoryName)}
         </span>
-        <span data-no-translate className="truncate text-body leading-tight text-ink-subtle" title={win.title}>
+        <FitText lines={2} data-no-translate className="text-body leading-tight text-ink-subtle">
           {win.title}
-        </span>
+        </FitText>
       </div>
     </li>
   );

@@ -1,6 +1,8 @@
+import { FitText } from "@/components/fit-text";
 import { useArabicEpisode } from "@/lib/arabic-text";
 import { Star } from "lucide-react";
 import type { AiResult } from "@/lib/ai-search";
+import { useArabicMeta } from "@/lib/arabic-meta";
 import { useLocalizedOverview } from "@/lib/use-localized-overview";
 import { useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
@@ -12,6 +14,7 @@ function AiResultRow({ result, onClose, index }: { result: AiResult; onClose: ()
   const { meta, season, episode } = result;
   const episodeTitle = useArabicEpisode({ name: result.episodeTitle ?? "" }).name;
   const description = useLocalizedOverview(meta);
+  const name = useArabicMeta(meta).name;
   const isEpisode = season != null && episode != null;
   return (
     <button
@@ -31,11 +34,11 @@ function AiResultRow({ result, onClose, index }: { result: AiResult; onClose: ()
             {t("S{s} · E{e}", { s: season, e: episode })}
           </span>
         )}
-        <span data-no-translate className="truncate text-subtitle font-semibold text-ink">
-          {isEpisode && episodeTitle ? episodeTitle : meta.name}
-        </span>
+        <FitText lines={2} data-no-translate className="text-subtitle font-semibold text-ink">
+          {isEpisode && episodeTitle ? episodeTitle : name}
+        </FitText>
         <div className="flex items-center gap-2 text-body text-ink-muted">
-          {isEpisode && <span data-no-translate className="truncate">{meta.name}</span>}
+          {isEpisode && <FitText data-no-translate>{name}</FitText>}
           {isEpisode && meta.releaseInfo && <span aria-hidden className="h-1 w-1 rounded-full bg-ink-subtle" />}
           {meta.releaseInfo && <span>{meta.releaseInfo}</span>}
           {meta.imdbRating && (

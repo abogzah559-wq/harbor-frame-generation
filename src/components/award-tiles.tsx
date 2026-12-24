@@ -1,3 +1,4 @@
+import { FitText } from "@/components/fit-text";
 import { AwardLogo, laurelColorFor } from "@/components/icons/award-logo";
 import { Laurel } from "@/components/icons/laurel";
 import { useT } from "@/lib/i18n";
@@ -60,10 +61,10 @@ function AwardTile({ type, name, sub }: { type: AwardType; name: string; sub: st
       </div>
       <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-2">
         <div className="flex min-w-0 flex-col">
-          <h3 className="truncate font-display text-title font-medium leading-tight tracking-tight text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.5)]">
+          <FitText as="h3" className="font-display text-title font-medium leading-tight tracking-tight text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.5)]">
             {t(name)}
-          </h3>
-          <span className="truncate text-caption font-medium text-white/65">{t(sub)}</span>
+          </FitText>
+          <FitText className="text-caption font-medium text-white/65">{t(sub)}</FitText>
         </div>
         <span
           className="dir-icon shrink-0 text-heading text-white/80 transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1"

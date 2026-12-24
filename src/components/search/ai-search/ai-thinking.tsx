@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import type { AiProvider } from "@/lib/ai-models";
 import { ProviderLogo } from "@/components/ai-provider-logo";
+import { FitText } from "@/components/fit-text";
 import { useT, t as uiText } from "@/lib/i18n";
 
 function StatusLine({ phrases }: { phrases: string[] }) {
@@ -10,11 +11,11 @@ function StatusLine({ phrases }: { phrases: string[] }) {
     return () => window.clearInterval(id);
   }, [phrases.length]);
   return (
-    <span className="flex items-center text-label text-ink-muted">
-      <span key={i} className="animate-ai-status">
-        {uiText(phrases[i])}
+    <span className="flex min-w-0 items-center text-label text-ink-muted">
+      <span key={i} className="animate-ai-status min-w-0">
+        <FitText>{uiText(phrases[i])}</FitText>
       </span>
-      <span className="dots-anim ms-0.5" />
+      <span className="dots-anim ms-0.5 shrink-0" />
     </span>
   );
 }

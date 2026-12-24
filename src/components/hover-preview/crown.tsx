@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import type { PreviewArt, PreviewData } from "@/lib/hover-preview/preview-data";
 import { formatRemaining, type PreviewResume } from "@/lib/hover-preview/resume-index";
 import { BAR_MIN_FRACTION, EASE_OUT, LATE_ART_FADE_MS } from "@/lib/hover-preview/timing";
+import { Picture } from "../picture";
+import { FitText } from "../fit-text";
 import { posterPlate } from "../poster";
 import { t } from "@/lib/i18n";
 import { episodeLabel } from "@/lib/i18n/format";
@@ -15,11 +17,10 @@ function ArtImage({ art, seed }: { art: PreviewArt; seed: string }) {
     return <div className="absolute inset-0" style={{ background: posterPlate(seed) }} />;
   }
   return (
-    <img
-      src={art.src}
-      alt=""
-      draggable={false}
-      className="absolute inset-0 h-full w-full object-cover brightness-95"
+    <Picture
+      owner={seed}
+      sources={[art.src]}
+      className="brightness-95"
       style={art.mode === "poster" ? { objectPosition: "50% 25%" } : undefined}
     />
   );
@@ -102,14 +103,11 @@ export function PreviewCrown({ data, height }: { data: PreviewData; height: numb
         </span>
       )}
       <div className="absolute inset-x-5 bottom-0 flex flex-col">
-        <h3 data-no-translate
-          data-stagger="0"
-          className={`-ms-px line-clamp-2 font-display text-heading font-semibold leading-[1.2] text-ink ${
-            resume ? "pb-[6px]" : "pb-[14px]"
-          }`}
-        >
-          {data.meta.name}
-        </h3>
+        <div data-stagger="0" className={resume ? "pb-[6px]" : "pb-[14px]"}>
+          <FitText as="h3" lines={2} data-no-translate className="font-display text-heading font-semibold leading-[1.2] text-ink">
+            {data.meta.name}
+          </FitText>
+        </div>
         {resume && <StateLine resume={resume} />}
       </div>
       {showBar && (

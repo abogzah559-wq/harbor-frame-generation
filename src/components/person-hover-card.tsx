@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { useArabicText } from "@/lib/arabic-text";
+import { FitText } from "@/components/fit-text";
 import { AwardLogo, laurelColorFor } from "@/components/icons/award-logo";
 import { Laurel } from "@/components/icons/laurel";
+import { PictureImg } from "@/components/picture";
 import { useSettings } from "@/lib/settings";
 import { IMG } from "@/lib/providers/tmdb/tmdb-client";
 import {
@@ -49,6 +52,8 @@ export function PersonHoverCard({
   const liveAwards = useAwards(person?.imdbId ?? undefined);
   const chips = useMemo(() => awardSummary(liveAwards ?? []).slice(0, 4), [liveAwards]);
   const knownFor = useMemo(() => topKnownFor(person), [person]);
+  // Three lines are shown: the first paragraph is more than enough.
+  const bio = useArabicText(person?.biography.trim().split("\n")[0] ?? "");
 
   const gap = 10;
   const below = anchor.bottom + gap + CARD_H < window.innerHeight;
@@ -66,9 +71,8 @@ export function PersonHoverCard({
     >
       <div className="flex gap-3.5 p-4">
         {photo ? (
-          <img
+          <PictureImg
             src={photo}
-            alt=""
             className="h-[68px] w-[68px] shrink-0 rounded-xl object-cover object-top ring-1 ring-edge-soft"
           />
         ) : (
@@ -77,9 +81,13 @@ export function PersonHoverCard({
           </div>
         )}
         <div className="flex min-w-0 flex-col justify-center gap-0.5">
-          <span data-no-translate className="truncate text-field font-semibold leading-tight text-ink">
-            {person?.name ?? "…"}
-          </span>
+          {person ? (
+            <FitText lines={2} data-no-translate className="text-field font-semibold leading-tight text-ink">
+              {person.name}
+            </FitText>
+          ) : (
+            <span className="harbor-loading h-4 w-32 rounded" />
+          )}
           {person?.knownForDepartment && (
             <span className="text-caption font-medium text-accent">
               {roleLabel(person.knownForDepartment)}
@@ -91,18 +99,14 @@ export function PersonHoverCard({
         </div>
       </div>
 
-      {person?.biography?.trim() && (
-        <p className="px-4 pb-1 text-body leading-relaxed text-ink-muted line-clamp-3">
-          {firstSentences(person.biography)}
-        </p>
-      )}
+      {bio && <p dir="auto" className="mx-4 mb-1 text-body leading-relaxed text-ink-muted line-clamp-3 [text-align:match-parent]">{bio}</p>}
 
       {knownFor.length > 0 && (
         <div className="flex items-baseline gap-1.5 px-4 pt-2 pb-1 text-caption">
           <span className="shrink-0 font-medium text-ink-subtle">
             {t("Known for")}
           </span>
-          <span className="truncate text-ink-muted">{knownFor.join(" · ")}</span>
+          <FitText dir="rtl" lines={2} data-no-translate className="text-ink-muted">{knownFor.join(" · ")}</FitText>
         </div>
       )}
 
@@ -162,12 +166,6 @@ function lifeLine(person: PersonDetail): string {
   if (birthYear) parts.push(t("Born {year}", { year: birthYear }));
   if (place) parts.push(place);
   return parts.join(" · ");
-}
-
-function firstSentences(bio: string): string {
-  const clean = bio.replace(/\s+/g," ").trim();
-  const cut = clean.slice(0, 240);
-  return cut.length < clean.length ? `${cut.replace(/\s+\S*$/, "")}…` : clean;
 }
 
 function initials(name: string): string {

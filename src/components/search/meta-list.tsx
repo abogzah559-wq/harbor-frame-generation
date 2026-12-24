@@ -1,4 +1,5 @@
 import { Star } from "lucide-react";
+import { FitText } from "@/components/fit-text";
 import type { Meta } from "@/lib/cinemeta";
 import { useLocalizedOverview } from "@/lib/use-localized-overview";
 import { useArabicMeta } from "@/lib/arabic-meta";
@@ -25,7 +26,7 @@ function MetaRow({ m, onClose, index }: { m: Meta; onClose: () => void; index?: 
         <ResultPoster id={m.id} poster={m.poster} className="block h-full w-full" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span data-no-translate className="truncate text-subtitle font-semibold text-ink">{arTitle}</span>
+        <FitText lines={2} data-no-translate className="text-subtitle font-semibold text-ink">{arTitle}</FitText>
         <div className="flex items-center gap-2 text-body text-ink-muted">
           {m.releaseInfo && <span>{m.releaseInfo}</span>}
           {m.releaseInfo && m.imdbRating && (

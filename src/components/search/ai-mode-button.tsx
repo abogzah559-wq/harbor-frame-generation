@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AI_MODELS, GROQ_MODELS, PROVIDER_NAME, providerForModel } from "@/lib/ai-models";
 import { ProviderLogo } from "@/components/ai-provider-logo";
+import { FitText } from "@/components/fit-text";
 import { HoverTooltip } from "@/components/hover-tooltip";
 import { useT } from "@/lib/i18n";
 import { useEscape } from "@/lib/use-escape";
@@ -95,7 +96,7 @@ export function AiModeButton({
                 >
                   <ProviderLogo provider={m.provider} size={18} round />
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="truncate text-label font-medium text-ink">{m.label}</span>
+                    <FitText lines={2} data-no-translate className="text-label font-medium text-ink">{m.label}</FitText>
                     <span className="flex flex-wrap items-center gap-1">
                       {m.recommended && (
                         <span className="shrink-0 rounded-[5px] bg-accent/15 px-1.5 py-px text-micro font-bold text-accent">

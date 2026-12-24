@@ -1,5 +1,7 @@
 import { ChevronLeft, ChevronRight, User } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { FitText } from "@/components/fit-text";
+import { PictureImg } from "@/components/picture";
 import { useT } from "@/lib/i18n";
 import type { SearchPerson } from "@/lib/search";
 import { useView } from "@/lib/view";
@@ -66,12 +68,8 @@ export function PeopleRow({ people, onClose }: { people: SearchPerson[]; onClose
             >
               <div className="relative h-[110px] w-[110px] overflow-hidden rounded-full ring-1 ring-edge-soft transition-all duration-200 group-hover:ring-2 group-hover:ring-ink/40 group-active:scale-[0.97]">
                 {p.profile ? (
-                  <img
+                  <PictureImg
                     src={`https://image.tmdb.org/t/p/h632${p.profile}`}
-                    alt={p.name}
-                    loading="lazy"
-                    decoding="async"
-                    draggable={false}
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.06]"
                   />
                 ) : (
@@ -81,8 +79,8 @@ export function PeopleRow({ people, onClose }: { people: SearchPerson[]; onClose
                 )}
               </div>
               <div className="flex w-full flex-col px-1">
-                <span data-no-translate className="truncate text-label font-semibold text-ink">{p.name}</span>
-                <span className="truncate text-body text-ink-subtle">{p.knownFor}</span>
+                <FitText lines={2} data-no-translate className="text-label font-semibold text-ink">{p.name}</FitText>
+                <FitText dir="rtl" lines={2} className="text-body text-ink-subtle">{p.knownFor}</FitText>
               </div>
             </button>
           ))}

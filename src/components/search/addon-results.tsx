@@ -1,3 +1,6 @@
+import { useArabicMeta } from "@/lib/arabic-meta";
+import { FitText } from "@/components/fit-text";
+import { PictureImg } from "@/components/picture";
 import { t } from "@/lib/i18n";
 import { Blocks, Star } from "lucide-react";
 import type { AddonResultGroup } from "@/lib/search-addons";
@@ -25,11 +28,8 @@ function AddonGroup({ group, onClose }: { group: AddonResultGroup; onClose: () =
     <div>
       <div className="mb-2.5 flex items-center gap-2">
         {group.logo ? (
-          <img
+          <PictureImg
             src={group.logo}
-            alt=""
-            loading="lazy"
-            draggable={false}
             className="h-5 w-5 shrink-0 rounded-md object-contain"
           />
         ) : (
@@ -37,7 +37,7 @@ function AddonGroup({ group, onClose }: { group: AddonResultGroup; onClose: () =
             <Blocks size={12} strokeWidth={2} />
           </span>
         )}
-        <span className="truncate text-label font-semibold text-ink-muted">{group.name}</span>
+        <FitText data-no-translate className="text-label font-semibold text-ink-muted">{group.name}</FitText>
       </div>
       <div className="grid gap-1">
         {group.metas.map((m) => (
@@ -48,7 +48,8 @@ function AddonGroup({ group, onClose }: { group: AddonResultGroup; onClose: () =
   );
 }
 
-function AddonResultRow({ meta, onClose }: { meta: Meta; onClose: () => void }) {
+function AddonResultRow({ meta: given, onClose }: { meta: Meta; onClose: () => void }) {
+  const meta = useArabicMeta(given, true);
   const { openMeta } = useView();
   const { settings } = useSettings();
   const poster = usePosterChain(
@@ -75,7 +76,7 @@ function AddonResultRow({ meta, onClose }: { meta: Meta; onClose: () => void }) 
         />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span data-no-translate className="truncate text-subtitle font-semibold text-ink">{meta.name}</span>
+        <FitText lines={2} data-no-translate className="text-subtitle font-semibold text-ink">{meta.name}</FitText>
         <div className="flex items-center gap-2 text-body text-ink-muted">
           {meta.releaseInfo && <span>{meta.releaseInfo}</span>}
           {meta.releaseInfo && meta.imdbRating && (

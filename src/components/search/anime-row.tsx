@@ -1,4 +1,7 @@
 import { Star } from "lucide-react";
+import { useArabicMeta } from "@/lib/arabic-meta";
+import { FitText } from "@/components/fit-text";
+import { PictureImg } from "@/components/picture";
 import { usePosterChain } from "@/components/poster";
 import type { AnimeHit } from "@/lib/search";
 import { useT } from "@/lib/i18n";
@@ -6,24 +9,26 @@ import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import type { Meta } from "@/lib/cinemeta";
 
+const toMeta = (hit: AnimeHit) =>
+  ({
+    id: `mal:${hit.malId}`,
+    type: "anime",
+    name: hit.name,
+    poster: hit.poster ?? undefined,
+    background: hit.background ?? hit.poster ?? undefined,
+    description: hit.overview,
+    releaseInfo: hit.year ?? undefined,
+    imdbRating: hit.score > 0 ? hit.score.toFixed(1) : undefined,
+  }) as Meta;
+
 export function AnimeRow({ items, onClose }: { items: AnimeHit[]; onClose: () => void }) {
   const { openMeta } = useView();
   const t = useT();
   if (items.length === 0) return null;
 
   const open = (hit: AnimeHit) => {
-    const meta: Meta = {
-      id: `mal:${hit.malId}`,
-      type: "anime",
-      name: hit.name,
-      poster: hit.poster ?? undefined,
-      background: hit.background ?? hit.poster ?? undefined,
-      description: hit.overview,
-      releaseInfo: hit.year ?? undefined,
-      imdbRating: hit.score > 0 ? hit.score.toFixed(1) : undefined,
-    } as Meta;
     onClose();
-    openMeta(meta);
+    openMeta(toMeta(hit));
   };
 
   return (
@@ -43,6 +48,7 @@ export function AnimeRow({ items, onClose }: { items: AnimeHit[]; onClose: () =>
 function AnimeRowItem({ hit, onOpen }: { hit: AnimeHit; onOpen: (hit: AnimeHit) => void }) {
   const t = useT();
   const { settings } = useSettings();
+  const shown = useArabicMeta(toMeta(hit), true);
   const poster = usePosterChain(settings.rpdbKey, `mal:${hit.malId}`, hit.poster ?? undefined, "series");
   return (
     <button
@@ -51,20 +57,13 @@ function AnimeRowItem({ hit, onOpen }: { hit: AnimeHit; onOpen: (hit: AnimeHit) 
     >
       <span className="flex h-[96px] w-[64px] shrink-0 overflow-hidden rounded-md bg-canvas">
         {poster.src ? (
-          <img
-            src={poster.src}
-            alt=""
-            loading="lazy"
-            draggable={false}
-            onError={poster.onError}
-            className="h-full w-full object-cover"
-          />
+          <PictureImg src={poster.src} onFail={poster.onError} className="h-full w-full object-cover" />
         ) : (
           <span className="m-auto text-micro text-ink-subtle">{t("No art")}</span>
         )}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span data-no-translate className="truncate text-subtitle font-semibold text-ink">{hit.name}</span>
+        <FitText lines={2} data-no-translate className="text-subtitle font-semibold text-ink">{shown.name}</FitText>
         <span className="flex items-center gap-2 text-body text-ink-muted">
           {hit.year && <span>{hit.year}</span>}
           {hit.score > 0 && (
@@ -74,9 +73,9 @@ function AnimeRowItem({ hit, onOpen }: { hit: AnimeHit; onOpen: (hit: AnimeHit) 
             </span>
           )}
         </span>
-        {hit.overview && (
+        {shown.description && (
           <span className="line-clamp-2 text-body text-ink-muted">
-            {hit.overview}
+            {shown.description}
           </span>
         )}
       </span>

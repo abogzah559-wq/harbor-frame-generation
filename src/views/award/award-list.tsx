@@ -1,5 +1,6 @@
 import { ArrowUpRight, Search, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { arabicEpisodeNow, useArabicText } from "@/lib/arabic-text";
 import { AWARD_CATALOG } from "@/lib/awards-catalog";
 import { readAwardHistory, type CategoryHistory } from "@/lib/awards-history";
 import { tmdbPersonIdByName } from "@/lib/providers/tmdb";
@@ -8,6 +9,7 @@ import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
 import { awardCategory } from "@/lib/i18n/awards";
+import { useNear } from "@/lib/visibility";
 
 export function AwardList({ awardType, tint }: { awardType: AwardType; tint: string }) {
   const t = useT();
@@ -40,6 +42,7 @@ export function AwardList({ awardType, tint }: { awardType: AwardType; tint: str
           if (q) {
             const matches =
               e.workTitle.toLowerCase().includes(q) ||
+              arabicEpisodeNow({ name: e.workTitle }).name.includes(q) ||
               e.recipients.some((r) => r.toLowerCase().includes(q));
             if (!matches) return false;
           }
@@ -200,6 +203,9 @@ function WinnerRow({
   const { settings } = useSettings();
   const { openMeta, openPerson } = useView();
   const [resolving, setResolving] = useState(false);
+  const row = useRef<HTMLLIElement>(null);
+  // An award has hundreds of rows: only the ones about to be read are translated.
+  const title = useArabicText(entry.workTitle, useNear(row));
 
   const onWorkClick = async () => {
     if (resolving || !settings.tmdbKey) return;
@@ -210,7 +216,7 @@ function WinnerRow({
         openMeta({
           id: `tmdb:${hit.type}:${hit.id}`,
           type: hit.type === "movie" ? "movie" : "series",
-          name: entry.workTitle,
+          name: title,
         });
       }
     } finally {
@@ -229,7 +235,7 @@ function WinnerRow({
   const workClickable = !!settings.tmdbKey;
 
   return (
-    <li className="grid grid-cols-[52px_1fr_auto] items-baseline gap-x-4 border-b border-edge-soft py-3.5">
+    <li ref={row} className="grid grid-cols-[52px_1fr_auto] items-baseline gap-x-4 border-b border-edge-soft py-3.5">
       <span className="text-field font-semibold tabular-nums" style={{ color: tint }}>
         {entry.year}
       </span>
@@ -240,10 +246,10 @@ function WinnerRow({
             onClick={onWorkClick}
             className="self-start text-start text-field font-medium leading-snug text-ink transition-colors hover:text-accent"
           >
-            {entry.workTitle}
+            {title}
           </button>
         ) : (
-          <span data-no-translate className="text-field font-medium leading-snug text-ink">{entry.workTitle}</span>
+          <span data-no-translate className="text-field font-medium leading-snug text-ink">{title}</span>
         )}
         {entry.recipients.length > 0 && (
           <span className="self-start text-label leading-tight text-ink-muted">

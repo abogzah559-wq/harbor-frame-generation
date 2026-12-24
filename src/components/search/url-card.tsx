@@ -1,3 +1,4 @@
+import { FitText } from "@/components/fit-text";
 import { t } from "@/lib/i18n";
 import { Link2, Play } from "lucide-react";
 import { useMemo } from "react";
@@ -27,7 +28,7 @@ export function UrlCard({ raw, onClose }: { raw: string; onClose: () => void }) 
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-caption font-semibold text-accent">{t("Direct link")}</span>
-        <span data-no-translate className="truncate text-field font-semibold text-ink">{title}</span>
+        <FitText lines={2} data-no-translate className="text-field font-semibold text-ink">{title}</FitText>
         <span className="truncate text-body text-ink-subtle">{url}</span>
       </div>
       <button

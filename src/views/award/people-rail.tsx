@@ -1,3 +1,5 @@
+import { useArabicText } from "@/lib/arabic-text";
+import { FitText } from "@/components/fit-text";
 import { Poster } from "@/components/poster";
 import { Row } from "@/components/row";
 import type { AwardPerson } from "@/lib/awards/award-page";
@@ -29,6 +31,7 @@ export function PeopleRail({
 function PersonCard({ person, tint }: { person: AwardPerson; tint: string }) {
   const t = useT();
   const { openPerson } = useView();
+  const work = useArabicText(person.work ?? "");
   return (
     <button
       onClick={() => openPerson(person.id)}
@@ -52,9 +55,9 @@ function PersonCard({ person, tint }: { person: AwardPerson; tint: string }) {
         )}
       </div>
       <div className="flex flex-col gap-0.5 px-0.5">
-        <span data-no-translate className="line-clamp-1 text-label font-semibold text-ink">{person.name}</span>
-        {person.work && (
-          <span data-no-translate className="line-clamp-1 text-body text-ink-muted">{person.work}</span>
+        <FitText lines={2} data-no-translate className="text-label font-semibold text-ink">{person.name}</FitText>
+        {work && (
+          <FitText lines={2} data-no-translate className="text-body text-ink-muted">{work}</FitText>
         )}
       </div>
     </button>
