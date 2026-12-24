@@ -60,7 +60,7 @@ const SPARE_SLIDES = 3;
 /** Rows asked for together; the banner comes from the first ones. */
 const BATCH = 6;
 /** The banner does not wait longer than this for the slow ones among them. */
-const BANNER_WAIT_MS = 3500;
+const BANNER_WAIT_MS = 1200;
 
 function cleanMeta(m: Meta): Meta {
   const cleaned = stripFranchiseSuffix(m.name);

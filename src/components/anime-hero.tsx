@@ -9,6 +9,7 @@ import { useMalRating } from "@/lib/mal-rating";
 import { useSettings } from "@/lib/settings";
 import { SLIDE_EASE, SLIDE_MS, useWatched } from "@/lib/use-banner";
 import { useView } from "@/lib/view";
+import { BannerSkeleton } from "./banner-skeleton";
 import { BannerStory } from "./banner-story";
 import { HeroPager } from "./hero-pager";
 import { HeroPicture } from "./hero-picture";
@@ -56,10 +57,12 @@ export function AnimeHero({
           </div>
         ))}
         <div aria-hidden className="harbor-scrim-side absolute inset-0" />
-        <div aria-hidden className="harbor-scrim-bottom absolute inset-x-0 bottom-0 h-[85%]" />
+        {/* a hair past the picture's edge, which would show as a line */}
+        <div aria-hidden className="harbor-scrim-bottom absolute inset-x-0 -bottom-px h-[85%]" />
       </div>
 
       <div className="relative z-10 flex h-[clamp(500px,calc(100vh-430px),900px)] items-end px-gutter pb-8">
+        {drawn.length === 0 && <BannerSkeleton />}
         {drawn.map((s) => (
           <div
             key={s.meta.id}

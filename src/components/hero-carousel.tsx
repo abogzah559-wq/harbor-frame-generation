@@ -3,6 +3,7 @@ import { useInSight } from "@/lib/visibility";
 import type { Slide } from "@/views/home/hero-slides";
 import { Hero } from "./hero";
 import { HeroPager } from "./hero-pager";
+import { BannerSkeleton } from "./banner-skeleton";
 import { useSteadyBanner } from "./use-steady-banner";
 
 /** How long each slide stays; the active dot fills up over this time. */
@@ -33,7 +34,9 @@ export function HeroCarousel({
   if (empty) {
     return (
       <div className={full ? "relative" : "flex flex-col gap-5"}>
-        <div className={`bg-elevated/30 ${height}`} />
+        <div className={`flex items-end bg-elevated/30 ${height} ${full ? "px-gutter pb-[clamp(104px,13vh,150px)]" : "p-14"}`}>
+          <BannerSkeleton />
+        </div>
         <HeroPager count={0} active={0} onJump={banner.jump} end={tools} centred={!full} className={pager} />
       </div>
     );
