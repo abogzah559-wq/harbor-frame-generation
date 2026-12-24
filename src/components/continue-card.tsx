@@ -1,3 +1,4 @@
+import { titleBackdrop, useTitleArt } from "@/lib/anime-art";
 import { useArabicEpisode } from "@/lib/arabic-text";
 import { memo, useEffect, useRef, useState } from "react";
 import { hasArabic, useArabicMeta } from "@/lib/arabic-meta";
@@ -5,11 +6,13 @@ import { Check, Play, X } from "lucide-react";
 import simklLogo from "@/assets/simkl.png";
 import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { animeKitsuMeta, type AnimeKitsuVideo } from "@/lib/providers/anime-kitsu-addon";
+import { isAnimeId } from "@/lib/providers/anime-links";
 import { tmdbLiteMeta } from "@/lib/providers/tmdb/tmdb-lite";
 import { useContextMenu } from "@/lib/context-menu";
 import { readCwArt, saveCwArt, type CwArt } from "@/lib/cw-saved";
 import { useT } from "@/lib/i18n";
 import { savePicture } from "@/lib/image-cache";
+import { tileSized } from "@/lib/image-cache/tmdb-size";
 import { useWidePicture } from "@/lib/image-cache/use-picture";
 import { readSnapshot, useSnapshotVersion } from "@/lib/snapshots";
 import { episodeFromVideoId, isAnimeCwItem, libraryMetaType, type LibraryItem } from "@/lib/stremio";
@@ -26,6 +29,7 @@ import { fetchSeasonEpisodes } from "@/lib/series-episodes";
 import { whenNear } from "@/lib/visibility";
 import { episodeLabel } from "@/lib/i18n/format";
 import { FitText } from "./fit-text";
+import { PosterBackdrop } from "./poster-backdrop";
 
 /** A title seen for the first time is drawn once its picture is known, or after
  *  this long with what the library says about it. */
@@ -42,6 +46,12 @@ type Props = {
   watched?: boolean;
   onDismiss?: (item: LibraryItem) => void;
 };
+
+/** What the card looked like, when that is enough to draw it. */
+function savedArt(id: string): { id: string; art: CwArt } | null {
+  const art = readCwArt(id);
+  return art && (art.background || isAnimeId(id)) ? { id, art } : null;
+}
 
 export const ContinueCard = memo(function ContinueCard({ item, watched = false, onDismiss }: Props) {
   const { openMeta, openPicker, openPlayer } = useView();
@@ -90,27 +100,28 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
 
   // The artwork is chosen once and stays while the card is on screen; what the
   // network finds later is saved for the next time.
-  const [chosen, setChosen] = useState<{ id: string; art: CwArt } | null>(() => {
-    const saved = readCwArt(item._id);
-    return saved?.background ? { id: item._id, art: saved } : null;
-  });
+  const [chosen, setChosen] = useState(() => savedArt(item._id));
   const art = chosen?.id === item._id ? chosen.art : null;
+  const anime = isAnimeId(item._id);
+  // An anime's picture is the one on its page, whatever the library says.
+  const own = useTitleArt({ id: item._id, poster: item.poster, background: art?.background });
+  const wide = [own.backdrop, anime ? undefined : item.background].map((u) => u && tileSized(u));
+  const ready = anime ? own.settled : !!art;
   const thumb = upNext ? undefined : (snapshot ?? undefined);
   const [badThumb, setBadThumb] = useState<string | null>(null);
   const useThumb = !!thumb && thumb !== badThumb;
   const { shown: picture, onBroken } = useWidePicture(
-    [art?.background, item.background].map((u) => wideEnough(u)),
-    wideEnough(item.poster),
-    { owner: item._id, el: cardRef, hold: !art || useThumb, steady: true },
+    wide,
+    anime ? undefined : item.poster && tileSized(item.poster),
+    { owner: item._id, el: cardRef, hold: !ready || useThumb, steady: true },
   );
-  const src = !art ? undefined : useThumb ? thumb : picture?.src;
+  const src = !ready ? undefined : useThumb ? thumb : picture?.src;
   const instant = useThumb || !!picture?.instant;
 
   useEffect(() => {
     setHydratedMeta(null);
     setKitsuVideo(null);
-    const saved = readCwArt(item._id);
-    setChosen((prev) => (prev?.id === item._id ? prev : saved?.background ? { id: item._id, art: saved } : null));
+    setChosen((prev) => (prev?.id === item._id ? prev : savedArt(item._id)));
     const el = cardRef.current;
     if (!el) return;
     let cancelled = false;
@@ -122,19 +133,18 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
     const settle = (found: CwArt) => {
       if (cancelled) return;
       window.clearTimeout(timer);
-      const next: CwArt = { ...found, background: wideEnough(found.background) };
-      saveCwArt(item._id, next);
-      choose(next);
-      if (next.background) void savePicture(next.background);
+      saveCwArt(item._id, found);
+      choose(found);
+      if (found.background) void savePicture(tileSized(found.background));
     };
     const unknown = () => {
       if (!cancelled) choose({});
     };
     const start = () => {
       timer = window.setTimeout(unknown, ART_WAIT_MS);
-      if (/^(kitsu|mal|anilist|anidb):/.test(item._id)) {
-        animeKitsuMeta(item._id)
-          .then((m) => {
+      if (anime) {
+        Promise.all([animeKitsuMeta(item._id), titleBackdrop(meta)])
+          .then(([m, background]) => {
             if (cancelled || !m) return unknown();
             const name = m.name?.trim() ? m.name : item.name;
             setHydratedMeta({
@@ -142,9 +152,9 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
               type: libraryMetaType(item.type),
               name,
               poster: m.poster,
-              background: m.background,
+              background,
             });
-            settle({ background: m.background || item.background || m.poster || undefined, name });
+            settle({ background, name });
             if (kitsuThreeSeg) {
               const vid =
                 m.videos.find((v) => v.id === item.state?.video_id) ??
@@ -193,7 +203,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
     const known = readCwArt(item._id)?.episode;
     setEpTitle(ep && known?.season === ep.season && known.episode === ep.episode ? known.title : null);
     if (!ep || kitsuThreeSeg) return;
-    if (/^(kitsu|mal|anilist|anidb):/.test(item._id)) return;
+    if (anime) return;
     let cancelled = false;
     const epMeta: Meta = { id: item._id, type: "series", name: item.name };
     fetchSeasonEpisodes(epMeta, ep.season, { tmdbKey: settingsRef.current.tmdbKey })
@@ -288,6 +298,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
       >
         <div className="harbor-lift relative w-full [--card-radius:var(--radius-xl)]">
           <div className="harbor-poster relative aspect-[16/9] overflow-hidden rounded-xl bg-elevated shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)]">
+            {anime && ready && !src && !own.backdrop && <PosterBackdrop owner={item._id} poster={own.card} />}
             {src && (
               <img
                 key={src}
@@ -394,11 +405,6 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
     </div>
   );
 });
-
-/** TMDB's pictures come in every size; a card is up to 520 pixels wide. */
-function wideEnough(url?: string): string | undefined {
-  return url?.replace(/\/t\/p\/(original|w1280|w500|w300)\//, "/t/p/w780/");
-}
 
 function formatRemaining(t: (key: string, vars?: Record<string, string | number>) => string, ms: number) {
   const minutes = Math.max(0, Math.round(ms / 60000));

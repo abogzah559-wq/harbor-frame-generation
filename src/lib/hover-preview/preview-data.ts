@@ -1,5 +1,7 @@
+import { cardPoster, titleBackdrop } from "../anime-art";
 import type { Meta } from "../cinemeta";
 import { animeKitsuMeta } from "../providers/anime-kitsu-addon";
+import { isAnimeId } from "../providers/anime-links";
 import { omdbScoresCached } from "../providers/omdb";
 import { tmdbImdbCached } from "../providers/tmdb";
 import { tmdbLiteMeta } from "../providers/tmdb/tmdb-lite";
@@ -30,8 +32,6 @@ export type PreviewAssembly = {
   markOpened: (onUpgrade: (art: PreviewArt) => void) => void;
   cancel: () => void;
 };
-
-const ANIME_ID = /^(kitsu|mal|anilist|anidb):/;
 
 let previewTmdbKey = "";
 
@@ -120,7 +120,7 @@ export function assemblePreviewData(meta: Meta): PreviewAssembly {
   let upgradeCb: ((art: PreviewArt) => void) | null = null;
   const finalCbs: Array<() => void> = [];
 
-  const isAnime = ANIME_ID.test(meta.id);
+  const isAnime = isAnimeId(meta.id);
   const isTmdb = meta.id.startsWith("tmdb:");
   const isTt = meta.id.startsWith("tt");
 
@@ -134,7 +134,8 @@ export function assemblePreviewData(meta: Meta): PreviewAssembly {
   let synopsis: string | null = meta.description?.trim() ? meta.description.trim() : null;
   let synopsisFinal = true;
 
-  const posterUrl = meta.poster ? rewriteTmdbRung(meta.poster) : null;
+  const poster = cardPoster(meta);
+  const posterUrl = poster ? rewriteTmdbRung(poster) : null;
   let backdropSrc: string | null = null;
   let posterSrc: string | null = null;
   let backdropPending = false;
@@ -189,8 +190,7 @@ export function assemblePreviewData(meta: Meta): PreviewAssembly {
     });
   };
 
-  const kitsuFetch =
-    isAnime && (!meta.background || !synopsis) ? animeKitsuMeta(meta.id).catch(() => null) : null;
+  const kitsuFetch = isAnime && !synopsis ? animeKitsuMeta(meta.id).catch(() => null) : null;
   const ttFetch = isTt && !synopsis ? previewMeta(meta.type, meta.id) : null;
 
   if (!synopsis && kitsuFetch) {
@@ -209,11 +209,13 @@ export function assemblePreviewData(meta: Meta): PreviewAssembly {
     });
   }
 
-  if (meta.background) {
-    tryBackdrop(meta.background);
-  } else if (kitsuFetch) {
+  if (isAnime) {
     backdropPending = true;
-    void kitsuFetch.then((m) => tryBackdrop(m?.background ?? null));
+    // The first time a title is seen its picture has to be searched.
+    tryPoster();
+    void titleBackdrop(meta).then(tryBackdrop);
+  } else if (meta.background) {
+    tryBackdrop(meta.background);
   } else if (isTmdb) {
     backdropPending = true;
     void tmdbLiteMeta(previewTmdbKey, meta.id)
