@@ -1,0 +1,48 @@
+name: quick-check
+on:
+  push:
+    branches: ["check-*"]
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc -b
+      - run: pnpm test
+      - run: pnpm exec vite build
+  rust:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: clippy }
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+          workspaces: |
+            harbor-core
+            src-tauri
+      - name: Stand-ins for the files the installer bundles
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p src-tauri/binaries src-tauri/libmpv dist && echo x > dist/index.html
+          for b in yt-dlp ffmpeg ffprobe mpv; do echo x > "src-tauri/binaries/$b-x86_64-pc-windows-msvc.exe"; done
+          gh release download -R "${{ github.repository }}" -p "*.exe" -O old-setup.exe
+          7z e -y -r old-setup.exe libmpv-2.dll -osrc-tauri/libmpv > /dev/null
+      - name: Clippy and tests
+        shell: bash
+        working-directory: src-tauri
+        env: { CARGO_TERM_COLOR: never }
+        run: |
+          set -o pipefail
+          report() { echo "::error title=$1::$(tail -60 log.txt | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"; exit 1; }
+          cargo clippy --locked --all-targets -- -D warnings 2>&1 | tee log.txt || report clippy
+          PATH="$PWD/libmpv:$PATH" cargo test --locked --lib 2>&1 | tee log.txt || report test
