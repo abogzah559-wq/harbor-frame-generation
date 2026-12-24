@@ -183,7 +183,8 @@ function keep(url: string, blob: Blob | null, keepWidth?: number): void {
 }
 
 /** Decoded, made smaller and encoded off the main thread: this can run while
- *  the page is being scrolled. */
+ *  the page is being scrolled. A picture that is too wide is decoded twice for
+ *  that: a bitmap in hand would be made smaller on the main thread. */
 async function narrow(blob: Blob, width: number): Promise<Blob> {
   if (/gif|svg/.test(blob.type)) return blob;
   const full = await createImageBitmap(blob);

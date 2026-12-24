@@ -219,17 +219,18 @@ await part("offline", async () => {
 });
 
 await part("slow lists", async () => {
-  // The banner's lists take 8 s, everything else is quick.
+  // The banner's lists take 18 s, everything else is quick. Going through the
+  // slides to read their names takes some seconds of its own.
   const net = fakeNetwork();
   const app = await fresh(net);
   await restart(app, 12_000);
   const before = await savedSlides(app);
   net.extra = renamed(net);
-  net.delay = (u) => (isList(u) ? 8000 : 0);
+  net.delay = (u) => (isList(u) ? 18_000 : 0);
   await restart(app, 7000);
   const during = await slides(app);
   check("lists slower than 6 s: the saved banner stays", same(before, during), `${during.filter((n) => before.includes(n)).length} of ${before.length} still there`);
-  await app.page.waitForTimeout(7000);
+  await app.page.waitForTimeout(14_000);
   const after = await slides(app);
   check("lists slower than 6 s: they still make the new banner", isNew(after), after.join(" · "));
   await app.close();

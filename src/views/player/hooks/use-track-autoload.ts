@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import type { PlayerBridge, PlayerSnapshot, PlayerSource } from "@/lib/player/bridge";
 import { langScore, normalizeLang, pickBestTrack } from "@/lib/subtitles/language";
 import { arabicOwnsScreen } from "@/lib/subtitles/ai/live";
-import { sendSubsSignal, subsHeld } from "@/lib/subtitles/ai/state";
+import { onSubsSignal, sendSubsSignal, subsHeld } from "@/lib/subtitles/ai/state";
 import { isArabicTrack } from "@/lib/subtitles/ai/tracks";
 import type { SubResult } from "@/lib/subtitles/types";
 import { searchSubtitles } from "@/lib/subtitles/search";
@@ -220,6 +220,15 @@ export function useTrackAutoload(params: {
     autoSubIdRef.current = autoTrackKeyRef.current = null;
   }, [loaded]);
 
+  // Tracks that came while the viewer was adding or editing one are looked at after that.
+  useEffect(
+    () =>
+      onSubsSignal((s) => {
+        if (s.type === "hold" && !subsHeld() && autoTrackKeyRef.current === null) setRound((n) => n + 1);
+      }),
+    [],
+  );
+
   const subsOff = () => {
     const choice = readPlayerPrefs(src.meta.id)?.subChoice;
     return choice ? choice === "off" : settings.subtitlesOffByDefault && !pick.pressed();
@@ -247,7 +256,7 @@ export function useTrackAutoload(params: {
     const key = `${audioIdSig}|${subIdSig}`;
     if (autoTrackKeyRef.current === key) return;
     if (snap.audioTracks.length === 0 && snap.subtitleTracks.length === 0) return;
-    autoTrackKeyRef.current = subsHeld() ? null : key; // looked at again after that
+    autoTrackKeyRef.current = subsHeld() ? null : key;
     bridgeRef.current?.setAudioNormalize(settings.audioNormalize);
     bridgeRef.current?.setAudioProfile?.(settings.audioProfile);
     bridgeRef.current?.setAudioDevice?.(settings);
