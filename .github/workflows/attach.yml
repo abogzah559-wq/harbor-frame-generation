@@ -1,0 +1,21 @@
+name: attach-installer
+
+# Puts the installer of the two parts in this branch on the test release.
+on:
+  push:
+    branches: [check-upload]
+
+permissions:
+  contents: write
+
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat part-* > Harbor_0.9.87_x64-setup.exe
+          echo "eafd8cfadf740be1181c536b57d4b27bbdaa03e250f3f91d9c2e3ec2a95d6494  Harbor_0.9.87_x64-setup.exe" | sha256sum -c
+          gh release upload boost-16-rc5 Harbor_0.9.87_x64-setup.exe --clobber -R "$GITHUB_REPOSITORY"
