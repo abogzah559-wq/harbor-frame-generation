@@ -22,7 +22,8 @@ export function startChoice(src: PlayerSrc, auto: boolean): PlayerSrc["subtitleP
 export function chooseSubtitle(metaId: string, t: Partial<TrackInfo> | null | undefined): void {
   const ours = isOurTrack(t);
   if (!t) writePlayerPrefs(metaId, { subChoice: "off" });
-  else if (ours || isArabicTrack(t)) writePlayerPrefs(metaId, { subChoice: undefined });
+  else if (ours) writePlayerPrefs(metaId, { subChoice: undefined });
+  else if (isArabicTrack(t)) writePlayerPrefs(metaId, { subChoice: "ready" });
   else if (t.lang) writePlayerPrefs(metaId, { subLang: t.lang, subChoice: "own" });
   // A file without a language says nothing about the next episode, except that subtitles are wanted.
   else if (readPlayerPrefs(metaId)?.subChoice === "off") writePlayerPrefs(metaId, { subChoice: undefined });

@@ -34,11 +34,12 @@ function earlierChoice(src: PlayerSrc, settings: Settings): SessionStart["choice
   if (pre?.off) return "off";
   if (pre?.url) return isArabicTrack(pre) && !pre.byHand ? null : "other";
   const choice = readPlayerPrefs(src.meta.id)?.subChoice;
-  if (choice) return choice === "off" ? "off" : "other";
+  // The next episode may come without an Arabic subtitle of its own.
+  if (choice && choice !== "ready") return choice === "off" ? "off" : "other";
   return settings.subtitlesOffByDefault ? "off" : null;
 }
 
-/** Arabic subtitles by themselves: a ready one when there is, else a translation. */
+/** Arabic subtitles by themselves: Gemini's when there is a key, else a ready one, else Google's. */
 export function useArabicSubtitles(params: {
   bridgeRef: RefObject<PlayerBridge | null>;
   bridgeReady: boolean;
@@ -125,6 +126,7 @@ export function useArabicSubtitles(params: {
         auto: settingsRef.current.aiAutoTranslate,
         choice: decided ? decided.choice : earlierChoice(s, settingsRef.current),
         forced: decided?.forced,
+        readyFirst: readPlayerPrefs(s.meta.id)?.subChoice === "ready",
         searched: alreadySearched(open.url),
       },
     );

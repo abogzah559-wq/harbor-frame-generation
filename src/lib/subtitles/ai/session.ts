@@ -1,7 +1,11 @@
 /**
  * One film or episode: chooses the subtitle to translate, keeps every other
- * subtitle off the screen meanwhile, and steps back when Arabic exists, when
- * there is nothing to translate, or when the viewer chose something else.
+ * subtitle off the screen meanwhile, and steps back when there is nothing to
+ * translate or when the viewer chose something else.
+ *
+ * With Gemini the translation always starts, also when the title comes with an
+ * Arabic subtitle: that one is on screen until Gemini's lines are here, and
+ * again when Gemini cannot go on. Google does not replace a ready one.
  */
 import type { TrackInfo } from "@/lib/player/bridge";
 import { normalizeLang } from "../language";
@@ -32,6 +36,8 @@ export type SessionStart = {
   choice: "off" | "other" | null;
   /** "Translate to Arabic" was pressed before the player opened another file. */
   forced?: boolean;
+  /** The viewer chose the title's own Arabic subtitle over ours before. */
+  readyFirst?: boolean;
   /** Addons have already answered. */
   searched: boolean;
 };
@@ -101,6 +107,8 @@ export class ArabicSession {
   private searching = true;
   private released = false;
   private gaveUp = false;
+  /** Gemini's lines are here: ours takes the place of the title's own Arabic. */
+  private better = false;
   /** No translator answers right now. */
   private stuck = false;
   /** The subtitle on screen when "Translate to Arabic" was pressed. */
@@ -149,6 +157,17 @@ export class ArabicSession {
   /** What the viewer decided, for a session that goes on from this one. */
   get decision(): Pick<SessionStart, "choice" | "forced"> {
     return { choice: this.choice, forced: this.forced };
+  }
+
+  /** Our translation leaves a ready Arabic subtitle where it is. */
+  private get readyFirst(): boolean {
+    return !this.deps.gemini || this.start.readyFirst === true;
+  }
+
+  /** The title's own Arabic, while it is the better one to look at. */
+  private standIn(): TrackInfo | null {
+    if (this.forced || this.better) return null;
+    return findArabic(this.view.tracks.filter((t) => !isOurTrack(t) && !this.deps.blocked(t)));
   }
 
   private wanted(): boolean {
@@ -208,7 +227,7 @@ export class ArabicSession {
     }
     const usable = tracks.filter((t) => isOurTrack(t) || !this.deps.blocked(t));
     if (!this.forced) {
-      const arabic = findArabic(usable);
+      const arabic = this.readyFirst ? findArabic(usable) : null;
       if (arabic || normalizeLang(this.view.audioLang) === "ar") {
         this.stepAside(arabic ? `Arabic is there: ${describe(arabic)}` : "the audio is Arabic");
         if (arabic && !(selected && !isOurTrack(selected) && isArabicTrack(selected))) this.deps.select(arabic.id);
@@ -217,7 +236,7 @@ export class ArabicSession {
     }
     this.translate(usable);
     // A finished translation has no new lines that would bring our track back.
-    if (this.shown && this.view.open && !this.listed && !this.adding && this.deps.now() - this.addedAt > ADD_AGAIN_MS) this.addTrack();
+    if (this.shown && !this.standIn() && this.view.open && !this.listed && !this.adding && this.deps.now() - this.addedAt > ADD_AGAIN_MS) this.addTrack();
     this.holdScreen(tracks, selected);
     this.engine?.setActive(true);
     this.engine?.tick();
@@ -260,11 +279,20 @@ export class ArabicSession {
     if (embeddedIndex(tracks, s.id) === this.sourceIndex && tracks.find((t) => t.id === s.id)?.lang === s.lang) return;
     this.engine?.stop();
     this.engine = this.source = this.shown = null;
+    this.better = false;
     this.deps.setCues([]);
   }
 
   /** While Arabic is wanted, no other subtitle stays selected. */
   private holdScreen(tracks: TrackInfo[], selected: TrackInfo | null): void {
+    const ready = this.standIn();
+    if (ready) {
+      this.deps.setMode("off");
+      if (selected?.id !== ready.id) this.deps.select(ready.id);
+      return;
+    }
+    // Ours is on its way to the list: the Arabic that is there stays until then.
+    if (this.better && !this.listed && selected && !isOurTrack(selected) && isArabicTrack(selected)) return;
     if (this.released || this.gaveUp) {
       this.deps.setMode("off");
       return;
@@ -310,12 +338,13 @@ export class ArabicSession {
       } else if (pick.kind === "wait") {
         this.deps.setState({ phase: "looking" });
       } else {
-        this.deps.setState({ phase: pick.why });
+        // With Arabic on screen there is nothing to tell the viewer.
+        this.deps.setState({ phase: this.standIn() ? "idle" : pick.why });
         this.decide(`skipped (${pick.why === "images" ? "the subtitles are pictures" : "no subtitle to translate"})`);
         if (!this.released) {
           this.released = true;
           this.deps.setMode("off");
-          this.release();
+          if (!this.standIn()) this.release();
         }
         if (this.failed.size > 0 && this.retries < MAX_RETRIES && now - this.failedAt > RETRY_FAILED_MS) {
           this.retries++;
@@ -323,13 +352,14 @@ export class ArabicSession {
         }
       }
     }
-    if (this.engine) this.engine.geminiAllowed = this.forced || !this.searching || now - this.born > GEMINI_WAIT_MS;
+    if (this.engine) this.engine.geminiAllowed = this.forced || !this.readyFirst || !this.searching || now - this.born > GEMINI_WAIT_MS;
     const stuck = this.source && !this.shown && this.stuck && now - this.sourceSince > GIVE_UP_MS;
     if (stuck && !this.gaveUp) {
       this.gaveUp = true;
-      this.decide("skipped (no translator answers, so the original is shown)");
+      const ready = this.standIn();
+      this.decide(`skipped (no translator answers, so the ${ready ? "ready Arabic one" : "original"} is shown)`);
       this.deps.setMode("off");
-      this.release();
+      if (!ready) this.release();
     }
     if (this.source && !this.gaveUp) this.decide(`started (${this.forced ? "asked for by the viewer, " : ""}from the ${describe(this.source)})`);
   }
@@ -349,13 +379,17 @@ export class ArabicSession {
         },
         publish: (cues) => this.publish(cues),
         status: (s) => {
+          const { fine, ...told } = s;
           this.stuck = s.phase === "waiting";
-          this.deps.setState(s);
+          // Given back only when Gemini cannot go on, not after every jump.
+          if (fine) this.better = true;
+          else if (s.problem) this.better = false;
+          this.deps.setState(told);
         },
       },
       this.start.title,
       this.saved,
-      this.forced,
+      this.forced || !this.readyFirst,
     );
   }
 
@@ -427,6 +461,7 @@ export class ArabicSession {
     const first = !this.shown;
     this.shown = cues;
     if (first) this.gaveUp = false;
+    if (this.standIn() && !this.listed) return; // loaded when it is its turn
     if (first && !this.listed) this.addTrack();
     else if (this.view.native) this.nativeFile.call(cues);
     else this.file.call(cues);

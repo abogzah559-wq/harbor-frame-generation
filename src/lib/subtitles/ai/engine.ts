@@ -28,6 +28,8 @@ export type EngineStatus = {
   usage: Usage;
   /** How much of the next minutes is done, 0 to 1. */
   progress: number;
+  /** The next lines have the best Arabic they will get: Gemini's. */
+  fine: boolean;
 };
 
 /** Reads more of the file as the viewer moves. */
@@ -60,6 +62,8 @@ const WAIT_FEW_MS = 5_000;
 const WAIT_ANY_MS = 14_000;
 const MAX_TRIES = 2;
 const SMALL_BLOCK = 30;
+/** Gemini's lines take the place of a ready Arabic subtitle with this much ahead. */
+const FINE_SEC = 45;
 
 export class ArabicEngine {
   feed: Feed | null = null;
@@ -367,7 +371,16 @@ export class ArabicEngine {
       problem: stuck && missingSoon ? "google-busy" : this.geminiProblem,
       usage: this.usage,
       progress: next.length > 0 ? done / next.length : 1,
+      fine: this.isFine(plan, pos),
     });
+  }
+
+  private isFine(plan: PlanLine[], pos: number): boolean {
+    const first = plan.find((l) => l.end > pos);
+    if (!first) return false;
+    // Before the first words of a film, those are what counts.
+    const until = Math.max(pos, first.start) + FINE_SEC;
+    return readUntil(this.spans, pos) >= Math.min(until, plan[plan.length - 1].end) && plan.every((l) => l.end <= pos || l.start >= until || l.level === 2);
   }
 
   /**

@@ -29,6 +29,8 @@ export function SubtitleSelectStep({
   const { loading, error, results, groups, bestId } = useSubtitleChoices(src);
   const { settings } = useSettings();
   const auto = settings.aiAutoTranslate;
+  // Gemini's translation comes before a ready one.
+  const gemini = !!settings.geminiKey?.trim();
   const [selected, setSelected] = useState<Selection>(null);
   const [byHand, setByHand] = useState(false);
   const choose = (next: Selection) => {
@@ -42,7 +44,7 @@ export function SubtitleSelectStep({
     if (loading || inited.current) return;
     inited.current = true;
     const best = results?.find((r) => r.id === bestId);
-    if (auto && !(best && isArabicTrack(best))) {
+    if (auto && (gemini || !(best && isArabicTrack(best)))) {
       setSelected("auto");
     } else if (bestId) {
       setSelected(bestId);
@@ -51,7 +53,7 @@ export function SubtitleSelectStep({
     } else {
       setSelected("off");
     }
-  }, [loading, results, bestId, groups, auto]);
+  }, [loading, results, bestId, groups, auto, gemini]);
 
   const pageRef = useRef<HTMLElement>(null);
   useEscape(true, onCancel, pageRef);

@@ -36,7 +36,7 @@ it("keeps what was pressed for the title", async () => {
   };
   expect(after({ lang: "eng" })).toEqual(["own", "eng"]);
   expect(after({})).toEqual(["own", "eng"]);
-  expect(after({ lang: "ara" })).toEqual([undefined, "eng"]);
+  expect(after({ lang: "ara" })).toEqual(["ready", "eng"]);
   expect(after(null)).toEqual(["off", "eng"]);
   expect(after({ title: "film.srt" })).toEqual([undefined, "eng"]);
   expect(after({ lang: "fre" })).toEqual(["own", "fre"]);

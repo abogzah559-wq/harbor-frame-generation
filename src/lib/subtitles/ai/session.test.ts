@@ -3,6 +3,7 @@ import type { TrackInfo } from "@/lib/player/bridge";
 import type { EmbeddedEvents } from "./embedded";
 import type { ArabicCue } from "./engine";
 import { createGoogle } from "./google";
+import { GeminiError } from "./gemini";
 import type { RawCue } from "./lines";
 import type { LiveMode } from "./live";
 import { ArabicSession, type SessionDeps, type SessionStart } from "./session";
@@ -160,6 +161,91 @@ describe("session", () => {
     expect(selected()).toBe("2");
     expect(w.mode).toBe("off");
     expect(w.embedded).toBeNull();
+  });
+
+  describe("with Gemini", () => {
+    /** Gemini that answers after three seconds, or refuses. */
+    const gemini = () => ({
+      jobs: 0,
+      down: false,
+      async translate(job: { lines: string[] }) {
+        this.jobs++;
+        await new Promise((r) => setTimeout(r, 3000));
+        if (this.down) throw new GeminiError("quota", "used up", 60_000);
+        return { lines: job.lines.map((l) => `جيم ${l}`), names: new Map<string, string>(), usage: { input: 1, output: 1, thinking: 0, total: 2, requests: 1 }, model: "m" };
+      },
+    });
+    const both = () => [track("1", "eng", { external: true, url: "good" }), track("2", "ara", { external: true, url: "ar", selected: true })];
+
+    it("starts by itself although there is an Arabic subtitle, which stays on screen until Gemini's lines are here", async () => {
+      const g = gemini();
+      const { w, run, selected } = setup(both(), { searched: true }, { gemini: g as never });
+      const seen: (string | null)[] = [];
+      for (let i = 0; i < 16; i++) {
+        await run(0.5);
+        seen.push(selected());
+      }
+      expect(seen[0]).toBe("2");
+      expect(new Set(seen)).toEqual(new Set(["2", "n1"])); // never empty, never English
+      expect(selected()).toBe("n1");
+      expect(w.mode).toBe("on");
+      expect(w.cues.map((c) => c.text)).toEqual(["جيم Hello.", "جيم Go."]);
+      expect(w.log).toEqual(["auto: started (from the downloaded en subtitle)"]);
+      expect(w.tracks.some((t) => t.id === "2")).toBe(true);
+    });
+
+    it("does not wait for addons that may still bring an Arabic one", async () => {
+      const g = gemini();
+      const { run } = setup(both(), { searched: false }, { gemini: g as never });
+      await run(1);
+      expect(g.jobs).toBe(1);
+    });
+
+    it("leaves the ready one on screen while Gemini refuses, and takes over later", async () => {
+      const g = gemini();
+      g.down = true;
+      const { w, run, selected } = setup(both(), { searched: true }, { gemini: g as never });
+      await run(20);
+      expect([selected(), w.mode, w.files.length]).toEqual(["2", "off", 0]);
+      g.down = false;
+      await run(90);
+      expect([selected(), w.mode]).toEqual(["n1", "on"]);
+    });
+
+    it("leaves the ready one when there is nothing to translate, and says nothing", async () => {
+      for (const more of [[], [track("3", "eng", { codec: "HDMV_PGS_SUBTITLE" })]]) {
+        const { w, run, selected } = setup([track("2", "ara", { external: true, url: "ar" }), ...more], { searched: true }, { gemini: gemini() as never });
+        await run(3);
+        expect([selected(), w.mode, w.state.phase]).toEqual(["2", "off", "idle"]);
+      }
+    });
+
+    it("keeps to the ready one where the viewer chose that before, until asked", async () => {
+      const g = gemini();
+      const { w, session, run, selected } = setup(both(), { searched: true, readyFirst: true }, { gemini: g as never });
+      await run(6);
+      expect([selected(), g.jobs]).toEqual(["2", 0]);
+      session.signal({ type: "translate" });
+      await run(8);
+      expect([selected(), w.mode]).toEqual(["n1", "on"]);
+    });
+
+    it("steps back when the viewer chooses the ready one", async () => {
+      const { w, session, run, selected } = setup(both(), { searched: true }, { gemini: gemini() as never });
+      await run(8);
+      w.tracks = w.tracks.map((t) => ({ ...t, selected: t.id === "2" }));
+      session.signal({ type: "picked", off: false, ours: false });
+      await run(5);
+      expect([selected(), w.mode]).toEqual(["2", "off"]);
+    });
+
+    it("sends nothing for an Arabic film", async () => {
+      const g = gemini();
+      const { w, run } = setup(both(), { searched: true }, { gemini: g as never });
+      w.audioLang = "ar";
+      await run(5);
+      expect(g.jobs).toBe(0);
+    });
   });
 
   it("switches to an Arabic subtitle that arrives later", async () => {

@@ -8,9 +8,10 @@ export type PerShowPrefs = {
   subLang?: string;
   /**
    * What the viewer pressed in the subtitle menu for this title: no subtitles,
-   * or `subLang` instead of Arabic. Without it Arabic starts by itself.
+   * `subLang` instead of Arabic, or the Arabic subtitle the title comes with
+   * instead of ours. Without it our Arabic starts by itself.
    */
-  subChoice?: "off" | "own";
+  subChoice?: "off" | "own" | "ready";
   updatedAt: number;
 };
 

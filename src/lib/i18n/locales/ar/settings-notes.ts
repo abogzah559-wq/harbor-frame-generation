@@ -53,8 +53,8 @@ const settingsNotes: Record<string, string> = {
     "يتقدّم على خيار الترجمة المدمجة أعلاه إذا كان الصوت بلغتك.",
   "What you pick there replaces the automatic options above. Episodes that start on their own still use them.":
     "اختيارك هناك يحل محل الخيارات التلقائية أعلاه. والحلقات التي تبدأ وحدها تظل تتبعها.",
-  "When a title has no Arabic subtitle, one is translated as soon as playback starts: with Gemini when there is a key, else with Google.":
-    "إذا لم تكن للعمل ترجمة عربية، نترجمها فور بدء التشغيل: بـ\u00a0Gemini إذا وُجد مفتاح، وبدونه بـ\u00a0Google.",
+  "Starts by itself with every film and episode. With a Gemini key it also takes the place of a ready Arabic subtitle, which stays in the list. Without a key, Google translates what has no Arabic subtitle.":
+    "تبدأ وحدها مع كل فيلم وحلقة. ومع مفتاح Gemini تحل محل الترجمة العربية الجاهزة أيضًا، والجاهزة تبقى في القائمة. وبدون مفتاح يترجم Google ما ليس له ترجمة عربية.",
 
   "+{n} more, search to find yours": "و{n} غيرها، ابحث عن لغتك",
 
