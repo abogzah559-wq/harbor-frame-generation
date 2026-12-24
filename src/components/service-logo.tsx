@@ -27,7 +27,6 @@ export function ServiceLogo({
     <img
       src={meta.logo}
       alt={meta.name}
-      loading="lazy"
       decoding="async"
       onError={() => setFailed(true)}
       draggable={false}

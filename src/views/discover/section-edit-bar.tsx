@@ -1,4 +1,5 @@
 import { Eye, EyeOff } from "lucide-react";
+import { FitText } from "@/components/fit-text";
 import { useT } from "@/lib/i18n";
 
 export function SectionEditBar({
@@ -22,7 +23,7 @@ export function SectionEditBar({
       >
         {hidden ? <EyeOff size={14} strokeWidth={2.2} /> : <Eye size={14} strokeWidth={2.2} />}
       </button>
-      <span className="flex-1 truncate text-label font-medium text-ink">{name}</span>
+      <FitText className="flex-1 text-label font-medium text-ink">{name}</FitText>
       {hidden && (
         <span className="rounded-md bg-danger/15 px-2 py-0.5 text-caption font-semibold text-danger">
           {t("Hidden")}

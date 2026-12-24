@@ -1,5 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 import { ChevronDown, ChevronUp, Eye, EyeOff, Home, Pin, PinOff } from "lucide-react";
+import { FitText } from "@/components/fit-text";
+import { PictureImg } from "@/components/picture";
 import type { BrowseCatalog } from "@/lib/catalog-browse";
 import { togglePinnedCatalog, useIsPinned } from "@/lib/pinned-catalogs";
 import { useT } from "@/lib/i18n";
@@ -71,7 +73,7 @@ export function CatalogManageList({
         <section key={g.name} className="flex flex-col gap-2.5">
           <h2 className="flex items-center gap-2 text-label font-semibold text-ink-subtle">
             {g.logo ? (
-              <img src={g.logo} alt="" draggable={false} className="h-4 w-4 rounded-[4px] object-contain" />
+              <PictureImg src={g.logo} className="h-4 w-4 rounded-[4px] object-contain" />
             ) : null}
             {g.name}
           </h2>
@@ -126,17 +128,17 @@ function ManageRow({
       }`}
     >
       {catalog.addonLogo ? (
-        <img src={catalog.addonLogo} alt="" draggable={false} className="h-7 w-7 shrink-0 rounded-[6px] object-contain" />
+        <PictureImg src={catalog.addonLogo} className="h-7 w-7 shrink-0 rounded-[6px] object-contain" />
       ) : (
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] bg-canvas text-caption font-bold text-ink-subtle ring-1 ring-edge-soft">
           {catalog.addonName.charAt(0).toUpperCase()}
         </span>
       )}
       <div className="min-w-0 flex-1">
-        <div className="truncate text-label font-medium text-ink">{t(catalog.name)}</div>
-        <div className="truncate text-body text-ink-subtle">
+        <FitText lines={2} className="text-label font-medium text-ink">{t(catalog.name)}</FitText>
+        <FitText dir="rtl" className="text-body text-ink-subtle">
           {catalog.addonName} · {contentType(catalog.type)}
-        </div>
+        </FitText>
       </div>
 
       {pinned && (

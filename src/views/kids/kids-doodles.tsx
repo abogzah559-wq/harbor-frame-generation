@@ -41,7 +41,6 @@ export function KidsDoodles() {
           src={`/kids/doodles/${d.src}.png`}
           alt=""
           draggable={false}
-          loading="lazy"
           style={{
             top: d.top != null ? `${d.top}%` : undefined,
             bottom: d.bottom != null ? `${d.bottom}%` : undefined,

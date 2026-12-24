@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Layers } from "lucide-react";
+import { FitText } from "@/components/fit-text";
+import { PictureImg } from "@/components/picture";
 import { useT } from "@/lib/i18n";
 import type { AddonRef } from "./use-catalog-list";
 
 function AddonMark({ addon, size = 20 }: { addon: AddonRef; size?: number }) {
   if (addon.logo)
     return (
-      <img
+      <PictureImg
         src={addon.logo}
-        alt=""
-        draggable={false}
         style={{ width: size, height: size }}
         className="shrink-0 rounded-[5px] object-contain"
       />
@@ -61,7 +61,7 @@ export function AddonFilterSelect({
         ) : (
           <Layers size={17} className="text-ink-subtle" />
         )}
-        <span className="max-w-[180px] truncate">{selected ? selected.name : t("All addons")}</span>
+        <FitText className="max-w-[240px]">{selected ? selected.name : t("All addons")}</FitText>
         <ChevronDown size={15} className={`shrink-0 text-ink-subtle transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
@@ -76,7 +76,7 @@ export function AddonFilterSelect({
             <span className="flex h-5 w-5 items-center justify-center">
               <Layers size={16} className="text-ink-subtle" />
             </span>
-            <span className="flex-1 truncate text-ink">{t("All addons")}</span>
+            <span className="flex-1 text-ink">{t("All addons")}</span>
           </Row>
           <div className="my-1 h-px bg-edge-soft/60" />
           {addons.map((a) => (
@@ -89,7 +89,7 @@ export function AddonFilterSelect({
               }}
             >
               <AddonMark addon={a} size={20} />
-              <span className="flex-1 truncate text-ink">{a.name}</span>
+              <FitText lines={2} data-no-translate className="flex-1 text-ink">{a.name}</FitText>
               <span className="shrink-0 text-caption text-ink-subtle">{a.count}</span>
             </Row>
           ))}
