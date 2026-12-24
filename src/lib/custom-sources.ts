@@ -42,6 +42,8 @@ export type SourceFolder = {
   coverCrop?: boolean;
   /** "content": the tile's picture comes from the folder's own catalog (best-known title) */
   art?: string;
+  /** where that title comes from when the folder's own list needs a key the user has not entered */
+  artSource?: NativeSource;
   /** one short line under the title */
   subtitle?: string;
   hideTitle?: boolean;

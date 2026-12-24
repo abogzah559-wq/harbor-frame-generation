@@ -3,6 +3,8 @@
  * or SVG in the brand's own colours). Looked up once and remembered.
  */
 import type { RefObject } from "react";
+import { hasBackdrop, titleBackdrop } from "@/lib/anime-art";
+import type { Meta } from "@/lib/cinemeta";
 import type { FolderLogo } from "@/lib/custom-sources";
 import { get } from "@/lib/providers/tmdb/tmdb-client";
 import { useUntilFound } from "@/lib/until-found";
@@ -120,7 +122,7 @@ export function useFolderLogo(tmdbKey: string | undefined, l: FolderLogo | undef
 
 /* ---- picture of the folder's best-known title (never the same picture twice) ---- */
 
-const BG_KEY = "harbor.nuvio-logo-bg.v2";
+const BG_KEY = "harbor.nuvio-logo-bg.v3";
 const bgMem: Record<string, string | null> = (() => {
   try {
     return JSON.parse(localStorage.getItem(BG_KEY) ?? "{}");
@@ -153,16 +155,24 @@ function rememberBg(key: string, url: string | null) {
   }, 500);
 }
 
-type Pictured = { background?: string };
-
 /** The first title with a picture that no other tile is using, or else the
  *  first one with a picture at all. Null when the list could not be had. */
-function findBackdrop(key: string, load: () => Promise<Pictured[]>): Promise<string | null> {
+async function firstPicture(key: string, list: Meta[]): Promise<string | null> {
+  let taken: string | null = null;
+  for (const m of list.filter(hasBackdrop)) {
+    const url = await titleBackdrop(m);
+    if (claim(key, url)) return url!;
+    taken ??= url ?? null;
+  }
+  return taken;
+}
+
+function findBackdrop(key: string, load: () => Promise<Meta[]>): Promise<string | null> {
   let p = bgInflight.get(key);
   if (!p) {
     p = load()
-      .then((list) => {
-        const url = (list.find((m) => m.background && claim(key, m.background)) ?? list.find((m) => m.background))?.background ?? null;
+      .then(async (list) => {
+        const url = await firstPicture(key, list);
         if (url) rememberBg(key, url);
         return url;
       })
@@ -176,7 +186,7 @@ function findBackdrop(key: string, load: () => Promise<Pictured[]>): Promise<str
 /** `failed`: there is no picture yet, and something else should stand in. */
 export function useFolderBackdrop(
   key: string,
-  load: () => Promise<Pictured[]>,
+  load: () => Promise<Meta[]>,
   el: RefObject<Element | null>,
   near: boolean,
 ): { url: string | null; failed: boolean } {
