@@ -231,7 +231,7 @@ for (const slow of [false, true])
     }
     // The covers of the folders are not on this machine: any picture will do for them.
     const extra = net.extra;
-    net.extra = (u, r) => extra(u, r) ?? (/\.(png|jpe?g|webp|gif)(\?|$)/.test(u) && !/tmdb\.org|pics\.test/.test(u) ? { status: 200, contentType: "image/png", body: picture(u.length * 7) } : null);
+    net.extra = (u, r) => extra(u, r) ?? (/\.(png|jpe?g|webp|gif)(\?|#|$)|metahub\.space\/background\//.test(u) && !/tmdb\.org|pics\.test/.test(u) ? { status: 200, contentType: "image/png", body: picture(u.length * 7) } : null);
     const app = await start(net);
     await app.page.waitForTimeout(2500);
     const stops = [];

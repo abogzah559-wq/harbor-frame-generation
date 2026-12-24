@@ -67,7 +67,9 @@ export async function serve() {
 
 /** One network answer: from the disk cache, else from the network. */
 export async function cachedFetch({ url, method = "GET", headers = {}, body }, opts = {}) {
-  const key = createHash("sha1").update(`${method} ${url} ${body ?? ""}`).digest("hex");
+  // a part of a file is not the file
+  const range = headers.range ?? headers.Range ?? "";
+  const key = createHash("sha1").update(`${method} ${url} ${body ?? ""}${range}`).digest("hex");
   const file = join(CACHE, key.slice(0, 2), key);
   if (!opts.fresh) {
     try {
