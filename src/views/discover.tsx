@@ -427,7 +427,7 @@ export function Discover({ active = true }: { active?: boolean }) {
                   {i === 0 && <GenreTiles />}
                   {i === 1 && queue.length > 0 && <DiscoveryQueueCta items={queue} />}
                   {i === 2 && <LanguageTiles />}
-                  {i === 2 && settings.tmdbKey && !failed && (
+                  {i === 2 && !failed && (
                     <LazyMount minHeight={260}>
                       <CollectionsRow />
                     </LazyMount>

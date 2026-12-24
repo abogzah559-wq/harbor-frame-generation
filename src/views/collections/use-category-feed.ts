@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { catalogCollection } from "@/lib/collections-catalog";
 import {
   tmdbCollection,
   tmdbSearchCollections,
@@ -51,7 +52,6 @@ export function useCategoryFeed(params: {
   tmdbKey: string;
   category: string;
   active: boolean;
-  excludeNames: Set<string>;
   stripSuffix: (name: string) => string;
 }): {
   hits: CategoryHit[];
@@ -59,7 +59,7 @@ export function useCategoryFeed(params: {
   loading: boolean;
   sentinelRef: React.RefObject<HTMLDivElement | null>;
 } {
-  const { tmdbKey, category, active, excludeNames, stripSuffix } = params;
+  const { tmdbKey, category, active, stripSuffix } = params;
   const [hits, setHits] = useState<CategoryHit[]>([]);
   const [done, setDone] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -111,12 +111,10 @@ export function useCategoryFeed(params: {
             for (const c of cols) {
               if (!c || seenRef.current.has(c.id)) continue;
               seenRef.current.add(c.id);
-              const display = stripSuffix(c.name);
-              if (excludeNames.has(display.toLowerCase())) continue;
-              if (!matchesCategory(c, category)) continue;
+              if (catalogCollection(c.id) || !matchesCategory(c, category)) continue;
               found.push({
                 id: c.id,
-                name: display,
+                name: stripSuffix(c.name),
                 backdrop: c.backdrop ?? null,
                 count: c.parts.length,
               });
@@ -132,7 +130,7 @@ export function useCategoryFeed(params: {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [active, done, category, tmdbKey, excludeNames, stripSuffix]);
+  }, [active, done, category, tmdbKey, stripSuffix]);
 
   return { hits, done, loading, sentinelRef };
 }
