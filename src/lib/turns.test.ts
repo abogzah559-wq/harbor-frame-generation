@@ -25,6 +25,22 @@ describe("a few jobs per frame", () => {
     expect(done).toEqual([1, 2, 3, 4, 5]);
   });
 
+  it("goes on after a job that fails", () => {
+    const told = vi.fn();
+    vi.stubGlobal("reportError", told);
+    const inTurn = turns(1);
+    const done: number[] = [];
+    inTurn(() => done.push(1));
+    inTurn(() => {
+      throw new Error("broken");
+    });
+    inTurn(() => done.push(3));
+    frame();
+    frame();
+    expect(done).toEqual([1, 3]);
+    expect(told).toHaveBeenCalledOnce();
+  });
+
   it("rests when there is nothing to do, and starts again", () => {
     const inTurn = turns(2);
     const done: number[] = [];

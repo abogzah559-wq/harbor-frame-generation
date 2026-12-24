@@ -189,6 +189,7 @@ export function createGemini(key: string, http: Http = harborHttp, now: () => nu
           models = models.filter((m) => m !== model);
           continue;
         }
+        if (err.problem === "bad-key") choice.refuse(res);
         if (err.problem !== "quota" && res.status < 500) throw err;
         console.warn(`[ai-sub] ${model} rests ${Math.round(err.retryMs / 1000)} s: ${res.status}`);
         resting.set(model, { until: now() + err.retryMs, why: err });

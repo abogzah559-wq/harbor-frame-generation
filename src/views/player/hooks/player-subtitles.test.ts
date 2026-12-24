@@ -1,7 +1,7 @@
 // The subtitle hooks together, with the real mpv bridge on a stand-in for mpv.
 import { useRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { clearPlayerPrefs, readPlayerPrefs } from "@/lib/player-prefs";
+import { readPlayerPrefs, writePlayerPrefs } from "@/lib/player-prefs";
 import type { PlayerBridge } from "@/lib/player/bridge";
 import { DEFAULT } from "@/lib/settings/defaults";
 import type { Settings } from "@/lib/settings";
@@ -135,7 +135,7 @@ beforeEach(() => {
   vi.useFakeTimers({ now: (day += 86_400_000) }); // pauses between downloads outlive a test
   for (const level of ["warn", "info", "error"] as const) vi.spyOn(console, level).mockImplementation(() => {});
   Object.assign(world, { found: [], searches: 0, slowSearchMs: 0, slowLibraryMs: 0, lines: [] });
-  clearPlayerPrefs("tt1");
+  writePlayerPrefs("tt1", { rate: undefined, subDelaySec: undefined, audioLang: undefined, subLang: undefined, subChoice: undefined });
 });
 afterEach(async () => {
   await player.close();

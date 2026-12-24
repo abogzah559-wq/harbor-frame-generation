@@ -2,7 +2,7 @@ import type { TrackInfo } from "@/lib/player/bridge";
 import { useEffect, useRef } from "react";
 import { hdrOverlayEmitProps } from "@/lib/hdr-overlay";
 import { forgetHolds, sendSubsSignal, useSubsState, type Signal } from "@/lib/subtitles/ai/state";
-import type { HdrStagePayload } from "../hdr-overlay-app";
+import type { HdrStagePayload, SubToAdd } from "../hdr-overlay-app";
 
 export type HdrStageHandlers = {
   playPause: () => void;
@@ -19,6 +19,7 @@ export type HdrStageHandlers = {
   screenshot: () => void;
   menuOpen: (open: boolean) => void;
   activity: () => void;
+  addSub: (s: SubToAdd) => Promise<boolean>;
 };
 
 export function HdrStageBridge({
@@ -27,14 +28,15 @@ export function HdrStageBridge({
   handlers,
 }: {
   active: boolean;
-  payload: Omit<HdrStagePayload, "subs">;
+  payload: Omit<HdrStagePayload, "subs" | "subAdded">;
   handlers: HdrStageHandlers;
 }) {
   const handlersRef = useRef(handlers);
   handlersRef.current = handlers;
   const subs = useSubsState();
-  const payloadRef = useRef<HdrStagePayload>({ ...stage, subs });
-  payloadRef.current = { ...stage, subs };
+  const subAdded = useRef<HdrStagePayload["subAdded"]>(null);
+  const payloadRef = useRef<HdrStagePayload>(null!);
+  payloadRef.current = { ...stage, subs, subAdded: subAdded.current };
 
   useEffect(() => {
     if (!active) return;
@@ -69,6 +71,11 @@ export function HdrStageBridge({
         h().rememberSub((p as { track: Partial<TrackInfo> | null }).track);
       });
       await bind("hdr-stage://subs-signal", (p) => sendSubsSignal(p as Signal));
+      await bind("hdr-stage://add-sub", async (p) => {
+        const sub = p as SubToAdd;
+        subAdded.current = { id: sub.id, ok: await h().addSub(sub) };
+        void hdrOverlayEmitProps({ ...payloadRef.current, subAdded: subAdded.current });
+      });
       await bind("hdr-stage://pip", () => h().pip());
       await bind("hdr-stage://cast", () => h().cast());
       await bind("hdr-stage://back", () => h().back());

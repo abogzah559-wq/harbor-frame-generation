@@ -3,11 +3,14 @@ import { AuthProvider } from "@/lib/auth";
 import { SettingsProvider } from "@/lib/settings";
 import { ShellLayer } from "./player/shell-layer";
 import { DragClickStage } from "./player/drag-click-stage";
+import { TooHeavyCard } from "@/components/player/boost/too-heavy-card";
+import { ArabicSubsBadge } from "@/components/player/arabic-subs-badge";
 import { emptySnapshot, type PlayerSnapshot } from "@/lib/player/bridge";
 import { createForwardingMpvBridge } from "@/lib/player/mpv-forward";
 import { hdrOverlayEmitAction, onHdrStageProps } from "@/lib/hdr-overlay";
 import { onSubsSignal, setSubsState, type SubsState } from "@/lib/subtitles/ai/state";
 import type { PlayerSrc } from "@/lib/view";
+import { randomUuid } from "@/lib/uuid";
 import { secondLine } from "./player/player-utils";
 import { episodeLabel } from "@/lib/i18n/format";
 
@@ -25,7 +28,14 @@ export type HdrStagePayload = {
   hasNextEp: boolean;
   pipMode: boolean;
   subs: SubsState;
+  /** how the last subtitle this window asked for turned out */
+  subAdded: { id: string; ok: boolean } | null;
 };
+
+/** A subtitle this window asks the main one to add. */
+export type SubToAdd = { id: string; url: string; lang?: string; title?: string; select?: boolean };
+
+const SUB_ANSWER_MS = 60_000;
 
 function emitDead() {
   void hdrOverlayEmitAction("hdr-stage://dead", {});
@@ -70,7 +80,25 @@ export function HdrOverlayApp() {
 
 function HdrOverlayChrome() {
   const [payload, setPayload] = useState<HdrStagePayload | null>(null);
-  const bridge = useMemo(() => createForwardingMpvBridge(), []);
+  const askedSubs = useRef(new Map<string, (ok: boolean) => void>());
+  const bridge = useMemo(
+    () =>
+      createForwardingMpvBridge({
+        addSubtitle: (url, lang, title, select) =>
+          new Promise((done) => {
+            const sub: SubToAdd = { id: randomUuid(), url, lang, title, select };
+            const answer = (ok: boolean) => {
+              window.clearTimeout(timer);
+              askedSubs.current.delete(sub.id);
+              done(ok);
+            };
+            const timer = window.setTimeout(() => answer(false), SUB_ANSWER_MS);
+            askedSubs.current.set(sub.id, answer);
+            void hdrOverlayEmitAction("hdr-stage://add-sub", sub);
+          }),
+      }),
+    [],
+  );
   const bridgeRef = useRef(bridge);
   const snapRef = useRef<PlayerSnapshot>(emptySnapshot);
   const gotPayloadRef = useRef(false);
@@ -82,6 +110,7 @@ function HdrOverlayChrome() {
       snapRef.current = p.snap;
       bridge.pushSnapshot(p.snap);
       setSubsState(p.subs);
+      if (p.subAdded) askedSubs.current.get(p.subAdded.id)?.(p.subAdded.ok);
     });
     void hdrOverlayEmitAction("hdr-stage://request", {});
     let tries = 0;
@@ -194,6 +223,12 @@ function HdrOverlayChrome() {
         download={download}
         sleep={undefined}
       />
+      {!payload.pipMode && (
+        <>
+          <ArabicSubsBadge chromeVisible={payload.visible} />
+          <TooHeavyCard chromeVisible={payload.visible} />
+        </>
+      )}
     </div>
   );
 }

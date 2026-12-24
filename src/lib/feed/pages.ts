@@ -10,11 +10,16 @@ type Pages = {
   page: number;
   more: boolean;
   error: string | null;
+  /** questions in a row without an answer */
+  failures: number;
 };
 
 const MOST_PAGES = 40;
 /** The first page is asked for again after these, before the list counts as empty. */
 const AGAIN_MS = [1500, 5000];
+/** A list that does not answer is asked again after this, and a little later each time. */
+const RETRY_MS = 15_000;
+const LONGEST_RETRY_MS = 120_000;
 /** So many pages in a row may hold nothing new: lists overlap. */
 const REPEATS = 5;
 
@@ -24,8 +29,8 @@ export function withPage(now: Pages, got: Meta[], page: number): Pages {
   const here = new Set(before.map((m) => m.id));
   const fresh = got.filter((m) => m?.id && !here.has(m.id) && !!here.add(m.id));
   // A list does not become empty because it did not answer.
-  if (page === 1 && fresh.length === 0) return { ...now, metas: now.metas ?? [], page, more: false };
-  return { metas: [...before, ...fresh], page, more: got.length > 0 && page < MOST_PAGES, error: null };
+  if (page === 1 && fresh.length === 0) return { ...now, metas: now.metas ?? [], page, more: false, error: null, failures: 0 };
+  return { metas: [...before, ...fresh], page, more: got.length > 0 && page < MOST_PAGES, error: null, failures: 0 };
 }
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
@@ -38,6 +43,7 @@ export function usePages({ id, fetcher, initial, active = true }: { id?: string;
     page: initial?.length ? 1 : 0,
     more: true,
     error: null,
+    failures: 0,
   }));
   const latest = useRef({ pages, fetcher, id });
   latest.current = { pages, fetcher, id };
@@ -62,7 +68,7 @@ export function usePages({ id, fetcher, initial, active = true }: { id?: string;
       }
       if (got.some((m) => m?.id && !here.has(m.id))) break;
       if (got.length === 0) {
-        if (page > 1 || again === AGAIN_MS.length) break;
+        if ((page > 1 && !error) || from.failures > 0 || again === AGAIN_MS.length) break;
         await wait(AGAIN_MS[again++]);
       } else if (++repeats === REPEATS) {
         got = [];
@@ -70,10 +76,10 @@ export function usePages({ id, fetcher, initial, active = true }: { id?: string;
       } else page++;
     }
     busy.current = false;
-    // A further page that did not come is asked for again at the next scroll.
-    if (gone.current || (error && page > 1)) return;
+    if (gone.current) return;
+    if (error) return setPages((now) => ({ ...now, metas: now.metas ?? [], error, failures: now.failures + 1 }));
     if (page === 1 && got.length > 0) keepPage(keepAs, briefly(got));
-    setPages((now) => ({ ...withPage(now, got, page), error }));
+    setPages((now) => withPage(now, got, page));
   }, []);
 
   useEffect(() => {
@@ -85,6 +91,12 @@ export function usePages({ id, fetcher, initial, active = true }: { id?: string;
   useEffect(() => {
     if (active && latest.current.pages.page === 0) void next();
   }, [active, next]);
+  const { failures } = pages;
+  useEffect(() => {
+    if (!active || failures === 0) return;
+    const timer = window.setTimeout(() => void next(), Math.min(LONGEST_RETRY_MS, RETRY_MS * failures));
+    return () => window.clearTimeout(timer);
+  }, [active, failures, next]);
 
   return { ...pages, next };
 }

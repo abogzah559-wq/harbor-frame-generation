@@ -129,8 +129,10 @@ export function useBanner({
   }, [leaving]);
 
   const here = !!move && ready.has(move.to);
+  const dragging = !!drag;
   useEffect(() => {
-    if (!move || leaving) return;
+    // Under the hand nothing moves by itself.
+    if (!move || leaving || dragging) return;
     if (here) {
       // Drawn beside the others first, so that it has somewhere to come from.
       let frame = requestAnimationFrame(() => {
@@ -145,11 +147,13 @@ export function useBanner({
     }, WAIT_MS);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [move, here, leaving, active, ids.join("\n")]);
+  }, [move, here, leaving, dragging, active, ids.join("\n")]);
 
-  const go = (to: number, side: Side, asked: boolean) =>
-    setMove(count < 2 || to === active ? null : { to: ids[to], side, asked });
-  const step = (side: Side) => go((active + side + count) % count, side, true);
+  const go = (to: number, side: Side) =>
+    // Asking for the slide that is here takes back what was asked for; the next
+    // one still comes when its time is up.
+    setMove((m) => (count < 2 ? null : to !== active ? { to: ids[to], side, asked: true } : m?.asked ? null : m));
+  const step = (side: Side) => go((active + side + count) % count, side);
 
   const onReady = useCallback((id: string) => setReady((r) => (r.has(id) ? r : new Set(r).add(id))), []);
 
@@ -162,7 +166,9 @@ export function useBanner({
     const far = Math.abs(dx) > width * SNAP || (Math.abs(dx) > DRAG_PX && Math.abs(speed) > FLICK_PX_MS && speed * dx > 0);
     if (!far) return;
     const side: Side = dx * sign < 0 ? 1 : -1;
-    commit(ids[(active + side + count) % count], side);
+    const to = ids[(active + side + count) % count];
+    if (ready.has(to)) commit(to, side);
+    else step(side);
   };
 
   const asked = move?.asked ? ids.indexOf(move.to) : -1;
@@ -171,15 +177,16 @@ export function useBanner({
     pointed: asked >= 0 ? asked : active,
     placeOf: (slide) => places.get(slide),
     onReady,
-    jump: (to) => go(to, to > active ? 1 : -1, true),
+    jump: (to) => go(to, to > active ? 1 : -1),
     step,
-    advance: () => go((active + 1) % count, 1, false),
-    dragging: !!drag,
+    // One that is already waiting for its picture goes on waiting.
+    advance: () => setMove((m) => m ?? (count < 2 ? null : { to: ids[(active + 1) % count], side: 1, asked: false })),
+    dragging,
     moving: !!leaving,
     slideStyle: (slide, gap = 0) => {
       const place = places.get(slide) ?? 0;
       const was = before.current.get(ids[slide]);
-      const still = !!drag || (was !== undefined && Math.abs(place - was) > 1);
+      const still = dragging || (was !== undefined && Math.abs(place - was) > 1);
       const x = place * sign;
       return {
         transform: `translate3d(calc(${x * 100}% + ${x * gap + dx}px), 0, 0)`,
@@ -195,6 +202,8 @@ export function useBanner({
       },
       onPointerMove: (e) => {
         if (!drag) return;
+        // Let go where the banner could not see it.
+        if (!(e.buttons & 1)) return setDrag(null);
         const h = hand.current;
         const next = e.clientX - drag.x;
         if (!h.moved && Math.abs(next) <= DRAG_PX) return;

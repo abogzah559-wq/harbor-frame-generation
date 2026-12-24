@@ -4,7 +4,7 @@ import { withPage } from "./pages";
 
 const titles = (...ids: string[]) => ids.map((id) => ({ id, type: "movie", name: id }) as Meta);
 const ids = (p: { metas: Meta[] | null }) => p.metas?.map((m) => m.id).join("");
-const none = { metas: null, page: 0, more: true, error: null };
+const none = { metas: null, page: 0, more: true, error: null, failures: 0 };
 
 it("the first page takes the place of what was kept, the others are added", () => {
   const kept = { ...none, metas: titles("a", "b") };

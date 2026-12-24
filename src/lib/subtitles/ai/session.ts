@@ -333,6 +333,7 @@ export class ArabicSession {
     }
     if (this.source && !this.gaveUp) this.decide(`started (${this.forced ? "asked for by the viewer, " : ""}from the ${describe(this.source)})`);
   }
+
   private makeEngine(): ArabicEngine {
     return new ArabicEngine(
       {

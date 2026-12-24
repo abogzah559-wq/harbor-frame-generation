@@ -660,6 +660,20 @@ describe("a video too heavy for the card at its own size", () => {
     expect([plan(), boost.useBoost().tooHeavy]).toEqual(["2of1at0", null]);
   });
 
+  it("gets its frames back the next day when the card was a little too slow for a while", async () => {
+    pc.calib = { ...pc.calib, gen1080: 38 };
+    pc.real = 21.6;
+    pc.gpu = () => (pc.rate() < 1 ? 98 : 40);
+    await start();
+    await minutes(3);
+    expect([plan(), boost.useBoost().tooHeavy?.ask]).toEqual([null, true]);
+    vi.setSystemTime(new Date("2026-12-24T12:00:00"));
+    pc.real = 60;
+    next("next-day");
+    await minutes(5);
+    expect([plan(), boost.useBoost().tooHeavy]).toEqual(["2of1at0", null]);
+  });
+
   it("goes down in size while it plays only where that is allowed", async () => {
     await boost.boostSaveConfig(withProfile({ allowSmaller: true }));
     pc.real = 20;

@@ -50,10 +50,11 @@ function tooLarge(f: Fit): { by: number } | null {
 
 function flush(): void {
   queued = false;
-  // What the browser does not lay out yet (content-visibility) reports its size
-  // when it does.
-  let turn = [...waiting].filter((f) => all.has(f) && f.box.checkVisibility({ contentVisibilityAuto: true }) && f.box.clientWidth > 0);
-  waiting.clear();
+  // What is not laid out now (a page kept behind another, a row far away) waits
+  // until it is: see comesBack.
+  let turn = [...waiting].filter((f) => f.box.checkVisibility({ contentVisibilityAuto: true }) && f.box.clientWidth > 0);
+  for (const f of turn) waiting.delete(f);
+  for (const f of waiting) widths.delete(f.box);
   const sizes = new Map(turn.map((f) => [f, 1]));
   const least = new Map(turn.map((f) => [f, leastSize(parseFloat(getComputedStyle(f.box).fontSize), f.min)]));
   for (const f of turn) {
@@ -88,6 +89,14 @@ export function measure(f: Fit): void {
   queueMicrotask(flush);
 }
 
+/** A row comes near the screen: the browser lays it out again, and does not say
+ *  so to the observer when its boxes are as wide as before. */
+function comesBack(): void {
+  if (queued || waiting.size === 0) return;
+  queued = true;
+  requestAnimationFrame(flush);
+}
+
 /** The letters themselves changed: another font, or titles drawn out. */
 export function measureAll(): void {
   all.forEach(measure);
@@ -107,11 +116,17 @@ export function watch(f: Fit): () => void {
   resizes.observe(f.box);
   // A box that is as wide as its text does not grow by itself after its text
   // was made smaller.
-  if (all.size === 1) window.addEventListener("resize", measureAll);
+  if (all.size === 1) {
+    window.addEventListener("resize", measureAll);
+    document.addEventListener("contentvisibilityautostatechange", comesBack, true);
+  }
   measure(f);
   return () => {
     all.delete(f);
-    if (all.size === 0) window.removeEventListener("resize", measureAll);
+    if (all.size === 0) {
+      window.removeEventListener("resize", measureAll);
+      document.removeEventListener("contentvisibilityautostatechange", comesBack, true);
+    }
     waiting.delete(f);
     resizes?.unobserve(f.box);
   };

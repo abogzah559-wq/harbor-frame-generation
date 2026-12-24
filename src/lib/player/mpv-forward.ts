@@ -7,7 +7,9 @@ export type ForwardingBridge = PlayerBridge & {
   pushSnapshot: (snap: PlayerSnapshot) => void;
 };
 
-export function createForwardingMpvBridge(): ForwardingBridge {
+/** `addSubtitle`: done by the main window, which fetches the file and puts it
+ *  right before mpv reads it. */
+export function createForwardingMpvBridge({ addSubtitle }: Pick<PlayerBridge, "addSubtitle">): ForwardingBridge {
   let snap: PlayerSnapshot = { ...emptySnapshot };
   const listeners = new Set<(s: PlayerSnapshot) => void>();
   const emit = () => {
@@ -78,14 +80,7 @@ export function createForwardingMpvBridge(): ForwardingBridge {
       const sep = typeof navigator !== "undefined" && navigator.userAgent.toLowerCase().includes("windows") ? ";" : ":";
       void set("glsl-shaders", withSharpen(shaders.filter(Boolean)).join(sep));
     },
-    async addSubtitle(url, lang, title, select) {
-      try {
-        await invoke("mpv_sub_add", { url, lang: lang ?? null, title: title ?? null, select: select ?? true });
-        return true;
-      } catch {
-        return false;
-      }
-    },
+    addSubtitle,
     setAudioNormalize() {},
     setAudioProfile() {},
     setAudioDevice(saved) {

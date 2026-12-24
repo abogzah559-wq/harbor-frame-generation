@@ -124,10 +124,14 @@ function store(key: string, value: string) {
   }
 }
 
-const initialConfig = readConfig(stored(STORAGE_KEY));
+/** What was chosen last, in this window or in the one over an HDR picture. */
+function choices(): Pick<State, "config" | "on"> {
+  const config = readConfig(stored(STORAGE_KEY));
+  return { config, on: config.remember && stored(ON_KEY) === "1" };
+}
+
 let state: State = {
-  config: initialConfig,
-  on: initialConfig.remember && stored(ON_KEY) === "1",
+  ...choices(),
   busy: false,
   calibrating: false,
   progress: null,
@@ -811,7 +815,9 @@ async function look() {
       changed(watch, now);
       return;
     }
-    if (!passing) setFactor(key, learn(factorOf(key), over ? plan.share * verdict.ratio : factorFromUse(plan, use ?? 100)));
+    // The lightest step has nothing below it to go on with: what it says about
+    // the card is not kept beyond the pause below.
+    if (!passing && next >= 0) setFactor(key, learn(factorOf(key), over ? plan.share * verdict.ratio : factorFromUse(plan, use ?? 100)));
     // Going over the limit does not hurt the picture, so it is tried again sooner.
     // So is the lightest step: with it, these videos get no new frames at all.
     markFailed(key, plan, over ? null : p.maxGpu, passing || !over || next < 0);
@@ -951,6 +957,7 @@ export function boostClearNotice() {
 function resetPlayer() {
   keepWhatUseShowed();
   life++;
+  sized = "";
   script = { key: "", path: "" };
   appliedShader = null;
   appliedVf = null;
@@ -1008,6 +1015,8 @@ function forgetErrors() {
 export function boostAttach(): () => void {
   if (!boostSupported()) return () => {};
   resetPlayer();
+  const { config, on } = choices();
+  setState({ config, on: config.remember ? on : state.on });
   if (mayRetry()) retryRife();
   window.addEventListener("harbor:vapoursynth-error", onVsError);
   if (state.on) void reportSystem().then(() => reportSettings(state.config.profile));
