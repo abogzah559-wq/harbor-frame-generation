@@ -17,7 +17,6 @@ type Entrance = "fade" | "blur" | "off";
 export function Picture({
   owner,
   sources,
-  keepWidth,
   entrance = "fade",
   className = "",
   style,
@@ -28,7 +27,6 @@ export function Picture({
   owner: string;
   /** best first; the others stand in when it cannot be had */
   sources: Array<string | null | undefined>;
-  keepWidth?: number;
   entrance?: Entrance;
   className?: string;
   style?: CSSProperties;
@@ -38,7 +36,7 @@ export function Picture({
 }) {
   const box = useRef<HTMLSpanElement>(null);
   const near = useNear(box);
-  const { shown, onBroken } = usePicture(sources, { owner, el: box, hold: !near, keepWidth, onFail });
+  const { shown, onBroken } = usePicture(sources, { owner, el: box, hold: !near, onFail });
   const [settled, setSettled] = useState<{ owner: string; src: string } | null>(null);
   const under = settled?.owner === owner && settled.src !== shown?.src ? settled.src : undefined;
   const moves = !!shown && !shown.instant && entrance !== "off";

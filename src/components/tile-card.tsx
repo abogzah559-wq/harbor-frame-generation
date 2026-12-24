@@ -1,4 +1,5 @@
 import { useEffect, useState, type ButtonHTMLAttributes, type ComponentProps, type CSSProperties, type ReactNode, type Ref } from "react";
+import { tileSized } from "@/lib/image-cache/tmdb-size";
 import { FitText } from "./fit-text";
 import { Picture } from "./picture";
 
@@ -46,9 +47,6 @@ export function TileCard({
   );
 }
 
-/** Folder covers come at up to 1920 px; tiles are drawn at a third of that. */
-const KEEP_WIDTH = 960;
-
 /** The tile's picture, from disk when it was shown before. Hovering puts things
  *  above it and never changes it. `behind` is there until the picture is, for
  *  pictures that carry the name of the tile. */
@@ -56,8 +54,8 @@ export function TilePicture({
   url,
   spare = [],
   ...picture
-}: Omit<ComponentProps<typeof Picture>, "sources" | "keepWidth"> & { url: string | null | undefined; spare?: Array<string | null | undefined> }) {
-  return <Picture {...picture} sources={[url, ...spare]} keepWidth={KEEP_WIDTH} />;
+}: Omit<ComponentProps<typeof Picture>, "sources"> & { url: string | null | undefined; spare?: Array<string | null | undefined> }) {
+  return <Picture {...picture} sources={[url, ...spare].map((u) => u && tileSized(u))} />;
 }
 
 /** A name standing where a picture that says it belongs. It waits a moment, so

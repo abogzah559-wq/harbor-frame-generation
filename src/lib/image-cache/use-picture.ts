@@ -41,7 +41,7 @@ export function usePicture(
 ): { shown: Shown | null; onBroken: () => void } {
   const list = candidates.filter((u): u is string => !!u);
   const sig = list.join("\n");
-  const { owner, el, hold = false, steady = false, urgent, keepWidth } = o;
+  const { owner, el, hold = false, steady = false, urgent } = o;
   const [state, setState] = useState<(Shown & { owner: string }) | null>(() => {
     const src = peekPicture(list[0]);
     return src ? { owner, url: list[0], src, instant: true } : null;
@@ -86,7 +86,7 @@ export function usePicture(
       if (broken.current.has(url)) return false;
       try {
         const seen = !!el?.current && isNear(el.current, 0);
-        const pic = await openPicture(url, { urgent: urgent || seen, keepWidth });
+        const pic = await openPicture(url, { urgent: urgent || seen });
         if (!alive) pic.release();
         else show(url, pic);
         return true;
@@ -126,7 +126,7 @@ export function usePicture(
       window.clearTimeout(timer);
       window.removeEventListener("online", online);
     };
-  }, [sig, owner, hold, steady, urgent, keepWidth, el, again]);
+  }, [sig, owner, hold, steady, urgent, el, again]);
 
   const shown = state && state.owner === owner ? state : null;
   const shownUrl = shown?.url;
