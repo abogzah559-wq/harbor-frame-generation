@@ -156,6 +156,7 @@ try {
 
   // Boost, on a processor pretending to be a graphics card: a real measurement
   // would take minutes there, so a slow one is put in place first.
+  const ours = path.join(dir, "boost", "librife.dll");
   const name = await invoke(app.page, "boost_system").then((s) => (s?.gpus.length === 1 ? `${s.gpus[0].name} ${s.gpus[0].driver}` : "")).catch(() => null);
   if (name == null) {
     console.log("     this build has no boost_system: Boost is not tested");
@@ -163,10 +164,15 @@ try {
     fs.mkdirSync(data, { recursive: true });
     fs.writeFileSync(
       path.join(data, "calib.json"),
-      JSON.stringify({ [`v3|4.6|full|0|-1|${name}`]: { gen720: 90, gen1080: 40, gen1080Uhd: 30, threads: 1, gpu: name } }),
+      JSON.stringify({ [`v4|4.6|full|0|-1|${name}`]: { gen720: 90, gen1080: 40, gen1080Uhd: 30, threads: 1, gpu: name } }),
     );
     const status = await invoke(app.page, "boost_install", { framegen: true, model: "4.6" }).catch((e) => ({ error: String(e) }));
     check("Boost's files download", status.runtime && status.rife && status.shaders, JSON.stringify(status));
+    if (fs.existsSync(ours)) {
+      check("the plugin is the one that came with the app", fs.readFileSync(ours).equals(fs.readFileSync(path.join(data, "rife", "librife.dll"))));
+      const runtime = ["msvcp140.dll", "msvcp140_atomic_wait.dll", "vcomp140.dll"].filter((f) => !fs.existsSync(path.join(process.env.SystemRoot, "System32", f)));
+      check("the C++ runtime Windows lacks came with the app", runtime.length > 0 && runtime.every((f) => fs.existsSync(path.join(data, "vs", f))), runtime.join(" "));
+    }
     check("VapourSynth loads inside the app", status.primed === true, status.primeError ?? "");
     await app.page.mouse.move(400, 300);
     await app.page.evaluate(() => document.querySelector('[aria-pressed][aria-label*="الفريمات"]')?.click());
@@ -178,7 +184,7 @@ try {
     const at = Date.now();
     const goesOn = await until("the picture to move", async () => Number(await mpv(app.page, "time-pos")) > from + 3, 60);
     const still = JSON.stringify(await mpv(app.page, "vf")).includes("harborfg");
-    check("the video goes on with Boost", goesOn, `after ${Math.round((Date.now() - at) / 1000)} s, frame generation ${still ? "running" : "replaced by Smooth"}`);
+    check("the video goes on with Boost", goesOn && (still || !fs.existsSync(ours)), `after ${Math.round((Date.now() - at) / 1000)} s, frame generation ${still ? "running" : "replaced by Smooth"}`);
     if (!still) console.log("::warning::This run does not show that frame generation works: the machine has no graphics card, so Smooth took over.");
     screenshot("3-boost");
     check("the app is still running", app.running());
@@ -186,6 +192,26 @@ try {
     const log = read("boost-log.txt");
     for (const tag of ["[start]", "[pc]", "[settings]", "[video]", "[plan]"]) check(`boost-log.txt has ${tag}`, log.includes(tag), log.split("\n").find((l) => l.includes(tag)) ?? "");
     check("logs name no files or user", !/clip\.mkv|Users\\\\?[a-z]/i.test(log + read("player-log.txt").split("[diag] Harbor started").pop()));
+  }
+  // As after an update: files of an earlier version, or none, where Boost keeps its own.
+  if (name != null && fs.existsSync(ours)) {
+    await app.close();
+    const runtime = ["msvcp140.dll", "msvcp140_atomic_wait.dll", "vcomp140.dll"].map((f) => path.join(data, "vs", f));
+    fs.writeFileSync(path.join(data, "rife", "librife.dll"), "an earlier plugin");
+    fs.writeFileSync(runtime[0], "an earlier runtime");
+    for (const f of runtime.slice(1)) fs.rmSync(f);
+    app = await launch(clip);
+    await until("playback", async () => (await mpv(app.page, "time-pos")) > 3, 60);
+    check("the runtime is put back before it is needed", runtime.every((f) => fs.readFileSync(f).equals(fs.readFileSync(path.join(dir, "boost", path.basename(f))))));
+    if (!JSON.stringify(await mpv(app.page, "vf")).includes("harborfg")) {
+      await app.page.mouse.move(400, 300);
+      await app.page.evaluate(() => document.querySelector('[aria-pressed][aria-label*="الفريمات"]')?.click());
+    }
+    const again = await until("the filter", async () => JSON.stringify(await mpv(app.page, "vf")).includes("harborfg"), 45);
+    const from = Number(await mpv(app.page, "time-pos"));
+    const moves = await until("the picture to move", async () => Number(await mpv(app.page, "time-pos")) > from + 3, 60);
+    check("after an update the plugin is ours", fs.readFileSync(ours).equals(fs.readFileSync(path.join(data, "rife", "librife.dll"))));
+    check("after an update frame generation runs", again && moves && JSON.stringify(await mpv(app.page, "vf")).includes("harborfg"), JSON.stringify(await mpv(app.page, "vf")));
   }
   // The HTTP plugin cancels requests that are already over and drops the answer.
   const errors = app.errors.filter((e) => !/^The resource id \d+ is invalid/.test(e));
