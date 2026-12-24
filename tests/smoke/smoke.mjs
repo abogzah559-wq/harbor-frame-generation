@@ -219,10 +219,7 @@ try {
     app = await launch(clip);
     await until("playback", async () => (await mpv(app.page, "time-pos")) > 3, 60);
     check("the runtime is put back before it is needed", runtime.every((f) => fs.readFileSync(f).equals(fs.readFileSync(path.join(dir, "boost", path.basename(f))))));
-    if (!JSON.stringify(await mpv(app.page, "vf")).includes("harborfg")) {
-      await app.page.mouse.move(400, 300);
-      await app.page.evaluate(() => document.querySelector('[aria-pressed][aria-label*="الفريمات"]')?.click());
-    }
+    // Boost was on: it comes back by itself, and a click here would switch it off.
     const again = await until("the filter", async () => JSON.stringify(await mpv(app.page, "vf")).includes("harborfg"), 45);
     const from = Number(await mpv(app.page, "time-pos"));
     const moves = await until("the picture to move", async () => Number(await mpv(app.page, "time-pos")) > from + 3, 60);
