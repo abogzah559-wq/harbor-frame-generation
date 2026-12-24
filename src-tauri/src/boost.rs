@@ -5,7 +5,7 @@
 //! Runtime layout (downloaded on demand, ~60 MB + one model):
 //!   %LOCALAPPDATA%\app.harbor\boost\
 //!     vs\            embeddable Python 3.12 + VapourSynth wheel
-//!     rife\          librife.dll + models\<model>\flownet.{bin,param}
+//!     rife\          librife.dll (comes with Harbor, see SHIPPED) + models\<model>\flownet.{bin,param}
 //!     shaders\       FSR.glsl, NVScaler.glsl, CAS-scaled.glsl (+ generated variants)
 //!     scripts\       generated .vpy
 //!     calib.json     measured RIFE speeds
@@ -26,6 +26,12 @@ const RIFE_DLL_URL: &str =
     "https://github.com/styler00dollar/VapourSynth-RIFE-ncnn-Vulkan/releases/download/r9_mod_v33/librife_windows_x86-64.dll";
 const RIFE_MODELS_BASE: &str =
     "https://raw.githubusercontent.com/styler00dollar/VapourSynth-RIFE-ncnn-Vulkan/c3ec6aabc07c8fa37a4f58d7fed9e2ad1fc1b13f/models";
+
+/// The folder next to harbor.exe with the RIFE plugin Harbor builds itself
+/// (.github/workflows/rife-plugin.yml) and the C++ runtime that VapourSynth and
+/// the plugin need, for a Windows that does not have it.
+const SHIPPED: &str = "boost";
+const CPP_RUNTIME: &[&str] = &["msvcp140.dll", "msvcp140_atomic_wait.dll", "vcomp140.dll"];
 
 /// (id used by the UI, plugin model index, folder name)
 const MODELS: &[(&str, u32, &str)] = &[
@@ -102,8 +108,77 @@ fn model_ready(r: &Path, id: &str) -> bool {
     d.join("flownet.bin").is_file() && d.join("flownet.param").is_file()
 }
 
+/// The plugin is there, or comes with Harbor and is put there before its first use.
 fn rife_ready(r: &Path) -> bool {
-    rife_dir(r).join("librife.dll").is_file()
+    rife_dir(r).join("librife.dll").is_file() || shipped("librife.dll").is_some()
+}
+
+fn shipped(file: &str) -> Option<PathBuf> {
+    let p = std::env::current_exe().ok()?.parent()?.join(SHIPPED).join(file);
+    p.is_file().then_some(p)
+}
+
+/// Puts the plugin that comes with Harbor next to its models, also over an
+/// older one that was downloaded.
+fn place_plugin(r: &Path) -> Result<(), String> {
+    let Some(from) = shipped("librife.dll") else { return Ok(()) };
+    let plugin = rife_dir(r).join("librife.dll");
+    replace_if_other(&from, &plugin).or_else(|e| {
+        if !plugin.is_file() {
+            return Err(e);
+        }
+        log::boost_report(vec!["[start] the plugin of an earlier version could not be replaced and stays in use".into()]);
+        Ok(())
+    })
+}
+
+/// Puts the C++ runtime next to python.exe when Windows has none, or one older
+/// than the plugin was built with. All three files or none: they belong
+/// together. Only before anything is loaded from there. True when it is needed.
+fn place_runtime(r: &Path) -> Result<bool, String> {
+    let system = PathBuf::from(std::env::var_os("SystemRoot").unwrap_or_default()).join("System32");
+    let lacks = |f: &&str| shipped(f).is_some_and(|ours| file_version(&system.join(f)) < file_version(&ours));
+    if !CPP_RUNTIME.iter().any(lacks) {
+        return Ok(false);
+    }
+    for file in CPP_RUNTIME {
+        let to = vs_dir(r).join(file);
+        if let Some(from) = shipped(file) {
+            replace_if_other(&from, &to).or_else(|e| if to.is_file() { Ok(()) } else { Err(e) })?;
+        }
+    }
+    Ok(true)
+}
+
+/// The version in a program file (VS_FIXEDFILEINFO), as Windows shows it.
+fn file_version(file: &Path) -> Option<[u32; 2]> {
+    let bytes = std::fs::read(file).ok()?;
+    let info = bytes.windows(8).position(|w| w == [0xbd, 0x04, 0xef, 0xfe, 0, 0, 1, 0])?;
+    let word = |at: usize| bytes.get(info + at..info + at + 4)?.try_into().ok().map(u32::from_le_bytes);
+    Some([word(8)?, word(12)?])
+}
+
+fn replace_if_other(from: &Path, to: &Path) -> Result<(), String> {
+    let new = std::fs::read(from).map_err(|e| format!("read {}: {e}", from.display()))?;
+    let aside = to.with_extension("old");
+    if std::fs::read(to).is_ok_and(|old| old == new) {
+        let _ = std::fs::remove_file(aside);
+        return Ok(());
+    }
+    if let Some(p) = to.parent() {
+        std::fs::create_dir_all(p).map_err(|e| format!("create {}: {e}", p.display()))?;
+    }
+    let part = to.with_extension("part");
+    std::fs::write(&part, new).map_err(|e| format!("write {}: {e}", part.display()))?;
+    if std::fs::rename(&part, to).is_ok() {
+        return Ok(());
+    }
+    // Windows does not write over a program file in use, but lets it be renamed.
+    let _ = std::fs::rename(to, &aside);
+    std::fs::rename(&part, to).map_err(|e| {
+        let _ = std::fs::rename(&aside, to);
+        format!("move {}: {e}", to.display())
+    })
 }
 
 // ---------------------------------------------------------------------------
@@ -158,6 +233,9 @@ pub fn prime_env() -> bool {
 fn prime_inner(r: &Path) -> Result<(), String> {
     let vs = vs_dir(r);
     let script = find_vsscript(r).ok_or("VSScript.dll missing")?;
+    let own_runtime = place_runtime(r)?;
+    #[cfg(not(windows))]
+    let _ = own_runtime;
     let script_dir = script.parent().map(Path::to_path_buf).unwrap_or_default();
     let current = std::env::var("PATH").unwrap_or_default();
     let mut add = Vec::new();
@@ -175,6 +253,12 @@ fn prime_inner(r: &Path) -> Result<(), String> {
     #[cfg(windows)]
     {
         crt_putenv("VSSCRIPT_PATH", &script_str);
+        // The plugin asks for these by name and gets the ones already loaded.
+        if own_runtime {
+            for name in ["vcruntime140.dll", "vcruntime140_1.dll"].iter().chain(CPP_RUNTIME) {
+                let _ = load_dll(&vs.join(name));
+            }
+        }
         for name in ["python3.dll", "python312.dll"] {
             let _ = load_dll(&vs.join(name));
         }
@@ -375,6 +459,7 @@ pub async fn boost_install(app: tauri::AppHandle, framegen: bool, model: String)
         if !runtime_ready(&r) {
             install_runtime(&app, &r, &c).await?;
         }
+        place_plugin(&r)?;
         if !rife_ready(&r) {
             download(&app, &c, RIFE_DLL_URL, &rife_dir(&r).join("librife.dll"), "RIFE").await?;
         }
@@ -443,6 +528,7 @@ fn framegen_script(opts: FrameGenOpts) -> Result<String, String> {
     if !runtime_ready(&r) || !rife_ready(&r) || !model_ready(&r, &opts.model) {
         return Err("Frame generation is not installed yet".into());
     }
+    place_plugin(&r)?;
     let primed = || PRIMED.lock().ok().and_then(|g| g.clone());
     if !matches!(primed(), Some(Ok(()))) && !prime_env() {
         return Err(primed().and_then(|r| r.err()).unwrap_or_else(|| "VapourSynth could not be loaded".into()));
@@ -495,6 +581,10 @@ fn run_python(r: &Path, name: &str, code: &str) -> Result<(String, String), Stri
     let dir = r.join("scripts");
     std::fs::create_dir_all(&dir).map_err(|e| format!("create {}: {e}", dir.display()))?;
     let py = dir.join(name);
+    // A driver that hangs must not leave Python behind when Harbor is closed
+    // before the watchdog below stops it.
+    let limit = CALIB_TIMEOUT.as_secs() + 10;
+    let code = format!("import faulthandler\nfaulthandler.dump_traceback_later({limit}, exit=True)\n{code}");
     std::fs::write(&py, code).map_err(|e| format!("write {name}: {e}"))?;
     let mut cmd = std::process::Command::new(vs_dir(r).join("python.exe"));
     cmd.arg(&py)
@@ -562,8 +652,8 @@ fn calib_cache(r: &Path) -> Cache {
 
 fn remember(r: &Path, key: String, value: serde_json::Value) {
     let mut cache = calib_cache(r);
-    // Speeds of the first calibration counted untouched frames too.
-    cache.retain(|k, _| !k.starts_with("v2|"));
+    // Earlier speeds counted untouched frames too, or are the old plugin's.
+    cache.retain(|k, _| k.starts_with(CALIB));
     cache.insert(key, value);
     let text = serde_json::to_string_pretty(&serde_json::Value::Object(cache)).unwrap_or_default();
     let _ = std::fs::write(r.join("calib.json"), text);
@@ -586,8 +676,11 @@ fn resolve_gpu(r: &Path, requested: i32) -> (i32, Option<gpu::Adapter>) {
             "import vapoursynth as vs\nvs.core.std.LoadPlugin(r\"{}\")\nc = vs.core.std.BlankClip(width=64, height=64, format=vs.RGBS, length=2)\nvs.core.rife.RIFE(c, model=23, list_gpu=True)\n",
             rife_dir(r).join("librife.dll").display()
         );
-        let devices = run_python(r, "devices.py", &code).map(|(_, e)| gpu::parse_ncnn_devices(&e)).unwrap_or_default();
-        if let Ok(mut g) = CHOSEN.lock() {
+        let asked = run_python(r, "devices.py", &code).map(|(_, e)| gpu::parse_ncnn_devices(&e));
+        // No answer from the driver is remembered too: each try takes minutes.
+        let keep = asked.as_ref().map_or(true, |d| !d.is_empty());
+        let devices = asked.unwrap_or_default();
+        if let Some(mut g) = keep.then(|| CHOSEN.lock().ok()).flatten() {
             *g = Some((signature, devices.clone()));
         }
         known = Some(devices);
@@ -608,9 +701,12 @@ fn gpu_label(card: Option<&gpu::Adapter>) -> String {
     card.map(|c| format!("{} {}{power}", c.name, c.driver)).unwrap_or_default()
 }
 
+/// Goes up when the plugin or the way of measuring changes.
+const CALIB: &str = "v4|";
+
 /// Measured again whenever the card, its driver or its power source changes.
 fn calib_key(model: &str, flow_scale: u32, threads: u32, gpu_id: i32, gpu: &str) -> String {
-    format!("v3|{model}|{}|{threads}|{gpu_id}|{gpu}", if flow_scale < 75 { "half" } else { "full" })
+    format!("{CALIB}{model}|{}|{threads}|{gpu_id}|{gpu}", if flow_scale < 75 { "half" } else { "full" })
 }
 
 fn cached(r: &Path, key: &str) -> Option<Calib> {
@@ -625,6 +721,7 @@ pub async fn boost_calibration_cached(model: String, gpu_id: i32, threads: u32, 
         if !runtime_ready(&r) || !rife_ready(&r) {
             return None;
         }
+        place_plugin(&r).ok()?;
         let (id, card) = resolve_gpu(&r, gpu_id);
         cached(&r, &calib_key(&model, flow_scale, threads, id, &gpu_label(card.as_ref())))
     })
@@ -643,6 +740,7 @@ pub async fn boost_calibrate(model: String, gpu_id: i32, threads: u32, flow_scal
     }
     let _g = INSTALL_LOCK.lock().await;
     tokio::task::spawn_blocking(move || {
+        place_plugin(&r)?;
         let (id, card) = resolve_gpu(&r, gpu_id);
         let label = gpu_label(card.as_ref());
         let key = calib_key(&model, flow_scale, threads, id, &label);
@@ -839,6 +937,37 @@ mod tests {
             assert!(c.contains(key), "{key}");
         }
         assert!(CALIB_PY.contains("__CHAIN__") && CALIB_PY.contains("__THREADS__"));
+    }
+
+    #[test]
+    fn a_shipped_file_takes_the_place_of_another() {
+        let dir = std::env::temp_dir().join(format!("harbor-boost-{}", std::process::id()));
+        let (from, to) = (dir.join("new.dll"), dir.join("rife").join("librife.dll"));
+        std::fs::create_dir_all(&dir).unwrap();
+        for text in ["one", "two", "two"] {
+            std::fs::write(&from, text).unwrap();
+            replace_if_other(&from, &to).unwrap();
+            assert_eq!(std::fs::read_to_string(&to).unwrap(), text);
+            assert_eq!(std::fs::read_dir(to.parent().unwrap()).unwrap().count(), 1, "nothing half written stays");
+        }
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn the_version_of_a_program_file() {
+        let file = std::env::temp_dir().join(format!("harbor-version-{}.dll", std::process::id()));
+        let mut bytes = b"MZ something before it".to_vec();
+        for word in [0xfeef_04bd_u32, 0x0001_0000, 14 << 16 | 52, 37029 << 16] {
+            bytes.extend(word.to_le_bytes());
+        }
+        std::fs::write(&file, &bytes).unwrap();
+        assert_eq!(file_version(&file), Some([14 << 16 | 52, 37029 << 16]));
+        assert!(file_version(&file) > Some([14 << 16 | 44, 40000 << 16]) && file_version(&file) > None);
+        bytes.truncate(bytes.len() - 6);
+        std::fs::write(&file, &bytes).unwrap();
+        assert_eq!(file_version(&file), None);
+        std::fs::remove_file(&file).unwrap();
+        assert_eq!(file_version(&file), None);
     }
 
     #[test]
