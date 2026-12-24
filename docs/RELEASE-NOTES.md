@@ -1,10 +1,37 @@
-# Harbor Frame Generation boost-15
+# Harbor Frame Generation boost-16
 
 Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harborstremio/harbor), a desktop app for watching films and series through Stremio addons, with **Boost** added to its built-in mpv player: AI frame generation, GPU upscaling and a GPU budget that keeps playback smooth. Everything runs inside Harbor; no other program is needed.
 
 > If you are on boost-11 or older, install this release once by hand; from boost-12 on, updates install by themselves.
 
-## New in boost-15
+## New in boost-16
+
+### A new look
+- **Every screen was drawn again**: home, title pages, player, search, sources, settings, library, live TV, first setup, windows, menus and messages. One scale of text sizes, one spacing grid, solid dark surfaces and clear contrast.
+- **Made for the screen you have.** Text and posters are larger on a 1080p screen, fewer and bigger in a row, and the size follows the window. Your own "interface size" stays as you set it.
+- **A real front page.** The banner fills the width with a sharp picture, the story and two clear buttons, and a thin bar shows when the next title comes.
+- **Back is in the same corner everywhere**, the player included, and every player menu opens above the time bar in one shape. A player bar you arranged yourself stays as you left it.
+- **Live TV reads better.** The guide keeps the titles of programmes in sight while you scroll, and its list view shows what comes next on the channel you point at.
+- All themes still work. The menu of the ElegantFin and Feishin themes opens on the right side, and the light MinUI theme has readable buttons on the banner.
+
+### The Thmanyah font
+- The whole interface and the subtitles use the Thmanyah typeface, and nothing has to be installed. It belongs to [Thmanyah](https://font.thmanyah.com) and is not covered by this project's licence.
+- Titles are stretched the way Arabic is set by hand. A switch in **Settings → Theme and appearance** (تمطيط العناوين) turns it off. Copied text, search and screen readers keep the plain word.
+
+### Arabic
+- **One voice.** All texts of Harbor and of its installer were read again and written in the same simple Arabic.
+- **Names and stories of episodes in Arabic**, everywhere they are shown: lists, player, continue watching, history and the calendar.
+- An Arabic search shows titles that answer it, no longer unrelated ones.
+
+### Sources
+- **An expired debrid subscription is said clearly**, with the date, and its sources are left out instead of failing one after another.
+- Copies with Spanish as their only language come last, unless the title is Spanish or you chose Spanish.
+
+### A new installer
+- One dark window in Arabic: install, a thin progress bar, open Harbor. The folder and the desktop shortcut are under **Options**. Removing Harbor uses the same window.
+- Automatic updates work as before.
+
+## boost-15
 
 ### Faster and lighter
 - **Pages open at once.** Library, calendar, settings and addons open in about 0.04 seconds instead of 0.34 in our tests, also the first time.
