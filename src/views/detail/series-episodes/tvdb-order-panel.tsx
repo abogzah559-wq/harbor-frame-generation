@@ -1,6 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { FitText } from "@/components/fit-text";
 import type { TvdbSeasonTypeOption } from "@/lib/providers/tvdb";
 import { useT, formatDate } from "@/lib/i18n";
 import type { PickerItem } from "./season-arc-picker";
@@ -108,7 +109,7 @@ export function TvdbOrderPanel({
         onClick={() => (menu ? setMenu(null) : openMenu())}
         className="relative flex h-10 items-center gap-2 rounded-full border border-edge-soft bg-canvas/90 ps-4 pe-3 text-label font-medium text-ink transition-colors hover:bg-canvas/100"
       >
-        <span className="max-w-[220px] truncate">{current?.name ?? t("Seasons")}</span>
+        <FitText className="max-w-[min(340px,30vw)]">{current?.name ?? t("Seasons")}</FitText>
         <ChevronDown
           size={15}
           className={`text-ink-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`}
@@ -195,7 +196,7 @@ function OrderRow({
     >
       <span className="flex min-w-0 flex-col">
         <span className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-label font-medium">{name}</span>
+          <FitText lines={2} className="text-label font-medium">{name}</FitText>
           {ongoing && (
             <span className="flex shrink-0 items-center gap-1 rounded-full bg-accent/15 px-1.5 py-0.5 text-micro font-semibold text-accent">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />

@@ -1,3 +1,5 @@
+import { FitText } from "@/components/fit-text";
+import { Picture } from "@/components/picture";
 import { useArabicEpisode } from "@/lib/arabic-text";
 import { ChevronDown, ChevronLeft, ChevronRight, Play, Tv } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -189,9 +191,7 @@ function EpisodeCard({
   return (
     <button type="button" onClick={onPlay} className="group flex flex-col gap-2 text-start">
       <div className="relative aspect-video overflow-hidden rounded-xl bg-surface shadow-[0_12px_28px_-14px_rgba(20,40,60,0.45)] ring-2 ring-white transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_18px_36px_-14px_rgba(20,40,60,0.55)]">
-        {still && (
-          <img src={still} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
-        )}
+        {still && <Picture owner={still} sources={[still]} />}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
         <span className="absolute start-2 top-2 rounded-full bg-black/75 px-2.5 py-1 text-body font-extrabold text-white">
           {t("Ep {n}", { n: ep.episodeNumber })}
@@ -210,7 +210,9 @@ function EpisodeCard({
           </span>
         </span>
       </div>
-      <p data-no-translate className="line-clamp-1 text-field font-bold text-[#0e3a43]">{ep.name || t("Episode {n}", { n: ep.episodeNumber })}</p>
+      <FitText lines={2} data-no-translate className="text-field font-bold text-[#0e3a43]">
+        {ep.name || t("Episode {n}", { n: ep.episodeNumber })}
+      </FitText>
     </button>
   );
 }

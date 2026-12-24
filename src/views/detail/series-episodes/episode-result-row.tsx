@@ -1,3 +1,4 @@
+import { FitText } from "@/components/fit-text";
 import { useArabicEpisode } from "@/lib/arabic-text";
 import { Play } from "lucide-react";
 import type { Meta } from "@/lib/cinemeta";
@@ -36,9 +37,9 @@ export function EpisodeResultRow({
         </div>
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span data-no-translate className="truncate text-field font-semibold text-ink">
+        <FitText lines={2} data-no-translate className="text-field font-semibold text-ink">
           {video.name || t("Episode {n}", { n: video.episode ?? 0 })}
-        </span>
+        </FitText>
         <span className="text-body font-medium text-accent">
           {t("Season {s}", { s: video.season ?? 0 })} · {t("Episode {n}", { n: video.episode ?? 0 })}
         </span>

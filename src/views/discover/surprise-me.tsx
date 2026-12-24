@@ -1,5 +1,6 @@
 import { Dices } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { PictureImg } from "@/components/picture";
 import { usePosterChain } from "@/components/poster";
 import type { Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
@@ -67,12 +68,9 @@ function SurpriseTile({ meta }: { meta: Meta }) {
   const { settings } = useSettings();
   const poster = usePosterChain(settings.rpdbKey, meta.id, meta.poster, meta.type === "series" ? "series" : "movie");
   return (
-    <img
+    <PictureImg
       src={poster.src}
-      alt=""
-      draggable={false}
-      loading="lazy"
-      onError={poster.onError}
+      onFail={poster.onError}
       className="h-full min-w-0 flex-1 object-cover transition-transform duration-700 group-hover:scale-[1.04]"
     />
   );

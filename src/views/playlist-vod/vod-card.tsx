@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
+import { FitText } from "@/components/fit-text";
 import { Poster } from "@/components/poster";
 import { useSettings } from "@/lib/settings";
 import { enrichVod } from "@/lib/iptv/vod-enrich";
@@ -59,9 +60,9 @@ export const VodCard = memo(function VodCard({ kind, title, year, logo, seed, su
         </div>
       </Poster>
       <div className="min-w-0">
-        <p data-no-translate className="truncate text-label font-semibold text-ink">{title}</p>
+        <FitText as="p" lines={2} data-no-translate className="text-label font-semibold text-ink">{title}</FitText>
         {(subtitle || year) && (
-          <p className="truncate text-caption text-ink-subtle">{subtitle ?? year}</p>
+          <p className="text-caption text-ink-subtle">{subtitle ?? year}</p>
         )}
       </div>
     </button>

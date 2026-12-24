@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PictureImg } from "@/components/picture";
 import aioStreamsLogo from "@/assets/addon-logos/aiostreams.png";
 import allDebridLogo from "@/assets/addon-logos/alldebrid.webp";
 import animeKitsuLogo from "@/assets/addon-logos/anime-kitsu.png";
@@ -149,50 +150,24 @@ export function AddonLogo({
   const preferBundled = PREFER_BUNDLED(addonId, addonName) && !!bundled;
   const primary = preferBundled ? bundled : manifestLogo || bundled || null;
   const fallback = preferBundled ? null : manifestLogo && bundled ? bundled : null;
-  const [remoteFailed, setRemoteFailed] = useState(false);
-  const src = remoteFailed && fallback ? fallback : primary;
+  const [failed, setFailed] = useState<string | null>(null);
+  const letter = !primary || failed === primary;
   const initial = (addonName || "?").trim().charAt(0).toUpperCase();
   const [from, to] = paletteFor(addonId || addonName || "?");
 
   const r = radiusFor(px);
-  if (src) {
-    return (
-      <img
-        data-no-translate
-        src={src}
-        alt={addonName}
-        title={addonName}
-        width={px}
-        height={px}
-        draggable={false}
-        loading="lazy"
-        decoding="async"
-        referrerPolicy="no-referrer"
-        onError={() => {
-          if (!remoteFailed && fallback) setRemoteFailed(true);
-        }}
-        style={{
-          height: px,
-          width: px,
-          borderRadius: r,
-          objectFit: "cover",
-          background: "rgba(255,255,255,0.06)",
-          boxShadow: "0 0 0 1px rgba(255,255,255,0.08), 0 1px 3px rgba(0,0,0,0.4)",
-          flexShrink: 0,
-        }}
-      />
-    );
-  }
-
   return (
     <span
+      data-no-translate
       title={addonName}
       style={{
+        position: "relative",
         height: px,
         width: px,
         borderRadius: r,
-        background: `linear-gradient(135deg, ${from}, ${to})`,
-        boxShadow: "0 0 0 1px rgba(255,255,255,0.1), 0 1px 3px rgba(0,0,0,0.4)",
+        overflow: "hidden",
+        background: letter ? `linear-gradient(135deg, ${from}, ${to})` : "rgba(255,255,255,0.06)",
+        boxShadow: "0 0 0 1px rgba(255,255,255,0.09), 0 1px 3px rgba(0,0,0,0.4)",
         color: "rgba(255,255,255,0.95)",
         fontSize: Math.round(px * 0.5),
         fontWeight: 700,
@@ -204,7 +179,10 @@ export function AddonLogo({
         letterSpacing: 0,
       }}
     >
-      {initial}
+      {letter && initial}
+      {primary && (
+        <PictureImg src={primary} spare={fallback} onFail={() => setFailed(primary)} className="absolute inset-0 h-full w-full object-cover" />
+      )}
     </span>
   );
 }

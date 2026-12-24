@@ -3,6 +3,7 @@ import { Poster, usePosterChain } from "@/components/poster";
 import type { CalendarItem } from "@/lib/calendar";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
+import { useArabicName, useArabicStory } from "./use-arabic-item";
 import { formatDateLong } from "./utils";
 import { useEscape } from "@/lib/use-escape";
 
@@ -76,6 +77,8 @@ function DayModalRow({
     item.poster ?? undefined,
     item.type === "tv" ? "series" : "movie",
   );
+  const name = useArabicName(item);
+  const story = useArabicStory(item);
   const tag = item.isAnime ? t("Anime") : item.type === "movie" ? t("Movie") : t("TV");
   const tagClass = item.isAnime
     ? "bg-rose-400/20 text-rose-200"
@@ -111,10 +114,8 @@ function DayModalRow({
             </span>
           )}
         </div>
-        <p data-no-translate className="text-label font-semibold leading-tight text-ink">{item.name}</p>
-        {item.overview && (
-          <p className="line-clamp-2 text-body leading-relaxed text-ink-muted">{item.overview}</p>
-        )}
+        <p data-no-translate className="text-label font-semibold leading-tight text-ink">{name}</p>
+        {story && <p className="line-clamp-2 text-body leading-relaxed text-ink-muted">{story}</p>}
       </div>
     </button>
   );

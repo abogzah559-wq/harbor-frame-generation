@@ -1,5 +1,7 @@
 import { Download, FolderOpen, Pause, Play, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { FitText } from "@/components/fit-text";
+import { PictureImg } from "@/components/picture";
 import type { Meta } from "@/lib/cinemeta";
 import {
   cancelDownload,
@@ -10,6 +12,7 @@ import {
   useDownloads,
   type DownloadItem,
 } from "@/lib/download/downloads-store";
+import { useDownloadName } from "@/lib/download/use-download-name";
 import { useT, t as uiText } from "@/lib/i18n";
 import { useView } from "@/lib/view";
 import { useEscape } from "@/lib/use-escape";
@@ -92,6 +95,7 @@ function DownloadRow({ d, t, onOpen }: { d: DownloadItem; t: T; onOpen: () => vo
     ? Math.min(100, Math.round((d.receivedBytes / d.totalBytes) * 100))
     : Math.round(d.ratio * 100);
   const active = d.status === "downloading" || d.status === "paused";
+  const name = useDownloadName(d);
   return (
     <div className="group flex items-center gap-2.5 rounded-xl px-2 py-2 transition-colors hover:bg-raised/50">
       <button
@@ -100,11 +104,11 @@ function DownloadRow({ d, t, onOpen }: { d: DownloadItem; t: T; onOpen: () => vo
         className="flex min-w-0 flex-1 items-center gap-3 text-start"
       >
         <span className="h-12 w-9 shrink-0 overflow-hidden rounded-md bg-canvas">
-          {d.poster && <img src={d.poster} alt="" className="h-full w-full object-cover" />}
+          {d.poster && <PictureImg src={d.poster} className="h-full w-full object-cover" />}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span data-no-translate className="truncate text-label font-medium text-ink">{d.title}</span>
-          {d.subtitle && <span className="truncate text-caption text-ink-subtle">{d.subtitle}</span>}
+          <FitText lines={2} data-no-translate className="text-label font-medium text-ink">{name}</FitText>
+          {d.subtitle && <FitText dir="rtl" className="text-caption text-ink-subtle">{d.subtitle}</FitText>}
           {active ? (
             <span className="mt-0.5 flex items-center gap-2">
               <span className="h-1 flex-1 overflow-hidden rounded-full bg-canvas">

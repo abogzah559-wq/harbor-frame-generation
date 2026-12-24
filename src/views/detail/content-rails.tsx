@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronUp, Eye, EyeOff } from "lucide-react";
 import type { ReactNode } from "react";
+import { FitText } from "@/components/fit-text";
 import { LazyMount } from "@/components/lazy-mount";
 import { useT } from "@/lib/i18n";
 import { orderedSectionKeys, type DetailCustomization } from "@/lib/detail-customization";
@@ -75,9 +76,7 @@ function RailControls({
   const t = useT();
   return (
     <div className="flex items-center gap-2 rounded-lg border border-edge-soft bg-elevated py-1.5 pe-1.5 ps-4">
-      <span className={`flex-1 truncate text-label font-semibold ${hidden ? "text-ink-subtle" : "text-ink"}`}>
-        {label}
-      </span>
+      <FitText className={`flex-1 text-label font-semibold ${hidden ? "text-ink-subtle" : "text-ink"}`}>{label}</FitText>
       <button
         type="button"
         onClick={onUp}

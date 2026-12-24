@@ -9,6 +9,7 @@ import {
 } from "@/lib/custom-lists";
 import { useT } from "@/lib/i18n";
 import { AnchoredMenu } from "@/components/anchored-menu";
+import { FitText } from "@/components/fit-text";
 import { CreateListModal } from "./create-list-modal";
 import { emitListToast } from "./list-toast";
 
@@ -65,7 +66,7 @@ export function AddToListMenu({
                   >
                     {inList && <Check size={13} strokeWidth={2.6} />}
                   </span>
-                  <span data-no-translate className="flex-1 truncate">{l.name}</span>
+                  <FitText lines={2} data-no-translate className="flex-1">{l.name}</FitText>
                   <span className="shrink-0 text-caption tabular-nums text-ink-subtle">
                     {l.items.length}
                   </span>

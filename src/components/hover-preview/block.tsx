@@ -1,8 +1,10 @@
 import { ArrowUpRight, Bookmark, BookmarkCheck, Play, Star } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
+import { useArabicMeta } from "@/lib/arabic-meta";
 import type { PreviewData } from "@/lib/hover-preview/preview-data";
 import { tmdbImdbCached } from "@/lib/providers/tmdb";
 import { toggleWatchlist, useInWatchlist } from "@/lib/watchlist";
+import { FitText } from "../fit-text";
 import { ImdbIcon } from "../icons/imdb-icon";
 import { MalLogo } from "../icons/mal-logo";
 import { t, t as uiText } from "@/lib/i18n";
@@ -28,7 +30,7 @@ function DecisionLine({ data }: { data: PreviewData }) {
   if (data.genre) parts.push(<span key="genre">{uiText(data.genre)}</span>);
   if (parts.length === 0) return null;
   return (
-    <div data-stagger="1" className="truncate text-body font-medium tabular-nums text-ink-muted">
+    <FitText dir="rtl" data-stagger="1" className="text-body font-medium tabular-nums text-ink-muted">
       {parts.flatMap((p, i) =>
         i === 0
           ? [p]
@@ -39,7 +41,7 @@ function DecisionLine({ data }: { data: PreviewData }) {
               p,
             ],
       )}
-    </div>
+    </FitText>
   );
 }
 
@@ -72,6 +74,7 @@ function WatchlistToggle({ data }: { data: PreviewData }) {
 
 export function PreviewBlock({ data, onDetails }: { data: PreviewData; onDetails: () => void }) {
   const resume = data.resume;
+  const synopsis = useArabicMeta({ ...data.meta, description: data.synopsis ?? undefined }, true).description;
   const inProgress = !!resume && !resume.external;
   const verb = inProgress
     ? resume.season != null && resume.episode != null
@@ -81,9 +84,9 @@ export function PreviewBlock({ data, onDetails }: { data: PreviewData; onDetails
   return (
     <div className="flex flex-col gap-3 px-5 pb-4 pt-4">
       <DecisionLine data={data} />
-      {data.synopsis && (
+      {synopsis && (
         <p data-stagger="2" className="line-clamp-3 text-label leading-[1.5] text-ink-muted">
-          {data.synopsis}
+          {synopsis}
         </p>
       )}
       <div data-stagger="2" className="flex h-6 items-center justify-between">

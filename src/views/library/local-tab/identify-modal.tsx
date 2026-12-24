@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Loader2, Search, X } from "lucide-react";
+import { FitText } from "@/components/fit-text";
+import { PictureImg } from "@/components/picture";
 import { get, IMG } from "@/lib/providers/tmdb/tmdb-client";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
@@ -210,12 +212,12 @@ export function IdentifyModal({
               >
                 <div className="h-[72px] w-[48px] shrink-0 overflow-hidden rounded-lg bg-canvas ring-1 ring-edge-soft">
                   {c.poster ? (
-                    <img src={c.poster} alt="" className="h-full w-full object-cover" loading="lazy" />
+                    <PictureImg src={c.poster} className="h-full w-full object-cover" />
                   ) : null}
                 </div>
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <span className="flex items-center gap-2 text-label font-semibold text-ink">
-                    <span data-no-translate className="truncate">{c.title}</span>
+                    <FitText lines={2} data-no-translate>{c.title}</FitText>
                     {c.year && <span className="shrink-0 text-body font-normal text-ink-subtle">{c.year}</span>}
                     {picking === c.tmdbId && <Loader2 size={13} className="shrink-0 animate-spin text-ink-subtle" />}
                   </span>

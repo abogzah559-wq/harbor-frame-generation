@@ -1,8 +1,10 @@
 import { ExternalLink, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { FitText } from "@/components/fit-text";
 import { AwardLogo, laurelColorFor } from "@/components/icons/award-logo";
 import { Laurel } from "@/components/icons/laurel";
+import { Picture } from "@/components/picture";
 import type { AwardEntry, AwardType } from "@/lib/providers/wikidata";
 import { useView } from "@/lib/view";
 import { meta as cinemetaMeta, type Meta } from "@/lib/cinemeta";
@@ -88,9 +90,9 @@ export function AwardDetailModal({
           </Laurel>
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
-          <h3 className="truncate text-label font-semibold leading-tight text-ink">
+          <FitText as="h3" lines={2} className="text-label font-semibold leading-tight text-ink">
             {awardTitle(type)}
-          </h3>
+          </FitText>
           <p className="text-caption text-ink-muted">
             {[wins > 0 && t("{n} awards", { n: wins }), noms > 0 && t("{n} nominations", { n: noms })].filter(Boolean).join(" · ")}
           </p>
@@ -195,7 +197,7 @@ function AwardRow({
     >
       <span className="relative h-[48px] w-[34px] shrink-0 overflow-hidden rounded-md bg-canvas/60 ring-1 ring-edge-soft/60">
         {poster ? (
-          <img src={poster} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <Picture owner={poster} sources={[poster]} />
         ) : (
           <span
             className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-canvas to-elevated text-ink-muted"
@@ -219,11 +221,11 @@ function AwardRow({
             {won ? t("Winner") : t("Nominee")}
           </span>
         </span>
-        <span className="truncate text-body font-semibold text-ink">
+        <FitText lines={2} data-no-translate={title ? true : undefined} className="text-body font-semibold text-ink">
           {title ?? (cats || awardCategory(group.awardName))}
-        </span>
+        </FitText>
         {title && cats && (
-          <span className="truncate text-caption text-ink-muted">{cats}</span>
+          <FitText dir="rtl" lines={2} className="text-caption text-ink-muted">{cats}</FitText>
         )}
       </div>
 

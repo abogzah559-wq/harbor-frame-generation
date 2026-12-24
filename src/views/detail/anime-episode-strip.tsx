@@ -2,6 +2,7 @@ import { useArabicEpisode } from "@/lib/arabic-text";
 import { Check, Eye } from "lucide-react";
 import { useMemo } from "react";
 import { DragStrip } from "@/components/drag-strip";
+import { FitText } from "@/components/fit-text";
 import { Poster } from "@/components/poster";
 import type { Meta } from "@/lib/cinemeta";
 import type { KitsuEpisode } from "@/lib/providers/kitsu";
@@ -220,13 +221,13 @@ function AnimeEpisodeStripCard({
           className="flex min-w-0 flex-1 flex-col gap-0.5 text-start focus-visible:outline-none"
         >
           <span className="flex items-center gap-2">
-            <span data-no-translate className={`truncate text-label font-semibold text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
+            <FitText lines={2} data-no-translate className={`text-label font-semibold text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
               {ep.title || t("Episode {n}", { n: ep.number })}
-            </span>
+            </FitText>
             {ep.filler && <FillerBadge />}
           </span>
           <span className="text-caption text-ink-subtle">
-            E{ep.number}
+            {t("E{n}", { n: ep.number })}
             {ep.length ? ` · ${t("{n} min", { n: ep.length })}` : ""}
             {upcoming && ep.airdate ? ` · ${formatAirDate(ep.airdate)}` : ""}
           </span>

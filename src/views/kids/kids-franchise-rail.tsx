@@ -44,7 +44,6 @@ function FranchiseTile({ franchise, tmdbKey }: { franchise: Franchise; tmdbKey: 
         src={`/kids/cta/${franchise.key}.webp`}
         alt=""
         draggable={false}
-        loading="lazy"
         style={franchise.drop != null ? { bottom: `-${franchise.drop}%` } : undefined}
         className="pointer-events-none absolute bottom-0 end-0 h-[122%] w-[80%] object-contain object-bottom drop-shadow-[0_10px_18px_rgba(0,0,0,0.3)] transition-transform duration-300 ease-out group-hover:scale-[1.05]"
       />

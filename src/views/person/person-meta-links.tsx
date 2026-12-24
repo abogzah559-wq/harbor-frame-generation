@@ -1,3 +1,4 @@
+import { useArabicText } from "@/lib/arabic-text";
 import { openInAppBrowser } from "@/lib/window";
 import { useT } from "@/lib/i18n";
 import { fmtDate } from "./person-utils";
@@ -40,7 +41,7 @@ export function PlaceLink({ place }: { place: string }) {
       className="inline-flex items-center text-ink-muted underline decoration-edge underline-offset-4 transition-colors hover:text-ink hover:decoration-accent"
       title={t("See others from this place")}
     >
-      {place}
+      {useArabicText(place)}
     </button>
   );
 }

@@ -1,6 +1,7 @@
 import { UserPlus } from "lucide-react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
+import { FitText } from "@/components/fit-text";
 import type { SearchPerson } from "@/lib/search";
 import { useT } from "@/lib/i18n";
 import type { CustomCalendar } from "./custom-bar/constants";
@@ -118,7 +119,7 @@ export function CustomCalendarBar({
         <UserPlus size={13} strokeWidth={2.2} />
         <span className="text-ink">{t("Manage")}</span>
         <span className="text-ink-subtle">·</span>
-        <span className="truncate max-w-[260px]">{summary}</span>
+        <FitText className="max-w-[min(420px,40vw)]">{summary}</FitText>
       </button>
       {open &&
         createPortal(

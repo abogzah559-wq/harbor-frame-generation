@@ -1,5 +1,6 @@
 import { ArrowLeft, Play } from "lucide-react";
 import { useState } from "react";
+import { FitText } from "@/components/fit-text";
 import { Poster } from "@/components/poster";
 import { useT } from "@/lib/i18n";
 import type { VodEpisode, VodSeries } from "@/lib/iptv/vod";
@@ -29,7 +30,7 @@ export function SeriesDetail({ series, onBack, onPlay }: Props) {
           <Poster src={series.logo ?? undefined} seed={series.title} className="w-full" />
         </div>
         <div className="min-w-0 pt-1">
-          <h2 data-no-translate className="truncate text-title font-bold leading-[1.6] text-ink">{series.title}</h2>
+          <FitText as="h2" lines={2} data-no-translate className="text-title font-bold leading-[1.6] text-ink">{series.title}</FitText>
           <p className="mt-1 text-label text-ink-muted">
             {series.episodes.length === 1
               ? t("{n} episode", { n: 1 })
@@ -64,7 +65,7 @@ export function SeriesDetail({ series, onBack, onPlay }: Props) {
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-elevated text-label font-semibold tabular-nums text-ink-muted group-hover:bg-raised group-hover:text-ink">
               {ep.episode}
             </span>
-            <span data-no-translate className="min-w-0 flex-1 truncate text-field text-ink">{ep.title}</span>
+            <FitText lines={2} data-no-translate className="flex-1 text-field text-ink">{ep.title}</FitText>
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-subtle opacity-0 transition-opacity group-hover:opacity-100">
               <Play size={15} fill="currentColor" />
             </span>

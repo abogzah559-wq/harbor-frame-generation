@@ -11,6 +11,8 @@ const { outputFiles } = await esbuild.build({
   bundle: true, write: false, format: "esm", logLevel: "error",
 });
 const ar = (await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString("base64")}`)).default;
+/** The Arabic of the interface by its English. */
+export const ARABIC = ar;
 const KEYS = Object.keys(ar).filter((k) => ar[k] !== k && /[A-Za-z]/.test(k));
 
 /** What a page shows in English although its Arabic exists. */

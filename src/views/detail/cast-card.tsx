@@ -1,3 +1,4 @@
+import { FitText } from "@/components/fit-text";
 import { Poster } from "@/components/poster";
 import { RankBadge } from "@/components/rank-badge";
 import type { CastEntry } from "@/lib/providers/tmdb";
@@ -37,9 +38,9 @@ export function CastCard({ cast }: { cast: CastEntry }) {
         {r && <RankBadge rank={r} dept="Acting" />}
       </div>
       <div className="flex flex-col gap-0.5">
-        <p data-no-translate className="line-clamp-1 text-field font-semibold text-ink">{cast.name}</p>
+        <FitText as="p" lines={2} data-no-translate className="text-field font-semibold text-ink">{cast.name}</FitText>
         {cast.character && (
-          <p className="line-clamp-2 text-body text-ink-muted">{characterText(cast.character)}</p>
+          <FitText as="p" lines={2} className="text-body text-ink-muted">{characterText(cast.character)}</FitText>
         )}
       </div>
     </Wrap>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, EyeOff, Pin, Puzzle, SearchX, SlidersHorizontal } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
+import { PictureImg } from "@/components/picture";
 import { RowSkeleton } from "@/components/row-skeleton";
 import { SearchField } from "@/components/search-field";
 import { useAuth } from "@/lib/auth";
@@ -160,7 +161,7 @@ export function Catalogs({ active = true }: { active?: boolean }) {
               <section key={g.name} className="flex flex-col gap-4">
                 <div className="flex items-center gap-2.5">
                   {g.logo ? (
-                    <img src={g.logo} alt="" draggable={false} className="h-6 w-6 rounded-[6px] object-contain" />
+                    <PictureImg src={g.logo} className="h-6 w-6 rounded-[6px] object-contain" />
                   ) : (
                     <span className="flex h-6 w-6 items-center justify-center rounded-[6px] bg-elevated text-caption font-bold text-ink-subtle ring-1 ring-edge-soft">
                       {g.name.charAt(0).toUpperCase()}

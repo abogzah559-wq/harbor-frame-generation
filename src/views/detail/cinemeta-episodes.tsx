@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { createPortal } from "react-dom";
 import type { Meta } from "@/lib/cinemeta";
 import { EpisodeWatchedMenu, type WatchedMenuTarget } from "@/components/episode-watched-menu";
+import { FitText } from "@/components/fit-text";
 import { manualWatchedState, manualWatchedVersion, subscribeManualWatched } from "@/lib/manual-watched";
 import { getLastSeason, setLastSeason } from "@/lib/last-season";
 import { lastPlayedEpisode } from "@/lib/resume";
@@ -216,9 +217,9 @@ export function CinemetaEpisodeRow({
           )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <h4 data-no-translate className="truncate text-subtitle font-semibold text-ink">
+          <FitText as="h4" lines={2} data-no-translate className="text-subtitle font-semibold text-ink">
             {ep.name || ep.title || formatAired(aired) || t("Episode {n}", { n: epNumber })}
-          </h4>
+          </FitText>
           <p className="text-body text-ink-subtle">
             {[ep.season != null ? episodeLabel(ep.season, epNumber) : null, formatAired(aired)]
               .filter(Boolean)

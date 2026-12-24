@@ -99,7 +99,7 @@ const mal = (i) => ({
   popularity: i,
   year: 2026 - (i % 6),
   synopsis: `قصة الأنمي رقم ${i}: طالب يكتشف بابًا إلى مدينة تحت البحر، فتتغير حياته كلها.`,
-  images: { webp: { large_image_url: `https://pics.test/poster/${4000 + i}.png` } },
+  images: Object.fromEntries(["webp", "jpg"].map((kind) => [kind, { large_image_url: `https://pics.test/poster/${4000 + i}.png` }])),
   genres: [{ name: "Action" }, { name: "Fantasy" }],
 });
 /** Every list of Jikan begins somewhere else, so that the rows are not all the same. */
@@ -234,7 +234,37 @@ const LIBRARY = Array.from({ length: 6 }, (_, i) => {
   };
 });
 
-export function fakeNetwork() {
+const LONG = [
+  (n) => `حكاية المدينة القديمة التي لا ينام أهلها إلا حين يعود البحر إلى مكانه الأول ${n}`,
+  (n) => `The Unbelievable and Entirely True Adventures of the Last Lighthouse Keeper of the North, Part ${n}`,
+  (n) => `Donaudampfschifffahrtsgesellschaftskapitänswitwe ${n}`,
+];
+const LONG_STORY = "تبدأ الحكاية في ليلة شتاء طويلة حين يصل غريب إلى الميناء ومعه رسالة قديمة لا يعرف أحد من كتبها. ".repeat(9).trim();
+const NAMED = new Set(["name", "title", "title_english", "character", "displayName", "knownFor", "subtitle", "workTitle"]);
+const TOLD = new Set(["overview", "synopsis", "biography", "description"]);
+const COMMON = new Set(["genres", "spoken_languages", "production_countries", "categories", "trailer"]);
+
+/** The same thing with names far longer than any card, in Arabic and in English. */
+export function longNames(value, key = "") {
+  if (typeof value === "string" && NAMED.has(key)) return longName(value);
+  if (typeof value === "string" && TOLD.has(key)) return LONG_STORY;
+  if (Array.isArray(value)) return value.map((v) => longNames(v, key));
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, COMMON.has(k) ? v : longNames(v, k)]));
+}
+function longName(name) {
+  const n = Number(name.match(/\d+/)?.[0] ?? name.length);
+  return LONG[n % 7 === 6 ? 2 : n % 2](n);
+}
+const NAMES_IN = { "application/json": null, "audio/x-mpegurl": /(?<=,)[^,\n]+(?=\nhttps)|(?<=group-title=")[^"]+/g, "text/xml": /(?<=<title>)[^<]+/g };
+function longAnswer(answer) {
+  const names = NAMES_IN[answer.contentType];
+  if (names === undefined) return answer;
+  return { ...answer, body: names ? answer.body.replace(names, longName) : JSON.stringify(longNames(JSON.parse(answer.body))) };
+}
+
+/** `long`: every name and story is a very long one. */
+export function fakeNetwork({ long = false } = {}) {
   const net = {
     requests: [],
     /** milliseconds to hold an answer back */
@@ -253,7 +283,8 @@ export function fakeNetwork() {
       const wait = net.delay(req.url, req);
       if (wait) await new Promise((r) => setTimeout(r, wait).unref());
       if (net.fail(req.url, req)) return { status: 599, body: "failed" };
-      return (await net.extra(req.url, req)) ?? net.answer(new URL(req.url), req);
+      const answer = (await net.extra(req.url, req)) ?? net.answer(new URL(req.url), req);
+      return long ? longAnswer(answer) : answer;
     },
     answer(url, req) {
       if (url.hostname === "api.themoviedb.org") return tmdb(url);

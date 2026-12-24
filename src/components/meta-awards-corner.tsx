@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { FitText } from "@/components/fit-text";
 import { AwardLogo, laurelColorFor } from "@/components/icons/award-logo";
 import { Laurel } from "@/components/icons/laurel";
 import { awardSourceMeta, findAnyAwardWins, parseAwardYear } from "@/lib/anime-awards";
@@ -54,16 +55,12 @@ function AnimeCorner({ name, year, at }: { name: string; year?: number; at: stri
       title={wins.map((w) => `${animeAwardTitle(w.source)} ${w.year} · ${awardCategory(w.categoryName)}`).join("\n")}
     >
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span
-          className={`truncate font-bold text-ink-muted ${compact ? "text-micro" : "text-caption"}`}
-        >
+        <FitText lines={2} className={`font-bold text-ink-muted ${compact ? "text-micro" : "text-caption"}`}>
           {compact ? t("Award Winner") : `${animeAwardTitle(top.source)} · ${t("Winner")}`}
-        </span>
-        {!compact && <span className="truncate text-label font-semibold text-ink/85">{subline}</span>}
+        </FitText>
+        {!compact && <FitText lines={2} className="text-label font-semibold text-ink/85">{subline}</FitText>}
         {!compact && otherWins > 0 && (
-          <span className="truncate text-caption text-ink-subtle">
-            {t("+{n} more awards", { n: otherWins })}
-          </span>
+          <FitText className="text-caption text-ink-subtle">{t("+{n} more awards", { n: otherWins })}</FitText>
         )}
       </div>
       <span className="shrink-0 text-accent">
@@ -104,16 +101,14 @@ function ClassicCorner({ imdbId, name, year, at }: { imdbId: string | null; name
       title={lines.join(" · ")}
     >
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span
-          className={`truncate font-bold text-ink-muted ${compact ? "text-micro" : "text-caption"}`}
-        >
+        <FitText lines={2} className={`font-bold text-ink-muted ${compact ? "text-micro" : "text-caption"}`}>
           {headline}
-        </span>
+        </FitText>
         {!compact &&
           lines.slice(0, 2).map((l, i) => (
-            <span key={i} className="truncate text-label font-medium text-ink/85">
+            <FitText key={i} lines={2} className="text-label font-medium text-ink/85">
               {uiText(l)}
-            </span>
+            </FitText>
           ))}
       </div>
       <span

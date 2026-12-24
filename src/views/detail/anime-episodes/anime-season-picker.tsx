@@ -1,12 +1,23 @@
 import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useArabicMeta } from "@/lib/arabic-meta";
+import type { Meta } from "@/lib/cinemeta";
+import { FitText } from "@/components/fit-text";
 import { franchiseTags, type FranchiseEntry } from "@/lib/providers/anime-detail";
 import { useT } from "@/lib/i18n";
 import { useView } from "@/lib/view";
 import { UpcomingBadge } from "../badges";
 import { useEscape } from "@/lib/use-escape";
 import { menuRight } from "@/lib/menu-right";
+
+function SeasonName({ meta, lines, className }: { meta: Meta; lines?: 2; className?: string }) {
+  return (
+    <FitText lines={lines} data-no-translate className={className}>
+      {useArabicMeta(meta).name}
+    </FitText>
+  );
+}
 
 export function AnimeSeasonPicker({
   franchise,
@@ -81,7 +92,7 @@ export function AnimeSeasonPicker({
         <span className="mt-0.5 text-caption text-ink-subtle">{tags[i]?.short ?? `S${i + 1}`}</span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-center gap-2 text-label font-medium">
-            <span data-no-translate className="truncate">{f.meta.name}</span>
+            <SeasonName meta={f.meta} lines={2} />
             {f.isUpcoming && <UpcomingBadge />}
           </span>
           <span className="text-caption text-ink-subtle">
@@ -107,7 +118,7 @@ export function AnimeSeasonPicker({
         className="btn"
       >
         <span className="text-caption text-ink-subtle">{positionLabel}</span>
-        <span data-no-translate className="max-w-[280px] truncate">{current.meta.name}</span>
+        <SeasonName meta={current.meta} className="max-w-[min(380px,32vw)]" />
         {current.isUpcoming && <UpcomingBadge />}
         <ChevronDown
           size={15}

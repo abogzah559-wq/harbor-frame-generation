@@ -1,5 +1,6 @@
 import { Check, Plus, Search as SearchIcon, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { FitText } from "@/components/fit-text";
 import type { Meta } from "@/lib/cinemeta";
 import { addToList, MAX_ITEMS, type CustomList } from "@/lib/custom-lists";
 import { useT } from "@/lib/i18n";
@@ -122,7 +123,7 @@ export function AddTitleSearch({ list }: { list: CustomList }) {
                       <Poster src={m.poster} seed={m.id} ratio="portrait" className="!rounded-md" />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span data-no-translate className="truncate text-label font-medium text-ink">{m.name}</span>
+                      <FitText lines={2} data-no-translate className="text-label font-medium text-ink">{m.name}</FitText>
                       <span className="text-caption text-ink-subtle">
                         {m.type === "movie" ? t("Movie") : t("Series")}
                         {m.releaseInfo ? ` · ${m.releaseInfo.slice(0, 4)}` : ""}

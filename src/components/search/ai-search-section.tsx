@@ -35,10 +35,9 @@ export function AiSearchSection({
   if (!keyForProvider(settings, provider).trim() || !query.trim()) return null;
 
   const label = modelLabelFor(settings.aiSearchModel);
-  const shortQ = query.trim().length > 26 ? `${query.trim().slice(0, 25)}…` : query.trim();
   const thinkingPhrases = [
     t("Reading your search"),
-    t('Looking for "{q}"', { q: shortQ }),
+    t('Looking for "{q}"', { q: query.trim() }),
     t("Scanning the catalog"),
     t("Cross-referencing titles and episodes"),
     t("Checking plots, cast, and scenes"),

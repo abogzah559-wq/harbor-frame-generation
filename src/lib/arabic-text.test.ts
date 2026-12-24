@@ -67,3 +67,24 @@ it("long stories are split over several requests", async () => {
   // The address is what the service limits, and there a space takes three letters.
   expect(Math.max(...sent.map((q) => encodeURIComponent(q).length))).toBeLessThanOrEqual(7000);
 });
+
+it("the life of an actor is asked for paragraph by paragraph, and only when wanted", async () => {
+  const m = await import("./arabic-text");
+  const show = (text: string, wanted?: boolean) => renderHook((p: { text: string; wanted?: boolean }) => m.useArabicText(p.text, p.wanted), { text, wanted });
+  const life = await show("Pilot\n\nA long night.");
+  expect(life.result.current).toBe("Pilot\n\nA long night.");
+  await show("Not yet", false);
+  await quiet();
+  expect(life.result.current).toBe("الحلقة التجريبية\nليلة طويلة.");
+  expect(sent).toEqual(["Pilot\nA long night."]);
+  expect((await show("نص عربي")).result.current).toBe("نص عربي");
+});
+
+it("nothing is lost of a paragraph longer than one request", async () => {
+  const m = await import("./arabic-text");
+  const long = Array.from({ length: 400 }, (_, i) => `Sentence number ${i} of a very long life.`).join(" ");
+  await renderHook(() => m.useArabicText(long), {});
+  await quiet();
+  expect(sent.length).toBeGreaterThan(1);
+  expect(sent.join(" ").replace(/\n/g, " ")).toBe(long);
+});

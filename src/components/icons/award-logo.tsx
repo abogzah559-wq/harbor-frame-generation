@@ -53,7 +53,6 @@ export function AwardLogo({ type, size = 22 }: { type: string; size?: number }) 
           src="/awards/emmy.webp"
           alt=""
           aria-hidden
-          loading="lazy"
           decoding="async"
           draggable={false}
           style={{ height: size * 1.1, width: "auto" }}
@@ -65,7 +64,6 @@ export function AwardLogo({ type, size = 22 }: { type: string; size?: number }) 
           src="/awards/oscar.webp"
           alt=""
           aria-hidden
-          loading="lazy"
           decoding="async"
           draggable={false}
           style={{ height: size * 1.15, width: "auto" }}
@@ -77,7 +75,6 @@ export function AwardLogo({ type, size = 22 }: { type: string; size?: number }) 
           src="/awards/golden-globe.webp"
           alt=""
           aria-hidden
-          loading="lazy"
           decoding="async"
           draggable={false}
           style={{ height: size * 1.15, width: "auto" }}
@@ -89,7 +86,6 @@ export function AwardLogo({ type, size = 22 }: { type: string; size?: number }) 
           src="/awards/sag.webp"
           alt=""
           aria-hidden
-          loading="lazy"
           decoding="async"
           draggable={false}
           style={{ height: size * 1.15, width: "auto" }}
@@ -101,7 +97,6 @@ export function AwardLogo({ type, size = 22 }: { type: string; size?: number }) 
           src="/awards/berlin.webp"
           alt=""
           aria-hidden
-          loading="lazy"
           decoding="async"
           draggable={false}
           style={{ height: size * 1.2, width: "auto" }}
@@ -113,7 +108,6 @@ export function AwardLogo({ type, size = 22 }: { type: string; size?: number }) 
           src="/awards/cannestrophy.webp"
           alt=""
           aria-hidden
-          loading="lazy"
           decoding="async"
           draggable={false}
           style={{ height: size * 1.2, width: "auto" }}
@@ -125,7 +119,6 @@ export function AwardLogo({ type, size = 22 }: { type: string; size?: number }) 
           src="/awards/venice.webp"
           alt=""
           aria-hidden
-          loading="lazy"
           decoding="async"
           draggable={false}
           style={{ height: size * 1.2, width: "auto" }}
@@ -137,7 +130,6 @@ export function AwardLogo({ type, size = 22 }: { type: string; size?: number }) 
           src="/awards/critics-choice.webp"
           alt=""
           aria-hidden
-          loading="lazy"
           decoding="async"
           draggable={false}
           style={{
@@ -153,7 +145,6 @@ export function AwardLogo({ type, size = 22 }: { type: string; size?: number }) 
           src="/awards/oscar.webp"
           alt=""
           aria-hidden
-          loading="lazy"
           decoding="async"
           draggable={false}
           style={{ height: size * 1.15, width: "auto" }}

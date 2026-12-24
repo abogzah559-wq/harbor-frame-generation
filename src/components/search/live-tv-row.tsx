@@ -1,4 +1,6 @@
 import { Tv } from "lucide-react";
+import { FitText } from "@/components/fit-text";
+import { PictureImg } from "@/components/picture";
 import type { LiveTvHit } from "@/lib/search";
 import { useView } from "@/lib/view";
 import type { Meta } from "@/lib/cinemeta";
@@ -42,13 +44,7 @@ export function LiveTvRow({ items, onClose }: { items: LiveTvHit[]; onClose: () 
           >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-canvas">
               {hit.logo ? (
-                <img
-                  src={hit.logo}
-                  alt=""
-                  loading="lazy"
-                  draggable={false}
-                  className="h-full w-full object-contain"
-                />
+                <PictureImg src={hit.logo} className="h-full w-full object-contain" />
               ) : (
                 <Tv size={18} strokeWidth={1.7} className="text-ink-subtle" />
               )}
@@ -56,12 +52,12 @@ export function LiveTvRow({ items, onClose }: { items: LiveTvHit[]; onClose: () 
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="flex items-center gap-1.5">
                 <span className="flex h-1.5 w-1.5 shrink-0 rounded-full bg-danger" />
-                <span data-no-translate className="truncate text-field font-semibold text-ink">{hit.name}</span>
+                <FitText lines={2} data-no-translate className="text-field font-semibold text-ink">{hit.name}</FitText>
               </span>
-              <span data-no-translate className="truncate text-body text-ink-muted">
+              <FitText data-no-translate className="text-body text-ink-muted">
                 {hit.group ? `${hit.group} · ` : ""}
                 {hit.playlistName}
-              </span>
+              </FitText>
             </span>
           </button>
         ))}

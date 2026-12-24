@@ -1,3 +1,4 @@
+import { Picture } from "@/components/picture";
 import { t } from "@/lib/i18n";
 export function Still({
   src,
@@ -12,7 +13,7 @@ export function Still({
   if (!onClick) {
     return (
       <div className="relative aspect-[16/9] overflow-hidden rounded-md lg:rounded-lg border border-edge-soft">
-        <img src={src} alt={alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        <Picture owner={src} sources={[src]} />
       </div>
     );
   }
@@ -23,12 +24,7 @@ export function Still({
       aria-label={t("Enlarge the picture of {name}", { name: alt })}
       className="group/still relative aspect-[16/9] overflow-hidden rounded-md lg:rounded-lg border border-edge-soft transition-colors duration-200 hover:border-ink"
     >
-      <img
-        src={src}
-        alt={alt}
-        loading="lazy"
-        className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover/still:scale-[1.04]"
-      />
+      <Picture owner={src} sources={[src]} className="transition-transform duration-300 group-hover/still:scale-[1.04]" />
       <div
         aria-hidden
         className="absolute inset-0 bg-canvas/0 transition-colors duration-200 group-hover/still:bg-canvas/20"

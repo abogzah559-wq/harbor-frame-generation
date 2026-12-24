@@ -1,5 +1,6 @@
 import { Check, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { FitText } from "@/components/fit-text";
 import { subscribeSync, type SyncEvent } from "@/lib/mal/sync";
 import { t } from "@/lib/i18n";
 import { errorText } from "@/lib/i18n/errors";
@@ -30,7 +31,7 @@ export function MalSyncToast() {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[130] flex justify-center px-6">
-      <div className="harbor-together-pill flex items-center gap-2.5 rounded-full border border-edge bg-surface/98 py-2 ps-2.5 pe-4 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)] animate-popover-in">
+      <div className="harbor-together-pill flex items-center gap-2.5 rounded-[28px] border border-edge bg-surface/98 py-2 ps-2.5 pe-4 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)] animate-popover-in">
         <span
           className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
             good
@@ -58,13 +59,13 @@ export function MalSyncToast() {
                   ? t("Synced to MyAnimeList")
                   : t("MyAnimeList sync")}
           </span>
-          <span data-no-translate className="max-w-[300px] truncate text-body font-semibold text-ink">
+          <FitText dir="rtl" lines={2} data-no-translate className="max-w-[min(440px,70vw)] text-body font-semibold text-ink">
             {event.kind === "error"
               ? errorText(event.message)
               : event.kind === "watching"
                 ? event.title
                 : `${event.title} · ${t("Episode {n}", { n: event.episode })}`}
-          </span>
+          </FitText>
         </div>
       </div>
     </div>

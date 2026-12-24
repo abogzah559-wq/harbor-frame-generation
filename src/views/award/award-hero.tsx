@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { AwardLogo } from "@/components/icons/award-logo";
 import { Kashida } from "@/components/kashida";
 import { Laurel } from "@/components/icons/laurel";
+import { Picture } from "@/components/picture";
 import { AWARD_CATALOG } from "@/lib/awards-catalog";
 import type { Meta } from "@/lib/cinemeta";
 import type { AwardType } from "@/lib/providers/wikidata";
@@ -39,8 +40,8 @@ export function AwardHero({ type, tint, films }: { type: AwardType; tint: string
           className="pointer-events-none absolute inset-0 grid grid-cols-5 grid-rows-2 gap-2"
         >
           {tiles.map((src, i) => (
-            <div key={i} className="overflow-hidden">
-              <img src={src} alt="" draggable={false} className="h-full w-full object-cover" />
+            <div key={i} className="relative overflow-hidden">
+              <Picture owner={src} sources={[src]} />
             </div>
           ))}
         </div>

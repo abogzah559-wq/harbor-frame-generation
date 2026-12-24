@@ -1,5 +1,6 @@
 import { AlertCircle, FileVideo, Loader2, Magnet, Play } from "lucide-react";
 import { useMemo, useState } from "react";
+import { FitText } from "@/components/fit-text";
 import { awaitCastServerReady } from "@/lib/stremio-server";
 import { parseMagnet } from "@/lib/torrent/magnet";
 import {
@@ -100,7 +101,7 @@ export function MagnetCard({ raw, onClose }: { raw: string; onClose: () => void 
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-caption font-semibold text-accent">{t("Torrent link")}</span>
-        <span data-no-translate className="truncate text-field font-semibold text-ink">{title}</span>
+        <FitText lines={2} data-no-translate className="text-field font-semibold text-ink">{title}</FitText>
         <span className="text-body text-ink-subtle">
           {t(error ?? "Streams directly from peers over your own connection.")}
         </span>

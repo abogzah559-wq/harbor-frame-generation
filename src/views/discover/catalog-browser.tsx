@@ -1,5 +1,7 @@
 import { ChevronDown, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { FitText } from "@/components/fit-text";
+import { PictureImg } from "@/components/picture";
 import { useAuth } from "@/lib/auth";
 import { browseFetcher, listBrowseCatalogs, type BrowseCatalog } from "@/lib/catalog-browse";
 import { useT } from "@/lib/i18n";
@@ -11,10 +13,8 @@ type Option = { value: string; label: string; sub?: string; logo?: string };
 function OptionIcon({ logo, label }: { logo?: string; label: string }) {
   if (logo)
     return (
-      <img
+      <PictureImg
         src={logo}
-        alt=""
-        draggable={false}
         className="h-[18px] w-[18px] shrink-0 rounded-[5px] object-contain"
       />
     );
@@ -73,7 +73,7 @@ function PillSelect({
           {label}
         </span>
         {hasLogos && <OptionIcon logo={valueLogo} label={value} />}
-        <span className="max-w-[180px] truncate text-label font-medium text-ink">{value}</span>
+        <FitText className="max-w-[min(280px,22vw)] text-label font-medium text-ink">{value}</FitText>
         <ChevronDown size={14} className={`text-ink-muted transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
@@ -109,8 +109,8 @@ function PillSelect({
                 >
                   {hasLogos && <OptionIcon logo={o.logo} label={o.label} />}
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className={`truncate text-label ${sel ? "font-semibold" : ""}`}>{o.label}</span>
-                    {o.sub && <span className="truncate text-caption text-ink-subtle">{o.sub}</span>}
+                    <FitText lines={2} className={`text-label ${sel ? "font-semibold" : ""}`}>{o.label}</FitText>
+                    {o.sub && <FitText className="text-caption text-ink-subtle">{o.sub}</FitText>}
                   </span>
                 </button>
               );

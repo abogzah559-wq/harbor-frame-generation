@@ -1,5 +1,6 @@
 import { Component, useCallback, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from "react";
 import { ExternalLink, Heart, Loader2, MessageCircle, RefreshCw, Users } from "lucide-react";
+import { PictureImg } from "@/components/picture";
 import type { Meta } from "@/lib/cinemeta";
 import {
   fetchLetterboxdFriendsReviews,
@@ -250,13 +251,7 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
             <div key={`${review.author}-${i}`} className="flex gap-3 rounded-xl bg-elevated p-4 ring-1 ring-edge">
               <div className="shrink-0">
                 {review.avatar ? (
-                  <img
-                    src={review.avatar}
-                    alt={review.author}
-                    className="h-9 w-9 rounded-full object-cover"
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                  />
+                  <PictureImg src={review.avatar} alt={review.author} className="h-9 w-9 rounded-full object-cover" />
                 ) : (
                   <div className="flex h-9 w-9 items-center justify-center rounded-full bg-ink-muted/20 text-label font-semibold text-ink-muted">
                     {review.author.charAt(0).toUpperCase()}

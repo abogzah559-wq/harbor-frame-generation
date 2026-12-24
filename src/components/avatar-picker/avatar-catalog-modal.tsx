@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Info, Plus, Search, X } from "lucide-react";
+import { FitText } from "@/components/fit-text";
+import { PictureImg } from "@/components/picture";
 import { AVATAR_CATALOG, avatarUrl } from "@/lib/avatars/catalog";
 import { useT } from "@/lib/i18n";
 import { useEscape } from "@/lib/use-escape";
@@ -154,22 +156,19 @@ export function AvatarCatalogModal({
                         selected ? "ring-accent" : "ring-transparent group-hover:ring-edge"
                       }`}
                     >
-                      <img
+                      <PictureImg
                         src={url}
-                        alt={it.label}
-                        loading="lazy"
-                        decoding="async"
-                        draggable={false}
                         className="h-full w-full object-cover transition-transform group-hover:scale-105"
                       />
                     </span>
-                    <span
-                      className={`w-full truncate text-center text-caption leading-tight transition-colors ${
+                    <FitText
+                      lines={2}
+                      className={`w-full text-center text-caption leading-tight transition-colors ${
                         selected ? "font-semibold text-ink" : "text-ink-subtle group-hover:text-ink-muted"
                       }`}
                     >
                       {it.label}
-                    </span>
+                    </FitText>
                   </button>
                 );
               })}
@@ -181,7 +180,7 @@ export function AvatarCatalogModal({
                   <span className="flex aspect-square w-full items-center justify-center rounded-full border border-dashed border-edge/70 text-ink-subtle">
                     <Plus size={18} strokeWidth={2} />
                   </span>
-                  <span className="w-full truncate text-center text-caption leading-tight text-ink-subtle">
+                  <span className="w-full text-center text-caption leading-tight text-ink-subtle">
                     {t("More soon")}
                   </span>
                 </div>

@@ -1,3 +1,4 @@
+import { useArabicMeta } from "@/lib/arabic-meta";
 import { useArabicEpisode } from "@/lib/arabic-text";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Eye, Play } from "lucide-react";
@@ -17,7 +18,8 @@ import { HeroRatings } from "@/views/detail/hero-ratings";
 import { CastCard } from "@/views/detail/cast-card";
 import { Row } from "@/components/row";
 import { BackToTop } from "@/components/back-to-top";
-import { Synopsis } from "@/views/detail/synopsis";
+import { MoreText } from "@/components/more-text";
+import { Picture, PictureImg } from "@/components/picture";
 import { PlateName } from "@/components/title-plate";
 import { Pill } from "@/views/detail/pill";
 import { PlayModeHint } from "@/views/detail/play-mode-hint";
@@ -45,6 +47,7 @@ export function EpisodeDetailView({
   const [seriesMeta, setSeriesMeta] = useState<Meta | null>(initialSeriesMeta || null);
   const [foundEpisode, setEpisodeData] = useState<EpisodeDetail | null>(null);
   const episodeData = useArabicEpisode(foundEpisode);
+  const seriesName = useArabicMeta(seriesMeta)?.name;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLElement>(null);
@@ -130,7 +133,6 @@ export function EpisodeDetailView({
   // "Blur episode images": both the banner and the stills, until asked for.
   const [revealed, setRevealed] = useState("");
   const veiled = settings.hideSpoilers && settings.blurEpisodes && revealed !== episodeKey;
-  const background = getImageUrl(episodeData?.stillPath, "original") ?? seriesMeta?.background ?? undefined;
 
   // Episode rating: hosted IMDb → OMDB (via episode IMDb ID) → TMDB vote_average → none
   const episodeRating = harborEpisodeRating ??
@@ -221,15 +223,11 @@ export function EpisodeDetailView({
           data-tauri-drag-region
           className="harbor-bleed-stremio relative h-[78vh] min-h-[640px] overflow-hidden"
         >
-          {background && (
-            <img
-              src={background}
-              alt=""
-              decoding="async"
-              fetchPriority="high"
-              className={`absolute inset-0 h-full w-full object-cover ${veiled ? "scale-110 blur-[48px]" : ""}`}
-            />
-          )}
+          <Picture
+            owner={episodeKey}
+            sources={[getImageUrl(episodeData.stillPath), seriesMeta.background]}
+            className={veiled ? "scale-110 blur-[48px]" : ""}
+          />
           <div className="harbor-scrim-side absolute inset-0" />
           <div className="harbor-scrim-bottom absolute inset-x-0 bottom-0 h-3/4" />
 
@@ -237,10 +235,10 @@ export function EpisodeDetailView({
             <div className="max-w-3xl">
               <button data-no-translate
                 onClick={handleSeriesClick}
-                className="mb-2 inline-flex items-center gap-2 text-field font-medium text-ink-muted transition-colors hover:text-ink"
+                className="mb-2 inline-flex items-center gap-2 text-start text-field font-medium text-ink-muted transition-colors hover:text-ink"
               >
-                <ArrowLeft size={16} className="dir-icon" />
-                {seriesMeta.name}
+                <ArrowLeft size={16} className="dir-icon shrink-0" />
+                {seriesName}
               </button>
 
               <PlateName>{episodeData.name || t("Episode {n}", { n: episodeData.episodeNumber })}</PlateName>
@@ -282,7 +280,7 @@ export function EpisodeDetailView({
 
               {episodeData.overview && (
                 <div className="mt-4">
-                  <Synopsis text={episodeData.overview} clamp="line-clamp-3" />
+                  <MoreText text={episodeData.overview} className="text-subtitle leading-[1.75] text-ink-muted" />
                 </div>
               )}
 
@@ -331,10 +329,9 @@ export function EpisodeDetailView({
                   key={still.filePath}
                   className="group relative aspect-video overflow-hidden rounded-[12px] bg-elevated"
                 >
-                  <img
+                  <PictureImg
                     src={getImageUrl(still.filePath, "w780")}
                     alt={`${episodeData.name} — ${t("Still {n}", { n: idx + 1 })}`}
-                    loading="lazy"
                     className={`h-full w-full object-cover transition-transform duration-300 ${veiled ? "scale-110 blur-[22px]" : "group-hover:scale-105"}`}
                   />
                 </div>

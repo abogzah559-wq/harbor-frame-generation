@@ -3,6 +3,7 @@ import { Check, Eye } from "lucide-react";
 import { EpisodeRatingBadge } from "./episode-rating-badge";
 import { useEffect, useMemo, useState } from "react";
 import { DragStrip } from "@/components/drag-strip";
+import { FitText } from "@/components/fit-text";
 import { Poster } from "@/components/poster";
 import type { Meta } from "@/lib/cinemeta";
 import type { Episode } from "@/lib/providers/tmdb";
@@ -11,6 +12,7 @@ import { SPOILER_TEXT_CLASS, SPOILER_THUMB_CLASS, type SpoilerMask } from "@/lib
 import { useView } from "@/lib/view";
 import { useLocalAwareSeriesPlay } from "@/lib/local-library/use-series-play";
 import { useT } from "@/lib/i18n";
+import { episodeLabel } from "@/lib/i18n/format";
 import { EpisodeGrid } from "./episode-grid";
 import type { GridEpisode } from "./episode-grid-types";
 import { EpisodeDownloadButton } from "./episode-download-button";
@@ -230,11 +232,11 @@ function EpisodeStripCard({
           onClick={handlePlayClick}
           className="flex min-w-0 flex-1 flex-col gap-0.5 text-start focus-visible:outline-none"
         >
-          <span data-no-translate className={`truncate text-label font-semibold text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
+          <FitText lines={2} data-no-translate className={`text-label font-semibold text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
             {ep.name || t("Episode {n}", { n: ep.episodeNumber })}
-          </span>
+          </FitText>
           <span className="text-caption text-ink-subtle">
-            S{ep.seasonNumber} E{ep.episodeNumber}
+            {episodeLabel(ep.seasonNumber, ep.episodeNumber)}
             {ep.runtime ? ` · ${t("{n} min", { n: ep.runtime })}` : ""}
           </span>
         </button>

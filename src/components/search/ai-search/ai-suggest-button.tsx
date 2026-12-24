@@ -1,6 +1,7 @@
 import { ArrowBigUp, CornerDownLeft } from "lucide-react";
 import type { AiProvider } from "@/lib/ai-models";
 import { ProviderLogo } from "@/components/ai-provider-logo";
+import { FitText } from "@/components/fit-text";
 import { useT } from "@/lib/i18n";
 
 export function AiSuggestButton({
@@ -26,9 +27,9 @@ export function AiSuggestButton({
         <span className="text-caption font-semibold text-accent">
           {t("AI search")}
         </span>
-        <span className="truncate text-field font-semibold text-ink">
+        <FitText className="text-field font-semibold text-ink">
           {t("Ask AI to find titles for \"{query}\"", { query })}
-        </span>
+        </FitText>
       </span>
       <span className="ms-auto flex shrink-0 items-center gap-1 text-accent/85">
         <kbd className="flex h-5 w-5 items-center justify-center rounded border border-edge-soft bg-elevated/70 text-ink-muted">

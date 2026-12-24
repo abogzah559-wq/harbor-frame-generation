@@ -1,10 +1,12 @@
 import { ArrowUpRight, Check, Loader2, Plus, Star } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { FitText } from "@/components/fit-text";
 import stremioAddonsLogo from "@/assets/stremio-addons-net.png";
 import { Row } from "@/components/row";
 import { addonSiteUrl, listAddons, type SAAddon } from "@/lib/providers/stremio-addons";
 import { fetchManifestAt, installAddon, manifestToConfigureUrl } from "@/lib/addon-store";
 import { openInstallerViewport } from "@/components/installer-viewport";
+import { PictureImg } from "@/components/picture";
 import { openUrl } from "@/lib/window";
 import { formatNumber, t, t as uiText } from "@/lib/i18n";
 import { errorText } from "@/lib/i18n/errors";
@@ -249,12 +251,8 @@ function CommunityCard({
           {formatNumber(addon.stars)}
         </div>
         {logo && (
-          <img
+          <PictureImg
             src={logo}
-            alt=""
-            draggable={false}
-            loading="lazy"
-            decoding="async"
             className="absolute bottom-2.5 start-3.5 h-10 w-10 rounded-lg bg-canvas/80 object-contain p-1 ring-1 ring-edge-soft"
           />
         )}
@@ -270,7 +268,7 @@ function CommunityCard({
             className="text-start text-label font-semibold leading-tight text-ink transition-colors hover:text-accent hover:underline hover:underline-offset-4"
             title={t("Open {name} on {site}", { name, site: SITE_NAME })}
           >
-            {name}
+            <FitText lines={2}>{name}</FitText>
           </button>
           {description && (
             <span className="mt-0.5 line-clamp-2 text-caption leading-[22px] text-ink-subtle">

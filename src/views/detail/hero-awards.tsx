@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { FitText } from "@/components/fit-text";
 import { AwardLogo, laurelColorFor } from "@/components/icons/award-logo";
 import { Laurel } from "@/components/icons/laurel";
 import { useT, t as uiText } from "@/lib/i18n";
@@ -74,17 +75,11 @@ export function HeroAwardsCorner({
         )}
       </span>
       <div className="flex min-w-0 flex-col gap-1">
-        <span
-          className={`truncate font-semibold text-ink/55 ${compact ? "text-micro" : "text-caption"}`}
-        >
-          {headline}
-        </span>
+        <FitText className={`font-semibold text-ink/55 ${compact ? "text-micro" : "text-caption"}`}>{headline}</FitText>
         {!compact && (
           <div className="flex flex-col gap-0.5 text-label font-medium leading-snug text-ink/70">
             {lines.map((l) => (
-              <span key={l} className="truncate">
-                {uiText(l)}
-              </span>
+              <FitText key={l}>{uiText(l)}</FitText>
             ))}
           </div>
         )}

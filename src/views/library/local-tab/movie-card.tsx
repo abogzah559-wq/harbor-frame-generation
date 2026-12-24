@@ -10,6 +10,7 @@ import {
   Wand2,
 } from "lucide-react";
 import { useCallback, useState } from "react";
+import { FitText } from "@/components/fit-text";
 import { Poster } from "@/components/poster";
 import { removeLocalEntry, type LocalEntry } from "@/lib/local-library";
 import { useView } from "@/lib/view";
@@ -17,6 +18,7 @@ import { useT } from "@/lib/i18n";
 import { LocalBadge } from "@/components/local-badge";
 import { CardIconButton, type LocalCardProps } from "./card-actions";
 import { episodeLabel, localPlayerSrc } from "./show-group";
+import { useLocalName } from "./use-local-name";
 import { useLocalPoster } from "./use-local-poster";
 
 export function OwnedCard({
@@ -33,6 +35,7 @@ export function OwnedCard({
   const { openPlayer } = useView();
   const isSelected = selected.has(entry.id);
   const poster = useLocalPoster(entry);
+  const name = useLocalName(entry);
 
   const epLabel = episodeLabel(entry);
   const onActivate = useCallback(() => {
@@ -127,16 +130,16 @@ export function OwnedCard({
         )}
       </div>
       <button type="button" onClick={onActivate} className="text-start">
-        <p data-no-translate className="truncate text-label font-medium text-ink transition-colors hover:text-accent" title={entry.filename}>
-          {entry.title}
-        </p>
+        <FitText lines={2} data-no-translate title={entry.filename} className="text-label font-medium text-ink transition-colors hover:text-accent">
+          {name}
+        </FitText>
         {epLabel ? (
-          <p className="-mt-1.5 truncate text-caption text-ink-subtle">
+          <p className="text-caption text-ink-subtle">
             {epLabel}
             {entry.year ?` · ${entry.year}` : ""}
           </p>
         ) : entry.year != null ? (
-          <p className="-mt-1.5 truncate text-caption text-ink-subtle">
+          <p className="text-caption text-ink-subtle">
             {entry.year}
             {entry.type === "show" && t(" · Series")}
           </p>

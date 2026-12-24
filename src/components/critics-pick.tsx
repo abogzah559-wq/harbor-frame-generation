@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, ExternalLink, Play, Quote, Star } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useArabicText } from "@/lib/arabic-text";
 import { narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { pickRandom } from "@/lib/feed/tags";
 import { useOmdbScores } from "@/lib/providers/omdb";
@@ -10,6 +11,7 @@ import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { openUrl } from "@/lib/window";
 import { scrolled, scrollOn, setScrolled } from "@/lib/scroll-dir";
+import { FitText } from "./fit-text";
 import { CastChip } from "./critics-pick/cast-chip";
 import { Lightbox } from "./critics-pick/lightbox";
 import { LinkedReview } from "./critics-pick/linked-review";
@@ -64,7 +66,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
   }, [meta.id, settings.tmdbKey]);
 
   const tagline = data?.tagline?.trim();
-  const overview = data?.overview ?? meta.description ?? "";
+  const overview = useArabicText(data?.overview || meta.description || "");
   const reviews = data?.reviews ?? [];
   const [reviewIdx, setReviewIdx] = useState(0);
   useEffect(() => {
@@ -73,7 +75,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
   const activeReview: CriticReview | null = reviews[reviewIdx] ?? null;
   const quote = activeReview
     ? excerptReview(activeReview.content)
-    : tagline || (overview ? overview.split(/(?<=[.!?])\s+/)[0] : "A standout this week.");
+    : tagline || (overview ? overview.split(/(?<=[.!?])\s+/)[0] : t("A standout this week."));
 
   const linkablePeople = useMemo<PersonRef[]>(() => {
     if (!data) return [];
@@ -223,7 +225,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
         <aside className="flex min-h-0 flex-col gap-4 overflow-hidden rounded-xl border border-edge-soft bg-elevated/35 p-5">
           <div className="flex flex-col gap-2">
             <Quote size={22} className="shrink-0 text-accent" />
-            <p className="font-display text-field italic leading-[1.5] text-ink/90 line-clamp-[5]">
+            <p dir="auto" className="font-display text-field italic leading-[1.5] text-ink/90 line-clamp-[5] [text-align:match-parent]">
               <LinkedReview text={quote} people={linkablePeople} onPersonClick={handlePersonClick} />
             </p>
             {activeReview ? (
@@ -373,9 +375,9 @@ export function CriticsPick({ meta }: { meta: Meta }) {
                   <button data-no-translate
                     type="button"
                     onClick={() => openPerson(data.director!.id)}
-                    className="truncate text-ink underline-offset-2 transition-colors hover:underline"
+                    className="min-w-0 text-ink underline-offset-2 transition-colors hover:underline"
                   >
-                    {data.director.name}
+                    <FitText>{data.director.name}</FitText>
                   </button>
                 </div>
               )}

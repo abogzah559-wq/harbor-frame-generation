@@ -1,5 +1,7 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { FitText } from "@/components/fit-text";
 import { PickCard } from "@/components/pick-card";
+import { Picture } from "@/components/picture";
 import { Row } from "@/components/row";
 import type { Meta } from "@/lib/cinemeta";
 import { type Spotlight } from "@/lib/feed/genre-spotlights";
@@ -200,14 +202,7 @@ export function SpotlightSection({
         className="group relative h-[216px] w-[280px] shrink-0 overflow-hidden rounded-xl border border-edge-soft text-start transition-transform duration-300 hover:-translate-y-0.5"
       >
         {profileUrl ? (
-          <img
-            src={profileUrl}
-            alt={spotlight.name}
-            loading="lazy"
-            decoding="async"
-            className="absolute inset-0 h-full w-full object-cover"
-            style={{ objectPosition: "center 22%" }}
-          />
+          <Picture owner={profileUrl} sources={[profileUrl]} style={{ objectPosition: "center 22%" }} />
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-elevated to-canvas" />
         )}
@@ -223,9 +218,9 @@ export function SpotlightSection({
           <span className="text-caption font-semibold text-accent">
             {t(spotlight.sub)}
           </span>
-          <span data-no-translate className="font-display text-display font-medium leading-[1.2] tracking-tight text-ink drop-shadow-[0_2px_18px_rgba(0,0,0,0.4)]">
+          <FitText lines={2} data-no-translate className="font-display text-display font-medium leading-[1.2] tracking-tight text-ink drop-shadow-[0_2px_18px_rgba(0,0,0,0.4)]">
             {spotlight.name}
-          </span>
+          </FitText>
         </div>
       </button>
       {items

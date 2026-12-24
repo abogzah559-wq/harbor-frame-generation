@@ -16,10 +16,10 @@ export function excerptReview(content: string): string {
   const trimmed = content.trim();
   if (trimmed.length <= 320) return trimmed;
   const cutoff = trimmed.slice(0, 320);
-  const lastSentence = cutoff.lastIndexOf(". ");
+  const lastSentence = Math.max(...[...cutoff.matchAll(/[.!?؟](?=\s)/g)].map((m) => m.index));
   if (lastSentence > 160) return trimmed.slice(0, lastSentence + 1);
-  const lastSpace = cutoff.lastIndexOf(" ");
-  return trimmed.slice(0, lastSpace > 0 ? lastSpace : 320) + "…";
+  // Longer than the lines it is shown on: the last of them fades out.
+  return cutoff;
 }
 
 export function formatReviewDate(iso: string): string {

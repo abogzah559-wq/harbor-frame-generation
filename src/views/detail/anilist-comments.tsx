@@ -12,6 +12,8 @@ import {
   Eye,
   Lock,
 } from "lucide-react";
+import { FitText } from "@/components/fit-text";
+import { PictureImg } from "@/components/picture";
 import { useT, timeAgo } from "@/lib/i18n";
 import { useAnilist } from "@/lib/anilist/provider";
 import { resolveAnilistMediaId } from "@/lib/anilist/sync";
@@ -115,13 +117,11 @@ function Avatar({ src, name, size = "sm" }: { src: string | null; name: string; 
     );
   }
   return (
-    <img
+    <PictureImg
       src={src}
       alt={name}
       className={`${dim} shrink-0 rounded-full object-cover`}
-      loading="lazy"
-      referrerPolicy="no-referrer"
-      onError={() => setError(true)}
+      onFail={() => setError(true)}
     />
   );
 }
@@ -215,12 +215,12 @@ function ThreadRow({
   return (
     <button
       onClick={() => onOpen(thread)}
-      className="flex w-full items-center gap-3 rounded-xl bg-elevated p-4 text-left ring-1 ring-edge transition-colors hover:bg-raised"
+      className="flex w-full items-center gap-3 rounded-xl bg-elevated p-4 text-start ring-1 ring-edge transition-colors hover:bg-raised"
     >
       <Avatar src={thread.user.avatar} name={thread.user.name} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <span data-no-translate className="truncate text-label font-semibold text-ink">{thread.title}</span>
+          <FitText lines={2} data-no-translate className="text-label font-semibold text-ink">{thread.title}</FitText>
           {thread.isLocked && <Lock size={12} className="shrink-0 text-ink-muted/60" />}
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-2 text-caption text-ink-muted">
@@ -233,7 +233,7 @@ function ThreadRow({
           <span className="flex items-center gap-1"><Eye size={11} /> {thread.viewCount}</span>
         </div>
       </div>
-      <ChevronRight size={16} className="shrink-0 text-ink-muted" />
+      <ChevronRight size={16} className="dir-icon shrink-0 text-ink-muted" />
     </button>
   );
 }

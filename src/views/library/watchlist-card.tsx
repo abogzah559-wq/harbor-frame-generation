@@ -1,5 +1,7 @@
 import { Bookmark, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useArabicMeta } from "@/lib/arabic-meta";
+import { FitText } from "@/components/fit-text";
 import { Poster, usePosterChain } from "@/components/poster";
 import { narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { useSettings } from "@/lib/settings";
@@ -58,7 +60,7 @@ export function WatchlistCard({ meta, onRemove }: { meta: Meta; onRemove?: () =>
       io.disconnect();
     };
   }, [meta.id, meta.type, meta.poster, meta.name, settings.tmdbKey, posterFailed]);
-  const display: Meta = hydrated ? { ...meta, ...hydrated, id: meta.id, type: meta.type } : meta;
+  const display: Meta = useArabicMeta(hydrated ? { ...meta, ...hydrated, id: meta.id, type: meta.type } : meta);
   const open = () => openMeta(display);
   const poster = usePosterChain(
     settings.rpdbKey,
@@ -123,11 +125,11 @@ export function WatchlistCard({ meta, onRemove }: { meta: Meta; onRemove?: () =>
         )}
       </div>
       <button type="button" onClick={open} className="text-start">
-        <p data-no-translate className="truncate text-label font-medium text-ink transition-colors hover:text-accent">
+        <FitText lines={2} data-no-translate className="text-label font-medium text-ink transition-colors hover:text-accent">
           {display.name || meta.id}
-        </p>
+        </FitText>
         {display.releaseInfo && (
-          <p className="-mt-1.5 truncate text-caption text-ink-subtle">{display.releaseInfo}</p>
+          <p className="text-caption text-ink-subtle">{display.releaseInfo}</p>
         )}
       </button>
     </div>

@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { useArabicText } from "@/lib/arabic-text";
+import { MoreText } from "@/components/more-text";
 import type { PersonCredit } from "@/lib/providers/tmdb";
 
 export function Bio({
@@ -10,6 +12,8 @@ export function Bio({
   credits?: PersonCredit[];
   onOpenCredit?: (c: PersonCredit) => void;
 }) {
+  // One line break between the paragraphs is enough: they are read in a hero.
+  const story = useArabicText(text).replace(/\s*\n\s*/g, "\n");
   const content = useMemo(() => {
     if (!credits || credits.length === 0 || !onOpenCredit) return null;
     const byTitle = new Map<string, PersonCredit>();
@@ -23,7 +27,7 @@ export function Bio({
     const titles = [...byTitle.keys()].sort((a, b) => b.length - a.length);
     const pattern = titles.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
     const rx = new RegExp(`(?<![\\p{L}\\p{N}])(${pattern})(?![\\p{L}\\p{N}])`, "gu");
-    const parts = text.split(rx);
+    const parts = story.split(rx);
     return parts.map((part, i) => {
       const credit = byTitle.get(part);
       if (!credit) return <span key={i}>{part}</span>;
@@ -38,21 +42,13 @@ export function Bio({
         </button>
       );
     });
-  }, [text, credits, onOpenCredit]);
+  }, [story, credits, onOpenCredit]);
 
   return (
     <div className="max-w-2xl">
-      <div
-        className="max-h-[210px] overflow-y-auto pe-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        style={{
-          maskImage:
-            "linear-gradient(to bottom, transparent 0, black 6px, black calc(100% - 8px), transparent 100%)",
-          WebkitMaskImage:
-            "linear-gradient(to bottom, transparent 0, black 6px, black calc(100% - 8px), transparent 100%)",
-        }}
-      >
-        <p className="text-field leading-relaxed text-ink-muted">{content ?? text}</p>
-      </div>
+      <MoreText text={story} lines={6} className="text-field leading-relaxed text-ink-muted">
+        {content}
+      </MoreText>
     </div>
   );
 }

@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import { useArabicMeta } from "@/lib/arabic-meta";
+import { FitText } from "@/components/fit-text";
+import { Picture, PictureImg } from "@/components/picture";
 import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
 import { tmdbLogo } from "@/lib/providers/tmdb";
@@ -67,7 +70,9 @@ function KidsHeroCard({
 }) {
   const { settings } = useSettings();
   const art = upsizeCard(meta.background) || meta.poster;
+  const name = useArabicMeta(meta).name;
   const [logo, setLogo] = useState<string | undefined>(meta.logo);
+  const [logoFailed, setLogoFailed] = useState(false);
   useEffect(() => {
     if (logo) return;
     let cancelled = false;
@@ -93,25 +98,22 @@ function KidsHeroCard({
       className="kids-card group relative aspect-[16/9] min-w-0 max-w-[clamp(212px,10.8vw,300px)] flex-1 overflow-hidden rounded-xl bg-surface shadow-[0_16px_40px_-14px_rgba(20,40,60,0.45)] ring-2 ring-white transition duration-300 ease-out hover:-translate-y-1.5 hover:shadow-[0_24px_50px_-14px_rgba(20,40,60,0.55)] active:scale-[0.98]"
     >
       {art && (
-        <img
-          src={art}
-          alt={meta.name}
-          draggable={false}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
+        <Picture owner={meta.id} sources={[art, meta.poster]} />
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-      {logo ? (
-        <img
+      {logo && !logoFailed ? (
+        <PictureImg
           src={logo}
           alt={meta.name}
-          draggable={false}
+          onFail={() => setLogoFailed(true)}
           className="absolute inset-x-3 bottom-3 mx-auto max-h-11 w-auto max-w-[86%] object-contain drop-shadow-[0_2px_9px_rgba(0,0,0,0.75)]"
         />
       ) : (
-        <span data-no-translate className="absolute inset-x-2.5 bottom-2.5 line-clamp-2 text-center font-display text-field font-semibold leading-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
-          {meta.name}
-        </span>
+        <div className="absolute inset-x-2.5 bottom-2.5">
+          <FitText lines={2} data-no-translate className="text-center font-display text-field font-semibold leading-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
+            {name}
+          </FitText>
+        </div>
       )}
     </button>
   );
