@@ -125,6 +125,18 @@ describe("request and answer", () => {
     await expect(g.translate(job)).rejects.toBeInstanceOf(GeminiError);
   });
 
+  it("asks once about a refused key, however many texts wait, and again later", async () => {
+    let now = 0;
+    let asked = 0;
+    const g = createGemini("bad", async () => (asked++, refusal(400, "API key not valid.")), () => now);
+    await Promise.allSettled([g.translate(job), g.translate(job), g.translate(job)]);
+    await expect(g.translate(job)).rejects.toMatchObject({ problem: "bad-key" });
+    expect(asked).toBe(1);
+    now = 6 * 60_000;
+    await expect(g.translate(job)).rejects.toMatchObject({ problem: "bad-key" });
+    expect(asked).toBe(2);
+  });
+
   it("counts tokens and leaves thoughts out", async () => {
     const g = createGemini("k", async ({ url }) => (url.includes("?pageSize") ? models("gemini-3.5-flash-lite") : reply(["1|أ", "2|ب"])));
     expect(await g.translate(job)).toMatchObject({ lines: ["أ", "ب"], usage: { input: 100, output: 40, total: 140, requests: 1 } });

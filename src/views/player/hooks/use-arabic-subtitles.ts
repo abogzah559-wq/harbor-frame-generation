@@ -6,7 +6,7 @@ import { isImageSubTrack } from "@/lib/player/sub-format";
 import { readPlayerPrefs, writePlayerPrefs } from "@/lib/player-prefs";
 import type { Settings } from "@/lib/settings";
 import { embeddedFeed, playerReader } from "@/lib/subtitles/ai/embedded";
-import { createGemini } from "@/lib/subtitles/ai/gemini";
+import { geminiFor } from "@/lib/subtitles/ai/gemini";
 import { createGoogle } from "@/lib/subtitles/ai/google";
 import { setLiveCues, setLiveMode, setLivePlayback } from "@/lib/subtitles/ai/live";
 import { ArabicSession, type SessionStart } from "@/lib/subtitles/ai/session";
@@ -83,7 +83,7 @@ export function useArabicSubtitles(params: {
         now: Date.now,
         position: () => getPlaybackPosition() - snapRef.current.subDelaySec,
         google,
-        gemini: key ? createGemini(key) : null,
+        gemini: key ? geminiFor(key) : null,
         log,
         select: (id) => bridgeRef.current?.setSubtitleTrack(id),
         addTrack: (path, title) => bridgeRef.current?.addSubtitle(path, "ar", title, true) ?? Promise.resolve(false),

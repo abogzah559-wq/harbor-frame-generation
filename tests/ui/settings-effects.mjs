@@ -49,7 +49,7 @@ group("home", home, {
   showImdbBadge: [false, () => see.has('[data-preview-anchor] svg[aria-label="IMDb"]'), true, false],
   showRtBadge: [false, () => see.has('[data-preview-anchor] svg[aria-label^="Rotten"]'), true, false],
   showCardBadges: [false, () => see.has("[data-preview-anchor] .lucide-refresh-ccw"), true, false],
-  hidePosterTitles: [true, () => see.has("button:has([data-preview-anchor]) > .fit-text"), true, false],
+  hidePosterTitles: [true, () => see.has("[data-scroll-anchor^='row:'] button:has([data-preview-anchor]) > .fit-text"), true, false],
   posterRadius: [4, () => see.style("[data-preview-anchor] .harbor-poster:not(.rounded-xl)", "borderRadius"), "12px", "4px"],
   posterEffect: ["fade", () => see.has("[data-preview-anchor] img.picture-fade"), false, true],
   rowTitleScale: [1.25, () => see.style("h3", "fontSize"), "24px", "30px"],
@@ -76,7 +76,7 @@ group("own code and colours", {}, {
   theme: [{ preset: "nord" }, () => getComputedStyle(document.documentElement).getPropertyValue("--color-canvas").trim(), "oklch(0.135 0.004 270)", "#2e3440"],
 });
 group("size of the posters", home, {
-  posterScale: [1.25, () => see.style("[data-scroll-anchor] .harbor-row-track:has(.line-clamp-2)", "gridAutoColumns"), "196.857px", "283.6px"],
+  posterScale: [1.25, () => see.style("[data-scroll-anchor^='row:'] .harbor-row-track:has([data-preview-anchor])", "gridAutoColumns"), "176.75px", "239.667px"],
 });
 group("shade of the banner", home, {
   heroShadow: [40, () => see.has('[style="opacity: 0.4;"]'), false, true],
@@ -103,7 +103,7 @@ group("home as in the first version", {}, {
 
 /** The mouse rests on the third card of a row. */
 const hover = async (page) => {
-  const card = page.locator("button:has(> p.line-clamp-2) [data-preview-anchor]").nth(2);
+  const card = page.locator("[data-scroll-anchor^='row:'] button:has(> .fit-text) [data-preview-anchor]").nth(2);
   await card.scrollIntoViewIfNeeded();
   await page.waitForTimeout(700);
   await card.hover();

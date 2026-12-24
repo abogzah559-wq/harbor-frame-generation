@@ -5,6 +5,8 @@ export type ModelInfo = { name: string; methods: string[] };
 const API = "https://generativelanguage.googleapis.com/v1beta";
 const STORE_KEY = "harbor.ai-subs.models.v2";
 const KEEP_MS = 24 * 3600 * 1000;
+/** A refused key is not tried again for this long. */
+const REFUSED_MS = 5 * 60_000;
 
 /** Flash models made for something other than text in, text out. */
 const OTHER_JOB = /image|tts|audio|live|embed|vision|robot|computer|transcri|omni|banana|veo|search|research|dialog|native|tuning|custom/;
@@ -76,6 +78,8 @@ export type Get = (url: string, key: string) => Promise<{ status: number; body: 
 /** The models of this key and what each accepts, asked for once a day. */
 export class ModelChoice {
   private saved: Saved | null = null;
+  private asking: Promise<string[]> | null = null;
+  private refused: { until: number; why: unknown } | null = null;
 
   constructor(
     private key: string,
@@ -87,11 +91,22 @@ export class ModelChoice {
   async names(): Promise<string[]> {
     this.saved ??= load(this.key, this.now());
     if (this.saved) return this.saved.models;
+    if (this.refused && this.now() < this.refused.until) throw this.refused.why;
+    // Many texts are translated at a time: they all wait for one answer.
+    this.asking ??= this.ask().finally(() => (this.asking = null));
+    return this.asking;
+  }
+
+  private async ask(): Promise<string[]> {
     const all: ModelInfo[] = [];
     let page = "";
     do {
       const res = await this.get(`${API}/models?pageSize=1000${page ? `&pageToken=${encodeURIComponent(page)}` : ""}`, this.key);
-      if (res.status !== 200) throw Object.assign(new Error(res.body.slice(0, 300)), { status: res.status });
+      if (res.status !== 200) {
+        const why = Object.assign(new Error(res.body.slice(0, 300)), { status: res.status });
+        if (res.status < 429) this.refused = { until: this.now() + REFUSED_MS, why };
+        throw why;
+      }
       const data = JSON.parse(res.body) as {
         models?: { name: string; supportedGenerationMethods?: string[] }[];
         nextPageToken?: string;

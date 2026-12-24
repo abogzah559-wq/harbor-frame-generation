@@ -243,3 +243,12 @@ export function createGemini(key: string, http: Http = harborHttp, now: () => nu
 }
 
 export type Gemini = ReturnType<typeof createGemini>;
+
+let latest: { key: string; gemini: ReturnType<typeof createGemini> } | null = null;
+
+/** One for everything that is translated with a key: what it learned about the
+ *  key and its models counts for all of it. */
+export function geminiFor(key: string): ReturnType<typeof createGemini> {
+  if (latest?.key !== key) latest = { key, gemini: createGemini(key) };
+  return latest.gemini;
+}
