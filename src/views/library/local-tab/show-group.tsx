@@ -102,7 +102,6 @@ export function ShowGroupCard({
           src={poster.src}
           onError={poster.onError}
           seed={head.id}
-          lazy
           className="h-full w-full transition-transform duration-200 group-hover:scale-[1.02]"
         />
         <LocalBadge label={t("local")} className="absolute start-2 top-2" />

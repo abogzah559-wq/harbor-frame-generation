@@ -28,7 +28,7 @@ export function EpisodeResultRow({
       }`}
     >
       <div className="relative w-40 shrink-0 overflow-hidden rounded-lg">
-        <Poster src={video.thumbnail || undefined} seed={String(video.id ?? video.episode)} ratio="landscape" lazy />
+        <Poster src={video.thumbnail || undefined} seed={String(video.id ?? video.episode)} ratio="landscape" />
         <div className="absolute inset-0 flex items-center justify-center bg-black/25 opacity-0 transition-opacity group-hover:opacity-100">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink/90 text-canvas">
             <Play size={14} fill="currentColor" />

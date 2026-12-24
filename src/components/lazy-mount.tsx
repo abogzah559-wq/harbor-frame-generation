@@ -1,33 +1,28 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { whenNear } from "@/lib/visibility";
+import { useNear } from "@/lib/visibility";
+
+/** After this long everything is mounted, near the screen or not: scrolling
+ *  down later finds the rows in place. Their pictures still wait until near. */
+const ALL_MS = 800;
 
 export function LazyMount({
   children,
   fallback,
-  rootMargin = "900px",
   minHeight = 240,
 }: {
   children: ReactNode;
   fallback?: ReactNode;
-  rootMargin?: string;
   minHeight?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(false);
-
+  const near = useNear(ref);
+  const [late, setLate] = useState(false);
   useEffect(() => {
-    if (shown) return;
-    const el = ref.current;
-    if (!el) return;
-    const stop = whenNear(el, () => setShown(true), rootMargin);
-    const safety = window.setTimeout(() => setShown(true), 800);
-    return () => {
-      stop();
-      window.clearTimeout(safety);
-    };
-  }, [shown, rootMargin]);
+    const timer = window.setTimeout(() => setLate(true), ALL_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
 
-  if (shown) return <>{children}</>;
+  if (near || late) return <>{children}</>;
   return (
     <div ref={ref} style={{ minHeight }} aria-hidden>
       {fallback}

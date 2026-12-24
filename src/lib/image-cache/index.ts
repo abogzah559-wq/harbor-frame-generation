@@ -11,7 +11,7 @@ import { ageOnDisk, dropPictures, onDisk, readPicture, storeReady, writePicture 
 export { onDisk, storeReady } from "./store";
 
 export type OpenOptions = {
-  /** wanted before anything else (the banner) */
+  /** wanted before anything else (the banner, whatever is on screen) */
   urgent?: boolean;
   /** keep a copy no wider than this (for artwork shipped far larger than it is drawn) */
   keepWidth?: number;
@@ -182,19 +182,17 @@ function keep(url: string, blob: Blob | null, keepWidth?: number): void {
   else setTimeout(() => whenIdle(pump), 3000);
 }
 
+/** Decoded, made smaller and encoded off the main thread: this can run while
+ *  the page is being scrolled. */
 async function narrow(blob: Blob, width: number): Promise<Blob> {
   if (/gif|svg/.test(blob.type)) return blob;
-  const bitmap = await createImageBitmap(blob);
-  try {
-    if (bitmap.width <= width) return blob;
-    const canvas = new OffscreenCanvas(width, Math.round((bitmap.height * width) / bitmap.width));
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return blob;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const small = await canvas.convertToBlob({ type: "image/webp", quality: 0.92 });
-    return small.size > 0 && small.size < blob.size ? small : blob;
-  } finally {
-    bitmap.close();
-  }
+  const full = await createImageBitmap(blob);
+  const { width: from } = full;
+  full.close();
+  if (from <= width) return blob;
+  const small = await createImageBitmap(blob, { resizeWidth: width, resizeQuality: "high" });
+  const canvas = new OffscreenCanvas(small.width, small.height);
+  canvas.getContext("bitmaprenderer")!.transferFromImageBitmap(small);
+  const saved = await canvas.convertToBlob({ type: "image/webp", quality: 0.92 });
+  return saved.size > 0 && saved.size < blob.size ? saved : blob;
 }

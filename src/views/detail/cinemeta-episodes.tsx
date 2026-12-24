@@ -198,7 +198,6 @@ export function CinemetaEpisodeRow({
             src={ep.thumbnail}
             seed={ep.id ?? `${meta.id}-${ep.season}-${epNumber}`}
             ratio="landscape"
-            lazy
           />
           <div className="absolute inset-0 flex items-center justify-center bg-canvas/40 opacity-0 transition-opacity group-hover:opacity-100">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-canvas">

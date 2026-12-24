@@ -18,7 +18,7 @@ import { useView } from "@/lib/view";
 
 const GAP = 20;
 /** Cards past the visible ones that are drawn ahead, on both sides. */
-const AHEAD = 2;
+const AHEAD = 3;
 
 /** "wide" and "tall" are pictures with nothing written under them. */
 export type RowShape = "portrait" | "landscape" | "service" | "rank" | "tile" | "wide" | "tall";

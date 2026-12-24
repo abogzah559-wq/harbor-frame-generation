@@ -2,11 +2,10 @@ import { useEffect, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
 import { tmdbDiscover } from "@/lib/providers/tmdb";
-import { rpdbPoster } from "@/lib/providers/rpdb";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
+import { ColorTile } from "./color-tile";
 import { Row } from "./row";
-import { Poster } from "./poster";
 
 type Lang = { iso: string; name: string; endonym: string; hue: number };
 
@@ -46,10 +45,7 @@ function LanguageTile({ lang }: { lang: Lang }) {
   const { settings } = useSettings();
   const { openFilter } = useView();
   const t = useT();
-  const [backdrops, setBackdrops] = useState<Meta[]>([]);
-  const from = `oklch(0.42 0.13 ${lang.hue})`;
-  const to = `oklch(0.17 0.07 ${lang.hue})`;
-  const ink = `oklch(0.96 0.02 ${lang.hue})`;
+  const [titles, setTitles] = useState<Meta[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -59,8 +55,7 @@ function LanguageTile({ lang }: { lang: Lang }) {
       "vote_count.gte": "150",
     })
       .then((list) => {
-        if (cancelled) return;
-        setBackdrops(list.filter((m) => m.background).slice(0, 3));
+        if (!cancelled) setTitles(list);
       })
       .catch(() => {});
     return () => {
@@ -69,72 +64,12 @@ function LanguageTile({ lang }: { lang: Lang }) {
   }, [lang.iso, settings.tmdbKey]);
 
   return (
-    <button
-      type="button"
-      onClick={() =>
-        openFilter({ kind: "language", mediaType: "tv", name: lang.name, iso: lang.iso })
-      }
-      className="group relative aspect-[5/4] w-full cursor-pointer overflow-hidden rounded-xl border border-edge-soft text-start transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] hover:-translate-y-1"
-      style={{ background: `linear-gradient(150deg, ${from}, ${to})` }}
-    >
-      <Collage backdrops={backdrops} rpdbKey={settings.rpdbKey} />
-      <div
-        aria-hidden
-        className="absolute inset-0"
-        style={{
-          background: `linear-gradient(150deg, ${from} 0%, oklch(from ${from} l c h / 0.55) 60%, oklch(from ${to} l c h / 0.9) 100%)`,
-          mixBlendMode: "multiply",
-        }}
-      />
-      <div
-        aria-hidden
-        className="absolute inset-x-0 bottom-0 h-1/2"
-        style={{ background: `linear-gradient(to bottom, transparent, ${to})` }}
-      />
-      <span
-        className="pointer-events-none absolute end-4 top-3 select-none font-display text-page font-medium leading-none opacity-25"
-        style={{ color: ink }}
-        aria-hidden
-      >
-        {lang.endonym}
-      </span>
-      <div className="absolute inset-x-5 bottom-5 flex items-end justify-between">
-        <h3
-          className="font-display text-display font-medium leading-tight tracking-tight drop-shadow-[0_2px_18px_rgba(0,0,0,0.4)]"
-          style={{ color: ink }}
-        >
-          {t(lang.name)}
-        </h3>
-        <span
-          className="dir-icon text-heading transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
-          style={{ color: ink }}
-          aria-hidden
-        >
-          ›
-        </span>
-      </div>
-    </button>
-  );
-}
-
-function Collage({ backdrops, rpdbKey }: { backdrops: Meta[]; rpdbKey: string }) {
-  if (backdrops.length === 0) return null;
-  return (
-    <div className="absolute inset-0 grid grid-cols-3">
-      {backdrops.slice(0, 3).map((m, i) => (
-        <div
-          key={m.id}
-          className="relative overflow-hidden"
-          style={{ transform: `skewX(-8deg) translateX(${(i - 1) * 6}px)` }}
-        >
-          <Poster
-            src={rpdbPoster(rpdbKey, m.id, m.background ?? m.poster)}
-            seed={m.id}
-            ratio="landscape"
-            className="absolute inset-0 rounded-none [transform:skewX(8deg)_scale(1.4)]"
-          />
-        </div>
-      ))}
-    </div>
+    <ColorTile
+      name={t(lang.name)}
+      mark={lang.endonym}
+      colors={{ from: `oklch(0.42 0.13 ${lang.hue})`, to: `oklch(0.17 0.07 ${lang.hue})`, ink: `oklch(0.96 0.02 ${lang.hue})` }}
+      titles={titles}
+      onClick={() => openFilter({ kind: "language", mediaType: "tv", name: lang.name, iso: lang.iso })}
+    />
   );
 }

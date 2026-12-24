@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useView } from "@/lib/view";
 import type { SourceFolder } from "@/lib/custom-sources";
 import { useAuth } from "@/lib/auth";
@@ -7,12 +7,13 @@ import { useFolderBackdrop, useFolderLogo } from "@/lib/nuvio/logos";
 import { Pencil } from "lucide-react";
 import { createPortal } from "react-dom";
 import { EditFolderImagesModal } from "./edit-folder-images-modal";
-import { TileCard, TileHoverPicture, TilePicture } from "./tile-card";
+import { FitText } from "./fit-text";
+import { TileCard, TileHoverPicture, TileName, TilePicture } from "./tile-card";
 import { useT } from "@/lib/i18n";
 import { tmdbSized } from "@/lib/image-cache/tmdb-size";
 import { usePicture } from "@/lib/image-cache/use-picture";
 import { useSettings } from "@/lib/settings";
-import { whenNear } from "@/lib/visibility";
+import { useNear } from "@/lib/visibility";
 
 export function SourceFolderCard({
   folder,
@@ -34,6 +35,7 @@ export function SourceFolderCard({
   const [errorAddon, setErrorAddon] = useState<string | null>(null);
   const [missingTmdbKey, setMissingTmdbKey] = useState<false | "tmdb" | "mdblist">(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [noCover, setNoCover] = useState<string | null>(null);
 
   const handleClick = async () => {
     if (loading) return;
@@ -55,12 +57,15 @@ export function SourceFolderCard({
   const isLogo = !!folder.logo;
   const isPoster = !isLogo && folder.tileShape === "POSTER";
   const crop = folder.coverCrop ? { transform: "scale(1.8)", transformOrigin: "100% 0%" } : undefined;
-  const showTitle = !folder.hideTitle && !isLogo;
+  // The cover's place is taken by a picture of the folder's best-known title,
+  // with the name over it, when there is no cover or it cannot be had.
+  const fromContent = !isLogo && (folder.art === "content" || !folder.coverImageUrl || noCover === folder.coverImageUrl);
+  const showTitle = !isLogo && (fromContent || !folder.hideTitle);
 
   return (
     <>
       <TileCard
-        portrait={isPoster}
+        shape={isPoster ? "tall" : "wide"}
         onClick={handleClick}
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
@@ -73,15 +78,20 @@ export function SourceFolderCard({
       >
         {isLogo ? (
           <FolderLogoArt folder={folder} />
-        ) : folder.art === "content" ? (
-          <FolderContentArt folder={folder} />
         ) : (
           <>
-            {folder.coverImageUrl && (
-              <TilePicture owner={folder.id} url={folder.coverImageUrl} style={crop} missing={!showTitle && <FolderName folder={folder} />} />
+            {fromContent && <FolderContentArt folder={folder} />}
+            {folder.coverImageUrl && folder.art !== "content" && (
+              <TilePicture
+                owner={folder.id}
+                url={folder.coverImageUrl}
+                style={crop}
+                behind={!showTitle && <TileName>{folder.title}</TileName>}
+                onFail={() => setNoCover(folder.coverImageUrl)}
+              />
             )}
             {folder.focusGifUrl && <TileHoverPicture url={folder.focusGifUrl} active={hover} style={crop} />}
-            {showTitle && (
+            {showTitle && !fromContent && (
               <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
             )}
           </>
@@ -89,7 +99,9 @@ export function SourceFolderCard({
 
         {showTitle && (
           <div className="harbor-tile-title absolute inset-x-5 bottom-4 flex flex-col text-start drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)]">
-            <h3 className="font-display text-title font-bold leading-[1.35] text-white">{folder.title}</h3>
+            <FitText as="h3" lines={2} className="font-display text-title font-bold leading-[1.35] text-white">
+              {folder.title}
+            </FitText>
             {folder.subtitle && <p className="mt-1.5 text-body font-medium leading-snug text-white/85">{folder.subtitle}</p>}
           </div>
         )}
@@ -170,64 +182,54 @@ function Notice({ title, onClose, children }: { title: string; onClose: () => vo
   );
 }
 
+/** What the folder opens, for the picture of its best-known title. */
+function useFolderTitles(folder: SourceFolder) {
+  const { settings } = useSettings();
+  const { authKey } = useAuth();
+  return async () => {
+    const res = await buildFolderGrid(folder, { tmdbKey: settings.tmdbKey, mdblistKey: settings.mdblistKey, authKey });
+    if ("error" in res) return [];
+    const tabs = res.tabs ?? [{ title: res.title, fetcher: res.fetcher }];
+    const popular = tabs.find((x) => /رائج|مشهور|شعبي|popular|trend/i.test(x.title)) ?? tabs[0];
+    const list = await popular.fetcher(1);
+    if (list.some((m) => m.background)) return list;
+    // lists that only carry ids (MDBList): look the first few titles up
+    const { meta: fetchMeta, narrowMediaType } = await import("@/lib/cinemeta");
+    const full = await Promise.all(list.slice(0, 6).map((m) => fetchMeta(narrowMediaType(m.type), m.id).catch(() => null)));
+    return full.filter((m): m is NonNullable<typeof m> => !!m);
+  };
+}
+
 /** A company / network logo in its own colours over a dimmed backdrop of
  *  its best-known title. */
 function FolderLogoArt({ folder }: { folder: SourceFolder }) {
   const { settings } = useSettings();
-  const { authKey } = useAuth();
   const ref = useRef<HTMLSpanElement>(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || near) return;
-    return whenNear(el, () => setNear(true));
-  }, [near]);
+  const near = useNear(ref);
   const entry = useFolderLogo(settings.tmdbKey, folder.logo, near);
-  const [noLogo, setNoLogo] = useState(false);
-  const { shown: logo, onBroken: onBrokenLogo } = usePicture([entry?.url], {
-    owner: `${folder.id}|logo`,
-    el: ref,
-    onFail: () => setNoLogo(true),
-  });
-  const bg = useFolderBackdrop(
-    `bg:${folder.id}`,
-    async () => {
-      const res = await buildFolderGrid(folder, { tmdbKey: settings.tmdbKey, mdblistKey: settings.mdblistKey, authKey });
-      if ("error" in res) return [];
-      const tabs = res.tabs ?? [{ title: res.title, fetcher: res.fetcher }];
-      const popular = tabs.find((t) => /مشهور|شعبي|popular/i.test(t.title)) ?? tabs[0];
-      return popular.fetcher(1);
-    },
-    near,
-  );
+  const { shown: logo, onBroken: onBrokenLogo } = usePicture([entry?.url], { owner: `${folder.id}|logo`, el: ref });
+  const bg = useFolderBackdrop(`bg:${folder.id}`, useFolderTitles(folder), near);
   return (
     <span ref={ref} className="absolute inset-0">
       {bg && (
         <TilePicture owner={folder.id} url={tmdbSized(bg, "w780")} className="brightness-[0.38] saturate-[0.85]" />
       )}
       <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-black/25" />
-      <span className="absolute inset-0 flex items-center justify-center p-[16%]">
-        {entry?.url && logo ? (
+      {logo ? (
+        <span className="absolute inset-0 flex items-center justify-center p-[16%]">
           <img
             src={logo.src}
             alt={folder.title}
             draggable={false}
+            decoding="sync"
             onError={onBrokenLogo}
             className="max-h-full max-w-full object-contain drop-shadow-[0_4px_16px_rgba(0,0,0,0.7)]"
-            style={entry.dark ? { filter: "brightness(0) invert(1) drop-shadow(0 4px 16px rgba(0,0,0,0.7))" } : undefined}
+            style={entry?.dark ? { filter: "brightness(0) invert(1) drop-shadow(0 4px 16px rgba(0,0,0,0.7))" } : undefined}
           />
-        ) : (
-          entry && (!entry.url || noLogo) && <FolderName folder={folder} />
-        )}
-      </span>
-    </span>
-  );
-}
-
-function FolderName({ folder }: { folder: SourceFolder }) {
-  return (
-    <span className="absolute inset-0 flex items-center justify-center p-4 text-center font-display text-heading font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-      {folder.title}
+        </span>
+      ) : (
+        <TileName>{folder.title}</TileName>
+      )}
     </span>
   );
 }
@@ -235,38 +237,12 @@ function FolderName({ folder }: { folder: SourceFolder }) {
 /** A picture from the folder's own catalog (its best-known title), so the
  *  tile has no baked-in text and the title is written over it. */
 function FolderContentArt({ folder }: { folder: SourceFolder }) {
-  const { settings } = useSettings();
-  const { authKey } = useAuth();
   const ref = useRef<HTMLSpanElement>(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || near) return;
-    return whenNear(el, () => setNear(true));
-  }, [near]);
-  const bg = useFolderBackdrop(
-    `art:${folder.id}`,
-    async () => {
-      const res = await buildFolderGrid(folder, { tmdbKey: settings.tmdbKey, mdblistKey: settings.mdblistKey, authKey });
-      if ("error" in res) return [];
-      const tabs = res.tabs ?? [{ title: res.title, fetcher: res.fetcher }];
-      const pick = tabs.find((x) => /رائج|مشهور|شعبي|popular|trend/i.test(x.title)) ?? tabs[0];
-      const list = await pick.fetcher(1);
-      if (list.some((m) => m.background)) return list;
-      // lists that only carry ids (MDBList): look the first few titles up
-      const { meta: fetchMeta, narrowMediaType } = await import("@/lib/cinemeta");
-      const full = await Promise.all(
-        list.slice(0, 6).map((m) => fetchMeta(narrowMediaType(m.type), m.id).catch(() => null)),
-      );
-      return full.filter((m): m is NonNullable<typeof m> => !!m);
-    },
-    near,
-  );
+  const near = useNear(ref);
+  const bg = useFolderBackdrop(`art:${folder.id}`, useFolderTitles(folder), near);
   return (
     <span ref={ref} className="absolute inset-0 bg-gradient-to-br from-white/[0.06] to-transparent">
-      {bg && (
-        <TilePicture owner={folder.id} url={tmdbSized(bg, "w780")} />
-      )}
+      {bg && <TilePicture owner={folder.id} url={tmdbSized(bg, "w780")} />}
       <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
       <span aria-hidden className="absolute inset-0 bg-gradient-to-l from-black/35 via-transparent to-transparent rtl:bg-gradient-to-r" />
     </span>

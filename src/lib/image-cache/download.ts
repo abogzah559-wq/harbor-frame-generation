@@ -1,9 +1,10 @@
 /**
  * Where a picture's bytes come from when it is not on disk.
  *
- * Hosts that allow it are read with fetch(), which gives the bytes to keep.
- * The others can only be drawn by an <img>; their bytes come from the Rust side,
- * which is also the second way when the webview's own connection fails or hangs.
+ * Hosts that allow it are read with fetch(), which gives the bytes to keep. The
+ * bytes of the others come from the Rust side: an <img> could draw them too, but
+ * every picture would have to be downloaded a second time to keep it. Each way
+ * is the other's second one when a connection fails or hangs.
  */
 import { fetch as rustFetch } from "@tauri-apps/plugin-http";
 import { firstOf } from "./first-of";
@@ -11,7 +12,7 @@ import { firstOf } from "./first-of";
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 /** Hosts that send Access-Control-Allow-Origin with their pictures. */
-const OPEN_HOSTS = new Set(["image.tmdb.org", "s4.anilist.co", "cdn.myanimelist.net"]);
+const OPEN_HOSTS = new Set(["image.tmdb.org", "s4.anilist.co", "cdn.myanimelist.net", "i.postimg.cc", "i.ibb.co"]);
 
 /** An address on these hosts always gives the same picture. */
 export function neverChanges(url: string): boolean {
@@ -19,7 +20,7 @@ export function neverChanges(url: string): boolean {
 }
 
 /** No answer in this time: ask a second way as well, whichever comes first wins. */
-const HEDGE_MS = 5000;
+const HEDGE_MS = 3000;
 const GIVE_UP_MS = 30_000;
 
 export function hostOf(url: string): string {
@@ -80,8 +81,10 @@ function viaImg(url: string, urgent: boolean, signal: AbortSignal): Promise<HTML
 /** The picture's bytes, or the loaded <img> when the host only allows that.
  *  Rejects when no way works. */
 export function download(url: string, urgent = false): Promise<Blob | HTMLImageElement> {
-  const first = (signal: AbortSignal): Promise<Blob | HTMLImageElement> =>
-    OPEN_HOSTS.has(hostOf(url)) ? viaWebview(url, urgent, signal) : viaImg(url, urgent, signal);
-  if (!isTauri || !isRemote(url)) return firstOf([first], HEDGE_MS, GIVE_UP_MS);
-  return firstOf([first, (signal) => viaRust(url, signal)], HEDGE_MS, GIVE_UP_MS);
+  type Way = (signal: AbortSignal) => Promise<Blob | HTMLImageElement>;
+  const open = OPEN_HOSTS.has(hostOf(url));
+  const webview: Way = (signal) => (open ? viaWebview(url, urgent, signal) : viaImg(url, urgent, signal));
+  const rust: Way = (signal) => viaRust(url, signal);
+  const ways = !isTauri || !isRemote(url) ? [webview] : open ? [webview, rust] : [rust, webview];
+  return firstOf(ways, HEDGE_MS, GIVE_UP_MS);
 }

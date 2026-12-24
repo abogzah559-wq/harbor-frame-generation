@@ -3,13 +3,12 @@ import type { Meta } from "@/lib/cinemeta";
 import { fetchGenreSample } from "@/lib/feed";
 import { MOVIE_GENRES } from "@/lib/feed/tags";
 import { useT } from "@/lib/i18n";
-import { rpdbPoster } from "@/lib/providers/rpdb";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
+import { ColorTile, type TileColors } from "./color-tile";
 import { Row } from "./row";
-import { Poster } from "./poster";
 
-const GENRE_PALETTE: Record<string, { from: string; to: string; ink: string }> = {
+const GENRE_PALETTE: Record<string, TileColors> = {
   Action: { from: "oklch(0.40 0.18 25)", to: "oklch(0.18 0.10 20)", ink: "oklch(0.96 0.02 25)" },
   Adventure: { from: "oklch(0.45 0.14 145)", to: "oklch(0.20 0.10 155)", ink: "oklch(0.96 0.02 145)" },
   Animation: { from: "oklch(0.50 0.16 200)", to: "oklch(0.20 0.10 195)", ink: "oklch(0.96 0.02 200)" },
@@ -66,15 +65,13 @@ function GenreTile({ genre }: { genre: string }) {
   const { settings } = useSettings();
   const { openFilter } = useView();
   const t = useT();
-  const [backdrops, setBackdrops] = useState<Meta[]>([]);
-  const palette = GENRE_PALETTE[genre] ?? GENRE_PALETTE.Drama;
+  const [titles, setTitles] = useState<Meta[]>([]);
 
   useEffect(() => {
     let cancelled = false;
     fetchGenreSample(settings.tmdbKey, genre)
       .then((list) => {
-        if (cancelled) return;
-        setBackdrops(list.filter((m) => m.background).slice(0, 3));
+        if (!cancelled) setTitles(list);
       })
       .catch(() => {});
     return () => {
@@ -88,68 +85,5 @@ function GenreTile({ genre }: { genre: string }) {
     openFilter({ kind: "genre", mediaType: "movie", name: genre, id });
   };
 
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className="group relative aspect-[5/4] w-full cursor-pointer overflow-hidden rounded-xl border border-edge-soft text-start transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] hover:-translate-y-1"
-      style={{
-        background: `linear-gradient(150deg, ${palette.from}, ${palette.to})`,
-      }}
-    >
-      <CollageBackdrop backdrops={backdrops} rpdbKey={settings.rpdbKey} />
-      <div
-        aria-hidden
-        className="absolute inset-0"
-        style={{
-          background: `linear-gradient(150deg, ${palette.from} 0%, oklch(from ${palette.from} l c h / 0.55) 65%, oklch(from ${palette.to} l c h / 0.85) 100%)`,
-          mixBlendMode: "multiply",
-        }}
-      />
-      <div
-        aria-hidden
-        className="absolute inset-x-0 bottom-0 h-2/5"
-        style={{
-          background: `linear-gradient(to bottom, transparent, ${palette.to})`,
-        }}
-      />
-      <div className="absolute inset-x-5 bottom-5 flex items-end justify-between">
-        <h3
-          className="font-display text-display font-medium leading-tight tracking-tight drop-shadow-[0_2px_18px_rgba(0,0,0,0.4)]"
-          style={{ color: palette.ink }}
-        >
-          {t(genre)}
-        </h3>
-        <span
-          className="dir-icon text-heading transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
-          style={{ color: palette.ink }}
-          aria-hidden
-        >
-          ›
-        </span>
-      </div>
-    </button>
-  );
-}
-
-function CollageBackdrop({ backdrops, rpdbKey }: { backdrops: Meta[]; rpdbKey: string }) {
-  if (backdrops.length === 0) return null;
-  return (
-    <div className="absolute inset-0 grid grid-cols-3">
-      {backdrops.slice(0, 3).map((m, i) => (
-        <div
-          key={m.id}
-          className="relative overflow-hidden"
-          style={{ transform: `skewX(-8deg) translateX(${(i - 1) * 6}px)` }}
-        >
-          <Poster
-            src={rpdbPoster(rpdbKey, m.id, m.background ?? m.poster)}
-            seed={m.id}
-            ratio="landscape"
-            className="absolute inset-0 rounded-none [transform:skewX(8deg)_scale(1.4)]"
-          />
-        </div>
-      ))}
-    </div>
-  );
+  return <ColorTile name={t(genre)} colors={GENRE_PALETTE[genre] ?? GENRE_PALETTE.Drama} titles={titles} onClick={onOpen} />;
 }

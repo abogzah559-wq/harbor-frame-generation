@@ -1,8 +1,12 @@
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode, type Ref } from "react";
-import { usePicture } from "@/lib/image-cache/use-picture";
+import { useEffect, useState, type ButtonHTMLAttributes, type ComponentProps, type CSSProperties, type ReactNode, type Ref } from "react";
+import { FitText } from "./fit-text";
+import { Picture } from "./picture";
+
+const ASPECT = { wide: "aspect-[16/9]", tall: "aspect-[2/3]", low: "aspect-[5/4]" };
 
 /**
- * A picture tile that comes forward under the mouse (collections, folders).
+ * A picture tile that comes forward under the mouse: collections, folders,
+ * genres, languages. All of them are this one, so all of them move alike.
  *
  * The button itself never moves, so the mouse cannot fall off its edge and make
  * the card jump back and forth. What moves is the layer inside, with its shadow;
@@ -11,14 +15,14 @@ import { usePicture } from "@/lib/image-cache/use-picture";
  */
 export function TileCard({
   ref,
-  portrait = false,
+  shape = "wide",
   faceClassName = "bg-surface",
   faceStyle,
   children,
   ...button
 }: {
   ref?: Ref<HTMLButtonElement>;
-  portrait?: boolean;
+  shape?: keyof typeof ASPECT;
   faceClassName?: string;
   faceStyle?: CSSProperties;
   children: ReactNode;
@@ -28,7 +32,7 @@ export function TileCard({
       ref={ref}
       type="button"
       {...button}
-      className={`harbor-tile relative block w-full flex-shrink-0 cursor-pointer rounded-xl text-start ${portrait ? "aspect-[2/3]" : "aspect-[16/9]"}`}
+      className={`harbor-tile relative block w-full flex-shrink-0 cursor-pointer rounded-xl text-start ${ASPECT[shape]}`}
     >
       <span className="harbor-tile-body absolute inset-0 block rounded-xl">
         <span
@@ -45,44 +49,20 @@ export function TileCard({
 /** Folder covers come at up to 1920 px; tiles are drawn at a third of that. */
 const KEEP_WIDTH = 960;
 
-/** The tile's picture, from disk when it was shown before. Once drawn it stays
- *  drawn: hovering puts things above it and never hides it. `missing` stands in
- *  when it cannot be had, for pictures that carry the name of the tile. */
-export function TilePicture({
-  owner,
-  url,
-  className = "",
-  style,
-  missing,
-}: {
-  owner: string;
-  url: string;
-  missing?: ReactNode;
-  className?: string;
-  style?: CSSProperties;
-}) {
-  const box = useRef<HTMLSpanElement>(null);
-  const [failed, setFailed] = useState<string | null>(null);
-  const { shown, onBroken } = usePicture([url], { owner, el: box, keepWidth: KEEP_WIDTH, onFail: () => setFailed(url) });
-  const [drawn, setDrawn] = useState<string | null>(null);
+/** The tile's picture, from disk when it was shown before. Hovering puts things
+ *  above it and never changes it. `behind` is there until the picture is, for
+ *  pictures that carry the name of the tile. */
+export function TilePicture(props: Omit<ComponentProps<typeof Picture>, "sources" | "keepWidth"> & { url: string | null | undefined }) {
+  const { url, ...picture } = props;
+  return <Picture {...picture} sources={[url]} keepWidth={KEEP_WIDTH} />;
+}
+
+/** A name standing where a picture that says it belongs. It waits a moment, so
+ *  a picture that comes from disk is never announced. */
+export function TileName({ children }: { children: string }) {
   return (
-    <span ref={box} className="absolute inset-0 block">
-      {!shown && failed === url && missing}
-      {shown && (
-        <img
-          src={shown.src}
-          alt=""
-          draggable={false}
-          decoding="async"
-          onLoad={() => setDrawn(shown.src)}
-          onError={onBroken}
-          className={`absolute inset-0 h-full w-full object-cover ${className}`}
-          style={{
-            ...style,
-            ...(shown.instant ? undefined : { opacity: drawn ? undefined : 0, transition: "opacity 300ms ease-out" }),
-          }}
-        />
-      )}
+    <span className="picture-name absolute inset-0 flex items-center justify-center p-4 text-center font-display text-heading font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+      <FitText lines={2}>{children}</FitText>
     </span>
   );
 }

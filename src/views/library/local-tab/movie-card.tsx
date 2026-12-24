@@ -63,7 +63,6 @@ export function OwnedCard({
           src={poster.src}
           onError={poster.onError}
           seed={entry.id}
-          lazy
           className="h-full w-full transition-transform duration-200 group-hover:scale-[1.02]"
         />
         <LocalBadge label={entry.resolution ?? t("local")} className="absolute start-2 top-2" />

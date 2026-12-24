@@ -201,7 +201,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
         })
         .catch(unknown);
     };
-    const stop = whenNear(el, start, "300px");
+    const stop = whenNear(el, start);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);

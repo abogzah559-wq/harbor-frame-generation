@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useReducer, useRef, useState, type CSSProperties } from "react";
-import { usePicture } from "@/lib/image-cache/use-picture";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { Picture } from "@/components/picture";
 import { savedPoster, savePoster } from "@/lib/localized-posters";
 import { needsImdbForPoster, needsTmdbForPoster, rpdbPoster } from "@/lib/providers/rpdb";
 import {
@@ -8,8 +8,7 @@ import {
   useTmdbIdFromImdb,
   useTmdbImdbId,
 } from "@/lib/providers/tmdb/tmdb-imdb-resolve";
-import { useSettings, type Settings } from "@/lib/settings";
-import { whenNear } from "@/lib/visibility";
+import { useSettings } from "@/lib/settings";
 import { externalToKitsu, kitsuToImdb, kitsuToTvdb } from "@/lib/providers/anime-mapping";
 import { tmdbLocalizedPoster } from "@/lib/providers/tmdb/tmdb-images";
 import { shouldLocalizePosters } from "@/lib/providers/tmdb/tmdb-image-lang";
@@ -165,28 +164,6 @@ const ASPECT_PAD: Record<Ratio, string> = {
   wide: "43.75%", // 7 / 16
 };
 
-/** A picture that waits until it is near the screen (long grids). */
-function useNear(el: React.RefObject<Element | null>, wait: boolean): boolean {
-  const [near, setNear] = useState(!wait);
-  useEffect(() => {
-    if (near) return;
-    if (!wait || !el.current) return setNear(true);
-    return whenNear(el.current, () => setNear(true));
-  }, [near, wait, el]);
-  return near;
-}
-
-/** Settings › Poster › Load effect. */
-const LOAD_EFFECT: Record<Settings["posterEffect"], (ready: boolean) => CSSProperties | undefined> = {
-  blur: (ready) => ({
-    opacity: ready ? 1 : 0,
-    filter: ready ? "none" : "blur(14px)",
-    transition: "opacity 200ms ease-out, filter 380ms ease-out",
-  }),
-  fade: (ready) => ({ opacity: ready ? 1 : 0, transition: "opacity 300ms ease-out" }),
-  off: () => undefined,
-};
-
 export function Poster({
   src,
   seed,
@@ -195,7 +172,6 @@ export function Poster({
   className = "",
   children,
   onError,
-  lazy = false,
   fallbacks,
 }: {
   src?: string;
@@ -206,49 +182,25 @@ export function Poster({
   className?: string;
   children?: React.ReactNode;
   onError?: () => void;
-  lazy?: boolean;
   fallbacks?: Array<string | null | undefined>;
 }) {
   const { settings } = useSettings();
-  const box = useRef<HTMLDivElement>(null);
-  const near = useNear(box, lazy);
   const standIn =
     src && lowResImdb?.startsWith("tt") && ratio === "portrait"
       ? `https://images.metahub.space/poster/small/${lowResImdb}/img`
       : undefined;
-  const { shown, onBroken } = usePicture([src, ...(fallbacks ?? []), standIn], {
-    owner: seed,
-    el: box,
-    hold: !near,
-    onFail: onError,
-  });
-  // The picture that is really painted stays underneath until its replacement is.
-  const [painted, setPainted] = useState<{ seed: string; src: string } | null>(null);
-  const under = painted?.seed === seed ? painted.src : undefined;
-  const ready = !!shown && under === shown.src;
-
   return (
     <div
-      ref={box}
       className={`harbor-poster your-card relative w-full overflow-hidden rounded-[var(--poster-radius,12px)] ${className}`}
-      style={under ? undefined : { background: gradient(hash(seed) % 360) }}
     >
       <div aria-hidden style={{ paddingTop: ASPECT_PAD[ratio] }} />
-      {under && !ready && (
-        <img src={under} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
-      )}
-      {shown && (
-        <img
-          key={shown.src}
-          src={shown.src}
-          alt=""
-          decoding="async"
-          onLoad={() => setPainted({ seed, src: shown.src })}
-          onError={onBroken}
-          className="absolute inset-0 h-full w-full object-cover"
-          style={shown.instant ? undefined : LOAD_EFFECT[settings.posterEffect](ready)}
-        />
-      )}
+      <Picture
+        owner={seed}
+        sources={[src, ...(fallbacks ?? []), standIn]}
+        entrance={settings.posterEffect}
+        behind={<span className="absolute inset-0" style={{ background: posterPlate(seed) }} />}
+        onFail={onError}
+      />
       {children}
     </div>
   );

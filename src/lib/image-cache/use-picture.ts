@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { openInOrder } from "./in-order";
+import { isNear } from "@/lib/visibility";
 import { discardPicture, isPlaying, onDisk, openPicture, peekPicture, storeReady, type OpenOptions, type Picture } from "./index";
 
 export type Shown = { url: string; src: string; /** no need to fade it in */ instant: boolean };
@@ -21,15 +22,12 @@ type Options = OpenOptions & {
 
 /** Seconds between rounds of retries; the last one repeats for as long as the
  *  picture is on screen. */
-const RETRY_S = [1.2, 2.5, 5, 10, 15, 15, 15, 30, 60];
+const RETRY_S = [1.2, 2.5, 5, 10, 15];
 
 function nearScreen(el: Element | null | undefined): boolean {
   if (document.visibilityState !== "visible") return false;
   if (isPlaying() && !el?.checkVisibility({ visibilityProperty: true })) return false;
-  if (!el) return true;
-  const r = el.getBoundingClientRect();
-  const h = window.innerHeight;
-  return r.width > 0 && r.bottom > -h && r.top < 2 * h && r.right > -400 && r.left < window.innerWidth + 400;
+  return !el || isNear(el);
 }
 
 /**
@@ -87,7 +85,8 @@ export function usePicture(
     const open = async (url: string): Promise<boolean> => {
       if (broken.current.has(url)) return false;
       try {
-        const pic = await openPicture(url, { urgent, keepWidth });
+        const seen = !!el?.current && isNear(el.current, 0);
+        const pic = await openPicture(url, { urgent: urgent || seen, keepWidth });
         if (!alive) pic.release();
         else show(url, pic);
         return true;

@@ -5,7 +5,8 @@ import { get } from "@/lib/providers/tmdb/tmdb-client";
 import { collectionNameMatches, tmdbCollection, tmdbSearchCollectionId } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
-import { whenNear } from "@/lib/visibility";
+import { useNear } from "@/lib/visibility";
+import { FitText } from "./fit-text";
 import { TileCard, TilePicture } from "./tile-card";
 
 export function CollectionCard({
@@ -23,17 +24,11 @@ export function CollectionCard({
   const { openCollection } = useView();
   const t = useT();
   const ref = useRef<HTMLButtonElement>(null);
-  const [inView, setInView] = useState(false);
+  const inView = useNear(ref);
   const [backdrop, setBackdrop] = useState<string | null>(knownBackdrop ?? null);
   const [count, setCount] = useState<number | null>(knownCount ?? null);
   const [resolvedId, setResolvedId] = useState<number>(id);
   const [localName, setLocalName] = useState<string | null>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    return whenNear(el, () => setInView(true));
-  }, []);
 
   useEffect(() => {
     if (!inView) return;
@@ -83,9 +78,11 @@ export function CollectionCard({
         <Layers size={14} strokeWidth={2} />
         {count != null ? t("{count} films", { count }) : t("Collection")}
       </span>
-      <h3 className="harbor-tile-title absolute inset-x-5 bottom-4 text-start font-display text-title font-bold leading-[1.35] text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.7)]">
-        {localName ?? t(name)}
-      </h3>
+      <span className="harbor-tile-title absolute inset-x-5 bottom-4 block">
+        <FitText as="h3" lines={2} className="font-display text-title font-bold leading-[1.35] text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.7)]">
+          {localName ?? t(name)}
+        </FitText>
+      </span>
     </TileCard>
   );
 }

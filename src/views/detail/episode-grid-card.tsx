@@ -84,7 +84,7 @@ export function EpisodeGridCard({
       >
         <div className="relative aspect-video overflow-hidden rounded-xl">
           <div className={thumbDim}>
-            <Poster src={still} seed={g.key} ratio="landscape" lazy onError={() => setImgIdx((i) => i + 1)} />
+            <Poster src={still} seed={g.key} ratio="landscape" onError={() => setImgIdx((i) => i + 1)} />
           </div>
           <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-caption font-semibold text-ink">
             {g.number}
