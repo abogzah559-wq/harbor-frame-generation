@@ -35,7 +35,7 @@ function FranchiseTile({ franchise, tmdbKey }: { franchise: Franchise; tmdbKey: 
     <button
       type="button"
       onClick={open}
-      className="group relative block aspect-[16/10] w-full overflow-hidden rounded-[24px] ring-2 ring-white shadow-[0_14px_34px_-16px_rgba(20,40,60,0.5)] transition duration-300 ease-out hover:-translate-y-1.5 hover:shadow-[0_22px_46px_-16px_rgba(20,40,60,0.6)] active:scale-[0.98]"
+      className="group relative block aspect-[16/10] w-full overflow-hidden rounded-xl ring-2 ring-white shadow-[0_14px_34px_-16px_rgba(20,40,60,0.5)] transition duration-300 ease-out hover:-translate-y-1.5 hover:shadow-[0_22px_46px_-16px_rgba(20,40,60,0.6)] active:scale-[0.98]"
     >
       <div className={`absolute inset-0 bg-gradient-to-br ${franchise.grad}`} />
       <div className="absolute -right-10 -top-12 h-32 w-32 rounded-full bg-white/25 blur-md transition-transform duration-500 group-hover:scale-110" />
@@ -48,12 +48,12 @@ function FranchiseTile({ franchise, tmdbKey }: { franchise: Franchise; tmdbKey: 
         style={franchise.drop != null ? { bottom: `-${franchise.drop}%` } : undefined}
         className="pointer-events-none absolute bottom-0 end-0 h-[122%] w-[80%] object-contain object-bottom drop-shadow-[0_10px_18px_rgba(0,0,0,0.3)] transition-transform duration-300 ease-out group-hover:scale-[1.05]"
       />
-      <div className="absolute inset-0 bg-gradient-to-r from-black/45 via-black/10 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-black/45 via-black/10 to-transparent" />
       <div className="absolute inset-x-3.5 bottom-3 max-w-[52%] text-start">
-        <div className="font-display text-[19px] font-semibold leading-[1.05] tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
+        <div className="font-display text-heading font-semibold leading-[1.2] tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
           {t(franchise.name)}
         </div>
-        <div className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-white/90">
+        <div className="mt-1 flex items-center gap-1 text-caption font-semibold text-white/90">
           <span>{t("Explore")}</span>
           <ArrowRight
             size={12}

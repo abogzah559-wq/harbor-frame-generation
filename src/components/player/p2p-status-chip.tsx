@@ -38,7 +38,7 @@ export function P2pStatusChip({
           <Share2 size={11} strokeWidth={2.4} className="text-white/85" />
         )}
       </span>
-      <div className="flex items-center gap-2 text-[11.5px] font-semibold leading-none tabular-nums text-white/80">
+      <div className="flex items-center gap-2 text-caption font-semibold leading-none tabular-nums text-white/80">
         {fullyDownloaded ? (
           <span>{t("Fully downloaded")}</span>
         ) : connecting ? (

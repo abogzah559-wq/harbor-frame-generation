@@ -1,3 +1,4 @@
+import { arabicEpisodeNow } from "@/lib/arabic-text";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { Meta } from "./cinemeta";
 import { profileFromMeta, trackEvent } from "./discover";
@@ -41,6 +42,8 @@ export type PlayerSrc = {
   startFromZero?: boolean;
   streamRef?: PlayerStreamRef;
   liveProgram?: string;
+  /** When that programme ends, in milliseconds. */
+  liveProgramEnds?: number;
   isLive?: boolean;
   headers?: Record<string, string>;
 };
@@ -760,7 +763,7 @@ export function ViewProvider({ children }: { children: ReactNode }) {
         return pushFrame(cur, {
           kind: "picker",
           meta: m,
-          episode: ep,
+          episode: arabicEpisodeNow(ep),
           autoPlay: opts?.autoPlay,
           attempt: opts?.attempt,
           intent: opts?.intent,
@@ -783,7 +786,7 @@ export function ViewProvider({ children }: { children: ReactNode }) {
       setPendingLiveSrc(src);
       return;
     }
-    setNavStack((cur) => pushFrame(cur, { kind: "player", src }));
+    setNavStack((cur) => pushFrame(cur, { kind: "player", src: { ...src, episode: arabicEpisodeNow(src.episode) } }));
   }, [setNavStack]);
 
   const confirmLeavePartyForLive = useCallback(() => {

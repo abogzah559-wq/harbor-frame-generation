@@ -1,3 +1,4 @@
+import { realEpisodeName } from "@/lib/arabic-text";
 import type { Meta } from "../../cinemeta";
 import { get, IMG, effectiveTmdbLanguage } from "./tmdb-client";
 import { storedSettings } from "@/lib/settings/load";
@@ -402,16 +403,22 @@ export async function tmdbSeasonEpisodes(
   seasonNumber: number,
 ): Promise<Episode[]> {
   if (!key) return [];
-  const data = await get<any>(key, `tv/${tvId}/season/${seasonNumber}`, {
-    language: effectiveTmdbLanguage() || "en",
-  });
+  const path = `tv/${tvId}/season/${seasonNumber}`;
+  const language = effectiveTmdbLanguage() || "en";
+  const [data, english] = await Promise.all([
+    get<any>(key, path, { language }),
+    language.startsWith("en") ? null : get<any>(key, path, { language: "en" }).catch(() => null),
+  ]);
   if (!data?.episodes) return [];
+  // Few episodes have a name or a story in Arabic there: the English ones are
+  // translated where they are shown.
+  const inEnglish = new Map<number, any>((english?.episodes ?? []).map((e: any) => [e.episode_number, e]));
   return data.episodes.map((e: any) => ({
     id: e.id,
     episodeNumber: e.episode_number,
     seasonNumber: e.season_number,
-    name: e.name ?? "",
-    overview: e.overview ?? "",
+    name: realEpisodeName(e.name) || realEpisodeName(inEnglish.get(e.episode_number)?.name),
+    overview: e.overview || inEnglish.get(e.episode_number)?.overview || "",
     stillPath: e.still_path ?? null,
     airDate: e.air_date ?? null,
     runtime: e.runtime ?? null,

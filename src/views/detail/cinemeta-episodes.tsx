@@ -1,3 +1,4 @@
+import { useArabicEpisode } from "@/lib/arabic-text";
 import { Check, ChevronDown, Play } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -98,8 +99,15 @@ export function CinemetaEpisodes({
 
   return (
     <div data-episodes className="flex scroll-mt-24 flex-col gap-6">
-      <div className="flex items-end justify-between gap-6">
-        <h3 className="text-[22px] font-medium tracking-tight text-ink">{t("Episodes")}</h3>
+      <div className="flex items-center justify-between gap-6">
+        <div className="flex flex-col gap-1">
+          <h3 className="section-title">{t("Episodes")}</h3>
+          <p className="text-label text-ink-muted">
+            {activeEps.length === 1
+              ? t("{n} episode", { n: activeEps.length })
+              : t("{n} episodes", { n: activeEps.length })}
+          </p>
+        </div>
         {grouped.length > 1 && (
           <SeasonDropdown
             seasons={grouped.map((g) => g.seasonNumber)}
@@ -112,11 +120,6 @@ export function CinemetaEpisodes({
           />
         )}
       </div>
-      <p className="text-[13px] text-ink-subtle">
-        {activeEps.length === 1
-          ? t("{n} episode", { n: activeEps.length })
-          : t("{n} episodes", { n: activeEps.length })}
-      </p>
       <div className="flex flex-col gap-1">
         {activeEps.map((ep, i) => {
           const season = ep.season ?? 0;
@@ -148,7 +151,7 @@ export function CinemetaEpisodes({
 
 export function CinemetaEpisodeRow({
   meta,
-  ep,
+  ep: given,
   flatIndex,
   watched = false,
   onContextMenu,
@@ -159,6 +162,7 @@ export function CinemetaEpisodeRow({
   watched?: boolean;
   onContextMenu?: (e: React.MouseEvent, season: number, episode: number, watched: boolean) => void;
 }) {
+  const ep = useArabicEpisode(given);
   const t = useT();
   const playLocalAware = useLocalAwareSeriesPlay();
   const { settings } = useSettings();
@@ -177,7 +181,7 @@ export function CinemetaEpisodeRow({
     <div
       data-no-card-ring
       onContextMenu={onContextMenu ? (e) => onContextMenu(e, season, epNumber, watched) : undefined}
-      className="group flex items-center gap-4 rounded-2xl px-4 py-5 transition-colors hover:bg-elevated/30"
+      className="group -mx-4 flex items-center gap-4 rounded-xl px-4 py-5 transition-colors hover:bg-elevated/30"
     >
       <button
         onClick={() =>
@@ -202,7 +206,7 @@ export function CinemetaEpisodeRow({
             </div>
           </div>
           {ep.season != null && (
-            <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-[11px] font-semibold text-ink">
+            <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-caption font-semibold text-ink">
               {epNumber}
             </span>
           )}
@@ -213,10 +217,10 @@ export function CinemetaEpisodeRow({
           )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <h4 data-no-translate className="truncate text-[16px] font-semibold text-ink">
+          <h4 data-no-translate className="truncate text-subtitle font-semibold text-ink">
             {ep.name || ep.title || formatAired(aired) || t("Episode {n}", { n: epNumber })}
           </h4>
-          <p className="text-[12px] text-ink-subtle">
+          <p className="text-body text-ink-subtle">
             {[ep.season != null ? episodeLabel(ep.season, epNumber) : null, formatAired(aired)]
               .filter(Boolean)
               .join("  ·  ")}
@@ -283,7 +287,7 @@ function SeasonDropdown({
         ref={btnRef}
         onMouseDown={(e) => e.stopPropagation()}
         onClick={() => (menu ? setMenu(null) : openMenu())}
-        className="flex h-10 items-center gap-2 rounded-full border border-edge-soft bg-canvas/90 ps-4 pe-3 text-[13.5px] font-medium text-ink transition-colors hover:bg-canvas"
+        className="flex h-10 items-center gap-2 rounded-full border border-edge-soft bg-canvas/90 ps-4 pe-3 text-label font-medium text-ink transition-colors hover:bg-canvas"
       >
         <span>{seasonLabel(t, active)}</span>
         <ChevronDown
@@ -297,7 +301,7 @@ function SeasonDropdown({
             ref={menuRef}
             onMouseDown={(e) => e.stopPropagation()}
             style={{ right: menu.right, top: menu.top, bottom: menu.bottom }}
-            className="animate-fade-in fixed z-[200] w-44 overflow-hidden rounded-2xl border border-edge-soft bg-canvas py-1.5 shadow-2xl"
+            className="animate-fade-in fixed z-[200] w-44 overflow-hidden rounded-xl border border-edge-soft bg-canvas py-1.5 shadow-2xl"
           >
             <div className="overflow-y-auto" style={{ maxHeight: menu.maxH }}>
               {seasons.map((s) => {
@@ -309,7 +313,7 @@ function SeasonDropdown({
                       onChange(s);
                       setMenu(null);
                     }}
-                    className={`flex w-full items-center px-4 py-2.5 text-start text-[13.5px] transition-colors ${
+                    className={`flex w-full items-center px-4 py-2.5 text-start text-label transition-colors ${
                       isActive
                         ? "bg-ink/10 text-ink"
                         : "text-ink-muted hover:bg-elevated/60 hover:text-ink"

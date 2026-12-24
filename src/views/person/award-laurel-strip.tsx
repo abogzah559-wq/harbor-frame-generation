@@ -138,7 +138,7 @@ function AwardChip({
       type="button"
       onClick={(e) => onClick(e.currentTarget.getBoundingClientRect())}
       title={tr("{label} details", { label: awardTitle(type) })}
-      className="group relative flex h-14 shrink-0 items-center gap-2.5 rounded-full border border-edge-soft bg-canvas/50 ps-1.5 pe-4 transition-all hover:border-edge hover:bg-canvas/80 hover:scale-[1.03]"
+      className="btn btn-lg btn-glass group relative"
     >
       <span className="text-ink-muted" style={tint ? { color: tint } : undefined}>
         <Laurel size={48}>
@@ -146,7 +146,7 @@ function AwardChip({
         </Laurel>
       </span>
       <div className="flex flex-col leading-tight text-start">
-        <span className="text-[12.5px] font-semibold text-ink">
+        <span className="text-body font-semibold text-ink">
           {wins > 0 ? tr("{n} awards", { n: wins }) : tr("{n} nominations", { n: noms })}
           {wins > 0 && noms > 0 && (
             <span className="ms-1.5 font-medium text-ink-subtle">
@@ -154,7 +154,7 @@ function AwardChip({
             </span>
           )}
         </span>
-        <span className="text-[10.5px] uppercase tracking-[0.16em] text-ink-subtle">{awardTitle(type)}</span>
+        <span className="text-caption text-ink-subtle">{awardTitle(type)}</span>
       </div>
     </button>
   );

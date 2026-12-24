@@ -1,5 +1,7 @@
+import { Kashida } from "@/components/kashida";
 import { ChevronRight, Info, Play } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { HeroPager } from "@/components/hero-pager";
 import { HeroPicture } from "@/components/hero-picture";
 import { ImdbIcon } from "@/components/icons/imdb-icon";
 import { MetaAwardsCorner } from "@/components/meta-awards-corner";
@@ -16,6 +18,8 @@ import { useView } from "@/lib/view";
 import { observe, usePageVisible } from "@/lib/visibility";
 
 const ROTATE_MS = 11000;
+/** Leaves the first row of the page in sight, also in a low window. */
+const HEIGHT = "h-[clamp(520px,calc(100vh-200px),980px)]";
 const EASE_OUT = "cubic-bezier(0.32, 0.72, 0.24, 1)";
 const DRAG_BUDGE = 6;
 const SNAP_RATIO = 0.18;
@@ -28,11 +32,13 @@ function rubberBand(distance: number, dim: number, c = 0.55): number {
 export function CinemaHero({
   slides,
   eyebrow = "Featured film",
+  tools,
 }: {
   slides: Meta[];
   eyebrow?: string;
+  /** what the page shows at the end of the banner's last line */
+  tools?: ReactNode;
 }) {
-  const t = useT();
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -128,7 +134,10 @@ export function CinemaHero({
 
   if (slides.length === 0) {
     return (
-      <section className="harbor-bleed-stremio relative h-[78vh] min-h-[640px] animate-pulse bg-elevated/30" />
+      <section className={`harbor-bleed-stremio relative ${HEIGHT}`}>
+        <div className="harbor-loading absolute inset-0" />
+        <HeroPager count={0} active={0} onJump={setActive} end={tools} className="absolute inset-x-gutter bottom-8 z-10" />
+      </section>
     );
   }
 
@@ -137,7 +146,7 @@ export function CinemaHero({
   return (
     <section
       ref={ref}
-      className="harbor-bleed-stremio relative h-[78vh] min-h-[640px] overflow-hidden bg-canvas"
+      className={`harbor-bleed-stremio relative overflow-hidden bg-canvas ${HEIGHT}`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -178,20 +187,13 @@ export function CinemaHero({
           })}
         </div>
       </div>
-      {slides.length > 1 && (
-        <div className="absolute bottom-7 left-1/2 z-10 flex -translate-x-1/2 gap-2.5">
-          {slides.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setActive(i)}
-              aria-label={t("Slide {n}", { n: i + 1 })}
-              className={`h-1.5 rounded-full transition-all duration-500 ${
-                i === active ? "w-10 bg-ink" : "w-1.5 bg-ink-muted/55 hover:bg-ink-muted"
-              }`}
-            />
-          ))}
-        </div>
-      )}
+      <HeroPager
+        count={slides.length}
+        active={active}
+        onJump={setActive}
+        end={tools}
+        className="absolute inset-x-gutter bottom-8 z-10"
+      />
     </section>
   );
 }
@@ -344,13 +346,13 @@ function CinemaSlide({
           />
         </div>
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/70 via-30% to-transparent" />
-      <MetaAwardsCorner meta={meta} imdbId={resolvedImdb} />
-      <div className="absolute inset-y-0 start-0 w-3/5 bg-gradient-to-r from-canvas/95 via-canvas/55 to-transparent rtl:bg-gradient-to-l" />
+      <div className="harbor-scrim-side absolute inset-0" />
+      <div className="harbor-scrim-bottom absolute inset-x-0 bottom-0 h-3/4" />
+      <MetaAwardsCorner meta={meta} imdbId={resolvedImdb} at="bottom-[88px] end-gutter" />
 
-      <div className="relative flex h-full items-end pb-28 ps-20 pe-20">
-        <div className="flex max-w-[640px] flex-col gap-5">
-          <span className="text-[11px] font-bold uppercase tracking-[0.42em] text-ink-subtle">
+      <div className="relative flex h-full items-end px-gutter pb-[88px]">
+        <div className="flex w-[min(760px,62vw)] flex-col">
+          <span className="text-field font-medium text-ink-muted">
             {t(eyebrow)}
           </span>
           <CinemaTitlePlate
@@ -364,38 +366,35 @@ function CinemaSlide({
               setLogoResolved(true);
             }}
           />
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px] tracking-wide text-ink-muted">
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-field font-medium text-ink">
             {meta.releaseInfo && <span>{meta.releaseInfo}</span>}
-            {meta.runtime && <Dot />}
             {meta.runtime && <span>{runtimeText(meta.runtime)}</span>}
-            {settings.showImdbBadge && imdbRating && <Dot />}
             {settings.showImdbBadge && imdbRating && (
               <span className="flex items-center gap-1.5">
                 <ImdbIcon className="h-[14px] w-auto rounded-[2px]" />
                 <span className="font-semibold text-ink">{imdbRating}</span>
               </span>
             )}
-            {meta.genres && meta.genres.length > 0 && <Dot />}
             {meta.genres && meta.genres.length > 0 && (
-              <span>{meta.genres.slice(0, 3).map((g) => uiText(g)).join(" · ")}</span>
+              <span className="text-ink-muted">{meta.genres.slice(0, 3).map((g) => uiText(g)).join(" · ")}</span>
             )}
           </div>
           {description && (
-            <p className="line-clamp-2 max-w-[560px] text-[15.5px] leading-relaxed text-ink-muted">
+            <p className="mt-4 line-clamp-3 text-subtitle leading-[1.75] text-ink-muted">
               {description}
             </p>
           )}
-          <div className="mt-2 flex items-center gap-3">
+          <div className="mt-7 flex items-center gap-3">
             <button
               onClick={() => openPicker(meta, smartPlayEpisode(meta), { autoPlay: settings.instantPlay })}
-              className="flex h-12 items-center gap-2.5 rounded-md bg-ink px-7 text-[14.5px] font-semibold text-canvas shadow-[0_8px_24px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.5)] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]"
+              className="btn btn-lg btn-primary"
             >
               <Play size={17} fill="currentColor" />
-              {t("Play")}
+              <Kashida max={1}>{t("Play")}</Kashida>
             </button>
             <button
               onClick={() => openMeta(meta)}
-              className="flex h-12 items-center gap-2.5 rounded-md border border-edge bg-canvas/70 px-6 text-[14.5px] font-medium text-ink transition-colors duration-200 hover:bg-canvas/88"
+              className="btn btn-lg btn-glass"
             >
               <Info size={16} strokeWidth={2} />
               {t("More info")}
@@ -424,7 +423,7 @@ function CinemaTitlePlate({
   onError: () => void;
 }) {
   return (
-    <div className="relative flex min-h-[120px] items-end">
+    <div className="relative flex min-h-[clamp(58px,6.5vw,135px)] items-end">
       {logo ? (
         <img
           src={logo}
@@ -432,7 +431,7 @@ function CinemaTitlePlate({
           decoding="async"
           onLoad={onLoad}
           onError={onError}
-          className="max-h-[140px] w-auto max-w-[520px] object-contain object-left rtl:object-right drop-shadow-[0_8px_28px_rgba(0,0,0,0.55)]"
+          className="max-h-[clamp(110px,10vw,190px)] w-auto max-w-[min(560px,46vw)] object-contain object-left rtl:object-right drop-shadow-[0_8px_28px_rgba(0,0,0,0.55)]"
           style={{
             opacity: loaded ? 1 : 0,
             transition: "opacity 360ms cubic-bezier(0.32, 0.72, 0.24, 1)",
@@ -440,16 +439,12 @@ function CinemaTitlePlate({
         />
       ) : resolved ? (
         <h2 data-no-translate
-          className="font-display text-[72px] font-medium leading-[0.95] tracking-tight text-ink"
+          className="title-room line-clamp-2 font-display text-[clamp(44px,5vw,104px)] font-bold leading-[1.45] text-ink"
           style={{ animation: "harbor-fade-in 420ms cubic-bezier(0.32, 0.72, 0.24, 1) both" }}
         >
-          {name}
+          <Kashida>{name}</Kashida>
         </h2>
       ) : null}
     </div>
   );
-}
-
-function Dot() {
-  return <span className="h-1 w-1 rounded-full bg-ink-subtle/60" />;
 }

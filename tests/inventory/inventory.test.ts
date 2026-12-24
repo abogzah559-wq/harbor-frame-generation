@@ -18,6 +18,9 @@ const REPLACED: Record<string, string> = {
   boost_gpu_usage: "boost_sample",
 };
 
+/** Defaults that were changed on purpose. */
+const CHANGED = ["uiScale"]; // follows the size of the screen
+
 const missing = (a: string[], b: string[]) => a.filter((x) => !b.includes(x));
 
 describe("nothing boost-13 offered is gone", () => {
@@ -26,7 +29,7 @@ describe("nothing boost-13 offered is gone", () => {
   });
   it("defaults", () => {
     const changed = Object.keys(before.settings).filter((k) => k in now.settings && now.settings[k] !== before.settings[k]);
-    expect(changed).toEqual([]);
+    expect(changed).toEqual(CHANGED);
   });
   it("every setting has a default", () => {
     expect(Object.keys(now.settings).filter((k) => now.settings[k] == null)).toEqual([]);

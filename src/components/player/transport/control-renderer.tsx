@@ -152,9 +152,9 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
           <button
             onClick={ctx.onBack}
             aria-label={t("Back")}
-            className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full bg-black/70 text-white transition-colors hover:bg-black/80"
+            className="btn btn-icon btn-glass pointer-events-auto shrink-0"
           >
-            <ChevronLeft size={26} strokeWidth={2.2} />
+            <ChevronLeft size={26} strokeWidth={2.2} className="in-data-[slot$=right]:rotate-180" />
           </button>
         </Tooltip>
       );
@@ -168,23 +168,23 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
       const qual = realQualityLabel(ctx.snap.videoWidth, ctx.snap.videoHeight);
       const lines = (
         <>
-          <div className="flex items-center gap-2">
+          <div className="flex max-w-full items-center gap-2">
             <h1
-              style={{ fontSize: `${Math.round(19 * scale)}px` }}
-              className="font-semibold leading-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
+              style={{ fontSize: `${Math.round(21 * scale)}px` }}
+              className="title-room min-w-0 truncate font-bold leading-[1.5] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
             >
               {primary}
             </h1>
             {qual && (
-              <span className="shrink-0 rounded-md bg-white/15 px-1.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-white/85">
+              <span className="shrink-0 rounded-md bg-white/15 px-1.5 py-0.5 text-caption font-bold uppercase text-white/85">
                 {qual}
               </span>
             )}
           </div>
           {secondary && (
             <p
-              style={{ fontSize: `${Math.round(13 * scale)}px` }}
-              className="text-white/70 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]"
+              style={{ fontSize: `${Math.round(15 * scale)}px` }}
+              className="title-room max-w-full truncate text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]"
             >
               {secondary}
             </p>
@@ -192,7 +192,7 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
           {ctx.quality && (
             <p
               style={{ fontSize: `${Math.round(12 * scale)}px` }}
-              className="tabular-nums text-white/60 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]"
+              className="max-w-full truncate tabular-nums text-white/60 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]"
             >
               {ctx.quality}
             </p>
@@ -204,20 +204,20 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
           <button
             type="button"
             onClick={ctx.onTitleClick}
-            className="pointer-events-auto group inline-flex items-center gap-2 rounded-lg px-2 py-0.5 text-start transition-colors hover:bg-white/10"
+            className="pointer-events-auto group inline-flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-2 text-start in-data-[slot$=right]:[direction:rtl] transition-colors hover:bg-white/10"
             aria-label={t("Title info")}
           >
-            <div className="flex flex-col items-start gap-0.5">{lines}</div>
+            <div className="flex min-w-0 flex-col items-start justify-center">{lines}</div>
             <Info
-              size={14}
-              strokeWidth={2.2}
-              className="opacity-50 transition-opacity group-hover:opacity-95"
+              size={18}
+              strokeWidth={2}
+              className="shrink-0 opacity-60 transition-opacity group-hover:opacity-95"
             />
           </button>
         );
       }
       return (
-        <div className="pointer-events-none flex flex-col items-start gap-0.5 text-start">{lines}</div>
+        <div className="pointer-events-none flex min-h-11 min-w-0 flex-col items-start justify-center px-2 text-start in-data-[slot$=right]:[direction:rtl]">{lines}</div>
       );
     }
     case "time-start": {
@@ -297,14 +297,14 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
           <button
             onClick={ctx.onPlayPause}
             className={`flex items-center justify-center rounded-full bg-black/55 text-white transition-[background-color,transform] hover:bg-white/22 active:scale-95 ${
-              ctx.tight ? "h-12 w-12" : ctx.compact ? "h-14 w-14" : "h-16 w-16"
+              ctx.tight ? "h-12 w-12" : ctx.compact ? "h-14 w-14" : "h-[68px] w-[68px]"
             }`}
             aria-label={ctx.playing ? t("Pause") : t("Play")}
           >
             {ctx.playing ? (
-              <PauseCircle size={ctx.tight ? 28 : ctx.compact ? 32 : 36} strokeWidth={1.5} />
+              <PauseCircle size={ctx.tight ? 30 : ctx.compact ? 36 : 42} strokeWidth={1.5} />
             ) : (
-              <PlayCircle size={ctx.tight ? 28 : ctx.compact ? 32 : 36} strokeWidth={1.5} />
+              <PlayCircle size={ctx.tight ? 30 : ctx.compact ? 36 : 42} strokeWidth={1.5} />
             )}
           </button>
         </Tooltip>
@@ -434,7 +434,7 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
     case "screenshot": {
       return (
         <BigButton onClick={ctx.onScreenshot} ariaLabel={t("Screenshot")} tooltip={t("Screenshot")}>
-          <Camera size={24} strokeWidth={1.9} />
+          <Camera size={22} strokeWidth={1.9} />
         </BigButton>
       );
     }

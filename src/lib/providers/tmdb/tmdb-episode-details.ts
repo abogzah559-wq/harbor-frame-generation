@@ -1,3 +1,4 @@
+import { realEpisodeName } from "@/lib/arabic-text";
 import type {
   EpisodeDetail,
   TmdbEpisodeResponse,
@@ -26,7 +27,7 @@ export async function tmdbEpisodeDetail(
   try {
     const path = `tv/${tvId}/season/${seasonNumber}/episode/${episodeNumber}`;
     const params = {
-      append_to_response: "credits,images,external_ids",
+      append_to_response: "credits,images,external_ids,translations",
       language: effectiveTmdbLanguage() || "en",
       include_image_language: imageLangParam(),
     };
@@ -75,12 +76,14 @@ export async function tmdbEpisodeDetail(
         voteAverage: still.vote_average || 0,
       }));
 
+    const english = data.translations?.translations?.find((x) => x.iso_639_1 === "en")?.data;
+
     return {
       id: data.id,
       episodeNumber: data.episode_number,
       seasonNumber: data.season_number,
-      name: data.name,
-      overview: data.overview,
+      name: realEpisodeName(data.name) || realEpisodeName(english?.name),
+      overview: data.overview || english?.overview || "",
       stillPath: data.still_path,
       airDate: data.air_date,
       runtime: data.runtime,

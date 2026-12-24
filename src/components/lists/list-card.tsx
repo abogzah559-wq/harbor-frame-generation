@@ -17,7 +17,7 @@ export function ListCard({
   return (
     <button
       onClick={() => onOpen?.(list.id)}
-      className="group flex w-full flex-col overflow-hidden rounded-[20px] border border-edge-soft bg-surface text-start transition-colors hover:bg-elevated"
+      className="group flex w-full flex-col overflow-hidden rounded-xl border border-edge-soft bg-surface text-start transition-colors hover:bg-elevated"
     >
       <div className="relative h-[136px] overflow-hidden bg-canvas">
         {covers.length === 0 ? (
@@ -44,10 +44,10 @@ export function ListCard({
       </div>
 
       <div className="flex flex-col gap-1 px-4 pt-3 pb-4">
-        <h3 data-no-translate className="line-clamp-1 font-display text-[16px] font-medium leading-tight text-ink">
+        <h3 data-no-translate className="line-clamp-1 font-display text-subtitle font-medium leading-tight text-ink">
           {list.name}
         </h3>
-        <p className="text-[12px] text-ink-subtle">
+        <p className="text-body text-ink-subtle">
           {count === 1 ? t("1 item") : t("{n} items", { n: count })}
           {list.updatedAt > 0 &&
             ` · ${t("Updated {when}", { when: timeAgo(list.updatedAt) })}`}

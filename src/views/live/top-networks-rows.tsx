@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Tv } from "lucide-react";
+import { Kashida } from "@/components/kashida";
 import { useT } from "@/lib/i18n";
 import type { IptvChannel } from "@/lib/iptv/types";
 import {
@@ -217,9 +218,7 @@ function Row({
       className="group/row relative flex w-full min-w-0 flex-col gap-2.5"
       onKeyDown={onKey}
     >
-      <h2 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ink-subtle">
-        {t(title)}
-      </h2>
+      <h2 className="section-title"><Kashida>{t(title)}</Kashida></h2>
       <div className="relative w-full">
         <div
           ref={trackRef}
@@ -283,7 +282,7 @@ function NetworkCard({
       onClick={onClick}
       title={resolved.def.displayName}
       style={{ width, height: CARD_HEIGHT, flex: `0 0 ${width}px` }}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-edge-soft/55 bg-elevated text-start transition-colors duration-150 hover:border-edge hover:bg-raised"
+      className="group flex flex-col overflow-hidden rounded-xl border border-edge-soft bg-elevated text-start transition-colors duration-150 hover:border-edge hover:bg-raised"
     >
       <div
         className="flex shrink-0 items-center justify-center bg-surface/70 p-3"
@@ -303,7 +302,7 @@ function NetworkCard({
         )}
       </div>
       <div className="flex flex-1 items-center px-3">
-        <span className="truncate text-[14px] font-semibold leading-tight text-ink">
+        <span className="truncate text-label font-semibold leading-tight text-ink">
           {resolved.def.displayName}
         </span>
       </div>

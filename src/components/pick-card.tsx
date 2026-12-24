@@ -437,7 +437,8 @@ export const PickCard = memo(function PickCard({
       onFocus={(e) => hoverPreviewFocus(meta, e.currentTarget)}
       onBlur={(e) => hoverPreviewBlur(e.currentTarget)}
       data-no-card-ring={inCardHover !== "none" || activeCustom ? "" : undefined}
-      className="group flex w-full min-w-0 flex-col gap-2.5 text-start"
+      // Room for two lines, half of the second one lent to what follows: most names have one.
+      className={`group flex w-full min-w-0 flex-col gap-3 text-start ${settings.hidePosterTitles ? "" : "-mb-4"}`}
     >
       <div
         data-preview-anchor
@@ -529,8 +530,8 @@ export const PickCard = memo(function PickCard({
         <p data-no-translate
           className={
             kids
-              ? "line-clamp-2 min-h-9 text-[15px] font-bold leading-snug text-[#0e3a43]"
-              : "line-clamp-2 min-h-9 text-[13px] font-medium leading-snug text-ink"
+              ? "line-clamp-2 min-h-[2.9em] text-field font-bold leading-[1.45] text-[#0e3a43]"
+              : "line-clamp-2 min-h-[2.9em] text-field font-medium leading-[1.45] text-ink"
           }
         >
           {translatedTitle || meta.name}
@@ -564,7 +565,7 @@ function BadgeContent({ badge }: { badge: CardBadge }) {
           {badge.source === "mal" ? (
             <MalLogo className="h-[11px] w-auto text-ink-muted" />
           ) : badge.source === "tmdb" ? (
-            <span className="text-[8.5px] font-bold leading-none tracking-tight text-ink-muted">TMDB</span>
+            <span className="text-micro font-bold leading-none tracking-tight text-ink-muted">TMDB</span>
           ) : (
             <ImdbIcon className="h-[11px] w-auto rounded-[2px]" />
           )}
@@ -588,7 +589,7 @@ function BadgeContent({ badge }: { badge: CardBadge }) {
     case "metacritic":
       return (
         <span
-          className={`flex h-[13px] min-w-[15px] items-center justify-center rounded-[3px] px-0.5 text-[8.5px] font-bold text-white ${metacriticTone(badge.value)}`}
+          className={`flex h-[13px] min-w-[15px] items-center justify-center rounded-[3px] px-0.5 text-micro font-bold text-white ${metacriticTone(badge.value)}`}
         >
           {Math.round(badge.value)}
         </span>
@@ -639,7 +640,7 @@ function ScoreStack({
   return (
     <div
       style={scale < 1 ? { transform: `scale(${scale})`, transformOrigin: "right" } : undefined}
-      className={`absolute end-1.5 flex items-center gap-1 whitespace-nowrap rounded-md bg-canvas/95 px-1.5 py-0.5 text-[10px] font-semibold text-ink ${
+      className={`absolute end-1.5 flex items-center gap-1 whitespace-nowrap rounded-md bg-canvas/95 px-1.5 py-0.5 text-micro font-semibold text-ink ${
         placement === "top" ? "top-1.5" : "bottom-1.5"
       }`}
     >
@@ -663,7 +664,7 @@ function Badge({ label, tone = "default", kids = false }: { label: string; tone?
       : "border border-edge-soft bg-canvas/95 text-ink";
   return (
     <span
-      className={`absolute start-2 top-2 rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] ${styles}`}
+      className={`absolute start-2 top-2 rounded-md px-1.5 py-0.5 text-micro font-semibold ${styles}`}
     >
       {label}
     </span>
@@ -683,7 +684,7 @@ function KidsStarBadge({ value, placement = "bottom" }: { value: string; placeme
         draggable={false}
         className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.3)]"
       />
-      <span className="relative translate-y-[1px] text-[9px] font-extrabold leading-none text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]">
+      <span className="relative translate-y-[1px] text-micro font-extrabold leading-none text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]">
         {value}
       </span>
     </span>
@@ -791,7 +792,7 @@ function AnimeAwardBadge({
   const label = stacked ? `${win.year}` : `${win.year} ${t(short)}`;
   return (
     <span
-      className={`pointer-events-none absolute start-2 inline-flex max-w-[calc(100%-1rem)] items-center gap-1 rounded-md bg-canvas/85 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-ink ring-1 ring-edge-soft/60 ${
+      className={`pointer-events-none absolute start-2 inline-flex max-w-[calc(100%-1rem)] items-center gap-1 rounded-md bg-canvas/85 px-1.5 py-0.5 text-micro font-bold text-ink ring-1 ring-edge-soft/60 ${
         stacked ? "top-[28px]" : "top-2"
       }`}
       title={`${animeAwardTitle(win.source)} · ${awardCategory(win.categoryName)} (${win.year})`}
@@ -818,7 +819,7 @@ function shortCategory(win: AwardWin): string {
 function CinemaBadge() {
   const t = useT();
   return (
-    <span className="harbor-cinema-badge absolute start-2 top-2 flex items-center gap-1 rounded-md bg-canvas/95 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em]">
+    <span className="harbor-cinema-badge absolute start-2 top-2 flex items-center gap-1 rounded-md bg-canvas/95 px-1.5 py-0.5 text-micro font-bold">
       <ClapperMini size={10} />
       <span>{t("In Cinema")}</span>
     </span>
@@ -828,9 +829,9 @@ function CinemaBadge() {
 function RerunBadge({ year }: { year?: string }) {
   const t = useT();
   return (
-    <span className="absolute start-2 top-2 flex items-center gap-1 rounded-md border border-edge-soft bg-canvas/95 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-ink-muted">
+    <span className="absolute start-2 top-2 flex items-center gap-1 rounded-md border border-edge-soft bg-canvas/95 px-1.5 py-0.5 text-micro font-bold text-ink-muted">
       <RefreshCcw size={9} strokeWidth={2.4} />
-      <span>{t("Rerun")}{year ? ` · ${year}` : ""}</span>
+      <span>{t("Rerun")}{year ?` · ${year}` : ""}</span>
     </span>
   );
 }

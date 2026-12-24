@@ -101,16 +101,16 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
       <section>
         <div className="mb-5 flex items-center gap-2">
           <MessageCircle size={18} className="text-amber-300" />
-          <h2 className="text-[20px] font-bold text-ink">{t("Letterboxd Reviews")}</h2>
+          <h2 className="section-title">{t("Letterboxd Reviews")}</h2>
         </div>
         <div className="flex flex-col gap-3">
           {[1, 2, 3].map((i) => (
             <div key={i} className="flex gap-3 rounded-xl bg-elevated p-4 ring-1 ring-edge">
-              <div className="h-9 w-9 animate-pulse rounded-full bg-ink-muted/20" />
+              <div className="harbor-loading h-9 w-9 rounded-full" />
               <div className="flex-1">
-                <div className="mb-2 h-3 w-28 animate-pulse rounded bg-ink-muted/20" />
-                <div className="mb-1 h-3 w-full animate-pulse rounded bg-ink-muted/20" />
-                <div className="h-3 w-4/5 animate-pulse rounded bg-ink-muted/20" />
+                <div className="harbor-loading mb-2 h-3 w-28 rounded-full" />
+                <div className="harbor-loading mb-1 h-3 w-full rounded-full" />
+                <div className="harbor-loading h-3 w-4/5 rounded-full" />
               </div>
             </div>
           ))}
@@ -126,14 +126,14 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
       <section>
         <div className="mb-5 flex items-center gap-2">
           <MessageCircle size={18} className="text-amber-300" />
-          <h2 className="text-[20px] font-bold text-ink">{t("Letterboxd Reviews")}</h2>
+          <h2 className="section-title">{t("Letterboxd Reviews")}</h2>
         </div>
         <div className="rounded-xl border border-edge-soft bg-elevated/40 p-5 text-center">
-          <p className="text-[14px] text-ink-muted">{t("Reviews couldn't be loaded right now.")}</p>
+          <p className="text-label text-ink-muted">{t("Reviews couldn't be loaded right now.")}</p>
           {filmUrl && (
             <button
               onClick={() => openUrl(filmUrl)}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-[13px] font-semibold text-canvas transition-transform hover:scale-[1.02]"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-label font-semibold text-canvas transition-transform hover:scale-[1.02]"
             >
               {t("View on Letterboxd")}
               <ExternalLink size={12} strokeWidth={2.2} />
@@ -159,9 +159,9 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
       <div className="mb-5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           <MessageCircle size={18} className="text-amber-300" />
-          <h2 className="text-[20px] font-bold text-ink">{t("Letterboxd Reviews")}</h2>
+          <h2 className="section-title">{t("Letterboxd Reviews")}</h2>
           {reviews.length > 0 && (
-            <span className="text-[12px] text-ink-subtle">({reviews.length})</span>
+            <span className="text-body text-ink-subtle">({reviews.length})</span>
           )}
         </div>
         <div className="flex items-center gap-2">
@@ -198,7 +198,7 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
           {reviewsUrl && (
             <button
               onClick={() => openUrl(reviewsUrl)}
-              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium text-ink-muted ring-1 ring-edge transition-colors hover:bg-elevated hover:text-ink"
+              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-body font-medium text-ink-muted ring-1 ring-edge transition-colors hover:bg-elevated hover:text-ink"
             >
               {t("All reviews")}
               <ExternalLink size={11} strokeWidth={2.2} />
@@ -208,7 +208,7 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
       </div>
 
       {filtered.length === 0 && !loading && (
-        <p className="text-[14px] text-ink-muted py-4">
+        <p className="text-label text-ink-muted py-4">
           {filter === "friends"
             ? loadingFriends
               ? t("Loading friends' reviews…")
@@ -227,11 +227,11 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
             >
               <button
                 onClick={() => setBlurred(false)}
-                className="rounded-xl bg-ink px-5 py-2.5 text-[13px] font-semibold text-canvas shadow-lg transition-transform hover:scale-[1.03] active:scale-[0.97]"
+                className="rounded-xl bg-ink px-5 py-2.5 text-label font-semibold text-canvas shadow-lg transition-transform hover:scale-[1.03] active:scale-[0.97]"
               >
                 {t("Reveal reviews")}
               </button>
-              <span className="text-[11px] text-ink-muted/60">{t("Reviews are hidden")}</span>
+              <span className="text-caption text-ink-muted/60">{t("Reviews are hidden")}</span>
             </div>
           )}
 
@@ -248,7 +248,7 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-ink-muted/20 text-[14px] font-semibold text-ink-muted">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-ink-muted/20 text-label font-semibold text-ink-muted">
                     {review.author.charAt(0).toUpperCase()}
                   </div>
                 )}
@@ -257,25 +257,25 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => review.authorUrl && openUrl(review.authorUrl)}
-                    className="text-[13px] font-semibold text-ink transition-colors hover:text-amber-300"
+                    className="text-label font-semibold text-ink transition-colors hover:text-amber-300"
                   >
                     {review.author || t("Anonymous")}
                   </button>
                   {review.rating && (
-                    <span className="text-[14px] leading-none text-amber-300">{review.rating}</span>
+                    <span className="text-label leading-none text-amber-300">{review.rating}</span>
                   )}
                   {review.lang && review.lang !== "en" && (
-                    <span className="rounded-full bg-edge-soft/40 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-ink-subtle">
+                    <span className="rounded-full bg-edge-soft/40 px-1.5 py-0.5 text-micro font-semibold uppercase text-ink-subtle">
                       {review.lang}
                     </span>
                   )}
                   {review.date && (
-                    <span className="ms-auto text-[11px] text-ink-subtle">
+                    <span className="ms-auto text-caption text-ink-subtle">
                       {formatDate(review.date, { year: "numeric", month: "short", day: "numeric" })}
                     </span>
                   )}
                 </div>
-                <p className="mt-1.5 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-ink-muted" dir="auto">
+                <p className="mt-1.5 whitespace-pre-wrap break-words text-label leading-relaxed text-ink-muted" dir="auto">
                   {review.text}
                 </p>
               </div>
@@ -286,7 +286,7 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
           {hiddenCount > 0 && (
             <button
               onClick={() => setShowAll(true)}
-              className="mt-1 flex h-10 items-center justify-center gap-2 rounded-xl border border-edge-soft bg-elevated/40 text-[13px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+              className="btn btn-sm mt-1"
             >
               <Heart size={14} />
               {t("Show {n} more reviews", { n: hiddenCount })}
@@ -315,14 +315,12 @@ function FilterBtn({
   return (
     <button
       onClick={onClick}
-      className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-        active ? "bg-ink text-canvas" : "text-ink-muted hover:bg-raised hover:text-ink"
-      }`}
+      className={`chip chip-quiet ${active ? "chip-on" : ""}`}
     >
       {icon}
       {label}
       {count != null && count > 0 && (
-        <span className={`rounded-full px-1 text-[9px] ${active ? "bg-canvas/20" : "bg-edge-soft/40"}`}>
+        <span className={`rounded-full px-1 text-micro ${active ? "bg-canvas/20" : "bg-edge-soft/40"}`}>
           {count}
         </span>
       )}

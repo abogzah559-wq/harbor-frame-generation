@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { t as translate, useUiLanguage } from "@/lib/i18n";
 import { computeTvgIdCounts, epgProgramsForChannel } from "@/lib/iptv/epg-resolver";
 import { findCurrent } from "@/lib/iptv/xmltv";
 import {
@@ -82,6 +83,9 @@ function favToChannel(f: StoredFavorite): IptvChannel {
   return { id: f.id, tvgId: f.tvgId, name: f.name, logo: f.logo, group: f.group, url: f.url, catchupSource: null, durationSec: null, attrs: {} };
 }
 
+/** The title of a row as it is read, without case and article. */
+const spoken = (rail: ChannelRail) => translate(rail.title).toLowerCase().replace(/^ال/, "");
+
 function railFor(g: string, channels: IptvChannel[], code?: string): ChannelRail {
   return {
     key: code ? `co:${code}:${g}` : `cat:${g}`,
@@ -111,6 +115,7 @@ export function useLiveHome(params: {
   const prefs = useGroupPrefs(sourceId);
   const countryPrefs = useCountryPrefs(sourceId);
   const statsVersion = useChannelStatsVersion();
+  const language = useUiLanguage();
 
   const index = useMemo(() => {
     const byId = new Map<string, IptvChannel>();
@@ -230,12 +235,16 @@ export function useLiveHome(params: {
       for (const g of topGroups) {
         if (categoryRails.length >= MAX_RAILS) break;
         if (used.has(g)) continue;
-        categoryRails.push(railFor(g, byGroup.get(g) ?? []));
+        const rail = railFor(g, byGroup.get(g) ?? []);
+        // "News" of the playlist and the news found by name are one row, not two of the same title.
+        const twin = categoryRails.findIndex((r) => !r.group && spoken(r) === spoken(rail));
+        if (twin < 0) categoryRails.push(rail);
+        else categoryRails[twin] = { ...rail, channels: [...new Set([...rail.channels, ...categoryRails[twin].channels])].slice(0, 30) };
       }
     }
 
     return { spotlight, tiles, guide, rails, categoryRails };
-  }, [channels, epg, nowMs, sourceId, prefs, favorites.items, statsVersion, index, tvgCounts, channelsByCountry, countryPrefs.selected]);
+  }, [channels, epg, nowMs, sourceId, prefs, favorites.items, statsVersion, index, tvgCounts, channelsByCountry, countryPrefs.selected, language]);
 
   return { ...out, countries: countries.filter((c) => c.count >= MIN_COUNTRY) };
 }

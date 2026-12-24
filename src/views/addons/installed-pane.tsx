@@ -1,4 +1,4 @@
-import { ArrowUpDown, Settings2 } from "lucide-react";
+import { ArrowUpDown, Settings2, Puzzle, SearchX } from "lucide-react";
 import { useState } from "react";
 import { AddonLogo, resolveAddonLogo } from "@/components/addon-logo";
 import { HoverTooltip } from "@/components/hover-tooltip";
@@ -34,39 +34,37 @@ export function InstalledPane({
     : installed;
   if (installed.length === 0) {
     return (
-      <div className="rounded-2xl border border-edge-soft bg-elevated/30 p-12 text-center">
-        <h3 className="font-display text-[22px] font-medium text-ink">{t("No addons installed yet")}</h3>
-        <p className="mx-auto mt-2 max-w-md text-[13.5px] text-ink-muted">
-          {t("Head to Discover. Cinemeta and OpenSubtitles cover the basics; Torrentio + a debrid key cover almost everything else.")}
-        </p>
+      <div className="empty-state">
+        <Puzzle size={44} strokeWidth={1.5} aria-hidden />
+        <h2>{t("No addons installed yet")}</h2>
+        <p>{t("Head to Discover. Cinemeta and OpenSubtitles cover the basics; Torrentio + a debrid key cover almost everything else.")}</p>
       </div>
     );
   }
   if (filtered.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-edge-soft bg-canvas/30 p-10 text-center">
-        <p className="font-display text-[16px] font-medium text-ink">{t("No installed addon matches that.")}</p>
-        <p className="mt-1.5 text-[12.5px] text-ink-subtle">
-          {t("Clear the search to see all {n} installed.", { n: installed.length })}
-        </p>
+      <div className="empty-state">
+        <SearchX size={44} strokeWidth={1.5} aria-hidden />
+        <h2>{t("No installed addon matches that.")}</h2>
+        <p>{t("Clear the search to see all {n} installed.", { n: installed.length })}</p>
       </div>
     );
   }
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {onReorder && (
         <div className="flex justify-end">
           <button
             onClick={onReorder}
             title={t("Change the order addons are tried in")}
-            className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-edge-soft px-3 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-ink-subtle transition-colors hover:border-edge hover:text-ink-muted"
+            className="btn btn-sm shrink-0"
           >
-            <ArrowUpDown size={13} strokeWidth={2.4} />
+            <ArrowUpDown size={16} strokeWidth={2} />
             {t("Reorder")}
           </button>
         </div>
       )}
-      <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {filtered.map((r) => (
           <InstalledRow
             key={addonKey(r)}
@@ -127,8 +125,8 @@ function InstalledRow({
       role="button"
       tabIndex={0}
       onClick={() => !busy && onOpen(idOf(r))}
-      onKeyDown={(e) => !busy && (e.key === "Enter" || e.key === " ") && onOpen(idOf(r))}
-      className={`flex items-center gap-3.5 rounded-xl border bg-elevated px-4 py-3 text-start transition-all ${
+      onKeyDown={(e) => !busy && (e.key === "Enter" || e.key ===" ") && onOpen(idOf(r))}
+      className={`flex items-center gap-4 rounded-xl border bg-elevated px-5 py-4 text-start transition-colors ${
         busy
           ? "border-edge-soft cursor-wait opacity-60"
           : "border-edge-soft cursor-pointer hover:border-edge hover:bg-raised"
@@ -143,8 +141,8 @@ function InstalledRow({
         />
       </div>
       <div className={`flex min-w-0 flex-1 flex-col gap-0.5 ${enabled ? "" : "opacity-55"}`}>
-        <span data-no-translate className="truncate text-[14px] font-medium text-ink">{nameOf(r)}</span>
-        <span className="truncate text-[11.5px] text-ink-subtle">
+        <span data-no-translate className="truncate text-field font-semibold text-ink">{nameOf(r)}</span>
+        <span className="truncate text-caption text-ink-subtle">
           {enabled ? subtitleFromManifest(r) : t("Off · catalogs and streams hidden")}
         </span>
       </div>
@@ -180,20 +178,16 @@ function InstalledRow({
             onManage(r);
           }}
           title={t("Re-configure this addon and apply the updated link")}
-          className="flex shrink-0 items-center gap-1.5 rounded-full bg-raised px-3.5 py-1.5 text-[12px] font-semibold text-ink-muted ring-1 ring-edge-soft transition-colors hover:bg-elevated hover:text-ink hover:ring-edge"
+          className="btn btn-sm btn-quiet"
         >
-          <Settings2 size={12} strokeWidth={2.2} />
+          <Settings2 size={16} strokeWidth={2} />
           {t("Manage")}
         </button>
       )}
       <button
         onClick={handleUninstall}
         disabled={busy}
-        className={`group/pill flex shrink-0 items-center gap-1 rounded-full px-3.5 py-1.5 text-[12px] font-semibold ring-1 transition-colors ${
-          busy
-            ? "bg-danger/15 text-danger ring-danger/30"
-            : "bg-elevated/70 text-ink ring-edge-soft hover:bg-danger/15 hover:text-danger hover:ring-danger/30"
-        }`}
+        className={busy ? "btn btn-sm text-danger" : "btn btn-sm hover:bg-danger/15 hover:text-danger"}
       >
         {busy ? (
           <>
@@ -211,7 +205,7 @@ function InstalledRow({
 function DotsAnim() {
   return (
     <span className="inline-flex w-3 items-center">
-      <span className="dots-anim text-[12px] leading-none">...</span>
+      <span className="dots-anim text-body leading-none">...</span>
     </span>
   );
 }

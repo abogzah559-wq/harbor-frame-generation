@@ -27,7 +27,7 @@ export function WebhookField({
 }) {
   const t = useT();
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-edge-soft bg-canvas/40 p-4">
+    <div className="flex flex-col gap-3 rounded-xl bg-surface p-5">
       <div className="flex items-center justify-between gap-3">
         <span className="flex items-center gap-2 text-label font-semibold text-ink">
           {logo}
@@ -38,23 +38,24 @@ export function WebhookField({
       <div className="flex flex-wrap items-center gap-2">
         <input
           type="text"
+          dir="ltr"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           spellCheck={false}
           autoComplete="off"
-          className="field min-w-0 flex-[1_1_20rem] text-start placeholder:text-start"
+          className="field min-w-0 flex-[1_1_20rem]"
         />
         <button
           onClick={onTest}
           disabled={!value || status.state === "busy"}
-          className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-ink px-4 text-body font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          className="btn btn-primary disabled:cursor-not-allowed"
         >
           {status.state === "busy" && <Loader2 size={12} strokeWidth={2.4} className="animate-spin" />}
           {t("Send test")}
         </button>
       </div>
-      <div className="rounded-lg bg-canvas/60 p-3 text-caption text-ink-muted">
+      <div className="rounded-lg bg-canvas/60 p-4 text-caption text-ink-muted">
         {help}
       </div>
     </div>
@@ -92,7 +93,7 @@ export function DiscordTutorial() {
       <ol className="ms-4 list-decimal space-y-1.5 text-body text-ink-muted marker:text-ink-subtle">
         <li>{t("Open the Discord server where you want notifications to land.")}</li>
         <li>{t("Right-click a text channel, pick")} <span className="text-ink">{t("Edit Channel")}</span>.</li>
-        <li>{t("Click")} <span className="text-ink">{t("Integrations")}</span> {t("on the left, then")} <span className="text-ink">{t("Webhooks")}</span>.</li>
+        <li>{t("Click")} <span className="text-ink">{t("Integrations")}</span> {t("on the left, then")} <span data-no-translate className="text-ink">Webhooks</span>.</li>
         <li>{t("Click")} <span className="text-ink">{t("New Webhook")}</span>, {t("name it Harbor, hit")} <span className="text-ink">{t("Copy Webhook URL")}</span>.</li>
         <li>{t("Paste the URL into the box above and send a test.")}</li>
       </ol>
@@ -115,10 +116,10 @@ export function TelegramTutorial() {
         {t("Telegram sends through a bot you create. You need two things: a")} <span className="text-ink">{t("bot token")}</span> {t("and your")} <span className="text-ink">{t("chat ID")}</span>. {t("Both go in the boxes above. Harbor builds the URL for you.")}
       </p>
       <ol className="ms-4 list-decimal space-y-1.5 text-body text-ink-muted marker:text-ink-subtle">
-        <li>{t("Tap")} <span className="text-ink">{t("Open BotFather")}</span> {t("below. In Telegram, send him")} <span className="font-mono text-ink">/newbot</span>. {t("Pick any name. Pick a username ending in")} <span className="font-mono text-ink">bot</span>.</li>
-        <li>{t("BotFather replies with a token like")} <span className="font-mono text-ink">1234567890:AAExample...</span>. {t("Long string with a colon in it. Copy it. Paste it into the")} <span className="text-ink">{t("Bot token")}</span> {t("box above.")}</li>
+        <li>{t("Tap")} <span className="text-ink">{t("Open BotFather")}</span> {t("below. In Telegram, send him")} <bdi dir="ltr" className="font-mono text-ink">/newbot</bdi>. {t("Pick any name. Pick a username ending in")} <span className="font-mono text-ink">bot</span>.</li>
+        <li>{t("BotFather replies with a token like")} <bdi dir="ltr" className="font-mono text-ink">1234567890:AAExample...</bdi>. {t("Long string with a colon in it. Copy it. Paste it into the")} <span className="text-ink">{t("Bot token")}</span> {t("box above.")}</li>
         <li>{t("Open the bot BotFather just made (he sends you a link). Send it any message so it's allowed to message you back.")}</li>
-        <li>{t("Tap")} <span className="text-ink">{t("Open userinfobot")}</span> {t("below. Send it")} <span className="font-mono text-ink">/start</span>. {t("It replies with your numeric ID. Copy that number. Paste it into the")} <span className="text-ink">{t("Chat ID")}</span> {t("box above.")}</li>
+        <li>{t("Tap")} <span className="text-ink">{t("Open userinfobot")}</span> {t("below. Send it")} <bdi dir="ltr" className="font-mono text-ink">/start</bdi>. {t("It replies with your numeric ID. Copy that number. Paste it into the")} <span className="text-ink">{t("Chat ID")}</span> {t("box above.")}</li>
         <li>{t("Hit")} <span className="text-ink">{t("Send test")}</span>. {t("You should get a message from your new bot.")}</li>
       </ol>
       <div className="flex flex-wrap gap-2">
@@ -151,7 +152,7 @@ function ExternalLinkButton({ label, url }: { label: string; url: string }) {
     <button
       type="button"
       onClick={() => openUrl(url)}
-      className="inline-flex items-center gap-1.5 self-start rounded-lg border border-edge-soft bg-canvas/60 px-3 py-1.5 text-body font-semibold text-ink transition-colors hover:border-edge hover:bg-canvas/80 min-h-10"
+      className="btn btn-sm self-start"
     >
       {t(label)}
       <ExternalLink size={11} strokeWidth={2.2} />

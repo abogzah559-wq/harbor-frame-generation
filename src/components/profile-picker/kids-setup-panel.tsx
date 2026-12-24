@@ -33,7 +33,7 @@ export function KidsSetupPanel({
   const t = useT();
   const pinReady = (parentPin && parentPin.length === 4) || (hasExistingPin && parentPin == null);
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-[#6bc5ca]/50 p-5 shadow-[0_16px_40px_-16px_rgba(15,82,119,0.7)]">
+    <div className="relative overflow-hidden rounded-xl border border-[#6bc5ca]/50 p-5 shadow-[0_16px_40px_-16px_rgba(15,82,119,0.7)]">
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#2f9ec0] via-[#1c789f] to-[#0c4a6e]" />
       <img
         src="/kids/doodles/lilpurpocto.png"
@@ -86,7 +86,7 @@ export function KidsSetupPanel({
               </Pill>
             ))}
           </div>
-          <p className="mt-2 text-[11px] text-white/75">
+          <p className="mt-2 text-caption text-white/75">
             {t("Shows titles suitable up to age {age}.", { age: kid.age })}
           </p>
         </Section>
@@ -104,7 +104,7 @@ export function KidsSetupPanel({
               </Pill>
             ))}
           </div>
-          <p className="mt-2 text-[11px] text-white/75">
+          <p className="mt-2 text-caption text-white/75">
             {t("When time's up, the ship sails away until a parent unlocks it.")}
           </p>
         </Section>
@@ -121,16 +121,16 @@ export function KidsSetupPanel({
                 setParentPin(v.length ? v : null);
               }}
               placeholder={hasExistingPin ? "••••" : t("4 digits")}
-              className="h-11 w-44 rounded-xl border border-white/30 bg-white/15 px-4 text-center text-[16px] font-bold tracking-[0.18em] text-white placeholder-white/45 outline-none focus:border-white/70"
+              className="h-11 w-44 rounded-xl border border-white/30 bg-white/15 px-4 text-center text-subtitle font-bold text-white placeholder-white/45 outline-none focus:border-white/70"
             />
             {pinReady && (
-              <span className="flex items-center gap-1 text-[12px] font-semibold text-white/85">
+              <span className="flex items-center gap-1 text-body font-semibold text-white/85">
                 <Check size={14} strokeWidth={3} />
                 {hasExistingPin && parentPin == null ? t("PIN set") : t("Ready")}
               </span>
             )}
           </div>
-          <p className="mt-2 text-[11px] text-white/75">
+          <p className="mt-2 text-caption text-white/75">
             {t("Used to lift Time's Up and to leave the kids space.")}
           </p>
         </Section>
@@ -150,7 +150,7 @@ function Section({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-white/85">
+      <span className="flex items-center gap-1.5 text-caption font-bold text-white/85">
         {icon}
         {label}
       </span>
@@ -174,7 +174,7 @@ function Pill({
     <button
       type="button"
       onClick={onClick}
-      className={`h-10 rounded-xl text-[14px] font-extrabold transition ${
+      className={`h-10 rounded-xl text-label font-extrabold transition ${
         wide ? "px-4" : "flex-1"
       } ${
         on

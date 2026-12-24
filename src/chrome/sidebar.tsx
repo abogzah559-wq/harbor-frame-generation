@@ -1,6 +1,8 @@
+import { Kashida } from "@/components/kashida";
 import { ChevronDown, Lock, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HarborMark } from "@/components/icons/harbor-mark";
+import { HarborWordmark } from "@/components/icons/harbor-wordmark";
 import { ProfileChip } from "@/chrome/sidebar/profile-chip";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
@@ -46,26 +48,26 @@ export function Sidebar() {
         onClick={() => setOpen(true)}
         aria-label={t("Expand sidebar")}
         title={t("Expand sidebar")}
-        className={`harbor-menu-fab fixed start-4 top-4 z-[58] flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/70 text-white shadow-[0_6px_24px_rgba(0,0,0,0.45)] transition-[opacity,background-color] duration-300 hover:bg-black/88 ${
+        className={`harbor-menu-fab fixed start-[calc(var(--spacing-gutter)-10px)] top-[18px] z-[58] flex h-11 w-11 items-center justify-center rounded-full text-ink transition-[opacity,background-color] duration-300 [filter:drop-shadow(0_1px_6px_var(--color-canvas))] hover:bg-ink/12 ${
           open || chromeHidden ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
       >
-        <Menu size={20} strokeWidth={2} />
+        <Menu size={24} strokeWidth={2} />
       </button>
       <div
         aria-hidden
         onClick={() => setOpen(false)}
-        className={`fixed inset-0 z-[59] bg-black/45 backdrop-blur-[3px] transition-opacity duration-300 ${
+        className={`fixed inset-0 z-[59] bg-black/60 transition-opacity duration-300 ${
           open && !chromeHidden ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       />
       <aside
         aria-hidden={chromeHidden}
         data-harbor-sidebar
-        className={`fixed inset-y-0 start-0 z-[60] flex flex-col overflow-hidden border-e border-edge-soft bg-canvas transition-[opacity,transform,width,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[width] ${
+        className={`fixed inset-y-0 start-0 z-[60] flex flex-col overflow-hidden border-e border-edge-soft bg-surface transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           open && !chromeHidden
-            ? "w-64 translate-x-0 opacity-100 shadow-[0_0_80px_rgba(0,0,0,0.65)]"
-            : "pointer-events-none w-64 -translate-x-full rtl:translate-x-full opacity-0"
+            ? "w-[304px] translate-x-0 opacity-100 shadow-[0_0_90px_rgba(0,0,0,0.7)]"
+            : "pointer-events-none w-[304px] -translate-x-full rtl:translate-x-full opacity-0"
         }`}
       >
         {kid && <KidsSidebarDoodles />}
@@ -93,7 +95,7 @@ export function Sidebar() {
               className="ms-2 h-9 w-9 shrink-0 object-contain"
             />
           ) : (
-            <HarborMark className="ms-2 h-9 w-9 shrink-0" />
+            <HarborMark className="ms-2 h-8 w-8 shrink-0" />
           ))}
           {!collapsed &&
             (customWordmark ? (
@@ -105,7 +107,7 @@ export function Sidebar() {
               />
             ) : kid ? (
               <span
-                className="inline-flex items-center whitespace-nowrap text-[34px] font-bold leading-none tracking-tight"
+                className="inline-flex items-center whitespace-nowrap text-page font-bold leading-none tracking-tight"
                 style={{
                   fontFamily: '"Fredoka", "Baloo 2", system-ui, sans-serif',
                   transform: "translateY(1px)",
@@ -122,22 +124,7 @@ export function Sidebar() {
                 r
               </span>
             ) : (
-              <span
-                className="whitespace-nowrap text-[34px] font-medium leading-none tracking-tight"
-                style={{
-                  fontFamily: '"Fraunces", "Iowan Old Style", "Georgia", serif',
-                  transform: "translateY(2px)",
-                }}
-              >
-                Harb
-                <span
-                  className="inline-block"
-                  style={{ transform: "rotate(7deg)", transformOrigin: "50% 65%" }}
-                >
-                  o
-                </span>
-                r
-              </span>
+              <HarborWordmark className="ms-1 text-display" />
             ))}
         </div>
         <ScrollableNav
@@ -169,8 +156,8 @@ export function Sidebar() {
               </div>
               {!collapsed && (
                 <div className="hidden min-w-0 flex-1 lg:block">
-                  <div className="truncate text-[13.5px] font-medium text-ink-muted">{t("chrome.locked")}</div>
-                  <div className="truncate text-[12px] text-ink-subtle">{t("chrome.parentalOn")}</div>
+                  <div className="truncate text-label font-medium text-ink-muted">{t("chrome.locked")}</div>
+                  <div className="truncate text-body text-ink-subtle">{t("chrome.parentalOn")}</div>
                 </div>
               )}
             </div>
@@ -298,11 +285,11 @@ function ScrollableNav({
         <div data-tauri-drag-region className="flex-1 min-h-2" />
       </div>
       {overflow.top && (
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-canvas to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-surface to-transparent" />
       )}
       {overflow.bottom && (
         <>
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-canvas via-canvas/85 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-surface via-surface/85 to-transparent" />
           <button
             type="button"
             onClick={scrollDown}
@@ -349,18 +336,18 @@ function NavItem({
       aria-label={gated ? t("chrome.lockedRequiresPin", { label: text }) : text}
       title={gated ? t("chrome.lockedShort", { label: text }) : text}
       className={`relative flex items-center justify-center gap-4 transition-colors duration-150 ${
-        big ? "h-[68px] rounded-2xl text-[20px] font-bold" : "h-14 rounded-xl text-[16px]"
+        big ? "h-[68px] rounded-xl text-heading font-bold" : "h-[52px] rounded-xl text-subtitle [@media(max-height:840px)]:h-11"
       } ${collapsed ? "" : big ? "justify-start px-5" : "justify-start px-4"} ${
         collapsed
           ? active
             ? "text-accent"
             : "text-ink-muted hover:text-ink"
           : active
-            ? "bg-elevated text-ink"
-            : "text-ink-muted hover:bg-elevated/50 hover:text-ink"
+            ? "bg-raised font-bold text-ink"
+            : "text-ink-muted hover:bg-white/6 hover:text-ink"
       }`}
     >
-      <span className={`relative ${big ? "scale-110" : ""} ${gated ? "opacity-70" : ""}`}>
+      <span className={`relative grid w-6.5 shrink-0 place-items-center ${big ? "scale-110" : ""} ${gated ? "opacity-70" : ""}`}>
         {render(hovered)}
         {gated && (
           <span className="absolute -bottom-1 -end-1 flex h-4 w-4 items-center justify-center rounded-full bg-canvas text-ink-subtle ring-1 ring-edge">
@@ -368,7 +355,7 @@ function NavItem({
           </span>
         )}
       </span>
-      {!collapsed && <span className="truncate">{text}</span>}
+      {!collapsed && <span className="truncate"><Kashida max={1}>{text}</Kashida></span>}
     </button>
   );
 }

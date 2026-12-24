@@ -26,12 +26,13 @@ export function FontPicker({
             className={`relative flex flex-col gap-1.5 rounded-lg border p-3.5 text-start transition-colors ${
               active
                 ? "border-accent/80 bg-accent-soft"
-                : "border-edge-soft bg-canvas/40 hover:border-edge hover:bg-white/[0.04]"
+                : "border-transparent bg-surface hover:bg-elevated"
             }`}
           >
             <div className="flex items-baseline justify-between gap-3">
               <span
                 className="truncate text-display"
+                data-own-font
                 style={{ fontFamily: p.display, fontWeight: 600 }}
               >
                 {t("Harbor")}
@@ -42,7 +43,7 @@ export function FontPicker({
                 </span>
               )}
             </div>
-            <span className="truncate text-body text-ink-muted" style={{ fontFamily: p.sans }}>
+            <span className="truncate text-body text-ink-muted" data-own-font style={{ fontFamily: p.sans }}>
               {t("Pick up an episode")}
             </span>
             <span className="mt-1 text-label font-semibold text-ink-muted">

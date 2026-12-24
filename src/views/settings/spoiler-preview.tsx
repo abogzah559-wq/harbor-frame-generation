@@ -15,7 +15,7 @@ export function SpoilerPreview() {
   const mask = spoilerMaskFor(settings, { watched: false, isNextUp: false });
   const active = mask.thumb || mask.title || mask.desc;
   return (
-    <div className="mt-1 flex flex-col gap-3 rounded-2xl border border-edge-soft bg-canvas/30 p-4">
+    <div className="mt-1 flex flex-col gap-3 rounded-xl bg-surface p-4">
       <div className="flex items-center justify-between gap-2">
         <span className="text-label font-bold text-ink-muted">
           {t("Preview")}

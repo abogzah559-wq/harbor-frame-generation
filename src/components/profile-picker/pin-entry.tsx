@@ -110,7 +110,7 @@ export function PinEntry({
         <button
           type="button"
           onClick={onBack}
-          className="flex h-9 items-center gap-1.5 rounded-lg px-2 text-[12.5px] font-medium text-ink-muted transition-colors hover:bg-elevated/40 hover:text-ink"
+          className="btn btn-sm btn-quiet"
           aria-label={t("common.back")}
         >
           <ChevronLeft size={14} strokeWidth={2.2} className="dir-icon" />
@@ -118,13 +118,13 @@ export function PinEntry({
         </button>
       </div>
       <div className="flex flex-col items-center gap-2">
-        <span className="text-[11px] font-bold uppercase tracking-[0.32em] text-ink-subtle">
+        <span className="text-caption font-bold text-ink-subtle">
           {t("Profile PIN")}
         </span>
-        <h1 data-no-translate className="font-display text-[28px] font-medium tracking-tight text-ink">
+        <h1 data-no-translate className="font-display text-display font-medium tracking-tight text-ink">
           {displayTitle}
         </h1>
-        <p className="text-center text-[13.5px] text-ink-muted">{displaySub}</p>
+        <p className="text-center text-label text-ink-muted">{displaySub}</p>
       </div>
 
       <div
@@ -164,7 +164,7 @@ export function PinEntry({
             />
           ))}
         </button>
-        {error && <p className="text-[12.5px] font-medium text-red-300">{error}</p>}
+        {error && <p className="text-body font-medium text-red-300">{error}</p>}
         <div className="grid grid-cols-3 gap-2.5 pt-1">
           {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
             <PinKey key={d} onClick={() => tap(d)} disabled={busy}>
@@ -181,7 +181,7 @@ export function PinEntry({
         </div>
       </div>
 
-      <p className="text-center text-[11.5px] text-ink-subtle">
+      <p className="text-center text-caption text-ink-subtle">
         {t("Type on your keyboard or tap the digits above.")}
       </p>
       <style>{`
@@ -213,7 +213,7 @@ function PinKey({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex h-12 w-12 items-center justify-center rounded-full bg-canvas/55 text-[20px] font-medium tabular-nums text-ink ring-1 ring-edge-soft transition-all hover:bg-canvas/80 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+      className="btn btn-lg btn-icon btn-glass disabled:cursor-not-allowed"
       {...rest}
     >
       {children}

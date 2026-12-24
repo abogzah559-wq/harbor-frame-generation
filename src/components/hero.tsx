@@ -1,3 +1,4 @@
+import { Kashida } from "@/components/kashida";
 import { memo, useEffect, useRef, useState } from "react";
 import { Check, Play, Plus, TrendingUp } from "lucide-react";
 import { HeroPicture } from "@/components/hero-picture";
@@ -208,7 +209,7 @@ export const Hero = memo(function Hero({
   return (
     <section
       onClick={() => openMeta({ ...meta, logo: logo ?? meta.logo })}
-      className={`group relative cursor-pointer overflow-hidden bg-canvas ${full ? "h-[clamp(620px,88vh,1070px)] rounded-none" : "h-[clamp(660px,74vh,930px)] rounded-[28px]"}`}
+      className={`group relative cursor-pointer overflow-hidden bg-canvas ${full ? "h-[clamp(620px,88vh,1070px)] rounded-none" : "h-[clamp(660px,74vh,930px)] rounded-xl"}`}
       style={{ isolation: "isolate" }}
     >
       {bg && loadBackdrop && (
@@ -218,12 +219,12 @@ export const Hero = memo(function Hero({
           fallback={meta.poster}
           fullQuality={fullQuality}
           hidden={wantsPlayback && videoReady}
-          className={`absolute ${full ? "inset-0 rounded-none object-[50%_22%]" : "inset-[2px] rounded-[26px]"}`}
+          className={`absolute ${full ? "inset-0 rounded-none object-[50%_22%]" : "inset-0"}`}
         />
       )}
       {trailerInfo && (
         <div
-          className={`pointer-events-none absolute overflow-hidden transition-opacity duration-500 ${full ? "inset-0 rounded-none" : "inset-[2px] rounded-[26px]"}`}
+          className={`pointer-events-none absolute overflow-hidden transition-opacity duration-500 ${full ? "inset-0 rounded-none" : "inset-0"}`}
           style={{ opacity: wantsPlayback && videoReady ? 1 : 0 }}
         >
           <video
@@ -241,51 +242,52 @@ export const Hero = memo(function Hero({
           />
         </div>
       )}
-      <div
-        className="absolute inset-0 bg-gradient-to-r from-canvas via-canvas/60 via-35% to-transparent to-65% rtl:bg-gradient-to-l"
-        style={{ opacity: settings.heroShadow / 100 }}
-      />
-      <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-canvas via-canvas/50 via-40% to-transparent" />
-      <MetaAwardsCorner meta={meta} imdbId={resolvedImdb} />
+      {/* Text side and bottom fade to the page; the rest of the picture stays as it is. */}
+      <div className="harbor-scrim-side absolute inset-0" style={{ opacity: settings.heroShadow / 100 }} />
+      <div className="harbor-scrim-bottom absolute inset-x-0 bottom-0 h-[62%]" />
+      <MetaAwardsCorner meta={meta} imdbId={resolvedImdb} at={full ? "end-gutter bottom-[clamp(104px,13vh,150px)]" : undefined} />
 
-      <div className={`relative flex h-full flex-col justify-center p-14 ${full ? "pt-28 lg:pt-32" : ""}`}>
-        <div className="max-w-2xl">
+      <div className={`relative flex h-full flex-col justify-end ${full ? "px-gutter pb-[clamp(104px,13vh,150px)] pt-28" : "p-14"}`}>
+        <div className="flex max-w-[min(760px,56vw)] flex-col items-start max-lg:max-w-[640px]">
           {rank && (
-            <div className="mb-5 inline-flex items-center gap-1.5 self-start rounded-md bg-canvas/85 px-2.5 py-1 text-[12px] font-semibold text-ink">
-              <TrendingUp size={12} className="text-accent" />
+            <div className="inline-flex items-center gap-2 text-field font-medium text-accent">
+              <TrendingUp size={18} strokeWidth={2.2} />
               <span>
                 {t("#{position} in {label} Today", { position: rank.position, label: t(rank.label) })}
               </span>
             </div>
           )}
           <HeroTitlePlate key={meta.id} name={arTitle} logo={logo} resolved={logoResolved} active={active} />
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-field font-medium text-ink">
+            {settings.showImdbBadge && imdbRating && (
+              <span className="flex items-center gap-2">
+                <ImdbIcon className="h-[20px] w-auto rounded-[4px]" />
+                <span className="font-bold">{imdbRating}</span>
+              </span>
+            )}
+            {settings.showRtBadge && omdb?.rtCritics != null && (
+              <span className="flex items-center gap-2">
+                <RtBadge score={omdb.rtCritics} className="h-[20px] w-auto" />
+                <span className="font-bold">{omdb.rtCritics}%</span>
+              </span>
+            )}
+            {meta.releaseInfo && <span aria-label={`${t("Year")} ${meta.releaseInfo}`}>{meta.releaseInfo}</span>}
+            {meta.runtime && <span aria-label={`${t("Runtime")} ${runtimeText(meta.runtime)}`}>{runtimeText(meta.runtime)}</span>}
+            {meta.genres?.slice(0, 3).map((g) => (
+              <span key={g} className="text-ink-muted">{t(g)}</span>
+            ))}
+          </div>
           {(story || storyPending) && (
             <p
-              className="mt-6 line-clamp-3 max-w-xl text-[16px] leading-relaxed text-ink-muted"
+              className="mt-4 line-clamp-3 max-w-[620px] text-subtitle leading-[1.75] text-ink-muted"
               // room for the three lines that are coming, so nothing moves when they do
               style={storyPending ? { minHeight: "3lh" } : undefined}
             >
               {story}
             </p>
           )}
-          <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-2 text-[14px]">
-            {meta.releaseInfo && <Stat label={t("Year")} value={meta.releaseInfo} />}
-            {settings.showImdbBadge && imdbRating && (
-              <span className="flex items-center gap-2">
-                <ImdbIcon className="h-[18px] w-auto rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.35)]" />
-                <span className="font-semibold text-ink">{imdbRating}</span>
-              </span>
-            )}
-            {settings.showRtBadge && omdb?.rtCritics != null && (
-              <span className="flex items-center gap-2">
-                <RtBadge score={omdb.rtCritics} className="h-[18px] w-auto" />
-                <span className="font-semibold text-ink">{omdb.rtCritics}%</span>
-              </span>
-            )}
-            {meta.runtime && <Stat label={t("Runtime")} value={runtimeText(meta.runtime)} />}
-          </div>
           <div
-            className="mt-9 flex gap-3"
+            className="mt-7 flex flex-wrap gap-3"
             onMouseEnter={() => setOverControls(true)}
             onMouseLeave={() => setOverControls(false)}
           >
@@ -294,10 +296,10 @@ export const Hero = memo(function Hero({
                 e.stopPropagation();
                 openMeta({ ...meta, logo: logo ?? meta.logo });
               }}
-              className="flex h-12 items-center gap-2.5 rounded-full bg-ink px-7 text-[15px] font-semibold text-canvas shadow-[0_8px_24px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.65),inset_0_-1px_0_rgba(0,0,0,0.18)] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
+              className="btn btn-lg btn-primary"
             >
-              <Play size={18} fill="currentColor" />
-              {t("Play")}
+              <Play size={20} fill="currentColor" />
+              <Kashida max={1}>{t("Play")}</Kashida>
             </button>
             <button
               onClick={(e) => {
@@ -310,9 +312,9 @@ export const Hero = memo(function Hero({
                   imdbId: resolvedImdb,
                 });
               }}
-              className="flex h-12 items-center gap-2.5 rounded-full border border-edge bg-canvas/55 px-6 text-[15px] font-medium text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors duration-200 hover:border-ink-subtle hover:bg-canvas/75"
+              className="btn btn-lg btn-glass"
             >
-              {inWatchlist ? <Check size={18} strokeWidth={2.4} /> : <Plus size={18} strokeWidth={2} />}
+              {inWatchlist ? <Check size={20} strokeWidth={2.4} /> : <Plus size={20} strokeWidth={2.2} />}
               {inWatchlist ? t("In Watchlist") : t("Add to Watchlist")}
             </button>
           </div>
@@ -347,13 +349,13 @@ function HeroTitlePlate({
   }, [active, late]);
   const asText = none || late || (active && written);
   return (
-    <div className="relative flex min-h-[112px] items-end">
+    <div className="relative flex min-h-[clamp(58px,6.5vw,135px)] items-end">
       {asText ? (
         <h2 data-no-translate
-          className="font-display text-[68px] font-medium leading-[0.98] tracking-tight text-ink"
+          className="title-room line-clamp-2 font-display text-[clamp(44px,5vw,104px)] font-bold leading-[1.45] text-ink"
           style={{ animation: "harbor-fade-in 420ms cubic-bezier(0.32, 0.72, 0.24, 1) both" }}
         >
-          {name}
+          <Kashida>{name}</Kashida>
         </h2>
       ) : shown ? (
         <img
@@ -361,19 +363,10 @@ function HeroTitlePlate({
           alt={name}
           decoding="async"
           onError={onBroken}
-          className="max-h-[120px] w-auto max-w-[460px] object-contain object-left rtl:object-right drop-shadow-[0_6px_22px_rgba(0,0,0,0.45)]"
+          className="max-h-[clamp(110px,10vw,190px)] w-auto max-w-[min(560px,46vw)] object-contain object-left rtl:object-right drop-shadow-[0_6px_22px_rgba(0,0,0,0.45)]"
           style={shown.instant ? undefined : { animation: "harbor-fade-in 360ms cubic-bezier(0.32, 0.72, 0.24, 1) both" }}
         />
       ) : null}
     </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <span>
-      <span className="text-ink-subtle">{label}: </span>
-      <span className="text-ink">{value}</span>
-    </span>
   );
 }

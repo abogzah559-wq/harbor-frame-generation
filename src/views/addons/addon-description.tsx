@@ -30,7 +30,7 @@ export function AddonDescription({ text }: { text: string }) {
     <div className="max-w-2xl">
       <p
         ref={ref}
-        className={`text-[14px] leading-relaxed text-ink-muted ${
+        className={`text-label leading-relaxed text-ink-muted ${
           expanded ? "" : "line-clamp-3"
         }`}
       >
@@ -40,7 +40,7 @@ export function AddonDescription({ text }: { text: string }) {
         <button
           type="button"
           onClick={() => setExpanded((e) => !e)}
-          className="mt-2 inline-flex items-center gap-1 text-[11.5px] font-bold uppercase tracking-[0.18em] text-accent transition-opacity hover:opacity-80"
+          className="mt-2 inline-flex items-center gap-1 text-caption font-bold text-accent transition-opacity hover:opacity-80"
         >
           {expanded ? t("Show less") : t("View more")}
           <ChevronDown

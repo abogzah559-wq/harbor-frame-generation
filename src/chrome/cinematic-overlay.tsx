@@ -65,7 +65,7 @@ export function CinematicOverlay() {
           <button
             type="button"
             onClick={() => navigate(item)}
-            className={`relative h-9 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium transition-colors ${
+            className={`relative h-9 whitespace-nowrap rounded-full px-3 text-body font-medium transition-colors ${
               active ? "text-ink" : "text-ink-muted hover:text-ink"
             }`}
           >
@@ -111,7 +111,7 @@ export function CinematicOverlay() {
               <HarborMark className="h-7 w-7" />
             )}
             {themePreset?.id === "crunch" && (
-              <span className="font-display text-[22px] font-bold leading-none text-ink">
+              <span className="font-display text-title font-bold leading-none text-ink">
                 {uiText("Harbor")}
               </span>
             )}
@@ -123,7 +123,7 @@ export function CinematicOverlay() {
             entries={navEntries}
             gapPx={2}
             className="flex-1"
-            moreClassName="relative flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium text-ink-muted transition-colors hover:text-ink"
+            moreClassName="relative flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3 text-body font-medium text-ink-muted transition-colors hover:text-ink"
           />
 
           <div className="ms-2 flex shrink-0 items-center gap-1">

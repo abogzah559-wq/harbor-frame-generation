@@ -1,5 +1,5 @@
 const downloads: Record<string, string> = {
-  Downloads: "التحميلات",
+  Downloads: "التنزيلات",
   "Saved movies and episodes for offline watching": "الأفلام والمسلسلات المحفوظة للمشاهدة بدون اتصال",
   "1 item": "عنصر واحد",
   "{size} saved": "تم حفظ {size}",
@@ -38,8 +38,8 @@ const downloads: Record<string, string> = {
   "Choose folder": "اختيار مجلد",
   "Choose a folder...": "اختر مجلدًا...",
   "Save to": "الحفظ في",
-  "Saving to": "جارٍ الحفظ في",
-  "Saving to system default": "جارٍ الحفظ في الإعداد الافتراضي للنظام",
+  "Saving to": "مجلد الحفظ:",
+  "Saving to system default": "مجلد الحفظ: الافتراضي في النظام",
   "Reset to default folder": "الإعادة إلى المجلد الافتراضي",
   Scanning: "جارٍ الفحص",
   Filename: "اسم الملف",

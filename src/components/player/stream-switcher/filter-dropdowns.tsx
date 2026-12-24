@@ -28,7 +28,7 @@ export function AddonFilterMenu({
     <div className="relative">
       <button
         onClick={() => setOpen((v) => !v)}
-        className={`flex h-9 items-center gap-2 rounded-md px-3.5 text-[11.5px] font-semibold tracking-[0.04em] transition-colors ${
+        className={`flex h-9 items-center gap-2 rounded-md px-3.5 text-caption font-semibold transition-colors ${
           addonFilter !== "all"
             ? "bg-elevated text-ink ring-1 ring-edge hover:bg-raised"
             : "bg-raised text-ink-muted hover:bg-elevated hover:text-ink"
@@ -51,7 +51,7 @@ export function AddonFilterMenu({
               setAddonFilter("all");
               setOpen(() => false);
             }}
-            className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-start text-[12.5px] transition-colors hover:bg-raised ${
+            className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-start text-body transition-colors hover:bg-raised ${
               addonFilter === "all" ? "text-ink font-semibold" : "text-ink-muted"
             }`}
           >
@@ -59,7 +59,7 @@ export function AddonFilterMenu({
               <Boxes size={14} strokeWidth={2.2} />
             </span>
             <span className="flex-1 truncate">{t("All addons")}</span>
-            <span className="text-[11px] tabular-nums text-ink-subtle">{totalCount}</span>
+            <span className="text-caption tabular-nums text-ink-subtle">{totalCount}</span>
           </button>
           {addonOptions.map((opt) => (
             <button
@@ -68,7 +68,7 @@ export function AddonFilterMenu({
                 setAddonFilter(opt.id);
                 setOpen(() => false);
               }}
-              className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-start text-[12.5px] transition-colors hover:bg-raised ${
+              className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-start text-body transition-colors hover:bg-raised ${
                 addonFilter === opt.id ? "text-ink font-semibold" : "text-ink-muted"
               }`}
             >
@@ -81,7 +81,7 @@ export function AddonFilterMenu({
                 />
               </span>
               <span className="flex-1 truncate">{opt.name}</span>
-              <span className="text-[11px] tabular-nums text-ink-subtle">{opt.count}</span>
+              <span className="text-caption tabular-nums text-ink-subtle">{opt.count}</span>
             </button>
           ))}
         </div>
@@ -120,7 +120,7 @@ export function SourceFilterMenu({
     <div className="relative">
       <button
         onClick={() => setOpen((v) => !v)}
-        className={`flex h-9 items-center gap-2 rounded-md px-3.5 text-[11.5px] font-semibold tracking-[0.04em] transition-colors ${
+        className={`flex h-9 items-center gap-2 rounded-md px-3.5 text-caption font-semibold transition-colors ${
           sourceFilter !== "all"
             ? "bg-elevated text-ink ring-1 ring-edge hover:bg-raised"
             : "bg-raised text-ink-muted hover:bg-elevated hover:text-ink"
@@ -147,7 +147,7 @@ export function SourceFilterMenu({
               setSourceFilter("all");
               setOpen(() => false);
             }}
-            className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-start text-[12.5px] transition-colors hover:bg-raised ${
+            className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-start text-body transition-colors hover:bg-raised ${
               sourceFilter === "all" ? "text-ink font-semibold" : "text-ink-muted"
             }`}
           >
@@ -155,7 +155,7 @@ export function SourceFilterMenu({
               <Disc3 size={14} strokeWidth={2.2} />
             </span>
             <span className="flex-1 truncate">{t("Any source")}</span>
-            <span className="text-[11px] tabular-nums text-ink-subtle">{totalCount}</span>
+            <span className="text-caption tabular-nums text-ink-subtle">{totalCount}</span>
           </button>
           {sourceOptions.map((opt) => (
             <button
@@ -164,7 +164,7 @@ export function SourceFilterMenu({
                 setSourceFilter(opt.id);
                 setOpen(() => false);
               }}
-              className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-start text-[12.5px] transition-colors hover:bg-raised ${
+              className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-start text-body transition-colors hover:bg-raised ${
                 sourceFilter === opt.id ? "text-ink font-semibold" : "text-ink-muted"
               }`}
             >
@@ -172,13 +172,13 @@ export function SourceFilterMenu({
                 {SOURCE_BADGE[opt.id] ? (
                   <FormatBadge kind={SOURCE_BADGE[opt.id]} size="sm" />
                 ) : (
-                  <span className="flex h-7 w-7 items-center justify-center rounded-md bg-raised text-[10px] font-bold uppercase text-ink-subtle">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-md bg-raised text-micro font-bold uppercase text-ink-subtle">
                     {opt.name.slice(0, 2)}
                   </span>
                 )}
               </span>
               <span className="flex-1 truncate">{opt.name}</span>
-              <span className="text-[11px] tabular-nums text-ink-subtle">{opt.count}</span>
+              <span className="text-caption tabular-nums text-ink-subtle">{opt.count}</span>
             </button>
           ))}
         </div>
@@ -207,7 +207,7 @@ export function QualityFilterMenu({
     <div className="relative">
       <button
         onClick={() => setOpen((v) => !v)}
-        className={`flex h-9 items-center gap-2 rounded-md px-3.5 text-[11.5px] font-semibold tracking-[0.04em] transition-colors ${
+        className={`flex h-9 items-center gap-2 rounded-md px-3.5 text-caption font-semibold transition-colors ${
           qualityFilter !== "all"
             ? "bg-elevated text-ink ring-1 ring-edge hover:bg-raised"
             : "bg-raised text-ink-muted hover:bg-elevated hover:text-ink"
@@ -238,7 +238,7 @@ export function QualityFilterMenu({
               setQualityFilter("all");
               setOpen(() => false);
             }}
-            className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-start text-[12.5px] transition-colors hover:bg-raised ${
+            className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-start text-body transition-colors hover:bg-raised ${
               qualityFilter === "all" ? "text-ink font-semibold" : "text-ink-muted"
             }`}
           >
@@ -246,7 +246,7 @@ export function QualityFilterMenu({
               <Gauge size={14} strokeWidth={2.2} />
             </span>
             <span className="flex-1 truncate">{t("Any quality")}</span>
-            <span className="text-[11px] tabular-nums text-ink-subtle">{totalCount}</span>
+            <span className="text-caption tabular-nums text-ink-subtle">{totalCount}</span>
           </button>
           {qualityOptions.map((opt) => (
             <button
@@ -255,7 +255,7 @@ export function QualityFilterMenu({
                 setQualityFilter(opt.id);
                 setOpen(() => false);
               }}
-              className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-start text-[12.5px] transition-colors hover:bg-raised ${
+              className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-start text-body transition-colors hover:bg-raised ${
                 qualityFilter === opt.id ? "text-ink font-semibold" : "text-ink-muted"
               }`}
             >
@@ -263,7 +263,7 @@ export function QualityFilterMenu({
                 <FormatBadge kind={opt.badge} size="sm" />
               </span>
               <span className="flex-1 truncate">{opt.name}</span>
-              <span className="text-[11px] tabular-nums text-ink-subtle">{opt.count}</span>
+              <span className="text-caption tabular-nums text-ink-subtle">{opt.count}</span>
             </button>
           ))}
         </div>

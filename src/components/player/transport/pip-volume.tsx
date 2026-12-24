@@ -76,7 +76,7 @@ export function PipVolume({
             }}
           />
           <span
-            className="font-mono text-[10.5px] tabular-nums"
+            className="text-caption tabular-nums"
             style={{
               color: snap.volume > 1 ? `hsl(${Math.max(0, 30 - (snap.volume - 1) * 6)}, 95%, 65%)` : "rgba(255,255,255,0.75)",
             }}

@@ -107,7 +107,7 @@ export function CustomChromeBuilder({
                 key={id}
                 type="button"
                 onClick={() => onChange({ ...config, items: [...enabled, id] })}
-                className="flex h-10 items-center gap-1 rounded-md border border-edge-soft bg-canvas/40 px-3 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                className="btn btn-sm"
               >
                 <Plus size={12} strokeWidth={2.4} />
                 {uiText(NAV_LABELS[id])}
@@ -169,7 +169,7 @@ function MenuItemRow({
   const hasIcon = isImage || !!CurrentIcon;
 
   return (
-    <div className="flex flex-col rounded-lg border border-edge-soft bg-canvas/50">
+    <div className="flex flex-col rounded-lg bg-surface">
       <div className="flex items-center gap-1 px-2.5 py-2">
         <button
           type="button"
@@ -249,7 +249,7 @@ function PosButton({
       className={`flex h-16 flex-col items-center justify-center gap-1.5 rounded-lg border text-label font-semibold transition-all ${
         active
           ? "border-accent/80 bg-canvas/40 text-ink"
-          : "border-edge-soft bg-canvas/30 text-ink-muted hover:border-edge hover:text-ink"
+          : "border-transparent bg-surface text-ink-muted hover:bg-elevated hover:text-ink"
       }`}
     >
       {icon}

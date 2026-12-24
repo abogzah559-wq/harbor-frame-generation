@@ -6,7 +6,7 @@ import previewPoster from "@/assets/preview/poster1.webp";
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mt-1 flex flex-col gap-3 rounded-2xl border border-edge-soft bg-canvas/40 p-4">
+    <div className="mt-1 flex flex-col gap-3 rounded-xl bg-surface p-4">
       {children}
     </div>
   );
@@ -19,7 +19,7 @@ export function PickerLayoutPreview({ value }: { value: "condensed" | "stremio" 
 function CondensedMock() {
   return (
     <>
-      <section className="relative overflow-hidden rounded-[20px] border border-edge-soft/70 bg-canvas/85">
+      <section className="relative overflow-hidden rounded-xl border border-edge-soft/70 bg-canvas/85">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-ink/12 to-transparent" />
         <div className="grid grid-cols-[110px_1fr] gap-4 p-4">
           <div className="relative aspect-[2/3] overflow-hidden rounded-[12px] ring-1 ring-edge-soft/60">
@@ -33,7 +33,7 @@ function CondensedMock() {
           </div>
           <div className="flex min-w-0 flex-col justify-between gap-3">
             <div className="flex flex-col gap-2">
-              <span className="inline-flex w-fit items-center rounded-full border border-edge-soft/70 bg-canvas/60 px-2.5 py-1 text-caption font-semibold text-ink-muted">
+              <span className="inline-flex w-fit items-center rounded-full bg-surface px-2.5 py-1 text-caption font-semibold text-ink-muted">
                 {t("Audio not labeled")}
               </span>
               <p className="line-clamp-2 break-all font-mono text-body text-ink">
@@ -87,7 +87,7 @@ function CondensedMock() {
         </div>
       </div>
 
-      <div className="flex items-center justify-between rounded-2xl bg-elevated/40 px-4 py-3 ring-1 ring-edge-soft/50">
+      <div className="flex items-center justify-between rounded-xl bg-elevated/40 px-4 py-3 ring-1 ring-edge-soft/50">
         <span className="text-body font-medium text-ink-muted">{t("All sources")}</span>
         <ChevronDown size={16} className="text-ink-subtle" />
       </div>
@@ -143,7 +143,7 @@ const SOURCES: Array<{ addonId: string; addonName: string; headline: string; des
 
 function SourceRow({ src, filename }: { src: (typeof SOURCES)[number]; filename?: boolean }) {
   return (
-    <div className="flex items-stretch gap-3.5 rounded-2xl bg-elevated/40 p-3.5 ring-1 ring-edge-soft/50">
+    <div className="flex items-stretch gap-3.5 rounded-xl bg-elevated/40 p-3.5 ring-1 ring-edge-soft/50">
       <div className="flex w-[44px] shrink-0 items-center justify-center">
         <AddonLogo addonId={src.addonId} addonName={src.addonName} size="xl" />
       </div>
@@ -171,7 +171,7 @@ function SourceRow({ src, filename }: { src: (typeof SOURCES)[number]; filename?
 function StremioMock() {
   return (
     <>
-      <div className="flex items-center justify-between gap-3 rounded-2xl bg-elevated/60 px-4 py-2.5 text-label font-medium text-ink ring-1 ring-edge-soft">
+      <div className="flex items-center justify-between gap-3 rounded-xl bg-elevated/60 px-4 py-2.5 text-label font-medium text-ink ring-1 ring-edge-soft">
         <div className="flex items-center gap-3">
           <GridIcon />
           <span>{t("All")}</span>
@@ -206,7 +206,7 @@ const DESC = [
 export function StreamDescriptionPreview({ full }: { full: boolean }) {
   return (
     <Shell>
-      <div className="flex items-stretch gap-3.5 rounded-2xl bg-elevated/40 p-3.5 ring-1 ring-edge-soft/50">
+      <div className="flex items-stretch gap-3.5 rounded-xl bg-elevated/40 p-3.5 ring-1 ring-edge-soft/50">
         <div className="flex w-[44px] shrink-0 items-center justify-center">
           <AddonLogo addonId="aiostreams" addonName="AIOStreams" size="xl" />
         </div>

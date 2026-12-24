@@ -98,7 +98,7 @@ export function CoverCropper({ onChange }: { onChange: (blob: Blob | null) => vo
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
-        className={`relative aspect-video w-full select-none overflow-hidden rounded-2xl border border-edge-soft bg-elevated ${src ? "cursor-grab active:cursor-grabbing" : ""}`}
+        className={`relative aspect-video w-full select-none overflow-hidden rounded-xl border border-edge-soft bg-elevated ${src ? "cursor-grab active:cursor-grabbing" : ""}`}
       >
         {src ? (
           <>

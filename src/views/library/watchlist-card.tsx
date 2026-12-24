@@ -112,7 +112,7 @@ export function WatchlistCard({ meta, onRemove }: { meta: Meta; onRemove?: () =>
             }}
             className={`absolute end-2 top-2 flex h-7 items-center justify-center gap-1 rounded-full text-white shadow-[0_2px_8px_rgba(0,0,0,0.4)] transition-all duration-200 ${
               confirm
-                ? "bg-danger px-2.5 text-[11px] font-semibold"
+                ? "bg-danger px-2.5 text-caption font-semibold"
                 : "w-7 bg-canvas/70 opacity-0 hover:bg-canvas/90 group-hover:opacity-100"
             }`}
             aria-label={confirm ? t("Confirm remove from library") : t("Remove from library")}
@@ -123,11 +123,11 @@ export function WatchlistCard({ meta, onRemove }: { meta: Meta; onRemove?: () =>
         )}
       </div>
       <button type="button" onClick={open} className="text-start">
-        <p data-no-translate className="truncate text-[13px] font-medium text-ink transition-colors hover:text-accent">
+        <p data-no-translate className="truncate text-label font-medium text-ink transition-colors hover:text-accent">
           {display.name || meta.id}
         </p>
         {display.releaseInfo && (
-          <p className="-mt-1.5 truncate text-[11.5px] text-ink-subtle">{display.releaseInfo}</p>
+          <p className="-mt-1.5 truncate text-caption text-ink-subtle">{display.releaseInfo}</p>
         )}
       </button>
     </div>

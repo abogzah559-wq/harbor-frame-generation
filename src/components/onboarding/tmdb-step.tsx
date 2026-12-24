@@ -4,6 +4,7 @@ import tmdbLogo from "@/assets/addon-logos/tmdb.png";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { openUrl } from "@/lib/window";
+import { StepHeading } from "./step-heading";
 
 export function TmdbStep() {
   const { settings, update } = useSettings();
@@ -35,36 +36,28 @@ export function TmdbStep() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <span className="text-[12.5px] font-medium uppercase tracking-[0.16em] text-ink-subtle">
-        {t("Step 1 · Metadata")}
-      </span>
-      <div className="flex flex-col gap-3">
-        <h1 className="flex flex-wrap items-center font-display text-[36px] font-medium leading-[1.08] tracking-tight text-ink">
-          {t("Connect")}
-          <img src={tmdbLogo} alt="" className="ms-4 me-1.5 h-8 w-8 rounded-md" />
-          TMDB
-        </h1>
-        <p className="text-[15px] leading-relaxed text-ink-muted">
-          {t(
-            "Free, two-minute signup. Unlocks Trending, In Theaters Now, Top Rated, and per-streaming catalogs (Netflix, Disney+, Hulu, …). Your key stays on this machine.",
-          )}
-        </p>
-      </div>
+    <div className="flex flex-col gap-8">
+      <StepHeading about={t("Metadata")} title={`${t("Connect")} TMDB`}
+        mark={<img src={tmdbLogo} alt="" className="h-[0.8em] w-[0.8em] rounded-md" />}
+      >
+        {t(
+          "Free, two-minute signup. Unlocks Trending, In Theaters Now, Top Rated, and per-streaming catalogs (Netflix, Disney+, Hulu, …). Your key stays on this machine.",
+        )}
+      </StepHeading>
       <button
         onClick={() => openUrl("https://www.themoviedb.org/settings/api")}
-        className="inline-flex w-fit items-center gap-1.5 text-[14px] text-ink underline-offset-4 hover:underline"
+        className="btn w-fit"
       >
-        {t("Get a free key at themoviedb.org")} <ExternalLink size={13} />
+        {t("Get a free key at themoviedb.org")} <ExternalLink size={16} />
       </button>
       <div className="flex items-center gap-2.5">
         <div
           key={`pulse-${pulseKey}`}
-          className={`flex flex-1 items-center gap-2.5 rounded-xl border border-edge bg-canvas px-4 transition-colors focus-within:border-ink-subtle ${
+          className={`field flex flex-1 items-center gap-3 ${
             status === "ok" ? "animate-verified-pulse" : ""
           }`}
         >
-          <Key size={15} className="text-ink-subtle" />
+          <Key size={16} className="shrink-0 text-ink-subtle" />
           <input
             type="password"
             value={draft}
@@ -77,7 +70,7 @@ export function TmdbStep() {
             placeholder={t("v3 API key")}
             spellCheck={false}
             autoComplete="off"
-            className="h-12 flex-1 bg-transparent text-[14.5px] text-ink outline-none placeholder:text-ink-subtle/60"
+            className="field-bare"
           />
           {status === "ok" && (
             <Check
@@ -92,11 +85,9 @@ export function TmdbStep() {
         <button
           onClick={validate}
           disabled={!draft.trim() || status === "checking" || status === "ok"}
-          className={`flex h-12 min-w-[112px] items-center justify-center gap-1.5 rounded-xl px-5 text-[14px] font-semibold transition-all duration-300 ${
-            status === "ok"
-              ? "bg-accent-soft text-accent"
-              : "bg-ink text-canvas hover:scale-[1.02] active:scale-[0.98] disabled:scale-100 disabled:opacity-50"
-          } ${status === "ok" ? "animate-verified-button-pulse" : ""}`}
+          className={`btn h-(--height-field) min-w-[128px] ${
+            status === "ok" ? "animate-verified-button-pulse bg-accent-soft! text-accent! opacity-100!" : "btn-primary"
+          }`}
         >
           {status === "checking" ? (
             <span className="flex items-center gap-2 animate-copy-swap">
@@ -104,7 +95,7 @@ export function TmdbStep() {
               {t("Checking")}
             </span>
           ) : status === "ok" ? (
-            <span key={`saved-${pulseKey}`} className="flex items-center gap-1.5 animate-copy-swap">
+            <span key={`saved-${pulseKey}`} className="flex items-center gap-1.5 whitespace-nowrap animate-copy-swap">
               <Check size={14} strokeWidth={2.8} />
               {t("Saved")}
             </span>
@@ -113,7 +104,7 @@ export function TmdbStep() {
           )}
         </button>
       </div>
-      <p className="text-[13px] text-ink-subtle">
+      <p className="text-label text-ink-muted">
         {t("Skip if you'd rather just use Cinemeta. Harbor still works, you'll just see fewer rails.")}
       </p>
     </div>

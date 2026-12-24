@@ -6,22 +6,22 @@ export type TokenRow = {
 };
 
 export const COLOR_TOKENS: TokenRow[] = [
-  { name: "--color-canvas", type: "color", defaultValue: "oklch(0.18 0.004 260)", desc: "Page background. Everything sits on this." },
-  { name: "--color-surface", type: "color", defaultValue: "oklch(0.22 0.004 260)", desc: "Cards, panels, search input, modal bodies." },
-  { name: "--color-elevated", type: "color", defaultValue: "oklch(0.27 0.004 260)", desc: "Modals, dropdowns, popovers, settings nav." },
-  { name: "--color-raised", type: "color", defaultValue: "oklch(0.32 0.004 260)", desc: "Hover states, pressed surfaces, pill backgrounds." },
-  { name: "--color-ink", type: "color", defaultValue: "oklch(0.97 0.003 260)", desc: "Primary text and icons. Maximum contrast." },
-  { name: "--color-ink-muted", type: "color", defaultValue: "oklch(0.72 0.003 260)", desc: "Secondary text, inactive nav items, blurbs." },
-  { name: "--color-ink-subtle", type: "color", defaultValue: "oklch(0.50 0.003 260)", desc: "Captions, eyebrow labels, hints, dim metadata." },
-  { name: "--color-edge", type: "color", defaultValue: "oklch(0.36 0.004 260 / 0.55)", desc: "Strong borders and dividers. Includes alpha." },
-  { name: "--color-edge-soft", type: "color", defaultValue: "oklch(0.36 0.004 260 / 0.25)", desc: "Soft borders. Used for low-emphasis containers." },
+  { name: "--color-canvas", type: "color", defaultValue: "oklch(0.135 0.004 270)", desc: "Page background. Everything sits on this." },
+  { name: "--color-surface", type: "color", defaultValue: "oklch(0.175 0.004 270)", desc: "Cards, panels, search input, modal bodies." },
+  { name: "--color-elevated", type: "color", defaultValue: "oklch(0.215 0.005 270)", desc: "Modals, dropdowns, popovers, settings nav." },
+  { name: "--color-raised", type: "color", defaultValue: "oklch(0.275 0.005 270)", desc: "Hover states, pressed surfaces, pill backgrounds." },
+  { name: "--color-ink", type: "color", defaultValue: "oklch(0.975 0.002 270)", desc: "Primary text and icons. Maximum contrast." },
+  { name: "--color-ink-muted", type: "color", defaultValue: "oklch(0.8 0.004 270)", desc: "Secondary text, inactive nav items, blurbs." },
+  { name: "--color-ink-subtle", type: "color", defaultValue: "oklch(0.645 0.005 270)", desc: "Captions, eyebrow labels, hints, dim metadata." },
+  { name: "--color-edge", type: "color", defaultValue: "oklch(1 0 0 / 0.14)", desc: "Strong borders and dividers. Includes alpha." },
+  { name: "--color-edge-soft", type: "color", defaultValue: "oklch(1 0 0 / 0.075)", desc: "Soft borders. Used for low-emphasis containers." },
   { name: "--color-accent", type: "color", defaultValue: "oklch(0.78 0.13 60)", desc: "Brand color. Active states, focus rings, buttons." },
   { name: "--color-accent-soft", type: "color", defaultValue: "oklch(0.78 0.13 60 / 0.18)", desc: "Accent tints, hover backgrounds, glow effects." },
-  { name: "--color-danger", type: "color", defaultValue: "oklch(0.55 0.18 25)", desc: "Errors, destructive actions, delete buttons." },
+  { name: "--color-danger", type: "color", defaultValue: "oklch(0.64 0.2 25)", desc: "Errors, destructive actions, delete buttons." },
 ];
 
 export const FONT_TOKENS: TokenRow[] = [
-  { name: "--font-display", type: "font", defaultValue: '"Sentient", "Georgia", serif', desc: "Hero titles, section headers, wordmark." },
+  { name: "--font-display", type: "font", defaultValue: '"Sentient", "Iowan Old Style", "Georgia", serif', desc: "Hero titles, section headers, wordmark." },
   { name: "--font-sans", type: "font", defaultValue: '"Switzer", "Inter", system-ui, sans-serif', desc: "Body text. Everything that isn't a heading." },
   { name: "--font-mono", type: "font", defaultValue: '"JetBrains Mono", ui-monospace, monospace', desc: "Code blocks, token values, debug output." },
 ];

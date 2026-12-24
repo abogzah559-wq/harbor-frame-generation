@@ -1,8 +1,7 @@
 const library: Record<string, string> = {
   "My library": "مكتبتي",
-  "Your collection.": "مجموعتك.",
   "Watchlist is what you've saved for later. History is everything you've watched. Local is files on your computer.": "قائمة المشاهدة هي ما حفظته لوقت لاحق. السجل هو كل ما شاهدته. المحلّي هي الملفات الموجودة على جهازك.",
-  History: "السجل",
+  "library.history": "السجل",
   Local: "المحلّي",
   Watchlist: "قائمة المشاهدة",
   "Watchlist only": "قائمة المشاهدة فقط",
@@ -57,7 +56,7 @@ const library: Record<string, string> = {
   "Nothing from your library lands this month. Toggle Watchlist off to see all releases.":
     "لا شيء من مكتبتك يقع هذا الشهر. عطّل قائمة المشاهدة لرؤية كل الإصدارات.",
   "No {kind} releases this month. Try a different filter.":
-    "لا توجد إصدارات {kind} هذا الشهر. جرّب مرشّحًا مختلفًا.",
+    "لا توجد إصدارات {kind} هذا الشهر. جرّب فلترًا مختلفًا.",
   "TMDB has no notable releases for this month and region.":
     "لا توجد لدى TMDB إصدارات بارزة لهذا الشهر والمنطقة.",
   "Your saved shows have no episodes scheduled for this month. Switch to All upcoming to browse the full release calendar.":
@@ -81,6 +80,7 @@ const library: Record<string, string> = {
 
   "Syncing Trakt…": "جارٍ المزامنة مع Trakt…",
   "{n} on Trakt": "{n} على Trakt",
+  "Browse movies": "تصفّح الأفلام",
   "Connect Trakt in Settings to sync": "اربط Trakt في الإعدادات للمزامنة",
   "{n} saved on this device": "{n} محفوظ على هذا الجهاز",
   "{n} in your Stremio library": "{n} في مكتبة Stremio لديك",

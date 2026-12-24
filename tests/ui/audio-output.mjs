@@ -45,7 +45,7 @@ const savedDevice = (app) =>
     return [audioDevice, audioDeviceName, audioDeviceAway];
   });
 const sees = (app, text) => app.page.getByText(text).first().waitFor({ timeout: 8000 });
-const unsaved = (app) => app.page.getByText(/انتبه — عندك/).count();
+const unsaved = (app) => app.page.getByText(/انتبه — لديك/).count();
 const shot = async (app, name) => shots && app.page.screenshot({ path: join(shots, `${name}.png`) });
 
 const openPanel = async (app) => {
@@ -56,21 +56,21 @@ const openRow = async (app) => {
   await openPanel(app);
   const row = app.page.getByText("جهاز الإخراج", { exact: true }).last();
   await row.scrollIntoViewIfNeeded();
-  await sees(app, /الصوت طالع من:/);
+  await sees(app, /الصوت يصدر من:/);
   return app.page.locator("div.border-t").filter({ has: app.page.getByText("جهاز الإخراج", { exact: true }) }).last();
 };
 
 await run("a saved device that is gone is replaced by the default", { settings: { audioDevice: DEAD } }, async (app) => {
   const row = await openRow(app);
-  await sees(app, /الجهاز اللي اخترته قبل ما عاد موجود/);
-  await sees(app, `الصوت طالع من: ${apart(SPEAKERS.description)}`);
+  await sees(app, /الجهاز الذي اخترته سابقًا لم يعد موجودًا/);
+  await sees(app, `الصوت يصدر من: ${apart(SPEAKERS.description)}`);
   assert.equal(await row.getByRole("combobox").innerText(), "افتراضي النظام");
   assert.ok(!(await row.innerText()).includes("18a8f417"), "the raw id is not shown");
   assert.equal(await unsaved(app), 0, "a correction is not the viewer's unsaved edit");
   await shot(app, "row-dead-device");
-  await app.page.getByRole("button", { name: "خلّه على الافتراضي" }).click();
+  await app.page.getByRole("button", { name: "إبقاء الافتراضي" }).click();
   assert.deepEqual(await savedDevice(app), ["", "", ""]);
-  assert.equal(await app.page.getByText(/ما عاد موجود/).count(), 0);
+  assert.equal(await app.page.getByText(/لم يعد موجودًا/).count(), 0);
 });
 
 await run(
@@ -78,7 +78,7 @@ await run(
   { settings: { audioDevice: DEAD, audioDeviceName: HEADSET.description } },
   async (app) => {
     await openRow(app);
-    await sees(app, `الصوت طالع من: ${apart(HEADSET.description)}`);
+    await sees(app, `الصوت يصدر من: ${apart(HEADSET.description)}`);
     assert.equal(await unsaved(app), 0);
   },
 );
@@ -92,14 +92,14 @@ await run(
   async (app) => {
     await app.page.evaluate(([s, h]) => Object.assign(window, { __speakers: s, __headset: h }), [SPEAKERS, HEADSET]);
     await openRow(app);
-    await sees(app, `«${apart(HEADSET.description)}» مو موصول الحين`);
+    await sees(app, `«${apart(HEADSET.description)}» غير موصول الآن`);
     await shot(app, "row-unplugged-device");
     await app.page.evaluate(() => {
       window.__plugged = true;
       window.dispatchEvent(new Event("focus"));
     });
-    await sees(app, `الصوت طالع من: ${apart(HEADSET.description)}`);
-    assert.equal(await app.page.getByText(/مو موصول الحين/).count(), 0);
+    await sees(app, `الصوت يصدر من: ${apart(HEADSET.description)}`);
+    assert.equal(await app.page.getByText(/غير موصول الآن/).count(), 0);
     assert.deepEqual(await savedDevice(app), [HEADSET.name, HEADSET.description, ""]);
     assert.equal(await unsaved(app), 0);
   },
@@ -121,13 +121,13 @@ await run(
     const row = await openRow(app);
     const test = app.page.getByRole("button", { name: "اختبار الصوت" });
     await test.click();
-    await sees(app, "تشتغل النغمة…");
+    await sees(app, "جارٍ تشغيل النغمة…");
     await app.page.evaluate(() => window.__endTone());
-    await sees(app, /هاربور مكتوم في خالط الصوت/);
+    await sees(app, /Harbor مكتوم في خالط الصوت/);
     await row.scrollIntoViewIfNeeded();
     await shot(app, "row-mixer-muted");
     await app.page.getByRole("button", { name: "إلغاء الكتم وإعادة الاختبار" }).click();
-    await sees(app, /^اشتغلت النغمة/);
+    await sees(app, /^شُغّلت النغمة/);
     await row.getByRole("combobox").click();
     await app.page.getByRole("listbox").waitFor();
     await app.page.waitForTimeout(400);
@@ -135,8 +135,8 @@ await run(
     await app.page.getByRole("option", { name: HEADSET.description }).click();
     assert.deepEqual(await savedDevice(app), [HEADSET.name, HEADSET.description, ""]);
     await test.click();
-    await sees(app, /هذا الجهاز ما اشتغل/);
-    await sees(app, "انتبه — عندك تغيير واحد غير محفوظ.");
+    await sees(app, /لم يعمل هذا الجهاز/);
+    await sees(app, "انتبه — لديك تغيير واحد غير محفوظ.");
     await row.evaluate((el) => el.scrollIntoView({ block: "center" }));
     await shot(app, "row-test-failed");
     const calls = await app.calls("mpv_audio_test");
@@ -207,7 +207,7 @@ await run("playback with a dead saved device starts on the default and says so o
   await play(app);
   const [start] = await app.calls("mpv_start");
   assert.ok(!(start.args.args.extraOptions ?? "").includes("audio-device"), "mpv never gets the dead id");
-  await sees(app, /جهاز الصوت المحفوظ ما عاد موجود/);
+  await sees(app, /جهاز الصوت المحفوظ لم يعد موجودًا/);
   await shot(app, "player-device-notice");
   assert.deepEqual([...new Set(await setTo(app, "audio-device"))], ["auto"]);
   assert.deepEqual(await savedDevice(app), ["", "", DEAD]);
@@ -221,7 +221,7 @@ await run(
     await play(app);
     const [start] = await app.calls("mpv_start");
     assert.ok(start.args.args.extraOptions.includes(`audio-device=${DEAD}`));
-    await sees(app, /جهاز الصوت المحفوظ ما عاد موجود/);
+    await sees(app, /جهاز الصوت المحفوظ لم يعد موجودًا/);
     assert.equal((await setTo(app, "audio-device")).at(-1), "auto");
   },
 );
@@ -233,7 +233,7 @@ await run(
     const mpv = await play(app);
     assert.ok((await app.calls("mpv_start"))[0].args.args.extraOptions.includes(`audio-device=${HEADSET.name}`));
     await app.emit("mpv://event", { event: "audio", state: "recovered", steps: ["default-device"], device: HEADSET.name });
-    await sees(app, /جهاز الصوت اللي اخترته ما اشتغل/);
+    await sees(app, /جهاز الصوت الذي اخترته لم يعمل/);
     await mpv("track-list", [
       { id: 1, type: "video", selected: true },
       { id: 1, type: "audio", lang: "eng", codec: "aac", selected: true },
@@ -244,7 +244,7 @@ await run(
     assert.deepEqual(await savedDevice(app), [HEADSET.name, HEADSET.description, ""]);
 
     // Until it is picked again, although that changes nothing in the settings.
-    const notice = app.page.getByText(/جهاز الصوت اللي اخترته ما اشتغل/);
+    const notice = app.page.getByText(/جهاز الصوت الذي اخترته لم يعمل/);
     await notice.waitFor({ state: "detached", timeout: 12000 });
     await app.page.evaluate(
       (detail) => window.dispatchEvent(new CustomEvent("harbor:audio-device-picked", { detail })),
@@ -265,7 +265,7 @@ await run(
   },
   async (app) => {
     await play(app);
-    const notice = app.page.getByText(`«${apart(HEADSET.description)}» مو موصول`);
+    const notice = app.page.getByText(`«${apart(HEADSET.description)}» غير موصول`);
     await notice.waitFor({ timeout: 8000 });
     await shot(app, "player-latin-name");
     const [name, bracket, rest, stop] = await notice.evaluate((el, parts) => {
@@ -277,7 +277,7 @@ await run(
         range.setEnd(text, at + part.length);
         return range.getBoundingClientRect().left;
       });
-    }, ["Headphones", ")", "مو موصول", "."]);
+    }, ["Headphones", ")", "غير موصول", "."]);
     assert.ok(name < bracket, "the name itself reads from the left");
     assert.ok(rest < name, "the sentence goes on to the left of the name");
     assert.ok(stop < rest, "and ends there");

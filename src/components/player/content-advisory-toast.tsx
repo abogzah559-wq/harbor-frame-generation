@@ -55,13 +55,13 @@ export function ContentAdvisoryToast({ categories, playKey }: { categories: Advi
         window.clearTimeout(timerRef.current);
         timerRef.current = window.setTimeout(() => setVisible(false), HOVER_TAIL_MS);
       }}
-      className={`pointer-events-auto absolute start-6 top-20 z-30 w-[266px] rounded-2xl border border-edge-soft/70 bg-canvas/85 px-4 py-3.5 shadow-[0_18px_50px_-16px_rgba(0,0,0,0.72)] transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`pointer-events-auto absolute start-6 top-20 z-30 w-[250px] lg:w-[266px] rounded-lg border border-edge-soft/70 bg-canvas/85 px-4 py-3.5 shadow-[0_18px_50px_-16px_rgba(0,0,0,0.72)] transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         visible ? "translate-y-0 opacity-100" : "-translate-y-1.5 opacity-0"
       }`}
     >
       <div className="mb-2.5 flex items-center gap-1.5 text-ink-subtle">
         <ShieldAlert size={12} strokeWidth={2.2} />
-        <span className="text-[10px] font-semibold uppercase tracking-[0.16em]">
+        <span className="text-micro font-semibold">
           {t("Content advisory")}
         </span>
       </div>
@@ -74,7 +74,7 @@ export function ContentAdvisoryToast({ categories, playKey }: { categories: Advi
             <li key={c.category} className="flex items-center justify-between gap-3">
               <span className="flex items-center gap-2">
                 <Icon size={14} strokeWidth={2} className={style.text} />
-                <span className="text-[12.5px] text-ink">{t(label)}</span>
+                <span className="text-body text-ink">{t(label)}</span>
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="flex gap-[3px]">
@@ -85,7 +85,7 @@ export function ContentAdvisoryToast({ categories, playKey }: { categories: Advi
                     />
                   ))}
                 </span>
-                <span className={`w-[54px] text-[11px] font-semibold ${style.text}`}>{t(c.severity)}</span>
+                <span className={`w-[54px] text-caption font-semibold ${style.text}`}>{t(c.severity)}</span>
               </span>
             </li>
           );

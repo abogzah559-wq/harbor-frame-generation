@@ -66,7 +66,7 @@ export function HotkeysPanel() {
         {overrideCount > 0 && (
           <button
             onClick={resetAll}
-            className="flex shrink-0 items-center gap-1.5 rounded-full border border-edge-soft bg-canvas/80 px-3 py-1.5 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink min-h-10"
+            className="btn btn-sm shrink-0"
           >
             <RotateCcw size={13} strokeWidth={2.2} />
             {t("Reset all ({n})", { n: overrideCount })}
@@ -160,7 +160,7 @@ function SeekStepRow({
 }) {
   const t = useT();
   return (
-    <div className="grid gap-4 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3 xl:grid-cols-[minmax(220px,1fr)_minmax(0,640px)] xl:items-center">
+    <div className="grid gap-4 rounded-xl bg-surface px-5 py-3 xl:grid-cols-[minmax(220px,1fr)_minmax(0,640px)] xl:items-center">
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="text-label font-medium text-ink">{t("Seek step")}</span>
         <span className="text-body text-ink-muted">
@@ -186,11 +186,11 @@ function SeekStepPicker({
 }) {
   const t = useT();
   return (
-    <div className="grid min-w-0 grid-cols-[76px_minmax(0,1fr)] items-center gap-2 rounded-lg border border-edge-soft bg-elevated/55 p-1.5">
-      <span className="ps-2 text-label font-semibold text-ink-muted">
+    <div className="grid min-w-0 grid-cols-[56px_minmax(0,1fr)] items-center gap-2">
+      <span className="text-label text-ink-muted">
         {label}
       </span>
-      <div className="grid min-w-0 grid-cols-6 gap-1 rounded-md bg-canvas/45 p-0.5">
+      <div className="grid min-w-0 grid-cols-6 gap-1 rounded-pill border border-edge-soft bg-canvas p-1">
         {SEEK_STEP_OPTIONS.map((seconds) => {
           const selected = seconds === value;
           return (
@@ -199,9 +199,9 @@ function SeekStepPicker({
               type="button"
               aria-pressed={selected}
               onClick={() => onChange(seconds)}
-              className={`h-10 min-w-0 rounded-[6px] px-1 font-mono text-body font-bold tabular-nums transition-colors ${
+              className={`h-10 min-w-0 rounded-full px-1 text-label font-medium transition-colors ${
                 selected
-                  ? "bg-ink text-canvas shadow-sm"
+                  ? "bg-ink text-canvas"
                   : "text-ink-muted hover:bg-raised hover:text-ink"
               }`}
             >
@@ -225,7 +225,7 @@ function ReadOnlyHotkeyRow({
 }) {
   const t = useT();
   return (
-    <div className="flex items-center gap-4 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3">
+    <div className="flex items-center gap-4 rounded-xl bg-surface px-5 py-3">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-label font-medium text-ink">{label}</span>
         <span className="text-body text-ink-muted">{description}</span>
@@ -309,7 +309,7 @@ function HotkeyRow({
             onClick={onStartCapture}
             dir="ltr"
             data-no-translate
-            className="flex h-10 min-w-[88px] items-center justify-center rounded-lg border border-edge bg-elevated px-3 text-body font-semibold text-ink transition-colors hover:border-ink hover:bg-raised"
+            className="btn btn-sm min-w-[88px]"
           >
             {formatBindingForDisplay(binding)}
           </button>

@@ -21,19 +21,19 @@ export function UrlCard({ raw, onClose }: { raw: string; onClose: () => void }) 
   };
 
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-accent/40 bg-accent/10 px-5 py-4">
+    <div className="flex items-center gap-4 rounded-xl border border-accent/40 bg-accent/10 px-5 py-4">
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent/20 text-accent">
         <Link2 size={22} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">{t("Direct link")}</span>
-        <span data-no-translate className="truncate text-[15px] font-semibold text-ink">{title}</span>
-        <span className="truncate text-[12.5px] text-ink-subtle">{url}</span>
+        <span className="text-caption font-semibold text-accent">{t("Direct link")}</span>
+        <span data-no-translate className="truncate text-field font-semibold text-ink">{title}</span>
+        <span className="truncate text-body text-ink-subtle">{url}</span>
       </div>
       <button
         type="button"
         onClick={onPlay}
-        className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-canvas transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
+        className="btn btn-primary"
       >
         <Play size={18} fill="currentColor" />
         {t("Play")}

@@ -7,6 +7,8 @@ import type { EpgProgram, IptvChannel } from "@/lib/iptv/types";
 import { useT, t, t as uiText } from "@/lib/i18n";
 import { HoverTooltip } from "@/components/hover-tooltip";
 import { FavoriteButton } from "./favorite-button";
+import { OwnText } from "./own-text";
+import { ProgressLine } from "./progress-line";
 
 function formatRemaining(
   t: (key: string, vars?: Record<string, string | number>) => string,
@@ -30,6 +32,7 @@ export function ChannelCard({
   next,
   now,
   hydrated,
+  inGuide = false,
 }: {
   channel: IptvChannel;
   onPlay: (ch: IptvChannel) => void;
@@ -39,6 +42,8 @@ export function ChannelCard({
   next?: EpgProgram | null;
   now?: number;
   hydrated?: Meta | null;
+  /** The other channels have a programme guide: say when this one is not in it. */
+  inGuide?: boolean;
 }) {
   const [loaded, setLoaded] = useState(false);
   const [errored, setErrored] = useState(false);
@@ -61,23 +66,23 @@ export function ChannelCard({
       data-scroll-anchor={`channel-${channel.id}`}
       style={{
         contentVisibility: "auto",
-        containIntrinsicSize: posterUrl ? "200px 240px" : "200px 170px",
+        containIntrinsicSize: posterUrl ? "212px 260px" : "212px 210px",
       }}
-      className={`group relative flex w-full flex-col items-stretch overflow-hidden rounded-2xl border bg-elevated transition-colors duration-150 ${
+      className={`group relative flex w-full flex-col items-stretch overflow-hidden rounded-xl border bg-elevated transition-colors duration-150 ${
         active
           ? "border-ink/45 bg-raised"
-          : "border-edge-soft/55 hover:border-edge/85 hover:bg-raised"
+          : "border-edge-soft hover:border-edge hover:bg-raised"
       }`}
     >
       <button
         type="button"
         onClick={() => onPlay(channel)}
         aria-label={t("Play {name}", { name: displayName })}
-        className="flex w-full flex-col items-stretch text-start"
+        className="flex w-full flex-1 flex-col items-stretch text-start"
       >
         <div
-          className={`relative flex items-center justify-center p-3 ${
-            posterUrl ? "h-[160px] bg-canvas" : "h-[90px] bg-surface/70"
+          className={`relative flex shrink-0 items-center justify-center p-4 ${
+            posterUrl ? "h-[160px] bg-canvas" : "h-[clamp(104px,6.2vw,152px)] bg-surface"
           }`}
         >
           {posterUrl ? (
@@ -97,8 +102,6 @@ export function ChannelCard({
               <div className="absolute inset-0 bg-gradient-to-t from-canvas/85 via-canvas/0 to-transparent" />
             </>
           ) : logoUrl ? (
-            <>
-              {!loaded && <div className="absolute inset-0 m-3 rounded-lg bg-canvas/60" />}
               <img
                 src={logoUrl}
                 alt=""
@@ -106,89 +109,74 @@ export function ChannelCard({
                 loading="lazy"
                 onLoad={() => setLoaded(true)}
                 onError={() => setErrored(true)}
-                className={`max-h-full max-w-full object-contain transition-opacity duration-200 ${
+                className={`h-full max-w-[80%] object-contain transition-opacity duration-200 ${
                   loaded ? "opacity-100" : "opacity-0"
                 }`}
               />
-            </>
           ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-1 rounded-lg bg-canvas/40 text-ink-subtle">
-              <Tv size={22} strokeWidth={1.7} />
-              <span className="text-[10.5px] font-medium uppercase tracking-[0.18em]">{t("Live")}</span>
-            </div>
+            <Tv size={36} strokeWidth={1.4} className="text-ink-subtle" />
           )}
-          <span className="absolute start-2.5 top-2.5 flex h-5 items-center gap-1 rounded-full bg-canvas/90 px-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-danger">
-            <span className="h-1.5 w-1.5 rounded-full bg-danger" />
-            {t("Live")}
-          </span>
         </div>
-        <div className="flex flex-1 flex-col gap-1 px-3 py-2.5">
-          <HoverTooltip label={displayName} sublabel={channel.group} side="top" className="min-w-0">
-            <div data-no-translate dir="auto" className="truncate text-[14.5px] font-semibold leading-tight text-ink">
-              {displayName}
-            </div>
+        <div className="flex w-full flex-1 flex-col px-4 pb-3.5 pt-3">
+          <HoverTooltip label={displayName} sublabel={current ? channel.group : null} repeats side="top" className="min-w-0">
+            <OwnText className="text-field font-semibold text-ink">{displayName}</OwnText>
           </HoverTooltip>
           {current ? (
             <>
-              <div className="flex items-baseline gap-2">
-                <div data-no-translate dir="auto" className="min-w-0 flex-1 truncate text-[12.5px] leading-tight text-ink-muted">
-                  {current.title}
-                </div>
-                {timeLeft && (
-                  <span className="shrink-0 text-[10.5px] font-medium text-ink-subtle">
-                    {timeLeft}
-                  </span>
-                )}
-              </div>
+              <OwnText className="text-body text-ink-muted">{current.title}</OwnText>
               {progress != null && (
-                <div className="mt-1 h-[3px] w-full overflow-hidden rounded-full bg-canvas/55">
-                  <div
-                    className="h-full rounded-full bg-danger transition-[width] duration-500"
-                    style={{ width: `${progress * 100}%` }}
-                  />
+                <div className="mt-1 flex items-center gap-3">
+                  <ProgressLine value={progress} className="flex-1" />
+                  {timeLeft && <span className="shrink-0 text-caption font-medium text-ink-muted">{timeLeft}</span>}
                 </div>
               )}
               {next && (
-                <div data-no-translate className="mt-0.5 truncate text-[11px] leading-tight text-ink-subtle">
-                  <span className="font-medium text-ink-subtle/80">{t("Next:")} </span>
-                  {next.title}
+                <div className="mt-1 flex min-w-0 gap-1 text-caption text-ink-subtle">
+                  <span className="shrink-0">{t("Next:")}</span>
+                  <OwnText>{next.title}</OwnText>
                 </div>
               )}
             </>
-          ) : channel.group ? (
-            <div className="truncate text-[12.5px] text-ink-subtle">{uiText(channel.group)}</div>
           ) : (
-            <div className="truncate text-[12.5px] text-ink-subtle">{t("No program info")}</div>
+            <>
+              {channel.group && <div className="truncate text-body text-ink-muted">{uiText(channel.group)}</div>}
+              {(inGuide || !channel.group) && (
+                <div className="mt-auto truncate text-caption text-ink-subtle">{t("No program info")}</div>
+              )}
+            </>
           )}
         </div>
       </button>
-      <div className="absolute end-2 top-2 z-10 flex items-center gap-1.5">
-        {onInfo && (
-          <button
-            type="button"
-            onClick={() => onInfo(hydrated ?? channelMeta(channel))}
-            aria-label={t("Open details")}
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-canvas/85 text-ink opacity-0 transition-opacity duration-150 hover:bg-canvas group-hover:opacity-100"
-          >
-            <Info size={13} strokeWidth={2.2} />
-          </button>
-        )}
+      {/* in the two corners, so that the logo between them stays free */}
+      {onInfo && (
+        <button
+          type="button"
+          onClick={() => onInfo(hydrated ?? channelMeta(channel))}
+          aria-label={t("Open details")}
+          title={t("Open details")}
+          className="absolute start-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-canvas/85 text-ink opacity-0 transition-opacity duration-150 hover:bg-canvas focus-visible:opacity-100 group-hover:opacity-100"
+        >
+          <Info size={16} strokeWidth={2.2} />
+        </button>
+      )}
+      <div className="absolute end-2 top-2 z-10 flex flex-col-reverse gap-1">
         <button
           type="button"
           onClick={() => togglePin(channel.id)}
           aria-label={isChannelPinned ? t("Unpin channel") : t("Pin to top")}
-          className={`flex h-7 w-7 items-center justify-center rounded-full transition-opacity duration-150 ${
+          title={isChannelPinned ? t("Unpin channel") : t("Pin to top")}
+          className={`flex h-8 w-8 items-center justify-center rounded-full transition-opacity duration-150 ${
             isChannelPinned
               ? "bg-accent text-canvas opacity-100"
-              : "bg-canvas/85 text-ink opacity-0 hover:bg-canvas group-hover:opacity-100"
+              : "bg-canvas/85 text-ink opacity-0 hover:bg-canvas focus-visible:opacity-100 group-hover:opacity-100"
           }`}
         >
-          <Pin size={13} strokeWidth={2.2} className={isChannelPinned ? "fill-current" : ""} />
+          <Pin size={16} strokeWidth={2.2} className={isChannelPinned ? "fill-current" : ""} />
         </button>
         <FavoriteButton
           active={isFav}
           onToggle={() => favorites.toggle(channel)}
-          size={14}
+          size={16}
         />
       </div>
     </div>

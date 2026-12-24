@@ -50,7 +50,7 @@ export function IconPicker({
           onClick={() => fileRef.current?.click()}
           onMouseEnter={() => setHover("__upload")}
           onMouseLeave={() => setHover(null)}
-          className="flex h-10 shrink-0 items-center gap-1 rounded-md border border-edge-soft px-2.5 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+          className="btn btn-sm shrink-0"
         >
           <Upload size={13} strokeWidth={2} />
           {t("Upload")}

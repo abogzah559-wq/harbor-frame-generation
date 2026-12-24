@@ -49,7 +49,7 @@ export function NavEditor({ layout }: { layout: ThemeLayout }) {
           <button
             type="button"
             onClick={() => update({ navCustomization: resetNavCustomization() })}
-            className="flex h-10 items-center gap-1.5 rounded-md border border-edge-soft bg-canvas/40 px-2.5 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="btn btn-sm"
           >
             <RotateCcw size={12} strokeWidth={2.2} />
             {uiText("Reset")}

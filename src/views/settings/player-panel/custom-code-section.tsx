@@ -45,7 +45,7 @@ export function CustomCodeCard() {
   return (
     <section
       id={settingsAnchor("Custom code")}
-      className="scroll-mt-28 flex flex-col gap-4 rounded-2xl border border-edge-soft bg-elevated/40 p-7"
+      className="scroll-mt-28 flex flex-col gap-4 rounded-xl bg-surface p-5"
     >
       <button
         type="button"
@@ -106,7 +106,7 @@ export function CustomCodePanel() {
               <button
                 type="button"
                 onClick={() => update({ [f.id]: "" } as Partial<Settings>)}
-                className="flex h-10 items-center gap-1 rounded-full bg-raised px-2.5 text-body font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+                className="btn btn-sm"
               >
                 <Eraser size={11} strokeWidth={2.4} />
                 {t("Clear")}

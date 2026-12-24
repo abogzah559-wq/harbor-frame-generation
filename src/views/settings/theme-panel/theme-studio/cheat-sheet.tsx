@@ -103,8 +103,7 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           onClick={onClose}
-          className="ms-auto flex h-11 items-center rounded-lg px-5 text-body font-semibold text-canvas transition-opacity hover:opacity-90"
-          style={{ background: "var(--color-accent)" }}
+          className="btn btn-sm btn-accent ms-auto"
         >
           {t("Done")}
         </button>
@@ -250,7 +249,7 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
                 {VIEW_NAMES.map((v) => (
                   <span
                     key={v.id}
-                    className="flex items-center gap-2 rounded-full border border-edge-soft bg-elevated/20 py-1 ps-1.5 pe-3"
+                    className="flex items-center gap-2 rounded-full bg-surface py-1 ps-1.5 pe-3"
                   >
                     <code className="rounded-full bg-canvas/70 px-2 py-0.5 font-mono text-caption text-ink">
                       {v.id}

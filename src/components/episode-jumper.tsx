@@ -78,12 +78,12 @@ export function EpisodeJumper({
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder={`1 – ${totalEpisodes}`}
-              className="h-9 flex-1 rounded-lg border border-edge-soft bg-canvas px-3 text-[13px] text-ink outline-none transition-colors focus:border-ink-subtle"
+              className="h-9 flex-1 rounded-lg border border-edge-soft bg-canvas px-3 text-label text-ink outline-none transition-colors focus:border-ink-subtle"
             />
             <button
               type="submit"
               disabled={!draft.trim()}
-              className="h-9 rounded-lg bg-ink px-3.5 text-[12.5px] font-semibold text-canvas transition-opacity hover:opacity-90 disabled:opacity-40"
+              className="btn btn-sm btn-primary"
             >
               {t("Jump")}
             </button>
@@ -94,7 +94,7 @@ export function EpisodeJumper({
                 <button
                   key={start}
                   onClick={() => jumpToEpisode(start)}
-                  className="rounded-md border border-edge-soft/70 bg-elevated/60 px-2 py-1 text-[11.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:bg-elevated hover:text-ink"
+                  className="rounded-md border border-edge-soft/70 bg-elevated/60 px-2 py-1 text-caption font-medium text-ink-muted transition-colors hover:border-edge hover:bg-elevated hover:text-ink"
                 >
                   {start}–{end}
                 </button>
@@ -106,7 +106,7 @@ export function EpisodeJumper({
       <button
         onClick={() => setOpen((v) => !v)}
         aria-label={t("Jump to episode")}
-        className="flex h-8 items-center gap-1.5 rounded-md border border-edge-soft/40 bg-canvas/90 px-2.5 text-[12px] font-medium text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
+        className="flex h-8 items-center gap-1.5 rounded-md border border-edge-soft/40 bg-canvas/90 px-2.5 text-body font-medium text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
       >
         <Hash size={12} strokeWidth={2.2} />
         <span>{t("Jump")}</span>

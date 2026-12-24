@@ -97,7 +97,7 @@ export function StatsOverlay({
   rows.push([tr("Engine"), engine === "mpv" ? "libmpv" : "HTML5"]);
   rows.push([
     tr("Resolution"),
-    snap.videoWidth && snap.videoHeight ? `${snap.videoWidth}×${snap.videoHeight}` : "—",
+    snap.videoWidth && snap.videoHeight ? `${snap.videoWidth} x ${snap.videoHeight}` : "—",
   ]);
   if (fps != null) rows.push([tr("Frame rate"), `${fps.toFixed(2)} fps`]);
   if (stats.videoCodec) rows.push([tr("Video codec"), stats.videoCodec]);
@@ -114,12 +114,12 @@ export function StatsOverlay({
     rows.push([tr("Cache buffering"), `${stats.cacheBufferingState.toFixed(0)}%`]);
   rows.push([tr("Audio track"), audioTrack ? audioTrack.title || audioTrack.lang || audioTrack.id : "—"]);
   rows.push([tr("Subtitle track"), subTrack ? subTrack.title || subTrack.lang || subTrack.id : tr("Off")]);
-  rows.push([tr("Speed"), `${snap.rate.toFixed(2)}×`]);
+  rows.push([tr("Speed"), `${snap.rate.toFixed(2)}x`]);
   rows.push([tr("Volume"), `${Math.round(snap.volume * 100)}%${snap.muted ? tr(" · muted") : ""}`]);
 
   return (
-    <div className="pointer-events-none absolute start-6 top-20 z-20 max-w-[320px] animate-fade-in rounded-2xl border border-edge-soft bg-canvas/85 p-4 font-mono text-[11.5px] leading-relaxed text-ink shadow-[0_18px_50px_-15px_rgba(0,0,0,0.7)]">
-      <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-ink-subtle">
+    <div className="pointer-events-none absolute start-6 top-20 z-20 max-w-[320px] animate-fade-in rounded-lg border border-edge-soft bg-canvas/85 p-4 font-mono text-caption leading-relaxed text-ink shadow-[0_18px_50px_-15px_rgba(0,0,0,0.7)]">
+      <p className="mb-2 text-micro font-bold text-ink-subtle">
         {tr("Playback stats · press I to hide")}
       </p>
       <dl className="flex flex-col gap-0.5">

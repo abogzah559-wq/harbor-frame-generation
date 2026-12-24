@@ -63,22 +63,23 @@ export function TransportKids({
   return (
     <>
       <div
+        dir="rtl"
         data-tauri-drag-region={fullscreen ? undefined : ""}
-        className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between bg-gradient-to-b from-black/65 via-black/20 to-transparent px-7 pb-12 pt-5 transition-opacity duration-300 ${
+        className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between bg-gradient-to-b from-black/65 via-black/20 to-transparent px-gutter pb-12 pt-5 transition-opacity duration-300 ${
           visible ? "opacity-100" : "opacity-0"
         }`}
       >
         <button
           onClick={onBack}
-          className="pointer-events-auto flex h-14 items-center gap-2.5 rounded-full bg-white/90 ps-4 pe-6 text-[18px] font-extrabold text-[#0e3a43] shadow-[0_10px_26px_-10px_rgba(0,0,0,0.6)] transition-transform hover:scale-105 active:scale-95"
+          className="pointer-events-auto flex h-14 items-center gap-2.5 rounded-full bg-white/90 ps-4 pe-6 text-heading font-extrabold text-[#0e3a43] shadow-[0_10px_26px_-10px_rgba(0,0,0,0.6)] transition-transform hover:scale-105 active:scale-95"
         >
           <ArrowLeft size={26} strokeWidth={2.8} className="dir-icon" />
           {t("common.back")}
         </button>
         <div className="pointer-events-none flex min-w-0 items-center gap-3 text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
-          <span data-no-translate className="truncate font-display text-[22px] font-bold">{title}</span>
+          <span data-no-translate className="truncate font-display text-title font-bold">{title}</span>
           {resolution && (
-            <span className="shrink-0 rounded-full bg-white/20 px-3 py-1 text-[13px] font-extrabold uppercase">
+            <span className="shrink-0 rounded-full bg-white/20 px-3 py-1 text-label font-extrabold uppercase">
               {resolution}
             </span>
           )}
@@ -87,16 +88,16 @@ export function TransportKids({
       </div>
 
       <div
-        className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col gap-5 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-8 pb-8 pt-14 transition-opacity duration-300 ${
+        className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col gap-5 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-gutter pb-8 pt-14 transition-opacity duration-300 ${
           visible ? "opacity-100" : "opacity-0"
         }`}
       >
         <div className="pointer-events-auto flex items-center gap-5">
-          <span className="w-[68px] shrink-0 font-mono text-[17px] font-bold tabular-nums text-white">
+          <span className="w-[68px] shrink-0 text-subtitle font-bold tabular-nums text-white">
             {fmtTime(snap.positionSec)}
           </span>
           <KidsSeekBar position={snap.positionSec} duration={snap.durationSec} buffered={snap.bufferedSec} onSeek={onSeek} />
-          <span className="w-[68px] shrink-0 text-end font-mono text-[17px] font-bold tabular-nums text-white">
+          <span className="w-[68px] shrink-0 text-end text-subtitle font-bold tabular-nums text-white">
             {fmtTime(snap.durationSec)}
           </span>
         </div>
@@ -131,7 +132,7 @@ export function TransportKids({
             {canPickAnother && (
               <button
                 onClick={onPickAnother}
-                className="flex h-16 shrink-0 items-center gap-2 rounded-full bg-white/15 ps-5 pe-6 text-[16px] font-extrabold text-white transition hover:bg-white/25 active:scale-95"
+                className="flex h-16 shrink-0 items-center gap-2 rounded-full bg-white/15 ps-5 pe-6 text-subtitle font-extrabold text-white transition hover:bg-white/25 active:scale-95"
               >
                 <Shuffle size={24} strokeWidth={2.4} />
                 {t("Switch")}
@@ -264,7 +265,7 @@ function SeekBtn({ dir, onClick, label }: { dir: -1 | 1; onClick: () => void; la
       className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 active:scale-95"
     >
       <Icon size={42} strokeWidth={2.1} />
-      <span className="absolute text-[13px] font-extrabold">10</span>
+      <span className="absolute text-label font-extrabold">10</span>
     </button>
   );
 }

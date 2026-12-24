@@ -106,7 +106,7 @@ const SECTION_META: Record<SectionId, { label: string; sub: string }> = {
   },
   hotkeys: {
     label: "Hotkeys",
-    sub: "Every shortcut Harbor responds to. Click a binding to rebind it.",
+    sub: "Every shortcut Harbor responds to.",
   },
   theme: {
     label: "Theme & appearance",
@@ -245,11 +245,11 @@ export function Settings({ active: activeView = true }: { active?: boolean }) {
     <div ref={rootRef} className="flex h-full bg-canvas">
       <SettingsNav active={active} onChange={handleNav} />
       <div className="relative min-w-0 flex-1">
-      <main ref={scrollRef} className="h-full overflow-y-auto pt-28 pb-28">
-        <div data-tauri-drag-region className="mx-auto flex max-w-[900px] flex-col gap-8 px-12 max-[1000px]:px-6">
+      <main ref={scrollRef} className="h-full overflow-y-auto px-12 pb-28 pt-28 [scrollbar-gutter:stable_both-edges] max-[1000px]:px-6">
+        <div data-tauri-drag-region className="settings-column flex flex-col gap-8">
           {!(active === "relay" && relayMode !== "panel") && (
             <header className="flex flex-col gap-2">
-              <h1 className="font-display text-page font-medium text-ink max-[1000px]:text-[32px]">
+              <h1 className="page-title title-room text-ink">
                 {t(SECTION_META[active].label)}
               </h1>
               <p className="text-field text-ink-muted">{t(SECTION_META[active].sub)}</p>
@@ -333,10 +333,11 @@ export function Settings({ active: activeView = true }: { active?: boolean }) {
           {active === "advanced" && <AdvancedPanel />}
         </div>
       </main>
+      <div aria-hidden className="harbor-settings-top pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-canvas from-70% to-transparent" />
       <SettingsJumpBar scrollRef={scrollRef} activeSection={active} />
+      <SettingsUnsavedChanges active={activeView} />
       </div>
       <BackToTop scrollRef={scrollRef} />
-      <SettingsUnsavedChanges active={activeView} />
     </div>
     </SettingsActiveContext.Provider>
   );

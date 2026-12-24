@@ -120,7 +120,7 @@ export function TogetherPopover({
       }`}
     >
       <header className="flex items-center justify-between gap-3">
-        <h2 className="text-[14px] font-semibold tracking-tight text-ink">
+        <h2 className="text-label font-semibold tracking-tight text-ink">
           {view === "link" ? t("Invite via link") : t("Watch together")}
         </h2>
         <Tooltip label={view === "link" ? t("Back") : t("Invite via link")} side="bottom">
@@ -129,11 +129,7 @@ export function TogetherPopover({
             onClick={() => setView((v) => (v === "link" ? "default" : "link"))}
             aria-label={view === "link" ? t("Close invite link panel") : t("Open invite link panel")}
             aria-pressed={view === "link"}
-            className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[10.5px] font-bold uppercase tracking-[0.16em] transition-colors ${
-              view === "link"
-                ? "bg-ink text-canvas"
-                : "bg-elevated text-ink-muted hover:bg-raised hover:text-ink"
-            }`}
+            className={`chip ${view === "link" ? "chip-on" : ""}`}
           >
             <LinkGlyph />
             {t("Invite")}
@@ -157,10 +153,10 @@ export function TogetherPopover({
       {view === "default" && !enabled && (
         <div className="flex flex-col gap-3 rounded-xl border border-edge bg-canvas/60 p-3.5">
           <div>
-            <p className="text-[13px] text-ink">{t("Watch Together needs a relay.")}</p>
-            <p className="mt-1 text-[12px] leading-relaxed text-ink-muted">
+            <p className="text-label text-ink">{t("Watch Together needs a relay.")}</p>
+            <p className="mt-1 text-pretty text-body leading-relaxed text-ink-muted">
               {t(
-                "A relay is a tiny Cloudflare Worker that passes play/pause/seek messages between you and your friends. No video data ever touches it. Deploy your own in one click (free tier is plenty), or paste a friend's invite link to use theirs.",
+                "The relay keeps everyone's playback in step. Paste a friend's invite link to join them, or set up your own for free in Settings.",
               )}
             </p>
           </div>
@@ -169,19 +165,19 @@ export function TogetherPopover({
             onChange={(e) => setJoinCode(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleJoin()}
             placeholder={t("Paste invite link")}
-            className="h-10 rounded-lg border border-edge bg-canvas px-3 text-[12px] text-ink transition-colors focus:border-accent"
+            className="field"
           />
           <div className="flex items-center gap-2">
             <button
               onClick={handleJoin}
               disabled={!joinCode.trim()}
-              className="inline-flex h-9 items-center justify-center rounded-lg bg-ink px-3 text-[13px] font-medium text-canvas transition-transform hover:scale-[1.02] disabled:opacity-40 disabled:hover:scale-100"
+              className="btn btn-sm btn-primary"
             >
               {t("Join")}
             </button>
             <button
               onClick={goToSettings}
-              className="inline-flex h-9 items-center justify-center rounded-lg border border-edge px-3 text-[13px] font-medium text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+              className="btn btn-sm"
             >
               {t("Open Settings")}
             </button>
@@ -192,27 +188,27 @@ export function TogetherPopover({
       {view === "default" && enabled && !inSession && (
         <>
           <label className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-ink-subtle">{t("Your name")}</span>
+            <span className="text-caption font-medium text-ink-subtle">{t("Your name")}</span>
             <input
               value={draftName}
               onChange={(e) => setDraftName(e.target.value)}
               onBlur={commitName}
               onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()}
               maxLength={32}
-              className="h-10 rounded-lg border border-edge bg-canvas px-3 text-[13.5px] text-ink transition-colors focus:border-accent"
+              className="h-10 rounded-lg border border-edge bg-canvas px-3 text-label text-ink transition-colors focus:border-accent"
             />
           </label>
 
           <button
             onClick={handleStart}
             disabled={connecting}
-            className="flex h-11 items-center justify-center gap-2 rounded-xl bg-ink text-[13.5px] font-medium text-canvas transition-transform hover:scale-[1.01] disabled:opacity-40 disabled:hover:scale-100"
+            className="btn btn-primary"
           >
             <Plus size={15} strokeWidth={2.2} />
             {connecting ? t("Starting…") : t("Start a new room")}
           </button>
 
-          <div className="flex items-center gap-3 text-[10.5px] uppercase tracking-wider text-ink-subtle">
+          <div className="flex items-center gap-3 text-caption text-ink-subtle">
             <span className="h-px flex-1 bg-edge-soft" />
             <span>{t("or join")}</span>
             <span className="h-px flex-1 bg-edge-soft" />
@@ -230,29 +226,29 @@ export function TogetherPopover({
                 placeholder="ABCD23"
                 className={`h-10 flex-1 rounded-lg border border-edge bg-canvas px-3 text-ink transition-colors focus:border-accent ${
                   joinCode.length > 6 || joinCode.includes("/")
-                    ? "text-[12px]"
-                    : "text-center text-[15px] font-mono tracking-[0.3em]"
+                    ? "text-body"
+                    : "text-center text-field font-mono"
                 }`}
               />
               <button
                 onClick={handleJoin}
                 disabled={joinCode.trim().length === 0 || connecting}
-                className="h-10 rounded-lg border border-edge px-4 text-[13px] font-medium text-ink transition-colors hover:bg-elevated disabled:opacity-40 disabled:hover:bg-transparent"
+                className="btn btn-sm"
               >
                 {t("Join")}
               </button>
             </div>
-            <p className="px-1 text-[10.5px] text-ink-subtle">
+            <p className="px-1 text-caption text-ink-subtle">
               {t("or paste an invite link")}
             </p>
           </div>
 
           {errored && snapshot.lastError && (
             <div className="flex flex-col gap-2 rounded-lg bg-danger/15 px-3 py-2.5">
-              <p className="text-[12px] leading-snug text-danger">{errorText(snapshot.lastError)}</p>
+              <p className="text-body leading-snug text-danger">{errorText(snapshot.lastError)}</p>
               <button
                 onClick={retrySession}
-                className="self-start rounded-md border border-danger/40 px-2.5 py-1 text-[11.5px] font-medium text-danger transition-colors hover:bg-danger/20"
+                className="self-start rounded-md border border-danger/40 px-2.5 py-1 text-caption font-medium text-danger transition-colors hover:bg-danger/20"
               >
                 {t("Try again")}
               </button>
@@ -267,8 +263,8 @@ export function TogetherPopover({
 
           <div className="flex items-center justify-between rounded-xl border border-edge bg-canvas/60 px-3.5 py-2.5">
             <div className="flex flex-col">
-              <span className="text-[10.5px] uppercase tracking-wider text-ink-subtle">{t("Room code")}</span>
-              <span className="font-mono text-[18px] tracking-[0.35em] text-ink">{snapshot.room}</span>
+              <span className="text-caption text-ink-subtle">{t("Room code")}</span>
+              <span className="font-mono text-heading text-ink">{snapshot.room}</span>
             </div>
             <button
               onClick={handleCopy}
@@ -280,7 +276,7 @@ export function TogetherPopover({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-[10.5px] uppercase tracking-wider text-ink-subtle">
+            <span className="text-caption text-ink-subtle">
               {t("{n} watching", { n: participants.length })}
             </span>
             <ul className="flex flex-wrap gap-1.5">
@@ -294,7 +290,7 @@ export function TogetherPopover({
                     className="flex items-center gap-1.5 rounded-full bg-elevated/70 py-0.5 ps-0.5 pe-2.5"
                   >
                     <Avatar name={p.name} src={avatarSrc} color={color} />
-                    <span data-no-translate className="text-[12px] text-ink">{p.name}</span>
+                    <span data-no-translate className="text-body text-ink">{p.name}</span>
                   </li>
                 );
               })}
@@ -314,7 +310,7 @@ export function TogetherPopover({
 
           <button
             onClick={() => update({ togetherShareCursors: !settings.togetherShareCursors })}
-            className="flex h-10 items-center justify-between gap-2 rounded-lg border border-edge px-3 text-[12.5px] text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+            className="flex h-10 items-center justify-between gap-2 rounded-lg border border-edge px-3 text-body text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
             aria-pressed={settings.togetherShareCursors}
           >
             <span className="flex items-center gap-2">
@@ -337,7 +333,7 @@ export function TogetherPopover({
 
           <button
             onClick={leaveSession}
-            className="flex h-10 items-center justify-center gap-1.5 rounded-lg border border-edge text-[12.5px] text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+            className="btn btn-sm"
           >
             <LogOut size={13} strokeWidth={1.9} />
             {t("Leave room")}

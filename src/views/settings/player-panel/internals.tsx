@@ -44,20 +44,3 @@ export function SubField({
     </div>
   );
 }
-
-export function previewFamily(id: string): string {
-  if (id.startsWith("custom:")) {
-    const slug = id.slice("custom:".length);
-    return `"harbor-font-${slug}", "Inter", system-ui, sans-serif`;
-  }
-  switch (id) {
-    case "system":
-      return '-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
-    case "serif":
-      return '"Fraunces", Georgia, serif';
-    case "rounded":
-      return '"SF Pro Rounded", "Nunito", system-ui, sans-serif';
-    default:
-      return '"Inter", system-ui, sans-serif';
-  }
-}

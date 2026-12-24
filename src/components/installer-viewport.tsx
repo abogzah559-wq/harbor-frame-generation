@@ -255,7 +255,7 @@ function InstallerViewport({
               />
             </span>
           )}
-          <span className="truncate text-[10.5px] font-bold uppercase tracking-[0.24em] text-accent">
+          <span className="truncate text-caption font-bold text-accent">
             {t("Setup · {name}", { name: title })}
           </span>
         </div>
@@ -264,7 +264,7 @@ function InstallerViewport({
             type="button"
             onClick={reload}
             aria-label={t("Reload")}
-            className="flex h-9 items-center gap-1.5 rounded-full border border-edge-soft px-3 text-[12px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="btn btn-sm"
           >
             <RotateCw
               size={12}
@@ -279,7 +279,7 @@ function InstallerViewport({
           <button
             type="button"
             onClick={() => openUrl(url)}
-            className="flex h-9 items-center gap-1.5 rounded-full border border-edge-soft px-3 text-[12px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="btn btn-sm"
           >
             <ExternalLink size={12} strokeWidth={2.4} />
             {t("Open in browser")}
@@ -304,16 +304,16 @@ function InstallerViewport({
         )}
         {blocked && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-canvas px-6 text-center">
-            <p className="text-[14px] font-semibold text-ink">
+            <p className="text-label font-semibold text-ink">
               {t("{name} won't load inside Harbor.", { name: title })}
             </p>
-            <p className="max-w-[44ch] text-[12.5px] text-ink-muted">
+            <p className="max-w-[44ch] text-body text-ink-muted">
               {t("Open it in a regular browser, set it up there, then come back and paste the install link below.")}
             </p>
             <button
               type="button"
               onClick={() => openUrl(url)}
-              className="flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90"
+              className="btn btn-primary"
             >
               <ArrowUpRight size={13} strokeWidth={2.4} />
               {t("Open in browser")}
@@ -335,7 +335,7 @@ function InstallerViewport({
       </div>
 
       <footer className="flex shrink-0 flex-col gap-2.5 border-t border-white/10 bg-canvas/72 px-5 py-3.5">
-        <p className="text-[12.5px] leading-snug text-ink-muted">
+        <p className="text-body leading-snug text-ink-muted">
           {isWeb()
             ? t("Configure the addon above, then copy its manifest URL and paste it here. The web app can't catch the Install button automatically the way the desktop app does.")
             : t("Paste the manifest URL, or click Install on the addon's configuration page above.")}
@@ -359,7 +359,7 @@ function InstallerViewport({
               }
             }}
             placeholder={t("stremio://… or https://…/manifest.json")}
-            className="h-10 flex-1 rounded-full border border-edge-soft bg-surface px-4 text-[13px] text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
+            className="h-10 flex-1 rounded-full border border-edge-soft bg-surface px-4 text-label text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
             spellCheck={false}
             autoCapitalize="off"
             autoCorrect="off"
@@ -369,7 +369,7 @@ function InstallerViewport({
             type="button"
             onClick={() => void readClipboard()}
             disabled={phase.kind === "installing" || phase.kind === "success"}
-            className="flex h-10 items-center gap-1.5 rounded-full border border-edge-soft px-3.5 text-[12.5px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:opacity-40"
+            className="btn btn-sm"
           >
             <ClipboardCopy size={13} strokeWidth={2.2} />
             {t("From clipboard")}
@@ -377,19 +377,19 @@ function InstallerViewport({
           <button
             type="submit"
             disabled={!pasteValue.trim() || phase.kind === "installing" || phase.kind === "success"}
-            className="flex h-10 items-center gap-1.5 rounded-full bg-accent px-4 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            className="btn btn-sm btn-accent"
           >
             <Sparkles size={13} strokeWidth={2.4} />
             {t("Install")}
           </button>
         </form>
         {phase.kind === "error" && (
-          <div className="flex items-start gap-2 rounded-xl border border-danger/40 bg-danger/10 px-3 py-2 text-[12px] text-danger">
+          <div className="flex items-start gap-2 rounded-xl border border-danger/40 bg-danger/10 px-3 py-2 text-body text-danger">
             <span className="flex-1">{errorText(phase.message)}</span>
             <button
               type="button"
               onClick={dismissError}
-              className="font-semibold uppercase tracking-wider opacity-70 hover:opacity-100"
+              className="font-semibold opacity-70 hover:opacity-100"
             >
               {t("Dismiss")}
             </button>

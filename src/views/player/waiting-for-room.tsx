@@ -47,10 +47,10 @@ export function WaitingForRoom(props: {
       <div className="flex max-w-sm flex-col items-center gap-5 px-8 text-center">
         <LottiePlayer data={waitingAnim} className="h-28 w-28" />
         <div className="flex flex-col gap-1.5">
-          <h2 className="text-[18px] font-semibold text-white">
+          <h2 className="text-heading font-semibold text-white">
             {isHost ? t("Ready when you are") : t("Waiting for the host to start")}
           </h2>
-          <p className="text-[13px] text-white/60">
+          <p className="text-label text-white/60">
             {isHost
               ? stillLoading > 0
                 ? t("Loading on {names}…", { names: formatNames(notReady.map((p) => p.name)) })
@@ -65,7 +65,7 @@ export function WaitingForRoom(props: {
               return (
                 <span data-no-translate
                   key={p.id}
-                  className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] ${readyPillClass(p.ready, stale)}`}
+                  className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption ${readyPillClass(p.ready, stale)}`}
                 >
                   <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${readyDotClass(p.ready, stale)}`} />
                   {p.name}
@@ -81,7 +81,7 @@ export function WaitingForRoom(props: {
             <button
               type="button"
               onClick={onStart}
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 text-[13px] font-semibold text-black transition-transform hover:scale-[1.02] active:scale-[0.98]"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 text-label font-semibold text-black transition-transform hover:scale-[1.02] active:scale-[0.98]"
             >
               {everyoneReady
                 ? t("Start watching")
@@ -92,7 +92,7 @@ export function WaitingForRoom(props: {
             <button
               type="button"
               onClick={onPlayWithoutSync}
-              className="inline-flex h-10 items-center rounded-full bg-white/15 px-5 text-[13px] font-semibold text-white transition-colors hover:bg-white/25"
+              className="inline-flex h-10 items-center rounded-full bg-white/15 px-5 text-label font-semibold text-white transition-colors hover:bg-white/25"
             >
               {t("Play without sync")}
             </button>
@@ -100,7 +100,7 @@ export function WaitingForRoom(props: {
           <button
             type="button"
             onClick={onLeave}
-            className="inline-flex h-10 items-center rounded-full border border-white/25 px-5 text-[13px] font-semibold text-white/80 transition-colors hover:border-white/45 hover:text-white"
+            className="inline-flex h-10 items-center rounded-full border border-white/25 px-5 text-label font-semibold text-white/80 transition-colors hover:border-white/45 hover:text-white"
           >
             {t("Leave")}
           </button>

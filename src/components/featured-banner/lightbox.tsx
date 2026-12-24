@@ -56,10 +56,10 @@ export function Lightbox({
         className="absolute start-8 top-8 flex flex-col gap-1"
         onClick={(e) => e.stopPropagation()}
       >
-        <span data-no-translate className="font-display text-[18px] font-medium tracking-tight text-ink">
+        <span data-no-translate className="font-display text-heading font-medium tracking-tight text-ink">
           {title}
         </span>
-        <span className="text-[12px] uppercase tracking-[0.18em] text-ink-subtle">
+        <span className="text-body text-ink-subtle">
           {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
         </span>
       </div>
@@ -71,7 +71,7 @@ export function Lightbox({
           onClose();
         }}
         aria-label={t("Close image viewer")}
-        className="absolute end-8 top-8 flex h-12 w-12 items-center justify-center rounded-full border border-edge-soft bg-elevated/50 text-ink-muted transition-colors duration-200 hover:bg-elevated hover:text-ink"
+        className="btn btn-lg btn-icon absolute end-8 top-8"
       >
         <X size={22} />
       </button>
@@ -85,7 +85,7 @@ export function Lightbox({
               prev();
             }}
             aria-label={t("Previous image")}
-            className="absolute start-8 top-1/2 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full border border-edge-soft bg-elevated/50 text-ink-muted transition-colors duration-200 hover:bg-elevated hover:text-ink"
+            className="btn btn-lg btn-icon absolute start-8 top-1/2"
           >
             <ChevronLeft size={28} className="dir-icon" />
           </button>
@@ -96,7 +96,7 @@ export function Lightbox({
               next();
             }}
             aria-label={t("Next image")}
-            className="absolute end-8 top-1/2 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full border border-edge-soft bg-elevated/50 text-ink-muted transition-colors duration-200 hover:bg-elevated hover:text-ink"
+            className="btn btn-lg btn-icon absolute end-8 top-1/2"
           >
             <ChevronRight size={28} className="dir-icon" />
           </button>

@@ -53,7 +53,7 @@ const rails: Record<string, string> = {
   "Apple TV+": "Apple TV+",
   AMC: "AMC",
   FX: "FX",
-  "Disney+ Originals": "أعمال Disney+ الأصلية",
+  "Disney+ Originals": "أعمال Disney+\u200e الأصلية",
   "Prime Video": "Prime Video",
   "Limited Series & Miniseries": "مسلسلات محدودة وقصيرة",
   "Prestige Drama": "دراما رفيعة",

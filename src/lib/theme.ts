@@ -1,3 +1,4 @@
+import { thmanyahEverywhere, withThmanyah } from "@/lib/user-font";
 import auroraPreview from "@/assets/theme-previews/aurora.webp";
 import crunchPreview from "@/assets/theme-previews/crunchy.webp";
 import draculaPreview from "@/assets/theme-previews/dracula.webp";
@@ -105,20 +106,20 @@ export const THEME_PRESETS: Record<ThemePresetId, ThemePreset> = {
     name: "Harbor default",
     blurb: "What ships out of the box.",
     previewImage: harborPreview,
-    swatch: ["#2c2e36", "#3a3d47", "#dcdde4"],
+    swatch: ["#08080a", "#1c1c20", "#f6f6f8"],
     tokens: {
-      "--color-canvas": "oklch(0.18 0.004 260)",
-      "--color-surface": "oklch(0.22 0.004 260)",
-      "--color-elevated": "oklch(0.27 0.004 260)",
-      "--color-raised": "oklch(0.32 0.004 260)",
-      "--color-ink": "oklch(0.97 0.003 260)",
-      "--color-ink-muted": "oklch(0.72 0.003 260)",
-      "--color-ink-subtle": "oklch(0.50 0.003 260)",
-      "--color-edge": "oklch(0.36 0.004 260 / 0.55)",
-      "--color-edge-soft": "oklch(0.36 0.004 260 / 0.25)",
+      "--color-canvas": "oklch(0.135 0.004 270)",
+      "--color-surface": "oklch(0.175 0.004 270)",
+      "--color-elevated": "oklch(0.215 0.005 270)",
+      "--color-raised": "oklch(0.275 0.005 270)",
+      "--color-ink": "oklch(0.975 0.002 270)",
+      "--color-ink-muted": "oklch(0.8 0.004 270)",
+      "--color-ink-subtle": "oklch(0.655 0.005 270)",
+      "--color-edge": "oklch(1 0 0 / 0.14)",
+      "--color-edge-soft": "oklch(1 0 0 / 0.075)",
       "--color-accent": "oklch(0.78 0.13 60)",
       "--color-accent-soft": "oklch(0.78 0.13 60 / 0.18)",
-      "--color-danger": "oklch(0.55 0.18 25)",
+      "--color-danger": "oklch(0.64 0.2 25)",
     },
   },
   nord: {
@@ -126,7 +127,7 @@ export const THEME_PRESETS: Record<ThemePresetId, ThemePreset> = {
     name: "Nord",
     blurb: "Cool grey-blue. Arctic and crisp.",
     previewImage: nordPreview,
-    swatch: ["#2e3440", "#434c5e", "#88c0d0"],
+    swatch: ["#2e3440", "#434c5e", "#93cbdb"],
     tokens: {
       "--color-canvas": "#2e3440",
       "--color-surface": "#353a47",
@@ -134,12 +135,12 @@ export const THEME_PRESETS: Record<ThemePresetId, ThemePreset> = {
       "--color-raised": "#434c5e",
       "--color-ink": "#eceff4",
       "--color-ink-muted": "#d8dee9",
-      "--color-ink-subtle": "#8b95a4",
-      "--color-edge": "#4c566a8c",
-      "--color-edge-soft": "#4c566a40",
-      "--color-accent": "#88c0d0",
-      "--color-accent-soft": "#88c0d02e",
-      "--color-danger": "#bf616a",
+      "--color-ink-subtle": "#b7c0cf",
+      "--color-edge": "#6b7892a0",
+      "--color-edge-soft": "#6b789250",
+      "--color-accent": "#93cbdb",
+      "--color-accent-soft": "#93cbdb2e",
+      "--color-danger": "#f5969e",
     },
     layout: "nord",
   },
@@ -148,20 +149,20 @@ export const THEME_PRESETS: Record<ThemePresetId, ThemePreset> = {
     name: "Stremio",
     blurb: "Purple accent, Indigo gradient, Narrow icon rail.",
     previewImage: stremioPreview,
-    swatch: ["#0c0b11", "#1a173e", "#7b5bf5"],
+    swatch: ["#0c0b11", "#1a173e", "#9a83ff"],
     tokens: {
       "--color-canvas": "#0c0b11",
       "--color-surface": "#181434",
       "--color-elevated": "#1f1b3f",
       "--color-raised": "#2a2358",
-      "--color-ink": "rgba(255,255,255,0.9)",
-      "--color-ink-muted": "rgba(255,255,255,0.6)",
-      "--color-ink-subtle": "rgba(255,255,255,0.35)",
+      "--color-ink": "#f1f0f7",
+      "--color-ink-muted": "#bcb8d3",
+      "--color-ink-subtle": "#a8a3c4",
       "--color-edge": "rgba(255,255,255,0.14)",
-      "--color-edge-soft": "rgba(255,255,255,0.06)",
-      "--color-accent": "#7b5bf5",
-      "--color-accent-soft": "rgba(123,91,245,0.18)",
-      "--color-danger": "#dc2626",
+      "--color-edge-soft": "rgba(255,255,255,0.08)",
+      "--color-accent": "#9a83ff",
+      "--color-accent-soft": "rgba(154,131,255,0.18)",
+      "--color-danger": "#f26a6a",
     },
     background: {
       image: "linear-gradient(41deg, #0c0b11 0%, #1a173e 100%)",
@@ -176,20 +177,20 @@ export const THEME_PRESETS: Record<ThemePresetId, ThemePreset> = {
     name: "Crunchy",
     blurb: "Charcoal chrome with a spice-orange accent. Bold and clean.",
     previewImage: crunchPreview,
-    swatch: ["#000000", "#272727", "#ff640a"],
+    swatch: ["#000000", "#222222", "#ff7a2b"],
     tokens: {
       "--color-canvas": "#000000",
       "--color-surface": "#151515",
-      "--color-elevated": "#272727",
-      "--color-raised": "#414141",
+      "--color-elevated": "#222222",
+      "--color-raised": "#333333",
       "--color-ink": "#ffffff",
-      "--color-ink-muted": "#bbbbbb",
-      "--color-ink-subtle": "#8c8c8c",
-      "--color-edge": "rgba(255,255,255,0.10)",
-      "--color-edge-soft": "rgba(255,255,255,0.05)",
-      "--color-accent": "#ff640a",
-      "--color-accent-soft": "rgba(255,100,10,0.18)",
-      "--color-danger": "#c13937",
+      "--color-ink-muted": "#c4c4c4",
+      "--color-ink-subtle": "#a6a6a6",
+      "--color-edge": "rgba(255,255,255,0.14)",
+      "--color-edge-soft": "rgba(255,255,255,0.08)",
+      "--color-accent": "#ff7a2b",
+      "--color-accent-soft": "rgba(255,122,43,0.18)",
+      "--color-danger": "#ee6b67",
     },
     background: {
       image: "linear-gradient(180deg, #000 0%, #000 100%)",
@@ -205,20 +206,20 @@ export const THEME_PRESETS: Record<ThemePresetId, ThemePreset> = {
     name: "Royal",
     blurb: "Deep navy with a warm orange accent.",
     previewImage: royalPreview,
-    swatch: ["#0c1118", "#1c2230", "#f08032"],
+    swatch: ["#0c1118", "#1c2230", "#f08a3f"],
     tokens: {
       "--color-canvas": "#0c1118",
       "--color-surface": "#141a24",
       "--color-elevated": "#1c2230",
       "--color-raised": "#262d3d",
       "--color-ink": "#f5f6fa",
-      "--color-ink-muted": "#b8bcca",
-      "--color-ink-subtle": "#6d7384",
+      "--color-ink-muted": "#bfc3d0",
+      "--color-ink-subtle": "#9da3b4",
       "--color-edge": "#2e3647a0",
       "--color-edge-soft": "#2e36474d",
-      "--color-accent": "#f08032",
-      "--color-accent-soft": "#f080322e",
-      "--color-danger": "#ef5a5a",
+      "--color-accent": "#f08a3f",
+      "--color-accent-soft": "#f08a3f2e",
+      "--color-danger": "#f27070",
     },
     layout: "royal",
   },
@@ -227,20 +228,20 @@ export const THEME_PRESETS: Record<ThemePresetId, ThemePreset> = {
     name: "Dracula",
     blurb: "Violet on graphite, bold accents. Easy on the eyes.",
     previewImage: draculaPreview,
-    swatch: ["#282a36", "#44475a", "#bd93f9"],
+    swatch: ["#282a36", "#44475a", "#c6a2fa"],
     tokens: {
       "--color-canvas": "#282a36",
       "--color-surface": "#21222c",
-      "--color-elevated": "#44475a",
-      "--color-raised": "#565969",
+      "--color-elevated": "#343746",
+      "--color-raised": "#44475a",
       "--color-ink": "#f8f8f2",
       "--color-ink-muted": "#d6d6d0",
-      "--color-ink-subtle": "#6272a4",
+      "--color-ink-subtle": "#b3b9d8",
       "--color-edge": "#6272a48c",
       "--color-edge-soft": "#6272a440",
-      "--color-accent": "#bd93f9",
-      "--color-accent-soft": "#bd93f92e",
-      "--color-danger": "#ff5555",
+      "--color-accent": "#c6a2fa",
+      "--color-accent-soft": "#c6a2fa2e",
+      "--color-danger": "#ff8080",
     },
     layout: "dracula",
   },
@@ -256,13 +257,13 @@ export const THEME_PRESETS: Record<ThemePresetId, ThemePreset> = {
       "--color-elevated": "oklch(0.26 0.024 145)",
       "--color-raised": "oklch(0.31 0.026 145)",
       "--color-ink": "oklch(0.97 0.012 140)",
-      "--color-ink-muted": "oklch(0.74 0.020 140)",
-      "--color-ink-subtle": "oklch(0.52 0.022 140)",
-      "--color-edge": "oklch(0.38 0.028 145 / 0.55)",
-      "--color-edge-soft": "oklch(0.38 0.028 145 / 0.25)",
+      "--color-ink-muted": "oklch(0.82 0.018 140)",
+      "--color-ink-subtle": "oklch(0.72 0.022 140)",
+      "--color-edge": "oklch(0.46 0.030 145 / 0.6)",
+      "--color-edge-soft": "oklch(0.46 0.030 145 / 0.3)",
       "--color-accent": "oklch(0.80 0.15 145)",
       "--color-accent-soft": "oklch(0.80 0.15 145 / 0.18)",
-      "--color-danger": "oklch(0.58 0.20 25)",
+      "--color-danger": "oklch(0.72 0.15 25)",
     },
     layout: "forest",
   },
@@ -271,20 +272,20 @@ export const THEME_PRESETS: Record<ThemePresetId, ThemePreset> = {
     name: "Noir",
     blurb: "Pure black. Clean.",
     previewImage: noirPreview,
-    swatch: ["#000000", "#0a0a0a", "#ffffff"],
+    swatch: ["#000000", "#1a1a1a", "#ffffff"],
     tokens: {
       "--color-canvas": "#000000",
-      "--color-surface": "#070707",
-      "--color-elevated": "#0e0e0e",
-      "--color-raised": "#1a1a1a",
+      "--color-surface": "#111111",
+      "--color-elevated": "#1a1a1a",
+      "--color-raised": "#262626",
       "--color-ink": "#f5f5f5",
-      "--color-ink-muted": "#9a9a9a",
-      "--color-ink-subtle": "#555555",
-      "--color-edge": "rgba(255,255,255,0.08)",
-      "--color-edge-soft": "rgba(255,255,255,0.03)",
+      "--color-ink-muted": "#b4b4b4",
+      "--color-ink-subtle": "#969696",
+      "--color-edge": "rgba(255,255,255,0.14)",
+      "--color-edge-soft": "rgba(255,255,255,0.08)",
       "--color-accent": "#ffffff",
       "--color-accent-soft": "rgba(255,255,255,0.10)",
-      "--color-danger": "#b94545",
+      "--color-danger": "#e56c6c",
     },
     background: {
       image: "linear-gradient(180deg, #000 0%, #000 100%)",
@@ -312,13 +313,13 @@ const elegantFinCss = `@import url("https://fonts.googleapis.com/css2?family=Int
   --color-elevated: #1e2836;
   --color-raised: #374151;
   --color-ink: #d1d5db;
-  --color-ink-muted: #9ca3af;
-  --color-ink-subtle: #6b7280;
+  --color-ink-muted: #b9c0cb;
+  --color-ink-subtle: #a7afbc;
   --color-edge: #47505ce6;
   --color-edge-soft: #47505c66;
-  --color-accent: #775bf4;
-  --color-accent-soft: #775bf42e;
-  --color-danger: #a91d1d;
+  --color-accent: #a596ff;
+  --color-accent-soft: #775bf433;
+  --color-danger: #f07c7c;
 
   --ef-accent-strong: rgba(119, 91, 244, 0.9);
   --ef-ui-accent: #756fe2;
@@ -362,16 +363,10 @@ aside[data-harbor-sidebar] {
   inset-inline-start: 0 !important;
   z-index: 120 !important;
   width: 260px !important;
-  transform: translateX(-103%);
-  transition: transform 170ms ease !important;
-  box-shadow: 0.5em 0 2.5em rgba(0, 0, 0, 0.5);
 }
-html[dir="rtl"] aside[data-harbor-sidebar] {
-  transform: translateX(103%);
-}
-html.ef-drawer-open aside[data-harbor-sidebar],
-html[dir="rtl"].ef-drawer-open aside[data-harbor-sidebar] {
-  transform: translateX(0);
+/* The theme draws its own menu button; it opens the same menu. */
+.harbor-menu-fab {
+  display: none !important;
 }
 aside[data-harbor-sidebar] [data-tauri-drag-region] > span {
   font-family: "Inter", system-ui, sans-serif !important;
@@ -432,7 +427,20 @@ header.fixed.inset-x-0.top-0 > div {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border-bottom: 0 !important;
-  padding-inline-start: 4.25rem !important;
+}
+#ef-search,
+#ef-profile {
+  order: 1;
+}
+header.fixed.inset-x-0.top-0 > div > :last-child > div.ms-1 {
+  order: 2;
+}
+.harbor-row-track:not(:hover, :focus-within) {
+  clip-path: inset(0 0 0 15px);
+}
+/* Where there is no menu the page name comes after the back button. */
+html:not(:has(aside[data-harbor-sidebar])) header.fixed.inset-x-0.top-0 > div {
+  padding-inline-start: calc(var(--spacing-gutter) + 40px) !important;
 }
 .harbor-search-pill {
   background-color: color-mix(in srgb, var(--color-raised) 92%, transparent) !important;
@@ -503,7 +511,8 @@ header.fixed.inset-x-0.top-0 > div {
 main {
   background-color: transparent !important;
 }
-main.absolute.inset-0 {
+main.absolute.inset-0,
+main.bg-canvas:has(.harbor-bleed-stremio) {
   background-color: var(--color-canvas) !important;
 }
 .flex.flex-col.gap-5 > .flex > .flex > h3.truncate.font-medium.tracking-tight,
@@ -702,8 +711,11 @@ textarea {
   font-family: "Inter", system-ui, sans-serif;
 }
 .bg-accent {
-  background-color: var(--color-accent) !important;
+  background-color: #775bf4 !important;
   color: #ffffff !important;
+}
+.bg-danger.text-white {
+  background-color: #b3262b !important;
 }
 .text-accent {
   color: var(--color-accent) !important;
@@ -716,12 +728,16 @@ textarea {
   pointer-events: auto;
   position: fixed;
   top: 22px;
-  inset-inline-start: 1.1rem;
+  inset-inline-start: calc(var(--spacing-gutter) - 8px);
   z-index: 96;
   display: flex;
   align-items: center;
   gap: 0.35rem;
   transition: opacity 150ms ease;
+}
+/* The menu stands in the same place on every page; what a page adds comes after it. */
+#ef-menu {
+  order: -1;
 }
 #ef-topleft button {
   display: flex;
@@ -733,14 +749,13 @@ textarea {
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--color-ink);
-  opacity: 0.82;
-  transition: opacity 125ms ease, background-color 125ms ease;
+  color: var(--color-ink-muted);
+  transition: color 125ms ease, background-color 125ms ease;
   cursor: pointer;
 }
 #ef-topleft button:hover {
-  opacity: 1;
-  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--color-ink);
+  background-color: rgba(255, 255, 255, 0.1);
 }
 header.fixed.inset-x-0.top-0 > div > :first-child button.rounded-full {
   display: none !important;
@@ -793,28 +808,10 @@ header.fixed.inset-x-0.top-0 > div > :first-child button.rounded-full {
   object-fit: cover;
   border-radius: 999px;
 }
-html.ef-drawer-open #ef-topleft {
-  opacity: 0;
-  pointer-events: none;
-}
-#ef-scrim {
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 85;
-  background: rgba(9, 13, 21, 0.5);
-  opacity: 0;
-  transition: opacity 170ms ease;
-}
-html.ef-drawer-open #ef-scrim {
-  pointer-events: auto;
-  opacity: 1;
-}
 html:not(:has(header.fixed.inset-x-0.top-0)) #ef-topleft,
 html:not(:has(aside[data-harbor-sidebar])) #ef-menu,
 html:not(:has(aside[data-harbor-sidebar])) #ef-home,
-html:not(:has(aside[data-harbor-sidebar])) #ef-profile,
-html:not(:has(aside[data-harbor-sidebar])) #ef-scrim {
+html:not(:has(aside[data-harbor-sidebar])) #ef-profile {
   display: none !important;
 }
 
@@ -841,6 +838,17 @@ html:not(:has(aside[data-harbor-sidebar])) #ef-scrim {
   margin-inline: auto !important;
   object-position: center bottom !important;
 }
+/* The note under the buttons stands under the middle of the row, not under the first button. */
+.harbor-bleed-stremio div:has(> * > .animate-nudge-in) {
+  position: relative;
+}
+.harbor-bleed-stremio :has(> .animate-nudge-in) {
+  position: static;
+}
+.harbor-bleed-stremio .animate-nudge-in {
+  inset-inline: 0;
+  margin-inline: auto;
+}
 .harbor-bleed-stremio > div.absolute.inset-0.bg-gradient-to-r {
   background-image: linear-gradient(
     to top,
@@ -852,7 +860,7 @@ html:not(:has(aside[data-harbor-sidebar])) #ef-scrim {
 /* ==========================================================================
    DETAIL HERO FLAT META + ACTIONS
    ========================================================================== */
-.harbor-bleed-stremio > div.absolute.inset-x-0.bottom-0 .rounded-full.border,
+.harbor-bleed-stremio > div.absolute.inset-x-0.bottom-0 .rounded-full.border:not(.animate-nudge-in),
 .harbor-bleed-stremio > div.absolute.inset-x-0.bottom-0 .inline-flex.rounded-full {
   background-color: transparent !important;
   border-color: transparent !important;
@@ -869,14 +877,14 @@ html:not(:has(aside[data-harbor-sidebar])) #ef-scrim {
   background-color: rgba(255, 255, 255, 0.08) !important;
   border-radius: 999px;
 }
-.harbor-bleed-stremio > div.absolute.inset-x-0.bottom-0 > div > .flex:not(.flex-col) > :first-child button,
-.harbor-bleed-stremio > div.absolute.inset-x-0.bottom-0 > div > .flex:not(.flex-col) > :first-child button:not(.bg-accent):not(.bg-ink) {
+.harbor-bleed-stremio > div.absolute.inset-x-0.bottom-0 > div > .flex:not(.flex-col) > :first-child > button,
+.harbor-bleed-stremio > div.absolute.inset-x-0.bottom-0 > div > .flex:not(.flex-col) > :first-child > button:not(.bg-accent):not(.bg-ink) {
   background-color: #f3f4f6 !important;
   color: #111827 !important;
   border-radius: 999px !important;
   box-shadow: 0.1em 0.15em 0.4em rgba(0, 0, 0, 0.35) !important;
 }
-.harbor-bleed-stremio > div.absolute.inset-x-0.bottom-0 > div > .flex:not(.flex-col) > :first-child button:not(.bg-accent):not(.bg-ink):hover {
+.harbor-bleed-stremio > div.absolute.inset-x-0.bottom-0 > div > .flex:not(.flex-col) > :first-child > button:not(.bg-accent):not(.bg-ink):hover {
   background-color: #ffffff !important;
   color: #111827 !important;
 }
@@ -891,16 +899,14 @@ main.absolute.inset-0 .rounded-xl.border.bg-elevated\\/70 {
    HOME HERO FULL-BLEED
    ========================================================================== */
 [data-scroll-anchor="hero"] {
-  margin-inline: -20px !important;
+  margin-inline: calc(-1 * var(--spacing-gutter)) !important;
   margin-top: -96px !important;
-  margin-bottom: 26px !important;
 }
-@media (min-width: 640px) {
-  [data-scroll-anchor="hero"] { margin-inline: -32px !important; }
+[data-scroll-anchor="hero"]:not(.harbor-hero-full) {
+  margin-bottom: 26px !important;
 }
 @media (min-width: 1024px) {
   [data-scroll-anchor="hero"] {
-    margin-inline: -48px !important;
     margin-top: -112px !important;
   }
 }
@@ -920,7 +926,7 @@ main.absolute.inset-0 .rounded-xl.border.bg-elevated\\/70 {
 
 const elegantFinHtml = `<div id="ef-topleft">
   <button id="ef-back" type="button" aria-label="Back" style="display:none">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M19 12H5m0 0l7 7m-7-7l7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg class="dir-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M19 12H5m0 0l7 7m-7-7l7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
   <button id="ef-home" type="button" aria-label="Home" style="display:none">
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M3 10.5L12 3l9 7.5M5.5 8.5V20a1 1 0 001 1H10v-6h4v6h3.5a1 1 0 001-1V8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -928,19 +934,16 @@ const elegantFinHtml = `<div id="ef-topleft">
   <button id="ef-menu" type="button" aria-label="Menu">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
   </button>
-</div>
-<div id="ef-scrim"></div>`;
+</div>`;
 
 const elegantFinJs = `(function () {
   var w = window;
   if (typeof w.__efChromeCleanup === "function") {
     try { w.__efChromeCleanup(); } catch (e) {}
   }
-  var root = document.documentElement;
-  function setOpen(open) {
-    if (open === undefined) root.classList.toggle("ef-drawer-open");
-    else if (open) root.classList.add("ef-drawer-open");
-    else root.classList.remove("ef-drawer-open");
+  function openMenu() {
+    var real = document.querySelector(".harbor-menu-fab");
+    if (real) real.click();
   }
   function realBack() {
     return document.querySelector("header.fixed.inset-x-0.top-0 > div > :first-child button.rounded-full");
@@ -949,7 +952,7 @@ const elegantFinJs = `(function () {
     var t = e.target;
     if (!t || !t.closest) return;
     if (t.closest("#ef-menu")) {
-      setOpen();
+      openMenu();
       return;
     }
     if (t.closest("#ef-back")) {
@@ -967,27 +970,7 @@ const elegantFinJs = `(function () {
       if (pill) pill.click();
       return;
     }
-    if (t.closest("#ef-scrim")) {
-      setOpen(false);
-      return;
-    }
-    if (t.closest("#ef-profile")) {
-      setOpen(true);
-      return;
-    }
-    if (t.closest("aside[data-harbor-sidebar] [data-harbor-nav]")) {
-      setOpen(false);
-      return;
-    }
-    var bottom = t.closest("aside[data-harbor-sidebar] > div:last-child");
-    if (bottom && t.closest("button") && !t.closest("div.relative")) {
-      e.preventDefault();
-      e.stopPropagation();
-      setOpen(false);
-    }
-  }
-  function onKey(e) {
-    if (e.key === "Escape") setOpen(false);
+    if (t.closest("#ef-profile")) openMenu();
   }
   function tick() {
     var back = document.getElementById("ef-back");
@@ -1037,13 +1020,10 @@ const elegantFinJs = `(function () {
     }
   }
   document.addEventListener("click", onClick, true);
-  window.addEventListener("keydown", onKey);
   var iv = w.setInterval(tick, 800);
   tick();
   var cleanup = function () {
-    root.classList.remove("ef-drawer-open");
     document.removeEventListener("click", onClick, true);
-    window.removeEventListener("keydown", onKey);
     w.clearInterval(iv);
     ["ef-profile", "ef-search"].forEach(function (rid) {
       var el = document.getElementById(rid);
@@ -1063,13 +1043,13 @@ const feishinCss = `/* ===== FEISHIN THEME FOR HARBOR ===== */
   --color-elevated: #181818;
   --color-raised: #242424;
   --color-ink: #E1E1E1;
-  --color-ink-muted: #969696;
-  --color-ink-subtle: #6e6e6e;
+  --color-ink-muted: #aaaaaa;
+  --color-ink-subtle: #949494;
   --color-edge: rgba(255,255,255,0.10);
   --color-edge-soft: rgba(255,255,255,0.06);
-  --color-accent: #3574FC;
-  --color-accent-soft: rgba(53,116,252,0.18);
-  --color-danger: #CC3232;
+  --color-accent: #6496ff;
+  --color-accent-soft: rgba(100,150,255,0.18);
+  --color-danger: #ec6a6a;
   --color-success: #32CC32;
   --font-display: "Inter", "Noto Sans JP", system-ui, sans-serif;
   --font-sans: "Inter", "Noto Sans JP", system-ui, sans-serif;
@@ -1091,13 +1071,14 @@ html[data-theme-layout="custom"] h3 { font-weight: 700 !important; letter-spacin
 html[data-theme-layout="custom"] .fsh-rail {
   pointer-events: auto;
   position: fixed;
-  inset: 0 auto 90px 0;
+  inset-block: 0;
+  inset-inline-start: 0;
   width: 240px;
   display: flex;
   flex-direction: column;
   gap: 6px;
   background: #080808;
-  border-right: 1px solid rgba(255,255,255,0.05);
+  border-inline-end: 1px solid rgba(255,255,255,0.05);
   font-family: "Inter", system-ui, sans-serif;
   z-index: 60;
   overflow: hidden;
@@ -1122,13 +1103,13 @@ html[data-theme-layout="custom"] .fsh-search {
   border: 0;
   border-radius: 3px;
   background: #141414;
-  color: #969696;
+  color: var(--color-ink-muted);
   font-size: 13px;
   cursor: pointer;
   transition: background 0.15s ease;
 }
 html[data-theme-layout="custom"] .fsh-search:hover { background: #1c1c1c; }
-html[data-theme-layout="custom"] .fsh-search-ph { color: #969696; font-size: 13px; }
+html[data-theme-layout="custom"] .fsh-search-ph { color: var(--color-ink-muted); font-size: 13px; }
 html[data-theme-layout="custom"] .fsh-search .fsh-ico { width: 16px; height: 16px; flex-shrink: 0; }
 html[data-theme-layout="custom"] .fsh-actionbtns { display: flex; gap: 6px; flex: 1 1 42%; }
 html[data-theme-layout="custom"] .fsh-iconbtn {
@@ -1140,7 +1121,7 @@ html[data-theme-layout="custom"] .fsh-iconbtn {
   border: 0;
   border-radius: 3px;
   background: #141414;
-  color: #E1E1E1;
+  color: var(--color-ink);
   cursor: pointer;
   transition: background 0.15s ease;
 }
@@ -1169,12 +1150,12 @@ html[data-theme-layout="custom"] .fsh-section-head {
   align-items: center;
   padding: 0 12px;
   border-radius: 5px;
-  color: #969696;
-  font-size: 14px;
+  color: var(--color-ink-subtle);
+  font-size: 13px;
   font-weight: 500;
 }
 
-/* Nav items: 36px, 12px pad, icon 14px + 12px gap, active = blue text no pill */
+/* Nav items: 36px, 12px pad, icon 15px + 12px gap, active = blue text on a faint blue ground */
 html[data-theme-layout="custom"] .fsh-nav { display: flex; flex-direction: column; }
 html[data-theme-layout="custom"] .fsh-nav button {
   display: flex;
@@ -1186,11 +1167,11 @@ html[data-theme-layout="custom"] .fsh-nav button {
   border: 1px solid transparent;
   border-radius: 5px;
   background: transparent;
-  color: #E1E1E1;
+  color: var(--color-ink);
   font-family: "Inter", system-ui, sans-serif;
   font-size: 14px;
   font-weight: 500;
-  text-align: left;
+  text-align: start;
   cursor: default;
   transition: color 0.2s ease-in-out, background 0.15s ease;
   white-space: nowrap;
@@ -1203,13 +1184,18 @@ html[data-theme-layout="custom"] .fsh-nav button > span {
 }
 html[data-theme-layout="custom"] .fsh-nav button:hover { background: rgba(255,255,255,0.04); }
 html[data-theme-layout="custom"] .fsh-nav .fsh-ico { width: 15px; height: 15px; flex-shrink: 0; }
-html[data-theme-layout="custom"] .fsh-nav button[data-active] { color: #3574FC; }
-html[data-theme-layout="custom"] .fsh-nav button[data-active] .fsh-ico { stroke: #3574FC; }
-html[data-theme-layout="custom"] .fsh-nav button:focus-visible { outline: none; border-color: #3574FC; }
+html[data-theme-layout="custom"] .fsh-nav button[data-active] { color: var(--color-accent); background: var(--color-accent-soft); }
+html[data-theme-layout="custom"] .fsh-nav button[data-active] .fsh-ico { stroke: var(--color-accent); }
+html[data-theme-layout="custom"] .fsh-nav button:focus-visible { outline: none; border-color: var(--color-accent); }
+
+/* On the kids page the menu takes the colours of that page. */
+html[data-theme-layout="custom"] [data-kids="on"] .fsh-rail { background: var(--color-surface); border-color: var(--color-edge); }
+html[data-theme-layout="custom"] [data-kids="on"] .fsh-search,
+html[data-theme-layout="custom"] [data-kids="on"] .fsh-iconbtn { background: var(--color-raised); }
 
 /* ===== SHIFT MAIN CONTENT for rail ===== */
 html[data-theme-layout="custom"]:not([data-chrome-hidden]) main {
-  padding-left: 240px !important;
+  margin-inline-start: 240px !important;
 }
 
 /* ===== GATE custom chrome off during player / settings / immersive ===== */
@@ -1249,7 +1235,10 @@ html[data-theme-layout="custom"] .harbor-row-arrow {
 }
 
 /* Continue-watching progress + cinema chip retint to blue */
-html[data-theme-layout="custom"] .harbor-cinema-badge { background: rgba(53,116,252,0.16) !important; color: #3574FC !important; }
+html[data-theme-layout="custom"] .harbor-cinema-badge { background: #101a33 !important; color: var(--color-accent) !important; }
+
+/* The side list has a back button of its own. */
+html[data-theme-layout="custom"] .harbor-floating-back { display: none; }
 
 /* ===== DETAIL HERO: flat scrims, blue play disc already white in Feishin ===== */
 html[data-theme-layout="custom"] .harbor-bleed-stremio { border-radius: 0 !important; }
@@ -1272,75 +1261,83 @@ const feishinHtml = `<aside class="fsh-rail" data-tauri-drag-region>
       <span class="fsh-search-ph">Search</span>
     </button>
     <div class="fsh-actionbtns">
-      <button class="fsh-iconbtn" type="button" onclick="window.harbor.navigate('settings')" aria-label="Menu" title="Menu">
-        <svg class="fsh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      <button class="fsh-iconbtn" type="button" onclick="window.harbor.navigate('settings')" aria-label="Settings" title="Settings">
+        <svg class="fsh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
       </button>
       <button class="fsh-iconbtn" type="button" onclick="window.harbor.back()" aria-label="Back" title="Back">
-        <svg class="fsh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+        <svg class="fsh-ico dir-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
       </button>
-      <button class="fsh-iconbtn" type="button" onclick="window.harbor.navigate('home')" aria-label="Forward" title="Home">
-        <svg class="fsh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+      <button class="fsh-iconbtn" type="button" onclick="window.harbor.navigate('home')" aria-label="Home" title="Home">
+        <svg class="fsh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path></svg>
       </button>
     </div>
   </div>
 
   <div class="fsh-scroll">
     <div class="fsh-section">
-      <div class="fsh-section-head">My Library</div>
+      <div class="fsh-section-head">Browse</div>
       <nav class="fsh-nav">
         <button data-harbor-nav="home" onclick="window.harbor.navigate('home')">
           <svg class="fsh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path></svg>
-          <span>Home</span>
+          <span>nav.home</span>
         </button>
         <button data-harbor-nav="discover" onclick="window.harbor.navigate('discover')">
           <svg class="fsh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m15.5 8.5-2.2 5.3-5.3 2.2 2.2-5.3z"></path></svg>
-          <span>Discover</span>
+          <span>nav.discover</span>
+        </button>
+        <button data-harbor-nav="catalogs" onclick="window.harbor.navigate('catalogs')">
+          <svg class="fsh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="3.5" width="12" height="12" rx="2"></rect><path d="M5.5 8.5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2"></path></svg>
+          <span>nav.catalogs</span>
+        </button>
+        <button data-harbor-nav="hub" onclick="window.harbor.navigate('hub')">
+          <svg class="fsh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"></path><path d="m3 13 9 5 9-5"></path></svg>
+          <span>nav.hub</span>
         </button>
         <button data-harbor-nav="movies" onclick="window.harbor.navigate('movies')">
           <svg class="fsh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4"></path></svg>
-          <span>Movies</span>
+          <span>nav.movies</span>
         </button>
         <button data-harbor-nav="shows" onclick="window.harbor.navigate('shows')">
           <svg class="fsh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="13" rx="2"></rect><path d="m8 3 4 4 4-4"></path></svg>
-          <span>Shows</span>
+          <span>nav.shows</span>
         </button>
         <button data-harbor-nav="anime" onclick="window.harbor.navigate('anime')">
           <svg class="fsh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c4.5 0 8 3 8 7 0 3-2 5-5 6l1 4-4-2.5L8 20l1-4c-3-1-5-3-5-6 0-4 3.5-7 8-7z"></path></svg>
-          <span>Anime</span>
+          <span>nav.anime</span>
         </button>
         <button data-harbor-nav="live" onclick="window.harbor.navigate('live')">
-          <svg class="fsh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="m8 7 4-4 4 4"></path></svg>
-          <span>Live TV</span>
+          <svg class="fsh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"></path></svg>
+          <span>nav.live</span>
         </button>
         <button data-harbor-nav="vod" onclick="window.harbor.navigate('vod')">
           <svg class="fsh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h11M4 12h11M4 18h7"></path><path d="m17 9 4 3-4 3z"></path></svg>
-          <span>Playlists</span>
+          <span>nav.playlists</span>
         </button>
       </nav>
     </div>
 
     <div class="fsh-section">
-      <div class="fsh-section-head">Collections</div>
+      <div class="fsh-section-head">More</div>
       <nav class="fsh-nav">
         <button data-harbor-nav="library" onclick="window.harbor.navigate('library')">
           <svg class="fsh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v16h-4z"></path><path d="m17 5 3.5 1-3 14-3.4-1z"></path></svg>
-          <span>Library</span>
+          <span>nav.library</span>
         </button>
         <button data-harbor-nav="calendar" onclick="window.harbor.navigate('calendar')">
           <svg class="fsh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
-          <span>Calendar</span>
+          <span>nav.calendar</span>
         </button>
         <button data-harbor-nav="downloads" onclick="window.harbor.navigate('downloads')">
           <svg class="fsh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 11 5 5 5-5"></path><path d="M4 20h16"></path></svg>
-          <span>Downloads</span>
+          <span>nav.downloads</span>
         </button>
         <button data-harbor-nav="addons" onclick="window.harbor.navigate('addons')">
           <svg class="fsh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="8" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect><path d="M17 13v8M13 17h8"></path></svg>
-          <span>Addons</span>
+          <span>nav.addons</span>
         </button>
         <button data-harbor-nav="settings" onclick="window.harbor.navigate('settings')">
           <svg class="fsh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
-          <span>Settings</span>
+          <span>nav.settings</span>
         </button>
       </nav>
     </div>
@@ -1369,20 +1366,20 @@ export const BETA_THEMES: ThemePreset[] = [
     id: "elegantfin" as ThemePresetId,
     name: "ElegantFin",
     blurb: "Dark navy glass with one purple accent, rounded cards, and a soft shine sweep. Ported from Jellyfin's ElegantFin.",
-    swatch: ["#111827", "#1e2836", "#775bf4"],
+    swatch: ["#111827", "#1e2836", "#a596ff"],
     tokens: {
       "--color-canvas": "#111827",
       "--color-surface": "#1f2937",
       "--color-elevated": "#1e2836",
       "--color-raised": "#374151",
       "--color-ink": "#d1d5db",
-      "--color-ink-muted": "#9ca3af",
-      "--color-ink-subtle": "#6b7280",
+      "--color-ink-muted": "#b9c0cb",
+      "--color-ink-subtle": "#a7afbc",
       "--color-edge": "#47505ce6",
       "--color-edge-soft": "#47505c66",
-      "--color-accent": "#775bf4",
-      "--color-accent-soft": "#775bf42e",
-      "--color-danger": "#a91d1d",
+      "--color-accent": "#a596ff",
+      "--color-accent-soft": "#775bf433",
+      "--color-danger": "#f07c7c",
     },
     background: { image: "linear-gradient(0deg, #111827 35%, #1d2635 100%)", dim: 0 },
     layout: "sidebar",
@@ -1397,20 +1394,20 @@ export const BETA_THEMES: ThemePreset[] = [
     id: "feishin" as ThemePresetId,
     name: "Feishin",
     blurb: "Layered near-black with one electric-blue accent, tight 5px corners, and heavy Inter. Ported from the Feishin player.",
-    swatch: ["#0C0C0C", "#141414", "#3574FC"],
+    swatch: ["#0C0C0C", "#141414", "#6496ff"],
     tokens: {
       "--color-canvas": "#0C0C0C",
       "--color-surface": "#141414",
       "--color-elevated": "#181818",
       "--color-raised": "#242424",
       "--color-ink": "#E1E1E1",
-      "--color-ink-muted": "#969696",
-      "--color-ink-subtle": "#6E6E6E",
+      "--color-ink-muted": "#aaaaaa",
+      "--color-ink-subtle": "#949494",
       "--color-edge": "rgba(255,255,255,0.10)",
-      "--color-edge-soft": "rgba(255,255,255,0.05)",
-      "--color-accent": "#3574FC",
-      "--color-accent-soft": "rgba(53,116,252,0.18)",
-      "--color-danger": "#CC3232",
+      "--color-edge-soft": "rgba(255,255,255,0.06)",
+      "--color-accent": "#6496ff",
+      "--color-accent-soft": "rgba(100,150,255,0.18)",
+      "--color-danger": "#ec6a6a",
     },
     layout: "custom",
     cardStyle: "flat",
@@ -1430,12 +1427,12 @@ export const FEATURED_CUSTOM_THEMES: ThemePreset[] = [
     swatch: ["#0c1a3a", "#1f4ea8", "#7cd6ff"],
     tokens: {
       "--color-canvas": "#06112a",
-      "--color-surface": "rgba(255,255,255,0.04)",
-      "--color-elevated": "rgba(255,255,255,0.07)",
-      "--color-raised": "rgba(255,255,255,0.11)",
+      "--color-surface": "#101b33",
+      "--color-elevated": "#17223a",
+      "--color-raised": "#212b42",
       "--color-ink": "#f4f9ff",
       "--color-ink-muted": "#c7d8ee",
-      "--color-ink-subtle": "#7d96bd",
+      "--color-ink-subtle": "#94abc9",
       "--color-edge": "rgba(255,255,255,0.18)",
       "--color-edge-soft": "rgba(255,255,255,0.08)",
       "--color-accent": "#7cd6ff",
@@ -1458,7 +1455,7 @@ export const FEATURED_CUSTOM_THEMES: ThemePreset[] = [
     name: "MinUI",
     blurb: "Floating icon dock. Crisp and light. Big targets, restrained chrome.",
     previewImage: minuiPreview,
-    swatch: ["#f7f7f8", "#ffffff", "#0d7c66"],
+    swatch: ["#f7f7f8", "#ffffff", "#0b725e"],
     tokens: {
       "--color-canvas": "#f6f6f7",
       "--color-surface": "#ffffff",
@@ -1466,11 +1463,11 @@ export const FEATURED_CUSTOM_THEMES: ThemePreset[] = [
       "--color-raised": "#f1f1f2",
       "--color-ink": "#0a0a0c",
       "--color-ink-muted": "#3f3f46",
-      "--color-ink-subtle": "#71717a",
-      "--color-edge": "rgba(15,15,18,0.12)",
-      "--color-edge-soft": "rgba(15,15,18,0.06)",
-      "--color-accent": "#0d7c66",
-      "--color-accent-soft": "rgba(13,124,102,0.12)",
+      "--color-ink-subtle": "#5f5f68",
+      "--color-edge": "rgba(15,15,18,0.14)",
+      "--color-edge-soft": "rgba(15,15,18,0.08)",
+      "--color-accent": "#0b725e",
+      "--color-accent-soft": "rgba(11,114,94,0.12)",
       "--color-danger": "#b91c1c",
     },
     background: {
@@ -1498,8 +1495,8 @@ export const TEMPLATE_THEMES: ThemePreset[] = [
       "--color-elevated": "#2b1934",
       "--color-raised": "#382242",
       "--color-ink": "#f6efe3",
-      "--color-ink-muted": "#c4b6a2",
-      "--color-ink-subtle": "#7a6c64",
+      "--color-ink-muted": "#c9bca9",
+      "--color-ink-subtle": "#a99a90",
       "--color-edge": "rgba(212,181,98,0.18)",
       "--color-edge-soft": "rgba(212,181,98,0.08)",
       "--color-accent": "#d4b562",
@@ -1508,7 +1505,7 @@ export const TEMPLATE_THEMES: ThemePreset[] = [
     },
     background: {
       image:
-        "radial-gradient(ellipse 100% 70% at 50% 0%, #3a1f44 0%, #1f1226 40%, #0c0610 100%)",
+        "radial-gradient(ellipse 100% 70% at 50% 0%, #3a1f44 0%, #1f1226 40%, #160c1b 100%)",
       dim: 0,
     },
     layout: "rail",
@@ -1524,7 +1521,7 @@ export const FONT_PAIRS: Record<FontPairId, FontPair> = {
   "sentient-switzer": {
     id: "sentient-switzer",
     name: "Sentient + Switzer",
-    blurb: "Default. Humanist serif, warm sans.",
+    blurb: "Humanist serif, warm sans.",
     display: '"Sentient", "Iowan Old Style", "Georgia", serif',
     sans: '"Switzer", "Inter", system-ui, sans-serif',
   },
@@ -1565,8 +1562,8 @@ export const FONT_PAIRS: Record<FontPairId, FontPair> = {
   },
   thmanyah: {
     id: "thmanyah",
-    name: "Thmanyah (ثمانية)",
-    blurb: "Arabic serif from Thmanyah. Needs the free font installed on Windows.",
+    name: "Thmanyah",
+    blurb: "The font of Harbor. Arabic and Latin, for every text.",
     display: '"Thmanyah", "Sentient", "Georgia", serif',
     sans: '"Thmanyah", "Switzer", "Inter", system-ui, sans-serif',
   },
@@ -1597,6 +1594,8 @@ export type ThemeSettings = {
   backgroundImage: string | null;
   backgroundDim: number;
   fontPair: FontPairId;
+  /** The pair above was chosen, also when it is the one stored by default. */
+  fontPicked?: boolean;
   customFontId?: string | null;
   customColors: CustomColors | null;
 };
@@ -1677,22 +1676,26 @@ function resolveTokens(theme: ThemeSettings): Record<string, string> {
   return THEME_PRESETS["cool-grey"].tokens;
 }
 
+/** The font pair the user chose; null while it is still the font of the program. */
+export function pickedFont(theme: ThemeSettings): FontPairId | null {
+  if (theme.fontPicked || theme.fontPair !== DEFAULT_THEME.fontPair) return theme.fontPair;
+  // A theme made in the studio carries the font its maker chose.
+  const own = theme.preset.startsWith("user:") ? getThemeById(theme.preset)?.fontPair : undefined;
+  return own && own !== DEFAULT_THEME.fontPair ? own : null;
+}
+
 export function applyTheme(theme: ThemeSettings): void {
   const root = document.documentElement;
   for (const [k, v] of Object.entries(resolveTokens(theme))) {
     root.style.setProperty(k, v);
   }
   const preset = theme.preset !== "custom" ? getThemeById(theme.preset) : null;
-  const fontPairId = preset?.fontPair ?? theme.fontPair;
-  const pair = FONT_PAIRS[fontPairId] ?? FONT_PAIRS["sentient-switzer"];
-  if (theme.customFontId) {
-    const custom = `"harbor-font-${theme.customFontId}"`;
-    root.style.setProperty("--font-display", `${custom}, ${pair.display}`);
-    root.style.setProperty("--font-sans", `${custom}, ${pair.sans}`);
-  } else {
-    root.style.setProperty("--font-display", pair.display);
-    root.style.setProperty("--font-sans", pair.sans);
-  }
+  const picked = pickedFont(theme);
+  const pair = FONT_PAIRS[picked ?? preset?.fontPair ?? theme.fontPair] ?? FONT_PAIRS["sentient-switzer"];
+  const custom = theme.customFontId ? `"harbor-font-${theme.customFontId}", ` : "";
+  root.style.setProperty("--font-display", withThmanyah(custom + pair.display));
+  root.style.setProperty("--font-sans", withThmanyah(custom + pair.sans));
+  thmanyahEverywhere(!custom && (!picked || picked === "thmanyah"));
   const layout: ThemeLayout = preset?.layout ?? "sidebar";
   const cardStyle: ThemeCardStyle = preset?.cardStyle ?? "flat";
   const buttonStyle: ThemeButtonStyle = preset?.buttonStyle ?? "flat";
@@ -1700,7 +1703,12 @@ export function applyTheme(theme: ThemeSettings): void {
   root.dataset.themeCard = cardStyle;
   root.dataset.themeButton = buttonStyle;
   root.dataset.themeBokeh = preset?.bokeh ? "on" : "off";
+  root.dataset.themeGround = theme.backgroundImage || preset?.background?.image ? "picture" : "plain";
 }
+
+/** Whether the window's top bar, with the way back in it, belongs to this layout. */
+export const layoutHasTopbar = (layout: ThemeLayout) =>
+  layout === "sidebar" || layout === "dracula" || layout === "nord" || layout === "forest" || layout === "stremio";
 
 export function activeLayout(theme: ThemeSettings): ThemeLayout {
   const preset = theme.preset !== "custom" ? getThemeById(theme.preset) : null;

@@ -24,7 +24,7 @@ function AwardDot({ name, year }: { name: string; year?: number }) {
   const src = awardSourceMeta(win.source);
   return (
     <span
-      className="pointer-events-none absolute start-1.5 top-1.5 flex h-6 items-center gap-1 rounded-md bg-canvas/90 px-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-ink ring-1 ring-edge-soft/60"
+      className="pointer-events-none absolute start-1.5 top-1.5 flex h-6 items-center gap-1 rounded-md bg-canvas/90 px-1.5 text-micro font-bold text-ink ring-1 ring-edge-soft/60"
       title={`${animeAwardTitle(win.source)} · ${awardCategory(win.categoryName)} (${win.year})`}
     >
       <img
@@ -53,76 +53,36 @@ function WatchlistDot() {
   );
 }
 
-export const TopRankCard = memo(function TopRankCard({ meta: rawMeta, rank }: { meta: Meta; rank: number }) {
-  const meta = useArabicMeta(rawMeta);
-  const { openMeta } = useView();
-  const { open: openContextMenu } = useContextMenu();
-  const { settings } = useSettings();
-  const resolvedImdb = useTmdbImdbId(meta.id);
-  const altIds = useMemo(() => [resolvedImdb], [resolvedImdb]);
-  const inWatchlist = useInWatchlist(meta.id, altIds);
-  const poster = usePosterChain(
-    settings.rpdbKey,
-    meta.id,
-    meta.poster,
-    meta.type === "series" ? "series" : "movie",
-  );
-  return (
-    <button
-      onClick={() => openMeta(meta)}
-      onContextMenu={(e) => openContextMenu(e, { kind: "meta", meta })}
-      onFocus={(e) => hoverPreviewFocus(meta, e.currentTarget)}
-      onBlur={(e) => hoverPreviewBlur(e.currentTarget)}
-      className="group relative w-full min-w-0 hover:z-20 focus-visible:z-20"
-      style={{ aspectRatio: "228 / 268", containerType: "inline-size" }}
-    >
-      <span
-        aria-hidden
-        className="harbor-rank-num pointer-events-none absolute -start-[3%] top-0 origin-bottom font-bold leading-[0.85] text-transparent group-hover:opacity-0 group-focus-visible:opacity-0"
-        style={{
-          fontFamily: '"Fraunces", "Iowan Old Style", "Georgia", serif',
-          fontSize: "calc(100cqw * 240 / 228)",
-          letterSpacing: "-0.05em",
-          WebkitTextStroke: "2.4px var(--color-ink-muted)",
-        }}
-      >
-        {rank}
-      </span>
-      <span
-        aria-hidden
-        className="harbor-rank-fill harbor-rank-num pointer-events-none absolute -start-[3%] top-0 origin-bottom font-bold leading-[0.85] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
-        style={{
-          fontFamily: '"Fraunces", "Iowan Old Style", "Georgia", serif',
-          fontSize: "calc(100cqw * 240 / 228)",
-          letterSpacing: "-0.05em",
-        }}
-      >
-        {rank}
-      </span>
-      <div
-        data-preview-anchor
-        onPointerEnter={(e) => hoverPreviewEnter(meta, e.currentTarget, e.buttons)}
-        onPointerLeave={(e) => hoverPreviewLeave(e.currentTarget)}
-        className="harbor-rank-poster absolute end-0 top-0 z-10 w-[60%]"
-      >
-        <Poster
-          src={poster.src}
-          onError={poster.onError}
-          seed={meta.id}
-          ratio="portrait"
-          className="harbor-card-ring rounded-xl"
-        />
-        {inWatchlist && <WatchlistDot />}
-        <AwardDot name={meta.name} year={parseAwardYear(meta.releaseInfo)} />
-      </div>
-      <p data-no-translate className="absolute bottom-0 end-0 w-[63%] truncate text-[12px] text-ink-subtle transition-colors duration-300 group-hover:text-ink group-focus-visible:text-ink">
-        {meta.name}
-      </p>
-    </button>
-  );
-});
+type RankCardProps = { meta: Meta; rank: number; anime?: boolean };
 
-export const AnimeRankCard = memo(function AnimeRankCard({ meta: rawMeta, rank }: { meta: Meta; rank: number }) {
+/** The place as an outline, which fills with colour under the mouse. */
+function RankNumber({ rank, anime, filled }: { rank: number; anime?: boolean; filled?: boolean }) {
+  // The poster would cover the first digit of 10, so two digits are as wide as one.
+  const two = rank > 9;
+  return (
+    <span
+      aria-hidden
+      className={`harbor-rank-num pointer-events-none absolute top-0 ${two ? "origin-bottom-left rtl:origin-bottom-right" : "origin-bottom"} font-bold leading-[0.85] ${anime ? "font-anime" : ""} ${
+        filled
+          ? "harbor-rank-fill opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+          : "text-transparent group-hover:opacity-0 group-focus-visible:opacity-0"
+      }`}
+      style={{
+        fontFamily: anime ? undefined : '"Fraunces", "Iowan Old Style", "Georgia", serif',
+        fontSize: "calc(100cqw * 240 / 228)",
+        letterSpacing: two ? "-0.12em" : anime ? "-0.02em" : "-0.05em",
+        scale: two ? "0.46 1" : undefined,
+        // The tight spacing also pulls the box in, and the digit would stand out over the page's margin.
+        insetInlineStart: anime && !two ? "0.03em" : "0.06em",
+        WebkitTextStroke: filled ? undefined : `${two ? 3.5 : 2.5}px color-mix(in srgb, var(--color-ink) 78%, transparent)`,
+      }}
+    >
+      {rank}
+    </span>
+  );
+}
+
+export const TopRankCard = memo(function TopRankCard({ meta: rawMeta, rank, anime }: RankCardProps) {
   const meta = useArabicMeta(rawMeta);
   const { openMeta } = useView();
   const { open: openContextMenu } = useContextMenu();
@@ -142,47 +102,22 @@ export const AnimeRankCard = memo(function AnimeRankCard({ meta: rawMeta, rank }
       onContextMenu={(e) => openContextMenu(e, { kind: "meta", meta })}
       onFocus={(e) => hoverPreviewFocus(meta, e.currentTarget)}
       onBlur={(e) => hoverPreviewBlur(e.currentTarget)}
-      className="group relative w-full min-w-0 hover:z-20 focus-visible:z-20"
-      style={{ aspectRatio: "228 / 268", containerType: "inline-size" }}
+      className="group relative flex w-full min-w-0 flex-col items-end hover:z-20 focus-visible:z-20"
+      style={{ containerType: "inline-size" }}
     >
-      <span
-        aria-hidden
-        className="font-anime harbor-rank-num pointer-events-none absolute -start-[3%] top-0 origin-bottom font-bold leading-[0.85] text-transparent group-hover:opacity-0 group-focus-visible:opacity-0"
-        style={{
-          fontSize: "calc(100cqw * 240 / 228)",
-          letterSpacing: "-0.02em",
-          WebkitTextStroke: "2.6px var(--color-ink-muted)",
-        }}
-      >
-        {rank}
-      </span>
-      <span
-        aria-hidden
-        className="font-anime harbor-rank-fill harbor-rank-num pointer-events-none absolute -start-[3%] top-0 origin-bottom font-bold leading-[0.85] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
-        style={{
-          fontSize: "calc(100cqw * 240 / 228)",
-          letterSpacing: "-0.02em",
-        }}
-      >
-        {rank}
-      </span>
+      <RankNumber rank={rank} anime={anime} />
+      <RankNumber rank={rank} anime={anime} filled />
       <div
         data-preview-anchor
         onPointerEnter={(e) => hoverPreviewEnter(meta, e.currentTarget, e.buttons)}
         onPointerLeave={(e) => hoverPreviewLeave(e.currentTarget)}
-        className="harbor-rank-poster absolute end-0 top-0 z-10 w-[60%]"
+        className="harbor-rank-poster relative z-10 w-[60%]"
       >
-        <Poster
-          src={poster.src}
-          onError={poster.onError}
-          seed={meta.id}
-          ratio="portrait"
-          className="harbor-card-ring rounded-xl"
-        />
+        <Poster src={poster.src} onError={poster.onError} seed={meta.id} ratio="portrait" className="harbor-card-ring" />
         {inWatchlist && <WatchlistDot />}
         <AwardDot name={meta.name} year={parseAwardYear(meta.releaseInfo)} />
       </div>
-      <p data-no-translate className="absolute bottom-0 end-0 w-[63%] truncate text-[12px] text-ink-subtle transition-colors duration-300 group-hover:text-ink group-focus-visible:text-ink">
+      <p data-no-translate className="mt-2.5 w-[60%] truncate text-start text-field font-medium text-ink">
         {meta.name}
       </p>
     </button>

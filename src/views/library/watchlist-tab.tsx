@@ -154,13 +154,11 @@ export function WatchlistTab() {
           }
         />
       )}
-      <div className="flex items-center justify-between">
-        <span className="text-[12px] text-ink-muted">{subtitle}</span>
-      </div>
+      {merged.length > 0 && <p className="text-body text-ink-muted">{subtitle}</p>}
       {merged.length === 0 ? (
         <EmptyWatchlist connected={traktConnected} />
       ) : visible.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-edge-soft bg-canvas/30 px-6 py-10 text-center text-[13px] text-ink-muted">
+        <p className="empty-note">
           {tr("No matches for these filters.")}
         </p>
       ) : settings.librarySort !== "recent" ? (
@@ -183,17 +181,13 @@ function ViewModeToggle({ flat, onToggle }: { flat: boolean; onToggle: () => voi
     <div className="flex items-center gap-1 rounded-full bg-elevated/40 p-0.5 ring-1 ring-edge-soft/60">
       <button
         onClick={() => flat && onToggle()}
-        className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
-          !flat ? "bg-ink text-canvas" : "text-ink-muted hover:bg-raised hover:text-ink"
-        }`}
+        className={`chip chip-quiet ${!flat ? "chip-on" : ""}`}
       >
         {t("Grouped")}
       </button>
       <button
         onClick={() => !flat && onToggle()}
-        className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
-          flat ? "bg-ink text-canvas" : "text-ink-muted hover:bg-raised hover:text-ink"
-        }`}
+        className={`chip chip-quiet ${flat ? "chip-on" : ""}`}
       >
         {t("One list")}
       </button>

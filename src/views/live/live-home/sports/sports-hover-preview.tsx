@@ -3,7 +3,8 @@ import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
 import type { SportsGame, SportsMatchDetail } from "@/lib/sports/espn";
 import { fetchMatchSummary } from "@/lib/sports/espn";
-import { leagueName, matchEventText, matchStatus } from "@/lib/sports/arabic";
+import { leagueName, matchEventText, matchStatus, sideScore } from "@/lib/sports/arabic";
+import { TeamCrest } from "./team-crest";
 
 export function SportsHoverPreview({
   game,
@@ -44,7 +45,7 @@ export function SportsHoverPreview({
   return (
     <div
       ref={containerRef}
-      className="relative inline-flex"
+      className="relative flex w-full"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onClick={onSelect}
@@ -91,26 +92,20 @@ function PreviewPortal({
 
   return createPortal(
     <div
-      className="pointer-events-none fixed z-[9999] flex w-[300px] -translate-x-1/2 -translate-y-[calc(100%+12px)] flex-col gap-3 overflow-hidden rounded-xl bg-elevated p-4 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.78)] ring-1 ring-edge-soft animate-preview-in"
+      className="pointer-events-none fixed z-[9999] flex w-[320px] -translate-x-1/2 -translate-y-[calc(100%+12px)] flex-col gap-4 overflow-hidden rounded-xl bg-elevated p-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.78)] ring-1 ring-edge animate-preview-in"
       style={{ top: pos.top, left: pos.left, transformOrigin: "bottom" }}
     >
-      <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle">{leagueName(game.league)}</span>
-        <span className="text-[11px] font-bold text-ink-muted">{matchStatus(game)}</span>
+      <div className="flex items-center justify-between gap-3 text-body font-semibold">
+        <span className="truncate text-ink-muted">{leagueName(game.league)}</span>
+        <span className="shrink-0 text-ink">{matchStatus(game)}</span>
       </div>
 
-      <div className="flex items-center justify-between">
-        <div className="flex flex-col items-center gap-2">
-          {game.home.logo ? <img src={game.home.logo} className="h-10 w-10 object-contain" alt="" /> : <div className="h-10 w-10 rounded-full bg-canvas/50" />}
-          <span className="text-[12px] font-bold">{game.home.abbr || game.home.name}</span>
-        </div>
-        <div className="text-[22px] font-black tracking-tight">
-          {game.home.score || "0"} - {game.away.score || "0"}
-        </div>
-        <div className="flex flex-col items-center gap-2">
-          {game.away.logo ? <img src={game.away.logo} className="h-10 w-10 object-contain" alt="" /> : <div className="h-10 w-10 rounded-full bg-canvas/50" />}
-          <span className="text-[12px] font-bold">{game.away.abbr || game.away.name}</span>
-        </div>
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <PreviewSide side={game.home} />
+        <span className="text-title font-bold">
+          {game.state === "pre" ? t("VS") : `${sideScore(game.home) || "0"} - ${sideScore(game.away) || "0"}`}
+        </span>
+        <PreviewSide side={game.away} />
       </div>
 
       {loading && (
@@ -120,15 +115,15 @@ function PreviewPortal({
       )}
 
       {detail && detail.events && detail.events.length > 0 && (
-        <div className="mt-2 flex flex-col gap-1.5 border-t border-edge-soft/40 pt-3">
+        <div className="flex flex-col gap-1.5 border-t border-edge-soft pt-3">
           {detail.events.slice(0, 3).map((e, i) => (
-            <div key={i} className="flex items-center gap-2 text-[11px]">
-              <span className="font-bold text-ink-muted">{e.time}</span>
+            <div key={i} className="flex items-center gap-2 text-body">
+              <span className="w-10 shrink-0 font-bold text-ink-muted">{e.time}</span>
               <span className="flex-1 truncate text-ink">{matchEventText(e)}</span>
             </div>
           ))}
           {detail.events.length > 3 && (
-            <span className="text-center text-[10px] font-semibold text-ink-subtle">
+            <span className="text-center text-caption font-semibold text-ink-subtle">
               {t("+{n} more events", { n: detail.events.length - 3 })}
             </span>
           )}
@@ -136,5 +131,14 @@ function PreviewPortal({
       )}
     </div>,
     document.body
+  );
+}
+
+function PreviewSide({ side }: { side: SportsGame["home"] }) {
+  return (
+    <span className="flex min-w-0 flex-col items-center gap-2">
+      <TeamCrest side={side} className="h-12 w-12" letter="text-label" />
+      <span data-no-translate className="max-w-full truncate text-body font-semibold text-ink">{side.abbr || side.name}</span>
+    </span>
   );
 }

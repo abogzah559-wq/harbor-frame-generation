@@ -1,5 +1,6 @@
 import { DEFAULT_THEME } from "@/lib/theme";
 import type { Settings } from "./types";
+import { screenScale } from "./screen-scale";
 
 export const STORAGE_KEY = "harbor.settings";
 
@@ -66,7 +67,7 @@ export const DEFAULT: Settings = {
   rowTitleScale: 1,
   playerTitleScale: 1,
   playerTitleSeriesFirst: false,
-  uiScale: 1,
+  uiScale: screenScale(),
   serveWebUi: false,
   trailerQuality: "auto",
   detailTrailerAutoplay: false,
@@ -291,6 +292,7 @@ export const DEFAULT: Settings = {
   animeOnlyInAnimeRoom: true,
   cwAdvanceNext: true,
   useNativeTitleBar: false,
+  titleKashida: true,
   closeToTray: false,
   trayAlwaysOnTop: false,
   pauseMinimized: true,

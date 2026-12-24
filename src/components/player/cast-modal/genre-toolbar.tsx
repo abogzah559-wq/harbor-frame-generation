@@ -43,7 +43,7 @@ function GenreSelect({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-medium ring-1 transition-colors ${
+        className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-body font-medium ring-1 transition-colors ${
           active
             ? "bg-white/[0.14] text-white ring-white/20"
             : "bg-white/[0.06] text-white/80 ring-white/10 hover:bg-white/10 hover:text-white"
@@ -69,7 +69,7 @@ function GenreSelect({
                   onChange(o.value);
                   setOpen(false);
                 }}
-                className={`block w-full rounded-lg px-3 py-1.5 text-start text-[13px] transition-colors ${
+                className={`block w-full rounded-lg px-3 py-1.5 text-start text-label transition-colors ${
                   selected
                     ? "bg-white/[0.14] font-semibold text-white"
                     : "text-white/70 hover:bg-white/[0.08] hover:text-white"
@@ -100,7 +100,7 @@ function MediaToggle({
           key={m}
           type="button"
           onClick={() => onMediaType(m)}
-          className={`rounded-full px-3.5 py-1 text-[12.5px] font-semibold transition-colors ${
+          className={`rounded-full px-3.5 py-1 text-body font-semibold transition-colors ${
             mediaType === m ? "bg-white text-black" : "text-white/60 hover:text-white"
           }`}
         >
@@ -130,7 +130,7 @@ function GenreChips({
             key={name}
             type="button"
             onClick={() => onGenre(name)}
-            className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
+            className={`rounded-full px-3.5 py-1.5 text-label font-medium transition-colors ${
               active
                 ? "bg-white text-black"
                 : "bg-white/[0.06] text-white/70 ring-1 ring-white/10 hover:bg-white/12 hover:text-white"
@@ -166,14 +166,14 @@ export function GenreToolbar({
   return (
     <div className="flex flex-col gap-3.5">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[22px] font-semibold text-white">{t(genreName)}</h2>
+        <h2 className="text-title font-semibold text-white">{t(genreName)}</h2>
         <MediaToggle mediaType={mediaType} onMediaType={onMediaType} />
       </div>
 
       <GenreChips mediaType={mediaType} genreName={genreName} onGenre={onGenre} />
 
       <div className="flex flex-wrap items-center gap-2 border-t border-white/[0.07] pt-3.5">
-        <span className="mr-0.5 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white/35">
+        <span className="mr-0.5 inline-flex items-center gap-1.5 text-caption font-bold text-white/35">
           <SlidersHorizontal size={13} strokeWidth={2.2} />
           {t("Refine")}
         </span>
@@ -223,7 +223,7 @@ export function GenreToolbar({
           <button
             type="button"
             onClick={onClear}
-            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[12.5px] font-medium text-white/55 transition-colors hover:bg-white/10 hover:text-white"
+            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-body font-medium text-white/55 transition-colors hover:bg-white/10 hover:text-white"
           >
             <X size={13} strokeWidth={2.4} />
             {t("Clear")}

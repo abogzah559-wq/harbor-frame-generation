@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from "react";
 import { Check, Download as DownloadIcon, FolderOpen, Pause, Play, Trash2, X } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
 import { Poster, usePosterChain } from "@/components/poster";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
@@ -87,29 +88,31 @@ export function DownloadsView() {
   const groups = useMemo(() => buildGroups(items), [items]);
 
   return (
-    <main className="flex-1 overflow-y-auto bg-canvas px-5 pb-24 pt-24 sm:px-8 lg:px-12 lg:pt-28">
-      <div className="mx-auto w-full max-w-3xl">
-        <header className="mb-8">
-          <h1 className="text-[28px] font-semibold tracking-tight text-ink">{t("Downloads")}</h1>
-          <p className="mt-1.5 text-[13.5px] text-ink-subtle">
-            {items.length === 0
-              ? t("Saved movies and episodes for offline watching")
-              : [
-                  t("{n} items", { n: items.length }),
-                  active > 0 ? t("{count} downloading", { count: active }) : null,
-                  savedBytes > 0 ? t("{size} saved", { size: fmtBytes(savedBytes) }) : null,
-                ]
-                  .filter(Boolean)
-                  .join("  ·  ")}
-          </p>
-        </header>
+    <main className="flex-1 overflow-y-auto bg-canvas px-gutter pb-24 pt-24 lg:pt-28">
+      <div>
+        <div className="mb-8">
+          <PageHeader
+            title={t("Downloads")}
+            text={
+              items.length === 0
+                ? t("Saved movies and episodes for offline watching")
+                : [
+                    t("{n} items", { n: items.length }),
+                    active > 0 ? t("{count} downloading", { count: active }) : null,
+                    savedBytes > 0 ? t("{size} saved", { size: fmtBytes(savedBytes) }) : null,
+                  ]
+                    .filter(Boolean)
+                    .join("  ·  ")
+            }
+          />
+        </div>
 
         <DownloadDirBar />
 
         {items.length === 0 ? (
           <EmptyState />
         ) : (
-          <div className="flex flex-col gap-2.5">
+          <div className="grid items-start gap-3 [@media(min-width:1500px)]:grid-cols-2">
             {groups.map((g) =>
               g.kind === "movie" ? (
                 <ul key={g.item.id} className="contents">
@@ -128,16 +131,12 @@ export function DownloadsView() {
 
 function EmptyState() {
   return (
-    <div className="flex flex-col items-center justify-center gap-4 rounded-[20px] border border-dashed border-edge-soft bg-elevated/30 px-8 py-20 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-elevated text-ink-subtle">
-        <DownloadIcon size={26} strokeWidth={1.8} />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <p className="text-[15px] font-semibold text-ink">{t("No downloads yet")}</p>
-        <p className="max-w-[340px] text-[13.5px] leading-relaxed text-ink-muted">
-          {t("Open any movie or show, hover an episode, and click the download icon. Pick the exact source you want and it saves here for offline watching.")}
-        </p>
-      </div>
+    <div className="empty-state">
+      <DownloadIcon />
+      <h2>{t("No downloads yet")}</h2>
+      <p>
+        {t("Open any movie or show, hover an episode, and click the download icon. Pick the exact source you want and it saves here for offline watching.")}
+      </p>
     </div>
   );
 }
@@ -157,14 +156,14 @@ function ShowGroup({ group }: { group: Extract<DownloadGroup, { kind: "show" }> 
     0,
   );
   return (
-    <div className="overflow-hidden rounded-2xl border border-edge-soft bg-elevated/25">
+    <div className="overflow-hidden rounded-lg border border-edge-soft bg-surface">
       <div className="flex items-center gap-3 px-3 py-2.5">
         <div className="h-[52px] w-[36px] shrink-0 overflow-hidden rounded-md">
           <Poster src={poster.src} onError={poster.onError} seed={group.metaId} ratio="portrait" />
         </div>
         <div className="flex min-w-0 flex-col">
-          <span data-no-translate className="truncate text-[14px] font-semibold text-ink">{group.title}</span>
-          <span className="text-[11.5px] text-ink-subtle">
+          <span data-no-translate className="truncate text-label font-semibold text-ink">{group.title}</span>
+          <span className="text-body text-ink-muted">
             {t("{n} episodes", { n: episodes.length })}
             {totalBytes > 0 ? `  ·  ${fmtBytes(totalBytes)}` : ""}
           </span>
@@ -207,7 +206,7 @@ function DownloadRow({ d, compact = false }: { d: DownloadItem; compact?: boolea
           : undefined,
     });
   return (
-    <li className="group flex items-center gap-4 rounded-2xl border border-edge-soft bg-elevated/40 p-3 transition-colors hover:bg-elevated/70">
+    <li className="group flex items-center gap-4 rounded-lg border border-edge-soft bg-elevated p-3 transition-colors hover:bg-raised">
       <div
         className={`${compact ? "h-[44px] w-[30px]" : "h-[68px] w-[46px]"} shrink-0 overflow-hidden rounded-lg`}
       >
@@ -215,11 +214,11 @@ function DownloadRow({ d, compact = false }: { d: DownloadItem; compact?: boolea
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex min-w-0 items-baseline gap-2">
-          <span className="truncate text-[14.5px] font-semibold text-ink">
+          <span className="truncate text-field font-semibold text-ink">
             {compact ? (d.subtitle ?? d.title) : d.title}
           </span>
           {!compact && d.subtitle && (
-            <span className="shrink-0 truncate text-[12px] text-ink-subtle">{d.subtitle}</span>
+            <span className="shrink-0 truncate text-body text-ink-subtle">{d.subtitle}</span>
           )}
         </div>
         {d.status === "downloading" || d.status === "paused" ? (
@@ -230,9 +229,9 @@ function DownloadRow({ d, compact = false }: { d: DownloadItem; compact?: boolea
                 style={{ width: `${Math.max(2, pct)}%` }}
               />
             </div>
-            <div className="flex flex-wrap items-center gap-x-2 text-[11.5px] tabular-nums text-ink-muted">
+            <div className="flex flex-wrap items-center gap-x-2 text-caption tabular-nums text-ink-muted">
               {d.status === "paused" ? (
-                <span className="text-amber-300/85">{t("Paused")}</span>
+                <span className="text-amber-300">{t("Paused")}</span>
               ) : (
                 <>
                   <span>{pct}%</span>
@@ -248,7 +247,7 @@ function DownloadRow({ d, compact = false }: { d: DownloadItem; compact?: boolea
             </div>
           </>
         ) : (
-          <span className="flex items-center gap-1.5 text-[12px]">
+          <span className="flex items-center gap-1.5 text-body">
             {d.status === "done" && (
               <>
                 <Check size={13} className="text-accent" strokeWidth={2.6} />
@@ -261,7 +260,7 @@ function DownloadRow({ d, compact = false }: { d: DownloadItem; compact?: boolea
             {d.status === "error" && <span className="text-danger">{t("Failed: {reason}", { reason: errorText(d.error) })}</span>}
             {d.status === "canceled" && <span className="text-ink-subtle">{t("Canceled")}</span>}
             {d.status === "interrupted" && (
-              <span className="text-amber-300/85">{t("Interrupted: re-download to finish")}</span>
+              <span className="text-amber-300">{t("Interrupted: re-download to finish")}</span>
             )}
           </span>
         )}
@@ -317,7 +316,7 @@ function RowBtn({ label, onClick, children }: { label: string; onClick: () => vo
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-subtle transition-colors hover:bg-ink/10 hover:text-ink"
+      className="flex h-10 w-10 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-ink/10 hover:text-ink"
     >
       {children}
     </button>
