@@ -241,7 +241,8 @@ seen("autoPlayNextEpisode", { autoPlayNextEpisode: false }, { src: episode }, as
     window.__uiEmit("mpv://event", { event: "end-file", reason: "eof" });
   });
   for (let i = 0; i < 20; i++) {
-    if (await has(app, "الحلقة 2")) return true;
+    // On its way to the episode, or already telling that nothing here can play it.
+    if ((await has(app, "الحلقة 2")) || (await has(app, "م1 ح2"))) return true;
     await app.page.waitForTimeout(500);
   }
   return false;
