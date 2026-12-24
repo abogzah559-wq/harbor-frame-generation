@@ -12,6 +12,7 @@ import { useSettings } from "@/lib/settings";
 import { useScrollMemory, useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
 import { useCategoryFeed } from "./collections/use-category-feed";
+import { ahead } from "@/lib/visibility";
 
 const FEED_QUERY = "collection";
 
@@ -110,7 +111,7 @@ export function CollectionsView() {
         }, delay);
         return () => window.clearTimeout(timer);
       },
-      { rootMargin: "1200px 0px" },
+      ahead(1200),
     );
     io.observe(el);
     return () => io.disconnect();

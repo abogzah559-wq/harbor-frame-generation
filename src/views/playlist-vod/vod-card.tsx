@@ -4,6 +4,7 @@ import { FitText } from "@/components/fit-text";
 import { Poster } from "@/components/poster";
 import { useSettings } from "@/lib/settings";
 import { enrichVod } from "@/lib/iptv/vod-enrich";
+import { ahead } from "@/lib/visibility";
 
 type Props = {
   kind: "movie" | "series";
@@ -36,7 +37,7 @@ export const VodCard = memo(function VodCard({ kind, title, year, logo, seed, su
           })
           .catch(() => {});
       },
-      { rootMargin: "300px 0px" },
+      ahead(300),
     );
     io.observe(el);
     return () => {

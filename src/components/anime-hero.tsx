@@ -1,5 +1,5 @@
 import { Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Play } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { awardSourceMeta, findTopAward, parseAwardYear } from "@/lib/anime-awards";
 import { RowSkeleton } from "@/components/row-skeleton";
 import type { Meta } from "@/lib/cinemeta";
@@ -8,10 +8,9 @@ import { useT, t, t as uiText } from "@/lib/i18n";
 import { useHeroBackdrop } from "@/lib/anime-backdrop";
 import { useMalRating } from "@/lib/mal-rating";
 import { useSettings } from "@/lib/settings";
-import { SLIDE_EASE, SLIDE_MS, useBanner } from "@/lib/use-banner";
+import { SLIDE_EASE, SLIDE_MS, useBanner, useWatched } from "@/lib/use-banner";
 import { useStory } from "@/lib/use-localized-overview";
 import { useView } from "@/lib/view";
-import { observe, usePageVisible } from "@/lib/visibility";
 import { HeroPager } from "./hero-pager";
 import { HeroPicture } from "./hero-picture";
 import { MalLogo } from "./icons/mal-logo";
@@ -34,18 +33,9 @@ export function AnimeHero({
   const t = useT();
   const [at, setActive] = useState(0);
   const active = at < slides.length ? at : 0;
-  const [paused, setPaused] = useState(false);
-  const [inView, setInView] = useState(true);
-  const visible = usePageVisible();
-  const ref = useRef<HTMLElement>(null);
+  const { around, free } = useWatched();
   const banner = useBanner({ ids: slides.map((m) => m.id), active, onActive: setActive });
   const empty = slides.length === 0;
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    return observe(el, setInView);
-  }, [empty]);
 
   if (empty) return null;
 
@@ -56,10 +46,8 @@ export function AnimeHero({
 
   return (
     <section
-      ref={ref}
+      {...around}
       className="relative -mx-gutter -mt-28"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
     >
       <div className="absolute inset-0 z-0 overflow-hidden">
         {drawn.map((s) => (
@@ -101,7 +89,7 @@ export function AnimeHero({
             count={slides.length}
             active={banner.pointed}
             onJump={banner.jump}
-            fill={{ ms: ROTATE_MS, running: !paused && inView && visible && banner.pointed === active, onDone: banner.advance }}
+            fill={{ ms: ROTATE_MS, running: free && banner.pointed === active, onDone: banner.advance }}
             className="-me-2.5"
           />
         </div>

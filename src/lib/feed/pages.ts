@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { briefly, keepPage, keptPage } from "@/lib/kept-pages";
+import { unanswered } from "./unanswered";
 
 export type Fetcher = (page: number) => Promise<Meta[]>;
 
@@ -14,6 +15,7 @@ type Pages = {
   failures: number;
 };
 
+const NO_ANSWER = "Failed to fetch";
 const MOST_PAGES = 40;
 /** The first page is asked for again after these, before the list counts as empty. */
 const AGAIN_MS = [1500, 5000];
@@ -61,7 +63,9 @@ export function usePages({ id, fetcher, initial, active = true }: { id?: string;
     for (let again = 0, repeats = 0; !gone.current; ) {
       try {
         error = null;
+        const before = unanswered();
         got = await ask(page);
+        if (got.length === 0 && unanswered() !== before) error = NO_ANSWER;
       } catch (e) {
         got = [];
         error = e instanceof Error ? e.message : String(e);

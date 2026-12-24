@@ -1,6 +1,6 @@
 import { Kashida } from "@/components/kashida";
 import { Play } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { HeroPager } from "@/components/hero-pager";
 import { HeroPicture } from "@/components/hero-picture";
 import { ImdbIcon } from "@/components/icons/imdb-icon";
@@ -12,46 +12,29 @@ import { useTmdbImdbId } from "@/lib/providers/tmdb";
 import { useImdbRating } from "@/lib/imdb-rating";
 import { useSettings } from "@/lib/settings";
 import { smartPlayEpisode } from "@/lib/smart-play";
-import { SLIDE_EASE, SLIDE_MS, useBanner } from "@/lib/use-banner";
+import { SLIDE_EASE, SLIDE_MS, useBanner, useRotation, useWatched } from "@/lib/use-banner";
 import { useView } from "@/lib/view";
-import { observe, usePageVisible } from "@/lib/visibility";
 
 const ROTATE_MS = 9500;
 /** The middle picture's share of the row; the rest shows its neighbours. */
 const WIDE = "min(78%, 1560px)";
 const HEIGHT = "h-[clamp(320px,calc(100vh-480px),620px)]";
 const GAP = 20;
+
 export function PeekHero({ slides, tools }: { slides: Meta[]; /** what the page shows at the end of the banner's last line */ tools?: ReactNode }) {
   const [at, setActive] = useState(0);
   const active = at < slides.length ? at : 0;
-  const [paused, setPaused] = useState(false);
-  const [inViewport, setInViewport] = useState(true);
-  const pageVisible = usePageVisible();
-  const ref = useRef<HTMLDivElement>(null);
+  const { around, free } = useWatched();
   // Two on each side: the outer ones come into sight while the banner moves.
   const banner = useBanner({ ids: slides.map((m) => m.id), active, onActive: setActive, reach: 2 });
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    return observe(el, setInViewport);
-  }, []);
-
-  const { advance, dragging } = banner;
-  const next = useRef(advance);
-  next.current = advance;
-  useEffect(() => {
-    if (paused || dragging || !inViewport || !pageVisible || slides.length < 2) return;
-    const timer = setInterval(() => next.current(), ROTATE_MS);
-    return () => clearInterval(timer);
-  }, [active, paused, dragging, inViewport, pageVisible, slides.length]);
+  const { dragging } = banner;
+  useRotation(banner, ROTATE_MS, free && !dragging && slides.length > 1);
 
   return (
     <div
-      ref={ref}
+      {...around}
       className="flex flex-col gap-3"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
     >
       {slides.length === 0 ? (
         <div className={`rounded-xl bg-elevated/30 ${HEIGHT}`} />

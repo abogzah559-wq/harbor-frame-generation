@@ -4,6 +4,7 @@ import { PickCard } from "@/components/pick-card";
 import { type Meta, topMovies, topSeries } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
 import type { MetaFilter } from "@/lib/view";
+import { ahead } from "@/lib/visibility";
 
 const PAGE_SIZE = 100;
 const MAX_ITEMS = 600;
@@ -69,7 +70,7 @@ export function CinemetaFallback({ filter }: { filter: MetaFilter }) {
       (entries) => {
         if (entries[0]?.isIntersecting) void loadMore();
       },
-      { rootMargin: "800px 0px" },
+      ahead(800),
     );
     io.observe(el);
     return () => io.disconnect();

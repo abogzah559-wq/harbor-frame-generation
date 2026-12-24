@@ -92,7 +92,8 @@ export function TitlePlate({
   const [failed, setFailed] = useState(false);
   const { shown, onBroken } = usePicture([logo], { owner: logo ?? "", urgent: true, onFail: () => setFailed(true) });
   const known = logo === null || failed ? hasArabic(name) : !!shown;
-  const late = useElapsed(active && !known, WAIT_MS);
+  // A slide that waits beside the banner has done its waiting when it comes.
+  const late = useElapsed(!known, WAIT_MS);
   const [written, setWritten] = useState(false);
   const asText = written || late || (known && !shown);
   useEffect(() => {

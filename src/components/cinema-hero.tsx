@@ -10,17 +10,18 @@ import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { tmdbTrailerList, useTmdbImdbId } from "@/lib/providers/tmdb";
 import { useImdbRating } from "@/lib/imdb-rating";
 import { useSettings } from "@/lib/settings";
-import { useBanner } from "@/lib/use-banner";
+import { useBanner, useRotation, useWatched } from "@/lib/use-banner";
 import { useStory } from "@/lib/use-localized-overview";
 import { smartPlayEpisode } from "@/lib/smart-play";
 import { fetchTrailer, prefetchTrailer, trailerSrc, type TrailerInfo } from "@/lib/trailer";
 import { useT, runtimeText, t as uiText } from "@/lib/i18n";
 import { useView } from "@/lib/view";
-import { observe, usePageVisible } from "@/lib/visibility";
+import { usePageVisible } from "@/lib/visibility";
 
 const ROTATE_MS = 11000;
 /** Leaves the first row of the page in sight, also in a low window. */
 const HEIGHT = "h-[clamp(520px,calc(100vh-200px),980px)]";
+
 export function CinemaHero({
   slides,
   eyebrow = "Featured film",
@@ -33,33 +34,16 @@ export function CinemaHero({
 }) {
   const [at, setActive] = useState(0);
   const active = at < slides.length ? at : 0;
-  const [paused, setPaused] = useState(false);
-  const [inViewport, setInViewport] = useState(true);
-  const pageVisible = usePageVisible();
-  const ref = useRef<HTMLElement>(null);
+  const { around, free } = useWatched();
   const banner = useBanner({ ids: slides.map((m) => m.id), active, onActive: setActive });
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    return observe(el, setInViewport);
-  }, []);
-
-  const { advance, dragging } = banner;
-  const next = useRef(advance);
-  next.current = advance;
-  useEffect(() => {
-    if (paused || dragging || !inViewport || !pageVisible || slides.length < 2) return;
-    const timer = setInterval(() => next.current(), ROTATE_MS);
-    return () => clearInterval(timer);
-  }, [active, paused, dragging, inViewport, pageVisible, slides.length]);
+  const { dragging } = banner;
+  useRotation(banner, ROTATE_MS, free && !dragging && slides.length > 1);
 
   return (
     <section
-      ref={ref}
+      {...around}
       className={`harbor-bleed-stremio relative overflow-hidden bg-canvas ${HEIGHT}`}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
     >
       {slides.length === 0 ? (
         <div className="absolute inset-0 bg-elevated/30" />
@@ -75,7 +59,7 @@ export function CinemaHero({
             if (place === undefined) return null;
             return (
               <div key={m.id} data-slide={place} inert={place !== 0} className="absolute inset-0" style={banner.slideStyle(i)}>
-                <CinemaSlide meta={m} active={place === 0 && !dragging} eyebrow={eyebrow} onReady={banner.onReady} />
+                <CinemaSlide meta={m} active={place === 0} still={dragging} eyebrow={eyebrow} onReady={banner.onReady} />
               </div>
             );
           })}
@@ -95,11 +79,14 @@ export function CinemaHero({
 function CinemaSlide({
   meta,
   active,
+  still,
   eyebrow,
   onReady,
 }: {
   meta: Meta;
   active: boolean;
+  /** under the hand: no film plays meanwhile */
+  still: boolean;
   eyebrow: string;
   onReady: (id: string) => void;
 }) {
@@ -114,7 +101,7 @@ function CinemaSlide({
   const [videoReady, setVideoReady] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const pageVisible = usePageVisible();
-  const wantsPlayback = active && !!trailerInfo && pageVisible;
+  const wantsPlayback = active && !still && !!trailerInfo && pageVisible;
   const bg = meta.background || meta.poster;
 
   useEffect(() => {

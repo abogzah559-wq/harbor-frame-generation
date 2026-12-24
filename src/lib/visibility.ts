@@ -49,6 +49,13 @@ export function isNear(el: Element, margin = AHEAD_PX): boolean {
  *  everything its cards do in one go, and the page would stand still for it. */
 const tell = turns(4);
 
+/** For an observer that is to say so `margin` pixels before something is in
+ *  sight. `scrollMargin` makes that count inside scrolling areas too; without
+ *  it an element in one is only noticed when it is already in view. */
+export function ahead(margin: number): IntersectionObserverInit {
+  return { rootMargin: `${margin}px`, scrollMargin: `${margin}px` } as IntersectionObserverInit;
+}
+
 type Near = { io: IntersectionObserver; waiting: Map<Element, Set<() => void>> };
 const near = new Map<number, Near>();
 
@@ -56,9 +63,6 @@ function nearObserver(margin: number): Near {
   const known = near.get(margin);
   if (known) return known;
   const waiting: Near["waiting"] = new Map();
-  // `scrollMargin`: the margin also counts inside scrolling areas; without it an
-  // element in one is only noticed when it is already in view.
-  const init: IntersectionObserverInit & { scrollMargin?: string } = { rootMargin: `${margin}px`, scrollMargin: `${margin}px` };
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
@@ -67,7 +71,7 @@ function nearObserver(margin: number): Near {
       io.unobserve(e.target);
       if (calls) tell(() => calls.forEach((call) => call()));
     }
-  }, init);
+  }, ahead(margin));
   const made = { io, waiting };
   near.set(margin, made);
   return made;
@@ -113,4 +117,13 @@ export function usePageVisible(): boolean {
     return () => document.removeEventListener("visibilitychange", onChange);
   }, []);
   return visible;
+}
+
+/** Whether an element is on a screen somebody looks at. Its `ref` goes on it. */
+export function useInSight(): { ref: (el: Element | null) => void; inSight: boolean } {
+  const [el, ref] = useState<Element | null>(null);
+  const [on, setOn] = useState(true);
+  const page = usePageVisible();
+  useEffect(() => (el ? observe(el, setOn) : undefined), [el]);
+  return { ref, inSight: on && page };
 }

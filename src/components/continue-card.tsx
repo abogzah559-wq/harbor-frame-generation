@@ -35,7 +35,7 @@ const ART_WAIT_MS = 2500;
 const NAME_WAIT_MS = 700;
 /** The text always stands on this, whatever the picture is: dark enough for
  *  white letters on a white picture. */
-const SHADE = "linear-gradient(to top, rgb(5 6 9 / 0.94), rgb(5 6 9 / 0.86) 34%, rgb(5 6 9 / 0.68) 62%, rgb(5 6 9 / 0.3) 82%, transparent)";
+const SHADE = "linear-gradient(to top, rgb(5 6 9 / 0.94), rgb(5 6 9 / 0.86) 34%, rgb(5 6 9 / 0.76) 62%, rgb(5 6 9 / 0.42) 82%, transparent)";
 
 type Props = {
   item: LibraryItem;

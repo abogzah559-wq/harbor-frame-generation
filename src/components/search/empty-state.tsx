@@ -37,6 +37,7 @@ import { useView, type View } from "@/lib/view";
 import type { LockableTab } from "@/lib/lockable-tabs";
 import { topMovies, topSeries, type Meta } from "@/lib/cinemeta";
 import { PickCard } from "@/components/pick-card";
+import { ahead } from "@/lib/visibility";
 
 type Jump = {
   view: View;
@@ -214,7 +215,7 @@ export function EmptyState({ onClose, onOpenGuide }: { onClose: () => void; onOp
       (entries) => {
         if (entries[0]?.isIntersecting) void loadMore();
       },
-      { rootMargin: "600px 0px" },
+      ahead(600),
     );
     io.observe(el);
     return () => io.disconnect();
