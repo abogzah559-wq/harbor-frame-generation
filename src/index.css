@@ -455,6 +455,9 @@
 }
 
 :root {
+  /* The menus down the side close up in a low window, so that every entry is in sight. */
+  --side-head: clamp(56px, calc((100dvh - 320px) / 5), 80px);
+  --side-gap: clamp(0px, calc((100dvh - 720px) / 20), 6px);
   color-scheme: dark;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;

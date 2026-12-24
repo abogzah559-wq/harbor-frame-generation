@@ -61,7 +61,7 @@ export function NordSidebar() {
 
           <div
             data-tauri-drag-region
-            className={`relative flex h-20 shrink-0 items-center justify-center ${
+            className={`relative flex h-(--side-head) shrink-0 items-center justify-center ${
               collapsed ? "" : "lg:justify-start lg:ps-[27px]"
             }`}
           >
@@ -78,8 +78,8 @@ export function NordSidebar() {
             </button>
           </div>
 
-          <nav className="min-h-0 flex-1 harbor-list-fade overflow-y-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <div className="relative flex flex-col">
+          <nav className="flex min-h-0 flex-1 flex-col harbor-list-fade overflow-y-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="relative flex min-h-0 flex-col">
               <span
                 aria-hidden
                 className="pointer-events-none absolute start-[39px] top-0 bottom-0 w-px -translate-x-1/2 rtl:translate-x-1/2"
@@ -176,11 +176,11 @@ function Station({
       onClick={onClick}
       aria-label={gated ? t("chrome.lockedRequiresPin", { label }) : label}
       title={gated ? t("chrome.lockedShort", { label }) : label}
-      className="group relative z-10 flex h-[52px] w-full items-center"
+      className="group relative z-10 flex h-[52px] min-h-7 w-full items-center"
     >
-      <span className="flex w-[78px] shrink-0 items-center justify-center">
+      <span className="flex h-full w-[78px] shrink-0 items-center justify-center">
         <span
-          className={`relative grid h-10 w-10 place-items-center rounded-full transition-colors duration-200 ${
+          className={`relative aspect-square h-[min(2.5rem,100%-2px)] rounded-full [container-type:size] transition-colors duration-200 ${
             active ? "text-canvas" : "text-ink-muted group-hover:text-ink"
           }`}
         >
@@ -196,7 +196,7 @@ function Station({
               className="absolute inset-0 rounded-full bg-canvas ring-[1.5px] ring-[#4c566a] transition-all duration-200 group-hover:ring-[#88c0d0]"
             />
           )}
-          <span className="relative grid place-items-center overflow-hidden [&_svg]:h-[24px] [&_svg]:w-[24px]">{item.render(false)}</span>
+          <span className="absolute inset-0 grid place-items-center overflow-hidden [&_svg]:h-[60cqh] [&_svg]:w-[60cqh]">{item.render(false)}</span>
           {gated && (
             <span
               className="absolute -bottom-0.5 -end-0.5 z-10 flex h-4 w-4 items-center justify-center rounded-full bg-canvas text-ink-subtle"

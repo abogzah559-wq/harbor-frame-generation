@@ -64,7 +64,7 @@ export function ForestSidebar() {
 
           <div
             data-tauri-drag-region
-            className={`relative z-10 flex h-20 shrink-0 items-center justify-center px-3 ${
+            className={`relative z-10 flex h-(--side-head) shrink-0 items-center justify-center px-3 ${
               collapsed ? "" : "lg:justify-start lg:px-6"
             }`}
           >
@@ -81,7 +81,7 @@ export function ForestSidebar() {
             </button>
           </div>
 
-          <nav className="relative z-10 flex min-h-0 flex-1 flex-col gap-1.5 harbor-list-fade overflow-y-auto px-2.5 pb-4 pt-2 [scrollbar-width:none] lg:px-3 [&::-webkit-scrollbar]:hidden">
+          <nav className="relative z-10 flex min-h-0 flex-1 flex-col gap-(--side-gap) harbor-list-fade overflow-y-auto px-2.5 pb-1 pt-1 [scrollbar-width:none] lg:px-3 [&::-webkit-scrollbar]:hidden">
             {primary.map((item) => (
               <NavRow key={item.id} item={item} active={view === item.view} collapsed={collapsed} onClick={() => go(item)} />
             ))}
@@ -217,7 +217,7 @@ function SectionLabel({ children }: { children: ReactNode }) {
   return (
     <span
       data-tauri-drag-region
-      className="hidden px-4 pb-1 pt-5 text-caption font-semibold leading-none text-ink-subtle lg:block"
+      className="hidden shrink-0 px-4 pb-1 pt-[calc(var(--side-gap)*2.5+5px)] text-caption font-semibold leading-none text-ink-subtle lg:block"
     >
       {children}
     </span>

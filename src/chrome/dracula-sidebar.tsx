@@ -64,7 +64,7 @@ export function DraculaSidebar() {
 
           <div
             data-tauri-drag-region
-            className={`relative flex h-20 shrink-0 items-center justify-center px-3 ${
+            className={`relative flex h-(--side-head) shrink-0 items-center justify-center px-3 ${
               collapsed ? "" : "lg:justify-start lg:px-6"
             }`}
           >
@@ -81,7 +81,7 @@ export function DraculaSidebar() {
             </button>
           </div>
 
-          <nav className="flex min-h-0 flex-1 flex-col gap-1.5 harbor-list-fade overflow-y-auto px-3 pb-4 pt-1 [scrollbar-width:none] lg:px-4 [&::-webkit-scrollbar]:hidden">
+          <nav className="flex min-h-0 flex-1 flex-col gap-(--side-gap) harbor-list-fade overflow-y-auto px-3 pb-1 pt-1 [scrollbar-width:none] lg:px-4 [&::-webkit-scrollbar]:hidden">
             {primary.filter(isVisible).map((item) => (
               <NavPill
                 key={item.id}
