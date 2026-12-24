@@ -34,7 +34,17 @@ export function observe(el: Element, cb: Callback): () => void {
  *  one (rows are at most 560 px high, with their title). */
 export const AHEAD_PX = 900;
 
+/** Whether an element is in a part of the page that is far from the screen and
+ *  not drawn (.harbor-far). Nothing in there is to be measured: it would be laid
+ *  out for that, and what comes in with an animation would start it, never hear
+ *  that it is over and have the whole page drawn again and again. */
+export function isFar(el: Element): boolean {
+  const part = el.parentElement?.closest(".harbor-far");
+  return !!part && !isNear(part);
+}
+
 export function isNear(el: Element, margin = AHEAD_PX): boolean {
+  if (isFar(el)) return false;
   const r = el.getBoundingClientRect();
   return (
     r.width + r.height > 0 &&
@@ -97,14 +107,13 @@ export function whenNear(el: Element, cb: () => void, margin = AHEAD_PX): () => 
   };
 }
 
-/** True from the moment the element is near the screen. */
-export function useNear(el: RefObject<Element | null>, margin = AHEAD_PX): boolean {
+/** True from the moment the element is near the screen. `known`: its parent has
+ *  found that out already, and it is not watched a second time. */
+export function useNear(el: RefObject<Element | null>, known?: boolean): boolean {
   const [is, setIs] = useState(false);
-  useEffect(() => {
-    if (is || !el.current) return;
-    return whenNear(el.current, () => setIs(true), margin);
-  }, [is, el, margin]);
-  return is;
+  const watch = !is && known === undefined;
+  useEffect(() => (watch && el.current ? whenNear(el.current, () => setIs(true)) : undefined), [watch, el]);
+  return known ?? is;
 }
 
 export function usePageVisible(): boolean {

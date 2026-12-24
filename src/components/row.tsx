@@ -16,6 +16,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useT, t as uiText } from "@/lib/i18n";
 import { pageWidth, POSTER_BASE, rowLayout, type RowLayout, type RowShape } from "@/lib/row-layout";
 import { useSettings } from "@/lib/settings";
+import { isFar } from "@/lib/visibility";
 import { useView } from "@/lib/view";
 
 /** Cards past the visible ones that are drawn ahead, on both sides. */
@@ -60,6 +61,7 @@ function LazyChild({
     );
     io.observe(el);
     const recheck = window.setTimeout(() => {
+      if (isFar(el)) return;
       const rect = el.getBoundingClientRect();
       const rr = root.getBoundingClientRect();
       const near = ahead;
@@ -193,7 +195,10 @@ export function Row({
   const restoredRef = useRef(false);
   const userInteractedRef = useRef(false);
   const { rememberRowScroll, recallRowScroll } = useView();
-  useLayoutEffect(() => {
+  /** False until the row was laid out: one that is far from the screen waits. */
+  const settled = useRef(false);
+  const settle = () => {
+    settled.current = true;
     measure();
     measureScroll();
     if (!trackEl) return;
@@ -203,11 +208,19 @@ export function Row({
       const target = n != null && n > 0 && max > 0 ? Math.min(n, max) : 0;
       if (readPos(trackEl) !== target) writePos(trackEl, target);
       restoredRef.current = true;
+      // The place somebody left the row at is theirs: new cards do not reset it.
+      if (target > 0) userInteractedRef.current = true;
       return;
     }
     if (!userInteractedRef.current && readPos(trackEl) !== 0) {
       writePos(trackEl, 0);
     }
+  };
+  const latestSettle = useRef(settle);
+  latestSettle.current = settle;
+  useLayoutEffect(() => {
+    if (containerRef.current && !isFar(containerRef.current)) settle();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [children, childCount, cell, gap, trackEl, scrollKey, recallRowScroll, base]);
 
   useEffect(() => {
@@ -215,10 +228,12 @@ export function Row({
     const track = trackRef.current;
     if (!container || !track) return;
     let roRaf: number | null = null;
+    // Also says when a row that was far away is laid out for the first time.
     const ro = new ResizeObserver(() => {
       if (roRaf != null) return;
       roRaf = requestAnimationFrame(() => {
         roRaf = null;
+        if (!settled.current) return latestSettle.current();
         measure();
         measureScroll();
       });

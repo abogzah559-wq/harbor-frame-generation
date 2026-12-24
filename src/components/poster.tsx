@@ -207,12 +207,13 @@ export function Poster({
         entrance={settings.posterEffect}
         className={narrow ? "scale-125 blur-xl" : ""}
         behind={<span className="absolute inset-0" style={{ background: posterPlate(seed) }} />}
+        near={near}
         onFail={onError}
       />
       {narrow && (
         // At its own size over itself out of focus: enlarged it would be soft.
         <span className="absolute inset-0 m-auto h-full" style={{ width: `min(100%, ${narrow / window.devicePixelRatio}px)` }}>
-          <Picture owner={seed} sources={[own]} entrance={settings.posterEffect} style={{ objectFit: "contain" }} />
+          <Picture owner={seed} sources={[own]} entrance={settings.posterEffect} style={{ objectFit: "contain" }} near={near} />
         </span>
       )}
       {children}

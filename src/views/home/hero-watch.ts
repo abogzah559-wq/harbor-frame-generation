@@ -8,6 +8,8 @@ export const HERO_REFRESH_MS = 6 * 60 * 60 * 1000;
  *  long, up to the limit; and at once when the network is back. */
 const RETRY_MS = 15_000;
 const RETRY_MAX_MS = 5 * 60 * 1000;
+/** Two attempts are at least this far apart. */
+const APART_MS = 1000;
 
 type Build = {
   at: number;
@@ -21,7 +23,7 @@ type Build = {
 const builds = new Map<string, Build>();
 
 function attempt(build: Build, run: (publish: (mix: HeroMix) => void) => Promise<void>): void {
-  if (hasTitles(build.latest) || Date.now() - build.tried < 1000) return;
+  if (hasTitles(build.latest) || Date.now() - build.tried < APART_MS) return;
   build.tried = Date.now();
   const me = {};
   const publish = (mix: HeroMix) => {
@@ -63,19 +65,24 @@ export function watchHeroMix(
 
   let wait = RETRY_MS;
   let timer = 0;
-  const later = () => {
+  const later = (ms: number) => {
     timer = window.setTimeout(() => {
       if (hasTitles(mine.latest)) return;
       again();
       wait = Math.min(wait * 2, RETRY_MAX_MS);
-      later();
-    }, wait);
+      later(wait);
+    }, ms);
   };
-  later();
-  window.addEventListener("online", again);
+  later(wait);
+  const online = () => {
+    window.clearTimeout(timer);
+    wait = RETRY_MS;
+    later(Math.max(0, mine.tried + APART_MS - Date.now()));
+  };
+  window.addEventListener("online", online);
   return () => {
     mine.subs.delete(onMix);
     window.clearTimeout(timer);
-    window.removeEventListener("online", again);
+    window.removeEventListener("online", online);
   };
 }

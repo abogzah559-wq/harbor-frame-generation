@@ -83,6 +83,17 @@ describe("watchHeroMix", () => {
     await vi.advanceTimersByTimeAsync(100);
     expect(found()).toBe(true);
   });
+  it("asks again a moment later when the network is back right after an attempt", async () => {
+    net.lists = async () => [];
+    await watch();
+    await vi.advanceTimersByTimeAsync(15_400);
+    net.lists = async () => titles;
+    window.dispatchEvent(new Event("online"));
+    await vi.advanceTimersByTimeAsync(300);
+    expect(found()).toBe(false);
+    await vi.advanceTimersByTimeAsync(400);
+    expect(found()).toBe(true);
+  });
   it("does not swap the banner when an older attempt answers after all", async () => {
     net.lists = after(20_000, titles.slice(0, 3));
     await watch();

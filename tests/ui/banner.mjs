@@ -141,8 +141,9 @@ await part("home", async () => {
   const net = network();
   const app = await open({ width: W, height: H, route: net.route, settings: { tmdbKey: "test", heroFull: true }, storage: net.signedIn });
   await app.page.waitForSelector(`${HERO} [data-slide="1"] img`, { timeout: 20_000 });
-  // The first titles come from the lists; the checked ones take their place a little later.
-  for (let was = "", still = 0; still < 6; ) {
+  // The first titles come from the lists; the checked ones take their place a little
+  // later, and the anime last: Jikan is asked one question at a time.
+  for (let was = "", still = 0; still < 16; ) {
     const now = JSON.stringify((await look(app, HERO)).map(titleOf));
     still = now === was ? still + 1 : 0;
     was = now;

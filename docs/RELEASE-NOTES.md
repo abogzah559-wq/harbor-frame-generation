@@ -8,22 +8,26 @@ Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harbor
 
 ### Anime, from the name to the last episode
 - **Names as they are said.** An anime is called «مونستر» in Arabic letters, not «وحش»: Harbor knows the names of 4000 anime and writes the rest by their sounds. Type a name that way in the search and the anime comes first.
-- **Pictures that fit.** Banners, the large picture of a title and posters are the title's own, in the largest size there is, and faces are no longer cut off.
+- **Pictures that fit.** Banners, the large picture of a title and posters are the title's own, in the largest size there is, and faces are no longer cut off. A banner keeps its picture, name and story while the page loads around it.
 - **Seasons and episodes in order.** Seasons follow each other by number, films and specials have their own place, and a season is not listed twice.
+- When one of the free services Harbor asks about anime is away, another one stands in, and a page no longer stays half empty.
 
 ### Choosing a source
 - **A new page for the sources**: what you are about to watch at the top, then the sources with what matters about each. For an episode it tells the story of that episode only, for a film the film's.
-- Problems of an addon, such as a subscription that has ended, are told once and in Arabic instead of filling the list with links that do not work.
+- Problems of an addon, such as a subscription that has ended, are told once and in Arabic instead of filling the list with links that do not work. If your own debrid key is refused, the links your addons make with theirs stay.
 
 ### Your lists are yours
-- **Watching a title no longer saves it.** On some computers everything in the history was marked as saved and could not be unmarked. Now one click on the mark takes a title off, and where the old fault has marked a whole history, Harbor offers to clear all the marks at once. Nothing leaves your history.
+- **Watching a title no longer saves it.** On some computers everything in the history was marked as saved and could not be unmarked. Now one click on the mark takes a title off, and where the old fault has marked a whole history, Harbor offers to clear all the marks at once, or to keep them. Nothing leaves your history.
 - The library searches and sorts by the names on its cards, and says when a list could not be loaded instead of calling it empty.
 
 ### Collections
 - **The same pictures on every computer.** The covers of the built-in collections no longer depend on a TMDB key, on the day or on how fast the network was the first time.
 
 ### Everywhere
+- **Harbor rests when you do.** The home page kept being drawn again while nobody touched it; now it is still, and rows far down cost nothing until you come near them.
 - Pages stand still while they load, and posters no longer change after they have appeared.
+- **More settings within reach**: automatic subtitle timing, which subtitle services are asked, your languages first in Discover, the time shift of the programme guide, and saving where you stopped to Trakt and Simkl.
+- The player bar shows all of its buttons in small windows too.
 - Languages, teams and awards are named in Arabic, and one thing has one name in the whole app.
 
 ## boost-20

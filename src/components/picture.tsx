@@ -21,6 +21,7 @@ export function Picture({
   className = "",
   style,
   behind,
+  near: known,
   onFail,
 }: {
   /** what the picture belongs to: another owner starts from nothing */
@@ -32,10 +33,12 @@ export function Picture({
   style?: CSSProperties;
   /** what is there until the picture is */
   behind?: ReactNode;
+  /** when the parent knows already whether it is near the screen */
+  near?: boolean;
   onFail?: () => void;
 }) {
   const box = useRef<HTMLSpanElement>(null);
-  const near = useNear(box);
+  const near = useNear(box, known);
   const { shown, onBroken } = usePicture(sources, { owner, el: box, hold: !near, onFail });
   const [settled, setSettled] = useState<{ owner: string; src: string } | null>(null);
   const under = settled?.owner === owner && settled.src !== shown?.src ? settled.src : undefined;

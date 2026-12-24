@@ -42,7 +42,7 @@ await page.context().addInitScript(() => {
     const cards = [...document.querySelectorAll("[data-scroll-anchor] .harbor-poster")].filter(seen);
     if (cards.length > 3 && cards.every((c) => [...c.querySelectorAll("img")].some(drawn))) rec.rows ??= now;
     else rec.rows = null;
-    requestAnimationFrame(tick);
+    if (!rec.over) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
 });
@@ -57,9 +57,12 @@ note("banner picture on screen", start.home, "ms", 2000);
 note("every visible card has its picture", start.rows, "ms", 3500);
 note("page busy during the first 7 s", start.long.filter((l) => l.at < 7000).reduce((a, l) => a + l.ms, 0), "ms in long tasks");
 
+// Without the frames this test asks for itself, nothing draws the page again: a
+// forgotten animation, also one in a row below the screen, costs over 1000 ms.
+await page.evaluate(() => (window.__t.over = true));
 let from = await busy();
 await page.waitForTimeout(8000);
-note("home at rest, 8 s", ((await busy()) - from) * 1000, "ms busy", 1600);
+note("home at rest, 8 s", ((await busy()) - from) * 1000, "ms busy", 500);
 
 // Scroll the whole home screen with the wheel.
 await page.mouse.move(960, 600);
