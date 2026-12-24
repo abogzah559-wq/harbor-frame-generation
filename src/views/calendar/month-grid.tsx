@@ -27,7 +27,7 @@ export function MonthGrid({
         {weekdays.map((d) => (
           <div
             key={d}
-            className="px-2 text-[11px] font-bold uppercase tracking-[0.16em] text-ink-subtle"
+            className="px-2 text-caption font-bold text-ink-subtle"
           >
             {t(d)}
           </div>
@@ -50,14 +50,14 @@ export function MonthGrid({
             >
               <div className="flex items-baseline justify-between">
                 <span
-                  className={`text-[12.5px] font-semibold tabular-nums ${
+                  className={`text-body font-semibold tabular-nums ${
                     isToday ? "text-ink" : cell.inMonth ? "text-ink-muted" : "text-ink-subtle"
                   }`}
                 >
                   {cell.date.getDate()}
                 </span>
                 {events.length > 0 && (
-                  <span className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                  <span className="text-caption font-semibold text-ink-subtle">
                     {events.length}
                   </span>
                 )}
@@ -69,7 +69,7 @@ export function MonthGrid({
                 {events.length > 3 && (
                   <button
                     onClick={() => onOpenDay(cell.iso)}
-                    className="self-start rounded px-1 text-start text-[11px] text-ink-subtle transition-colors hover:text-ink"
+                    className="self-start rounded px-1 text-start text-caption text-ink-subtle transition-colors hover:text-ink"
                   >
                     {t("+{n} more", { n: events.length - 3 })}
                   </button>

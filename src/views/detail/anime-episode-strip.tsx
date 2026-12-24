@@ -1,3 +1,4 @@
+import { useArabicEpisode } from "@/lib/arabic-text";
 import { Check, Eye } from "lucide-react";
 import { useMemo } from "react";
 import { DragStrip } from "@/components/drag-strip";
@@ -121,7 +122,7 @@ export function AnimeEpisodeStrip({
 
 function AnimeEpisodeStripCard({
   meta,
-  ep,
+  ep: given,
   progress,
   spoiler,
   onContextMenu,
@@ -138,6 +139,7 @@ function AnimeEpisodeStripCard({
     sourceMetaId?: string,
   ) => void;
 }) {
+  const ep = useArabicEpisode(given);
   const t = useT();
   const { openPicker, openEpisodeDetail } = useView();
   const { settings } = useSettings();
@@ -191,13 +193,13 @@ function AnimeEpisodeStripCard({
         )}
         {settings.showEpisodeDescription && ep.synopsis && (
           <div className="absolute inset-x-0 bottom-0 flex flex-col justify-end bg-gradient-to-t from-black/92 via-black/55 to-transparent p-2 pt-10 text-start pointer-events-none opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-            <p className="line-clamp-5 text-[9.5px] leading-[1.35] text-white/95 drop-shadow-md">
+            <p className="line-clamp-5 text-micro leading-[1.35] text-white/95 drop-shadow-md">
               {ep.synopsis}
             </p>
           </div>
         )}
 
-        <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-[11px] font-semibold text-ink transition-opacity group-hover:opacity-0">
+        <span className="absolute start-2 top-2 rounded-md bg-canvas/95 px-1.5 py-0.5 text-caption font-semibold text-ink transition-opacity group-hover:opacity-0">
           {ep.number}
         </span>
         {progress.watched && (
@@ -218,12 +220,12 @@ function AnimeEpisodeStripCard({
           className="flex min-w-0 flex-1 flex-col gap-0.5 text-start focus-visible:outline-none"
         >
           <span className="flex items-center gap-2">
-            <span data-no-translate className={`truncate text-[13.5px] font-semibold text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
+            <span data-no-translate className={`truncate text-label font-semibold text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
               {ep.title || t("Episode {n}", { n: ep.number })}
             </span>
             {ep.filler && <FillerBadge />}
           </span>
-          <span className="text-[11.5px] text-ink-subtle">
+          <span className="text-caption text-ink-subtle">
             E{ep.number}
             {ep.length ? ` · ${t("{n} min", { n: ep.length })}` : ""}
             {upcoming && ep.airdate ? ` · ${formatAirDate(ep.airdate)}` : ""}

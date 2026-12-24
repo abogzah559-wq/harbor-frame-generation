@@ -1,6 +1,6 @@
 /** The sports feed writes everything in English: this is how its short texts are shown. */
 import { t } from "@/lib/i18n";
-import { getLeagueLabel, LEAGUES, type MatchEvent, type SportsGame } from "./espn";
+import { getLeagueLabel, LEAGUES, type MatchEvent, type SportsGame, type SportsSide } from "./espn";
 
 export function leagueName(tag: string): string {
   const league = LEAGUES.find((l) => l.tag === tag);
@@ -56,6 +56,18 @@ export function matchStatus(game: Pick<SportsGame, "detail" | "state"> & { leagu
   return game.state === "in" ? t("Live") : game.state === "post" ? t("Final") : t("Upcoming");
 }
 
+/** What a side has scored, "" when the feed gives nothing. Races give a place ("1st"). */
+export function sideScore(side: Pick<SportsSide, "score">): string {
+  const raw = side.score.trim();
+  return /^\d+(st|nd|rd|th)$/.test(raw) ? t("Place {n}", { n: parseInt(raw, 10) }) : raw;
+}
+
+/** A fight that ended has a winner and no score. */
+export function wonWithoutScore(game: Pick<SportsGame, "state" | "home" | "away">): boolean {
+  const none = (side: SportsSide) => !side.score || side.score === "0";
+  return game.state === "post" && none(game.home) && none(game.away) && (game.home.winner || game.away.winner);
+}
+
 export function matchEventText(event: Pick<MatchEvent, "type" | "text">): string {
   const raw = event.text;
   if (/own goal/i.test(raw)) return t("Own goal");
@@ -75,6 +87,16 @@ export function matchEventText(event: Pick<MatchEvent, "type" | "text">): string
   if (/penalty.*(missed|saved)/i.test(raw)) return t("Missed penalty");
   if (/var\b/i.test(raw)) return t("Video review");
   return /[a-z]{3}/i.test(raw) || !raw ? t("Match event") : raw;
+}
+
+/** "CD-L" → "دفاع": where a football player plays. */
+export function playerPosition(raw: string): string {
+  const at = raw.toUpperCase();
+  if (!at || at === "SUB") return "";
+  if (at.startsWith("G")) return t("Goalkeeper");
+  if (at.includes("M")) return t("Midfield");
+  if (/[DB]/.test(at)) return t("Defence");
+  return /[FSWA]/.test(at) ? t("Attack") : raw;
 }
 
 /** The feed gives fighters' sizes in feet, inches and pounds. */

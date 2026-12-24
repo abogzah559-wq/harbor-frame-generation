@@ -20,7 +20,7 @@ export function BandwidthInput() {
       ? t("No filter. All bitrates considered equally.")
       : t("Streams over {n} Mbps will rank lower, even when cached.", { n: cap });
   return (
-    <div id="set-internet-speed" className="scroll-mt-28 flex flex-col gap-4 rounded-2xl border border-edge-soft bg-canvas/40 p-4">
+    <div id="set-internet-speed" className="scroll-mt-28 flex flex-col gap-4 rounded-xl bg-surface p-5">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-[1_1_17rem] flex-col gap-0.5">
           <span className="text-label font-medium text-ink">{t("Internet speed")}</span>
@@ -41,7 +41,7 @@ export function BandwidthInput() {
               className={`flex h-10 items-center rounded-lg border px-3 text-body font-semibold tabular-nums transition-all ${
                 selected
                   ? "border-ink bg-ink text-canvas"
-                  : "border-edge-soft bg-canvas/30 text-ink-muted hover:border-edge hover:text-ink"
+                  : "border-transparent bg-surface text-ink-muted hover:bg-elevated hover:text-ink"
               }`}
             >
               {p.value === 0 ? t(p.label) : p.value === 1000 ? t(p.label) : t(`${p.label} Mbps`)}

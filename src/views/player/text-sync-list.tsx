@@ -155,14 +155,14 @@ export function TextSyncList({
                 }`}
               >
                 <span
-                  className={`mt-1 w-12 shrink-0 text-[12px] tabular-nums ${
+                  className={`mt-1 w-12 shrink-0 text-body tabular-nums ${
                     isActive ? "font-semibold text-accent" : "text-ink-subtle"
                   }`}
                 >
                   {fmtTime(cue.start)}
                 </span>
                 <span
-                  className={`flex-1 whitespace-pre-wrap text-[15.5px] leading-relaxed ${
+                  className={`flex-1 whitespace-pre-wrap text-field leading-relaxed ${
                     isActive ? "font-medium text-ink" : "text-ink-muted"
                   }`}
                 >
@@ -170,12 +170,12 @@ export function TextSyncList({
                 </span>
                 <div className="mt-0.5 flex shrink-0 items-center gap-1.5">
                   {pt != null && (
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent/25 text-[10px] font-bold text-accent ring-1 ring-accent/40">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent/25 text-micro font-bold text-accent ring-1 ring-accent/40">
                       {pt}
                     </span>
                   )}
                   {isActive ? (
-                    <span className="rounded-full bg-accent px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-canvas">
+                    <span className="rounded-full bg-accent px-2.5 py-0.5 text-micro font-bold text-canvas">
                       {t("Now")}
                     </span>
                   ) : fixed ? (
@@ -190,14 +190,14 @@ export function TextSyncList({
                       onSyncHere(i);
                       setSelected(null);
                     }}
-                    className="flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-[13.5px] font-semibold text-canvas transition-transform active:scale-95"
+                    className="flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-label font-semibold text-canvas transition-transform active:scale-95"
                   >
                     <Check size={15} strokeWidth={2.6} />
                     {t("Sync from here")}
                   </button>
                   <button
                     onClick={() => onSeek(i)}
-                    className="flex items-center gap-2 rounded-xl bg-raised px-4 py-2 text-[13.5px] font-medium text-ink-muted transition-colors hover:text-ink"
+                    className="flex items-center gap-2 rounded-xl bg-raised px-4 py-2 text-label font-medium text-ink-muted transition-colors hover:text-ink"
                   >
                     <Play size={13} />
                     {t("Jump here")}
@@ -211,7 +211,7 @@ export function TextSyncList({
       {!following && !searching && activeIndex != null && (
         <button
           onClick={jumpToNow}
-          className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-accent px-4 py-2 text-[13px] font-semibold text-canvas shadow-[0_10px_28px_-6px_rgba(0,0,0,0.6)] transition-transform active:scale-95"
+          className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-accent px-4 py-2 text-label font-semibold text-canvas shadow-[0_10px_28px_-6px_rgba(0,0,0,0.6)] transition-transform active:scale-95"
         >
           <ArrowDown size={14} strokeWidth={2.6} />
           {t("Jump to now")}

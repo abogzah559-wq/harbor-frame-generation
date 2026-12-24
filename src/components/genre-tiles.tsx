@@ -92,7 +92,7 @@ function GenreTile({ genre }: { genre: string }) {
     <button
       type="button"
       onClick={onOpen}
-      className="group relative aspect-[5/4] w-full cursor-pointer overflow-hidden rounded-2xl border border-edge-soft text-start transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] hover:-translate-y-1"
+      className="group relative aspect-[5/4] w-full cursor-pointer overflow-hidden rounded-xl border border-edge-soft text-start transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] hover:-translate-y-1"
       style={{
         background: `linear-gradient(150deg, ${palette.from}, ${palette.to})`,
       }}
@@ -115,13 +115,13 @@ function GenreTile({ genre }: { genre: string }) {
       />
       <div className="absolute inset-x-5 bottom-5 flex items-end justify-between">
         <h3
-          className="font-display text-[26px] font-medium leading-tight tracking-tight drop-shadow-[0_2px_18px_rgba(0,0,0,0.4)]"
+          className="font-display text-display font-medium leading-tight tracking-tight drop-shadow-[0_2px_18px_rgba(0,0,0,0.4)]"
           style={{ color: palette.ink }}
         >
           {t(genre)}
         </h3>
         <span
-          className="dir-icon text-[18px] transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
+          className="dir-icon text-heading transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
           style={{ color: palette.ink }}
           aria-hidden
         >

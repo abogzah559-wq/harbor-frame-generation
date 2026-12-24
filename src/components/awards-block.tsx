@@ -39,7 +39,7 @@ export function AwardsBlock({ awards }: { awards: AwardEntry[] }) {
 
   return (
     <div id="awards-section" className="scroll-mt-24 border-t border-edge-soft pt-14">
-      <h3 className="mb-10 text-[24px] font-medium tracking-tight text-ink">{t("Awards & Recognition")}</h3>
+      <h3 className="mb-10 text-title font-medium tracking-tight text-ink">{t("Awards & Recognition")}</h3>
       <div className="flex flex-col gap-14">
         {sorted.map(([type, entries]) => (
           <AwardGroup key={type} type={type} entries={entries} />
@@ -80,7 +80,7 @@ function AwardGroup({ type, entries }: { type: AwardType; entries: AwardEntry[] 
           )}
         </span>
         <div className="flex flex-col gap-1.5">
-          <h4 className="text-[18px] font-medium tracking-tight text-ink">
+          <h4 className="text-heading font-medium tracking-tight text-ink">
             {type === "other" ? (
               awardTitle(type)
             ) : (
@@ -93,7 +93,7 @@ function AwardGroup({ type, entries }: { type: AwardType; entries: AwardEntry[] 
               </button>
             )}
           </h4>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
+          <p className="text-body font-semibold text-ink-subtle">
             {totalWins > 0 && (
               <span className="text-accent">{t("{n} awards", { n: totalWins })}</span>
             )}
@@ -103,7 +103,7 @@ function AwardGroup({ type, entries }: { type: AwardType; entries: AwardEntry[] 
             {totalNoms > 0 && t("{n} nominations", { n: totalNoms })}
           </p>
           {recentYears.length > 0 && (
-            <p className="mt-1 text-[11px] font-medium tabular-nums text-ink-subtle/80">
+            <p className="mt-1 text-caption font-medium tabular-nums text-ink-subtle/80">
               {formatYearSpan(recentYears)}
             </p>
           )}
@@ -126,7 +126,7 @@ function AwardGroup({ type, entries }: { type: AwardType; entries: AwardEntry[] 
         {noms.length > 0 && (
           <div className="flex flex-col gap-2">
             {wins.length > 0 && (
-              <h5 className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-ink-subtle">
+              <h5 className="text-caption font-semibold text-ink-subtle">
                 {t("Also Nominated")}
               </h5>
             )}
@@ -143,7 +143,7 @@ function AwardGroup({ type, entries }: { type: AwardType; entries: AwardEntry[] 
         )}
 
         {!hasDetail && (
-          <p className="text-[13px] leading-relaxed text-ink-subtle">
+          <p className="text-label leading-relaxed text-ink-subtle">
             {t("Recognized at {award}.", { award: awardTitle(type) })}
           </p>
         )}
@@ -172,7 +172,7 @@ function formatYearSpan(years: number[]): string {
 function EntryRow({ entry, won }: { entry: AwardEntry; won: boolean }) {
   const recipients = entry.recipients ?? (entry.recipient ? [entry.recipient] : []);
   return (
-    <li className="flex items-baseline gap-4 border-b border-edge-soft/30 py-2.5 text-[13px]">
+    <li className="flex items-baseline gap-4 border-b border-edge-soft/30 py-2.5 text-label">
       <span
         className={`w-11 shrink-0 font-semibold tabular-nums ${
           won ? "text-accent" : "text-ink-subtle"
@@ -185,7 +185,7 @@ function EntryRow({ entry, won }: { entry: AwardEntry; won: boolean }) {
           {awardCategory(entry.category ?? "")}
         </span>
         {recipients.length > 0 && (
-          <span className="text-[12px] leading-tight text-ink-subtle">
+          <span className="text-body leading-tight text-ink-subtle">
             {recipients.map((name, i) => (
               <Fragment key={`${name}-${i}`}>
                 <PersonLink name={name} />

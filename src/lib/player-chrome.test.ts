@@ -55,3 +55,38 @@ it("every control of the bar is in both layouts", async () => {
   expect(of(DEFAULT_STREMIO_CONFIG).filter((id) => !ids.includes(id))).toEqual([]);
   expect(ids.filter((id) => !of(DEFAULT_DEFAULT_CONFIG).includes(id) && !of(DEFAULT_STREMIO_CONFIG).includes(id))).toEqual([]);
 });
+
+const at = (config: { controls: readonly { id: string; slot: string; order: number }[] }, slot: string) =>
+  config.controls.filter((c) => c.slot === slot).sort((a, b) => a.order - b.order).map((c) => c.id);
+const OLD_TOP = {
+  default: [
+    { id: "back", slot: "top-left", order: 0 },
+    { id: "title-info", slot: "top-left", order: 10 },
+    { id: "window-controls", slot: "top-right", order: 100 },
+  ],
+  stremio: [
+    { id: "back", slot: "top-left", order: 0 },
+    { id: "title-info", slot: "top-left", order: 10 },
+    { id: "fullscreen", slot: "top-right", order: 0 },
+    { id: "window-controls", slot: "top-right", order: 100 },
+  ],
+};
+
+it.each(["default", "stremio"] as const)("%s: a saved layout with the old top row gets the new corners", async (theme) => {
+  save(theme, { rev: 2, controls: [...OLD_TOP[theme], { id: "pip", slot: "bottom-left", order: 3 }] });
+  const { DEFAULT_DEFAULT_CONFIG, DEFAULT_STREMIO_CONFIG, readPlayerChromeConfig } = await import("./player-chrome");
+  const read = readPlayerChromeConfig(theme);
+  const fresh = theme === "default" ? DEFAULT_DEFAULT_CONFIG : DEFAULT_STREMIO_CONFIG;
+  for (const slot of ["top-left", "top-right"]) expect(at(read, slot)).toEqual(at(fresh, slot));
+  expect(at(read, "top-right").at(-1)).toBe("back");
+  expect(at(read, "top-left")[0]).toBe("window-controls");
+  expect(read.controls.find((c) => c.id === "pip")).toMatchObject({ slot: "bottom-left", order: 3 });
+});
+
+it("a top row the viewer arranged stays, and so does the old order once chosen again", async () => {
+  const { readPlayerChromeConfig } = await import("./player-chrome");
+  save("default", { controls: [...OLD_TOP.default, { id: "pip", slot: "top-right", order: 1 }] });
+  expect(at(readPlayerChromeConfig("default"), "top-left")).toEqual(["back", "title-info"]);
+  save("default", { rev: 3, controls: OLD_TOP.default });
+  expect(at(readPlayerChromeConfig("default"), "top-left")).toEqual(["back", "title-info"]);
+});

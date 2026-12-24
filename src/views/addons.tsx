@@ -1,10 +1,14 @@
-import { Check, ChevronRight, Library, Sparkles, Star, TrendingUp } from "lucide-react";
+import { Check, SlidersHorizontal, Sparkles, Star, TrendingUp } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PageHeader } from "@/components/page-header";
 import { AgeGateModal } from "@/components/age-gate-modal";
 import { HarborLoader } from "@/components/harbor-loader";
 import { useScrollMemory, useView } from "@/lib/view";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
+import { wheelSideways } from "@/lib/scroll-dir";
+import { useEdgeFade } from "@/lib/use-edge-fade";
+import { SearchField } from "@/components/search-field";
 import { AddonsMosaicBackdrop } from "@/components/addons-mosaic-backdrop";
 import { CURATED_RAILS, heroEntry } from "@/lib/addons-store/curated";
 import { useAddonsCatalog, buildRail, type ResolvedAddon } from "@/lib/addons-store/store";
@@ -14,14 +18,6 @@ import { relatedAddons, recommendedAddons } from "@/lib/addons-store/recommend";
 import { loadDisplayOrder } from "@/lib/addons-store/reorder";
 import { fetchManifestAt, installAddon, installFromUrl, loadInstalled, uninstallAddon } from "@/lib/addon-store";
 import { useAuth } from "@/lib/auth";
-import streamsIcon from "@/assets/category/streams.webp";
-import catalogsIcon from "@/assets/category/catalogs.webp";
-import subtitlesIcon from "@/assets/category/subtitles.webp";
-import animeIcon from "@/assets/category/anime.webp";
-import sportsIcon from "@/assets/category/sports.webp";
-import livetvIcon from "@/assets/category/livetv.webp";
-import toolsIcon from "@/assets/category/tools.webp";
-import adultIcon from "@/assets/category/adult.webp";
 import { AddByUrlBar } from "./addons/add-by-url-bar";
 import { AddonDetail } from "./addons/addon-detail";
 import { AddonInstallModal } from "./addons/install-modal";
@@ -30,19 +26,9 @@ import { consumeAddonsTab, type Tab, type ToastInfo } from "./addons/addons-type
 import { BrowsePane } from "./addons/browse-pane";
 import { DiscoverPane } from "./addons/discover-pane";
 import { InstalledPane } from "./addons/installed-pane";
-import { SearchBar } from "./addons/search-bar";
 import { Toaster } from "./addons/toaster";
 
 export { requestAddonsTab } from "./addons/addons-types";
-
-void streamsIcon;
-void catalogsIcon;
-void subtitlesIcon;
-void animeIcon;
-void sportsIcon;
-void livetvIcon;
-void toolsIcon;
-void adultIcon;
 
 type BrowseModeId = "top" | "new" | "rising";
 
@@ -56,8 +42,6 @@ const BROWSE_MODES: Array<{
   { id: "rising", label: "Top rising", sub: "Most starred in 24 hours", Icon: TrendingUp },
   { id: "new", label: "Just added", sub: "Freshest on stremio-addons.net", Icon: Sparkles },
 ];
-
-void Library;
 
 export function AddonsView() {
   const t = useT();
@@ -79,7 +63,9 @@ export function AddonsView() {
   const [browseMode, setBrowseMode] = useState<BrowseModeId>("top");
   const saCategories = useCategories();
   const [filtersOpen, setFiltersOpen] = useState(true);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const categoriesRef = useRef<HTMLDivElement>(null);
+  useEdgeFade(categoriesRef, tab === "browse" && filtersOpen, saCategories);
+  const scrollRef = useRef<HTMLElement>(null);
   useScrollMemory("addons", scrollRef);
 
   useEffect(() => {
@@ -278,180 +264,117 @@ export function AddonsView() {
   }
 
   return (
-    <main className="relative flex h-full flex-col overflow-hidden">
+    <main ref={scrollRef} className="relative h-full overflow-y-auto">
       {tab === "discover" && <AddonsMosaicBackdrop />}
       <AgeGateModal
         open={ageGateOpen}
         onClose={() => setAgeGateOpen(false)}
         onPass={() => update({ showAdultAddons: true })}
       />
-      <header className="shrink-0 px-12 pt-20 pb-3">
+      <div className="px-gutter pt-24 lg:pt-28">
+        <PageHeader
+          title={t("Addons")}
+          text={t("Curated for popularity and reliability. No paid placements. Install anything else by URL on the Browse tab.")}
+          end={
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.showAdultAddons}
+              onClick={() => {
+                if (settings.showAdultAddons) update({ showAdultAddons: false });
+                else setAgeGateOpen(true);
+              }}
+              title={settings.showAdultAddons ? t("Hide adult addons") : t("Show adult addons")}
+              className="btn btn-sm btn-quiet -me-4"
+            >
+              <span
+                className={`flex h-4 w-4 items-center justify-center rounded-sm border ${
+                  settings.showAdultAddons ? "border-ink bg-ink text-canvas" : "border-ink-subtle"
+                }`}
+              >
+                {settings.showAdultAddons && <Check size={12} strokeWidth={3.2} />}
+              </span>
+              {t("Adult")}
+            </button>
+          }
+        />
+      </div>
+
+      <div className="harbor-stuck-bar sticky top-20 z-20 mt-3 px-gutter py-3">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <nav className="flex flex-wrap items-center gap-1">
-            {(["discover", "browse", "installed"] as Tab[]).map((tabId) => {
-              const active = tab === tabId;
-              if (tabId === "installed") {
-                return (
-                  <button
-                    key={tabId}
-                    onClick={() => setTab(tabId)}
-                    className={`flex h-12 items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition-colors ${
-                      active
-                        ? "bg-ink text-canvas"
-                        : "text-ink-muted hover:bg-elevated hover:text-ink"
-                    }`}
-                  >
-                    <Check size={15} strokeWidth={2.6} className={active ? "" : "text-accent"} />
-                    <span>{t("Installed")}</span>
-                    <span
-                      className={`min-w-[1.5rem] rounded-full px-1.5 py-0.5 text-[11.5px] font-bold tabular-nums ${
-                        active ? "bg-canvas/15 text-canvas" : "bg-edge text-ink-muted"
-                      }`}
-                    >
-                      {installedIds.size}
-                    </span>
-                  </button>
-                );
-              }
-              const btn = (
-                <button
-                  onClick={() => {
-                    setTab(tabId);
-                    if (tabId === "browse") setCategoryFilter(null);
-                  }}
-                  className={`flex h-12 items-center rounded-full px-5 text-[14px] font-semibold transition-colors ${
-                    active
-                      ? "bg-ink text-canvas"
-                      : "text-ink-muted hover:bg-elevated hover:text-ink"
-                  }`}
-                >
-                  {tabId === "discover" ? t("Discover") : t("Browse")}
-                </button>
-              );
-              if (tabId === "discover") {
-                return (
-                  <div key={tabId} className="group relative">
-                    {btn}
-                    <div className="pointer-events-none invisible absolute start-0 top-full z-50 mt-2 w-80 rounded-xl border border-edge-soft bg-elevated/95 px-4 py-3 text-[12.5px] leading-relaxed text-ink-muted opacity-0 shadow-xl transition duration-150 group-hover:visible group-hover:opacity-100">
-                      {t("Curated for popularity and reliability. No paid placements. Install anything else by URL on the Browse tab.")}
-                    </div>
-                  </div>
-                );
-              }
-              return <span key={tabId}>{btn}</span>;
-            })}
+          <nav className="flex flex-wrap items-center gap-2">
+            {(["discover", "browse", "installed"] as Tab[]).map((id) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={tab === id}
+                onClick={() => {
+                  setTab(id);
+                  if (id === "browse") setCategoryFilter(null);
+                }}
+                className={`chip chip-quiet ${tab === id ? "chip-on" : ""}`}
+              >
+                {id === "discover" ? t("Discover") : id === "browse" ? t("Browse") : t("Installed")}
+                {id === "installed" && <span className="font-normal opacity-80">{installedIds.size}</span>}
+              </button>
+            ))}
           </nav>
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <div className="min-w-0 max-w-72 flex-1">
-              <SearchBar value={query} onChange={setQuery} />
+          <div className="flex min-w-[min(100%,460px)] flex-1 items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <SearchField value={query} onChange={setQuery} placeholder={t("Search addons")} />
             </div>
             <div className="min-w-0 flex-[1.4]">
               <AddByUrlBar onSubmit={async (raw) => { setInstallModal({ kind: "install", url: raw }); }} compact />
             </div>
-            <button
-              onClick={() => {
-                if (settings.showAdultAddons) {
-                  update({ showAdultAddons: false });
-                } else {
-                  setAgeGateOpen(true);
-                }
-              }}
-              title={settings.showAdultAddons ? t("Hide adult addons") : t("Show adult addons")}
-              className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[11.5px] font-semibold uppercase tracking-[0.14em] transition-colors ${
-                settings.showAdultAddons
-                  ? "border-ink bg-ink/10 text-ink"
-                  : "border-edge-soft text-ink-subtle hover:border-edge hover:text-ink-muted"
-              }`}
-            >
-              <span
-                className={`flex h-3 w-3 items-center justify-center rounded-sm border ${
-                  settings.showAdultAddons ? "border-ink bg-ink" : "border-edge"
-                }`}
-              >
-                {settings.showAdultAddons && (
-                  <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" className="text-canvas">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                )}
-              </span>
-              <span>{t("Adult")}</span>
-            </button>
             {tab === "browse" && (
-              <button
-                onClick={() => setFiltersOpen((v) => !v)}
-                className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-edge-soft px-3 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-ink-subtle transition-colors hover:border-edge hover:text-ink-muted"
-              >
-                <ChevronRight
-                  size={13}
-                  strokeWidth={2.4}
-                  className={`transition-transform duration-300 ${filtersOpen ? "rotate-90" : "-rotate-90"}`}
-                />
+              <button type="button" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((v) => !v)} className="btn btn-sm btn-quiet">
+                <SlidersHorizontal size={16} strokeWidth={2} />
                 {filtersOpen ? t("Hide") : t("Filters")}
               </button>
             )}
           </div>
         </div>
-        {tab === "browse" && (
-          <div
-            className={`grid transition-[grid-template-rows,opacity,margin-top] duration-300 ease-out ${
-              filtersOpen ? "mt-4 grid-rows-[1fr] opacity-100" : "mt-0 grid-rows-[0fr] opacity-0"
-            }`}
-          >
-            <div className="overflow-hidden">
-              <div className="flex flex-wrap items-center gap-2 pb-1">
+        {tab === "browse" && filtersOpen && (
+          <div className="mt-3 flex items-center gap-3">
+            <div className="flex shrink-0 items-center gap-2">
+              {BROWSE_MODES.map((m) => (
                 <button
-                  onClick={() => setCategoryFilter(null)}
-                  className={`flex h-10 items-center gap-2 rounded-full px-4 text-[13.5px] font-semibold transition-colors ${
-                    categoryFilter == null
-                      ? "bg-ink text-canvas"
-                      : "bg-elevated/40 text-ink-muted ring-1 ring-edge-soft/60 hover:bg-elevated/70 hover:text-ink"
-                  }`}
+                  key={m.id}
+                  type="button"
+                  aria-pressed={browseMode === m.id}
+                  onClick={() => setBrowseMode(m.id)}
+                  title={t(m.sub)}
+                  className={`chip chip-quiet ${browseMode === m.id ? "chip-on" : ""}`}
                 >
-                  {t("All")}
+                  <m.Icon size={16} strokeWidth={2.2} />
+                  {t(m.label)}
                 </button>
-                {saCategories.filter((c) => settings.showAdultAddons || c.slug !== "nsfw").map((c) => {
-                  const active = categoryFilter === c.slug;
-                  return (
-                    <button
-                      key={c.slug}
-                      onClick={() => setCategoryFilter(c.slug)}
-                      className={`flex h-10 items-center gap-2 rounded-full px-4 text-[13.5px] font-semibold transition-colors ${
-                        active
-                          ? "bg-ink text-canvas"
-                          : "bg-elevated/40 text-ink-muted ring-1 ring-edge-soft/60 hover:bg-elevated/70 hover:text-ink"
-                      }`}
-                    >
-                      <span>{t(c.name)}</span>
-                    </button>
-                  );
-                })}
-                <span aria-hidden className="mx-1 h-6 w-px shrink-0 bg-edge-soft" />
-                {BROWSE_MODES.map((m) => {
-                  const active = browseMode === m.id;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setBrowseMode(m.id)}
-                      title={t(m.sub)}
-                      className={`flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors ${
-                        active
-                          ? "bg-ink text-canvas"
-                          : "bg-elevated/40 text-ink-muted ring-1 ring-edge-soft/60 hover:bg-elevated/70 hover:text-ink"
-                      }`}
-                    >
-                      <m.Icon size={13} strokeWidth={2.4} className={active ? "" : "text-accent"} />
-                      {t(m.label)}
-                    </button>
-                  );
-                })}
-              </div>
+              ))}
+            </div>
+            <span aria-hidden className="h-6 w-px shrink-0 bg-edge" />
+            <div ref={categoriesRef} onWheel={wheelSideways} className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <button type="button" aria-pressed={categoryFilter == null} onClick={() => setCategoryFilter(null)} className={`chip ${categoryFilter == null ? "chip-on" : ""}`}>
+                {t("All")}
+              </button>
+              {saCategories
+                .filter((c) => settings.showAdultAddons || c.slug !== "nsfw")
+                .map((c) => (
+                  <button
+                    key={c.slug}
+                    type="button"
+                    aria-pressed={categoryFilter === c.slug}
+                    onClick={() => setCategoryFilter(c.slug)}
+                    className={`chip ${categoryFilter === c.slug ? "chip-on" : ""}`}
+                  >
+                    {t(c.name)}
+                  </button>
+                ))}
             </div>
           </div>
         )}
-      </header>
+      </div>
 
-      <div ref={scrollRef} className="flex-1 overflow-y-auto px-12 pb-20 pt-6">
+      <div className="relative px-gutter pb-24 pt-8">
         {loading && allAddons.length === 0 ? (
           <div className="flex h-full items-center justify-center py-24">
             <HarborLoader size="lg" caption={t("Loading the catalog")} keyed />

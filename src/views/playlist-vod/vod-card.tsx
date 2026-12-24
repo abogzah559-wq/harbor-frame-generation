@@ -49,7 +49,7 @@ export const VodCard = memo(function VodCard({ kind, title, year, logo, seed, su
       <Poster
         src={poster ?? undefined}
         seed={seed}
-        className="w-full ring-1 ring-edge-soft/40 transition-transform duration-200 group-hover:scale-[1.03]"
+        className="w-full ring-1 ring-edge-soft transition-transform duration-200 group-hover:scale-[1.03]"
       >
         <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100">
           <span className="absolute inset-0 bg-canvas/35" />
@@ -59,9 +59,9 @@ export const VodCard = memo(function VodCard({ kind, title, year, logo, seed, su
         </div>
       </Poster>
       <div className="min-w-0">
-        <p data-no-translate className="truncate text-[13px] font-medium text-ink">{title}</p>
+        <p data-no-translate className="truncate text-label font-semibold text-ink">{title}</p>
         {(subtitle || year) && (
-          <p className="truncate text-[11.5px] text-ink-subtle">{subtitle ?? year}</p>
+          <p className="truncate text-caption text-ink-subtle">{subtitle ?? year}</p>
         )}
       </div>
     </button>

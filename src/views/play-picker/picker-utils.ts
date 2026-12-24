@@ -518,6 +518,7 @@ export function orderByAddonNative(
   const arrivalOf = (s: ScoredStream): number =>
     s.nativeIdx ?? arrival.get(streamIdentity(s)) ?? BIG;
   return streams.slice().sort((a, b) => {
+    if (!a.last !== !b.last) return a.last ? 1 : -1;
     const ar = rank.get(a.addonUrl ?? "") ?? BIG;
     const br = rank.get(b.addonUrl ?? "") ?? BIG;
     if (ar !== br) return ar - br;

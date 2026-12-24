@@ -76,7 +76,7 @@ export function ForestSidebar() {
               <HarborMark className="h-[26px] w-[26px] shrink-0 drop-shadow-[0_0_11px_var(--color-accent-soft)]" />
               {!collapsed && (
                 <span
-                  className="hidden text-[27px] font-medium leading-none lg:inline"
+                  className="hidden text-display font-medium leading-none lg:inline"
                   style={{ fontFamily: "var(--font-display)", letterSpacing: "-0.2px" }}
                 >
                   {uiText("Harbor")}
@@ -85,7 +85,7 @@ export function ForestSidebar() {
             </button>
           </div>
 
-          <nav className="relative z-10 flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-2.5 pb-4 pt-2 [scrollbar-width:none] lg:px-3 [&::-webkit-scrollbar]:hidden">
+          <nav className="relative z-10 flex min-h-0 flex-1 flex-col gap-1.5 harbor-list-fade overflow-y-auto px-2.5 pb-4 pt-2 [scrollbar-width:none] lg:px-3 [&::-webkit-scrollbar]:hidden">
             {primary.map((item) => (
               <NavRow key={item.id} item={item} active={view === item.view} collapsed={collapsed} onClick={() => go(item)} />
             ))}
@@ -123,8 +123,8 @@ export function ForestSidebar() {
                 </div>
                 {!collapsed && (
                   <div className="hidden min-w-0 lg:block">
-                    <div className="truncate text-[13px] font-medium text-ink-muted">{t("chrome.locked")}</div>
-                    <div className="truncate text-[11.5px] text-ink-subtle">{t("chrome.parentalOn")}</div>
+                    <div className="truncate text-label font-medium text-ink-muted">{t("chrome.locked")}</div>
+                    <div className="truncate text-caption text-ink-subtle">{t("chrome.parentalOn")}</div>
                   </div>
                 )}
               </div>
@@ -184,17 +184,20 @@ function NavRow({
       {active ? (
         <span
           aria-hidden
-          className="absolute inset-y-0 -start-1 end-2"
-          style={{ background: `radial-gradient(70% 140% at ${glowX} 50%, ${tint(LEAF, 0.22)}, transparent 72%)` }}
+          className="absolute inset-0 rounded-2xl"
+          style={{
+            background: `radial-gradient(90% 180% at ${glowX} 50%, ${tint(LEAF, 0.24)}, ${tint(LEAF, 0.08)} 78%)`,
+            boxShadow: `inset 0 0 0 1px ${tint(LEAF, 0.16)}`,
+          }}
         />
       ) : (
         <span
           aria-hidden
-          className="absolute inset-y-0 -start-1 end-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-          style={{ background: `radial-gradient(70% 140% at ${glowX} 50%, ${tint(LEAF, 0.1)}, transparent 72%)` }}
+          className="absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+          style={{ background: tint(LEAF, 0.07) }}
         />
       )}
-      <span className={`relative ${gated ? "opacity-70" : ""} ${active ? "drop-shadow-[0_0_8px_var(--color-accent-soft)]" : ""}`}>
+      <span className={`relative flex h-7 w-7 shrink-0 items-center justify-center ${gated ? "opacity-70" : ""} ${active ? "drop-shadow-[0_0_8px_var(--color-accent-soft)]" : ""}`}>
         {item.render(false)}
         {gated && (
           <span
@@ -206,7 +209,7 @@ function NavRow({
         )}
       </span>
       {!collapsed && (
-        <span className="relative hidden flex-1 text-start text-[16px] font-medium tracking-tight lg:inline">
+        <span className="relative hidden flex-1 text-start text-subtitle font-medium tracking-tight lg:inline">
           {label}
         </span>
       )}
@@ -218,7 +221,7 @@ function SectionLabel({ children }: { children: ReactNode }) {
   return (
     <span
       data-tauri-drag-region
-      className="hidden px-4 pb-1 pt-5 text-[10.5px] font-semibold uppercase leading-none tracking-[0.18em] text-ink-subtle lg:block"
+      className="hidden px-4 pb-1 pt-5 text-caption font-semibold leading-none text-ink-subtle lg:block"
     >
       {children}
     </span>
@@ -259,5 +262,5 @@ function Canopy() {
 }
 
 function tint(color: string, alpha: number): string {
-  return color.replace(")", ` / ${alpha})`);
+  return color.replace(")",` / ${alpha})`);
 }

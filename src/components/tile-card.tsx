@@ -28,11 +28,11 @@ export function TileCard({
       ref={ref}
       type="button"
       {...button}
-      className={`harbor-tile relative block w-full flex-shrink-0 cursor-pointer rounded-2xl text-start ${portrait ? "aspect-[2/3]" : "aspect-[16/9]"}`}
+      className={`harbor-tile relative block w-full flex-shrink-0 cursor-pointer rounded-xl text-start ${portrait ? "aspect-[2/3]" : "aspect-[16/9]"}`}
     >
-      <span className="harbor-tile-body absolute inset-0 block rounded-2xl">
+      <span className="harbor-tile-body absolute inset-0 block rounded-xl">
         <span
-          className={`harbor-tile-face no-glass absolute inset-0 block rounded-2xl border border-edge-soft ${faceClassName}`}
+          className={`harbor-tile-face no-glass absolute inset-0 block rounded-xl border border-edge-soft bg-clip-padding ${faceClassName}`}
           style={faceStyle}
         >
           {children}

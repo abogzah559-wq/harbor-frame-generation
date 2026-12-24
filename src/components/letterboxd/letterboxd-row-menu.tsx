@@ -47,7 +47,7 @@ export function LetterboxdRowMenu({
           <button
             onClick={() => { onMoveUp(); setOpen(false); }}
             disabled={!canMoveUp}
-            className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-[12.5px] font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent"
+            className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-body font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent"
           >
             <ArrowUp size={14} strokeWidth={2.2} />
             {t("Move up")}
@@ -55,7 +55,7 @@ export function LetterboxdRowMenu({
           <button
             onClick={() => { onMoveDown(); setOpen(false); }}
             disabled={!canMoveDown}
-            className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-[12.5px] font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent"
+            className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-body font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent"
           >
             <ArrowDown size={14} strokeWidth={2.2} />
             {t("Move down")}
@@ -63,7 +63,7 @@ export function LetterboxdRowMenu({
           <div className="my-0.5 h-px bg-edge-soft" />
           <button
             onClick={() => { onToggleHidden(); setOpen(false); }}
-            className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
+            className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-body font-medium transition-colors ${
               hidden
                 ? "bg-accent/10 text-accent hover:bg-accent/20"
                 : "text-red-300/80 hover:bg-red-400/10 hover:text-red-300"

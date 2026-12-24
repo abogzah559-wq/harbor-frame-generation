@@ -1,3 +1,4 @@
+import { useArabicEpisode } from "@/lib/arabic-text";
 import { Play, RotateCcw, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type Meta } from "@/lib/cinemeta";
@@ -24,6 +25,7 @@ export function HistoryEpisodeCard({
   const [still, setStill] = useState<string | undefined>();
   const [epTitle, setEpTitle] = useState<string | null>(null);
   const [imgIdx, setImgIdx] = useState(0);
+  const epName = useArabicEpisode({ name: epTitle ?? "" }).name;
 
   const isEpisode = entry.meta.type === "series" && !!entry.season && !!entry.episode;
 
@@ -115,12 +117,12 @@ export function HistoryEpisodeCard({
           <div className="absolute inset-0 shadow-[inset_0_0_90px_rgba(0,0,0,0.4)]" />
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-canvas/80 to-transparent" />
           {entry.watched ? (
-            <div className="absolute bottom-2 start-2 flex items-center gap-1.5 rounded-md bg-canvas/95 px-2 py-1 text-[11px]">
+            <div className="absolute bottom-2 start-2 flex items-center gap-1.5 rounded-md bg-canvas/95 px-2 py-1 text-caption">
               <RotateCcw size={11} strokeWidth={2.4} className="shrink-0 text-emerald-300" />
               <span className="shrink-0 font-medium text-emerald-200">{t("Watched")}</span>
             </div>
           ) : remaining ? (
-            <div className="absolute bottom-2 start-2 flex items-center gap-1.5 rounded-md bg-canvas/95 px-2 py-1 text-[11px]">
+            <div className="absolute bottom-2 start-2 flex items-center gap-1.5 rounded-md bg-canvas/95 px-2 py-1 text-caption">
               <Play size={11} fill="currentColor" className="shrink-0 text-ink" />
               <span className="shrink-0 text-ink-muted">{remaining}</span>
             </div>
@@ -134,21 +136,21 @@ export function HistoryEpisodeCard({
         <div className="flex min-w-0 flex-col gap-1">
           {isEpisode ? (
             <>
-              <p data-no-translate className="truncate text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+              <p data-no-translate className="truncate text-caption font-semibold uppercase text-ink-subtle">
                 {entry.meta.name || entry.meta.id}
               </p>
-              <p data-no-translate className="truncate text-[13px] font-medium text-ink">
+              <p data-no-translate className="truncate text-label font-medium text-ink">
                 {episodeLabel(entry.season!, entry.episode!)}
-                {epTitle ? ` - ${epTitle}` : ""}
+                {epName ? ` - ${epName}` : ""}
               </p>
             </>
           ) : (
-            <p data-no-translate className="truncate text-[13px] font-medium text-ink">
+            <p data-no-translate className="truncate text-label font-medium text-ink">
               {entry.meta.name || entry.meta.id}
             </p>
           )}
           {entry.watchedAt && (
-            <p className="text-[11px] text-ink-subtle">{formatShortDate(entry.watchedAt)}</p>
+            <p className="text-caption text-ink-subtle">{formatShortDate(entry.watchedAt)}</p>
           )}
         </div>
       </button>
@@ -161,7 +163,7 @@ export function HistoryEpisodeCard({
           }}
           aria-label={t("Play")}
           title={t("Play")}
-          className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full bg-canvas ring-1 ring-white/15 shadow-[0_10px_28px_-8px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-[1.06]"
+          className="btn btn-lg btn-icon pointer-events-auto"
         >
           <Play size={20} fill="currentColor" className="ml-0.5 text-ink" />
         </button>
@@ -192,7 +194,7 @@ function RemoveButton({ onRemove }: { onRemove: () => void }) {
       aria-label={confirm ? t("Confirm remove from history") : t("Remove from history")}
       className={`absolute end-2 top-2 z-10 flex h-7 items-center justify-center gap-1 rounded-full text-white shadow-[0_2px_8px_rgba(0,0,0,0.4)] transition-all duration-200 ${
         confirm
-          ? "bg-danger px-2.5 text-[11px] font-semibold"
+          ? "bg-danger px-2.5 text-caption font-semibold"
           : "w-7 bg-canvas/70 opacity-0 hover:bg-canvas/90 group-hover:opacity-100"
       }`}
     >

@@ -50,7 +50,7 @@ export function renderCustomIconControl(
           <button
             onClick={ctx.onBack}
             aria-label={t("Back")}
-            className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full bg-black/70 text-white transition-colors hover:bg-black/80"
+            className="btn btn-lg btn-icon btn-glass pointer-events-auto"
           >
             <CustomIcon url={iconUrl} size={24} />
           </button>

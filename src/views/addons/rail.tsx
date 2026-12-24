@@ -33,28 +33,28 @@ export function Rail({
   const visibleItems = expanded ? items : items.slice(0, collapsedCount);
   return (
     <section style={{ contentVisibility: "auto", containIntrinsicSize: "auto 360px" }}>
-      <header className="mb-5 flex items-end justify-between gap-4 border-b border-edge-soft/70 pb-3">
+      <header className="mb-5 flex items-end justify-between gap-4">
         <div>
-          <h3 className="font-display text-[26px] font-medium tracking-tight text-ink">{title}</h3>
-          {blurb && <p className="mt-1.5 text-[14px] leading-relaxed text-ink-muted">{blurb}</p>}
+          <h2 className="section-title">{title}</h2>
+          {blurb && <p className="mt-1 text-body text-ink-muted">{blurb}</p>}
         </div>
         {hasMore && (
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="shrink-0 text-[12.5px] font-semibold text-accent transition-opacity hover:opacity-70"
+            className="btn btn-sm btn-quiet -me-4"
           >
             {expanded ? t("Show less") : t("See all ({n})", { n: items.length })}
             <ChevronRight
-              className={`-me-0.5 ms-0.5 inline transition-transform ${expanded ? "rotate-90" : "rtl:-scale-x-100"}`}
-              size={12}
-              strokeWidth={2.6}
+              className={`transition-transform ${expanded ? "rotate-90" : "rtl:-scale-x-100"}`}
+              size={16}
+              strokeWidth={2.2}
             />
           </button>
         )}
       </header>
       {layout === "feature" ? (
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {visibleItems.map((r) => (
             <FeatureCard
               key={addonKey(r)}
@@ -67,7 +67,7 @@ export function Rail({
           ))}
         </div>
       ) : layout === "list" ? (
-        <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {visibleItems.map((r) => (
             <ListCard
               key={addonKey(r)}
@@ -80,7 +80,7 @@ export function Rail({
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
           {visibleItems.map((r) => (
             <TileCard
               key={addonKey(r)}

@@ -264,7 +264,7 @@ function Chip({ children, mono }: { children: React.ReactNode; mono?: boolean })
   return (
     <span
       className={`flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg bg-white/10 px-3 text-caption text-white/90 ${
-        mono ? "font-mono tabular-nums" : "font-medium"
+        mono ? "tabular-nums" : "font-medium"
       }`}
     >
       {children}

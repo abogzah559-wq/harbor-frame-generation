@@ -322,6 +322,8 @@ export type Settings = {
   animeOnlyInAnimeRoom: boolean;
   cwAdvanceNext: boolean;
   useNativeTitleBar: boolean;
+  /** One word of each title drawn out; needs the Thmanyah font. */
+  titleKashida: boolean;
   closeToTray: boolean;
   trayAlwaysOnTop: boolean;
   pauseMinimized: boolean;

@@ -77,15 +77,15 @@ export function AvatarCatalogModal({
       <div className="absolute inset-0 animate-in fade-in bg-black/70 backdrop-blur-sm duration-200" />
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative flex max-h-[86vh] w-full max-w-[940px] animate-in fade-in zoom-in-95 flex-col overflow-hidden rounded-3xl border border-edge bg-surface shadow-2xl duration-200"
+        className="relative flex max-h-[86vh] w-full max-w-[940px] animate-in fade-in zoom-in-95 flex-col overflow-hidden rounded-2xl border border-edge bg-surface shadow-2xl duration-200"
       >
         <div className="flex items-center gap-4 px-6 pt-5 pb-4">
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <h2 className="font-display text-[22px] font-medium tracking-tight text-ink">
+            <h2 className="font-display text-title font-medium tracking-tight text-ink">
               {t("Choose an avatar")}
             </h2>
             <div className="flex items-center gap-1.5">
-              <p className="text-[12.5px] text-ink-subtle">
+              <p className="text-body text-ink-subtle">
                 {t("{n} avatars across film, TV, and anime.", { n: items.length })}
               </p>
               <Disclaimer />
@@ -101,7 +101,7 @@ export function AvatarCatalogModal({
               onChange={(e) => setQ(e.target.value)}
               autoFocus
               placeholder={t("Search")}
-              className="h-10 w-56 rounded-xl border border-edge bg-canvas ps-9 pe-3 text-[13.5px] text-ink outline-none transition-colors focus:border-ink-subtle"
+              className="h-10 w-56 rounded-xl border border-edge bg-canvas ps-9 pe-3 text-label text-ink outline-none transition-colors focus:border-ink-subtle"
             />
           </div>
           <button
@@ -135,7 +135,7 @@ export function AvatarCatalogModal({
 
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
           {items.length === 0 ? (
-            <p className="py-16 text-center text-[14px] text-ink-subtle">{t("No matches.")}</p>
+            <p className="py-16 text-center text-label text-ink-subtle">{t("No matches.")}</p>
           ) : (
             <div className="grid grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-x-3 gap-y-4">
               {items.map((it) => {
@@ -164,7 +164,7 @@ export function AvatarCatalogModal({
                       />
                     </span>
                     <span
-                      className={`w-full truncate text-center text-[11px] leading-tight transition-colors ${
+                      className={`w-full truncate text-center text-caption leading-tight transition-colors ${
                         selected ? "font-semibold text-ink" : "text-ink-subtle group-hover:text-ink-muted"
                       }`}
                     >
@@ -181,7 +181,7 @@ export function AvatarCatalogModal({
                   <span className="flex aspect-square w-full items-center justify-center rounded-full border border-dashed border-edge/70 text-ink-subtle">
                     <Plus size={18} strokeWidth={2} />
                   </span>
-                  <span className="w-full truncate text-center text-[11px] leading-tight text-ink-subtle">
+                  <span className="w-full truncate text-center text-caption leading-tight text-ink-subtle">
                     {t("More soon")}
                   </span>
                 </div>
@@ -217,7 +217,7 @@ function Disclaimer() {
       </button>
       {show && (
         <div className="animate-popover-in absolute start-0 top-full z-20 mt-1.5 w-[290px] rounded-xl border border-edge-soft bg-elevated/97 px-3.5 py-3 text-start shadow-[0_18px_50px_-15px_rgba(0,0,0,0.7)]">
-          <p className="text-[12px] leading-relaxed text-ink-muted">
+          <p className="text-body leading-relaxed text-ink-muted">
             {t(
               "Fan-made avatars for personal use. Harbor claims no rights to these characters; they belong to their creators and studios, shown here under fair use. Every one is optimized down to a tiny WebP.",
             )}
@@ -233,7 +233,7 @@ function ScrollEdge({ side, onClick }: { side: "start" | "end"; onClick: () => v
   return (
     <div
       className={`pointer-events-none absolute inset-y-0 z-10 flex items-center from-surface via-surface to-transparent ${
-        side === "start" ? "start-0 bg-gradient-to-r ps-3 pe-10" : "end-0 bg-gradient-to-l pe-3 ps-10"
+        side === "start" ? "start-0 bg-gradient-to-r rtl:bg-gradient-to-l ps-3 pe-10" : "end-0 bg-gradient-to-l rtl:bg-gradient-to-r pe-3 ps-10"
       }`}
     >
       <button
@@ -265,7 +265,7 @@ function FilterChip({
     <button
       type="button"
       onClick={onClick}
-      className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-colors ${
+      className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-body font-medium transition-colors ${
         active
           ? "bg-ink text-canvas"
           : "bg-elevated text-ink-muted hover:bg-raised hover:text-ink"

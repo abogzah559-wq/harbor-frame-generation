@@ -1,5 +1,8 @@
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
+import { WindowControls } from "@/chrome/window-controls";
+import { HarborMark } from "@/components/icons/harbor-mark";
+import { HarborWordmark } from "@/components/icons/harbor-wordmark";
 import { DoneStep } from "@/components/onboarding/done-step";
 import { Dots } from "@/components/onboarding/dots";
 import { LayoutStep } from "@/components/onboarding/layout-step";
@@ -39,89 +42,72 @@ export function OnboardingModal() {
     setTimeout(finishOnboarding, 320);
   };
 
+  const optional = step === "tmdb" || step === "stremio" || step === "streaming" || step === "subtitles";
+
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-canvas/85 backdrop-blur-md ${
+      data-tauri-drag-region
+      className={`fixed inset-0 z-[125] flex flex-col bg-canvas ${
         closing ? "opacity-0 transition-opacity duration-300" : "animate-fade-in"
       }`}
     >
-      <div
-        className={`relative flex w-[min(92vw,580px)] flex-col overflow-hidden rounded-[28px] border border-edge-soft bg-elevated/95 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.6)] ${
-          closing ? "scale-[0.97] opacity-0 transition-all duration-300" : "animate-modal-in"
-        }`}
-      >
-        {!isSplash && (
-          <button
-            onClick={finish}
-            aria-label={t("Skip setup")}
-            className="absolute end-5 top-5 z-10 flex h-9 w-9 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
-          >
-            <X size={17} />
-          </button>
-        )}
+      {isSplash && <SplashStep onAdvance={next} />}
+      <header data-tauri-drag-region className="absolute inset-x-0 top-0 z-10 flex h-20 items-center justify-between gap-4 px-gutter">
+        <span className="flex items-center gap-2.5 text-ink">
+          {!isSplash && step !== "welcome" && (
+            <>
+              <HarborMark className="h-8 w-8" />
+              <HarborWordmark className="text-display" />
+            </>
+          )}
+        </span>
+        <span className="flex items-center gap-4">
+          {!isSplash && step !== "done" && (
+            <button onClick={finish} className="btn btn-sm btn-quiet">
+              {t("Skip setup")}
+            </button>
+          )}
+          <WindowControls bare />
+        </span>
+      </header>
 
-        {isSplash ? (
-          <SplashStep onAdvance={next} />
-        ) : (
-          <>
-            <div className="flex min-h-[440px] flex-col justify-center px-12 py-10">
-              <div key={step} className="animate-step-in">
-                {step === "welcome" && <WelcomeStep />}
-                {step === "layout" && <LayoutStep />}
-                {step === "tmdb" && <TmdbStep />}
-                {step === "stremio" && <StremioStep />}
-                {step === "streaming" && <StreamingStep />}
-                {step === "subtitles" && <SubtitlesStep />}
-                {step === "done" && <DoneStep />}
-              </div>
+      {!isSplash && (
+        <>
+          <main data-tauri-drag-region className="harbor-list-fade flex min-h-0 flex-1 flex-col overflow-y-auto px-gutter pb-10 pt-24">
+            <div key={step} className="animate-step-in m-auto w-full max-w-[clamp(720px,52vw,1100px)]">
+              {step === "welcome" && <WelcomeStep />}
+              {step === "layout" && <LayoutStep />}
+              {step === "tmdb" && <TmdbStep />}
+              {step === "stremio" && <StremioStep />}
+              {step === "streaming" && <StreamingStep />}
+              {step === "subtitles" && <SubtitlesStep />}
+              {step === "done" && <DoneStep />}
             </div>
+          </main>
 
-            <div className="flex items-center justify-between border-t border-edge-soft bg-canvas/40 px-8 py-5">
-              <Dots
-                count={STEPS.length - 1}
-                active={Math.max(stepIdx - 1, 0)}
-                onJump={(i) => setStepIdx(i + 1)}
-              />
-              <div className="flex items-center gap-2.5">
-                {(step === "tmdb" || step === "stremio" || step === "streaming" || step === "subtitles") && (
-                  <button
-                    key={`skip-${step}`}
-                    onClick={next}
-                    className="animate-skip-in h-11 rounded-full px-4 text-[13px] font-medium text-ink-subtle transition-colors hover:text-ink"
-                  >
-                    {t("Skip for now")}
-                  </button>
-                )}
+          <footer className="shrink-0 border-t border-edge-soft px-gutter">
+            <div className="mx-auto flex h-24 w-full max-w-[clamp(720px,52vw,1100px)] items-center justify-between gap-6">
+              <Dots count={STEPS.length - 1} active={stepIdx - 1} onJump={(i) => setStepIdx(i + 1)} />
+              <div className="flex items-center gap-3">
                 {stepIdx > 1 && stepIdx < STEPS.length - 1 && (
-                  <button
-                    onClick={back}
-                    className="h-11 rounded-full px-5 text-[14px] font-medium text-ink-muted transition-colors hover:text-ink"
-                  >
+                  <button onClick={back} className="btn btn-quiet">
                     {t("Back")}
                   </button>
                 )}
-                {stepIdx < STEPS.length - 1 ? (
-                  <button
-                    onClick={next}
-                    className="flex h-11 items-center gap-2 rounded-full bg-ink px-6 text-[14px] font-semibold text-canvas transition-transform hover:scale-[1.03] active:scale-[0.97]"
-                  >
-                    {step === "welcome" ? t("Get Started") : t("Continue")}
-                    <ArrowRight size={15} strokeWidth={2.4} className="dir-icon" />
-                  </button>
-                ) : (
-                  <button
-                    onClick={finish}
-                    className="flex h-11 items-center gap-2 rounded-full bg-ink px-6 text-[14px] font-semibold text-canvas transition-transform hover:scale-[1.03] active:scale-[0.97]"
-                  >
-                    {t("Enter Harbor")}
-                    <ArrowRight size={15} strokeWidth={2.4} className="dir-icon" />
+                {optional && (
+                  <button key={`skip-${step}`} onClick={next} className="btn btn-quiet animate-skip-in">
+                    {t("Skip for now")}
                   </button>
                 )}
+                <button onClick={stepIdx < STEPS.length - 1 ? next : finish} className="btn btn-lg btn-primary">
+                  {step === "welcome" ? t("Get Started") : step === "done" ? t("Enter Harbor") : t("Continue")}
+                  <ArrowRight size={18} className="dir-icon" />
+                </button>
               </div>
             </div>
-          </>
-        )}
-      </div>
+          </footer>
+        </>
+      )}
     </div>
   );
 }

@@ -319,11 +319,12 @@ export function EditorOverlay({
 
         <div
           ref={chromeRef}
+          dir="ltr"
           className={
             theme === "stremio"
-              ? "absolute inset-x-0 bottom-0 z-30 flex flex-col gap-1 bg-gradient-to-t from-black/35 to-transparent px-8 pb-3 pt-12"
+              ? "absolute inset-x-0 bottom-0 z-30 flex flex-col gap-1 bg-gradient-to-t from-black/35 to-transparent px-gutter pb-3 pt-12"
               : `absolute inset-x-0 bottom-0 z-30 flex flex-col gap-2.5 bg-gradient-to-t from-black/70 via-black/25 to-transparent ${
-                  tight ? "px-3 pt-6 pb-3" : "px-7 pt-10 pb-5"
+                  tight ? "px-3 pt-6 pb-3" : "px-gutter pt-10 pb-5"
                 }`
           }
         >
@@ -334,7 +335,7 @@ export function EditorOverlay({
               onSelect={selectControl}
               renderOne={renderOne}
               isLive={mode === "live"}
-              compact={compact}
+              mid={mid}
             />
           ) : (
             <StremioLayout

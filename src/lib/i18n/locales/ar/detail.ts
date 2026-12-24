@@ -16,7 +16,7 @@ const detail: Record<string, string> = {
   Cinematography: "التصوير السينمائي",
   Studio: "الاستوديو",
   Music: "الموسيقى",
-  "Known For": "اشتهر بـ",
+  "Known For": "أشهر أعماله",
   "Other Work": "أعمال أخرى",
   "Other sources": "مصادر أخرى",
   "No filmography on record.": "لا توجد أعمال مسجّلة.",

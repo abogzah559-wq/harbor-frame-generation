@@ -4,7 +4,7 @@ import { useT } from "@/lib/i18n";
 export function AdSkipShowcase() {
   const t = useT();
   return (
-    <div className="overflow-hidden rounded-2xl border border-edge-soft bg-black/50 shadow-[0_10px_34px_-14px_rgba(0,0,0,0.7)]">
+    <div className="overflow-hidden rounded-xl border border-edge-soft bg-black/50 shadow-[0_10px_34px_-14px_rgba(0,0,0,0.7)]">
       <video
         src={adskipVideo}
         autoPlay

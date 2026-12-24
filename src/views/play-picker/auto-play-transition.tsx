@@ -95,12 +95,12 @@ export function AutoPlayTransition({
           logo={meta.logo ?? null}
           fallbackText={meta.name}
           imgClass="max-h-44 w-auto max-w-[72%] animate-loader-pulse object-contain drop-shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
-          textClass="animate-loader-pulse font-display text-[64px] font-medium leading-[0.96] tracking-tight text-white drop-shadow-[0_18px_45px_rgba(0,0,0,0.7)]"
+          textClass="animate-loader-pulse font-display text-[64px] font-medium leading-[1.2] tracking-tight text-white drop-shadow-[0_18px_45px_rgba(0,0,0,0.7)]"
         />
         {episode && (
-          <p className="text-[12.5px] font-semibold uppercase tracking-[0.32em] text-white/70">
+          <p className="text-body font-semibold text-white/70">
             {t("Season {s} · Episode {e}", { s: episode.imdbSeason ?? episode.season, e: episode.imdbEpisode ?? episode.episode })}
-            {episode.name ? ` · ${episode.name}` : ""}
+            {episode.name ?` · ${episode.name}` : ""}
           </p>
         )}
         <HarborLoader
@@ -114,14 +114,14 @@ export function AutoPlayTransition({
           }
         />
         {stubNotice && (
-          <p className="max-w-md text-[13px] leading-relaxed text-amber-200/80">
+          <p className="max-w-md text-label leading-relaxed text-amber-200/80">
             {stubNotice}
           </p>
         )}
       </div>
       <button
         onClick={onCancel}
-        className="absolute bottom-10 left-1/2 z-10 flex h-11 -translate-x-1/2 cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-black/70 px-6 text-[13.5px] font-medium text-white/75 transition-colors hover:border-white/30 hover:bg-black/88 hover:text-white"
+        className="btn btn-glass absolute bottom-10 z-10 cursor-pointer"
       >
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
           <path

@@ -45,11 +45,11 @@ export function MalSyncToast() {
           ) : good ? (
             <Check size={13} strokeWidth={2.6} />
           ) : (
-            <span className="text-[12px] font-bold">!</span>
+            <span className="text-body font-bold">!</span>
           )}
         </span>
         <div className="flex min-w-0 flex-col">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
+          <span className="text-micro font-semibold text-ink-subtle">
             {syncing
               ? t("Syncing to MyAnimeList")
               : watching
@@ -58,7 +58,7 @@ export function MalSyncToast() {
                   ? t("Synced to MyAnimeList")
                   : t("MyAnimeList sync")}
           </span>
-          <span data-no-translate className="max-w-[300px] truncate text-[12.5px] font-semibold text-ink">
+          <span data-no-translate className="max-w-[300px] truncate text-body font-semibold text-ink">
             {event.kind === "error"
               ? errorText(event.message)
               : event.kind === "watching"

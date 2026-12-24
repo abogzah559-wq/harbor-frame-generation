@@ -320,15 +320,15 @@ export function EditorView({
   return (
     <div className="flex w-full max-w-[680px] flex-col gap-5 animate-in fade-in slide-in-from-bottom-2 duration-300">
       <div className="flex flex-col items-center gap-1">
-        <span className="text-[11px] font-bold uppercase tracking-[0.32em] text-ink-subtle">
+        <span className="text-caption font-bold text-ink-subtle">
           {t("Harbor identity")}
         </span>
-        <h1 className="font-display text-[28px] font-medium leading-tight tracking-tight text-ink">
+        <h1 className="font-display text-display font-medium leading-tight tracking-tight text-ink">
           {editing ? t("Edit {name}", { name: editing.name }) : t("profile.new")}
         </h1>
       </div>
 
-      <div className="flex flex-col gap-4 rounded-2xl border border-edge-soft bg-canvas/40 p-5">
+      <div className="flex flex-col gap-4 rounded-xl border border-edge-soft bg-canvas/40 p-5">
         <div className="flex items-center gap-5">
           <AvatarRing src={avatar} size={96} onClick={() => fileRef.current?.click()} />
           <input
@@ -347,13 +347,13 @@ export function EditorView({
               autoFocus
               placeholder={t("Display name")}
               maxLength={32}
-              className="h-12 rounded-xl border border-edge bg-canvas px-4 text-[15.5px] font-medium text-ink outline-none transition-colors focus:border-ink-subtle"
+              className="h-12 rounded-xl border border-edge bg-canvas px-4 text-field font-medium text-ink outline-none transition-colors focus:border-ink-subtle"
             />
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="h-8 rounded-lg border border-edge-soft px-2.5 text-[12px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                className="h-8 rounded-lg border border-edge-soft px-2.5 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
               >
                 {t("Upload photo")}
               </button>
@@ -362,7 +362,7 @@ export function EditorView({
                   type="button"
                   onClick={() => void onUseTraktAvatar()}
                   disabled={loadingTraktAvatar}
-                  className="flex h-8 items-center gap-1.5 rounded-lg border border-edge-soft px-2.5 text-[12px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:opacity-60"
+                  className="flex h-8 items-center gap-1.5 rounded-lg border border-edge-soft px-2.5 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:opacity-60"
                 >
                   {loadingTraktAvatar ? (
                     <Loader2 size={12} className="animate-spin" />
@@ -377,7 +377,7 @@ export function EditorView({
                   type="button"
                   onClick={() => void onUseAnilistAvatar()}
                   disabled={loadingAnilistAvatar}
-                  className="flex h-8 items-center gap-1.5 rounded-lg border border-edge-soft px-2.5 text-[12px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:opacity-60"
+                  className="flex h-8 items-center gap-1.5 rounded-lg border border-edge-soft px-2.5 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:opacity-60"
                 >
                   {loadingAnilistAvatar ? (
                     <Loader2 size={12} className="animate-spin" />
@@ -394,7 +394,7 @@ export function EditorView({
                   type="button"
                   onClick={() => void onUseSimklAvatar()}
                   disabled={loadingSimklAvatar}
-                  className="flex h-8 items-center gap-1.5 rounded-lg border border-edge-soft px-2.5 text-[12px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:opacity-60"
+                  className="flex h-8 items-center gap-1.5 rounded-lg border border-edge-soft px-2.5 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:opacity-60"
                 >
                   {loadingSimklAvatar ? (
                     <Loader2 size={12} className="animate-spin" />
@@ -411,7 +411,7 @@ export function EditorView({
                     setAvatar(null);
                     setAvatarSource("removed");
                   }}
-                  className="h-8 rounded-lg border border-edge-soft px-2.5 text-[12px] font-medium text-ink-subtle transition-colors hover:border-danger/40 hover:text-danger"
+                  className="h-8 rounded-lg border border-edge-soft px-2.5 text-body font-medium text-ink-subtle transition-colors hover:border-danger/40 hover:text-danger"
                 >
                   {t("common.remove")}
                 </button>
@@ -425,13 +425,13 @@ export function EditorView({
               }}
             />
             {traktAvatarError && (
-              <p className="text-[11.5px] text-amber-200/85">{traktAvatarError}</p>
+              <p className="text-caption text-amber-200/85">{traktAvatarError}</p>
             )}
             {anilistAvatarError && (
-              <p className="text-[11.5px] text-amber-200/85">{anilistAvatarError}</p>
+              <p className="text-caption text-amber-200/85">{anilistAvatarError}</p>
             )}
             {simklAvatarError && (
-              <p className="text-[11.5px] text-amber-200/85">{simklAvatarError}</p>
+              <p className="text-caption text-amber-200/85">{simklAvatarError}</p>
             )}
           </div>
         </div>
@@ -467,7 +467,7 @@ export function EditorView({
 
       {showAdvanced && !draftKid && canShare && primary && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+          <span className="text-caption font-semibold text-ink-subtle">
             {t("Stremio account")}
           </span>
           <div className="flex flex-col gap-1.5">
@@ -494,7 +494,7 @@ export function EditorView({
           <button
             type="button"
             onClick={onCancel}
-            className="h-10 rounded-xl border border-edge-soft px-4 text-[13px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="btn btn-sm"
           >
             {t("common.cancel")}
           </button>
@@ -503,13 +503,13 @@ export function EditorView({
               <button
                 type="button"
                 onClick={() => setConfirmingDelete(true)}
-                className="flex items-center gap-1.5 text-[12px] font-medium text-ink-subtle transition-colors hover:text-red-300"
+                className="flex items-center gap-1.5 text-body font-medium text-ink-subtle transition-colors hover:text-red-300"
               >
                 <Trash2 size={12} />
                 {t("Delete profile")}
               </button>
             ) : (
-              <div className="flex items-center gap-2 text-[12px]">
+              <div className="flex items-center gap-2 text-body">
                 <span className="text-red-200">{t("Delete this profile?")}</span>
                 <button
                   type="button"
@@ -536,7 +536,7 @@ export function EditorView({
           type="button"
           onClick={() => void submit()}
           disabled={!canSave}
-          className="flex h-10 items-center gap-1.5 rounded-xl bg-ink px-5 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          className="btn btn-primary disabled:cursor-not-allowed"
         >
           {editing ? t("Save changes") : t("Create profile")}
         </button>
@@ -560,13 +560,13 @@ function BlockedView({ onBack }: { onBack: () => void }) {
   const t = useT();
   return (
     <div className="flex flex-col items-center gap-4">
-      <p className="text-[14px] text-ink-muted">
+      <p className="text-label text-ink-muted">
         {t("Only the primary profile can edit other profiles.")}
       </p>
       <button
         type="button"
         onClick={onBack}
-        className="h-10 rounded-xl bg-ink px-5 text-[13px] font-semibold text-canvas"
+        className="btn btn-sm btn-primary"
       >
         {t("common.back")}
       </button>
@@ -609,8 +609,8 @@ function SecurityRow({
           )}
         </span>
         <div className="flex flex-col gap-0.5">
-          <span className="text-[13.5px] font-semibold text-ink">{t("Security")}</span>
-          <span className="text-[12px] text-ink-subtle">
+          <span className="text-label font-semibold text-ink">{t("Security")}</span>
+          <span className="text-body text-ink-subtle">
             {pinLabel} · {tabsLabel}
           </span>
         </div>
@@ -647,20 +647,20 @@ function SecurityView({
         <button
           type="button"
           onClick={onBack}
-          className="flex h-9 items-center gap-1.5 rounded-lg px-2 text-[12.5px] font-medium text-ink-muted transition-colors hover:bg-elevated/40 hover:text-ink"
+          className="btn btn-sm btn-quiet"
         >
           <ChevronLeft size={14} strokeWidth={2.2} className="dir-icon" />
           {t("common.back")}
         </button>
       </div>
       <div className="flex flex-col items-center gap-2">
-        <span className="text-[11px] font-bold uppercase tracking-[0.32em] text-ink-subtle">
+        <span className="text-caption font-bold text-ink-subtle">
           {t("Profile security")}
         </span>
-        <h1 className="font-display text-[28px] font-medium tracking-tight text-ink">
+        <h1 className="font-display text-display font-medium tracking-tight text-ink">
           {t("PIN & sidebar locks")}
         </h1>
-        <p className="text-center text-[13.5px] text-ink-muted">
+        <p className="text-center text-label text-ink-muted">
           {t("Pick a PIN and which sidebar tabs require it.")}
         </p>
       </div>
@@ -683,8 +683,8 @@ function SecurityView({
                 )}
               </span>
               <div className="flex flex-col gap-0.5">
-                <span className="text-[13.5px] font-semibold text-ink">{t("PIN")}</span>
-                <span className="text-[12px] text-ink-subtle">
+                <span className="text-label font-semibold text-ink">{t("PIN")}</span>
+                <span className="text-body text-ink-subtle">
                   {locked ? t("4-digit PIN is set.") : t("No PIN set.")}
                 </span>
               </div>
@@ -694,7 +694,7 @@ function SecurityView({
                 <button
                   type="button"
                   onClick={onSetPin}
-                  className="h-9 rounded-lg bg-ink px-3.5 text-[12.5px] font-semibold text-canvas transition-opacity hover:opacity-90"
+                  className="btn btn-sm btn-primary"
                 >
                   {t("Set PIN")}
                 </button>
@@ -703,14 +703,14 @@ function SecurityView({
                   <button
                     type="button"
                     onClick={onChangePin}
-                    className="h-9 rounded-lg border border-edge-soft px-3.5 text-[12.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                    className="btn btn-sm"
                   >
                     {t("Change")}
                   </button>
                   <button
                     type="button"
                     onClick={onRemovePin}
-                    className="h-9 rounded-lg border border-edge-soft px-3.5 text-[12.5px] font-medium text-ink-subtle transition-colors hover:border-danger/40 hover:text-danger"
+                    className="btn btn-sm hover:border-danger/40 hover:text-danger"
                   >
                     {editing ? t("common.remove") : t("Clear")}
                   </button>
@@ -736,8 +736,8 @@ function SecurityView({
               <ShieldCheck size={14} strokeWidth={2.2} />
             </span>
             <div className="flex flex-col gap-0.5">
-              <span className="text-[13.5px] font-semibold text-ink">{t("Sidebar access")}</span>
-              <span className="text-[12px] text-ink-subtle">
+              <span className="text-label font-semibold text-ink">{t("Sidebar access")}</span>
+              <span className="text-body text-ink-subtle">
                 {lockedCount === 0
                   ? t("No locks. All sidebar tabs open without a PIN.")
                   : t("{n} tabs require this profile's PIN.", { n: lockedCount })}
@@ -783,8 +783,8 @@ function ShareOption({
       </span>
       <span className={`mt-0.5 ${active ? "text-ink" : "text-ink-muted"}`}>{icon}</span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[13.5px] font-semibold text-ink">{title}</span>
-        <span className="text-[12px] leading-snug text-ink-subtle">{sub}</span>
+        <span className="text-label font-semibold text-ink">{title}</span>
+        <span className="text-body leading-snug text-ink-subtle">{sub}</span>
       </span>
     </button>
   );
@@ -832,20 +832,20 @@ function TabsView({
         <button
           type="button"
           onClick={onBack}
-          className="flex h-9 items-center gap-1.5 rounded-lg px-2 text-[12.5px] font-medium text-ink-muted transition-colors hover:bg-elevated/40 hover:text-ink"
+          className="btn btn-sm btn-quiet"
         >
           <ChevronLeft size={14} strokeWidth={2.2} className="dir-icon" />
           {t("common.back")}
         </button>
       </div>
       <div className="flex flex-col items-center gap-1">
-        <span className="text-[10.5px] font-bold uppercase tracking-[0.32em] text-ink-subtle">
+        <span className="text-caption font-bold text-ink-subtle">
           {t("Sidebar access")}
         </span>
-        <h1 className="font-display text-[24px] font-medium tracking-tight text-ink">
+        <h1 className="font-display text-title font-medium tracking-tight text-ink">
           {t("Lock sidebar tabs")}
         </h1>
-        <p className="text-center text-[12.5px] text-ink-muted">
+        <p className="text-center text-body text-ink-muted">
           {t("Locks only activate once a PIN is set.")}
         </p>
       </div>
@@ -876,20 +876,20 @@ function TabsView({
               >
                 <TabIcon iconKey={tab.iconKey} />
               </span>
-              <span className="text-[13.5px] font-medium text-ink">{t(tab.label)}</span>
+              <span className="text-label font-medium text-ink">{t(tab.label)}</span>
             </div>
             {tabs[tab.key] && <Lock size={13} strokeWidth={2.2} className="text-ink-muted" />}
           </button>
         ))}
       </div>
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[12.5px] text-ink-subtle">
+        <span className="text-body text-ink-subtle">
           {count === 0 ? t("No tabs selected") : t("{n} tabs locked", { n: count })}
         </span>
         <button
           type="button"
           onClick={() => onSave(tabs)}
-          className="h-10 rounded-xl bg-ink px-5 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90"
+          className="btn btn-sm btn-primary"
         >
           {t("common.save")}
         </button>

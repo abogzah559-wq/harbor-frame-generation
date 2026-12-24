@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HarborMark } from "@/components/icons/harbor-mark";
+import { HarborWordmark } from "@/components/icons/harbor-wordmark";
 import { Poster } from "@/components/poster";
 import { topMovies, topSeries, type Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
@@ -44,9 +45,9 @@ export function SplashStep({ onAdvance }: { onAdvance: () => void }) {
   }, [onAdvance]);
 
   return (
-    <div className={`relative h-[528px] w-full overflow-hidden bg-canvas ${out ? "animate-splash-out" : ""}`}>
-      <div className="absolute inset-0 flex gap-2 px-2">
-        {[0, 1, 2, 3, 4].map((col) => (
+    <div className={`absolute inset-0 overflow-hidden bg-canvas ${out ? "animate-splash-out" : ""}`}>
+      <div className="absolute inset-0 flex gap-3 px-3">
+        {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((col) => (
           <PosterColumn key={col} idx={col} posters={posters} />
         ))}
       </div>
@@ -59,21 +60,12 @@ export function SplashStep({ onAdvance }: { onAdvance: () => void }) {
         }}
       />
       <div className="relative flex h-full flex-col items-center justify-center gap-3 text-center">
-        <h1 className="animate-splash-title flex items-center gap-3 font-display text-[88px] font-medium leading-none tracking-tight text-ink">
+        <h1 className="animate-splash-title flex items-center gap-3 font-display text-[clamp(88px,9vw,200px)] font-bold leading-[1.3] tracking-tight text-ink">
           <HarborMark className="h-[1em] w-[1em] shrink-0" />
-          <span style={{ transform: "translateY(0.04em)" }}>
-            Harb
-            <span
-              className="inline-block"
-              style={{ transform: "rotate(7deg)", transformOrigin: "50% 65%" }}
-            >
-              o
-            </span>
-            r
-          </span>
+          <HarborWordmark />
         </h1>
         <p
-          className="animate-splash-title text-[14px] uppercase tracking-[0.42em] text-ink-muted"
+          className="animate-splash-title text-heading text-ink-muted"
           style={{ animationDelay: "260ms" }}
         >
           {t("For watching things")}
@@ -98,12 +90,12 @@ function PosterColumn({ idx, posters }: { idx: number; posters: string[] }) {
   }, [idx, posters]);
 
   return (
-    <div className="flex-1 overflow-hidden opacity-55">
+    <div className="min-w-[132px] flex-1 overflow-hidden opacity-55">
       <div
         className="flex flex-col gap-3 will-change-transform"
         style={{
-          animation: `splash-scroll-${COLUMN_DIRS[idx]} ${COLUMN_SPEEDS[idx]}s linear infinite`,
-          animationDelay: `${COLUMN_DELAYS[idx]}s`,
+          animation: `splash-scroll-${COLUMN_DIRS[idx % 5]} ${COLUMN_SPEEDS[idx % 5]}s linear infinite`,
+          animationDelay: `${COLUMN_DELAYS[idx % 5]}s`,
         }}
       >
         {[...slice, ...slice].map((url, i) => (

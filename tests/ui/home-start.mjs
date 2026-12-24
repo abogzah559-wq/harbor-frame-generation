@@ -171,7 +171,7 @@ await part("posters", async () => {
 /** The titles of all slides, by stepping through them. */
 const slides = (app) => app.page.evaluate(async () => {
   const hero = document.querySelector('[data-scroll-anchor="hero"]');
-  const dots = [...hero.querySelectorAll("button[aria-label]")].filter((b) => b.getBoundingClientRect().height < 8);
+  const dots = [...hero.querySelectorAll("button[aria-label]")].filter((b) => /\d$/.test(b.ariaLabel));
   const out = [];
   for (const dot of dots) {
     dot.click();

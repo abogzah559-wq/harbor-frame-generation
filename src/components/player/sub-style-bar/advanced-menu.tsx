@@ -75,7 +75,7 @@ export function AdvancedMenu() {
             />
             <div
               ref={menuRef}
-              className="fixed z-[320] w-[260px] rounded-[16px] border border-edge bg-elevated p-2 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.8)]"
+              className="fixed z-[320] w-[260px] rounded-xl border border-edge bg-elevated p-2 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.8)]"
               style={{ top: pos.top, left: pos.left }}
             >
               <Row label={t("Edge")}>
@@ -124,8 +124,8 @@ export function AdvancedMenu() {
                 className="flex w-full items-start gap-3 rounded-[10px] p-2 text-start transition-colors hover:bg-raised"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13.5px] font-semibold text-ink">{t("Override embedded styles")}</span>
-                  <span className="mt-0.5 block text-[11.5px] leading-snug text-ink-subtle">
+                  <span className="block text-label font-semibold text-ink">{t("Override embedded styles")}</span>
+                  <span className="mt-0.5 block text-caption leading-snug text-ink-subtle">
                     {t("Force your look onto subtitles that carry their own styling.")}
                   </span>
                 </span>
@@ -149,7 +149,7 @@ export function AdvancedMenu() {
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3 rounded-[10px] px-2 py-1.5">
-      <span className="text-[13.5px] font-medium text-ink-muted">{label}</span>
+      <span className="text-label font-medium text-ink-muted">{label}</span>
       {children}
     </div>
   );
@@ -170,7 +170,7 @@ function Segmented({
         <button
           key={o.id}
           onClick={() => onChange(o.id)}
-          className={`rounded-[7px] px-2.5 py-1 text-[12.5px] font-semibold capitalize transition-colors ${
+          className={`rounded-[7px] px-2.5 py-1 text-body font-semibold capitalize transition-colors ${
             value === o.id ? "bg-elevated text-ink shadow-sm" : "text-ink-subtle hover:text-ink"
           }`}
         >
@@ -187,7 +187,7 @@ function Stepper({ value, onDec, onInc }: { value: number; onDec: () => void; on
       <IconBtn label="−" onClick={onDec}>
         <Minus size={14} />
       </IconBtn>
-      <span className="min-w-[28px] text-center font-mono text-[13px] tabular-nums text-ink">{value}</span>
+      <span className="min-w-[28px] text-center text-label tabular-nums text-ink">{value}</span>
       <IconBtn label="+" onClick={onInc}>
         <Plus size={14} />
       </IconBtn>

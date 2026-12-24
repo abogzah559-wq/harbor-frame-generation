@@ -17,6 +17,7 @@ import { RoomLayer } from "./room-layer";
 import { ShellLayer } from "./shell-layer";
 import { StageOverlays } from "./stage-overlays";
 import { ToolsLayer } from "./tools-layer";
+import { secondLine } from "./player-utils";
 import { TextSyncOverlay } from "./text-sync-overlay";
 import { Toaster } from "@/views/addons/toaster";
 import type { ToastInfo } from "@/views/addons/addons-types";
@@ -153,7 +154,6 @@ export type PlayerOverlayLayersProps = {
   foreignNotice: Room["foreignNotice"];
   onDismissForeign: () => void;
   streamPillVariant: Pill["variant"] | null;
-  mpvEmbedWindowsActive: boolean;
   setStreamCheckOpen: (v: boolean) => void;
   dvrOpen: boolean;
   setSwitcherOpen: (fn: (v: boolean) => boolean) => void;
@@ -318,7 +318,7 @@ export function PlayerOverlayLayers(p: PlayerOverlayLayersProps) {
           onPickAnother={p.pickAnotherOrGuide}
           canPickAnother={p.canPickAnother}
           title={p.src.title}
-          subtitle={p.src.subtitle}
+          subtitle={secondLine(p.src)}
           resolution={p.src.streamRef?.resolution}
           quality={p.src.streamRef?.quality}
           hoverTitle={p.src.meta.name}
@@ -395,7 +395,6 @@ export function PlayerOverlayLayers(p: PlayerOverlayLayersProps) {
         <StreamCheckPill
           variant={p.streamPillVariant}
           visible
-          compact={p.mpvEmbedWindowsActive}
           live={p.liveOverlay.isLive}
           onLooksGood={p.streamPillVariant === "check" ? () => p.setStreamCheckOpen(false) : undefined}
           onPickAnother={p.pickAnotherOrGuide}

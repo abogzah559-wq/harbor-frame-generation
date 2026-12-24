@@ -36,7 +36,7 @@ export function InlineSourceSwitcher({
     <div ref={wrapRef} className="relative shrink-0">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex h-11 items-center gap-2.5 rounded-xl border border-edge-soft/55 bg-elevated px-3.5 pe-3 text-[13.5px] font-medium text-ink transition-colors hover:bg-raised"
+        className="btn"
       >
         <span className="flex h-2 w-2 shrink-0 rounded-full bg-danger" />
         <span data-no-translate className="max-w-[200px] truncate">{active?.name ?? t("Pick playlist")}</span>
@@ -47,8 +47,8 @@ export function InlineSourceSwitcher({
         />
       </button>
       {open && (
-        <div className="absolute start-0 top-[calc(100%+8px)] z-[100] w-[300px] overflow-hidden rounded-2xl border border-edge-soft bg-elevated shadow-[0_18px_50px_-15px_rgba(0,0,0,0.6)]">
-          <div className="border-b border-edge-soft/55 px-3.5 py-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
+        <div className="absolute start-0 top-[calc(100%+8px)] z-[100] w-[300px] overflow-hidden rounded-lg border border-edge-soft bg-elevated shadow-[0_18px_50px_-15px_rgba(0,0,0,0.6)]">
+          <div className="border-b border-edge-soft/55 px-4 py-2.5 text-body font-semibold text-ink-muted">
             {t("Browse provider")}
           </div>
           <div className="max-h-[320px] overflow-y-auto py-1.5">
@@ -61,7 +61,7 @@ export function InlineSourceSwitcher({
                     onSelect(s.id);
                     setOpen(false);
                   }}
-                  className={`flex w-full items-center gap-2.5 px-3.5 py-2.5 text-start text-[13.5px] transition-colors ${
+                  className={`flex w-full items-center min-h-11 gap-2.5 px-4 py-2 text-start text-label transition-colors ${
                     isActive ? "bg-raised text-ink" : "text-ink-muted hover:bg-raised hover:text-ink"
                   }`}
                 >

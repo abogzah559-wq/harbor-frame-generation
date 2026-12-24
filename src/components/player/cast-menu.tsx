@@ -5,6 +5,9 @@ import { useT } from "@/lib/i18n";
 import { CastIcon } from "./cast-icon";
 import { useEscape } from "@/lib/use-escape";
 
+/** From the top of the cast button to above the seek bar. */
+const ABOVE_SEEK_BAR = 64;
+
 export function CastMenu({
   open,
   anchor,
@@ -63,15 +66,16 @@ export function CastMenu({
   return (
     <div
       ref={wrapRef}
+      dir="rtl"
       onMouseDown={(e) => e.stopPropagation()}
-      className="animate-popover-in fixed z-[140] w-[320px] rounded-2xl border border-edge bg-elevated p-4 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.7)]"
+      className="animate-popover-in fixed z-[140] w-[320px] rounded-xl border border-edge bg-elevated p-4 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.7)]"
       style={{
         right: anchor ? window.innerWidth - anchor.right : 24,
-        bottom: anchor ? window.innerHeight - anchor.bottom + 12 : 80,
+        bottom: anchor ? window.innerHeight - anchor.bottom + ABOVE_SEEK_BAR : 80,
       }}
     >
       <div className="mb-2 flex items-center justify-between">
-        <span className="flex items-center gap-2 text-[12.5px] font-semibold text-ink">
+        <span className="flex items-center gap-2 text-body font-semibold text-ink">
           <Cast size={13} strokeWidth={2.4} />
           {t("Cast to TV or speaker")}
         </span>
@@ -104,7 +108,7 @@ export function CastMenu({
               />
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink">
+              <span className="flex items-center gap-1.5 text-body font-semibold text-ink">
                 <Subtitles
                   size={12.5}
                   strokeWidth={2.4}
@@ -112,7 +116,7 @@ export function CastMenu({
                 />
                 {t("Burn in subtitles")}
               </span>
-              <span className="text-[11px] leading-snug text-ink-subtle">
+              <span className="text-caption leading-snug text-ink-subtle">
                 {burnSubsOnTv
                   ? t("Subtitles are baked into the picture so they always show. Re-encodes the video.")
                   : t("Subtitles may not appear on the TV.")}
@@ -123,18 +127,18 @@ export function CastMenu({
         </>
       )}
       {loading ? (
-        <div className="flex items-center gap-2 px-1 py-3 text-[12.5px] text-ink-muted">
+        <div className="flex items-center gap-2 px-1 py-3 text-body text-ink-muted">
           <Loader2 size={13} strokeWidth={2.2} className="animate-spin" />
           {t("Scanning your network…")}
         </div>
       ) : devices.length === 0 ? (
         <div className="flex flex-col gap-2 px-1 py-3">
-          <p className="text-[12.5px] text-ink-muted">
+          <p className="text-body text-ink-muted">
             {t("No Chromecast, DLNA, or Roku devices found. Make sure your TV is on, woken up, and on the same Wi-Fi.")}
           </p>
           <button
             onClick={() => setScanCount((c) => c + 1)}
-            className="self-start rounded-md border border-edge-soft px-2 py-1 text-[11.5px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="self-start rounded-md border border-edge-soft px-2 py-1 text-caption font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
           >
             {t("Scan again")}
           </button>
@@ -151,15 +155,15 @@ export function CastMenu({
                 <CastIcon device={d} size={28} />
               </span>
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="flex items-center gap-1.5 truncate text-[13px] font-medium text-ink">
+                <span className="flex items-center gap-1.5 truncate text-label font-medium text-ink">
                   <span data-no-translate className="truncate">{d.name}</span>
                   {d.audio_only && (
-                    <span className="shrink-0 rounded-md bg-accent/20 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.12em] text-accent">
+                    <span className="shrink-0 rounded-md bg-accent/20 px-1.5 py-0.5 text-micro font-bold text-accent">
                       {t("Audio")}
                     </span>
                   )}
                 </span>
-                <span className="truncate text-[11px] text-ink-subtle">
+                <span className="truncate text-caption text-ink-subtle">
                   {d.kind === "dlna" ? d.model ?? t("DLNA TV") : d.model || `${d.host}:${d.port}`}
                 </span>
               </div>
@@ -167,7 +171,7 @@ export function CastMenu({
           ))}
           <button
             onClick={() => setScanCount((c) => c + 1)}
-            className="mt-1 self-start rounded-md px-2 py-1 text-[11px] font-medium text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
+            className="mt-1 self-start rounded-md px-2 py-1 text-caption font-medium text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
           >
             {t("Rescan")}
           </button>

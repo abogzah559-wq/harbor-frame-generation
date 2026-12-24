@@ -31,7 +31,7 @@ export function HomeRowPreview({ kind }: { kind: HomeRowKind }) {
 }
 
 function Caption({ children }: { children: ReactNode }) {
-  return <p className="mt-3 text-[12px] leading-relaxed text-ink-muted">{children}</p>;
+  return <p className="mt-3 text-body leading-relaxed text-ink-muted">{children}</p>;
 }
 
 function Panel({ tag, active, children }: { tag: string; active?: boolean; children: ReactNode }) {
@@ -42,7 +42,7 @@ function Panel({ tag, active, children }: { tag: string; active?: boolean; child
       }`}
     >
       <div
-        className={`text-[9px] font-bold uppercase tracking-[0.14em] ${
+        className={`text-micro font-bold ${
           active ? "text-accent" : "text-ink-subtle"
         }`}
       >
@@ -56,7 +56,7 @@ function Panel({ tag, active, children }: { tag: string; active?: boolean; child
 function RailBar({ label, dupe }: { label: string; dupe?: boolean }) {
   return (
     <div
-      className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-[10px] font-medium ${
+      className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-micro font-medium ${
         dupe
           ? "bg-accent/15 text-accent ring-1 ring-accent/25"
           : "bg-canvas/60 text-ink-muted"
@@ -133,13 +133,13 @@ function WatchlistSaved({ art }: { art: PreviewArt | null }) {
     </span>
   );
   const auto = (
-    <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-0.5 rounded-b-[5px] bg-black/45 py-0.5 text-[7px] font-semibold uppercase tracking-wide text-ink-muted">
+    <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-0.5 rounded-b-[5px] bg-black/45 py-0.5 text-micro font-semibold text-ink-muted">
       <Play size={6} strokeWidth={3} /> {t("auto")}
     </span>
   );
   return (
     <>
-      <div className="flex items-end gap-2 rounded-lg border border-edge-soft/60 bg-canvas/30 p-2.5">
+      <div className="flex items-end gap-2 rounded-lg bg-surface p-2.5">
         <MiniPoster img={p[0]} badge={saved} />
         <MiniPoster img={p[1]} badge={saved} />
         <MiniPoster img={p[2]} badge={saved} />
@@ -158,14 +158,14 @@ function PlaylistsTab() {
   const items = [t("Home"), t("Library"), t("Discover")];
   return (
     <>
-      <div className="flex flex-col gap-1 rounded-lg border border-edge-soft/60 bg-canvas/30 p-2.5">
+      <div className="flex flex-col gap-1 rounded-lg bg-surface p-2.5">
         {items.map((it) => (
-          <div key={it} className="flex items-center gap-2 rounded-md px-2 py-1.5 text-[11px] text-ink-muted">
+          <div key={it} className="flex items-center gap-2 rounded-md px-2 py-1.5 text-caption text-ink-muted">
             <span className="h-3 w-3 rounded-[3px] bg-edge/70" />
             {it}
           </div>
         ))}
-        <div className="flex items-center gap-2 rounded-md bg-accent/15 px-2 py-1.5 text-[11px] font-semibold text-accent ring-1 ring-accent/25">
+        <div className="flex items-center gap-2 rounded-md bg-accent/15 px-2 py-1.5 text-caption font-semibold text-accent ring-1 ring-accent/25">
           <ListVideo size={13} />
           {t("Playlists")}
           <Sparkles size={11} className="ms-auto" />
@@ -182,8 +182,8 @@ function AnimeRoom({ art }: { art: PreviewArt | null }) {
   const an = art?.anime ?? [];
   return (
     <>
-      <div className="rounded-lg border border-edge-soft/60 bg-canvas/30 p-2.5">
-        <div className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-ink-subtle">
+      <div className="rounded-lg bg-surface p-2.5">
+        <div className="mb-1.5 text-micro font-bold text-ink-subtle">
           {t("Home · Continue Watching")}
         </div>
         <div className="flex items-center gap-2">
@@ -191,12 +191,12 @@ function AnimeRoom({ art }: { art: PreviewArt | null }) {
           <MiniPoster img={p[1]} />
           <div className="relative">
             <MiniPoster img={an[0]} faded dashed />
-            <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-ink-subtle">
+            <span className="absolute inset-0 flex items-center justify-center text-micro font-bold text-ink-subtle">
               {t("anime")}
             </span>
           </div>
           <span className="inline-block text-ink-subtle rtl:rotate-180">&rarr;</span>
-          <span className="rounded-md bg-accent/15 px-2 py-1 text-[10px] font-semibold text-accent ring-1 ring-accent/25">
+          <span className="rounded-md bg-accent/15 px-2 py-1 text-micro font-semibold text-accent ring-1 ring-accent/25">
             {t("Anime tab")}
           </span>
         </div>
@@ -225,14 +225,14 @@ function CwCard({
         {still && (
           <img src={still} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
         )}
-        <span className="absolute bottom-1 start-1 rounded bg-black/55 px-1 py-0.5 text-[8.5px] font-semibold text-ink">
+        <span className="absolute bottom-1 start-1 rounded bg-black/55 px-1 py-0.5 text-micro font-semibold text-ink">
           {ep}
         </span>
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-edge">
           <div className="h-full bg-accent" style={{ width: `${progress}%` }} />
         </div>
       </div>
-      <div className="px-1.5 py-1 text-[9px] text-ink-subtle">{meta}</div>
+      <div className="px-1.5 py-1 text-micro text-ink-subtle">{meta}</div>
     </div>
   );
 }
@@ -267,7 +267,7 @@ function HideWatched({ art }: { art: PreviewArt | null }) {
   );
   return (
     <>
-      <div className="flex items-end gap-2 rounded-lg border border-edge-soft/60 bg-canvas/30 p-2.5">
+      <div className="flex items-end gap-2 rounded-lg bg-surface p-2.5">
         <MiniPoster img={p[3]} />
         <MiniPoster img={p[4]} faded badge={check} />
         <MiniPoster img={p[5]} />

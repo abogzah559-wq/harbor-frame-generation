@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { AlertTriangle, Check, ChevronDown, ChevronUp, Copy, Tv } from "lucide-react";
+import { AlertTriangle, Check, ChevronDown, ChevronUp, Copy, SearchX } from "lucide-react";
 import type { Meta } from "@/lib/cinemeta";
 import { useT, formatNumber } from "@/lib/i18n";
 import { isHydratableChannel } from "@/lib/iptv/channel-hydration";
@@ -33,6 +33,7 @@ export function ChannelGrid({
   );
   const hydrations = useChannelHydration(visibleNames);
   const tvgIdCounts = useMemo(() => computeTvgIdCounts(channels), [channels]);
+  const hasGuide = !!epg && epg.byChannel.size > 0;
   const nowMinute = Math.floor(nowMs / 60_000);
   const nowByChannel = useMemo(() => {
     const m = new Map<string, { current: ReturnType<typeof findCurrent>["current"]; next: ReturnType<typeof findCurrent>["next"] }>();
@@ -44,8 +45,8 @@ export function ChannelGrid({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, epg, tvgIdCounts, nowMinute]);
   return (
-    <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3.5">
+    <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(clamp(212px,12vw,280px),1fr))] gap-4">
         {visible.map((ch) => {
           const { current, next } = nowByChannel.get(ch.id) ?? { current: null, next: null };
           const hydrated = hydrations.get(ch.name) ?? null;
@@ -59,13 +60,14 @@ export function ChannelGrid({
               next={next}
               now={nowMs}
               hydrated={hydrated}
+              inGuide={hasGuide}
             />
           );
         })}
       </div>
       {hasMore ? (
         <div ref={sentinelRef} className="flex h-16 items-center justify-center">
-          <div className="flex items-center gap-2 text-[12.5px] text-ink-subtle">
+          <div className="flex items-center gap-2 text-body text-ink-subtle">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ink-subtle" />
             {t("Loading more channels ({shown} of {total})", {
               shown: formatNumber(visible.length),
@@ -74,7 +76,7 @@ export function ChannelGrid({
           </div>
         </div>
       ) : channels.length > visible.length ? (
-        <div className="mx-auto max-w-[460px] rounded-xl border border-edge-soft/55 bg-elevated/60 px-4 py-2.5 text-center text-[12px] text-ink-subtle">
+        <div className="mx-auto max-w-[520px] text-center text-body text-ink-subtle">
           {t("Showing first {shown} of {total} channels. Use search or a category to narrow down.", {
             shown: formatNumber(visible.length),
             total: formatNumber(channels.length),
@@ -82,7 +84,7 @@ export function ChannelGrid({
         </div>
       ) : (
         channels.length > 60 && (
-          <div className="mx-auto rounded-xl border border-edge-soft/55 bg-elevated/60 px-4 py-2 text-[12px] text-ink-subtle">
+          <div className="mx-auto text-body text-ink-subtle">
             {t("All {total} channels loaded", { total: formatNumber(channels.length) })}
           </div>
         )
@@ -106,46 +108,46 @@ export function ErrorBlock({ message, onRetry }: { message: string; onRetry: () 
   };
 
   return (
-    <div className="mx-auto mt-6 flex max-w-[560px] flex-col gap-5 rounded-2xl border border-danger/30 bg-elevated p-7">
+    <div className="mx-auto mt-6 flex max-w-[560px] flex-col gap-5 rounded-xl border border-danger/30 bg-elevated p-8">
       <div className="flex items-start gap-3.5">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-danger/15 text-danger">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-danger/15 text-danger">
           <AlertTriangle size={20} strokeWidth={1.9} />
         </div>
         <div className="flex min-w-0 flex-col gap-1.5">
-          <h2 className="text-[17px] font-semibold leading-tight text-ink">{t(classified.title)}</h2>
-          <p className="text-[13.5px] leading-snug text-ink-muted">{t(classified.hint)}</p>
+          <h2 className="text-subtitle font-semibold leading-tight text-ink">{t(classified.title)}</h2>
+          <p className="text-label leading-snug text-ink-muted">{t(classified.hint)}</p>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button
           onClick={onRetry}
-          className="flex h-10 items-center rounded-xl bg-ink px-4 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90"
+          className="btn btn-primary"
         >
           {t("Try again")}
         </button>
         <button
           onClick={copy}
-          className="flex h-10 items-center gap-1.5 rounded-xl border border-edge-soft/55 bg-canvas/40 px-3 text-[12.5px] font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+          className="btn"
         >
-          {copied ? <Check size={13} strokeWidth={2.2} /> : <Copy size={13} strokeWidth={1.9} />}
+          {copied ? <Check size={18} /> : <Copy size={18} />}
           {copied ? t("Copied") : t("Copy error")}
         </button>
       </div>
       <div className="border-t border-edge-soft/50 pt-3">
         <button
           onClick={() => setExpanded((v) => !v)}
-          className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle transition-colors hover:text-ink-muted"
+          className="flex items-center gap-1.5 text-caption font-semibold text-ink-subtle transition-colors hover:text-ink-muted"
         >
           {expanded ? <ChevronUp size={12} strokeWidth={2.2} /> : <ChevronDown size={12} strokeWidth={2.2} />}
           {t("Technical details")}
         </button>
         {expanded && (
-          <pre className="mt-2.5 max-h-[200px] overflow-auto whitespace-pre-wrap break-words rounded-lg bg-canvas/70 p-3 font-mono text-[10.5px] leading-relaxed text-ink-subtle">
+          <pre className="mt-2.5 max-h-[200px] overflow-auto whitespace-pre-wrap break-words rounded-lg bg-canvas/70 p-3 font-mono text-caption leading-relaxed text-ink-subtle">
             {classified.raw}
           </pre>
         )}
       </div>
-      <p className="text-[11.5px] leading-relaxed text-ink-subtle">
+      <p className="text-caption leading-relaxed text-ink-subtle">
         {t(
           "Heads up: most IPTV providers cap how many streams an account can run at the same time. If other devices or players are using these credentials, close them and try again.",
         )}
@@ -285,15 +287,12 @@ function classifyError(raw: string): { title: string; hint: string; raw: string 
 export function EmptyResult({ onClear }: { onClear: () => void }) {
   const t = useT();
   return (
-    <div className="mx-auto flex max-w-[440px] flex-col items-center gap-3 py-16 text-center">
-      <Tv size={26} strokeWidth={1.6} className="text-ink-subtle" />
-      <h2 className="text-[16.5px] font-semibold text-ink">{t("No channels match")}</h2>
-      <p className="text-[13.5px] text-ink-muted">{t("Try a different category or clear your filters.")}</p>
-      <button
-        onClick={onClear}
-        className="mt-1 flex h-10 items-center rounded-xl border border-edge-soft bg-elevated px-3.5 text-[12.5px] font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink"
-      >
-        {t("Reset filters")}
+    <div className="empty-state h-full">
+      <SearchX />
+      <h2>{t("No channels match")}</h2>
+      <p>{t("Try another word or another category.")}</p>
+      <button onClick={onClear} className="btn btn-primary mt-2">
+        {t("Show all channels")}
       </button>
     </div>
   );

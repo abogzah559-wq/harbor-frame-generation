@@ -78,7 +78,7 @@ export function PanelsLayer({
             />
           </svg>
           <span
-            className="text-[11px] font-semibold uppercase tracking-[0.28em]"
+            className="text-caption font-semibold"
             style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
           >
             {t("Up Next")}

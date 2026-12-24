@@ -69,12 +69,12 @@ export function LooksCluster({ settings, update }: { settings: Settings; update:
             }
           }}
           placeholder={list.length ? t("New look name") : t("Name your look")}
-          className="h-8 w-[150px] rounded-[8px] bg-elevated px-2.5 text-[13px] text-ink outline-none ring-1 ring-edge placeholder:text-ink-subtle focus:ring-ink"
+          className="h-8 w-[150px] rounded-[8px] bg-elevated px-2.5 text-label text-ink outline-none ring-1 ring-edge placeholder:text-ink-subtle focus:ring-ink"
         />
         <button
           onClick={createNamed}
           disabled={!draft.trim()}
-          className={`ms-0.5 flex h-8 items-center gap-1 rounded-[8px] px-2.5 text-[13px] font-semibold transition-colors ${
+          className={`ms-0.5 flex h-8 items-center gap-1 rounded-[8px] px-2.5 text-label font-semibold transition-colors ${
             draft.trim() ? "bg-accent text-canvas hover:brightness-110" : "cursor-default text-ink-subtle/50"
           }`}
         >
@@ -109,7 +109,7 @@ export function LooksCluster({ settings, update }: { settings: Settings; update:
                 commit(list.filter((x) => x.id !== p.id));
                 if (selectedId === p.id) setSelectedId(null);
               }}
-              className={`flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-[13px] font-semibold transition-colors ${
+              className={`flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-label font-semibold transition-colors ${
                 matches
                   ? "bg-raised text-ink ring-1 ring-edge"
                   : isSel
@@ -136,7 +136,7 @@ export function LooksCluster({ settings, update }: { settings: Settings; update:
               : t("No unsaved changes")
             : t("Save this look")
         }
-        className={`flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-[13px] font-semibold transition-all ${
+        className={`flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-label font-semibold transition-all ${
           isSaved ? "cursor-default text-ink-subtle/55" : "bg-accent text-canvas hover:brightness-110"
         }`}
       >
@@ -177,7 +177,7 @@ function PresetTip({ label, children }: { label: string; children: ReactNode }) 
         createPortal(
           <div
             role="tooltip"
-            className="pointer-events-none fixed z-[330] -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg border border-white/10 bg-black/90 px-2.5 py-1 text-[12px] font-medium text-white shadow-[0_10px_30px_-12px_rgba(0,0,0,0.7)]"
+            className="pointer-events-none fixed z-[330] -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg border border-white/10 bg-black/90 px-2.5 py-1 text-body font-medium text-white shadow-[0_10px_30px_-12px_rgba(0,0,0,0.7)]"
             style={{ top: pos.top, left: pos.left }}
           >
             {label}

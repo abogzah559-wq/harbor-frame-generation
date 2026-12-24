@@ -12,6 +12,7 @@ import { useSettings } from "@/lib/settings";
 import { getThemeById } from "@/lib/theme";
 import { useParental } from "@/lib/parental";
 import { useView, type View } from "@/lib/view";
+import { BarBack } from "@/chrome/floating-back";
 import { ParentalPinModal } from "@/components/parental-pin-modal";
 import { close, minimize, toggleMaximize, useMaximized } from "@/lib/window";
 import { OverflowNav, type NavEntry } from "@/chrome/nav-overflow";
@@ -61,14 +62,14 @@ export function TopDock() {
           <button
             type="button"
             onClick={() => navigate(item)}
-            className={`relative h-9 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium transition-colors ${
+            className={`harbor-dock-tab relative isolate h-9 whitespace-nowrap rounded-full px-3 text-body font-medium transition-colors ${
               active ? "text-ink" : "text-ink-muted hover:text-ink"
             }`}
           >
             {active && (
               <span
                 aria-hidden
-                className="absolute inset-0 -z-10 rounded-full bg-white/15 ring-1 ring-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_12px_-2px_rgba(0,0,0,0.3)]"
+                className="harbor-dock-mark absolute inset-0 -z-10 rounded-full bg-white/15 ring-1 ring-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_12px_-2px_rgba(0,0,0,0.3)]"
               />
             )}
             {label}
@@ -87,12 +88,13 @@ export function TopDock() {
       >
         <div
           data-tauri-drag-region
-          className="pointer-events-auto flex h-14 w-full items-center gap-2 rounded-full border border-white/20 bg-black/70 ps-4 pe-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_18px_60px_-20px_rgba(0,0,0,0.75)]"
+          className="pointer-events-auto flex h-14 w-full items-center gap-2 rounded-full border border-white/20 bg-canvas/98 ps-4 pe-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_18px_60px_-20px_rgba(0,0,0,0.75)]"
         >
+          <BarBack />
           <button
             type="button"
             onClick={() => setView("home")}
-            className="flex shrink-0 items-center gap-2 text-ink"
+            className="harbor-dock-home flex shrink-0 items-center gap-2 text-ink"
             aria-label={t("chrome.harborHome")}
           >
             {customMark ? (
@@ -101,7 +103,7 @@ export function TopDock() {
               <HarborMark className="h-7 w-7" />
             )}
             {themePreset?.id === "crunch" && (
-              <span className="font-display text-[22px] font-bold leading-none text-ink">
+              <span className="font-display text-title font-bold leading-none text-ink">
                 {uiText("Harbor")}
               </span>
             )}
@@ -113,7 +115,7 @@ export function TopDock() {
             entries={navEntries}
             gapPx={2}
             className="flex-1"
-            moreClassName="relative flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium text-ink-muted transition-colors hover:text-ink"
+            moreClassName="harbor-dock-tab relative flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3 text-body font-medium text-ink-muted transition-colors hover:text-ink"
           />
 
           <div className="ms-2 flex shrink-0 items-center gap-1">
@@ -257,7 +259,7 @@ function ProfileChipCompact({
         data-open={String(open)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex h-9 items-center gap-2 rounded-full ps-1 pe-3 text-[12.5px] font-medium text-ink-muted transition-colors hover:bg-white/12 hover:text-ink"
+        className="flex h-9 items-center gap-2 rounded-full ps-1 pe-3 text-body font-medium text-ink-muted transition-colors hover:bg-white/12 hover:text-ink"
       >
         <span
           className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-white/25"
@@ -272,16 +274,16 @@ function ProfileChipCompact({
         <span data-no-translate className="hidden max-w-[8rem] truncate sm:inline">{name}</span>
       </button>
       {open && (
-        <div className="harbor-profile-dropdown absolute end-0 top-[calc(100%+8px)] z-40 w-60 overflow-hidden rounded-2xl border border-white/15 bg-canvas/95 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8)]">
+        <div className="harbor-profile-dropdown absolute end-0 top-[calc(100%+8px)] z-40 w-60 overflow-hidden rounded-lg border border-white/15 bg-canvas/95 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8)]">
           <div className="border-b border-white/10 px-4 py-3">
-            <div data-no-translate className="text-[13.5px] font-semibold text-ink">{name}</div>
+            <div data-no-translate className="text-label font-semibold text-ink">{name}</div>
             {user?.email && (
-              <div className="truncate text-[11.5px] text-ink-subtle">{user.email}</div>
+              <div className="truncate text-caption text-ink-subtle">{user.email}</div>
             )}
           </div>
           {otherProfiles.length > 0 && (
             <div className="flex flex-col gap-0.5 border-b border-white/10 p-1.5">
-              <span className="px-2.5 pb-1 pt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-ink-subtle">
+              <span className="px-2.5 pb-1 pt-1 text-micro font-bold uppercase text-ink-subtle">
                 {t("profile.switch")}
               </span>
               {otherProfiles.map((p) => (
@@ -299,7 +301,7 @@ function ProfileChipCompact({
                   className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-start transition-colors hover:bg-white/10"
                 >
                   <span
-                    className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full text-[10px] font-bold text-canvas"
+                    className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full text-micro font-bold text-canvas"
                     style={{ background: p.color }}
                   >
                     {p.avatar ? (
@@ -308,7 +310,7 @@ function ProfileChipCompact({
                       p.name.slice(0, 1).toUpperCase()
                     )}
                   </span>
-                  <span data-no-translate className="truncate text-[12.5px] text-ink">{p.name}</span>
+                  <span data-no-translate className="truncate text-body text-ink">{p.name}</span>
                 </button>
               ))}
             </div>
@@ -320,7 +322,7 @@ function ProfileChipCompact({
                 openPicker({ kind: "list" });
                 setOpen(false);
               }}
-              className="flex items-center gap-2.5 px-4 py-2.5 text-start text-[13px] text-ink-muted transition-colors hover:bg-white/10 hover:text-ink"
+              className="flex items-center gap-2.5 px-4 py-2.5 text-start text-label text-ink-muted transition-colors hover:bg-white/10 hover:text-ink"
             >
               <Users size={13} strokeWidth={2.2} /> {t("profile.whoWatching")}
             </button>
@@ -331,7 +333,7 @@ function ProfileChipCompact({
                   openPicker({ kind: "edit", profileId: activeProfile.id });
                   setOpen(false);
                 }}
-                className="flex items-center gap-2.5 px-4 py-2.5 text-start text-[13px] text-ink-muted transition-colors hover:bg-white/10 hover:text-ink"
+                className="flex items-center gap-2.5 px-4 py-2.5 text-start text-label text-ink-muted transition-colors hover:bg-white/10 hover:text-ink"
               >
                 <Pencil size={13} strokeWidth={2.2} /> {t("Edit profile")}
               </button>
@@ -342,7 +344,7 @@ function ProfileChipCompact({
                 onOpenSettings();
                 setOpen(false);
               }}
-              className={`flex items-center gap-2.5 px-4 py-2.5 text-start text-[13px] transition-colors hover:bg-white/10 ${
+              className={`flex items-center gap-2.5 px-4 py-2.5 text-start text-label transition-colors hover:bg-white/10 ${
                 settingsActive ? "text-ink" : "text-ink-muted hover:text-ink"
               }`}
             >
@@ -355,7 +357,7 @@ function ProfileChipCompact({
                   signOut();
                   setOpen(false);
                 }}
-                className="flex items-center gap-2.5 border-t border-white/10 px-4 py-2.5 text-start text-[13px] text-ink-muted transition-colors hover:bg-white/10 hover:text-ink"
+                className="flex items-center gap-2.5 border-t border-white/10 px-4 py-2.5 text-start text-label text-ink-muted transition-colors hover:bg-white/10 hover:text-ink"
               >
                 <LogOut size={13} strokeWidth={2.2} /> {t("Sign out")}
               </button>

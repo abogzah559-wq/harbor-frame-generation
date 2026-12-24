@@ -31,13 +31,13 @@ export function DayModal({
       >
         <header className="flex items-center justify-between gap-4 border-b border-edge-soft px-6 py-5">
           <div className="flex flex-col">
-            <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-ink-subtle">
+            <span className="text-caption font-bold text-ink-subtle">
               {t("Releases")}
             </span>
-            <h2 className="font-display text-[22px] font-medium tracking-tight text-ink">
+            <h2 className="font-display text-title font-medium tracking-tight text-ink">
               {formatDateLong(dateISO)}
             </h2>
-            <span className="mt-0.5 text-[12.5px] text-ink-muted">
+            <span className="mt-0.5 text-body text-ink-muted">
               {items.length === 1
                 ? t("{n} title", { n: items.length })
                 : t("{n} titles", { n: items.length })}
@@ -101,19 +101,19 @@ function DayModalRow({
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-center gap-2">
           <span
-            className={`shrink-0 rounded px-1.5 py-px text-[9.5px] font-bold uppercase tracking-[0.12em] ${tagClass}`}
+            className={`shrink-0 rounded px-1.5 py-px text-micro font-bold ${tagClass}`}
           >
             {tag}
           </span>
           {item.voteAverage > 0 && (
-            <span className="text-[11px] text-ink-muted">
+            <span className="text-caption text-ink-muted">
               <span className="text-amber-300">★</span> {item.voteAverage.toFixed(1)}
             </span>
           )}
         </div>
-        <p data-no-translate className="text-[14px] font-semibold leading-tight text-ink">{item.name}</p>
+        <p data-no-translate className="text-label font-semibold leading-tight text-ink">{item.name}</p>
         {item.overview && (
-          <p className="line-clamp-2 text-[12px] leading-relaxed text-ink-muted">{item.overview}</p>
+          <p className="line-clamp-2 text-body leading-relaxed text-ink-muted">{item.overview}</p>
         )}
       </div>
     </button>

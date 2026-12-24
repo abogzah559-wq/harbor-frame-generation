@@ -37,7 +37,7 @@ export function SyncedAddonsCard() {
 
   if (!authKey) {
     return (
-      <div className="flex items-center gap-3 rounded-2xl border border-edge-soft bg-canvas/40 p-5 text-body text-ink-muted">
+      <div className="flex items-center gap-3 rounded-xl bg-surface p-5 text-body text-ink-muted">
         {t("Sign in to Stremio first. Your installed addons sync from there.")}
       </div>
     );
@@ -47,7 +47,7 @@ export function SyncedAddonsCard() {
   const MAX_VISIBLE = 4;
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-edge-soft bg-canvas/40 p-5">
+    <div className="flex flex-col gap-3 rounded-xl bg-surface p-5">
       <div className="flex items-end justify-between gap-3">
         <div className="flex items-end gap-5">
           <div className="flex flex-col">
@@ -66,7 +66,7 @@ export function SyncedAddonsCard() {
           <button
             onClick={sync}
             disabled={busy}
-            className="flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-body font-semibold text-canvas transition-transform hover:scale-[1.02] disabled:opacity-60"
+            className="btn btn-primary"
           >
             {busy ? <Loader2 size={13} className="animate-spin" /> : null}
             {busy ? t("Syncing…") : t("Sync now")}
@@ -76,7 +76,7 @@ export function SyncedAddonsCard() {
               requestAddonsTab("installed");
               setView("addons");
             }}
-            className="flex h-10 items-center gap-1.5 rounded-xl border border-edge-soft px-3 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="btn btn-sm"
           >
             {t("Manage")}
             <ArrowRight size={12} strokeWidth={2.2} className="dir-icon" />
@@ -129,7 +129,7 @@ function AddonStackPeek({ addons, max }: { addons: Addon[]; max: number }) {
           className={`flex h-10 min-w-[44px] items-center justify-center rounded-full border px-2.5 text-body font-semibold transition-colors ${
             open
               ? "border-edge bg-elevated text-ink"
-              : "border-edge-soft bg-canvas/60 text-ink-muted hover:border-edge hover:text-ink"
+              : "border-transparent bg-surface text-ink-muted hover:bg-elevated hover:text-ink"
           }`}
         >
           +{overflow}
@@ -143,7 +143,7 @@ function AddonStackPeek({ addons, max }: { addons: Addon[]; max: number }) {
 function AddonListTooltip({ addons, onClose }: { addons: Addon[]; onClose: () => void }) {
   const t = useT();
   return (
-    <div className="absolute start-0 top-[calc(100%+10px)] z-30 flex w-[320px] flex-col overflow-hidden rounded-2xl border border-edge-soft bg-elevated/95 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] animate-in fade-in slide-in-from-top-1 duration-150">
+    <div className="absolute start-0 top-[calc(100%+10px)] z-30 flex w-[320px] flex-col overflow-hidden rounded-lg border border-edge-soft bg-elevated/95 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] animate-in fade-in slide-in-from-top-1 duration-150">
       <div className="flex items-center justify-between border-b border-edge-soft/70 px-4 py-2.5">
         <span className="text-label font-bold text-ink-muted">
           {t("All addons ({n})", { n: addons.length })}

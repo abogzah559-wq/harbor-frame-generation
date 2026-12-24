@@ -1,6 +1,6 @@
 import { PanelTop } from "lucide-react";
 import { useSettings } from "@/lib/settings";
-import { type ThemeSettings } from "@/lib/theme";
+import { pickedFont, type ThemeSettings } from "@/lib/theme";
 import { useT } from "@/lib/i18n";
 import { RowIcon, Section, ToggleRow } from "./shared";
 import { SeekBarPanel } from "./player-panel";
@@ -59,10 +59,16 @@ export function ThemePanel() {
         subtitle={t("Pick a display and body pairing, or upload your own font to use across Harbor.")}
       >
         <FontGrid
-          pairValue={theme.fontPair}
+          pairValue={pickedFont(theme) ?? "thmanyah"}
           customValue={theme.customFontId ?? null}
-          onPickPair={(f) => setTheme({ fontPair: f, customFontId: null })}
+          onPickPair={(f) => setTheme({ fontPair: f, fontPicked: true, customFontId: null })}
           onPickCustom={(id) => setTheme({ customFontId: id })}
+        />
+        <ToggleRow
+          label={t("Drawn-out titles")}
+          sub={t("Lengthens a letter in page, row and button titles, the way Thmanyah writes them. Only with the Thmanyah font.")}
+          value={settings.titleKashida}
+          onChange={(v) => update({ titleKashida: v })}
         />
       </Section>
 

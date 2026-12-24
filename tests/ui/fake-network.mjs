@@ -86,6 +86,30 @@ const series = (i, ja = false) => ({
   genre_ids: ja ? [16] : [18],
   original_language: ja ? "ja" : "en",
 });
+/** One anime as MyAnimeList (Jikan) gives it. */
+const mal = (i) => ({
+  mal_id: 4000 + i,
+  title: `أنمي رقم ${i}`,
+  title_english: `أنمي رقم ${i}`,
+  type: "TV",
+  episodes: 12,
+  score: 9.1 - (i % 20) / 10,
+  scored_by: 90000,
+  members: 200000,
+  popularity: i,
+  year: 2026 - (i % 6),
+  synopsis: `قصة الأنمي رقم ${i}: طالب يكتشف بابًا إلى مدينة تحت البحر، فتتغير حياته كلها.`,
+  images: { webp: { large_image_url: `https://pics.test/poster/${4000 + i}.png` } },
+  genres: [{ name: "Action" }, { name: "Fantasy" }],
+});
+/** Every list of Jikan begins somewhere else, so that the rows are not all the same. */
+function jikan(url) {
+  const page = Number(url.searchParams.get("page") ?? 1) - 1;
+  const from = [...`${url.pathname}${url.searchParams.get("type") ?? ""}${url.searchParams.get("filter") ?? ""}${url.searchParams.get("genres") ?? ""}${url.searchParams.get("start_date") ?? ""}`].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 97, 7) * 30;
+  if (/\/anime\/\d+/.test(url.pathname)) return json({ data: mal(1) });
+  return json({ data: Array.from({ length: 25 }, (_, i) => mal(1 + from + page * 25 + i)), pagination: { has_next_page: page < 2 } });
+}
+
 const actor = (id) => ({ id, name: `ممثل ${id - 499}`, profile_path: `/p${id}.png`, known_for_department: "Acting" });
 const CAST = [500, 501, 502, 503, 504, 505].map((id, i) => ({ ...actor(id), character: `شخصية ${i + 1}`, order: i }));
 const page = (make, from) => ({ results: Array.from({ length: 20 }, (_, i) => make(from + i)) });
@@ -154,6 +178,45 @@ function tmdb(url) {
   });
 }
 
+// The addon community's site and the addons the app knows by itself.
+const CATEGORIES = ["Streams", "Subtitles", "Metadata", "Anime", "Torrents", "Live TV"].map((name) => ({ name, slug: name.toLowerCase().replace(" ", "+") }));
+const manifestOf = (id, name) => ({
+  id,
+  name,
+  version: "1.0.0",
+  description: "إضافة تجيب مصادر من أكثر من موقع وترتبها حسب الجودة والحجم، وتشتغل مع خدمات الديبريد وبدونها.",
+  logo: `https://pics.test/final/${[...id].reduce((n, c) => n + c.charCodeAt(0), 0)}.png`,
+  types: ["movie", "series"],
+  resources: ["stream"],
+  catalogs: [],
+  behaviorHints: { configurable: id.length % 2 === 0 },
+});
+const communityAddon = (_, i) => ({
+  uuid: `u${i}`,
+  url: `https://stremio-addons.net/addons/addon-${i}`,
+  manifestUrl: `https://addon-${i}.test/manifest.json`,
+  manifest: { ...manifestOf(`community.addon${i}`, `Addon ${i}`), background: i % 3 ? undefined : `https://pics.test/final/${i + 300}.png` },
+  slug: `addon-${i}`,
+  stars: 900 - i * 37,
+  categories: [CATEGORIES[i % CATEGORIES.length]],
+  configureUrl: null,
+  createdAt: new Date(Date.now() - i * 5 * DAY).toISOString(),
+  updatedAt: new Date(Date.now() - i * DAY).toISOString(),
+});
+function addons(url) {
+  if (url.hostname === "stremio-addons.net") {
+    if (url.pathname.endsWith("/categories")) return json({ categories: CATEGORIES });
+    if (url.pathname.endsWith("/addons")) {
+      const all = Array.from({ length: 20 }, communityAddon);
+      return json({ addons: all, pagination: { page: 1, limit: 50, total: all.length, totalPages: 1, hasNextPage: false, hasPreviousPage: false } });
+    }
+    return null;
+  }
+  if (!url.pathname.endsWith("/manifest.json") || url.hostname === "addon.test") return null;
+  const name = url.hostname.split(".")[0];
+  return json(manifestOf(`${name}.${url.hostname.length}`, name.replace(/^\w/, (c) => c.toUpperCase())));
+}
+
 const LIBRARY = Array.from({ length: 6 }, (_, i) => {
   const id = `tt800000${i}`;
   const at = new Date(Date.now() - (i + 1) * 3_600_000).toISOString();
@@ -194,6 +257,8 @@ export function fakeNetwork() {
     },
     answer(url, req) {
       if (url.hostname === "api.themoviedb.org") return tmdb(url);
+      if (url.hostname === "api.jikan.moe") return jikan(url);
+      if (url.hostname === "relations.yuna.moe") return json({ kitsu: Number(url.searchParams.get("id")), anilist: Number(url.searchParams.get("id")) });
       if (url.hostname === "image.tmdb.org" || url.hostname === "pics.test") {
         const id = url.pathname.match(/(\d+)\.(png|jpg)$/)?.[1] ?? 0;
         const tall = /\/p\d+\.|poster/.test(url.pathname);
@@ -220,6 +285,8 @@ export function fakeNetwork() {
           },
         });
       }
+      const addon = addons(url);
+      if (addon) return addon;
       return { status: 404, contentType: "application/json", body: "{}" };
     },
   };

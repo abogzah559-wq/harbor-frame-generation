@@ -51,11 +51,11 @@ export function LeaveConfirmModal() {
         className="mx-4 w-full max-w-md rounded-2xl border border-edge bg-surface p-7 text-center shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="text-[22px] font-bold text-ink">{t("Leave the show?")}</h2>
-        <p className="mt-2.5 text-[15px] leading-relaxed text-ink-muted">
+        <h2 className="text-title font-bold text-ink">{t("Leave the show?")}</h2>
+        <p className="mt-2.5 text-field leading-relaxed text-ink-muted">
           {t("We'll save your spot so you can pick up right where you left off.")}
         </p>
-        <label className="mt-5 inline-flex cursor-pointer items-center justify-center gap-2.5 text-[14px] text-ink-muted">
+        <label className="mt-5 inline-flex cursor-pointer items-center justify-center gap-2.5 text-label text-ink-muted">
           <input
             type="checkbox"
             checked={remember}
@@ -67,14 +67,14 @@ export function LeaveConfirmModal() {
         <div className="mt-6 flex gap-3">
           <button
             onClick={closeLeaveConfirm}
-            className="h-12 flex-1 rounded-xl bg-elevated text-[16px] font-semibold text-ink transition-colors hover:bg-raised"
+            className="h-12 flex-1 rounded-xl bg-elevated text-subtitle font-semibold text-ink transition-colors hover:bg-raised"
           >
             {t("Keep watching")}
           </button>
           <button
             onClick={leave}
             autoFocus
-            className="h-12 flex-1 rounded-xl bg-ink text-[16px] font-semibold text-canvas transition-transform hover:scale-[1.02]"
+            className="h-12 flex-1 rounded-xl bg-ink text-subtitle font-semibold text-canvas transition-transform hover:scale-[1.02]"
           >
             {t("Leave")}
           </button>

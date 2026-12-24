@@ -18,8 +18,10 @@ import { useEffect, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { ask } from "@/lib/providers/tmdb/tmdb-client";
 import { externalToKitsu, kitsuToImdb } from "@/lib/providers/anime-mapping";
-import { safeFetch } from "@/lib/safe-fetch";
 import { whenIdle } from "@/lib/when-idle";
+import { googleTranslate, hasArabic, translateBatched } from "@/lib/arabic-text";
+
+export { googleTranslate, hasArabic };
 
 /** n: Arabic name, d: Arabic story, s: story already tried (none to be had), at: when it was looked up. */
 type Entry = { n?: string; d?: string; s?: boolean; at: number };
@@ -29,12 +31,6 @@ const MAX_ENTRIES = 4000;
 const TTL_MS = 30 * 24 * 3600 * 1000;
 const RETRY_MS = 10 * 60 * 1000;
 const MAX_PARALLEL = 4;
-
-const ARABIC_RX = /[؀-ۿ]/;
-
-export function hasArabic(text: string | undefined | null): boolean {
-  return !!text && ARABIC_RX.test(text);
-}
 
 let cache: Map<string, Entry> | null = null;
 let saveTimer = 0;
@@ -101,32 +97,6 @@ function pump(): void {
   }
 }
 
-/** Free Google Translate (no key). Returns null when it can't be reached. */
-export async function googleTranslateToArabic(text: string): Promise<string | null> {
-  return googleTranslate(text, "ar");
-}
-
-export async function googleTranslate(text: string, target: "ar" | "en"): Promise<string | null> {
-  const q = text.trim();
-  if (!q) return null;
-  try {
-    const url =
-      `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${target}&dt=t&q=` +
-      encodeURIComponent(q.slice(0, 4500));
-    const res = await safeFetch(url);
-    if (!res.ok) return null;
-    const data = (await res.json()) as unknown;
-    if (!Array.isArray(data) || !Array.isArray(data[0])) return null;
-    const out = (data[0] as unknown[])
-      .map((part) => (Array.isArray(part) && typeof part[0] === "string" ? part[0] : ""))
-      .join("")
-      .trim();
-    return out || null;
-  } catch {
-    return null;
-  }
-}
-
 type TmdbHit = { title?: string; name?: string; overview?: string };
 
 /** null: not on TMDB. undefined: TMDB did not answer. */
@@ -167,39 +137,6 @@ function cacheId(meta: Meta): string {
   return `${meta.type}:${meta.id}`;
 }
 
-// Names are short: many go out in one translation request instead of one each.
-type NameJob = { text: string; done: (out: string | null) => void };
-let nameQueue: NameJob[] = [];
-let nameTimer = 0;
-const NAMES_PER_REQUEST = 25;
-
-function translateNameBatched(text: string): Promise<string | null> {
-  return new Promise((done) => {
-    nameQueue.push({ text, done });
-    if (!nameTimer) nameTimer = window.setTimeout(flushNames, 120);
-  });
-}
-
-function flushNames(): void {
-  nameTimer = 0;
-  const jobs = nameQueue;
-  nameQueue = [];
-  for (let i = 0; i < jobs.length; i += NAMES_PER_REQUEST) {
-    const chunk = jobs.slice(i, i + NAMES_PER_REQUEST);
-    void (async () => {
-      const joined = chunk.map((j) => j.text.replace(/\s*\n\s*/g, " ")).join("\n");
-      const out = await googleTranslate(joined, "ar");
-      const lines = out ? out.split("\n") : [];
-      if (lines.length === chunk.length) {
-        chunk.forEach((j, k) => j.done(lines[k].trim() || null));
-        return;
-      }
-      // Lines merged or the service failed: one by one.
-      for (const j of chunk) j.done(out == null ? null : await googleTranslate(j.text, "ar"));
-    })();
-  }
-}
-
 function resolve(meta: Meta, wantStory: boolean): Promise<void> {
   const key = cacheId(meta);
   const pending = inflight.get(key);
@@ -217,12 +154,12 @@ function resolve(meta: Meta, wantStory: boolean): Promise<void> {
           if (hasArabic(fromTmdb?.d)) entry.d = fromTmdb!.d!.trim();
         }
         if (!entry.n && meta.name && !hasArabic(meta.name)) {
-          const n = await translateNameBatched(meta.name);
+          const n = await translateBatched(meta.name);
           if (hasArabic(n)) entry.n = n!;
           else if (n == null) unreachable = true;
         }
         if (wantStory && !entry.d && !entry.s && meta.description && !hasArabic(meta.description)) {
-          const d = await googleTranslateToArabic(meta.description);
+          const d = await googleTranslate(meta.description, "ar");
           if (hasArabic(d)) entry.d = d!;
           else if (d == null) unreachable = true;
           else entry.s = true;

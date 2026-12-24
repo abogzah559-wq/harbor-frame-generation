@@ -46,7 +46,7 @@ const together: Record<string, string> = {
   "Show streams": "إظهار البثوث",
   "Flagged shown": "المُعلَّم ظاهر",
   "Show flagged ({n})": "إظهار المُعلَّم ({n})",
-  "Hidden by filter: {reason}": "مخفي بواسطة المرشّح: {reason}",
+  "Hidden by filter: {reason}": "مخفي بواسطة الفلتر: {reason}",
   "Any quality": "أي جودة",
 
   "Decrease progress": "إنقاص التقدّم",
@@ -58,10 +58,10 @@ const together: Record<string, string> = {
   "Advance Continue Watching to the next episode": "تقديم متابعة المشاهدة إلى الحلقة التالية",
 
   "Invite via link": "دعوة عبر رابط",
-  "Watch together": "المشاهدة معاً",
+  "Watch together": "المشاهدة معًا",
   "Back": "رجوع",
   "Invite": "دعوة",
-  "Paste invite link": "لصق رابط الدعوة",
+  "Paste invite link": "ألصق رابط الدعوة",
   "Join": "انضمام",
   "Open Settings": "فتح الإعدادات",
   "Your name": "اسمك",
@@ -73,9 +73,9 @@ const together: Record<string, string> = {
   "Room code": "رمز الغرفة",
   "Show cursors": "إظهار المؤشرات",
   "Leave room": "مغادرة الغرفة",
-  "Watch Together needs a relay.": "المشاهدة الجماعية تحتاج مُرحّل.",
-  "A relay is a tiny Cloudflare Worker that passes play/pause/seek messages between you and your friends. No video data ever touches it. Deploy your own in one click (free tier is plenty), or paste a friend's invite link to use theirs.": "الوسيط هو عبارة عن أداة Cloudflare Worker صغيرة تقوم بتمرير رسائل التشغيل/الإيقاف/التقديم بينك وبين أصدقائك. لا تمر أي بيانات فيديو من خلاله أبداً. قم بنشر الوسيط الخاص بك بنقرة واحدة (الخطة المجانية كافية)، أو الصق رابط دعوة من صديق لاستخدام الوسيط الخاص به.",
-  "Watch Together": "المشاهدة معاً",
+  "Watch Together needs a relay.": "المشاهدة الجماعية تحتاج مُرحّلًا.",
+  "A relay is a tiny Cloudflare Worker that passes play/pause/seek messages between you and your friends. No video data ever touches it. Deploy your own in one click (free tier is plenty), or paste a friend's invite link to use theirs.": "المُرحّل برنامج Cloudflare Worker صغير ينقل أوامر التشغيل والإيقاف والتقديم بينك وبين أصدقائك، والفيديو نفسه لا يمر منه أبدًا. انشر مُرحّلك بضغطة واحدة (الخطة المجانية تكفي)، أو الصق رابط دعوة من صديقك لتستخدم مُرحّله.",
+  "Watch Together": "المشاهدة معًا",
 };
 
 export default together;

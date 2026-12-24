@@ -57,12 +57,12 @@ export function AiSearchSection({
       {status === "error" && (
         <button
           onClick={run}
-          className="animate-ai-entrance flex w-full flex-col gap-1 rounded-2xl border border-danger/40 bg-danger/10 px-5 py-3 text-start transition-colors hover:bg-danger/15"
+          className="animate-ai-entrance flex w-full flex-col gap-1 rounded-xl border border-danger/40 bg-danger/10 px-5 py-3 text-start transition-colors hover:bg-danger/15"
         >
-          <span className="text-[13px] font-semibold text-ink">
+          <span className="text-label font-semibold text-ink">
             {t("AI search failed. Tap to retry.")}
           </span>
-          <span className="line-clamp-2 text-[12px] text-ink-muted">{errorText(error)}</span>
+          <span className="line-clamp-2 text-body text-ink-muted">{errorText(error)}</span>
         </button>
       )}
 
@@ -74,7 +74,7 @@ export function AiSearchSection({
             <AiResultList results={results} onClose={onClose} />
           </div>
         ) : (
-          <div className="animate-ai-entrance rounded-2xl border border-edge-soft bg-elevated/30 px-5 py-4 text-[13px] text-ink-muted">
+          <div className="animate-ai-entrance rounded-xl border border-edge-soft bg-elevated/30 px-5 py-4 text-label text-ink-muted">
             {t("AI didn't find anything for that. Try rephrasing.")}
           </div>
         ))}

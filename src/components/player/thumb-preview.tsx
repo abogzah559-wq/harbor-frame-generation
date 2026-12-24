@@ -81,11 +81,11 @@ export function ThumbPreview({
   if (!src && !loading) {
     return (
       <div
-        className="pointer-events-none absolute -top-9 flex -translate-x-1/2 items-center gap-1 rounded-md border border-white/10 bg-black/90 px-2 py-1 font-mono text-[12px] font-semibold tabular-nums text-white shadow-lg"
+        className="pointer-events-none absolute -top-9 flex -translate-x-1/2 items-center gap-1 rounded-md border border-white/10 bg-black/90 px-2 py-1 text-body font-semibold tabular-nums text-white shadow-lg"
         style={{ left: `${pct}%` }}
       >
         {segLabel && (
-          <span className="rounded bg-accent px-1 font-sans text-[10px] font-bold uppercase tracking-wide text-canvas">
+          <span className="rounded bg-accent px-1 font-sans text-micro font-bold text-canvas">
             {segLabel}
           </span>
         )}
@@ -123,11 +123,11 @@ export function ThumbPreview({
       </div>
       <div className="mt-1 flex items-center justify-center gap-1">
         {segLabel && (
-          <span className="rounded bg-accent px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-canvas">
+          <span className="rounded bg-accent px-1.5 py-0.5 text-micro font-bold text-canvas">
             {segLabel}
           </span>
         )}
-        <span className="inline-block rounded-md bg-black/85 px-1.5 py-0.5 font-mono text-[11px] text-white">
+        <span className="inline-block rounded-md bg-black/85 px-1.5 py-0.5 text-caption text-white">
           {label}
         </span>
       </div>

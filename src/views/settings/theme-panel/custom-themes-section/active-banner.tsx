@@ -13,7 +13,7 @@ export function ActiveBanner({
 }) {
   if (!theme) {
     return (
-      <div className="flex items-center justify-between rounded-2xl border border-edge-soft bg-canvas/40 px-5 py-4">
+      <div className="flex items-center justify-between rounded-xl bg-surface px-5 py-4">
         <div>
           <span className="text-label font-bold text-ink-muted">
             {t("Now using")}
@@ -26,7 +26,7 @@ export function ActiveBanner({
         <button
           type="button"
           onClick={onCustomize}
-          className="h-10 rounded-full bg-ink px-4 text-body font-semibold text-canvas transition-opacity hover:opacity-90"
+          className="btn btn-sm btn-primary"
         >
           {t("Edit colors")}
         </button>
@@ -48,7 +48,7 @@ export function ActiveBanner({
   const exportBg = isLight ? "#0a0a0c" : "#ffffff";
   const exportFg = isLight ? "#ffffff" : "#0a0a0c";
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-accent/40 shadow-[0_18px_40px_-22px_rgba(0,0,0,0.45)]">
+    <div className="relative overflow-hidden rounded-xl border border-accent/40 shadow-[0_18px_40px_-22px_rgba(0,0,0,0.45)]">
       <div
         className="pointer-events-none absolute inset-0"
         aria-hidden
@@ -89,7 +89,7 @@ export function ActiveBanner({
           <button
             type="button"
             onClick={onCustomize}
-            className="flex h-10 items-center gap-1.5 rounded-full border px-4 text-body font-semibold transition-all hover:-translate-y-px"
+            className="btn btn-sm"
             style={{ borderColor: editBorder, background: editBg, color: fg }}
           >
             {t("Edit colors")}
@@ -97,7 +97,7 @@ export function ActiveBanner({
           <button
             type="button"
             onClick={onExport}
-            className="flex h-10 items-center gap-1.5 rounded-full px-4 text-body font-semibold transition-all hover:-translate-y-px hover:opacity-90"
+            className="btn btn-sm btn-quiet"
             style={{ background: exportBg, color: exportFg }}
           >
             <Copy size={13} strokeWidth={2.2} />

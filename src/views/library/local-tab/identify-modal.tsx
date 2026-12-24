@@ -147,11 +147,11 @@ export function IdentifyModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex w-full max-w-[560px] flex-col gap-5 rounded-[24px] border border-edge-soft bg-elevated/95 px-7 py-7 shadow-[0_30px_80px_-25px_rgba(0,0,0,0.85)] animate-in zoom-in-95 fade-in duration-200">
+      <div className="flex w-full max-w-[560px] flex-col gap-5 rounded-2xl border border-edge-soft bg-elevated/95 px-7 py-7 shadow-[0_30px_80px_-25px_rgba(0,0,0,0.85)] animate-in zoom-in-95 fade-in duration-200">
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-0.5">
-            <h2 className="text-[18px] font-medium tracking-tight text-ink">{t("What is this title?")}</h2>
-            <p className="truncate text-[12px] text-ink-subtle" title={head.filename}>
+            <h2 className="text-heading font-medium tracking-tight text-ink">{t("What is this title?")}</h2>
+            <p className="truncate text-body text-ink-subtle" title={head.filename}>
               {target.length > 1
                 ? t("{n} episodes · {file}", { n: target.length, file: head.filename })
                 : head.filename}
@@ -159,7 +159,7 @@ export function IdentifyModal({
           </div>
           <button
             onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-canvas/40 text-ink-subtle transition-colors hover:bg-canvas/60 hover:text-ink"
+            className="btn btn-sm btn-icon"
             aria-label={t("Cancel")}
           >
             <X size={16} />
@@ -172,35 +172,33 @@ export function IdentifyModal({
               key={k}
               type="button"
               onClick={() => setKind(k)}
-              className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
-                kind === k ? "bg-ink text-canvas" : "bg-canvas/50 text-ink-muted ring-1 ring-edge-soft hover:text-ink"
-              }`}
+              className={`chip ${kind === k ? "chip-on" : ""}`}
             >
               {k === "movie" ? t("Movie") : t("Series")}
             </button>
           ))}
         </div>
 
-        <div className="flex items-center gap-2.5 rounded-2xl border border-edge-soft bg-canvas/50 px-3.5">
+        <div className="flex items-center gap-2.5 rounded-xl border border-edge-soft bg-canvas/50 px-3.5">
           <Search size={16} className="shrink-0 text-ink-subtle" />
           <input
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("Search TMDB…")}
-            className="h-11 w-full bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-subtle"
+            className="h-11 w-full bg-transparent text-label text-ink outline-none placeholder:text-ink-subtle"
           />
           {loading && <Loader2 size={15} className="shrink-0 animate-spin text-ink-subtle" />}
         </div>
 
         {noKey ? (
-          <p className="rounded-xl bg-danger/15 px-3 py-2 text-[12px] text-danger ring-1 ring-danger/30">
+          <p className="rounded-xl bg-danger/15 px-3 py-2 text-body text-danger ring-1 ring-danger/30">
             {t("Add a TMDB key in Settings → Library to search.")}
           </p>
         ) : (
           <div className="flex max-h-[42vh] flex-col gap-1 overflow-y-auto">
             {results.length === 0 && !loading && query.trim() && (
-              <p className="px-1 py-6 text-center text-[13px] text-ink-muted">{t("No matches. Try a different search.")}</p>
+              <p className="px-1 py-6 text-center text-label text-ink-muted">{t("No matches. Try a different search.")}</p>
             )}
             {results.map((c) => (
               <button
@@ -208,7 +206,7 @@ export function IdentifyModal({
                 type="button"
                 disabled={picking != null}
                 onClick={() => void pick(c)}
-                className="group flex items-center gap-3.5 rounded-2xl px-2 py-2 text-start transition-colors hover:bg-canvas/60 disabled:opacity-60"
+                className="group flex items-center gap-3.5 rounded-xl px-2 py-2 text-start transition-colors hover:bg-canvas/60 disabled:opacity-60"
               >
                 <div className="h-[72px] w-[48px] shrink-0 overflow-hidden rounded-lg bg-canvas ring-1 ring-edge-soft">
                   {c.poster ? (
@@ -216,12 +214,12 @@ export function IdentifyModal({
                   ) : null}
                 </div>
                 <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="flex items-center gap-2 text-[13.5px] font-semibold text-ink">
+                  <span className="flex items-center gap-2 text-label font-semibold text-ink">
                     <span data-no-translate className="truncate">{c.title}</span>
-                    {c.year && <span className="shrink-0 text-[12px] font-normal text-ink-subtle">{c.year}</span>}
+                    {c.year && <span className="shrink-0 text-body font-normal text-ink-subtle">{c.year}</span>}
                     {picking === c.tmdbId && <Loader2 size={13} className="shrink-0 animate-spin text-ink-subtle" />}
                   </span>
-                  {c.overview && <span className="line-clamp-2 text-[11.5px] leading-snug text-ink-muted">{c.overview}</span>}
+                  {c.overview && <span className="line-clamp-2 text-caption leading-snug text-ink-muted">{c.overview}</span>}
                 </div>
               </button>
             ))}

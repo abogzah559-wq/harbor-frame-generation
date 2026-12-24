@@ -96,7 +96,7 @@ export function SeekImageUpload({
           type="button"
           disabled={busy}
           onClick={() => fileInputRef.current?.click()}
-          className="flex h-10 items-center gap-1.5 rounded-full bg-raised px-3 text-body font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:cursor-wait disabled:opacity-60"
+          className="btn btn-sm"
         >
           <Upload size={12} strokeWidth={2.2} />
           {busy ? t("Processing") : value ? t("Replace") : t("Upload")}
@@ -108,7 +108,7 @@ export function SeekImageUpload({
               setError(null);
               onClear();
             }}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-raised text-ink-muted transition-colors hover:bg-danger hover:text-white"
+            className="btn btn-icon"
             aria-label={t("Remove image")}
           >
             <X size={14} strokeWidth={2.2} />

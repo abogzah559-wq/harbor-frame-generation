@@ -40,13 +40,13 @@ export function CatalogManageList({
 
   return (
     <div className="flex flex-col gap-8">
-      <p className="rounded-2xl border border-edge-soft bg-elevated/25 px-5 py-3.5 text-[13px] leading-relaxed text-ink-muted">
+      <p className="rounded-xl border border-edge-soft bg-elevated/25 px-5 py-3.5 text-label leading-relaxed text-ink-muted">
         {t("Pin the catalogs you want up top, hide the ones you never open, and reorder your pinned rails. Your browse view updates instantly.")}
       </p>
 
       {pinnedCats.length > 0 && (
         <section className="flex flex-col gap-2.5">
-          <h2 className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-wide text-ink-subtle">
+          <h2 className="flex items-center gap-2 text-label font-semibold text-ink-subtle">
             <Pin size={13} className="text-accent" />
             {t("Pinned to top")}
           </h2>
@@ -69,7 +69,7 @@ export function CatalogManageList({
 
       {rest.map((g) => (
         <section key={g.name} className="flex flex-col gap-2.5">
-          <h2 className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-wide text-ink-subtle">
+          <h2 className="flex items-center gap-2 text-label font-semibold text-ink-subtle">
             {g.logo ? (
               <img src={g.logo} alt="" draggable={false} className="h-4 w-4 rounded-[4px] object-contain" />
             ) : null}
@@ -128,13 +128,13 @@ function ManageRow({
       {catalog.addonLogo ? (
         <img src={catalog.addonLogo} alt="" draggable={false} className="h-7 w-7 shrink-0 rounded-[6px] object-contain" />
       ) : (
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] bg-canvas text-[11px] font-bold text-ink-subtle ring-1 ring-edge-soft">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] bg-canvas text-caption font-bold text-ink-subtle ring-1 ring-edge-soft">
           {catalog.addonName.charAt(0).toUpperCase()}
         </span>
       )}
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[14px] font-medium text-ink">{t(catalog.name)}</div>
-        <div className="truncate text-[12px] text-ink-subtle">
+        <div className="truncate text-label font-medium text-ink">{t(catalog.name)}</div>
+        <div className="truncate text-body text-ink-subtle">
           {catalog.addonName} · {contentType(catalog.type)}
         </div>
       </div>

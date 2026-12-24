@@ -84,7 +84,7 @@ export function AddTitleSearch({ list }: { list: CustomList }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("Add a movie or show to this list...")}
-          className="h-12 w-full rounded-full bg-elevated/40 pl-11 pr-11 text-[14px] text-ink outline-none ring-1 ring-edge-soft/60 transition-shadow placeholder:text-ink-subtle focus:ring-edge"
+          className="h-12 w-full rounded-full bg-elevated/40 pl-11 pr-11 text-label text-ink outline-none ring-1 ring-edge-soft/60 transition-shadow placeholder:text-ink-subtle focus:ring-edge"
         />
         {query && (
           <button
@@ -102,11 +102,11 @@ export function AddTitleSearch({ list }: { list: CustomList }) {
       </div>
 
       {query.trim() && (
-        <div className="flex flex-col overflow-hidden rounded-2xl border border-edge-soft bg-surface">
+        <div className="flex flex-col overflow-hidden rounded-xl border border-edge-soft bg-surface">
           {loading && hits.length === 0 ? (
-            <p className="px-4 py-4 text-[13px] text-ink-muted">{t("Searching...")}</p>
+            <p className="px-4 py-4 text-label text-ink-muted">{t("Searching...")}</p>
           ) : hits.length === 0 ? (
-            <p className="px-4 py-4 text-[13px] text-ink-muted">{t("No matches. Try another title.")}</p>
+            <p className="px-4 py-4 text-label text-ink-muted">{t("No matches. Try another title.")}</p>
           ) : (
             <div className="max-h-[360px] overflow-y-auto py-1.5">
               {hits.map((m) => {
@@ -122,8 +122,8 @@ export function AddTitleSearch({ list }: { list: CustomList }) {
                       <Poster src={m.poster} seed={m.id} ratio="portrait" className="!rounded-md" />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span data-no-translate className="truncate text-[13.5px] font-medium text-ink">{m.name}</span>
-                      <span className="text-[11.5px] text-ink-subtle">
+                      <span data-no-translate className="truncate text-label font-medium text-ink">{m.name}</span>
+                      <span className="text-caption text-ink-subtle">
                         {m.type === "movie" ? t("Movie") : t("Series")}
                         {m.releaseInfo ? ` · ${m.releaseInfo.slice(0, 4)}` : ""}
                       </span>

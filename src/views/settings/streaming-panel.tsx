@@ -63,7 +63,7 @@ export function ManualAddonCard({
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3.5">
+    <div className="flex flex-col gap-3 rounded-xl bg-surface px-5 py-3.5">
       <div className="flex items-start gap-4">
         <AddonLogo addonId={localId} addonName={title} size="lg" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -81,7 +81,7 @@ export function ManualAddonCard({
         <div className="flex shrink-0 items-center gap-2">
           <button
             onClick={() => openUrl(configureUrl)}
-            className="flex h-10 items-center gap-1.5 rounded-lg border border-edge bg-elevated px-3.5 text-body font-medium text-ink-muted transition-colors hover:border-ink-subtle hover:text-ink"
+            className="btn btn-sm"
           >
             <ExternalLink size={13} strokeWidth={2.2} />
             {t("Configure")}
@@ -89,7 +89,7 @@ export function ManualAddonCard({
           {installedId && (
             <button
               onClick={onUninstall}
-              className="flex h-10 items-center gap-1.5 rounded-lg border border-edge bg-elevated px-3.5 text-body font-medium text-ink-muted transition-colors hover:border-danger/60 hover:bg-danger/10 hover:text-danger"
+              className="btn btn-sm hover:border-danger/60 hover:bg-danger/10 hover:text-danger"
             >
               <Trash2 size={13} strokeWidth={2.2} />
               {t("Remove")}
@@ -121,7 +121,7 @@ export function ManualAddonCard({
           <button
             onClick={onInstall}
             disabled={!draft.trim() || busy}
-            className="flex h-11 items-center gap-1.5 rounded-lg bg-ink px-5 text-body font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            className="btn btn-primary disabled:cursor-not-allowed"
           >
             {busy ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} strokeWidth={2.2} />}
             {t("Install")}
@@ -169,7 +169,7 @@ export function LanguagesPicker({
   return (
     <div className="flex flex-col gap-3">
       {value.length > 0 && (
-        <div className="flex flex-col gap-1 rounded-xl border border-edge-soft bg-canvas/40 px-3 py-3">
+        <div className="flex flex-col gap-1 rounded-xl bg-surface px-5 py-3">
           <div className="flex flex-wrap gap-2">
             {value.map((lang) =>
               lang === pinned ? (
@@ -213,7 +213,7 @@ export function LanguagesPicker({
             key={lang}
             type="button"
             onClick={() => toggle(lang)}
-            className="inline-flex min-h-10 items-center gap-2 rounded-full border border-edge-soft bg-canvas/30 px-3.5 py-1.5 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="btn btn-sm"
           >
             <Flag language={lang} size="sm" showLabel={false} />
             <span>{t(lang)}</span>

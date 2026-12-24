@@ -18,7 +18,7 @@ export function DetailRail({
   if (items.length === 0) return null;
   return (
     <section className="mt-12">
-      <h2 className="mb-5 border-b border-edge-soft/70 pb-3 font-display text-[22px] font-medium tracking-tight text-ink">
+      <h2 className="mb-5 border-b border-edge-soft/70 pb-3 font-display text-title font-medium tracking-tight text-ink">
         {title}
       </h2>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">

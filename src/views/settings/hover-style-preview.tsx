@@ -113,7 +113,7 @@ function Tile({
       onClick={onClick}
       aria-pressed={selected}
       className={`flex flex-col gap-2 rounded-xl border p-2 text-start transition-colors ${
-        selected ? "border-accent bg-accent/10" : "border-edge-soft bg-canvas/50 hover:border-edge"
+        selected ? "border-accent bg-accent/10" : "border-transparent bg-surface hover:bg-elevated"
       }`}
     >
       <div
@@ -164,10 +164,10 @@ function CustomTile({
       role="button"
       tabIndex={0}
       onClick={onClick}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onClick()}
+      onKeyDown={(e) => (e.key === "Enter" || e.key ===" ") && onClick()}
       aria-pressed={selected}
       className={`group/tile flex cursor-pointer flex-col gap-2 rounded-xl border p-2 text-start transition-colors ${
-        selected ? "border-accent bg-accent/10" : "border-edge-soft bg-canvas/50 hover:border-edge"
+        selected ? "border-accent bg-accent/10" : "border-transparent bg-surface hover:bg-elevated"
       }`}
     >
       <div className={`relative aspect-[2/3] w-full overflow-hidden rounded-lg bg-elevated ring-1 ring-edge-soft/60 ${props.className}`} style={props.style}>
@@ -203,8 +203,8 @@ function DefaultModalPreview({ meta }: { meta: Meta }) {
         style={{ backgroundImage: `url(${meta.background ?? meta.poster ?? ""})` }}
       />
       <div className="flex flex-col gap-1 p-2">
-        <span className="line-clamp-1 text-[10.5px] font-bold text-ink">{meta.name}</span>
-        <span className="flex items-center gap-1 text-[8.5px] text-ink-muted">
+        <span className="line-clamp-1 text-caption font-bold text-ink">{meta.name}</span>
+        <span className="flex items-center gap-1 text-micro text-ink-muted">
           {meta.imdbRating && (
             <span className="flex items-center gap-0.5">
               <Star size={7} className="fill-amber-400 text-amber-400" />
@@ -214,9 +214,9 @@ function DefaultModalPreview({ meta }: { meta: Meta }) {
           {meta.releaseInfo && <span>· {meta.releaseInfo}</span>}
         </span>
         {meta.description && (
-          <span className="line-clamp-2 text-[8px] leading-tight text-ink-subtle">{meta.description}</span>
+          <span className="line-clamp-2 text-micro leading-tight text-ink-subtle">{meta.description}</span>
         )}
-        <div className="mt-0.5 flex items-center gap-2 text-[8px] font-bold uppercase tracking-wide text-ink-muted">
+        <div className="mt-0.5 flex items-center gap-2 text-micro font-bold text-ink-muted">
           <span className="flex items-center gap-0.5 text-ink">
             <Play size={7} fill="currentColor" strokeWidth={0} />
             {t("Play")}

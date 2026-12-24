@@ -62,7 +62,7 @@ export function LibraryBrowser({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-11 items-center gap-2 rounded-full border border-edge-soft bg-canvas/60 px-4 text-body font-semibold text-ink-muted transition-all hover:-translate-x-0.5 rtl:hover:translate-x-0.5 hover:border-edge hover:text-ink"
+            className="btn"
           >
             <ArrowLeft size={15} strokeWidth={2.2} className="dir-icon" />
             {t("Back to settings")}
@@ -183,9 +183,7 @@ function TabBtn({ active, onClick, children }: { active: boolean; onClick: () =>
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex h-10 items-center rounded-full px-4 text-body font-semibold transition-colors ${
-        active ? "bg-ink text-canvas" : "text-ink-muted hover:bg-elevated hover:text-ink"
-      }`}
+      className={`chip chip-quiet ${active ? "chip-on" : ""}`}
     >
       {children}
     </button>
@@ -281,7 +279,7 @@ function BrowserCard({
   };
   return (
     <div
-      className={`group flex flex-col overflow-hidden rounded-2xl border transition-all ${
+      className={`group flex flex-col overflow-hidden rounded-xl border transition-all ${
         active
           ? "border-accent shadow-[0_0_0_2px_var(--color-accent-soft),0_18px_40px_-22px_rgba(0,0,0,0.35)]"
           : "border-edge-soft bg-surface hover:border-edge"

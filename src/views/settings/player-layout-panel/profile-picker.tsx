@@ -143,7 +143,7 @@ export function ProfilePicker({
       </button>
 
       {open && (
-        <div className="absolute end-0 top-[calc(100%+8px)] z-40 w-[280px] overflow-hidden rounded-2xl border border-white/12 bg-black/95 shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
+        <div className="absolute end-0 top-[calc(100%+8px)] z-40 w-[280px] overflow-hidden rounded-lg border border-white/12 bg-black/95 shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
           <div className="px-4 pt-3 pb-1 text-label font-semibold text-white/45">
             {t("Profiles")}
           </div>

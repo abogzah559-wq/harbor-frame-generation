@@ -37,7 +37,7 @@ export function ListToastHost() {
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
           <Check size={13} strokeWidth={2.6} />
         </span>
-        <span className="text-[12.5px] font-medium text-ink">{toast.text}</span>
+        <span className="text-body font-medium text-ink">{toast.text}</span>
       </div>
     </div>,
     document.body,

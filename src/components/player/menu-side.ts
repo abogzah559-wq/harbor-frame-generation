@@ -1,13 +1,14 @@
 import { useCallback, useState, type RefObject } from "react";
 
+/** A menu opens with its right edge on its button's. Where that would push it out of
+ *  the window on the left, `right` moves it back in. */
 export function useMenuSide(ref: RefObject<HTMLElement | null>, width: number) {
-  const [side, setSide] = useState<"start" | "end">("end");
+  const [right, setRight] = useState(0);
   const measure = useCallback(() => {
     const el = ref.current;
     if (!el) return;
-    const r = el.getBoundingClientRect();
     const w = Math.min(width, window.innerWidth - 32);
-    setSide(r.right - w < 16 ? "start" : "end");
+    setRight(Math.min(0, el.getBoundingClientRect().right - w - 16));
   }, [ref, width]);
-  return { side, measure };
+  return { right, measure };
 }

@@ -26,15 +26,15 @@ export function AddonGroup({
   const [open, setOpen] = useState(defaultOpen);
   const cachedCount = streams.filter(isCached).length;
   return (
-    <div className="overflow-hidden rounded-2xl bg-elevated/30 ring-1 ring-edge-soft">
+    <div className="overflow-hidden rounded-xl bg-elevated/30 ring-1 ring-edge-soft">
       <button
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center gap-3 px-3 py-3 text-start transition-colors hover:bg-elevated/60"
       >
         <AddonLogo addonId={addonId} addonName={addonName} manifestLogo={addonLogo} size="sm" />
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-[13.5px] font-semibold text-ink">{t(addonName)}</span>
-          <span className="text-[11px] text-ink-subtle">
+          <span className="truncate text-label font-semibold text-ink">{t(addonName)}</span>
+          <span className="text-caption text-ink-subtle">
             {streams.length === 1
               ? t("{n} source", { n: streams.length })
               : t("{n} sources", { n: streams.length })}

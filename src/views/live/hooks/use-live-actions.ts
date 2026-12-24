@@ -1,10 +1,11 @@
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { save as saveDialog } from "@tauri-apps/plugin-dialog";
 import { writeTextFile } from "@tauri-apps/plugin-fs";
 import { buildCatchupUrl } from "@/lib/iptv/catchup";
 import { headersFromChannel } from "@/lib/iptv/channel-headers";
 import { recordChannelPlay } from "@/lib/iptv/channel-stats";
 import { buildM3u, suggestExportFilename } from "@/lib/iptv/export";
+import { computeTvgIdCounts, epgProgramsForChannel } from "@/lib/iptv/epg-resolver";
 import { findCurrent } from "@/lib/iptv/xmltv";
 import type { EpgIndex, EpgProgram, IptvChannel, IptvPlaylist } from "@/lib/iptv/types";
 import type { Meta } from "@/lib/cinemeta";
@@ -33,12 +34,12 @@ export function useLiveActions(params: {
   const { epg, activeId, playlist } = params;
   const { openPlayer } = useView();
   const { settings } = useSettings();
+  const tvgIdCounts = useMemo(() => computeTvgIdCounts(playlist?.channels ?? []), [playlist?.channels]);
 
   const handlePlay = useCallback(
     (ch: IptvChannel) => {
       recordChannelPlay(ch);
-      const programs = ch.tvgId ? epg?.byChannel.get(ch.tvgId) : undefined;
-      const liveProgram = findCurrent(programs, Date.now()).current?.title ?? undefined;
+      const { current } = findCurrent(epgProgramsForChannel(ch, epg, tvgIdCounts), Date.now());
       openPlayer({
         meta: synthChannelMeta(ch),
         url: ch.url,
@@ -47,10 +48,11 @@ export function useLiveActions(params: {
         notWebReady: true,
         isLive: true,
         headers: headersFromChannel(ch),
-        liveProgram,
+        liveProgram: current?.title,
+        liveProgramEnds: current?.endMs,
       });
     },
-    [openPlayer, epg],
+    [openPlayer, epg, tvgIdCounts],
   );
 
   const handlePlayCatchup = useCallback(

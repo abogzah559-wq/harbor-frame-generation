@@ -17,7 +17,7 @@ const addons: Record<string, string> = {
   Adult: "للبالغين",
   "Hide adult addons": "إخفاء إضافات البالغين",
   "Show adult addons": "إظهار إضافات البالغين",
-  Filters: "المرشّحات",
+  Filters: "الفلاتر",
   "Curated for popularity and reliability. No paid placements. Install anything else by URL on the Browse tab.":
     "منتقاة حسب الشعبية والموثوقية. لا توجد مواضع مدفوعة. ثبّت أي شيء آخر عبر الرابط في علامة تبويب التصفّح.",
 
@@ -31,7 +31,7 @@ const addons: Record<string, string> = {
   "Search addons": "ابحث عن الإضافات",
   "No addons installed yet": "لا توجد إضافات مثبّتة بعد",
   "Head to Discover. Cinemeta and OpenSubtitles cover the basics; Torrentio + a debrid key cover almost everything else.":
-    "روح لصفحة الاكتشاف. Cinemeta وOpenSubtitles يغطون الأساسيات، وTorrentio مع مفتاح ديبريد يغطي الباقي تقريبًا.",
+    "توجّه إلى صفحة الاكتشاف. تغطي Cinemeta وOpenSubtitles الأساسيات، ويغطي Torrentio مع مفتاح ديبريد الباقي تقريبًا.",
   "No installed addon matches that.": "لا توجد إضافة مثبّتة تطابق ذلك.",
   Reorder: "إعادة ترتيب",
   "Change the order addons are tried in": "غيّر الترتيب الذي تُجرّب به الإضافات",
@@ -47,7 +47,6 @@ const addons: Record<string, string> = {
   "Sign in to sync your addons across devices": "سجّل الدخول لمزامنة إضافاتك عبر الأجهزة",
   "Anything you install in Harbor pushes back to your Stremio account so it shows up on mobile too. Sign in via the avatar in the bottom-left of the sidebar.":
     "أي شيء تثبّته في Harbor يُدفع إلى حساب Stremio الخاص بك ليظهر على الجوال أيضًا. سجّل الدخول عبر الصورة الرمزية أسفل الشريط الجانبي.",
-  Starters: "البدايات",
   "Common picks for a fresh setup.": "اختيارات شائعة لإعداد جديد.",
 
   "Browse by category": "تصفّح حسب الفئة",
@@ -61,7 +60,6 @@ const addons: Record<string, string> = {
   "Captions in your language": "ترجمات بلغتك",
   "Kitsu, MAL, season-aware": "Kitsu وMAL، مدركة للمواسم",
   Torrents: "التورنت",
-  "P2P sources, debrid-ready": "مصادر من المشاركين، وتشتغل مع الديبريد",
   "Live TV": "البث المباشر",
   "OTA channels + IPTV": "قنوات البث الهوائي + IPTV",
 
@@ -82,7 +80,7 @@ const addons: Record<string, string> = {
   "Configure on the addon's setup page": "التهيئة في صفحة إعداد الإضافة",
   "Open setup page": "فتح صفحة الإعداد",
   "Heads-up: a few addons (like AIOStatus) don't pre-fill from the URL. If the form loads blank, paste the existing manifest URL into their \"Import from URL\" field to restore your settings.":
-    "تنبيه: بعض الإضافات (مثل AIOStatus) ما تنعبّى من الرابط. إذا طلع النموذج فاضي، الصق رابط إضافتك الحالي في خانة الاستيراد من رابط عشان ترجع إعداداتك.",
+    "تنبيه: بعض الإضافات (مثل AIOStatus) لا تُعبّأ من الرابط. إذا ظهر النموذج فارغًا، فالصق رابط إضافتك الحالي في خانة الاستيراد من رابط لتعود إعداداتك.",
   "Or paste the install link manually": "أو الصق رابط التثبيت يدويًا",
   Read: "قراءة",
   Continue: "متابعة",
@@ -115,7 +113,6 @@ const addons: Record<string, string> = {
   "Stremio link copied": "تم نسخ رابط Stremio",
   "Manifest URL copied": "نسخنا رابط الإضافة",
   "Couldn't copy. Select the URL manually.": "تعذّر النسخ. حدّد الرابط يدويًا.",
-  "stremio:// link": "رابط //:stremio",
   Rate: "تقييم",
   "On Stremio-Addons": "على Stremio-Addons",
   "Worth knowing": "جدير بالمعرفة",
@@ -133,9 +130,9 @@ const addons: Record<string, string> = {
   Reveal: "إظهار",
   "Hide the full URL": "إخفاء الرابط الكامل",
   "URLs can carry debrid keys or tokens; reveal when you need to copy":
-    "الروابط ممكن يكون فيها مفاتيحك، فأظهرها وقت النسخ بس",
+    "قد تحتوي الروابط على مفاتيحك، فأظهرها وقت النسخ فقط",
   "Hidden by default. Manifest paths often carry API keys (debrid tokens, OMDB keys, etc.) you don't want over a shoulder.":
-    "مخفي من البداية. روابط الإضافات كثير يكون فيها مفاتيحك (الديبريد وOMDb وغيرها)، وما تبي أحد يشوفها.",
+    "مخفي افتراضيًا. تحتوي روابط الإضافات غالبًا على مفاتيحك (الديبريد وOMDb وغيرها)، ولا تريد أن يراها أحد.",
   "Stremio addon, packaged into Harbor's catalog.": "إضافة Stremio، مُدمجة في كتالوج Harbor.",
   "Version and capabilities come straight from the addon's manifest. Ratings and categories come from the":
     "الإصدار والإمكانيات من الإضافة نفسها. والتقييمات والتصنيفات من",
@@ -241,9 +238,9 @@ const addons: Record<string, string> = {
   Anime: "أنمي",
   "Loading…": "جارٍ التحميل…",
   "Untitled addon": "إضافة بلا عنوان",
-  "Paste manifest URL or stremio:// link": "الصق رابط الإضافة أو رابط stremio://",
+  "Paste manifest URL or stremio:// link": "الصق رابط الإضافة أو رابط stremio://\u200e",
   "Install from URL: paste any manifest or stremio:// link":
-    "ركّب من رابط: الصق رابط أي إضافة أو رابط stremio://",
+    "ركّب من رابط: الصق رابط أي إضافة أو رابط stremio://\u200e",
   "Click below to open {name}'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
     "انقر أدناه لفتح صفحة إعداد {name}. اختر خياراتك، ثم انسخ رابط التثبيت الذي تمنحك إياه والصقه أدناه لتحديث الإضافة.",
   "Click below to open {name}'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
@@ -253,15 +250,15 @@ const addons: Record<string, string> = {
   "Start here. The ones almost everyone has.": "ابدأ من هنا. الإضافات التي لدى الجميع تقريبًا.",
   "Best for debrid": "الأفضل مع الديبريد",
   "Cached on Real-Debrid, TorBox, AllDebrid. Instant play.":
-    "جاهزة على Real-Debrid وTorBox وAllDebrid. تشتغل فورًا.",
-  "Free torrent + usenet": "تورنت + Usenet مجاني",
+    "جاهزة على Real-Debrid وTorBox وAllDebrid. تعمل فورًا.",
+  "Free torrent + usenet": "تورنت ويوزنت مجاني",
   "No subscription needed. Quality varies.": "لا يتطلب اشتراكًا. تتفاوت الجودة.",
-  "Anime done right": "أنمي بشكل صحيح",
+  "Anime done right": "أفضل إضافات الأنمي",
   "Kitsu IDs, fansub-friendly, season-aware.": "معرّفات Kitsu، متوافقة مع ترجمات المعجبين، مدركة للمواسم.",
   "Proper search across providers, foreign-language coverage.":
     "بحث دقيق عبر المزوّدين، وتغطية للّغات الأجنبية.",
   "Better posters, ratings, episode info.": "ملصقات وتقييمات ومعلومات حلقات أفضل.",
-  "Sports & live TV": "الرياضة والبث التلفزيوني المباشر",
+  "Sports & live TV": "الرياضة والبث المباشر",
   "Live streams that actually work.": "بثوث مباشرة تعمل فعلًا.",
   "Power tools": "أدوات احترافية",
   "Quality-of-life upgrades. Sync, ratings, trailers.": "تحسينات لجودة الاستخدام. مزامنة وتقييمات ومقاطع دعائية.",

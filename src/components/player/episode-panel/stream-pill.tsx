@@ -28,12 +28,12 @@ export function StreamPill({
           {badges.slice(0, 3).map((k) => (
             <FormatBadge key={k} kind={k} size="sm" />
           ))}
-          <p className="min-w-0 whitespace-pre-line text-[13px] font-semibold leading-snug text-ink">
+          <p className="source-text min-w-0 whitespace-pre-line text-label font-semibold leading-snug text-ink">
             {t(headline)}
           </p>
         </div>
         {description && (
-          <p className="whitespace-pre-line text-[12px] leading-snug text-ink-muted">
+          <p className="source-text whitespace-pre-line text-body leading-snug text-ink-muted">
             {description}
           </p>
         )}

@@ -1,9 +1,10 @@
 import { Clock, Gauge, Plus, Settings2, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import { SLEEP_PRESETS, type SleepMode, type SleepTimerState } from "@/views/player/hooks/use-sleep-timer";
 import { useSettings } from "@/lib/settings";
 import { useT, t as uiText } from "@/lib/i18n";
 import { useMenuSide } from "../menu-side";
+import { MenuHeader, MenuPanel, PickRow } from "./menu-parts";
 import { Tooltip } from "./tooltip";
 
 const CURATED_SPEEDS = [0.75, 1, 1.25, 1.5, 2];
@@ -37,7 +38,7 @@ export function SpeedMenu({
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
-  const { side, measure } = useMenuSide(wrap, 400);
+  const { right, measure } = useMenuSide(wrap, 400);
   useEffect(() => {
     onOpenChange?.(open);
   }, [open, onOpenChange]);
@@ -82,7 +83,7 @@ export function SpeedMenu({
     return [...minuteRows, ...episodeRows];
   }, [settings.customSleepMinutes, t]);
 
-  const current = Math.abs(rate - 1) < 0.01 ? "1×" : `${rate}×`;
+  const current = Math.abs(rate - 1) < 0.01 ? "1x" : `${rate}x`;
   const sleepActive = sleep != null && sleep.mode.kind !== "off";
   const accent = open || Math.abs(rate - 1) > 0.01 || sleepActive;
   const sleepLabel = (() => {
@@ -120,33 +121,33 @@ export function SpeedMenu({
             if (!open) measure();
             setOpen((o) => !o);
           }}
+          aria-expanded={open}
           aria-label={t("Speed and sleep timer")}
-          className={`flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 transition-[background-color,color] ${
+          className={`flex h-12 min-w-12 items-center justify-center gap-1 rounded-full px-2 transition-[background-color,color] ${
             accent ? "bg-white/22 text-white hover:bg-white/30" : "text-white/85 hover:bg-white/10 hover:text-white"
           }`}
         >
           <Gauge size={22} strokeWidth={1.9} />
           {sleepActive && sleepLabel ? (
-            <span className="flex items-center gap-0.5 text-[11px] font-bold tabular-nums tracking-wider">
+            <span className="flex items-center gap-0.5 text-caption font-bold tabular-nums">
               <Clock size={11} strokeWidth={2.4} />
               {sleepLabel}
             </span>
           ) : Math.abs(rate - 1) > 0.01 ? (
-            <span className="text-[11px] font-bold tabular-nums tracking-wider">{current}</span>
+            <span className="text-caption font-bold tabular-nums">{current}</span>
           ) : null}
         </button>
       </Tooltip>
       {open && (
-        <div
-          className={`absolute bottom-[calc(100%+10px)] ${side === "start" ? "start-0" : "end-0"} w-[400px] max-w-[calc(100vw-32px)] overflow-hidden rounded-2xl border border-edge bg-elevated shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)]`}
-        >
-          <div className={`grid ${sleep ? "grid-cols-2" : "grid-cols-1"}`}>
-            <Section title={t("Playback speed")}>
+        <MenuPanel right={right} className="max-h-[70vh] w-[400px]">
+          <MenuHeader title={sleep ? t("Speed & sleep") : t("Playback speed")} onClose={() => setOpen(false)} />
+          <div className={`grid min-h-0 overflow-y-auto ${sleep ? "grid-cols-2" : "grid-cols-1"}`}>
+            <Section title={sleep ? t("Playback speed") : undefined}>
               {speedList.map((s) => (
                 <Row
                   key={s.value}
-                  selected={Math.abs(s.value - rate) < 0.01}
-                  label={s.value === 1 ? t("Normal") : `${s.value}×`}
+                  on={Math.abs(s.value - rate) < 0.01}
+                  label={s.value === 1 ? t("Normal") : `${s.value}x`}
                   hint={s.value === 1 ? t("default") : undefined}
                   onRemove={editing && s.custom ? () => removeSpeed(s.value) : undefined}
                   onClick={() => {
@@ -155,7 +156,7 @@ export function SpeedMenu({
                   }}
                 />
               ))}
-              {editing && <AddPresetInput placeholder={t("e.g. 1.35")} suffix="×" onAdd={addSpeed} />}
+              {editing && <AddPresetInput placeholder={t("e.g. 1.35")} suffix="x" onAdd={addSpeed} />}
             </Section>
             {sleep && (
               <Section title={t("Sleep timer")} leftBorder>
@@ -173,7 +174,7 @@ export function SpeedMenu({
                   return (
                     <Row
                       key={p.id}
-                      selected={isSel}
+                      on={isSel}
                       label={p.label}
                       hint={hint}
                       onRemove={editing && p.custom && total != null ? () => removeSleep(total) : undefined}
@@ -197,7 +198,7 @@ export function SpeedMenu({
                       sleep.cancel();
                       setOpen(false);
                     }}
-                    className="mt-1 flex h-10 w-full items-center rounded-lg px-3 text-start text-[14px] font-medium text-danger transition-colors hover:bg-danger/10"
+                    className="mt-1 flex h-10 w-full items-center rounded-lg px-3 text-start text-label font-medium text-danger transition-colors hover:bg-danger/10"
                   >
                     {t("Cancel timer")}
                   </button>
@@ -205,18 +206,16 @@ export function SpeedMenu({
               </Section>
             )}
           </div>
-          <div className="flex items-center justify-end border-t border-edge-soft px-3 py-2">
+          <div className="flex shrink-0 items-center border-t border-edge-soft p-2">
             <button
               onClick={() => setEditing((e) => !e)}
-              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition-colors ${
-                editing ? "bg-canvas/55 text-ink" : "text-ink-subtle hover:bg-canvas/55 hover:text-ink"
-              }`}
+              className={`btn btn-sm ${editing ? "btn-primary" : "btn-quiet"}`}
             >
-              <Settings2 size={13} strokeWidth={2} />
+              <Settings2 size={16} strokeWidth={2} />
               {editing ? t("Done") : t("Customize")}
             </button>
           </div>
-        </div>
+        </MenuPanel>
       )}
     </div>
   );
@@ -227,52 +226,25 @@ function Section({
   leftBorder,
   children,
 }: {
-  title: string;
+  title?: string;
   leftBorder?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <div className={`p-2 ${leftBorder ? "border-s border-edge-soft" : ""}`}>
-      <div className="px-3 pb-1.5 pt-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
-        {title}
-      </div>
+      {title && <h3 className="px-3 py-2 text-body font-semibold text-ink-muted">{title}</h3>}
       <div className="flex flex-col gap-0.5">{children}</div>
     </div>
   );
 }
 
-function Row({
-  selected,
-  label,
-  hint,
-  onClick,
-  onRemove,
-}: {
-  selected: boolean;
-  label: string;
-  hint?: string;
-  onClick: () => void;
-  onRemove?: () => void;
-}) {
+function Row({ onRemove, ...row }: Omit<ComponentProps<typeof PickRow>, "className"> & { onRemove?: () => void }) {
   return (
     <div className="relative flex items-center">
-      <button
-        onClick={onClick}
-        className={`flex h-10 w-full items-center justify-between rounded-lg px-3 text-start text-[14px] transition-colors ${
-          selected ? "bg-elevated text-ink ring-1 ring-edge" : "text-ink-muted hover:bg-canvas/55 hover:text-ink"
-        } ${onRemove ? "pe-10" : ""}`}
-      >
-        <span className={selected ? "font-medium" : ""}>{label}</span>
-        {hint && !onRemove && (
-          <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">{hint}</span>
-        )}
-      </button>
+      <PickRow {...row} hint={onRemove ? undefined : row.hint} className={onRemove ? "pe-10" : ""} />
       {onRemove && (
         <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onRemove();
-          }}
+          onClick={onRemove}
           aria-label={uiText("Remove preset")}
           className="absolute end-2 flex h-6 w-6 items-center justify-center rounded-md text-ink-subtle transition-colors hover:bg-danger/15 hover:text-danger"
         >
@@ -312,7 +284,7 @@ function AddPresetInput({
         }}
         placeholder={placeholder}
         inputMode="decimal"
-        className="min-w-0 flex-1 bg-transparent text-[14px] text-ink placeholder:text-ink-subtle focus:outline-none"
+        className="min-w-0 flex-1 bg-transparent text-label text-ink placeholder:text-ink-subtle focus:outline-none"
       />
       {units ? (
         <div className="flex items-center rounded-md bg-canvas/55 p-0.5">
@@ -320,7 +292,7 @@ function AddPresetInput({
             <button
               key={u}
               onClick={() => setUnit(i)}
-              className={`rounded px-1.5 py-0.5 text-[11px] font-semibold transition-colors ${
+              className={`rounded px-1.5 py-0.5 text-caption font-semibold transition-colors ${
                 unit === i ? "bg-raised text-ink" : "text-ink-subtle hover:text-ink"
               }`}
             >
@@ -329,7 +301,7 @@ function AddPresetInput({
           ))}
         </div>
       ) : (
-        <span className="text-[12px] font-medium text-ink-subtle">{suffix}</span>
+        <span className="text-body font-medium text-ink-subtle">{suffix}</span>
       )}
       <button
         onClick={submit}

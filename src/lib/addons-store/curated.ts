@@ -28,6 +28,8 @@ export type CuratedHero = {
 
 export type CuratedEntry = {
   id: string;
+  /** Shown until the addon has answered with its own name. */
+  name: string;
   transportUrl: string;
   category: AddonCategory;
   tags: AddonTag[];
@@ -61,6 +63,7 @@ export const CURATED_RAILS: CuratedRail[] = [
 export const CURATED_ADDONS: CuratedEntry[] = [
   {
     id: "com.stremio.torrentio.addon",
+    name: "Torrentio",
     transportUrl: "https://torrentio.strem.fun/manifest.json",
     category: "streams",
     tags: ["debrid-required", "torrent", "configurable"],
@@ -76,6 +79,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "comet.elfhosted.com",
+    name: "Comet",
     transportUrl: "https://comet.elfhosted.com/manifest.json",
     category: "streams",
     tags: ["debrid-required", "torrent", "configurable"],
@@ -85,6 +89,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "stremio.addons.mediafusion|elfhosted",
+    name: "MediaFusion",
     transportUrl: "https://mediafusion.elfhosted.com/manifest.json",
     category: "streams",
     tags: ["debrid-required", "torrent", "configurable"],
@@ -94,6 +99,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "com.aiostreams.viren070",
+    name: "AIOStreams",
     transportUrl: "https://aiostreams.elfhosted.com/stremio/manifest.json",
     category: "streams",
     tags: ["configurable"],
@@ -103,6 +109,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "com.notorrent.addon",
+    name: "NoTorrent",
     transportUrl: "https://addon.notorrent2.workers.dev/manifest.json",
     category: "streams",
     tags: ["free"],
@@ -112,6 +119,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "community.easynews-plus-plus",
+    name: "Easynews++",
     transportUrl: "https://easynews-cloudflare-worker.jqrw92fchz.workers.dev/manifest.json",
     category: "streams",
     tags: ["premium", "usenet", "configurable"],
@@ -121,6 +129,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "com.stremio.thepiratebay.plus",
+    name: "ThePirateBay+",
     transportUrl: "https://thepiratebay-plus.strem.fun/manifest.json",
     category: "streams",
     tags: ["debrid-required", "torrent"],
@@ -130,6 +139,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "com.torrentsdb.addon",
+    name: "TorrentsDB",
     transportUrl: "https://torrentsdb.com/manifest.json",
     category: "streams",
     tags: ["debrid-required", "torrent"],
@@ -139,6 +149,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "jackettio.elfhosted.com",
+    name: "Jackettio",
     transportUrl: "https://jackettio.elfhosted.com/manifest.json",
     category: "streams",
     tags: ["debrid-required", "torrent", "configurable"],
@@ -148,6 +159,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "com.keopps.peerflix",
+    name: "Peerflix",
     transportUrl: "https://peerflix.mov/manifest.json",
     category: "streams",
     tags: ["p2p", "torrent", "free"],
@@ -157,6 +169,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "com.stremio.HdHub",
+    name: "HdHub",
     transportUrl: "https://hdhub.thevolecitor.qzz.io/eyJ0b3Jib3giOiJ1bnNldCIsInF1YWxpdGllcyI6IjIxNjBwLDEwODBwLDcyMHAiLCJzb3J0IjoiZGVzYyJ9/manifest.json",
     category: "streams",
     tags: ["debrid-required", "torrent"],
@@ -166,6 +179,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "community.stremio.debrid-search",
+    name: "Debrid Search",
     transportUrl: "https://68d69db7dc40-debrid-search.baby-beamup.club/manifest.json",
     category: "streams",
     tags: ["premium", "configurable"],
@@ -175,6 +189,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "webstreamr-mbg",
+    name: "WebStreamr",
     transportUrl: "https://87d6a6ef6b58-webstreamrmbg.baby-beamup.club/manifest.json",
     category: "streams",
     tags: ["free"],
@@ -184,6 +199,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "community.anime.kitsu",
+    name: "Anime Kitsu",
     transportUrl: "https://anime-kitsu.strem.fun/manifest.json",
     category: "anime",
     tags: ["official", "free"],
@@ -193,6 +209,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "community.meteor",
+    name: "Meteor",
     transportUrl: "https://meteorfortheweebs.midnightignite.me/stremio/manifest.json",
     category: "anime",
     tags: ["free"],
@@ -202,6 +219,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "org.stremio.aiolists",
+    name: "AIOLists",
     transportUrl: "https://aiolists.elfhosted.com/manifest.json",
     category: "metadata",
     tags: ["free", "configurable"],
@@ -211,6 +229,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "com.aio.metadata",
+    name: "AIOMetadata",
     transportUrl: "https://aiometadata.elfhosted.com/manifest.json",
     category: "metadata",
     tags: ["free", "configurable"],
@@ -220,6 +239,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "tmdb-addon",
+    name: "The Movie Database",
     transportUrl: "https://94c8cb9f702d-tmdb-addon.baby-beamup.club/manifest.json",
     category: "metadata",
     tags: ["free", "configurable"],
@@ -229,6 +249,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "community.tmdb.discover.plus",
+    name: "TMDB Discover+",
     transportUrl: "https://tmdb-discover-plus.elfhosted.com/manifest.json",
     category: "metadata",
     tags: ["free"],
@@ -238,6 +259,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "org.stremio.tmdbcollections",
+    name: "TMDB Collections",
     transportUrl: "https://61ab9c85a149-tmdb-collections.baby-beamup.club/manifest.json",
     category: "metadata",
     tags: ["free"],
@@ -247,6 +269,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "pw.ers.netflix-catalog",
+    name: "Streaming Catalogs",
     transportUrl: "https://7a82163c306e-stremio-netflix-catalog-addon.baby-beamup.club/manifest.json",
     category: "metadata",
     tags: ["free"],
@@ -256,6 +279,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "default.global.topstreaming.flixpatrol",
+    name: "Top Streaming",
     transportUrl: "https://top-streaming.stream/username=temporary_username/manifest.json",
     category: "metadata",
     tags: ["free"],
@@ -265,6 +289,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "community.morelikethis",
+    name: "More Like This",
     transportUrl: "https://bbab4a35b833-more-like-this.baby-beamup.club/manifest.json",
     category: "metadata",
     tags: ["free"],
@@ -274,6 +299,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "org.imdbcatalogs",
+    name: "IMDb Catalogs",
     transportUrl: "https://1fe84bc728af-imdb-catalogs.baby-beamup.club/manifest.json",
     category: "metadata",
     tags: ["free"],
@@ -283,6 +309,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "com.joaogonp.marveladdon",
+    name: "Marvel Universe",
     transportUrl: "https://addon-marvel.onrender.com/manifest.json",
     category: "metadata",
     tags: ["free"],
@@ -292,6 +319,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "com.tapframe.dcaddon",
+    name: "DC Universe",
     transportUrl: "https://addon-dc-cq85.onrender.com/manifest.json",
     category: "metadata",
     tags: ["free"],
@@ -301,6 +329,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "community.opensubtitlesv3.pro",
+    name: "OpenSubtitles Pro",
     transportUrl: "https://opensubtitlesv3-pro.dexter21767.com/manifest.json",
     category: "subtitles",
     tags: ["free", "configurable"],
@@ -310,6 +339,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "community.subsource.subtitles",
+    name: "SubSource",
     transportUrl: "https://subsource.strem.top/manifest.json",
     category: "subtitles",
     tags: ["free", "configurable"],
@@ -319,6 +349,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "community.subdl.subtitles",
+    name: "SubDL",
     transportUrl: "https://subdl.strem.top/manifest.json",
     category: "subtitles",
     tags: ["free", "configurable"],
@@ -328,6 +359,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "com.subsense.nepiraw",
+    name: "SubSense",
     transportUrl: "https://subsense.nepiraw.com/manifest.json",
     category: "subtitles",
     tags: ["free", "configurable"],
@@ -337,6 +369,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "community.gtsubs",
+    name: "GTSubs",
     transportUrl: "https://gtsubs.strem.top/manifest.json",
     category: "subtitles",
     tags: ["free", "configurable"],
@@ -346,6 +379,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "com.stremio.submaker",
+    name: "SubMaker",
     transportUrl: "https://submaker.elfhosted.com/manifest.json",
     category: "subtitles",
     tags: ["free", "configurable"],
@@ -355,6 +389,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "com.toast.translator",
+    name: "Toast Translator",
     transportUrl: "https://toast-translator.elfhosted.com/manifest.json",
     category: "subtitles",
     tags: ["free", "configurable"],
@@ -364,6 +399,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "trakt.addon.default",
+    name: "Trakt",
     transportUrl: "https://mytrakt.elfhosted.com/manifest.json",
     category: "tools",
     tags: ["free", "configurable"],
@@ -373,6 +409,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "com.stremio.rtngz",
+    name: "Ratings",
     transportUrl: "https://72059fbbd1e5-stremio-addon-ratings.baby-beamup.club/manifest.json",
     category: "tools",
     tags: ["free"],
@@ -382,6 +419,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "community.ratings.aggregator",
+    name: "Ratings Aggregator",
     transportUrl: "https://rating-aggregator.elfhosted.com/manifest.json",
     category: "tools",
     tags: ["free"],
@@ -391,6 +429,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "org.streailer.trailer",
+    name: "Streailer",
     transportUrl: "https://streailer.elfhosted.com/manifest.json",
     category: "tools",
     tags: ["free"],
@@ -400,6 +439,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "com.elfhosted.watchly",
+    name: "Watchly",
     transportUrl: "https://watchly.elfhosted.com/manifest.json",
     category: "tools",
     tags: ["free"],
@@ -409,6 +449,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "au.itcon.aisearch",
+    name: "AI Search",
     transportUrl: "https://stremio.itcon.au/aisearch/manifest.json",
     category: "tools",
     tags: ["free", "configurable"],
@@ -418,6 +459,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "community.usatv",
+    name: "USA TV",
     transportUrl: "https://848b3516657c-usatv.baby-beamup.club/manifest.json",
     category: "live-tv",
     tags: ["free"],
@@ -427,6 +469,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "org.stremio.vavoo.clean",
+    name: "Vavoo",
     transportUrl: "https://tvvoo.hayd.uk/cfg-it-uk-fr/manifest.json",
     category: "live-tv",
     tags: ["free"],
@@ -437,6 +480,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "org.stremio.m3u-epg-addon",
+    name: "M3U / EPG",
     transportUrl: "https://stiptv.ddns.me/eyJwcm92aWRlciI6ImRpcmVjdCIsIm0zdVVybCI6Imh0dHBzOi8vaXB0di1vcmcuZ2l0aHViLmlvL2lwdHYvaW5kZXgubTN1IiwiZW5hYmxlRXBnIjpmYWxzZSwicHJlc2NhbiI6eyJlbnRyaWVzIjoxMDg2MiwiYXBwcm94VHYiOjEwNzUxLCJlcGdQcm9ncmFtbWVzIjowLCJlcGdDaGFubmVscyI6MH0sImluc3RhbmNlSWQiOiI4YWZkMzQ1NC02NjI5LTRiYTctYTdlYy0wNzdlZjc5ZTM1MGMifQ/manifest.json",
     category: "live-tv",
     tags: ["free", "configurable"],
@@ -446,6 +490,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "org.streamsppv.stremio",
+    name: "PPV Streams",
     transportUrl: "https://addon3.gstream.stream/manifest.json",
     category: "sports",
     tags: ["free"],
@@ -455,6 +500,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "pw.ers.porntube",
+    name: "PornTube",
     transportUrl: "https://dirty-pink.ers.pw/manifest.json",
     category: "adult",
     tags: ["free", "configurable"],
@@ -466,6 +512,7 @@ export const CURATED_ADDONS: CuratedEntry[] = [
   },
   {
     id: "org.masterchief.onlyporn",
+    name: "OnlyPorn",
     transportUrl: "https://07b88951aaab-jaxxx-v2.baby-beamup.club/manifest.json",
     category: "adult",
     tags: ["free"],

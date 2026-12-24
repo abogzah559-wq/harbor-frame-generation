@@ -37,9 +37,9 @@ export function AnimeRandomButton({ meta, episodes }: { meta: Meta; episodes: Ki
       onClick={onClick}
       aria-label={t("Play a random episode")}
       title={t("Play a random episode")}
-      className="flex h-9 w-9 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-elevated hover:text-ink"
+      className="flex h-10 w-10 items-center justify-center rounded-full border border-edge-soft bg-canvas/90 text-ink-muted transition-colors hover:text-ink"
     >
-      <Shuffle size={17} strokeWidth={2} />
+      <Shuffle size={16} />
     </button>
   );
 }

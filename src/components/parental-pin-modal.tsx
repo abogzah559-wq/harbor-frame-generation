@@ -122,7 +122,7 @@ export function ParentalPinModal({
       }}
     >
       <div
-        className={`relative flex w-full max-w-[420px] flex-col gap-7 overflow-hidden rounded-[24px] px-9 py-9 shadow-[0_30px_80px_-25px_rgba(0,0,0,0.85)] animate-in zoom-in-95 fade-in duration-200 ${
+        className={`relative flex w-full max-w-[420px] flex-col gap-7 overflow-hidden rounded-2xl px-9 py-9 shadow-[0_30px_80px_-25px_rgba(0,0,0,0.85)] animate-in zoom-in-95 fade-in duration-200 ${
           kids ? "text-white" : "modal-panel border border-edge-soft bg-elevated/95"
         } ${shake ? "animate-[pin-shake_0.34s_ease]" : ""}`}
       >
@@ -152,10 +152,10 @@ export function ParentalPinModal({
         )}
         <div className="relative flex items-start justify-between gap-4">
           <div className="flex flex-col gap-0.5">
-            <h2 className={`text-[19px] font-medium tracking-tight ${kids ? "font-display text-[22px] font-bold text-white" : "text-ink"}`}>
+            <h2 className={`text-heading font-medium tracking-tight ${kids ? "font-display text-title font-bold text-white" : "text-ink"}`}>
               {headerLabel}
             </h2>
-            <p className={`text-[12.5px] leading-relaxed ${kids ? "text-white/85" : "text-ink-muted"}`}>{headerSub}</p>
+            <p className={`text-body leading-relaxed ${kids ? "text-white/85" : "text-ink-muted"}`}>{headerSub}</p>
           </div>
           <button
             onClick={mode.onCancel}
@@ -210,7 +210,7 @@ export function ParentalPinModal({
             ))}
           </button>
           {error && (
-            <p className={`text-[12.5px] font-medium ${kids ? "text-amber-200" : "text-red-300"}`}>{error}</p>
+            <p className={`text-body font-medium ${kids ? "text-amber-200" : "text-red-300"}`}>{error}</p>
           )}
           <div className="grid grid-cols-3 gap-2.5 pt-1">
             {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
@@ -228,7 +228,7 @@ export function ParentalPinModal({
           </div>
         </div>
 
-        <p className={`relative text-center text-[11.5px] ${kids ? "text-white/70" : "text-ink-subtle"}`}>
+        <p className={`relative text-center text-caption ${kids ? "text-white/70" : "text-ink-subtle"}`}>
           {t("Type on your keyboard or tap the digits above.")}
         </p>
       </div>
@@ -264,7 +264,7 @@ function PinKey({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`flex h-12 w-12 items-center justify-center rounded-full text-[20px] font-semibold tabular-nums transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 ${
+      className={`flex h-12 w-12 items-center justify-center rounded-full text-heading font-semibold tabular-nums transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 ${
         kids
           ? "bg-white/15 text-white ring-1 ring-white/30 hover:bg-white/25"
           : "bg-canvas/55 text-ink ring-1 ring-edge-soft hover:bg-canvas/80"

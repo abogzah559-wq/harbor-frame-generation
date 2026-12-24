@@ -140,6 +140,8 @@ export type ScoredStream = ParsedStream & {
   reasons: ScoreReason[];
   tier: Tier;
   nativeIdx?: number;
+  /** Goes after all others, also in the order of the addons. */
+  last?: boolean;
 };
 
 export type RankedPicker = {

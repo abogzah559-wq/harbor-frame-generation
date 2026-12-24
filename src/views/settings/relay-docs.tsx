@@ -13,10 +13,10 @@ export function RelayDocs({ onBack }: { onBack: () => void }) {
   }, [savedPath]);
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex items-center justify-between gap-4 rounded-2xl border border-edge-soft bg-canvas/40 p-3">
+      <div className="flex items-center justify-between gap-4 rounded-xl bg-surface p-3">
         <button
           onClick={onBack}
-          className="flex h-12 items-center gap-2.5 rounded-xl bg-elevated px-5 text-body font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-edge-soft)] transition-all hover:bg-raised hover:shadow-[inset_0_0_0_1px_var(--color-edge)]"
+          className="btn"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
             <path

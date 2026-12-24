@@ -47,16 +47,14 @@ export function CommunityPane() {
           <button
             key={s.id}
             onClick={() => setSort(s.id)}
-            className={`h-10 rounded-full border px-3.5 text-body font-semibold transition-colors ${
-              sort === s.id ? "border-ink bg-ink text-canvas" : "border-edge-soft bg-elevated/40 text-ink-muted hover:border-edge hover:text-ink"
-            }`}
+            className={`chip ${sort === s.id ? "chip-on" : ""}`}
           >
             {uiText(s.label)}
           </button>
         ))}
         <button
           onClick={() => setUploadOpen(true)}
-          className="ms-auto flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-body font-semibold text-canvas transition-opacity hover:opacity-90"
+          className="btn btn-primary ms-auto"
         >
           <Upload size={14} strokeWidth={2.2} /> {uiText("Share a theme")}
         </button>
@@ -134,7 +132,7 @@ function CommunityCard({ theme, onOpen }: { theme: StoreTheme; onOpen: () => voi
       role="button"
       tabIndex={0}
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onOpen()}
-      className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-edge-soft bg-surface text-start transition-all hover:border-edge hover:shadow-[0_18px_36px_-22px_rgba(0,0,0,0.3)] min-h-10"
+      className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border border-edge-soft bg-surface text-start transition-all hover:border-edge hover:shadow-[0_18px_36px_-22px_rgba(0,0,0,0.3)] min-h-10"
     >
       <div className="relative h-36 w-full overflow-hidden bg-elevated">
         {t.cover ? (

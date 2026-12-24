@@ -22,9 +22,9 @@ export function SectionEditBar({
       >
         {hidden ? <EyeOff size={14} strokeWidth={2.2} /> : <Eye size={14} strokeWidth={2.2} />}
       </button>
-      <span className="flex-1 truncate text-[13px] font-medium text-ink">{name}</span>
+      <span className="flex-1 truncate text-label font-medium text-ink">{name}</span>
       {hidden && (
-        <span className="rounded-md bg-danger/15 px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-danger">
+        <span className="rounded-md bg-danger/15 px-2 py-0.5 text-caption font-semibold text-danger">
           {t("Hidden")}
         </span>
       )}

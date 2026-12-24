@@ -24,7 +24,7 @@ export function AnimeAiBar({
         e.preventDefault();
         onSubmit(input);
       }}
-      className="animate-ai-morph relative flex items-center gap-2.5 overflow-hidden rounded-2xl bg-accent/10 px-3.5 ring-1 ring-accent/40"
+      className="animate-ai-morph relative flex items-center gap-2.5 overflow-hidden rounded-xl bg-accent/10 px-3.5 ring-1 ring-accent/40"
     >
       <span className="animate-ai-logo-swap relative shrink-0">
         <ProviderLogo provider={provider} size={18} round />
@@ -34,7 +34,7 @@ export function AnimeAiBar({
           autoFocus
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          className="h-12 w-full bg-transparent text-[14.5px] text-ink outline-none"
+          className="h-12 w-full bg-transparent text-field text-ink outline-none"
         />
         <AiExampleHint hidden={input.length > 0} />
       </div>

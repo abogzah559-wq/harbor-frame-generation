@@ -55,27 +55,27 @@ export function RecordingPill() {
             <span className="absolute inset-0 rounded-full bg-danger animate-ping opacity-70" />
           )}
         </span>
-        <span className="text-[11.5px] font-semibold uppercase tracking-[0.22em]">
+        <span className="text-caption font-semibold">
           {showRecording ? t("Rec") : t("Done")}
         </span>
         {active.length > 1 && (
-          <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-canvas/70 px-1 text-[10.5px] font-semibold text-ink">
+          <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-canvas/70 px-1 text-caption font-semibold text-ink">
             {active.length}
           </span>
         )}
         {primary && (
-          <span className="ms-1 hidden font-mono text-[10.5px] tabular-nums text-ink-muted lg:inline">
+          <span className="ms-1 hidden text-caption tabular-nums text-ink-muted lg:inline">
             {Math.round(ratio * 100)}%
           </span>
         )}
       </button>
       {open && (
-        <div className="absolute end-0 top-[calc(100%+10px)] z-50 w-[min(360px,calc(100vw-32px))] overflow-hidden rounded-2xl border border-edge bg-elevated/97 shadow-[0_28px_72px_-20px_rgba(0,0,0,0.85)] animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute end-0 top-[calc(100%+10px)] z-50 w-[min(360px,calc(100vw-32px))] overflow-hidden rounded-lg border border-edge bg-elevated/97 shadow-[0_28px_72px_-20px_rgba(0,0,0,0.85)] animate-in fade-in zoom-in-95 duration-150">
           <div className="flex items-center justify-between border-b border-edge-soft px-4 py-3">
-            <span className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-ink-subtle">
+            <span className="text-caption font-semibold text-ink-subtle">
               {t("Recordings")}
             </span>
-            <span className="text-[11px] text-ink-subtle">
+            <span className="text-caption text-ink-subtle">
               {active.length > 0 ? t("{n} active", { n: active.length }) : t("All complete")}
             </span>
           </div>
@@ -126,10 +126,10 @@ function SessionRow({
           }`}
         />
         <div className="flex min-w-0 flex-1 flex-col">
-          <span data-no-translate className="truncate text-[13px] font-semibold text-ink">{title}</span>
-          <span data-no-translate className="truncate text-[11.5px] text-ink-muted">{session.channelName}</span>
+          <span data-no-translate className="truncate text-label font-semibold text-ink">{title}</span>
+          <span data-no-translate className="truncate text-caption text-ink-muted">{session.channelName}</span>
         </div>
-        <span className="font-mono text-[11px] tabular-nums text-ink-subtle">
+        <span className="text-caption tabular-nums text-ink-subtle">
           {isActive ? formatRemaining(remaining) : formatBytes(session.bytesWritten)}
         </span>
       </div>
@@ -142,12 +142,12 @@ function SessionRow({
         </div>
       )}
       {session.error && (
-        <p className="text-[11.5px] text-amber-300">{errorText(session.error)}</p>
+        <p className="text-caption text-amber-300">{errorText(session.error)}</p>
       )}
       <div className="flex items-center gap-2">
         <button
           onClick={onReveal}
-          className="flex h-7 items-center gap-1 rounded-md bg-raised px-2 text-[11.5px] font-semibold text-ink-muted transition-colors hover:bg-raised/70 hover:text-ink"
+          className="flex h-7 items-center gap-1 rounded-md bg-raised px-2 text-caption font-semibold text-ink-muted transition-colors hover:bg-raised/70 hover:text-ink"
         >
           <FolderOpen size={12} strokeWidth={2.2} />
           {t("Show")}
@@ -155,7 +155,7 @@ function SessionRow({
         {isActive && onStop && (
           <button
             onClick={onStop}
-            className="flex h-7 items-center gap-1 rounded-md bg-danger/85 px-2 text-[11.5px] font-semibold text-white transition-opacity hover:opacity-90"
+            className="flex h-7 items-center gap-1 rounded-md bg-danger/85 px-2 text-caption font-semibold text-white transition-opacity hover:opacity-90"
           >
             <CircleStop size={12} strokeWidth={2.2} />
             {t("Stop")}
@@ -164,7 +164,7 @@ function SessionRow({
         {!isActive && onDismiss && (
           <button
             onClick={onDismiss}
-            className="ms-auto text-[11px] font-semibold text-ink-subtle transition-colors hover:text-ink"
+            className="ms-auto text-caption font-semibold text-ink-subtle transition-colors hover:text-ink"
           >
             {t("Dismiss")}
           </button>

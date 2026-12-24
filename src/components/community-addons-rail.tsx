@@ -1,7 +1,7 @@
 import { ArrowUpRight, Check, Loader2, Plus, Star } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import stremioAddonsLogo from "@/assets/stremio-addons-net.png";
-import { ArrowedScrollRow } from "@/components/arrowed-scroll-row";
+import { Row } from "@/components/row";
 import { addonSiteUrl, listAddons, type SAAddon } from "@/lib/providers/stremio-addons";
 import { fetchManifestAt, installAddon, manifestToConfigureUrl } from "@/lib/addon-store";
 import { openInstallerViewport } from "@/components/installer-viewport";
@@ -74,10 +74,10 @@ export function CommunityAddonsRail({
             />
           </button>
           <div className="flex flex-col gap-1">
-            <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-accent">
+            <span className="text-body font-semibold text-accent">
               {uiText("Community ratings")}
             </span>
-            <h3 className="text-[24px] font-medium tracking-tight text-ink">
+            <h3 className="section-title">
               {t("Top on")}{" "}
               <button
                 type="button"
@@ -87,7 +87,7 @@ export function CommunityAddonsRail({
                 {SITE_NAME}
               </button>
             </h3>
-            <p className="max-w-[52ch] text-[12.5px] text-ink-muted">
+            <p className="max-w-[52ch] text-body text-ink-muted">
               {t("Ranked by the community of {site}.", { site: SITE_NAME })}
             </p>
           </div>
@@ -97,9 +97,9 @@ export function CommunityAddonsRail({
           <button
             type="button"
             onClick={() => openUrl(SITE_URL)}
-            className="flex h-9 items-center gap-1.5 rounded-full border border-edge-soft px-3 text-[12px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="btn btn-sm btn-quiet -me-4"
           >
-            <ArrowUpRight size={12} strokeWidth={2.4} className="dir-icon" />
+            <ArrowUpRight size={16} strokeWidth={2} className="dir-icon" />
             {uiText("Browse all")}
           </button>
         </div>
@@ -125,7 +125,7 @@ export function CommunityAddonsRail({
 
 function TabBar({ value, onChange }: { value: SortMode; onChange: (v: SortMode) => void }) {
   return (
-    <div className="flex items-center gap-1 rounded-full border border-edge-soft bg-canvas/40 p-1">
+    <div className="flex items-center gap-2">
       {TABS.map((t) => {
         const active = value === t.id;
         return (
@@ -134,9 +134,7 @@ function TabBar({ value, onChange }: { value: SortMode; onChange: (v: SortMode) 
             type="button"
             onClick={() => onChange(t.id)}
             title={uiText(t.sub)}
-            className={`h-8 rounded-full px-3 text-[12px] font-semibold transition-colors ${
-              active ? "bg-ink text-canvas" : "text-ink-muted hover:text-ink"
-            }`}
+            className={`chip chip-quiet ${active ? "chip-on" : ""}`}
           >
             {uiText(t.label)}
           </button>
@@ -158,7 +156,7 @@ function RailScroller({
   onOpen?: (manifestId: string) => void;
 }) {
   return (
-    <ArrowedScrollRow className="-mx-1">
+    <Row min={280} shape="wide" arrowsAlways arrowsAt={62}>
       {items.map((a) => (
         <CommunityCard
           key={a.uuid}
@@ -168,7 +166,7 @@ function RailScroller({
           onOpen={onOpen}
         />
       ))}
-    </ArrowedScrollRow>
+    </Row>
   );
 }
 
@@ -233,9 +231,8 @@ function CommunityCard({
       role="button"
       tabIndex={0}
       onClick={openDetail}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && openDetail()}
-      style={{ contentVisibility: "auto", containIntrinsicSize: "280px 244px" }}
-      className="group relative flex w-[280px] shrink-0 cursor-pointer flex-col overflow-hidden rounded-2xl border border-edge-soft bg-surface transition-all hover:-translate-y-0.5 hover:border-edge hover:shadow-[0_18px_40px_-22px_rgba(0,0,0,0.35)]"
+      onKeyDown={(e) => (e.key === "Enter" || e.key ===" ") && openDetail()}
+      className="group relative flex h-[252px] w-full cursor-pointer flex-col overflow-hidden rounded-xl border border-edge-soft bg-surface transition-all hover:-translate-y-0.5 hover:border-edge hover:shadow-[0_18px_40px_-22px_rgba(0,0,0,0.35)]"
     >
       <div
         className="relative h-24 w-full"
@@ -246,7 +243,7 @@ function CommunityCard({
         }
       >
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-surface via-surface/30 to-transparent" />
-        <div className="absolute end-2.5 top-2.5 flex items-center gap-1 rounded-full bg-canvas/70 px-2 py-0.5 text-[11px] font-bold text-accent ring-1 ring-accent/30">
+        <div className="absolute end-2.5 top-2.5 flex items-center gap-1 rounded-full bg-canvas/70 px-2 py-0.5 text-caption font-bold text-accent ring-1 ring-accent/30">
           <Star size={10} strokeWidth={2.6} fill="currentColor" className="harbor-rating-star" />
           {formatNumber(addon.stars)}
         </div>
@@ -269,13 +266,13 @@ function CommunityCard({
               e.stopPropagation();
               openUrl(addonSiteUrl(addon.slug));
             }}
-            className="text-start text-[14px] font-semibold leading-tight text-ink transition-colors hover:text-accent hover:underline hover:underline-offset-4"
+            className="text-start text-label font-semibold leading-tight text-ink transition-colors hover:text-accent hover:underline hover:underline-offset-4"
             title={t("Open {name} on {site}", { name, site: SITE_NAME })}
           >
             {name}
           </button>
           {description && (
-            <span className="mt-0.5 line-clamp-2 text-[11.5px] leading-snug text-ink-subtle">
+            <span className="mt-0.5 line-clamp-2 text-caption leading-[22px] text-ink-subtle">
               {description}
             </span>
           )}
@@ -285,14 +282,14 @@ function CommunityCard({
             {types.map((t) => (
               <span
                 key={t}
-                className="rounded-full bg-elevated/60 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-ink-subtle"
+                className="rounded-full bg-elevated/60 px-1.5 py-0.5 text-micro font-semibold text-ink-subtle"
               >
                 {contentType(t)}
               </span>
             ))}
           </div>
           {installed ? (
-            <span className="flex h-8 items-center gap-1 rounded-full bg-accent/15 px-2.5 text-[11.5px] font-semibold text-accent">
+            <span className="flex h-8 items-center gap-1 rounded-full bg-accent/15 px-2.5 text-caption font-semibold text-accent">
               <Check size={11} strokeWidth={2.6} />
               {uiText("Installed")}
             </span>
@@ -301,12 +298,12 @@ function CommunityCard({
               type="button"
               onClick={install}
               disabled={busy || !m?.id}
-              className="flex h-8 items-center gap-1 rounded-full bg-ink px-2.5 text-[11.5px] font-semibold text-canvas transition-opacity hover:opacity-90 disabled:opacity-40"
+              className="btn btn-sm btn-primary"
             >
               {busy ? (
-                <Loader2 size={11} strokeWidth={2.6} className="animate-spin" />
+                <Loader2 size={14} strokeWidth={2.4} className="animate-spin" />
               ) : (
-                <Plus size={11} strokeWidth={2.6} />
+                <Plus size={14} strokeWidth={2.4} />
               )}
               {uiText("Install")}
             </button>
@@ -319,11 +316,11 @@ function CommunityCard({
 
 function SkeletonRow() {
   return (
-    <div className="-mx-1 flex gap-3 overflow-hidden px-1">
+    <div className="flex gap-5 overflow-hidden">
       {Array.from({ length: 6 }).map((_, i) => (
         <div
           key={i}
-          className="h-[244px] w-[280px] shrink-0 animate-pulse rounded-2xl border border-edge-soft bg-elevated/30"
+          className="harbor-loading h-[252px] w-[300px] shrink-0 rounded-xl"
         />
       ))}
     </div>
@@ -332,7 +329,7 @@ function SkeletonRow() {
 
 function EmptyState() {
   return (
-    <p className="rounded-xl border border-dashed border-edge bg-canvas/30 px-4 py-6 text-center text-[12.5px] text-ink-subtle">
+    <p className="empty-note">
       {uiText("No addons match these filters right now.")}
     </p>
   );
@@ -340,10 +337,10 @@ function EmptyState() {
 
 function ErrorState({ message }: { message: string }) {
   return (
-    <p className="rounded-xl border border-dashed border-edge bg-canvas/30 px-4 py-6 text-center text-[12.5px] text-ink-subtle">
+    <p className="empty-note">
       {t("{site} is not answering right now. Try again in a moment.", { site: SITE_NAME })}
       <br />
-      <span className="text-[10.5px] opacity-70">({errorText(message)})</span>
+      <span className="text-caption opacity-70">({errorText(message)})</span>
     </p>
   );
 }

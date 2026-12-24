@@ -44,7 +44,7 @@ export function ProfilesStrip() {
         <button
           type="button"
           onClick={() => openPicker({ kind: "list" })}
-          className="flex h-10 w-fit items-center rounded-lg border border-edge-soft px-3.5 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+          className="btn btn-sm w-fit"
         >
           {t("Switch profile")}
         </button>

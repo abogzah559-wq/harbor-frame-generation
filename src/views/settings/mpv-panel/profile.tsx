@@ -35,10 +35,10 @@ export function QualityProfile() {
             key={p.id}
             type="button"
             onClick={() => update({ mpvQuality: p.id })}
-            className={`flex items-start gap-3.5 rounded-2xl border px-5 py-4 text-start transition-colors ${
+            className={`flex items-start gap-3.5 rounded-xl border px-5 py-4 text-start transition-colors ${
               selected
                 ? "border-ink bg-elevated"
-                : "border-edge-soft bg-canvas/40 hover:border-edge hover:bg-canvas/60"
+                : "border-transparent bg-surface hover:bg-elevated"
             }`}
           >
             <span
@@ -50,7 +50,7 @@ export function QualityProfile() {
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="text-label font-semibold text-ink">{t(p.label)}</span>
-              <span className="text-label font-semibold text-accent/90">{t(p.who)}</span>
+              <span className="text-label text-ink">{t(p.who)}</span>
               <span className="text-body text-ink-muted">{t(p.sub)}</span>
             </div>
           </button>

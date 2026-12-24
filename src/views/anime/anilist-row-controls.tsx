@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import anilistIcon from "@/assets/anilist.png";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
@@ -17,8 +18,8 @@ export function AnilistRowControls() {
     update({ animeAnilistRowsHidden: next });
   };
   return (
-    <div className="flex items-center gap-2 ps-[9px]">
-      <span className="me-1 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
+    <div className="flex items-center gap-2">
+      <span className="me-1 flex items-center gap-1.5 text-label font-medium text-ink-muted">
         <img src={anilistIcon} alt="" className="h-[15px] w-[15px] rounded-[3px]" />
         {t("AniList rows")}
       </span>
@@ -30,12 +31,13 @@ export function AnilistRowControls() {
             type="button"
             onClick={() => toggle(r.key)}
             aria-pressed={on}
-            className={`h-9 rounded-full border px-3.5 text-[13px] font-semibold transition-colors ${
+            className={`flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-label font-medium transition-colors ${
               on
-                ? "border-accent/50 bg-accent/15 text-accent"
-                : "border-edge-soft bg-canvas/40 text-ink-subtle hover:border-edge hover:text-ink-muted"
+                ? "border-transparent bg-raised text-ink"
+                : "border-edge text-ink-muted hover:text-ink"
             }`}
           >
+            {on && <Check size={14} className="text-accent" />}
             {t(r.label)}
           </button>
         );

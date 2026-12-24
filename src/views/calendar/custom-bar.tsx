@@ -113,7 +113,7 @@ export function CustomCalendarBar({
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 rounded-full border border-edge-soft bg-elevated/40 px-4 py-1.5 text-[12.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+        className="flex items-center gap-2 rounded-full border border-edge-soft bg-elevated/40 px-4 py-1.5 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
       >
         <UserPlus size={13} strokeWidth={2.2} />
         <span className="text-ink">{t("Manage")}</span>

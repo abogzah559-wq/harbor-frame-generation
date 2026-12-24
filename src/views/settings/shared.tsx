@@ -1,3 +1,4 @@
+import { Kashida } from "@/components/kashida";
 import { Check, ExternalLink, Eye, Info, Key, Lock } from "lucide-react";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { openUrl } from "@/lib/window";
@@ -69,18 +70,27 @@ export function settingsAnchor(title: string): string {
 export function Section({
   title,
   subtitle,
+  untitled = false,
   children,
 }: {
   title: string;
   subtitle?: string;
+  /** The page's own title already says it. */
+  untitled?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <section id={settingsAnchor(title)} className="scroll-mt-28 flex flex-col gap-5 rounded-2xl border border-edge-soft bg-elevated/40 p-7 max-[1000px]:p-5">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-heading font-medium text-ink">{title}</h2>
-        {subtitle && <p className="text-body text-ink-muted">{uiText(subtitle)}</p>}
-      </div>
+    <section
+      id={settingsAnchor(title)}
+      aria-label={untitled ? title : undefined}
+      className="flex scroll-mt-28 flex-col gap-3 not-first:mt-10 [header+&]:mt-0!"
+    >
+      {!untitled && (
+        <div className="flex flex-col gap-1 pb-2">
+          <h2 className="section-title"><Kashida max={1}>{title}</Kashida></h2>
+          {subtitle && <p className="text-label text-ink-muted">{uiText(subtitle)}</p>}
+        </div>
+      )}
       {children}
     </section>
   );
@@ -140,7 +150,7 @@ export function KeyField({
   }, []);
 
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <label className="text-label font-semibold text-ink-muted">
@@ -362,8 +372,8 @@ export function ToggleRow({
       onFocus={openPreview}
       onBlur={closePreview}
       disabled={locked}
-      className={`relative flex scroll-mt-28 items-center justify-between gap-4 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3.5 text-start transition-colors ${
-        locked ? "cursor-not-allowed" : "hover:border-edge hover:bg-canvas/60"
+      className={`relative flex scroll-mt-28 items-center justify-between gap-4 rounded-xl bg-surface px-5 py-4 text-start transition-colors ${
+        locked ? "cursor-not-allowed" : "hover:bg-elevated"
       }`}
     >
       {preview && <HoverPreviewCard open={hover} anchorRef={btnRef}>{preview}</HoverPreviewCard>}
@@ -378,8 +388,13 @@ export function ToggleRow({
           {lockReason ? <Why icon="lock">{lockReason}</Why> : note ? <Why>{note}</Why> : null}
         </span>
       </span>
-      <span className={`flex shrink-0 items-center gap-2.5 ${locked ? "opacity-45" : ""}`}>
-        {preview && <Eye size={15} className={`transition-colors ${hover ? "text-accent" : "text-ink-subtle"}`} />}
+      <span className={`flex shrink-0 items-center gap-4 ${locked ? "opacity-45" : ""}`}>
+        {preview && (
+          <span className={`flex items-center gap-1.5 text-caption font-medium transition-colors ${hover ? "text-accent" : "text-ink-subtle"}`}>
+            <Eye size={16} />
+            {uiText("Preview")}
+          </span>
+        )}
         <Switch on={effective} />
       </span>
     </button>
@@ -405,7 +420,7 @@ export function SettingRow({
   return (
     <div
       id={id}
-      className="flex scroll-mt-28 flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3.5"
+      className="flex scroll-mt-28 flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl bg-surface px-5 py-4"
     >
       <div className="flex min-w-0 flex-[1_1_17rem] items-center gap-3.5">
         {leading}
@@ -445,8 +460,8 @@ export function ChoiceRow({
       aria-checked={selected}
       onClick={onSelect}
       disabled={disabled}
-      className={`flex items-start gap-3.5 rounded-xl border px-4 py-3.5 text-start transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${
-        selected ? "border-ink bg-elevated" : "border-edge-soft bg-canvas/40 enabled:hover:border-edge enabled:hover:bg-canvas/60"
+      className={`flex items-start gap-3.5 rounded-xl px-5 py-4 text-start transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${
+        selected ? "bg-elevated ring-2 ring-inset ring-ink/80" : "bg-surface enabled:hover:bg-elevated"
       }`}
     >
       <span
@@ -506,7 +521,7 @@ export function Segmented<T extends string>({
 }) {
   const t = useT();
   return (
-    <div className={`flex w-fit max-w-full flex-wrap gap-1 rounded-2xl bg-canvas/50 p-1 ring-1 ring-edge-soft ${disabled ? "opacity-50" : ""}`}>
+    <div className={`flex w-fit max-w-full flex-wrap gap-1 rounded-xl bg-canvas/50 p-1 ring-1 ring-edge-soft ${disabled ? "opacity-50" : ""}`}>
       {options.map((o) => (
         <button
           key={o.value}

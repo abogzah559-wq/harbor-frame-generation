@@ -12,9 +12,9 @@ export function CollectionsRow() {
   if (!settings.tmdbKey) return null;
   return (
     <Row
-      title={t("Collections")}
+      title={t("Film series")}
       min={320}
-      shape="landscape"
+      shape="wide"
       arrowsAlways
       scrollKey="home:collections"
       onViewAll={openCollections}

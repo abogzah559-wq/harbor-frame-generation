@@ -79,7 +79,7 @@ export function AwardDetailModal({
       role="dialog"
       aria-label={awardTitle(type)}
       style={{ top: pos.top, left: pos.left, width: TOOLTIP_WIDTH, maxHeight: TOOLTIP_MAX_HEIGHT }}
-      className="fixed z-[135] flex flex-col overflow-hidden rounded-2xl border border-edge bg-elevated/97 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.7)] animate-popover-in"
+      className="fixed z-[135] flex flex-col overflow-hidden rounded-xl border border-edge bg-elevated/97 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.7)] animate-popover-in"
     >
       <header className="flex items-center gap-2.5 border-b border-edge-soft px-3.5 py-2.5">
         <span className="text-ink-muted" style={tint ? { color: tint } : undefined}>
@@ -88,10 +88,10 @@ export function AwardDetailModal({
           </Laurel>
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
-          <h3 className="truncate text-[13.5px] font-semibold leading-tight text-ink">
+          <h3 className="truncate text-label font-semibold leading-tight text-ink">
             {awardTitle(type)}
           </h3>
-          <p className="text-[10.5px] text-ink-muted">
+          <p className="text-caption text-ink-muted">
             {[wins > 0 && t("{n} awards", { n: wins }), noms > 0 && t("{n} nominations", { n: noms })].filter(Boolean).join(" · ")}
           </p>
         </div>
@@ -210,20 +210,20 @@ function AwardRow({
 
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center gap-1.5">
-          {group.year && <span className="font-mono text-[10px] tabular-nums text-ink-subtle">{group.year}</span>}
+          {group.year && <span className="text-micro tabular-nums text-ink-subtle">{group.year}</span>}
           <span
-            className={`rounded-full px-1.5 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.16em] ${
+            className={`rounded-full px-1.5 py-0.5 text-micro font-bold ${
               won ? "bg-accent/15 text-accent" : "bg-canvas/60 text-ink-muted"
             }`}
           >
             {won ? t("Winner") : t("Nominee")}
           </span>
         </span>
-        <span className="truncate text-[12px] font-semibold text-ink">
+        <span className="truncate text-body font-semibold text-ink">
           {title ?? (cats || awardCategory(group.awardName))}
         </span>
         {title && cats && (
-          <span className="truncate text-[10.5px] text-ink-muted">{cats}</span>
+          <span className="truncate text-caption text-ink-muted">{cats}</span>
         )}
       </div>
 
@@ -259,7 +259,7 @@ function pickByYear(metas: Meta[], year?: number): Meta | null {
 }
 
 function normMatch(s: string): string {
-  return s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 }
 
 async function cinemetaSearch(title: string, year: number | undefined, preferSeries: boolean): Promise<Meta | null> {

@@ -242,9 +242,7 @@ function ChipToggle({
   return (
     <button
       onClick={() => onToggle(!on)}
-      className={`rounded-full px-4 py-1.5 text-body font-semibold transition-colors min-h-10 ${
-        on ? "bg-ink text-canvas" : "border border-edge-soft text-ink-muted hover:border-edge hover:text-ink"
-      }`}
+      className={`chip ${on ? "chip-on" : ""}`}
     >
       {t(label)}
     </button>

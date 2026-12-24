@@ -24,7 +24,7 @@ const chrome: Record<string, string> = {
   "common.remove": "إزالة",
   "common.more": "المزيد",
 
-  "search.placeholder": "ابحث عن أفلام ومسلسلات وأشخاص…",
+  "search.placeholder": "أفلام، مسلسلات، أشخاص…",
 
   "chrome.minimize": "تصغير",
   "chrome.maximize": "تكبير",
@@ -45,7 +45,7 @@ const chrome: Record<string, string> = {
   "profile.signIn": "تسجيل الدخول إلى Stremio",
   "profile.switch": "تبديل الملف الشخصي",
   "profile.primary": "أساسي",
-  "profile.signedIn": "تم تسجيل الدخول إلى Stremio",
+  "profile.signedIn": "متصل بـ Stremio",
   "profile.fallback": "ملف شخصي",
   "arabic.row.ramadan": "مسلسلات رمضان 2026",
   "arabic.row.drama": "دراما عربية",
@@ -58,10 +58,12 @@ const chrome: Record<string, string> = {
   "Board": "اللوحة",
   "Playlists": "قوائم التشغيل",
   "Library": "المكتبة",
+  "More": "المزيد",
   "My Library": "مكتبتي",
   "Downloads": "التنزيلات",
   "Addons": "الإضافات",
   "Settings": "الإعدادات",
+  "Menu": "القائمة",
 
   "Who's watching?": "من يشاهد؟",
   "Pick a profile to continue.": "اختر ملفًا شخصيًا للمتابعة.",

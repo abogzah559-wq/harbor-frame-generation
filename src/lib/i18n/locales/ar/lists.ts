@@ -21,19 +21,13 @@ const lists: Record<string, string> = {
   Size: "الحجم",
   "Custom length": "مدة مخصّصة",
   "Around {min} min": "نحو {min} دقيقة",
-  "{media} between {lo}-{hi} minutes. Pick a length, not a wall of options.":
-    "{media} بين {lo}-{hi} دقيقة. اختر مدة، لا جدارًا من الخيارات.",
+  "{media} between {lo} and {hi} minutes long.": "{media} مدّتها بين {lo} و{hi} دقيقة.",
 
-  "Everything from {year}, sorted across trending, top rated, and hidden gems.":
-    "كل شيء من {year}، مرتّب عبر الرائج والأعلى تقييمًا والجواهر الخفية.",
-  "Everything originally in {name}: movies and series across every genre, era, and hidden gems.":
-    "كل ما هو أصلًا بـ {name}: أفلام ومسلسلات عبر كل نوع وحقبة وجواهر خفية.",
-  "{media} from {name}: popular, acclaimed, and hidden alike.":
-    "{media} من {name}: الشائع والمُشاد به والخفي على حدّ سواء.",
-  "{media} produced by {name}, ranked from biggest hits to overlooked gems.":
-    "{media} من إنتاج {name}، مرتّبة من أكبر النجاحات إلى الجواهر المُغفَلة.",
-  "Series from {name}: current hits, classics, and the deep cuts.":
-    "مسلسلات من {name}: النجاحات الحالية والكلاسيكيات والأعمال النادرة.",
+  "The best {media} of {year}.": "أفضل {media} من عام {year}.",
+  "Movies and shows made in {name}.": "أفلام ومسلسلات بلغتها الأصلية: {name}.",
+  "The best {media} from {name}.": "أفضل {media} من {name}.",
+  "{media} made by {name}.": "{media} من إنتاج {name}.",
+  "Shows from {name}, new and old.": "مسلسلات {name}، الجديدة والقديمة.",
 };
 
 export default lists;

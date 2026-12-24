@@ -47,7 +47,7 @@ export function CustomEditor({
       <div className="flex items-center justify-between gap-4">
         <button
           onClick={() => onSave(draft)}
-          className="flex items-center gap-2 rounded-full border border-edge-soft px-4 py-2 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink min-h-10"
+          className="btn btn-sm"
         >
           <ArrowLeft size={13} strokeWidth={2.4} className="dir-icon" />
           {t("Done")}
@@ -55,7 +55,7 @@ export function CustomEditor({
         <div className="flex items-center gap-2">
           <button
             onClick={() => setDraft(seed)}
-            className="flex items-center gap-2 rounded-full border border-edge-soft px-4 py-2 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink min-h-10"
+            className="btn btn-sm"
           >
             <RotateCcw size={13} strokeWidth={2.2} />
             {t("Reset")}
@@ -71,7 +71,7 @@ export function CustomEditor({
           )}
           <button
             onClick={() => onSave(draft)}
-            className="rounded-full bg-ink px-5 py-2 text-body font-semibold text-canvas transition-opacity hover:opacity-90 min-h-10"
+            className="btn btn-sm btn-primary"
           >
             {t("Save")}
           </button>

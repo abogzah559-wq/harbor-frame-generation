@@ -1,3 +1,4 @@
+import { useArabicEpisode } from "@/lib/arabic-text";
 import { useState } from "react";
 import { Check, ChevronDown, Hourglass, Play, RotateCcw } from "lucide-react";
 import { SPOILER_TEXT_CLASS, SPOILER_THUMB_CLASS, type SpoilerMask } from "@/lib/spoilers";
@@ -14,7 +15,7 @@ function formatAirDate(d: string): string {
 }
 
 export function EpisodeRow({
-  episode,
+  episode: given,
   expanded,
   onToggle,
   onPlay,
@@ -30,6 +31,7 @@ export function EpisodeRow({
   watched?: boolean;
   spoiler?: SpoilerMask;
 }) {
+  const episode = useArabicEpisode(given);
   const t = useT();
   const { settings } = useSettings();
   const hasMeta = episode.rating != null || !!episode.airDate || episode.runtime != null;
@@ -38,7 +40,7 @@ export function EpisodeRow({
   const [imgFailed, setImgFailed] = useState(false);
   return (
     <div
-      className={`group overflow-hidden rounded-2xl bg-elevated/60 ring-1 ${
+      className={`group overflow-hidden rounded-xl bg-elevated/60 ring-1 ${
         isCurrent ? "ring-2 ring-accent" : "ring-edge-soft"
       }`}
     >
@@ -62,7 +64,7 @@ export function EpisodeRow({
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" />
-          <span className="absolute bottom-1.5 start-2 text-[10.5px] font-bold uppercase tracking-[0.18em] text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]">
+          <span className="absolute bottom-1.5 start-2 text-caption font-bold text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]">
             {epLabel}
           </span>
           {watched && !isCurrent && (
@@ -76,11 +78,11 @@ export function EpisodeRow({
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
           <div className="flex items-start justify-between gap-2">
-            <p data-no-translate className={`line-clamp-2 text-[14.5px] font-semibold leading-snug text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
-              {episode.name ?? t("Episode {n}", { n: episode.episode })}
+            <p data-no-translate className={`line-clamp-2 text-field font-semibold leading-snug text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
+              {episode.name || t("Episode {n}", { n: episode.episode })}
             </p>
             {isCurrent && (
-              <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-accent ring-1 ring-accent/30">
+              <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-micro font-bold text-accent ring-1 ring-accent/30">
                 {t("Now Playing")}
               </span>
             )}
@@ -88,7 +90,7 @@ export function EpisodeRow({
           <div className="flex items-center gap-2">
             <button
               onClick={onPlay}
-              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-accent px-4 text-[14px] font-semibold text-canvas transition-opacity hover:opacity-90"
+              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-accent px-4 text-label font-semibold text-canvas transition-opacity hover:opacity-90"
             >
               {isCurrent ? <RotateCcw size={15} strokeWidth={2.6} /> : <Play size={16} fill="currentColor" />}
               {isCurrent ? t("Restart") : t("Play")}
@@ -96,7 +98,7 @@ export function EpisodeRow({
             <button
               onClick={onToggle}
               aria-label={expanded ? t("Hide details") : t("Show details")}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-elevated text-ink-muted ring-1 ring-edge-soft transition-colors hover:bg-raised hover:text-ink"
+              className="btn btn-icon"
             >
               <ChevronDown
                 size={18}
@@ -110,7 +112,7 @@ export function EpisodeRow({
       {expanded && (
         <div className="mx-3 mb-3 flex flex-col gap-2 rounded-xl bg-canvas/40 p-3">
           {hasMeta && (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-semibold text-ink-subtle">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body font-semibold text-ink-subtle">
               {settings.showEpisodeRating && episode.rating != null && episode.rating > 0 && (
                 <EpisodeRatingBadge value={episode.rating} isImdb={false} />
               )}
@@ -119,11 +121,11 @@ export function EpisodeRow({
             </div>
           )}
           {!settings.showEpisodeDescription ? null : episode.overview ? (
-            <p className={`text-[13px] leading-relaxed text-ink-muted ${spoiler?.desc ? SPOILER_TEXT_CLASS : ""}`}>
+            <p className={`text-label leading-relaxed text-ink-muted ${spoiler?.desc ? SPOILER_TEXT_CLASS : ""}`}>
               {episode.overview}
             </p>
           ) : (
-            <p className="text-[12.5px] text-ink-subtle">{t("No description available.")}</p>
+            <p className="text-body text-ink-subtle">{t("No description available.")}</p>
           )}
         </div>
       )}
