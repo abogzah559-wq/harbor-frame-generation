@@ -40,6 +40,7 @@ export function AnimeEpisodes({
   meta,
   episodes,
   franchise,
+  franchiseLoading,
   currentId,
   scrollRef,
   trackId,
@@ -48,6 +49,8 @@ export function AnimeEpisodes({
   meta: Meta;
   episodes: KitsuEpisode[];
   franchise: FranchiseEntry[];
+  /** the other seasons are still on their way */
+  franchiseLoading: boolean;
   currentId: string;
   scrollRef: React.RefObject<HTMLElement | null>;
   trackId?: string;
@@ -279,10 +282,10 @@ export function AnimeEpisodes({
               activeType={tvdbPanel.activeType}
               onSelectType={(v) => update({ tvdbSeasonType: v })}
             />
+          ) : picker.pickerItems.length > 1 ? (
+            <SeasonArcPicker items={picker.pickerItems} activeKey={picker.activeKey} onSelect={picker.selectPickerItem} />
           ) : (
-            picker.pickerItems.length > 1 && (
-              <SeasonArcPicker items={picker.pickerItems} activeKey={picker.activeKey} onSelect={picker.selectPickerItem} />
-            )
+            franchiseLoading && <span aria-hidden className="harbor-loading h-10 w-28 rounded-full" />
           )}
         </div>
       </div>

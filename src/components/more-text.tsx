@@ -20,6 +20,16 @@ export function MoreText(props: Props) {
   return <Story key={props.text} {...props} />;
 }
 
+/** The room of a story that is still on its way, closed. */
+export function TextRoom({ lines = 3, className = "" }: Pick<Props, "lines" | "className">) {
+  return (
+    <div aria-hidden>
+      <p className={className} style={{ height: `${lines}lh` }} />
+      <span className="mt-1 inline-flex text-label">&nbsp;</span>
+    </div>
+  );
+}
+
 function Story({ text, lines = 3, className = "", children }: Props) {
   const t = useT();
   const id = useId();

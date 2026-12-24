@@ -61,7 +61,7 @@ import { AddToListMenu } from "@/components/lists/add-to-list-menu";
 import type { ListItemInput } from "@/lib/custom-lists";
 import { AddToAnilistButton } from "./detail/add-to-anilist-button";
 import { AddToMalButton } from "@/components/mal/add-to-mal-button";
-import { MoreText } from "@/components/more-text";
+import { MoreText, TextRoom } from "@/components/more-text";
 import { PictureImg } from "@/components/picture";
 import { AddToSimklButton } from "./detail/add-to-simkl-button";
 import { getLocalCache, saveLocalCache } from "@/lib/simkl/activities";
@@ -170,6 +170,7 @@ export function DetailView({
   const [detail, setDetail] = useState<TmdbDetail | null>(null);
   const [animeEpisodes, setAnimeEpisodes] = useState<KitsuEpisode[]>([]);
   const [franchise, setFranchise] = useState<FranchiseEntry[]>([]);
+  const [franchiseLoading, setFranchiseLoading] = useState(false);
   const [animeCanonicalId, setAnimeCanonicalId] = useState<string | null>(null);
   const [detectedKitsu, setDetectedKitsu] = useState<number | null>(null);
   const [detectingAnime, setDetectingAnime] = useState(false);
@@ -382,8 +383,11 @@ export function DetailView({
       if (k != null && k !== failedKitsu.current) {
         const verdict = await kitsuYearVerdict(k, meta.releaseInfo, detail?.year);
         if (cancelled) return;
-        if (verdict === "ok") setDetectedKitsu(k);
-        else if (verdict === "reject") failedKitsu.current = k;
+        if (verdict === "ok") {
+          setDetectedKitsu(k);
+          // The page of the anime loads next: no empty frame in between.
+          setLoading(true);
+        } else if (verdict === "reject") failedKitsu.current = k;
       }
       setDetectingAnime(false);
     })().catch(() => {
@@ -544,11 +548,15 @@ export function DetailView({
           }
           setAnimeEpisodes(res.episodes);
           setFranchise([]);
+          setFranchiseLoading(true);
           void res.franchisePromise
             .then((fr) => {
               if (!cancelled) setFranchise(fr);
             })
-            .catch(() => {});
+            .catch(() => {})
+            .finally(() => {
+              if (!cancelled) setFranchiseLoading(false);
+            });
           void res.enrichPromise
             .then((eps) => {
               if (!cancelled) setAnimeEpisodes([...eps]);
@@ -1087,18 +1095,6 @@ export function DetailView({
                     {runtimeText(runtime)}
                   </Pill>
                 )}
-                {seasonPillLabel && (
-                  <button
-                    onClick={() => {
-                      document
-                        .querySelector('[data-anime-episodes]')
-                        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                    }}
-                    className="flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/12 px-3 py-1 text-body font-semibold text-accent transition-colors hover:bg-accent/20"
-                  >
-                    {seasonPillLabel}
-                  </button>
-                )}
                 {meta.addonOrigin ? (
                   <span data-no-translate className="flex items-center gap-2 rounded-full border border-edge bg-canvas/80 py-1 ps-1.5 pe-3 text-body font-medium text-ink-muted">
                     {meta.addonOrigin.logo ? (
@@ -1126,10 +1122,27 @@ export function DetailView({
                     ))}
                   </div>
                 )}
+                {/* last and no higher than the row: it comes later than the rest */}
+                {seasonPillLabel && (
+                  <button
+                    onClick={() => {
+                      document
+                        .querySelector('[data-anime-episodes]')
+                        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }}
+                    className="-my-1.5 flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/12 px-3 py-1 text-body font-semibold text-accent transition-colors hover:bg-accent/20"
+                  >
+                    {seasonPillLabel}
+                  </button>
+                )}
               </div>
-              {overview && (
+              {(overview || loading || detectingAnime) && (
                 <div className="mt-4">
-                  <MoreText text={overview} className="text-subtitle leading-[1.75] text-ink-muted" />
+                  {overview ? (
+                    <MoreText text={overview} className="text-subtitle leading-[1.75] text-ink-muted" />
+                  ) : (
+                    <TextRoom className="text-subtitle leading-[1.75]" />
+                  )}
                 </div>
               )}
               <div ref={actionRowRef} className="mt-7 flex items-center gap-3 [&>*]:shrink-0">
@@ -1334,6 +1347,7 @@ export function DetailView({
             meta={playMeta}
             episodes={animeEpisodes}
             franchise={franchise}
+            franchiseLoading={franchiseLoading}
             currentId={currentFranchiseId}
             scrollRef={scrollRef}
             trackId={animeCanonicalId ?? undefined}
