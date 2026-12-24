@@ -24,6 +24,12 @@ const SIZES = {
     text: "text-[clamp(34px,3.4vw,72px)] leading-[1.4]",
     logo: "max-h-[88px] max-w-[min(360px,58%)]",
   },
+  /** on a small picture */
+  tile: {
+    box: "",
+    text: "text-center text-subtitle leading-[1.35]",
+    logo: "mx-auto max-h-11 max-w-[86%]",
+  },
 };
 
 /** A name in the letters of a plate, whole, however long it is. */
@@ -31,11 +37,14 @@ export function PlateName({
   as = "h1",
   lines = 3,
   size = "page",
+  white = false,
   children,
 }: {
   as?: "h1" | "h2" | "h3";
   lines?: 2 | 3;
   size?: keyof typeof SIZES;
+  /** on a picture that is dark in every theme */
+  white?: boolean;
   children: string;
 }) {
   return (
@@ -44,7 +53,7 @@ export function PlateName({
       data-no-translate
       lines={lines}
       min={0.5}
-      className={`title-room picture-fade w-full font-display font-bold text-ink ${SIZES[size].text}`}
+      className={`title-room picture-fade w-full font-display font-bold ${white ? "text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]" : "text-ink"} ${SIZES[size].text}`}
     >
       <Kashida>{children}</Kashida>
     </FitText>
@@ -63,6 +72,7 @@ export function TitlePlate({
   as = "h2",
   lines = 2,
   active = true,
+  white,
   className = "",
 }: {
   meta: Meta;
@@ -73,6 +83,7 @@ export function TitlePlate({
   lines?: 2 | 3;
   /** in sight; a slide that waits beside the banner is not */
   active?: boolean;
+  white?: boolean;
   className?: string;
 }) {
   const own = useArabicMeta(meta).name;
@@ -92,7 +103,7 @@ export function TitlePlate({
   return (
     <div className={`relative flex max-w-full items-end ${s.box} ${className}`}>
       {asText ? (
-        <PlateName as={as} lines={lines} size={size}>
+        <PlateName as={as} lines={lines} size={size} white={white}>
           {name}
         </PlateName>
       ) : (

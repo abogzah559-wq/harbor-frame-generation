@@ -1,4 +1,6 @@
 import { Star } from "lucide-react";
+import { FitText } from "@/components/fit-text";
+import { Picture } from "@/components/picture";
 import { useEffect, useMemo, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { pickRandom } from "@/lib/feed/tags";
@@ -70,9 +72,9 @@ export function SidePanel({
   return (
     <aside className="flex flex-col gap-3 rounded-xl border border-edge-soft bg-elevated p-5">
       <div className="flex flex-col gap-1">
-        <h4 data-no-translate className="line-clamp-1 text-heading font-bold text-ink">
+        <FitText as="h4" lines={2} data-no-translate className="text-heading font-bold text-ink">
           {arTitle}
-        </h4>
+        </FitText>
         <span className="text-body text-ink-muted">
           {t("{n} of {total}", { n: activeIndex + 1, total })}
         </span>
@@ -80,7 +82,8 @@ export function SidePanel({
       <div className="grid grid-cols-3 gap-2 *:first:col-span-3">
         {tiles.map((src, i) => (
           <Still
-            key={`${meta.id}-${i}`}
+            key={i}
+            owner={meta.id}
             src={src}
             alt={meta.name}
             onClick={lightboxImages.length > 0 ? () => openAt(src) : undefined}
@@ -108,10 +111,12 @@ export function SidePanel({
 }
 
 function Still({
+  owner,
   src,
   alt,
   onClick,
 }: {
+  owner: string;
   src: string | undefined;
   alt: string;
   onClick?: () => void;
@@ -122,12 +127,7 @@ function Still({
   if (!onClick) {
     return (
       <div className="relative aspect-[16/9] overflow-hidden rounded-md border border-edge-soft">
-        <img
-          src={src}
-          alt={alt}
-          loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
+        <Picture owner={owner} sources={[src]} />
       </div>
     );
   }
@@ -138,12 +138,7 @@ function Still({
       aria-label={t("Enlarge the picture of {name}", { name: alt })}
       className="group/still relative aspect-[16/9] overflow-hidden rounded-md border border-edge-soft transition-colors duration-200 hover:border-ink"
     >
-      <img
-        src={src}
-        alt={alt}
-        loading="lazy"
-        className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover/still:scale-[1.04]"
-      />
+      <Picture owner={owner} sources={[src]} className="transition-transform duration-300 group-hover/still:scale-[1.04]" />
       <div
         aria-hidden
         className="absolute inset-0 bg-canvas/0 transition-colors duration-200 group-hover/still:bg-canvas/20"

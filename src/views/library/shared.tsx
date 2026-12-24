@@ -1,5 +1,6 @@
 import { Bookmark } from "lucide-react";
 import { type Meta } from "@/lib/cinemeta";
+import { POSTER_GRID_BASE } from "@/lib/row-layout";
 import { useSettings } from "@/lib/settings";
 import { useT, t } from "@/lib/i18n";
 import { useParental } from "@/lib/parental";
@@ -251,7 +252,7 @@ export function EmptyWatchlist({ connected }: { connected: boolean }) {
 
 export function Grid({ children }: { children: React.ReactNode }) {
   const { settings } = useSettings();
-  const base = Math.round(150 * settings.posterScale);
+  const base = Math.round(POSTER_GRID_BASE * settings.posterScale);
   return (
     <div
       className="grid gap-x-4 gap-y-8"

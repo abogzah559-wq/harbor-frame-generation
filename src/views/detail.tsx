@@ -1427,7 +1427,7 @@ export function DetailView({
               label: t("Actors and crew"),
               minHeight: 240,
               node: (
-                <Row title={t("Cast · {n}", { n: detail.cast.length })} min={128}>
+                <Row title={t("Cast · {n}", { n: detail.cast.length })} min={128} shape="person">
                   {detail.cast.map((c, i) => (
                     <CastCard key={`${c.id}-${i}`} cast={c} />
                   ))}

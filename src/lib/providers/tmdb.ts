@@ -63,7 +63,7 @@ export {
   type TmdbDetail,
 } from "./tmdb/tmdb-details";
 
-export { tmdbCollection, tmdbSearchCollectionId, tmdbSearchCollections, collectionNameMatches, type CollectionHit, type TmdbCollection } from "./tmdb/tmdb-collection";
+export { tmdbCollection, keptCollection, tmdbSearchCollectionId, tmdbSearchCollections, collectionNameMatches, type CollectionHit, type TmdbCollection } from "./tmdb/tmdb-collection";
 
 export {
   tmdbWatchProviders,

@@ -5,6 +5,7 @@ import { useT, formatNumber } from "@/lib/i18n";
 import { getCachedPlaylist } from "@/lib/iptv/store";
 import type { IptvPlaylistSource } from "@/lib/iptv/types";
 import { buildVodLibrary, type VodEpisode, type VodMovie, type VodSeries } from "@/lib/iptv/vod";
+import { POSTER_GRID_BASE } from "@/lib/row-layout";
 import { useSettings } from "@/lib/settings";
 import { useScrollMemory, useView } from "@/lib/view";
 import { SourcePicker } from "./live/source-picker";
@@ -102,7 +103,7 @@ export function PlaylistVodView({ active }: { active: boolean }) {
   }
 
   const gridStyle = {
-    gridTemplateColumns: `repeat(auto-fill, minmax(${Math.round(150 * (settings.posterScale ?? 1))}px, 1fr))`,
+    gridTemplateColumns: `repeat(auto-fill, minmax(${Math.round(POSTER_GRID_BASE * (settings.posterScale ?? 1))}px, 1fr))`,
   };
 
   return (

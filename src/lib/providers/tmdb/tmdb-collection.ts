@@ -1,4 +1,5 @@
 import type { Meta } from "../../cinemeta";
+import { briefly, keepPage, keptPage } from "../../kept-pages";
 import { get, IMG } from "./tmdb-client";
 
 export type TmdbCollection = {
@@ -17,9 +18,19 @@ export function tmdbCollection(key: string, id: number): Promise<TmdbCollection 
   if (!key || !Number.isFinite(id)) return Promise.resolve(null);
   const existing = cache.get(id);
   if (existing) return existing;
-  const promise = run(key, id);
+  const promise = run(key, id).then((found) => {
+    // No answer is not remembered.
+    if (found) keepPage(`collection:${id}`, { ...found, parts: briefly(found.parts) });
+    else cache.delete(id);
+    return found;
+  });
   cache.set(id, promise);
   return promise;
+}
+
+/** The one shown last time, until tmdbCollection() answers. */
+export function keptCollection(id: number): TmdbCollection | null {
+  return keptPage(`collection:${id}`);
 }
 
 async function run(key: string, id: number): Promise<TmdbCollection | null> {

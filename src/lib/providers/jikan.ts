@@ -1,4 +1,5 @@
 import type { Meta } from "@/lib/cinemeta";
+import { excerpt } from "@/lib/excerpt";
 import { registerEvictable } from "@/lib/maintenance";
 import { adultContentHidden, isAdultText } from "@/lib/addons-store/adult-filter";
 
@@ -264,7 +265,7 @@ function persistCatalog() {
             t: e.t,
             metas: e.metas.map((m) =>
               m.description && m.description.length > PERSIST_DESC_MAX
-                ? { ...m, description: `${m.description.slice(0, PERSIST_DESC_MAX)}...` }
+                ? { ...m, description: excerpt(m.description, PERSIST_DESC_MAX) }
                 : m,
             ),
           },

@@ -20,7 +20,7 @@ export function PeopleRail({
   if (!loading && people.length === 0) return null;
   const skeleton = loading && people.length === 0;
   return (
-    <Row title={title} min={148}>
+    <Row title={title} min={148} shape="person">
       {skeleton
         ? Array.from({ length: 8 }).map((_, i) => <PersonSkeleton key={i} />)
         : people.map((p) => <PersonCard key={p.id} person={p} tint={tint} />)}

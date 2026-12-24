@@ -64,15 +64,19 @@ export type PlayerStreamRef = {
   cachedSlugs?: string[];
 };
 
-export type GridTab = { title: string; fetcher: (page: number) => Promise<Meta[]> };
+/** `id`: the same list every time; its first page is kept under it. */
+export type GridTab = { title: string; fetcher: (page: number) => Promise<Meta[]>; id?: string };
 
 export type GridSpec = {
   title: string;
+  id?: string;
   fetcher: (page: number) => Promise<Meta[]>;
   /** several catalogs under one page (Nuvio folders): shown as tabs */
   tabs?: GridTab[];
   /** header art (Nuvio folder backdrop and title logo) */
   backdrop?: string;
+  /** when the backdrop cannot be had */
+  spareBackdrop?: string;
   logo?: string;
   /** company / network logo looked up on TMDB (when there's no logo image) */
   folderLogo?: import("@/lib/custom-sources").FolderLogo;

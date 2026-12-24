@@ -1,0 +1,68 @@
+/**
+ * What a page showed last time, kept on this machine: it is there at once when
+ * the page is opened again, and what it is now takes its place when it comes.
+ */
+import { activeProfileId } from "@/lib/active-profile-id";
+import type { Meta } from "@/lib/cinemeta";
+import { whenIdle } from "@/lib/when-idle";
+
+const STORE_KEY = "harbor.pages.v1";
+const MOST_PAGES = 60;
+const MOST_TITLES = 24;
+
+type Kept = [id: string, value: unknown][];
+let kept: Map<string, unknown> | null = null;
+
+function all(): Map<string, unknown> {
+  if (kept) return kept;
+  try {
+    kept = new Map(JSON.parse(localStorage.getItem(STORE_KEY) ?? "[]") as Kept);
+  } catch {
+    kept = new Map();
+  }
+  return kept;
+}
+
+/** What one profile saw is not shown to another. */
+const own = (id: string) => `${activeProfileId()}:${id}`;
+
+export function keptPage<T>(id: string | undefined): T | null {
+  return id ? ((all().get(own(id)) as T | undefined) ?? null) : null;
+}
+
+export function keepPage(id: string | undefined, value: unknown): void {
+  if (!id) return;
+  const pages = all();
+  // The ones used last are at the end.
+  pages.delete(own(id));
+  pages.set(own(id), value);
+  for (const first of pages.keys()) {
+    if (pages.size <= MOST_PAGES) break;
+    pages.delete(first);
+  }
+  whenIdle(() => {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify([...pages]));
+    } catch {
+      /* no room: the page is asked for again next time */
+    }
+  });
+}
+
+/** What a card needs of a title. */
+export function briefly(metas: Meta[]): Meta[] {
+  return metas.slice(0, MOST_TITLES).map((m) => ({
+    id: m.id,
+    type: m.type,
+    name: m.name,
+    releaseTitle: m.releaseTitle,
+    poster: m.poster,
+    background: m.background,
+    originalLanguage: m.originalLanguage,
+    releaseInfo: m.releaseInfo,
+    releaseDate: m.releaseDate,
+    imdbRating: m.imdbRating,
+    genres: m.genres,
+    addonOrigin: m.addonOrigin,
+  }));
+}

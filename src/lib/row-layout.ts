@@ -7,6 +7,8 @@ export type RowLayout = { count: number; cell: number; gap: number };
 
 /** The least width of a poster on a page, before the user's own size for them. */
 export const POSTER_BASE = 144;
+/** The same in a grid that fills a page. */
+export const POSTER_GRID_BASE = 135;
 
 const GAP = 20;
 /** Posters are nine tenths as wide as the other cards of a row that long; the

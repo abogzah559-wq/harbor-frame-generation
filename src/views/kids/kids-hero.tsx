@@ -1,11 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
-import { useArabicMeta } from "@/lib/arabic-meta";
-import { FitText } from "@/components/fit-text";
-import { Picture, PictureImg } from "@/components/picture";
-import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
+import { useMemo } from "react";
+import { Picture } from "@/components/picture";
+import { TitlePlate } from "@/components/title-plate";
+import type { Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
-import { tmdbLogo } from "@/lib/providers/tmdb";
-import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 
 export function KidsHero({ featured }: { featured: Meta[] }) {
@@ -68,27 +65,7 @@ function KidsHeroCard({
   index: number;
   onOpen: () => void;
 }) {
-  const { settings } = useSettings();
   const art = upsizeCard(meta.background) || meta.poster;
-  const name = useArabicMeta(meta).name;
-  const [logo, setLogo] = useState<string | undefined>(meta.logo);
-  const [logoFailed, setLogoFailed] = useState(false);
-  useEffect(() => {
-    if (logo) return;
-    let cancelled = false;
-    const isTmdb = meta.id.startsWith("tmdb:");
-    const lookup = isTmdb
-      ? tmdbLogo(settings.tmdbKey, meta.id, meta.originalLanguage)
-      : fetchMeta(narrowMediaType(meta.type), meta.id).then((full) => full?.logo);
-    lookup
-      .then((url) => {
-        if (!cancelled && url) setLogo(url);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [meta.id, meta.type, logo, settings.tmdbKey]);
 
   return (
     <button
@@ -101,20 +78,7 @@ function KidsHeroCard({
         <Picture owner={meta.id} sources={[art, meta.poster]} />
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-      {logo && !logoFailed ? (
-        <PictureImg
-          src={logo}
-          alt={meta.name}
-          onFail={() => setLogoFailed(true)}
-          className="absolute inset-x-3 bottom-3 mx-auto max-h-11 w-auto max-w-[86%] object-contain drop-shadow-[0_2px_9px_rgba(0,0,0,0.75)]"
-        />
-      ) : (
-        <div className="absolute inset-x-2.5 bottom-2.5">
-          <FitText lines={2} data-no-translate className="text-center font-display text-field font-semibold leading-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
-            {name}
-          </FitText>
-        </div>
-      )}
+      <TitlePlate meta={meta} size="tile" as="h3" white className="absolute! inset-x-2.5 bottom-2.5" />
     </button>
   );
 }

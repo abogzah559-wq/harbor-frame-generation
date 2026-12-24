@@ -15,6 +15,7 @@ import { get } from "@/lib/providers/tmdb/tmdb-client";
 import { movieMeta, seriesMeta, type RawMovie, type RawSeries } from "@/lib/providers/tmdb/tmdb-meta-mappers";
 import { hydrateTraktItems } from "@/lib/trakt/hydrate";
 import { fetchTraktList } from "@/lib/trakt/lists";
+import { keptPage } from "@/lib/kept-pages";
 import type { GridSpec, GridTab } from "@/lib/view";
 
 export type FolderGridError = { error: "tmdb-key" } | { error: "mdblist-key" } | { error: "addon"; addonId: string } | { error: "empty" };
@@ -177,24 +178,23 @@ export async function buildFolderGrid(
     const tab = nativeTab(s, folder, ctx);
     if (tab === "tmdb-key") needKey = true;
     else if (tab === "mdblist-key") needMdblist = true;
-    else if (tab) tabs.push(tab);
+    else if (tab) tabs.push({ ...tab, id: `${folder.id}:${JSON.stringify(s)}` });
   }
   if (folder.catalogSources?.length) {
-    const addons = await gatherCatalogAddons(ctx.authKey ?? null).catch(() => []);
+    const asked = gatherCatalogAddons(ctx.authKey ?? null).catch(() => []);
     for (const src of folder.catalogSources) {
-      const addon = addons.find((a) => a.manifest.id === src.addonId);
-      if (!addon) {
+      const id = `${folder.id}:${src.addonId}:${src.type}:${src.catalogId}`;
+      const find = async () => {
+        const addon = (await asked).find((a) => a.manifest.id === src.addonId);
+        return addon && createAddonCatalogFetcher({ base: addon.transportUrl.replace(/\/manifest\.json$/, ""), type: src.type, id: src.catalogId });
+      };
+      // What was there last time is shown before the list of addons has come.
+      if (!keptPage(id) && !(await find())) {
         missingAddon ??= src.addonId;
         continue;
       }
-      tabs.push({
-        title: folder.title,
-        fetcher: createAddonCatalogFetcher({
-          base: addon.transportUrl.replace(/\/manifest\.json$/, ""),
-          type: src.type,
-          id: src.catalogId,
-        }),
-      });
+      let list: ReturnType<typeof find> | null = null;
+      tabs.push({ title: folder.title, id, fetcher: async (page) => (await (await (list ??= find()))?.(page)) ?? [] });
     }
   }
   // one AniList catalog alone is a wall of posters: show it as Harbor rows
@@ -206,7 +206,7 @@ export async function buildFolderGrid(
     const variants: [string, string][] = upcoming
       ? [["الأكثر انتظارًا", "POPULARITY_DESC"], ["رائج الآن", "TRENDING_DESC"], ["الأقرب موعدًا", "START_DATE"]]
       : [["رائج الآن", "TRENDING_DESC"], ["الأشهر", "POPULARITY_DESC"], ["الأعلى تقييمًا", "SCORE_DESC"], ["الأحدث", "START_DATE_DESC"]];
-    tabs.splice(0, 1, ...variants.map(([title, sort]) => ({ title, fetcher: (page: number) => anilistCatalog({ ...base, sort }, page) })));
+    tabs.splice(0, 1, ...variants.map(([title, sort]) => ({ title, id: `${folder.id}:${sort}:${JSON.stringify(base)}`, fetcher: (page: number) => anilistCatalog({ ...base, sort }, page) })));
   }
   if (!tabs.length) {
     if (missingAddon) return { error: "addon", addonId: missingAddon };
@@ -223,9 +223,11 @@ export async function buildFolderGrid(
   const list = tabs;
   return {
     title: folder.title,
+    id: list[0].id,
     fetcher: list[0].fetcher,
     tabs: list.length > 1 ? list : undefined,
     backdrop: folder.heroBackdropUrl ?? (folder.logo ? undefined : cachedFolderArt(folder.id)),
+    spareBackdrop: cachedFolderArt(folder.id) ?? folder.coverImageUrl ?? undefined,
     logo: folder.titleLogoUrl ?? undefined,
     folderLogo: folder.logo,
   };

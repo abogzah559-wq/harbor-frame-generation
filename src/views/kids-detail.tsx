@@ -1,11 +1,11 @@
 import { Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useArabicMeta } from "@/lib/arabic-meta";
-import { FitText } from "@/components/fit-text";
 import { MoreText } from "@/components/more-text";
 import { PickCard } from "@/components/pick-card";
-import { Picture, PictureImg } from "@/components/picture";
+import { Picture } from "@/components/picture";
 import { Row } from "@/components/row";
+import { TitlePlate } from "@/components/title-plate";
 import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { useT, runtimeText } from "@/lib/i18n";
 import { tmdbDetails, type TmdbDetail } from "@/lib/providers/tmdb";
@@ -27,7 +27,6 @@ export function KidsDetailView({
   const { openPicker } = useView();
   const [base, setBase] = useState<Meta | null>(null);
   const [detail, setDetail] = useState<TmdbDetail | null>(null);
-  const [failedLogo, setFailedLogo] = useState("");
   const scrollRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -48,7 +47,6 @@ export function KidsDetailView({
     };
   }, [meta.id, meta.type, settings.tmdbKey]);
 
-  const logo = detail?.logo || base?.logo || meta.logo;
   const story = detail?.overview || base?.description || (meta.id.startsWith("tmdb:") ? "" : meta.description) || "";
   const arabic = useArabicMeta({ ...meta, description: story }, true);
   const overview = arabic.description;
@@ -71,18 +69,7 @@ export function KidsDetailView({
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-black/30 via-transparent to-transparent" />
 
         <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-5 px-gutter pb-9">
-          {logo && logo !== failedLogo ? (
-            <PictureImg
-              src={logo}
-              alt={arabic.name}
-              onFail={() => setFailedLogo(logo)}
-              className="max-h-32 w-auto max-w-[60%] object-contain drop-shadow-[0_4px_14px_rgba(0,0,0,0.5)]"
-            />
-          ) : (
-            <FitText as="h1" lines={3} min={0.6} data-no-translate className="max-w-4xl font-display text-[clamp(34px,5vw,60px)] font-semibold leading-[1.2] tracking-tight text-white drop-shadow-[0_3px_12px_rgba(0,0,0,0.55)]">
-              {arabic.name}
-            </FitText>
-          )}
+          <TitlePlate meta={meta} as="h1" size="card" lines={3} white className="w-full max-w-4xl" />
           <div className="flex flex-wrap items-center gap-2">
             {year && <Chip>{year}</Chip>}
             {runtime && <Chip>{runtimeText(runtime)}</Chip>}

@@ -303,7 +303,7 @@ export function EpisodeDetailView({
       <div className="flex flex-col gap-16 px-gutter pb-24 pt-14">
         {episodeData.guestStars && episodeData.guestStars.length > 0 && (
           <section>
-            <Row title={t("Guest Stars · {n}", { n: episodeData.guestStars.length })} min={128}>
+            <Row title={t("Guest Stars · {n}", { n: episodeData.guestStars.length })} min={128} shape="person">
               {episodeData.guestStars.map((star, i) => (
                 <CastCard
                   key={`${star.id}-${i}`}

@@ -1,3 +1,4 @@
+import { excerpt } from "@/lib/excerpt";
 import { ChevronLeft, ChevronRight, ExternalLink, Play, Quote, Star } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useArabicText } from "@/lib/arabic-text";
@@ -19,7 +20,7 @@ import { OverviewModal } from "./critics-pick/overview-modal";
 import { Still } from "./critics-pick/still";
 import type { LightboxState, PersonRef } from "./critics-pick/types";
 import { TitlePlate } from "./title-plate";
-import { excerptReview, upsizeTmdb } from "./critics-pick/utils";
+import { upsizeTmdb } from "./critics-pick/utils";
 import { ImdbIcon } from "./icons/imdb-icon";
 import { MetaAwardsCorner } from "./meta-awards-corner";
 import { Poster } from "./poster";
@@ -74,7 +75,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
   }, [meta.id]);
   const activeReview: CriticReview | null = reviews[reviewIdx] ?? null;
   const quote = activeReview
-    ? excerptReview(activeReview.content)
+    ? excerpt(activeReview.content, 320)
     : tagline || (overview ? overview.split(/(?<=[.!?])\s+/)[0] : t("A standout this week."));
 
   const linkablePeople = useMemo<PersonRef[]>(() => {

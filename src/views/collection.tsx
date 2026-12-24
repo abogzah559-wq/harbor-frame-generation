@@ -6,7 +6,7 @@ import { MoreText } from "@/components/more-text";
 import { PickCard } from "@/components/pick-card";
 import { Picture, PictureImg } from "@/components/picture";
 import type { Meta } from "@/lib/cinemeta";
-import { tmdbCollection, type TmdbCollection } from "@/lib/providers/tmdb";
+import { keptCollection, tmdbCollection } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 import { useScrollMemory } from "@/lib/view";
 import { useT } from "@/lib/i18n";
@@ -14,8 +14,8 @@ import { useT } from "@/lib/i18n";
 export function CollectionView({ collectionId }: { collectionId: number }) {
   const t = useT();
   const { settings } = useSettings();
-  const [data, setData] = useState<TmdbCollection | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState(() => keptCollection(collectionId));
+  const [loading, setLoading] = useState(!data);
   const scrollRef = useRef<HTMLDivElement>(null);
   useScrollMemory(`collection-${collectionId}`, scrollRef);
 
@@ -25,12 +25,13 @@ export function CollectionView({ collectionId }: { collectionId: number }) {
       return;
     }
     let cancelled = false;
-    setLoading(true);
-    setData(null);
+    const kept = keptCollection(collectionId);
+    setLoading(!kept);
+    setData(kept);
     tmdbCollection(settings.tmdbKey, collectionId)
       .then((c) => {
         if (cancelled) return;
-        setData(c);
+        if (c) setData(c);
         setLoading(false);
       })
       .catch(() => {
