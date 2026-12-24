@@ -32,15 +32,15 @@ export function P2pConfirmModal({
       )}
       <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black/85" />
       <div className="relative flex h-full flex-col items-center justify-center gap-6 px-8 text-center">
-        <h1 className="max-w-2xl font-display text-[40px] font-medium leading-[1.06] text-white">
+        <h1 className="page-title text-ink">
           {t("Stream this via peer-to-peer?")}
         </h1>
-        <p className="max-w-xl text-[14.5px] leading-relaxed text-white/75">
+        <p className="max-w-xl text-field leading-relaxed text-white/75">
           {t("This source isn't cached on your debrid, so Harbor would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.")}
         </p>
-        <div className="flex max-w-xl flex-col items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.06] px-5 py-3.5">
-          <span data-no-translate className="line-clamp-2 font-mono text-[13px] text-white/90">{title}</span>
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12px] text-white/60">
+        <div className="flex max-w-xl flex-col items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-5 py-3.5">
+          <span data-no-translate className="line-clamp-2 font-mono text-label text-white/90">{title}</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-body text-white/60">
             {stream.seeders != null && (
               <span className="flex items-center gap-1.5 text-white/80">
                 <Users size={12} strokeWidth={2.2} />
@@ -51,7 +51,7 @@ export function P2pConfirmModal({
             {summary.length > 0 && <span>{summary.join(" · ")}</span>}
           </div>
         </div>
-        <label className="flex cursor-pointer items-center gap-2.5 text-[13px] text-white/70 transition-colors hover:text-white/90">
+        <label className="flex cursor-pointer items-center gap-2.5 text-label text-white/70 transition-colors hover:text-white/90">
           <input
             type="checkbox"
             checked={remember}
@@ -64,7 +64,7 @@ export function P2pConfirmModal({
           <button
             type="button"
             onClick={() => onConfirm(remember)}
-            className="flex h-12 items-center gap-2 rounded-xl bg-accent px-6 text-[14px] font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97]"
+            className="btn btn-accent"
           >
             <Radio size={15} strokeWidth={2.4} />
             {t("Stream via P2P")}
@@ -72,7 +72,7 @@ export function P2pConfirmModal({
           <button
             type="button"
             onClick={onCancel}
-            className="flex h-12 items-center gap-2 rounded-xl border border-white/15 bg-black/55 px-6 text-[14px] font-medium text-white/75 transition-all hover:border-white/30 hover:bg-white/10 hover:text-white"
+            className="flex h-12 items-center gap-2 rounded-xl border border-white/15 bg-black/55 px-6 text-label font-medium text-white/75 transition-all hover:border-white/30 hover:bg-white/10 hover:text-white"
           >
             <X size={15} strokeWidth={2.2} />
             {t("Back to sources")}

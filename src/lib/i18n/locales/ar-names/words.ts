@@ -67,7 +67,7 @@ const words: Record<string, string> = {
   "Alex": "سعد",
   "Jamie": "نورة",
   "this scene is wild": "المشهد هذا خرافي",
-  "no way 😂": "مو معقول 😂",
+  "no way 😂": "غير معقول 😂",
   "didn't see that coming": "ما توقعتها أبدًا",
   "Quietly great": "روائع هادية",
   "Video": "فيديو",

@@ -5,7 +5,7 @@ export function StyleSpecimen({ colors }: { colors: CustomColors }) {
   return (
     <div
       style={customColorsToTokens(colors) as React.CSSProperties}
-      className="overflow-hidden rounded-2xl border border-edge-soft"
+      className="overflow-hidden rounded-xl border border-edge-soft"
     >
       <div className="bg-canvas p-4">
         <div className="flex items-stretch gap-3">
@@ -28,7 +28,7 @@ export function StyleSpecimen({ colors }: { colors: CustomColors }) {
               <button className="flex h-10 flex-1 items-center justify-center rounded-lg bg-accent text-body font-semibold text-white">
                 {t("Primary")}
               </button>
-              <button className="flex h-10 flex-1 items-center justify-center rounded-lg bg-ink text-body font-semibold text-canvas">
+              <button className="btn btn-sm btn-primary flex-1">
                 {t("Secondary")}
               </button>
             </div>

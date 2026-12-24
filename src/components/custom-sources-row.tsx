@@ -24,7 +24,7 @@ export function CustomSourcesRow({
     <Row
       title={sourceRow.title}
       min={isPoster ? 180 : isLogo ? 260 : 320}
-      shape={isPoster ? "portrait" : "landscape"}
+      shape={isPoster ? "tall" : "wide"}
       arrowsAlways
       scrollKey={`home:source:${sourceRow.id}`}
       onViewAll={onViewAll}

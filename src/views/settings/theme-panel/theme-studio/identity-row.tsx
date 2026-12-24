@@ -39,7 +39,7 @@ export function IdentityRow({
               key={p.id}
               type="button"
               onClick={() => onSeed(p)}
-              className="flex h-10 items-center gap-1.5 rounded-md border border-edge-soft bg-canvas/50 px-3 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:bg-white/[0.04] hover:text-ink"
+              className="flex h-10 items-center gap-1.5 rounded-md bg-surface px-3 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:bg-white/[0.04] hover:text-ink"
             >
               <span className="flex h-3.5 w-6 overflow-hidden rounded-sm ring-1 ring-edge-soft">
                 {p.swatch.map((c, i) => (

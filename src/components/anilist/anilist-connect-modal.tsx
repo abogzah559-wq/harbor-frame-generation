@@ -49,17 +49,17 @@ export function AnilistConnectModal({ onClose }: { onClose: () => void }) {
         if (e.target === e.currentTarget) onCancel();
       }}
     >
-      <div className="flex w-full max-w-[460px] flex-col gap-7 rounded-[24px] border border-edge-soft bg-elevated/95 px-9 py-9 shadow-[0_30px_80px_-25px_rgba(0,0,0,0.85)] animate-in zoom-in-95 fade-in duration-200">
+      <div className="flex w-full max-w-[460px] flex-col gap-7 rounded-2xl border border-edge-soft bg-elevated/95 px-9 py-9 shadow-[0_30px_80px_-25px_rgba(0,0,0,0.85)] animate-in zoom-in-95 fade-in duration-200">
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-0.5">
-            <span className="text-[11px] font-bold uppercase tracking-[0.32em] text-ink-subtle">
+            <span className="text-caption font-bold text-ink-subtle">
               {t("Connect AniList")}
             </span>
-            <h2 className="text-[20px] font-medium tracking-tight text-ink">{heading}</h2>
+            <h2 className="text-heading font-medium tracking-tight text-ink">{heading}</h2>
           </div>
           <button
             onClick={onCancel}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-canvas/40 text-ink-subtle transition-colors hover:bg-canvas/60 hover:text-ink"
+            className="btn btn-sm btn-icon"
             aria-label={t("Cancel")}
           >
             <X size={16} />
@@ -67,7 +67,7 @@ export function AnilistConnectModal({ onClose }: { onClose: () => void }) {
         </div>
 
         {connectState.kind === "idle" && (
-          <p className="flex items-center gap-2 text-[12.5px] text-ink-subtle">
+          <p className="flex items-center gap-2 text-body text-ink-subtle">
             <Loader2 size={13} className="animate-spin" />
             {t("Opening AniList...")}
           </p>
@@ -75,7 +75,7 @@ export function AnilistConnectModal({ onClose }: { onClose: () => void }) {
 
         {connectState.kind === "needs-code" && (
           <div className="flex flex-col gap-5">
-            <p className="text-[13px] leading-relaxed text-ink-muted">
+            <p className="text-label leading-relaxed text-ink-muted">
               {t("A browser tab opened on AniList. Approve Harbor there, then copy the text it shows and paste it below.")}
             </p>
             <textarea
@@ -85,18 +85,18 @@ export function AnilistConnectModal({ onClose }: { onClose: () => void }) {
               autoFocus
               spellCheck={false}
               rows={3}
-              className="resize-none rounded-xl border border-edge bg-elevated px-4 py-3 font-mono text-[12.5px] leading-relaxed text-ink outline-none placeholder:font-sans placeholder:text-ink-subtle/55 focus:border-ink"
+              className="resize-none rounded-xl border border-edge bg-elevated px-4 py-3 font-mono text-body leading-relaxed text-ink outline-none placeholder:font-sans placeholder:text-ink-subtle/55 focus:border-ink"
             />
             <button
               onClick={verify}
               disabled={!draftCode.trim()}
-              className="flex h-11 items-center justify-center gap-2 rounded-xl bg-ink text-[13.5px] font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97] disabled:opacity-40 disabled:hover:scale-100"
+              className="btn btn-primary"
             >
               {t("Connect")}
             </button>
             <button
               onClick={beginConnect}
-              className="flex items-center gap-1.5 self-start text-[12.5px] text-ink-subtle transition-colors hover:text-ink"
+              className="flex items-center gap-1.5 self-start text-body text-ink-subtle transition-colors hover:text-ink"
             >
               {t("Open AniList again")}
               <ExternalLink size={12} strokeWidth={2.2} />
@@ -105,7 +105,7 @@ export function AnilistConnectModal({ onClose }: { onClose: () => void }) {
         )}
 
         {connectState.kind === "verifying" && (
-          <p className="flex items-center gap-2 text-[12.5px] text-ink-subtle">
+          <p className="flex items-center gap-2 text-body text-ink-subtle">
             <Loader2 size={13} className="animate-spin" />
             {t("Checking with AniList...")}
           </p>
@@ -114,7 +114,7 @@ export function AnilistConnectModal({ onClose }: { onClose: () => void }) {
         {connectState.kind === "success" && (
           <div className="flex items-center gap-3 rounded-xl bg-emerald-400/10 px-4 py-3 ring-1 ring-emerald-400/30">
             <Check size={16} strokeWidth={2.4} className="text-emerald-300" />
-            <span className="text-[14px] text-ink">
+            <span className="text-label text-ink">
               {connectState.session.userName
                 ? t("Connected as {username}", { username: connectState.session.userName })
                 : t("Connected to AniList")}
@@ -125,12 +125,12 @@ export function AnilistConnectModal({ onClose }: { onClose: () => void }) {
         {connectState.kind === "error" && (
           <div className="flex flex-col gap-3 rounded-xl border border-red-400/25 bg-red-400/8 p-4">
             <div className="flex flex-col gap-0.5">
-              <span className="text-[14px] font-medium text-ink">{t("Couldn't connect to AniList")}</span>
-              <span className="text-[12.5px] text-ink-muted">{errorText(connectState.message)}</span>
+              <span className="text-label font-medium text-ink">{t("Couldn't connect to AniList")}</span>
+              <span className="text-body text-ink-muted">{errorText(connectState.message)}</span>
             </div>
             <button
               onClick={beginConnect}
-              className="self-start rounded-lg bg-ink px-3.5 py-1.5 text-[12.5px] font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97]"
+              className="self-start rounded-lg bg-ink px-3.5 py-1.5 text-body font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97]"
             >
               {t("Try again")}
             </button>

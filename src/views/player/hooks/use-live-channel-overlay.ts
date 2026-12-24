@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSettings } from "@/lib/settings";
 import { headersFromChannel } from "@/lib/iptv/channel-headers";
-import type { IptvChannel, IptvPlaylistSource } from "@/lib/iptv/types";
+import type { EpgProgram, IptvChannel, IptvPlaylistSource } from "@/lib/iptv/types";
 import type { Meta } from "@/lib/cinemeta";
 import type { PlayerSrc } from "@/lib/view";
 import { t } from "@/lib/i18n";
@@ -96,7 +96,7 @@ export function useLiveChannelOverlay(params: {
   }, [replacePlayerSrc]);
 
   const switchChannel = useCallback(
-    (channel: IptvChannel, program?: string) => {
+    (channel: IptvChannel, program?: EpgProgram | null) => {
       const newMeta: Meta = {
         id: `iptv:${channel.id}`,
         type: "tv",
@@ -115,7 +115,8 @@ export function useLiveChannelOverlay(params: {
         notWebReady: true,
         isLive: true,
         headers: headersFromChannel(channel),
-        liveProgram: program,
+        liveProgram: program?.title,
+        liveProgramEnds: program?.endMs,
       };
       replacePlayerSrc(newSrc);
       setOpen(false);

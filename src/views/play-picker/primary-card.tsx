@@ -66,12 +66,12 @@ export function PrimaryCard({
   const isLandscape = Boolean(landscapeImage);
 
   return (
-    <section className="relative overflow-hidden rounded-[24px] border border-edge-soft/70 bg-canvas/85 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.7)]">
+    <section className="relative overflow-hidden rounded-xl border border-edge-soft/70 bg-canvas/85 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.7)]">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-ink/12 to-transparent" />
 
-      <div className={`grid gap-7 p-7 ${isLandscape ? "grid-cols-[320px_1fr] items-center" : "grid-cols-[224px_1fr]"}`}>
+      <div className={`grid gap-7 p-7 ${isLandscape ? "grid-cols-[clamp(200px,22vw,320px)_1fr] items-center" : "grid-cols-[clamp(160px,15vw,224px)_1fr]"}`}>
         <div
-          className={`relative overflow-hidden rounded-[16px] bg-canvas/50 ring-1 ring-edge-soft/60 ${
+          className={`relative overflow-hidden rounded-xl bg-canvas/50 ring-1 ring-edge-soft/60 ${
             isLandscape ? "aspect-video self-center" : "aspect-[2/3]"
           }`}
         >
@@ -122,33 +122,33 @@ export function PrimaryCard({
                   <Flag key={lang} language={lang} size="lg" />
                 ))}
                 {knownLanguages.length > 6 && (
-                  <span className="text-[13px] font-semibold tracking-[0.04em] text-ink-subtle">
+                  <span className="text-label font-semibold text-ink-subtle">
                     {t("+{n} more", { n: knownLanguages.length - 6 })}
                   </span>
                 )}
               </div>
             ) : (
-              <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-edge-soft/70 bg-canvas/60 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-edge-soft/70 bg-canvas/60 px-2.5 py-1 text-caption font-semibold text-ink-subtle">
                 {t("Audio not labeled")}
               </span>
             )}
             {titleConfirmation && (
-              <p className="text-[12px] font-bold uppercase tracking-[0.28em] text-ink-subtle">
+              <p className="text-body font-bold text-ink-subtle">
                 {titleConfirmation}
               </p>
             )}
             <HostMatchChip match={match} long />
-            <p data-no-translate className="break-all font-mono text-[15.5px] leading-relaxed text-ink">
+            <p data-no-translate className="source-text break-all font-mono text-field leading-relaxed text-ink">
               {title}
             </p>
             {fname && fname !== title && (
-              <p data-no-translate className="break-all font-mono text-[12.5px] leading-relaxed text-ink-subtle/80">
+              <p data-no-translate className="source-text break-all font-mono text-body leading-relaxed text-ink-subtle/80">
                 {fname}
               </p>
             )}
 
             {summary.length > 0 && (
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] font-semibold uppercase tracking-[0.16em] text-ink-muted">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-label font-semibold text-ink-muted">
                 {summary.map((part, i) => (
                   <span key={`${part}-${i}`} className="flex items-center gap-3">
                     {i > 0 && <span aria-hidden className="h-1 w-1 rounded-full bg-ink-subtle/40" />}
@@ -161,38 +161,38 @@ export function PrimaryCard({
             {(cachedDebrid || addonCached || queued || (debrids.length > 0 && !stream.url) || stream.remux || stream.releaseGroupNormalized || stream.edition) && (
               <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
                 {libraryDebrids.length > 0 ? (
-                  <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold tracking-[0.04em] text-accent">
+                  <span className="inline-flex items-center gap-1.5 text-body font-semibold text-accent">
                     <Zap size={13} fill="currentColor" strokeWidth={0} />
                     {t("In your {name} library", { name: libraryDebrids.map((d) => d.name).join(" + ") })}
                   </span>
                 ) : cachedDebrids.length > 0 ? (
-                  <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold tracking-[0.04em] text-ink-muted">
+                  <span className="inline-flex items-center gap-1.5 text-body font-semibold text-ink-muted">
                     <Zap size={13} fill="currentColor" strokeWidth={0} />
                     {t("Cached on {name}", { name: cachedDebrids.map((d) => d.name).join(" + ") })}
                   </span>
                 ) : addonCached ? (
-                  <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold tracking-[0.04em] text-ink-muted">
+                  <span className="inline-flex items-center gap-1.5 text-body font-semibold text-ink-muted">
                     <Zap size={13} fill="currentColor" strokeWidth={0} />
                     {t("Cached")}
                   </span>
                 ) : queued ? (
-                  <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold tracking-[0.04em] text-emerald-300">
+                  <span className="inline-flex items-center gap-1.5 text-body font-semibold text-emerald-300">
                     <Check size={13} strokeWidth={2.5} />
                     {t("Queued on {name}", { name: queueTarget?.name ?? "Debrid" })}
                   </span>
                 ) : debrids.length > 0 && !stream.url ? (
-                  <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium tracking-[0.04em] text-ink-subtle">
+                  <span className="inline-flex items-center gap-1.5 text-body font-medium text-ink-subtle">
                     <Download size={12} strokeWidth={2.2} />
                     {t("Not cached yet")}
                   </span>
                 ) : null}
                 {stream.remux && (
-                  <span className="inline-flex h-[26px] items-center rounded-full bg-canvas/95 px-2.5 text-[11px] font-extrabold uppercase tracking-[0.2em] text-ink ring-1 ring-edge">
+                  <span className="inline-flex h-[26px] items-center rounded-full bg-canvas/95 px-2.5 text-caption font-extrabold uppercase text-ink ring-1 ring-edge">
                     REMUX
                   </span>
                 )}
                 {stream.releaseGroupNormalized && (
-                  <span className="inline-flex h-[26px] items-center rounded-full bg-canvas/45 px-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-ink-muted ring-1 ring-edge-soft">
+                  <span className="inline-flex h-[26px] items-center rounded-full bg-canvas/45 px-2.5 text-caption font-bold uppercase text-ink-muted ring-1 ring-edge-soft">
                     {stream.releaseGroupNormalized}
                   </span>
                 )}
@@ -205,7 +205,7 @@ export function PrimaryCard({
             {externalOnly ? (
               <button
                 onClick={onPlay}
-                className="group flex h-14 items-center gap-3 rounded-full border border-ink/30 bg-ink/[0.04] px-7 text-[14.5px] font-semibold tracking-[0.04em] text-ink transition-[transform,background-color,opacity] duration-200 hover:scale-[1.02] hover:bg-ink/[0.08] active:scale-[0.98]"
+                className="group flex h-14 items-center gap-3 rounded-full border border-ink/30 bg-ink/[0.04] px-7 text-field font-semibold text-ink transition-[transform,background-color,opacity] duration-200 hover:scale-[1.02] hover:bg-ink/[0.08] active:scale-[0.98]"
               >
                 <ExternalLink size={18} strokeWidth={2.2} />
                 {t("Open in browser")}
@@ -214,7 +214,7 @@ export function PrimaryCard({
               <button
                 onClick={onPlay}
                 disabled={resolving}
-                className="group flex h-14 items-center gap-3 rounded-full bg-ink px-9 text-[15px] font-semibold tracking-[0.04em] text-canvas shadow-[0_12px_36px_rgba(0,0,0,0.45)] transition-[transform,opacity] duration-200 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
+                className="btn btn-lg btn-primary group disabled:cursor-wait"
               >
                 {resolving ? (
                   <Loader2 size={20} className="animate-spin" />
@@ -231,7 +231,7 @@ export function PrimaryCard({
             ) : queued ? (
               <button
                 disabled
-                className="flex h-14 items-center gap-3 rounded-full bg-emerald-400/15 px-7 text-[14px] font-semibold tracking-[0.04em] text-emerald-300 ring-1 ring-emerald-400/40"
+                className="flex h-14 items-center gap-3 rounded-full bg-emerald-400/15 px-7 text-label font-semibold text-emerald-300 ring-1 ring-emerald-400/40"
               >
                 <Check size={18} strokeWidth={2.5} />
                 {t("Queued on {name}", { name: queueTarget?.name ?? "Debrid" })}
@@ -240,7 +240,7 @@ export function PrimaryCard({
               <button
                 onClick={onCache}
                 disabled={resolving}
-                className="group flex h-14 items-center gap-3 rounded-full border border-accent/55 bg-accent/12 px-7 text-[14.5px] font-semibold tracking-[0.04em] text-accent transition-[transform,background-color,opacity] duration-200 hover:scale-[1.02] hover:bg-accent/20 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
+                className="group flex h-14 items-center gap-3 rounded-full border border-accent/55 bg-accent/12 px-7 text-field font-semibold text-accent transition-[transform,background-color,opacity] duration-200 hover:scale-[1.02] hover:bg-accent/20 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
               >
                 {resolving ? (
                   <Loader2 size={18} className="animate-spin" />
@@ -253,7 +253,7 @@ export function PrimaryCard({
               <button
                 onClick={onPlay}
                 disabled={resolving}
-                className="group flex h-14 items-center gap-3 rounded-full bg-ink px-9 text-[15px] font-semibold tracking-[0.04em] text-canvas shadow-[0_12px_36px_rgba(0,0,0,0.45)] transition-[transform,opacity] duration-200 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
+                className="btn btn-lg btn-primary group disabled:cursor-wait"
               >
                 {resolving ? (
                   <Loader2 size={20} className="animate-spin" />
@@ -270,7 +270,7 @@ export function PrimaryCard({
             ) : (
               <button
                 disabled
-                className="flex h-14 items-center gap-3 rounded-full bg-canvas/60 px-7 text-[14px] font-semibold tracking-[0.04em] text-ink-subtle ring-1 ring-edge-soft"
+                className="flex h-14 items-center gap-3 rounded-full bg-canvas/60 px-7 text-label font-semibold text-ink-subtle ring-1 ring-edge-soft"
               >
                 {t("Not cached")}
               </button>

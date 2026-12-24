@@ -7,27 +7,28 @@ export function WindowControlButtons({ t }: { t: (key: string) => string }) {
   const maxed = useMaximized();
   if (!IS_TAURI) return null;
   return (
-    <div className="pointer-events-auto flex items-center gap-1">
+    // The button that closes stands in the corner.
+    <div className="pointer-events-auto flex shrink-0 items-center gap-1 in-data-[slot$=left]:flex-row-reverse">
       <button
         onClick={minimize}
         aria-label={t("chrome.minimize")}
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-white/85 transition-colors hover:bg-black/88 hover:text-white"
+        className="flex h-11 w-11 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white"
       >
-        <Minus size={16} strokeWidth={2.2} />
+        <Minus size={18} strokeWidth={2} />
       </button>
       <button
         onClick={toggleMaximize}
         aria-label={maxed ? t("chrome.restore") : t("chrome.maximize")}
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-white/85 transition-colors hover:bg-black/88 hover:text-white"
+        className="flex h-11 w-11 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white"
       >
-        {maxed ? <Copy size={13} strokeWidth={2.2} /> : <Square size={13} strokeWidth={2.2} />}
+        {maxed ? <Copy size={15} strokeWidth={2} /> : <Square size={15} strokeWidth={2} />}
       </button>
       <button
         onClick={close}
         aria-label={t("common.close")}
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-white/85 transition-colors hover:bg-danger hover:text-white"
+        className="flex h-11 w-11 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white"
       >
-        <X size={16} strokeWidth={2.2} />
+        <X size={18} strokeWidth={2} />
       </button>
     </div>
   );

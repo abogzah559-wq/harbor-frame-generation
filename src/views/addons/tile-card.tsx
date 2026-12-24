@@ -1,4 +1,4 @@
-import { Check, Loader2, Settings2 } from "lucide-react";
+import { Check, Loader2, Plus, Settings2 } from "lucide-react";
 import { useState } from "react";
 import { AddonLogo, resolveAddonLogo } from "@/components/addon-logo";
 import { AddonStarBadge } from "@/components/addon-star-badge";
@@ -46,7 +46,7 @@ export function TileCard({
       tabIndex={0}
       onClick={onOpen}
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onOpen()}
-      className="group relative flex cursor-pointer flex-col gap-4 overflow-hidden rounded-2xl border border-edge-soft bg-elevated p-6 transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-edge hover:shadow-[0_18px_40px_-22px_rgba(0,0,0,0.4)]"
+      className="group relative border border-edge-soft hover:border-edge flex cursor-pointer flex-col gap-4 overflow-hidden rounded-xl bg-elevated p-5 transition-colors duration-200 hover:bg-raised"
     >
       <CardArtBackdrop
         logo={resolveAddonLogo(resolved.manifest?.logo, resolved.transportUrl)}
@@ -60,23 +60,17 @@ export function TileCard({
           size="tile"
         />
         <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-          <span className="line-clamp-2 text-[15.5px] font-semibold leading-tight text-ink">
+          <span className="line-clamp-2 text-field font-semibold leading-tight text-ink">
             {nameOf(resolved)}
           </span>
           <AddonStarBadge manifestId={resolved.manifest?.id} size="xs" />
         </div>
       </div>
-      <p className="relative line-clamp-3 text-[13.5px] leading-relaxed text-ink-muted">{description}</p>
+      <p className="relative line-clamp-3 text-body text-ink-muted">{description}</p>
       <button
         onClick={handle}
         disabled={installed || installing}
-        className={`relative mt-auto flex h-11 items-center justify-center gap-1.5 rounded-full px-5 text-[13.5px] font-semibold transition-all duration-150 ease-out active:scale-[0.96] ${
-          installed
-            ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30"
-            : installing
-              ? "bg-ink/80 text-canvas"
-              : "bg-ink text-canvas hover:opacity-90"
-        }`}
+        className={`btn btn-sm relative mt-auto self-start ${installed ? "disabled:opacity-100" : configurable ? "" : "btn-primary"}`}
       >
         {installed ? (
           <>
@@ -94,7 +88,10 @@ export function TileCard({
             {t("Set up")}
           </>
         ) : (
-          t("Install")
+          <>
+            <Plus size={14} strokeWidth={2.4} />
+            {t("Install")}
+          </>
         )}
       </button>
     </div>

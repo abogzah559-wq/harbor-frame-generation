@@ -104,7 +104,7 @@ function HtmlContent({ html, className }: { html: string; className?: string }) 
 function Avatar({ src, name, size = "sm" }: { src: string | null; name: string; size?: "sm" | "md" }) {
   const [error, setError] = useState(false);
   const dim = size === "sm" ? "h-8 w-8" : "h-9 w-9";
-  const font = size === "sm" ? "text-[12px]" : "text-[14px]";
+  const font = size === "sm" ? "text-body" : "text-label";
   const initial = name.charAt(0).toUpperCase();
 
   if (error || !src) {
@@ -166,11 +166,11 @@ function CommentRow({
       <Avatar src={comment.user.avatar} name={comment.user.name} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <span data-no-translate className="text-[13px] font-semibold text-ink">{comment.user.name}</span>
-          <span className="text-[11px] text-ink-muted">{timeAgo(comment.createdAt * 1000)}</span>
+          <span data-no-translate className="text-label font-semibold text-ink">{comment.user.name}</span>
+          <span className="text-caption text-ink-muted">{timeAgo(comment.createdAt * 1000)}</span>
         </div>
-        <HtmlContent html={comment.commentHtml} className="mt-1.5 text-[13px] leading-relaxed text-ink" />
-        <div className="mt-2 flex items-center gap-3 text-[12px] text-ink-muted">
+        <HtmlContent html={comment.commentHtml} className="mt-1.5 text-label leading-relaxed text-ink" />
+        <div className="mt-2 flex items-center gap-3 text-body text-ink-muted">
           <button
             onClick={handleLike}
             disabled={liking || !connected}
@@ -220,10 +220,10 @@ function ThreadRow({
       <Avatar src={thread.user.avatar} name={thread.user.name} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <span data-no-translate className="truncate text-[14px] font-semibold text-ink">{thread.title}</span>
+          <span data-no-translate className="truncate text-label font-semibold text-ink">{thread.title}</span>
           {thread.isLocked && <Lock size={12} className="shrink-0 text-ink-muted/60" />}
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-ink-muted">
+        <div className="mt-1 flex flex-wrap items-center gap-2 text-caption text-ink-muted">
           <span data-no-translate>{thread.user.name}</span>
           <span>·</span>
           <span>{timeAgo(thread.createdAt * 1000)}</span>
@@ -410,15 +410,15 @@ export function AnilistComments({ harborId }: { harborId: string | null }) {
   if (!authed) {
     return (
       <section>
-        <h2 className="mb-5 text-[20px] font-bold text-ink">{t("AniList Comments")}</h2>
+        <h2 className="mb-5 section-title">{t("AniList Comments")}</h2>
         <div className="rounded-xl border border-edge-soft bg-elevated/60 p-5 text-center">
-          <p className="text-[14px] text-ink-muted">
+          <p className="text-label text-ink-muted">
             {t("Connect your AniList account to see forum threads and comments.")}
           </p>
           <p className="mt-3">
             <button
               onClick={() => openSettings("anilist")}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-[13px] font-semibold text-canvas transition-transform hover:scale-[1.02]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-label font-semibold text-canvas transition-transform hover:scale-[1.02]"
             >
               <Settings size={14} strokeWidth={2.2} />
               {t("Connect AniList")}
@@ -432,8 +432,8 @@ export function AnilistComments({ harborId }: { harborId: string | null }) {
   if (mediaId === null) {
     return (
       <section>
-        <h2 className="mb-5 text-[20px] font-bold text-ink">{t("AniList Comments")}</h2>
-        <p className="rounded-xl bg-elevated p-4 text-[13px] text-ink-muted ring-1 ring-edge">
+        <h2 className="mb-5 section-title">{t("AniList Comments")}</h2>
+        <p className="rounded-xl bg-elevated p-4 text-label text-ink-muted ring-1 ring-edge">
           {t("Could not find this title on AniList.")}
         </p>
       </section>
@@ -443,11 +443,11 @@ export function AnilistComments({ harborId }: { harborId: string | null }) {
   return (
     <section ref={sectionRef}>
       <div className="mb-5 flex items-center justify-between">
-        <h2 className="text-[20px] font-bold text-ink">{t("AniList Comments")}</h2>
+        <h2 className="section-title">{t("AniList Comments")}</h2>
         {mediaId && !activeThread && (
           <button
             onClick={() => setShowNewThread(!showNewThread)}
-            className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-[12px] font-medium text-ink-muted ring-1 ring-edge transition-colors hover:bg-elevated hover:text-ink"
+            className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-body font-medium text-ink-muted ring-1 ring-edge transition-colors hover:bg-elevated hover:text-ink"
           >
             <Plus size={12} />
             {t("New thread")}
@@ -456,7 +456,7 @@ export function AnilistComments({ harborId }: { harborId: string | null }) {
         {activeThread && (
           <button
             onClick={backToThreads}
-            className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-[12px] font-medium text-ink-muted ring-1 ring-edge transition-colors hover:bg-elevated hover:text-ink"
+            className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-body font-medium text-ink-muted ring-1 ring-edge transition-colors hover:bg-elevated hover:text-ink"
           >
             <ArrowLeft size={12} />
             {t("Back to threads")}
@@ -475,11 +475,11 @@ export function AnilistComments({ harborId }: { harborId: string | null }) {
           >
             <button
               onClick={() => setBlurred(false)}
-              className="rounded-xl bg-ink px-5 py-2.5 text-[13px] font-semibold text-canvas shadow-lg transition-transform hover:scale-[1.03] active:scale-[0.97]"
+              className="rounded-xl bg-ink px-5 py-2.5 text-label font-semibold text-canvas shadow-lg transition-transform hover:scale-[1.03] active:scale-[0.97]"
             >
               {t("Reveal comments")}
             </button>
-            <span className="text-[11px] text-ink-muted/60">{t("Comments are hidden")}</span>
+            <span className="text-caption text-ink-muted/60">{t("Comments are hidden")}</span>
           </div>
         )}
         {showNewThread && !activeThread && (
@@ -488,23 +488,23 @@ export function AnilistComments({ harborId }: { harborId: string | null }) {
               value={threadTitle}
               onChange={(e) => setThreadTitle(e.target.value)}
               placeholder={t("Thread title")}
-              className="mb-2 w-full rounded-lg bg-raised px-3 py-2 text-[13px] text-ink outline-none ring-1 ring-edge placeholder:text-ink-muted/50 focus:ring-2 focus:ring-ink/20"
+              className="mb-2 w-full rounded-lg bg-raised px-3 py-2 text-label text-ink outline-none ring-1 ring-edge placeholder:text-ink-muted/50 focus:ring-2 focus:ring-ink/20"
             />
             <textarea
               value={threadBody}
               onChange={(e) => setThreadBody(e.target.value)}
               placeholder={t("Thread body (optional)")}
               rows={3}
-              className="mb-2 w-full resize-none rounded-lg bg-raised px-3 py-2 text-[13px] text-ink outline-none ring-1 ring-edge placeholder:text-ink-muted/50 focus:ring-2 focus:ring-ink/20"
+              className="mb-2 w-full resize-none rounded-lg bg-raised px-3 py-2 text-label text-ink outline-none ring-1 ring-edge placeholder:text-ink-muted/50 focus:ring-2 focus:ring-ink/20"
             />
             {threadError && (
-              <p className="mb-2 text-[12px] text-red-400">{threadError}</p>
+              <p className="mb-2 text-body text-red-400">{threadError}</p>
             )}
             <div className="flex gap-2">
               <button
                 onClick={handleCreateThread}
                 disabled={!threadTitle.trim() || creatingThread}
-                className={`flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold transition-all ${
+                className={`flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-label font-semibold transition-all ${
                   !threadTitle.trim() || creatingThread
                     ? "bg-ink-muted/20 text-ink-muted/50 cursor-not-allowed"
                     : "bg-ink text-canvas hover:scale-[1.02]"
@@ -515,7 +515,7 @@ export function AnilistComments({ harborId }: { harborId: string | null }) {
               </button>
               <button
                 onClick={() => { setShowNewThread(false); setThreadTitle(""); setThreadBody(""); setThreadError(null); }}
-                className="rounded-lg px-3.5 text-[13px] font-medium text-ink-muted transition-colors hover:text-ink"
+                className="rounded-lg px-3.5 text-label font-medium text-ink-muted transition-colors hover:text-ink"
               >
                 {t("Cancel")}
               </button>
@@ -526,11 +526,11 @@ export function AnilistComments({ harborId }: { harborId: string | null }) {
         {activeThread ? (
           <>
             <div className="mb-4 rounded-xl bg-elevated/60 p-4 ring-1 ring-edge">
-              <h3 data-no-translate className="text-[16px] font-semibold text-ink">{activeThread.title}</h3>
+              <h3 data-no-translate className="text-subtitle font-semibold text-ink">{activeThread.title}</h3>
               {activeThread.bodyHtml && (
-                <HtmlContent html={activeThread.bodyHtml} className="mt-1.5 text-[13px] leading-relaxed text-ink-muted" />
+                <HtmlContent html={activeThread.bodyHtml} className="mt-1.5 text-label leading-relaxed text-ink-muted" />
               )}
-              <div className="mt-2 flex items-center gap-2 text-[11px] text-ink-muted">
+              <div className="mt-2 flex items-center gap-2 text-caption text-ink-muted">
                 <Avatar src={activeThread.user.avatar} name={activeThread.user.name} size="sm" />
                 <span data-no-translate>{activeThread.user.name}</span>
                 <span>·</span>
@@ -559,7 +559,7 @@ export function AnilistComments({ harborId }: { harborId: string | null }) {
                       onChange={(e) => setCommentText(e.target.value)}
                       placeholder={t("Write a comment...")}
                       rows={1}
-                      className="min-h-[36px] max-h-32 flex-1 resize-none overflow-y-auto rounded-xl bg-elevated px-3.5 py-2 text-[13px] text-ink outline-none ring-1 ring-edge placeholder:text-ink-muted/50 focus:ring-2 focus:ring-ink/20"
+                      className="min-h-[36px] max-h-32 flex-1 resize-none overflow-y-auto rounded-xl bg-elevated px-3.5 py-2 text-label text-ink outline-none ring-1 ring-edge placeholder:text-ink-muted/50 focus:ring-2 focus:ring-ink/20"
                       onInput={(e) => {
                         const el = e.currentTarget;
                         el.style.height = "auto";
@@ -569,7 +569,7 @@ export function AnilistComments({ harborId }: { harborId: string | null }) {
                     <button
                       onClick={handlePostComment}
                       disabled={!commentText.trim() || posting}
-                      className={`flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-[13px] font-semibold transition-all ${
+                      className={`flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-label font-semibold transition-all ${
                         !commentText.trim() || posting
                           ? "bg-ink-muted/20 text-ink-muted/50 cursor-not-allowed"
                           : "bg-ink text-canvas hover:scale-[1.02]"
@@ -580,13 +580,13 @@ export function AnilistComments({ harborId }: { harborId: string | null }) {
                   </div>
                 </div>
                 {postError && (
-                  <p className="mt-2 text-[12px] text-red-400">{postError}</p>
+                  <p className="mt-2 text-body text-red-400">{postError}</p>
                 )}
               </div>
             )}
 
             {activeThread.isLocked && (
-              <div className="mb-4 flex items-center gap-2 rounded-lg bg-elevated px-3 py-2 text-[12px] text-ink-muted ring-1 ring-edge">
+              <div className="mb-4 flex items-center gap-2 rounded-lg bg-elevated px-3 py-2 text-body text-ink-muted ring-1 ring-edge">
                 <Lock size={12} />
                 {t("This thread is locked.")}
               </div>
@@ -596,11 +596,11 @@ export function AnilistComments({ harborId }: { harborId: string | null }) {
               <div className="flex flex-col gap-3">
                 {[1, 2, 3].map((i) => (
                   <div key={i} className="flex gap-3 rounded-xl bg-elevated p-4 ring-1 ring-edge">
-                    <div className="h-9 w-9 animate-pulse rounded-full bg-ink-muted/20" />
+                    <div className="harbor-loading h-9 w-9 rounded-full" />
                     <div className="flex-1">
-                      <div className="mb-2 h-3 w-24 animate-pulse rounded bg-ink-muted/20" />
-                      <div className="mb-1 h-3 w-full animate-pulse rounded bg-ink-muted/20" />
-                      <div className="h-3 w-3/4 animate-pulse rounded bg-ink-muted/20" />
+                      <div className="harbor-loading mb-2 h-3 w-24 rounded-full" />
+                      <div className="harbor-loading mb-1 h-3 w-full rounded-full" />
+                      <div className="harbor-loading h-3 w-3/4 rounded-full" />
                     </div>
                   </div>
                 ))}
@@ -608,7 +608,7 @@ export function AnilistComments({ harborId }: { harborId: string | null }) {
             )}
 
             {!loadingComments && comments.length === 0 && (
-              <p className="text-[14px] text-ink-muted">{t("No comments yet")}</p>
+              <p className="text-label text-ink-muted">{t("No comments yet")}</p>
             )}
 
             {!loadingComments && (
@@ -631,10 +631,10 @@ export function AnilistComments({ harborId }: { harborId: string | null }) {
               <div className="flex flex-col gap-3">
                 {[1, 2, 3].map((i) => (
                   <div key={i} className="flex gap-3 rounded-xl bg-elevated p-4 ring-1 ring-edge">
-                    <div className="h-9 w-9 animate-pulse rounded-full bg-ink-muted/20" />
+                    <div className="harbor-loading h-9 w-9 rounded-full" />
                     <div className="flex-1">
-                      <div className="mb-2 h-3 w-1/2 animate-pulse rounded bg-ink-muted/20" />
-                      <div className="mb-1 h-3 w-1/3 animate-pulse rounded bg-ink-muted/20" />
+                      <div className="harbor-loading mb-2 h-3 w-1/2 rounded-full" />
+                      <div className="harbor-loading mb-1 h-3 w-1/3 rounded-full" />
                     </div>
                   </div>
                 ))}
@@ -643,8 +643,8 @@ export function AnilistComments({ harborId }: { harborId: string | null }) {
 
             {!loading && threads.length === 0 && (
               <div className="rounded-xl bg-elevated p-6 text-center ring-1 ring-edge">
-                <p className="text-[14px] text-ink-muted">{t("No threads for this title yet.")}</p>
-                <p className="mt-1 text-[12px] text-ink-muted/60">{t("Be the first to start a discussion.")}</p>
+                <p className="text-label text-ink-muted">{t("No threads for this title yet.")}</p>
+                <p className="mt-1 text-body text-ink-muted/60">{t("Be the first to start a discussion.")}</p>
               </div>
             )}
 
@@ -658,7 +658,7 @@ export function AnilistComments({ harborId }: { harborId: string | null }) {
                     type="button"
                     onClick={() => void loadMore()}
                     disabled={loadingMore}
-                    className="mt-1 flex h-10 items-center justify-center gap-2 rounded-xl border border-edge-soft bg-elevated/40 text-[13px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:opacity-60"
+                    className="btn btn-sm mt-1"
                   >
                     {loadingMore && <Loader2 size={15} className="animate-spin" />}
                     {loadingMore ? t("Loading more") : t("Load more threads")}

@@ -12,7 +12,7 @@ import { useMal } from "@/lib/mal/provider";
 import type { MalListStatus } from "@/lib/mal/types";
 import { useT } from "@/lib/i18n";
 
-const STATUS_LABELS: Record<MalListStatus, string> = {
+export const STATUS_LABELS: Record<MalListStatus, string> = {
   watching: "Watching",
   plan_to_watch: "Plan to Watch",
   completed: "Completed",
@@ -20,7 +20,7 @@ const STATUS_LABELS: Record<MalListStatus, string> = {
   dropped: "Dropped",
 };
 
-const STATUS_ORDER: MalListStatus[] = [
+export const STATUS_ORDER: MalListStatus[] = [
   "watching",
   "plan_to_watch",
   "completed",
@@ -99,7 +99,7 @@ export function AddToMalButton({ harborId, title }: { harborId: string; title: s
         disabled={busy}
         onClick={() => void setTo("plan_to_watch")}
         title={t("Add {title} to MyAnimeList", { title })}
-        className="flex h-12 items-center gap-2.5 rounded-full border border-edge bg-canvas/80 px-6 text-[15px] font-medium text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-[transform,background-color,border-color] duration-200 hover:border-ink-subtle hover:bg-canvas/95 active:scale-[0.98] disabled:opacity-60"
+        className="btn btn-lg btn-glass"
       >
         <img src={malLogo} alt="" className="h-[18px] w-[18px] rounded-[4px] object-contain" />
         <Plus size={16} strokeWidth={2.2} className="-ms-1" />
@@ -115,7 +115,7 @@ export function AddToMalButton({ harborId, title }: { harborId: string; title: s
         type="button"
         disabled={busy}
         onClick={() => setMenuOpen((v) => !v)}
-        className="flex h-12 items-center gap-2.5 rounded-full border border-ink bg-ink/10 px-6 text-[15px] font-medium text-ink transition-[transform,background-color,border-color] duration-200 hover:bg-ink/20 active:scale-[0.98] disabled:opacity-60"
+        className="btn btn-lg btn-glass"
       >
         <img src={malLogo} alt="" className="h-[18px] w-[18px] rounded-[4px] object-contain" />
         {t(STATUS_LABELS[status])}
@@ -125,13 +125,13 @@ export function AddToMalButton({ harborId, title }: { harborId: string; title: s
         />
       </button>
       <AnchoredMenu anchorRef={btnRef} open={menuOpen} onClose={() => setMenuOpen(false)} width={224}>
-        <div className="overflow-hidden rounded-2xl border border-edge bg-raised py-1.5 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.7)]">
+        <div className="overflow-hidden rounded-xl border border-edge bg-raised py-1.5 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.7)]">
           {STATUS_ORDER.map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => void setTo(s)}
-              className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-start text-[13.5px] transition-colors ${
+              className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-start text-label transition-colors ${
                 s === status ? "text-ink" : "text-ink-muted hover:bg-elevated/60 hover:text-ink"
               }`}
             >
@@ -143,7 +143,7 @@ export function AddToMalButton({ harborId, title }: { harborId: string; title: s
           <button
             type="button"
             onClick={() => void remove()}
-            className="flex w-full items-center gap-2.5 px-4 py-2.5 text-start text-[13.5px] text-ink-muted transition-colors hover:bg-danger/15 hover:text-danger"
+            className="flex w-full items-center gap-2.5 px-4 py-2.5 text-start text-label text-ink-muted transition-colors hover:bg-danger/15 hover:text-danger"
           >
             <Trash2 size={14} />
             {t("Remove from list")}

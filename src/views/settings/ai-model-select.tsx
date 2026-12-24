@@ -34,7 +34,7 @@ export function AiModelSelect({
         <button
           onClick={() => setOpen((v) => !v)}
           className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-start transition-colors min-h-10 ${
-            open ? "border-edge bg-elevated" : "border-edge-soft bg-canvas/60 hover:border-edge"
+            open ? "border-edge bg-elevated" : "border-transparent bg-surface hover:bg-elevated"
           }`}
         >
           {current ? (
@@ -56,7 +56,7 @@ export function AiModelSelect({
           />
         </button>
         {open && (
-          <div className="absolute inset-x-0 top-[calc(100%+6px)] z-30 flex max-h-[320px] flex-col overflow-y-auto rounded-2xl border border-edge bg-canvas py-1.5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.7)]">
+          <div className="absolute inset-x-0 top-[calc(100%+6px)] z-30 flex max-h-[320px] flex-col overflow-y-auto rounded-lg border border-edge bg-canvas py-1.5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.7)]">
             {models.map((m) => {
               const sel = m.id === value;
               return (

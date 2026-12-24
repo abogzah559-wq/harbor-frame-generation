@@ -30,7 +30,7 @@ export function SubtitleModal({ state, onSelect, onDelay, onAddSubtitle, onClose
       }}
     >
       <div
-        className="m-3 mb-[110px] me-[120px] flex max-h-[520px] w-[400px] flex-col overflow-hidden rounded-2xl border border-edge bg-elevated shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)]"
+        className="m-3 mb-[110px] me-[120px] flex max-h-[520px] w-[min(600px,calc(100vw-132px))] flex-col overflow-hidden rounded-lg border border-edge bg-elevated shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)]"
         onClick={(e) => e.stopPropagation()}
       >
         <SubtitleMenuBody

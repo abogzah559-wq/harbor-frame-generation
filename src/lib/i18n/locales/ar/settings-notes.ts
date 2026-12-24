@@ -2,27 +2,26 @@
 const settingsNotes: Record<string, string> = {
   // decoding, smoothness, HDR
   "SVP is on and picks its own decoding mode, so this choice has no effect. Turn off SVP in Anime to use it.":
-    "SVP شغّال ويختار طريقة فك الفيديو بنفسه، فاختيارك هنا ما له أثر. طفّ SVP من قسم الأنمي عشان ترجع تستخدمه.",
+    "SVP مفعّل ويختار طريقة فك الفيديو بنفسه، فاختيارك هنا ليس له أثر. أطفئ SVP من قسم الأنمي لتعود إلى استخدامه.",
   "SVP picks its own decoding mode for the content it smooths. This choice applies to everything else.":
-    "SVP يختار طريقة فك الفيديو بنفسه للمحتوى اللي ينعّمه. اختيارك هنا يمشي على الباقي.",
+    "يختار SVP طريقة فك الفيديو بنفسه للمحتوى الذي ينعّمه. اختيارك هنا يسري على الباقي.",
   "While Boost generates frames, Harbor uses a copy mode it can read, then goes back to your choice.":
-    "وقت ما يولّد Boost الفريمات، هاربور يستخدم وضع النسخ لأنه يحتاجه، وبعدها يرجع لاختيارك.",
+    "أثناء توليد الفريمات يستخدم Harbor وضع النسخ لأنه يحتاج إليه، ثم يعود إلى اختيارك.",
   "When you turn on frame generation from Boost in the player, it takes care of smoothness and this adds nothing.":
-    "إذا شغّلت توليد الفريمات من Boost داخل المشغّل، هو اللي يتولى السلاسة وهذا الخيار ما يضيف شي.",
+    "إذا شغّلت توليد الفريمات من المشغّل فهو يتولى سلاسة الحركة، ولا يضيف هذا الخيار شيئًا.",
   "Off while SVP is on: both work on the same picture. Turn off SVP in Anime to use it.":
-    "متوقف ما دام SVP شغّال، لأن الاثنين يشتغلون على نفس الصورة. طفّ SVP من قسم الأنمي عشان تستخدمه.",
+    "متوقف ما دام SVP مفعّلًا، لأن الاثنين يعملان على الصورة نفسها. أطفئ SVP من قسم الأنمي لتستخدمه.",
   "It needs the graphics card to decode the video, and Hardware acceleration is set to the CPU.":
-    "يحتاج كرت الشاشة يفك الفيديو، وأنت مخلّي «تسريع الأجهزة» على المعالج.",
+    "يحتاج إلى أن يفك كرت الشاشة الفيديو، و«تسريع كرت الشاشة» لديك على المعالج.",
   "Don't turn on frame generation from Boost while SVP is on. Both would generate frames, which is heavy and looks worse.":
-    "لا تشغّل توليد الفريمات من Boost و SVP شغّال: الاثنين بيولّدون فريمات، فيثقل الجهاز وتسوء الصورة.",
-  "While Boost generates frames, RTX HDR waits, then comes back when you turn Boost off.":
-    "وقت ما يولّد Boost الفريمات، RTX HDR ينتظر، ويرجع أول ما تطفّي Boost.",
+    "لا تشغّل توليد الفريمات من المشغّل مع SVP: كلاهما يولّد فريمات، فيثقل الجهاز وتسوء الصورة.",
+  "While Boost generates frames, RTX HDR waits, then comes back when you turn Boost off.": "يتوقف RTX HDR أثناء توليد الفريمات، ويعود عندما توقفه.",
   "“Smooth on weak PCs” is chosen in Video, so Anime4K runs its light version until you change that.":
-    "مختار «سلس على الأجهزة الضعيفة» في الفيديو، فـ Anime4K يشتغل بنسخته الخفيفة لين تغيّره.",
+    "«سلس على الأجهزة الضعيفة» مختار في الفيديو، فيعمل Anime4K بنسخته الخفيفة حتى تغيّره.",
 
   // Anime4K
   "Films and series that aren't anime keep their own look. Off runs it on everything you watch.":
-    "الأفلام والمسلسلات العادية تبقى على شكلها. إذا طفّيته يشتغل على كل اللي تشوفه.",
+    "الأفلام والمسلسلات العادية تبقى على شكلها. إذا أطفأته يعمل على كل ما تشاهده.",
   "Mode A": "الوضع A",
   "Mode B": "الوضع B",
   "Mode C": "الوضع C",
@@ -32,43 +31,43 @@ const settingsNotes: Record<string, string> = {
   "Restore + upscale. The best all-rounder for most anime.": "ترميم مع رفع الدقة. الأنسب لأغلب الأنمي.",
   "Softer restore. Kinder to compressed or noisy sources.": "ترميم أنعم. ألطف مع المصادر المضغوطة أو المشوّشة.",
   "Denoise + upscale. Lightest, cleanest on already-sharp video.":
-    "إزالة تشويش مع رفع الدقة. الأخف والأنظف إذا كان الفيديو واضح من الأساس.",
+    "إزالة تشويش مع رفع الدقة. الأخف والأنظف إذا كان الفيديو واضحًا من الأساس.",
   "Double restore. Sharpest detail, for high-quality sources.": "ترميم مرتين. أوضح تفاصيل، للمصادر العالية الجودة.",
   "Double soft restore. For heavy compression artifacts.": "ترميم ناعم مرتين. للفيديو المضغوط بقوة.",
   "Denoise then restore. Balanced cleanup and detail.": "إزالة تشويش ثم ترميم. توازن بين النظافة والتفاصيل.",
 
   // torrents and rows that wait for another switch
   "Your streaming server still plays torrents. This only stops this PC from doing it.":
-    "خادم البث حقك يظل يشغّل التورنت. هذا يمنع جهازك هذا بس.",
+    "خادم البث لديك يظل يشغّل التورنت. هذا يمنع جهازك هذا فقط.",
   "Direct torrent streaming is off, so there is nothing to confirm. Turn it on above to use this.":
-    "بث التورنت المباشر مطفّي، فما فيه شي نأكّده. شغّله من فوق عشان تستخدم هذا.",
+    "بث التورنت المباشر مطفأ، فلا يوجد ما نؤكّده. شغّله من الأعلى لتستخدم هذا.",
   "“Keep cached files for” is off, so every file already goes when you leave the player.":
-    "«احتفظ بالملفات المؤقتة لمدة» مطفّي، فكل ملف ينحذف أصلًا أول ما تطلع من المشغّل.",
+    "«احتفظ بالملفات المؤقتة لمدة» مطفأ، فكل ملف يُحذف أصلًا فور خروجك من المشغّل.",
   "Turn on “Show Simkl rails on Home” above first.": "شغّل «اعرض صفوف Simkl في الرئيسية» من فوق أول.",
 
   // languages of sources
   "Hides sources that name a language other than yours. The ones that don't say, and multi-audio ones, stay. If nothing is left, all of them show.":
-    "يخفي المصادر المكتوب فيها لغة غير لغاتك. اللي ما كتبت لغتها، واللي فيها أكثر من صوت، تبقى. وإذا ما بقي شي، تظهر كلها.",
+    "يخفي المصادر المكتوب فيها لغة غير لغاتك. تبقى التي لم تُكتب لغتها، والتي فيها أكثر من صوت. وإذا لم يبق شيء، تظهر كلها.",
 
   // automatic subtitles
   "Keep them when the player shrinks into the small floating window. Off hides them there only.":
-    "تبقى الترجمة لما يصغر المشغّل في النافذة العايمة. إذا طفّيته تختفي هناك بس.",
+    "تبقى الترجمة عندما يصغر المشغّل في النافذة العائمة. إذا أطفأته تختفي هناك فقط.",
   "Arabic is always first. The other languages are used when a title has no Arabic subtitle.":
-    "العربية دايمًا أول لغة. اللغات الثانية تُستخدم إذا ما فيه ترجمة عربية.",
+    "العربية دائمًا أول لغة. تُستخدم اللغات الأخرى إذا لم توجد ترجمة عربية.",
   "Subtitles always start on in this Arabic edition. Turn them off in the player and Harbor remembers it for that title.":
-    "الترجمة تبدأ شغّالة دايمًا في هذي النسخة العربية. طفّها من المشغّل وهاربور يتذكر اختيارك لذاك العمل.",
+    "تبدأ الترجمة مفعّلة دائمًا في هذه النسخة العربية. أطفئها من المشغّل ويتذكر Harbor اختيارك لذلك العمل.",
   "Always on in this Arabic edition, so the Arabic subtitle shows as soon as it arrives.":
-    "شغّال دايمًا في هذي النسخة العربية، عشان تطلع الترجمة العربية أول ما توصل.",
+    "مفعّل دائمًا في هذه النسخة العربية، لتظهر الترجمة العربية فور وصولها.",
   "Language comes first: an Arabic subtitle still wins over an embedded one in another language.":
-    "اللغة أهم: الترجمة العربية تتقدّم على المدمجة إذا كانت بلغة ثانية.",
+    "اللغة أهم: الترجمة العربية تتقدّم على المدمجة إذا كانت بلغة أخرى.",
   "Language comes first: an Arabic subtitle still wins over an embedded one in another language. When the audio is in your language, the option below decides.":
-    "اللغة أهم: الترجمة العربية تتقدّم على المدمجة إذا كانت بلغة ثانية. وإذا كان الصوت بلغتك، الخيار اللي تحت هو اللي يقرر.",
+    "اللغة أهم: تتقدّم الترجمة العربية على المدمجة إذا كانت بلغة أخرى. وإذا كان الصوت بلغتك، فالخيار أدناه هو الذي يقرر.",
   "Comes before the embedded option above when the audio is in your language.":
-    "يتقدّم على خيار الترجمة المدمجة اللي فوق إذا كان الصوت بلغتك.",
+    "يتقدّم على خيار الترجمة المدمجة أعلاه إذا كان الصوت بلغتك.",
   "What you pick there replaces the automatic options above. Episodes that start on their own still use them.":
-    "اختيارك هناك يحل محل الخيارات التلقائية اللي فوق. والحلقات اللي تبدأ لوحدها تظل تمشي عليها.",
+    "اختيارك هناك يحل محل الخيارات التلقائية أعلاه. والحلقات التي تبدأ وحدها تظل تتبعها.",
   "When a title has no Arabic subtitle, one is translated as soon as playback starts: with Gemini when there is a key, else with Google.":
-    "إذا العمل ما فيه ترجمة عربية، نترجمها أول ما يبدأ التشغيل: بـ Gemini إذا فيه مفتاح، وبدونه بـ Google.",
+    "إذا لم تكن للعمل ترجمة عربية، نترجمها فور بدء التشغيل: بـ Gemini إذا وُجد مفتاح، وبدونه بـ Google.",
 
   "+{n} more, search to find yours": "و{n} غيرها، ابحث عن لغتك",
 
@@ -80,82 +79,82 @@ const settingsNotes: Record<string, string> = {
   "Lines": "الخطوط الفاصلة",
   "Accents": "الألوان المميزة",
   "Create": "إنشاء",
-  "Sample Movie Title": "عنوان فلم للتجربة",
+  "Sample Movie Title": "عنوان فيلم للتجربة",
   "Sample Channel": "قناة للتجربة",
   "Season 1 · Episode 3": "الموسم 1 · الحلقة 3",
 
   // region
-  "Put {language} first?": "نخلي {language} أول لغة؟",
+  "Put {language} first?": "هل نجعل {language} أول لغة؟",
   "Sets it as the first language for streams and audio. The interface, titles and first subtitle language stay Arabic.":
-    "تصير أول لغة لمصادر البث والصوت. الواجهة والعناوين وأول لغة للترجمة تبقى عربية.",
+    "تصبح أول لغة لمصادر البث والصوت. الواجهة والعناوين وأول لغة للترجمة تبقى عربية.",
 
   // shortcuts
   "Same key as “{other}”, so only one of them works. Change one.":
-    "نفس زر «{other}»، فواحد منهم بس يشتغل. غيّر زر واحد منهم.",
+    "نفس زر «{other}»، فواحد منهما فقط يعمل. غيّر أحدهما.",
   "{n}s": "{n} ث",
   "Interface": "الواجهة",
-  "Make Harbor's interface larger.": "يكبّر واجهة هاربور.",
-  "Make Harbor's interface smaller.": "يصغّر واجهة هاربور.",
+  "Make Harbor's interface larger.": "يكبّر واجهة Harbor.",
+  "Make Harbor's interface smaller.": "يصغّر واجهة Harbor.",
   "Restore Harbor's interface scale to 100%.": "يرجّع حجم الواجهة إلى 100%.",
   "Pop the video into a small always-on-top window, or restore it.":
-    "يطلّع الفيديو في نافذة صغيرة فوق كل النوافذ، أو يرجّعه.",
+    "يعرض الفيديو في نافذة صغيرة فوق كل النوافذ، أو يعيده.",
   "Save the last 30 seconds as a video clip with audio, choosing subtitles on or off. Saves to Pictures/Harbor.":
-    "يحفظ آخر 30 ثانية كمقطع فيديو بالصوت، وتختار بالترجمة أو بدونها. ينحفظ في مجلد الصور/Harbor.",
+    "يحفظ آخر 30 ثانية كمقطع فيديو بالصوت، وتختار بالترجمة أو بدونها. يُحفظ في مجلد الصور/Harbor.",
   "Turn Anime4K upscaling on (auto) or off. Only active when shaders are available.":
-    "يشغّل تحسين Anime4K (تلقائي) أو يطفّيه. يشتغل إذا كانت المظلّلات موجودة.",
+    "يشغّل تحسين Anime4K (تلقائي) أو يطفئه. يعمل إذا كانت المؤثرات موجودة.",
   "Turn Anime4K upscaling on. Only active when shaders are available.":
-    "يشغّل تحسين Anime4K. يشتغل إذا كانت المظلّلات موجودة.",
-  "Turn Anime4K upscaling off.": "يطفّي تحسين Anime4K.",
+    "يشغّل تحسين Anime4K. يعمل إذا كانت المؤثرات موجودة.",
+  "Turn Anime4K upscaling off.": "يطفئ تحسين Anime4K.",
 
   // help sentences split by a link or a code sample
-  "Get yours at": "تلقاه في",
+  "Get yours at": "احصل عليه من",
   "Free at": "مجاني من",
   "Paid plan at": "باشتراك مدفوع من",
   "Adds an \"Ask AI\" button to search, so you can type things like":
-    "يضيف زر «اسأل الذكاء» في البحث، فتقدر تكتب مثل",
-  ". Get a key at": ". تاخذ المفتاح من",
+    "يضيف زر «اسأل الذكاء الاصطناعي» في البحث، لتكتب مثلًا",
+  ". Get a key at": ". احصل على المفتاح من",
   ". It only runs when you tap that button, so it never costs anything unless you ask.":
-    ". ما يشتغل إلا إذا ضغطت الزر، فما يكلّفك شي من نفسه.",
+    ". لا يعمل إلا إذا ضغطت الزر، فلا يكلّفك شيئًا من نفسه.",
   ". Groq runs open-source models on its LPU hardware with a generous free tier — every model listed below runs on the free tier.":
-    ". Groq يشغّل نماذج مفتوحة المصدر على أجهزته بحد مجاني كريم، وكل النماذج اللي تحت تشتغل على الحد المجاني.",
+    ". Groq يشغّل نماذج مفتوحة المصدر على أجهزته بحد مجاني كريم، وكل النماذج أدناه تعمل على الحد المجاني.",
   "Highly recommended. This is what gives you the full Harbor experience: Popular, Trending, In Theaters, and per-service rails. Free at":
-    "ننصح فيه بقوة. هو اللي يعطيك هاربور كامل: الرائج والشائع والمعروض في السينما وصفوف كل خدمة. مجاني من",
+    "ننصح به بشدة. هو الذي يعطيك Harbor كاملًا: الرائج والشائع والمعروض في السينما وصفوف كل خدمة. مجاني من",
   "Powers the Identify-song button in the player. Get a token at":
-    "يشغّل زر التعرّف على الأغنية في المشغّل. تاخذ الرمز من",
-  "Leave empty to use your RPDB key above. Or paste": "خلّه فاضي عشان يستخدم مفتاح RPDB اللي فوق. أو الصق",
+    "يشغّل زر التعرّف على الأغنية في المشغّل. احصل على الرمز من",
+  "Leave empty to use your RPDB key above. Or paste": "اتركه فارغًا ليستخدم مفتاح RPDB أعلاه. أو الصق",
   "), a bare RPDB-compatible server (your RPDB key is still sent), or a full URL template using":
-    ")، أو عنوان خادم متوافق مع RPDB (مفتاح RPDB حقك ينرسل له)، أو قالب رابط كامل فيه",
+    ")، أو عنوان خادم متوافق مع RPDB (يُرسل إليه مفتاح RPDB لديك)، أو قالب رابط كامل فيه",
   ". PostersPlus needs the template form, e.g.": ". خدمة PostersPlus تحتاج القالب، مثل",
   "Fills in where TMDB comes up empty (anime, older catalog). Free at":
-    "يكمّل اللي ما يلقاه TMDB (الأنمي والأعمال القديمة). مجاني من",
+    "يكمّل ما لا يجده TMDB (الأنمي والأعمال القديمة). مجاني من",
   "Episode titles, alternate names, network info, and the arc/DVD/absolute orderings. Layered on TMDB so the better source wins per field. Free for personal use at":
-    "عناوين الحلقات والأسماء البديلة ومعلومات القناة وترتيب الآركات و DVD والترقيم المتسلسل. يشتغل مع TMDB وياخذ الأفضل من كل واحد. مجاني للاستخدام الشخصي من",
+    "عناوين الحلقات والأسماء البديلة ومعلومات القناة وترتيب الآركات وDVD والترقيم المتسلسل. يعمل مع TMDB ويأخذ الأفضل من كل منهما. مجاني للاستخدام الشخصي من",
   ". Choose the \"Less than $50k per year\" tier.": ". اختر فئة \"Less than $50k per year\".",
-  "Installed via": "مركّب عن طريق",
+  "Installed via": "مثبّت عن طريق",
   "files, 100 MB each.": "ملفات، كل واحد 100 ميجا.",
-  "Harbor opens 4 parallel HTTP streams to": "هاربور يفتح 4 اتصالات مع بعض إلى",
+  "Harbor opens 4 parallel HTTP streams to": "Harbor يفتح 4 اتصالات مع بعض إلى",
   "Processing": "جارٍ التجهيز",
   "Re-test": "أعد الاختبار",
   "e.g. karsten_runquist": "مثال: karsten_runquist",
   "1. Open Movies 2. Click The Substance 3. Press Play 4. ...":
-    "1. أفتح الأفلام\n2. أضغط على الفلم\n3. أضغط تشغيل\n4. ...",
+    "1. افتح الأفلام\n2. اضغط على الفيلم\n3. اضغط تشغيل\n4. ...",
   "Harbor is an independent, open-source desktop and web client. It is":
-    "هاربور تطبيق مستقل مفتوح المصدر لسطح المكتب والويب. وهو",
+    "Harbor تطبيق مستقل مفتوح المصدر لسطح المكتب والويب. وهو",
   "the maker of": "صاحبة",
   "Harbor's original team has since stopped working on it. This edition, Harbor Frame Generation, keeps it going with Boost (frame generation, upscaling and a GPU budget in the player), automatic updates and continued fixes. It is made and maintained by 3zT. All credit for Harbor itself goes to its original team.":
-    "فريق هاربور الأصلي وقّف العمل عليه. هذي النسخة، Harbor Frame Generation، تكمّل المشوار مع Boost (توليد الفريمات ورفع الدقة وضبط حمل كرت الشاشة داخل المشغّل) والتحديثات التلقائية والإصلاحات المستمرة. يصنعها ويطوّرها 3zT. والفضل في هاربور نفسه يرجع لفريقه الأصلي.",
+    "توقّف فريق Harbor الأصلي عن العمل عليه. هذه النسخة، Harbor Frame Generation، تكمل المشوار مع Boost (توليد الفريمات ورفع الدقة وضبط حمل كرت الشاشة داخل المشغّل) والتحديثات التلقائية والإصلاحات المستمرة. يصنعها ويطوّرها 3zT. والفضل في Harbor نفسه يعود إلى فريقه الأصلي.",
 
   // the sentence in the subtitle preview
 
   // region
   "Used for streaming availability and the Now Playing release window. Pick a country and Harbor can also add its audio and subtitle languages. The interface stays in Arabic.":
-    "يحدد وش المتوفر في بلدك ومتى تنزل أفلام السينما. وإذا اخترت دولة، يقدر هاربور يضيف لغة الصوت والترجمة حقتها. الواجهة تبقى بالعربي.",
+    "يحدد المتوفر في بلدك ومتى تصدر أفلام السينما. وإذا اخترت دولة، يستطيع Harbor إضافة لغة الصوت والترجمة الخاصة بها. تبقى الواجهة بالعربية.",
 
   // player layout
   "Elapsed and total": "المنقضي والمدة كاملة",
-  "How much has played, then the full length: 00:23 and 1:35.": "كم مشى من الفيديو ثم مدته كاملة: 00:23 و 1:35.",
-  "How much has played, then what is left: 00:23 and -1:12.": "كم مشى من الفيديو ثم كم باقي: 00:23 و -1:12.",
-  "Just how much has played: 00:23.": "كم مشى من الفيديو بس: 00:23.",
+  "How much has played, then the full length: 00:23 and 1:35.": "ما مضى من الفيديو ثم مدته كاملة: 00:23 و 1:35.",
+  "How much has played, then what is left: 00:23 and -1:12.": "ما مضى من الفيديو ثم ما بقي: 00:23 و ⁦-1:12⁩.",
+  "Just how much has played: 00:23.": "ما مضى من الفيديو فقط: 00:23.",
   "Minus and plus buttons, 5% at a time.": "زر ناقص وزر زائد، كل ضغطة 5%.",
 
   // choices
@@ -178,7 +177,7 @@ const settingsNotes: Record<string, string> = {
   "Stretch": "تمطيط",
   "Multiple": "متعدد",
   "Light": "خفيف",
-  "live": "شغّال",
+  "live": "يعمل",
   "Edit": "تعديل",
   "Tight": "ضيّق",
   "Mid": "متوسط",
@@ -190,23 +189,23 @@ const settingsNotes: Record<string, string> = {
   "Slot is getting crowded (": "المكان بدأ يزدحم (",
 
   // themes and fonts
-  "Harbor default": "هاربور الأصلي",
-  "What ships out of the box.": "الشكل اللي يجي مع التطبيق.",
+  "Harbor default": "Harbor الأصلي",
+  "What ships out of the box.": "الشكل الذي يأتي مع التطبيق.",
   "Cool grey-blue. Arctic and crisp.": "رمادي مزرق بارد وواضح.",
   "Purple accent, Indigo gradient, Narrow icon rail.": "لمسة بنفسجية وتدرّج نيلي وشريط أيقونات ضيّق.",
   "Charcoal chrome with a spice-orange accent. Bold and clean.": "فحمي مع لمسة برتقالية. قوي ومرتّب.",
-  "Deep navy with a warm orange accent.": "كحلي غامق مع لمسة برتقالية دافية.",
+  "Deep navy with a warm orange accent.": "كحلي غامق مع لمسة برتقالية دافئة.",
   "Violet on graphite, bold accents. Easy on the eyes.": "بنفسجي على رمادي غامق، مريح للعين.",
-  "Greens, low saturation.": "درجات أخضر هادية.",
-  "Pure black. Clean.": "أسود صافي ومرتّب.",
+  "Greens, low saturation.": "درجات خضراء هادئة.",
+  "Pure black. Clean.": "أسود صافٍ ومرتّب.",
   "Dark navy glass with one purple accent, rounded cards, and a soft shine sweep. Ported from Jellyfin's ElegantFin.":
-    "زجاج كحلي غامق مع لمسة بنفسجية وبطاقات مدوّرة ولمعة خفيفة. منقول من ElegantFin حق Jellyfin.",
+    "زجاج كحلي غامق مع لمسة بنفسجية وبطاقات مدوّرة ولمعة خفيفة. منقول من ElegantFin الخاص بـ Jellyfin.",
   "Layered near-black with one electric-blue accent, tight 5px corners, and heavy Inter. Ported from the Feishin player.":
     "طبقات قريبة من الأسود مع لمسة زرقاء قوية وزوايا حادة وخط Inter ثقيل. منقول من مشغّل Feishin.",
   "Liquid glass / Frutiger Aero. Top dock, glossy cards, bokeh sky.":
     "زجاج سائل بأسلوب Frutiger Aero. شريط فوق وبطاقات لامعة وسماء ضبابية.",
   "Floating icon dock. Crisp and light. Big targets, restrained chrome.":
-    "شريط أيقونات عايم. واضح وخفيف، وأزراره كبيرة.",
+    "شريط أيقونات عائم. واضح وخفيف، وأزراره كبيرة.",
   "Eggplant + champagne gold + serif. Old theatre, late night.":
     "بنفسجي غامق مع ذهبي وخط كلاسيكي. جو مسرح قديم آخر الليل.",
   "Royal": "ملكي",
@@ -214,26 +213,25 @@ const settingsNotes: Record<string, string> = {
   "Noir": "أسود",
   "Velvet": "مخملي",
   "Aurora": "شفق",
-  "Default. Humanist serif, warm sans.": "الافتراضي. خط كلاسيكي مع خط بسيط دافي.",
-  "Classic. Was Harbor's original pair.": "كلاسيكي. كان خط هاربور الأول.",
-  "Clean modern. Sans across the board.": "حديث ومرتّب، بدون زوايد في كل النصوص.",
+  "Humanist serif, warm sans.": "خط كلاسيكي مع خط بسيط دافئ.",
+  "Classic. Was Harbor's original pair.": "كلاسيكي. كان خط Harbor الأول.",
+  "Clean modern. Sans across the board.": "حديث ومرتّب، بدون زوائد في كل النصوص.",
   "Editorial. Headline-strong display.": "أسلوب مجلات، عناوينه قوية.",
   "Technical. IBM's open family.": "تقني. عائلة IBM المفتوحة.",
   "Stremio's typeface. Geometric humanist sans.": "خط Stremio. هندسي وبسيط.",
-  "Arabic serif from Thmanyah. Needs the free font installed on Windows.":
-    "خط عربي من ثمانية. يحتاج تركّب الخط المجاني على ويندوز.",
-  "Whatever your OS uses.": "الخط اللي يستخدمه جهازك.",
+  "The font of Harbor. Arabic and Latin, for every text.": "خط Harbor الأساسي، للعربية والإنجليزية وفي كل النصوص.",
+  "Whatever your OS uses.": "الخط الذي يستخدمه جهازك.",
   "System UI": "خط النظام",
-  "themes. Click Apply on any card to use it.": "سمة. اضغط «تطبيق» على أي بطاقة عشان تستخدمها.",
+  "themes. Click Apply on any card to use it.": "ثيم. اضغط «تطبيق» على أي بطاقة لتستخدمه.",
   "downloads": "تنزيل",
   "downloads ·": "تنزيل ·",
   "· 0 downloads": "· 0 تنزيل",
   "new": "جديد",
-  "is empty. Start typing to restyle Harbor.": "فاضي. ابدأ اكتب عشان تغيّر شكل هاربور.",
+  "is empty. Start typing to restyle Harbor.": "فارغ. ابدأ الكتابة لتغيّر شكل Harbor.",
   "No icon (text only)": "بدون أيقونة (نص فقط)",
   "macOS-style bottom dock.": "شريط تحت بأسلوب macOS.",
   "For Application URL, type any address at all, like https://harbor.app or http://localhost. TMDB never visits it. The only thing you actually need is the API key.":
-    "في خانة Application URL اكتب أي عنوان، مثل https://harbor.app أو http://localhost. موقع TMDB ما يفتحه أبدًا. كل اللي تحتاجه هو مفتاح API.",
+    "في خانة Application URL اكتب أي عنوان، مثل https://harbor.app أو http://localhost. موقع TMDB لا يفتحه أبدًا. كل ما تحتاج إليه هو مفتاح API.",
 
   // languages
   "Portuguese (Brazil)": "البرتغالية (البرازيل)",
@@ -292,9 +290,9 @@ const settingsNotes: Record<string, string> = {
 
   // Filters of the source list
   "Filter": "فلتر",
-  "Create a custom filter": "سوّ فلتر خاص فيك",
+  "Create a custom filter": "إنشاء فلتر خاص",
   "Reset": "إعادة ضبط",
-  "{n}+ seeds": "{n}+ سيدرز",
+  "{n}+ seeds": "{n}+ مشاركين",
   "up to {n} GB": "إلى {n} جيجا",
 
   // Days, months and how long ago
@@ -306,9 +304,9 @@ const settingsNotes: Record<string, string> = {
   "{y}y ago": "قبل {y} سنة",
 
   // Lists of the linked services, and the awards of a person
-  "Couldn't reach Letterboxd. Try refreshing.": "ما قدرنا نوصل لـ Letterboxd. جرّب التحديث.",
-  "Your Letterboxd watchlist is empty.": "قائمة مشاهدتك في Letterboxd فاضية.",
-  "No items found in this section.": "ما فيه شيء في هذا القسم.",
+  "Couldn't reach Letterboxd. Try refreshing.": "تعذّر الوصول إلى Letterboxd. جرّب التحديث.",
+  "Your Letterboxd watchlist is empty.": "قائمة مشاهدتك في Letterboxd فارغة.",
+  "No items found in this section.": "لا يوجد شيء في هذا القسم.",
   "{label} details": "تفاصيل {label}",
   "{n} win": "{n} فوز",
   "{n} nom": "{n} ترشيح",

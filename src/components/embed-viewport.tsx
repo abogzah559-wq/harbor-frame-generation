@@ -76,10 +76,10 @@ function EmbedViewport({
         className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-canvas/70 px-5 text-ink"
       >
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-accent">
+          <span className="text-caption font-bold text-accent">
             {t("In-app browser")}
           </span>
-          <span data-no-translate className="hidden truncate text-[12.5px] font-medium text-ink-muted sm:inline">
+          <span data-no-translate className="hidden truncate text-body font-medium text-ink-muted sm:inline">
             · {title}
           </span>
         </div>
@@ -87,7 +87,7 @@ function EmbedViewport({
           <button
             type="button"
             onClick={openExternally}
-            className="flex h-9 items-center gap-1.5 rounded-full border border-edge-soft px-3 text-[12px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="btn btn-sm"
           >
             <ExternalLink size={12} strokeWidth={2.4} />
             {t("Open in browser")}
@@ -108,16 +108,16 @@ function EmbedViewport({
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-canvas">
             <div className="flex items-center gap-2 text-ink-muted">
               <Loader2 size={20} className="animate-spin" />
-              <span className="text-[13px]">{t("Loading {name}…", { name: title })}</span>
+              <span className="text-label">{t("Loading {name}…", { name: title })}</span>
             </div>
           </div>
         )}
         {blocked && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-canvas px-6 text-center">
-            <p className="text-[14px] font-semibold text-ink">
+            <p className="text-label font-semibold text-ink">
               {t("{name} does not open inside other apps.", { name: title })}
             </p>
-            <p className="max-w-[44ch] text-[12.5px] text-ink-muted">
+            <p className="max-w-[44ch] text-body text-ink-muted">
               {t("That's a normal security setting. Use the button below to open it in your browser instead.")}
             </p>
             <button
@@ -126,7 +126,7 @@ function EmbedViewport({
                 openExternally();
                 onClose();
               }}
-              className="flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90"
+              className="btn btn-primary"
             >
               <ArrowUpRight size={13} strokeWidth={2.4} />
               {t("Open in browser")}

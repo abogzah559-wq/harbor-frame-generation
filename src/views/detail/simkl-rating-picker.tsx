@@ -117,7 +117,7 @@ export function SimklRatingPicker({
           );
         })}
       </div>
-      <div className="flex items-center gap-1 text-[13px] font-semibold text-ink-muted">
+      <div className="flex items-center gap-1 text-label font-semibold text-ink-muted">
         {loading ? (
           <Loader2 size={13} className="animate-spin text-ink-subtle" />
         ) : currentRating !== null ? (

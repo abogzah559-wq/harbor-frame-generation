@@ -76,7 +76,7 @@ export function DraculaSidebar() {
               <HarborMark className="harbor-dracula-moon h-7 w-7 shrink-0 text-accent drop-shadow-[0_0_10px_var(--color-accent-soft)] lg:h-[26px] lg:w-[26px]" />
               {!collapsed && (
                 <span
-                  className="hidden text-[40px] font-medium leading-none tracking-tight lg:inline"
+                  className="hidden text-display font-medium leading-none tracking-tight lg:inline"
                   style={{ fontFamily: "var(--font-display)", transform: "translateY(1px)" }}
                 >
                   Harb
@@ -89,7 +89,7 @@ export function DraculaSidebar() {
             </button>
           </div>
 
-          <nav className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-3 pb-4 pt-1 [scrollbar-width:none] lg:px-4 [&::-webkit-scrollbar]:hidden">
+          <nav className="flex min-h-0 flex-1 flex-col gap-1.5 harbor-list-fade overflow-y-auto px-3 pb-4 pt-1 [scrollbar-width:none] lg:px-4 [&::-webkit-scrollbar]:hidden">
             {primary.filter(isVisible).map((item) => (
               <NavPill
                 key={item.id}
@@ -122,7 +122,7 @@ export function DraculaSidebar() {
             </div>
             {locked ? (
               <div
-                className={`flex items-center justify-center gap-3 rounded-2xl py-2.5 ${
+                className={`flex items-center justify-center gap-3 rounded-xl py-2.5 ${
                   collapsed ? "" : "lg:justify-start lg:px-3"
                 }`}
               >
@@ -131,8 +131,8 @@ export function DraculaSidebar() {
                 </div>
                 {!collapsed && (
                   <div className="hidden min-w-0 lg:block">
-                    <div className="truncate text-[13px] font-medium text-ink-muted">{t("chrome.locked")}</div>
-                    <div className="truncate text-[11.5px] text-ink-subtle">{t("chrome.parentalOn")}</div>
+                    <div className="truncate text-label font-medium text-ink-muted">{t("chrome.locked")}</div>
+                    <div className="truncate text-caption text-ink-subtle">{t("chrome.parentalOn")}</div>
                   </div>
                 )}
               </div>
@@ -181,7 +181,7 @@ function NavPill({
       onClick={onClick}
       aria-label={gated ? t("chrome.lockedRequiresPin", { label }) : label}
       title={gated ? t("chrome.lockedShort", { label }) : label}
-      className={`group relative flex h-12 items-center justify-center gap-3.5 rounded-[18px] transition-colors duration-200 ${
+      className={`group relative flex h-12 items-center justify-center gap-3.5 rounded-xl transition-colors duration-200 ${
         collapsed ? "" : "lg:justify-start lg:px-4"
       } ${
         active ? "text-accent" : "text-ink-muted hover:text-ink"
@@ -190,7 +190,7 @@ function NavPill({
       {active ? (
         <span
           aria-hidden
-          className="absolute inset-0 rounded-[18px]"
+          className="absolute inset-0 rounded-xl"
           style={{
             background: "var(--color-accent-soft)",
             boxShadow: "inset 0 0 0 1px var(--color-accent-soft), 0 6px 20px -14px var(--color-accent)",
@@ -199,10 +199,10 @@ function NavPill({
       ) : (
         <span
           aria-hidden
-          className="absolute inset-0 rounded-[18px] bg-elevated/0 transition-colors duration-200 group-hover:bg-elevated/50"
+          className="absolute inset-0 rounded-xl bg-elevated/0 transition-colors duration-200 group-hover:bg-elevated/50"
         />
       )}
-      <span className={`relative ${gated ? "opacity-70" : ""}`}>
+      <span className={`relative flex h-7 w-7 shrink-0 items-center justify-center ${gated ? "opacity-70" : ""}`}>
         {item.render(false)}
         {gated && (
           <span className="absolute -bottom-1 -end-1 flex h-4 w-4 items-center justify-center rounded-full bg-canvas text-ink-subtle ring-1 ring-edge">
@@ -211,7 +211,7 @@ function NavPill({
         )}
       </span>
       {!collapsed && (
-        <span className="relative hidden flex-1 text-[17px] font-medium tracking-tight lg:inline">
+        <span className="relative hidden flex-1 text-start text-subtitle font-medium tracking-tight lg:inline">
           {label}
         </span>
       )}

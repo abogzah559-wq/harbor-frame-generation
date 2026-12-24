@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { showKashida } from "@/lib/user-font";
 import { applyTheme, isKnownPreset, nextColorTheme } from "@/lib/theme";
 import { getCustomThemes, subscribeCustomThemes } from "@/lib/custom-themes";
 import { loadBgImage, saveBgImage } from "@/lib/theme-storage";
@@ -191,7 +192,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     applyTheme(settings.theme);
-  }, [settings.theme]);
+    void showKashida(settings.titleKashida);
+  }, [settings.theme, settings.titleKashida]);
 
   useEffect(() => {
     document.documentElement.style.setProperty("--poster-radius", `${settings.posterRadius}px`);

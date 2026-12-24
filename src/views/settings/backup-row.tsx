@@ -63,7 +63,7 @@ export function BackupRow() {
         className="hidden"
       />
 
-      <div className="flex flex-col gap-3 rounded-xl border border-edge-soft bg-canvas/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl bg-surface px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-label font-medium text-ink">{t("Export everything")}</span>
           <span className="text-body text-ink-muted">
@@ -73,18 +73,14 @@ export function BackupRow() {
         <button
           type="button"
           onClick={doExport}
-          className={`flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-body font-semibold transition-all ${
-            exported
-              ? "bg-accent/15 text-accent"
-              : "bg-ink text-canvas hover:scale-[1.02] active:scale-[0.97]"
-          }`}
+          className={`btn btn-sm ${exported ? "bg-accent/15 text-accent" : "btn-primary"}`}
         >
-          {exported ? <Check size={14} strokeWidth={2.6} /> : <Download size={14} strokeWidth={2.4} />}
+          {exported ? <Check size={15} strokeWidth={2.4} /> : <Download size={15} strokeWidth={2.2} />}
           {exported ? t("Saved") : t("Export")}
         </button>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-xl border border-edge-soft bg-canvas/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl bg-surface px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-label font-medium text-ink">{t("Restore from a backup")}</span>
           <span className="text-body text-ink-muted">
@@ -94,9 +90,9 @@ export function BackupRow() {
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-edge bg-elevated px-3.5 text-body font-semibold text-ink transition-all hover:scale-[1.02] hover:border-ink active:scale-[0.97]"
+          className="btn btn-sm shrink-0"
         >
-          <Upload size={14} strokeWidth={2.4} />
+          <Upload size={15} strokeWidth={2.2} />
           {t("Restore")}
         </button>
       </div>
@@ -153,7 +149,7 @@ function RestoreConfirm({
             type="button"
             onClick={onCancel}
             disabled={applying}
-            className="h-10 rounded-full px-4 text-body font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink disabled:opacity-50"
+            className="btn btn-sm btn-quiet"
           >
             {t("Cancel")}
           </button>
@@ -161,7 +157,7 @@ function RestoreConfirm({
             type="button"
             onClick={onConfirm}
             disabled={applying}
-            className="h-10 rounded-full bg-accent px-5 text-body font-semibold text-canvas transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="btn btn-sm btn-accent"
           >
             {applying ? t("Restoring...") : t("Restore and reload")}
           </button>

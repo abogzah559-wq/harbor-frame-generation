@@ -102,7 +102,7 @@ export function TogetherDeployModal({ onClose, inline = false }: { onClose: () =
       {phase !== "deploying" && phase !== "done" && (
         <button
           onClick={onClose}
-          className="flex h-10 w-fit items-center gap-1.5 rounded-lg px-2 -ms-2 text-body font-medium text-ink-muted transition-colors hover:bg-elevated/60 hover:text-ink"
+          className="btn btn-sm btn-quiet w-fit -ms-2"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden className="dir-icon">
             <path
@@ -162,14 +162,14 @@ export function TogetherDeployModal({ onClose, inline = false }: { onClose: () =
             </ol>
             <button
               onClick={() => openUrl("https://dash.cloudflare.com/profile/api-tokens")}
-              className="flex h-11 items-center justify-center gap-2 rounded-xl border border-edge text-body text-ink transition-colors hover:bg-elevated"
+              className="btn"
             >
               <ExternalLink size={15} strokeWidth={1.8} />
               {t("Open Cloudflare token page")}
             </button>
             <button
               onClick={() => setPhase("token")}
-              className="flex h-11 items-center justify-center gap-2 rounded-xl bg-ink text-body font-medium text-canvas transition-transform hover:scale-[1.01]"
+              className="btn btn-primary"
             >
               {t("I have my token")}
               <ArrowRight size={15} strokeWidth={2} />
@@ -196,14 +196,14 @@ export function TogetherDeployModal({ onClose, inline = false }: { onClose: () =
             <div className="flex gap-2">
               <button
                 onClick={() => setPhase("intro")}
-                className="h-11 flex-1 rounded-xl border border-edge text-body text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+                className="btn flex-1"
               >
                 {t("Back")}
               </button>
               <button
                 onClick={verifyTokenAndPickAccount}
                 disabled={!token.trim()}
-                className="h-11 flex-1 rounded-xl bg-ink text-body font-medium text-canvas transition-transform hover:scale-[1.02] disabled:opacity-40 disabled:hover:scale-100"
+                className="btn btn-primary flex-1"
               >
                 {t("Continue")}
               </button>
@@ -392,7 +392,7 @@ function ErrorPanel({
         </ol>
         <button
           onClick={() => openUrl(dashUrl)}
-          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-edge text-body text-ink transition-colors hover:bg-elevated"
+          className="btn"
         >
           <ExternalLink size={15} strokeWidth={1.8} />
           {t("Open Cloudflare Workers")}
@@ -400,13 +400,13 @@ function ErrorPanel({
         <div className="flex gap-2">
           <button
             onClick={onClose}
-            className="h-11 flex-1 rounded-xl border border-edge text-body text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+            className="btn flex-1"
           >
             {t("Close")}
           </button>
           <button
             onClick={onRetry}
-            className="h-11 flex-1 rounded-xl bg-ink text-body font-medium text-canvas transition-transform hover:scale-[1.02]"
+            className="btn btn-primary flex-1"
           >
             {t("Try deploy again")}
           </button>
@@ -422,13 +422,13 @@ function ErrorPanel({
       <div className="flex gap-2">
         <button
           onClick={onClose}
-          className="h-11 flex-1 rounded-xl border border-edge text-body text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+          className="btn flex-1"
         >
           {t("Close")}
         </button>
         <button
           onClick={onEditToken}
-          className="h-11 flex-1 rounded-xl bg-ink text-body font-medium text-canvas transition-transform hover:scale-[1.02]"
+          className="btn btn-primary flex-1"
         >
           {t("Try again")}
         </button>

@@ -20,7 +20,7 @@ export function TagRow({ resolved }: { resolved: ResolvedAddon }) {
       {chips.map((c) => (
         <span
           key={c.label}
-          className={`rounded-full px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.1em] ${
+          className={`rounded-full px-2 py-0.5 text-caption font-semibold ${
             c.tone === "good"
               ? "bg-accent/15 text-accent"
               : c.tone === "warn"

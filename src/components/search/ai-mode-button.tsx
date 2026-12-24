@@ -75,8 +75,8 @@ export function AiModeButton({
         </button>
       </HoverTooltip>
       {open && (
-        <div className="animate-ai-entrance absolute end-0 top-12 z-[210] w-80 overflow-hidden rounded-2xl border border-edge-soft bg-canvas py-1.5 shadow-2xl">
-          <div className="px-3.5 pb-1 pt-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+        <div className="animate-ai-entrance absolute end-0 top-12 z-[210] w-80 overflow-hidden rounded-xl border border-edge-soft bg-canvas py-1.5 shadow-2xl">
+          <div className="px-3.5 pb-1 pt-1.5 text-caption font-semibold text-ink-subtle">
             {t("AI model")}
           </div>
           <div className="max-h-[320px] overflow-y-auto">
@@ -95,19 +95,19 @@ export function AiModeButton({
                 >
                   <ProviderLogo provider={m.provider} size={18} round />
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="truncate text-[13px] font-medium text-ink">{m.label}</span>
+                    <span className="truncate text-label font-medium text-ink">{m.label}</span>
                     <span className="flex flex-wrap items-center gap-1">
                       {m.recommended && (
-                        <span className="shrink-0 rounded-[5px] bg-accent/15 px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-accent">
+                        <span className="shrink-0 rounded-[5px] bg-accent/15 px-1.5 py-px text-micro font-bold text-accent">
                           {t("Recommended")}
                         </span>
                       )}
                       {m.free && (
-                        <span className="shrink-0 rounded-[5px] bg-accent/15 px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-accent">
+                        <span className="shrink-0 rounded-[5px] bg-accent/15 px-1.5 py-px text-micro font-bold text-accent">
                           {m.provider === "groq" ? t("Free tier") : t("Free")}
                         </span>
                       )}
-                      <span className="text-[10px] uppercase tracking-wider text-ink-subtle">
+                      <span className="text-micro text-ink-subtle">
                         {PROVIDER_NAME[m.provider]}
                       </span>
                     </span>

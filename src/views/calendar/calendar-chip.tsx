@@ -51,9 +51,9 @@ export function CalendarChip({
           />
         ) : null}
       </div>
-      <span data-no-translate className="flex-1 truncate text-[11.5px] font-medium text-ink">{item.name}</span>
+      <span data-no-translate className="flex-1 truncate text-caption font-medium text-ink">{item.name}</span>
       <span
-        className={`hidden shrink-0 rounded-sm px-1 py-px text-[9px] font-bold uppercase tracking-[0.12em] xl:inline ${tagClass}`}
+        className={`hidden shrink-0 rounded-sm px-1 py-px text-micro font-bold xl:inline ${tagClass}`}
       >
         {tag}
       </span>
@@ -108,7 +108,7 @@ function ChipTooltip({
       ref={tipRef}
       onClick={(e) => e.stopPropagation()}
       style={{ left: pos.left, top: pos.top, opacity: pos.ready ? 1 : 0 }}
-      className="pointer-events-none fixed z-[200] flex w-[320px] flex-col gap-3 rounded-2xl border border-edge bg-elevated/95 p-4 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.7)] transition-opacity duration-100"
+      className="pointer-events-none fixed z-[200] flex w-[320px] flex-col gap-3 rounded-xl border border-edge bg-elevated/95 p-4 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.7)] transition-opacity duration-100"
     >
       <div className="flex items-start gap-3">
         <div className="h-[120px] w-[80px] shrink-0 overflow-hidden rounded-lg bg-canvas/40 ring-1 ring-edge-soft">
@@ -123,20 +123,20 @@ function ChipTooltip({
           ) : null}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-ink-subtle">
+          <span className="text-caption font-bold text-ink-subtle">
             {tag}
           </span>
-          <p data-no-translate className="text-[14px] font-semibold leading-tight text-ink">{item.name}</p>
-          <p className="text-[12px] text-ink-muted">{dateLabel}</p>
+          <p data-no-translate className="text-label font-semibold leading-tight text-ink">{item.name}</p>
+          <p className="text-body text-ink-muted">{dateLabel}</p>
           {item.voteAverage > 0 && (
-            <p className="text-[11.5px] text-ink-muted">
+            <p className="text-caption text-ink-muted">
               <span className="text-amber-300">★</span> {item.voteAverage.toFixed(1)}
             </p>
           )}
         </div>
       </div>
       {item.overview && (
-        <p className="line-clamp-4 text-[12px] leading-relaxed text-ink-muted">{item.overview}</p>
+        <p className="line-clamp-4 text-body leading-relaxed text-ink-muted">{item.overview}</p>
       )}
     </div>,
     document.body,

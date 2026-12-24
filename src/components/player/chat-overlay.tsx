@@ -137,7 +137,7 @@ export function ChatOverlay({
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder={t("Say something…")}
-            className="flex-1 bg-transparent text-[13.5px] text-white placeholder:text-white/35 outline-none"
+            className="flex-1 bg-transparent text-label text-white placeholder:text-white/35 outline-none"
             maxLength={300}
           />
           <button
@@ -154,7 +154,7 @@ export function ChatOverlay({
             setComposing(true);
             setTimeout(() => inputRef.current?.focus(), 30);
           }}
-          className="pointer-events-auto mt-3 inline-flex w-fit items-center gap-1.5 rounded-full border border-white/12 bg-black/70 px-3 py-1.5 text-[11.5px] font-semibold uppercase tracking-[0.18em] text-white/65 transition-colors hover:bg-black/88 hover:text-white"
+          className="pointer-events-auto mt-3 inline-flex w-fit items-center gap-1.5 rounded-full border border-white/12 bg-black/70 px-3 py-1.5 text-caption font-semibold text-white/65 transition-colors hover:bg-black/88 hover:text-white"
         >
           <MessageCircle size={11} strokeWidth={2.4} />
           {t("Press T")}
@@ -184,7 +184,7 @@ function Bubble({
         className={`pointer-events-auto flex max-w-full ${isSelf ? "self-end" : ""}`}
         style={{ marginTop: 2, paddingInlineStart: isSelf ? 0 : 32 }}
       >
-        <span className="break-words rounded-2xl border border-white/10 bg-black/70 px-3 py-1.5 text-[13.5px] leading-snug text-white">
+        <span className="break-words rounded-xl border border-white/10 bg-black/70 px-3 py-1.5 text-label leading-snug text-white">
           {message.text}
         </span>
       </div>
@@ -192,7 +192,7 @@ function Bubble({
   }
   return (
     <div
-      className={`pointer-events-auto mt-1.5 flex max-w-full items-start gap-2 rounded-2xl border border-white/10 bg-black/70 px-3 py-1.5 ${
+      className={`pointer-events-auto mt-1.5 flex max-w-full items-start gap-2 rounded-xl border border-white/10 bg-black/70 px-3 py-1.5 ${
         isSelf ? "self-end" : ""
       }`}
     >
@@ -202,17 +202,17 @@ function Bubble({
         </span>
       ) : (
         <span
-          className="mt-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10.5px] font-bold text-black"
+          className="mt-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-caption font-bold text-black"
           style={{ background: tint }}
         >
           {(message.name?.[0] ?? "?").toUpperCase()}
         </span>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <span data-no-translate className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white/55">
+        <span data-no-translate className="text-caption font-semibold uppercase text-white/55">
           {message.name}
         </span>
-        <span className="break-words text-[13.5px] leading-snug text-white">{message.text}</span>
+        <span className="break-words text-label leading-snug text-white">{message.text}</span>
       </div>
     </div>
   );

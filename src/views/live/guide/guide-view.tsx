@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Link2, Loader2 } from "lucide-react";
 import { useT, formatNumber } from "@/lib/i18n";
 import { computeTvgIdCounts, epgProgramsForChannel } from "@/lib/iptv/epg-resolver";
@@ -9,15 +9,17 @@ import { isRtl, scrolled, setScrolled } from "@/lib/scroll-dir";
 import { useLazyVisible } from "../hooks/use-lazy-visible";
 import { EpgMatchModal } from "./epg-match-modal";
 import { GuideChannelCell } from "./guide-channel-cell";
+import { GuideChannelList } from "./guide-channel-list";
 import { GuideProgramBlock } from "./guide-program-block";
 import { GuideTimeRuler } from "./guide-time-ruler";
 import {
-  CHANNEL_COL_PX,
   PX_PER_MS,
+  SLOT_PX,
   ROW_HEIGHT_PX,
   RULER_HEIGHT_PX,
   WINDOW_HOURS,
   WINDOW_PX,
+  channelColPx,
   clampDuration,
   startOfWindow,
 } from "./guide-utils";
@@ -29,9 +31,16 @@ const COL_KEY = "harbor.guide.channel-col-px";
 function loadColPx(): number {
   try {
     const v = parseInt(localStorage.getItem(COL_KEY) ?? "", 10);
-    if (Number.isFinite(v) && v >= COL_MIN && v <= COL_MAX) return v;
+    // 300 used to be stored for everyone who opened the guide, without a choice.
+    if (v !== 300 && v >= COL_MIN && v <= COL_MAX) return v;
   } catch {}
-  return CHANNEL_COL_PX;
+  return channelColPx();
+}
+
+/** Tells the programmes where the guide stands (`shownWidth`): once it stands, not while it moves. */
+function markFrom(el: HTMLElement) {
+  const from = `${Math.round(scrolled(el))}px`;
+  if (el.style.getPropertyValue("--from") !== from) el.style.setProperty("--from", from);
 }
 
 export function GuideView({
@@ -43,6 +52,8 @@ export function GuideView({
   resetKey,
   showPrograms = true,
   currentChannelId,
+  openAtCurrent = false,
+  scrollerRef,
 }: {
   channels: IptvChannel[];
   epg: EpgIndex | null;
@@ -52,10 +63,17 @@ export function GuideView({
   resetKey: string;
   showPrograms?: boolean;
   currentChannelId?: string | null;
+  /** The current channel is in the middle when the guide opens. */
+  openAtCurrent?: boolean;
+  /** For a page that remembers how far down the guide was. */
+  scrollerRef?: RefObject<HTMLDivElement | null>;
 }) {
   const t = useT();
-  const { visible: channels, sentinelRef, hasMore } = useLazyVisible(allChannels, resetKey);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const [currentAt] = useState(() => (openAtCurrent ? allChannels.findIndex((c) => c.id === currentChannelId) : -1));
+  // Rows are light, but a thousand of them at once would be felt.
+  const { visible: channels, sentinelRef, hasMore } = useLazyVisible(allChannels, resetKey, currentAt < 500 ? currentAt + 25 : 0);
+  const ownRef = useRef<HTMLDivElement>(null);
+  const scrollRef = scrollerRef ?? ownRef;
   const scrolledRef = useRef(false);
   const tvgIdCounts = useMemo(() => computeTvgIdCounts(allChannels), [allChannels]);
   const epgMapVersion = useEpgMapVersion();
@@ -70,11 +88,6 @@ export function GuideView({
 
   const [colPx, setColPx] = useState<number>(loadColPx);
   const dragRef = useRef<{ startX: number; startW: number } | null>(null);
-  useEffect(() => {
-    try {
-      localStorage.setItem(COL_KEY, String(colPx));
-    } catch {}
-  }, [colPx]);
   const onResizeDown = (e: React.PointerEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -90,6 +103,7 @@ export function GuideView({
     if (!dragRef.current) return;
     dragRef.current = null;
     try {
+      localStorage.setItem(COL_KEY, String(colPx));
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {}
   };
@@ -101,73 +115,78 @@ export function GuideView({
   }, [Math.floor(nowMs / (15 * 60_000))]);
 
   useEffect(() => {
-    if (scrolledRef.current) return;
+    if (scrolledRef.current || !showPrograms) return;
     if (channels.length === 0) return;
     const el = scrollRef.current;
     if (!el) return;
     const nowLeftInGrid = (nowMs - windowStart) * PX_PER_MS;
     const viewport = el.clientWidth - colPx;
-    setScrolled(el, Math.max(0, nowLeftInGrid - viewport / 3));
+    setScrolled(el, Math.max(0, Math.floor((nowLeftInGrid - viewport / 3) / SLOT_PX) * SLOT_PX));
+    markFrom(el);
     scrolledRef.current = true;
   }, [channels.length, windowStart, nowMs]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    const at = channels.findIndex((c) => c.id === currentChannelId);
+    if (!openAtCurrent || !el || at < 0) return;
+    const head = showPrograms ? RULER_HEIGHT_PX : 0;
+    el.scrollTop = at * ROW_HEIGHT_PX - (el.clientHeight - head - ROW_HEIGHT_PX) / 2;
+  }, []);
 
   const nowOffsetPx = (nowMs - windowStart) * PX_PER_MS;
   const showNowLine = nowMs >= windowStart && nowMs < windowEnd;
 
-  const [scrollPos, setScrollPos] = useState(0);
-  const scrollRafRef = useRef<number | null>(null);
-  const onGridScroll = () => {
-    if (scrollRafRef.current != null) return;
-    scrollRafRef.current = requestAnimationFrame(() => {
-      scrollRafRef.current = null;
-      const el = scrollRef.current;
-      if (el) setScrollPos(scrolled(el));
-    });
-  };
-  const nowLineAt = Math.max(colPx + nowOffsetPx, scrollPos + colPx);
-  const nowPillAt = Math.max(colPx + nowOffsetPx - 22, scrollPos + colPx);
+  const loadingMore = (
+    <div className="flex items-center gap-2 text-body text-ink-subtle">
+      <Loader2 size={16} className="animate-spin" />
+      {t("Loading more channels ({shown} of {total})", {
+        shown: formatNumber(channels.length),
+        total: formatNumber(allChannels.length),
+      })}
+    </div>
+  );
+
+  const sentinel = hasMore && (
+    <div ref={sentinelRef} className="sticky start-0 flex h-12 w-fit items-center px-4">
+      {loadingMore}
+    </div>
+  );
+  const matchModal = matchTarget && epg && (
+    <EpgMatchModal channel={matchTarget} epg={epg} onClose={() => setMatchTarget(null)} />
+  );
+  const canMatch = !!epg && epg.byChannel.size > 0;
 
   if (!showPrograms) {
     return (
-      <div className="flex flex-col">
-        {channels.map((ch, i) => (
-          <div key={ch.id} className="flex">
-            <GuideChannelCell
-              channel={ch}
-              onPlay={onPlay}
-              index={i}
-              width={460}
-              current={ch.id === currentChannelId}
-            />
-          </div>
-        ))}
-        {hasMore && (
-          <div ref={sentinelRef} className="flex h-12 items-center justify-center">
-            <div className="flex items-center gap-2 text-[12px] text-ink-subtle">
-              <Loader2 size={13} className="animate-spin" />
-              {t("Loading more channels ({shown} of {total})", {
-                shown: formatNumber(channels.length),
-                total: formatNumber(allChannels.length),
-              })}
-            </div>
-          </div>
-        )}
-      </div>
+      <>
+        <GuideChannelList
+          channels={channels}
+          programsOf={(ch) => programsByChannel.get(ch.id) ?? []}
+          nowMs={nowMs}
+          currentChannelId={currentChannelId}
+          scrollRef={scrollRef}
+          onPlay={onPlay}
+          onMatch={canMatch ? setMatchTarget : undefined}
+          end={sentinel}
+        />
+        {matchModal}
+      </>
     );
   }
 
   return (
-    <div className="-mx-6 flex flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       {!epg && (
-        <div className="mx-6 mb-3 flex items-center gap-2 rounded-xl border border-edge-soft/55 bg-elevated/70 px-4 py-2 text-[12.5px] text-ink-muted">
-          <Loader2 size={13} className="animate-spin text-ink-subtle" />
+        <div className="mb-3 flex items-center gap-2 rounded-lg border border-edge-soft bg-elevated px-4 py-2 text-body text-ink-muted">
+          <Loader2 size={16} className="animate-spin text-ink-subtle" />
           {t("Loading program listings… channels are ready to play in the meantime.")}
         </div>
       )}
       <div
         ref={scrollRef}
-        onScroll={onGridScroll}
-        className="relative overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        onScrollEnd={(e) => markFrom(e.currentTarget)}
+        className="relative min-h-0 overflow-auto rounded-xl border border-edge-soft bg-surface"
       >
         <div
           className="relative"
@@ -178,16 +197,14 @@ export function GuideView({
         >
           <div className="sticky top-0 z-30 flex bg-surface">
             <div
-              className="sticky start-0 z-40 flex items-center gap-2 border-b border-e border-edge-soft/60 bg-surface px-3"
+              className="sticky start-0 z-40 flex items-center border-b border-e border-edge-soft bg-surface px-4"
               style={{
                 width: colPx,
                 height: RULER_HEIGHT_PX,
                 flex: `0 0 ${colPx}px`,
               }}
             >
-              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-subtle">
-                {t("Channel")}
-              </span>
+              <span className="text-body font-semibold text-ink-muted">{t("Channel")}</span>
               <div
                 onPointerDown={onResizeDown}
                 onPointerMove={onResizeMove}
@@ -202,8 +219,19 @@ export function GuideView({
               windowStart={windowStart}
               windowMinutes={windowMinutes}
               todayMs={nowMs}
+              nowAt={showNowLine ? nowOffsetPx : null}
+              edge={colPx}
             />
           </div>
+          {showNowLine && (
+            // before the rows, so it runs behind what they show
+            <div
+              aria-hidden
+              data-now-line
+              className="pointer-events-none absolute bottom-0 w-0.5 bg-danger"
+              style={{ insetInlineStart: colPx + nowOffsetPx, top: RULER_HEIGHT_PX }}
+            />
+          )}
           {channels.map((ch, i) => {
             const programs = programsByChannel.get(ch.id) ?? [];
             return (
@@ -225,18 +253,21 @@ export function GuideView({
                   current={ch.id === currentChannelId}
                 />
                 <div
-                  className="relative border-b border-edge-soft/30"
+                  className="relative border-b border-edge-soft"
                   style={{ width: WINDOW_PX, height: ROW_HEIGHT_PX }}
                 >
                   {programs.length === 0 && (
-                    <div className="flex h-full items-center gap-3 px-3 text-[11.5px] text-ink-subtle">
-                      <span>{t("No program info")}</span>
-                      {epg && epg.byChannel.size > 0 && (
+                    <div
+                      className="sticky flex h-full w-fit items-center gap-3 px-4 text-body text-ink-subtle"
+                      style={{ insetInlineStart: colPx }}
+                    >
+                      <span className="bg-surface">{t("No program info")}</span>
+                      {canMatch && (
                         <button
                           onClick={() => setMatchTarget(ch)}
-                          className="flex items-center gap-1.5 rounded-md border border-edge-soft/55 bg-elevated/70 px-2 py-1 font-medium text-ink-muted transition-colors hover:text-ink"
+                          className="btn btn-sm h-8! gap-1.5! bg-raised! px-3! text-body! hover:text-ink"
                         >
-                          <Link2 size={11} strokeWidth={2.2} />
+                          <Link2 size={14} strokeWidth={2.2} />
                           {t("Match EPG")}
                         </button>
                       )}
@@ -255,6 +286,7 @@ export function GuideView({
                         rowTop={0}
                         rowHeight={ROW_HEIGHT_PX}
                         nowMs={nowMs}
+                        edge={colPx}
                         replayable={replayable}
                         onClick={() =>
                           replayable ? onPlayCatchup!(ch, p) : onPlay(ch)
@@ -266,52 +298,18 @@ export function GuideView({
               </div>
             );
           })}
-          {showNowLine && (
-            <>
-              <div
-                aria-hidden
-                className="pointer-events-none absolute z-[10] w-px bg-danger shadow-[0_0_8px_var(--color-danger)]"
-                style={{
-                  insetInlineStart: nowLineAt,
-                  top: RULER_HEIGHT_PX,
-                  bottom: 0,
-                }}
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute z-[10] flex h-5 items-center rounded-md bg-danger px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-canvas"
-                style={{
-                  insetInlineStart: nowPillAt,
-                  top: RULER_HEIGHT_PX + 4,
-                }}
-              >
-                {t("Now")}
-              </div>
-            </>
-          )}
+          {sentinel}
         </div>
       </div>
-      {hasMore ? (
-        <div ref={sentinelRef} className="flex h-12 items-center justify-center">
-          <div className="flex items-center gap-2 text-[12px] text-ink-subtle">
-            <Loader2 size={13} className="animate-spin" />
-            {t("Loading more channels ({shown} of {total})", {
-              shown: formatNumber(channels.length),
-              total: formatNumber(allChannels.length),
-            })}
-          </div>
-        </div>
-      ) : allChannels.length > channels.length ? (
-        <div className="mx-6 mt-3 mb-2 rounded-xl border border-edge-soft/55 bg-elevated/60 px-4 py-2.5 text-center text-[12px] text-ink-subtle">
+      {!hasMore && allChannels.length > channels.length && (
+        <div className="mx-6 mt-3 text-center text-body text-ink-subtle">
           {t("Showing first {shown} of {total} channels. Use search or a category to narrow down.", {
             shown: formatNumber(channels.length),
             total: formatNumber(allChannels.length),
           })}
         </div>
-      ) : null}
-      {matchTarget && epg && (
-        <EpgMatchModal channel={matchTarget} epg={epg} onClose={() => setMatchTarget(null)} />
       )}
+      {matchModal}
     </div>
   );
 }

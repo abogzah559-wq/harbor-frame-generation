@@ -6,7 +6,7 @@ const REPO = "https://github.com/harborstremio/harbor";
 
 export function ContributorCard() {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-edge-soft/70 bg-canvas/30 p-5">
+    <div className="flex flex-col gap-3 rounded-xl bg-surface p-5">
       <div className="flex items-start gap-3">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-elevated text-ink">
           <GitPullRequest size={15} strokeWidth={1.9} />
@@ -22,7 +22,7 @@ export function ContributorCard() {
         <button
           type="button"
           onClick={() => openUrl(REPO)}
-          className="flex h-10 items-center gap-2 rounded-lg border border-edge-soft bg-elevated px-3 text-body font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+          className="btn btn-sm"
         >
           <Github size={13} strokeWidth={1.9} />
           {t("Open repo on GitHub")}
@@ -30,7 +30,7 @@ export function ContributorCard() {
         <button
           type="button"
           onClick={() => openUrl(`${REPO}/pulls`)}
-          className="flex h-10 items-center gap-2 rounded-lg border border-edge-soft bg-elevated px-3 text-body font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+          className="btn btn-sm"
         >
           <GitPullRequest size={13} strokeWidth={1.9} />
           {t("Browse pull requests")}

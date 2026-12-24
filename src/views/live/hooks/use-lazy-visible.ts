@@ -6,7 +6,8 @@ const MAX_SHOWN = 1500;
 
 const SHOWN_CACHE = new Map<string, number>();
 
-export function useLazyVisible<T>(items: T[], resetKey: unknown): {
+/** `atLeast`: how many are needed from the start, to open at a place further down. */
+export function useLazyVisible<T>(items: T[], resetKey: unknown, atLeast = 0): {
   visible: T[];
   sentinelRef: (el: HTMLDivElement | null) => void;
   hasMore: boolean;
@@ -14,9 +15,7 @@ export function useLazyVisible<T>(items: T[], resetKey: unknown): {
   const cacheKey = String(resetKey);
   const cacheKeyRef = useRef(cacheKey);
   const [shown, setShown] = useState(() => {
-    const cached = SHOWN_CACHE.get(cacheKey);
-    if (cached == null) return INITIAL_BATCH;
-    return Math.min(MAX_SHOWN, Math.max(INITIAL_BATCH, cached));
+    return Math.min(MAX_SHOWN, Math.max(INITIAL_BATCH, atLeast, SHOWN_CACHE.get(cacheKey) ?? 0));
   });
   const itemsLenRef = useRef(items.length);
   itemsLenRef.current = items.length;

@@ -63,7 +63,7 @@ function PanelMount({
       ? isLeftCorner(corner)
         ? "rounded-r-2xl"
         : "rounded-l-2xl"
-      : "rounded-2xl";
+      : "rounded-xl";
   return (
     <div
       data-panel-id={id}
@@ -115,7 +115,7 @@ const AVATAR_COLORS = ["#f97316", "#22d3ee", "#a78bfa"];
 
 function AvatarDockBody() {
   return (
-    <div className="pointer-events-none flex flex-col items-end gap-1.5 rounded-2xl border border-white/12 bg-black/70 p-2 shadow-[0_18px_50px_-22px_rgba(0,0,0,0.65)]">
+    <div className="pointer-events-none flex flex-col items-end gap-1.5 rounded-xl border border-white/12 bg-black/70 p-2 shadow-[0_18px_50px_-22px_rgba(0,0,0,0.65)]">
       {AVATAR_COLORS.map((c, i) => (
         <span
           key={i}
@@ -165,7 +165,7 @@ function EpisodesTabBody({ side }: { side: "left" | "right" }) {
 
 function ChatPanelBody() {
   return (
-    <div className="pointer-events-none flex w-[280px] flex-col gap-2 rounded-2xl border border-white/12 bg-black/70 p-3 shadow-[0_18px_50px_-22px_rgba(0,0,0,0.65)]">
+    <div className="pointer-events-none flex w-[280px] flex-col gap-2 rounded-xl border border-white/12 bg-black/70 p-3 shadow-[0_18px_50px_-22px_rgba(0,0,0,0.65)]">
       <div className="flex flex-col gap-1.5 text-body">
         <p>
           <span className="font-semibold text-amber-300">{t("Alex")}</span>

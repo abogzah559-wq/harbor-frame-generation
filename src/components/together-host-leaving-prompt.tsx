@@ -70,18 +70,18 @@ export function TogetherHostLeavingPrompt() {
     <div className="pointer-events-none fixed inset-x-0 top-24 z-[140] flex justify-center px-6">
       <div className="pointer-events-auto flex w-full max-w-md flex-col gap-4 rounded-2xl border border-edge bg-surface p-5 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)] animate-popover-in">
         <div className="flex flex-col gap-1.5">
-          <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-accent">
+          <span className="text-caption font-semibold text-accent">
             {t("{name} left the video", { name: incomingHostLeaving.name })}
           </span>
-          <h3 className="text-[16px] font-semibold text-ink">{t("Follow them out?")}</h3>
-          <p className="text-[13.5px] text-ink-muted">
+          <h3 className="text-subtitle font-semibold text-ink">{t("Follow them out?")}</h3>
+          <p className="text-label text-ink-muted">
             {othersRemain
               ? t("You'll stay in the room either way. Keep watching with the others, or step out of the player.")
               : t("You'll stay in the room either way. Keep watching alone, or step out of the player.")}
           </p>
         </div>
 
-        <label className="flex select-none items-center gap-2 text-[12.5px] text-ink-muted">
+        <label className="flex select-none items-center gap-2 text-body text-ink-muted">
           <input
             type="checkbox"
             checked={remember}
@@ -94,13 +94,13 @@ export function TogetherHostLeavingPrompt() {
         <div className="flex gap-2">
           <button
             onClick={handleLeave}
-            className="flex-1 rounded-full border border-edge bg-elevated px-4 py-3 text-[13.5px] font-medium text-ink transition-colors hover:bg-raised"
+            className="flex-1 rounded-full border border-edge bg-elevated px-4 py-3 text-label font-medium text-ink transition-colors hover:bg-raised"
           >
             {t("Leave the video")}
           </button>
           <button
             onClick={handleStay}
-            className="flex-1 rounded-full bg-ink px-4 py-3 text-[13.5px] font-semibold text-canvas transition-colors hover:opacity-90"
+            className="flex-1 rounded-full bg-ink px-4 py-3 text-label font-semibold text-canvas transition-colors hover:opacity-90"
           >
             {t("Keep watching")}
           </button>

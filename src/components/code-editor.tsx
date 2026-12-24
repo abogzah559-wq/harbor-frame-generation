@@ -56,7 +56,7 @@ function highlight(code: string, lang: CodeLang): string {
   return out;
 }
 
-const BOX = "m-0 border-0 px-4 py-3.5 font-mono text-[15px] leading-[26px] [tab-size:2]";
+const BOX = "m-0 border-0 px-4 py-3.5 font-mono text-field leading-[26px] [tab-size:2]";
 const LINE_PX = 26;
 const PAD_TOP_PX = 14;
 

@@ -345,7 +345,7 @@ export function PlayerLayoutPanel() {
   const hiddenCount = draft.controls.length - visibleCount;
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-3">
       <ThemeTabs
         value={theme}
         onChange={(id) => {

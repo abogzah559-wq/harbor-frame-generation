@@ -67,7 +67,7 @@ export function SongIdToast() {
           role={isResult ? "button" : undefined}
           onClick={isResult ? open : undefined}
           className={[
-            "group flex items-center gap-4 rounded-3xl bg-black/85 p-4 text-white shadow-2xl ring-1 ring-white/10",
+            "group flex items-center gap-4 rounded-xl bg-black/85 p-4 text-white shadow-2xl ring-1 ring-white/10",
             isResult ? "w-[min(88vw,440px)]" : "w-[min(80vw,340px)]",
             anim,
           ].join(" ")}
@@ -77,7 +77,7 @@ export function SongIdToast() {
             <span data-no-translate className="truncate text-lg font-semibold leading-tight">{msg.title}</span>
             {body ? <span className="truncate text-sm text-white/65">{body}</span> : null}
             {isResult ? (
-              <span className="mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-[12px] font-semibold text-white/85 transition-colors group-hover:bg-white/16 group-hover:text-white">
+              <span className="mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-body font-semibold text-white/85 transition-colors group-hover:bg-white/16 group-hover:text-white">
                 {uiText("Open on YouTube")}
                 <ArrowUpRight size={13} strokeWidth={2.4} />
               </span>
@@ -89,7 +89,7 @@ export function SongIdToast() {
           role={isResult ? "button" : undefined}
           onClick={isResult ? open : undefined}
           className={[
-            "group flex flex-col items-center gap-4 rounded-3xl bg-black/90 p-6 text-center text-white shadow-2xl ring-1 ring-white/10",
+            "group flex flex-col items-center gap-4 rounded-xl bg-black/90 p-6 text-center text-white shadow-2xl ring-1 ring-white/10",
             isResult ? "w-[min(82vw,360px)]" : "w-[min(80vw,320px)]",
             anim,
           ].join(" ")}
@@ -99,7 +99,7 @@ export function SongIdToast() {
             <span data-no-translate className="truncate text-xl font-bold leading-tight">{msg.title}</span>
             {body ? <span className="truncate text-sm text-white/65">{body}</span> : null}
             {isResult ? (
-              <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-[13px] font-semibold text-white/85 transition-colors group-hover:bg-white/16 group-hover:text-white">
+              <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-label font-semibold text-white/85 transition-colors group-hover:bg-white/16 group-hover:text-white">
                 {uiText("Open on YouTube")}
                 <ArrowUpRight size={15} strokeWidth={2.4} />
               </span>

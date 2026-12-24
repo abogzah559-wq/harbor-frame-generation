@@ -4,8 +4,7 @@ import mdblistLogo from "@/assets/addon-logos/mdblist.png";
 import letterboxdLogo from "@/assets/addon-logos/letterboxd.png";
 import traktLogo from "@/assets/trakt.svg";
 import simklLogo from "@/assets/simkl.png";
-import harborStyleImg from "@/assets/onboarding/harborstyle.webp";
-import traditionalStyleImg from "@/assets/onboarding/traditional.webp";
+import { HomeLayoutPicker } from "@/components/home-layout-picker";
 import omdbLogo from "@/assets/addon-logos/omdb.png";
 import previewPoster1 from "@/assets/preview/poster1.webp";
 import previewPoster2 from "@/assets/preview/poster2.webp";
@@ -131,7 +130,7 @@ export function LibraryPanel({
         title={t("Home layout")}
         subtitle={t("How the Home page assembles its rails.")}
       >
-        <HomeModePicker
+        <HomeLayoutPicker
           value={settings.homeMode}
           onChange={(v) => update({ homeMode: v })}
         />
@@ -297,7 +296,7 @@ export function LibraryPanel({
               }
             />
             {settings.cardHoverStyle === "default" && (
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3">
+              <div className="flex items-center justify-between gap-3 rounded-xl bg-surface px-5 py-3">
             <span className="text-body text-ink-muted">{t("Open preview")}</span>
             <div className="flex gap-1.5">
               {(
@@ -313,7 +312,7 @@ export function LibraryPanel({
                   className={`rounded-lg border px-3 py-1.5 text-body font-semibold transition-colors min-h-10 ${
                     settings.hoverPreviewPlacement === o.v
                       ? "border-accent bg-accent/15 text-accent"
-                      : "border-edge-soft bg-canvas/60 text-ink-muted hover:border-edge hover:text-ink"
+                      : "border-transparent bg-surface text-ink-muted hover:bg-elevated hover:text-ink"
                   }`}
                 >
                   {o.label}
@@ -375,7 +374,7 @@ export function LibraryPanel({
               <button
                 type="button"
                 onClick={() => setTmdbGuide(true)}
-                className="flex items-center gap-1 rounded-full px-2 py-1 text-body font-semibold text-accent transition-colors hover:bg-accent/10 min-h-10"
+                className="btn btn-sm btn-quiet"
               >
                 <HelpCircle size={13} strokeWidth={2.4} />
                 {t("How to get this")}
@@ -561,7 +560,7 @@ export function LibraryPanel({
               <button
                 type="button"
                 onClick={() => setTvdbGuide(true)}
-                className="flex items-center gap-1 rounded-full px-2 py-1 text-body font-semibold text-accent transition-colors hover:bg-accent/10 min-h-10"
+                className="btn btn-sm btn-quiet"
               >
                 <HelpCircle size={13} strokeWidth={2.4} />
                 {t("How to get this")}
@@ -730,11 +729,7 @@ export function LibraryPanel({
                       type="button"
                       onClick={() => update({ animeCardRating: s.id })}
                       aria-pressed={settings.animeCardRating === s.id}
-                      className={`rounded-full px-3 py-1.5 text-body font-semibold transition-colors min-h-10 ${
-                        settings.animeCardRating === s.id
-                          ? "bg-ink text-canvas"
-                          : "bg-elevated/50 text-ink-muted ring-1 ring-edge-soft/60 hover:bg-elevated hover:text-ink"
-                      }`}
+                      className={`chip ${settings.animeCardRating === s.id ? "chip-on" : ""}`}
                     >
                       {s.label}
                     </button>
@@ -818,7 +813,7 @@ export function LibraryPanel({
                       ? "cursor-not-allowed border-edge-soft/40 bg-canvas/30 text-ink-muted opacity-50"
                       : effLimit === n
                         ? "border-accent bg-accent/15 text-accent"
-                        : "border-edge-soft bg-canvas/60 text-ink-muted hover:border-edge hover:text-ink"
+                        : "border-transparent bg-surface text-ink-muted hover:bg-elevated hover:text-ink"
                   }`}
                 >
                   {n}
@@ -849,7 +844,7 @@ export function LibraryPanel({
                 className={`h-10 rounded-lg border px-3 text-body font-semibold transition-colors ${
                   settings.watchlistBadge === o.v
                     ? "border-accent bg-accent/15 text-accent"
-                    : "border-edge-soft bg-canvas/60 text-ink-muted hover:border-edge hover:text-ink"
+                    : "border-transparent bg-surface text-ink-muted hover:bg-elevated hover:text-ink"
                 }`}
               >
                 {o.label}
@@ -1097,7 +1092,7 @@ function previewExtras(f: PreviewFlags): React.ReactNode[] {
     );
   if (f.showMetacritic)
     out.push(
-      <span className="flex h-[12px] min-w-[14px] items-center justify-center rounded-[3px] bg-emerald-500 px-0.5 text-[8px] font-bold text-white">
+      <span className="flex h-[12px] min-w-[14px] items-center justify-center rounded-[3px] bg-emerald-500 px-0.5 text-micro font-bold text-white">
         78
       </span>,
     );
@@ -1146,7 +1141,7 @@ function PreviewBadgeRow({
   return (
     <div
       style={scale < 1 ? { transform: `scale(${scale})`, transformOrigin: "right" } : undefined}
-      className={`absolute end-1.5 flex items-center gap-1 whitespace-nowrap rounded-md bg-canvas/95 px-1.5 py-0.5 text-[9px] font-semibold text-ink transition-opacity duration-700 ease-in-out ${badgePos} ${
+      className={`absolute end-1.5 flex items-center gap-1 whitespace-nowrap rounded-md bg-canvas/95 px-1.5 py-0.5 text-micro font-semibold text-ink transition-opacity duration-700 ease-in-out ${badgePos} ${
         visible ? "opacity-100" : "opacity-0"
       }`}
     >
@@ -1252,90 +1247,6 @@ function PreviewCard({
   );
 }
 
-function HomeModePicker({
-  value,
-  onChange,
-}: {
-  value: "harbor" | "classic";
-  onChange: (v: "harbor" | "classic") => void;
-}) {
-  const options: Array<{ id: "harbor" | "classic"; label: string; sub: string; img: string }> = [
-    {
-      id: "harbor",
-      label: "Harbor curated",
-      sub: "Hero carousel, Top 10, Trending, In Theaters, per-service rails. Addon catalogs append underneath, deduped.",
-      img: harborStyleImg,
-    },
-    {
-      id: "classic",
-      label: "Classic Stremio",
-      sub: "Continue Watching, then your installed addons. Every catalog renders as its own row, install order, no dedup, no hero.",
-      img: traditionalStyleImg,
-    },
-  ];
-  return (
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-      {options.map((opt) => {
-        const selected = value === opt.id;
-        return (
-          <button
-            key={opt.id}
-            type="button"
-            onClick={() => onChange(opt.id)}
-            className={`group relative h-[180px] overflow-hidden rounded-2xl border bg-canvas text-start transition-all ${
-              selected ? "border-ink shadow-[0_0_0_3px_rgba(255,255,255,0.04)]" : "border-edge-soft hover:border-edge"
-            }`}
-          >
-            <img
-              src={opt.img}
-              alt=""
-              aria-hidden
-              draggable={false}
-              className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-top"
-            />
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-canvas/95 via-canvas/45 to-transparent"
-            />
-            <div
-              aria-hidden
-              className={`pointer-events-none absolute inset-0 bg-canvas/82 transition-opacity duration-300 ease-out ${
-                selected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-              }`}
-            />
-            <span
-              className={`absolute end-3 top-3 z-20 flex h-5 w-5 items-center justify-center rounded-full border-2 bg-canvas/85 transition-colors ${
-                selected ? "border-ink" : "border-edge"
-              }`}
-            >
-              {selected && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}
-            </span>
-            <span
-              className={`absolute bottom-4 start-5 z-10 text-label font-semibold text-ink drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] transition-opacity duration-300 ${
-                selected ? "opacity-0" : "opacity-100 group-hover:opacity-0"
-              }`}
-            >
-              {uiText(opt.label)}
-            </span>
-            <div
-              className={`absolute inset-5 z-10 flex flex-col justify-center gap-2 transition-opacity duration-300 ${
-                selected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-              }`}
-            >
-              <span className="text-label font-semibold text-ink">
-                {uiText(opt.label)}
-              </span>
-              <span className="max-w-[88%] text-body text-ink-muted">
-                {uiText(opt.sub)}
-              </span>
-            </div>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 function RetentionPicker({
   value,
   onChange,
@@ -1364,11 +1275,7 @@ function RetentionPicker({
               key={opt.days}
               type="button"
               onClick={() => onChange(opt.days)}
-              className={`rounded-full px-3.5 py-1.5 text-body font-semibold transition-colors min-h-10 ${
-                selected
-                  ? "bg-ink text-canvas"
-                  : "bg-raised text-ink-muted hover:bg-elevated hover:text-ink"
-              }`}
+              className={`chip ${selected ? "chip-on" : ""}`}
             >
               {uiText(opt.label)}
             </button>
@@ -1398,7 +1305,7 @@ function ClearSnapshotsButton() {
     void cleared;
   };
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl border border-edge-soft bg-canvas/40 px-3.5 py-2.5">
+    <div className="flex items-center justify-between gap-3 rounded-xl bg-surface px-5 py-2.5">
       <div className="flex flex-col gap-0.5">
         <p className="text-label font-medium text-ink">{uiText("Clear all saved frames")}</p>
         <p className="text-body text-ink-muted">
@@ -1463,7 +1370,7 @@ function PlacementPicker({
             key={opt.id}
             type="button"
             onClick={() => onChange(opt.id)}
-            className={`group flex flex-col gap-2.5 rounded-2xl border bg-canvas/40 p-3 text-start transition-all ${
+            className={`group flex flex-col gap-2.5 rounded-xl border bg-canvas/40 p-3 text-start transition-all ${
               selected
                 ? "border-ink shadow-[0_0_0_3px_rgba(255,255,255,0.04)]"
                 : "border-edge-soft hover:border-edge"

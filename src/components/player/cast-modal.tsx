@@ -133,7 +133,7 @@ export function CastModal({
     >
       <div
         style={cardHeight ? { height: cardHeight } : undefined}
-        className={`relative flex max-h-[88vh] w-[72vw] min-w-0 max-w-6xl flex-col overflow-hidden rounded-[18px] bg-neutral-950/75 ring-1 ring-white/10 shadow-[0_44px_120px_-32px_rgba(0,0,0,0.9)] transition-[height,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] animate-in zoom-in-95 fade-in ${confirmTarget ? "pointer-events-none opacity-0" : ""}`}
+        className={`relative flex max-h-[88vh] w-[72vw] min-w-0 max-w-6xl flex-col overflow-hidden rounded-2xl bg-neutral-950/75 ring-1 ring-white/10 shadow-[0_44px_120px_-32px_rgba(0,0,0,0.9)] transition-[height,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] animate-in zoom-in-95 fade-in ${confirmTarget ? "pointer-events-none opacity-0" : ""}`}
       >
         {view.kind === "genre" ? (
           <GenreBackdrop
@@ -159,13 +159,13 @@ export function CastModal({
             <button
               type="button"
               onClick={back}
-              className="flex items-center gap-1 rounded-full py-1.5 pl-2 pr-3.5 text-[13px] font-semibold text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+              className="flex items-center gap-1 rounded-full py-1.5 pl-2 pr-3.5 text-label font-semibold text-white/80 transition-colors hover:bg-white/10 hover:text-white"
             >
               <ChevronLeft size={18} strokeWidth={2.3} />
               {t("Back")}
             </button>
           ) : (
-            <span className="pl-1 text-[11px] font-bold uppercase tracking-[0.28em] text-white/45">
+            <span className="pl-1 text-caption font-bold text-white/45">
               {t("About this title")}
             </span>
           )}
@@ -179,7 +179,7 @@ export function CastModal({
               >
                 <ListVideo size={19} strokeWidth={2.2} />
                 {queue.length > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white px-1 text-[10.5px] font-bold text-black">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white px-1 text-caption font-bold text-black">
                     {queue.length}
                   </span>
                 )}

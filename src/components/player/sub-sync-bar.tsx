@@ -4,6 +4,7 @@
  * يتيح التحكم بتأخير/تقديم الترجمة أثناء تشغيل الفيديو مباشرة
  */
 import { Check, RotateCcw, Type, X } from "lucide-react";
+import { signedSeconds } from "@/lib/i18n/format";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { closeSyncBar, useSyncBarOpen } from "@/lib/player/sub-sync";
@@ -85,7 +86,7 @@ export function SubSyncBar({ delaySec, onDelay, onEnterSync, syncAvailable }: Pr
       <div
         role="toolbar"
         aria-label={t("Subtitle sync")}
-        className="pointer-events-auto flex items-stretch gap-2.5 rounded-[16px] border border-edge bg-elevated/95 px-2.5 py-2 shadow-[0_24px_64px_rgba(0,0,0,0.8)]"
+        className="pointer-events-auto flex items-stretch gap-2.5 rounded-xl border border-edge bg-elevated/95 px-2.5 py-2 shadow-[0_24px_64px_rgba(0,0,0,0.8)]"
       >
         {/* Left Side: Text Sync (Fixed width to center the middle section) */}
         <div className="flex w-[240px] items-center gap-1.5">
@@ -99,7 +100,7 @@ export function SubSyncBar({ delaySec, onDelay, onEnterSync, syncAvailable }: Pr
               disabled={!syncAvailable}
               title={syncAvailable ? t("Sync subtitles via text") : t("Select a subtitle track to sync")}
               aria-label={t("Sync via text")}
-              className={`flex h-10 items-center gap-2 rounded-xl px-3.5 text-[13px] font-semibold transition-all ${
+              className={`flex h-10 items-center gap-2 rounded-xl px-3.5 text-label font-semibold transition-all ${
                 syncAvailable
                   ? "bg-raised text-ink-muted hover:bg-elevated hover:text-ink active:scale-95"
                   : "bg-raised/40 opacity-60 cursor-not-allowed text-ink-subtle/50"
@@ -114,12 +115,12 @@ export function SubSyncBar({ delaySec, onDelay, onEnterSync, syncAvailable }: Pr
         {/* Center Side: Sync Controls */}
         <div className="flex items-center gap-[2px] rounded-xl bg-raised p-[2px] shadow-inner">
           <StepBtn
-            label="−0.5s"
+            label={signedSeconds(-0.5)}
             onClick={() => applyDelay(localDelay - 0.5)}
             wide
           />
           <StepBtn
-            label="−0.1s"
+            label={signedSeconds(-0.1)}
             onClick={() => applyDelay(localDelay - 0.1)}
           />
           
@@ -128,11 +129,11 @@ export function SubSyncBar({ delaySec, onDelay, onEnterSync, syncAvailable }: Pr
           </div>
 
           <StepBtn
-            label="+0.1s"
+            label={signedSeconds(0.1)}
             onClick={() => applyDelay(localDelay + 0.1)}
           />
           <StepBtn
-            label="+0.5s"
+            label={signedSeconds(0.5)}
             onClick={() => applyDelay(localDelay + 0.5)}
             wide
           />
@@ -156,7 +157,7 @@ export function SubSyncBar({ delaySec, onDelay, onEnterSync, syncAvailable }: Pr
             type="button"
             onClick={handleSave}
             aria-label={t("Save")}
-            className="flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-[13px] font-semibold text-canvas transition-all hover:brightness-110 active:scale-95"
+            className="flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-label font-semibold text-canvas transition-all hover:brightness-110 active:scale-95"
           >
             <Check size={16} strokeWidth={2.6} />
             {t("Done")}
@@ -191,7 +192,7 @@ function StepBtn({
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-[36px] items-center justify-center rounded-[10px] font-mono text-[13px] font-bold tabular-nums text-ink-muted transition-colors hover:bg-elevated hover:text-ink active:scale-95 ${
+      className={`flex h-[36px] items-center justify-center rounded-[10px] text-label font-bold tabular-nums text-ink-muted transition-colors hover:bg-elevated hover:text-ink active:scale-95 ${
         wide ? "w-14" : "w-12"
       }`}
     >
@@ -213,12 +214,11 @@ function DelayDisplay({
   return (
     <div className="relative flex h-full w-full items-center justify-center">
       <span
-        className={`text-center font-mono text-[15px] font-bold tabular-nums transition-colors ${
+        className={`text-center text-field font-bold tabular-nums transition-colors ${
           nonZero ? "text-accent" : "text-ink-subtle"
         }`}
       >
-        {value >= 0 ? "+" : ""}
-        {value.toFixed(2)}s
+        {signedSeconds(value, 2)}
       </span>
       {nonZero && (
         <button

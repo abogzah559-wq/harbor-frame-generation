@@ -32,7 +32,7 @@ export function UpdateRoot() {
     <div className="fixed bottom-5 end-5 z-[120] flex items-center gap-1.5">
       <button
         onClick={openUpdatePanel}
-        className="group flex h-11 items-center gap-2.5 rounded-full border border-accent/30 bg-elevated ps-3 pe-4 shadow-[0_14px_40px_rgba(0,0,0,0.42)] transition-transform hover:-translate-y-0.5"
+        className="btn group"
       >
         <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-accent/15 text-accent">
           <ArrowUpCircle size={17} strokeWidth={2.3} />
@@ -40,8 +40,8 @@ export function UpdateRoot() {
             <span className="absolute inset-0 animate-ping rounded-full border border-accent/40" />
           )}
         </span>
-        <span className="text-[13.5px] font-semibold text-ink">{label}</span>
-        {u.version && <span className="text-[12px] text-ink-subtle">{u.version}</span>}
+        <span className="text-label font-semibold text-ink">{label}</span>
+        {u.version && <span className="text-body text-ink-subtle">{u.version}</span>}
       </button>
       {u.status === "available" && (
         <button

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Kashida } from "@/components/kashida";
 
 function LogoLayer({
   url,
@@ -26,7 +27,7 @@ function LogoLayer({
       }}
       onLoad={done}
       onError={onFailed}
-      className={`absolute bottom-0 start-0 max-h-[124px] w-auto max-w-[440px] object-contain object-left rtl:object-right drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)] transition-opacity duration-500 ${loaded ? "opacity-100" : "opacity-0"}`}
+      className={`absolute bottom-0 start-0 max-h-[clamp(110px,10vw,190px)] w-auto max-w-[min(560px,46vw)] object-contain object-left rtl:object-right drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)] transition-opacity duration-500 ${loaded ? "opacity-100" : "opacity-0"}`}
     />
   );
 }
@@ -55,14 +56,14 @@ export function TitlePlate({ title, logo, loading }: { title: string; logo?: str
 
   const hasLogo = layers.length > 0;
 
-  if (loading && !hasLogo) return <div className="min-h-[120px]" />;
+  if (loading && !hasLogo) return <div className="min-h-[clamp(58px,6.5vw,135px)]" />;
 
   return (
-    <div className="relative flex min-h-[120px] flex-col justify-end">
+    <div className="relative flex min-h-[clamp(58px,6.5vw,135px)] flex-col justify-end">
       <h1 data-no-translate
-        className={`font-display text-[80px] font-medium leading-[0.95] tracking-tight text-ink transition-opacity duration-500 ${hasLogo ? "opacity-0" : "opacity-100"}`}
+        className={`font-display text-[clamp(44px,5vw,104px)] font-bold leading-[1.45] text-ink title-room line-clamp-2 transition-opacity duration-500 ${hasLogo ? "opacity-0" : "opacity-100"}`}
       >
-        {title}
+        <Kashida>{title}</Kashida>
       </h1>
       {layers.map((l) => (
         <LogoLayer

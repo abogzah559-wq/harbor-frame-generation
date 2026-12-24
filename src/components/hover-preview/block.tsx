@@ -28,7 +28,7 @@ function DecisionLine({ data }: { data: PreviewData }) {
   if (data.genre) parts.push(<span key="genre">{uiText(data.genre)}</span>);
   if (parts.length === 0) return null;
   return (
-    <div data-stagger="1" className="truncate text-[12.5px] font-medium tabular-nums text-ink-muted">
+    <div data-stagger="1" className="truncate text-body font-medium tabular-nums text-ink-muted">
       {parts.flatMap((p, i) =>
         i === 0
           ? [p]
@@ -82,12 +82,12 @@ export function PreviewBlock({ data, onDetails }: { data: PreviewData; onDetails
     <div className="flex flex-col gap-3 px-5 pb-4 pt-4">
       <DecisionLine data={data} />
       {data.synopsis && (
-        <p data-stagger="2" className="line-clamp-3 text-[13.5px] leading-[1.5] text-ink-muted">
+        <p data-stagger="2" className="line-clamp-3 text-label leading-[1.5] text-ink-muted">
           {data.synopsis}
         </p>
       )}
       <div data-stagger="2" className="flex h-6 items-center justify-between">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle transition-colors duration-150 group-hover:text-ink">
+        <span className="inline-flex items-center gap-1.5 text-caption font-semibold text-ink-subtle transition-colors duration-150 group-hover:text-ink">
           <span className="transition-transform duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-[2px] rtl:group-hover:-translate-x-[2px]">
             {inProgress ? (
               <Play size={12} fill="currentColor" />
@@ -106,7 +106,7 @@ export function PreviewBlock({ data, onDetails }: { data: PreviewData; onDetails
               e.stopPropagation();
               onDetails();
             }}
-            className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle transition-colors duration-150 hover:text-ink"
+            className="text-caption font-semibold text-ink-subtle transition-colors duration-150 hover:text-ink"
           >
             {t("Details")}
           </button>

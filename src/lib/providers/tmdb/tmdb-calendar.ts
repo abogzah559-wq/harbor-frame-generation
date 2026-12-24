@@ -1,3 +1,4 @@
+import { realEpisodeName } from "@/lib/arabic-text";
 import { get, IMG } from "./tmdb-client";
 
 const poster = (p: string | null | undefined) => (p ? `${IMG}/w342${p}` : null);
@@ -97,7 +98,7 @@ export async function tmdbTvUpcoming(
       episodes.push({
         season: ep.season_number ?? season,
         number: ep.episode_number,
-        name: ep.name ?? "",
+        name: realEpisodeName(ep.name),
         airDate: date,
         image: still(ep.still_path),
         overview: ep.overview ?? "",

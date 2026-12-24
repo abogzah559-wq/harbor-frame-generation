@@ -10,6 +10,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { leftInEnglish } from "./english.mjs";
 import { fakeNetwork } from "./fake-network.mjs";
+import { tv } from "./fake-tv.mjs";
 import { open, serve } from "./harness.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -34,6 +35,8 @@ const SCREENS = {
   picker: { kind: "picker", meta: film, intent: "play" },
   search: "search",
   player: "player",
+  // The same page with a playlist: it needs an app of its own.
+  tv: { kind: "live" }, "tv-grid": { kind: "live" }, "tv-guide": { kind: "live" }, "tv-multiview": { kind: "live" },
 };
 /** Names of products, units and formats stay as they are in Arabic text too.
  *  Names of films, people and addons are marked in the page. */
@@ -93,6 +96,8 @@ function measure() {
   return { found, words: words.filter((w) => /[A-Za-z]{2,}/.test(w.text) && !w.el.closest("[data-no-translate]")).map((w) => ({ text: w.text.trim().slice(0, 120), where: w.el.tagName.toLowerCase() })) };
 }
 
+const TV_BUTTONS = { "tv-grid": "شبكة", "tv-guide": "الدليل", "tv-multiview": "متعدد" };
+const CHANNELS = new RegExp([...tv.channels.map((c) => c.name), "NBA", "NFL"].join("|"), "g");
 const shots = arg("shots");
 if (shots) await mkdir(shots, { recursive: true });
 const sizes = arg("size") ? [arg("size").split("x").map(Number)] : SIZES;
@@ -102,10 +107,12 @@ const browser = await chromium.launch();
 const faults = new Map();
 const add = (key, at) => faults.set(key, [...(faults.get(key) ?? []), at]);
 
-async function tour([width, height]) {
+async function tour([width, height], names, playlist) {
+  if (!names.length) return;
   const net = fakeNetwork();
+  if (playlist) net.extra = tv.extra;
   const app = await open({
-    server, browser, width, height, route: net.route, storage: net.signedIn, settings: { tmdbKey: "test" },
+    server, browser, width, height, route: net.route, storage: net.signedIn, settings: { tmdbKey: "test", ...(playlist ? tv.settings : {}) },
     invoke: { mpv_probe: { available: true, binary: "libmpv", version: "0.40", error: null }, mpv_start: () => {
       setTimeout(() => {
         const e = (d) => window.__uiEmit("mpv://event", d);
@@ -122,9 +129,10 @@ async function tour([width, height]) {
     if (frame === "search") await app.page.evaluate(() => window.harbor.search());
     else if (frame === "player") await app.emit("harbor:open-file", "C:\\Films\\فيلم.mkv");
     else if (!(await app.show(frame))) add(`no way to open ${name}`, at);
+    if (TV_BUTTONS[name]) await app.page.locator("button", { hasText: TV_BUTTONS[name] }).first().click();
     // An empty screen would pass every check below: wait for its content.
     const drawn = await app.page
-      .waitForFunction(() => [...document.querySelectorAll("#root *, [role=dialog] *")].filter((e) => e.childElementCount === 0 && e.getBoundingClientRect().top > 70 && e.textContent.trim().length > 1 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).length > 3, null, { timeout: 12_000 })
+      .waitForFunction(() => [...document.querySelectorAll("#root *, [role=dialog] *")].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim().length > 1) && e.getBoundingClientRect().top > 70 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).length > 3, null, { timeout: 12_000 })
       .catch(() => null);
     if (!drawn) add("empty screen", at);
     await app.page.waitForTimeout(name === "home" ? 2500 : 900);
@@ -152,15 +160,18 @@ async function tour([width, height]) {
     for (const f of found) add(`${f.kind}: ${f.text}  [${f.where}]`, at);
     for (const text of await leftInEnglish(app.page)) add(`left in english: ${text}`, at);
     for (const w of words) {
-      const left = (w.text.replace(ADDRESS, "").match(/[A-Za-z][A-Za-z']+/g) ?? []).filter((x) => !NAMES.test(x));
+      const left = (w.text.replace(ADDRESS, "").replace(CHANNELS, "").match(/[A-Za-z][A-Za-z']+/g) ?? []).filter((x) => !NAMES.test(x));
       if (left.length) add(`english: ${w.text}  [${w.where}]`, at);
     }
-    for (const e of app.errors.slice(before)) if (!/Failed to load resource/.test(e)) add(`error: ${e.slice(0, 300)}`, at);
+    for (const e of app.errors.slice(before)) if (!/Failed to load resource|(IO|Transmuxing)Controller\] > .*404/.test(e)) add(`error: ${e.slice(0, 300)}`, at);
     if (frame === "search") await app.page.keyboard.press("Escape");
   }
   await app.context.close();
 }
-await Promise.all(sizes.map(tour));
+for (const playlist of [false, true]) {
+  const some = names.filter((n) => n.startsWith("tv") === playlist);
+  await Promise.all(sizes.map((size) => tour(size, some, playlist)));
+}
 await browser.close();
 server.stop();
 for (const [what, where] of [...faults].sort()) console.log(`${what}\n      ${[...new Set(where)].join(", ")}`);

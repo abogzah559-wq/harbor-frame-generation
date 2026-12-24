@@ -25,15 +25,15 @@ export function ActiveView({
         <div className="flex items-center gap-3 rounded-xl border border-edge-soft bg-canvas/55 px-4 py-3">
           <span className={`h-2.5 w-2.5 rounded-full ${isDone ? "bg-emerald-400" : "bg-danger animate-pulse"}`} />
           <div className="flex flex-1 flex-col">
-            <span className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-ink-subtle">
+            <span className="text-caption font-semibold text-ink-subtle">
               {isDone ? t("Recording finished") : t("Recording now")}
             </span>
-            <span data-no-translate className="truncate text-[14.5px] font-semibold text-ink">
+            <span data-no-translate className="truncate text-field font-semibold text-ink">
               {session.programTitle ?? session.channelName}
             </span>
           </div>
           {!isDone && (
-            <span className="font-mono text-[12.5px] tabular-nums text-ink-muted">
+            <span className="text-body tabular-nums text-ink-muted">
               {formatRemaining(remaining)}
             </span>
           )}
@@ -46,7 +46,7 @@ export function ActiveView({
             />
           </div>
         )}
-        <div className="flex flex-col gap-1 text-[12.5px] text-ink-muted">
+        <div className="flex flex-col gap-1 text-body text-ink-muted">
           <Row label={t("Size")} value={formatBytes(session.bytesWritten)} />
           <Row label={t("File")} value={session.outputPath} mono />
         </div>
@@ -54,7 +54,7 @@ export function ActiveView({
       <Footer>
         <button
           onClick={onReveal}
-          className="flex h-10 items-center gap-2 rounded-lg bg-raised px-3.5 text-[13px] font-semibold text-ink transition-colors hover:bg-raised/70"
+          className="flex h-10 items-center gap-2 rounded-lg bg-raised px-3.5 text-label font-semibold text-ink transition-colors hover:bg-raised/70"
         >
           <FolderOpen size={15} strokeWidth={2} />
           {t("Show in folder")}
@@ -62,7 +62,7 @@ export function ActiveView({
         {!isDone && (
           <button
             onClick={onStop}
-            className="flex h-10 items-center gap-2 rounded-lg bg-danger px-4 text-[13.5px] font-semibold text-white transition-opacity hover:opacity-90"
+            className="flex h-10 items-center gap-2 rounded-lg bg-danger px-4 text-label font-semibold text-white transition-opacity hover:opacity-90"
           >
             <CircleStop size={15} strokeWidth={2} />
             {t("Stop recording")}

@@ -1,4 +1,4 @@
-import { Sparkles, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import { usePosterChain } from "@/components/poster";
 import type { AnimeHit } from "@/lib/search";
 import { useT } from "@/lib/i18n";
@@ -28,11 +28,10 @@ export function AnimeRow({ items, onClose }: { items: AnimeHit[]; onClose: () =>
 
   return (
     <section>
-      <h3 className="mb-3 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.2em] text-ink-subtle">
-        <Sparkles size={11} strokeWidth={2.2} />
+      <h3 className="mb-3 text-heading font-bold text-ink">
         {t("Anime")}
       </h3>
-      <div className="flex flex-col gap-2">
+      <div className="grid min-w-0 gap-1 lg:grid-cols-2 lg:gap-x-8">
         {items.map((hit) => (
           <AnimeRowItem key={hit.malId} hit={hit} onOpen={open} />
         ))}
@@ -48,9 +47,9 @@ function AnimeRowItem({ hit, onOpen }: { hit: AnimeHit; onOpen: (hit: AnimeHit) 
   return (
     <button
       onClick={() => onOpen(hit)}
-      className="group flex items-start gap-3 rounded-xl border border-edge-soft/60 bg-elevated/40 p-2.5 text-start transition-colors hover:border-edge hover:bg-elevated"
+      className="group -mx-3 flex min-w-0 items-center gap-4 rounded-lg px-3 py-2.5 text-start transition-colors hover:bg-elevated"
     >
-      <span className="flex h-[88px] w-[60px] shrink-0 overflow-hidden rounded-md bg-canvas">
+      <span className="flex h-[96px] w-[64px] shrink-0 overflow-hidden rounded-md bg-canvas">
         {poster.src ? (
           <img
             src={poster.src}
@@ -61,22 +60,22 @@ function AnimeRowItem({ hit, onOpen }: { hit: AnimeHit; onOpen: (hit: AnimeHit) 
             className="h-full w-full object-cover"
           />
         ) : (
-          <span className="m-auto text-[10px] text-ink-subtle">{t("No art")}</span>
+          <span className="m-auto text-micro text-ink-subtle">{t("No art")}</span>
         )}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span data-no-translate className="truncate text-[14px] font-semibold text-ink">{hit.name}</span>
-        <span className="flex items-center gap-2 text-[11.5px] text-ink-subtle">
+        <span data-no-translate className="truncate text-subtitle font-semibold text-ink">{hit.name}</span>
+        <span className="flex items-center gap-2 text-body text-ink-muted">
           {hit.year && <span>{hit.year}</span>}
           {hit.score > 0 && (
-            <span className="flex items-center gap-0.5 text-accent">
-              <Star size={10} strokeWidth={0} fill="currentColor" />
+            <span className="flex items-center gap-1 text-ink">
+              <Star size={13} className="text-amber-400" fill="currentColor" strokeWidth={0} />
               {hit.score.toFixed(1)}
             </span>
           )}
         </span>
         {hit.overview && (
-          <span className="line-clamp-2 text-[12px] leading-snug text-ink-muted">
+          <span className="line-clamp-2 text-body text-ink-muted">
             {hit.overview}
           </span>
         )}

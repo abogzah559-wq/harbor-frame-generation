@@ -18,6 +18,12 @@ export function formatDate(value: Date | number | string, options: Intl.DateTime
   return format.format(date);
 }
 
+/** Day and month, and the year when it is another one. */
+export function shortDate(ms: number, now = Date.now()): string {
+  const year = new Date(ms).getFullYear() === new Date(now).getFullYear() ? {} : ({ year: "numeric" } as const);
+  return formatDate(ms, { day: "numeric", month: "long", ...year });
+}
+
 /** 12345 → "12,345" */
 export function formatNumber(value: number): string {
   return value.toLocaleString("en-US");
@@ -80,4 +86,11 @@ export const languageName = (code: string, otherwise = code) => nameOf("language
 /** "م1 ح4": where an episode belongs, short enough for a card or a list row. */
 export function episodeLabel(season: number, episode: number): string {
   return t("S{s} E{e}", { s: season, e: episode });
+}
+
+/** A shift in seconds with its sign before the number, also in the middle of
+ *  Arabic text: "+0.5 ث". */
+export function signedSeconds(seconds: number, digits = 1): string {
+  const sign = seconds > 0 ? "+" : seconds < 0 ? "\u2212" : "";
+  return t("{n}s", { n: `\u2066${sign}${Math.abs(seconds).toFixed(digits)}\u2069` });
 }

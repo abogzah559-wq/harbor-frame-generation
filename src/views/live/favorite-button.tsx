@@ -24,12 +24,12 @@ export function FavoriteButton({
       aria-pressed={active}
       className={
         variant === "overlay"
-          ? `flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
+          ? `flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
               active
-                ? "bg-canvas/55 text-accent hover:bg-canvas/75"
-                : "bg-canvas/55 text-ink-muted opacity-0 group-hover:opacity-100 hover:bg-canvas/75 hover:text-ink"
+                ? "bg-canvas/85 text-accent hover:bg-canvas"
+                : "bg-canvas/85 text-ink opacity-0 hover:bg-canvas focus-visible:opacity-100 group-hover:opacity-100"
             }`
-          : `flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
+          : `flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
               active
                 ? "text-accent hover:bg-elevated"
                 : "text-ink-subtle hover:bg-elevated hover:text-ink"

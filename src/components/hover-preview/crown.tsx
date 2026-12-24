@@ -72,7 +72,7 @@ function StateLine({ resume }: { resume: PreviewResume }) {
       ? t("In progress")
       : formatRemaining(resume.remainingMs);
   return (
-    <div data-stagger="1" className="flex items-baseline pb-3 text-[13px] font-semibold leading-[1.3] tabular-nums">
+    <div data-stagger="1" className="flex items-baseline pb-3 text-label font-semibold leading-[1.3] tabular-nums">
       {epLabel && <span className="text-ink">{epLabel}</span>}
       {epLabel && <span className="text-ink-subtle">{" · "}</span>}
       <span className="text-accent">{status}</span>
@@ -96,7 +96,7 @@ export function PreviewCrown({ data, height }: { data: PreviewData; height: numb
       {data.chip && (
         <span
           data-stagger="0"
-          className="absolute start-3 top-3 rounded-md border border-edge-soft bg-canvas/85 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink"
+          className="absolute start-3 top-3 rounded-md border border-edge-soft bg-canvas/85 px-1.5 py-0.5 text-micro font-semibold text-ink"
         >
           {t(data.chip)}
         </span>
@@ -104,7 +104,7 @@ export function PreviewCrown({ data, height }: { data: PreviewData; height: numb
       <div className="absolute inset-x-5 bottom-0 flex flex-col">
         <h3 data-no-translate
           data-stagger="0"
-          className={`-ms-px line-clamp-2 font-display text-[20px] font-semibold leading-[1.18] tracking-[-0.01em] text-ink ${
+          className={`-ms-px line-clamp-2 font-display text-heading font-semibold leading-[1.2] text-ink ${
             resume ? "pb-[6px]" : "pb-[14px]"
           }`}
         >

@@ -3,6 +3,7 @@ import { createMpvBridge, probeMpv, type MpvRect } from "@/lib/player/mpv";
 import type { PlayerBridge } from "@/lib/player/bridge";
 import { isLinuxDesktop, isMacDesktop } from "@/lib/platform";
 import { t } from "@/lib/i18n";
+import type { PlayerSrc } from "@/lib/view";
 
 export const SYNC_DRIFT_TOLERANCE_S = 0.6;
 export const SYNC_SUPPRESS_MS = 1400;
@@ -30,24 +31,18 @@ export function round2(v: number): number {
   return Math.round(v * 100) / 100;
 }
 
-export function embedFlags(
+export function stageBackground(
   engine: "html5" | "mpv",
   mpvEmbed: boolean,
   videoWidth: number,
   videoHeight: number,
-): { mpvEmbedWindowsActive: boolean; stageBg: string } {
+): string {
   const embedOn = engine === "mpv" && mpvEmbed;
-  const mpvEmbedWindowsActive =
-    embedOn &&
-    typeof navigator !== "undefined" &&
-    navigator.userAgent.toLowerCase().includes("windows");
+  const windows = embedOn && typeof navigator !== "undefined" && navigator.userAgent.toLowerCase().includes("windows");
   const hasFrame = videoWidth > 0 && videoHeight > 0;
   const macShowing = embedOn && isMacDesktop() && hasFrame;
   const linuxShowing = embedOn && isLinuxDesktop() && hasFrame;
-  return {
-    mpvEmbedWindowsActive,
-    stageBg: mpvEmbedWindowsActive || macShowing || linuxShowing ? "" : "bg-black",
-  };
+  return windows || macShowing || linuxShowing ? "" : "bg-black";
 }
 
 export function formatNames(names: string[]): string {
@@ -85,4 +80,9 @@ export async function pickBridge(
     if (isDesktop) console.warn("[harbor] desktop libmpv probe failed; falling back to in-webview html5 decode (high memory)");
   }
   return { bridge: createHtml5Bridge(), engine: "html5" };
+}
+
+/** What stands under the title: for a channel, what is on it now. */
+export function secondLine(src: PlayerSrc): string | undefined {
+  return src.liveProgram && Date.now() < (src.liveProgramEnds ?? 0) ? src.liveProgram : src.subtitle;
 }

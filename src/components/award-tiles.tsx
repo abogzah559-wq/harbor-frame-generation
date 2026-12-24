@@ -36,7 +36,7 @@ function AwardTile({ type, name, sub }: { type: AwardType; name: string; sub: st
     <button
       type="button"
       onClick={() => openAward(type)}
-      className="group relative aspect-[5/4] w-full cursor-pointer overflow-hidden rounded-2xl border border-edge-soft text-start transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] hover:-translate-y-1"
+      className="group relative aspect-[5/4] w-full cursor-pointer overflow-hidden rounded-xl border border-edge-soft text-start transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] hover:-translate-y-1"
       style={{
         background: `linear-gradient(150deg, oklch(from ${tint} 0.26 calc(c * 0.45) h), oklch(from ${tint} 0.11 calc(c * 0.3) h))`,
       }}
@@ -60,13 +60,13 @@ function AwardTile({ type, name, sub }: { type: AwardType; name: string; sub: st
       </div>
       <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-2">
         <div className="flex min-w-0 flex-col">
-          <h3 className="truncate font-display text-[21px] font-medium leading-tight tracking-tight text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.5)]">
+          <h3 className="truncate font-display text-title font-medium leading-tight tracking-tight text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.5)]">
             {t(name)}
           </h3>
-          <span className="truncate text-[11.5px] font-medium text-white/65">{t(sub)}</span>
+          <span className="truncate text-caption font-medium text-white/65">{t(sub)}</span>
         </div>
         <span
-          className="dir-icon shrink-0 text-[18px] text-white/80 transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
+          className="dir-icon shrink-0 text-heading text-white/80 transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
           aria-hidden
         >
           ›

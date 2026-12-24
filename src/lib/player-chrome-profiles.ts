@@ -54,6 +54,26 @@ function baselineFor(theme: ThemeId): PlayerChromeConfig {
 
 const NEW_IN_STREMIO: PlayerControlId[] = ["seek-back", "seek-forward", "time-end"];
 
+/** The top corners before revision 3, as id:slot:order. */
+const OLD_TOP: Record<ThemeId, string[]> = {
+  default: ["back:top-left:0", "title-info:top-left:10", "window-controls:top-right:100"],
+  stremio: ["back:top-left:0", "fullscreen:top-right:0", "title-info:top-left:10", "window-controls:top-right:100"],
+};
+
+/** A layout that still has the old corners gets the new ones; one whose top row the
+ *  viewer arranged stays as it is. */
+function moveCorners(controls: PlayerControlConfig[], theme: ThemeId): PlayerControlConfig[] {
+  const top = controls.filter((c) => c.slot?.startsWith("top-")).map((c) => `${c.id}:${c.slot}:${c.order}`);
+  if (top.sort().join() !== OLD_TOP[theme].join()) return controls;
+  return controls.map((c) =>
+    c.slot === "top-left"
+      ? { ...c, slot: "top-right", order: 100 - c.order }
+      : c.slot === "top-right"
+        ? { ...c, slot: "top-left", order: 100 - c.order }
+        : c,
+  );
+}
+
 function newId(): string {
   return `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
 }
@@ -62,12 +82,13 @@ function sanitizeConfig(input: unknown, theme: ThemeId): PlayerChromeConfig {
   const baseline = baselineFor(theme);
   if (!input || typeof input !== "object") return baseline;
   const partial = input as Partial<PlayerChromeConfig>;
-  const incoming = (partial.controls ?? []).filter(
+  const known = (partial.controls ?? []).filter(
     (c): c is PlayerControlConfig => !!c && typeof c.id === "string" && c.id in CONTROL_META,
   );
+  const incoming = partial.rev === 3 ? known : moveCorners(known, theme);
   const present = new Set(incoming.map((c) => c.id));
   // Older Stremio layouts list these as shown, though nothing drew them.
-  const undrawn = theme === "stremio" && partial.rev !== 2 ? NEW_IN_STREMIO : [];
+  const undrawn = theme === "stremio" && !partial.rev ? NEW_IN_STREMIO : [];
   const merged = incoming.map((c) => (undrawn.includes(c.id) ? { ...c, hidden: true } : c));
   for (const base of baseline.controls) {
     if (!present.has(base.id)) merged.push(base);
@@ -94,7 +115,7 @@ function sanitizeConfig(input: unknown, theme: ThemeId): PlayerChromeConfig {
     panels[pid] = { corner, hidden: !!stored?.hidden };
   }
   return {
-    ...(theme === "stremio" && { rev: 2 as const }),
+    rev: 3,
     controls: merged,
     customIcons,
     panels,

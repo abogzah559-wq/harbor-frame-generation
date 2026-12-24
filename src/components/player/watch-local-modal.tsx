@@ -60,10 +60,10 @@ export function WatchLocalModal() {
         if (e.target === e.currentTarget) closeWatchLocalConfirm();
       }}
     >
-      <div className="mx-4 flex w-full max-w-[440px] flex-col gap-5 rounded-[24px] border border-edge-soft bg-elevated/95 px-8 py-8 shadow-[0_30px_80px_-25px_rgba(0,0,0,0.85)] animate-in zoom-in-95 fade-in duration-200">
+      <div className="mx-4 flex w-full max-w-[440px] flex-col gap-5 rounded-2xl border border-edge-soft bg-elevated/95 px-8 py-8 shadow-[0_30px_80px_-25px_rgba(0,0,0,0.85)] animate-in zoom-in-95 fade-in duration-200">
         <div className="flex flex-col gap-1.5 text-center">
-          <h2 className="text-[19px] font-medium tracking-tight text-ink">{t("This is in your local library")}</h2>
-          <p className="text-[13px] leading-relaxed text-ink-muted">
+          <h2 className="text-heading font-medium tracking-tight text-ink">{t("This is in your local library")}</h2>
+          <p className="text-label leading-relaxed text-ink-muted">
             {state.subtitle ? `${state.title} · ${state.subtitle}` : state.title}
           </p>
         </div>
@@ -74,7 +74,7 @@ export function WatchLocalModal() {
                 type="button"
                 autoFocus
                 onClick={() => choose("local")}
-                className="flex h-12 items-center justify-center gap-2.5 rounded-full bg-ink text-[14px] font-semibold text-canvas transition-transform hover:scale-[1.02]"
+                className="flex h-12 items-center justify-center gap-2.5 rounded-full bg-ink text-label font-semibold text-canvas transition-transform hover:scale-[1.02]"
               >
                 <HardDrive size={16} strokeWidth={2.2} />
                 {state.resumeMs > 0
@@ -84,7 +84,7 @@ export function WatchLocalModal() {
               <button
                 type="button"
                 onClick={() => choose("local-restart")}
-                className="flex h-12 items-center justify-center gap-2.5 rounded-full bg-canvas/50 text-[14px] font-semibold text-ink ring-1 ring-edge-soft transition-colors hover:bg-canvas/70"
+                className="flex h-12 items-center justify-center gap-2.5 rounded-full bg-canvas/50 text-label font-semibold text-ink ring-1 ring-edge-soft transition-colors hover:bg-canvas/70"
               >
                 <RotateCcw size={16} strokeWidth={2.2} />
                 {t("Watch from the beginning")}
@@ -95,7 +95,7 @@ export function WatchLocalModal() {
               type="button"
               autoFocus
               onClick={() => choose("local")}
-              className="flex h-12 items-center justify-center gap-2.5 rounded-full bg-ink text-[14px] font-semibold text-canvas transition-transform hover:scale-[1.02]"
+              className="flex h-12 items-center justify-center gap-2.5 rounded-full bg-ink text-label font-semibold text-canvas transition-transform hover:scale-[1.02]"
             >
               <HardDrive size={16} strokeWidth={2.2} />
               {t("Watch my local copy")}
@@ -104,7 +104,7 @@ export function WatchLocalModal() {
           <button
             type="button"
             onClick={() => choose("stream")}
-            className="flex h-12 items-center justify-center gap-2.5 rounded-full bg-canvas/50 text-[14px] font-semibold text-ink ring-1 ring-edge-soft transition-colors hover:bg-canvas/70"
+            className="flex h-12 items-center justify-center gap-2.5 rounded-full bg-canvas/50 text-label font-semibold text-ink ring-1 ring-edge-soft transition-colors hover:bg-canvas/70"
           >
             <Wifi size={16} strokeWidth={2.2} />
             {t("Stream / addons")}
@@ -115,7 +115,7 @@ export function WatchLocalModal() {
           role="switch"
           aria-checked={remember}
           onClick={() => setRemember((v) => !v)}
-          className={`mx-auto inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
+          className={`mx-auto inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-label font-medium transition-colors ${
             remember
               ? "bg-accent/15 text-accent ring-1 ring-accent/40"
               : "text-ink-muted ring-1 ring-edge-soft hover:bg-raised hover:text-ink"

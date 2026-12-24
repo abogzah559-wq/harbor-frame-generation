@@ -9,9 +9,9 @@ export function CinematicLoader({ meta }: { meta: Meta }) {
         logo={meta.logo ?? null}
         fallbackText={meta.name}
         imgClass="max-h-40 w-auto max-w-[70%] animate-loader-pulse object-contain drop-shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
-        textClass="animate-loader-pulse font-display text-[72px] font-medium leading-[0.96] tracking-tight text-ink drop-shadow-[0_18px_45px_rgba(0,0,0,0.55)]"
+        textClass="animate-loader-pulse font-display text-[72px] font-medium leading-[1.2] tracking-tight text-ink drop-shadow-[0_18px_45px_rgba(0,0,0,0.55)]"
       />
-      <p className="text-[11px] font-semibold uppercase tracking-[0.42em] text-ink-subtle">
+      <p className="text-caption font-semibold text-ink-subtle">
         {t("Searching streams")}
       </p>
     </div>

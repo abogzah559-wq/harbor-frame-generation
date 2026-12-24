@@ -98,6 +98,25 @@ describe("the source settings", () => {
   });
 });
 
+describe("copies that speak only Spanish", () => {
+  const spanish = [
+    torrent(7, "Northern.Light.2019.1080p.WEB-DL.Castellano.x264-GRP", 900, 9),
+    torrent(8, "Northern Light (2019) [1080p] Español", 800, 8),
+    torrent(9, "Northern.Light.2019.1080p.Dual.Lat.Eng.x264-GRP", 5, 4),
+  ];
+  beforeEach(() => SOURCES.unshift(...spanish));
+  afterEach(() => void SOURCES.splice(0, spanish.length));
+
+  it.each(["harbor", "addon"] as Settings["streamSort"][])("go last (%s order)", async (streamSort) => {
+    expect((await list({ streamSort, preferredLanguages: ["English"] })).slice(-2).sort()).toEqual(["7", "8"]);
+  });
+  it("keep their place for a Spanish title and for who listens in Spanish", async () => {
+    const wanted = await list({ streamSort: "addon", preferredLanguages: ["Spanish"] });
+    const own = await list({ streamSort: "addon", preferredLanguages: ["English"] }, undefined, { ...film, originalLanguage: "es" } as Meta);
+    for (const order of [wanted, own]) expect(order.indexOf("7")).toBeLessThan(order.indexOf("1"));
+  });
+});
+
 describe("the language of a source", () => {
   const read = async (title: string) => {
     const { parseStream } = await import("./parser");
@@ -113,6 +132,9 @@ describe("the language of a source", () => {
     expect(await read("Northern.Light.2019.GB.1080p.x264-GRP")).toEqual(["English"]);
     expect(await read("Northern.Light.2019.1080p.x264-GRP\n💾 2 GB 🇸🇦")).toEqual(["Arabic"]);
     expect(await read("Northern.Light.2019.1080p.Dual.Audio.x264-GRP")).toEqual(["Multi"]);
+    expect(await read("Luz del Norte 2019 [Español]")).toEqual(["Spanish"]);
+    expect(await read("Northern Light 2019 1080p\n👤 9 💾 2 GB ⚙️ MejorTorrent")).toEqual(["Spanish"]);
+    expect(await read("Northern.Light.2019.1080p.Sub.Español.x264-GRP")).toEqual([]);
   });
 });
 

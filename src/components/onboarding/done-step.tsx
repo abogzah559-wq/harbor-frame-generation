@@ -14,15 +14,12 @@ export function DoneStep() {
       <DoneCheck />
 
       <div className="flex flex-col gap-3">
-        <h1 className="font-display text-[40px] font-medium leading-[1.05] tracking-tight text-ink">
+        <h1 className="font-display text-[clamp(48px,5vw,104px)] font-bold leading-[1.45] text-ink">
           {t("You're set.")}
         </h1>
-        <p className="max-w-md text-[15px] leading-relaxed text-ink-muted">
+        <p className="max-w-[48ch] text-subtitle leading-[1.75] text-ink-muted">
           {settings.tmdbKey
-            ? t("TMDB connected. {n} streaming {services} on. Welcome aboard.", {
-                n: enabled,
-                services: t(enabled === 1 ? "service" : "services"),
-              })
+            ? t("TMDB is connected, and {n} of your streaming services are on. Welcome aboard.", { n: enabled })
             : t("Running on Cinemeta for now. Add a TMDB key from Settings whenever you're ready.")}
         </p>
       </div>

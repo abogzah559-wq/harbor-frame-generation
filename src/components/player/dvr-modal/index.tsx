@@ -89,12 +89,12 @@ function Header({
     <div className="flex items-center gap-4 border-b border-edge-soft px-6 py-5">
       <ChannelMark logo={channelLogo} name={channelName} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-ink-subtle">
+        <span className="flex items-center gap-1.5 text-micro font-semibold text-ink-subtle">
           <span className="h-1.5 w-1.5 rounded-full bg-danger" />
           {t("Record from live TV")}
         </span>
         <HoverTooltip label={channelName} className="min-w-0">
-          <span data-no-translate className="block truncate text-[18px] font-semibold leading-tight tracking-[-0.005em] text-ink">
+          <span data-no-translate className="block truncate text-heading font-semibold leading-tight text-ink">
             {channelName}
           </span>
         </HoverTooltip>
@@ -125,7 +125,7 @@ function ChannelMark({ logo, name }: { logo: string | null; name: string }) {
   }
   const initial = name.trim().charAt(0).toUpperCase() || "?";
   return (
-    <span className="flex h-14 w-14 shrink-0 items-center justify-center font-display text-[36px] font-semibold leading-none text-ink-muted">
+    <span className="flex h-14 w-14 shrink-0 items-center justify-center font-display text-page font-semibold leading-none text-ink-muted">
       {initial}
     </span>
   );

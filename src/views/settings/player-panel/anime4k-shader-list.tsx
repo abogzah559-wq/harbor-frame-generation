@@ -63,7 +63,7 @@ export function Anime4kShaderList() {
   const tierNote = anime4kTierNote(settings);
 
   return (
-    <div id="set-anime4k-presets" className="scroll-mt-28 flex flex-col gap-3.5 rounded-2xl border border-edge-soft bg-canvas/40 px-4 py-4">
+    <div id="set-anime4k-presets" className="scroll-mt-28 flex flex-col gap-3.5 rounded-xl bg-surface px-5 py-4">
       <div className="flex flex-col gap-0.5">
         <span className="text-label font-semibold text-ink">{t("Anime4K presets")}</span>
         <span className="text-body text-ink-muted">
@@ -72,7 +72,7 @@ export function Anime4kShaderList() {
       </div>
 
       {!folder ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-edge-soft bg-canvas/50 px-4 py-4">
+        <div className="flex flex-col gap-3">
           <span className="text-body text-ink-muted">
             {t("One-time setup downloads the shader pack (about 1 MB) into Harbor. No files to hunt down.")}
           </span>
@@ -85,7 +85,7 @@ export function Anime4kShaderList() {
             type="button"
             onClick={() => setup(false)}
             disabled={busy}
-            className="flex h-11 w-fit items-center gap-2 rounded-full bg-ink px-5 text-body font-semibold text-canvas transition-colors hover:bg-ink/90 disabled:cursor-wait disabled:opacity-70"
+            className="btn btn-primary disabled:cursor-wait"
           >
             {busy ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} strokeWidth={2.2} />}
             {busy ? t("Downloading shaders…") : t("Set up Anime4K")}
@@ -93,7 +93,7 @@ export function Anime4kShaderList() {
         </div>
       ) : (
         <>
-          <div className="flex items-center gap-1 self-start rounded-full bg-elevated/50 p-1 ring-1 ring-edge-soft/60">
+          <div className="flex items-center gap-1 self-start rounded-pill bg-elevated/50 p-1 ring-1 ring-edge-soft/60">
             <TierBtn active={tier === "hq"} onClick={() => pickTier("hq")} label={t("Quality")} />
             <TierBtn active={tier === "fast"} onClick={() => pickTier("fast")} label={t("Performance")} />
           </div>
@@ -109,7 +109,7 @@ export function Anime4kShaderList() {
                   className={`flex items-start gap-3 rounded-xl border px-3.5 py-3 text-start transition-colors ${
                     selected
                       ? "border-ink bg-elevated"
-                      : "border-edge-soft bg-canvas/50 hover:border-edge hover:bg-canvas/70"
+                      : "border-transparent bg-surface hover:bg-elevated"
                   }`}
                 >
                   <span
@@ -174,9 +174,7 @@ function TierBtn({ active, onClick, label }: { active: boolean; onClick: () => v
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full px-4 py-2 text-body font-semibold transition-colors min-h-10 ${
-        active ? "bg-ink text-canvas" : "text-ink-muted hover:text-ink"
-      }`}
+      className={`chip chip-quiet ${active ? "chip-on" : ""}`}
     >
       {label}
     </button>

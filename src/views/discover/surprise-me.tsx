@@ -38,24 +38,24 @@ export function SurpriseMe({ pool }: { pool: Meta[] }) {
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-3">
-      <h2 className="text-[15px] font-semibold tracking-tight text-ink">{t("Can't decide?")}</h2>
+      <h2 className="section-title">{t("Can't decide?")}</h2>
       <button
         onClick={surprise}
-        className="group relative flex min-h-[56px] flex-1 items-center overflow-hidden rounded-2xl ring-1 ring-edge-soft/50"
+        className="group relative flex min-h-[104px] flex-1 items-center overflow-hidden rounded-xl border border-edge-soft"
       >
         <div className="absolute inset-0 flex">
           {tiles.map((m, i) => (
             <SurpriseTile key={`${m.id}-${i}`} meta={m} />
           ))}
         </div>
-        <div className="absolute inset-0 bg-gradient-to-r from-canvas via-canvas/85 to-canvas/30" />
-        <div className="relative flex items-center gap-3 px-4">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-canvas shadow-[0_6px_18px_-6px_rgba(0,0,0,0.6)] transition-transform duration-300 group-hover:rotate-[18deg] group-active:scale-90">
-            <Dices size={18} strokeWidth={2.2} />
+        <div className="absolute inset-0 bg-gradient-to-l from-canvas from-15% via-canvas/80 to-canvas/10 ltr:bg-gradient-to-r" />
+        <div className="relative flex items-center gap-4 px-6">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink text-canvas shadow-[0_6px_18px_-6px_rgba(0,0,0,0.6)] transition-transform duration-300 group-hover:rotate-[18deg] group-active:scale-90">
+            <Dices size={24} strokeWidth={2.2} />
           </span>
-          <span className="flex flex-col text-start leading-tight">
-            <span className="text-[14px] font-semibold text-ink">{t("Surprise me")}</span>
-            <span className="text-[11.5px] text-ink-muted">{t("Pick a random title")}</span>
+          <span className="flex flex-col gap-1.5 text-start leading-tight">
+            <span className="text-subtitle font-bold text-ink">{t("Surprise me")}</span>
+            <span className="text-body text-ink-muted">{t("Pick a random title")}</span>
           </span>
         </div>
       </button>

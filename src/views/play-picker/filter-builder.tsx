@@ -33,16 +33,10 @@ function MultiPill({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`flex items-center gap-1.5 min-h-10 rounded-full px-3.5 py-1.5 text-body font-semibold transition-colors ${
-        active
-          ? "bg-ink text-canvas"
-          : "bg-elevated/50 text-ink-muted ring-1 ring-edge-soft/60 hover:bg-elevated hover:text-ink"
-      }`}
+      className={`chip ${active ? "chip-on" : ""}`}
     >
       {badge && (
-        <span className="flex h-4 items-center overflow-hidden [&_img]:!h-4 [&_img]:!max-h-4 [&_img]:!w-auto">
-          <FormatBadge kind={badge} size="sm" />
-        </span>
+        <FormatBadge kind={badge} size="xs" />
       )}
       {label}
     </button>
@@ -278,7 +272,7 @@ export function FilterBuilder({
             <button
               type="button"
               onClick={() => onDelete(draft.id)}
-              className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-body font-semibold text-danger transition-colors hover:bg-danger/12 min-h-10"
+              className="btn btn-sm btn-quiet text-danger hover:bg-danger/12"
             >
               <Trash2 size={15} />
               {t("Delete")}

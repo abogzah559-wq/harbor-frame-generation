@@ -156,7 +156,7 @@ export function RuleBuilder({
     });
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-edge-soft bg-canvas/40 p-5">
+    <div className="flex flex-col gap-3 rounded-xl bg-surface p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
           <span className="flex items-center gap-1.5 text-label font-bold text-ink-muted">
@@ -171,7 +171,7 @@ export function RuleBuilder({
           type="button"
           onClick={startNew}
           disabled={!canDiscord && !canTelegram}
-          className="flex h-10 items-center gap-1.5 rounded-full bg-ink px-3.5 text-body font-semibold text-canvas transition-opacity hover:opacity-90 disabled:opacity-40"
+          className="btn btn-primary"
         >
           <Plus size={13} strokeWidth={2.4} />
           {t("New rule")}
@@ -217,7 +217,7 @@ export function RuleBuilder({
               <button
                 type="button"
                 onClick={() => setEditing(r)}
-                className="rounded-full px-2.5 py-1 text-body font-medium text-ink-muted hover:bg-canvas/60 hover:text-ink min-h-10"
+                className="btn btn-sm btn-quiet"
               >
                 {uiText("Edit")}
               </button>
@@ -455,7 +455,7 @@ function RuleEditor({
           <button
             type="button"
             onClick={onCancel}
-            className="h-10 rounded-xl px-4 text-body font-medium text-ink-muted hover:text-ink"
+            className="btn btn-sm btn-quiet"
           >
             {uiText("Cancel")}
           </button>
@@ -463,7 +463,7 @@ function RuleEditor({
             type="button"
             onClick={() => onSave(draft)}
             disabled={!draft.channels.discord && !draft.channels.telegram}
-            className="h-10 rounded-xl bg-ink px-5 text-body font-semibold text-canvas transition-opacity hover:opacity-90 disabled:opacity-40"
+            className="btn btn-sm btn-primary"
           >
             {uiText("Save rule")}
           </button>
@@ -484,7 +484,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 function TriggerSubFields({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-edge-soft/60 bg-canvas/30 p-3.5">
+    <div className="flex flex-col gap-3 rounded-xl bg-surface p-3.5">
       {children}
     </div>
   );
@@ -535,7 +535,7 @@ function SubChips({
             className={`h-10 rounded-full border px-2.5 text-body font-medium transition-colors ${
               it.selected
                 ? "border-accent/55 bg-accent/15 text-accent"
-                : "border-edge-soft bg-canvas/40 text-ink-muted hover:border-edge hover:text-ink"
+                : "border-transparent bg-surface text-ink-muted hover:bg-elevated hover:text-ink"
             }`}
           >
             {it.label}
@@ -567,7 +567,7 @@ function ChannelToggle({
           ? "cursor-not-allowed border-edge-soft/40 text-ink-muted opacity-60"
           : on
             ? "border-ink bg-ink text-canvas"
-            : "border-edge-soft bg-canvas/40 text-ink-muted hover:border-edge hover:text-ink"
+            : "border-transparent bg-surface text-ink-muted hover:bg-elevated hover:text-ink"
       }`}
       title={disabled ? uiText("Configure URL above first") : undefined}
     >

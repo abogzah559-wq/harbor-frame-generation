@@ -1,5 +1,6 @@
 const en: Record<string, string> = {
   "nav.home": "Home",
+  "library.history": "History",
   "nav.discover": "Discover",
   "nav.catalogs": "Catalogs",
   "nav.hub": "Collections",

@@ -62,10 +62,10 @@ export function FileDrop({
           setDragOver(false);
           if (e.dataTransfer?.files?.length) add(e.dataTransfer.files);
         }}
-        className={`flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-9 text-center transition-colors ${
+        className={`flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-9 text-center transition-colors ${
           dragOver
             ? "border-ink bg-elevated/70 text-ink"
-            : "border-edge-soft/70 bg-canvas/30 text-ink-muted hover:border-edge hover:text-ink"
+            : "border-transparent bg-surface text-ink-muted hover:bg-elevated hover:text-ink"
         }`}
       >
         <ImagePlus size={22} strokeWidth={1.7} />
@@ -95,7 +95,7 @@ export function FileDrop({
           {files.map((f, i) => (
             <li
               key={`${f.name}-${i}`}
-              className="group relative overflow-hidden rounded-xl border border-edge-soft bg-canvas/50"
+              className="group relative overflow-hidden rounded-xl bg-surface"
             >
               <FilePreview file={f} />
               <div className="flex items-center gap-2 px-2.5 py-2 text-body text-ink-muted">
@@ -106,7 +106,7 @@ export function FileDrop({
                 type="button"
                 onClick={() => remove(i)}
                 aria-label={t("Remove")}
-                className="absolute end-1.5 top-1.5 flex h-10 w-10 items-center justify-center rounded-full bg-canvas/85 text-ink-muted opacity-0 transition-opacity hover:text-ink group-hover:opacity-100"
+                className="btn btn-icon btn-glass absolute end-1.5 top-1.5 opacity-0 group-hover:opacity-100"
               >
                 <X size={13} strokeWidth={2.2} />
               </button>

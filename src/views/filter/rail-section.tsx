@@ -105,8 +105,8 @@ export function RailSection({ filter, rail }: { filter: MetaFilter; rail: Standa
 
   const title = (
     <span className="flex flex-col">
-      <span className="text-[20px] font-medium tracking-tight text-ink">{t(rail.title)}</span>
-      <span className="text-[12px] font-medium uppercase tracking-[0.18em] text-ink-subtle">
+      <span className="text-ink">{t(rail.title)}</span>
+      <span className="text-body font-medium text-ink-subtle">
         {t(rail.kicker)}
       </span>
     </span>
@@ -116,12 +116,12 @@ export function RailSection({ filter, rail }: { filter: MetaFilter; rail: Standa
     <Row title={title} onEndReached={onEndReached}>
       {visible
         ? visible.map((m) => (
-            <div key={m.id} className="w-36 shrink-0">
+            <div key={m.id}>
               <PickCard meta={m} />
             </div>
           ))
         : Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="aspect-[2/3] w-36 shrink-0 animate-pulse rounded-xl bg-elevated/40" />
+            <div key={i} className="harbor-loading aspect-[2/3] rounded-[var(--poster-radius,12px)]" />
           ))}
     </Row>
   );

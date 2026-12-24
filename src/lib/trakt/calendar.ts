@@ -1,3 +1,4 @@
+import { realEpisodeName } from "@/lib/arabic-text";
 import { traktRequest } from "./client";
 import type { TraktItem } from "./types";
 
@@ -30,7 +31,7 @@ export async function fetchUpcomingEpisodes(days = 14, onError?: () => void): Pr
     airDate: r.first_aired,
     season: r.episode.season,
     number: r.episode.number,
-    episodeTitle: r.episode.title,
+    episodeTitle: realEpisodeName(r.episode.title),
   }));
 }
 

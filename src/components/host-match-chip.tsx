@@ -11,7 +11,7 @@ export function HostMatchChip({
   if (!match) return null;
   return (
     <span
-      className={`inline-flex w-fit shrink-0 items-center rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] ring-1 ${
+      className={`inline-flex w-fit shrink-0 items-center rounded-md px-2 py-0.5 text-micro font-bold ring-1 ${
         match === "same"
           ? "bg-accent/15 text-accent ring-accent/30"
           : "bg-raised text-ink-muted ring-edge-soft"

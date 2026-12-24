@@ -197,10 +197,10 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
             />
           )}
           <div className="flex min-w-0 flex-1 flex-col">
-            <h2 data-no-translate className="truncate font-display text-[18px] font-medium text-ink" title={payload.title}>
+            <h2 data-no-translate className="truncate font-display text-heading font-medium text-ink" title={payload.title}>
               {payload.title}
             </h2>
-            <span className="text-[12px] text-ink-subtle">
+            <span className="text-body text-ink-subtle">
               {localEps.length === 1 ? t("1 episode on disk") : t("{n} episodes on disk", { n: localEps.length })}
             </span>
           </div>
@@ -216,7 +216,7 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
 
         <div className="flex flex-col gap-4 overflow-y-auto p-4">
           <div className="mx-auto w-fit max-w-full shrink-0 rounded-xl border border-edge-soft bg-canvas p-3">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-subtle">
+            <p className="mb-2 text-caption font-semibold text-ink-subtle">
               {t("Availability")}
             </p>
             <div className="max-h-[220px] overflow-auto">
@@ -227,7 +227,7 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
                     {cols.map((c) => (
                       <th
                         key={c}
-                        className="sticky top-0 z-10 w-7 bg-canvas pb-0.5 text-center text-[10px] font-semibold tabular-nums text-ink-subtle"
+                        className="sticky top-0 z-10 w-7 bg-canvas pb-0.5 text-center text-micro font-semibold tabular-nums text-ink-subtle"
                       >
                         {c}
                       </th>
@@ -241,7 +241,7 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
                     return (
                       <tr key={s}>
                         <td className="sticky start-0 z-10 bg-canvas pe-2">
-                          <span className="flex h-6 min-w-[40px] items-center justify-center rounded-md bg-elevated px-2 font-mono text-[11px] font-bold tabular-nums text-ink-muted ring-1 ring-edge-soft">
+                          <span className="flex h-6 min-w-[40px] items-center justify-center rounded-md bg-elevated px-2 text-caption font-bold tabular-nums text-ink-muted ring-1 ring-edge-soft">
                             {seasonLabel(s)}
                           </span>
                         </td>
@@ -257,7 +257,7 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
                                     isLocal
                                       ? "h-3 w-3 rounded-full bg-accent"
                                       : "h-3 w-3 rounded-full ring-1 ring-inset ring-edge"
-                                  }${isHighlight ? " ring-2 ring-accent ring-offset-2 ring-offset-canvas" : ""}`}
+                                  }${isHighlight ?" ring-2 ring-accent ring-offset-2 ring-offset-canvas" : ""}`}
                                   title={
                                     isLocal
                                       ? `${seasonLabel(s)}E${String(c).padStart(2, "0")} · ${t("on disk")}`
@@ -296,7 +296,7 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
               onClick={() => update({ localEpisodeSortDesc: !sortDesc })}
               aria-label={t("Sort episodes")}
               aria-pressed={sortDesc}
-              className="ms-auto flex shrink-0 items-center gap-1.5 rounded-full bg-elevated/40 px-3.5 py-1.5 text-[12.5px] font-semibold tabular-nums text-ink-muted ring-1 ring-edge-soft/60 transition-colors hover:bg-raised hover:text-ink"
+              className="ms-auto flex shrink-0 items-center gap-1.5 rounded-full bg-elevated/40 px-3.5 py-1.5 text-body font-semibold tabular-nums text-ink-muted ring-1 ring-edge-soft/60 transition-colors hover:bg-raised hover:text-ink"
             >
               {sortDesc ? (
                 <ArrowDownWideNarrow size={14} strokeWidth={2.2} />
@@ -323,34 +323,34 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
                   isHighlight ? "bg-accent/10 ring-1 ring-accent" : ""
                 }`}
               >
-                <span className="flex h-8 w-11 shrink-0 items-center justify-center rounded-md bg-canvas/60 font-mono text-[12px] font-bold tabular-nums text-ink-muted ring-1 ring-edge-soft">
+                <span className="flex h-8 w-11 shrink-0 items-center justify-center rounded-md bg-canvas/60 text-body font-bold tabular-nums text-ink-muted ring-1 ring-edge-soft">
                   {`E${String(ep.episode ?? 0).padStart(2, "0")}`}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-[13px] text-ink" title={ep.filename}>
+                  <span className="truncate text-label text-ink" title={ep.filename}>
                     {episodeNames.get(`${ep.season}x${ep.episode}`) ?? ep.filename}
                   </span>
                   {episodeNames.has(`${ep.season}x${ep.episode}`) && (
-                    <span data-no-translate className="truncate text-[11px] text-ink-subtle" title={ep.filename}>
+                    <span data-no-translate className="truncate text-caption text-ink-subtle" title={ep.filename}>
                       {ep.filename}
                     </span>
                   )}
                   {pr &&
                     (ratio > 0.01 ? (
-                      <span className="text-[11px] text-accent/85">
+                      <span className="text-caption text-accent/85">
                         {t("{pct}% watched", { pct: Math.round(ratio * 100) })}
-                        {watchedAgo ? ` · ${watchedAgo}` : ""}
+                        {watchedAgo ?` · ${watchedAgo}` : ""}
                       </span>
                     ) : (
                       watchedAgo && (
-                        <span className="text-[11px] text-emerald-300/85">
+                        <span className="text-caption text-emerald-300/85">
                           {t("Watched {ago}", { ago: watchedAgo })}
                         </span>
                       )
                     ))}
                 </span>
                 {ep.resolution && (
-                  <span className="shrink-0 rounded-md bg-raised px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+                  <span className="shrink-0 rounded-md bg-raised px-2 py-0.5 text-caption font-semibold uppercase text-ink-muted">
                     {ep.resolution}
                   </span>
                 )}
@@ -369,7 +369,7 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
               );
             })}
             {listEps.length === 0 && (
-              <p className="px-3 py-6 text-center text-[13px] text-ink-subtle">
+              <p className="px-3 py-6 text-center text-label text-ink-subtle">
                 {t("No local episodes in this season.")}
               </p>
             )}
@@ -381,7 +381,7 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
             <button
               type="button"
               onClick={stream}
-              className="flex h-11 w-full items-center justify-center gap-2.5 rounded-full bg-canvas/50 text-[13.5px] font-semibold text-ink ring-1 ring-edge-soft transition-colors hover:bg-canvas/70"
+              className="flex h-11 w-full items-center justify-center gap-2.5 rounded-full bg-canvas/50 text-label font-semibold text-ink ring-1 ring-edge-soft transition-colors hover:bg-canvas/70"
             >
               <Wifi size={16} strokeWidth={2.2} />
               {t("Stream / addons instead")}
@@ -407,7 +407,7 @@ function SeasonPill({
     <button
       type="button"
       onClick={onClick}
-      className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
+      className={`shrink-0 rounded-full px-3.5 py-1.5 text-body font-semibold transition-colors ${
         active ? "bg-ink text-canvas" : "bg-elevated/40 text-ink-muted ring-1 ring-edge-soft/60 hover:bg-raised hover:text-ink"
       }`}
     >

@@ -8,6 +8,8 @@ import {
   type Addon,
 } from "@/lib/addons";
 import { applyOrderToItems, loadDisplayOrder } from "@/lib/addons-store/reorder";
+import { useStoppedSlugs } from "@/lib/debrid/registry";
+import type { DebridSlug } from "@/lib/debrid/types";
 import type { useSettings } from "@/lib/settings";
 
 type Settings = ReturnType<typeof useSettings>["settings"];
@@ -36,18 +38,21 @@ export function useAddons(authKey: string | null, settings: Settings): {
   addons: Addon[] | null;
   userHasStreamAddons: boolean;
 } {
+  const stopped = useStoppedSlugs();
   const [addons, setAddons] = useState<Addon[] | null>(null);
   const [userHasStreamAddons, setUserHasStreamAddons] = useState(false);
   useEffect(() => {
     let cancelled = false;
+    // An addon that is given the key of an ended subscription returns nothing playable.
+    const key = (slug: DebridSlug, saved: string) => (stopped.includes(slug) ? "" : saved);
     const debridKeys = {
-      rdKey: settings.rdKey,
-      tbKey: settings.tbKey,
-      adKey: settings.adKey,
-      pmKey: settings.pmKey,
-      dlKey: settings.dlKey,
+      rdKey: key("rd", settings.rdKey),
+      tbKey: key("tb", settings.tbKey),
+      adKey: key("ad", settings.adKey),
+      pmKey: key("pm", settings.pmKey),
+      dlKey: key("dl", settings.dlKey),
     };
-    const torbox = torboxAddonFor(settings.tbKey);
+    const torbox = torboxAddonFor(debridKeys.tbKey);
     (async () => {
       const stremioAddons = filterEnabled(authKey ? await userAddons(authKey).catch(() => []) : []);
       const installed = filterEnabled(await fetchInstalledAddons().catch(() => []));
@@ -99,7 +104,7 @@ export function useAddons(authKey: string | null, settings: Settings): {
         if (existingTorboxIdx >= 0) {
           const existing = list[existingTorboxIdx];
           if (existing.transportUrl !== torbox.transportUrl) {
-            console.info("[picker] overriding stale TorBox URL");
+            console.info("[picker] the TorBox addon gets the saved key");
             list[existingTorboxIdx] = torbox;
           }
         } else {
@@ -115,7 +120,7 @@ export function useAddons(authKey: string | null, settings: Settings): {
     return () => {
       cancelled = true;
     };
-  }, [authKey, settings.rdKey, settings.tbKey, settings.adKey, settings.pmKey, settings.dlKey]);
+  }, [authKey, settings.rdKey, settings.tbKey, settings.adKey, settings.pmKey, settings.dlKey, stopped]);
 
   return { addons, userHasStreamAddons };
 }

@@ -52,7 +52,7 @@ export function SettingsRecoverRow() {
         type="button"
         onClick={restore}
         disabled={applying}
-        className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-accent px-3.5 text-body font-semibold text-canvas transition-all hover:scale-[1.02] active:scale-[0.97] disabled:opacity-60"
+        className="btn btn-sm btn-accent shrink-0"
       >
         <History size={14} strokeWidth={2.4} />
         {applying ? t("Restoring...") : t("Restore")}

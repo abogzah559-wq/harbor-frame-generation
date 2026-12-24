@@ -1,4 +1,4 @@
-import { Check, FolderOpen, Languages, Loader2, Search as SearchIcon, SlidersHorizontal, Sparkles, Timer, X } from "lucide-react";
+import { Check, FolderOpen, Languages, Loader2, Search as SearchIcon, SlidersHorizontal, Sparkles, Timer } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Flag } from "@/components/flag";
 import { markImportedSub } from "@/lib/player/imported-subs";
@@ -7,6 +7,7 @@ import { openSyncBar } from "@/lib/player/sub-sync";
 import { subsStateText } from "@/components/player/arabic-subs-badge";
 import { hasArabicLetters } from "@/lib/subtitles/ai/lines";
 import { sendSubsSignal, useSubsState } from "@/lib/subtitles/ai/state";
+import { MenuHeader, PickMark } from "../transport/menu-parts";
 import { Tooltip } from "../transport/tooltip";
 import { SearchSection } from "./search-section";
 import { VariantRow } from "./variant-row";
@@ -64,8 +65,9 @@ export function MenuBody(props: SubtitleMenuProps & { onClose: () => void }) {
     });
   }, [allLangs, tracks, activeGroup, sourceFilter, hideHI, forcedOnly]);
 
-  const totalEmbedded = tracks.filter((t) => !t.external).length;
-  const totalExternal = tracks.filter((t) => t.external).length;
+  const inLanguage = allLangs ? tracks : (activeGroup?.variants ?? []);
+  const totalEmbedded = inLanguage.filter((t) => !t.external).length;
+  const totalExternal = inLanguage.filter((t) => t.external).length;
   const offSelected = selectedId == null;
   const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
   const [localError, setLocalError] = useState<string | null>(null);
@@ -97,67 +99,48 @@ export function MenuBody(props: SubtitleMenuProps & { onClose: () => void }) {
   };
 
   return (
-    <div className="flex h-full flex-col overflow-hidden">
+    <div className="flex h-full flex-col overflow-hidden [--over-bar:initial]">
       {/* ── Header ── */}
-      <header className="flex items-center justify-between border-b border-edge-soft px-4 py-2.5">
-        <div className="flex items-center gap-2.5">
-          <span className="text-[13.5px] font-semibold text-ink">{tr("Subtitles")}</span>
-          {tracks.length > 0 && (
-            <span className="text-[11.5px] tabular-nums text-ink-subtle">
-              {tracks.length}
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1">
-          {/* ── Sync button → opens the floating player-level bar ── */}
-          <Tooltip label={tr("Subtitle sync")} side="bottom" align="end">
-            <button
-              type="button"
-              onClick={() => {
-                openSyncBar();
-                onClose();
-              }}
-              aria-label={tr("Subtitle sync")}
-              className="relative flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-raised hover:text-ink"
-            >
-              <Timer size={16} strokeWidth={2} />
-              {/* badge when delay is active */}
-              {delayNonZero && (
-                <span className="absolute end-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-accent" />
-              )}
-            </button>
-          </Tooltip>
-
-          {/* ── Style bar button ── */}
-          {onOpenStyleBar && (
-            <button
-              type="button"
-              onClick={() => {
-                onOpenStyleBar();
-                onClose();
-              }}
-              aria-label={tr("Subtitle appearance")}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-raised hover:text-ink"
-            >
-              <SlidersHorizontal size={18} strokeWidth={2} />
-            </button>
-          )}
-
+      <MenuHeader title={tr("Subtitles")} count={tracks.length} onClose={onClose}>
+        {/* ── Sync button → opens the floating player-level bar ── */}
+        <Tooltip label={tr("Subtitle sync")} side="bottom" align="end">
           <button
-            onClick={onClose}
-            aria-label={tr("Close")}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+            type="button"
+            onClick={() => {
+              openSyncBar();
+              onClose();
+            }}
+            aria-label={tr("Subtitle sync")}
+            className="btn btn-sm btn-icon btn-quiet relative"
           >
-            <X size={16} strokeWidth={2.2} />
+            <Timer size={18} strokeWidth={2} />
+            {/* badge when delay is active */}
+            {delayNonZero && (
+              <span className="absolute end-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-accent" />
+            )}
           </button>
-        </div>
-      </header>
+        </Tooltip>
+
+        {/* ── Style bar button ── */}
+        {onOpenStyleBar && (
+          <button
+            type="button"
+            onClick={() => {
+              onOpenStyleBar();
+              onClose();
+            }}
+            aria-label={tr("Subtitle appearance")}
+            className="btn btn-sm btn-icon btn-quiet"
+          >
+            <SlidersHorizontal size={18} strokeWidth={2} />
+          </button>
+        )}
+      </MenuHeader>
 
       {/* ── Body ── */}
       <div className="flex min-h-0 flex-1">
         {/* Language sidebar */}
-        <aside className="flex w-[128px] shrink-0 flex-col gap-0.5 overflow-y-auto border-e border-edge-soft bg-canvas/30 p-2">
+        <aside className="flex w-[190px] shrink-0 flex-col gap-0.5 overflow-y-auto border-e border-edge-soft p-2">
           <button
             onClick={() => {
               if (offSelected) return;
@@ -165,41 +148,35 @@ export function MenuBody(props: SubtitleMenuProps & { onClose: () => void }) {
               onClose();
             }}
             disabled={offSelected}
-            className={`flex items-center gap-2 rounded-md px-2.5 py-2 text-start text-[12.5px] font-semibold transition-colors ${
+            className={`flex items-center min-h-10 gap-2.5 rounded-md px-3 py-1.5 text-start text-label font-semibold transition-colors ${
               offSelected
                 ? "text-ink-subtle"
-                : "bg-elevated text-ink ring-1 ring-edge hover:bg-raised"
+                : "bg-raised text-ink"
             }`}
           >
-            <span
-              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
-                offSelected ? "bg-raised text-ink-subtle" : "bg-accent text-canvas"
-              }`}
-            >
-              {offSelected ? null : <Check size={9} strokeWidth={3} />}
-            </span>
+            <PickMark on={!offSelected} />
             {offSelected ? tr("Off") : tr("On")}
           </button>
 
           <AiTranslateButton disabled={tracks.length === 0} />
 
           {groups.length > 0 && (
-            <div className="mt-1.5 mb-0.5 px-2.5 text-[10px] font-bold uppercase tracking-[0.16em] text-ink-subtle">
+            <div className="mb-1 mt-3 px-3 text-body font-semibold text-ink-muted">
               {tr("Languages")}
             </div>
           )}
           {groups.length > 1 && (
             <button
               onClick={() => setActiveLang(ALL_LANGS)}
-              className={`flex items-center gap-2 rounded-md px-2.5 py-2 text-start text-[12.5px] font-medium transition-colors ${
+              className={`flex items-center min-h-10 gap-2.5 rounded-md px-3 py-1.5 text-start text-label font-medium transition-colors ${
                 allLangs
-                  ? "bg-elevated text-ink ring-1 ring-edge"
-                  : "text-ink-muted hover:bg-elevated/60 hover:text-ink"
+                  ? "bg-raised text-ink"
+                  : "text-ink-muted hover:bg-raised/60 hover:text-ink"
               }`}
             >
-              <Languages size={14} strokeWidth={2} className="shrink-0" />
+              <Languages size={18} strokeWidth={2} className="shrink-0" />
               <span className="flex-1 truncate">{tr("All languages")}</span>
-              <span className="text-[10.5px] tabular-nums text-ink-subtle">{tracks.length}</span>
+              <span className="text-body text-ink-muted">{tracks.length}</span>
             </button>
           )}
           {groups.map((g) => {
@@ -209,10 +186,10 @@ export function MenuBody(props: SubtitleMenuProps & { onClose: () => void }) {
               <button
                 key={g.langKey}
                 onClick={() => setActiveLang(g.langKey)}
-                className={`group flex items-center gap-2 rounded-md px-2.5 py-2 text-start text-[12.5px] transition-colors ${
+                className={`group flex items-center min-h-10 gap-2.5 rounded-md px-3 py-1.5 text-start text-label transition-colors ${
                   isActive
-                    ? "bg-elevated text-ink ring-1 ring-edge"
-                    : "text-ink-muted hover:bg-elevated/60 hover:text-ink"
+                    ? "bg-raised text-ink"
+                    : "text-ink-muted hover:bg-raised/60 hover:text-ink"
                 }`}
               >
                 <Flag language={g.langDisplay} size="sm" showLabel={false} />
@@ -220,7 +197,7 @@ export function MenuBody(props: SubtitleMenuProps & { onClose: () => void }) {
                 {hasSelected && (
                   <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent" />
                 )}
-                <span className="text-[10.5px] tabular-nums text-ink-subtle">
+                <span className="text-body text-ink-muted">
                   {g.variants.length}
                 </span>
               </button>
@@ -231,9 +208,9 @@ export function MenuBody(props: SubtitleMenuProps & { onClose: () => void }) {
         {/* Track list section */}
         <section className="flex min-h-0 min-w-0 flex-1 flex-col">
           {!searchOpen && tracks.length > 0 && (activeGroup || allLangs) && (
-            <div className="flex flex-wrap items-center gap-1.5 border-b border-edge-soft bg-canvas/15 px-3 py-2">
+            <div className="flex flex-wrap items-center gap-1.5 border-b border-edge-soft px-2 py-2">
               <Tab active={sourceFilter === "all"} onClick={() => setSourceFilter("all")}>
-                {tr("All")} <Count value={tracks.length} />
+                {tr("All")} <Count value={inLanguage.length} />
               </Tab>
               <Tab
                 active={sourceFilter === "embedded"}
@@ -275,7 +252,7 @@ export function MenuBody(props: SubtitleMenuProps & { onClose: () => void }) {
               {tracks.length === 0 ? (
                 <EmptyState searchSettled={searchSettled} veryNewMovie={veryNewMovie} />
               ) : visibleVariants.length === 0 ? (
-                <p className="px-5 py-6 text-[13.5px] text-ink-muted">
+                <p className="px-5 py-6 text-label text-ink-muted">
                   {tr("No tracks match these filters. Try toggling HI/SDH or Forced.")}
                 </p>
               ) : (
@@ -296,7 +273,7 @@ export function MenuBody(props: SubtitleMenuProps & { onClose: () => void }) {
           )}
 
           {localError && (
-            <div className="shrink-0 border-t border-edge-soft bg-danger/10 px-3 py-1.5 text-[11.5px] text-danger">
+            <div className="shrink-0 border-t border-edge-soft bg-danger/10 px-3 py-1.5 text-caption text-danger">
               {localError}
             </div>
           )}
@@ -304,18 +281,18 @@ export function MenuBody(props: SubtitleMenuProps & { onClose: () => void }) {
           <div className="flex shrink-0 items-stretch border-t border-edge-soft">
             <button
               onClick={() => setSearchOpen((v) => !v)}
-              className="flex flex-1 items-center gap-2 px-3 py-2 text-start text-[12px] font-semibold text-ink-muted transition-colors hover:bg-canvas/40 hover:text-ink"
+              className="flex flex-1 items-center gap-2 h-12 px-4 text-start text-label font-semibold text-ink-muted transition-colors hover:bg-raised/60 hover:text-ink"
             >
-              <SearchIcon size={12} strokeWidth={2.2} />
+              <SearchIcon size={16} strokeWidth={2} />
               {searchOpen ? tr("Hide search") : tr("Find more subtitles")}
             </button>
             {isTauri && (
               <Tooltip label={tr("Load a .srt or .ass from your computer")} align="end">
                 <button
                   onClick={() => void loadLocal()}
-                  className="flex h-full shrink-0 items-center gap-2 border-s border-edge-soft px-3 py-2 text-[12px] font-semibold text-ink-muted transition-colors hover:bg-canvas/40 hover:text-ink"
+                  className="flex h-full shrink-0 items-center gap-2 border-s border-edge-soft px-4 text-label font-semibold text-ink-muted transition-colors hover:bg-raised/60 hover:text-ink"
                 >
-                  <FolderOpen size={12} strokeWidth={2.2} />
+                  <FolderOpen size={16} strokeWidth={2} />
                   {tr("Load file")}
                 </button>
               </Tooltip>
@@ -344,10 +321,8 @@ function Tab({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-semibold transition-colors disabled:opacity-40 ${
-        active
-          ? "bg-elevated text-ink ring-1 ring-edge"
-          : "text-ink-muted hover:bg-elevated/60 hover:text-ink"
+      className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-body font-semibold transition-colors disabled:text-ink-subtle ${
+        active ? "bg-ink text-canvas" : "text-ink-muted hover:bg-raised/60 hover:text-ink"
       }`}
     >
       {children}
@@ -356,7 +331,7 @@ function Tab({
 }
 
 function Count({ value }: { value: number }) {
-  return <span className="text-[11.5px] tabular-nums text-ink-subtle">{value}</span>;
+  return <span className="font-normal tabular-nums">{value}</span>;
 }
 
 function ToggleChip({
@@ -374,10 +349,12 @@ function ToggleChip({
     <button
       onClick={onClick}
       title={hint}
-      className={`flex h-6 items-center rounded-full px-2 text-[11px] font-semibold transition-colors ${
-        active ? "bg-accent text-canvas" : "bg-raised text-ink-muted hover:bg-elevated"
+      aria-pressed={active}
+      className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-body font-semibold transition-colors ${
+        active ? "bg-raised text-ink" : "text-ink-muted hover:bg-raised/60 hover:text-ink"
       }`}
     >
+      {active && <Check size={14} strokeWidth={2.6} aria-hidden />}
       {label}
     </button>
   );
@@ -400,8 +377,8 @@ function ImportBanner({ name }: { name: string }) {
         <Check size={16} strokeWidth={3} />
       </span>
       <div className="flex min-w-0 flex-col">
-        <span className="truncate text-[13px] font-semibold text-ink">{name}</span>
-        <span className="text-[11px] font-medium text-accent">{tr("Imported and now playing")}</span>
+        <span className="truncate text-label font-semibold text-ink">{name}</span>
+        <span className="text-caption font-medium text-accent">{tr("Imported and now playing")}</span>
       </div>
       <Sparkles size={15} className="ms-auto shrink-0 text-accent" />
     </div>
@@ -412,7 +389,7 @@ function EmptyState({ searchSettled, veryNewMovie }: { searchSettled: boolean; v
   const tr = useT();
   if (!searchSettled) {
     return (
-      <div className="flex items-center gap-2.5 px-5 py-6 text-[13.5px] text-ink-muted">
+      <div className="flex items-center gap-2.5 px-5 py-6 text-label text-ink-muted">
         <Loader2 size={14} className="animate-spin text-ink-subtle" />
         {tr("Looking for subtitles…")}
       </div>
@@ -420,14 +397,14 @@ function EmptyState({ searchSettled, veryNewMovie }: { searchSettled: boolean; v
   }
   if (veryNewMovie) {
     return (
-      <div className="flex flex-col gap-1.5 px-5 py-6 text-[13.5px] leading-snug text-ink-muted">
-        <span className="text-[14px] font-semibold text-ink">{tr("Movie's too new")}</span>
+      <div className="flex flex-col gap-1.5 px-5 py-6 text-label leading-snug text-ink-muted">
+        <span className="text-label font-semibold text-ink">{tr("Movie's too new")}</span>
         <span>{tr("Subtitles haven't been published yet. Try search below or check back in a few days.")}</span>
       </div>
     );
   }
   return (
-    <p className="px-5 py-6 text-[13.5px] text-ink-muted">
+    <p className="px-5 py-6 text-label text-ink-muted">
       {tr("No subtitles found yet. Try the search at the bottom.")}
     </p>
   );
@@ -453,18 +430,18 @@ function AiTranslateButton({ disabled }: { disabled: boolean }) {
         type="button"
         disabled={disabled || working || st.phase === "ready"}
         onClick={() => sendSubsSignal({ type: "translate" })}
-        className="flex items-center gap-2 rounded-md bg-accent/15 px-2.5 py-2 text-start text-[12.5px] font-semibold text-accent ring-1 ring-accent/30 transition-colors hover:bg-accent/25 disabled:opacity-60"
+        className="flex items-center min-h-10 gap-2.5 rounded-md bg-accent/15 px-3 py-1.5 text-start text-label font-semibold text-accent transition-colors hover:bg-accent/25 disabled:opacity-60"
       >
         {working ? (
-          <Loader2 size={14} strokeWidth={2.2} className="shrink-0 animate-spin" />
+          <Loader2 size={18} strokeWidth={2} className="shrink-0 animate-spin" />
         ) : (
-          <Sparkles size={14} strokeWidth={2.2} className="shrink-0" />
+          <Sparkles size={18} strokeWidth={2} className="shrink-0" />
         )}
         <span className="flex-1 leading-tight">{label}</span>
       </button>
-      {note && <p dir={hasArabicLetters(note) ? "rtl" : "ltr"} className="px-1 text-[10.5px] leading-snug text-ink-muted">{note}</p>}
+      {note && <p dir={hasArabicLetters(note) ? "rtl" : "ltr"} className="px-1 text-caption leading-snug text-ink-muted">{note}</p>}
       {usage && (
-        <p dir={hasArabicLetters(usage) ? "rtl" : "ltr"} className="px-1 text-[10.5px] leading-snug tabular-nums text-ink-subtle">
+        <p dir={hasArabicLetters(usage) ? "rtl" : "ltr"} className="px-1 text-caption leading-snug tabular-nums text-ink-subtle">
           {usage}
         </p>
       )}

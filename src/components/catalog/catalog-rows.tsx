@@ -36,7 +36,7 @@ function RowTitle({ row, kids = false }: { row: CatalogRow; kids?: boolean }) {
       }`}
     >
       {t(row.title)}
-      <span className="inline-flex items-center gap-0.5 text-[12px] font-medium text-ink-subtle opacity-0 transition-opacity duration-200 group-hover/see:opacity-100">
+      <span className="inline-flex items-center gap-0.5 text-body font-medium text-ink-subtle opacity-0 transition-opacity duration-200 group-hover/see:opacity-100">
         {t("See all")}
         <ChevronRight size={14} strokeWidth={2.4} className="dir-icon" />
       </span>

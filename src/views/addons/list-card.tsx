@@ -25,7 +25,7 @@ export function ListCard({
       tabIndex={0}
       onClick={onOpen}
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onOpen()}
-      className="group relative flex w-full cursor-pointer items-start gap-5 overflow-hidden rounded-2xl border border-edge-soft bg-elevated px-5 py-5 text-start transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-edge hover:shadow-[0_18px_36px_-22px_rgba(0,0,0,0.4)]"
+      className="group relative border border-edge-soft hover:border-edge flex w-full cursor-pointer items-start gap-4 overflow-hidden rounded-xl bg-elevated p-5 text-start transition-colors duration-200 hover:bg-raised"
     >
       <CardArtBackdrop
         logo={resolveAddonLogo(resolved.manifest?.logo, resolved.transportUrl)}
@@ -39,10 +39,10 @@ export function ListCard({
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span data-no-translate className="truncate text-[16px] font-semibold text-ink">{nameOf(resolved)}</span>
+          <span data-no-translate className="truncate text-subtitle font-semibold text-ink">{nameOf(resolved)}</span>
           <AddonStarBadge manifestId={resolved.manifest?.id} size="sm" />
         </div>
-        <p className="line-clamp-3 text-[13.5px] leading-relaxed text-ink-muted">{description}</p>
+        <p className="line-clamp-3 text-body text-ink-muted">{description}</p>
       </div>
       <InstallPill
         resolved={resolved}

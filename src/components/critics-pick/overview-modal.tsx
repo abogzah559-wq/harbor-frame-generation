@@ -85,20 +85,20 @@ export function OverviewModal({
           <X size={18} />
         </button>
         <div className="flex flex-col gap-1.5">
-          <span className="text-[11.5px] uppercase tracking-[0.2em] text-ink-subtle">
+          <span className="text-caption text-ink-subtle">
             {review ? t("Reader review") : t("Synopsis")}
           </span>
-          <h3 data-no-translate className="font-display text-[24px] font-medium tracking-tight text-ink">{title}</h3>
+          <h3 data-no-translate className="font-display text-title font-medium tracking-tight text-ink">{title}</h3>
         </div>
         {review ? (
           <>
             <Quote size={22} className="shrink-0 text-accent" />
             <div ref={contentRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pe-2">
-              <p className="font-display text-[15px] leading-[1.65] text-ink/90 whitespace-pre-wrap">
+              <p className="font-display text-field leading-[1.65] text-ink/90 whitespace-pre-wrap">
                 <LinkedReview text={review.content} people={people} onPersonClick={onPersonClick} />
               </p>
             </div>
-            <div className="flex items-center justify-between gap-3 border-t border-edge-soft pt-3 text-[12px] text-ink-muted">
+            <div className="flex items-center justify-between gap-3 border-t border-edge-soft pt-3 text-body text-ink-muted">
               <span className="flex items-center gap-2">
                 <span className="font-medium text-ink">{review.author}</span>
                 {typeof review.rating === "number" && review.rating > 0 && (
@@ -119,7 +119,7 @@ export function OverviewModal({
                     >
                       <ChevronLeft size={15} strokeWidth={2.2} className="dir-icon" />
                     </button>
-                    <span className="min-w-[2.75rem] text-center text-[11.5px] tabular-nums text-ink-subtle">
+                    <span className="min-w-[2.75rem] text-center text-caption tabular-nums text-ink-subtle">
                       {(reviewIndex ?? 0) + 1} / {reviewCount}
                     </span>
                     <button
@@ -136,7 +136,7 @@ export function OverviewModal({
                   <button
                     type="button"
                     onClick={() => openUrl(review.url!)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-edge px-3 py-1 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-edge px-3 py-1 text-caption font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
                   >
                     {t("Source")} <ExternalLink size={11} strokeWidth={2} />
                   </button>
@@ -149,10 +149,10 @@ export function OverviewModal({
             {tagline && (
               <>
                 <Quote size={22} className="shrink-0 text-accent" />
-                <p className="font-display text-[16px] italic leading-[1.55] text-ink/90">{tagline}</p>
+                <p className="font-display text-subtitle italic leading-[1.55] text-ink/90">{tagline}</p>
               </>
             )}
-            <p className="overflow-y-auto pe-2 text-[14px] leading-[1.65] text-ink-muted">
+            <p className="overflow-y-auto pe-2 text-label leading-[1.65] text-ink-muted">
               <LinkedReview text={overview} people={people} onPersonClick={onPersonClick} />
             </p>
           </>

@@ -8,10 +8,10 @@ import { mergeBundledAwards } from "@/lib/awards-history";
 import { animeAwardTitle, awardCategory, awardNominations, awardTitle, awardWins } from "@/lib/i18n/awards";
 import { useT, t as uiText } from "@/lib/i18n";
 
-export function MetaAwardsCorner({ meta, imdbId }: { meta: Meta; imdbId?: string | null }) {
+export function MetaAwardsCorner({ meta, imdbId, at = "bottom-10 end-10" }: { meta: Meta; imdbId?: string | null; at?: string }) {
   const isAnime = meta.id.startsWith("kitsu:") || meta.id.startsWith("mal:");
-  if (isAnime) return <AnimeCorner name={meta.name} year={parseAwardYear(meta.releaseInfo)} />;
-  return <ClassicCorner imdbId={imdbId ?? null} name={meta.name} year={parseAwardYear(meta.releaseInfo)} />;
+  if (isAnime) return <AnimeCorner name={meta.name} year={parseAwardYear(meta.releaseInfo)} at={at} />;
+  return <ClassicCorner imdbId={imdbId ?? null} name={meta.name} year={parseAwardYear(meta.releaseInfo)} at={at} />;
 }
 
 type CornerTier = "full" | "compact" | "hidden";
@@ -37,7 +37,7 @@ function useHostTier() {
   return { ref, tier };
 }
 
-function AnimeCorner({ name, year }: { name: string; year?: number }) {
+function AnimeCorner({ name, year, at }: { name: string; year?: number; at: string }) {
   const t = useT();
   const { ref, tier } = useHostTier();
   const wins = findAnyAwardWins(name, year);
@@ -50,18 +50,18 @@ function AnimeCorner({ name, year }: { name: string; year?: number }) {
   return (
     <div
       ref={ref}
-      className="pointer-events-none absolute bottom-10 end-10 z-10 flex max-w-[44%] items-center justify-end gap-3 text-end"
+      className={`pointer-events-none absolute z-10 flex max-w-[44%] items-center justify-end gap-3 text-end ${at}`}
       title={wins.map((w) => `${animeAwardTitle(w.source)} ${w.year} · ${awardCategory(w.categoryName)}`).join("\n")}
     >
       <div className="flex min-w-0 flex-col gap-0.5">
         <span
-          className={`truncate font-bold uppercase tracking-[0.18em] text-ink/55 ${compact ? "text-[9.5px]" : "text-[10.5px]"}`}
+          className={`truncate font-bold text-ink-muted ${compact ? "text-micro" : "text-caption"}`}
         >
           {compact ? t("Award Winner") : `${animeAwardTitle(top.source)} · ${t("Winner")}`}
         </span>
-        {!compact && <span className="truncate text-[13px] font-semibold text-ink/85">{subline}</span>}
+        {!compact && <span className="truncate text-label font-semibold text-ink/85">{subline}</span>}
         {!compact && otherWins > 0 && (
-          <span className="truncate text-[11px] text-ink-subtle">
+          <span className="truncate text-caption text-ink-subtle">
             {t("+{n} more awards", { n: otherWins })}
           </span>
         )}
@@ -80,7 +80,7 @@ function AnimeCorner({ name, year }: { name: string; year?: number }) {
   );
 }
 
-function ClassicCorner({ imdbId, name, year }: { imdbId: string | null; name: string; year?: number }) {
+function ClassicCorner({ imdbId, name, year, at }: { imdbId: string | null; name: string; year?: number; at: string }) {
   const t = useT();
   const { ref, tier } = useHostTier();
   const live = useAwards(imdbId ?? undefined);
@@ -100,18 +100,18 @@ function ClassicCorner({ imdbId, name, year }: { imdbId: string | null; name: st
   return (
     <div
       ref={ref}
-      className="pointer-events-none absolute bottom-10 end-10 z-10 flex max-w-[44%] items-center justify-end gap-3 text-end"
+      className={`pointer-events-none absolute z-10 flex max-w-[44%] items-center justify-end gap-3 text-end ${at}`}
       title={lines.join(" · ")}
     >
       <div className="flex min-w-0 flex-col gap-0.5">
         <span
-          className={`truncate font-bold uppercase tracking-[0.18em] text-ink/55 ${compact ? "text-[9.5px]" : "text-[10.5px]"}`}
+          className={`truncate font-bold text-ink-muted ${compact ? "text-micro" : "text-caption"}`}
         >
           {headline}
         </span>
         {!compact &&
           lines.slice(0, 2).map((l, i) => (
-            <span key={i} className="truncate text-[13px] font-medium text-ink/85">
+            <span key={i} className="truncate text-label font-medium text-ink/85">
               {uiText(l)}
             </span>
           ))}

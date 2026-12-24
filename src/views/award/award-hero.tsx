@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { AwardLogo } from "@/components/icons/award-logo";
+import { Kashida } from "@/components/kashida";
 import { Laurel } from "@/components/icons/laurel";
 import { AWARD_CATALOG } from "@/lib/awards-catalog";
 import type { Meta } from "@/lib/cinemeta";
@@ -29,49 +30,32 @@ export function AwardHero({ type, tint, films }: { type: AwardType; tint: string
   return (
     <header
       data-tauri-drag-region
-      className="harbor-bleed-stremio relative flex h-[52vh] min-h-[460px] items-end overflow-hidden border-b border-edge-soft pb-14 pt-32"
+      className="harbor-bleed-stremio relative flex min-h-[clamp(400px,42vh,620px)] items-end overflow-hidden pb-12 pt-28"
       style={{ backgroundImage: baseGradient }}
     >
       {tiles.length > 0 && (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 grid grid-cols-5 grid-rows-2 gap-2 p-2"
-          style={{
-            WebkitMaskImage: "linear-gradient(to right, transparent 8%, black 60%)",
-            maskImage: "linear-gradient(to right, transparent 8%, black 60%)",
-          }}
+          className="pointer-events-none absolute inset-0 grid grid-cols-5 grid-rows-2 gap-2"
         >
           {tiles.map((src, i) => (
-            <div key={i} className="overflow-hidden rounded-xl ring-1 ring-inset ring-white/[0.06]">
-              <img src={src} alt="" draggable={false} className="h-full w-full object-cover opacity-[0.82]" />
+            <div key={i} className="overflow-hidden">
+              <img src={src} alt="" draggable={false} className="h-full w-full object-cover" />
             </div>
           ))}
         </div>
       )}
 
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-canvas via-canvas/75 to-canvas/15" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-canvas via-canvas/10 to-transparent" />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{ backgroundImage: `radial-gradient(ellipse at 14% 34%, ${tint}1f 0%, transparent 52%)` }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 hidden lg:block"
-        style={{ backgroundImage: "radial-gradient(38% 64% at 87% 64%, rgba(0,0,0,0.42) 0%, transparent 72%)" }}
-      />
-
-      <div className="relative z-10 mx-auto flex w-full max-w-[1180px] items-end justify-between gap-12 px-12">
-        <div className="flex max-w-2xl flex-col gap-5">
-          <span className="text-[11px] font-bold uppercase tracking-[0.36em] text-ink-subtle">
-            {t("Film & TV awards")}
-          </span>
-          <h1 className="font-display text-[68px] font-medium leading-[0.96] tracking-tight text-ink drop-shadow-[0_2px_24px_rgba(0,0,0,0.45)]">
-            {awardTitle(type)}
+      <div aria-hidden className="harbor-scrim-side pointer-events-none absolute inset-0" />
+      <div aria-hidden className="harbor-scrim-bottom pointer-events-none absolute inset-x-0 bottom-0 h-3/4" />
+      <div className="relative z-10 flex w-full items-end justify-between gap-12 px-gutter">
+        <div className="flex max-w-[min(820px,60vw)] flex-col">
+          <span className="text-field font-medium text-ink-muted">{t("Film & TV awards")}</span>
+          <h1 className="font-display text-[clamp(44px,5vw,104px)] font-bold leading-[1.45] text-ink">
+            <Kashida>{awardTitle(type)}</Kashida>
           </h1>
           {meta.founded > 0 && (
-            <p className="text-[13.5px] font-medium tabular-nums text-ink-muted">
+            <p className="text-field font-medium text-ink">
               {t("Founded {year}", { year: meta.founded })}
               <span className="mx-3 opacity-40">·</span>
               <span style={{ color: tint }}>
@@ -79,9 +63,11 @@ export function AwardHero({ type, tint, films }: { type: AwardType; tint: string
               </span>
             </p>
           )}
+          <p className="mt-4 text-subtitle leading-[1.75] text-ink-muted">{t(meta.description)}</p>
+          {meta.tagline && <p className="mt-4 text-label text-ink-subtle">{t(meta.tagline)}</p>}
         </div>
         <div
-          className="hidden items-center justify-center drop-shadow-[0_6px_28px_rgba(0,0,0,0.55)] lg:flex"
+          className="hidden origin-bottom-left items-center justify-center drop-shadow-[0_6px_28px_rgba(0,0,0,0.55)] ltr:origin-bottom-right lg:flex min-[2200px]:scale-[1.35]"
           style={{ color: tint }}
         >
           <Laurel size={210}>

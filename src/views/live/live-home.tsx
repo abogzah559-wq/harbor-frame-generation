@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
+import { Kashida } from "@/components/kashida";
 import { Row } from "@/components/row";
 import { useT, t } from "@/lib/i18n";
 import { computeTvgIdCounts } from "@/lib/iptv/epg-resolver";
@@ -16,11 +17,10 @@ import { CountryBar } from "./live-home/country-bar";
 import { SportsMarquee } from "./live-home/sports/sports-marquee";
 import { useSports } from "./live-home/use-sports";
 import { GuideCard } from "./live-home/guide-card";
-import { LiveHero } from "./live-home/live-hero";
-import { MoreOnNow } from "./live-home/more-on-now";
+import { LiveStage } from "./live-home/live-stage";
 import { NowCard } from "./live-home/now-card";
 import { fmtClock } from "./live-home/now-format";
-import { buildNowItem, hydrationKey, useLiveHome, type ChannelRail } from "./live-home/use-live-home";
+import { buildNowItem, hydrationKey, useLiveHome, type ChannelRail, type NowItem } from "./live-home/use-live-home";
 
 export function LiveHome({
   channels,
@@ -79,7 +79,7 @@ export function LiveHome({
     () => (sportsLeague === "all" ? userSportsLeagues : [sportsLeague]),
     [sportsLeague, userSportsLeagues],
   );
-  const sports = useSports({ enabled: true, leagues: sportsLeagues });
+  const { games, ready } = useSports({ enabled: true, leagues: sportsLeagues });
 
   const heroHydrations = useChannelHydration(
     useMemo(() => {
@@ -92,36 +92,36 @@ export function LiveHome({
   const railProps = { sourceId, epg, nowMs, tvgCounts, onPlay, onOpenCategory };
 
   return (
-    <div className="flex flex-col gap-8 pb-12">
-      <div className="flex flex-col gap-5">
-        <div className="flex items-baseline gap-2.5 ps-[9px]">
-          <h1 className="font-display text-[30px] font-medium leading-none tracking-tight text-ink">
+    <div className="flex flex-col gap-12 pb-16">
+      <div className="flex flex-col gap-4">
+        <div className="flex items-baseline gap-3">
+          <h1 className="page-title text-ink">
             {t("Your TV")}
           </h1>
-          <span className="text-[16px] text-ink-subtle">{t("at {time}", { time: fmtClock(nowMs) })}</span>
+          <span className="text-subtitle text-ink-muted">{t("at {time}", { time: fmtClock(nowMs) })}</span>
         </div>
         {spotlight.length > 0 && (
-          <div className="flex gap-5">
-            <LiveHero items={spotlight} nowMs={nowMs} hydrations={heroHydrations} onPlay={onPlay} />
-            <MoreOnNow items={spotlight} hydrations={heroHydrations} onPlay={onPlay} />
-          </div>
+          <LiveStage items={spotlight} nowMs={nowMs} hydrations={heroHydrations} onPlay={onPlay} />
         )}
       </div>
-      {(sports.length > 0 || sportsLeague !== "all" || userSportsLeagues.length > 0) && (
-        <SportsMarquee
-          games={sports}
-          leagues={LEAGUES}
-          selected={sportsLeague}
-          selectedLeagues={userSportsLeagues}
-          onLeague={pickLeague}
-          onLeaguesChange={saveSportsLeagues}
-          onSelect={openMatchDetail}
-        />
-      )}
+      <SportsMarquee
+        games={games}
+        loading={!ready}
+        leagues={LEAGUES}
+        selected={sportsLeague}
+        selectedLeagues={userSportsLeagues}
+        onLeague={pickLeague}
+        onLeaguesChange={saveSportsLeagues}
+        onSelect={openMatchDetail}
+      />
       {guide.length > 0 && (
-        <Row title={t("On now")} shape="landscape" min={300} scrollKey={`live-home:${sourceId}:guide`}>
-          {guide.map((it) => (
-            <GuideCard key={it.channel.id} item={it} onPlay={onPlay} />
+        <Row title={t("On now")} shape="service" min={300} scrollKey={`live-home:${sourceId}:guide`}>
+          {guideColumns(guide).map((column) => (
+            <div key={column[0].channel.id} className="flex flex-col gap-4">
+              {column.map((it) => (
+                <GuideCard key={it.channel.id} item={it} onPlay={onPlay} />
+              ))}
+            </div>
           ))}
         </Row>
       )}
@@ -141,6 +141,14 @@ export function LiveHome({
       ))}
     </div>
   );
+}
+
+/** Two channels in a column when there are enough of them to fill the row twice. */
+function guideColumns(items: NowItem[]): NowItem[][] {
+  if (items.length < 8) return items.map((it) => [it]);
+  const columns: NowItem[][] = [];
+  for (let i = 0; i < items.length; i += 2) columns.push(items.slice(i, i + 2));
+  return columns;
 }
 
 function LazyRail({ children }: { children: React.ReactNode }) {
@@ -200,7 +208,7 @@ function RailRow({
       className="group/see inline-flex items-center gap-2 text-ink transition-colors hover:text-ink-muted"
     >
       {rail.flagCode && <RailFlag code={rail.flagCode} />}
-      <span dir="auto">{t(rail.title)}</span>
+      <span dir="auto"><Kashida>{t(rail.title)}</Kashida></span>
       <ChevronRight
         size={18}
         strokeWidth={2.4}
@@ -211,12 +219,13 @@ function RailRow({
     rail.title
   );
   return (
-    <Row title={title} shape="landscape" min={300} scrollKey={`live-home:${sourceId}:${rail.key}`}>
+    <Row title={title} shape="wide" min={300} scrollKey={`live-home:${sourceId}:${rail.key}`}>
       {items.map((it) => (
         <NowCard
           key={it.channel.id}
           item={it}
           hydrated={hydrations.get(hydrationKey(it)) ?? null}
+          inGuide={!!epg && epg.byChannel.size > 0}
           onPlay={onPlay}
         />
       ))}

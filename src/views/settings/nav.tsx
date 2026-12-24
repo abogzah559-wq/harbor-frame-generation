@@ -1084,7 +1084,8 @@ export function SettingsNav({
   const t = useT();
   const isNew = useSettingsNew();
   const navLayout = activeLayout(settings.theme);
-  const showBack = navLayout === "custom" || navLayout === "minui";
+  // MinUI's top bar has a back button of its own once there is a page to go back to.
+  const showBack = navLayout === "custom" || (navLayout === "minui" && !canGoBack);
   const [query, setQuery] = useState("");
   const trimmed = query.trim().toLowerCase();
   // found by its Arabic name as well as by the English one
@@ -1212,7 +1213,7 @@ export function SettingsNav({
           </button>
         </div>
       )}
-      <div className="px-3 pb-3">
+      <div className="px-3">
         <div className="field flex items-center gap-2">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-ink-muted">
             <circle cx="11" cy="11" r="7" />
@@ -1252,7 +1253,7 @@ export function SettingsNav({
           )}
         </div>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-3 pb-8">
+      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto scroll-py-10 px-3 pb-8 pt-4 [mask-image:linear-gradient(to_bottom,transparent_6px,black_28px,black_calc(100%-28px),transparent)]">
         {matches && (
           <div className="flex flex-col gap-1">
             {matches.length === 0 && (!optionMatches || optionMatches.length === 0) && (

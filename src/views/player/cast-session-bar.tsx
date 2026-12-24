@@ -31,13 +31,13 @@ export function CastSessionBar({
         </svg>
       </span>
       <div className="flex flex-col">
-        <span className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-ink-subtle">
+        <span className="text-caption font-bold text-ink-subtle">
           {t("Casting to")}
         </span>
-        <span data-no-translate className="text-[12.5px] font-semibold text-ink">{device.name}</span>
+        <span data-no-translate className="text-body font-semibold text-ink">{device.name}</span>
       </div>
       {transcoding && (
-        <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-amber-200">
+        <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-caption font-semibold text-amber-200">
           {t("Transcoding")}
         </span>
       )}
@@ -60,19 +60,19 @@ export function CastSessionBar({
         </button>
         <button
           onClick={() => void onSeek(Math.max(0, positionSec - 15))}
-          className="rounded-full bg-canvas/60 px-2.5 py-1 text-[11px] font-semibold text-ink transition-colors hover:bg-canvas/85"
+          className="rounded-full bg-canvas/60 px-2.5 py-1 text-caption font-semibold text-ink transition-colors hover:bg-canvas/85"
         >
           −15s
         </button>
         <button
           onClick={() => void onSeek(Math.min(durationSec || Number.POSITIVE_INFINITY, positionSec + 15))}
-          className="rounded-full bg-canvas/60 px-2.5 py-1 text-[11px] font-semibold text-ink transition-colors hover:bg-canvas/85"
+          className="rounded-full bg-canvas/60 px-2.5 py-1 text-caption font-semibold text-ink transition-colors hover:bg-canvas/85"
         >
           +15s
         </button>
         <button
           onClick={() => void onStop()}
-          className="rounded-full bg-rose-400/20 px-3 py-1 text-[11px] font-semibold text-rose-100 transition-colors hover:bg-rose-400/30"
+          className="rounded-full bg-rose-400/20 px-3 py-1 text-caption font-semibold text-rose-100 transition-colors hover:bg-rose-400/30"
         >
           {t("Stop")}
         </button>
