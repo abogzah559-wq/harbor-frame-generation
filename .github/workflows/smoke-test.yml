@@ -5,16 +5,8 @@ name: smoke-test
 # machine has neither a sound card nor a graphics card: a virtual sound cable
 # and Mesa's Vulkan driver, which runs on the processor, stand in for them.
 on:
-  workflow_dispatch:
-    inputs:
-      release_tag:
-        description: "Release to test, e.g. boost-14-rc1"
-        required: false
-        default: ""
-      build_run:
-        description: "Or a test build: the number of its windows-build run"
-        required: false
-        default: ""
+  push:
+    branches: [check-smoke]
 
 permissions:
   contents: read
@@ -30,8 +22,8 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.release_tag }}
-          BUILD_RUN: ${{ inputs.build_run }}
+          TAG: ""
+          BUILD_RUN: "51474695197"
         run: |
           if [ -n "$BUILD_RUN" ]; then
             gh run download "$BUILD_RUN" -R "${{ github.repository }}" -n harbor-frame-generation-windows -D build
