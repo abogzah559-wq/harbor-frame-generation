@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Captions, CaptionsOff, Check, Languages, Loader2, Play } from "lucide-react";
+import { ArrowLeft, Captions, CaptionsOff, Check, Languages, Loader2, Play, Sparkles, type LucideIcon } from "lucide-react";
 import { Flag } from "@/components/flag";
 import { languageName } from "@/lib/subtitles/language";
+import { isArabicTrack } from "@/lib/subtitles/ai/tracks";
 import type { SubResult } from "@/lib/subtitles/types";
+import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import type { PlayEpisode, PlayerSrc } from "@/lib/view";
 import { useWindowFullscreen } from "@/lib/use-window-fullscreen";
@@ -11,7 +13,7 @@ import { useSubtitleChoices } from "./hooks/use-subtitle-choices";
 import { useEscape } from "@/lib/use-escape";
 import { episodeLabel } from "@/lib/i18n/format";
 
-type Selection = string | "off" | null;
+type Selection = string | "off" | "auto" | null;
 
 export function SubtitleSelectStep({
   src,
@@ -25,35 +27,45 @@ export function SubtitleSelectStep({
   const t = useT();
   const fs = useWindowFullscreen();
   const { loading, error, results, groups, bestId } = useSubtitleChoices(src);
+  const { settings } = useSettings();
+  const auto = settings.aiAutoTranslate;
   const [selected, setSelected] = useState<Selection>(null);
+  const [byHand, setByHand] = useState(false);
+  const choose = (next: Selection) => {
+    setSelected(next);
+    setByHand(true);
+  };
   const [activeLang, setActiveLang] = useState<string>("all");
   const inited = useRef(false);
 
   useEffect(() => {
     if (loading || inited.current) return;
     inited.current = true;
-    if (bestId) {
+    const best = results?.find((r) => r.id === bestId);
+    if (auto && !(best && isArabicTrack(best))) {
+      setSelected("auto");
+    } else if (bestId) {
       setSelected(bestId);
       const g = groups.find((gr) => gr.items.some((it) => it.id === bestId));
       setActiveLang(g?.langKey ?? "all");
     } else {
       setSelected("off");
     }
-  }, [loading, bestId, groups]);
+  }, [loading, results, bestId, groups, auto]);
 
   const pageRef = useRef<HTMLElement>(null);
   useEscape(true, onCancel, pageRef);
 
   const start = () => {
     if (selected === "off") {
-      onStart({ ...src, subtitlePreselect: { off: true } });
+      onStart({ ...src, subtitlePreselect: { off: true, byHand } });
       return;
     }
     const r = results?.find((x) => x.id === selected);
     if (r) {
       onStart({
         ...src,
-        subtitlePreselect: { off: false, url: r.url, lang: r.lang, title: r.title || languageName(r.lang) },
+        subtitlePreselect: { off: false, url: r.url, lang: r.lang, title: r.title || languageName(r.lang), byHand },
       });
       return;
     }
@@ -122,7 +134,10 @@ export function SubtitleSelectStep({
 
               <section className="flex min-h-0 min-w-0 flex-1 flex-col">
                 <div className="min-h-0 flex-1 overflow-y-auto p-3">
-                  <OffRow selected={selected === "off"} onPick={() => setSelected("off")} label={t("No subtitles")} />
+                  {auto && (
+                    <PlainRow icon={Sparkles} selected={selected === "auto"} onPick={() => choose("auto")} label={t("Automatic Arabic")} />
+                  )}
+                  <PlainRow icon={CaptionsOff} selected={selected === "off"} onPick={() => choose("off")} label={t("No subtitles")} />
 
                   {error && total === 0 && (
                     <p className="px-4 py-6 text-label text-ink-muted">
@@ -143,7 +158,7 @@ export function SubtitleSelectStep({
                           result={r}
                           selected={r.id === selected}
                           isBest={r.id === bestId}
-                          onPick={() => setSelected(r.id)}
+                          onPick={() => choose(r.id)}
                         />
                       ))}
                     </div>
@@ -213,7 +228,7 @@ function SidebarItem({
   );
 }
 
-function OffRow({ selected, onPick, label }: { selected: boolean; onPick: () => void; label: string }) {
+function PlainRow({ icon: Icon, selected, onPick, label }: { icon: LucideIcon; selected: boolean; onPick: () => void; label: string }) {
   return (
     <button
       onClick={onPick}
@@ -222,7 +237,7 @@ function OffRow({ selected, onPick, label }: { selected: boolean; onPick: () => 
       }`}
     >
       <SelectDot selected={selected} />
-      <CaptionsOff size={19} strokeWidth={2} className="shrink-0 text-ink-subtle" />
+      <Icon size={19} strokeWidth={2} className="shrink-0 text-ink-subtle" />
       <span className="text-field font-medium text-ink">{label}</span>
     </button>
   );
