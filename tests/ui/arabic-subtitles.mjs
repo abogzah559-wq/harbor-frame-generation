@@ -54,7 +54,8 @@ function startMpv({ args }) {
       m.pos += 0.2;
       prop("time-pos", m.pos);
       // What mpv would say: the English line, when that track is selected.
-      prop("sub-text", m.sid === 1 && m.pos % 4 > 1 ? "ENGLISH LINE" : "");
+      const added = /ai-subs/.test(m.subs.find((s) => s.id === m.sid)?.["external-filename"] ?? "") ? "" : "ADDON LINE";
+      prop("sub-text", m.sid && m.pos % 4 > 1 ? (m.sid === 1 ? "ENGLISH LINE" : added) : "");
     }, 200);
   }, 200);
   void args;
@@ -71,9 +72,11 @@ const invoke = {
     const m = window.__mpv;
     const id = m.subs.length + 1;
     m.subs.push({ id, lang, title, external: true, "external-filename": url, codec: "subrip" });
-    if (select) m.sid = id;
+    // An addon's subtitle may come up selected although nobody asked for that.
+    if (select || (window.__pushy && !/ai-subs/.test(url))) m.sid = id;
     m.tracks();
   },
+  sub_download: ({ url }) => `C:\\Temp\\harbor-subs\\${url.split("/").pop()}`,
   subtitle_cache_read: ({ name }) => localStorage.getItem(`file:${name}`),
   subtitle_cache_write: ({ name, contents }) => {
     localStorage.setItem(`file:${name}`, contents);
@@ -106,7 +109,7 @@ process.on("uncaughtException", async (e) => {
   process.exit(1);
 });
 
-async function play({ tracks, settings = {}, route, storage, width = 1920, height = 1080 }) {
+async function play({ tracks, settings = {}, route, storage, src, pushy = false, width = 1920, height = 1080 }) {
   const app = await open({
     width,
     height,
@@ -125,7 +128,7 @@ async function play({ tracks, settings = {}, route, storage, width = 1920, heigh
   });
   running.add(app);
   await app.page.waitForFunction(() => window.harbor?.navigate);
-  await app.page.evaluate(([t, e]) => ((window.__tracks = t), (window.__english = e)), [tracks, ENGLISH]);
+  await app.page.evaluate(([t, e, p]) => ((window.__tracks = t), (window.__english = e), (window.__pushy = p)), [tracks, ENGLISH, pushy]);
   // Every text the subtitle area ever shows.
   await app.page.evaluate(() => {
     window.__shown = [];
@@ -135,7 +138,8 @@ async function play({ tracks, settings = {}, route, storage, width = 1920, heigh
     }).observe(document.body, { subtree: true, childList: true, characterData: true });
   });
   await app.page.waitForTimeout(1500);
-  await app.emit("harbor:open-file", "C:\\Films\\Harbor.S01E02.mkv");
+  if (src) assert.ok(await app.show({ kind: "player", src }));
+  else await app.emit("harbor:open-file", "C:\\Films\\Harbor.S01E02.mkv");
   await app.page.waitForFunction(() => window.__mpv?.started, null, { timeout: 15_000 });
   const shown = () => app.page.evaluate(() => window.__shown);
   const shot = (name) => (shots ? app.page.screenshot({ path: join(shots, `${name}.png`) }) : null);
@@ -144,6 +148,15 @@ async function play({ tracks, settings = {}, route, storage, width = 1920, heigh
 
 const builtIn = (more) => [{ id: 1, lang: "eng", codec: "subrip", default: true, ...more }];
 const badge = (page) => page.evaluate(() => document.querySelector('[role="status"]')?.innerText.trim() ?? null);
+
+/** Runs in the page: our translation is the selected track. */
+const ours = () => /ai-subs/.test(window.__mpv.subs.find((s) => s.id === window.__mpv.sid)?.["external-filename"] ?? "");
+async function openMenu(page) {
+  await page.mouse.move(900, 500);
+  await page.evaluate(() => document.querySelector('[aria-label="الترجمات"], [aria-label="Subtitles"]').click());
+  await page.waitForTimeout(700);
+  return page.locator("aside").locator("xpath=../..");
+}
 
 // 1. No key: Google alone.
 {
@@ -175,10 +188,20 @@ const badge = (page) => page.evaluate(() => document.querySelector('[role="statu
   assert.deepEqual([track.lang, track.title], ["ar", "العربية (Google)"]);
   assert.ok(!(await app.shown()).some((s) => /[a-z]/i.test(s.text)), "no English at any moment");
   assert.match(await badge(app.page), /ترجمة عربية · Google/);
-  // the viewer's own choice wins
+  // the player goes back to English by itself: nobody asked for that
   await app.page.evaluate(() => window.__mpv.set("sid", 1));
+  await app.page.waitForFunction(ours, null, { timeout: 3000 });
+  // the viewer's own choice wins, until it is taken back
+  const menu = await openMenu(app.page);
+  await menu.getByRole("button", { name: "الإنجليزية" }).first().click();
+  await menu.getByRole("button", { name: "مسار مدمج" }).click();
   await app.page.waitForFunction(() => window.__shown.at(-1).text === "ENGLISH LINE", null, { timeout: 6000 });
   assert.equal(await badge(app.page), null);
+  await app.shot("4-own-choice");
+  await menu.getByRole("button", { name: "رجوع للترجمة التلقائية" }).click();
+  await app.page.waitForFunction(ours, null, { timeout: 3000 });
+  await app.page.waitForFunction(() => /سطر/.test(window.__shown.at(-1).text), null, { timeout: 6000 });
+  assert.equal(await menu.getByRole("button", { name: "رجوع للترجمة التلقائية" }).count(), 0);
   assert.deepEqual(app.errors.filter((e) => e.startsWith("pageerror")), []);
   await app.close();
 }
@@ -249,6 +272,43 @@ const badge = (page) => page.evaluate(() => document.querySelector('[role="statu
   await app.page.waitForTimeout(1500);
   assert.equal(await app.page.evaluate(() => window.__mpv.sid), 2);
   assert.equal(asked.filter((u) => u.includes("translate_a/t")).length, 0);
+  await app.close();
+}
+
+// 6. An addon's English subtitle comes up selected, with and without one in the
+// file: nobody pressed anything, so Arabic starts all the same. An older version
+// kept "off" for the title and in the settings, and that counts no more.
+for (const tracks of [builtIn(), []]) {
+  const addon = "https://addon.example";
+  const manifest = { id: "test.subs", name: "Test subtitles", version: "1.0.0", types: ["movie"], idPrefixes: ["tt"], resources: ["subtitles"], catalogs: [] };
+  const srt = ENGLISH.map((text, i) => `${i + 1}\n00:0${Math.floor((1 + i * 4) / 60)}:${String((1 + i * 4) % 60).padStart(2, "0")},000 --> 00:0${Math.floor((4 + i * 4) / 60)}:${String((4 + i * 4) % 60).padStart(2, "0")},000\n${text.replace("\\N", "\n")}\n`);
+  const asked = [];
+  const id = "tt9001001";
+  const app = await play({
+    tracks,
+    pushy: true,
+    src: { meta: { id, type: "movie", name: "Film" }, imdbId: id, imdbIdVerified: true, url: "C:\\Films\\Film.mkv", title: "Film", notWebReady: true },
+    settings: { aiAutoTranslate: false, subtitlesOffByDefault: true },
+    storage: {
+      "harbor.installed-addons": JSON.stringify([{ id: manifest.id, transportUrl: `${addon}/manifest.json`, installedAt: 1, manifest }]),
+      "harbor.player.prefs.v1": JSON.stringify({ [id]: { subsOff: true, ownSubLang: true, subLang: "eng", updatedAt: 1 } }),
+    },
+    route: async (req) => {
+      if (!req.url.startsWith(addon)) return null;
+      asked.push(req.url);
+      if (req.url.endsWith(".srt")) return { status: 200, contentType: "text/plain", body: srt.join("\n") };
+      if (/\/subtitles\/movie\/tt9001001/.test(req.url)) return { status: 200, contentType: "application/json", body: JSON.stringify({ subtitles: [{ id: "1", lang: "eng", url: `${addon}/film.srt` }] }) };
+      return { status: 200, contentType: "application/json", body: JSON.stringify(manifest) };
+    },
+  });
+  await app.page.waitForFunction(() => window.__mpv.subs.some((s) => s["external-filename"]?.endsWith("film.srt")), null, { timeout: 15_000 });
+  await app.page.waitForFunction(ours, null, { timeout: 15_000 });
+  await app.page.waitForTimeout(6000);
+  await app.shot(`8-addon-${tracks.length}`);
+  assert.ok(await app.page.evaluate(ours), "Arabic stays");
+  const texts = (await app.shown()).map((s) => s.text);
+  assert.ok(texts.length > 0 && !texts.some((t) => /[a-z]/i.test(t)), `no English at any moment: ${texts}`);
+  assert.ok(asked.some((u) => u.includes("/subtitles/")));
   await app.close();
 }
 console.log("arabic-subtitles: ok");
