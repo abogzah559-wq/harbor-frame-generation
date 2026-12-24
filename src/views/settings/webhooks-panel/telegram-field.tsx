@@ -76,14 +76,12 @@ export function TelegramComposedField({
           placeholder="123456:ABC…"
           value={token}
           onChange={onTokenChange}
-          monospace
         />
         <SubField
           label={t("Chat ID")}
           placeholder="123456789"
           value={chatId}
           onChange={onChatIdChange}
-          monospace
         />
       </div>
       <button
@@ -106,13 +104,11 @@ function SubField({
   placeholder,
   value,
   onChange,
-  monospace,
 }: {
   label: string;
   placeholder: string;
   value: string;
   onChange: (v: string) => void;
-  monospace?: boolean;
 }) {
   return (
     <label className="flex flex-col gap-1">
@@ -127,7 +123,7 @@ function SubField({
         placeholder={placeholder}
         spellCheck={false}
         autoComplete="off"
-        className={`field w-full ${monospace ? "font-mono" : ""}`}
+        className="field w-full"
       />
     </label>
   );

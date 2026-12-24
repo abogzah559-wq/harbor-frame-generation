@@ -75,7 +75,7 @@ function GenreSwitcher({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="group inline-flex items-center gap-3 text-start transition-colors"
+        className="group inline-flex items-center gap-3 rounded-2xl text-start transition-colors"
       >
         <span className="page-title text-ink">
           <Kashida>{t(activeName)}</Kashida>

@@ -159,7 +159,7 @@ export function PersonView({ personId }: { personId: number }) {
           </div>
 
           <div className="flex min-w-0 flex-1 flex-col gap-5 pb-2">
-            <div className="flex items-center gap-3">
+            <div className="-mb-3 flex items-center gap-3">
               {person?.knownForDepartment && (
                 <span className="text-body font-medium text-ink-subtle">
                   {t(person.knownForDepartment)}

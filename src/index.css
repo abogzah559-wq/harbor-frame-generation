@@ -469,6 +469,8 @@ body,
   background: transparent;
   color: var(--color-ink);
   overflow: hidden;
+  /* Arabic is not slanted: the browser would bend the letters itself. */
+  font-synthesis-style: none;
 }
 
 html[data-os="linux"]:not([data-mpv-embed="1"]),
