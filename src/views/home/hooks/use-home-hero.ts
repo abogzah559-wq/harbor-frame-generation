@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { hasBackdrop } from "@/lib/anime-art";
 import { useToldInArabic } from "@/lib/arabic-meta";
 import type { Meta } from "@/lib/cinemeta";
 import type { Settings } from "@/lib/settings";
@@ -66,7 +67,7 @@ export function useHomeHero(settings: Settings, { pool, rows, animeRows, sourceR
     let general = mix?.general ?? [];
     let anime = mix?.anime ?? [];
     if (tmdbKey && !mix?.done) return interleaveHero(general, anime, HERO_COUNT);
-    const complete = (m: Meta) => !!m.background && !!m.description?.trim() && isRecent(m);
+    const complete = (m: Meta) => hasBackdrop(m) && !!m.description?.trim() && isRecent(m);
     if (general.length < 2) {
       // no TMDB key (or it failed): use what the home rows already loaded
       const loaded = [...pool, ...rows.flatMap((r) => r.metas.slice(0, 20))];
@@ -79,7 +80,7 @@ export function useHomeHero(settings: Settings, { pool, rows, animeRows, sourceR
     if (mixed.length >= 2) return mixed;
     // Nothing recent: the row picked for the banner, or whatever home has.
     const from = sourceRow
-      ? [...sourceRow.metas.filter((m) => m.background), ...sourceRow.metas.filter((m) => !m.background && m.poster)]
+      ? [...sourceRow.metas.filter(hasBackdrop), ...sourceRow.metas.filter((m) => !hasBackdrop(m) && m.poster)]
       : pool;
     return [...new Map(from.filter((m) => typeof m.id === "string").map((m) => [m.id, m])).values()].slice(0, FEW);
   }, [mix, pool, rows, animeRows, hideAnime, tmdbKey, sourceRow]);

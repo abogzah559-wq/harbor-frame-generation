@@ -23,6 +23,8 @@ export type AniZipEpisode = {
 export type AniZipMapping = {
   titles?: Record<string, string>;
   episodes?: Record<string, AniZipEpisode>;
+  /** TheTVDB's */
+  images?: Array<{ coverType: string; url: string }>;
   mappings?: {
     anilist_id?: number;
     kitsu_id?: number;

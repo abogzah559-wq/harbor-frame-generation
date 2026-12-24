@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { useTitleArt } from "@/lib/anime-art";
+import type { Meta } from "@/lib/cinemeta";
 import { bannerSize, isTmdbPicture, tmdbSized, windowPixels } from "@/lib/image-cache/tmdb-size";
-import { usePicture, useWidePicture } from "@/lib/image-cache/use-picture";
+import { usePicture } from "@/lib/image-cache/use-picture";
+import { PosterBackdrop } from "./poster-backdrop";
 
 /** A slow network: the small version is good enough to show after this long. */
 const SMALL_WILL_DO_MS = 3000;
@@ -32,34 +35,43 @@ function Drawable({ src, className, style, onDrawable, onBroken, onFaded }: {
   return <img ref={img} src={src} alt="" draggable={false} decoding="sync" onTransitionEnd={onFaded} className={className} style={style} />;
 }
 
-/**
- * A banner's picture: at once when it is on disk; otherwise a small version
- * first, and the sharp one, at the size this window can show, over it.
- */
-export function HeroPicture({
-  owner,
-  url,
-  fallback,
-  fullQuality,
-  className = "absolute inset-0",
-  hidden = false,
-  onReady,
-}: {
-  owner: string;
-  url: string;
-  /** drawn when the picture itself cannot be had */
-  fallback?: string;
+type Props = {
   fullQuality: boolean;
   className?: string;
   hidden?: boolean;
   /** it can be painted: a banner may move to it now */
   onReady?: () => void;
-}) {
+};
+
+/** The picture of a title in a banner: its backdrop, the same one as on its page.
+ *  Where there is none that would be sharp, the poster stands in, out of focus. */
+export function HeroPicture({ meta, ...props }: Props & { meta: Meta }) {
+  const { backdrop, card, settled } = useTitleArt(meta);
+  const [failed, setFailed] = useState<string | null>(null);
+  const none = settled && (!backdrop || failed === backdrop);
+  const tell = useRef(props.onReady);
+  tell.current = props.onReady;
+  useEffect(() => {
+    if (none) tell.current?.();
+  }, [none]);
+  return (
+    <>
+      {none && <PosterBackdrop owner={meta.id} poster={card} className={props.className} />}
+      {backdrop && <WidePicture key={backdrop} url={backdrop} onFail={() => setFailed(backdrop)} {...props} />}
+    </>
+  );
+}
+
+/**
+ * At once when it is on disk; otherwise a small version first, and the sharp one,
+ * at the size this window can show, over it.
+ */
+function WidePicture({ url, fullQuality, className = "absolute inset-0", hidden = false, onReady, onFail }: Props & { url: string; onFail: () => void }) {
   // Decided once per picture: resizing the window does not download it again.
   const [size] = useState(() => bannerSize(windowPixels(), fullQuality));
-  const sharp = useWidePicture([tmdbSized(url, size)], fallback, { owner: `${owner}|${url}`, urgent: true });
+  const sharp = usePicture([tmdbSized(url, size)], { owner: url, urgent: true, onFail });
   const small = usePicture([tmdbSized(url, "w300")], {
-    owner: `${owner}|${url}`,
+    owner: url,
     hold: !isTmdbPicture(url) || !!sharp.shown,
     urgent: true,
   });

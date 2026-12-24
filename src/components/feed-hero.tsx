@@ -8,9 +8,9 @@ import { smartPlayEpisode } from "@/lib/smart-play";
 import { useView } from "@/lib/view";
 import { toggleWatchlist, useInWatchlist } from "@/lib/watchlist";
 import { useLiveImdbRating } from "@/lib/live-imdb";
+import { HeroPicture } from "./hero-picture";
 import { ImdbIcon } from "./icons/imdb-icon";
 import { MetaAwardsCorner } from "./meta-awards-corner";
-import { Poster } from "./poster";
 import { TitlePlate } from "./title-plate";
 
 /** Which way the title is on its way out. */
@@ -39,14 +39,11 @@ export function FeedHero({
   const resolvedImdb = useTmdbImdbId(meta.id);
   const live = useLiveImdbRating(meta);
   const saved = useInWatchlist(meta.id, [resolvedImdb]);
-  const backdrop = meta.background
-    ? meta.background.replace(/\/t\/p\/w\d+\//, "/t/p/w1280/")
-    : meta.poster;
 
   return (
     <article className={`flex flex-1 flex-col justify-end px-gutter pb-5 pt-28 transition-opacity duration-200 ease-out ${leaving ? "opacity-0" : ""}`}>
       <div className="absolute inset-0 overflow-hidden" aria-hidden>
-        <Poster src={backdrop} fallbacks={[meta.poster]} seed={meta.id} ratio="wide" className="h-full w-full rounded-none" />
+        <HeroPicture meta={meta} fullQuality={settings.heroFullQuality} />
         <div className="harbor-scrim-side absolute inset-0" />
         <div className="harbor-scrim-bottom absolute inset-x-0 bottom-0 h-[85%]" />
       </div>

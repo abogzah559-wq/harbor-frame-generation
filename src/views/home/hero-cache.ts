@@ -1,5 +1,6 @@
 /** The last banner, kept on disk with its pictures, so the next start draws it
  *  before the network answers. */
+import { hasBackdrop, titleBackdrop } from "@/lib/anime-art";
 import { findArabicLogo } from "@/lib/arabic-logo";
 import { hasArabic } from "@/lib/arabic-meta";
 import { savePicture } from "@/lib/image-cache";
@@ -24,7 +25,7 @@ export function readHero(key: string): Slide[] {
   try {
     const data = JSON.parse(localStorage.getItem(key) ?? "null") as { at: number; slides: Slide[] } | null;
     if (!data || Date.now() - data.at > MAX_AGE_MS || !Array.isArray(data.slides)) return [];
-    const slides = data.slides.filter((s) => s?.meta?.id && s.meta.name && s.meta.background && s.rank);
+    const slides = data.slides.filter((s) => s?.meta?.id && s.meta.name && hasBackdrop(s.meta) && s.rank);
     return wantsArabic() ? slides.filter((s) => hasArabic(s.meta.description)) : slides;
   } catch {
     return [];
@@ -56,7 +57,7 @@ export function saveHero(key: string, slides: Slide[], settings: Settings): () =
     const kept: Slide[] = [];
     for (const s of slides) {
       if (stopped) return;
-      const { background } = s.meta;
+      const background = await titleBackdrop(s.meta);
       if (!background || !(await savePicture(bannerPicture(background, settings.heroFullQuality)))) continue;
       const logo = await findArabicLogo(settings.tmdbKey, s.meta);
       if (logo) await savePicture(logo);

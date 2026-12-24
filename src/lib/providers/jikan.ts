@@ -160,13 +160,11 @@ function toMeta(a: JikanAnime, id: string): Meta {
     : a.aired?.from
       ? a.aired.from.slice(0, 4)
       : undefined;
-  const poster = bestPoster(a);
   return {
     id,
     type: isSeries ? "series" : "movie",
     name: bestTitle(a),
-    poster,
-    background: poster,
+    poster: bestPoster(a),
     description: a.synopsis,
     releaseInfo,
     imdbRating: typeof a.score === "number" ? a.score.toFixed(1) : undefined,

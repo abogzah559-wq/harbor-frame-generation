@@ -1,5 +1,5 @@
 import { Check, Play } from "lucide-react";
-import { Picture } from "@/components/picture";
+import { HeroPicture } from "@/components/hero-picture";
 import type { Meta } from "@/lib/cinemeta";
 import type { KitsuEpisode } from "@/lib/providers/kitsu";
 import { useSettings } from "@/lib/settings";
@@ -18,7 +18,6 @@ export function MovieEntryCard({
   const t = useT();
   const { openPicker } = useView();
   const { settings } = useSettings();
-  const banner = meta.background || meta.poster;
   return (
     <button
       onClick={() =>
@@ -42,11 +41,8 @@ export function MovieEntryCard({
       }
       className="group relative block h-[300px] w-full overflow-hidden rounded-xl border border-edge-soft/50 text-start"
     >
-      {banner ? (
-        <Picture owner={banner} sources={[banner]} />
-      ) : (
-        <div className="absolute inset-0 bg-elevated" />
-      )}
+      <div className="absolute inset-0 bg-elevated" />
+      <HeroPicture meta={meta} fullQuality />
       <div className="absolute inset-0 bg-gradient-to-t from-canvas/90 via-canvas/35 to-transparent" />
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-ink text-canvas shadow-[0_8px_28px_rgba(0,0,0,0.4)] transition-transform duration-200 group-hover:scale-105">

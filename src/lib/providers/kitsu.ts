@@ -1,5 +1,5 @@
-import { lruSet } from "@/lib/cache";
 import type { Meta } from "@/lib/cinemeta";
+import { gathered } from "@/lib/gather";
 import { registerEvictable } from "@/lib/maintenance";
 import { adultContentHidden } from "@/lib/addons-store/adult-filter";
 import { t } from "@/lib/i18n";
@@ -156,6 +156,12 @@ function pickImg(img?: Img | null): string | undefined {
   return img?.original ?? img?.large ?? img?.medium ?? img?.small ?? undefined;
 }
 
+/** 550 pixels wide: the originals are up to 9 MB, and `anime-art` finds the title's
+ *  own large poster. */
+function posterImg(img?: Img | null): string | undefined {
+  return img?.large ?? pickImg(img);
+}
+
 function ratingToTen(raw?: string | null): string | undefined {
   if (!raw) return undefined;
   const n = Number(raw);
@@ -168,19 +174,23 @@ export function parseKitsuId(metaId: string): number | null {
   return m ? Number(m[1]) : null;
 }
 
-const COVER_CACHE_MAX = 800;
-const coverCache = new Map<number, string | null>();
+type KitsuPictures = { poster?: Img | null; cover?: Img | null };
+/** Kitsu answers with no more than this many at a time. */
+const PICTURES_AT_ONCE = 20;
+const PICTURES_TIMEOUT_MS = 10_000;
 
-export async function kitsuCoverImage(id: number): Promise<string | null> {
-  if (coverCache.has(id)) return coverCache.get(id)!;
-  const j = await get<Doc<Resource<{ coverImage?: Img | null }>>>(
-    `/anime/${id}?fields[anime]=coverImage`,
-  );
-  const img = j?.data?.attributes?.coverImage;
-  const url = pickImg(img) ?? null;
-  lruSet(coverCache, id, url, COVER_CACHE_MAX);
-  return url;
-}
+/** The poster and the wide cover of an anime in all their sizes. Rejects when
+ *  Kitsu cannot be asked. */
+export const kitsuPictures = gathered<number, KitsuPictures>(async (ids) => {
+  const query = `filter[id]=${ids.join(",")}&fields[anime]=posterImage,coverImage&page[limit]=${PICTURES_AT_ONCE}`;
+  const res = await fetch(`${KITSU}/anime?${query}`, {
+    headers: { Accept: "application/vnd.api+json" },
+    signal: AbortSignal.timeout(PICTURES_TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`Kitsu HTTP ${res.status}`);
+  const { data } = (await res.json()) as Doc<Resource<KitsuAnimeAttrs>[]>;
+  return new Map(data.map((a) => [Number(a.id), { poster: a.attributes.posterImage, cover: a.attributes.coverImage }]));
+}, PICTURES_AT_ONCE);
 
 type GenreAttrs = { name?: string; slug?: string; description?: string };
 type CategoryAttrs = { title?: string; slug?: string; description?: string };
@@ -210,7 +220,7 @@ export async function kitsuAnime(id: number): Promise<KitsuAnimeDetail | null> {
     slug: a.slug ?? "",
     title: a.titles?.en || a.canonicalTitle || a.titles?.en_jp || "Unknown",
     synopsis: a.synopsis || a.description || "",
-    poster: pickImg(a.posterImage),
+    poster: posterImg(a.posterImage),
     backdrop: pickImg(a.coverImage),
     rating: ratingToTen(a.averageRating),
     episodeCount: a.episodeCount ?? undefined,
@@ -236,7 +246,7 @@ function attrsToMeta(id: string, a: KitsuAnimeAttrs): Meta {
     id: `kitsu:${id}`,
     type: a.subtype === "movie" ? "movie" : "series",
     name: a.titles?.en || a.canonicalTitle || a.titles?.en_jp || "Unknown",
-    poster: pickImg(a.posterImage),
+    poster: posterImg(a.posterImage),
     background: pickImg(a.coverImage),
     description: a.synopsis || a.description || "",
     releaseInfo: a.startDate ? a.startDate.slice(0, 4) : undefined,
@@ -431,7 +441,7 @@ export async function kitsuRelated(id: number): Promise<KitsuRelated[]> {
         id: `kitsu:${a.id}`,
         type: at.subtype === "movie" ? "movie" : "series",
         name: at.titles?.en || at.canonicalTitle || at.titles?.en_jp || "Unknown",
-        poster: pickImg(at.posterImage),
+        poster: posterImg(at.posterImage),
         background: pickImg(at.coverImage),
         description: at.synopsis || at.description || "",
         releaseInfo: at.startDate ? at.startDate.slice(0, 4) : undefined,

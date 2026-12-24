@@ -107,19 +107,14 @@ function PeekSlide({
   const { openMeta, openPicker } = useView();
   const resolvedImdb = useTmdbImdbId(meta.id);
   const imdbRating = useImdbRating(meta, resolvedImdb);
-  const bg = meta.background || meta.poster;
 
   return (
     <div onClick={() => (active ? openMeta(meta) : onSelect())} className="absolute inset-0">
-      {bg && (
-        <HeroPicture
-          owner={meta.id}
-          url={bg}
-          fallback={meta.poster}
-          fullQuality={settings.heroFullQuality}
-          onReady={() => onReady(meta.id)}
-        />
-      )}
+      <HeroPicture
+        meta={meta}
+        fullQuality={settings.heroFullQuality}
+        onReady={() => onReady(meta.id)}
+      />
       <div className="absolute inset-0 bg-gradient-to-t from-canvas/95 via-canvas/35 via-40% to-transparent to-75%" />
       {active && <MetaAwardsCorner meta={meta} imdbId={resolvedImdb} />}
       <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3 px-10 pb-9">

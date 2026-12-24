@@ -5,7 +5,6 @@ import { RowSkeleton } from "@/components/row-skeleton";
 import type { Meta } from "@/lib/cinemeta";
 import { isSaved, toggleSaved } from "@/lib/feed";
 import { useT, t, t as uiText } from "@/lib/i18n";
-import { useHeroBackdrop } from "@/lib/anime-backdrop";
 import { useMalRating } from "@/lib/mal-rating";
 import { useSettings } from "@/lib/settings";
 import { SLIDE_EASE, SLIDE_MS, useBanner } from "@/lib/use-banner";
@@ -64,7 +63,12 @@ export function AnimeHero({
       <div className="absolute inset-0 z-0 overflow-hidden">
         {drawn.map((s) => (
           <div key={s.meta.id} aria-hidden={!s.active} className="absolute inset-0" style={{ ...FADE, opacity: s.active ? 1 : 0 }}>
-            <SlidePicture meta={s.meta} tmdbKey={settings.tmdbKey} fullQuality={settings.heroFullQuality} onReady={banner.onReady} />
+            <HeroPicture
+              meta={s.meta}
+              fullQuality={settings.heroFullQuality}
+              className="absolute inset-0 object-[75%_center]"
+              onReady={() => banner.onReady(s.meta.id)}
+            />
           </div>
         ))}
         <div aria-hidden className="harbor-scrim-side absolute inset-0" />
@@ -116,31 +120,6 @@ export function AnimeHero({
         )}
       </div>
     </section>
-  );
-}
-
-function SlidePicture({
-  meta,
-  tmdbKey,
-  fullQuality,
-  onReady,
-}: {
-  meta: Meta;
-  tmdbKey: string;
-  fullQuality: boolean;
-  onReady: (id: string) => void;
-}) {
-  const url = useHeroBackdrop(tmdbKey, meta);
-  if (!url) return null;
-  return (
-    <HeroPicture
-      owner={meta.id}
-      url={url}
-      fallback={meta.poster}
-      fullQuality={fullQuality}
-      className="absolute inset-0 object-[75%_center]"
-      onReady={() => onReady(meta.id)}
-    />
   );
 }
 
