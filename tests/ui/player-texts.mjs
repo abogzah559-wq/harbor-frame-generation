@@ -98,6 +98,16 @@ for (const [button, names] of [["الصوت", ["اليابانية", "المنغ
     for (const name of names) assert.ok(said.includes(name), `${name} is not in the menu: ${said.replaceAll("\n", " ")}`);
     assert.doesNotMatch(said, /\b(Japanese|mon|English|Arabic|Portuguese)\b/i);
   });
+await test("a device to cast to, chosen with the keyboard", {}, { src: movie, invoke: { cast_discover: () => [{ id: "a", name: "تلفزيون الصالة", kind: "chromecast", host: "10.0.0.5", port: 8009, model: null, control_url: null, audio_only: false }] } }, async (page) => {
+  await page.mouse.move(620, 410);
+  await page.locator("[data-harbor-player]").getByRole("button", { name: "العرض على التلفزيون", exact: true }).first().focus();
+  await page.keyboard.press("Enter");
+  const menu = page.getByRole("dialog", { name: "العرض على التلفزيون" });
+  const device = menu.getByRole("button", { name: /تلفزيون الصالة/ });
+  await device.waitFor({ timeout: 5000 });
+  for (let i = 0; i < 6 && !(await device.evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press("Tab");
+  assert.ok(await device.evaluate((e) => e === document.activeElement), "Tab does not reach the device");
+});
 await test("the page about the title", {}, { src: show }, async (page) => {
   await open(page, "معلومات العنوان");
   assert.deepEqual(await page.evaluate(leftToRight, "[data-harbor-player]"), []);

@@ -39,13 +39,13 @@ export function AddToListMenu({
   return (
     <>
       <AnchoredMenu anchorRef={anchorRef} open={open && !creating} onClose={onClose} width={280}>
-        <div className="animate-popover-in overflow-hidden rounded-xl border border-edge-soft bg-elevated shadow-[0_18px_50px_-15px_rgba(0,0,0,0.6)]">
+        <div className="animate-popover-in flex max-h-[var(--menu-room)] flex-col overflow-hidden rounded-xl border border-edge-soft bg-elevated shadow-[0_18px_50px_-15px_rgba(0,0,0,0.6)]">
           <div className="border-b border-edge-soft/55 px-3.5 pt-3 pb-2">
             <span className="text-caption font-medium text-ink-subtle">
               {t("Add to list")}
             </span>
           </div>
-          <div className="max-h-[264px] overflow-y-auto py-1.5">
+          <div className="max-h-[264px] min-h-0 overflow-y-auto py-1.5">
             {lists.length === 0 && (
               <p className="px-3.5 py-3 text-body leading-snug text-ink-subtle">
                 {t("No lists yet. Create your first one below.")}

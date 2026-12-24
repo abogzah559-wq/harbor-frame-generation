@@ -2098,18 +2098,24 @@ summary:focus-visible,
 .opacity-0:not(.pointer-events-none):has(:focus-visible) {
   opacity: 1;
 }
-/* views/settings.tsx: the setting that was looked for. */
+/* views/settings.tsx: the setting that was looked for. An animation cannot change what
+   is !important, but it can change a colour that is used in it. */
+@property --found {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
 .harbor-found {
-  outline: 2px solid transparent !important;
+  outline: 2px solid var(--found) !important;
   outline-offset: 12px !important;
   border-radius: var(--radius-xl);
   animation: harbor-found 1.9s ease-in-out;
 }
 @keyframes harbor-found {
   0%,
-  100% { outline-color: transparent; }
+  100% { --found: transparent; }
   15%,
-  70% { outline-color: var(--color-accent); }
+  70% { --found: var(--color-accent); }
 }
 /* A card with its name written under it: the ring goes around the picture. */
 button:focus-visible:has(.focus-frame) {

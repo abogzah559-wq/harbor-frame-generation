@@ -76,6 +76,8 @@ export function useDragList(count: number, onDrop: (from: number, to: number) =>
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && active.current) {
         e.preventDefault();
+        // The page would close on the same key.
+        e.stopImmediatePropagation();
         finish(false);
       }
     };

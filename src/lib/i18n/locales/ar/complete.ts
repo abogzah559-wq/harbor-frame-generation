@@ -696,7 +696,6 @@ const ar: Record<string, string> = {
   "Start playback": "ابدأ التشغيل",
   "Best match": "أفضل تطابق",
   "Finding subtitles…": "جارٍ البحث عن ترجمات",
-  "Close menu": "أغلق القائمة",
   "On your disk": "على جهازك",
   "Saving to Downloads": "مجلد الحفظ: التنزيلات",
   "This channel isn't responding": "هذه القناة لا ترد",

@@ -86,7 +86,7 @@ const sync: Record<string, string> = {
   "Simkl lists no new shows or anime premiering this month. Try a different month.":
     "لا تُدرج Simkl أي مسلسلات أو أنمي جديدة تُعرض لأول مرة هذا الشهر. جرّب شهرًا مختلفًا.",
   "Your Simkl plan-to-watch list has no episodes airing this month. Switch to All upcoming to browse everything.":
-    "لا تحتوي قائمة «أنوي المشاهدة» على Simkl على حلقات تُبث هذا الشهر. بدّل إلى «كل القادم» لتصفّح كل شيء.",
+    "لا تحتوي قائمة «خطة للمشاهدة» على Simkl على حلقات تُبث هذا الشهر. بدّل إلى «كل القادم» لتصفّح كل شيء.",
 
   "IMDb": "IMDb",
   "Letterboxd": "Letterboxd",
@@ -121,10 +121,10 @@ const sync: Record<string, string> = {
   "1 month ago": "قبل شهر واحد",
 
   "Connect your Simkl account": "ربط حسابك على Simkl",
-  "Sync and track movies, shows, and anime across everything you use. Harbor marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.": "زامن وتتبّع الأفلام والمسلسلات والأنمي في كل ما تستخدمه. يعلّم هاربور ما تكمله في Simkl كمُشاهَد ويُبقي قائمة «أنوي المشاهدة» محدّثة. مجانًا على simkl.com.",
+  "Sync and track movies, shows, and anime across everything you use. Harbor marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.": "زامن وتتبّع الأفلام والمسلسلات والأنمي في كل ما تستخدمه. يعلّم هاربور ما تكمله في Simkl كمُشاهَد ويُبقي قائمة «خطة للمشاهدة» محدّثة. مجانًا على simkl.com.",
   "Connect Simkl": "ربط Simkl",
   "About Simkl": "حول Simkl",
-  "Harbor will mark what you finish as watched on Simkl and sync your plan-to-watch list.": "يعلّم هاربور ما تكمله في Simkl كمُشاهَد ويزامن قائمة «أنوي المشاهدة».",
+  "Harbor will mark what you finish as watched on Simkl and sync your plan-to-watch list.": "يعلّم هاربور ما تكمله في Simkl كمُشاهَد ويزامن قائمة «خطة للمشاهدة».",
   "Authorized on this device": "مُصرّح على هذا الجهاز",
   "Use my Simkl avatar as my Harbor avatar": "استخدام صورتي في Simkl كصورتي في هاربور",
   "Wear your Simkl profile picture across Harbor instead of the default.": "استخدم صورتك الشخصية على Simkl عبر هاربور بدلًا من الصورة الافتراضية.",

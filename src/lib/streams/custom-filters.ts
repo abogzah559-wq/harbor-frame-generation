@@ -1,6 +1,7 @@
 import type { ParsedStream } from "@/lib/streams/types";
 import { randomUuid } from "@/lib/uuid";
 import { t } from "@/lib/i18n";
+import { isolate } from "@/lib/isolate";
 
 export type CustomFilterResolution = "4K" | "1080p" | "720p" | "480p" | "SD";
 
@@ -144,7 +145,7 @@ export function matchesCustomFilter(stream: ParsedStream, filter: CustomStreamFi
 
 function summarizeMulti(values: string[] | undefined): string | null {
   if (!values || values.length === 0) return null;
-  return values.map((v) => `\u2068${t(v)}\u2069`).join("، ");
+  return values.map((v) => isolate(t(v))).join("، ");
 }
 
 export function summarizeFilter(filter: CustomStreamFilter): string {

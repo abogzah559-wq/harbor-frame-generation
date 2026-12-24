@@ -54,5 +54,21 @@ check(!(await visible(PROFILE)) && (await visible("[data-harbor-sidebar]")), "pr
 await page.keyboard.press("Escape");
 await wait(500);
 check(!(await visible("[data-harbor-sidebar]")), "side menu: the next Escape closes it");
+
+// The settings stay mounted after they are left. What was open in them does not take the key of another page.
+const theme = () => page.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem("harbor.settings") ?? "{}").theme));
+await app.goto("settings");
+await page.locator("nav.bg-surface button", { hasText: "الثيم والمظهر" }).first().click();
+await page.locator("#harbor-theme-editor-anchor").waitFor();
+await page.evaluate(() => window.dispatchEvent(new Event("harbor:open-theme-editor")));
+const EDITOR = "#harbor-theme-editor-anchor input, #harbor-theme-editor-anchor .btn";
+await wait(800);
+check(await visible(EDITOR), "theme editor: opens");
+const chosen = await theme();
+await app.show({ kind: "movies" });
+await wait(1200);
+await page.keyboard.press("Escape");
+await wait(600);
+check((await theme()) === chosen, "theme editor left open: Escape on another page does not touch the theme");
 await app.close();
 process.exit(failed ? 1 : 0);

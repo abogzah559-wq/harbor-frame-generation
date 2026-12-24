@@ -655,7 +655,7 @@ const misc: Record<string, string> = {
   "Classic Stremio": "Stremio الكلاسيكي",
   "Pick a home layout": "اختر تخطيط الصفحة الرئيسية",
   "You can switch later in Settings under Library & metadata.":
-    "يمكنك التبديل لاحقًا من الإعدادات ضمن المكتبة والبيانات الوصفية.",
+    "يمكنك التبديل لاحقًا من الإعدادات ضمن «المكتبة والبيانات».",
 
   "Metadata": "البيانات الوصفية",
   "Free, two-minute signup. Unlocks Trending, In Theaters Now, Top Rated, and per-streaming catalogs (Netflix, Disney+, Hulu, …). Your key stays on this machine.":

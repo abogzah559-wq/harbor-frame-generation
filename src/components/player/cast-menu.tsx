@@ -57,6 +57,9 @@ export function CastMenu({
   return (
     <div
       ref={wrapRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("Cast to TV or speaker")}
       dir="rtl"
       onMouseDown={(e) => e.stopPropagation()}
       className="animate-popover-in fixed z-[140] w-[320px] rounded-xl border border-edge bg-elevated p-4 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.7)]"

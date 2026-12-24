@@ -71,6 +71,16 @@ if (!only || only.includes("search")) {
   await notice.waitFor({ state: "detached", timeout: 10_000 });
   await page.waitForFunction(() => document.querySelectorAll('[aria-modal="true"] img').length > 2, null, { timeout: 15_000 });
   await app.close();
+
+  // Nor when the questions hang: some networks swallow them without a word.
+  const mute = fakeNetwork();
+  const waits = await openApp({ server, browser, size: [1280, 800], net: mute });
+  mute.delay = () => 60_000;
+  await waits.page.evaluate(() => window.harbor.search());
+  await waits.page.locator('[aria-modal="true"] input').first().fill("ممثل");
+  await waits.page.locator('[aria-modal="true"] .empty-state').first().waitFor({ timeout: 25_000 });
+  assert.match(await waits.page.locator('[aria-modal="true"] .empty-state').first().innerText(), /تعذّر الاتصال/, "a search nobody answers");
+  await waits.close();
   console.log("ok search");
 }
 await browser.close();

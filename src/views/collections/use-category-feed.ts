@@ -101,6 +101,7 @@ export function useCategoryFeed(params: {
           for (let i = 0; i < PAGES_PER_PULL && found.length < MIN_MATCHES_PER_PULL; i++) {
             const next = pageRef.current + 1;
             const page = await tmdbSearchCollections(tmdbKey, FEED_QUERY, next).catch(() => null);
+            if (epoch !== epochRef.current) return;
             if (!page) {
               came = false;
               break;
@@ -118,6 +119,7 @@ export function useCategoryFeed(params: {
                   : tmdbCollection(tmdbKey, h.id).catch(() => null),
               ),
             );
+            if (epoch !== epochRef.current) return;
             for (const c of cols) {
               if (!c || seenRef.current.has(c.id)) continue;
               seenRef.current.add(c.id);
@@ -130,7 +132,6 @@ export function useCategoryFeed(params: {
               });
             }
           }
-          if (epoch !== epochRef.current) return;
           setHits((prev) => [...prev, ...found]);
           onAnswer(came);
           if (exhausted) setDone(true);

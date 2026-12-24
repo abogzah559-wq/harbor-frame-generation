@@ -395,7 +395,7 @@ const settings: Record<string, string> = {
   ". Uses the directdl endpoint, which skips queueing for anything already cached.": ". يستخدم نقطة نهاية directdl، التي تتجاوز قائمة الانتظار لأي شيء مخزن مسبقًا.",
   ". EU-hosted, fast cache check. Same read-only usage as the others.": ". استضافة أوروبية وفحص سريع للذاكرة المؤقتة. نفس استخدام البقية (للقراءة فقط).",
   "Easynews+": "Easynews+",
-  "Save a TMDB key in Library & metadata to turn on streaming catalogs.": "احفظ مفتاح TMDB في «المكتبة والبيانات الوصفية» لتشغيل كتالوجات البث.",
+  "Save a TMDB key in Library & metadata to turn on streaming catalogs.": "احفظ مفتاح TMDB في «المكتبة والبيانات» لتشغيل كتالوجات البث.",
   "Sign in to Stremio first. Your installed addons sync from there.": "سجل الدخول إلى Stremio أولًا. ستتم مزامنة الإضافات المثبتة من هناك.",
   "All addons ({n})": "جميع الإضافات ({n})",
   "Who's watching?": "من يشاهد؟",
@@ -1008,9 +1008,9 @@ const settings: Record<string, string> = {
     "وللأشقياء: لا يظهر تصفّح أو تقييم إضافة للبالغين على Discord أبدًا.",
   "OMDB daily budget": "ميزانية OMDb اليومية",
   "Save an OMDB key in Library & metadata to enable rating fetches.":
-    "احفظ مفتاح OMDb في المكتبة والبيانات الوصفية لتمكين جلب التقييمات.",
+    "احفظ مفتاح OMDb في «المكتبة والبيانات» لتمكين جلب التقييمات.",
   "Key rejected. Check it on Library & metadata.":
-    "رُفض المفتاح. تحقّق منه في المكتبة والبيانات الوصفية.",
+    "رُفض المفتاح. تحقّق منه في «المكتبة والبيانات».",
   "Budget exhausted, resets at midnight UTC.":
     "نفدت الميزانية، تُعاد عند منتصف الليل بتوقيت UTC.",
   "Reset counter": "إعادة تعيين العدّاد",
@@ -1262,7 +1262,7 @@ const settings: Record<string, string> = {
   "You must install this addon in your Stremio account first so Harbor can fetch its works.": "يجب عليك تثبيت هذه الإضافة في حساب Stremio الخاص بك أولًا لكي يتمكن هاربور من جلب الأعمال الخاصة بها.",
   "Missing TMDB Key": "مفتاح TMDB مفقود",
   "This section relies on TMDB discovery features.": "يعتمد هذا القسم على ميزات الاكتشاف الخاصة بـ\u00a0TMDB.",
-  "Please add your TMDB API key in the Library & Metadata settings to view this folder.": "يرجى إضافة مفتاح TMDB API الخاص بك في إعدادات المكتبة والبيانات الوصفية لعرض هذه المجموعة.",
+  "Please add your TMDB API key in the Library & Metadata settings to view this folder.": "يرجى إضافة مفتاح TMDB API الخاص بك في إعدادات «المكتبة والبيانات» لعرض هذه المجموعة.",
   "OK": "حسنًا",
   "Loading...": "جارٍ التحميل",
   "What people and your friends on Letterboxd say, on film pages.": "آراء الناس وأصدقائك في Letterboxd، في صفحات الأفلام.",

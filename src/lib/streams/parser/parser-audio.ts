@@ -13,8 +13,9 @@ const AUDIO_CODEC_RX: Array<[RegExp, AudioCodec]> = [
   [/\bOpus\b/i, "Opus"],
 ];
 
-// also right after the name of the sound: DDP5.1, AAC2.0
-const CHANNELS_RX = /(?<!\d)(?<!(?<!AC)\d\.)(7\.1|5\.1|6\.1|2\.1|2\.0)(?!\d|\.\d)/;
+// Also right after the name of the sound: DDP5.1, AAC2.0. Not in a date or a version (2024.5.1),
+// unless the digit belongs to a name (AC3.5.1, x265.5.1), and not the size of a file (5.1 GB).
+const CHANNELS_RX = /(?<!\d)(?<!(?<!AC-?|[xXhH]\.?26|AV|HDR1)\d\.)(7\.1|5\.1|6\.1|2\.1|2\.0)(?!\d|\.\d|\s*[KMGT]i?B)/;
 const BIT_DEPTH_RX = /\b(8|10|12)\s*bit\b/i;
 
 export function parseAudio(text: string, ptt: DefaultParserResult): AudioInfo {

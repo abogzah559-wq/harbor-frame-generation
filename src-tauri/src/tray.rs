@@ -144,28 +144,28 @@ pub fn tray_set_custom_themes(app: AppHandle, themes: Vec<CustomThemeEntry>) {
         return;
     }
     let refs: Vec<&dyn IsMenuItem<Wry>> = items.iter().map(|i| i as &dyn IsMenuItem<Wry>).collect();
-    if let Ok(sub) = Submenu::with_items(&app, "Custom", true, &refs) {
+    if let Ok(sub) = Submenu::with_items(&app, "مخصص", true, &refs) {
         let _ = tm.submenu.append(&sub);
         *guard = Some(sub);
     }
 }
 
 pub fn build(app: &AppHandle) -> tauri::Result<()> {
-    let show = MenuItem::with_id(app, "tray_show", "Show Harbor", true, None::<&str>)?;
+    let show = MenuItem::with_id(app, "tray_show", "إظهار النافذة", true, None::<&str>)?;
     let themes: [(&str, &str); 13] = [
-        ("cool-grey", "Harbor default"),
+        ("cool-grey", "هاربور الأصلي"),
         ("nord", "Nord"),
         ("stremio", "Stremio"),
         ("crunch", "Crunchy"),
-        ("tokyo-night", "Royal"),
+        ("tokyo-night", "ملكي"),
         ("dracula", "Dracula"),
-        ("forest", "Forest"),
-        ("noir", "Noir"),
+        ("forest", "غابة"),
+        ("noir", "أسود"),
         ("elegantfin", "ElegantFin"),
         ("feishin", "Feishin"),
-        ("aurora", "Aurora"),
+        ("aurora", "شفق"),
         ("minui", "MinUI"),
-        ("velvet", "Velvet"),
+        ("velvet", "مخملي"),
     ];
     let mut theme_items: Vec<MenuItem<Wry>> = Vec::with_capacity(themes.len());
     for (id, name) in themes.iter() {
@@ -179,7 +179,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
     }
     let theme_refs: Vec<&dyn IsMenuItem<Wry>> =
         theme_items.iter().map(|i| i as &dyn IsMenuItem<Wry>).collect();
-    let theme_menu = Submenu::with_items(app, "Theme", true, &theme_refs)?;
+    let theme_menu = Submenu::with_items(app, "الثيم", true, &theme_refs)?;
     app.manage(ThemeMenu {
         submenu: theme_menu.clone(),
         custom: Mutex::new(None),
@@ -187,7 +187,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
     let always_on_top = CheckMenuItem::with_id(
         app,
         "tray_aot",
-        "Always on Top",
+        "دائمًا في المقدمة",
         true,
         ALWAYS_ON_TOP.load(Ordering::Relaxed),
         None::<&str>,
@@ -195,7 +195,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
     let pause_minimized = CheckMenuItem::with_id(
         app,
         "tray_pmin",
-        "Pause When Minimized",
+        "إيقاف مؤقت عند التصغير",
         true,
         PAUSE_MINIMIZED.load(Ordering::Relaxed),
         None::<&str>,
@@ -203,7 +203,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
     let pause_unfocused = CheckMenuItem::with_id(
         app,
         "tray_punf",
-        "Pause When Unfocused",
+        "إيقاف مؤقت عند فقدان التركيز",
         true,
         PAUSE_UNFOCUSED.load(Ordering::Relaxed),
         None::<&str>,
@@ -211,13 +211,13 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
     let close_to_tray = CheckMenuItem::with_id(
         app,
         "tray_ctt",
-        "Close to Tray",
+        "إخفاء النافذة عند الإغلاق",
         true,
         CLOSE_TO_TRAY.load(Ordering::Relaxed),
         None::<&str>,
     )?;
     let sep = PredefinedMenuItem::separator(app)?;
-    let quit = MenuItem::with_id(app, "tray_quit", "Quit Harbor", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "tray_quit", "إنهاء", true, None::<&str>)?;
     let menu = Menu::with_items(
         app,
         &[

@@ -146,10 +146,11 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       const addonGroupsPromise = Promise.all([addonsP, latinQuery])
         .then(([a, q]) => searchAddonGroups(a, q))
         .catch(() => []);
-      let cinemetaAnswered = true;
+      let cinemetaAnswered = false;
       const cinemetaPromise = latinQuery
         .then((q) => searchCinemeta(q))
-        .catch(() => ((cinemetaAnswered = false), { movies: [], series: [] }));
+        .then((r) => ((cinemetaAnswered = true), r))
+        .catch(() => ({ movies: [], series: [] }));
       let tmdbResult: Awaited<typeof tmdbPromise> | null = null;
       let translated: string | null = null;
       void latinQuery.then((q) => {
@@ -190,11 +191,14 @@ export function SearchProvider({ children }: { children: ReactNode }) {
         publish();
       }, () => {});
       const everyone = Promise.allSettled([tmdbPromise, animePromise, addonPromise, cinemetaPromise, addonGroupsPromise]);
-      void Promise.race([everyone, new Promise((late) => window.setTimeout(late, LAST_ANSWER_MS))]).then(() => {
+      const conclude = () => {
         if (id !== reqIdRef.current) return;
         setStatus("done");
         setFailed(!cinemetaAnswered && (!tmdbResult || tmdbResult.unanswered || !settings.tmdbKey));
-      });
+      };
+      void Promise.race([everyone, new Promise((late) => window.setTimeout(late, LAST_ANSWER_MS))]).then(conclude);
+      // An answer can still come after that.
+      void everyone.then(conclude);
       void animePromise.then((a) => {
         acc.anime = a;
         publish();

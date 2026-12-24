@@ -201,7 +201,7 @@ export function Settings({ active: activeView = true }: { active?: boolean }) {
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "start" });
         el.classList.add("harbor-found");
-        el.addEventListener("animationend", () => el.classList.remove("harbor-found"), { once: true });
+        el.addEventListener("animationend", (e) => e.target === el && el.classList.remove("harbor-found"));
         if (!el.matches("button, a, input, select, textarea, [tabindex]")) el.tabIndex = -1;
         el.focus({ preventScroll: true });
         setPendingAnchor(null);

@@ -99,6 +99,25 @@ for (const key of Object.keys(CONTROLS)) {
     assert.deepEqual(after, CONTROLS[key][3]);
   });
 }
+await test("the setting that was looked for is marked for a moment", async () => {
+  const { page } = app;
+  const [words, name] = Object.values(CONTROLS)[0];
+  await search(page).fill(words);
+  await page.locator("nav.bg-surface button", { has: page.getByText(name, { exact: true }) }).first().click();
+  const marked = page.locator(".harbor-found");
+  await marked.waitFor();
+  // The page moves less for this test, so the mark is asked for its colours itself.
+  const colours = await marked.evaluate((el) => {
+    el.style.setProperty("animation-duration", "2s", "important");
+    const [a] = el.getAnimations();
+    a.pause();
+    return [0, 1000, 1999].map((at) => ((a.currentTime = at), getComputedStyle(el).outlineColor));
+  });
+  const [before, during, after] = colours;
+  assert.match(before, /, 0\)|\/ 0\)|transparent/, colours.join());
+  assert.notEqual(during, before, colours.join());
+  assert.notEqual(during, after, colours.join());
+});
 await test("the reset gives all of them back", async () => {
   const { page } = app;
   await page.getByRole("button", { name: "إعادة ضبط", exact: true }).last().click();

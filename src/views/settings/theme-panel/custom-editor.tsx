@@ -1,5 +1,5 @@
 import { ArrowLeft, RotateCcw, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { applyCustomColorsPreview, CustomColors, type FontPairId } from "@/lib/theme";
 import { useT } from "@/lib/i18n";
 import { useEscape } from "@/lib/use-escape";
@@ -33,7 +33,8 @@ export function CustomEditor({
 }) {
   const t = useT();
   const [draft, setDraft] = useState<CustomColors>(seed);
-  useEscape(true, () => onSave(draft));
+  const root = useRef<HTMLDivElement>(null);
+  useEscape(true, () => onSave(draft), root);
 
   useEffect(() => {
     applyCustomColorsPreview(draft, fontPair);
@@ -45,7 +46,7 @@ export function CustomEditor({
   }, {});
 
   return (
-    <div className="animate-fade-in flex flex-col gap-6">
+    <div ref={root} className="animate-fade-in flex flex-col gap-6">
       <div className="flex items-center justify-between gap-4">
         <button
           onClick={() => onSave(draft)}

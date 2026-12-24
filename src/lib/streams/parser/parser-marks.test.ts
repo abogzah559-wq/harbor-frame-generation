@@ -27,5 +27,14 @@ describe("the marks of a source", () => {
     expect(sound("Film.1080p.WEBRip.AAC2.0.x264")).toBe("AAC 2");
     expect(sound("Film.1080p.WEBRip.AAC5.1")).toBe("AAC 6");
     expect(sound("Film.1080p.AAC.12.05.1.x265")).toBe("AAC 2");
+    for (const name of ["AC-3.5.1", "E-AC-3.5.1", "AAC.x265.5.1", "AAC.H.264.5.1", "AAC.AV1.5.1", "AAC.HDR10.5.1"]) {
+      expect(sound(`Film.1080p.${name}`)).toMatch(/ 6$/);
+    }
+  });
+
+  it("does not take the size of a file for its sound", () => {
+    expect(sound("Film.2024.1080p.BluRay.AAC.x264.mkv 👤 120 💾 5.1 GB")).toBe("AAC 2");
+    expect(sound("Film.1080p.AAC 7.1GiB")).toBe("AAC 2");
+    expect(sound("Film.1080p.AAC.5.1 💾 7.1 GB")).toBe("AAC 6");
   });
 });
