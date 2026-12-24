@@ -52,6 +52,7 @@ async function start({ answers, settings = {}, meta = SERIES, episode = EPISODE,
     if (u.hostname === "pics.test") {
       if (u.pathname.startsWith("/tall")) return image(400, 600, [150, 40, 40]);
       if (u.pathname.startsWith("/still")) return image(1280, 720, [30, 90, 140]);
+      if (u.pathname.startsWith("/small")) return image(400, 225, [30, 90, 140]);
       return image(1920, 1080, [40, 60, 90]);
     }
     const own = u.hostname.match(/^(torrentio|comet)\.test$/)?.[1];
@@ -187,8 +188,19 @@ await part("poster", async () => {
   await sources(app).first().waitFor({ timeout: 15_000 });
   await app.page.waitForTimeout(1500);
   const forms = await app.page.locator("main [data-picture] img").evaluateAll((all) => all.map((i) => i.naturalWidth / i.naturalHeight));
+  check("a film without a wide picture has no empty frame", (await app.page.locator("[data-picture]").count()) === 0);
   check("a tall poster never takes the place of the wide picture", forms.every((f) => f > 1.5), forms.join() || "no picture");
   await shot(app, "picker-film");
+  await app.close();
+});
+
+await part("small", async () => {
+  // Many pictures of episodes are only 400 pixels wide.
+  const app = await start({ answers: GOOD, episode: { ...EPISODE, still: "https://pics.test/small/1.png" } });
+  await sources(app).first().waitFor({ timeout: 15_000 });
+  await app.page.waitForTimeout(1500);
+  const width = await app.page.locator("[data-picture] img").evaluateAll((all) => all.map((i) => i.naturalWidth));
+  check("a small picture of the episode gives way to the title's own", width.length > 0 && width.every((w) => w >= 1280), width.join());
   await app.close();
 });
 
