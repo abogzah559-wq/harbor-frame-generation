@@ -58,6 +58,8 @@ import { AddToListMenu } from "@/components/lists/add-to-list-menu";
 import type { ListItemInput } from "@/lib/custom-lists";
 import { AddToAnilistButton } from "./detail/add-to-anilist-button";
 import { AddToMalButton } from "@/components/mal/add-to-mal-button";
+import { MoreText } from "@/components/more-text";
+import { PictureImg } from "@/components/picture";
 import { AddToSimklButton } from "./detail/add-to-simkl-button";
 import { getLocalCache, saveLocalCache } from "@/lib/simkl/activities";
 import { simklRequest } from "@/lib/simkl/client";
@@ -96,7 +98,6 @@ import { Credit } from "./detail/credit";
 import { TitlePlate } from "./detail/title-plate";
 import { PlayModeHint } from "./detail/play-mode-hint";
 import { UpcomingCta } from "./detail/upcoming-cta";
-import { Synopsis } from "./detail/synopsis";
 import { CastCard } from "./detail/cast-card";
 import { PreviewIcon } from "./detail/preview-icon";
 import { HeroActionOverflow, useHeroActionOverflow } from "./detail/hero-action-overflow";
@@ -1113,12 +1114,7 @@ export function DetailView({
                 {meta.addonOrigin ? (
                   <span data-no-translate className="flex items-center gap-2 rounded-full border border-edge bg-canvas/80 py-1 ps-1.5 pe-3 text-body font-medium text-ink-muted">
                     {meta.addonOrigin.logo ? (
-                      <img
-                        src={meta.addonOrigin.logo}
-                        alt=""
-                        draggable={false}
-                        className="h-5 w-5 rounded-full object-cover"
-                      />
+                      <PictureImg src={meta.addonOrigin.logo} className="h-5 w-5 rounded-full object-cover" />
                     ) : (
                       <span className="flex h-5 w-5 items-center justify-center rounded-full bg-raised text-micro font-semibold text-ink">
                         {meta.addonOrigin.name.charAt(0).toUpperCase()}
@@ -1145,7 +1141,7 @@ export function DetailView({
               </div>
               {overview && (
                 <div className="mt-4">
-                  <Synopsis text={overview} clamp="line-clamp-3" />
+                  <MoreText text={overview} className="text-subtitle leading-[1.75] text-ink-muted" />
                 </div>
               )}
               <div ref={actionRowRef} className="mt-7 flex items-center gap-3 [&>*]:shrink-0">

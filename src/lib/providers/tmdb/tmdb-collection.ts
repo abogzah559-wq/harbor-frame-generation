@@ -49,7 +49,8 @@ async function run(key: string, id: number): Promise<TmdbCollection | null> {
   return {
     id: raw.id,
     name: raw.name ?? "",
-    overview: raw.overview ?? "",
+    // Few have a story in Arabic: the English one is translated where it is shown.
+    overview: raw.overview || ((await get<any>(key, `collection/${id}`, { language: "en" }))?.overview ?? ""),
     poster: raw.poster_path ? `${IMG}/w342${raw.poster_path}` : undefined,
     backdrop: raw.backdrop_path ? `${IMG}/original${raw.backdrop_path}` : undefined,
     parts,

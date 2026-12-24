@@ -1,6 +1,10 @@
 import { Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useArabicMeta } from "@/lib/arabic-meta";
+import { FitText } from "@/components/fit-text";
+import { MoreText } from "@/components/more-text";
 import { PickCard } from "@/components/pick-card";
+import { Picture, PictureImg } from "@/components/picture";
 import { Row } from "@/components/row";
 import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { useT, runtimeText } from "@/lib/i18n";
@@ -23,6 +27,7 @@ export function KidsDetailView({
   const { openPicker } = useView();
   const [base, setBase] = useState<Meta | null>(null);
   const [detail, setDetail] = useState<TmdbDetail | null>(null);
+  const [failedLogo, setFailedLogo] = useState("");
   const scrollRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -43,10 +48,10 @@ export function KidsDetailView({
     };
   }, [meta.id, meta.type, settings.tmdbKey]);
 
-  const backdrop = detail?.backdrop || base?.background || meta.background || meta.poster;
   const logo = detail?.logo || base?.logo || meta.logo;
-  const overview =
-    detail?.overview || base?.description || (meta.id.startsWith("tmdb:") ? "" : meta.description) || "";
+  const story = detail?.overview || base?.description || (meta.id.startsWith("tmdb:") ? "" : meta.description) || "";
+  const arabic = useArabicMeta({ ...meta, description: story }, true);
+  const overview = arabic.description;
   const genres = (detail?.genres?.length ? detail.genres : base?.genres) ?? [];
   const runtime = detail?.runtime;
   const year = meta.releaseInfo || base?.releaseInfo;
@@ -61,29 +66,22 @@ export function KidsDetailView({
   return (
     <main ref={scrollRef} className="relative h-full overflow-y-auto bg-canvas">
       <section className="relative h-[66vh] min-h-[460px] w-full overflow-hidden">
-        {backdrop && (
-          <img
-            src={backdrop}
-            alt=""
-            draggable={false}
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        )}
+        <Picture owner={meta.id} sources={[detail?.backdrop, base?.background, meta.background, meta.poster]} />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-canvas via-canvas/35 to-transparent" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-black/30 via-transparent to-transparent" />
 
         <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-5 px-gutter pb-9">
-          {logo ? (
-            <img
+          {logo && logo !== failedLogo ? (
+            <PictureImg
               src={logo}
-              alt={meta.name}
-              draggable={false}
+              alt={arabic.name}
+              onFail={() => setFailedLogo(logo)}
               className="max-h-32 w-auto max-w-[60%] object-contain drop-shadow-[0_4px_14px_rgba(0,0,0,0.5)]"
             />
           ) : (
-            <h1 data-no-translate className="font-display text-[clamp(34px,5vw,60px)] font-semibold leading-[1.2] tracking-tight text-white drop-shadow-[0_3px_12px_rgba(0,0,0,0.55)]">
-              {meta.name}
-            </h1>
+            <FitText as="h1" lines={3} min={0.6} data-no-translate className="max-w-4xl font-display text-[clamp(34px,5vw,60px)] font-semibold leading-[1.2] tracking-tight text-white drop-shadow-[0_3px_12px_rgba(0,0,0,0.55)]">
+              {arabic.name}
+            </FitText>
           )}
           <div className="flex flex-wrap items-center gap-2">
             {year && <Chip>{year}</Chip>}
@@ -107,7 +105,7 @@ export function KidsDetailView({
 
       <div className="flex flex-col gap-10 px-gutter pb-32 pt-3">
         {overview && (
-          <p className="max-w-3xl text-subtitle font-medium leading-relaxed text-ink">{overview}</p>
+          <MoreText text={overview} lines={4} className="text-subtitle font-medium leading-relaxed text-ink" />
         )}
         {meta.type === "series" && detail && detail.seasons.length > 0 && (
           <KidsEpisodes meta={meta} tvId={detail.id} seasons={detail.seasons} />

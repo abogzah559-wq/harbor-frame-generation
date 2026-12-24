@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { useArabicMeta } from "@/lib/arabic-meta";
+import { FitText } from "@/components/fit-text";
 import { Poster, usePosterChain } from "@/components/poster";
 import { Row } from "@/components/row";
 import { useContextMenu } from "@/lib/context-menu";
@@ -31,6 +33,7 @@ function FilmCard({ credit, showRole }: { credit: PersonCredit; showRole: boolea
   const { settings } = useSettings();
   const role = roleText(credit);
   const meta = useMemo(() => creditToMeta(credit), [credit]);
+  const name = useArabicMeta(meta).name;
   const poster = usePosterChain(
     settings.rpdbKey,
     meta.id,
@@ -51,11 +54,11 @@ function FilmCard({ credit, showRole }: { credit: PersonCredit; showRole: boolea
         className="shadow-[0_0_0_rgba(0,0,0,0)] transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] group-hover:-translate-y-2 group-hover:shadow-[0_24px_44px_-14px_rgba(0,0,0,0.6)]"
       />
       <div className="flex flex-col gap-0.5">
-        <p data-no-translate className="line-clamp-2 text-label font-medium leading-snug text-ink">{credit.title}</p>
+        <FitText as="p" lines={2} data-no-translate className="text-label font-medium leading-snug text-ink">{name}</FitText>
         {showRole && (role || credit.releaseInfo) && (
-          <p className="line-clamp-1 text-caption text-ink-subtle">
+          <FitText as="p" dir="rtl" className="text-caption text-ink-subtle">
             {[role, credit.releaseInfo].filter(Boolean).join(" · ")}
-          </p>
+          </FitText>
         )}
         {!showRole && credit.releaseInfo && (
           <p className="text-caption text-ink-subtle">{credit.releaseInfo}</p>

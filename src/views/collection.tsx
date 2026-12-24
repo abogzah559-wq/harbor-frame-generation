@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useArabicText } from "@/lib/arabic-text";
+import { FitText } from "@/components/fit-text";
 import { Kashida } from "@/components/kashida";
+import { MoreText } from "@/components/more-text";
 import { PickCard } from "@/components/pick-card";
+import { Picture, PictureImg } from "@/components/picture";
 import type { Meta } from "@/lib/cinemeta";
 import { tmdbCollection, type TmdbCollection } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
@@ -37,6 +41,8 @@ export function CollectionView({ collectionId }: { collectionId: number }) {
     };
   }, [settings.tmdbKey, collectionId]);
 
+  const name = useArabicText(data?.name ?? "");
+  const story = useArabicText(data?.overview ?? "");
   const years = data ? yearRange(data.parts) : null;
 
   return (
@@ -44,7 +50,7 @@ export function CollectionView({ collectionId }: { collectionId: number }) {
       <div className="relative">
         {data?.backdrop && (
           <div className="harbor-bleed-stremio pointer-events-none absolute inset-x-0 top-0 h-[max(560px,58vh)] overflow-hidden">
-            <img src={data.backdrop} alt="" className="h-full w-full object-cover" />
+            <Picture owner={data.backdrop} sources={[data.backdrop]} />
             <div className="harbor-scrim-side absolute inset-0" />
             <div className="harbor-scrim-bottom absolute inset-0" />
           </div>
@@ -52,18 +58,16 @@ export function CollectionView({ collectionId }: { collectionId: number }) {
         <div className="relative px-gutter pt-28">
           <div className="mt-[clamp(24px,7vh,96px)] flex items-end gap-8 pb-2">
             {data?.poster && (
-              <img
+              <PictureImg
                 src={data.poster}
-                alt=""
-                draggable={false}
-                className="hidden w-[clamp(168px,13vw,280px)] shrink-0 rounded-xl shadow-[0_28px_64px_-22px_rgba(0,0,0,0.75)] ring-1 ring-edge-soft sm:block"
+                className="hidden aspect-[2/3] object-cover w-[clamp(168px,13vw,280px)] shrink-0 rounded-xl shadow-[0_28px_64px_-22px_rgba(0,0,0,0.75)] ring-1 ring-edge-soft sm:block"
               />
             )}
             <div className="min-w-0 max-w-3xl">
               <p className="text-field font-medium text-ink-muted">{t("A film series")}</p>
-              <h1 data-no-translate className="title-room mt-1 font-display text-[clamp(38px,4.2vw,84px)] font-bold leading-[1.35] text-ink">
-                {data?.name ?? t("Collection")}
-              </h1>
+              <FitText as="h1" lines={3} min={0.55} data-no-translate className="mt-1 font-display text-[clamp(38px,4.2vw,84px)] font-bold leading-[1.35] text-ink">
+                {name || t("Collection")}
+              </FitText>
               {data && data.parts.length > 0 && (
                 <div className="mt-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-field font-medium text-ink">
                   <span>
@@ -79,8 +83,10 @@ export function CollectionView({ collectionId }: { collectionId: number }) {
                   )}
                 </div>
               )}
-              {data?.overview && (
-                <p className="mt-4 line-clamp-3 text-field leading-relaxed text-ink-muted">{data.overview}</p>
+              {story && (
+                <div className="mt-4">
+                  <MoreText text={story} className="text-field leading-relaxed text-ink-muted" />
+                </div>
               )}
             </div>
           </div>

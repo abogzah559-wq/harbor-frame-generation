@@ -175,7 +175,8 @@ async function fetchPerson(key: string, personId: number): Promise<PersonDetail 
   const detail: PersonDetail = {
     id: raw.id,
     name: raw.name ?? "",
-    biography: raw.biography ?? "",
+    // Few have one in Arabic: the English one is translated where it is shown.
+    biography: raw.biography || ((await get<any>(key, `person/${personId}`, { language: "en" }))?.biography ?? ""),
     birthday: raw.birthday ?? null,
     deathday: raw.deathday ?? null,
     placeOfBirth: raw.place_of_birth ?? null,

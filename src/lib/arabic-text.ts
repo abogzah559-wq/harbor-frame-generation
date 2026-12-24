@@ -162,6 +162,32 @@ export function useArabicEpisode<T extends EpisodeTexts | null | undefined>(epis
   return arabicEpisodeNow(episode);
 }
 
+/** A paragraph too long for one request, cut where a sentence ends. */
+function pieces(paragraph: string): string[] {
+  if (lengthOf(paragraph) <= MAX_LENGTH) return [paragraph];
+  const end = paragraph.lastIndexOf(". ", paragraph.length / 2);
+  return end < 0 ? [paragraph] : [...pieces(paragraph.slice(0, end + 1)), ...pieces(paragraph.slice(end + 2))];
+}
+
+/** A longer text in Arabic, such as the life of an actor: every paragraph is
+ *  asked for by itself, since one request carries only so much. `wanted` holds
+ *  it back until then. */
+export function useArabicText(text: string, wanted = true): string {
+  const parts = hasArabic(text) ? [] : text.split(/\n+/).map((p) => p.trim()).filter(Boolean).flatMap(pieces);
+  const [, bump] = useState(0);
+  useEffect(() => {
+    const missing = wanted ? parts.filter((p) => !load().has(p)) : [];
+    if (missing.length === 0) return;
+    let alive = true;
+    void Promise.all(missing.map(ask)).then(() => alive && bump((n) => n + 1));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text, wanted]);
+  return parts.length > 0 && parts.every((p) => load().has(p)) ? parts.map((p) => load().get(p)).join("\n") : text;
+}
+
 /** The same with what is known now, for handing an episode on. */
 export function arabicEpisodeNow<T extends EpisodeTexts | null | undefined>(episode: T): T {
   if (!episode) return episode;
