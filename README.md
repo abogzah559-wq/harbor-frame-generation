@@ -27,7 +27,7 @@ This is a Windows build of [Harbor](docs/HARBOR-UPSTREAM.md), a desktop client f
 | **Scene cuts** | Real cuts switch cleanly instead of morphing. Fast camera moves are still interpolated. |
 | **Fast torrents** | A streaming-first engine fetches the moment you skip to first, so seeking resumes in about a second, and pre-loads the next episode of a season pack. |
 | **VPN protection** | Torrent traffic can go through a SOCKS5 proxy or an in-app WireGuard tunnel, with a kill switch that never falls back to your normal connection. |
-| **Fully Arabic** | Arabic interface, Arabic titles and synopses everywhere, Arabic or English search, and the Thmanyah font when it is installed. |
+| **Fully Arabic** | Arabic interface, Arabic titles and synopses everywhere, names and stories of episodes too, Arabic or English search, and the Thmanyah font in the interface and the subtitles. |
 | **Arabic subtitles** | Arabic subtitles are picked first. When a title has none, the subtitle is translated on the fly: instantly with free Google Translate, then with Gemini when you add a key. |
 | **Clean source list** | Sources that won't play (uncached debrid links, torrents with almost no seeders) are hidden, and your debrid key works with any addon. |
 | **Updates** | Harbor checks for a new release every 30 minutes, downloads it in the background and installs it when you close Harbor, or right away with **Restart now** in Settings → Advanced. |
@@ -72,8 +72,8 @@ flowchart LR
 2. **Planning.** For each video it picks a processing resolution and an output rate that divides the refresh rate, so every frame stays on screen for the same time.
 3. **Scene cuts.** A tiny copy of each frame is compared with the next. A cut is a change that stands out sharply from the frames around it, or a jump in the brightness histogram. A fast pan changes a lot too, but steadily and without moving the histogram, so it is still interpolated.
 4. **Paced work.** mpv asks for frames ahead of the one on screen with a deep buffer, so the GPU works at an even pace instead of in bursts.
-5. **GPU feedback.** Every few seconds Boost reads the real GPU use (nvidia-smi on NVIDIA, Windows GPU counters on others). Well under the limit, it raises the plan; over it, it lowers the plan and keeps that plan off for 10 minutes so it doesn't swing back and forth.
-6. **Lag guard.** If frames keep dropping well after a change (not right after a seek or a reload), the plan is lowered.
+5. **Steady by design.** Every change reloads the filter, and that is a hitch you would see, so one high reading, a dropped frame or a slow connection never moves the plan. Boost goes one step down only when RIFE misses the needed rate for 8 seconds in a row on a busy GPU (20 seconds otherwise), or when the GPU stays more than 5 points over your limit. GPU use comes from Windows' own counters, on any card.
+6. **Up only unseen.** It steps up again only with 15 points of GPU to spare, and only where nobody sees the change: at a new video, or at a pause or seek after 10 steady minutes. Never two changes within 3 minutes.
 
 ## Troubleshooting
 
@@ -82,7 +82,8 @@ flowchart LR
 | Quality stays low on a strong GPU | Boost settings → **Measure now**. |
 | Frame generation runs on the wrong GPU | Pick your card under **Graphics card** in the Boost settings. |
 | `lua51.dll was not found` (old builds) | Unzip `mpv-fix-x64.zip` from the release into `%LOCALAPPDATA%\Harbor`. |
-| Something looks wrong | Settings → Report a bug → **Export player log**, then attach the file to an issue. |
+| Frame generation is not what you expect | Boost settings → **Open the log file**. `boost-log.txt` says what Boost measured, planned and changed. |
+| Something else looks wrong | Settings → Report a bug → **Export player log**, then attach the file to an issue. |
 
 ## Build from source
 
@@ -95,11 +96,11 @@ pnpm run setup:fonts
 pnpm tauri build
 ```
 
-Release installers are built by the `windows-build` workflow. Running it with a `release_tag` such as `boost-13` publishes a release with [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md) as its notes. The `scene-cut-test` workflow runs the scene-cut detector in the same VapourSynth runtime Boost installs, on real video.
+Release installers are built by the `windows-build` workflow. Running it with a `release_tag` such as `boost-16` publishes a release with [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md) as its notes. The `scene-cut-test` workflow runs the scene-cut detector in the same VapourSynth runtime Boost installs, on real video. The `smoke-test` workflow installs a published release on a clean Windows and uses it: playback, sound, subtitles and Boost.
 
 | Part | Where |
 |---|---|
-| Planner, GPU feedback, lag guard | `src/lib/boost.ts` |
+| Planner and controller | `src/lib/boost/` |
 | Boost settings panel | `src/components/player/boost/` |
 | Runtime install, VapourSynth script, calibration, GPU reading | `src-tauri/src/boost.rs` |
 | Self-update | `src/lib/selfupdate.ts` |
@@ -112,6 +113,8 @@ Release installers are built by the `windows-build` workflow. Running it with a 
 ## Credits and license
 
 Built on [Harbor](docs/HARBOR-UPSTREAM.md) (MIT). All credit for Harbor itself goes to its original team, who are no longer working on it. This edition is made and maintained by **3zT**. Frame generation uses [RIFE](https://github.com/hzwer/Practical-RIFE) through [VapourSynth-RIFE-ncnn-Vulkan](https://github.com/styler00dollar/VapourSynth-RIFE-ncnn-Vulkan) and [VapourSynth](https://www.vapoursynth.com/). Upscaling shaders by [agyild](https://gist.github.com/agyild). Released under the [MIT License](LICENSE).
+
+The Thmanyah font in the installer belongs to Thmanyah Publishing and Distribution (© 2026, [font.thmanyah.com](https://font.thmanyah.com)). It is used under Thmanyah's own font license and is not covered by the MIT License of this project, so its files are not in this repository. A build without it uses the system's Arabic font.
 
 Harbor is a player. It hosts, indexes and ships no media and bundles no content addons. Follow the laws where you live.
 
