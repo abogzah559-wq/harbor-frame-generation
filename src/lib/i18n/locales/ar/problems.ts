@@ -124,8 +124,6 @@ const problems: Record<string, string> = {
     "لم يُرجع Letterboxd قائمة مشاهدة لهذا الاسم. تأكد من أن الاسم صحيح والحساب عام.",
   "Invalid configuration.": "الإعدادات غير صحيحة.",
   "Could not reach Stremboxd. Check your connection.": "تعذّر الوصول إلى Stremboxd. تأكد من اتصالك.",
-  "Unexpected response from Stremboxd.": "وصلنا رد غير متوقع من Stremboxd.",
-  "Could not reach Stremboxd.": "تعذّر الوصول إلى Stremboxd.",
 
   // live TV
   "HTTP 401: bad username or password. Check the URL credentials with your provider.":

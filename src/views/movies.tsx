@@ -52,15 +52,7 @@ export function Movies({ active = true }: { active?: boolean }) {
   useScrollMemory("movies", scrollRef, active);
 
   useEffect(() => {
-    if (!letterboxd.isActive) {
-      setLetterboxdRows([]);
-      return;
-    }
-    if (letterboxd.mode === "full" && !letterboxd.session) {
-      setLetterboxdRows([]);
-      return;
-    }
-    if (letterboxd.mode === "public" && !letterboxd.configSegment) {
+    if (!letterboxd.isActive || !letterboxd.configSegment) {
       setLetterboxdRows([]);
       return;
     }
@@ -70,7 +62,6 @@ export function Movies({ active = true }: { active?: boolean }) {
       selectedCatalogs: letterboxd.selectedCatalogs,
       hiddenCatalogs: letterboxd.hiddenCatalogs,
       catalogOrder: letterboxd.catalogOrder,
-      session: letterboxd.session,
       listRefs: letterboxd.listRefs,
     })
       .then((rs) => {
@@ -82,12 +73,10 @@ export function Movies({ active = true }: { active?: boolean }) {
     };
   }, [
     letterboxd.isActive,
-    letterboxd.mode,
     letterboxd.configSegment,
     letterboxd.selectedCatalogs,
     letterboxd.hiddenCatalogs,
     letterboxd.catalogOrder,
-    letterboxd.session,
     letterboxd.listRefs,
   ]);
 

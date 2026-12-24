@@ -111,7 +111,6 @@ import { StreamingLinks } from "./detail/streaming-links";
 import { WatchOn } from "./detail/watch-on";
 import { InfoBlock } from "./detail/info-block";
 import { TraktComments } from "./detail/trakt-comments";
-import { LetterboxdPanel } from "./detail/letterboxd-panel";
 import { LetterboxdReviews } from "./detail/letterboxd-reviews";
 import { AnilistComments } from "./detail/anilist-comments";
 import { stremioIdToTraktTarget } from "@/lib/trakt/ids";
@@ -1531,17 +1530,6 @@ export function DetailView({
             });
           }
           if (!isAnime) {
-            railSections.push({
-              key: "letterboxdPanel",
-              label: t("Letterboxd"),
-              minHeight: 120,
-              node: (
-                <LetterboxdPanel
-                  meta={meta}
-                  imdbId={detail?.imdbId ?? (meta.id.startsWith("tt") ? meta.id : null)}
-                />
-              ),
-            });
             railSections.push({
               key: "letterboxdReviews",
               label: t("Letterboxd Reviews"),

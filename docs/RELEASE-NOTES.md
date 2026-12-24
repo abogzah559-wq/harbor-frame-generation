@@ -1,10 +1,19 @@
-# Harbor Frame Generation boost-17
+# Harbor Frame Generation boost-18
 
 Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harborstremio/harbor), a desktop app for watching films and series through Stremio addons, with **Boost** added to its built-in mpv player: AI frame generation, GPU upscaling and a GPU budget that keeps playback smooth. Everything runs inside Harbor; no other program is needed.
 
 > If you are on boost-11 or older, install this release once by hand; from boost-12 on, updates install by themselves.
 
-## New in boost-17
+## New in boost-18
+
+### Letterboxd: no more signing in
+- **Harbor no longer asks for your Letterboxd password.** Signing in sent the password to Stremboxd, the service that connects Harbor to Letterboxd, and its developer asked for this to be removed. If you had signed in, the update deletes the sign-in from your computer.
+- **Only your user name is used now**, for what is public: watchlist, liked films, the popular list, the Top 250, lists you add by link, and reviews, those of your friends included. If you had signed in, your name stays filled in.
+- Gone with the sign-in: the diary, friends and recommended rows, and rating or marking a film on Letterboxd from its page.
+- Stremboxd's developer says that lists asked for by apps like Harbor now show a notice instead. If you see it, or miss one of the rows above, get your own address at [stremboxd.com](https://stremboxd.com) and add it to Harbor like any other addon.
+- Harbor's own backup files no longer carry the Letterboxd sign-in.
+
+## boost-17
 
 ### Frame generation on new NVIDIA drivers
 - **The frame generation plugin now comes inside the installer, built by this project.** The engine inside the published plugin has a known fault that can make it hang with NVIDIA drivers newer than 565. Ours carries the engine's own fix for it. It passed our tests on Windows, but those run without a graphics card: if you have an NVIDIA card with such a driver, your report is welcome.

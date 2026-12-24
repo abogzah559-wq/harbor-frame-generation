@@ -78,7 +78,7 @@ describe("rows that are missing", () => {
   const letterboxd = async () => {
     const { buildLetterboxdHomeRows } = await import("@/lib/stremboxd/home-rails");
     return run((onLost) =>
-      buildLetterboxdHomeRows({ configSegment: "c", selectedCatalogs: ["letterboxd-watchlist", "letterboxd-popular"], session: null }, onLost),
+      buildLetterboxdHomeRows({ configSegment: "c", selectedCatalogs: ["letterboxd-watchlist", "letterboxd-popular"] }, onLost),
     );
   };
 

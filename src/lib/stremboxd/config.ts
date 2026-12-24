@@ -31,10 +31,6 @@ export type StremboxdPublicConfig = {
 //   l          array of custom list IDs (required, may be empty)
 //   r          show ratings on posters (required)
 //   n/w/o/s/f/h/q  optional advanced knobs (names, extra watchlists, sort, etc.)
-//
-// NOTE: there is no `mode` and no `username` field. Full mode is not encoded
-// here — it is established server-side via POST /auth/login, which returns a
-// `userToken` (JWT) + `user.id` used for the /stremio/:userId/* and /v1/* routes.
 export function encodeStremboxdConfig(config: StremboxdPublicConfig): string {
   const json = JSON.stringify(config);
   const utf8 = new TextEncoder().encode(json);

@@ -44,20 +44,3 @@ export type LetterboxdListRef = {
   owner?: string;
   filmCount?: number;
 };
-
-export type LetterboxdLoginResponse = {
-  userToken: string;
-  manifestUrl: string;
-  user: { id: string; username: string; displayName: string | null };
-  lists?: LetterboxdListRef[];
-  preferences?: Record<string, unknown> | null;
-};
-
-export type LetterboxdSession = {
-  userToken: string;
-  userId: string;
-  username: string;
-  displayName: string | null;
-  loginAt: number;
-  lists?: LetterboxdListRef[];
-};

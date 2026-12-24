@@ -73,8 +73,8 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
       setTried(true);
     }
 
-    // Also fetch friends reviews in parallel (if full mode connected)
-    if (lb.isFullConnected && lb.username) {
+    // Those of friends are public too: the name is enough
+    if (lb.isActive) {
       setLoadingFriends(true);
       setFriendsReviews([]);
       try {
@@ -86,7 +86,7 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
         setLoadingFriends(false);
       }
     }
-  }, [effectiveImdbId, lb.isFullConnected, lb.username]);
+  }, [effectiveImdbId, lb.isActive, lb.username]);
 
   useEffect(() => {
     fetchReviews();
@@ -174,7 +174,7 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
               label={t("All")}
               count={reviews.length}
             />
-            {lb.isFullConnected && lb.username && (
+            {lb.isActive && (
               <FilterBtn
                 active={filter === "friends"}
                 onClick={() => { setFilter("friends"); setShowAll(false); }}

@@ -338,16 +338,13 @@ export function Home({ active = true }: { active?: boolean }) {
   }, [simklOwner, setSimklCw, markAnswered]);
 
   // Full mode needs a session; public mode needs a configSegment.
-  const letterboxdReady =
-    letterboxd.isActive && (letterboxd.mode === "full" ? !!letterboxd.session : !!letterboxd.configSegment);
+  const letterboxdReady = letterboxd.isActive && !!letterboxd.configSegment;
   const letterboxdRows = useSavedRows(
     "letterboxd",
     letterboxdReady
       ? JSON.stringify([
           profileId,
-          letterboxd.mode,
           letterboxd.username,
-          letterboxd.session?.userId ?? "",
           letterboxd.configSegment,
           letterboxd.selectedCatalogs,
           letterboxd.hiddenCatalogs,
@@ -362,7 +359,6 @@ export function Home({ active = true }: { active?: boolean }) {
           selectedCatalogs: letterboxd.selectedCatalogs,
           hiddenCatalogs: letterboxd.hiddenCatalogs,
           catalogOrder: letterboxd.catalogOrder,
-          session: letterboxd.session,
           listRefs: letterboxd.listRefs,
         },
         onLost,

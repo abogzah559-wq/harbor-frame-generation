@@ -149,7 +149,6 @@ const counts: Record<string, string> = {
   "View all {n} winners": "عرض كل الفائزين ({n})",
   "Any of the {n} people you follow": "أي واحد ممن تتابعهم ({n})",
   "Rate {n} stars": "قيّم بـ {n|نجمة واحدة|نجمتين|# نجوم|# نجمة}",
-  "{from} to {to} stars": "من {from} إلى {to} نجوم",
 
   // settings and tools
   "{n} tabs locked": "{n|تبويب واحد مقفل|تبويبان مقفلان|# تبويبات مقفلة|# تبويبًا مقفلًا}",

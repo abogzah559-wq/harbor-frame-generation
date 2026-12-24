@@ -1,7 +1,6 @@
-import { Check, ExternalLink, Link2, Loader2, LogOut, Plus, Trash2, X } from "lucide-react";
+import { Check, ExternalLink, Link2, Loader2, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { useSettings } from "@/lib/settings";
-import { useLetterboxd } from "@/lib/stremboxd/provider";
 import { buildStremboxdConfig } from "@/lib/stremboxd/settings-helper";
 import {
   resolveLetterboxdListPublic,
@@ -11,18 +10,15 @@ import {
 import { invalidateLetterboxdCache } from "@/lib/stremboxd/cache";
 import { openUrl } from "@/lib/window";
 import { useT, t as uiText } from "@/lib/i18n";
-import { Section, Segmented, ToggleRow } from "./shared";
+import { Section, ToggleRow } from "./shared";
 import type { LetterboxdSettings } from "@/lib/settings/types";
 import { errorText } from "@/lib/i18n/errors";
 
-type CatalogOption = { id: string; label: string; fullOnly?: boolean };
+type CatalogOption = { id: string; label: string };
 
 const CATALOG_OPTIONS: CatalogOption[] = [
   { id: "letterboxd-watchlist", label: "Watchlist" },
-  { id: "letterboxd-diary", label: "Diary", fullOnly: true },
   { id: "letterboxd-liked", label: "Liked Films" },
-  { id: "letterboxd-friends", label: "Friends", fullOnly: true },
-  { id: "letterboxd-recommended", label: "Recommended for You", fullOnly: true },
   { id: "letterboxd-popular", label: "Popular This Week" },
   { id: "letterboxd-top250", label: "Top 250" },
 ];
@@ -31,15 +27,10 @@ export function LetterboxdPanel() {
   const t = useT();
   const { settings, update } = useSettings();
   const lb = settings.letterboxd;
-  const { session, isFullConnected, login, disconnect } = useLetterboxd();
 
   const [username, setUsername] = useState(lb.username);
-  const [password, setPassword] = useState("");
-  const [totp, setTotp] = useState("");
-  const [needs2fa, setNeeds2fa] = useState(false);
   const [busy, setBusy] = useState(false);
   const [verify, setVerify] = useState<ManifestValidation | null>(null);
-  const [loginError, setLoginError] = useState<string | null>(null);
   const [listUrl, setListUrl] = useState("");
   const [listBusy, setListBusy] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
@@ -75,32 +66,6 @@ export function LetterboxdPanel() {
       invalidateLetterboxdCache();
     }
     setBusy(false);
-  };
-
-  const handleLogin = async () => {
-    setBusy(true);
-    setLoginError(null);
-    const result = await login(username.trim(), password, totp || undefined);
-    setBusy(false);
-    if (result.kind === "success") {
-      setPassword("");
-      setTotp("");
-      setNeeds2fa(false);
-      update({ letterboxd: { ...lb, enabled: true, mode: "full", username: result.session.username } });
-      invalidateLetterboxdCache();
-    } else if (result.kind === "2fa") {
-      setNeeds2fa(true);
-    } else {
-      setLoginError(result.message);
-    }
-  };
-
-  const handleDisconnect = () => {
-    disconnect();
-    setPassword("");
-    setTotp("");
-    setNeeds2fa(false);
-    setLoginError(null);
   };
 
   const handleAddList = async () => {
@@ -143,32 +108,13 @@ export function LetterboxdPanel() {
       <Section untitled title={t("Letterboxd")}>
         <ToggleRow
           label={t("Enable Letterboxd integration")}
-          sub={t("Shows your Letterboxd catalogs on the home page and a Letterboxd panel on film pages.")}
+          sub={t("Shows your Letterboxd catalogs on the home page and Letterboxd reviews on film pages.")}
           value={lb.enabled}
           onChange={(on) => update({ letterboxd: { ...lb, enabled: on } })}
         />
 
         {lb.enabled && (
           <>
-            <div className="flex flex-col gap-2">
-              <label className="text-label font-semibold text-ink-muted">
-                {t("Mode")}
-              </label>
-              <Segmented
-                value={lb.mode}
-                options={[
-                  { value: "public", label: "Public" },
-                  { value: "full", label: "Full" },
-                ]}
-                onChange={(m) => update({ letterboxd: { ...lb, mode: m } })}
-              />
-              <p className="text-body text-ink-muted">
-                {lb.mode === "public"
-                  ? t("Public mode uses just your username: watchlist, liked films, popular and Top 250. No password needed.")
-                  : t("Full mode signs in with your Letterboxd password to also unlock your diary, friends activity and your personal ratings. Your password is sent only to Stremboxd to obtain a token — Harbor never stores it.")}
-              </p>
-            </div>
-
             <div className="flex flex-col gap-2.5">
               <label className="text-label font-semibold text-ink-muted">
                 {t("Letterboxd username")}
@@ -185,60 +131,20 @@ export function LetterboxdPanel() {
                 autoComplete="off"
                 className="field"
               />
+              <p className="text-body text-ink-muted">
+                {t("Your username is enough for your watchlist, liked films, popular and Top 250. Harbor never asks for your password.")}
+              </p>
             </div>
 
-            {lb.mode === "full" && (
-              <div className="flex flex-col gap-2.5">
-                <label className="text-label font-semibold text-ink-muted">
-                  {t("Letterboxd password")}
-                </label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={t("Your Letterboxd password")}
-                  spellCheck={false}
-                  autoComplete="off"
-                  className="field"
-                />
-                {needs2fa && (
-                  <input
-                    type="text"
-                    value={totp}
-                    onChange={(e) => setTotp(e.target.value)}
-                    placeholder={t("Two-factor authentication code")}
-                    inputMode="numeric"
-                    spellCheck={false}
-                    autoComplete="off"
-                    className="field"
-                  />
-                )}
-                {loginError && (
-                  <p className="text-body text-red-300">{t(loginError)}</p>
-                )}
-              </div>
-            )}
-
             <div className="flex flex-wrap items-center gap-3">
-              {lb.mode === "public" ? (
-                <button
-                  onClick={handleVerify}
-                  disabled={busy || username.trim().length === 0}
-                  className="btn btn-primary"
-                >
-                  {busy ? <Loader2 size={15} className="animate-spin" /> : <Link2 size={15} strokeWidth={2.2} />}
-                  {t("Connect / Verify")}
-                </button>
-              ) : (
-                <button
-                  onClick={handleLogin}
-                  disabled={busy || username.trim().length === 0 || password.length === 0}
-                  className="btn btn-primary"
-                >
-                  {busy ? <Loader2 size={15} className="animate-spin" /> : <Link2 size={15} strokeWidth={2.2} />}
-                  {needs2fa ? t("Verify & connect") : t("Connect")}
-                </button>
-              )}
+              <button
+                onClick={handleVerify}
+                disabled={busy || username.trim().length === 0}
+                className="btn btn-primary"
+              >
+                {busy ? <Loader2 size={15} className="animate-spin" /> : <Link2 size={15} strokeWidth={2.2} />}
+                {t("Connect / Verify")}
+              </button>
               <button
                 onClick={() => openUrl("https://stremboxd.com/configure")}
                 className="btn"
@@ -270,29 +176,6 @@ export function LetterboxdPanel() {
               </div>
             )}
 
-            {isFullConnected && session && (
-              <div className="flex items-center justify-between gap-4 rounded-xl bg-surface px-5 py-3">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-400/12 ring-1 ring-emerald-400/30 text-emerald-300">
-                    <Check size={16} strokeWidth={2.4} />
-                  </span>
-                  <div className="flex flex-col gap-0.5">
-                    <span className="text-label font-medium text-ink">
-                      {session.displayName ? `${session.displayName} (@${session.username})` : `@${session.username}`}
-                    </span>
-                    <span className="text-body text-ink-muted">{t("Full mode — diary, friends & ratings enabled")}</span>
-                  </div>
-                </div>
-                <button
-                  onClick={handleDisconnect}
-                  className="btn btn-sm hover:text-red-300"
-                >
-                  <LogOut size={12} strokeWidth={2.4} />
-                  {t("Disconnect")}
-                </button>
-              </div>
-            )}
-
             <div className="flex flex-col gap-2.5">
               <label className="text-label font-semibold text-ink-muted">
                 {t("Catalogs to show")}
@@ -300,31 +183,22 @@ export function LetterboxdPanel() {
               <div className="grid grid-cols-2 gap-2">
                 {CATALOG_OPTIONS.map((opt) => {
                   const selected = lb.selectedCatalogs.includes(opt.id);
-                  const locked = !!opt.fullOnly && !isFullConnected;
                   return (
                     <button
                       key={opt.id}
-                      onClick={() => !locked && toggleCatalog(opt.id, !selected)}
-                      disabled={locked}
+                      onClick={() => toggleCatalog(opt.id, !selected)}
                       className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-start text-body transition-colors ${
-                        locked
-                          ? "cursor-not-allowed border-edge-soft/40 opacity-50"
-                          : selected
-                            ? "border-ink bg-ink/5 text-ink"
-                            : "border-edge-soft text-ink-muted hover:border-edge"
+                        selected ? "border-ink bg-ink/5 text-ink" : "border-edge-soft text-ink-muted hover:border-edge"
                       }`}
                     >
                       <span
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
-                          selected && !locked ? "border-ink bg-ink text-canvas" : "border-edge"
+                          selected ? "border-ink bg-ink text-canvas" : "border-edge"
                         }`}
                       >
-                        {selected && !locked && <Check size={13} strokeWidth={3} />}
+                        {selected && <Check size={13} strokeWidth={3} />}
                       </span>
                       {t(opt.label)}
-                      {opt.fullOnly && (
-                        <span className="ms-auto text-label text-ink-muted">{t("Full")}</span>
-                      )}
                     </button>
                   );
                 })}

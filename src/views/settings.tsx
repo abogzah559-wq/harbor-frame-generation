@@ -64,7 +64,7 @@ const SECTION_META: Record<SectionId, { label: string; sub: string }> = {
   },
   letterboxd: {
     label: "Letterboxd",
-    sub: "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor via the Stremboxd bridge.",
+    sub: "Bring your Letterboxd watchlist, liked films and lists into Harbor via the Stremboxd bridge.",
   },
   relay: {
     label: "Harbor Relay",

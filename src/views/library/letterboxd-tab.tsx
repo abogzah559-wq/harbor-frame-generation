@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLetterboxd } from "@/lib/stremboxd/provider";
-import { fetchFullModeCatalog, fetchStremboxdCatalog } from "@/lib/stremboxd/client";
+import { fetchStremboxdCatalog } from "@/lib/stremboxd/client";
 import { stremboxdMetaToMeta } from "@/lib/stremboxd/to-meta";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
@@ -34,12 +34,7 @@ export function LetterboxdTab() {
     setItems([]);
 
     async function fetchWatchlist() {
-      const catalogId = "letterboxd-watchlist";
-      const useFull = !!lb.session;
-
-      const page = useFull
-        ? await fetchFullModeCatalog(lb.session!.userId, catalogId, 0)
-        : await fetchStremboxdCatalog(lb.configSegment, catalogId, 0);
+      const page = await fetchStremboxdCatalog(lb.configSegment, "letterboxd-watchlist", 0);
 
       if (cancelled) return;
 
@@ -59,7 +54,7 @@ export function LetterboxdTab() {
     return () => {
       cancelled = true;
     };
-  }, [lb.isActive, lb.session, lb.configSegment]);
+  }, [lb.isActive, lb.configSegment]);
 
   const [type, setType] = useState<TypeKey>("all");
   const [query, setQuery] = useState("");

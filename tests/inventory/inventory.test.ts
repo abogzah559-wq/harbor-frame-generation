@@ -19,7 +19,10 @@ const REPLACED: Record<string, string> = {
 };
 
 /** Defaults that were changed on purpose. */
-const CHANGED = ["uiScale"]; // follows the size of the screen
+const CHANGED = [
+  "uiScale", // follows the size of the screen
+  "letterboxd", // no `mode` any more: Harbor no longer signs in with the password
+];
 
 const missing = (a: string[], b: string[]) => a.filter((x) => !b.includes(x));
 
