@@ -32,8 +32,8 @@ describe("the seasons of an anime page", () => {
     vi.mocked(kitsuOfAnilist).mockImplementation(async (id) => (id === 3 ? 30 : undefined));
     const list = await buildFranchise(10, page);
     expect(list.map((f) => [f.meta.id, f.meta.name, placeLabel(f.place, lastSeason(list))])).toEqual([
-      ["kitsu:10", "Show", "الموسم 1 من 3"],
-      ["kitsu:20", "Show Season 2", "الموسم 2 من 3"],
+      ["kitsu:10", "Show", "الموسم 1 من 2"],
+      ["kitsu:20", "Show Season 2", "الموسم 2 من 2"],
       ["kitsu:30", "Show Final Season", "الموسم الأخير"],
     ]);
     expect(list.map((f) => [f.isCurrent, f.isUpcoming])).toEqual([[true, false], [false, false], [false, true]]);

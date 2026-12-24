@@ -238,9 +238,10 @@ export function placeLabel(place: Place, last = 0): string {
   if (place.kind === "announced") return "";
   if (place.kind !== "season") return t(KIND_LABELS[place.kind]);
   const { season: n, part, final } = place;
-  const season = final ? t("Final Season") : last > 1 ? t("Season {n} of {m}", { n, m: last }) : t("Season {n}", { n });
+  const season = final ? t("Final Season") : last > 1 && n <= last ? t("Season {n} of {m}", { n, m: last }) : t("Season {n}", { n });
   return part ? `${season} · ${t("Part {n}", { n: part })}` : season;
 }
 
+/** The newest season there is; those only announced do not count. */
 export const lastSeason = (franchise: FranchiseEntry[]): number =>
-  Math.max(0, ...franchise.map(({ place }) => (place.kind === "season" ? place.season : 0)));
+  Math.max(0, ...franchise.map(({ place, isUpcoming }) => (place.kind === "season" && !isUpcoming ? place.season : 0)));
