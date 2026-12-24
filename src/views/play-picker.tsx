@@ -641,6 +641,14 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
     );
   }
 
+  const asList = (settings.pickerLayout === "stremio" || isDownload) && !!filteredPicker && filteredPicker.all.length > 0;
+  const again = (
+    <button type="button" onClick={refresh} disabled={loading} title={t("Refresh sources")} className={`btn disabled:cursor-not-allowed ${asList ? "h-auto rounded-lg border border-edge-soft bg-elevated hover:bg-raised" : "btn-glass"}`}>
+      <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+      {t("Refresh")}
+    </button>
+  );
+
   return (
     <main ref={mainRef} className="absolute inset-0 z-50 overflow-y-auto bg-canvas">
       <BackdropLayer src={backdropSrc} />
@@ -657,20 +665,19 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
           picture={{ url: wide, spare: meta.background }}
           onBack={layoutHasTopbar(kidProfile ? "sidebar" : activeLayout(settings.theme)) ? undefined : backToDetail}
         />
-        <div className="flex min-w-0 flex-col gap-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {debrids.length > 0 && allCount > 0 ? <CachedTip /> : <span />}
-          <button type="button" onClick={refresh} disabled={loading} title={t("Refresh sources")} className="btn btn-glass disabled:cursor-not-allowed">
-            <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-            {t("Refresh")}
-          </button>
-        </div>
+        <div className="flex min-w-0 flex-col gap-5 [&_.empty-state]:min-h-0">
+        {((!asList && !explained) || (debrids.length > 0 && allCount > 0)) && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {debrids.length > 0 && allCount > 0 ? <CachedTip /> : <span />}
+            {!asList && !explained && again}
+          </div>
+        )}
 
         {!isDownload && localMatch && (
           <LocalStreamCard entry={localMatch} onPlay={() => openPlayerGated(localPlayerSrc(localMatch))} />
         )}
 
-        <PickerNotice notices={notices} onShowHidden={showReported} onRefresh={refresh} forKid={!!kidProfile} />
+        <PickerNotice notices={notices} others={allCount > 0} onShowHidden={showReported} onRefresh={refresh} forKid={!!kidProfile} />
 
         {hostSourceForMedia && <HostSourceBanner source={hostSourceForMedia} />}
 
@@ -710,7 +717,7 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
           }}
         />
 
-        {(settings.pickerLayout === "stremio" || isDownload) && filteredPicker && filteredPicker.all.length > 0 ? (
+        {asList ? (
           <StremioLayout
             streams={displayStreams}
             addons={addons}
@@ -720,6 +727,7 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
             preserveOrder={addonOrderMode || !!hostMatch}
             matchFor={hostMatch ? matchFor : undefined}
             onPlay={playManually}
+            tools={again}
             download={isDownload}
           />
         ) : (
@@ -808,7 +816,7 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
         )}
         </div>
       </div>
-      {(settings.pickerLayout === "stremio" || isDownload) && filteredPicker && filteredPicker.all.length > 0 && (
+      {asList && (
         <PickerScrollTop scrollRef={mainRef} />
       )}
     </main>

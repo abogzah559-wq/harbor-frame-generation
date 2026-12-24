@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { addonLogoSrc, resolveAddonLogo } from "@/components/addon-logo";
 import type { Addon } from "@/lib/addons";
 import type { ScoredStream } from "@/lib/streams/types";
@@ -21,6 +21,7 @@ export function StremioLayout({
   preserveOrder,
   matchFor,
   onPlay,
+  tools,
   download = false,
 }: {
   streams: ScoredStream[];
@@ -31,6 +32,8 @@ export function StremioLayout({
   preserveOrder?: boolean;
   matchFor?: (s: ScoredStream) => "same" | "close" | null;
   onPlay: (stream: ScoredStream) => void;
+  /** Beside the choice of the addon. */
+  tools?: ReactNode;
   download?: boolean;
 }) {
   const [filter, setFilter] = useState<string>("all");
@@ -125,11 +128,11 @@ export function StremioLayout({
   const filterLogo = filter === "all" ? null : addonLogoMap.get(filter) ?? null;
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative">
+      <div className="relative flex items-stretch gap-3">
         <button
           onClick={() => setFilterOpen((v) => !v)}
           aria-expanded={filterOpen}
-          className="flex w-full items-center justify-between gap-3 rounded-lg border border-edge-soft bg-elevated px-4 py-3 text-start text-field font-medium text-ink transition-colors hover:bg-raised"
+          className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-lg border border-edge-soft bg-elevated px-4 py-3 text-start text-field font-medium text-ink transition-colors hover:bg-raised"
         >
           <div className="flex min-w-0 items-center gap-3">
             <CircleLogo
@@ -147,6 +150,7 @@ export function StremioLayout({
             }`}
           />
         </button>
+        {tools}
         {filterOpen && (
           <div className="absolute inset-x-0 top-full z-10 mt-2 max-h-80 overflow-y-auto rounded-lg bg-elevated p-1.5 ring-1 ring-edge shadow-[0_18px_44px_-14px_rgba(0,0,0,0.7)]">
             <button

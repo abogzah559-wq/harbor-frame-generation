@@ -40,8 +40,8 @@ export function PickerHeader({
         </button>
       )}
       {picture.url && (
-        // Never so high that the first sources are out of the window.
-        <div data-picture className="relative aspect-video w-[min(100%,calc(38vh*16/9))] overflow-hidden rounded-xl bg-elevated shadow-[0_32px_80px_-28px_rgba(0,0,0,0.85)]">
+        // Never so high that the first source is out of the window.
+        <div data-picture className="relative aspect-video w-[min(100%,calc(clamp(180px,100vh-620px,38vh)*16/9))] overflow-hidden rounded-xl bg-elevated shadow-[0_32px_80px_-28px_rgba(0,0,0,0.85)]">
           <HeroPicture owner={meta.id} url={picture.url} fallback={picture.spare} fullQuality />
           <div aria-hidden className="absolute inset-0 rounded-xl ring-1 ring-inset ring-ink/10" />
         </div>

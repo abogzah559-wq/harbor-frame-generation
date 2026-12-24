@@ -20,8 +20,8 @@ const OTHER_MESSAGE =
 const KEY = "(?:api[\\s_-]?key|token|credentials|account)";
 const BAD_KEY = new RegExp(`\\b(?:invalid|wrong|bad|incorrect|missing)\\b[^\\n]{0,40}\\b${KEY}|\\b${KEY}\\b[^\\n]{0,30}\\b(?:invalid|wrong|incorrect|rejected)|\\bunauthori[sz]ed\\b`, "i");
 const ENDED = /\b(?:expired|ended|inactive|no active|not)\b[^\n]{0,30}\b(?:premium|subscription)|\b(?:premium|subscription)\b[^\n]{0,30}\b(?:expired|ended|required|inactive)/i;
-/** As the end of the name: a title can have the word too. */
-const FAILED = /(?:^|\s)error\s*$|⚠|access to [^\n]{1,30} is blocked/im;
+/** As the end of the name or of its [sign]: a title can have the word too. */
+const FAILED = /(?:^|[\s[])error\s*(?:$|\])|⚠|\bfailed to (?:get|fetch|load)\b|access to [^\n]{1,30} is blocked/im;
 /** What only the name of a file has. */
 const FILE = /\b(?:2160|1080|720|576|480)[pi]\b|\b(?:blu-?ray|web-?(?:dl|rip)|hdtv|dvdrip|[xh]\.?26[45]|hevc|av1)\b|\.(?:mkv|mp4|avi)\b/i;
 

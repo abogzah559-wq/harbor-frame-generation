@@ -38,8 +38,10 @@ function whatAddonSaid({ addonName: addon, reason, service }: AddonNotice, t: T)
  * Why sources are missing, once, above the list: a saved service that stopped,
  * and what the addons answered in place of sources.
  */
-export function PickerNotice({ notices, onShowHidden, onRefresh, forKid }: {
+export function PickerNotice({ notices, others, onShowHidden, onRefresh, forKid }: {
   notices: AddonNotice[];
+  /** There are sources all the same. */
+  others: boolean;
   onShowHidden: () => void;
   onRefresh: () => void;
   /** A child sees the reason only: the settings are not theirs. */
@@ -65,7 +67,7 @@ export function PickerNotice({ notices, onShowHidden, onRefresh, forKid }: {
       ? t("Its sources are hidden because they won't play. Copy a new key from your account and save it in the settings.")
       : t("Its sources are hidden because they won't play. They come back as soon as you renew.")
     : stopped.length === 0 && said.every((n) => n.reason === "error")
-      ? t("The sources of your other addons are below.")
+      ? others && t("The sources of your other addons are below.")
       : said.length === 0
         ? t("Their sources are hidden because they won't play.")
         : t("Sources that won't play are hidden. Set the addon up again with a working key.");
@@ -79,7 +81,7 @@ export function PickerNotice({ notices, onShowHidden, onRefresh, forKid }: {
             {reason}
           </p>
         ))}
-        <p className="text-label text-ink-muted">{body}</p>
+        {body && <p className="text-label text-ink-muted">{body}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {!forKid && stopped.length > 0 && <Action main onClick={() => openSettings("streaming")}>{t("Open settings")}</Action>}

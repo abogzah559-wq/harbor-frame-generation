@@ -30,6 +30,7 @@ const GOOD = {
 };
 const SAID = {
   badKey: [{ name: "[❌] Comet", title: "Invalid Real-Debrid ApiKey", description: "Invalid Real-Debrid ApiKey", url: "https://comet.test/e.mp4" }],
+  refused: [{ name: "Torrentio\nRD error", title: "Invalid RealDebrid ApiKey/Token!", url: "https://torrentio.test/e.mp4" }],
   error: [{ name: "[RD error] Torrentio", title: "Failed to get streams from Real-Debrid", externalUrl: "https://torrentio.test/" }],
 };
 const addon = (id, name) => ({
@@ -44,7 +45,7 @@ const EPISODE = {
   overview: "تصل عائلة صغيرة إلى مدينة ساحلية بعد سنوات من الغياب، وتكتشف في ليلتها الأولى سرًا قديمًا يقلب حياتها رأسًا على عقب.",
 };
 
-async function start({ answers, settings = {}, meta = SERIES, episode = EPISODE, size = [1920, 1080], intent = "play", slow = 0 }) {
+async function start({ answers, settings = {}, meta = SERIES, episode = EPISODE, size = [1920, 1080], intent = "play", slow = 0, picture = true }) {
   const net = fakeNetwork();
   net.extra = (address) => {
     const u = new URL(address);
@@ -65,8 +66,8 @@ async function start({ answers, settings = {}, meta = SERIES, episode = EPISODE,
     storage: { "harbor.addons.seeded.v1": "1", "harbor.installed-addons": JSON.stringify(ADDONS) },
   });
   await app.page.waitForFunction(() => window.harbor?.navigate);
-  if (!(await app.show({ kind: "picker", meta, episode, intent }))) throw new Error("no page");
-  await app.page.waitForSelector("[data-picture] img", { timeout: 15_000 });
+  if (!(await app.show({ kind: "picker", meta, episode: episode ?? undefined, intent }))) throw new Error("no page");
+  if (picture) await app.page.waitForSelector("[data-picture] img", { timeout: 15_000 });
   return { ...app, net };
 }
 const shot = async (app, name) => process.env.SHOTS && writeFileSync(`${process.env.SHOTS}/${name}.png`, await app.page.screenshot());
@@ -83,14 +84,14 @@ const places = (app) =>
     };
     const main = [...document.querySelectorAll("main")].at(-1);
     const head = main.querySelector("header");
-    const shown = main.querySelector("[data-picture] img");
+    const shown = [...main.querySelectorAll("[data-picture] img")].at(-1);
     return {
       page: main.clientWidth / 2,
       wide: innerWidth,
       high: innerHeight,
       over: main.scrollWidth - main.clientWidth,
       picture: box(main.querySelector("[data-picture]")),
-      src: [...main.querySelectorAll("[data-picture] img")].map((i) => i.currentSrc || i.src),
+      form: shown.naturalWidth / shown.naturalHeight,
       sharp: shown.naturalWidth / shown.getBoundingClientRect().width,
       title: box(head.querySelector("h1")),
       titleText: head.querySelector("h1").textContent.replaceAll("ـ", ""),
@@ -110,8 +111,8 @@ for (const size of [[1280, 720], [1920, 1080], [2560, 1440]]) {
     const near = (x) => Math.abs(x - at.page) <= 2;
     check(`${label}: picture, name, line and list are in the middle`, [at.picture, at.title, at.line, at.row].every((b) => near(b.mid)), JSON.stringify([at.page, at.picture.mid, at.title.mid, at.line.mid, at.row.mid]));
     check(`${label}: from top to bottom`, at.picture.y < at.title.y && at.title.y < at.line.y && at.line.y < at.row.y);
-    check(`${label}: the picture is wide and no tall poster`, Math.abs(at.picture.w / at.picture.h - 16 / 9) < 0.02 && at.src.every((s) => !s.includes("/tall/")), `${at.picture.w}×${at.picture.h}`);
-    check(`${label}: the picture of the episode, sharp`, at.src.some((s) => s.includes("/still/")) && at.sharp >= 1, at.sharp.toFixed(2));
+    check(`${label}: the picture is wide and no tall poster`, [at.picture.w / at.picture.h, at.form].every((x) => Math.abs(x - 16 / 9) < 0.02), `${at.picture.w}×${at.picture.h}`);
+    check(`${label}: the picture of the episode, sharp`, app.net.requests.some((u) => u.includes("/still/")) && at.sharp >= 1, at.sharp.toFixed(2));
     check(`${label}: the first source is in the window without scrolling`, at.row.y + at.row.h / 2 < at.high, `${at.row.y} of ${at.high}`);
     check(`${label}: name of the episode, then the series, season and episode`, at.titleText === "البداية" && /السلسلة · .*1.*1/.test(at.lineText), `${at.titleText} / ${at.lineText}`);
     check(`${label}: nothing is wider than the page`, at.over <= 0, `${at.over}`);
@@ -155,22 +156,40 @@ await part("notice", async () => {
   await app.close();
 
   // The same addon says that it failed, and nothing else has the title.
+  // The service that refuses the key: its sources are left out in every addon, until the viewer says otherwise.
+  const token = await start({ answers: { torrentio: SAID.refused, comet: GOOD.comet } });
+  const told = token.page.locator("main section[role=status]");
+  await told.waitFor({ timeout: 15_000 });
+  await token.page.waitForTimeout(1500);
+  const why = (await told.innerText()).replaceAll("\n", " / ");
+  check("so is the message of Torrentio, and the sources of that service go", (await sources(token).count()) === 0 && /مفتاح Real-Debrid في إضافة Torrentio غير مقبول/.test(why), why);
+  await shot(token, "picker-refused");
+  await told.getByRole("button", { name: "اعرضها مع ذلك" }).click();
+  await sources(token).first().waitFor({ timeout: 15_000 });
+  check("the viewer can have them all the same", (await sources(token).count()) === 1);
+  await token.close();
+
   const none = await start({ answers: { torrentio: SAID.error, comet: [] } });
   const only = none.page.locator("main section[role=status]");
   await only.waitFor({ timeout: 15_000 });
   await none.page.waitForTimeout(1500);
   await shot(none, "picker-only-error");
   const said = await only.innerText();
-  check("an addon that failed is told in Arabic, not listed", (await sources(none).count()) === 0 && /تعذّر على إضافة Torrentio/.test(said), said.replaceAll("\n", " / "));
+  check("an addon that failed is told in Arabic, not listed", (await sources(none).count()) === 0 && /تعذّر على إضافة Torrentio/.test(said) && !/الأسفل/.test(said), said.replaceAll("\n", " / "));
   check("nothing in English is left on the page", !/RD error|Failed to get/.test(await none.page.locator("main").last().innerText()));
   await none.close();
 });
 
 await part("poster", async () => {
-  // A film whose only picture is its tall poster: no picture is better than a tall one.
-  const app = await start({ answers: GOOD, meta: { ...SERIES, id: "tt0000102", type: "movie", background: undefined, releaseInfo: "2024" }, episode: undefined }).catch((e) => e);
-  check("a tall poster never takes the place of the wide picture", app instanceof Error, app instanceof Error ? "no picture" : JSON.stringify((await places(app)).src));
-  if (!(app instanceof Error)) await app.close();
+  // A film that comes with its tall poster only.
+  const film = { ...SERIES, id: "tt0000102", type: "movie", background: undefined, releaseInfo: "2024" };
+  const app = await start({ answers: GOOD, meta: film, episode: null, picture: false });
+  await sources(app).first().waitFor({ timeout: 15_000 });
+  await app.page.waitForTimeout(1500);
+  const forms = await app.page.locator("main [data-picture] img").evaluateAll((all) => all.map((i) => i.naturalWidth / i.naturalHeight));
+  check("a tall poster never takes the place of the wide picture", forms.every((f) => f > 1.5), forms.join() || "no picture");
+  await shot(app, "picker-film");
+  await app.close();
 });
 
 await part("waiting", async () => {

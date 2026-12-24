@@ -180,16 +180,16 @@ const picker = { frame: { kind: "picker", meta: film, intent: "play" }, wait: 30
 group("list of sources", picker, {
   showQualityBadge: [false, () => see.has('img[src*="4k_uhd"]'), true, false],
   streamBackdropBlur: [false, () => see.has("img.duration-700.blur-2xl"), true, false],
-  fullStreamDescription: [false, () => see.has("p.whitespace-pre-line.line-clamp-3"), false, true],
+  fullStreamDescription: [false, () => see.has("[data-source] [data-file].truncate"), false, true],
 });
 group("list of sources in short", picker, {
-  pickerLayout: ["condensed", () => see.has("p.whitespace-pre-line"), true, false],
+  pickerLayout: ["condensed", () => see.has("[data-source]"), true, false],
 });
 
 group("names of the sources", { ...picker, with: { pickerLayout: "condensed" } }, {
   pickerShowFilename: [true, () => see.says("Movie.1.2024.2160p.WEB-DL.DV.HDR.TrueHD.Atmos.7.1.x265-GRP"), false, true],
 });
-const sources = () => see.all("p.whitespace-pre-line").map((e) => see.text(e).match(/^\S*Movie\S*/)?.[0].match(/2160p|FRENCH|BluRay|WEBRip|720p|HDCAM/)?.[0]).filter(Boolean).join(" ");
+const sources = () => see.all("[data-source] [data-file]").map((e) => see.text(e).match(/^\S*Movie\S*/)?.[0].match(/2160p|FRENCH|BluRay|WEBRip|720p|HDCAM/)?.[0]).filter(Boolean).join(" ");
 const more = {
   ...picker,
   answer: (url) => (/torrentio\.strem\.fun\/.*stream\//.test(url) ? { status: 200, contentType: "application/json", body: JSON.stringify({ streams: [
