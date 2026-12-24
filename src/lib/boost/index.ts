@@ -813,7 +813,8 @@ async function look() {
     }
     if (!passing) setFactor(key, learn(factorOf(key), over ? plan.share * verdict.ratio : factorFromUse(plan, use ?? 100)));
     // Going over the limit does not hurt the picture, so it is tried again sooner.
-    markFailed(key, plan, over ? null : p.maxGpu, passing || !over);
+    // So is the lightest step: with it, these videos get no new frames at all.
+    markFailed(key, plan, over ? null : p.maxGpu, passing || !over || next < 0);
     if (next >= 0) {
       const smaller = plan.ladder[next].rows < plan.rows;
       setState({

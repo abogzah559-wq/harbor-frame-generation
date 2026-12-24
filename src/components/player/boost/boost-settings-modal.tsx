@@ -466,7 +466,7 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
               <Section title={t("Performance")}>
                 <Field
                   label={t("Head start")}
-                  hint={t("RIFE works this far ahead of the picture, so heavy scenes never stutter. Uses more memory and takes a moment longer after a seek.")}
+                  hint={t("RIFE works this far ahead of the picture, so heavy scenes never stutter. Uses more memory and takes a moment longer after a seek. Shorter for videos above 1080p.")}
                 >
                   <Pills
                     value={p.lookahead ?? 0}

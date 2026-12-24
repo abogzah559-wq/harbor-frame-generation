@@ -650,6 +650,14 @@ describe("a video too heavy for the card at its own size", () => {
     question.stop();
     expect(question.seen).toEqual([true, false]);
     expect([plan(), pc.adds.length]).toEqual([null, 1]);
+    next("same-evening");
+    await minutes(1);
+    expect([boost.useBoost().tooHeavy?.ask, pc.adds.length]).toEqual([true, 1]); // known without another try
+    vi.setSystemTime(new Date("2026-12-24T12:00:00"));
+    pc.real = 60;
+    next("next-day");
+    await minutes(5);
+    expect([plan(), boost.useBoost().tooHeavy]).toEqual(["2of1at0", null]);
   });
 
   it("goes down in size while it plays only where that is allowed", async () => {

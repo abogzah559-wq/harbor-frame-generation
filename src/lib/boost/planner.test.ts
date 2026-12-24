@@ -272,7 +272,6 @@ describe("sizes", () => {
   it("holds fewer frames the larger they are", () => {
     const at = (s: ReturnType<typeof size>, seconds = 1) => filterSizes(seconds, 3, { outFps: 48, srcFps: 24, ...s }).conc;
     expect([at(size(1920, 1080)), at(size(2560, 1440)), at(size(3840, 2160))]).toEqual([48, 27, 12]);
-    // The whole chain held 248 bytes a pixel with 12 frames ahead (tests/boost), 602 with 48.
     expect(at(size(3840, 2160), 2) * 3840 * 2160).toBeLessThanOrEqual(at(size(1920, 1080), 2) * 1920 * 1080);
     expect(at(size(3840, 2160, 1920, 1080))).toBe(21);
   });

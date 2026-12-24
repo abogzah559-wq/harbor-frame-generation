@@ -12,8 +12,8 @@ const boost: Record<string, string> = {
     "يمزج الفريمات حسب تردّد شاشتك. خفيف جدًا ويعمل على أي كرت شاشة.",
   "Stay on for the next episodes": "يبقى مفعّلًا للحلقات التالية",
   "Head start": "يسبق المشهد",
-  "RIFE works this far ahead of the picture, so heavy scenes never stutter. Uses more memory and takes a moment longer after a seek.":
-    "يجهّز RIFE الفريمات قبل وصولك إليها بهذه المدة، فلا تتقطّع المشاهد الثقيلة. يستهلك ذاكرة أكثر، ويحتاج بعد التقديم إلى لحظة إضافية.",
+  "RIFE works this far ahead of the picture, so heavy scenes never stutter. Uses more memory and takes a moment longer after a seek. Shorter for videos above 1080p.":
+    "يجهّز RIFE الفريمات قبل وصولك إليها بهذه المدة، فلا تتقطّع المشاهد الثقيلة. يستهلك ذاكرة أكثر، ويحتاج بعد التقديم إلى لحظة إضافية. تقصر المدة مع الفيديو الأعلى من 1080p.",
   "1 s": "ثانية",
   "2 s": "ثانيتين",
   Downloading: "جارٍ تحميل",
@@ -114,8 +114,8 @@ const boost: Record<string, string> = {
   "Smooth mode is on instead.": "شغّلنا الوضع السلس بدلًا منه.",
   "AI frames could not run for this video. The reason is in the Boost log.":
     "لم يعمل الذكاء الاصطناعي على هذا الفيديو. السبب مكتوب في سجل Boost.",
-  "Your graphics card ran out of memory. Close other programs that use it, or choose 720p processing.":
-    "ذاكرة كرت الشاشة لم تكفِ. أغلق البرامج الأخرى التي تستخدمه، أو اختر معالجة 720p.",
+  "Your graphics card ran out of memory. Close other programs that use it, or limit new frames to 720p.":
+    "ذاكرة كرت الشاشة لم تكفِ. أغلق البرامج الأخرى التي تستخدمه، أو اختر 720p للفريمات الجديدة.",
   "The graphics driver stopped answering. Updating it usually helps.": "توقّف تعريف كرت الشاشة عن الرد. تحديثه يحل المشكلة غالبًا.",
   "The graphics driver doesn't support Vulkan properly. Update it, or choose another card in the advanced settings.":
     "تعريف كرت الشاشة لا يدعم Vulkan جيدًا. حدّثه، أو اختر كرتًا آخر من الإعدادات المتقدمة.",

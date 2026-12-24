@@ -281,8 +281,8 @@ const FULL_HD = 1920 * 1080;
  *  window `buffered-frames` has to shrink: 10 × 48 would hold ~480 source
  *  frames (gigabytes at 1440p) and stall the PC.
  *
- *  Above 1080p the window is shorter, so that it takes no more memory than at
- *  1080p: a second of 4K would be 5 GB. */
+ *  Above 1080p the window is shorter by as much as its frames are larger: a
+ *  second of 4K would hold 5 GB, a quarter of one 2 GB. */
 export function filterSizes(
   seconds: number,
   threads: number,
