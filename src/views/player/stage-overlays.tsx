@@ -63,6 +63,7 @@ export function StageOverlays({
           text={own ? snap.subText : arabic.text}
           startSec={own ? snap.subStartSec : arabic.startSec}
           scale={pipMode ? 0.45 : 1}
+          aboveControls={chromeVisible && !pipMode}
         />
       )}
       {!pipMode && <ArabicSubsBadge chromeVisible={chromeVisible} />}

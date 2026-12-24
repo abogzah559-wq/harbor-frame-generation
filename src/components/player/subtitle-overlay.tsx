@@ -9,12 +9,16 @@ type Props = {
   text: string;
   startSec: number;
   scale?: number;
+  /** the timeline and its buttons are showing: the text keeps above them */
+  aboveControls?: boolean;
 };
 
 const ARABIC_WIDTH = 0.8;
 const SMALLEST_FIT = 0.55;
+/** As high as the timeline and what is written over it. */
+const CONTROLS_PX = 176;
 
-export function SubtitleOverlay({ text, startSec, scale = 1 }: Props) {
+export function SubtitleOverlay({ text, startSec, scale = 1, aboveControls = false }: Props) {
   const { settings } = useSettings();
   const kid = useActiveKid();
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -97,7 +101,7 @@ export function SubtitleOverlay({ text, startSec, scale = 1 }: Props) {
       data-subtitle=""
       data-own-font=""
       className={`pointer-events-none absolute inset-x-0 z-10 flex ${justify} px-[6%]`}
-      style={{ bottom: `${marginY}%`, opacity }}
+      style={{ bottom: `max(${marginY}%, ${aboveControls ? CONTROLS_PX : 0}px)`, opacity, transition: "bottom 200ms var(--ease-out)" }}
     >
       <div className={arabic ? "shrink-0" : "max-w-[80%]"} style={boxStyle}>
         <div ref={textRef} style={baseTextStyle}>

@@ -165,6 +165,12 @@ async function openMenu(page) {
   await app.shot("1-first-line");
   const [first] = await app.shown();
   assert.equal(first.text, "سنرحل مع الفجر.");
+  // The timeline does not cover it, and it comes down again when that is gone.
+  const under = () => app.page.evaluate(() => innerHeight - document.querySelector("[data-subtitle]").lastElementChild.getBoundingClientRect().bottom);
+  await app.page.mouse.move(500, 300);
+  await app.page.mouse.move(520, 320);
+  await app.page.waitForTimeout(500);
+  assert.ok((await under()) >= 150, `the subtitle is above the controls (${await under()} px)`);
   assert.ok(first.at < 3000, `first line after ${Math.round(first.at)} ms`);
   console.log(`first Arabic line ${Math.round(first.at)} ms after the file opened`);
   await app.page.waitForFunction(() => window.__shown.length > 1, null, { timeout: 8000 });
