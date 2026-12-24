@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import torrentioBannerLogo from "@/assets/addon-logos/torrentio.webp";
+import { Picture } from "@/components/picture";
 import {
   getCinemetaPosterCache,
   loadCinemetaPosters,
@@ -39,16 +40,9 @@ export function TorrentioHeroArt() {
           {tiles.map((url, i) => (
             <div
               key={`${url}-${i}`}
-              className="overflow-hidden rounded-md bg-elevated/30"
+              className="relative overflow-hidden rounded-md bg-elevated/30"
             >
-              <img
-                src={url}
-                alt=""
-                draggable={false}
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover saturate-[0.7] contrast-[0.9]"
-              />
+              <Picture owner={url} sources={[url]} className="saturate-[0.7] contrast-[0.9]" />
             </div>
           ))}
         </div>

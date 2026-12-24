@@ -6,6 +6,7 @@ import rehypeRaw from "rehype-raw";
 import { getAddon } from "@/lib/providers/stremio-addons";
 import { openUrl } from "@/lib/window";
 import { useT } from "@/lib/i18n";
+import { PictureImg } from "@/components/picture";
 
 export function AddonDocumentation({ slug }: { slug: string }) {
   const t = useT();
@@ -124,11 +125,9 @@ export function AddonDocumentation({ slug }: { slug: string }) {
               em: (p) => <em className="italic">{p.children}</em>,
               hr: () => <hr className="my-5 border-edge-soft" />,
               img: (p) => (
-                <img
+                <PictureImg
                   src={p.src as string | undefined}
                   alt={p.alt ?? ""}
-                  draggable={false}
-                  loading="lazy"
                   className="my-3 inline-block max-w-full rounded-lg align-middle"
                   style={{ maxHeight: 360 }}
                 />

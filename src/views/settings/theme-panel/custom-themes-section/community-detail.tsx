@@ -5,6 +5,7 @@ import { downloadTheme, rateTheme, type StoreTheme } from "@/lib/theme-store";
 import { useEscape } from "@/lib/use-escape";
 import { errorText } from "@/lib/i18n/errors";
 import { t as tr, t as uiText } from "@/lib/i18n";
+import { PictureImg } from "@/components/picture";
 
 export function CommunityDetail({
   theme,
@@ -108,7 +109,8 @@ export function CommunityDetail({
             {t.screenshots.length > 0 && (
               <div className="flex flex-col gap-2.5">
                 {t.screenshots.map((s, i) => (
-                  <img key={i} src={s} alt="" loading="lazy" className="w-full rounded-xl border border-edge-soft" />
+                  // The empty picture that stands there while it loads is square.
+                  <PictureImg key={i} src={s} className="w-full rounded-xl border border-edge-soft [&[src^='data:']]:aspect-video" />
                 ))}
               </div>
             )}

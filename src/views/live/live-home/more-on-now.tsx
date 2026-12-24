@@ -1,10 +1,11 @@
-import { useState } from "react";
 import { Tv } from "lucide-react";
 import type { Meta } from "@/lib/cinemeta";
 import { usePosterChain } from "@/components/poster";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import type { IptvChannel } from "@/lib/iptv/types";
+import { PictureOr } from "@/components/picture-or";
+import { Picture } from "@/components/picture";
 import { OwnText } from "../own-text";
 import { ProgressLine } from "../progress-line";
 import { fmtLeft } from "./now-format";
@@ -60,7 +61,6 @@ function Pick({
   const t = useT();
   const { settings } = useSettings();
   const { channel, current, progress } = item;
-  const [logoErr, setLogoErr] = useState(false);
   const poster = usePosterChain(
     settings.rpdbKey,
     hydrated?.id ?? "",
@@ -83,18 +83,11 @@ function Pick({
       />
       <span className="relative flex h-12 w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-md bg-canvas">
         {poster.src ? (
-          <img src={poster.src} alt="" draggable={false} loading="lazy" onError={poster.onError} className="h-full w-full object-cover" />
-        ) : channel.logo && !logoErr ? (
-          <img
-            src={channel.logo}
-            alt=""
-            draggable={false}
-            loading="lazy"
-            onError={() => setLogoErr(true)}
-            className="h-full w-full object-contain px-2 pb-3 pt-1.5"
-          />
+          <Picture owner={poster.src} sources={[poster.src]} onFail={poster.onError} />
         ) : (
-          <Tv size={20} strokeWidth={1.7} className="text-ink-subtle" />
+          <PictureOr src={channel.logo} fit="contain" className="px-2 pb-3 pt-1.5">
+            <Tv size={20} strokeWidth={1.7} className="text-ink-subtle" />
+          </PictureOr>
         )}
         {progress != null && <ProgressLine value={progress} className="absolute inset-x-1.5 bottom-1.5" />}
       </span>

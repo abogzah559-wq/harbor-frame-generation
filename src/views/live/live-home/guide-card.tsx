@@ -1,7 +1,7 @@
-import { useState } from "react";
 import { Tv } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import type { IptvChannel } from "@/lib/iptv/types";
+import { PictureOr } from "@/components/picture-or";
 import { OwnText } from "../own-text";
 import { ProgressLine } from "../progress-line";
 import { channelNumber, fmtClock } from "./now-format";
@@ -10,8 +10,6 @@ import type { NowItem } from "./use-live-home";
 export function GuideCard({ item, onPlay }: { item: NowItem; onPlay: (ch: IptvChannel) => void }) {
   const t = useT();
   const { channel, current, next, progress } = item;
-  const [err, setErr] = useState(false);
-  const logo = channel.logo && !err ? channel.logo : null;
   const chno = channelNumber(channel.attrs);
   return (
     <button
@@ -22,19 +20,10 @@ export function GuideCard({ item, onPlay }: { item: NowItem; onPlay: (ch: IptvCh
       className="flex h-[136px] w-full flex-col rounded-xl border border-edge-soft bg-elevated p-4 text-start transition-colors duration-150 hover:border-edge hover:bg-raised"
     >
       <span className="flex min-w-0 items-center gap-3">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-canvas">
-          {logo ? (
-            <img
-              src={logo}
-              alt=""
-              draggable={false}
-              loading="lazy"
-              onError={() => setErr(true)}
-              className="h-full w-full object-contain p-1"
-            />
-          ) : (
+        <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md bg-canvas">
+          <PictureOr src={channel.logo} fit="contain" className="p-1">
             <Tv size={20} strokeWidth={1.7} className="text-ink-subtle" />
-          )}
+          </PictureOr>
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
           <OwnText className="text-field font-semibold text-ink">{current?.title || channel.name}</OwnText>
