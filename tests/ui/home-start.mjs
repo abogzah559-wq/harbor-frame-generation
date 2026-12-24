@@ -181,7 +181,7 @@ const slides = (app) => app.page.evaluate(async () => {
   return out.sort();
 });
 const savedSlides = (app) => app.page.evaluate(() => {
-  const key = Object.keys(localStorage).find((k) => k.startsWith("harbor.home.hero.v1"));
+  const key = Object.keys(localStorage).find((k) => k.startsWith("harbor.home.hero.v2"));
   return JSON.parse(localStorage.getItem(key) ?? "{}").slides?.map((s) => s.meta.name).sort() ?? [];
 });
 const same = (a, b) => a.length > 0 && a.join() === b.join();

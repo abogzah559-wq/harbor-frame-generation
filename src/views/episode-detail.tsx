@@ -18,7 +18,7 @@ import { CastCard } from "@/views/detail/cast-card";
 import { Row } from "@/components/row";
 import { BackToTop } from "@/components/back-to-top";
 import { Synopsis } from "@/views/detail/synopsis";
-import { TitlePlate } from "@/views/detail/title-plate";
+import { PlateName } from "@/components/title-plate";
 import { Pill } from "@/views/detail/pill";
 import { PlayModeHint } from "@/views/detail/play-mode-hint";
 import { TraktComments } from "@/views/detail/trakt-comments";
@@ -243,10 +243,7 @@ export function EpisodeDetailView({
                 {seriesMeta.name}
               </button>
 
-              <TitlePlate
-                title={episodeData.name || t("Episode {n}", { n: episodeData.episodeNumber })}
-                loading={false}
-              />
+              <PlateName>{episodeData.name || t("Episode {n}", { n: episodeData.episodeNumber })}</PlateName>
 
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-field font-medium text-ink">
                 <Pill>

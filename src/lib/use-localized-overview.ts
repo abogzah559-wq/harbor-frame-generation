@@ -1,31 +1,33 @@
 import { useEffect, useState } from "react";
+import { useArabicStory } from "@/lib/arabic-meta";
 import type { Meta } from "@/lib/cinemeta";
+import { cleanStory } from "@/lib/clean-story";
+import { effectiveTmdbLanguage } from "@/lib/providers/tmdb/tmdb-client";
 import { tmdbMetadataOverview } from "@/lib/providers/tmdb/tmdb-lite";
 import { useSettings } from "@/lib/settings";
-import { hasArabic, useArabicMeta } from "@/lib/arabic-meta";
 
-export function useLocalizedOverview(meta: Meta): string | undefined {
+export type Story = { story: string | undefined; /** on its way, nothing to show yet */ pending: boolean };
+
+/** The story in the language titles are shown in: Arabic, unless the user picked
+ *  another one for them. */
+export function useStory(meta: Meta): Story {
+  const arabic = useArabicStory(meta);
   const { settings } = useSettings();
-  const arabic = useArabicMeta(meta, true);
-  const isTmdb = meta.id.startsWith("tmdb:");
-  // Start from the text the item already carries, so a synopsis never pops
-  // in late; swap in the localized one only when it differs.
-  const [overview, setOverview] = useState<string | undefined>(meta.description || undefined);
+  const wantsArabic = effectiveTmdbLanguage().toLowerCase().startsWith("ar");
+  const [picked, setPicked] = useState<{ id: string; text?: string } | null>(null);
   useEffect(() => {
-    if (!isTmdb || !settings.tmdbKey) {
-      setOverview(meta.description);
-      return;
-    }
-    setOverview(meta.description || undefined);
+    if (wantsArabic) return;
     let alive = true;
-    void tmdbMetadataOverview(settings.tmdbKey, meta.id).then((o) => {
-      if (alive) setOverview(o ?? meta.description);
-    });
+    void tmdbMetadataOverview(settings.tmdbKey, meta.id).then((text) => alive && setPicked({ id: meta.id, text }));
     return () => {
       alive = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [meta.id, settings.tmdbKey]);
-  if (hasArabic(overview)) return overview;
-  return hasArabic(arabic.description) ? arabic.description : overview;
+  }, [meta.id, settings.tmdbKey, wantsArabic]);
+  if (wantsArabic) return arabic;
+  const own = picked?.id === meta.id ? picked.text : undefined;
+  return { story: own || cleanStory(meta.description) || arabic.story, pending: false };
+}
+
+export function useLocalizedOverview(meta: Meta): string | undefined {
+  return useStory(meta).story;
 }

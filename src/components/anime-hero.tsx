@@ -1,26 +1,27 @@
 import { Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Play } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { awardSourceMeta, findTopAward, parseAwardYear } from "@/lib/anime-awards";
 import { RowSkeleton } from "@/components/row-skeleton";
 import type { Meta } from "@/lib/cinemeta";
 import { isSaved, toggleSaved } from "@/lib/feed";
 import { useT, t, t as uiText } from "@/lib/i18n";
-import { kitsuCoverImage, parseKitsuId } from "@/lib/providers/kitsu";
-import { resolveHeroBackdrop } from "@/lib/anime-backdrop";
-import { resolveLogo } from "@/lib/logo";
+import { useHeroBackdrop } from "@/lib/anime-backdrop";
 import { useMalRating } from "@/lib/mal-rating";
 import { useSettings } from "@/lib/settings";
+import { SLIDE_EASE, SLIDE_MS, useBanner } from "@/lib/use-banner";
+import { useStory } from "@/lib/use-localized-overview";
 import { useView } from "@/lib/view";
 import { observe, usePageVisible } from "@/lib/visibility";
 import { HeroPager } from "./hero-pager";
+import { HeroPicture } from "./hero-picture";
 import { MalLogo } from "./icons/mal-logo";
-import { Kashida } from "./kashida";
 import { PickCard } from "./pick-card";
 import { Row } from "./row";
+import { TitlePlate } from "./title-plate";
 import { animeAwardTitle, awardCategory } from "@/lib/i18n/awards";
 
 const ROTATE_MS = 14000;
-const FADE_MS = 700;
+const FADE = { transition: `opacity ${SLIDE_MS}ms ${SLIDE_EASE}` };
 
 export function AnimeHero({
   slides,
@@ -30,190 +31,77 @@ export function AnimeHero({
   topPicks: Meta[];
 }) {
   const { settings } = useSettings();
-  const { openMeta } = useView();
   const t = useT();
-  const [active, setActive] = useState(0);
+  const [at, setActive] = useState(0);
+  const active = at < slides.length ? at : 0;
   const [paused, setPaused] = useState(false);
   const [inView, setInView] = useState(true);
   const visible = usePageVisible();
-  const [logos, setLogos] = useState<Record<string, string | undefined>>({});
-  const [covers, setCovers] = useState<Record<string, string | null>>({});
-  const [hdBackdrops, setHdBackdrops] = useState<Record<string, string | undefined>>({});
-  const [savedTick, setSavedTick] = useState(0);
+  const ref = useRef<HTMLElement>(null);
+  const banner = useBanner({ ids: slides.map((m) => m.id), active, onActive: setActive });
+  const empty = slides.length === 0;
 
   useEffect(() => {
-    setHdBackdrops({});
-  }, [settings.tmdbKey]);
-
-  useEffect(() => {
-    if (slides.length === 0) return;
-    const el = document.getElementById("anime-hero-section");
+    const el = ref.current;
     if (!el) return;
     return observe(el, setInView);
-  }, [slides.length]);
+  }, [empty]);
 
-  useEffect(() => {
-    if (active >= slides.length && slides.length > 0) setActive(0);
-  }, [slides.length, active]);
+  if (empty) return null;
 
-  useEffect(() => {
-    if (slides.length === 0) return;
-    const current = slides[active];
-    if (!current || current.id in logos) return;
-    let cancelled = false;
-    setLogos((prev) => ({ ...prev, [current.id]: undefined }));
-    resolveLogo(settings.tmdbKey, current)
-      .then((url) => {
-        if (cancelled) return;
-        setLogos((prev) => ({ ...prev, [current.id]: url }));
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [active, slides, settings.tmdbKey, logos]);
-
-  useEffect(() => {
-    if (slides.length === 0) return;
-    const current = slides[active];
-    if (!current || current.id in covers) return;
-    const kitsuId = parseKitsuId(current.id);
-    if (kitsuId == null) {
-      setCovers((prev) => ({ ...prev, [current.id]: null }));
-      return;
-    }
-    let cancelled = false;
-    kitsuCoverImage(kitsuId)
-      .then((url) => {
-        if (cancelled) return;
-        setCovers((prev) => ({ ...prev, [current.id]: url }));
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [active, slides, covers]);
-
-  useEffect(() => {
-    if (slides.length === 0) return;
-    const current = slides[active];
-    if (!current || current.id in hdBackdrops) return;
-    let cancelled = false;
-    setHdBackdrops((prev) => ({ ...prev, [current.id]: undefined }));
-    resolveHeroBackdrop(settings.tmdbKey, current)
-      .then((url) => {
-        if (cancelled) return;
-        setHdBackdrops((prev) => ({ ...prev, [current.id]: url }));
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [active, slides, settings.tmdbKey, hdBackdrops]);
-
-  const malRating = useMalRating(slides[active]);
-  if (slides.length === 0) return null;
-
-  const current = slides[active];
-  const logo = logos[current.id];
-  const saved = isSaved(current.id);
-
-  const next = () => setActive((i) => (i + 1) % slides.length);
-  const prev = () => setActive((i) => (i - 1 + slides.length) % slides.length);
+  const drawn = slides.flatMap((meta, i) => {
+    const place = banner.placeOf(i);
+    return place === undefined ? [] : [{ meta, active: place === 0 }];
+  });
 
   return (
     <section
-      id="anime-hero-section"
+      ref={ref}
       className="relative -mx-gutter -mt-28"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
       <div className="absolute inset-0 z-0 overflow-hidden">
-        {slides.map((m, i) => {
-          const hd = hdBackdrops[m.id];
-          const cover = covers[m.id];
-          const src = hd || cover || m.background || m.poster;
-          if (!src) return null;
-          return (
-            <div
-              key={m.id}
-              aria-hidden={i !== active}
-              className="absolute inset-0"
-              style={{
-                opacity: i === active ? 1 : 0,
-                transition: `opacity ${FADE_MS}ms cubic-bezier(0.32, 0.72, 0.24, 1)`,
-              }}
-            >
-              <img
-                src={src}
-                alt=""
-                decoding="async"
-                className="absolute inset-0 h-full w-full object-cover"
-                style={{ objectPosition: "75% center" }}
-              />
-            </div>
-          );
-        })}
+        {drawn.map((s) => (
+          <div key={s.meta.id} aria-hidden={!s.active} className="absolute inset-0" style={{ ...FADE, opacity: s.active ? 1 : 0 }}>
+            <SlidePicture meta={s.meta} tmdbKey={settings.tmdbKey} fullQuality={settings.heroFullQuality} onReady={banner.onReady} />
+          </div>
+        ))}
         <div aria-hidden className="harbor-scrim-side absolute inset-0" />
         <div aria-hidden className="harbor-scrim-bottom absolute inset-x-0 bottom-0 h-[85%]" />
       </div>
 
       <div className="relative z-10 flex h-[clamp(500px,calc(100vh-430px),900px)] items-end px-gutter pb-8">
-        <div
-          className="flex max-w-[min(760px,60vw)] flex-col items-start"
-          style={{ transition: `opacity ${FADE_MS}ms ease-out` }}
-        >
-          <CrunchyrollBadge name={current.name} year={parseAwardYear(current.releaseInfo)} />
-          <HeroLogo title={current.name} logo={logo} />
-          <HeroTags meta={current} rating={malRating} />
-          {current.description && (
-            <p className="mt-4 line-clamp-2 text-subtitle leading-[1.75] text-ink-muted">
-              {current.description}
-            </p>
-          )}
-          <div className="mt-7 flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => openMeta(current)}
-              className="btn btn-lg btn-primary"
-            >
-              <Play size={18} fill="currentColor" />
-              {t("Start Watching")}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                toggleSaved(current.id);
-                setSavedTick((t) => t + 1);
-              }}
-              aria-label={saved ? t("Remove from saved") : t("Save for later")}
-              aria-pressed={saved}
-              className="btn btn-lg btn-icon btn-glass"
-            >
-              {saved ? <BookmarkCheck size={20} className="text-accent" /> : <Bookmark size={20} />}
-            </button>
+        {drawn.map((s) => (
+          <div
+            key={s.meta.id}
+            inert={!s.active}
+            className={`flex max-w-[min(760px,60vw)] flex-col items-start ${s.active ? "relative" : "absolute bottom-8 start-gutter"}`}
+            style={{ ...FADE, opacity: s.active ? 1 : 0 }}
+          >
+            <SlideText meta={s.meta} active={s.active} />
           </div>
-        </div>
+        ))}
         {slides.length > 1 && (
           <div className="ms-auto flex items-center gap-2 pb-1.5">
-            <button type="button" onClick={prev} aria-label={t("Previous")} className="btn btn-icon btn-glass">
+            <button type="button" onClick={() => banner.step(-1)} aria-label={t("Previous")} className="btn btn-icon btn-glass">
               <ChevronLeft size={22} className="dir-icon" />
             </button>
-            <button type="button" onClick={next} aria-label={t("Next")} className="btn btn-icon btn-glass">
+            <button type="button" onClick={() => banner.step(1)} aria-label={t("Next")} className="btn btn-icon btn-glass">
               <ChevronRight size={22} className="dir-icon" />
             </button>
           </div>
         )}
       </div>
 
-      <div className="relative z-10 flex flex-col gap-4 px-gutter" data-saved={savedTick}>
+      <div className="relative z-10 flex flex-col gap-4 px-gutter">
         <div className="flex items-center justify-between gap-4">
           <h2 className="section-title">{t("Top Picks for You")}</h2>
           <HeroPager
             count={slides.length}
             active={active}
-            onJump={setActive}
-            fill={{ ms: ROTATE_MS, running: !paused && inView && visible, onDone: next }}
+            onJump={banner.jump}
+            fill={{ ms: ROTATE_MS, running: !paused && inView && visible, onDone: banner.advance }}
             className="-me-2.5"
           />
         </div>
@@ -231,33 +119,62 @@ export function AnimeHero({
   );
 }
 
-function HeroLogo({ title, logo }: { title: string; logo?: string }) {
-  const [loaded, setLoaded] = useState(false);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    setLoaded(false);
-    setFailed(false);
-  }, [logo]);
-  if (logo && !failed) {
-    return (
-      <img
-        src={logo}
-        alt={title}
-        decoding="async"
-        onLoad={() => setLoaded(true)}
-        onError={() => setFailed(true)}
-        className="max-h-[clamp(110px,10vw,190px)] w-auto max-w-[min(560px,46vw)] object-contain object-left rtl:object-right drop-shadow-[0_6px_24px_rgba(0,0,0,0.55)]"
-        style={{
-          opacity: loaded ? 1 : 0,
-          transition: "opacity 420ms cubic-bezier(0.32, 0.72, 0.24, 1)",
-        }}
-      />
-    );
-  }
+function SlidePicture({
+  meta,
+  tmdbKey,
+  fullQuality,
+  onReady,
+}: {
+  meta: Meta;
+  tmdbKey: string;
+  fullQuality: boolean;
+  onReady: (id: string) => void;
+}) {
+  const url = useHeroBackdrop(tmdbKey, meta);
+  if (!url) return null;
   return (
-    <h1 data-no-translate className="title-room line-clamp-2 font-display text-[clamp(44px,5vw,104px)] font-bold leading-[1.45] text-ink">
-      <Kashida>{title}</Kashida>
-    </h1>
+    <HeroPicture
+      owner={meta.id}
+      url={url}
+      fallback={meta.poster}
+      fullQuality={fullQuality}
+      className="absolute inset-0 object-[75%_center]"
+      onReady={() => onReady(meta.id)}
+    />
+  );
+}
+
+function SlideText({ meta, active }: { meta: Meta; active: boolean }) {
+  const { openMeta } = useView();
+  const t = useT();
+  const { story } = useStory(meta);
+  const rating = useMalRating(meta);
+  const [saved, setSaved] = useState(() => isSaved(meta.id));
+  return (
+    <>
+      <CrunchyrollBadge name={meta.name} year={parseAwardYear(meta.releaseInfo)} />
+      <TitlePlate meta={meta} as="h1" active={active} />
+      <HeroTags meta={meta} rating={rating} />
+      {story && <p className="mt-4 line-clamp-2 text-subtitle leading-[1.75] text-ink-muted">{story}</p>}
+      <div className="mt-7 flex items-center gap-3">
+        <button type="button" onClick={() => openMeta(meta)} className="btn btn-lg btn-primary">
+          <Play size={18} fill="currentColor" />
+          {t("Start Watching")}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            toggleSaved(meta.id);
+            setSaved(isSaved(meta.id));
+          }}
+          aria-label={saved ? t("Remove from saved") : t("Save for later")}
+          aria-pressed={saved}
+          className="btn btn-lg btn-icon btn-glass"
+        >
+          {saved ? <BookmarkCheck size={20} className="text-accent" /> : <Bookmark size={20} />}
+        </button>
+      </div>
+    </>
   );
 }
 

@@ -1,11 +1,10 @@
 import type { Meta } from "@/lib/cinemeta";
 
-/** `noLogo`: there is no logo to wait for, the name is written out at once. */
-export type Slide = { meta: Meta; rank: { label: string; position: number }; noLogo?: boolean };
+export type Slide = { meta: Meta; rank: { label: string; position: number } };
 
 /**
  * The new slides without moving the one on screen: it keeps its place, its
- * picture and its name, and only gains what it did not have (a story, a logo).
+ * picture and its name, and only gains a story when it had none.
  * Everything the viewer cannot see is replaced.
  */
 export function keepShown(prev: Slide[], active: number, next: Slide[]): { slides: Slide[]; active: number } {
@@ -19,7 +18,6 @@ export function keepShown(prev: Slide[], active: number, next: Slide[]): { slide
           ...same.meta,
           name: shown.meta.name,
           background: shown.meta.background ?? same.meta.background,
-          logo: shown.meta.logo ?? same.meta.logo,
           description: shown.meta.description || same.meta.description,
         },
       }

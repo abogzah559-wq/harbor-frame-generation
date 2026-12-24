@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { lruSet } from "@/lib/cache";
 import type { Meta } from "@/lib/cinemeta";
 import { registerCache } from "@/lib/memory-profiler";
@@ -7,7 +8,7 @@ import { anilistFranchise } from "@/lib/anilist/relations";
 import { animeKitsuMeta } from "@/lib/providers/anime-kitsu-addon";
 import { externalToKitsu, kitsuToAnilist } from "@/lib/providers/anime-mapping";
 import { stripFranchiseSuffix } from "@/lib/providers/jikan";
-import { parseKitsuId } from "@/lib/providers/kitsu";
+import { kitsuCoverImage, parseKitsuId } from "@/lib/providers/kitsu";
 import { tmdbAnimeLogo } from "@/lib/providers/tmdb";
 
 const CACHE_MAX = 600;
@@ -76,7 +77,8 @@ export async function resolveHeroBackdrop(tmdbKey: string, meta: Meta): Promise<
         if (rootMeta?.background) return rootMeta.background;
       }
     }
-    return meta.background ?? meta.poster;
+    const cover = kitsuId != null ? await kitsuCoverImage(kitsuId).catch(() => null) : null;
+    return cover ?? meta.background ?? meta.poster;
   })().then((url) => {
     if (url && url !== meta.background && url !== meta.poster) {
       lruSet(cache, meta.id, url, CACHE_MAX);
@@ -86,4 +88,30 @@ export async function resolveHeroBackdrop(tmdbKey: string, meta: Meta): Promise<
   });
   inflight.set(meta.id, p);
   return p;
+}
+
+/** The picture it came with is taken when a better one is not found in this time. */
+const SEARCH_MS = 3000;
+
+/** The banner picture of a title, chosen once: undefined until then, and never
+ *  replaced while the banner is open. */
+export function useHeroBackdrop(tmdbKey: string, meta: Meta): string | undefined {
+  const [chosen, setChosen] = useState<{ id: string; url?: string } | null>(() =>
+    cache.has(meta.id) ? { id: meta.id, url: cache.get(meta.id) } : null,
+  );
+  useEffect(() => {
+    let alive = true;
+    const choose = (url: string | undefined) => {
+      if (alive) setChosen((c) => (c?.id === meta.id ? c : { id: meta.id, url }));
+    };
+    const own = meta.background ?? meta.poster;
+    void resolveHeroBackdrop(tmdbKey, meta).then(choose, () => choose(own));
+    const timer = window.setTimeout(() => choose(own), SEARCH_MS);
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [meta.id, tmdbKey]);
+  return chosen?.id === meta.id ? chosen.url : undefined;
 }

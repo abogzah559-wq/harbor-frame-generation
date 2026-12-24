@@ -26,10 +26,10 @@ describe("keepShown", () => {
   });
   it("keeps the picture and name on screen, and adds a story that was missing", () => {
     const r = keepShown([slide("a", 1, { description: "" })], 0, [
-      slide("a", 1, { background: "sharper.jpg", name: "other", description: "story", logo: "logo.png" }),
+      slide("a", 1, { background: "sharper.jpg", name: "other", description: "story" }),
       slide("b", 2),
     ]);
-    expect(r.slides[0].meta).toMatchObject({ background: "a.jpg", name: "a", description: "story", logo: "logo.png" });
+    expect(r.slides[0].meta).toMatchObject({ background: "a.jpg", name: "a", description: "story" });
   });
   it("copes with a shorter list", () => {
     const r = keepShown(list("a", "b", "c", "d", "e"), 4, list("x", "y"));

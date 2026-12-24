@@ -1,11 +1,9 @@
-import { Kashida } from "@/components/kashida";
 import { Bookmark, BookmarkCheck, Info, Play, SkipForward, Star, ThumbsDown } from "lucide-react";
 import type { FeedItem } from "@/lib/feed";
 import { useT, runtimeText, t as uiText } from "@/lib/i18n";
 import { useTmdbImdbId } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
-import { useArabicMeta } from "@/lib/arabic-meta";
-import { useLocalizedOverview } from "@/lib/use-localized-overview";
+import { useStory } from "@/lib/use-localized-overview";
 import { smartPlayEpisode } from "@/lib/smart-play";
 import { useView } from "@/lib/view";
 import { toggleWatchlist, useInWatchlist } from "@/lib/watchlist";
@@ -13,6 +11,7 @@ import { useLiveImdbRating } from "@/lib/live-imdb";
 import { ImdbIcon } from "./icons/imdb-icon";
 import { MetaAwardsCorner } from "./meta-awards-corner";
 import { Poster } from "./poster";
+import { TitlePlate } from "./title-plate";
 
 /** Which way the title is on its way out. */
 export type Leaving = "skip" | "block" | "back" | null;
@@ -36,14 +35,13 @@ export function FeedHero({
   const { openMeta, openPicker } = useView();
   const t = useT();
   const meta = item.meta;
-  const description = useLocalizedOverview(meta);
+  const { story } = useStory(meta);
   const resolvedImdb = useTmdbImdbId(meta.id);
   const live = useLiveImdbRating(meta);
   const saved = useInWatchlist(meta.id, [resolvedImdb]);
   const backdrop = meta.background
     ? meta.background.replace(/\/t\/p\/w\d+\//, "/t/p/w1280/")
     : meta.poster;
-  const name = useArabicMeta(meta).name;
 
   return (
     <article className={`flex flex-1 flex-col justify-end px-gutter pb-5 pt-28 transition-opacity duration-200 ease-out ${leaving ? "opacity-0" : ""}`}>
@@ -63,9 +61,7 @@ export function FeedHero({
           {t("Discovery Queue")}
           <span className="text-body text-ink-muted">{t("{shown} of {total}", { shown: position + 1, total })}</span>
         </h1>
-        <h2 data-no-translate className="title-room line-clamp-2 font-display text-[clamp(44px,5vw,104px)] font-bold leading-[1.45] text-ink">
-          <Kashida>{name}</Kashida>
-        </h2>
+        <TitlePlate meta={meta} />
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-field font-medium text-ink">
           <span>{uiText(item.tag)}</span>
           {live.value && (
@@ -81,7 +77,7 @@ export function FeedHero({
             <span className="text-ink-muted">{meta.genres.slice(0, 3).map((g) => uiText(g)).join(" · ")}</span>
           )}
         </div>
-        {description && <p className="mt-4 line-clamp-2 max-w-[68ch] text-subtitle leading-[1.75] text-ink-muted">{description}</p>}
+        {story && <p className="mt-4 line-clamp-2 max-w-[68ch] text-subtitle leading-[1.75] text-ink-muted">{story}</p>}
         <div className="mt-7 flex flex-wrap items-center gap-3">
           <button
             type="button"

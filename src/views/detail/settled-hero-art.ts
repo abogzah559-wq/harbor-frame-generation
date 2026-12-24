@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
-/** The backdrop, logo and title a title page shows. They are chosen once,
+/** The backdrop and title a title page shows. They are chosen once,
  *  when the page's details have loaded, and never swapped afterwards: the
  *  sources answer at different times, and showing each answer as it came in
  *  made the picture and the title change several times on screen. */
-export type HeroArt = { backdrop?: string; logo?: string; title: string };
+export type HeroArt = { backdrop?: string; title: string };
 
 /** Wide enough to stay sharp on a full-width 1080p hero. */
 const MIN_WIDTH = 1920;
@@ -58,7 +58,6 @@ export function useSettledHeroArt({
   id,
   ready,
   candidates,
-  logo,
   title,
   pinned,
 }: {
@@ -67,7 +66,6 @@ export function useSettledHeroArt({
   ready: boolean;
   /** Backdrop candidates, best first. */
   candidates: (string | undefined | null)[];
-  logo?: string;
   title: string;
   /** A backdrop the user pinned always wins and may change at any time. */
   pinned?: string;
@@ -77,8 +75,8 @@ export function useSettledHeroArt({
   const currentId = useRef(id);
   currentId.current = id;
   const inFlight = useRef<Set<string>>(new Set());
-  const latest = useRef({ candidates, logo, title });
-  latest.current = { candidates, logo, title };
+  const latest = useRef({ candidates, title });
+  latest.current = { candidates, title };
 
   useEffect(() => {
     setArt(chosen.get(id) ?? null);
@@ -101,14 +99,12 @@ export function useSettledHeroArt({
     void pickBackdrop(snap.candidates.filter((c): c is string => !!c)).then((backdrop) => {
       inFlight.current.delete(id);
       const now = currentId.current === id ? latest.current : snap;
-      // The title and logo are the ones on hand when the choice was made;
-      // a logo that only arrived while the images were measured fills in.
-      const next: HeroArt = { backdrop, logo: snap.logo ?? now.logo, title: snap.title || now.title };
+      const next: HeroArt = { backdrop, title: snap.title || now.title };
       chosen.set(id, next);
       if (currentId.current === id) setArt(next);
     });
   }, [id, ready, timedOut, hasCandidate]);
 
-  if (pinned) return { ...(art ?? { title, logo }), backdrop: toOriginal(pinned) };
+  if (pinned) return { ...(art ?? { title }), backdrop: toOriginal(pinned) };
   return art;
 }

@@ -1,13 +1,15 @@
 /** The last banner, kept on disk with its pictures, so the next start draws it
  *  before the network answers. */
+import { findArabicLogo } from "@/lib/arabic-logo";
+import { hasArabic } from "@/lib/arabic-meta";
 import { savePicture } from "@/lib/image-cache";
 import { bannerSize, tmdbSized, windowPixels } from "@/lib/image-cache/tmdb-size";
-import { tmdbLogo } from "@/lib/providers/tmdb";
 import { effectiveTmdbLanguage } from "@/lib/providers/tmdb/tmdb-client";
 import type { Settings } from "@/lib/settings";
+import { wantsArabic } from "./hero-mix";
 import type { Slide } from "./hero-slides";
 
-const PREFIX = "harbor.home.hero.v1";
+const PREFIX = "harbor.home.hero.v2";
 /** This many slides with their pictures on disk make a banner worth keeping. */
 const ENOUGH = 4;
 /** Titles older than this are not "recent" any more, whatever the banner says. */
@@ -22,7 +24,8 @@ export function readHero(key: string): Slide[] {
   try {
     const data = JSON.parse(localStorage.getItem(key) ?? "null") as { at: number; slides: Slide[] } | null;
     if (!data || Date.now() - data.at > MAX_AGE_MS || !Array.isArray(data.slides)) return [];
-    return data.slides.filter((s) => s?.meta?.id && s.meta.name && s.meta.background && s.rank);
+    const slides = data.slides.filter((s) => s?.meta?.id && s.meta.name && s.meta.background && s.rank);
+    return wantsArabic() ? slides.filter((s) => hasArabic(s.meta.description)) : slides;
   } catch {
     return [];
   }
@@ -53,14 +56,12 @@ export function saveHero(key: string, slides: Slide[], settings: Settings): () =
     const kept: Slide[] = [];
     for (const s of slides) {
       if (stopped) return;
-      const { background, id } = s.meta;
+      const { background } = s.meta;
       if (!background || !(await savePicture(bannerPicture(background, settings.heroFullQuality)))) continue;
-      const logo =
-        s.meta.logo ??
-        (id.startsWith("tmdb:") ? await tmdbLogo(settings.tmdbKey, id, s.meta.originalLanguage).catch(() => undefined) : undefined);
+      const logo = await findArabicLogo(settings.tmdbKey, s.meta);
       if (logo) await savePicture(logo);
       if (stopped) return;
-      kept.push(logo ? { ...s, meta: { ...s.meta, logo } } : { ...s, noLogo: true });
+      kept.push(s);
       if (kept.length >= Math.min(ENOUGH, slides.length)) write(key, kept);
     }
   })();

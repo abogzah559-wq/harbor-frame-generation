@@ -2,7 +2,6 @@ import { ChevronLeft, ChevronRight, ExternalLink, Play, Quote, Star } from "luci
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { pickRandom } from "@/lib/feed/tags";
-import { peekCachedLogo, resolveLogo } from "@/lib/logo";
 import { useOmdbScores } from "@/lib/providers/omdb";
 import { rpdbPoster } from "@/lib/providers/rpdb";
 import { tmdbCriticData, tmdbMovieImages, useTmdbImdbId, type CriticData, type CriticReview } from "@/lib/providers/tmdb";
@@ -17,6 +16,7 @@ import { LinkedReview } from "./critics-pick/linked-review";
 import { OverviewModal } from "./critics-pick/overview-modal";
 import { Still } from "./critics-pick/still";
 import type { LightboxState, PersonRef } from "./critics-pick/types";
+import { TitlePlate } from "./title-plate";
 import { excerptReview, upsizeTmdb } from "./critics-pick/utils";
 import { ImdbIcon } from "./icons/imdb-icon";
 import { MetaAwardsCorner } from "./meta-awards-corner";
@@ -36,34 +36,6 @@ export function CriticsPick({ meta }: { meta: Meta }) {
   const castScrollRef = useRef<HTMLDivElement>(null);
   const resolvedImdb = useTmdbImdbId(meta.id);
   const omdb = useOmdbScores(resolvedImdb ?? undefined);
-  const [logo, setLogo] = useState<string | null>(
-    () => peekCachedLogo(settings.tmdbKey, meta) ?? null,
-  );
-  const [logoLoaded, setLogoLoaded] = useState<boolean>(
-    !!peekCachedLogo(settings.tmdbKey, meta),
-  );
-
-  useEffect(() => {
-    const cached = peekCachedLogo(settings.tmdbKey, meta);
-    if (cached) {
-      setLogo(cached);
-      setLogoLoaded(true);
-      return;
-    }
-    setLogo(null);
-    setLogoLoaded(false);
-    let cancelled = false;
-    resolveLogo(settings.tmdbKey, meta)
-      .then((url) => {
-        if (cancelled) return;
-        setLogo(url ?? null);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [meta, settings.tmdbKey]);
-
   useEffect(() => {
     setOverviewOpen(false);
     setData(null);
@@ -198,7 +170,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
       <div className="grid grid-cols-[minmax(0,1fr)_360px] items-stretch gap-4">
         <button
           type="button"
-          onClick={() => openMeta({ ...meta, logo: logo ?? meta.logo })}
+          onClick={() => openMeta(meta)}
           className="group relative min-h-[520px] overflow-hidden rounded-xl border border-edge-soft bg-canvas text-start transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] hover:-translate-y-1"
           style={{ isolation: "isolate" }}
         >
@@ -233,26 +205,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
           </div>
           <MetaAwardsCorner meta={meta} imdbId={resolvedImdb} />
           <div className="absolute inset-x-7 bottom-7 flex flex-col gap-2.5">
-            <div className="relative flex min-h-[56px] flex-col justify-end">
-              {logo ? (
-                <img
-                  src={logo}
-                  alt={meta.name}
-                  decoding="async"
-                  onLoad={() => setLogoLoaded(true)}
-                  onError={() => setLogo(null)}
-                  className="max-h-[84px] w-auto max-w-[60%] object-contain object-left rtl:object-right drop-shadow-[0_4px_20px_rgba(0,0,0,0.55)]"
-                  style={{
-                    opacity: logoLoaded ? 1 : 0,
-                    transition: "opacity 420ms cubic-bezier(0.32, 0.72, 0.24, 1)",
-                  }}
-                />
-              ) : (
-                <h3 data-no-translate className="font-display text-page font-medium leading-[1.2] tracking-tight text-ink drop-shadow-[0_2px_22px_rgba(0,0,0,0.55)]">
-                  {meta.name}
-                </h3>
-              )}
-            </div>
+            <TitlePlate meta={meta} size="card" as="h3" />
             <div className="flex items-center gap-2.5 text-label text-ink/80">
               {meta.releaseInfo && <span>{meta.releaseInfo}</span>}
               {meta.imdbRating && (

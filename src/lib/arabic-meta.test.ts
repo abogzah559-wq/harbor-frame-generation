@@ -4,12 +4,16 @@ import { renderHook } from "@/lib/testing/render-hook";
 const calls: string[] = [];
 let answer = "";
 let online = true;
-let translate = async () => ({ ok: false }) as { ok: boolean; json?: () => Promise<unknown> };
+let translate: (url: string) => Promise<{ ok: boolean; json?: () => Promise<unknown> }>;
+let overviews: Record<string, string> = {};
 vi.mock("@/lib/providers/tmdb/tmdb-client", () => ({
-  ask: async (_key: string, path: string) => (calls.push(path), online ? { title: answer } : undefined),
+  ask: async (_key: string, path: string, p: { language: string }) => (
+    calls.push(path), online ? { title: answer, overview: overviews[p.language] } : undefined
+  ),
 }));
 vi.mock("@/lib/providers/anime-mapping", () => ({ externalToKitsu: async () => null, kitsuToImdb: async () => null }));
-vi.mock("@/lib/safe-fetch", () => ({ safeFetch: () => translate() }));
+vi.mock("@/lib/providers/anime-kitsu-addon", () => ({ animeKitsuMeta: async () => null }));
+vi.mock("@/lib/safe-fetch", () => ({ safeFetch: (url: string) => translate(url) }));
 
 const disk = new Map<string, string>();
 vi.stubGlobal("localStorage", {
@@ -29,12 +33,13 @@ beforeEach(() => {
   disk.clear();
   answer = "الفيلم الجديد";
   online = true;
+  overviews = {};
   translate = async () => ({ ok: false });
 });
 
 async function show() {
   const m = await import("./arabic-meta");
-  m.setArabicMetaKey("key");
+  m.setArabicMetaKeys({ tmdb: "key", gemini: "" });
   const first = m.arabicMetaNow(film).name;
   const hook = await renderHook((p: { meta: typeof film }) => m.useArabicMeta(p.meta), { meta: film });
   await quiet();
@@ -76,7 +81,7 @@ it("a page opened while its card is looked up still gets its story, and asks onc
   let asked = 0;
   translate = async () => (asked++, { ok: true, json: async () => [[["قصة طويلة."]]] });
   const m = await import("./arabic-meta");
-  m.setArabicMetaKey("key");
+  m.setArabicMetaKeys({ tmdb: "key", gemini: "" });
   await renderHook((p: { meta: typeof page }) => m.useArabicMeta(p.meta), { meta: page });
   const open = await renderHook((p: { meta: typeof page }) => m.useArabicMeta(p.meta, true), { meta: page });
   await quiet();
@@ -90,7 +95,7 @@ it("a name nobody could look up is asked for again soon, even when its story was
   translate = async () => (names ? { ok: false } : { ok: true, json: async () => [[["قصة طويلة."]]] });
   const page = { ...film, description: "A long story." };
   const m = await import("./arabic-meta");
-  m.setArabicMetaKey("key");
+  m.setArabicMetaKeys({ tmdb: "key", gemini: "" });
   const open = async () => (await renderHook((p: { meta: typeof page }) => m.useArabicMeta(p.meta, true), { meta: page }), quiet(200)); // names wait for each other
   await renderHook((p: { meta: typeof page }) => m.useArabicMeta(p.meta), { meta: page });
   await quiet(200);
@@ -107,8 +112,51 @@ it("a story nobody translates is not asked for over and over", async () => {
   let asked = 0;
   translate = async () => (asked++, { ok: false });
   const m = await import("./arabic-meta");
-  m.setArabicMetaKey("key");
+  m.setArabicMetaKeys({ tmdb: "key", gemini: "" });
   await renderHook((p: { meta: typeof film }) => m.useArabicMeta(p.meta, true), { meta: { ...film, description: "A long story." } });
   await quiet();
   expect(asked).toBe(1);
+});
+
+it("a title that came without a story gets the one TMDB has, in Arabic", async () => {
+  overviews = { "ar-SA": "", "en-US": "A story <b>in English</b>." };
+  const asked: string[] = [];
+  translate = async (url: string) => (asked.push(decodeURIComponent(url)), { ok: true, json: async () => [[["قصة بالعربي."]]] });
+  const m = await import("./arabic-meta");
+  m.setArabicMetaKeys({ tmdb: "key", gemini: "" });
+  const story = () => m.arabicStory({ id: "tmdb:movie:7", type: "movie", name: "الفيلم" });
+  expect(await story()).toBe("قصة بالعربي.");
+  expect(asked[0]).toContain("q=A story in English.");
+  await story();
+  expect(asked).toHaveLength(1);
+});
+
+it("a story is shown once it is Arabic, and as it came only when nobody could be reached", async () => {
+  online = false;
+  let release = () => {};
+  translate = () => new Promise((ok) => (release = () => ok({ ok: false })));
+  const m = await import("./arabic-meta");
+  m.setArabicMetaKeys({ tmdb: "", gemini: "" });
+  const page = { ...film, name: "الفيلم", description: "A long story." };
+  const hook = await renderHook((p: { meta: typeof page }) => m.useArabicStory(p.meta), { meta: page });
+  await quiet();
+  expect(hook.result.current).toEqual({ story: undefined, pending: true });
+  release();
+  await quiet();
+  release();
+  await quiet();
+  expect(hook.result.current).toEqual({ story: "A long story.", pending: false });
+});
+
+it("a banner takes the titles that have their story in Arabic", async () => {
+  translate = async (url: string) => (await quiet(30), url.includes("lost") ? { ok: false } : { ok: true, json: async () => [[["قصة."]]] });
+  const m = await import("./arabic-meta");
+  m.setArabicMetaKeys({ tmdb: "", gemini: "" });
+  const of = (id: string, description: string) => ({ id, type: "movie" as const, name: "فيلم", description });
+  const metas = [of("tt1", "قصة جاهزة"), of("tt2", "lost"), of("tt3", "found"), of("tt4", "found")];
+  const hook = await renderHook((p: { metas: typeof metas }) => m.useToldInArabic(p.metas), { metas });
+  expect(hook.result.current).toMatchObject({ told: [{ id: "tt1" }], waiting: true });
+  await quiet(120);
+  expect(hook.result.current.told.map((x) => x.id)).toEqual(["tt1", "tt3", "tt4"]);
+  expect(hook.result.current.waiting).toBe(false);
 });

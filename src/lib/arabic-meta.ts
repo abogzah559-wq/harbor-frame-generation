@@ -8,16 +8,19 @@
  *
  *   1. TMDB in Arabic (needs the user's own TMDB key): official Arabic title
  *      and overview, found by tmdb id, IMDb id, or the anime's IMDb mapping.
- *   2. Free Google Translate for whatever is still English (works for anyone,
- *      no key), so even without a key the story is readable in Arabic.
+ *   2. Whatever is still in another language is translated: stories by Gemini
+ *      when the user has a key for it, everything else by Google, which needs
+ *      no key.
  *
  * Results are kept and always shown at once. After 30 days a title is looked up
  * again behind the name already on screen.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { ask } from "@/lib/providers/tmdb/tmdb-client";
 import { externalToKitsu, kitsuToImdb } from "@/lib/providers/anime-mapping";
+import { cleanStory } from "@/lib/clean-story";
+import { animeKitsuMeta } from "@/lib/providers/anime-kitsu-addon";
 import { whenIdle } from "@/lib/when-idle";
 import { googleTranslate, hasArabic, translateBatched } from "@/lib/arabic-text";
 
@@ -30,7 +33,7 @@ const STORE_KEY = "harbor.ar-meta.v1";
 const MAX_ENTRIES = 4000;
 const TTL_MS = 30 * 24 * 3600 * 1000;
 const RETRY_MS = 10 * 60 * 1000;
-const MAX_PARALLEL = 4;
+const MAX_PARALLEL = 12;
 
 let cache: Map<string, Entry> | null = null;
 let saveTimer = 0;
@@ -39,9 +42,11 @@ const inflight = new Map<string, Promise<void>>();
 const queue: Array<() => Promise<void>> = [];
 let running = 0;
 let tmdbKey = "";
+let geminiKey = "";
 
-export function setArabicMetaKey(key: string): void {
-  tmdbKey = key.trim();
+export function setArabicMetaKeys(keys: { tmdb: string; gemini: string }): void {
+  tmdbKey = keys.tmdb.trim();
+  geminiKey = keys.gemini.trim();
 }
 
 function load(): Map<string, Entry> {
@@ -99,26 +104,33 @@ function pump(): void {
 
 type TmdbHit = { title?: string; name?: string; overview?: string };
 
+/** The IMDb id a title or an anime is known by, if any. */
+export async function imdbIdOf(id: string): Promise<string | null> {
+  const imdb = id.match(/^(tt\d+)/)?.[1];
+  if (imdb) return imdb;
+  const anime = id.match(/^(kitsu|mal|anilist|anidb):(\d+)/);
+  if (!anime) return null;
+  const kitsu =
+    anime[1] === "kitsu" ? Number(anime[2]) : await externalToKitsu(anime[1] === "mal" ? "myanimelist" : anime[1], Number(anime[2])).catch(() => null);
+  return kitsu ? kitsuToImdb(kitsu).catch(() => null) : null;
+}
+
+/** "movie/7" for a title whose id is TMDB's own. */
+function tmdbPath(meta: Meta): string | null {
+  const own = meta.id.match(/^tmdb:(?:(movie|tv):)?(\d+)/);
+  return own && `${own[1] ?? (meta.type === "series" ? "tv" : "movie")}/${own[2]}`;
+}
+
 /** null: not on TMDB. undefined: TMDB did not answer. */
 async function tmdbArabic(meta: Meta): Promise<{ n?: string; d?: string } | null | undefined> {
   if (!tmdbKey) return null;
   const lang = { language: "ar-SA" };
-  const id = meta.id;
-  const tm = id.match(/^tmdb:(\d+)/);
-  if (tm) {
-    const path = meta.type === "series" ? `tv/${tm[1]}` : `movie/${tm[1]}`;
+  const path = tmdbPath(meta);
+  if (path) {
     const r = await ask<TmdbHit>(tmdbKey, path, lang).catch(() => undefined);
     return r && { n: r.title ?? r.name, d: r.overview };
   }
-  let imdb: string | null = id.match(/^(tt\d+)/)?.[1] ?? null;
-  if (!imdb) {
-    const anime = id.match(/^(kitsu|mal|anilist|anidb):(\d+)/);
-    if (anime) {
-      const kitsu =
-        anime[1] === "kitsu" ? Number(anime[2]) : await externalToKitsu(anime[1] === "mal" ? "myanimelist" : anime[1], Number(anime[2])).catch(() => null);
-      if (kitsu) imdb = await kitsuToImdb(kitsu).catch(() => null);
-    }
-  }
+  const imdb = await imdbIdOf(meta.id);
   if (!imdb) return null;
   const found = await ask<{ movie_results?: TmdbHit[]; tv_results?: TmdbHit[] }>(
     tmdbKey,
@@ -137,12 +149,35 @@ function cacheId(meta: Meta): string {
   return `${meta.type}:${meta.id}`;
 }
 
+/** The story in the language it was written in. "": there is none. undefined: nobody answered. */
+async function foreignStory(meta: Meta): Promise<string | undefined> {
+  const given = cleanStory(meta.description);
+  if (given) return given;
+  const path = tmdbPath(meta);
+  if (path && tmdbKey) {
+    const r = await ask<TmdbHit>(tmdbKey, path, { language: "en-US" }).catch(() => undefined);
+    return r === undefined ? undefined : cleanStory(r?.overview);
+  }
+  if (!/^(kitsu|mal|anilist|anidb):/.test(meta.id)) return "";
+  return cleanStory((await animeKitsuMeta(meta.id).catch(() => null))?.description);
+}
+
+/** null: nobody could be reached. */
+async function inArabic(story: string, title: string): Promise<string | null> {
+  if (geminiKey) {
+    const { translateSynopsisToArabic } = await import("@/lib/subtitles/ai-translate");
+    const out = await translateSynopsisToArabic(geminiKey, story, title);
+    if (hasArabic(out)) return out;
+  }
+  return googleTranslate(story, "ar");
+}
+
 function resolve(meta: Meta, wantStory: boolean): Promise<void> {
   const key = cacheId(meta);
   const pending = inflight.get(key);
   if (pending) return pending;
   const p = new Promise<void>((done) => {
-    queue.push(async () => {
+    const job = async () => {
       try {
         const prev = load().get(key);
         const entry: Entry = { ...prev, at: old(prev) ? Date.now() : prev!.at };
@@ -158,8 +193,9 @@ function resolve(meta: Meta, wantStory: boolean): Promise<void> {
           if (hasArabic(n)) entry.n = n!;
           else if (n == null) unreachable = true;
         }
-        if (wantStory && !entry.d && !entry.s && meta.description && !hasArabic(meta.description)) {
-          const d = await googleTranslate(meta.description, "ar");
+        if (wantStory && !entry.d && !entry.s && !hasArabic(meta.description)) {
+          const story = await foreignStory(meta);
+          const d = story ? (hasArabic(story) ? story : await inArabic(story, meta.name)) : story;
           if (hasArabic(d)) entry.d = d!;
           else if (d == null) unreachable = true;
           else entry.s = true;
@@ -174,29 +210,45 @@ function resolve(meta: Meta, wantStory: boolean): Promise<void> {
         notify(key, wantStory);
         done();
       }
-    });
+    };
+    // A story is read now; the names of the rows can wait their turn.
+    if (wantStory) queue.unshift(job);
+    else queue.push(job);
     pump();
   });
   inflight.set(key, p);
   return p;
 }
 
-function needsWork(meta: Meta): boolean {
+function needsWork(meta: Meta, withStory: boolean): boolean {
   if (!meta?.id || !meta.name) return false;
-  const nameDone = hasArabic(meta.name);
-  const descDone = !meta.description || hasArabic(meta.description);
-  return !(nameDone && descDone);
+  return !hasArabic(meta.name) || (withStory && !hasArabic(meta.description));
 }
 
 /** The Arabic version of a meta from the cache, or the meta itself. */
 export function arabicMetaNow(meta: Meta): Meta {
-  if (!needsWork(meta)) return meta;
+  if (!needsWork(meta, true)) return meta;
   const e = load().get(cacheId(meta));
   if (!e) return meta;
   const name = !hasArabic(meta.name) && e.n ? e.n : meta.name;
-  const description = meta.description && !hasArabic(meta.description) && e.d ? e.d : meta.description ?? e.d;
+  const description = !hasArabic(meta.description) && e.d ? e.d : meta.description;
   if (name === meta.name && description === meta.description) return meta;
   return name === meta.name ? { ...meta, description } : { ...meta, name, releaseTitle: meta.releaseTitle ?? meta.name, description };
+}
+
+/** A story is known, or known not to exist. */
+const storySettled = (meta: Meta): boolean => {
+  if (hasArabic(meta.description)) return true;
+  const e = load().get(cacheId(meta));
+  return !!e && (!!e.d || !!e.s);
+};
+
+/** Looks the title's story up in Arabic; null when there is none to be had now. */
+export async function arabicStory(meta: Meta): Promise<string | null> {
+  // The first answer can be to a card that asked for the name only.
+  for (let i = 0; i < 2 && !storySettled(meta); i++) await resolve(meta, true);
+  const story = arabicMetaNow(meta).description;
+  return hasArabic(story) ? story! : null;
 }
 
 /**
@@ -208,11 +260,8 @@ export function useArabicMeta<T extends Meta | null | undefined>(meta: T, withSt
   const [, bump] = useState(0);
   const id = meta ? cacheId(meta) : "";
   useEffect(() => {
-    if (!meta || !needsWork(meta)) return;
-    const needStory = () => {
-      const e = load().get(id);
-      return withStory && !!meta.description && !hasArabic(meta.description) && !e?.d && !e?.s;
-    };
+    if (!meta || !needsWork(meta, withStory)) return;
+    const needStory = () => withStory && !storySettled(meta);
     const onChange = (withStory: boolean) => {
       bump((n) => n + 1);
       // That was a card asking for the name only.
@@ -234,4 +283,50 @@ export function useArabicMeta<T extends Meta | null | undefined>(meta: T, withSt
   }, [id, withStory]);
   if (!meta) return meta;
   return arabicMetaNow(meta) as T;
+}
+
+/** The title's story in Arabic. `pending`: it is being looked up, and there is
+ *  nothing to show yet. The text it came with stands in only when nobody could
+ *  be reached. */
+export function useArabicStory(meta: Meta): { story: string | undefined; pending: boolean } {
+  const id = cacheId(meta);
+  const [asked, setAsked] = useState("");
+  const { description } = useArabicMeta(meta, true);
+  useEffect(() => {
+    let alive = true;
+    void arabicStory(meta).then(() => alive && setAsked(id));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, meta.description]);
+  if (hasArabic(description)) return { story: description, pending: false };
+  const over = asked === id || storySettled(meta);
+  return { story: over ? cleanStory(description) || undefined : undefined, pending: !over };
+}
+
+/**
+ * Those of the titles that have their story in Arabic, in the order given.
+ * `waiting`: some are still being looked up.
+ */
+export function useToldInArabic(metas: Meta[], on = true): { told: Meta[]; waiting: boolean } {
+  const [asked, setAsked] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => {
+    if (!on) return;
+    let alive = true;
+    for (const m of metas) {
+      if (storySettled(m)) continue;
+      void arabicStory(m).then(() => alive && setAsked((s) => (s.has(cacheId(m)) ? s : new Set(s).add(cacheId(m)))));
+    }
+    return () => {
+      alive = false;
+    };
+  }, [metas, on]);
+  return useMemo(
+    () => ({
+      told: metas.map(arabicMetaNow).filter((m) => hasArabic(m.description)),
+      waiting: on && metas.some((m) => !storySettled(m) && !asked.has(cacheId(m))),
+    }),
+    [metas, asked, on],
+  );
 }

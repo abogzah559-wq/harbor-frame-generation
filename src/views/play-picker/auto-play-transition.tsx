@@ -4,7 +4,7 @@ import type { Meta } from "@/lib/cinemeta";
 import { consumeRecentStubEvent } from "@/lib/dead-streams";
 import { useActiveKid } from "@/lib/profiles";
 import { type PlayEpisode } from "@/lib/view";
-import { LogoOrText } from "./logo-or-text";
+import { LoaderTitle } from "@/components/loader-title";
 import { t } from "@/lib/i18n";
 
 export function AutoPlayTransition({
@@ -91,12 +91,7 @@ export function AutoPlayTransition({
         </div>
       )}
       <div className="relative flex h-full flex-col items-center justify-center gap-7 px-8 text-center">
-        <LogoOrText
-          logo={meta.logo ?? null}
-          fallbackText={meta.name}
-          imgClass="max-h-44 w-auto max-w-[72%] animate-loader-pulse object-contain drop-shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
-          textClass="animate-loader-pulse font-display text-[64px] font-medium leading-[1.2] tracking-tight text-white drop-shadow-[0_18px_45px_rgba(0,0,0,0.7)]"
-        />
+        <LoaderTitle meta={meta} />
         {episode && (
           <p className="text-body font-semibold text-white/70">
             {t("Season {s} · Episode {e}", { s: episode.imdbSeason ?? episode.season, e: episode.imdbEpisode ?? episode.episode })}

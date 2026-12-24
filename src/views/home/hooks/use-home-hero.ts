@@ -1,13 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
+import { useToldInArabic } from "@/lib/arabic-meta";
 import type { Meta } from "@/lib/cinemeta";
 import type { Settings } from "@/lib/settings";
 import { heroCacheKey, readHero, saveHero } from "../hero-cache";
-import { hasTitles, interleaveHero, isRecent, launchOrder, looksAnime, type HeroMix } from "../hero-mix";
+import { hasTitles, interleaveHero, isRecent, launchOrder, looksAnime, wantsArabic, type HeroMix } from "../hero-mix";
 import type { Slide } from "../hero-slides";
 import { HERO_REFRESH_MS, watchHeroMix } from "../hero-watch";
 import type { HomeRow } from "../home-types";
 
 const HERO_COUNT = 8;
+/** Asked for on top of that, for those whose story cannot be had in Arabic. */
+const SPARE = 6;
+/** Slides when home has nothing recent. */
+const FEW = 4;
 
 type Sources = {
   /** titles the home rows suggest for the banner */
@@ -21,13 +26,13 @@ type Sources = {
 /**
  * The banner's slides: the ones saved last time at once, then a fresh mix.
  * Alternates film/series and anime, only titles from the last two years, each
- * with a picture and a synopsis; rebuilt every few hours.
+ * with a picture and its story in Arabic; rebuilt every few hours.
  *
  * `key` changes when the banner becomes another one (language, hidden anime…)
  * and nothing of the old one may stay.
  */
 export function useHomeHero(settings: Settings, { pool, rows, animeRows, sourceRow }: Sources): { key: string; slides: Slide[] } {
-  const { tmdbKey, geminiKey } = settings;
+  const { tmdbKey } = settings;
   const hideAnime = settings.hideContent.anime;
   const key = heroCacheKey(settings);
   const saved = useMemo(() => readHero(key), [key]);
@@ -38,7 +43,7 @@ export function useHomeHero(settings: Settings, { pool, rows, animeRows, sourceR
     let stop = () => {};
     const load = () => {
       stop();
-      stop = watchHeroMix(tmdbKey, !hideAnime, geminiKey, (next) =>
+      stop = watchHeroMix(tmdbKey, !hideAnime, (next) =>
         setGot((prev) =>
           // a refresh that failed, or is only a first look, keeps the banner showing
           prev?.key === key && prev.mix.done && hasTitles(prev.mix) && (!next.done || !hasTitles(next))
@@ -53,9 +58,9 @@ export function useHomeHero(settings: Settings, { pool, rows, animeRows, sourceR
       stop();
       window.clearInterval(timer);
     };
-  }, [key, tmdbKey, hideAnime, geminiKey]);
+  }, [key, tmdbKey, hideAnime]);
 
-  const mixed = useMemo<Meta[]>(() => {
+  const wanted = useMemo<Meta[]>(() => {
     // With a TMDB key the banner comes from its lists, as soon as one is here.
     if (tmdbKey && !mix) return [];
     let general = mix?.general ?? [];
@@ -70,40 +75,30 @@ export function useHomeHero(settings: Settings, { pool, rows, animeRows, sourceR
     if (anime.length < 1 && !hideAnime) {
       anime = launchOrder(animeRows.flatMap((r) => r.metas.slice(0, 30)).filter(complete));
     }
-    return interleaveHero(general, anime, HERO_COUNT);
-  }, [mix, pool, rows, animeRows, hideAnime, tmdbKey]);
+    const mixed = interleaveHero(general, anime, HERO_COUNT + SPARE);
+    if (mixed.length >= 2) return mixed;
+    // Nothing recent: the row picked for the banner, or whatever home has.
+    const from = sourceRow
+      ? [...sourceRow.metas.filter((m) => m.background), ...sourceRow.metas.filter((m) => !m.background && m.poster)]
+      : pool;
+    return [...new Map(from.filter((m) => typeof m.id === "string").map((m) => [m.id, m])).values()].slice(0, FEW);
+  }, [mix, pool, rows, animeRows, hideAnime, tmdbKey, sourceRow]);
 
+  // A title enters once its story is there in Arabic.
+  const { told, waiting } = useToldInArabic(wanted, wantsArabic());
   const fresh = useMemo<Slide[]>(() => {
-    if (mixed.length >= 2 || (mixed.length === 1 && !mix?.done)) {
-      return mixed.map((m, i) => ({
-        meta: m,
-        rank: { label: looksAnime(m) || /^(kitsu|mal):/.test(m.id) ? "Anime" : m.type === "series" ? "TV" : "Movies", position: i + 1 },
-      }));
-    }
-    if (tmdbKey && !mix?.done) return [];
-    const from = (
-      sourceRow
-        ? [
-            ...sourceRow.metas.filter((m) => m.background),
-            ...sourceRow.metas.filter((m) => !m.background && m.poster),
-          ]
-        : pool
-    ).filter((m) => typeof m.id === "string");
-    const seen = new Set<string>();
-    const out: Slide[] = [];
-    for (const m of from) {
-      if (seen.has(m.id)) continue;
-      seen.add(m.id);
-      out.push({ meta: m, rank: { label: m.type === "series" ? "TV" : "Movies", position: out.length + 1 } });
-      if (out.length >= 4) break;
-    }
-    return out;
-  }, [pool, sourceRow, mixed, tmdbKey, mix?.done]);
+    const ready = !wantsArabic() || (!waiting && told.length === 0) ? wanted : told;
+    if (waiting && ready.length < Math.min(2, wanted.length)) return [];
+    return ready.slice(0, HERO_COUNT).map((m, i) => ({
+      meta: m,
+      rank: { label: looksAnime(m) || /^(kitsu|mal):/.test(m.id) ? "Anime" : m.type === "series" ? "TV" : "Movies", position: i + 1 },
+    }));
+  }, [wanted, told, waiting]);
 
   // Until the new banner is complete the saved one is the better one, and it
   // stays when TMDB's lists cannot be had.
   const failed = !!tmdbKey && !hasTitles(mix);
-  const final = !!mix?.done && fresh.length > 0 && !(failed && saved.length > 0);
+  const final = !!mix?.done && !waiting && fresh.length > 0 && !(failed && saved.length > 0);
   const slides = saved.length > 0 && !final ? saved : fresh;
 
   useEffect(() => {

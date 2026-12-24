@@ -12,12 +12,17 @@ vi.mock("@/lib/providers/tmdb/tmdb-client", () => ({
   get: async () => ({ backdrops: [{ file_path: "/sharp.jpg", width: 3840, height: 2160 }] }),
 }));
 
+vi.mock("@/lib/arabic-meta", () => ({
+  hasArabic: (text?: string) => /[\u0600-\u06ff]/.test(text ?? ""),
+  arabicStory: async () => null,
+}));
+
 const titles = Array.from({ length: 8 }, (_, i) => ({
   id: `tmdb:movie:${i}`,
   type: "movie",
   name: `title ${i}`,
   background: "https://image.tmdb.org/t/p/w780/b.jpg",
-  description: "a story that is long enough for the banner to be shown as it is",
+  description: i === 7 ? "a story nobody can translate, so it stays out of the banner" : "قصة طويلة بما يكفي لتظهر في البانر كما هي دون ترجمة",
   releaseDate: new Date(Date.now() - 40 * 86_400_000).toISOString(),
 }));
 const after = (ms: number, value: unknown[]) => () => new Promise<unknown[]>((r) => setTimeout(() => r(value), ms));
@@ -42,7 +47,7 @@ describe("watchHeroMix", () => {
   });
   const watch = async () => {
     const { watchHeroMix } = await import("./hero-watch");
-    stop = watchHeroMix("key", true, "", (mix) => seen.push(mix));
+    stop = watchHeroMix("key", true, (mix) => seen.push(mix));
   };
 
   it("builds a mix from lists that come later than they are waited for", async () => {
@@ -53,6 +58,7 @@ describe("watchHeroMix", () => {
     await vi.advanceTimersByTimeAsync(3000);
     expect(found() && last()!.done).toBe(true);
     expect(last()!.general[0].background).toContain("sharp.jpg");
+    expect(seen.flatMap((m) => m.general).some((m) => m.id === "tmdb:movie:7")).toBe(false);
   });
   it("asks again by itself after a failure, and stops once there are titles", async () => {
     net.lists = async () => [];
@@ -90,7 +96,7 @@ describe("watchHeroMix", () => {
   });
   it("gives an empty mix without a key", async () => {
     const { watchHeroMix } = await import("./hero-watch");
-    watchHeroMix("", true, "", (mix) => seen.push(mix));
+    watchHeroMix("", true, (mix) => seen.push(mix));
     expect(seen).toEqual([{ general: [], anime: [], done: true }]);
   });
 });

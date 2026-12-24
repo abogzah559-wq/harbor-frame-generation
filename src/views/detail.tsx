@@ -1,4 +1,6 @@
+import { useArabicLogo } from "@/lib/arabic-logo";
 import { hasArabic, useArabicMeta } from "@/lib/arabic-meta";
+import { TitlePlate } from "@/components/title-plate";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Check, HardDrive, Layers, Pencil, Play, Plus, RotateCcw, Star } from "lucide-react";
 import { animeDetails, franchiseTags, type FranchiseEntry } from "@/lib/providers/anime-detail";
@@ -93,7 +95,6 @@ function animeAwardLookupName(
 }
 import { Pill } from "./detail/pill";
 import { Credit } from "./detail/credit";
-import { TitlePlate } from "./detail/title-plate";
 import { PlayModeHint } from "./detail/play-mode-hint";
 import { UpcomingCta } from "./detail/upcoming-cta";
 import { Synopsis } from "./detail/synopsis";
@@ -671,19 +672,17 @@ export function DetailView({
   const arabic = useArabicMeta({ ...meta, name: title || meta.name, description: baseOverview || meta.description }, true);
   const overview = hasArabic(arabic.description) ? arabic.description! : baseOverview;
   const tagline = detail?.tagline ?? "";
-  const liveLogo = loading ? detail?.logo : (detail?.logo || meta.logo);
   // Chosen once per title and kept: no swapping as later sources answer.
   const heroArt = useSettledHeroArt({
     id: meta.id,
     ready: addonNative || (!loading && !detectingAnime),
     candidates: [detail?.backdrop, backdrops[0], meta.background],
-    logo: liveLogo,
     title,
     pinned: pinnedBackdropHi,
   });
   const backdrop =
     heroArt?.backdrop || pinnedBackdropHi || detail?.backdrop || backdrops[0] || meta.background || (loading ? undefined : meta.poster) || undefined;
-  const logo = heroArt ? heroArt.logo : liveLogo;
+  const logo = useArabicLogo(meta) ?? undefined;
   const heroTitle = hasArabic(arabic.name) ? arabic.name : heroArt?.title || title;
   const year = detail?.year ?? meta.releaseInfo;
   const releaseYearNum = parseAwardYear(year);
@@ -1046,7 +1045,7 @@ export function DetailView({
                   {tagline}
                 </p>
               )}
-              <TitlePlate title={heroTitle} logo={logo} loading={!heroArt} />
+              <TitlePlate meta={meta} name={heroTitle} as="h1" lines={3} />
               <div data-facts className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-field font-medium text-ink">
                 {year && (
                   <Pill

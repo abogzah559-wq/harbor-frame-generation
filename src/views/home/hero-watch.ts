@@ -43,14 +43,13 @@ function attempt(build: Build, run: (publish: (mix: HeroMix) => void) => Promise
 export function watchHeroMix(
   key: string | undefined,
   withAnime: boolean,
-  geminiKey: string,
   onMix: (mix: HeroMix) => void,
 ): () => void {
   if (!key) {
     onMix({ general: [], anime: [], done: true });
     return () => {};
   }
-  const k = `${key}|${withAnime}|${geminiKey ? 1 : 0}|${effectiveTmdbLanguage()}`;
+  const k = `${key}|${withAnime}|${effectiveTmdbLanguage()}`;
   let build = builds.get(k);
   if (!build || Date.now() - build.at >= HERO_REFRESH_MS) {
     build = { at: Date.now(), latest: null, subs: new Set(), tried: 0, from: null };
@@ -59,7 +58,7 @@ export function watchHeroMix(
   const mine = build;
   mine.subs.add(onMix);
   if (mine.latest) onMix(mine.latest);
-  const again = () => attempt(mine, (publish) => buildHeroMix(key, withAnime, geminiKey, publish));
+  const again = () => attempt(mine, (publish) => buildHeroMix(key, withAnime, publish));
   again();
 
   let wait = RETRY_MS;

@@ -7,7 +7,7 @@ import { effectiveTmdbLanguage, setTmdbLanguage } from "@/lib/providers/tmdb/tmd
 import { setPosterBaseUrl } from "@/lib/providers/rpdb";
 import { setMdblistBatchKey } from "@/lib/providers/mdblist-batch";
 import { setUiLanguage } from "@/lib/i18n";
-import { setArabicMetaKey } from "@/lib/arabic-meta";
+import { setArabicMetaKeys } from "@/lib/arabic-meta";
 import { STORAGE_KEY } from "./settings/defaults";
 import { hasSettingsFile, readSettingsFile, writeSettingsFile } from "./settings/file-store";
 import {
@@ -104,7 +104,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, [settings]);
 
   setTmdbLanguage(settings.tmdbLanguage);
-  setArabicMetaKey(settings.tmdbKey);
+  setArabicMetaKeys({ tmdb: settings.tmdbKey, gemini: settings.geminiKey });
 
   /** The picture is kept apart from the other settings, one per profile that has its own. */
   const showSavedImage = useCallback(() => {
