@@ -891,7 +891,7 @@ export function Home({ active = true }: { active?: boolean }) {
           )}
           {/* The built-in collections have places of their own between the rows. */}
           {editMode && !noRows && builtInRows.length > 0 && (
-            <div>
+            <div className="pb-10">
               {builtInRows.map((row) => (
                 <PinnedRowControls
                   key={row.key}
