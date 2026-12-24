@@ -58,6 +58,8 @@ async function start({ answers, settings = {}, meta = SERIES, episode = EPISODE,
     }
     if (subtitles && u.hostname.startsWith("opensubtitles")) return json({ subtitles });
     if (videos && u.hostname === "v3-cinemeta.strem.io") return json({ meta: { id: meta.id, type: "series", name: meta.name, videos } });
+    // Every addon, those that come with the app too.
+    if (answers.silent && u.pathname.includes("/stream/")) return { status: 504, contentType: "text/plain", body: "" };
     const own = u.hostname.match(/^(torrentio|comet)\.test$/)?.[1];
     if (!own) return null;
     if (u.pathname.endsWith("manifest.json")) return json(ADDONS.find((a) => a.transportUrl.includes(own)).manifest);
@@ -183,7 +185,6 @@ await part("notice", async () => {
   check("it leads to where the addon is set up", (await notices.getByRole("button", { name: "افتح الإضافات" }).count()) === 1);
   await app.close();
 
-  // The same addon says that it failed, and nothing else has the title.
   // The service that refuses the key: its sources are left out in every addon, until the viewer says otherwise.
   const token = await start({ answers: { torrentio: SAID.refused, comet: GOOD.comet } });
   const told = token.page.locator("main section[role=status]");
@@ -197,6 +198,7 @@ await part("notice", async () => {
   check("the viewer can have them all the same", (await sources(token).count()) === 1);
   await token.close();
 
+  // The same addon says that it failed, and nothing else has the title.
   const none = await start({ answers: { torrentio: SAID.error, comet: [] } });
   const only = none.page.locator("main section[role=status]");
   await only.waitFor({ timeout: 15_000 });
@@ -206,6 +208,19 @@ await part("notice", async () => {
   check("an addon that failed is told in Arabic, not listed", (await sources(none).count()) === 0 && /تعذّر على إضافة Torrentio/.test(said) && !/الأسفل/.test(said), said.replaceAll("\n", " / "));
   check("nothing in English is left on the page", !/RD error|Failed to get/.test(await none.page.locator("main").last().innerText()));
   await none.close();
+
+  // No addon answers at all: that is not the same as having nothing.
+  const answers = { ...GOOD, silent: true };
+  const quiet = await start({ answers });
+  const page = quiet.page.locator("main").last();
+  await page.getByText("لم تستجب الإضافات").waitFor({ timeout: 20_000 });
+  check("addons that do not answer are not taken for addons without sources", !/لا توجد مصادر/.test(await page.innerText()));
+  await shot(quiet, "picker-silent");
+  answers.silent = false;
+  await page.locator(".empty-state").getByRole("button", { name: "تحديث" }).click();
+  await sources(quiet).first().waitFor({ timeout: 15_000 });
+  check("and asking again brings them", (await sources(quiet).count()) > 0);
+  await quiet.close();
 });
 
 await part("poster", async () => {
