@@ -9,6 +9,8 @@ export type AnimeLinks = {
   kitsu?: number;
   imdb?: string;
   tvdb?: number;
+  /** 0 for what TheTVDB lists among a show's specials */
+  tvdbSeason?: number;
   tmdb?: { kind: "movie" | "tv"; id: number; season?: number };
   /** IMDb, TMDB and TheTVDB have one entry for a whole show, the anime sites one
    *  for each season and special. False for a later season and for a special:
@@ -60,6 +62,7 @@ export function toLinks(id: string, a?: Answer | null): AnimeLinks {
     kitsu: a?.kitsu ?? (site === "kitsu" ? Number(number) : undefined),
     imdb: a?.imdb?.match(/tt\d+/)?.[0],
     tvdb: a?.thetvdb ?? undefined,
+    tvdbSeason: a?.["thetvdb-season"] ?? undefined,
     // A film that is listed among a show's specials has the show's number.
     tmdb: a?.themoviedb ? { kind: film && tmdbSeason === undefined ? "movie" : "tv", id: a.themoviedb, season: tmdbSeason } : undefined,
     isShow: film || (a?.["thetvdb-season"] ?? tmdbSeason ?? 1) === 1,
@@ -91,4 +94,36 @@ export async function animeLinks(id: string): Promise<AnimeLinks> {
   const links = (await ask(id))!;
   lruSet(known, id, links, REMEMBERED);
   return links;
+}
+
+type Entry = Pick<Answer, "kitsu" | "media" | "thetvdb-season" | "themoviedb-season">;
+
+const seasonOf = (e: Entry) => e["thetvdb-season"] ?? e["themoviedb-season"] ?? 1;
+const RANKS = ["TV", "TV_SHORT", "ONA", "OVA"];
+const rank = (e: Entry) => (RANKS.includes(e.media ?? "") ? RANKS.indexOf(e.media!) : RANKS.length);
+
+/** The first season among the entries a whole show has at the anime sites. */
+export function firstSeason(entries: Entry[]): number | null {
+  const seasons = entries.filter((e) => e.kitsu && seasonOf(e) > 0 && e.media !== "MOVIE" && e.media !== "MUSIC");
+  return seasons.sort((a, b) => seasonOf(a) - seasonOf(b) || rank(a) - rank(b))[0]?.kitsu ?? null;
+}
+
+const shows = new Map<string, Promise<number | null>>();
+
+/** Kitsu's entry of the first season of a show at IMDb or TMDB. */
+export function showOnKitsu(site: "imdb" | "themoviedb", id: string | number): Promise<number | null> {
+  const key = `${site}:${id}`;
+  const here = shows.get(key);
+  if (here) return here;
+  const asked = (async () => {
+    const res = await fetch(`${SERVICE.replace(/ids$/, site)}?id=${id}&include=kitsu,media,thetvdb-season,themoviedb-season`, {
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    // It says 404 for a show it does not know.
+    if (!res.ok && res.status !== 404) throw new Error(`HTTP ${res.status}`);
+    return res.ok ? firstSeason((await res.json()) as Entry[]) : null;
+  })();
+  lruSet(shows, key, asked, REMEMBERED);
+  asked.catch(() => shows.delete(key));
+  return asked;
 }

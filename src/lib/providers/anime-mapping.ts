@@ -1,5 +1,6 @@
 import { aniZipByAnidb, aniZipByAnilist, aniZipByImdb, aniZipByKitsu, aniZipByTmdbTv } from "@/lib/providers/anizip";
-import { kitsuMainTvSeries } from "@/lib/providers/kitsu";
+import { showOnKitsu } from "@/lib/providers/anime-links";
+import { anilistOfKitsu, kitsuMainTvSeries, kitsuOfAnilist } from "@/lib/providers/kitsu";
 
 const SIDE_ENTRY_TYPES = new Set(["ova", "ona", "special", "music"]);
 
@@ -92,7 +93,8 @@ export async function externalToKitsu(source: string, id: number): Promise<numbe
       const r = await fetch(`${ARM}?source=${source}&id=${id}`);
       if (!r.ok) return null;
       const j = (await r.json()) as { kitsu?: number };
-      const kitsu = typeof j?.kitsu === "number" ? j.kitsu : null;
+      let kitsu = typeof j?.kitsu === "number" ? j.kitsu : null;
+      if (kitsu === null && source === "anilist") kitsu = (await kitsuOfAnilist(id).catch(() => undefined)) ?? null;
       cache[key] = { kitsu, t: Date.now() };
       writeJson(EXT_KITSU_KEY, cache);
       return kitsu;
@@ -171,7 +173,7 @@ export async function kitsuToAnilist(kitsuId: number): Promise<number | null> {
   const arm = await armFromKitsu(kitsuId);
   if (arm?.anilist != null) return arm.anilist;
   const az = await aniZipByKitsu(kitsuId).catch(() => null);
-  return az?.mappings?.anilist_id ?? null;
+  return az?.mappings?.anilist_id ?? anilistOfKitsu(kitsuId);
 }
 
 export async function kitsuToMal(kitsuId: number): Promise<number | null> {
@@ -231,6 +233,8 @@ let imdbAnidbIndex: Record<string, number> | null = null;
 
 export async function imdbToKitsu(imdbId: string): Promise<number | null> {
   if (!imdbId.startsWith("tt")) return null;
+  const show = await showOnKitsu("imdb", imdbId).catch(() => null);
+  if (show) return show;
   const az = await aniZipByImdb(imdbId).catch(() => null);
   if (typeof az?.mappings?.kitsu_id === "number") {
     return preferMainTv(az.mappings.kitsu_id, (az.mappings as { type?: string }).type);
@@ -251,6 +255,8 @@ export async function imdbToKitsu(imdbId: string): Promise<number | null> {
 }
 
 export async function tmdbTvToKitsu(tmdbId: number): Promise<number | null> {
+  const show = await showOnKitsu("themoviedb", tmdbId).catch(() => null);
+  if (show) return show;
   const az = await aniZipByTmdbTv(tmdbId).catch(() => null);
   if (typeof az?.mappings?.kitsu_id === "number") {
     return preferMainTv(az.mappings.kitsu_id, (az.mappings as { type?: string }).type);
