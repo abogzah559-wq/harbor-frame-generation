@@ -152,6 +152,7 @@ function Banner({
           src={data.meta.icon}
           alt=""
           draggable={false}
+          style={{ aspectRatio: data.meta.iconRatio }}
           className="anime-award-banner-logo order-first h-[clamp(88px,8vw,150px)] w-auto max-w-[280px] shrink-0 object-contain object-left rtl:object-right"
         />
       </div>

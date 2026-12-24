@@ -12,11 +12,13 @@ export function CatalogShelf({ catalog }: { catalog: BrowseCatalog }) {
   const [items, setItems] = useState<Meta[] | null>(null);
   const pageRef = useRef(1);
   const startedRef = useRef(false);
+  const askingRef = useRef(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setItems(null);
     startedRef.current = false;
+    askingRef.current = false;
     pageRef.current = 1;
     const el = ref.current;
     if (!el) return;
@@ -38,14 +40,20 @@ export function CatalogShelf({ catalog }: { catalog: BrowseCatalog }) {
   }, [catalog.key]);
 
   const loadMore = () => {
+    if (askingRef.current) return;
+    askingRef.current = true; // until there is an answer; after an empty one, for good
     const next = pageRef.current + 1;
     void browseFetcher(catalog, null)(next)
       .then((list) => {
         if (list.length === 0) return;
         pageRef.current = next;
-        setItems((prev) => [...(prev ?? []), ...list]);
+        askingRef.current = false;
+        setItems((prev) => {
+          const known = new Set(prev?.map((m) => m.id));
+          return [...(prev ?? []), ...list.filter((m) => !known.has(m.id))];
+        });
       })
-      .catch(() => {});
+      .catch(() => (askingRef.current = false));
   };
 
   return (

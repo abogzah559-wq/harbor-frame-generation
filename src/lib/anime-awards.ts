@@ -45,6 +45,8 @@ const SOURCE_META: Record<
     shortName: string;
     /** Long-form logo, used in the detail-page corner + AwardsBlock */
     icon: string;
+    /** Its width over its height, for the room it takes before it is there. */
+    iconRatio: number;
     /** Square favicon-ish mark, used in compact badges. Falls back to `icon`. */
     iconSmall: string;
     /** Bonus added to a win's score: higher = badge wins ties */
@@ -56,6 +58,7 @@ const SOURCE_META: Record<
     name: "Crunchyroll Anime Awards",
     shortName: "CR",
     icon: crunchyrollIconFull,
+    iconRatio: 2,
     iconSmall: crunchyrollIcon,
     prestige: 100,
   },
@@ -64,6 +67,7 @@ const SOURCE_META: Record<
     name: "Tokyo Anime Award Festival",
     shortName: "TAAF",
     icon: taafIcon,
+    iconRatio: 810 / 320,
     iconSmall: taafIconSmall,
     prestige: 95,
   },
@@ -72,6 +76,7 @@ const SOURCE_META: Record<
     name: "Japan Media Arts Festival",
     shortName: "JMAF",
     icon: jmafIcon,
+    iconRatio: 465 / 239,
     iconSmall: jmafIconSmall,
     prestige: 90,
   },
@@ -80,6 +85,7 @@ const SOURCE_META: Record<
     name: "r/anime Awards",
     shortName: "r/anime",
     icon: rAnimeIcon,
+    iconRatio: 1104 / 386,
     iconSmall: rAnimeIconSmall,
     prestige: 70,
   },
@@ -88,6 +94,7 @@ const SOURCE_META: Record<
     name: "Animation Kobe",
     shortName: "Kobe",
     icon: kobeIcon,
+    iconRatio: 1,
     iconSmall: kobeIcon,
     prestige: 60,
   },

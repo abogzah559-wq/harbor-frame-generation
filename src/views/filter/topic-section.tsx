@@ -1,9 +1,7 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
-import { PickCard } from "@/components/pick-card";
-import { Row } from "@/components/row";
+import { FeedShelf } from "@/components/feed-shelf";
 import type { Meta } from "@/lib/cinemeta";
 import { type Topic } from "@/lib/feed/genre-topics";
-import { useT } from "@/lib/i18n";
 import { useDedupOnSeenIds } from "@/lib/feed/seen-ids";
 import { tmdbDiscover, tmdbResolveKeywordIds } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
@@ -16,7 +14,6 @@ export function TopicSection({
   topic: Topic;
   mediaType: "movie" | "tv";
 }) {
-  const t = useT();
   const { settings } = useSettings();
   const dedup = useDedupOnSeenIds(`topic:${mediaType}:${topic.id}`);
   const gate = useContext(SpotlightGateContext);
@@ -127,28 +124,5 @@ export function TopicSection({
       });
   };
 
-  if (items && items.length === 0) return null;
-
-  const title = (
-    <span className="flex flex-col">
-      <span className="text-ink">{t(topic.title)}</span>
-      <span className="text-body font-medium text-ink-subtle">
-        {t(topic.kicker)}
-      </span>
-    </span>
-  );
-
-  return (
-    <Row title={title} onEndReached={onEndReached}>
-      {items
-        ? items.map((m) => (
-            <div key={m.id}>
-              <PickCard meta={m} />
-            </div>
-          ))
-        : Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="harbor-loading aspect-[2/3] rounded-[var(--poster-radius,12px)]" />
-          ))}
-    </Row>
-  );
+  return <FeedShelf shelf={topic} items={items} onEndReached={onEndReached} />;
 }

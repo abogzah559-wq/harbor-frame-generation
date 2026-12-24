@@ -118,16 +118,20 @@ function tmdb(url) {
   const path = url.pathname.replace(/^\/3\//, "");
   const p = Number(url.searchParams.get("page") ?? 1) - 1;
   const ja = url.searchParams.get("with_original_language") === "ja";
+  // The rows of one genre are not all the same, as in Jikan above.
+  const row = url.searchParams.get("with_genres")
+    ? [...["sort_by", "primary_release_date.gte", "primary_release_date.lte", "first_air_date.gte", "vote_average.gte", "with_original_language"].map((k) => url.searchParams.get(k) ?? "").join()].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 97, 7) * 70
+    : 0;
   const lists = {
     "trending/movie/week": () => page(movie, 1 + p * 20),
     "trending/tv/week": () => page(series, 1 + p * 20),
     "movie/popular": () => page(movie, 41 + p * 20),
     "movie/top_rated": () => page(movie, 61 + p * 20),
-    "discover/movie": () => page(movie, (ja ? 200 : 81) + p * 20),
+    "discover/movie": () => page(movie, row + (ja ? 200 : 81) + p * 20),
     "tv/popular": () => page(series, 41 + p * 20),
     "tv/top_rated": () => page(series, 61 + p * 20),
     "tv/on_the_air": () => page(series, 81 + p * 20),
-    "discover/tv": () => page((i) => series(i, ja), 1 + p * 20),
+    "discover/tv": () => page((i) => series(i, ja), row + 1 + p * 20),
   };
   if (lists[path]) return json(lists[path]());
   if (/^search\//.test(path)) {

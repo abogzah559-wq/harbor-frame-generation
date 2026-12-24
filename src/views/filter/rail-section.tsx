@@ -1,8 +1,6 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import { PickCard } from "@/components/pick-card";
-import { Row } from "@/components/row";
+import { FeedShelf } from "@/components/feed-shelf";
 import type { Meta } from "@/lib/cinemeta";
-import { useT } from "@/lib/i18n";
 import { useClaimSeenIds, useDedupOnSeenIds } from "@/lib/feed/seen-ids";
 import { tmdbDiscover } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
@@ -11,7 +9,6 @@ import type { StandardRail } from "./rails-config";
 import { MAX_PAGES, MIN_INITIAL_FILL, SpotlightGateContext, useTellCount } from "./spotlight-gate";
 
 export function RailSection({ filter, rail }: { filter: MetaFilter; rail: StandardRail }) {
-  const t = useT();
   const { settings } = useSettings();
   const gate = useContext(SpotlightGateContext);
   const noDedup = rail.noDedup === true;
@@ -101,31 +98,7 @@ export function RailSection({ filter, rail }: { filter: MetaFilter; rail: Standa
       });
   };
 
-  const visible = items ? uniqueById(items) : null;
-  if (visible && visible.length === 0) return null;
-
-  const title = (
-    <span className="flex flex-col">
-      <span className="text-ink">{t(rail.title)}</span>
-      <span className="text-body font-medium text-ink-subtle">
-        {t(rail.kicker)}
-      </span>
-    </span>
-  );
-
-  return (
-    <Row title={title} onEndReached={onEndReached}>
-      {visible
-        ? visible.map((m) => (
-            <div key={m.id}>
-              <PickCard meta={m} />
-            </div>
-          ))
-        : Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="harbor-loading aspect-[2/3] rounded-[var(--poster-radius,12px)]" />
-          ))}
-    </Row>
-  );
+  return <FeedShelf shelf={rail} items={items && uniqueById(items)} onEndReached={onEndReached} />;
 }
 
 function uniqueById(metas: Meta[]): Meta[] {

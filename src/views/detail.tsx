@@ -1294,6 +1294,16 @@ export function DetailView({
                         <Check size={20} strokeWidth={2.4} />
                       </button>
                     )}
+                    {meta.type === "movie" && <EpisodeDownloadButton meta={meta} variant="bar" />}
+                    {(isSeries || isAnime) && (
+                      <EpisodeDownloadButton
+                        meta={meta}
+                        episode={{ season: currentSeason, episode: 1 }}
+                        variant="bar"
+                        intent="download-season"
+                      />
+                    )}
+                    {/* Last: it is known later than the others, and would push them aside. */}
                     {trailerCandidate && (
                       <button
                         type="button"
@@ -1304,15 +1314,6 @@ export function DetailView({
                       >
                         <PreviewIcon size={20} />
                       </button>
-                    )}
-                    {meta.type === "movie" && <EpisodeDownloadButton meta={meta} variant="bar" />}
-                    {(isSeries || isAnime) && (
-                      <EpisodeDownloadButton
-                        meta={meta}
-                        episode={{ season: currentSeason, episode: 1 }}
-                        variant="bar"
-                        intent="download-season"
-                      />
                     )}
                   </>
                 )}
@@ -1560,7 +1561,7 @@ export function DetailView({
               />
               </FadeInUp>
               {/* While arranging, the buttons stay in sight at the bottom of the window. */}
-              <div className={layoutEdit ? "float-bar" : "flex justify-end"}>
+              <div className={layoutEdit ? "float-bar" : `flex justify-end ${loading ? "invisible" : ""}`}>
                 <div className={layoutEdit ? "" : "-me-4"}>
                   {layoutEdit && hasChanges && (
                     <button type="button" onClick={() => persist(resetDetailCustomization())} className="btn btn-sm btn-quiet">
