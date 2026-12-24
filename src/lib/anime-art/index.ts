@@ -76,6 +76,10 @@ export async function titleBackdrop(meta: Meta): Promise<string | undefined> {
   return readChoice("backdrop", meta.id)?.url ?? undefined;
 }
 
+/** Whether a title without a backdrop has none: a search that the network cut
+ *  short says nothing. */
+export const backdropKnown = (meta: Meta): boolean => !isAnimeId(meta.id) || !!readChoice("backdrop", meta.id);
+
 /** The poster `useCardPoster` gives, as far as it is known now. */
 export function cardPoster(meta: Meta): string | undefined {
   const choice = isAnimeId(meta.id) ? readChoice("poster", meta.id) : null;

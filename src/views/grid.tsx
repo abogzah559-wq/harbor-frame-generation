@@ -70,9 +70,8 @@ function BackButton({ className = "" }: { className?: string }) {
 function PictureHeader({ grid, picture, poster, note }: { grid: GridSpec; picture?: string; poster?: string; note?: string }) {
   const { settings } = useSettings();
   const ref = useRef<HTMLElement>(null);
-  const found = useFolderLogo(settings.tmdbKey, grid.logo ? undefined : grid.folderLogo, ref);
+  const logo = useFolderLogo(settings.tmdbKey, { titleLogoUrl: grid.logo, logo: grid.folderLogo }, ref);
   const [noLogo, setNoLogo] = useState(false);
-  const logo = noLogo ? null : (grid.logo ?? found?.url);
   const [failed, setFailed] = useState<string | null>(null);
   return (
     <section ref={ref} className="relative h-[46vh] min-h-[340px] w-full overflow-hidden">
@@ -83,13 +82,13 @@ function PictureHeader({ grid, picture, poster, note }: { grid: GridSpec; pictur
       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/40 to-transparent" />
       <BackButton className="btn-glass absolute start-12 top-24" />
       <div className="absolute inset-x-0 bottom-0 px-gutter pb-6">
-        {logo ? (
+        {logo?.url && !noLogo ? (
           <PictureImg
-            src={logo}
+            src={logo.url}
             alt={grid.title}
             onFail={() => setNoLogo(true)}
             className="max-h-[110px] max-w-[min(480px,55%)] object-contain drop-shadow-[0_6px_24px_rgba(0,0,0,0.65)]"
-            style={!grid.logo && found?.dark ? { filter: "brightness(0) invert(1)" } : undefined}
+            style={logo.dark ? { filter: "brightness(0) invert(1)" } : undefined}
           />
         ) : (
           <FitText as="h1" lines={2} min={0.55} className="title-room font-display text-[clamp(34px,4.6vw,60px)] font-bold leading-[1.35] text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.7)]">
