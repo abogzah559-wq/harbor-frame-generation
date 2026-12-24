@@ -98,6 +98,23 @@ def texture(fmt, props, n=4, size=(192, 112)):
     return core.std.SetFrameProps(big * n, **props)
 
 
+# First, while this process holds nothing: every script below keeps a network in
+# memory, and beside thirty of them the measurement did not end in five minutes.
+with tempfile.TemporaryDirectory() as tmp:
+    tmp = pathlib.Path(tmp)
+    text = (SRC / "framegen.vpy").read_text("utf-8")
+    for key, value in (("RIFE", PLUGIN), ("SC", True), ("UHD", False), ("MODEL", 23), ("GPU", -1)):
+        text = text.replace(f"__{key}__", str(value))
+    (tmp / "chain.vpy").write_text(text, "utf-8")
+    code = (SRC / "calibrate.py").read_text("utf-8").replace("__CHAIN__", str(tmp / "chain.vpy")).replace("__THREADS__", "0")
+    (tmp / "calibrate.py").write_text(code.replace("SCALE = 1 ", "SCALE = 0.1 "), "utf-8")
+    done = subprocess.run([sys.executable, str(tmp / "calibrate.py")], capture_output=True, text=True, timeout=300)
+    line = next((l for l in done.stdout.splitlines() if l.startswith("RESULT ")), None)
+    check(line is not None, f"calibration: {line or done.stderr[-600:]}")
+    if line:
+        r = json.loads(line[7:])
+        check(all(r[k] > 0 for k in ("gen720", "gen1080", "gen1080Uhd")) and r["threads"] in (2, 3, 4), "calibration returns every speed")
+
 SMALL, HALF = (192, 112), (384, 224)
 for num, den, fmt, maxh, size, n in (
     (2, 1, vs.YUV420P8, 0, SMALL, 8),
@@ -155,20 +172,5 @@ luma = [core.std.PlaneStats(cut[i]).get_frame(0).props["PlaneStatsAverage"] * 25
 check(abs(luma[1] - luma[0]) < 3 and luma[2] - luma[1] > 150, f"scene cut stays clean ({[round(x) for x in luma]})")
 
 check(chain(dark, NUM=1, DEN=1).num_frames == 4, "nothing to generate: the video passes through")
-
-with tempfile.TemporaryDirectory() as tmp:
-    tmp = pathlib.Path(tmp)
-    text = (SRC / "framegen.vpy").read_text("utf-8")
-    for key, value in (("RIFE", PLUGIN), ("SC", True), ("UHD", False), ("MODEL", 23), ("GPU", -1)):
-        text = text.replace(f"__{key}__", str(value))
-    (tmp / "chain.vpy").write_text(text, "utf-8")
-    code = (SRC / "calibrate.py").read_text("utf-8").replace("__CHAIN__", str(tmp / "chain.vpy")).replace("__THREADS__", "0")
-    (tmp / "calibrate.py").write_text(code.replace("SCALE = 1 ", "SCALE = 0.1 "), "utf-8")
-    done = subprocess.run([sys.executable, str(tmp / "calibrate.py")], capture_output=True, text=True, timeout=300)
-    line = next((l for l in done.stdout.splitlines() if l.startswith("RESULT ")), None)
-    check(line is not None, f"calibration: {line or done.stderr[-600:]}")
-    if line:
-        r = json.loads(line[7:])
-        check(all(r[k] > 0 for k in ("gen720", "gen1080", "gen1080Uhd")) and r["threads"] in (2, 3, 4), "calibration returns every speed")
 
 sys.exit(1 if failed else 0)

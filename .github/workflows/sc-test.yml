@@ -7,13 +7,59 @@ on:
     paths: ["src-tauri/src/boost/**", "src-tauri/src/boost.rs", "tests/boost/**", ".github/scripts/sc_*.py", ".github/scripts/binaries.json", ".github/workflows/sc-test.yml"]
 
 jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Runtime (same steps as Harbor's installer)
+        shell: bash
+        run: |
+          curl -sSL https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip -o py.zip
+          curl -sSL https://github.com/vapoursynth/vapoursynth/releases/download/R79/VapourSynth64-Portable-R79.zip -o vs.zip
+          7z x -y py.zip -ort > /dev/null && 7z x -y vs.zip -ostg > /dev/null
+          printf 'Lib\\site-packages\r\n' >> rt/python312._pth
+          cat rt/python312._pth
+          mkdir -p rt/Lib/site-packages
+          7z x -y stg/wheel/*.whl -ort/Lib/site-packages > /dev/null
+          python -m pip install numpy --target rt/Lib/site-packages -q
+          ./rt/python.exe -c "import vapoursynth as vs, numpy; print(vs.core.version())"
+      - name: Videos
+        shell: bash
+        run: |
+          curl -sSL https://download.blender.org/durian/trailer/sintel_trailer-1080p.mp4 -o v1.mp4
+          curl -sSL "https://download.blender.org/demo/movies/BBB/bbb_sunflower_1080p_30fps_normal.mp4" -o v2.mp4 || true
+          choco install ffmpeg -y --no-progress > /dev/null
+          ls -la *.mp4
+      - name: Run detector
+        shell: bash
+        run: |
+          mkdir -p res
+          for v in v1 v2; do
+            [ -s $v.mp4 ] || continue
+            ffmpeg -loglevel error -i $v.mp4 -t 120 -vf "scale=64:36:flags=bilinear,format=grayf32le" -f rawvideo $v.gray || continue
+            nf=$(( $(stat -c %s $v.gray) / (64*36*4) ))
+            ffmpeg -i $v.mp4 -t 120 -vf "scdet=t=10,metadata=print:file=res/$v.scdet.txt" -f null - 2> /dev/null || true
+            ./rt/python.exe .github/scripts/sc_test.py src-tauri/src/boost/framegen.vpy $v.gray $nf res/$v
+            fps=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 $v.mp4 | python -c "import sys;a,b=sys.stdin.read().split('/');print(int(a)/int(b))")
+            python .github/scripts/sc_report.py res/$v res/$v.scdet.txt res/$v.txt $fps
+            # a strip of frames f-1..f+2 for each frame to check by eye
+            mkdir -p res/$v/s
+            for f in $(cat res/$v.txt.show); do
+              ffmpeg -loglevel error -i $v.mp4 -t 120 -vf "select='between(n\,$((f-1))\,$((f+2)))',scale=200:-2,tile=4x1" -frames:v 1 -y res/$v/s/$(printf %05d $f).jpg
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sc-results
+          path: res
+          retention-days: 3
+
   # Boost's playback and calibration scripts through the real RIFE plugin, on a
   # Vulkan driver that runs on the processor (GitHub's machines have no GPU).
   rife:
-    strategy:
-      fail-fast: false
-      matrix:
-        variant: [new, old, newquit, bigcache, nosc]
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -46,4 +92,7 @@ jobs:
       - name: Scripts
         shell: bash
         run: |
-          ./rt/python.exe tests/boost/diag.py rife/librife.dll ${{ matrix.variant }}
+          set -o pipefail
+          ./rt/python.exe tests/boost/run.py rife/librife.dll 2> err.txt | tee out.txt || { tail -20 err.txt; echo "::error title=rife::$(cat out.txt <(tail -5 err.txt) | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"; exit 1; }
+          grep -m3 '^\[0 ' err.txt
+          echo "::notice title=rife::$(sed 's/%/%25/g' out.txt | awk '{printf "%s%%0A", $0}')"
