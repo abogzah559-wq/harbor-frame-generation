@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { KitsuEpisode } from "@/lib/providers/kitsu";
 import { kitsuToTvdb } from "@/lib/providers/anime-mapping";
 import {
+  TVDB_OWN_ORDERS,
   tvdbLangFromIso1,
   tvdbOrderTypeHasEpisodes,
   tvdbSeasonTypes,
@@ -10,9 +11,9 @@ import {
   type TvdbSeasonTypeOption,
 } from "@/lib/providers/tvdb";
 import { tmdbLanguageIso } from "@/lib/providers/tmdb/tmdb-client";
-import { fetchTvdbOrderBySeriesId, seasonDateRange, type TvdbOrder } from "@/lib/providers/tvdb-order";
+import { fetchTvdbOrderBySeriesId, type TvdbOrder } from "@/lib/providers/tvdb-order";
 import type { PickerItem } from "../series-episodes/season-arc-picker";
-import { t } from "@/lib/i18n";
+import { orderedSeasons } from "./anime-order-utils";
 
 export type AnimeTvdbPanel = {
   items: PickerItem[];
@@ -80,7 +81,12 @@ export function useAnimeTvdbPanel(
       }
       const norm = (seasonType === "official" ? "aired" : seasonType) as TvdbOrderType;
       const values = new Set(nonEmpty.map((c) => c.value));
-      const effective = values.has(norm) ? norm : values.has("aired") ? "aired" : nonEmpty[0].value;
+      const effective = values.has(norm) ? norm : TVDB_OWN_ORDERS.find((o) => values.has(o));
+      if (!effective) {
+        setOrderTypes([]);
+        setOrdering(null);
+        return;
+      }
       setOrderTypes(nonEmpty);
       setActiveType(effective);
       const o = await fetchTvdbOrderBySeriesId(tvdbKey, seriesId, effective, tvdbLangFromIso1(tmdbLanguageIso()));
@@ -94,51 +100,15 @@ export function useAnimeTvdbPanel(
   const built = useMemo(() => {
     if (!ordering) return null;
     const pool = franchiseEpisodes ?? episodes;
-    const franchiseWide = franchiseEpisodes != null;
-    const byPair = new Map<string, KitsuEpisode>();
-    const byAbs = new Map<number, KitsuEpisode>();
-    for (const ep of pool) {
-      const abs = franchiseWide ? ep.absoluteNumber : ep.absoluteNumber ?? ep.number;
-      if (abs != null && !byAbs.has(abs)) byAbs.set(abs, ep);
-      if (ep.imdbSeason != null && ep.imdbSeason >= 1 && ep.imdbEpisode != null) {
-        const k = `${ep.imdbSeason}:${ep.imdbEpisode}`;
-        if (!byPair.has(k)) byPair.set(k, ep);
-      }
-    }
-    const items: PickerItem[] = [];
-    const subset = new Map<string, KitsuEpisode[]>();
-    for (const s of ordering.seasons) {
-      if (s.seasonNumber < 1) continue;
-      const bucket = ordering.bySeason.get(s.seasonNumber) ?? [];
-      if (bucket.length === 0) continue;
-      const eps: KitsuEpisode[] = bucket.map((e) => {
-        const abs = ordering.absByEpId.get(e.id);
-        const img = abs != null ? ordering.imageByAbs.get(abs) : undefined;
-        let match = byPair.get(`${e.seasonNumber}:${e.episodeNumber}`);
-        if (!match && abs != null) match = byAbs.get(abs);
-        if (match) return !match.thumbnail && img ? { ...match, thumbnail: img } : match;
-        return {
-          id: -e.id,
-          number: e.episodeNumber,
-          seasonNumber: e.seasonNumber,
-          title: e.name || t("Episode {n}", { n: e.episodeNumber }),
-          synopsis: e.overview ?? "",
-          thumbnail: img ?? null,
-          airdate: e.airDate ?? null,
-          length: e.runtime ?? null,
-          imdbSeason: e.seasonNumber,
-          imdbEpisode: e.episodeNumber,
-          absoluteNumber: abs ?? undefined,
-        };
-      });
-      const key = String(s.seasonNumber);
-      const { from, to } = seasonDateRange(bucket);
-      items.push({ key, name: s.name, count: eps.length, year: s.airDate?.slice(0, 4), from, to });
-      subset.set(key, eps);
-    }
-    if (items.length === 0) return null;
-    return { items, subset, pool };
-  }, [ordering, episodes, franchiseEpisodes]);
+    // The numbers of one entry start at 1 in each: across all they say nothing.
+    const seasons = orderedSeasons(ordering, pool, imdbId, franchiseEpisodes && ((ep) => ep.absoluteNumber));
+    if (seasons.length === 0) return null;
+    return {
+      items: seasons.map((s) => s.item),
+      subset: new Map(seasons.map((s) => [s.item.key, s.episodes])),
+      pool,
+    };
+  }, [ordering, episodes, franchiseEpisodes, imdbId]);
 
   if (!enabled || !built) return null;
   const activeKey = built.items.some((i) => i.key === sel) ? (sel as string) : built.items[0].key;

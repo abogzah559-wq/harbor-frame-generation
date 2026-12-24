@@ -13,7 +13,7 @@ export function useFranchiseEpisodes(
     if (!enabled || franchise.length <= 1) return [] as number[];
     const ids: number[] = [];
     for (const f of franchise) {
-      if (f.meta.id === currentId) continue;
+      if (f.meta.id === currentId || f.place.kind === "series") continue;
       const id = parseKitsuId(f.meta.id);
       if (id != null && !ids.includes(id)) ids.push(id);
     }
@@ -40,18 +40,9 @@ export function useFranchiseEpisodes(
 
   return useMemo(() => {
     if (!enabled || otherIds.length === 0 || extra.length === 0) return currentEpisodes;
-    const seen = new Set<number>();
-    const combined: KitsuEpisode[] = [];
-    for (const ep of currentEpisodes) {
-      if (seen.has(ep.id)) continue;
-      seen.add(ep.id);
-      combined.push(ep);
-    }
-    for (const ep of extra) {
-      if (seen.has(ep.id)) continue;
-      seen.add(ep.id);
-      combined.push(ep);
-    }
+    // Two entries of Kitsu can number their episodes alike.
+    const keyOf = (ep: KitsuEpisode) => `${ep.sourceMetaId ?? currentId}:${ep.number}`;
+    const combined = [...new Map([...extra, ...currentEpisodes].map((ep) => [keyOf(ep), ep])).values()];
     combined.sort(
       (a, b) =>
         (a.imdbSeason ?? 0) - (b.imdbSeason ?? 0) ||
@@ -59,5 +50,5 @@ export function useFranchiseEpisodes(
         (a.absoluteNumber ?? a.number) - (b.absoluteNumber ?? b.number),
     );
     return combined;
-  }, [enabled, otherIds.length, currentEpisodes, extra]);
+  }, [enabled, otherIds.length, currentEpisodes, currentId, extra]);
 }
