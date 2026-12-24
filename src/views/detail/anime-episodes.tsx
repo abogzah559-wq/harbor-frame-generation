@@ -139,6 +139,7 @@ export function AnimeEpisodes({
     episodes,
     displayEpisodes,
     metaId: meta.id,
+    trackId,
     traktWatched,
     anilistWatched,
     malWatched,

@@ -48,6 +48,22 @@ export function resumeDefaultSeason(
   return nextUnwatched ?? real[real.length - 1]?.seasonNumber ?? first;
 }
 
+type Spot = { id: string; season: number; episode: number };
+
+/** Where an episode may have been remembered. The same one has another number at the
+ *  site of the show when an anime entry counts from 1 in each season, and the plain
+ *  number is that of the show only where the entry goes on counting. */
+function spotsOf(own: Spot, showId: string | null, showSeason?: number, showEpisode?: number, alsoAs?: string): Spot[] {
+  const { season, episode } = own;
+  const spots = [own];
+  if (alsoAs && alsoAs !== own.id) spots.push({ ...own, id: alsoAs });
+  if (!showId) return spots;
+  const inShow = { id: showId, season: showSeason ?? season, episode: showEpisode ?? episode };
+  spots.push(inShow);
+  if (inShow.season === season || episode > inShow.episode) spots.push({ ...own, id: showId });
+  return spots;
+}
+
 export function getEpisodeProgress(
   resumeId: string,
   season: number,
@@ -61,12 +77,12 @@ export function getEpisodeProgress(
   malWatched?: Set<string>,
   traktSeason?: number,
   traktEpisode?: number,
+  alsoAs?: string,
 ): EpisodeProgress {
-  const resumeIds =
-    traktImdbId && traktImdbId !== resumeId ? [resumeId, traktImdbId] : [resumeId];
+  const spots = spotsOf({ id: resumeId, season, episode }, traktImdbId, traktSeason, traktEpisode, alsoAs);
   let entry: { ms: number; t: number } | null = null;
-  for (const id of resumeIds) {
-    const e = readResumeEntry(id, season, episode);
+  for (const spot of spots) {
+    const e = readResumeEntry(spot.id, spot.season, spot.episode);
     if (e && (!entry || e.t > entry.t)) entry = e;
   }
   const startedAt = entry?.t ?? 0;
@@ -84,7 +100,7 @@ export function getEpisodeProgress(
   const anilistDone = anilistWatched ? anilistWatched.has(`${season}:${episode}`) : false;
   const simklDone = simklWatched ? simklWatched.has(`${season}:${episode}`) : false;
   const malDone = malWatched ? malWatched.has(`${season}:${episode}`) : false;
-  const manualDone = resumeIds.some((id) => manualWatchedState(id, season, episode) === true);
+  const manualDone = spots.some((s) => manualWatchedState(s.id, s.season, s.episode) === true);
   const done = manualDone || traktDone || stremioDone || anilistDone || simklDone || malDone;
 
   return {
