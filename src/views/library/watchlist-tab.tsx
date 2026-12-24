@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useAuth } from "@/lib/auth";
+import { NoAnswer } from "@/components/no-answer";
 import { useSettings } from "@/lib/settings";
 import { type Meta } from "@/lib/cinemeta";
-import { isBookmarked, library, libraryMetaType, type LibraryItem } from "@/lib/stremio";
+import { isBookmarked, libraryMetaType, type LibraryItem } from "@/lib/stremio";
 import { fetchWatchlist } from "@/lib/trakt/watchlist";
 import { useTrakt } from "@/lib/trakt/provider";
 import { traktItemToMeta } from "@/lib/trakt/to-meta";
@@ -17,12 +17,14 @@ import {
   FilterBar,
   GroupedGrid,
   groupByDate,
+  LoadingGrid,
   parseTs,
   SortControl,
   sortedGroups,
   type TypeKey,
   type WatchlistMerged,
 } from "./shared";
+import { useStremioLibrary } from "./use-stremio-library";
 
 /** A list as it was at the time `asked`. */
 type Asked<T> = { items: T[]; asked: number };
@@ -30,10 +32,9 @@ const NOTHING = { items: [], asked: 0 };
 
 export function WatchlistTab() {
   const tr = useT();
-  const { authKey } = useAuth();
   const { settings } = useSettings();
   const { isConnected: traktConnected } = useTrakt();
-  const [stremioList, setStremioList] = useState<Asked<LibraryItem>>(NOTHING);
+  const stremioList = useStremioLibrary();
   const [traktList, setTraktList] = useState<Asked<TraktItem>>(NOTHING);
   const [localEntries, setLocalEntries] = useState<LocalEntry[]>(() => readLocalEntries());
   const [traktStatus, setTraktStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
@@ -47,23 +48,6 @@ export function WatchlistTab() {
       unsub();
     };
   }, []);
-
-  useEffect(() => {
-    if (!authKey) {
-      setStremioList(NOTHING);
-      return;
-    }
-    let cancelled = false;
-    const asked = Date.now();
-    library(authKey)
-      .then((items) => {
-        if (!cancelled) setStremioList({ items, asked });
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [authKey]);
 
   const handleRemove = useCallback(
     (entry: WatchlistMerged) => unsave({ ...entry.meta, altIds: entry.ids }),
@@ -92,12 +76,12 @@ export function WatchlistTab() {
     return () => {
       cancelled = true;
     };
-  }, [traktConnected]);
+  }, [traktConnected, stremioList.again]);
 
   // `localEntries` is a new list whenever a title is saved or un-saved.
   const stremio = useMemo(
     () => stremioList.items.filter((i) => !unsavedSince([i._id], stremioList.asked)),
-    [localEntries, stremioList],
+    [localEntries, stremioList.items, stremioList.asked],
   );
   const trakt = useMemo(
     () => traktList.items.filter((i) => !unsavedSince(listedIds(i), traktList.asked)),
@@ -156,7 +140,11 @@ export function WatchlistTab() {
         />
       )}
       {merged.length > 0 && <p className="text-body text-ink-muted">{subtitle}</p>}
-      {merged.length === 0 ? (
+      {merged.length === 0 && (stremioList.loading || traktStatus === "loading") ? (
+        <LoadingGrid />
+      ) : merged.length === 0 && (stremioList.failed || traktStatus === "error") ? (
+        <NoAnswer onRetry={stremioList.retry} />
+      ) : merged.length === 0 ? (
         <EmptyWatchlist connected={traktConnected} />
       ) : visible.length === 0 ? (
         <p className="empty-note">

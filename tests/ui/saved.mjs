@@ -1,6 +1,7 @@
 // The saved mark: watching a title does not save it, one click on the mark takes
 // a title off the watchlist and leaves it in the history, and it stays off after a
 // restart. A history full of marks can be cleared at once, also after a failure.
+// A list that has not come yet, or cannot be had, is not called empty.
 //
 //   pnpm build && node tests/ui/saved.mjs [--shots=<dir>]
 import { strict as assert } from "node:assert";
@@ -35,9 +36,10 @@ const server = await serve();
 const browser = await chromium.launch();
 
 /** The app on the history of an account that has these titles. */
-async function account(items, { size = [1280, 720], storage = {} } = {}) {
+async function account(items, { size = [1280, 720], storage = {}, fail } = {}) {
   const library = new Map(items.map((i) => [i._id, i]));
   const net = fakeNetwork();
+  if (fail) net.fail = fail;
   const writes = [];
   net.extra = (address, req) => {
     const { hostname, pathname } = new URL(address);
@@ -190,6 +192,28 @@ for (const size of [[1280, 720], [1920, 1080]]) {
   await a.watchlist();
   assert.deepEqual([await cards(a), await a.card(title(25)).count()], [1, 1], "what was not watched is still saved");
   assert.deepEqual(a.app.errors.filter((e) => e.startsWith("pageerror")), []);
+  await a.app.close();
+}
+// The library cannot be reached at first, and then it can.
+{
+  const a = await account([item(0, PLAYED), item(1, SAVED, { timeOffset: 0 })], { fail: (u) => u.includes("datastore") });
+  const says = (key) => a.page.getByRole("heading", { name: ARABIC[key], exact: true }).filter({ visible: true }).count();
+  assert.deepEqual([await says("Couldn't connect"), await says("Nothing watched yet"), await cards(a)], [1, 0, 0], "the history was not reached: it is not empty");
+  await a.shot("history-unreached");
+  await a.watchlist();
+  assert.deepEqual([await says("Couldn't connect"), await says("Your watchlist is empty"), await cards(a)], [1, 0, 0], "nor is the watchlist");
+  a.net.fail = () => false;
+  await a.page.getByRole("button", { name: ARABIC.Retry, exact: true }).click();
+  await a.card(title(2)).waitFor({ timeout: 5000 });
+  assert.equal(await says("Couldn't connect"), 0);
+  await a.app.close();
+}
+{
+  const a = await account([]);
+  const says = (key) => a.page.getByRole("heading", { name: ARABIC[key], exact: true }).filter({ visible: true }).count();
+  assert.equal(await says("Nothing watched yet"), 1, "an account that has nothing is told so");
+  await a.watchlist();
+  assert.equal(await says("Your watchlist is empty"), 1);
   await a.app.close();
 }
 console.log("saved: ok");

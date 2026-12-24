@@ -236,6 +236,17 @@ export function GroupedGrid<T extends WatchlistMerged>({
   );
 }
 
+/** The place of a list that is still coming. */
+export function LoadingGrid() {
+  return (
+    <div className="poster-grid" aria-hidden>
+      {Array.from({ length: 16 }, (_, i) => (
+        <div key={i} className="harbor-loading aspect-[2/3] rounded-[var(--poster-radius,12px)]" />
+      ))}
+    </div>
+  );
+}
+
 export function EmptyWatchlist({ connected }: { connected: boolean }) {
   const t = useT();
   const { setView } = useView();

@@ -33,7 +33,7 @@ const library: Record<string, string> = {
     "اضغط تشغيل على شيء ما. سيظهر هنا بمجرد أن تبدأ المشاهدة.",
   "Your watchlist is empty": "قائمة مشاهدتك فارغة",
   "Right-click any title in Harbor or hit \"Add to Watchlist\" on its detail page to save it here.":
-    "انقر بزرّ الفأرة الأيمن على أي عنوان في هاربور أو اضغط \"إضافة إلى قائمة المشاهدة\" في صفحة تفاصيله لحفظه هنا.",
+    "انقر بزرّ الفأرة الأيمن على أي عنوان في هاربور أو اضغط «أضف لقائمة المشاهدة» في صفحة تفاصيله لحفظه هنا.",
   "Loading favorites…": "جارٍ تحميل المفضّلة…",
   "Loading favorites from other providers…": "جارٍ تحميل المفضّلة من مزوّدين آخرين…",
 

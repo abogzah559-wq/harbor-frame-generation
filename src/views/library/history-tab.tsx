@@ -1,9 +1,9 @@
 import { Clock } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { NoAnswer } from "@/components/no-answer";
 import { useAuth } from "@/lib/auth";
 import {
   episodeFromVideoId,
-  library,
   libraryMetaType,
   removeStremioLibraryItem,
   type LibraryItem,
@@ -19,6 +19,7 @@ import {
   FilterBar,
   groupByDate,
   GroupedGrid,
+  LoadingGrid,
   parseTs,
   SortControl,
   sortedGroups,
@@ -27,6 +28,7 @@ import {
 } from "./shared";
 import { HistoryEpisodeCard } from "./history-episode-card";
 import { SavedMarks } from "./saved-marks";
+import { useStremioLibrary } from "./use-stremio-library";
 
 export type HistoryEntry = WatchlistMerged & {
   season?: number;
@@ -46,41 +48,23 @@ export function HistoryTab() {
   const { authKey } = useAuth();
   const { settings } = useSettings();
   const { isConnected: traktConnected } = useTrakt();
-  const [stremio, setStremio] = useState<LibraryItem[]>([]);
+  const library = useStremioLibrary();
+  const stremio = useMemo(() => filterHistory(library.items), [library.items]);
   const [trakt, setTrakt] = useState<HistoryItem[]>([]);
   const [traktStatus, setTraktStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
-
-  useEffect(() => {
-    if (!authKey) {
-      setStremio([]);
-      return;
-    }
-    let cancelled = false;
-    library(authKey)
-      .then((items) => {
-        if (cancelled) return;
-        setStremio(filterHistory(items));
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [authKey]);
 
   const handleRemove = useCallback(
     async (stremioId: string) => {
       if (!authKey) return;
-      setStremio((prev) => prev.filter((i) => i._id !== stremioId));
+      library.drop(stremioId);
       try {
         await removeStremioLibraryItem(authKey, stremioId);
         forgetStremioCopy(stremioId);
       } catch {
-        library(authKey)
-          .then((items) => setStremio(filterHistory(items)))
-          .catch(() => {});
+        library.retry(); // it is still there
       }
     },
-    [authKey],
+    [authKey, library.drop, library.retry],
   );
 
   useEffect(() => {
@@ -104,7 +88,7 @@ export function HistoryTab() {
     return () => {
       cancelled = true;
     };
-  }, [traktConnected]);
+  }, [traktConnected, library.again]);
 
   const merged = useMemo(() => mergeHistory(stremio, trakt), [stremio, trakt]);
   const [type, setType] = useState<TypeKey>("all");
@@ -175,16 +159,20 @@ export function HistoryTab() {
           }
         />
       )}
-      <div className="flex items-center justify-between">
-        <span className="text-body text-ink-muted">
+      {merged.length > 0 && (
+        <p className="text-body text-ink-muted">
           {merged.length === 1
             ? t("{n} item", { n: merged.length })
             : t("{n} items", { n: merged.length })}
           {traktConnected && traktStatus === "loading" ? t(" · Syncing Trakt…") : ""}
-        </span>
-      </div>
+        </p>
+      )}
       <SavedMarks entries={merged} />
-      {merged.length === 0 ? (
+      {merged.length === 0 && (library.loading || traktStatus === "loading") ? (
+        <LoadingGrid />
+      ) : merged.length === 0 && (library.failed || traktStatus === "error") ? (
+        <NoAnswer onRetry={library.retry} />
+      ) : merged.length === 0 ? (
         <div className="empty-state">
           <Clock size={28} strokeWidth={1.6} className="text-ink-subtle" />
           <h2 className="text-subtitle font-semibold text-ink">{t("Nothing watched yet")}</h2>
