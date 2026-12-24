@@ -65,7 +65,7 @@ export function StreamFile({ stream, full = false, wrap = full }: { stream: Scor
           </p>
         ))}
       {file && (
-        <p data-file data-no-translate title={file} className={`source-text ${wrap ? "break-words" : "truncate"}`}>
+        <p data-file data-no-translate title={file} className={`own-direction ${wrap ? "break-words" : "truncate"}`}>
           {file}
         </p>
       )}

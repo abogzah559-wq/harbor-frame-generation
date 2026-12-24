@@ -158,7 +158,7 @@ const settingsExtra: Record<string, string> = {
   "Contents": "المحتويات",
   "Continuous loops, breathing animations.": "حلقات مستمرة وحركات تنفس.",
   "Copy diagnostics": "انسخ معلومات التشخيص",
-  "Copy your Harbor watchlist over to Trakt, or pull your Trakt watchlist into Harbor. Safe to run again, Trakt skips anything it already has.": "انسخ قائمة المشاهدة من هاربور إلى Trakt أو اسحب قائمة Trakt إلى هاربور. يمكنك تكرارها بأمان، فـ Trakt يتجاهل الموجود.",
+  "Copy your Harbor watchlist over to Trakt, or pull your Trakt watchlist into Harbor. Safe to run again, Trakt skips anything it already has.": "انسخ قائمة المشاهدة من هاربور إلى Trakt أو اسحب قائمة Trakt إلى هاربور. يمكنك تكرارها بأمان، وما هو موجود لا يتكرر.",
   "Copy your key": "انسخ مفتاحك",
   "Copy-paste starters for common customizations.": "أكواد جاهزة للنسخ للتخصيصات الشائعة.",
   "Corner radius": "استدارة الزوايا",

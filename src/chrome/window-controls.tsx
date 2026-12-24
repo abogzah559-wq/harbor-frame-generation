@@ -16,7 +16,15 @@ export function useOwnWindowButtons(): boolean {
 
 /** `bare` leaves out the round frames, like the buttons of the main top bar. The middle button
  *  fills the whole screen, or with `maximize` only what the taskbar leaves. It leaves the whole screen either way. */
-export function WindowControls({ bare = false, maximize = false }: { bare?: boolean; maximize?: boolean }) {
+export function WindowControls({
+  bare = false,
+  maximize = false,
+  onClose = close,
+}: {
+  bare?: boolean;
+  maximize?: boolean;
+  onClose?: () => void;
+}) {
   const shown = useOwnWindowButtons();
   const fullscreen = useWindowFullscreen();
   const maximized = useMaximized();
@@ -24,7 +32,7 @@ export function WindowControls({ bare = false, maximize = false }: { bare?: bool
   const t = useT();
   if (!shown) return null;
   return (
-    <div data-tauri-drag-region="false" className="flex items-center gap-2">
+    <div data-tauri-drag-region="false" className={`flex items-center ${bare ? "gap-1" : "gap-2"}`}>
       <Ctl bare={bare} glyph="minimize" label={t("chrome.minimize")} onClick={minimize} />
       <Ctl
         bare={bare}
@@ -32,7 +40,7 @@ export function WindowControls({ bare = false, maximize = false }: { bare?: bool
         label={large ? t("chrome.restore") : t("chrome.maximize")}
         onClick={() => void (maximize && !fullscreen ? toggleMaximize() : toggleWindowFullscreen())}
       />
-      <Ctl bare={bare} glyph="close" label={t("common.close")} onClick={close} danger />
+      <Ctl bare={bare} glyph="close" label={t("common.close")} onClick={onClose} danger />
     </div>
   );
 }
@@ -58,10 +66,12 @@ function Ctl({
       onClick={onClick}
       data-tauri-drag-region="false"
       className={`flex items-center justify-center rounded-full transition-colors ${
-        bare ? "h-10 w-10 text-ink" : "h-9 w-9 bg-elevated/85 text-ink-muted ring-1 ring-edge-soft/60 hover:text-ink"
+        bare
+          ? `harbor-win-control harbor-win-solid h-10 w-11 text-ink ${danger ? "harbor-win-close" : ""}`
+          : "h-9 w-9 bg-elevated/85 text-ink-muted ring-1 ring-edge-soft/60 hover:text-ink"
       } ${danger ? "hover:bg-danger hover:text-white" : "hover:bg-raised"}`}
     >
-      <WindowGlyph name={glyph} />
+      <WindowGlyph name={glyph} size={bare ? 18 : 16} />
     </button>
   );
 }

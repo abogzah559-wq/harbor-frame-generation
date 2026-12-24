@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, SearchX } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { SearchField } from "@/components/search-field";
 import { PageHeader } from "@/components/page-header";
@@ -119,6 +119,8 @@ export function CollectionsView() {
     return () => io.disconnect();
   }, [remoteQuery, page, done, searchActive, settings.tmdbKey, again, setFailed]);
 
+  const none = searchActive && done && !failed && hits.length === 0;
+
   return (
     <main ref={scrollRef} className="absolute inset-0 z-30 overflow-y-auto bg-canvas">
       <div className="flex w-full flex-col px-gutter pb-24">
@@ -224,13 +226,17 @@ export function CollectionsView() {
 
           {settings.tmdbKey && remoteQuery && (
             <section className="flex flex-col gap-5">
-              <p className="text-label text-ink-subtle">
-                {searchActive
-                  ? hits.length === 0 && done
-                    ? t("Nothing matched. Try the franchise's first film name.")
-                    : t('Results for "{query}"', { query: query.trim() })
-                  : t("Every collection")}
-              </p>
+              {none ? (
+                <div className="empty-state">
+                  <SearchX aria-hidden />
+                  <h2>{t('No matches for "{query}"', { query: query.trim() })}</h2>
+                  <p>{t("Try the name of the first film in the series.")}</p>
+                </div>
+              ) : (
+                <p className="text-label text-ink-subtle">
+                  {searchActive ? t('Results for "{query}"', { query: query.trim() }) : t("Every collection")}
+                </p>
+              )}
               <div className="grid grid-cols-2 gap-5 lg:grid-cols-3 2xl:grid-cols-4">
                 {hits.map((h) => (
                   <div

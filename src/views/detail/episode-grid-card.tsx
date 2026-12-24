@@ -112,7 +112,7 @@ export function EpisodeGridCard({
           {settings.showEpisodeDescription && g.overview && (
             <p
               dir="auto"
-              className={`mt-0.5 [text-align:match-parent] line-clamp-2 text-body leading-relaxed text-ink-muted ${untilArabic(g.waiting)} ${spoiler?.desc ? SPOILER_TEXT_CLASS : ""}`}
+              className={`mt-0.5 own-direction line-clamp-2 text-body leading-relaxed text-ink-muted ${untilArabic(g.waiting)} ${spoiler?.desc ? SPOILER_TEXT_CLASS : ""}`}
             >
               {g.overview}
             </p>

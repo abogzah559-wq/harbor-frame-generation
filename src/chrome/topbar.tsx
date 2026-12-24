@@ -24,8 +24,7 @@ import { activeLayout } from "@/lib/theme";
 import { useThemePreview } from "@/lib/theme-preview";
 import { useView } from "@/lib/view";
 import { useWindowFullscreen } from "@/lib/use-window-fullscreen";
-import { toggleWindowFullscreen } from "@/lib/fullscreen-state";
-import { close, minimize } from "@/lib/window";
+import { close } from "@/lib/window";
 import { useEscape } from "@/lib/use-escape";
 
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -95,30 +94,9 @@ export function Topbar({ connecting = false }: { connecting?: boolean } = {}) {
           <DownloadsButton />
           {!onLiveRoot && !kid && <TogetherButton />}
           {layout === "rail" && <WindowControls maximize />}
-          {layout !== "rail" && IS_TAURI && !settings.useNativeTitleBar && (
-            <div className="ms-1 flex items-center gap-1">
-              <Control label={t("chrome.minimize")} onClick={minimize}>
-                <svg width="18" height="18" viewBox="0 0 13 13" fill="none">
-                  <path d="M3 6.5h7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-                </svg>
-              </Control>
-              <Control label={fullscreen ? t("chrome.restore") : t("chrome.maximize")} onClick={() => void toggleWindowFullscreen()}>
-                <svg width="18" height="18" viewBox="0 0 13 13" fill="none">
-                  {fullscreen ? (
-                    <>
-                      <rect x="2.5" y="4.5" width="6" height="6" stroke="currentColor" strokeWidth="1.4" rx="1" />
-                      <path d="M5 4.5V3a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-.5.5H9" stroke="currentColor" strokeWidth="1.4" fill="none" />
-                    </>
-                  ) : (
-                    <rect x="3" y="3" width="7" height="7" stroke="currentColor" strokeWidth="1.4" rx="1.2" />
-                  )}
-                </svg>
-              </Control>
-              <Control label={t("common.close")} onClick={kid ? () => setCloseConfirm(true) : close} danger>
-                <svg width="18" height="18" viewBox="0 0 13 13" fill="none">
-                  <path d="M3.5 3.5l6 6M9.5 3.5l-6 6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-                </svg>
-              </Control>
+          {layout !== "rail" && (
+            <div className="ms-1 empty:hidden">
+              <WindowControls bare onClose={kid ? () => setCloseConfirm(true) : close} />
             </div>
           )}
         </div>
@@ -345,30 +323,6 @@ function SearchPill() {
       <kbd data-no-translate className="hidden shrink-0 rounded-md border border-edge-soft bg-canvas/50 px-1.5 py-0.5 font-mono text-caption font-medium text-ink-subtle sm:inline">
         {formatBindingForDisplay(binding)}
       </kbd>
-    </button>
-  );
-}
-
-function Control({
-  label,
-  onClick,
-  danger = false,
-  children,
-}: {
-  label: string;
-  onClick: () => void;
-  danger?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      aria-label={label}
-      onClick={onClick}
-      className={`harbor-win-control harbor-win-solid ${danger ? "harbor-win-close" : ""} flex h-10 w-11 items-center justify-center rounded-full text-ink-muted transition-colors duration-150 ${
-        danger ? "hover:bg-[#e5484d] hover:text-white" : "hover:bg-white/12 hover:text-ink"
-      }`}
-    >
-      {children}
     </button>
   );
 }

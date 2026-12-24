@@ -99,7 +99,7 @@ export function PersonHoverCard({
         </div>
       </div>
 
-      {bio && <p dir="auto" className="mx-4 mb-1 text-body leading-relaxed text-ink-muted line-clamp-3 [text-align:match-parent]">{bio}</p>}
+      {bio && <p dir="auto" className="mx-4 mb-1 text-body leading-relaxed text-ink-muted line-clamp-3 own-direction">{bio}</p>}
 
       {knownFor.length > 0 && (
         <div className="flex items-baseline gap-1.5 px-4 pt-2 pb-1 text-caption">

@@ -84,6 +84,7 @@ try {
   // focus back.
   const focused = (el) => el === document.activeElement;
   await button.focus();
+  await page.waitForTimeout(200); // the page has moved to it: a menu closes when it moves
   await page.keyboard.press("Enter");
   await rows.first().waitFor();
   assert.ok(await rows.first().evaluate(focused), "the season on show has the focus");

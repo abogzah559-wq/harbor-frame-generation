@@ -419,11 +419,12 @@
   }
 }
 
-/* A range input whose filled part follows --fill (0–100%). The whole 40px is
+/* A range input filled from --from (its start, or the 0 inside it) to --fill. The whole 40px is
    draggable, the visible track is 6px. */
-/* Names of files and sources: each line reads in its own direction ("[TB+] 1080p"
-   is not turned around) and still sits on the side of the text around it. */
-@utility source-text {
+/* Names of files, sources and stories: each line reads in its own direction
+   ("[TB+] 1080p" is not turned around) and still sits on the side of the text
+   around it. */
+@utility own-direction {
   unicode-bidi: plaintext;
   text-align: -webkit-match-parent;
   text-align: match-parent;
@@ -442,7 +443,7 @@
   &::-webkit-slider-runnable-track {
     height: 6px;
     border-radius: 9999px;
-    background: linear-gradient(to var(--slider-to), var(--color-accent) var(--fill, 0%), var(--color-edge) var(--fill, 0%));
+    background: linear-gradient(to var(--slider-to), var(--color-edge) var(--from, 0%), var(--color-accent) var(--from, 0%) var(--fill, 0%), var(--color-edge) var(--fill, 0%));
   }
   &::-webkit-slider-thumb {
     appearance: none;

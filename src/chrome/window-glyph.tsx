@@ -11,9 +11,9 @@ const GLYPHS = {
   close: <path d="M3.5 3.5l6 6M9.5 3.5l-6 6" strokeLinecap="round" />,
 };
 
-export function WindowGlyph({ name }: { name: keyof typeof GLYPHS }) {
+export function WindowGlyph({ name, size = 16 }: { name: keyof typeof GLYPHS; size?: number }) {
   return (
-    <svg aria-hidden width="16" height="16" viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="1.4">
+    <svg aria-hidden width={size} height={size} viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="1.4">
       {GLYPHS[name]}
     </svg>
   );

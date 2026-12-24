@@ -64,7 +64,7 @@ function Story({ text, lines = 3, className = "", children }: Props) {
         dir="auto"
         // The keyboard reached a link in the hidden part.
         onScroll={open ? undefined : () => setOpen(true)}
-        className={`whitespace-pre-line [text-align:match-parent] ${open ? "" : "line-clamp-[var(--lines)]"} ${className}`}
+        className={`whitespace-pre-line own-direction ${open ? "" : "line-clamp-[var(--lines)]"} ${className}`}
         style={{ "--lines": lines } as CSSProperties}
       >
         {children ?? text.replace(/\s*\n\s*/g, "\n")}

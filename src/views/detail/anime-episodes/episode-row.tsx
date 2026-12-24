@@ -95,7 +95,7 @@ export function AnimeEpisodeRow({
           {settings.showEpisodeDescription && ep.synopsis && (
             <p
               dir="auto"
-              className={`line-clamp-2 text-label leading-relaxed text-ink-muted [text-align:match-parent] ${untilArabic(ep.waiting)} ${
+              className={`line-clamp-2 text-label leading-relaxed text-ink-muted own-direction ${untilArabic(ep.waiting)} ${
                 spoiler?.desc ? SPOILER_TEXT_CLASS : ""
               }`}
             >

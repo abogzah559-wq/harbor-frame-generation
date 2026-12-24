@@ -57,8 +57,7 @@ const discover: Record<string, string> = {
   "More {category}": "المزيد من {category}",
   "That's every {category} collection we could find.":
     "هذه كل سلاسل {category} التي وجدناها.",
-  "Nothing matched. Try the franchise's first film name.":
-    "لا توجد نتائج مطابقة. جرّب اسم أول فيلم في السلسلة.",
+  "Try the name of the first film in the series.": "جرّب اسم أول فيلم في السلسلة.",
   "That's every collection TMDB knows about.": "هذه كل السلاسل التي يعرفها TMDB.",
   "Add a TMDB key in Settings to browse collections.":
     "أضف مفتاح TMDB في الإعدادات لتصفّح السلاسل.",

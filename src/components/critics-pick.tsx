@@ -222,7 +222,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
         <aside className="flex min-h-0 flex-col gap-4 overflow-hidden rounded-xl border border-edge-soft bg-elevated/35 p-5">
           <div className="flex flex-col gap-2">
             <Quote size={22} className="shrink-0 text-accent" />
-            <p dir="auto" className="font-display text-field italic leading-[1.5] text-ink/90 line-clamp-[5] [text-align:match-parent]">
+            <p dir="auto" className="font-display text-field italic leading-[1.5] text-ink/90 line-clamp-[5] own-direction">
               <LinkedReview text={quote} people={linkablePeople} onPersonClick={handlePersonClick} />
             </p>
             {activeReview ? (

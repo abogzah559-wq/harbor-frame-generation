@@ -14,7 +14,8 @@ type SliderProps = {
 };
 
 export function Slider({ value, min, max, step, onChange, className = "", ...rest }: SliderProps) {
-  const fill = max > min ? Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100)) : 0;
+  const at = (v: number) => (max > min ? Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100)) : 0);
+  const [from, fill] = [at(min < 0 ? 0 : min), at(value)].sort((a, b) => a - b);
   return (
     <input
       type="range"
@@ -23,7 +24,7 @@ export function Slider({ value, min, max, step, onChange, className = "", ...res
       step={step}
       value={value}
       onChange={(e) => onChange(parseFloat(e.target.value))}
-      style={{ "--fill": `${fill}%` } as React.CSSProperties}
+      style={{ "--from": `${from}%`, "--fill": `${fill}%` } as React.CSSProperties}
       className={`slider block w-full min-w-0 ${className}`}
       {...rest}
     />

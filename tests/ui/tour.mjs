@@ -59,6 +59,7 @@ export function measure() {
   const css = (el) => getComputedStyle(el);
   const clip = (r, b) => ({ left: Math.max(r.left, b.left), right: Math.min(r.right, b.right), top: Math.max(r.top, b.top), bottom: Math.min(r.bottom, b.bottom) });
   const texts = [];
+  const size = (s) => parseFloat(s.fontSize);
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const el = n.parentElement;
@@ -70,7 +71,12 @@ export function measure() {
     if (r.width < 2 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
     texts.push({ el, text, r });
     const s = css(el);
-    const size = parseFloat(s.fontSize);
+    // A story in Latin letters reads from the left, and still stands where all stories stand.
+    if (s.direction === "ltr" && s.display !== "inline" && el.parentElement.closest("[dir]")?.dir === "rtl" && s.textAlign !== "center") {
+      const b = el.getBoundingClientRect();
+      const [before, after] = [b.right - parseFloat(s.paddingRight) - r.right, r.left - b.left - parseFloat(s.paddingLeft)];
+      if (el.childNodes.length === 1 && before - after > size(s)) say("left alone", el, text);
+    }
     const clamp = s.webkitLineClamp !== "none" || s.textOverflow === "ellipsis";
     let inside = r;
     for (let p = el; p && p !== root; p = p.parentElement) {
@@ -80,7 +86,7 @@ export function measure() {
       // A text that fades out at the edge is a choice; one cut without a sign is a fault.
       if (ps.maskImage !== "none") { inside = clip(inside, b); continue; }
       if (hides(ps.overflowX) && !clamp && ps.textOverflow !== "ellipsis" && Math.max(b.left - inside.left, inside.right - b.right) > 2 && b.width > 4) { say("cut", el, `${text} (${Math.round(Math.max(b.left - inside.left, inside.right - b.right))}px)`); break; }
-      if (hides(ps.overflowY) && !clamp && Math.max(b.top - inside.top, inside.bottom - b.bottom) > size * 0.3 && b.height > 4) { say("cut", el, `${text} (height)`); break; }
+      if (hides(ps.overflowY) && !clamp && Math.max(b.top - inside.top, inside.bottom - b.bottom) > size(s) * 0.3 && b.height > 4) { say("cut", el, `${text} (height)`); break; }
     }
   }
   const layer = (el) => { for (let p = el; p && p !== document.body; p = p.parentElement) { const s = css(p); if (s.position === "fixed" || s.position === "sticky") return p; if (scrolls(s.overflowY) || scrolls(s.overflowX)) return p; } return document.body; };

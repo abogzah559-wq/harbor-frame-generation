@@ -42,7 +42,7 @@ export function P2pConfirmModal({
       }
     >
       <div className="flex max-w-full flex-col items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-5 py-3.5">
-        <span data-no-translate className="source-text max-w-full break-words text-label text-white/90">{title}</span>
+        <span data-no-translate className="own-direction max-w-full break-words text-label text-white/90">{title}</span>
         <StreamQuality stream={stream} className="text-label" />
         <StreamFacts stream={stream} className="justify-center" />
       </div>

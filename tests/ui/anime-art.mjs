@@ -99,7 +99,7 @@ for (const [name, meta] of Object.entries(TITLES)) {
 }
 await app.goto("home");
 assert.ok(await app.show({ kind: "hub" }));
-for (const [name, row, folder] of [["collections", "الأنمي", "الأكثر مشاهدة"], ["collections-moods", "مزاج الأنمي", "فانتازيا حضرية"], ["collections-decades", "من كل جيل", "أنمي الثمانينات"]]) {
+for (const [name, row, folder] of [["collections", "الأنمي", "الأكثر مشاهدة"], ["collections-moods", "مزاج الأنمي", "فانتازيا حضرية"], ["collections-decades", "من كل جيل", "أنمي الثمانينيات"]]) {
   const title = app.page.getByRole("heading", { name: row, exact: true });
   for (let i = 0; i < 20 && !(await title.count()); i++) {
     await scroll(900);

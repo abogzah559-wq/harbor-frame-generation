@@ -106,7 +106,7 @@ export function EpisodeRow({
             </div>
           )}
           {!settings.showEpisodeDescription ? null : episode.overview ? (
-            <p dir="auto" className={`[text-align:match-parent] text-label leading-relaxed text-ink-muted ${untilArabic(episode.waiting)} ${spoiler?.desc ? SPOILER_TEXT_CLASS : ""}`}>
+            <p dir="auto" className={`own-direction text-label leading-relaxed text-ink-muted ${untilArabic(episode.waiting)} ${spoiler?.desc ? SPOILER_TEXT_CLASS : ""}`}>
               {episode.overview}
             </p>
           ) : (

@@ -199,7 +199,7 @@ function EpisodeStripCard({
         {settings.showEpisodeRating && <EpisodeRatingMark value={ratingValue} isImdb={ratingIsImdb} comes />}
         {settings.showEpisodeDescription && ep.overview && (
           <div className="absolute inset-x-0 bottom-0 flex flex-col justify-end bg-gradient-to-t from-black/92 via-black/55 to-transparent p-2 pt-10 text-start pointer-events-none opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-            <p dir="auto" className={`[text-align:match-parent] line-clamp-5 text-micro leading-[1.35] text-white/95 drop-shadow-md ${untilArabic(ep.waiting)}`}>
+            <p dir="auto" className={`own-direction line-clamp-5 text-micro leading-[1.35] text-white/95 drop-shadow-md ${untilArabic(ep.waiting)}`}>
               {ep.overview}
             </p>
           </div>

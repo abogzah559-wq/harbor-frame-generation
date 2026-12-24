@@ -130,7 +130,7 @@ const settings: Record<string, string> = {
   "Optional keys that unlock TMDB rails, baked-in poster ratings, fanart, and TVDB episode data.": "مفاتيح اختيارية تفتح محتوى TMDB وتقييمات الملصقات وبيانات Fanart وTVDB.",
   "Connect your Trakt account to scrobble playback, sync your watchlist, and pull personalized recommendations.": "اربط حسابك على Trakt لتسجيل المشاهدات ومزامنة قائمة المتابعة الخاصة بك.",
   "AniList": "AniList",
-  "Connect your AniList account to show your anime lists as rails on the Anime page.": "اربط حسابك على AniList لعرض قوائم الأنمي كشرائط في صفحة الأنمي.",
+  "Connect your AniList account to show your anime lists as rails on the Anime page.": "اربط حسابك على AniList لعرض قوائم الأنمي كصفوف في صفحة الأنمي.",
   "Simkl": "Simkl",
   "Connect your Simkl account to mark what you finish as watched and sync your plan-to-watch list across apps.": "اربط حسابك على Simkl لتحديد ما شاهدته ومزامنة قوائم المشاهدة الخاصة بك.",
   "Harbor Relay": "وسيط هاربور",
