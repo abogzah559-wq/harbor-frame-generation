@@ -53,22 +53,29 @@ export function useCategoryFeed(params: {
   category: string;
   active: boolean;
   stripSuffix: (name: string) => string;
+  /** asks once more whenever it changes */
+  again: number;
+  /** whether TMDB could be asked */
+  onAnswer: (came: boolean) => void;
 }): {
   hits: CategoryHit[];
   done: boolean;
   loading: boolean;
   sentinelRef: React.RefObject<HTMLDivElement | null>;
 } {
-  const { tmdbKey, category, active, stripSuffix } = params;
+  const { tmdbKey, category, active, stripSuffix, again, onAnswer } = params;
   const [hits, setHits] = useState<CategoryHit[]>([]);
   const [done, setDone] = useState(false);
   const [loading, setLoading] = useState(false);
   const pageRef = useRef(0);
   const seenRef = useRef<Set<number>>(new Set());
   const loadingRef = useRef(false);
+  // An answer for the category before this one is no longer wanted.
+  const epochRef = useRef(0);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    epochRef.current += 1;
     setHits([]);
     setDone(!active);
     setLoading(false);
@@ -86,16 +93,19 @@ export function useCategoryFeed(params: {
         if (!entries[0]?.isIntersecting || loadingRef.current) return;
         loadingRef.current = true;
         setLoading(true);
+        const epoch = epochRef.current;
         void (async () => {
           const found: CategoryHit[] = [];
           let exhausted = false;
+          let came = true;
           for (let i = 0; i < PAGES_PER_PULL && found.length < MIN_MATCHES_PER_PULL; i++) {
             const next = pageRef.current + 1;
-            const { hits: batch, totalPages } = await tmdbSearchCollections(
-              tmdbKey,
-              FEED_QUERY,
-              next,
-            ).catch(() => ({ hits: [], totalPages: 0 }));
+            const page = await tmdbSearchCollections(tmdbKey, FEED_QUERY, next).catch(() => null);
+            if (!page) {
+              came = false;
+              break;
+            }
+            const { hits: batch, totalPages } = page;
             pageRef.current = next;
             if (batch.length === 0 || next >= totalPages) {
               exhausted = true;
@@ -120,7 +130,9 @@ export function useCategoryFeed(params: {
               });
             }
           }
+          if (epoch !== epochRef.current) return;
           setHits((prev) => [...prev, ...found]);
+          onAnswer(came);
           if (exhausted) setDone(true);
           loadingRef.current = false;
           setLoading(false);
@@ -130,7 +142,7 @@ export function useCategoryFeed(params: {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [active, done, category, tmdbKey, stripSuffix]);
+  }, [active, done, category, tmdbKey, stripSuffix, again, onAnswer]);
 
   return { hits, done, loading, sentinelRef };
 }

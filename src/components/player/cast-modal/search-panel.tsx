@@ -103,7 +103,7 @@ export function SearchPanel({
           <RailSkeleton />
         </RailSection>
       ) : !hasResults ? (
-        <p className="px-1 text-label text-white/50">{t("No results found.")}</p>
+        <p className="px-1 text-label text-white/50">{results && !results.unanswered ? t("No results found.") : t("Couldn't connect")}</p>
       ) : (
         <>
           {movies.length > 0 && (

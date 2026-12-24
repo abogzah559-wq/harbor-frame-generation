@@ -1,8 +1,9 @@
 import { ArrowLeft } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { SearchField } from "@/components/search-field";
 import { PageHeader } from "@/components/page-header";
 import { BackToTop } from "@/components/back-to-top";
+import { NoAnswer } from "@/components/no-answer";
 import { CollectionCard } from "@/components/collection-card";
 import { HarborLoader } from "@/components/harbor-loader";
 import { catalogCollection, COLLECTION_CATEGORIES, COLLECTIONS_CATALOG } from "@/lib/collections-catalog";
@@ -11,6 +12,7 @@ import { tmdbSearchCollections, type CollectionHit } from "@/lib/providers/tmdb"
 import { useSettings } from "@/lib/settings";
 import { useScrollMemory, useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
+import { useAskAgain } from "@/lib/use-ask-again";
 import { useCategoryFeed } from "./collections/use-category-feed";
 import { ahead } from "@/lib/visibility";
 
@@ -43,6 +45,7 @@ export function CollectionsView() {
   const loadingRef = useRef(false);
   const queryEpoch = useRef(0);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const { failed, setFailed, again, retry } = useAskAgain();
 
   const curated = useMemo(() => {
     if (category === "All") return COLLECTIONS_CATALOG;
@@ -54,7 +57,11 @@ export function CollectionsView() {
     category,
     active: !!settings.tmdbKey && !searchActive && category !== "All",
     stripSuffix,
+    again,
+    onAnswer: useCallback((came: boolean) => setFailed(!came), [setFailed]),
   });
+
+  useEffect(() => setFailed(false), [remoteQuery, category, setFailed]);
 
   useEffect(() => {
     queryEpoch.current += 1;
@@ -82,6 +89,7 @@ export function CollectionsView() {
           tmdbSearchCollections(settings.tmdbKey, remoteQuery, next)
             .then(({ hits: batch, totalPages }) => {
               if (queryEpoch.current !== epoch) return;
+              setFailed(false);
               setPage(next);
               if (batch.length === 0 || next >= totalPages) setDone(true);
               setHits((prev) => {
@@ -95,7 +103,7 @@ export function CollectionsView() {
               });
             })
             .catch(() => {
-              if (queryEpoch.current === epoch) setDone(true);
+              if (queryEpoch.current === epoch) setFailed(true);
             })
             .finally(() => {
               if (queryEpoch.current !== epoch) return;
@@ -109,7 +117,7 @@ export function CollectionsView() {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [remoteQuery, page, done, searchActive, settings.tmdbKey]);
+  }, [remoteQuery, page, done, searchActive, settings.tmdbKey, again, setFailed]);
 
   return (
     <main ref={scrollRef} className="absolute inset-0 z-30 overflow-y-auto bg-canvas">
@@ -173,9 +181,11 @@ export function CollectionsView() {
             </section>
           )}
 
-          {settings.tmdbKey && !searchActive && category !== "All" && (
+          {settings.tmdbKey && !searchActive && category !== "All" && !(catFeed.done && catFeed.hits.length === 0) && (
             <section className="flex flex-col gap-5">
-              <p className="text-label text-ink-subtle">{t("More {category}", { category: t(category) })}</p>
+              {(catFeed.hits.length > 0 || catFeed.loading || failed) && (
+                <p className="text-label text-ink-subtle">{t("More {category}", { category: t(category) })}</p>
+              )}
               {catFeed.hits.length > 0 && (
                 <div className="grid grid-cols-2 gap-5 lg:grid-cols-3 2xl:grid-cols-4">
                   {catFeed.hits.map((h) => (
@@ -194,16 +204,15 @@ export function CollectionsView() {
                 </div>
               )}
               {!catFeed.done && <div ref={catFeed.sentinelRef} className="h-2" />}
-              {catFeed.loading && (
+              {failed && <NoAnswer onRetry={retry} />}
+              {catFeed.loading && !failed && (
                 <div className="flex justify-center py-6">
                   <HarborLoader size="sm" />
                 </div>
               )}
               {catFeed.done && (
                 <p className="py-4 text-center text-body text-ink-subtle">
-                  {catFeed.hits.length > 0
-                    ? t("That's every {category} collection we could find.", { category: t(category) })
-                    : t("No more found for this category.")}
+                  {t("That's every {category} collection we could find.", { category: t(category) })}
                 </p>
               )}
             </section>
@@ -237,7 +246,8 @@ export function CollectionsView() {
                 ))}
               </div>
               {!done && <div ref={sentinelRef} className="h-2" />}
-              {loading && (
+              {failed && <NoAnswer onRetry={retry} />}
+              {loading && !failed && (
                 <div className="flex justify-center py-6">
                   <HarborLoader size="sm" />
                 </div>

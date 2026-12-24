@@ -3,8 +3,9 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { lazyView } from "@/lib/lazy-view";
 import { useT } from "@/lib/i18n";
-import { useSearch } from "@/lib/search-context";
+import { hasAny, useSearch } from "@/lib/search-context";
 import { useView } from "@/lib/view";
+import { NoAnswer } from "@/components/no-answer";
 import { MOVIE_GENRES, TV_GENRES } from "@/lib/feed/tags";
 import { AnimeRow } from "./anime-row";
 import { EmptyState } from "./empty-state";
@@ -26,7 +27,7 @@ import { isMagnetInput, isDirectVideoUrl } from "@/lib/torrent/magnet";
 const GuideModal = lazyView(() => import("./guide-modal").then((m) => m.GuideModal));
 
 export function SearchOverlay() {
-  const { open, setOpen, query, setQuery, results, status, clear, recordRecent } = useSearch();
+  const { open, setOpen, query, setQuery, results, status, failed, clear, recordRecent, retry } = useSearch();
   const inputRef = useRef<HTMLInputElement>(null);
   const { openFilter, openMeta } = useView();
   const t = useT();
@@ -76,31 +77,8 @@ export function SearchOverlay() {
   const magnetInput = !!trimmed && isMagnetInput(trimmed);
   const urlInput = !!trimmed && !magnetInput && isDirectVideoUrl(trimmed);
   const directInput = magnetInput || urlInput;
-  const hasResults = !!(
-    results &&
-    trimmed &&
-    (results.topMatch ||
-      results.people.length ||
-      results.movies.length ||
-      results.series.length ||
-      results.liveTv.length ||
-      results.anime.length ||
-      results.addons.length ||
-      results.addonGroups.length)
-  );
-  const noResults = !!(
-    results &&
-    trimmed &&
-    status === "done" &&
-    !results.topMatch &&
-    results.people.length === 0 &&
-    results.movies.length === 0 &&
-    results.series.length === 0 &&
-    results.liveTv.length === 0 &&
-    results.anime.length === 0 &&
-    results.addons.length === 0 &&
-    results.addonGroups.length === 0
-  );
+  const hasResults = !!trimmed && !!results && hasAny(results);
+  const nothing = !!trimmed && !directInput && !hasResults;
 
   return createPortal(
     <div className="fixed inset-0 z-[200] flex flex-col" role="dialog" aria-modal="true" aria-label={t("Search")}>
@@ -261,7 +239,9 @@ export function SearchOverlay() {
             </div>
           )}
 
-          {noResults && !directInput && !aiActive && (
+          {nothing && failed && !aiActive && <NoAnswer onRetry={retry} />}
+
+          {nothing && !failed && status === "done" && !aiActive && (
             <div className="empty-state">
               <SearchX size={44} strokeWidth={1.5} aria-hidden />
               <h2>{t("No matches for \"{query}\"", { query: trimmed })}</h2>
@@ -269,7 +249,7 @@ export function SearchOverlay() {
             </div>
           )}
 
-          {trimmed && !directInput && !results && status !== "done" && (
+          {nothing && !failed && status !== "done" && !aiActive && (
             <div className="flex flex-col items-center gap-3 pt-16 text-ink-muted">
               <Loader2 size={22} className="animate-spin" />
               <span className="text-label">{t("Looking…")}</span>

@@ -1,4 +1,4 @@
-import { get } from "@/lib/providers/tmdb/tmdb-client";
+import { ask, get } from "@/lib/providers/tmdb/tmdb-client";
 import { movieMeta, seriesMeta, type Page, type RawMovie, type RawSeries } from "@/lib/providers/tmdb/tmdb-meta-mappers";
 import { MOVIE_GENRES, TV_GENRES } from "@/lib/feed/tags";
 import type { Meta } from "@/lib/cinemeta";
@@ -54,6 +54,8 @@ export type SearchResults = {
   addonGroups: AddonResultGroup[];
   addons: AddonHit[];
   intent: SearchIntent;
+  /** TMDB could not be asked: what is missing may still be there */
+  unanswered?: boolean;
 };
 
 export type SearchIntent =
@@ -93,18 +95,20 @@ export function searchLiveTvChannels(
   return hits;
 }
 
+/** Throws when Cinemeta could not be asked. */
 export async function searchCinemeta(query: string): Promise<{ movies: Meta[]; series: Meta[] }> {
   const q = query.trim();
   if (q.length < 2) return { movies: [], series: [] };
-  const fetchKind = async (type: "movie" | "series"): Promise<Meta[]> => {
+  const fetchKind = async (type: "movie" | "series"): Promise<Meta[] | null> => {
     const url = `https://v3-cinemeta.strem.io/catalog/${type}/top/search=${encodeURIComponent(q)}.json`;
     const res = await safeFetch(url, { headers: { Accept: "application/json" } }).catch(() => null);
-    if (!res || !res.ok) return [];
+    if (!res || !res.ok) return null;
     const data = (await res.json().catch(() => null)) as { metas?: Meta[] } | null;
     return (data?.metas ?? []).slice(0, 12);
   };
   const [movies, series] = await Promise.all([fetchKind("movie"), fetchKind("series")]);
-  return { movies, series };
+  if (!movies && !series) throw new Error("no answer");
+  return { movies: movies ?? [], series: series ?? [] };
 }
 
 export async function searchAll(
@@ -120,7 +124,7 @@ export async function searchAll(
     return { query: trimmed, topMatch: null, people: [], movies: [], series: [], liveTv: [], anime: [], addonGroups: [], addons: [], intent: detectIntent(trimmed) };
   }
 
-  const data = await get<Page<MultiItem>>(key, "search/multi", {
+  const data = await ask<Page<MultiItem>>(key, "search/multi", {
     query: trimmed,
     include_adult: "false",
   });
@@ -206,6 +210,7 @@ export async function searchAll(
     addonGroups: [],
     addons: [],
     intent: detectIntent(trimmed),
+    unanswered: data === undefined,
   };
 }
 

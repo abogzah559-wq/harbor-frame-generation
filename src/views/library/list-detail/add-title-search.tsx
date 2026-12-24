@@ -69,7 +69,7 @@ export function AddTitleSearch({ list }: { list: CustomList }) {
           {loading && hits.length === 0 ? (
             <p className="px-4 py-4 text-label text-ink-muted">{t("Searching...")}</p>
           ) : hits.length === 0 ? (
-            <p className="px-4 py-4 text-label text-ink-muted">{t("No matches. Try another title.")}</p>
+            <p className="px-4 py-4 text-label text-ink-muted">{results && !results.unanswered ? t("No matches. Try another title.") : t("Couldn't connect")}</p>
           ) : (
             <div className="max-h-[360px] overflow-y-auto py-1.5">
               {hits.map((m) => {

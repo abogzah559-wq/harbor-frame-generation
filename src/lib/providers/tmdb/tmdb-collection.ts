@@ -121,16 +121,18 @@ async function runSearch(key: string, query: string): Promise<number | null> {
 
 export type CollectionHit = { id: number; name: string; backdrop: string | null };
 
+/** Throws when TMDB could not be asked. */
 export async function tmdbSearchCollections(
   key: string,
   query: string,
   page = 1,
 ): Promise<{ hits: CollectionHit[]; totalPages: number }> {
   if (!key || !query.trim()) return { hits: [], totalPages: 0 };
-  const raw = await get<{
+  const raw = await ask<{
     results?: Array<{ id: number; name?: string; backdrop_path?: string | null }>;
     total_pages?: number;
   }>(key, "search/collection", { query, page: String(page) });
+  if (raw === undefined) throw new Error("no answer");
   const hits = (raw?.results ?? [])
     .filter((r) => Number.isFinite(r.id) && r.name)
     .map((r) => ({

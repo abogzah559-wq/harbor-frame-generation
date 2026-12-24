@@ -55,5 +55,23 @@ for (const name of PAGES.filter((p) => !only || only.includes(p))) {
   }
   console.log(`ok ${name}`);
 }
+// The search: what could not be asked is not called "nothing found".
+if (!only || only.includes("search")) {
+  const net = fakeNetwork();
+  net.fail = () => true;
+  const app = await openApp({ server, browser, size: [1280, 800], net });
+  const { page } = app;
+  await page.evaluate(() => window.harbor.search());
+  await page.locator('[aria-modal="true"] input').first().fill("ممثل");
+  const notice = page.locator('[aria-modal="true"] .empty-state', { hasText: "تعذّر الاتصال" });
+  await notice.waitFor({ timeout: 25_000 });
+  if (arg("shots")) await page.screenshot({ path: `${arg("shots")}/search.png` });
+  net.fail = () => false;
+  await notice.locator("button").click();
+  await notice.waitFor({ state: "detached", timeout: 10_000 });
+  await page.waitForFunction(() => document.querySelectorAll('[aria-modal="true"] img').length > 2, null, { timeout: 15_000 });
+  await app.close();
+  console.log("ok search");
+}
 await browser.close();
 process.exit(0);

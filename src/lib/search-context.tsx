@@ -11,6 +11,7 @@ import { useSettings } from "@/lib/settings";
 import { animeNamed, inEnglish, searchAnime } from "@/lib/search-anime";
 import { answersSearch, isCalled } from "@/lib/search-relevance";
 import { eventToBinding } from "@/lib/hotkeys";
+import { useAskAgain } from "@/lib/use-ask-again";
 import { useEscape } from "@/lib/use-escape";
 
 type SearchState = {
@@ -19,6 +20,8 @@ type SearchState = {
   results: SearchResults | null;
   status: "idle" | "typing" | "loading" | "done";
   recent: string[];
+  /** Nothing was found because nobody could be asked. */
+  failed: boolean;
 };
 
 type SearchValue = SearchState & {
@@ -28,11 +31,14 @@ type SearchValue = SearchState & {
   recordRecent: (q: string) => void;
   removeRecent: (q: string) => void;
   clearRecent: () => void;
+  retry: () => void;
 };
 
 const Ctx = createContext<SearchValue | null>(null);
 const RECENT_KEY = "harbor.search.recent";
 const MAX_RECENT = 8;
+/** "Nothing found" is said once everyone has answered, or after this long. */
+const LAST_ANSWER_MS = 8000;
 
 function loadRecent(): string[] {
   try {
@@ -62,6 +68,11 @@ const animeMatch = (meta: Meta): SearchResults["topMatch"] => ({
   voteAverage: Number(meta.imdbRating ?? 0),
 });
 
+/** Whether a search has found anything to show. */
+export const hasAny = (r: SearchResults) =>
+  !!r.topMatch ||
+  [r.people, r.movies, r.series, r.liveTv, r.anime, r.addons, r.addonGroups].some((list) => list.length > 0);
+
 export function SearchProvider({ children }: { children: ReactNode }) {
   const { settings } = useSettings();
   const { authKey } = useAuth();
@@ -73,6 +84,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
   const [recent, setRecent] = useState<string[]>(() => loadRecent());
   const debounceRef = useRef<number | null>(null);
   const reqIdRef = useRef(0);
+  const { failed, setFailed, again, retry } = useAskAgain();
   const addonsRef = useRef<{ key: string | null; addons: Addon[] } | null>(null);
   const ensureAddons = useCallback(async (): Promise<Addon[]> => {
     if (addonsRef.current && addonsRef.current.key === authKey) return addonsRef.current.addons;
@@ -94,6 +106,8 @@ export function SearchProvider({ children }: { children: ReactNode }) {
     if (hiddenTabs.anime) ids.push(MOVIE_GENRES.Animation);
     return ids;
   }, [hiddenTabs.anime]);
+
+  useEffect(() => setFailed(false), [query, setFailed]);
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -132,9 +146,10 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       const addonGroupsPromise = Promise.all([addonsP, latinQuery])
         .then(([a, q]) => searchAddonGroups(a, q))
         .catch(() => []);
+      let cinemetaAnswered = true;
       const cinemetaPromise = latinQuery
         .then((q) => searchCinemeta(q))
-        .catch(() => ({ movies: [], series: [] }));
+        .catch(() => ((cinemetaAnswered = false), { movies: [], series: [] }));
       let tmdbResult: Awaited<typeof tmdbPromise> | null = null;
       let translated: string | null = null;
       void latinQuery.then((q) => {
@@ -158,7 +173,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
         const dedupedGroups = acc.groups
           .map((g) => ({ ...g, metas: fit(g.metas).filter((m) => !shown.has(m.id)) }))
           .filter((g) => g.metas.length > 0);
-        setResults({
+        const found = {
           ...tmdbResult,
           movies: mergedMovies,
           series: mergedSeries,
@@ -166,17 +181,20 @@ export function SearchProvider({ children }: { children: ReactNode }) {
           anime: acc.anime.filter((a) => answers(...a.names)),
           addonGroups: dedupedGroups,
           addons: searchAddonIndex(trimmed),
-        });
-        setStatus("done");
+        };
+        setResults(found);
+        if (hasAny(found)) setStatus("done");
       };
-      tmdbPromise
-        .then((r) => {
-          tmdbResult = r;
-          publish();
-        })
-        .catch(() => {
-          if (id === reqIdRef.current) setStatus("done");
-        });
+      void tmdbPromise.then((r) => {
+        tmdbResult = r;
+        publish();
+      }, () => {});
+      const everyone = Promise.allSettled([tmdbPromise, animePromise, addonPromise, cinemetaPromise, addonGroupsPromise]);
+      void Promise.race([everyone, new Promise((late) => window.setTimeout(late, LAST_ANSWER_MS))]).then(() => {
+        if (id !== reqIdRef.current) return;
+        setStatus("done");
+        setFailed(!cinemetaAnswered && (!tmdbResult || tmdbResult.unanswered || !settings.tmdbKey));
+      });
       void animePromise.then((a) => {
         acc.anime = a;
         publish();
@@ -194,7 +212,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
         publish();
       });
     }, 180);
-  }, [query, settings.tmdbKey, settings.iptvPlaylists, excludeGenres, hiddenTabs.anime, hiddenTabs.liveTv, authKey]);
+  }, [query, settings.tmdbKey, settings.iptvPlaylists, excludeGenres, hiddenTabs.anime, hiddenTabs.liveTv, authKey, again, setFailed]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -241,8 +259,8 @@ export function SearchProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ open, setOpen, query, setQuery, results, status, recent, clear, recordRecent, removeRecent, clearRecent }),
-    [open, query, results, status, recent, setQuery, clear, recordRecent, removeRecent, clearRecent],
+    () => ({ open, setOpen, query, setQuery, results, status, recent, failed, clear, recordRecent, removeRecent, clearRecent, retry }),
+    [open, query, results, status, recent, failed, setQuery, clear, recordRecent, removeRecent, clearRecent, retry],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
