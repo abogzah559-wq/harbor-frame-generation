@@ -17,7 +17,7 @@ export function buildKitsuEpisodes(
   return addonMeta.videos.map((v): KitsuEpisode => {
     const k = kitsuById.get(v.episode);
     return {
-      id: k?.id ?? v.episode,
+      id: v.episode,
       number: v.episode,
       seasonNumber: v.season ?? 1,
       title: nameOr(v.title, nameOr(k?.title, t("Episode {n}", { n: v.episode }))),

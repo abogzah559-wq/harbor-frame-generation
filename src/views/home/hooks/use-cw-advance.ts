@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { fetchEpisodeList, nextUnwatchedAfter } from "@/lib/series-episodes";
+import { fetchEpisodeList, followingSeasons, nextUnwatchedAfter } from "@/lib/series-episodes";
 import type { Meta } from "@/lib/cinemeta";
 import type { PlayEpisode } from "@/lib/view";
 import { getEpisodeProgress } from "@/lib/episode-progress";
 import { simklWatchedForId, statusForId, type WatchlistStatus } from "@/lib/simkl/list-status";
 import { episodeFromVideoId, isAnimeCwItem, libraryMetaType, type LibraryItem } from "@/lib/stremio";
-import { isNextAired, resurfaceCandidates, type AnimeMode } from "@/lib/cw-resurface";
+import { isNextAired, resurfaceCandidates, upNextCard, type AnimeMode } from "@/lib/cw-resurface";
 
 const FINISHED_RATIO = 0.9;
 const ANIME_ID = /^(kitsu|mal|anilist|anidb):/;
@@ -137,6 +137,20 @@ export function useCwAdvanceState(
         )
       );
     });
+    const begun = new Set([...items, ...(library ?? [])].filter((i) => i.state).map((i) => i._id));
+    const inLaterSeasons = async (i: LibraryItem): Promise<PlayEpisode | null> => {
+      for (const meta of await followingSeasons(i._id)) {
+        if (begun.has(meta.id)) return null;
+        const list = await fetchEpisodeList(meta, { tmdbKey }).catch(() => [] as PlayEpisode[]);
+        const none = { season: 0, episode: 0 };
+        const watched = watchedPredicate(
+          { ...i, _id: meta.id, state: undefined }, none, traktWatched, simklWatched, anilistWatched, simklStatus,
+        );
+        const ep = nextUnwatchedAfter(list, none, watched);
+        if (ep) return { ...ep, meta };
+      }
+      return null;
+    };
     void (async () => {
       const next = new Map<string, LibraryItem>();
       const remove = new Set<string>();
@@ -169,19 +183,14 @@ export function useCwAdvanceState(
           watchedPredicate(i, cur, traktWatched, simklWatched, anilistWatched, simklStatus),
         );
         if (nextEp && isNextAired(isAnimeCwItem(i) || ANIME_ID.test(i._id), nextEp.airDate)) {
-          next.set(i._id, {
-            ...i,
-            state: {
-              ...i.state!,
-              season: nextEp.season,
-              episode: nextEp.episode,
-              video_id: `${i._id}:${nextEp.season}:${nextEp.episode}`,
-              timeOffset: 0,
-              flaggedWatched: 0,
-            },
-            upNext: true,
-          });
+          next.set(i._id, upNextCard(i, nextEp));
         } else if (fetchOk && list.length > 0) {
+          const later = nextEp || !ANIME_ID.test(i._id) ? null : await inLaterSeasons(i);
+          if (cancelled) return;
+          if (later && isNextAired(true, later.airDate)) {
+            next.set(i._id, upNextCard(i, later));
+            continue;
+          }
           const finaleEp = list[list.length - 1];
           const freshMidResume =
             animeMode === "only" &&
@@ -194,7 +203,7 @@ export function useCwAdvanceState(
       const lib = library ?? items;
       const inCw = new Set(items.map((i) => i._id));
       const resurfaced = await resurfaceCandidates(lib, inCw, { tmdbKey, animeMode }).catch(
-        () => new Map<string, { season: number; episode: number }>(),
+        () => new Map<string, PlayEpisode>(),
       );
       if (cancelled) return;
       const extraItems: LibraryItem[] = [];
@@ -202,18 +211,7 @@ export function useCwAdvanceState(
         if (next.has(id)) continue;
         const src = lib.find((i) => i._id === id);
         if (!src?.state) continue;
-        extraItems.push({
-          ...src,
-          state: {
-            ...src.state,
-            season: ep.season,
-            episode: ep.episode,
-            video_id: `${id}:${ep.season}:${ep.episode}`,
-            timeOffset: 0,
-            flaggedWatched: 0,
-          },
-          upNext: true,
-        });
+        extraItems.push(upNextCard(src, ep));
       }
       if (!cancelled) {
         setAdvanced((prev) => (sameMap(prev, next) ? prev : next));

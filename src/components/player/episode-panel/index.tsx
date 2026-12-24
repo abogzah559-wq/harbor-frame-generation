@@ -252,7 +252,7 @@ export function EpisodePanel({
                   {episodes.map((ep) => {
                     const key = `${ep.season}:${ep.episode}`;
                     const isCurrent = !!currentEpisode && sameEpisode(ep, currentEpisode);
-                    const isNextUp = !!nextEp && sameEpisode(ep, nextEp);
+                    const isNextUp = !!nextEp && !nextEp.meta && sameEpisode(ep, nextEp);
                     return (
                       <EpisodeRow
                         key={key}

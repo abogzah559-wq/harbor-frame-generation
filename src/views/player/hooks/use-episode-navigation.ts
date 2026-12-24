@@ -80,14 +80,15 @@ export function useEpisodeNavigation(params: {
     (ep: PlayEpisode | null) => {
       if (!ep) return;
       if (inRoom && !isHost) return;
-      if (localShowKey) {
+      if (localShowKey && !ep.meta) {
         const local = findLocalEpisode(localShowKey, ep.season, ep.episode);
         if (local) {
           replacePlayerSrc(localPlayerSrc(local));
           return;
         }
       }
-      openPicker(src.meta, ep, { autoPlay: true });
+      const { meta = src.meta, ...episode } = ep;
+      openPicker(meta, episode, { autoPlay: true });
     },
     [openPicker, replacePlayerSrc, src.meta, src.imdbId, src.url, inRoom, isHost],
   );

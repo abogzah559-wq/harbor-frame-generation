@@ -5,7 +5,7 @@ import { CatalogRows } from "@/components/catalog/catalog-rows";
 import { CatalogCustomizeBar } from "@/components/catalog/customize-bar";
 import { ContinueCard } from "@/components/continue-card";
 import { useMoreTitles, withRow } from "@/lib/feed/more-titles";
-import { dismissCw, isCwDismissed, useCwDismissVersion } from "@/lib/cw-dismiss";
+import { isCwDismissed, removeFromCw, useCwDismissVersion } from "@/lib/cw-dismiss";
 import { NoAnswer } from "@/components/no-answer";
 import { PeekHero } from "@/components/peek-hero";
 import { Row, ScrollRootContext } from "@/components/row";
@@ -20,9 +20,7 @@ import { listPager } from "@/lib/list-pager";
 import { hasPageRowChanges, resetPageRows, usePageRows } from "@/lib/page-rows";
 import { useSettings } from "@/lib/settings";
 import { cwSortKey, isAnimeCwItem, isCwMember, library, type LibraryItem } from "@/lib/stremio";
-import { clearLocalCw } from "@/lib/local-cw";
 import {
-  dismissManualWatched,
   manualWatchedLibraryItems,
   manualWatchedVersion,
   subscribeManualWatched,
@@ -240,13 +238,7 @@ export function Shows({ active = true }: { active?: boolean }) {
                 <ContinueCard
                   key={it._id}
                   item={it}
-                  onDismiss={(item) =>
-                    item.manualWatched
-                      ? dismissManualWatched(item._id)
-                      : item.local
-                        ? clearLocalCw(item._id)
-                        : dismissCw(item, authKey)
-                  }
+                  onDismiss={(item) => removeFromCw(item, authKey)}
                 />
               ))}
             </Row>

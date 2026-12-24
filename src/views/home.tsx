@@ -28,10 +28,10 @@ import { useSettings } from "@/lib/settings";
 import { trackEvent } from "@/lib/discover";
 import { publishResumeStates } from "@/lib/hover-preview/store";
 import { readResumeEntry, saveResumeBatch } from "@/lib/resume";
-import { dismissCw, useCwDismissVersion } from "@/lib/cw-dismiss";
+import { removeFromCw, useCwDismissVersion } from "@/lib/cw-dismiss";
 import { belongsInCw, cwNameKey } from "@/lib/cw-eligible";
-import { clearLocalCw, listLocalCw, localCwVersion, subscribeLocalCw } from "@/lib/local-cw";
-import { dismissManualWatched, manualWatchedLibraryItems, manualWatchedVersion, subscribeManualWatched } from "@/lib/manual-watched";
+import { listLocalCw, localCwVersion, subscribeLocalCw } from "@/lib/local-cw";
+import { manualWatchedLibraryItems, manualWatchedVersion, subscribeManualWatched } from "@/lib/manual-watched";
 import { repairLibraryNames } from "@/lib/stremio-repair";
 import {
   cwSortKey,
@@ -520,11 +520,7 @@ export function Home({ active = true }: { active?: boolean }) {
   }, [cwItems]);
 
   const onDismissCw = useCallback(
-    (item: LibraryItem) => {
-      if (item.manualWatched) dismissManualWatched(item._id);
-      else if (item.local) clearLocalCw(item._id);
-      else dismissCw(item, authKey);
-    },
+    (item: LibraryItem) => removeFromCw(item, authKey),
     [authKey],
   );
 

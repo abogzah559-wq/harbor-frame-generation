@@ -5,7 +5,7 @@ import { AnimeHero } from "@/components/anime-hero";
 import { BackToTop } from "@/components/back-to-top";
 import { ContinueCard } from "@/components/continue-card";
 import { hasBackdrop } from "@/lib/anime-art";
-import { dismissCw, isCwDismissed, useCwDismissVersion } from "@/lib/cw-dismiss";
+import { isCwDismissed, removeFromCw, useCwDismissVersion } from "@/lib/cw-dismiss";
 import { PickCard } from "@/components/pick-card";
 import { RowSkeleton } from "@/components/row-skeleton";
 import { Row, ScrollRootContext } from "@/components/row";
@@ -43,8 +43,7 @@ import { rowNameNow } from "@/lib/row-names";
 import { useSettings } from "@/lib/settings";
 import { isAdultAnime } from "@/lib/addons-store/adult-filter";
 import { isAnimeCwItem, isCwMember, library, type LibraryItem } from "@/lib/stremio";
-import { clearLocalCw } from "@/lib/local-cw";
-import { dismissManualWatched, manualWatchedLibraryItems, manualWatchedVersion, subscribeManualWatched } from "@/lib/manual-watched";
+import { manualWatchedLibraryItems, manualWatchedVersion, subscribeManualWatched } from "@/lib/manual-watched";
 import { fetchSimklPlaybackItems } from "@/lib/simkl/playback";
 import { loadSimklWatchedMap, loadSimklStatusMap, type WatchlistStatus } from "@/lib/simkl/list-status";
 import { loadAnilistWatchedMap } from "@/lib/anilist/watched-map";
@@ -511,13 +510,7 @@ export function AnimeView({ active = true }: { active?: boolean }) {
                 <ContinueCard
                   key={item._id}
                   item={item}
-                  onDismiss={(it) =>
-                    it.manualWatched
-                      ? dismissManualWatched(it._id)
-                      : it.local
-                        ? clearLocalCw(it._id)
-                        : dismissCw(it, authKey)
-                  }
+                  onDismiss={(it) => removeFromCw(it, authKey)}
                 />
               ))}
             </Row>

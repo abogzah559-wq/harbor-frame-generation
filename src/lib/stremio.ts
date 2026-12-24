@@ -37,6 +37,8 @@ export type LibraryItem = {
   external?: "simkl";
   isAnime?: boolean;
   upNext?: boolean;
+  /** The finished season this card goes on from, when the next one is a title of its own. */
+  follows?: LibraryItem;
   local?: boolean;
   manualWatched?: boolean;
 };

@@ -5,8 +5,9 @@ import type { Meta } from "./cinemeta";
 import type { PlayEpisode } from "./view";
 import { tmdbDetails, tmdbSeasonEpisodes } from "./providers/tmdb";
 import { resolveMeta } from "./meta-resource";
-import { animeKitsuMeta } from "./providers/anime-kitsu-addon";
+import { fetchEntryEpisodes } from "./providers/anime-franchise-episodes";
 import { externalToKitsu } from "./providers/anime-mapping";
+import { seasonsAround } from "./providers/anime-next-season";
 import { parseKitsuId } from "./providers/kitsu";
 import { aniZipByKitsu } from "./providers/anizip";
 
@@ -47,50 +48,57 @@ async function getAnimeEpisodes(id: string): Promise<PlayEpisode[] | null> {
   if (addonEpsCache.has(cacheKey)) return addonEpsCache.get(cacheKey)!;
   const kitsuId = await resolveAnimeKitsuId(id).catch(() => null);
   if (kitsuId == null) return null;
-  const addonMeta = await animeKitsuMeta(`kitsu:${kitsuId}`).catch(() => null);
-  const raw = addonMeta?.videos ?? [];
-  const eps: PlayEpisode[] = [];
-  for (const v of raw) {
-    if (!Number.isFinite(v.episode)) continue;
-    const season = v.season >= 1 ? v.season : 1;
-    const ep: PlayEpisode = {
-      season,
-      episode: v.episode,
-      name: v.title || undefined,
-      still: v.thumbnail ?? undefined,
-      overview: v.overview ?? undefined,
-      airDate: v.released,
-    };
-    if (v.id) ep.kitsuStreamId = v.id;
-    if (v.imdb_id ?? addonMeta?.imdb_id) ep.imdbId = v.imdb_id ?? addonMeta?.imdb_id;
-    if (v.imdbSeason != null) ep.imdbSeason = v.imdbSeason;
-    if (v.imdbEpisode != null) ep.imdbEpisode = v.imdbEpisode;
-    eps.push(ep);
-  }
-  if (eps.length === 0) return null;
-
-  const distinctReleased = new Set(eps.map((e) => e.airDate).filter(Boolean));
-  const bogusAirdates = eps.length > 1 && distinctReleased.size <= 1;
-  if (bogusAirdates) for (const ep of eps) ep.airDate = undefined;
-
-  if (eps.some((e) => e.imdbSeason == null) || bogusAirdates) {
-    const az = await aniZipByKitsu(kitsuId).catch(() => null);
-    if (az?.episodes) {
-      for (const ep of eps) {
-        const m = az.episodes[String(ep.episode)];
-        if (!m) continue;
-        if (ep.imdbSeason == null && m.seasonNumber != null && m.seasonNumber >= 1) {
-          ep.imdbSeason = m.seasonNumber;
-        }
-        if (ep.imdbEpisode == null && m.episodeNumber != null) ep.imdbEpisode = m.episodeNumber;
-        const air = m.airDateUtc ?? m.airDate;
-        if (air) ep.airDate = air;
-      }
-    }
-  }
-  eps.sort((a, b) => a.season - b.season || a.episode - b.episode);
+  const [list, aniZip] = await Promise.all([
+    fetchEntryEpisodes(kitsuId),
+    aniZipByKitsu(kitsuId).catch(() => null),
+  ]);
+  if (list.length === 0) return null;
+  // One day for all of them is the day they were listed, not the day they were aired.
+  const sameDay = list.length > 1 && new Set(list.map((e) => e.airdate).filter(Boolean)).size <= 1;
+  const eps = list.map(
+    (e): PlayEpisode => ({
+      season: e.seasonNumber || 1,
+      episode: e.number,
+      name: e.title || undefined,
+      still: e.thumbnail ?? undefined,
+      overview: e.synopsis || undefined,
+      airDate: aniZip?.episodes?.[String(e.number)]?.airDateUtc ?? (sameDay ? undefined : (e.airdate ?? undefined)),
+      kitsuStreamId: e.streamId,
+      imdbId: e.imdbId ?? aniZip?.mappings?.imdb_id ?? undefined,
+      imdbSeason: e.imdbSeason,
+      imdbEpisode: e.imdbEpisode,
+    }),
+  );
   lruSet(addonEpsCache, cacheKey, eps, SEASON_CACHE_MAX);
   return eps;
+}
+
+/** The seasons that come after an anime entry, in order. */
+export async function followingSeasons(id: string): Promise<Meta[]> {
+  const kitsuId = await resolveAnimeKitsuId(id).catch(() => null);
+  return kitsuId == null ? [] : (await seasonsAround(kitsuId)).after;
+}
+
+/** Each season of an anime is an entry of its own: past its first and last episode
+ *  the neighbouring ones go on. */
+async function animeAdjacent(
+  id: string,
+  eps: PlayEpisode[],
+  current: { season: number; episode: number },
+): Promise<Adjacent> {
+  const within = computeAdjacent(eps, current);
+  if ((within.prev && within.next) || !eps.some((e) => isAt(e, current))) return within;
+  const kitsuId = await resolveAnimeKitsuId(id).catch(() => null);
+  if (kitsuId == null) return within;
+  const { before, after } = await seasonsAround(kitsuId);
+  const edge = async (meta: Meta | undefined, at: 0 | -1): Promise<PlayEpisode | null> => {
+    const ep = meta && (await getAnimeEpisodes(meta.id))?.at(at);
+    return ep ? { ...ep, meta } : null;
+  };
+  return {
+    prev: within.prev ?? (await edge(before.at(-1), -1)),
+    next: within.next ?? (await edge(after[0], 0)),
+  };
 }
 
 async function getNonStandardEpisodes(meta: Meta): Promise<PlayEpisode[] | null> {
@@ -160,7 +168,7 @@ export async function fetchAdjacentEpisodes(
   const animeSeries = animeSeriesFromStreamId(opts.kitsuStreamId);
   if (animeSeries) {
     const eps = await getAnimeEpisodes(animeSeries);
-    if (eps) return computeAdjacent(eps, current);
+    if (eps) return animeAdjacent(animeSeries, eps, current);
   }
 
   if (meta.type !== "series" && !isAnimeId(meta.id)) return { prev: null, next: null };
@@ -183,7 +191,7 @@ export async function fetchAdjacentEpisodes(
 
   const eps = await getNonStandardEpisodes(meta);
   if (!eps) return { prev: null, next: null };
-  return computeAdjacent(eps, current);
+  return isAnimeId(meta.id) ? animeAdjacent(meta.id, eps, current) : computeAdjacent(eps, current);
 }
 
 export async function fetchUpcomingEpisodes(
@@ -349,8 +357,11 @@ export function nextUnwatchedAfter(
   return null;
 }
 
+const isAt = (e: PlayEpisode, at: { season: number; episode: number }) =>
+  e.season === at.season && e.episode === at.episode;
+
 function computeAdjacent(eps: PlayEpisode[], current: { season: number; episode: number }): Adjacent {
-  const idx = eps.findIndex((v) => v.season === current.season && v.episode === current.episode);
+  const idx = eps.findIndex((v) => isAt(v, current));
   if (idx === -1) return { prev: null, next: null };
   return {
     prev: idx > 0 ? eps[idx - 1] : null,
