@@ -1,14 +1,8 @@
-import { ChevronDown } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { FitText } from "@/components/fit-text";
 import type { TvdbSeasonTypeOption } from "@/lib/providers/tvdb";
 import { useT, formatDate } from "@/lib/i18n";
 import type { PickerItem } from "./season-arc-picker";
-import { useEscape } from "@/lib/use-escape";
-import { menuRight } from "@/lib/menu-right";
-
-type MenuPos = { right: number; top?: number; bottom?: number; maxH: number };
+import { SeasonMenu } from "./season-menu";
 
 function fmtMonth(d?: string): string {
   if (!d) return "";
@@ -56,117 +50,58 @@ export function TvdbOrderPanel({
   onSelectType: (v: TvdbSeasonTypeOption["value"]) => void;
 }) {
   const t = useT();
-  const [menu, setMenu] = useState<MenuPos | null>(null);
-  const btnRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const open = menu != null;
   const current = items.find((i) => i.key === activeKey) ?? items[0];
 
-  useEscape(!!menu, () => setMenu(null));
-  useEffect(() => {
-    if (!menu) return;
-    const close = () => setMenu(null);
-    const onScroll = (e: Event) => {
-      if (menuRef.current?.contains(e.target as Node)) return;
-      close();
-    };
-    window.addEventListener("mousedown", close);
-    window.addEventListener("scroll", onScroll, true);
-    window.addEventListener("resize", close);
-    return () => {
-      window.removeEventListener("mousedown", close);
-      window.removeEventListener("scroll", onScroll, true);
-      window.removeEventListener("resize", close);
-    };
-  }, [menu]);
-
-  const openMenu = () => {
-    const r = btnRef.current?.getBoundingClientRect();
-    if (!r) return;
-    const margin = 16;
-    const below = window.innerHeight - r.bottom - margin;
-    const above = r.top - margin;
-    const up = below < 300 && above > below;
-    const maxH = Math.min(0.6 * window.innerHeight, up ? above : below);
-    const right = menuRight(r, 340, margin);
-    setMenu(
-      up
-        ? { right, bottom: window.innerHeight - r.top + 8, maxH }
-        : { right, top: r.bottom + 8, maxH },
-    );
-  };
-
-  const pick = (key: string) => {
-    onSelect(key);
-    setMenu(null);
-  };
-
   return (
-    <>
-      <button
-        ref={btnRef}
-        onMouseDown={(e) => e.stopPropagation()}
-        onClick={() => (menu ? setMenu(null) : openMenu())}
-        className="relative flex h-10 items-center gap-2 rounded-full border border-edge-soft bg-canvas/90 ps-4 pe-3 text-label font-medium text-ink transition-colors hover:bg-canvas/100"
-      >
-        <FitText className="max-w-[min(340px,30vw)]">{current?.name ?? t("Seasons")}</FitText>
-        <ChevronDown
-          size={15}
-          className={`text-ink-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`}
-        />
-      </button>
-      {menu &&
-        createPortal(
-          <div
-            ref={menuRef}
-            onMouseDown={(e) => e.stopPropagation()}
-            style={{ right: menu.right, top: menu.top, bottom: menu.bottom }}
-            className="animate-fade-in fixed z-[200] w-[340px] overflow-hidden rounded-xl border border-edge-soft bg-canvas shadow-2xl"
-          >
-            {orderTypes.length > 1 && (
-              <div className="flex flex-wrap items-center gap-1 border-b border-edge-soft/60 p-2">
-                {orderTypes.map((o) => {
-                  const on =
-                    o.value === activeType || (activeType === "official" && o.value === "aired");
-                  return (
-                    <button
-                      key={o.value}
-                      onClick={() => onSelectType(o.value)}
-                      className={`h-8 rounded-full px-3 text-body font-medium transition-colors ${
-                        on ? "bg-ink text-canvas" : "text-ink-muted hover:bg-elevated/60 hover:text-ink"
-                      }`}
-                    >
-                      {t(o.label)}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-            <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 px-4 pb-1 pt-2.5 text-caption font-semibold text-ink-subtle">
-              <span>{t("Season")}</span>
-              <span>{t("Episodes")}</span>
-            </div>
-            <div className="overflow-y-auto pb-1.5" style={{ maxHeight: menu.maxH }}>
-              {items.map((item) => {
-                const ongoing = isOngoing(item.to);
+    <SeasonMenu label={current?.name ?? t("Seasons")} width={340} room={300}>
+      {({ close, maxHeight }) => (
+        <>
+          {orderTypes.length > 1 && (
+            <div className="flex flex-wrap items-center gap-1 border-b border-edge-soft/60 p-2">
+              {orderTypes.map((o) => {
+                const on =
+                  o.value === activeType || (activeType === "official" && o.value === "aired");
                 return (
-                  <OrderRow
-                    key={item.key}
-                    name={item.name}
-                    sub={dateSub(item, ongoing, t("Current"))}
-                    count={item.count}
-                    active={item.key === activeKey}
-                    ongoing={ongoing}
-                    ongoingLabel={t("Ongoing")}
-                    onClick={() => pick(item.key)}
-                  />
+                  <button
+                    key={o.value}
+                    onClick={() => onSelectType(o.value)}
+                    className={`h-8 rounded-full px-3 text-body font-medium transition-colors ${
+                      on ? "bg-ink text-canvas" : "text-ink-muted hover:bg-elevated/60 hover:text-ink"
+                    }`}
+                  >
+                    {t(o.label)}
+                  </button>
                 );
               })}
             </div>
-          </div>,
-          document.body,
-        )}
-    </>
+          )}
+          <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 px-4 pb-1 pt-2.5 text-caption font-semibold text-ink-subtle">
+            <span>{t("Season")}</span>
+            <span>{t("Episodes")}</span>
+          </div>
+          <div className="overflow-y-auto pb-1.5" style={{ maxHeight }}>
+            {items.map((item) => {
+              const ongoing = isOngoing(item.to);
+              return (
+                <OrderRow
+                  key={item.key}
+                  name={item.name}
+                  sub={dateSub(item, ongoing, t("Current"))}
+                  count={item.count}
+                  active={item.key === activeKey}
+                  ongoing={ongoing}
+                  ongoingLabel={t("Ongoing")}
+                  onClick={() => {
+                    onSelect(item.key);
+                    close();
+                  }}
+                />
+              );
+            })}
+          </div>
+        </>
+      )}
+    </SeasonMenu>
   );
 }
 
@@ -189,6 +124,7 @@ function OrderRow({
 }) {
   return (
     <button
+      aria-current={active || undefined}
       onClick={onClick}
       className={`grid w-full grid-cols-[1fr_auto] items-center gap-x-3 px-4 py-2.5 text-start transition-colors ${
         active ? "bg-ink/10 text-ink" : "text-ink-muted hover:bg-elevated/60 hover:text-ink"

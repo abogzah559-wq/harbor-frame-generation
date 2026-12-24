@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { Meta } from "@/lib/cinemeta";
-import type { FranchiseEntry } from "@/lib/providers/anime-detail";
+import type { FranchiseEntry } from "@/lib/providers/anime-franchise";
 import type { KitsuEpisode } from "@/lib/providers/kitsu";
 import {
   recordManualWatchedMeta,

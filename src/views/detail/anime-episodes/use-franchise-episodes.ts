@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import type { FranchiseEntry } from "@/lib/providers/anime-detail";
+import type { FranchiseEntry } from "@/lib/providers/anime-franchise";
 import { fetchEntryEpisodes } from "@/lib/providers/anime-franchise-episodes";
 import { parseKitsuId, type KitsuEpisode } from "@/lib/providers/kitsu";
 

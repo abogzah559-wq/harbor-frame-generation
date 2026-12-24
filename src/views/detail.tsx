@@ -3,7 +3,8 @@ import { hasArabic, useArabicMeta } from "@/lib/arabic-meta";
 import { TitlePlate } from "@/components/title-plate";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Check, HardDrive, Layers, Pencil, Play, Plus, RotateCcw, Star } from "lucide-react";
-import { animeDetails, franchiseTags, type FranchiseEntry } from "@/lib/providers/anime-detail";
+import { animeDetails } from "@/lib/providers/anime-detail";
+import { lastSeason, placeLabel, type FranchiseEntry } from "@/lib/providers/anime-franchise";
 import { imdbToKitsu, tmdbTvToKitsu } from "@/lib/providers/anime-mapping";
 import { kitsuAnime } from "@/lib/providers/kitsu";
 import { stripFranchiseSuffix } from "@/lib/providers/jikan";
@@ -820,20 +821,8 @@ export function DetailView({
 
   const upcoming = !loading && isTitleUpcoming(detail, meta);
   const currentFranchiseId = animeCanonicalId ?? meta.id;
-  const franchiseIdx = isAnime
-    ? franchise.findIndex((f) => f.meta.id === currentFranchiseId)
-    : -1;
-  const showSeasonPill = isAnime && franchise.length > 1 && franchiseIdx >= 0;
-  const seasonPillTags = showSeasonPill ? franchiseTags(franchise) : [];
-  const seasonPillCount = seasonPillTags.filter((tag) => tag.kind === "season").length;
-  const seasonPillTag = seasonPillTags[franchiseIdx];
-  const seasonPillLabel = !seasonPillTag
-    ? ""
-    : seasonPillTag.kind === "movie"
-      ? t("Movie")
-      : seasonPillCount > 1
-        ? t("Season {n} of {m}", { n: seasonPillTag.seasonNum, m: seasonPillCount })
-        : t("Season {n}", { n: seasonPillTag.seasonNum });
+  const franchisePlace = isAnime && franchise.length > 1 ? franchise.find((f) => f.meta.id === currentFranchiseId)?.place : undefined;
+  const seasonPillLabel = franchisePlace && placeLabel(franchisePlace, lastSeason(franchise));
 
   const lastPlay = useMemo(() => {
     if (episodeHint) return episodeHint;
@@ -1098,7 +1087,7 @@ export function DetailView({
                     {runtimeText(runtime)}
                   </Pill>
                 )}
-                {showSeasonPill && (
+                {seasonPillLabel && (
                   <button
                     onClick={() => {
                       document

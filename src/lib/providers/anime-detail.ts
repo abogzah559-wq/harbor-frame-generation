@@ -1,9 +1,10 @@
+import { splitSeason } from "@/lib/anime-season";
 import type { Meta } from "@/lib/cinemeta";
 import { aniZipByKitsu } from "@/lib/providers/anizip";
-import { buildKitsuEpisodes, mergeAniZipEpisodes } from "@/lib/providers/anime-episode-build";
+import { buildKitsuEpisodes, mergeAniZipEpisodes, tidyEpisodes } from "@/lib/providers/anime-episode-build";
 import { animeKitsuMeta } from "@/lib/providers/anime-kitsu-addon";
 import { kitsuToTvdb, kitsuToImdb, externalToKitsu } from "@/lib/providers/anime-mapping";
-import { anilistFranchise, type AnilistFranchiseNode } from "@/lib/anilist/relations";
+import { buildFranchise, type FranchiseEntry } from "@/lib/providers/anime-franchise";
 import { enrichEpisodes } from "@/lib/providers/anime-episode-enrich";
 import { fanartMovie, fanartTv } from "@/lib/providers/fanart";
 import {
@@ -21,16 +22,6 @@ import {
 import { tmdbAnimeLogo, tmdbDetails } from "@/lib/providers/tmdb";
 import type { CastEntry, TmdbDetail } from "@/lib/providers/tmdb";
 import type { Settings } from "@/lib/settings";
-import { t } from "@/lib/i18n";
-
-export type FranchiseEntry = {
-  meta: Meta;
-  year: number;
-  startDate?: string;
-  episodeCount?: number;
-  isCurrent: boolean;
-  isUpcoming: boolean;
-};
 
 export type AnimeDetailExtras = Partial<TmdbDetail>;
 
@@ -102,166 +93,6 @@ const STUDIO_ROLE_RANK: Record<string, number> = {
   licensor: 2,
 };
 
-const FRANCHISE_ROLES = new Set(["sequel", "prequel", "parent_story"]);
-const FRANCHISE_MAX_DEPTH = 3;
-
-function makeFranchiseMeta(id: number, anime: import("./kitsu").KitsuAnimeDetail): Meta {
-  return {
-    id: `kitsu:${id}`,
-    type: anime.subtype === "movie" ? "movie" : "series",
-    name: anime.title,
-    poster: anime.poster,
-    background: anime.backdrop,
-    description: anime.synopsis,
-    releaseInfo: anime.year,
-    imdbRating: anime.rating,
-  };
-}
-
-function isAnimeUpcoming(anime: import("./kitsu").KitsuAnimeDetail | null, now: number): boolean {
-  if (!anime) return false;
-  const status = (anime.status ?? "").toLowerCase();
-  if (status === "unreleased" || status === "upcoming" || status === "tba") return true;
-  if (anime.startDate) {
-    const t = new Date(anime.startDate).getTime();
-    if (Number.isFinite(t) && t > now) return true;
-  }
-  return false;
-}
-
-async function buildFranchise(
-  rootId: number,
-  rootAnime: import("./kitsu").KitsuAnimeDetail,
-): Promise<FranchiseEntry[]> {
-  const now = Date.now();
-  const anilistPromise = anilistFranchise(rootId).catch(() => [] as AnilistFranchiseNode[]);
-  const items = new Map<number, FranchiseEntry>();
-  items.set(rootId, {
-    meta: makeFranchiseMeta(rootId, rootAnime),
-    year: parseInt(rootAnime.year ?? "", 10) || 0,
-    startDate: rootAnime.startDate,
-    episodeCount: rootAnime.episodeCount,
-    isCurrent: true,
-    isUpcoming: isAnimeUpcoming(rootAnime, now),
-  });
-
-  const visited = new Set<number>([rootId]);
-  let relatedWave: Promise<{ id: number; related: Awaited<ReturnType<typeof kitsuRelated>> }[]> =
-    Promise.all([kitsuRelated(rootId)]).then(([related]) => [{ id: rootId, related }]);
-  let depth = 0;
-
-  while (depth < FRANCHISE_MAX_DEPTH) {
-    const relatedLists = await relatedWave;
-    const newIds: number[] = [];
-    for (const { related } of relatedLists) {
-      for (const r of related) {
-        if (!FRANCHISE_ROLES.has(r.role.toLowerCase())) continue;
-        const m = parseKitsuId(r.meta.id);
-        if (!m || items.has(m) || visited.has(m)) continue;
-        if (!newIds.includes(m)) newIds.push(m);
-      }
-    }
-    if (newIds.length === 0) break;
-    for (const id of newIds) visited.add(id);
-    const nextWave = Promise.all(
-      newIds.map((id) => kitsuRelated(id).then((related) => ({ id, related }))),
-    );
-    const animes = await Promise.all(newIds.map((id) => kitsuAnime(id)));
-    const alive = new Set<number>();
-    for (let i = 0; i < newIds.length; i++) {
-      const id = newIds[i];
-      const a = animes[i];
-      if (!a) continue;
-      items.set(id, {
-        meta: makeFranchiseMeta(id, a),
-        year: parseInt(a.year ?? "", 10) || 0,
-        startDate: a.startDate,
-        episodeCount: a.episodeCount,
-        isCurrent: false,
-        isUpcoming: isAnimeUpcoming(a, now),
-      });
-      alive.add(id);
-    }
-    if (alive.size === 0) break;
-    relatedWave = nextWave.then((lists) => lists.filter((l) => alive.has(l.id)));
-    depth++;
-  }
-
-  const rootAnilist = await anilistPromise;
-  const siblingIds = [...items.values()]
-    .filter((e) => !e.isCurrent)
-    .sort((a, b) => (a.year || 9999) - (b.year || 9999))
-    .map((e) => parseKitsuId(e.meta.id))
-    .filter((x): x is number => x != null)
-    .slice(0, 2);
-  const siblingBatches = await Promise.all(
-    siblingIds.map((id) => anilistFranchise(id).catch(() => [] as AnilistFranchiseNode[])),
-  );
-  const anilistById = new Map<number, AnilistFranchiseNode>();
-  for (const n of [rootAnilist, ...siblingBatches].flat()) anilistById.set(n.id, n);
-  const anilistNodes = [...anilistById.values()];
-  const anilistEntries: FranchiseEntry[] = anilistNodes.map((n) => ({
-    meta: {
-      id: `anilist:${n.id}`,
-      type: n.type,
-      name: n.name,
-      poster: n.poster,
-      background: n.banner,
-      releaseInfo: n.year != null ? String(n.year) : undefined,
-      imdbRating: n.rating,
-    },
-    year: n.year ?? 0,
-    startDate: n.startDate,
-    episodeCount: n.episodes,
-    isCurrent: false,
-    isUpcoming: n.upcoming,
-  }));
-
-  const score = (e: FranchiseEntry) =>
-    (e.isCurrent ? 1000 : 0) +
-    (e.meta.id.startsWith("kitsu:") ? 4 : 0) +
-    (e.startDate ? 2 : 0) +
-    ((e.episodeCount ?? 0) > 0 ? 1 : 0);
-  const ORD: Record<string, string> = {
-    first: "1", second: "2", third: "3", fourth: "4", fifth: "5", sixth: "6", seventh: "7", eighth: "8",
-  };
-  const norm = (s: string) => {
-    let x = s.trim().toLowerCase();
-    for (const w in ORD) x = x.replace(new RegExp(`\\b${w}\\b`, "g"), ORD[w]);
-    const m = x.match(/(\d+)\s*(?:st|nd|rd|th)?\s*season|season\s*(\d+)/);
-    const num = m ? m[1] ?? m[2] : "";
-    const base = x
-      .replace(/\d+\s*(?:st|nd|rd|th)?\s*season|season\s*\d+/g, " ")
-      .replace(/[^a-z0-9]+/g, "");
-    return num ? `${base}#${num}` : base;
-  };
-  const byName = new Map<string, FranchiseEntry>();
-  for (const e of [...items.values(), ...anilistEntries]) {
-    const key = norm(e.meta.name);
-    if (!key) continue;
-    const prev = byName.get(key);
-    if (!prev || score(e) > score(prev)) byName.set(key, e);
-  }
-  return Array.from(byName.values()).sort((a, b) => {
-    const ad = a.startDate ?? "9999";
-    const bd = b.startDate ?? "9999";
-    return ad.localeCompare(bd);
-  });
-}
-
-export type FranchiseTag = { kind: "season" | "movie"; seasonNum: number; short: string };
-
-export function franchiseTags(franchise: FranchiseEntry[]): FranchiseTag[] {
-  let s = 0;
-  return franchise.map((f) => {
-    if (f.meta.type === "movie" || (f.episodeCount ?? 0) === 1) {
-      return { kind: "movie", seasonNum: 0, short: t("Movie") };
-    }
-    s += 1;
-    return { kind: "season", seasonNum: s, short: t("S{n}", { n: s }) };
-  });
-}
-
 const FRANCHISE_CAST_CACHE = new Map<string, CastEntry[]>();
 
 export async function animeDetails(
@@ -305,21 +136,22 @@ export async function animeDetails(
     kitsuStudios(kitsuId),
     kitsuStreamingLinks(kitsuId),
     effectiveSlugs.length > 0
-      ? kitsuSimilarByGenres(effectiveSlugs, kitsuId, 34)
+      ? kitsuSimilarByGenres(effectiveSlugs, kitsuId, 54)
       : Promise.resolve([] as Meta[]),
     aniZipByKitsu(kitsuId).catch(() => null),
   ]);
 
-  const episodes = buildKitsuEpisodes(addonMeta, kitsuRawEpisodes);
-  mergeAniZipEpisodes(episodes, aniZip);
+  const built = buildKitsuEpisodes(addonMeta, kitsuRawEpisodes);
+  mergeAniZipEpisodes(built, aniZip);
+  const episodes = tidyEpisodes(built, anime.episodeCount);
 
   let seriesImdb = aniZip?.mappings?.imdb_id ?? episodes.find((e) => e.imdbId)?.imdbId ?? null;
   if (!seriesImdb) seriesImdb = await kitsuToImdb(kitsuId).catch(() => null);
 
   if (seriesImdb?.startsWith("tt")) {
     for (const ep of episodes) {
-      const abs = ep.absoluteNumber ?? ep.number;
-      ep.thumbnailFallback = `https://episodes.metahub.space/${seriesImdb}/1/${abs}/w780.jpg`;
+      const [season, number] = ep.imdbSeason && ep.imdbEpisode ? [ep.imdbSeason, ep.imdbEpisode] : [1, ep.absoluteNumber ?? ep.number];
+      ep.thumbnailFallback = `https://episodes.metahub.space/${ep.imdbId ?? seriesImdb}/${season}/${number}/w780.jpg`;
     }
   }
 
@@ -341,10 +173,13 @@ export async function animeDetails(
   for (const r of related) franchiseIds.add(r.meta.id);
 
   const similarPool: Meta[] = [];
-  const poolSeen = new Set<string>();
+  // Every season is an entry of its own: one of each series is enough.
+  const showOf = (name: string) => splitSeason(name).base.toLowerCase();
+  const poolSeen = new Set([showOf(anime.title)]);
   for (const m of genreSimilar) {
-    if (franchiseIds.has(m.id) || poolSeen.has(m.id)) continue;
-    poolSeen.add(m.id);
+    const show = showOf(m.name);
+    if (franchiseIds.has(m.id) || poolSeen.has(show)) continue;
+    poolSeen.add(show);
     similarPool.push(m);
   }
   const moreLikeThis = similarPool.slice(0, 14);
