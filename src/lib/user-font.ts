@@ -7,6 +7,8 @@
  * covers) are images and stay as they are.
  */
 
+import { measureAll } from "@/lib/fit-text";
+
 /** As declared in index.css: the installed files, else the ones that ship. */
 const BUNDLED = "Thmanyah";
 /** The family name inside the files, as mpv finds them in the fonts folder. */
@@ -99,4 +101,5 @@ export async function showKashida(wanted: boolean): Promise<void> {
   const root = document.documentElement;
   const works = wanted && root.hasAttribute("data-user-font") && (await thmanyahWorks());
   root.toggleAttribute("data-title-kashida", works && root.hasAttribute("data-user-font"));
+  measureAll();
 }

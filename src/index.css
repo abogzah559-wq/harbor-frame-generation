@@ -453,7 +453,6 @@
 :root {
   color-scheme: dark;
   font-family: var(--font-sans);
-  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -2482,19 +2481,13 @@ header .harbor-win-control.harbor-win-solid.harbor-win-close:hover {
 .group:focus-visible > .harbor-rank-num {
   transform: translate3d(0, -6px, 0) scale(1.08);
 }
-@media (prefers-reduced-motion: reduce) {
-  .group:hover > .harbor-rank-poster,
-  .group:focus-visible > .harbor-rank-poster,
-  .group:hover > .harbor-rank-num,
-  .group:focus-visible > .harbor-rank-num {
-    transform: none;
-  }
-}
 
 /* Cards under the mouse. Every card in a row speaks the same way: it comes
    forward (a little larger and higher), its shadow deepens and light falls on
    it. Only transform and opacity change, so the GPU does it without repainting,
-   and nothing that is already drawn is ever faded out. */
+   and nothing that is already drawn is ever faded out. There is no version for
+   prefers-reduced-motion: Windows reports it on every PC whose own window
+   animations are off, and there the cards seemed dead under the mouse. */
 :root {
   --card-lift: -6px;
   --card-grow: 1.045;
@@ -2603,41 +2596,134 @@ html[data-theme-card="stremio"] button.group:not([data-no-card-ring]):hover > .h
   transform: translate3d(0, -4px, 0);
 }
 
-/* Less motion: the light and the shadow still answer the mouse, nothing moves. */
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --card-lift: 0px;
-    --card-grow: 1;
-    --card-time: 1ms;
+/* components/picture.tsx: pictures come in by themselves and end up opaque
+   whatever happens, nothing has to tell them that they have loaded. */
+.picture-fade {
+  animation: picture-in 280ms ease-out;
+}
+.picture-blur {
+  animation:
+    picture-in 200ms ease-out,
+    picture-sharpen 380ms ease-out;
+}
+.picture-name {
+  animation: picture-in 200ms 350ms ease-out backwards;
+}
+@keyframes picture-in {
+  from {
+    opacity: 0;
   }
-  .harbor-tile:hover .harbor-tile-title,
-  .harbor-tile:focus-visible .harbor-tile-title {
-    transform: none;
+}
+@keyframes picture-sharpen {
+  from {
+    filter: blur(14px);
   }
 }
 
-/* A title's drawn out word, see components/kashida.tsx. The second text is what
-   a screen reader gets. */
+/* Titles, see components/kashida.tsx: the long letter forms of Thmanyah
+   (ss01, 52 letters) and one drawn out word. Nothing else in the program is
+   drawn out: no story, no label, no field, no subtitle. The second text is
+   what a screen reader gets. */
+.title-long,
+.page-title,
+.section-title,
+:is(h1, h2, h3).font-display {
+  font-feature-settings: "ss01";
+}
 i[data-kashida] {
   font-style: inherit;
 }
 html[data-title-kashida] i[data-kashida]::before {
   content: attr(data-kashida) / "";
 }
+/* Subtitles are read in a glance: plain letters, whatever is around them. */
+[data-subtitle],
+[data-subtitle] * {
+  font-feature-settings: "ss01" 0, "swsh" 0, "salt" 0, "dlig" 0, "ss03" 0;
+}
 
-/* The tails of Arabic letters reach below their line: a shortened text is cut
-   at its side, never under it. Old engines keep Tailwind's overflow: hidden. */
+/* A text that has no room is never cut with dots: it fades out at the edge,
+   and the whole of it shows under the mouse (lib/full-names.ts). The fade is
+   tied to the text's own hidden part, so a text that fits has none. The tails
+   of Arabic letters reach below their line: hence the room under it. */
 @layer components {
   .truncate,
+  .fit-text,
   [class*="line-clamp-"] {
     min-width: 0;
+    padding-bottom: 0.16em;
+    margin-bottom: -0.16em;
   }
 }
-.truncate {
-  overflow-x: clip;
-  overflow-y: visible;
+.truncate,
+.line-clamp-1,
+.line-clamp-2,
+.line-clamp-3,
+.line-clamp-4,
+.line-clamp-5,
+[class*="line-clamp-["],
+.fit-text {
+  --edge: 90deg;
+  text-overflow: clip;
+}
+:is(.truncate, .fit-text, [class*="line-clamp-"]):dir(rtl) {
+  --edge: 270deg;
+}
+.line-clamp-1 { --lines: 1; }
+.line-clamp-2 { --lines: 2; }
+.line-clamp-3 { --lines: 3; }
+.line-clamp-4 { --lines: 4; }
+.line-clamp-5,
+[class*="line-clamp-[5]"] { --lines: 5; }
+@media (min-height: 1000px) {
+  [class*="line-clamp-[8]"] { --lines: 8; }
 }
 [class*="line-clamp-"]:not(.line-clamp-none) {
-  overflow: clip;
-  overflow-clip-margin: 0.1em;
+  display: block;
+  -webkit-line-clamp: none;
+  max-height: calc(var(--lines) * 1lh + 0.16em);
+}
+/* components/fit-text.tsx: only a name that is still too long at its smallest. */
+@layer components {
+  .fit-text {
+    display: block;
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+  }
+}
+.fit-one > span {
+  white-space: nowrap;
+}
+.fit-text[data-cut] {
+  overflow: hidden;
+  max-height: calc(var(--lines) * 1lh + 0.16em);
+  animation: harbor-cut-lines linear both;
+}
+.fit-one[data-cut] {
+  animation-name: harbor-cut-line;
+}
+@supports (animation-timeline: scroll()) {
+  .truncate {
+    animation: harbor-cut-line linear both;
+    animation-timeline: scroll(self inline);
+  }
+  [class*="line-clamp-"]:not(.line-clamp-none) {
+    animation: harbor-cut-lines linear both;
+    animation-timeline: scroll(self block);
+  }
+}
+@keyframes harbor-cut-line {
+  from,
+  to {
+    mask-image: linear-gradient(var(--edge), #000 calc(100% - 2.2em), transparent);
+  }
+}
+/* All lines but the last in full, and the last one fading out. */
+@keyframes harbor-cut-lines {
+  from,
+  to {
+    mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - 1lh - 0.16em) no-repeat,
+      linear-gradient(var(--edge), #000 40%, transparent 92%) bottom / 100% calc(1lh + 0.16em) no-repeat;
+  }
 }

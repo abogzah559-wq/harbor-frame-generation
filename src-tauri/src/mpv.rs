@@ -1617,6 +1617,16 @@ fn sub_extension(url: &str, content_type: Option<&str>) -> &'static str {
     "srt"
 }
 
+/// Some Arabic subtitles are written with stretched words (U+0640). mpv draws the
+/// file as it is, so they are taken out here.
+fn without_tatweel(bytes: Vec<u8>) -> Vec<u8> {
+    match String::from_utf8(bytes) {
+        Ok(text) if text.contains('\u{640}') => text.replace('\u{640}', "").into_bytes(),
+        Ok(text) => text.into_bytes(),
+        Err(other) => other.into_bytes(),
+    }
+}
+
 #[tauri::command]
 pub async fn sub_download(url: String) -> Result<String, String> {
     use std::io::Read;
@@ -1655,6 +1665,7 @@ pub async fn sub_download(url: String) -> Result<String, String> {
     } else {
         raw.to_vec()
     };
+    let bytes = without_tatweel(bytes);
     let id = Uuid::new_v4();
     let path = sub_cache_dir().join(format!("{}.{}", id, ext));
     std::fs::write(&path, &bytes).map_err(|e| format!("write: {}", e))?;
@@ -1970,3 +1981,20 @@ fn position_embedded_mpv_child(
     Ok(())
 }
 
+
+#[cfg(test)]
+mod tests {
+    use super::without_tatweel;
+
+    #[test]
+    fn stretched_words_come_out_plain() {
+        assert_eq!(without_tatweel("فرانـــك ريجـان".into()), "فرانك ريجان".as_bytes());
+        assert_eq!(without_tatweel("Frank Reagan".into()), b"Frank Reagan");
+    }
+
+    #[test]
+    fn other_encodings_are_left_alone() {
+        let windows_1256 = vec![0xe3, 0xdc, 0xe3];
+        assert_eq!(without_tatweel(windows_1256.clone()), windows_1256);
+    }
+}

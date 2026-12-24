@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { isLinuxDesktop, isMacDesktop, isWindowsDesktop } from "@/lib/platform";
 import "@/index.css";
 import { installDiagLog } from "@/lib/diag-log";
+import { installFullNames } from "@/lib/full-names";
 import { thmanyahEverywhere } from "@/lib/user-font";
 
 function detectPipMode(): boolean {
@@ -63,6 +64,7 @@ if (import.meta.env.DEV && !isPip && !isModal && !isHdrOverlay) {
 // Before the first render, so no text is drawn in another font first; the
 // settings step in right after if the user picked one.
 thmanyahEverywhere(true);
+installFullNames();
 // Each kind of window loads only its own code.
 const kind = isHdrOverlay
   ? import("@/views/hdr-overlay-app").then((m) => m.HdrOverlayApp)

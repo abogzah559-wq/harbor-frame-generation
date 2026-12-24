@@ -343,7 +343,7 @@ function SubtitlePreview() {
       style={{ backgroundImage: `url(${godfatherStill})` }}
     >
       <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-      <div className={`absolute inset-x-0 flex ${justify} px-[6%]`} style={{ bottom: `${settings.subMarginY}%`, opacity: settings.subOpacity }}>
+      <div data-subtitle="" className={`absolute inset-x-0 flex ${justify} px-[6%]`} style={{ bottom: `${settings.subMarginY}%`, opacity: settings.subOpacity }}>
         <div style={boxStyle}>
           <div
             style={{
@@ -357,7 +357,7 @@ function SubtitlePreview() {
               textAlign: align as "left" | "center" | "right",
             }}
           >
-                  {uiText("I'm gonna make him an offer he can't refuse.")}
+            {uiText("I'm gonna make him an offer he can't refuse.")}
           </div>
         </div>
       </div>

@@ -1181,7 +1181,6 @@ html[data-theme-layout="custom"] .fsh-nav button {
 }
 html[data-theme-layout="custom"] .fsh-nav button > span {
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 html[data-theme-layout="custom"] .fsh-nav button:hover { background: rgba(255,255,255,0.04); }
