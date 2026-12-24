@@ -490,7 +490,8 @@ export function Row({
             </div>
           )}
           {(onViewAll || headerRight) && (
-            <div className="flex shrink-0 items-center gap-3">
+            // The title alone makes the height: cards of rows side by side are level.
+            <div className="-my-2 flex shrink-0 items-center gap-3">
               {headerRight}
               {onViewAll && (
                 <button

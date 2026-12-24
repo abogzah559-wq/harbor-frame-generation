@@ -2704,6 +2704,12 @@ html[data-title-kashida] i[data-kashida]::before {
     text-align: -webkit-match-parent;
     text-align: match-parent;
   }
+  /* A name that got smaller keeps its line: what is below it stays level with
+     the cards or rows beside it. */
+  .fit-one {
+    min-height: calc(1lh + 0.16em);
+    align-content: center;
+  }
 }
 .fit-one > span {
   white-space: nowrap;
