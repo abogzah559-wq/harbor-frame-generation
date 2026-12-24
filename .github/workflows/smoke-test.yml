@@ -68,6 +68,19 @@ jobs:
           # of a program that runs as administrator.
           icd="$(cygpath -w "$PWD/$(find mesa -path '*x64*' -name 'lvp_icd*.json' | head -1)")"
           powershell -NoProfile -Command "New-Item -Force HKLM:\SOFTWARE\Khronos\Vulkan\Drivers | Out-Null; New-ItemProperty -Force HKLM:\SOFTWARE\Khronos\Vulkan\Drivers -Name '$icd' -Value 0 -PropertyType DWord"
+      # Most computers have Microsoft's C++ runtime from some game or program;
+      # a clean Windows does not. Harbor brings what Boost needs of it.
+      - name: Take the C++ runtime out of Windows
+        shell: bash
+        run: |
+          app="$(dirname "$(find "$LOCALAPPDATA" -maxdepth 3 -iname 'harbor.exe' | head -1)")"
+          [ -f "$app/boost/librife.dll" ] || { echo "this release does not bring it yet"; exit 0; }
+          for f in msvcp140 msvcp140_atomic_wait vcomp140; do
+            w="C:\\Windows\\System32\\$f.dll"
+            MSYS_NO_PATHCONV=1 takeown /f "$w" > /dev/null
+            MSYS_NO_PATHCONV=1 icacls "$w" /grant "Administrators:F" > /dev/null
+            mv "/c/Windows/System32/$f.dll" "/c/Windows/System32/$f.away"
+          done
       - name: Use it
         shell: bash
         env:
