@@ -45,18 +45,9 @@ export function BigCardStack({ items, banner }: { items: Meta[]; banner: Banner 
       {items.map((m, i) => {
         const place = banner.placeOf(i);
         if (place === undefined) return null;
-        const url = m.background ?? m.poster;
         return (
           <div key={m.id} aria-hidden={place !== 0} className="absolute inset-0" style={{ ...FADE, opacity: place === 0 ? 1 : 0 }}>
-            {url && (
-              <HeroPicture
-                owner={m.id}
-                url={url}
-                fallback={m.poster}
-                fullQuality={settings.heroFullQuality}
-                onReady={() => banner.onReady(m.id)}
-              />
-            )}
+            <HeroPicture meta={m} fullQuality={settings.heroFullQuality} onReady={() => banner.onReady(m.id)} />
           </div>
         );
       })}

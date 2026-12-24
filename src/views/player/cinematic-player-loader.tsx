@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { HarborLoader } from "@/components/harbor-loader";
+import { LoaderTitle } from "@/components/loader-title";
+import { WaitingBackdrop } from "@/components/waiting-backdrop";
 import type { PlayerSnapshot } from "@/lib/player/bridge";
 import { getPlaybackPosition, usePlaybackFlag } from "@/lib/player/playback-clock";
 import { isLocalUrl } from "@/lib/player/local-url";
@@ -7,12 +9,9 @@ import type { PlayerSrc } from "@/lib/view";
 import { Topbar } from "@/chrome/topbar";
 import { useT } from "@/lib/i18n";
 import { useActiveKid } from "@/lib/profiles";
-import { LoaderLogoOrText } from "./loader-logo-or-text";
 import { readinessScore, type EngineStats } from "@/lib/torrent/engine-stats";
 import { isBundledEngineUrl, isLocalEngineUrl } from "@/lib/stremio-server";
 import { StreamLoadingBar } from "./stream-loading-bar";
-
-const LOADER_BUBBLES = [8, 20, 33, 47, 60, 72, 85, 94];
 
 /** Null while nothing comes in yet. */
 function fmtSpeed(bps: number): string | null {
@@ -76,92 +75,19 @@ export function CinematicPlayerLoader({
     return () => window.clearTimeout(timer);
   }, [showing]);
   if (!mounted) return null;
-  const backdrop = src.episode?.still || src.meta.background || src.meta.poster;
   return (
     <div
       dir="rtl"
       data-tauri-drag-region
-      className={`absolute inset-0 z-[80] overflow-hidden transition-opacity duration-300 ${
-        kid ? "bg-[#0c4a6e]" : "bg-black"
-      } ${showing ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
+      className={`absolute inset-0 z-[80] overflow-hidden transition-opacity duration-300 ${showing ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
     >
+      <WaitingBackdrop meta={src.meta} still={src.episode?.still} />
       <Topbar connecting />
-      {backdrop && (
-        <img
-          src={backdrop}
-          alt=""
-          aria-hidden
-          className={`absolute inset-0 h-full w-full object-cover saturate-150 ${
-            kid ? "opacity-20 blur-[36px]" : "opacity-40 blur-[28px]"
-          }`}
-        />
-      )}
-      <div
-        className={`absolute inset-0 ${
-          kid
-            ? "bg-gradient-to-b from-[#3aa6c4]/85 via-[#1c789f]/88 to-[#0a3d5c]/94"
-            : "bg-gradient-to-b from-black/65 via-black/55 to-black/85"
-        }`}
-      />
-      {kid && (
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          {LOADER_BUBBLES.map((left, i) => (
-            <span
-              key={i}
-              className="curfew-bubble absolute bottom-0 rounded-full bg-white/25"
-              style={{
-                left: `${left}%`,
-                width: 12 + (i % 3) * 6,
-                height: 12 + (i % 3) * 6,
-                animationDelay: `-${(1 + ((i * 1.7) % 6)).toFixed(1)}s`,
-                animationDuration: `${6 + (i % 4)}s`,
-              }}
-            />
-          ))}
-          <div className="curfew-bob absolute bottom-[14%] left-[10%]">
-            <img
-              src="/kids/doodles/liloctored.png"
-              alt=""
-              draggable={false}
-              className="h-24 w-auto opacity-85"
-            />
-          </div>
-          <img
-            src="/kids/doodles/lilpurpocto.png"
-            alt=""
-            draggable={false}
-            className="absolute bottom-[12%] right-[12%] h-20 w-auto opacity-75"
-          />
-          <img
-            src="/kids/doodles/lilorangestar2.png"
-            alt=""
-            draggable={false}
-            className="absolute right-[18%] top-[18%] h-10 w-auto opacity-90"
-          />
-        </div>
-      )}
       <div
         data-tauri-drag-region
         className="relative flex h-full flex-col items-center justify-center gap-7 px-8 text-center"
       >
-        <LoaderLogoOrText
-          logo={src.meta.logo ?? null}
-          fallbackText={src.meta.name ?? src.title}
-        />
-        {src.episode && (
-          <p className="text-body font-semibold text-white/70">
-            {t("S{s} E{e}", {
-              s: src.episode.imdbSeason ?? src.episode.season,
-              e: src.episode.imdbEpisode ?? src.episode.episode,
-            })}
-            {src.episode.name && (
-              <>
-                {" · "}
-                <bdi data-no-translate>{src.episode.name}</bdi>
-              </>
-            )}
-          </p>
-        )}
+        <LoaderTitle meta={{ ...src.meta, name: src.meta.name || src.title }} episode={src.episode} />
         {isInfoHash ? (
           <div className="flex w-full max-w-sm flex-col items-center gap-3">
             <StreamLoadingBar key={src.url} ready={ready} done={done} />

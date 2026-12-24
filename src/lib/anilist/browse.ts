@@ -1,4 +1,5 @@
 import type { Meta } from "@/lib/cinemeta";
+import { gathered } from "@/lib/gather";
 import { anilistRequest } from "./client";
 import { anilistMediaToMeta } from "./to-meta";
 import type { AnilistMedia } from "./types";
@@ -47,71 +48,25 @@ async function fetchAnilistBrowse(sort: string, count: number): Promise<Meta[]> 
   return out.slice(0, count);
 }
 
-const ART_BY_ID_QUERY = `query ($id: Int) {
-  Media(id: $id, type: ANIME) {
-    bannerImage
-    coverImage { extraLarge }
+const PICTURES_QUERY = `query ($ids: [Int]) {
+  Page(perPage: 50) {
+    media(id_in: $ids, type: ANIME) {
+      id
+      coverImage { extraLarge }
+      bannerImage
+    }
   }
 }`;
 
-const artByIdCache = new Map<number, { banner?: string; cover?: string }>();
+type PicturesResponse = { Page: { media: Array<Pick<AnilistMedia, "id" | "coverImage" | "bannerImage">> } | null };
 
-export async function anilistArtById(id: number): Promise<{ banner?: string; cover?: string }> {
-  const cached = artByIdCache.get(id);
-  if (cached) return cached;
-  try {
-    const data = await anilistRequest<{
-      Media: { bannerImage: string | null; coverImage: { extraLarge: string | null } | null } | null;
-    }>(ART_BY_ID_QUERY, { id }, undefined, true);
-    const art = {
-      banner: data?.Media?.bannerImage ?? undefined,
-      cover: data?.Media?.coverImage?.extraLarge ?? undefined,
-    };
-    artByIdCache.set(id, art);
-    return art;
-  } catch {
-    const empty = {};
-    artByIdCache.set(id, empty);
-    return empty;
-  }
-}
-
-const ART_BY_MAL_QUERY = `query ($mal: Int) {
-  Media(idMal: $mal, type: ANIME) {
-    id
-    bannerImage
-    coverImage { extraLarge }
-  }
-}`;
-
-const artByMalCache = new Map<number, { id?: number; banner?: string; cover?: string }>();
-
-export async function anilistArtByMalId(
-  malId: number,
-): Promise<{ id?: number; banner?: string; cover?: string }> {
-  const cached = artByMalCache.get(malId);
-  if (cached) return cached;
-  try {
-    const data = await anilistRequest<{
-      Media: {
-        id: number;
-        bannerImage: string | null;
-        coverImage: { extraLarge: string | null } | null;
-      } | null;
-    }>(ART_BY_MAL_QUERY, { mal: malId }, undefined, true);
-    const art = {
-      id: data?.Media?.id ?? undefined,
-      banner: data?.Media?.bannerImage ?? undefined,
-      cover: data?.Media?.coverImage?.extraLarge ?? undefined,
-    };
-    artByMalCache.set(malId, art);
-    return art;
-  } catch {
-    const empty = {};
-    artByMalCache.set(malId, empty);
-    return empty;
-  }
-}
+/** The cover and the banner of an anime. Rejects when AniList cannot be asked. */
+export const anilistPictures = gathered<number, { cover?: string; banner?: string }>(async (ids) => {
+  const data = await anilistRequest<PicturesResponse>(PICTURES_QUERY, { ids }, undefined, true);
+  return new Map(
+    (data.Page?.media ?? []).map((m) => [m.id, { cover: m.coverImage?.extraLarge ?? undefined, banner: m.bannerImage ?? undefined }]),
+  );
+}, 50);
 
 export function fetchAnilistTopAnime(count = 100): Promise<Meta[]> {
   return fetchAnilistBrowse("SCORE_DESC", count);

@@ -1,6 +1,6 @@
 import { lruSet } from "@/lib/cache";
 import { registerCache } from "@/lib/memory-profiler";
-import { get, IMG } from "./tmdb-client";
+import { ask, get, IMG } from "./tmdb-client";
 import { imageLangParam, imageLangRank, pickedImageLangs } from "./tmdb-image-lang";
 
 export type LogoEntry = { file_path: string; iso_639_1: string | null; vote_average?: number };
@@ -87,3 +87,24 @@ export async function tmdbMovieImages(key: string, metaId: string): Promise<stri
   return out;
 }
 
+type SizedImage = { file_path?: string; width?: number; height?: number; iso_639_1?: string | null; vote_average?: number };
+export type TmdbPicture = { url: string; width: number; height: number; /** of the writing on it */ lang: string | null };
+
+/** The posters or backdrops of a title or season ("tv/1429/season/2"), the best
+ *  liked first. Rejects when TMDB cannot be asked. */
+export async function tmdbPictures(
+  key: string,
+  path: string,
+  what: "posters" | "backdrops",
+  originalLang: string,
+): Promise<TmdbPicture[]> {
+  const data = await ask<Partial<Record<typeof what, SizedImage[]>>>(key, `${path}/images`, {
+    include_image_language: imageLangParam(originalLang),
+  });
+  if (data === undefined) throw new Error("TMDB could not be asked");
+  return (data?.[what] ?? [])
+    .sort((a, b) => (b.vote_average ?? 0) - (a.vote_average ?? 0))
+    .flatMap(({ file_path, width, height, iso_639_1 }) =>
+      file_path && width && height ? [{ url: `${IMG}/original${file_path}`, width, height, lang: iso_639_1 ?? null }] : [],
+    );
+}

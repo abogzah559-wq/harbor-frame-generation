@@ -14,7 +14,7 @@ const RELATIONS_QUERY = `query ($id: Int) {
           averageScore
           seasonYear
           title { english romaji userPreferred }
-          coverImage { large }
+          coverImage { extraLarge }
           bannerImage
           startDate { year month day }
         }
@@ -35,7 +35,7 @@ type RawNode = {
   averageScore: number | null;
   seasonYear: number | null;
   title: { english: string | null; romaji: string | null; userPreferred: string | null };
-  coverImage: { large: string | null } | null;
+  coverImage: { extraLarge: string | null } | null;
   bannerImage: string | null;
   startDate: { year: number | null; month: number | null; day: number | null } | null;
 };
@@ -83,7 +83,7 @@ function toNode(n: RawNode): AnilistFranchiseNode {
     id: n.id,
     name: (n.title.english ?? n.title.romaji ?? n.title.userPreferred ?? "").trim(),
     type: n.format === "MOVIE" ? "movie" : "series",
-    poster: n.coverImage?.large ?? undefined,
+    poster: n.coverImage?.extraLarge ?? undefined,
     banner: n.bannerImage ?? undefined,
     episodes: n.episodes ?? undefined,
     year: n.seasonYear ?? n.startDate?.year ?? undefined,

@@ -4,6 +4,7 @@ import { AnimeGenrePicker } from "@/components/anime-genre-picker";
 import { AnimeHero } from "@/components/anime-hero";
 import { BackToTop } from "@/components/back-to-top";
 import { ContinueCard } from "@/components/continue-card";
+import { hasBackdrop } from "@/lib/anime-art";
 import { dismissCw, isCwDismissed, useCwDismissVersion } from "@/lib/cw-dismiss";
 import { PickCard } from "@/components/pick-card";
 import { RowSkeleton } from "@/components/row-skeleton";
@@ -145,7 +146,7 @@ export function AnimeView({ active = true }: { active?: boolean }) {
       const r = rowsByKey[spec.key];
       if (!r || !r.ready) continue;
       for (const m of r.metas) {
-        if (m.background && !allWithBg.has(m.id)) allWithBg.set(m.id, m);
+        if (hasBackdrop(m) && !allWithBg.has(m.id)) allWithBg.set(m.id, m);
       }
     }
     const winners: { meta: Meta; year: number }[] = [];
@@ -168,7 +169,7 @@ export function AnimeView({ active = true }: { active?: boolean }) {
       if (!HERO_KEYS.has(spec.key)) continue;
       const r = rowsByKey[spec.key];
       if (!r || !r.ready) continue;
-      const pick = r.metas.find((m) => m.background && !seen.has(m.id));
+      const pick = r.metas.find((m) => hasBackdrop(m) && !seen.has(m.id));
       if (!pick) continue;
       seen.add(pick.id);
       out.push(cleanMeta(pick));

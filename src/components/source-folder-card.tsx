@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useView } from "@/lib/view";
+import { hasBackdrop } from "@/lib/anime-art";
 import type { SourceFolder } from "@/lib/custom-sources";
 import { useAuth } from "@/lib/auth";
 import { buildFolderGrid } from "@/lib/nuvio/folder-grid";
@@ -10,7 +11,6 @@ import { EditFolderImagesModal } from "./edit-folder-images-modal";
 import { FitText } from "./fit-text";
 import { TileCard, TileHoverPicture, TileName, TilePicture } from "./tile-card";
 import { useT } from "@/lib/i18n";
-import { tmdbSized } from "@/lib/image-cache/tmdb-size";
 import { usePicture } from "@/lib/image-cache/use-picture";
 import { useSettings } from "@/lib/settings";
 import { useNear } from "@/lib/visibility";
@@ -187,12 +187,14 @@ function useFolderTitles(folder: SourceFolder) {
   const { settings } = useSettings();
   const { authKey } = useAuth();
   return async () => {
-    const res = await buildFolderGrid(folder, { tmdbKey: settings.tmdbKey, mdblistKey: settings.mdblistKey, authKey });
+    const keys = { tmdbKey: settings.tmdbKey, mdblistKey: settings.mdblistKey, authKey };
+    let res = await buildFolderGrid(folder, keys);
+    if ("error" in res && folder.artSource) res = await buildFolderGrid({ ...folder, sources: [folder.artSource] }, keys);
     if ("error" in res) throw new Error(res.error);
     const tabs = res.tabs ?? [{ title: res.title, fetcher: res.fetcher }];
     const popular = tabs.find((x) => /رائج|مشهور|شعبي|popular|trend/i.test(x.title)) ?? tabs[0];
     const list = await popular.fetcher(1);
-    if (list.some((m) => m.background)) return list;
+    if (list.some(hasBackdrop)) return list;
     // lists that only carry ids (MDBList): look the first few titles up
     const { meta: fetchMeta, narrowMediaType } = await import("@/lib/cinemeta");
     const full = await Promise.all(list.slice(0, 6).map((m) => fetchMeta(narrowMediaType(m.type), m.id).catch(() => null)));
@@ -212,7 +214,7 @@ function FolderLogoArt({ folder }: { folder: SourceFolder }) {
   return (
     <span ref={ref} className="absolute inset-0">
       {bg && (
-        <TilePicture owner={folder.id} url={tmdbSized(bg, "w780")} className="brightness-[0.38] saturate-[0.85]" />
+        <TilePicture owner={folder.id} url={bg} className="brightness-[0.38] saturate-[0.85]" />
       )}
       <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-black/25" />
       {logo ? (
@@ -244,7 +246,7 @@ function FolderContentArt({ folder }: { folder: SourceFolder }) {
   const spare = failed ? [folder.heroBackdropUrl, folder.coverImageUrl] : [];
   return (
     <span ref={ref} className="absolute inset-0 bg-gradient-to-br from-white/[0.06] to-transparent">
-      <TilePicture owner={folder.id} url={url && tmdbSized(url, "w780")} spare={spare} />
+      <TilePicture owner={folder.id} url={url} spare={spare} />
       <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
       <span aria-hidden className="absolute inset-0 bg-gradient-to-l from-black/35 via-transparent to-transparent rtl:bg-gradient-to-r" />
     </span>

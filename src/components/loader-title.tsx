@@ -2,31 +2,57 @@ import { FitText } from "@/components/fit-text";
 import { Kashida } from "@/components/kashida";
 import { useArabicLogo } from "@/lib/arabic-logo";
 import { useArabicMeta } from "@/lib/arabic-meta";
+import { useArabicEpisode } from "@/lib/arabic-text";
 import type { Meta } from "@/lib/cinemeta";
+import { useT } from "@/lib/i18n";
 import { usePicture } from "@/lib/image-cache/use-picture";
+import type { PlayEpisode } from "@/lib/view";
 
-/** The title in the middle of a waiting screen: its Arabic logo or its name. */
-export function LoaderTitle({ meta }: { meta: Meta }) {
+/** What a waiting screen is waiting for, in its middle: the title's Arabic logo
+ *  or its name, and under it the episode. A channel has a logo of its own. */
+export function LoaderTitle({ meta, episode }: { meta: Meta; episode?: PlayEpisode }) {
   const { name } = useArabicMeta(meta);
-  const logo = useArabicLogo(meta);
+  const arabic = useArabicLogo(meta);
+  const logo = meta.id.startsWith("iptv:") ? meta.logo : arabic;
   const { shown, onBroken } = usePicture([logo], { owner: logo ?? "", urgent: true });
-  return shown ? (
-    <img
-      src={shown.src}
-      alt={name}
-      draggable={false}
-      onError={onBroken}
-      className="max-h-44 w-auto max-w-[72%] animate-loader-pulse object-contain drop-shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
-    />
-  ) : (
-    <FitText
-      as="p"
-      data-no-translate
-      lines={2}
-      min={0.5}
-      className="title-room w-full max-w-[1100px] animate-loader-pulse text-center font-display text-[68px] font-bold leading-[1.4] text-ink drop-shadow-[0_18px_45px_rgba(0,0,0,0.6)]"
-    >
-      <Kashida>{name}</Kashida>
-    </FitText>
+  return (
+    <>
+      {shown ? (
+        <img
+          src={shown.src}
+          alt={name}
+          draggable={false}
+          onError={onBroken}
+          className="max-h-44 w-auto max-w-[72%] animate-loader-pulse object-contain drop-shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+        />
+      ) : (
+        <FitText
+          as="p"
+          data-no-translate
+          lines={2}
+          min={0.5}
+          className="title-room w-full max-w-[1100px] animate-loader-pulse text-center font-display text-[68px] font-bold leading-[1.4] text-ink drop-shadow-[0_18px_45px_rgba(0,0,0,0.6)]"
+        >
+          <Kashida>{name}</Kashida>
+        </FitText>
+      )}
+      {episode && <EpisodeLine episode={episode} />}
+    </>
+  );
+}
+
+function EpisodeLine({ episode }: { episode: PlayEpisode }) {
+  const t = useT();
+  const { name } = useArabicEpisode({ name: episode.name ?? "", overview: "" });
+  return (
+    <p className="text-body font-semibold text-white/70">
+      {t("Season {s} · Episode {e}", { s: episode.imdbSeason ?? episode.season, e: episode.imdbEpisode ?? episode.episode })}
+      {name && (
+        <>
+          {" · "}
+          <bdi data-no-translate>{name}</bdi>
+        </>
+      )}
+    </p>
   );
 }

@@ -1,45 +1,38 @@
 import { useEffect, useRef, useState } from "react";
+import { PosterBackdrop } from "@/components/poster-backdrop";
+import { bannerSize, tmdbSized, windowPixels } from "@/lib/image-cache/tmdb-size";
+import { usePicture } from "@/lib/image-cache/use-picture";
 
-function Layer({ url, first, blurUp, onReady }: { url: string; first: boolean; blurUp: boolean; onReady: () => void }) {
-  const lowUrl = url.replace(/\/t\/p\/(w\d+|original)\//, "/t/p/w300/");
-  const highUrl = url.replace(/\/t\/p\/(w\d+|original)\//, "/t/p/original/");
-  const canBlurUp = blurUp && first && lowUrl !== highUrl;
+function Layer({ url, onReady, onFail }: { url: string; onReady: () => void; onFail: () => void }) {
+  const [size] = useState(() => bannerSize(windowPixels(), true));
+  const { shown, onBroken } = usePicture([tmdbSized(url, size)], { owner: url, urgent: true, onFail });
   const [ready, setReady] = useState(false);
   const done = () => {
     setReady(true);
     onReady();
   };
+  if (!shown) return null;
   return (
-    <>
-      {canBlurUp && (
-        <img
-          src={lowUrl}
-          alt=""
-          aria-hidden="true"
-          decoding="async"
-          className="absolute inset-0 h-full w-full scale-105 object-cover blur-2xl"
-        />
-      )}
-      <img
-        src={highUrl}
-        alt=""
-        decoding="async"
-        fetchPriority="high"
-        ref={(el) => {
-          if (el?.complete && el.naturalWidth > 0) done();
-        }}
-        onLoad={done}
-        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
-      />
-    </>
+    <img
+      key={shown.src}
+      src={shown.src}
+      alt=""
+      decoding="async"
+      onLoad={done}
+      onError={onBroken}
+      className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
+    />
   );
 }
 
-/** blurUp: show a blurred low-resolution copy while the full image loads. */
-export function HeroBackdrop({ url, blurUp = true }: { url: string; blurUp?: boolean }) {
-  const [layers, setLayers] = useState<{ id: number; url: string }[]>([{ id: 0, url }]);
+/** The picture across the top of a title's page, at the size this window can
+ *  show. Another one fades in over it. Without one the poster stands in. */
+export function HeroBackdrop({ url, owner, poster }: { url?: string; owner: string; poster?: string }) {
+  const [layers, setLayers] = useState<{ id: number; url: string }[]>(() => (url ? [{ id: 0, url }] : []));
+  const [failed, setFailed] = useState<string | null>(null);
   const nextId = useRef(1);
   useEffect(() => {
+    if (!url) return;
     setLayers((prev) =>
       prev[prev.length - 1]?.url === url ? prev : [...prev, { id: nextId.current++, url }],
     );
@@ -51,8 +44,9 @@ export function HeroBackdrop({ url, blurUp = true }: { url: string; blurUp?: boo
     });
   return (
     <>
+      {(!url || failed === url) && <PosterBackdrop owner={owner} poster={poster} />}
       {layers.map((l) => (
-        <Layer key={l.id} url={l.url} first={l.id === 0} blurUp={blurUp} onReady={() => settle(l.id)} />
+        <Layer key={l.id} url={l.url} onReady={() => settle(l.id)} onFail={() => setFailed(l.url)} />
       ))}
     </>
   );

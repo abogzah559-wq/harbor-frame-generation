@@ -79,7 +79,7 @@ export function SubtitleSelectStep({
 
   return (
     <main ref={pageRef} className="absolute inset-0 z-50 flex flex-col overflow-hidden bg-canvas">
-      <BackdropLayer src={src.episode?.still || src.meta.background || src.meta.poster} />
+      <BackdropLayer meta={src.meta} still={src.episode?.still} />
       <div aria-hidden data-tauri-drag-region={fs ? "false" : "true"} className="absolute inset-x-0 top-0 z-10 h-20" />
 
       <div className="relative mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col gap-6 px-10 pb-10 pt-24">

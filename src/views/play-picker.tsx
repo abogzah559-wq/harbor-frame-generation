@@ -497,8 +497,6 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
     }
     return [...seen.values()];
   }, [result, addonLogoMap]);
-  const backdropSrc = episode?.still || meta.background || meta.poster;
-  const wide = episode?.still || meta.background;
   const notices = result?.notices ?? [];
   // The notice above says why there is nothing; a second reason would contradict it.
   const explained = debridEnded || notices.length > 0;
@@ -651,7 +649,7 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
 
   return (
     <main ref={mainRef} className="absolute inset-0 z-50 overflow-y-auto bg-canvas">
-      <BackdropLayer src={backdropSrc} />
+      <BackdropLayer meta={meta} still={episode?.still} />
 
       <div className="sticky top-0 z-[5] h-0">
         <TopShade page="picker" />
@@ -662,7 +660,6 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
         <PickerHeader
           meta={meta}
           episode={episode}
-          picture={{ url: wide, spare: meta.background }}
           onBack={layoutHasTopbar(kidProfile ? "sidebar" : activeLayout(settings.theme)) ? undefined : backToDetail}
         />
         <div className="flex min-w-0 flex-col gap-5 [&_.empty-state]:min-h-0">

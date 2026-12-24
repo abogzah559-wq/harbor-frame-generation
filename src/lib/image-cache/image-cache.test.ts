@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { pickEvictions, type Entry } from "./evict";
 import { firstOf } from "./first-of";
 import { openInOrder } from "./in-order";
-import { bannerSize, tmdbSized } from "./tmdb-size";
+import { bannerSize, tileSized, tmdbSized, widthOfCopy } from "./tmdb-size";
 
 const cache = (n: number, size: number) =>
   new Map<string, Entry>(Array.from({ length: n }, (_, i) => [`u${i}`, { size, at: n - i, saved: 0 }]));
@@ -94,5 +94,17 @@ describe("banner size", () => {
   it("only touches TMDB addresses", () => {
     expect(tmdbSized("https://image.tmdb.org/t/p/w780/a.jpg", "w1920")).toBe("https://image.tmdb.org/t/p/w1920/a.jpg");
     expect(tmdbSized("https://images.metahub.space/background/medium/tt1/img", "w1920")).toBe("https://images.metahub.space/background/medium/tt1/img");
+  });
+});
+
+describe("the copy for a tile", () => {
+  const HUB = "https://images.metahub.space/background/big/tt1/img";
+  it("is TMDB's own, or a narrower one under a name of its own", () => {
+    expect(tileSized("https://image.tmdb.org/t/p/original/a.jpg")).toBe("https://image.tmdb.org/t/p/w780/a.jpg");
+    expect(widthOfCopy(tileSized(HUB))).toBe(960);
+    expect(widthOfCopy(HUB)).toBeUndefined();
+  });
+  it("is the picture itself where there is nothing to fetch", () => {
+    for (const url of ["/nuvio/art/a.webp", "data:image/png;base64,AA", "blob:x"]) expect(tileSized(url)).toBe(url);
   });
 });

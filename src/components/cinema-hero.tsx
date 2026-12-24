@@ -102,7 +102,6 @@ function CinemaSlide({
   const videoRef = useRef<HTMLVideoElement>(null);
   const pageVisible = usePageVisible();
   const wantsPlayback = active && !still && !!trailerInfo && pageVisible;
-  const bg = meta.background || meta.poster;
 
   useEffect(() => {
     if (!active) return;
@@ -174,17 +173,13 @@ function CinemaSlide({
       aria-hidden={!active}
       className="relative h-full w-full"
     >
-      {bg && (
-        <HeroPicture
-          owner={meta.id}
-          url={bg}
-          fallback={meta.poster}
-          fullQuality={settings.heroFullQuality}
-          hidden={wantsPlayback && videoReady}
-          onReady={() => onReady(meta.id)}
-          className="absolute inset-0"
-        />
-      )}
+      <HeroPicture
+        meta={meta}
+        fullQuality={settings.heroFullQuality}
+        hidden={wantsPlayback && videoReady}
+        onReady={() => onReady(meta.id)}
+        className="absolute inset-0"
+      />
       {trailerInfo && (
         <div
           className="pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-700"

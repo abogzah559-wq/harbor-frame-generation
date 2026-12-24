@@ -41,7 +41,6 @@ export const Hero = memo(function Hero({
   const inWatchlist = useInWatchlist(meta.id, [resolvedImdb]);
   const [bgUrl, setBgUrl] = useState<string | undefined>(meta.background);
   const [bgResolved, setBgResolved] = useState<boolean>(!!meta.background);
-  const bg = bgUrl ?? (bgResolved ? meta.poster : undefined);
   const omdb = useOmdbScores(resolvedImdb ?? undefined);
   const imdbRating = useImdbRating(meta, resolvedImdb);
   useEffect(() => {
@@ -85,11 +84,9 @@ export const Hero = memo(function Hero({
       className={`group relative h-full cursor-pointer overflow-hidden bg-canvas ${full ? "" : "rounded-xl"}`}
       style={{ isolation: "isolate" }}
     >
-      {bg && (
+      {(bgUrl || bgResolved) && (
         <HeroPicture
-          owner={meta.id}
-          url={bg}
-          fallback={meta.poster}
+          meta={{ ...meta, background: bgUrl }}
           fullQuality={fullQuality}
           onReady={() => onReady?.(meta.id)}
           className={`absolute ${full ? "inset-0 rounded-none object-[50%_22%]" : "inset-0"}`}

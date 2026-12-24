@@ -5,8 +5,10 @@ import { FitText } from "@/components/fit-text";
 import { Kashida } from "@/components/kashida";
 import { PickCard } from "@/components/pick-card";
 import { Picture, PictureImg } from "@/components/picture";
+import { PosterBackdrop } from "@/components/poster-backdrop";
 import { Row } from "@/components/row";
 import { RowSkeleton } from "@/components/row-skeleton";
+import { hasBackdrop, useTitleArt } from "@/lib/anime-art";
 import { usePages } from "@/lib/feed/pages";
 import { useT } from "@/lib/i18n";
 import { errorText } from "@/lib/i18n/errors";
@@ -71,14 +73,12 @@ function PictureHeader({ grid, picture, poster, note }: { grid: GridSpec; pictur
   const found = useFolderLogo(settings.tmdbKey, grid.logo ? undefined : grid.folderLogo, ref);
   const [noLogo, setNoLogo] = useState(false);
   const logo = noLogo ? null : (grid.logo ?? found?.url);
+  const [failed, setFailed] = useState<string | null>(null);
   return (
     <section ref={ref} className="relative h-[46vh] min-h-[340px] w-full overflow-hidden">
       <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-white/[0.06] via-transparent to-transparent" />
-      {picture ? (
-        <Picture owner={grid.title} sources={[picture, grid.spareBackdrop, poster]} />
-      ) : (
-        poster && <Picture owner={poster} sources={[poster]} className="scale-125 opacity-60 blur-3xl" />
-      )}
+      {poster && (!picture || failed === picture) && <PosterBackdrop owner={grid.title} poster={poster} />}
+      {picture && <Picture owner={picture} sources={[picture, grid.spareBackdrop]} onFail={() => setFailed(picture)} />}
       <div aria-hidden className="harbor-scrim-side absolute inset-0" />
       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/40 to-transparent" />
       <BackButton className="btn-glass absolute start-12 top-24" />
@@ -129,6 +129,8 @@ function FolderRow({ tab, eager, onViewAll }: { tab: GridTab; eager: boolean; on
   );
 }
 
+const NO_TITLE = { id: "" };
+
 function GridPane({ grid }: { grid: GridSpec }) {
   const t = useT();
   const scrollRef = useRef<HTMLElement>(null);
@@ -146,8 +148,10 @@ function GridPane({ grid }: { grid: GridSpec }) {
   }, [page, more, next]);
 
   const kids = grid.kidsHero;
-  const picture = grid.backdrop ?? metas.find((m) => m.background)?.background?.replace("/t/p/w780/", "/t/p/w1280/");
-  const count = found?.length ? t("{n} titles", { n: metas.length }) : "\u00a0";
+  // The page has the picture of its first title when it has none of its own.
+  const lead = useTitleArt((!grid.backdrop && metas.find(hasBackdrop)) || NO_TITLE);
+  const picture = grid.backdrop ?? lead.backdrop?.replace("/t/p/w780/", "/t/p/w1280/");
+  const count = found?.length ? t("{n} titles", { n: metas.length }) : " ";
   return (
     <GridPage scrollRef={scrollRef}>
       {kids ? (
@@ -171,7 +175,7 @@ function GridPane({ grid }: { grid: GridSpec }) {
           </div>
         </section>
       ) : (
-        <PictureHeader grid={grid} picture={picture} poster={metas.find((m) => m.poster)?.poster} note={count} />
+        <PictureHeader grid={grid} picture={picture} poster={lead.settled ? metas.find((m) => m.poster)?.poster : undefined} note={count} />
       )}
       <div className="flex w-full flex-col gap-8 px-gutter pb-24 pt-5">
         {found?.length !== 0 && (

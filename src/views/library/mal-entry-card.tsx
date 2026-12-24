@@ -73,7 +73,7 @@ export function MalEntryCard({
         <Poster
           src={poster.src}
           onError={poster.onError}
-          seed={String(m.id)}
+          seed={metaId}
           className="h-full w-full"
         />
         <span

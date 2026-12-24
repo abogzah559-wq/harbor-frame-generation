@@ -12,7 +12,7 @@ import { firstOf } from "./first-of";
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 /** Hosts that send Access-Control-Allow-Origin with their pictures. */
-const OPEN_HOSTS = new Set(["image.tmdb.org", "s4.anilist.co", "cdn.myanimelist.net", "i.postimg.cc", "i.ibb.co"]);
+const OPEN_HOSTS = new Set(["image.tmdb.org", "s4.anilist.co", "cdn.myanimelist.net", "assets.fanart.tv", "i.postimg.cc", "i.ibb.co"]);
 
 /** An address on these hosts always gives the same picture. */
 export function neverChanges(url: string): boolean {
@@ -22,6 +22,8 @@ export function neverChanges(url: string): boolean {
 /** No answer in this time: ask a second way as well, whichever comes first wins. */
 const HEDGE_MS = 3000;
 const GIVE_UP_MS = 30_000;
+/** For the first bytes of a picture only. */
+const START_MS = 10_000;
 
 export function hostOf(url: string): string {
   try {
@@ -87,4 +89,35 @@ export function download(url: string, urgent = false): Promise<Blob | HTMLImageE
   const rust: Way = (signal) => viaRust(url, signal);
   const ways = !isTauri || !isRemote(url) ? [webview] : open ? [webview, rust] : [rust, webview];
   return firstOf(ways, HEDGE_MS, GIVE_UP_MS);
+}
+
+/** Reads a picture's first bytes, `most` of them, until `read` finds in them what
+ *  it wants (null: it is not in them). "none": there is no picture at this address. */
+export async function readStart<T>(url: string, most: number, read: (bytes: Uint8Array) => T | null): Promise<T | "none" | null> {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), START_MS);
+  // Most hosts only let the Rust side see a picture's bytes.
+  const ask = isTauri ? rustFetch : fetch;
+  try {
+    const res = await ask(url, { headers: { Range: `bytes=0-${most - 1}` }, signal: stop.signal });
+    if (res.status >= 500 || res.status === 429) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok || !res.body) return "none";
+    const reader = res.body.getReader();
+    let bytes = new Uint8Array(0);
+    let found: T | null = null;
+    // A host that does not know ranges sends the whole file: the rest is not waited for.
+    while (!found && bytes.length < most) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const longer = new Uint8Array(bytes.length + value.length);
+      longer.set(bytes);
+      longer.set(value, bytes.length);
+      bytes = longer;
+      found = read(bytes);
+    }
+    void reader.cancel().catch(() => {});
+    return found;
+  } finally {
+    clearTimeout(timer);
+  }
 }

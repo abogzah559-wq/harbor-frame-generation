@@ -2,6 +2,7 @@ import { useArabicMeta } from "@/lib/arabic-meta";
 import { useArabicEpisode } from "@/lib/arabic-text";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Eye, Play } from "lucide-react";
+import { useTitleArt } from "@/lib/anime-art";
 import type { Meta } from "@/lib/cinemeta";
 import type { EpisodeDetail } from "@/lib/providers/tmdb/tmdb-episode-types";
 import type { CastEntry } from "@/lib/providers/tmdb";
@@ -27,6 +28,8 @@ import { TraktComments } from "@/views/detail/trakt-comments";
 import { stremioIdToTraktTarget } from "@/lib/trakt/ids";
 import { errorText } from "@/lib/i18n/errors";
 
+const NO_SERIES = { id: "" };
+
 export interface EpisodeDetailViewProps {
   seriesId: string;
   season: number;
@@ -48,6 +51,7 @@ export function EpisodeDetailView({
   const [foundEpisode, setEpisodeData] = useState<EpisodeDetail | null>(null);
   const episodeData = useArabicEpisode(foundEpisode);
   const seriesName = useArabicMeta(seriesMeta)?.name;
+  const { backdrop } = useTitleArt(seriesMeta ?? NO_SERIES);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLElement>(null);
@@ -225,7 +229,7 @@ export function EpisodeDetailView({
         >
           <Picture
             owner={episodeKey}
-            sources={[getImageUrl(episodeData.stillPath), seriesMeta.background]}
+            sources={[getImageUrl(episodeData.stillPath), backdrop]}
             className={veiled ? "scale-110 blur-[48px]" : ""}
           />
           <div className="harbor-scrim-side absolute inset-0" />

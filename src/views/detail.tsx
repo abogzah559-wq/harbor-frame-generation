@@ -67,6 +67,7 @@ import { getLocalCache, saveLocalCache } from "@/lib/simkl/activities";
 import { simklRequest } from "@/lib/simkl/client";
 import { CollectionRow } from "./detail/collection-row";
 import { MediaGallery } from "./detail/media-gallery";
+import { useTitleArt } from "@/lib/anime-art";
 import { useTitleBackdrop } from "@/lib/title-backdrop";
 import { ContentRails, type DetailSection } from "./detail/content-rails";
 import {
@@ -173,7 +174,6 @@ export function DetailView({
   const [detectingAnime, setDetectingAnime] = useState(false);
   const failedKitsu = useRef<number | null>(null);
   const [streamers, setStreamers] = useState<KitsuStreamer[]>([]);
-  const [backdrops, setBackdrops] = useState<string[]>([]);
   const pinnedBackdrop = useTitleBackdrop(meta.id);
   const pinnedBackdropHi = pinnedBackdrop
     ? pinnedBackdrop.replace(/\/t\/p\/w\d+\//, "/t/p/original/")
@@ -349,7 +349,6 @@ export function DetailView({
     setDetectingAnime(false);
     failedKitsu.current = null;
     setStreamers([]);
-    setBackdrops([]);
     setCinemetaFull(meta.videos && meta.videos.length > 0 ? meta : null);
     if (meta.id.startsWith("tt") && !addonNative) {
       fetchCinemetaMeta(narrowMediaType(meta.type), meta.id)
@@ -558,12 +557,10 @@ export function DetailView({
             .then((patch) => {
               if (cancelled) return;
               setDetail((prev) => (prev ? { ...prev, ...patch } : prev));
-              if (patch.gallery?.backdrops?.length) setBackdrops(patch.gallery.backdrops);
             })
             .catch(() => {});
           setAnimeCanonicalId(`kitsu:${res.kitsuId}`);
           setStreamers(res.streamers);
-          setBackdrops(res.backdrops);
           return res.detail;
         })
       : settingsRef.current.tmdbKey
@@ -673,16 +670,21 @@ export function DetailView({
   const arabic = useArabicMeta({ ...meta, name: title || meta.name, description: baseOverview || meta.description }, true);
   const overview = hasArabic(arabic.description) ? arabic.description! : baseOverview;
   const tagline = detail?.tagline ?? "";
-  // Chosen once per title and kept: no swapping as later sources answer.
+  const art = useTitleArt({ ...meta, id: idAnime ? meta.id : (animeCanonicalId ?? meta.id) });
+  // Chosen once per title and kept: no swapping as later sources answer. An anime
+  // that came from a list of films and shows keeps the picture it had there.
   const heroArt = useSettledHeroArt({
     id: meta.id,
     ready: addonNative || (!loading && !detectingAnime),
-    candidates: [detail?.backdrop, backdrops[0], meta.background],
+    candidates: idAnime ? [] : isAnime ? [meta.background, detail?.backdrop] : [detail?.backdrop, meta.background],
     title,
+    sharp: isAnime,
     pinned: pinnedBackdropHi,
   });
-  const backdrop =
-    heroArt?.backdrop || pinnedBackdropHi || detail?.backdrop || backdrops[0] || meta.background || (loading ? undefined : meta.poster) || undefined;
+  const backdrop = isAnime
+    ? pinnedBackdropHi || heroArt?.backdrop || (idAnime || heroArt ? art.backdrop : undefined)
+    : heroArt?.backdrop || pinnedBackdropHi || detail?.backdrop || meta.background;
+  const backdropSettled = !!backdrop || (idAnime ? art.settled : !!heroArt && art.settled);
   const logo = useArabicLogo(meta) ?? undefined;
   const heroTitle = hasArabic(arabic.name) ? arabic.name : heroArt?.title || title;
   const year = detail?.year ?? meta.releaseInfo;
@@ -1026,10 +1028,8 @@ export function DetailView({
           data-tauri-drag-region
           className="harbor-bleed-stremio relative h-[84vh] min-h-[640px] overflow-hidden"
         >
-          {heroArt?.backdrop ? (
-            <HeroBackdrop url={heroArt.backdrop} blurUp={false} />
-          ) : heroArt && backdrop ? (
-            <HeroBackdrop url={backdrop} blurUp={false} />
+          {(idAnime || heroArt) && backdropSettled ? (
+            <HeroBackdrop owner={meta.id} url={backdrop} poster={art.card} />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-white/[0.035] via-transparent to-black/20" />
           )}

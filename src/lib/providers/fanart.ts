@@ -31,20 +31,17 @@ type FanartTv = {
 const cache = new Map<string, { v: unknown; t: number }>();
 const TTL = 6 * 60 * 60 * 1000;
 
+/** Rejects when the service cannot be asked: null is its answer that it has nothing. */
 async function get<T>(key: string, path: string): Promise<T | null> {
   if (!key) return null;
   const url = `${FANART}${path}?api_key=${encodeURIComponent(key)}`;
   const hit = cache.get(url);
   if (hit && Date.now() - hit.t < TTL) return hit.v as T;
-  try {
-    const r = await fetch(url);
-    if (!r.ok) return null;
-    const j = (await r.json()) as T;
-    cache.set(url, { v: j, t: Date.now() });
-    return j;
-  } catch {
-    return null;
-  }
+  const r = await fetch(url);
+  if (!r.ok && r.status !== 404) throw new Error(`fanart.tv HTTP ${r.status}`);
+  const j = r.ok ? ((await r.json()) as T) : null;
+  cache.set(url, { v: j, t: Date.now() });
+  return j;
 }
 
 function rankItems(items: ArtItem[] | undefined): ArtItem[] {
@@ -61,10 +58,12 @@ function pickEnglish(items: ArtItem[] | undefined): string | undefined {
   return rankItems(items)[0]?.url;
 }
 
-function pickAll(items: ArtItem[] | undefined): string[] {
-  return rankItems(items)
-    .map((i) => i.url)
-    .filter((u): u is string => Boolean(u));
+/** The ones without writing first, then the best liked. */
+function pickBackdrops(items: ArtItem[] | undefined): string[] {
+  const written = (i: ArtItem) => (i.lang && i.lang !== "00" ? 1 : 0);
+  return [...(items ?? [])]
+    .sort((a, b) => written(a) - written(b) || Number(b.likes ?? 0) - Number(a.likes ?? 0))
+    .flatMap((i) => i.url ?? []);
 }
 
 export type FanartArt = {
@@ -79,7 +78,7 @@ export type FanartArt = {
 export async function fanartMovie(key: string, tmdbId: number): Promise<FanartArt | null> {
   const j = await get<FanartMovie>(key, `/movies/${tmdbId}`);
   if (!j) return null;
-  const backdrops = pickAll(j.moviebackground);
+  const backdrops = pickBackdrops(j.moviebackground);
   return {
     logo: pickEnglish(j.hdmovielogo) ?? pickEnglish(j.movielogo),
     backdrop: backdrops[0],
@@ -93,7 +92,7 @@ export async function fanartMovie(key: string, tmdbId: number): Promise<FanartAr
 export async function fanartTv(key: string, tvdbId: number): Promise<FanartArt | null> {
   const j = await get<FanartTv>(key, `/tv/${tvdbId}`);
   if (!j) return null;
-  const backdrops = pickAll(j.showbackground);
+  const backdrops = pickBackdrops(j.showbackground);
   return {
     logo: pickEnglish(j.hdtvlogo) ?? pickEnglish(j.clearlogo),
     backdrop: backdrops[0],

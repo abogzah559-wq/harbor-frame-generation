@@ -6,6 +6,7 @@
 import { registerCache } from "@/lib/memory-profiler";
 import { whenIdle } from "@/lib/when-idle";
 import { download, isRemote, neverChanges, viaRust } from "./download";
+import { widthOfCopy } from "./tmdb-size";
 import { ageOnDisk, dropPictures, onDisk, readPicture, storeReady, writePicture } from "./store";
 
 export { onDisk, storeReady } from "./store";
@@ -13,8 +14,6 @@ export { onDisk, storeReady } from "./store";
 export type OpenOptions = {
   /** wanted before anything else (the banner, whatever is on screen) */
   urgent?: boolean;
-  /** keep a copy no wider than this (for artwork shipped far larger than it is drawn) */
-  keepWidth?: number;
 };
 export type Picture = { src: string; from: "memory" | "disk" | "network"; release: () => void };
 
@@ -89,7 +88,7 @@ async function load(url: string, o: OpenOptions): Promise<"disk" | "network"> {
     const kept = onDisk(url) ? await readPicture(url) : null;
     if (kept) {
       live.set(url, { src: URL.createObjectURL(kept), refs: 0, size: kept.size });
-      if (!neverChanges(url) && ageOnDisk(url) > STALE_MS) keep(url, null, o.keepWidth);
+      if (!neverChanges(url) && ageOnDisk(url) > STALE_MS) keep(url, null);
       return "disk";
     }
   }
@@ -102,7 +101,7 @@ async function load(url: string, o: OpenOptions): Promise<"disk" | "network"> {
     const img = got as HTMLImageElement;
     live.set(url, { src: url, refs: 0, size: img.naturalWidth * img.naturalHeight, img });
   }
-  if (isRemote(url)) keep(url, blob, o.keepWidth);
+  if (isRemote(url)) keep(url, blob);
   return "network";
 }
 
@@ -161,13 +160,14 @@ function pump(): void {
   }
 }
 
-function keep(url: string, blob: Blob | null, keepWidth?: number): void {
+function keep(url: string, blob: Blob | null): void {
   if (saving.has(url)) return;
+  const width = widthOfCopy(url);
   const job = new Promise<void>((finished) => {
     waiting.push(async () => {
       try {
         const bytes = blob ?? (await viaRust(url));
-        await writePicture(url, keepWidth ? await narrow(bytes, keepWidth) : bytes);
+        await writePicture(url, width ? await narrow(bytes, width) : bytes);
       } catch {
         /* drawn from the network again next time */
       } finally {
