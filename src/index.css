@@ -368,6 +368,10 @@
   color: var(--color-ink);
   outline: none;
   transition: border-color var(--duration-fast), box-shadow var(--duration-fast), background-color var(--duration-fast);
+  /* Whatever is searched in looks the same everywhere. */
+  &:has(> .lucide-search) {
+    border-radius: var(--radius-pill);
+  }
   &::placeholder {
     color: var(--color-ink-subtle);
     opacity: 1;

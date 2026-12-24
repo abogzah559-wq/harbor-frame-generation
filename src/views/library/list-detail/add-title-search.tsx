@@ -78,14 +78,14 @@ export function AddTitleSearch({ list }: { list: CustomList }) {
         <SearchIcon
           size={17}
           strokeWidth={2.2}
-          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-subtle"
+          className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-ink-subtle"
         />
         <input
           ref={inputRef}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("Add a movie or show to this list...")}
-          className="h-12 w-full rounded-full bg-elevated/40 pl-11 pr-11 text-label text-ink outline-none ring-1 ring-edge-soft/60 transition-shadow placeholder:text-ink-subtle focus:ring-edge"
+          className="h-12 w-full rounded-full bg-elevated/40 px-11 text-label text-ink outline-none ring-1 ring-edge-soft/60 transition-shadow placeholder:text-ink-subtle focus:ring-edge"
         />
         {query && (
           <button
@@ -95,7 +95,7 @@ export function AddTitleSearch({ list }: { list: CustomList }) {
               inputRef.current?.focus();
             }}
             aria-label={t("Clear")}
-            className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
+            className="absolute end-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
           >
             <X size={16} strokeWidth={2.3} />
           </button>
@@ -125,7 +125,7 @@ export function AddTitleSearch({ list }: { list: CustomList }) {
                     <span className="flex min-w-0 flex-1 flex-col">
                       <FitText lines={2} data-no-translate className="text-label font-medium text-ink">{m.name}</FitText>
                       <span className="text-caption text-ink-subtle">
-                        {m.type === "movie" ? t("Movie") : t("Series")}
+                        {m.type === "movie" ? t("Movie") : t("TV series")}
                         {m.releaseInfo ? ` · ${m.releaseInfo.slice(0, 4)}` : ""}
                       </span>
                     </span>

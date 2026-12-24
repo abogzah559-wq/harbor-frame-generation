@@ -6,7 +6,9 @@ import { extendPool, getPool, type FeedItem } from "@/lib/feed";
 import { rankByAffinity } from "@/lib/feed/rank";
 import { blockQueueItem, filterQueuePool, shuffleQueuePool, snoozeQueueItem } from "@/lib/feed/skipped";
 import { getDownvotedIds, getUpvotedIds } from "@/lib/feed/preferences";
+import { NoAnswer } from "@/components/no-answer";
 import { useSettings } from "@/lib/settings";
+import { useAskAgain } from "@/lib/use-ask-again";
 import { useInWatchlist } from "@/lib/watchlist";
 import { useEdgeFade } from "@/lib/use-edge-fade";
 import { useT } from "@/lib/i18n";
@@ -20,6 +22,7 @@ export function QueueView() {
   const { settings } = useSettings();
   const [pool, setPool] = useState<FeedItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const { failed, setFailed, again, retry } = useAskAgain();
   const [activeId, setActiveId] = useState<string | null>(() => savedActiveId);
   const [leaveAnim, setLeaveAnim] = useState<Leaving>(null);
 
@@ -32,17 +35,19 @@ export function QueueView() {
         const filtered = filterQueuePool(items).filter((it) => !blocked.has(it.meta.id));
         const shuffled = shuffleQueuePool(filtered);
         setPool(rankByAffinity(shuffled));
+        setFailed(!!settings.tmdbKey && items.length === 0);
         setLoading(false);
       })
       .catch(() => {
         if (cancelled) return;
         setPool([]);
+        setFailed(true);
         setLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [settings.tmdbKey]);
+  }, [settings.tmdbKey, again, setFailed]);
 
   useEffect(() => {
     savedActiveId = activeId;
@@ -177,7 +182,7 @@ export function QueueView() {
           <Strip pool={pool} active={activeIndex} onJump={(i) => jump(i)} />
         </div>
       ) : (
-        <NoQueue loading={loading} hasKey={!!settings.tmdbKey} />
+        <NoQueue loading={loading} failed={failed} hasKey={!!settings.tmdbKey} onRetry={() => { setLoading(true); retry(); }} />
       )}
     </main>
   );
@@ -262,7 +267,7 @@ function Strip({
   );
 }
 
-function NoQueue({ loading, hasKey }: { loading: boolean; hasKey: boolean }) {
+function NoQueue({ loading, failed, hasKey, onRetry }: { loading: boolean; failed: boolean; hasKey: boolean; onRetry: () => void }) {
   const t = useT();
   if (loading) {
     return (
@@ -286,15 +291,19 @@ function NoQueue({ loading, hasKey }: { loading: boolean; hasKey: boolean }) {
   return (
     <div className="px-gutter pt-24 lg:pt-28">
       <h1 className="page-title text-ink">{t("Discovery Queue")}</h1>
-      <div className="empty-state">
-        <Clapperboard />
-        <h2>{t("Nothing to suggest yet")}</h2>
-        <p>
-          {hasKey
-            ? t("No picks loaded. TMDB might be unreachable.")
-            : t("Add a TMDB key in Settings to unlock the full discovery feed.")}
-        </p>
-      </div>
+      {failed ? (
+        <NoAnswer onRetry={onRetry} />
+      ) : (
+        <div className="empty-state">
+          <Clapperboard />
+          <h2>{t("Nothing to suggest yet")}</h2>
+          <p>
+            {hasKey
+              ? t("You have been through all of today's picks. New ones come tomorrow.")
+              : t("Add a TMDB key in Settings to unlock the full discovery feed.")}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

@@ -229,7 +229,6 @@ const addons: Record<string, string> = {
   Hide: "إخفاء",
   Manage: "إدارة",
   Retry: "إعادة المحاولة",
-  "Try again": "حاول مرة أخرى",
   Remove: "إزالة",
   "Show less": "عرض أقل",
   "Move up": "نقل لأعلى",

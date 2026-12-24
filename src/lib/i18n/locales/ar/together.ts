@@ -61,7 +61,7 @@ const together: Record<string, string> = {
   "Watch together": "المشاهدة معًا",
   "Back": "رجوع",
   "Invite": "دعوة",
-  "Paste invite link": "ألصق رابط الدعوة",
+  "Paste invite link": "الصق رابط الدعوة",
   "Join": "انضمام",
   "Open Settings": "فتح الإعدادات",
   "Your name": "اسمك",
@@ -69,12 +69,11 @@ const together: Record<string, string> = {
   "Start a new room": "بدء غرفة جديدة",
   "or join": "أو انضمام",
   "or paste an invite link": "أو الصق رابط دعوة",
-  "Try again": "حاول مرة أخرى",
   "Room code": "رمز الغرفة",
   "Show cursors": "إظهار المؤشرات",
   "Leave room": "مغادرة الغرفة",
-  "Watch Together needs a relay.": "المشاهدة الجماعية تحتاج مُرحّلًا.",
-  "A relay is a tiny Cloudflare Worker that passes play/pause/seek messages between you and your friends. No video data ever touches it. Deploy your own in one click (free tier is plenty), or paste a friend's invite link to use theirs.": "المُرحّل برنامج Cloudflare Worker صغير ينقل أوامر التشغيل والإيقاف والتقديم بينك وبين أصدقائك، والفيديو نفسه لا يمر منه أبدًا. انشر مُرحّلك بضغطة واحدة (الخطة المجانية تكفي)، أو الصق رابط دعوة من صديقك لتستخدم مُرحّله.",
+  "Watch Together needs a relay.": "المشاهدة الجماعية تحتاج وسيطًا.",
+  "A relay is a tiny Cloudflare Worker that passes play/pause/seek messages between you and your friends. No video data ever touches it. Deploy your own in one click (free tier is plenty), or paste a friend's invite link to use theirs.": "الوسيط برنامج Cloudflare Worker صغير ينقل أوامر التشغيل والإيقاف والتقديم بينك وبين أصدقائك، والفيديو نفسه لا يمر منه أبدًا. انشر وسيطك بضغطة واحدة (الخطة المجانية تكفي)، أو الصق رابط دعوة من صديقك لتستخدم وسيطه.",
   "Watch Together": "المشاهدة معًا",
 };
 

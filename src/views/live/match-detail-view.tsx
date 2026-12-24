@@ -1,5 +1,6 @@
-import { ArrowLeft, CalendarX2, ListOrdered, RotateCcw, Shirt, WifiOff, ChartNoAxesColumn } from "lucide-react";
+import { ArrowLeft, CalendarX2, ListOrdered, Shirt, ChartNoAxesColumn } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { NoAnswer } from "@/components/no-answer";
 import { useT } from "@/lib/i18n";
 import { fetchMatchSummary, type SportsGame, type SportsMatchDetail } from "@/lib/sports/espn";
 import { layoutHasGlobalBack } from "@/lib/theme";
@@ -87,15 +88,12 @@ export function MatchDetailView({ game }: { game: SportsGame }) {
             ))}
           </div>
         ) : !detail ? (
-          <div className="empty-state min-h-0! py-0!">
-            <WifiOff />
-            <h2>{t("Couldn't load the match details")}</h2>
-            <p>{t("The sports service did not answer. Check your connection, then try again.")}</p>
-            <button onClick={() => setAttempt((n) => n + 1)} className="btn btn-primary mt-2">
-              <RotateCcw size={18} />
-              {t("Retry")}
-            </button>
-          </div>
+          <NoAnswer
+            title={t("Couldn't load the match details")}
+            text={t("The sports service did not answer. Check your connection, then try again.")}
+            onRetry={() => setAttempt((n) => n + 1)}
+            className="min-h-0!"
+          />
         ) : (
           <MatchTab key={tab} tab={tab} detail={detail} onAllStats={() => setTab("stats")} />
         )}

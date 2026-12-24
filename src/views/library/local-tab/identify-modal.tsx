@@ -178,12 +178,12 @@ export function IdentifyModal({
               onClick={() => setKind(k)}
               className={`chip ${kind === k ? "chip-on" : ""}`}
             >
-              {k === "movie" ? t("Movie") : t("Series")}
+              {k === "movie" ? t("Movie") : t("TV series")}
             </button>
           ))}
         </div>
 
-        <div className="flex items-center gap-2.5 rounded-xl border border-edge-soft bg-canvas/50 px-3.5">
+        <div className="flex items-center gap-2.5 rounded-full border border-edge-soft bg-canvas/50 px-4">
           <Search size={16} className="shrink-0 text-ink-subtle" />
           <input
             autoFocus

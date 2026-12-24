@@ -210,7 +210,7 @@ export function CustomManager({
           </div>
 
           <Section title={t("Track people")} count={value.trackedPeople.length}>
-            <div className="flex h-12 items-center gap-2.5 rounded-xl border border-edge bg-canvas px-4">
+            <div className="flex h-12 items-center gap-2.5 rounded-full border border-edge bg-canvas px-4">
               <Search size={15} className="text-ink-subtle" strokeWidth={2} />
               <input
                 type="text"

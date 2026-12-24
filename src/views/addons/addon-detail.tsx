@@ -14,7 +14,7 @@ import { useT, formatNumber, t as uiText } from "@/lib/i18n";
 import { AddonDescription } from "./addon-description";
 import { AddonDocumentation } from "./addon-documentation";
 import { categoryLabel } from "./addons-types";
-import { idOf, nameOf, resourceLabels } from "./addons-utils";
+import { idOf, nameOf, resourceLabels, typeLabels } from "./addons-utils";
 import { DetailRail } from "./detail-rail";
 import { TagRow } from "./tag-row";
 
@@ -137,8 +137,8 @@ export function AddonDetail({
 
   const stats: Array<[string, string]> = [
     [t("Version"), m?.version ?? "–"],
-    [t("Resources"), resourceLabels(m?.resources ?? []).join(", ") || "–"],
-    [t("Types"), (m?.types ?? []).join(", ") || "–"],
+    [t("Resources"), resourceLabels(m?.resources).join("، ") || "–"],
+    [t("Types"), typeLabels(m?.types).join("، ") || "–"],
     [t("ID prefixes"), (m?.idPrefixes ?? []).slice(0, 3).join(", ") || "–"],
     [t("Catalogs"), String(m?.catalogs?.length ?? 0)],
     [t("P2P"), m?.behaviorHints?.p2p ? t("Yes") : t("No")],
@@ -298,7 +298,7 @@ export function AddonDetail({
                 </button>
                 <button
                   onClick={() => openUrl(addonSiteUrl(community.slug))}
-                  className="flex h-11 items-center gap-2 rounded-full border border-edge-soft ps-2 pe-5 text-label font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                  className="btn ps-2.5!"
                 >
                   <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-canvas ring-1 ring-edge-soft">
                     <img
@@ -332,7 +332,7 @@ export function AddonDetail({
       )}
 
       <section className="-mx-gutter bg-elevated/15 px-gutter py-12">
-        <div className="mx-auto max-w-5xl">
+        <div>
           {community?.slug && <AddonDocumentation slug={community.slug} />}
           <div className="mb-8 flex items-baseline justify-between gap-4">
             <h2 className="font-display text-title font-medium tracking-tight text-ink">
@@ -426,7 +426,7 @@ export function AddonDetail({
         </div>
       </section>
 
-      <div className="mx-auto w-full max-w-5xl pb-20">
+      <div className="w-full pb-20">
         <DetailRail
           title={t("More like this")}
           items={related}

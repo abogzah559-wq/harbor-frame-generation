@@ -62,7 +62,7 @@ export function TopMatch({
             {arTitle}
           </h2>
           <div className="mt-3 flex flex-wrap items-center gap-2.5 text-label text-ink-muted">
-            <span className="font-medium">{match.kind === "movie" ? t("Movie") : t("Series")}</span>
+            <span className="font-medium">{match.kind === "movie" ? t("Movie") : t("TV series")}</span>
             {yearTxt && (
               <>
                 <Dot />

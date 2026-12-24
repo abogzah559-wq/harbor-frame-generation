@@ -242,7 +242,7 @@ const descriptions: Record<string, string> = {
   "Imported theme": "مظهر مستورد",
   "Imported Base16 palette": "ألوان مستوردة من Base16",
   "Keep this file safe and offline. Cloudflare shows API tokens only once at creation. Without this token, Harbor cannot stop, redeploy, or update this relay through its UI.":
-    "احفظ هذا الملف في مكان آمن. يعرض Cloudflare الرمز مرة واحدة وقت إنشائه، وبدونه لا يستطيع هاربور إيقاف المُرحّل أو نشره من جديد أو تحديثه.",
+    "احفظ هذا الملف في مكان آمن. يعرض Cloudflare الرمز مرة واحدة وقت إنشائه، وبدونه لا يستطيع هاربور إيقاف الوسيط أو نشره من جديد أو تحديثه.",
 
   // help inside the theme studio
   "In-cinema chip on hero + detail.": "شارة «في السينما» في الواجهة وصفحة العمل.",

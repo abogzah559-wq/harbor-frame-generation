@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { AlertTriangle, Check, ChevronDown, ChevronUp, Copy, SearchX } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Copy, SearchX } from "lucide-react";
+import { NoAnswer } from "@/components/no-answer";
 import type { Meta } from "@/lib/cinemeta";
 import { useT, formatNumber } from "@/lib/i18n";
 import { isHydratableChannel } from "@/lib/iptv/channel-hydration";
@@ -108,50 +109,33 @@ export function ErrorBlock({ message, onRetry }: { message: string; onRetry: () 
   };
 
   return (
-    <div className="mx-auto mt-6 flex max-w-[560px] flex-col gap-5 rounded-xl border border-danger/30 bg-elevated p-8">
-      <div className="flex items-start gap-3.5">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-danger/15 text-danger">
-          <AlertTriangle size={20} strokeWidth={1.9} />
-        </div>
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <h2 className="text-subtitle font-semibold leading-tight text-ink">{t(classified.title)}</h2>
-          <p className="text-label leading-snug text-ink-muted">{t(classified.hint)}</p>
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          onClick={onRetry}
-          className="btn btn-primary"
-        >
-          {t("Try again")}
-        </button>
-        <button
-          onClick={copy}
-          className="btn"
-        >
+    <div className="mx-auto flex max-w-[640px] flex-col items-center gap-3 pb-10 text-center">
+      <NoAnswer title={t(classified.title)} text={t(classified.hint)} onRetry={onRetry} className="min-h-0!">
+        <button type="button" onClick={copy} className="btn">
           {copied ? <Check size={18} /> : <Copy size={18} />}
           {copied ? t("Copied") : t("Copy error")}
         </button>
-      </div>
-      <div className="border-t border-edge-soft/50 pt-3">
+      </NoAnswer>
+      <p className="text-label leading-relaxed text-ink-subtle">
+        {t(
+          "Heads up: most IPTV providers cap how many streams an account can run at the same time. If other devices or players are using these credentials, close them and try again.",
+        )}
+      </p>
+      <div className="w-full">
         <button
+          type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="flex items-center gap-1.5 text-caption font-semibold text-ink-subtle transition-colors hover:text-ink-muted"
+          className="mx-auto flex items-center gap-1.5 text-caption font-semibold text-ink-subtle transition-colors hover:text-ink-muted"
         >
           {expanded ? <ChevronUp size={12} strokeWidth={2.2} /> : <ChevronDown size={12} strokeWidth={2.2} />}
           {t("Technical details")}
         </button>
         {expanded && (
-          <pre className="mt-2.5 max-h-[200px] overflow-auto whitespace-pre-wrap break-words rounded-lg bg-canvas/70 p-3 font-mono text-caption leading-relaxed text-ink-subtle">
+          <pre dir="ltr" className="mt-2.5 max-h-[200px] text-start overflow-auto whitespace-pre-wrap break-words rounded-lg bg-canvas/70 p-3 font-mono text-caption leading-relaxed text-ink-subtle">
             {classified.raw}
           </pre>
         )}
       </div>
-      <p className="text-caption leading-relaxed text-ink-subtle">
-        {t(
-          "Heads up: most IPTV providers cap how many streams an account can run at the same time. If other devices or players are using these credentials, close them and try again.",
-        )}
-      </p>
     </div>
   );
 }

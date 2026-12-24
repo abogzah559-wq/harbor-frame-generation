@@ -21,6 +21,7 @@ import { CastCard } from "@/views/detail/cast-card";
 import { Row } from "@/components/row";
 import { BackToTop } from "@/components/back-to-top";
 import { MoreText } from "@/components/more-text";
+import { NoAnswer } from "@/components/no-answer";
 import { Picture, PictureImg } from "@/components/picture";
 import { PlateName } from "@/components/title-plate";
 import { Pill } from "@/views/detail/pill";
@@ -55,6 +56,7 @@ export function EpisodeDetailView({
   const { backdrop } = useTitleArt(seriesMeta ?? NO_SERIES);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const scrollRef = useRef<HTMLElement>(null);
 
   const resolvedImdb = useTmdbImdbId(seriesMeta?.id);
@@ -127,7 +129,7 @@ export function EpisodeDetailView({
     })();
 
     return () => { cancelled = true; };
-  }, [episodeKey, initialSeriesMeta, tmdbKey]);
+  }, [episodeKey, initialSeriesMeta, tmdbKey, attempt]);
 
   const getImageUrl = (path: string | null | undefined, size = "original"): string | undefined => {
     if (!path) return undefined;
@@ -180,28 +182,12 @@ export function EpisodeDetailView({
 
   if (error) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-6 px-gutter">
-        <div className="max-w-md text-center">
-          <h2 className="mb-4 text-title font-semibold text-ink">{t("Episode Not Found")}</h2>
-          <p className="mb-6 text-label text-ink-muted">{errorText(error)}</p>
-          <div className="flex justify-center gap-3">
-            <button
-              onClick={goBack}
-              className="flex items-center gap-2 rounded-lg bg-elevated px-5 py-2.5 text-label font-semibold text-ink ring-1 ring-edge transition-colors hover:bg-raised"
-            >
-              <ArrowLeft size={16} />
-              {t("Go Back")}
-            </button>
-            {seriesMeta && (
-              <button
-                onClick={handleSeriesClick}
-                className="rounded-lg bg-ink px-5 py-2.5 text-label font-semibold text-canvas transition-colors hover:bg-ink/90"
-              >
-                {t("View Series")}
-              </button>
-            )}
-          </div>
-        </div>
+      <main className="absolute inset-0 z-30 flex overflow-y-auto bg-canvas">
+        <NoAnswer title={t("Couldn't load the episode")} text={errorText(error)} onRetry={() => setAttempt((n) => n + 1)} className="m-auto">
+          <button type="button" onClick={seriesMeta ? handleSeriesClick : goBack} className="btn">
+            {seriesMeta ? t("View Series") : t("common.back")}
+          </button>
+        </NoAnswer>
       </main>
     );
   }

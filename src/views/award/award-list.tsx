@@ -139,7 +139,7 @@ function FilterBar({
       <div className="flex flex-wrap gap-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         <DecadePill active={decade === null} label={t("All years")} onClick={() => onDecade(null)} tint={tint} />
         {decades.map((d) => (
-          <DecadePill key={d} active={decade === d} label={`${d}s`} onClick={() => onDecade(d)} tint={tint} />
+          <DecadePill key={d} active={decade === d} label={`${d}–${d + 9}`} onClick={() => onDecade(d)} tint={tint} />
         ))}
       </div>
     </section>
@@ -179,7 +179,7 @@ function CategorySection({ group, tint }: { group: CategoryHistory; tint: string
       <div className="flex flex-col gap-1 self-start lg:sticky lg:top-24">
         <h2 className="section-title">{awardCategory(group.category.name)}</h2>
         <span className="text-label text-ink-muted">
-          {t("{n} years", { n: group.entries.length })}
+          {t("{n} winners", { n: group.entries.length })}
         </span>
       </div>
       <ol className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,400px),1fr))] gap-x-12">
@@ -246,16 +246,16 @@ function WinnerRow({
             onClick={onWorkClick}
             className="self-start text-start text-field font-medium leading-snug text-ink transition-colors hover:text-accent"
           >
-            {title}
+            <bdi>{title}</bdi>
           </button>
         ) : (
-          <span data-no-translate className="text-field font-medium leading-snug text-ink">{title}</span>
+          <span data-no-translate className="text-field font-medium leading-snug text-ink"><bdi>{title}</bdi></span>
         )}
         {entry.recipients.length > 0 && (
           <span className="self-start text-label leading-tight text-ink-muted">
             {entry.recipients.map((r, i) => (
               <span key={`${r}-${i}`}>
-                {i > 0 && <span className="text-ink-subtle">, </span>}
+                {i > 0 && <span className="text-ink-subtle">{"، "}</span>}
                 {settings.tmdbKey ? (
                   <button
                     type="button"
@@ -263,10 +263,10 @@ function WinnerRow({
                     disabled={resolving}
                     className="text-start transition-colors hover:text-ink disabled:cursor-default disabled:hover:text-ink-muted"
                   >
-                    {r}
+                    <bdi>{r}</bdi>
                   </button>
                 ) : (
-                  <span>{r}</span>
+                  <bdi>{r}</bdi>
                 )}
               </span>
             ))}

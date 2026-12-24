@@ -20,7 +20,8 @@ import { useScrollMemory, useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
 import { AuthModal } from "@/components/auth-modal";
 import { DayModal } from "./calendar/day-modal";
-import { EmptyState, ErrorState, NoKeyState, NotSignedInState } from "./calendar/empty-states";
+import { NoAnswer } from "@/components/no-answer";
+import { EmptyState, NoKeyState, NotSignedInState } from "./calendar/empty-states";
 import { MonthGrid } from "./calendar/month-grid";
 import { SourceSwitcher } from "./calendar/source-switcher";
 import {
@@ -54,7 +55,7 @@ export function CalendarView() {
   const { isConnected: traktConnected } = useTrakt();
   const { isConnected: simklConnected } = useSimkl();
 
-  const { items, loading, error } = useCalendarData({
+  const { items, loading, error, retry } = useCalendarData({
     source,
     authKey,
     traktConnected,
@@ -140,7 +141,7 @@ export function CalendarView() {
   } else if (source === "all" && !settings.tmdbKey) {
     body = <NoKeyState onSetup={() => openSettings("library")} />;
   } else if (error) {
-    body = <ErrorState message={errorText(error)} />;
+    body = <NoAnswer title={t("Couldn't load the calendar")} text={errorText(error)} onRetry={retry} />;
   } else if (loading && filtered.length === 0) {
     body = <CalendarSkeleton />;
   } else if (filtered.length === 0) {

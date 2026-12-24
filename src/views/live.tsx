@@ -326,10 +326,9 @@ export function LiveView({ active }: { active: boolean }) {
           </div>
         </header>
       )}
-      {epgError && !epg && (
-        <div className="mx-gutter mt-4 flex items-center gap-2 rounded-lg border border-danger/40 bg-danger/10 px-4 py-2 text-body text-ink-muted">
-          <span className="font-semibold text-danger">{t("EPG failed:")}</span>
-          <span className="line-clamp-2 min-w-0 flex-1">{errorText(epgError)}</span>
+      {epgError && !epg && state.kind !== "error" && (
+        <div role="status" className="mx-gutter mt-4 rounded-lg bg-elevated px-4 py-2.5 text-body text-ink-muted ring-1 ring-edge-soft">
+          <span className="font-semibold text-ink">{t("Couldn't load the TV guide.")}</span> {errorText(epgError)}
         </div>
       )}
       <div className="flex min-h-0 flex-1">

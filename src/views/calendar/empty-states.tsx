@@ -126,13 +126,3 @@ export function EmptyState({
     />
   );
 }
-
-export function ErrorState({ message }: { message: string }) {
-  const t = useT();
-  return (
-    <div className="empty-state">
-      <p className="text-label font-semibold text-rose-100">{t("Couldn't load the calendar")}</p>
-      <p className="text-body text-rose-100/85">{message}</p>
-    </div>
-  );
-}

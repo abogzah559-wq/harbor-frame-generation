@@ -341,7 +341,7 @@ function SearchPill() {
     >
       <Search size={19} strokeWidth={2} className="shrink-0 text-ink-muted" />
       <span className="flex-1 truncate text-field text-ink-muted">{t("search.placeholder")}</span>
-      <kbd className="hidden shrink-0 rounded-md border border-edge-soft bg-canvas/50 px-1.5 py-0.5 font-mono text-caption font-medium text-ink-subtle sm:inline">
+      <kbd data-no-translate className="hidden shrink-0 rounded-md border border-edge-soft bg-canvas/50 px-1.5 py-0.5 font-mono text-caption font-medium text-ink-subtle sm:inline">
         {formatBindingForDisplay(binding)}
       </kbd>
     </button>

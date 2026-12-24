@@ -71,14 +71,13 @@ const detail: Record<string, string> = {
   "No sources found for this episode.": "لم يُعثر على مصادر لهذه الحلقة.",
 
   // Episode Detail Page
-  "Episode Not Found": "الحلقة غير موجودة",
+  "Couldn't load the episode": "تعذّر تحميل الحلقة",
   "Episode information is not available": "معلومات الحلقة غير متوفرة",
   "Unable to connect": "غير قادر على الاتصال",
   "Stills": "لقطات من الحلقة",
   "Guest Stars": "ضيوف الحلقة",
   "Guest Stars · {n}": "ضيوف الحلقة · {n}",
   "Overview": "نظرة عامة",
-  "Go Back": "العودة",
   "Retry": "إعادة المحاولة",
   "Loading episode details...": "جاري تحميل تفاصيل الحلقة...",
   "View Series": "عرض المسلسل",

@@ -69,7 +69,7 @@ export function FeedHero({
           )}
           {meta.releaseInfo && <span>{meta.releaseInfo}</span>}
           {meta.runtime && <span>{runtimeText(meta.runtime)}</span>}
-          {meta.type === "series" && item.tag.toLowerCase() !== "series" && <span className="text-ink-muted">{t("Series")}</span>}
+          {meta.type === "series" && item.tag.toLowerCase() !== "series" && <span className="text-ink-muted">{t("TV series")}</span>}
           {meta.genres && meta.genres.length > 0 && (
             <span className="text-ink-muted">{meta.genres.slice(0, 3).map((g) => uiText(g)).join(" · ")}</span>
           )}

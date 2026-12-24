@@ -47,7 +47,6 @@ const live: Record<string, string> = {
   "mpv is required for recording. Install mpv and restart Harbor.":
     "محرك mpv مطلوب للتسجيل. ثبّت mpv وأعد تشغيل هاربور.",
   "Showing first {n1} of {n2} channels. Use search or a category to narrow down.": "عرض أول {n1} من أصل {n2} قناة. استخدم البحث أو الفئة لتضييق النطاق.",
-  "Try again": "حاول مرة أخرى",
   "Copy error": "نسخ الخطأ",
   "Copied": "تم النسخ",
   "Copied to clipboard": "تم النسخ إلى الحافظة",
@@ -197,7 +196,7 @@ const live: Record<string, string> = {
   
   "Pick channels into the grid below. Audio follows the highlighted tile.": "اختر القنوات في الشبكة أدناه. الصوت يتبع المربع المحدد.",
   "Clear": "مسح",
-  "EPG failed:": "فشل EPG:",
+  "Couldn't load the TV guide.": "تعذّر تحميل دليل القنوات.",
   "Browsing the TV guide": "يتصفح دليل التلفزيون",
   
   "No playlist": "لا توجد قائمة تشغيل",

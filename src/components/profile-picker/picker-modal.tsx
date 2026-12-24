@@ -6,6 +6,7 @@ import { useT } from "@/lib/i18n";
 import { useProfiles } from "@/lib/profiles";
 import { PasswordPrompt } from "./password-prompt";
 import { ProfileTile } from "./profile-tile";
+import { WindowControls } from "@/chrome/window-controls";
 import { useEscape } from "@/lib/use-escape";
 
 const Editor = lazyView(() => import("./editor-view").then((m) => m.EditorView));
@@ -52,6 +53,9 @@ export function ProfilePickerModal() {
       aria-modal="true"
       className="fixed inset-0 z-[180] flex items-center justify-center bg-black/85 backdrop-blur-2xl animate-in fade-in duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
     >
+      <div className="absolute end-6 top-5 z-30">
+        <WindowControls bare />
+      </div>
       <div className="relative flex max-h-[calc(100vh-3rem)] w-full max-w-[860px] flex-col animate-in fade-in zoom-in-95 slide-in-from-bottom-3 duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
         {showClose && (
           <button

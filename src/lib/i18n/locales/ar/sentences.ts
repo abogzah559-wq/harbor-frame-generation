@@ -305,8 +305,8 @@ const sentences: Record<string, string> = {
   "{name} is empty. Start typing to restyle Harbor.": "{name} فارغ. ابدأ الكتابة لتغيّر شكل هاربور.",
   "Line {line}, column {col}": "سطر {line}، عمود {col}",
   "Your relay is running an older version (v{version}). Redeploy to pick up the latest worker.":
-    "إصدار المُرحّل لديك قديم (v{version}). انشره من جديد ليتحدّث.",
-  "Relay reachable in {n} ms.": "المُرحّل يعمل، ورد خلال {n} ملي ثانية.",
+    "إصدار الوسيط لديك قديم (v{version}). انشره من جديد ليتحدّث.",
+  "Relay reachable in {n} ms.": "الوسيط يعمل، ورد خلال {n} ملي ثانية.",
   "Your changes to this theme aren't saved yet. They'll be lost if you leave now.":
     "تعديلاتك على هذا الثيم غير محفوظة، وستضيع إذا خرجت الآن.",
   // where a film or a series is, as TMDB says it

@@ -100,7 +100,7 @@ export function TextSyncOverlay({
             <p className="px-6 pb-3 text-label leading-relaxed text-ink-muted">{hint}</p>
 
             <div className="px-6 pb-4">
-              <div className="flex items-center gap-2.5 rounded-xl bg-elevated px-3.5 ring-1 ring-edge-soft">
+              <div className="flex items-center gap-2.5 rounded-full bg-elevated px-4 ring-1 ring-edge-soft">
                 <Search size={16} className="shrink-0 text-ink-subtle" />
                 <input
                   value={query}

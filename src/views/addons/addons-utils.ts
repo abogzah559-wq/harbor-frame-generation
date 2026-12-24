@@ -1,10 +1,27 @@
 import type { ResolvedAddon } from "@/lib/addons-store/store";
 import { t } from "@/lib/i18n";
 
+/** What an addon gives and for what, as its manifest says it. */
+const WORDS: Record<string, string> = {
+  stream: "Sources",
+  meta: "Details",
+  catalog: "Catalogs",
+  subtitles: "Subtitles",
+  addon_catalog: "Addons",
+  movie: "Movies",
+  series: "Series",
+  channel: "Channels",
+  tv: "Live TV",
+  anime: "Anime",
+  events: "Live events",
+};
+const word = (s: string): string => (WORDS[s.toLowerCase()] ? t(WORDS[s.toLowerCase()]) : s);
+
 export function resourceLabels(rs: NonNullable<ResolvedAddon["manifest"]>["resources"] | undefined): string[] {
-  if (!rs) return [];
-  return rs.map((r) => (typeof r === "string" ? r : r.name));
+  return (rs ?? []).map((r) => word(typeof r === "string" ? r : r.name));
 }
+
+export const typeLabels = (types: string[] | undefined): string[] => (types ?? []).map(word);
 
 export function subtitleFromManifest(r: ResolvedAddon): string {
   const m = r.manifest;

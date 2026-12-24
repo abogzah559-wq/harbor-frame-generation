@@ -14,6 +14,7 @@ import {
 } from "@/lib/calendar-sources";
 import type { Settings } from "@/lib/settings";
 import { t } from "@/lib/i18n";
+import { useAskAgain } from "@/lib/use-ask-again";
 
 type Args = {
   source: Settings["calendarSource"];
@@ -36,26 +37,32 @@ export function useCalendarData({
 }: Args) {
   const [items, setItems] = useState<CalendarItem[]>([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // Belongs to the page it happened on; a quiet new attempt leaves it standing.
+  const page = `${source} ${year}-${month}`;
+  const [error, setError] = useState<{ page: string; text: string } | null>(null);
+  const { setFailed, again, retry } = useAskAgain();
   const prevSourceRef = useRef(source);
 
   if (prevSourceRef.current !== source) {
     prevSourceRef.current = source;
     setItems([]);
     setLoading(true);
-    setError(null);
   }
 
   useEffect(() => {
     let cancelled = false;
-    setError(null);
     const run = (p: Promise<CalendarItem[]>) => {
       setLoading(true);
       p.then((rows) => {
-        if (!cancelled) setItems(rows);
+        if (cancelled) return;
+        setItems(rows);
+        setFailed(false);
+        setError(null);
       })
         .catch((e) => {
-          if (!cancelled) setError(e instanceof Error ? e.message : t("Failed to load"));
+          if (cancelled) return;
+          setFailed(true);
+          setError({ page, text: e instanceof Error ? e.message : t("Failed to load") });
         })
         .finally(() => {
           if (!cancelled) setLoading(false);
@@ -142,6 +149,8 @@ export function useCalendarData({
     settings.customCalendar.includeTraktWatchlist,
     year,
     month,
+    again,
+    setFailed,
   ]);
 
   useEffect(() => {
@@ -150,5 +159,13 @@ export function useCalendarData({
     }
   }, [simklConnected, year, month]);
 
-  return { items, loading, error };
+  return {
+    items,
+    loading,
+    error: error?.page === page ? error.text : null,
+    retry: () => {
+      setError(null);
+      retry();
+    },
+  };
 }

@@ -44,7 +44,7 @@ const common: Record<string, string> = {
   Status: "الحالة",
   Stop: "إيقاف",
   Sync: "مزامنة",
-  "Try again": "حاول مرة أخرى",
+  "Try again": "إعادة المحاولة",
   Unknown: "غير معروف",
   Untitled: "بلا عنوان",
 
