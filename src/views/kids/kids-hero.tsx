@@ -1,11 +1,12 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Picture } from "@/components/picture";
 import { TitlePlate } from "@/components/title-plate";
 import type { Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
 import { useView } from "@/lib/view";
 
-export function KidsHero({ featured }: { featured: Meta[] }) {
+/** `notice` stands in the place of the cards when they could not come. */
+export function KidsHero({ featured, notice }: { featured: Meta[]; notice?: ReactNode }) {
   const t = useT();
   const { openMeta } = useView();
 
@@ -46,7 +47,7 @@ export function KidsHero({ featured }: { featured: Meta[] }) {
         </div>
         <div className="flex w-full flex-nowrap items-end justify-center gap-3.5">
           {cards.length === 0
-            ? Array.from({ length: 5 }).map((_, i) => <KidsHeroSkeleton key={i} />)
+            ? notice || Array.from({ length: 5 }).map((_, i) => <KidsHeroSkeleton key={i} />)
             : cards.map((m, i) => (
                 <KidsHeroCard key={m.id} meta={m} index={i} onOpen={() => openMeta(m)} />
               ))}

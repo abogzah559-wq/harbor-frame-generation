@@ -321,7 +321,7 @@ export function SeriesEpisodes({
         </div>
       </div>
 
-      {!aiMode && searchOpen && <EpisodeSearchBar value={epSearch} onChange={setEpSearch} />}
+      {!aiMode && searchOpen && <EpisodeSearchBar value={epSearch} onChange={setEpSearch} onClose={() => setSearchOpen(false)} />}
 
       {aiMode ? (
         <EpisodeAiMode meta={meta} videos={cinemetaVideos} imdbId={imdbId} onExit={() => setAiMode(false)} />

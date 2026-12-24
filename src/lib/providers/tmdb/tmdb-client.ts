@@ -1,4 +1,5 @@
 import { fetch as tauriHttpFetch } from "@tauri-apps/plugin-http";
+import { noteUnanswered } from "@/lib/feed/unanswered";
 import { imageRequestLang } from "./tmdb-image-lang";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -128,8 +129,9 @@ export async function ask<T>(
         continue;
       }
       console.warn(`[tmdb] network error on ${path}`, e);
-      return undefined;
+      break;
     }
   }
+  noteUnanswered();
   return undefined;
 }

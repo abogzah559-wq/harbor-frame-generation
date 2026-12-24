@@ -4,6 +4,7 @@ import {
   tmdbSearchCollections,
   type TmdbCollection,
 } from "@/lib/providers/tmdb";
+import { ahead } from "@/lib/visibility";
 
 const FEED_QUERY = "collection";
 const PAGES_PER_PULL = 4;
@@ -127,7 +128,7 @@ export function useCategoryFeed(params: {
           setLoading(false);
         })();
       },
-      { rootMargin: "1200px 0px" },
+      ahead(1200),
     );
     io.observe(el);
     return () => io.disconnect();

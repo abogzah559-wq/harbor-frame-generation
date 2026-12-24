@@ -165,9 +165,11 @@ function PosterCard({
     >
       <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl bg-white/[0.06] ring-1 ring-white/10 transition duration-200 group-hover:scale-[1.04] group-hover:ring-white/25">
         <PictureOr src={src} owner={meta.id} onFail={onError} className={watched ? "brightness-[0.6]" : ""}>
-          <FitText lines={3} data-no-translate className="px-2 text-center text-body font-medium text-white/45">
-            {meta.name}
-          </FitText>
+          <span className="w-full px-2">
+            <FitText lines={3} data-no-translate className="text-center text-body font-medium text-white/45">
+              {meta.name}
+            </FitText>
+          </span>
         </PictureOr>
         {imdb ? (
           <span className="absolute bottom-1.5 start-1.5 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-caption font-bold text-white">

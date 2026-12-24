@@ -8,13 +8,16 @@ import { FeaturedBanner } from "@/components/featured-banner";
 import { AwardTiles } from "@/components/award-tiles";
 import { GenreTiles } from "@/components/genre-tiles";
 import { LanguageTiles } from "@/components/language-tiles";
+import { NoAnswer } from "@/components/no-answer";
 import { ScrollRootContext } from "@/components/row";
 import type { Meta } from "@/lib/cinemeta";
 import { fetchCriticsPickList, fetchFeatured, getPool, selectDailyRows, type FeedItem } from "@/lib/feed";
+import { heard } from "@/lib/feed/unanswered";
 import { getStore, subscribe as subscribeTaste } from "@/lib/discover/store";
 import { getDownvotedIds, getUpvotedIds, subscribePrefs } from "@/lib/feed/preferences";
 import { recentlyPlayed, subscribePlayback, watchTitleKey } from "@/lib/playback-history";
 import { useSettings } from "@/lib/settings";
+import { useAskAgain } from "@/lib/use-ask-again";
 import { useScrollMemory } from "@/lib/view";
 import { Rail } from "./discover/discover-rail";
 import { useDedupedRows } from "./discover/use-deduped-rows";
@@ -54,6 +57,7 @@ export function Discover({ active = true }: { active?: boolean }) {
   const t = useT();
   const pageRows = usePageRows("discover");
   const [featured, setFeatured] = useState<Meta[]>([]);
+  const { failed, setFailed, again, retry } = useAskAgain();
   const [queue, setQueue] = useState<FeedItem[]>([]);
   const [criticsPickList, setCriticsPickList] = useState<Meta[]>([]);
   const [tasteVersion, setTasteVersion] = useState(0);
@@ -73,7 +77,11 @@ export function Discover({ active = true }: { active?: boolean }) {
 
   useEffect(() => {
     let cancelled = false;
-    fetchFeatured(settings.tmdbKey, settings).then((m) => !cancelled && setFeatured(m));
+    heard(() => fetchFeatured(settings.tmdbKey, settings)).then(({ got, lost }) => {
+      if (cancelled) return;
+      setFeatured(got ?? []);
+      setFailed(!got?.length && lost);
+    });
     return () => {
       cancelled = true;
     };
@@ -84,6 +92,8 @@ export function Discover({ active = true }: { active?: boolean }) {
     settings.feedLocaleBias,
     settings.preferredLanguages,
     tasteVersion,
+    again,
+    setFailed,
   ]);
 
   useEffect(() => {
@@ -106,6 +116,7 @@ export function Discover({ active = true }: { active?: boolean }) {
     settings.feedLocaleBias,
     settings.preferredLanguages,
     settings.tmdbLanguage,
+    again,
   ]);
 
   useEffect(() => {
@@ -207,7 +218,7 @@ export function Discover({ active = true }: { active?: boolean }) {
     railLoadingRef.current = {};
     setEpoch((e) => e + 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rowSig, settings.tmdbKey, settings.region, settings.streaming, settings.tmdbLanguage]);
+  }, [rowSig, settings.tmdbKey, settings.region, settings.streaming, settings.tmdbLanguage, again]);
 
   useEffect(() => {
     for (const id of DEDUP_PRIORITY) ensureLoadedRef.current(id);
@@ -314,7 +325,11 @@ export function Discover({ active = true }: { active?: boolean }) {
                 />
               )}
               <div className={hiddenFeatured ? "pointer-events-none opacity-40" : ""}>
-                <FeaturedBanner items={featured} tools={hiddenFeatured ? undefined : customizeBar} />
+                {failed && !hiddenFeatured ? (
+                  <NoAnswer onRetry={retry} />
+                ) : (
+                  <FeaturedBanner items={featured} tools={hiddenFeatured ? undefined : customizeBar} />
+                )}
               </div>
               {hiddenFeatured && <div className="mt-3 flex justify-end">{customizeBar}</div>}
             </div>
@@ -346,7 +361,7 @@ export function Discover({ active = true }: { active?: boolean }) {
               </div>
             </div>
           ) : (
-            (!hiddenCatalog || !hiddenSurprise) && (
+            (!hiddenCatalog || !hiddenSurprise) && !failed && (
               <div
                 className={`flex flex-wrap items-stretch gap-x-6 gap-y-4 ${!hiddenFeatured ? "-mt-8" : ""}`}
               >
@@ -389,21 +404,23 @@ export function Discover({ active = true }: { active?: boolean }) {
               })
             : visibleRails.map((item, i) => (
                 <Fragment key={item.key}>
-                  <LazyMount minHeight={340}>
-                    <Rail
-                      railId={item.key}
-                      allRails={dailyRows}
-                      deduped={deduped}
-                      loadMore={loadMore}
-                      ensureLoaded={ensureLoaded}
-                      titleOverride={item.title}
-                    />
-                  </LazyMount>
+                  {!failed && (
+                    <LazyMount minHeight={340}>
+                      <Rail
+                        railId={item.key}
+                        allRails={dailyRows}
+                        deduped={deduped}
+                        loadMore={loadMore}
+                        ensureLoaded={ensureLoaded}
+                        titleOverride={item.title}
+                      />
+                    </LazyMount>
+                  )}
 
                   {i === 0 && <GenreTiles />}
                   {i === 1 && queue.length > 0 && <DiscoveryQueueCta items={queue} />}
                   {i === 2 && <LanguageTiles />}
-                  {i === 2 && settings.tmdbKey && (
+                  {i === 2 && settings.tmdbKey && !failed && (
                     <LazyMount minHeight={260}>
                       <CollectionsRow />
                     </LazyMount>

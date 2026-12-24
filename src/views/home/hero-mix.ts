@@ -81,7 +81,13 @@ export function interleaveHero(general: Meta[], anime: Meta[], count: number): M
  *  lists already say about each title. A title without its story in Arabic is in
  *  neither. A mix that is done and has no titles means that the lists could not
  *  be had so far. */
-export type HeroMix = { general: Meta[]; anime: Meta[]; done: boolean };
+export type HeroMix = {
+  general: Meta[];
+  anime: Meta[];
+  done: boolean;
+  /** by id: the place in this week's list, 1 to 20 */
+  places?: ReadonlyMap<string, number>;
+};
 
 export function hasTitles(mix: HeroMix | null | undefined): boolean {
   return !!mix && mix.general.length + mix.anime.length > 0;
@@ -197,6 +203,11 @@ export async function buildHeroMix(
   let looked = false;
   let arrived = () => {};
   const firstTitles = new Promise<void>((r) => (arrived = r));
+  const places = new Map<string, number>();
+  const ranked = (list: Promise<Meta[]>) => {
+    void list.then((got) => got.forEach((m, i) => places.set(m.id, i + 1)), () => {});
+    return list;
+  };
   const usable = (m: Meta) => !!m.background && !!m.name && isRecent(m);
   const take = async (list: Promise<Meta[]>, isAnime: boolean) => {
     const got = (await list).filter(usable);
@@ -212,6 +223,7 @@ export async function buildHeroMix(
     general: launchOrder(told(general)).slice(0, HERO_PER_KIND),
     anime: launchOrder(told(anime)).slice(0, HERO_PER_KIND),
     done: false,
+    places,
   });
   const animeSearch = (kind: "movie" | "tv", date: string) =>
     tmdbDiscover(key, kind, {
@@ -222,8 +234,8 @@ export async function buildHeroMix(
       sort_by: "popularity.desc",
     });
   const lists = Promise.allSettled([
-    take(tmdbTrending(key, "movie", "week", 1), false),
-    take(tmdbTrending(key, "tv", "week", 1), false),
+    take(ranked(tmdbTrending(key, "movie", "week", 1)), false),
+    take(ranked(tmdbTrending(key, "tv", "week", 1)), false),
     take(tmdbTrending(key, "movie", "week", 2), false),
     take(tmdbTrending(key, "tv", "week", 2), false),
     ...(withAnime
@@ -233,7 +245,7 @@ export async function buildHeroMix(
   await within(lists, LISTS_MS);
   if (!general.length && !anime.length) {
     // The home screen need not wait any longer, but a late list still counts.
-    publish({ general, anime, done: true });
+    publish({ general, anime, done: true, places });
     await Promise.race([firstTitles, lists]);
     await within(lists, LATE_MS);
     if (!general.length && !anime.length) return;
@@ -247,7 +259,7 @@ export async function buildHeroMix(
     qualify(key, shuffle(anime), HERO_PER_KIND, true, deadline),
   ]);
   // Too slow to check any of them: what the lists said is still a real banner.
-  publish(g.length + a.length >= 2 ? { general: g, anime: a, done: true } : { ...first, done: true });
+  publish(g.length + a.length >= 2 ? { general: g, anime: a, done: true, places } : { ...first, done: true });
 }
 
 /** A random order picked once per launch that stays put while rows keep

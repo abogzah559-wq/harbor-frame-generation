@@ -15,7 +15,7 @@ import { get } from "@/lib/providers/tmdb/tmdb-client";
 import { movieMeta, seriesMeta, type RawMovie, type RawSeries } from "@/lib/providers/tmdb/tmdb-meta-mappers";
 import { hydrateTraktItems } from "@/lib/trakt/hydrate";
 import { fetchTraktList } from "@/lib/trakt/lists";
-import { keptPage } from "@/lib/kept-pages";
+import { forgetPage, keptPage } from "@/lib/kept-pages";
 import type { GridSpec, GridTab } from "@/lib/view";
 
 export type FolderGridError = { error: "tmdb-key" } | { error: "mdblist-key" } | { error: "addon"; addonId: string } | { error: "empty" };
@@ -23,6 +23,16 @@ export type FolderGridError = { error: "tmdb-key" } | { error: "mdblist-key" } |
 type Ctx = { tmdbKey?: string; mdblistKey?: string; authKey?: string | null };
 
 const PAGE = 20;
+
+/** Asks once and keeps the answer; a question that failed is asked again. */
+function onceItWorks<T>(ask: () => Promise<T>): () => Promise<T> {
+  let answer: Promise<T> | null = null;
+  return () =>
+    (answer ??= ask().catch((e) => {
+      answer = null;
+      throw e;
+    }));
+}
 
 /** Nuvio filter names → TMDB discover query (null / empty values dropped). */
 export function tmdbDiscoverParams(source: NativeSource): Record<string, string> {
@@ -76,8 +86,7 @@ type RawListItem = (RawMovie & { media_type?: string }) | (RawSeries & { media_t
 
 /** TMDB v3 list: fetched whole once (lists are short), sorted, then paged. */
 function tmdbListFetcher(key: string, source: NativeSource): (page: number) => Promise<Meta[]> {
-  let all: Promise<Meta[]> | null = null;
-  const load = async () => {
+  const load = onceItWorks(async () => {
     const out: Meta[] = [];
     for (let page = 1; page <= 10; page++) {
       const data = await get<{ items?: RawListItem[]; total_pages?: number }>(key, `list/${source.tmdbId}`, {
@@ -97,12 +106,8 @@ function tmdbListFetcher(key: string, source: NativeSource): (page: number) => P
     // "original" / "popularity": keep the curator's order
     if (sort.endsWith(".asc")) out.reverse();
     return out.filter((m) => !!m.poster);
-  };
-  return async (page) => {
-    all ??= load();
-    const list = await all;
-    return list.slice((page - 1) * PAGE, page * PAGE);
-  };
+  });
+  return async (page) => (await load()).slice((page - 1) * PAGE, page * PAGE);
 }
 
 function nativeTab(source: NativeSource, folder: SourceFolder, ctx: Ctx): GridTab | "tmdb-key" | "mdblist-key" | null {
@@ -110,14 +115,8 @@ function nativeTab(source: NativeSource, folder: SourceFolder, ctx: Ctx): GridTa
   if (source.provider === "mdblist" && source.listId) {
     if (!ctx.mdblistKey) return "mdblist-key";
     const key = ctx.mdblistKey;
-    let all: Promise<Meta[]> | null = null;
-    return {
-      title,
-      fetcher: async (page) => {
-        all ??= resolveMdblist(source.listId!, key);
-        return (await all).slice((page - 1) * PAGE, page * PAGE);
-      },
-    };
+    const list = onceItWorks(() => resolveMdblist(source.listId!, key));
+    return { title, fetcher: async (page) => (await list()).slice((page - 1) * PAGE, page * PAGE) };
   }
   if (source.provider === "anilist" && source.anilist) {
     const params = source.anilist;
@@ -181,20 +180,31 @@ export async function buildFolderGrid(
     else if (tab) tabs.push({ ...tab, id: `${folder.id}:${JSON.stringify(s)}` });
   }
   if (folder.catalogSources?.length) {
-    const asked = gatherCatalogAddons(ctx.authKey ?? null).catch(() => []);
+    const addons = onceItWorks(() => gatherCatalogAddons(ctx.authKey ?? null));
     for (const src of folder.catalogSources) {
       const id = `${folder.id}:${src.addonId}:${src.type}:${src.catalogId}`;
-      const find = async () => {
-        const addon = (await asked).find((a) => a.manifest.id === src.addonId);
-        return addon && createAddonCatalogFetcher({ base: addon.transportUrl.replace(/\/manifest\.json$/, ""), type: src.type, id: src.catalogId });
-      };
-      // What was there last time is shown before the list of addons has come.
-      if (!keptPage(id) && !(await find())) {
+      /** null: the addon is not installed */
+      const find = onceItWorks(async () => {
+        const addon = (await addons()).find((a) => a.manifest.id === src.addonId);
+        return addon ? createAddonCatalogFetcher({ base: addon.transportUrl.replace(/\/manifest\.json$/, ""), type: src.type, id: src.catalogId }) : null;
+      });
+      // What was there last time is shown before the list of addons has come. A
+      // list of addons that cannot be had now does not say that one is missing.
+      if (!keptPage(id) && (await find().catch(() => undefined)) === null) {
         missingAddon ??= src.addonId;
         continue;
       }
-      let list: ReturnType<typeof find> | null = null;
-      tabs.push({ title: folder.title, id, fetcher: async (page) => (await (await (list ??= find()))?.(page)) ?? [] });
+      tabs.push({
+        title: folder.title,
+        id,
+        fetcher: async (page) => {
+          const list = await find();
+          if (list) return list(page);
+          // It was removed since: the next time the page says so.
+          forgetPage(id);
+          return [];
+        },
+      });
     }
   }
   // one AniList catalog alone is a wall of posters: show it as Harbor rows

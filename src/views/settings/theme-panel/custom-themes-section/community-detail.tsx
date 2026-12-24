@@ -57,7 +57,7 @@ export function CommunityDetail({
   const shownRating = myRating || Math.round(t.ratingAvg);
 
   return createPortal(
-    <div className="fixed inset-0 z-[230] flex items-center justify-center p-6">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-[230] flex items-center justify-center p-6">
       <button aria-label={uiText("Close")} onClick={onClose} className="absolute inset-0 cursor-default bg-canvas/70 backdrop-blur-sm" />
       <div className="modal-panel relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-edge-soft bg-elevated shadow-[0_30px_90px_-30px_rgba(0,0,0,0.8)]">
         <button onClick={onClose} className="btn btn-icon btn-glass absolute end-3 top-3 z-10">

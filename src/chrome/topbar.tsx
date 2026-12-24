@@ -134,6 +134,8 @@ function CloseConfirmKids({ onConfirm, onCancel }: { onConfirm: () => void; onCa
   const t = useT();
   return createPortal(
     <div
+      role="dialog"
+      aria-modal="true"
       className="fixed inset-0 z-[290] flex items-center justify-center bg-black/60 px-8 backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget) onCancel();

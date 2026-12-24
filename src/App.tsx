@@ -91,6 +91,7 @@ import { TraktProvider } from "@/lib/trakt/provider";
 import { AnilistProvider } from "@/lib/anilist/provider";
 import { MalProvider } from "@/lib/mal/provider";
 import { SimklProvider } from "@/lib/simkl/provider";
+import { keepFocusInDialogs } from "@/lib/keep-focus";
 import { useKeyboardNavigation } from "@/lib/use-keyboard-navigation";
 
 const AnimeView = lazyView(() => import("@/views/anime").then((m) => m.AnimeView));
@@ -382,6 +383,7 @@ function Shell() {
   const layout = kid ? "sidebar" : baseLayout;
   const themeHasTopbar = layoutHasTopbar(layout);
   useEffect(() => loadViewsWhenIdle(), []);
+  useEffect(() => keepFocusInDialogs(), []);
 
   useKeyboardNavigation({
     enabled: !player,

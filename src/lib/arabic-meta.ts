@@ -26,8 +26,9 @@ import { googleTranslate, hasArabic, translateBatched } from "@/lib/arabic-text"
 
 export { googleTranslate, hasArabic };
 
-/** n: Arabic name, d: Arabic story, s: story already tried (none to be had), at: when it was looked up. */
-type Entry = { n?: string; d?: string; s?: boolean; at: number };
+/** n: Arabic name, d: Arabic story, s: there is no story, kept: its translation
+ *  came back as it was, at: when it was looked up. */
+type Entry = { n?: string; d?: string; s?: boolean; kept?: boolean; at: number };
 
 const STORE_KEY = "harbor.ar-meta.v1";
 const MAX_ENTRIES = 4000;
@@ -149,8 +150,9 @@ function cacheId(meta: Meta): string {
   return `${meta.type}:${meta.id}`;
 }
 
-/** The story in the language it was written in. "": there is none. undefined: nobody answered. */
-async function foreignStory(meta: Meta): Promise<string | undefined> {
+/** The story in the language it was written in. "": there is none. undefined:
+ *  nobody answered. null: it did not come along and there is nobody to ask. */
+async function foreignStory(meta: Meta): Promise<string | null | undefined> {
   const given = cleanStory(meta.description);
   if (given) return given;
   const path = tmdbPath(meta);
@@ -158,8 +160,9 @@ async function foreignStory(meta: Meta): Promise<string | undefined> {
     const r = await ask<TmdbHit>(tmdbKey, path, { language: "en-US" }).catch(() => undefined);
     return r === undefined ? undefined : cleanStory(r?.overview);
   }
-  if (!/^(kitsu|mal|anilist|anidb):/.test(meta.id)) return "";
-  return cleanStory((await animeKitsuMeta(meta.id).catch(() => null))?.description);
+  if (!/^(kitsu|mal|anilist|anidb):/.test(meta.id)) return null;
+  const known = await animeKitsuMeta(meta.id).catch(() => null);
+  return known && cleanStory(known.description);
 }
 
 /** null: nobody could be reached. */
@@ -172,6 +175,12 @@ async function inArabic(story: string, title: string): Promise<string | null> {
   return googleTranslate(story, "ar");
 }
 
+/** A story is known, or known not to exist. One that comes along later counts
+ *  more than an answer from before. */
+function storyKnown(e: Entry | undefined, meta: Meta): boolean {
+  return hasArabic(meta.description) || !!e?.d || !!e?.kept || (!!e?.s && !cleanStory(meta.description));
+}
+
 function resolve(meta: Meta, wantStory: boolean): Promise<void> {
   const key = cacheId(meta);
   const pending = inflight.get(key);
@@ -180,7 +189,8 @@ function resolve(meta: Meta, wantStory: boolean): Promise<void> {
     const job = async () => {
       try {
         const prev = load().get(key);
-        const entry: Entry = { ...prev, at: old(prev) ? Date.now() : prev!.at };
+        // What an old entry says about a missing story is asked again too.
+        const entry: Entry = old(prev) ? { n: prev?.n, d: prev?.d, at: Date.now() } : { ...prev! };
         let unreachable = false;
         if (old(prev)) {
           const fromTmdb = await tmdbArabic(meta).catch(() => undefined);
@@ -193,12 +203,13 @@ function resolve(meta: Meta, wantStory: boolean): Promise<void> {
           if (hasArabic(n)) entry.n = n!;
           else if (n == null) unreachable = true;
         }
-        if (wantStory && !entry.d && !entry.s && !hasArabic(meta.description)) {
+        if (wantStory && !storyKnown(entry, meta)) {
           const story = await foreignStory(meta);
-          const d = story ? (hasArabic(story) ? story : await inArabic(story, meta.name)) : story;
+          const d = story && (hasArabic(story) ? story : await inArabic(story, meta.name));
           if (hasArabic(d)) entry.d = d!;
-          else if (d == null) unreachable = true;
-          else entry.s = true;
+          else if (story === undefined || (story && d === null)) unreachable = true;
+          else if (story) entry.kept = true;
+          else if (story === "") entry.s = true;
         }
         // TMDB or the translation service busy or offline: try again in ten
         // minutes, not in a month.
@@ -236,17 +247,14 @@ export function arabicMetaNow(meta: Meta): Meta {
   return name === meta.name ? { ...meta, description } : { ...meta, name, releaseTitle: meta.releaseTitle ?? meta.name, description };
 }
 
-/** A story is known, or known not to exist. */
-const storySettled = (meta: Meta): boolean => {
-  if (hasArabic(meta.description)) return true;
-  const e = load().get(cacheId(meta));
-  return !!e && (!!e.d || !!e.s);
-};
+const storySettled = (meta: Meta): boolean => storyKnown(load().get(cacheId(meta)), meta);
 
 /** Looks the title's story up in Arabic; null when there is none to be had now. */
 export async function arabicStory(meta: Meta): Promise<string | null> {
-  // The first answer can be to a card that asked for the name only.
-  for (let i = 0; i < 2 && !storySettled(meta); i++) await resolve(meta, true);
+  // What is being looked up can be the name only, or a story whose text had not
+  // come yet.
+  await inflight.get(cacheId(meta));
+  if (!storySettled(meta)) await resolve(meta, true);
   const story = arabicMetaNow(meta).description;
   return hasArabic(story) ? story! : null;
 }
@@ -259,6 +267,8 @@ export async function arabicStory(meta: Meta): Promise<string | null> {
 export function useArabicMeta<T extends Meta | null | undefined>(meta: T, withStory = false): T {
   const [, bump] = useState(0);
   const id = meta ? cacheId(meta) : "";
+  // The story often comes later than the title.
+  const told = withStory && !!meta?.description;
   useEffect(() => {
     if (!meta || !needsWork(meta, withStory)) return;
     const needStory = () => withStory && !storySettled(meta);
@@ -273,14 +283,15 @@ export function useArabicMeta<T extends Meta | null | undefined>(meta: T, withSt
       listeners.set(id, set);
     }
     set.add(onChange);
-    if (old(load().get(id)) || needStory()) void resolve(meta, withStory);
+    if (needStory()) void arabicStory(meta);
+    else if (old(load().get(id))) void resolve(meta, withStory);
     return () => {
       const s = listeners.get(id);
       s?.delete(onChange);
       if (s && s.size === 0) listeners.delete(id);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, withStory]);
+  }, [id, withStory, told]);
   if (!meta) return meta;
   return arabicMetaNow(meta) as T;
 }

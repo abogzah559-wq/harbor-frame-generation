@@ -6,7 +6,7 @@ export function NoSourcesConfiguredModal({ meta }: { meta: Meta }) {
   const { goBack, setView, openSettings } = useView();
   const title = meta.name ?? t("this title");
   return (
-    <main className="fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-black px-6">
+    <main role="dialog" aria-modal="true" className="fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-black px-6">
       <div className="w-full max-w-md rounded-xl bg-elevated p-8 ring-1 ring-edge-soft">
         <p className="text-caption font-semibold text-ink-subtle">
           {t("Harbor")}

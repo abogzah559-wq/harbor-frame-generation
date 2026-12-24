@@ -12,6 +12,7 @@ import { useView } from "@/lib/view";
 import { fetchSeasonEpisodes } from "@/lib/series-episodes";
 import { type HistoryEntry } from "./history-tab";
 import { episodeLabel } from "@/lib/i18n/format";
+import { ahead } from "@/lib/visibility";
 
 export function HistoryEpisodeCard({
   entry,
@@ -60,7 +61,7 @@ export function HistoryEpisodeCard({
           io.disconnect();
         }
       },
-      { rootMargin: "200px 0px" },
+      ahead(200),
     );
     io.observe(el);
     return () => {

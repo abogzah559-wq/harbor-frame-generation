@@ -6,6 +6,7 @@ import { useView } from "@/lib/view";
 import type { Meta } from "@/lib/cinemeta";
 import { episodeLabel } from "@/lib/i18n/format";
 import { FitText } from "@/components/fit-text";
+import { PictureImg } from "@/components/picture";
 
 const AUTO_JOIN_MS = 4000;
 const TICK_MS = 60;
@@ -84,11 +85,9 @@ export function TogetherInviteToast() {
       <div className="harbor-together-pill pointer-events-auto relative flex items-center gap-3 overflow-hidden rounded-full border border-edge bg-surface/98 px-2 py-2 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)] animate-popover-in">
         <div className="relative h-11 w-16 shrink-0 overflow-hidden rounded-full bg-canvas/60 ring-1 ring-edge-soft/60">
           {invite.backgroundUrl || invite.posterUrl ? (
-            <img
+            <PictureImg
               src={invite.backgroundUrl || invite.posterUrl}
-              alt=""
               className="absolute inset-0 h-full w-full object-cover"
-              draggable={false}
             />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-canvas to-elevated" />

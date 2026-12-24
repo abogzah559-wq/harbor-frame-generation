@@ -87,11 +87,3 @@ export async function tmdbMovieImages(key: string, metaId: string): Promise<stri
   return out;
 }
 
-export async function tmdbLogo(
-  key: string,
-  metaId: string,
-  originalLang?: string | null,
-): Promise<string | undefined> {
-  const data = await fetchMovieAssets(key, metaId, originalLang);
-  return pickLogo(data?.logos ?? [], originalLang);
-}

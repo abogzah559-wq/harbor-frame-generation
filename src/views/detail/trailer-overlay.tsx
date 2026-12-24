@@ -10,6 +10,7 @@ import { useT } from "@/lib/i18n";
 import { NativeTrailerPlayer } from "./native-trailer-player";
 import { Tooltip } from "./tooltip";
 import { useEscape } from "@/lib/use-escape";
+import { PictureImg } from "@/components/picture";
 
 export function TrailerOverlay({
   id,
@@ -72,6 +73,8 @@ export function TrailerOverlay({
   return createPortal(
     <div
       onClick={dismiss}
+      role="dialog"
+      aria-modal="true"
       className="fixed inset-0 z-[120] flex cursor-zoom-out items-center justify-center"
       style={{
         backgroundColor: open ? (isMacDesktop() ? "rgba(0,0,0,1)" : "rgba(0,0,0,0.82)") : "rgba(0,0,0,0)",
@@ -184,7 +187,7 @@ function ExternalTrailerFallback({ id, title, logo }: { id: string; title: strin
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 px-8 text-center">
       {logo ? (
-        <img
+        <PictureImg
           src={logo}
           alt={title}
           className="max-h-24 w-auto max-w-[55%] object-contain opacity-90 drop-shadow-[0_18px_45px_rgba(0,0,0,0.55)]"
@@ -216,7 +219,7 @@ function TrailerLoader({ title, logo }: { title: string; logo?: string }) {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-7">
       {logo ? (
-        <img
+        <PictureImg
           src={logo}
           alt={title}
           className="max-h-32 w-auto max-w-[60%] animate-loader-pulse object-contain drop-shadow-[0_24px_60px_rgba(0,0,0,0.65)]"

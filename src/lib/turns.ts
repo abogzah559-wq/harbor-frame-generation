@@ -15,7 +15,13 @@ export function turns(perFrame: number): (run: () => void) => () => void {
     left = perFrame;
     while (left > 0 && waiting.length > 0) {
       left--;
-      waiting.shift()!.run();
+      const { run } = waiting.shift()!;
+      try {
+        run();
+      } catch (e) {
+        // Reported like any other error; the jobs after it still get their turn.
+        reportError(e);
+      }
     }
     // One more frame than there is work, so that the quota is full again after it.
     ticking = left < perFrame;

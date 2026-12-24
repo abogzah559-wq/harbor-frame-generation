@@ -63,7 +63,8 @@ function RankNumber({ rank, anime }: { rank: number; anime?: boolean }) {
   return (
     <span
       aria-hidden
-      className={`harbor-rank-num pointer-events-none absolute top-0 font-bold leading-[0.85] text-transparent ${two ? "origin-bottom-left rtl:origin-bottom-right" : ""} ${anime ? "font-anime" : ""}`}
+      data-rank-number
+      className={`pointer-events-none absolute top-0 font-bold leading-[0.85] text-transparent ${two ? "origin-bottom-left rtl:origin-bottom-right" : ""} ${anime ? "font-anime" : ""}`}
       style={{
         fontFamily: anime ? undefined : '"Fraunces", "Iowan Old Style", "Georgia", serif',
         fontSize: "calc(100cqw * 216 / 228)",
@@ -109,7 +110,7 @@ export const TopRankCard = memo(function TopRankCard({ meta: rawMeta, rank, anim
         onPointerLeave={(e) => hoverPreviewLeave(e.currentTarget)}
         className="harbor-rank-poster relative z-10 w-[54%]"
       >
-        <Poster src={poster.src} onError={poster.onError} seed={meta.id} ratio="portrait" className="harbor-card-ring" />
+        <Poster src={poster.src} onError={poster.onError} seed={meta.id} ratio="portrait" className="focus-frame harbor-card-ring" />
         {inWatchlist && <WatchlistDot />}
         <AwardDot name={meta.name} year={parseAwardYear(meta.releaseInfo)} />
       </div>

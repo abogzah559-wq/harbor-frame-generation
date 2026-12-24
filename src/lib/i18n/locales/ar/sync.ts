@@ -7,8 +7,8 @@ const sync: Record<string, string> = {
   "Invite": "دعوة",
   "Watch Together needs a relay.": "المشاهدة الجماعية تحتاج مُرحّلًا.",
   "The relay keeps everyone's playback in step. Paste a friend's invite link to join them, or set up your own for free in Settings.":
-    "الخادم الوسيط يجعل الفيديو يعمل عند الجميع في اللحظة نفسها. الصق رابط دعوة من صديقك للانضمام إليه، أو أنشئ خادمك مجانًا من الإعدادات.",
-  "Paste invite link": "ألصق رابط الدعوة",
+    "المُرحّل يجعل الفيديو يعمل عند الجميع في اللحظة نفسها. الصق رابط دعوة من صديقك للانضمام إليه، أو أنشئ مُرحّلك مجانًا من الإعدادات.",
+  "Paste invite link": "الصق رابط الدعوة",
   "Join": "انضمام",
   "Your name": "اسمك",
   "Starting…": "جارٍ البدء…",

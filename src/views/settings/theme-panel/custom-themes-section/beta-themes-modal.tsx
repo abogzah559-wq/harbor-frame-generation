@@ -49,6 +49,7 @@ export function BetaThemesModal({
 
   return createPortal(
     <div
+      aria-modal="true"
       className="fixed inset-0 z-[215] flex flex-col bg-canvas/95 backdrop-blur-md"
       role="dialog"
       aria-label={uiText("Beta themes")}

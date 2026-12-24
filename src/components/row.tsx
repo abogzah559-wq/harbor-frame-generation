@@ -149,6 +149,7 @@ export function Row({
   const base = Math.max(72, min * settings.posterScale);
   const [own, setOwn] = useState<RowLayout>(() => rowLayout(pageWidth(), base, shape));
   const { cell, gap, count: fits } = given ?? own;
+  const bleed = Math.min(20, Math.floor(gap));
   const containerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [trackEl, setTrackEl] = useState<HTMLDivElement | null>(null);
@@ -465,10 +466,11 @@ export function Row({
               <FitText
                 as="h3"
                 min={0.7}
+                dir="rtl"
                 className={`font-bold leading-[1.4] tracking-tight ${titleClassName}`}
                 style={{ fontSize: `${Math.round(24 * settings.rowTitleScale * titleScale)}px` }}
               >
-                {typeof title === "string" ? <Kashida>{uiText(title)}</Kashida> : title}
+                {typeof title === "string" ? <bdi><Kashida>{uiText(title)}</Kashida></bdi> : title}
               </FitText>
             </div>
           )}
@@ -503,10 +505,14 @@ export function Row({
             onPointerCancel={endDrag}
             onClickCapture={onClickCapture}
             onDragStart={(e) => e.preventDefault()}
-            className="harbor-row-track grid grid-flow-col items-start overflow-x-auto px-5 pb-10 pt-5 -mx-5 -mb-10 -mt-5 scroll-ps-5 scroll-pe-5 [scroll-snap-type:x_mandatory] [&>*]:[scroll-snap-align:start] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [overflow-anchor:none] [overscroll-behavior-x:contain] [&_img]:select-none [&_img]:[-webkit-user-drag:none]"
+            className="harbor-row-track grid grid-flow-col items-start overflow-x-auto pb-10 pt-5 -mb-10 -mt-5 [scroll-snap-type:x_mandatory] [&>*]:[scroll-snap-align:start] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [overflow-anchor:none] [overscroll-behavior-x:contain] [&_img]:select-none [&_img]:[-webkit-user-drag:none]"
             style={{
               gridAutoColumns: `${cell}px`,
               columnGap: gap,
+              // Room for shadows and rings, never so much that the next card looks in.
+              paddingInline: bleed,
+              marginInline: -bleed,
+              scrollPaddingInline: bleed,
               contain: "layout style",
             }}
           >

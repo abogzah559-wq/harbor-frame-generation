@@ -13,6 +13,8 @@ import { ImdbIcon } from "../icons/imdb-icon";
 import type { LightboxState } from "./types";
 import { t } from "@/lib/i18n";
 
+const NONE: string[] = [];
+
 export function SidePanel({
   meta,
   activeIndex,
@@ -25,26 +27,18 @@ export function SidePanel({
   onOpenLightbox: (state: LightboxState) => void;
 }) {
   const { settings } = useSettings();
-  const [stills, setStills] = useState<string[]>([]);
+  const [found, setFound] = useState<{ of: string; stills: string[] } | null>(null);
+  const stills = found?.of === meta.id ? found.stills : NONE;
   const description = useLocalizedOverview(meta);
   const arTitle = useArabicMeta(meta).name;
   const live = useLiveImdbRating(meta);
 
   useEffect(() => {
-    if (!settings.tmdbKey) {
-      setStills([]);
-      return;
-    }
+    if (!settings.tmdbKey) return;
     let cancelled = false;
     tmdbMovieImages(settings.tmdbKey, meta.id)
-      .then((urls) => {
-        if (cancelled) return;
-        setStills(urls);
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setStills([]);
-      });
+      .then((stills) => cancelled || setFound({ of: meta.id, stills }))
+      .catch(() => {}); // the title's own picture stands in
     return () => {
       cancelled = true;
     };

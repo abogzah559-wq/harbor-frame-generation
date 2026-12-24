@@ -517,13 +517,6 @@ main.absolute.inset-0,
 main.bg-canvas:has(.harbor-bleed-stremio) {
   background-color: var(--color-canvas) !important;
 }
-.flex.flex-col.gap-5 > .flex > .flex > h3.truncate.font-medium.tracking-tight,
-h3.truncate.font-medium.tracking-tight {
-  font-family: "Inter", system-ui, sans-serif !important;
-  font-weight: 600 !important;
-  letter-spacing: -0.018em !important;
-  color: var(--color-ink) !important;
-}
 .group\/va {
   color: var(--color-ink-subtle) !important;
   transition: color 125ms ease !important;
@@ -589,11 +582,6 @@ button.group:hover .harbor-poster {
 }
 button.group:not([data-no-card-ring]):hover .harbor-card-ring::after {
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-accent) 70%, transparent) !important;
-}
-button.group > p.line-clamp-2 {
-  font-family: "Inter", system-ui, sans-serif !important;
-  font-weight: 500 !important;
-  color: var(--color-ink) !important;
 }
 .harbor-poster > .absolute.rounded-md.bg-canvas\/95 {
   background-color: color-mix(in srgb, var(--ef-panel-glass) 95%, transparent) !important;

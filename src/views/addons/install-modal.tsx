@@ -14,6 +14,7 @@ import type { Addon } from "@/lib/addons";
 import { errorText } from "@/lib/i18n/errors";
 import { useEscape } from "@/lib/use-escape";
 import { FitText } from "@/components/fit-text";
+import { PictureOr } from "@/components/picture-or";
 
 type Mode =
   | { kind: "install"; url: string }
@@ -125,6 +126,8 @@ export function AddonInstallModal({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
       className="fixed inset-0 z-[140] flex items-center justify-center bg-black/72 backdrop-blur-md animate-in fade-in duration-150"
       onClick={(e) => {
         if (!installStage && !done && e.target === e.currentTarget) onClose();
@@ -134,22 +137,12 @@ export function AddonInstallModal({
         <header className="flex items-center justify-between gap-4 border-b border-edge-soft px-6 py-4">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             {mode.kind === "manage" && (
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-raised ring-1 ring-edge-soft">
-                {mode.existing.logo ? (
-                  <img
-                    src={mode.existing.logo}
-                    alt=""
-                    className="h-full w-full object-cover"
-                    onError={(e) => {
-                      e.currentTarget.style.display = "none";
-                    }}
-                    draggable={false}
-                  />
-                ) : (
+              <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-raised ring-1 ring-edge-soft">
+                <PictureOr src={mode.existing.logo}>
                   <span className="text-label font-display text-ink-subtle">
                     {mode.existing.name.slice(0, 1).toUpperCase()}
                   </span>
-                )}
+                </PictureOr>
               </span>
             )}
             <div className="flex min-w-0 flex-col gap-0.5">
@@ -373,14 +366,12 @@ function ManifestPreview({
   return (
     <div className="mt-5 flex flex-col gap-4 rounded-xl border border-edge bg-canvas/30 p-4 animate-in fade-in slide-in-from-bottom-1 duration-200">
       <div className="flex items-start gap-4">
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-raised ring-1 ring-edge-soft">
-          {manifest.logo ? (
-            <img src={manifest.logo} alt="" className="h-full w-full object-contain" />
-          ) : (
+        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-raised ring-1 ring-edge-soft">
+          <PictureOr src={manifest.logo} fit="contain">
             <span className="text-title font-display text-ink-subtle">
               {manifest.name.slice(0, 1).toUpperCase()}
             </span>
-          )}
+          </PictureOr>
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex items-center gap-2">
@@ -444,12 +435,10 @@ function InstallingPane({
     <div className="flex flex-col items-center gap-5 py-6">
       <div className="relative flex h-16 w-16 items-center justify-center">
         <span className="absolute inset-0 animate-ping rounded-full bg-ink/15" />
-        <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl bg-raised ring-1 ring-edge-soft">
-          {manifest?.logo ? (
-            <img src={manifest.logo} alt="" className="h-full w-full object-contain" />
-          ) : (
+        <div className="relative h-16 w-16 overflow-hidden rounded-xl bg-raised ring-1 ring-edge-soft">
+          <PictureOr src={manifest?.logo} fit="contain">
             <Loader2 size={22} className="animate-spin text-ink-muted" />
-          )}
+          </PictureOr>
         </div>
       </div>
       <div className="flex flex-col items-center gap-1 text-center">

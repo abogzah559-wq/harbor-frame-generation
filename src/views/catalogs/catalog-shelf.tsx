@@ -5,6 +5,7 @@ import { browseFetcher, type BrowseCatalog } from "@/lib/catalog-browse";
 import { useView } from "@/lib/view";
 import { contentType } from "@/lib/i18n/content-type";
 import { t as uiText } from "@/lib/i18n";
+import { ahead } from "@/lib/visibility";
 
 export function CatalogShelf({ catalog }: { catalog: BrowseCatalog }) {
   const { openGrid } = useView();
@@ -30,7 +31,7 @@ export function CatalogShelf({ catalog }: { catalog: BrowseCatalog }) {
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) load();
       },
-      { rootMargin: "700px 0px" },
+      ahead(700),
     );
     io.observe(el);
     return () => io.disconnect();

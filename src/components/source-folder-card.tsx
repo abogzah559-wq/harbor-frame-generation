@@ -188,7 +188,7 @@ function useFolderTitles(folder: SourceFolder) {
   const { authKey } = useAuth();
   return async () => {
     const res = await buildFolderGrid(folder, { tmdbKey: settings.tmdbKey, mdblistKey: settings.mdblistKey, authKey });
-    if ("error" in res) return [];
+    if ("error" in res) throw new Error(res.error);
     const tabs = res.tabs ?? [{ title: res.title, fetcher: res.fetcher }];
     const popular = tabs.find((x) => /رائج|مشهور|شعبي|popular|trend/i.test(x.title)) ?? tabs[0];
     const list = await popular.fetcher(1);

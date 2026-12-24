@@ -17,7 +17,8 @@ describe("keepShown", () => {
     const r = keepShown(list("a", "b", "c"), 1, list("x", "y", "z"));
     expect(ids(r.slides)).toBe("xby");
     expect(r.active).toBe(1);
-    expect(r.slides.map((s) => s.rank.position)).toEqual([1, 2, 3]);
+    // The place in the week is the title's own, wherever its slide is.
+    expect(r.slides.map((s) => s.rank.position)).toEqual([1, 2, 2]);
   });
   it("does not show the same title twice", () => {
     const r = keepShown(list("a", "b", "c"), 0, list("x", "a", "z"));

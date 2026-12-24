@@ -1,6 +1,7 @@
 import { safeFetch as fetch } from "@/lib/safe-fetch";
 import type { Meta } from "./cinemeta";
 import { fetchManifestAt, filterEnabled, loadInstalled } from "./addon-store";
+import { noteUnanswered } from "@/lib/feed/unanswered";
 
 const STREMIO_API = "https://api.strem.io/api";
 const MAX_ROWS = 24;
@@ -163,8 +164,10 @@ async function fetchJson<T>(url: string, timeoutMs = 8000): Promise<T | null> {
   const t = setTimeout(() => ac.abort(), timeoutMs);
   try {
     const res = await fetch(url, { signal: ac.signal });
+    if (res.status === 429 || res.status >= 500) noteUnanswered();
     return res.ok ? ((await res.json()) as T) : null;
   } catch {
+    noteUnanswered();
     return null;
   } finally {
     clearTimeout(t);

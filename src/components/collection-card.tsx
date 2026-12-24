@@ -70,7 +70,7 @@ export function CollectionCard({
         if (resolvedId > 0) openCollection(resolvedId);
       }}
       faceClassName=""
-      faceStyle={{ background: `linear-gradient(140deg, ${from}, ${to})` }}
+      faceStyle={{ backgroundImage: `linear-gradient(140deg, ${from}, ${to})` }}
     >
       {backdrop && <TilePicture owner={`collection:${id}:${name}`} url={backdrop} />}
       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/30 to-transparent" />

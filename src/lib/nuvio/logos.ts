@@ -155,8 +155,12 @@ function rememberBg(key: string, url: string | null) {
 
 type Pictured = { background?: string };
 
+/** Folders whose list came without a single picture. */
+const bare = new Set<string>();
+
 /** The first title with a picture that no other tile is using, or else the
- *  first one with a picture at all. Null when the list could not be had. */
+ *  first one with a picture at all. "" when none has one, null when the list
+ *  could not be had. */
 function findBackdrop(key: string, load: () => Promise<Pictured[]>): Promise<string | null> {
   let p = bgInflight.get(key);
   if (!p) {
@@ -164,7 +168,9 @@ function findBackdrop(key: string, load: () => Promise<Pictured[]>): Promise<str
       .then((list) => {
         const url = (list.find((m) => m.background && claim(key, m.background)) ?? list.find((m) => m.background))?.background ?? null;
         if (url) rememberBg(key, url);
-        return url;
+        else if (list.length > 0) bare.add(key);
+        else return null;
+        return url ?? "";
       })
       .catch(() => null)
       .finally(() => bgInflight.delete(key));
@@ -182,10 +188,10 @@ export function useFolderBackdrop(
 ): { url: string | null; failed: boolean } {
   const known = () => {
     const kept = bgMem[key];
-    return kept && claim(key, kept) ? kept : null;
+    return kept && claim(key, kept) ? kept : bare.has(key) ? "" : null;
   };
   const { found, failed } = useUntilFound<string>({ id: key, known, ask: () => findBackdrop(key, load), el, active: near });
-  return { url: found, failed };
+  return { url: found || null, failed: failed || found === "" };
 }
 
 /** The picture a folder's tile is using (for its page header). */

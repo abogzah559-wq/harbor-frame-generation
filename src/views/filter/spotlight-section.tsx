@@ -16,7 +16,7 @@ import {
 } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
-import { SPOTLIGHT_SELF_TIMEOUT_MS, SpotlightGateContext } from "./spotlight-gate";
+import { SPOTLIGHT_SELF_TIMEOUT_MS, SpotlightGateContext, useTellCount } from "./spotlight-gate";
 
 const DIRECTOR_JOBS = new Set(["Director"]);
 const WRITER_JOBS = new Set(["Writer", "Screenplay", "Story", "Teleplay"]);
@@ -103,6 +103,7 @@ export function SpotlightSection({
   const [items, setItems] = useState<Meta[] | null>(null);
   const [profileUrl, setProfileUrl] = useState<string | null>(null);
   const doneCalledRef = useRef(false);
+  useTellCount(`spotlight:${spotlight.name}`, items);
   const reportDone = useCallback(() => {
     if (doneCalledRef.current) return;
     doneCalledRef.current = true;

@@ -1,10 +1,9 @@
 import { t } from "@/lib/i18n";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { PageHeader } from "@/components/page-header";
 import { HeroPager } from "@/components/hero-pager";
 import type { Meta } from "@/lib/cinemeta";
-import { useBanner } from "@/lib/use-banner";
-import { observe, usePageVisible } from "@/lib/visibility";
+import { useBanner, useRotation, useWatched } from "@/lib/use-banner";
 import { BigCardStack } from "./featured-banner/big-card-stack";
 import { Lightbox } from "./featured-banner/lightbox";
 import { SidePanel } from "./featured-banner/side-panel";
@@ -15,37 +14,19 @@ const ROTATE_MS = 14000;
 export function FeaturedBanner({ items, tools }: { items: Meta[]; /** what the page shows at the end of the banner's last line */ tools?: ReactNode }) {
   const [at, setActive] = useState(0);
   const active = at < items.length ? at : 0;
-  const [paused, setPaused] = useState(false);
-  const [inView, setInView] = useState(true);
+  const { around, free } = useWatched();
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
-  const visible = usePageVisible();
-  const ref = useRef<HTMLDivElement>(null);
   const banner = useBanner({ ids: items.map((m) => m.id), active, onActive: setActive });
   const empty = items.length === 0;
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    return observe(el, setInView);
-  }, [empty]);
-
-  const { advance, dragging } = banner;
-  const next = useRef(advance);
-  next.current = advance;
-  useEffect(() => {
-    if (paused || dragging || lightbox || !inView || !visible || items.length < 2) return;
-    const timer = setInterval(() => next.current(), ROTATE_MS);
-    return () => clearInterval(timer);
-  }, [active, paused, dragging, lightbox, inView, visible, items.length]);
+  useRotation(banner, ROTATE_MS, free && !banner.dragging && !lightbox && items.length > 1);
 
   if (empty) return <BannerSkeleton tools={tools} />;
 
   return (
     <section
-      ref={ref}
+      {...around}
       className="flex flex-col gap-3"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
     >
       <Heading />
 

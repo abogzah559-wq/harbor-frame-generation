@@ -73,6 +73,16 @@ function save(s: Saved): void {
   }
 }
 
+function forget(): void {
+  try {
+    localStorage.removeItem(STORE_KEY);
+  } catch {
+    /* it is a day old at most */
+  }
+}
+
+const refusal = (res: { status: number; body: string }) => Object.assign(new Error(res.body.slice(0, 300)), { status: res.status });
+
 export type Get = (url: string, key: string) => Promise<{ status: number; body: string }>;
 
 /** The models of this key and what each accepts, asked for once a day. */
@@ -89,9 +99,9 @@ export class ModelChoice {
 
   /** Throws `{ status }` when the list is refused. */
   async names(): Promise<string[]> {
+    if (this.refused && this.now() < this.refused.until) throw this.refused.why;
     this.saved ??= load(this.key, this.now());
     if (this.saved) return this.saved.models;
-    if (this.refused && this.now() < this.refused.until) throw this.refused.why;
     // Many texts are translated at a time: they all wait for one answer.
     this.asking ??= this.ask().finally(() => (this.asking = null));
     return this.asking;
@@ -103,9 +113,7 @@ export class ModelChoice {
     do {
       const res = await this.get(`${API}/models?pageSize=1000${page ? `&pageToken=${encodeURIComponent(page)}` : ""}`, this.key);
       if (res.status !== 200) {
-        const why = Object.assign(new Error(res.body.slice(0, 300)), { status: res.status });
-        if (res.status < 429) this.refused = { until: this.now() + REFUSED_MS, why };
-        throw why;
+        throw res.status < 429 ? this.refuse(res) : refusal(res);
       }
       const data = JSON.parse(res.body) as {
         models?: { name: string; supportedGenerationMethods?: string[] }[];
@@ -117,6 +125,15 @@ export class ModelChoice {
     this.saved = { at: this.now(), key: hashText(this.key), models: rankModels(all), thinking: {} };
     if (this.saved.models.length > 0) save(this.saved);
     return this.saved.models;
+  }
+
+  /** The key itself was turned away: whoever asks next is told so at once. */
+  refuse(res: { status: number; body: string }): Error {
+    const why = refusal(res);
+    this.refused = { until: this.now() + REFUSED_MS, why };
+    this.saved = null;
+    forget();
+    return why;
   }
 
   thinking(model: string): Thinking {

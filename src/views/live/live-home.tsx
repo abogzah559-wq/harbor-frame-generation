@@ -21,6 +21,7 @@ import { LiveStage } from "./live-home/live-stage";
 import { NowCard } from "./live-home/now-card";
 import { fmtClock } from "./live-home/now-format";
 import { buildNowItem, hydrationKey, useLiveHome, type ChannelRail, type NowItem } from "./live-home/use-live-home";
+import { ahead } from "@/lib/visibility";
 
 export function LiveHome({
   channels,
@@ -162,7 +163,7 @@ function LazyRail({ children }: { children: React.ReactNode }) {
       (e) => {
         if (e[0]?.isIntersecting) setShow(true);
       },
-      { rootMargin: "700px 0px" },
+      ahead(700),
     );
     io.observe(el);
     return () => io.disconnect();

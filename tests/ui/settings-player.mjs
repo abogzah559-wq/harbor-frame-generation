@@ -294,7 +294,9 @@ scenario("what the player draws", async (check) => {
   }
   await Promise.all([plain.close(), changed.close()]);
   check("playerMenuBlack", () => assert.deepEqual([a.black, b.black], [null, "on"]));
-  check("subMarginY (drawn)", () => assert.deepEqual([a.sub.bottom, b.sub.bottom], ["12%", "25%"]));
+  // The controls are on screen here: the subtitles keep above them, or at their own margin when that is higher.
+  const margin = ({ sub }) => sub.bottom.match(/^max\((\d+%), \d+px\)$/)?.[1];
+  check("subMarginY (drawn)", () => assert.deepEqual([margin(a), margin(b)], ["12%", "25%"]));
   check("subOpacity (drawn)", () => assert.equal(b.sub.opacity, "0.7"));
   check("subFontSize (drawn)", () => assert.ok(parseFloat(b.sub.size) > parseFloat(a.sub.size) * 1.3, `${a.sub.size} ${b.sub.size}`));
   check("subFontColor (drawn)", () => assert.equal(b.sub.color, "rgb(255, 225, 0)"));

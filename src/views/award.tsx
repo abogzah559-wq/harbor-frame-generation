@@ -2,6 +2,7 @@ import { LayoutGrid, List } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BackToTop } from "@/components/back-to-top";
 import { laurelColorFor } from "@/components/icons/award-logo";
+import { NoAnswer } from "@/components/no-answer";
 import {
   awardFilmTotal,
   EMPTY_PEOPLE,
@@ -10,8 +11,10 @@ import {
   type AwardPeople,
 } from "@/lib/awards/award-page";
 import type { Meta } from "@/lib/cinemeta";
+import { heard } from "@/lib/feed/unanswered";
 import type { AwardType } from "@/lib/providers/wikidata";
 import { useSettings } from "@/lib/settings";
+import { useAskAgain } from "@/lib/use-ask-again";
 import { useScrollMemory } from "@/lib/view";
 import { useT } from "@/lib/i18n";
 import { AwardHero } from "./award/award-hero";
@@ -45,6 +48,7 @@ export function AwardView({ awardType }: { awardType: AwardType }) {
   const [loadingMore, setLoadingMore] = useState(false);
   const [people, setPeople] = useState<AwardPeople>(EMPTY_PEOPLE);
   const [loadingPeople, setLoadingPeople] = useState(true);
+  const { failed, setFailed, again, retry } = useAskAgain();
   const targetRef = useRef(PREVIEW);
 
   useScrollMemory(`award:${awardType}`, scrollRef);
@@ -68,15 +72,15 @@ export function AwardView({ awardType }: { awardType: AwardType }) {
     setPeople(EMPTY_PEOPLE);
     setLoadingPeople(true);
     targetRef.current = PREVIEW;
-    loadAwardFilms(settings.tmdbKey, awardType, PREVIEW)
-      .then(({ films, done }) => {
+    heard(() => loadAwardFilms(settings.tmdbKey, awardType, PREVIEW))
+      .then(({ got, lost }) => {
         if (cancelled) return;
-        setFilms(films);
-        setFilmsDone(done);
+        if (got) {
+          setFilms(got.films);
+          setFilmsDone(got.done);
+        }
+        setFailed(!got?.films.length && lost);
         setLoadingFilms(false);
-      })
-      .catch(() => {
-        if (!cancelled) setLoadingFilms(false);
       });
     loadAwardPeople(settings.tmdbKey, awardType)
       .then((p) => {
@@ -90,7 +94,7 @@ export function AwardView({ awardType }: { awardType: AwardType }) {
     return () => {
       cancelled = true;
     };
-  }, [awardType, settings.tmdbKey]);
+  }, [awardType, settings.tmdbKey, again, setFailed]);
 
   const loadMore = useCallback(() => {
     if (loadingMore || loadingFilms || filmsDone || !settings.tmdbKey) return;
@@ -133,6 +137,8 @@ export function AwardView({ awardType }: { awardType: AwardType }) {
           <p className="empty-note">
             {t("Add a TMDB key in Settings to unlock posters and the artists behind this award.")}
           </p>
+        ) : failed && films.length === 0 ? (
+          <NoAnswer onRetry={retry} className="min-h-0!" />
         ) : (
           <div className="flex flex-col gap-16">
             <FilmGrid

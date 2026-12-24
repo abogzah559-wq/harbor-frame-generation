@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ahead } from "@/lib/visibility";
 
 export function LazyReveal({
   minHeight = 280,
@@ -23,7 +24,7 @@ export function LazyReveal({
           }
         }
       },
-      { rootMargin: "400px 0px" },
+      ahead(400),
     );
     io.observe(el);
     return () => io.disconnect();

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, ImagePlus, X } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { useEscape } from "@/lib/use-escape";
+import { PictureImg } from "@/components/picture";
 
 export function MediaLightbox({
   images,
@@ -45,6 +46,8 @@ export function MediaLightbox({
   return (
     <div
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
       className="fixed inset-0 z-[120] flex cursor-zoom-out items-center justify-center"
       style={{
         backgroundColor: open ? "rgba(0,0,0,0.85)" : "rgba(0,0,0,0)",
@@ -113,10 +116,9 @@ export function MediaLightbox({
         </button>
       )}
 
-      <img
+      <PictureImg
         key={i}
         src={images[i]}
-        alt=""
         onClick={(e) => e.stopPropagation()}
         className="max-h-[82vh] max-w-[88vw] cursor-default rounded-2xl object-contain shadow-[0_30px_80px_rgba(0,0,0,0.55)]"
         style={{

@@ -75,6 +75,8 @@ export function CustomHoverEditor({
 
   return createPortal(
     <div
+      role="dialog"
+      aria-modal="true"
       className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-150"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >

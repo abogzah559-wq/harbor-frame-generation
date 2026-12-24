@@ -1,3 +1,4 @@
+import { noteUnanswered } from "@/lib/feed/unanswered";
 import { safeFetch as fetch } from "@/lib/safe-fetch";
 
 const CINEMETA = "https://v3-cinemeta.strem.io";
@@ -59,8 +60,14 @@ export function isAddonNativeMeta(meta: Meta): boolean {
 }
 
 async function catalog(path: string): Promise<Meta[]> {
-  const res = await fetch(`${CINEMETA}/catalog/${path}.json`);
-  if (!res.ok) return [];
+  const res = await fetch(`${CINEMETA}/catalog/${path}.json`).catch((e) => {
+    noteUnanswered();
+    throw e;
+  });
+  if (!res.ok) {
+    if (res.status >= 500) noteUnanswered();
+    return [];
+  }
   const json = await res.json();
   return json.metas ?? [];
 }

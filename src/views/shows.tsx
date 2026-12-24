@@ -6,8 +6,10 @@ import { CatalogCustomizeBar } from "@/components/catalog/customize-bar";
 import { ContinueCard } from "@/components/continue-card";
 import { useMoreTitles, withRow } from "@/lib/feed/more-titles";
 import { dismissCw, isCwDismissed, useCwDismissVersion } from "@/lib/cw-dismiss";
+import { NoAnswer } from "@/components/no-answer";
 import { PeekHero } from "@/components/peek-hero";
 import { Row, ScrollRootContext } from "@/components/row";
+import { RowSkeleton } from "@/components/row-skeleton";
 import { TmdbNudge } from "@/components/nudge";
 import { TopRankCard } from "@/components/top-rank-card";
 import { useAuth } from "@/lib/auth";
@@ -26,12 +28,14 @@ import {
   subscribeManualWatched,
 } from "@/lib/manual-watched";
 import { useCwAdvance } from "./home/hooks/use-cw-advance";
+import { useAskAgain } from "@/lib/use-ask-again";
 import { useScrollMemory, useView } from "@/lib/view";
 import { buildShowHero, bucketCopy } from "./shows/hero-curation";
 import { showSpecs } from "./shows/show-specs";
 
 const HERO_POOL_TARGET = 6;
 const MAX_PER_ROW = 30;
+const LOADING = [0, 1, 2].map((i) => <RowSkeleton key={i} />);
 
 type ShowRow = {
   key: string;
@@ -51,10 +55,10 @@ export function Shows({ active = true }: { active?: boolean }) {
   const pageRows = usePageRows("shows");
   const [hero, setHero] = useState<Meta[]>([]);
   const [rows, setRows] = useState<ShowRow[]>([]);
+  const { failed, setFailed, again, retry } = useAskAgain();
   const [items, setItems] = useState<LibraryItem[]>([]);
   const scrollRef = useRef<HTMLElement>(null);
   const [scrollEl, setScrollEl] = useState<HTMLElement | null>(null);
-
 
   useScrollMemory("shows", scrollRef, active);
 
@@ -94,6 +98,7 @@ export function Shows({ active = true }: { active?: boolean }) {
         if (built.length > 0) {
           setHero(heroPool);
           setRows(built);
+          setFailed(false);
           return;
         }
       }
@@ -118,6 +123,10 @@ export function Shows({ active = true }: { active?: boolean }) {
           ...genreList.map((g) => topSeries(g).catch(() => [] as Meta[])),
         ]);
         if (cancelled) return;
+        if (top.length === 0 && byGenre.every((list) => list.length === 0)) {
+          setFailed(true);
+          return;
+        }
         setHero(top.filter((m) => m.background).slice(0, HERO_POOL_TARGET));
         const built: ShowRow[] = [
           {
@@ -142,12 +151,13 @@ export function Shows({ active = true }: { active?: boolean }) {
           });
         }
         setRows(built);
+        setFailed(false);
       }
     })().catch(console.error);
     return () => {
       cancelled = true;
     };
-  }, [settings.tmdbKey]);
+  }, [settings.tmdbKey, again, setFailed]);
 
   const continueWatching = useMemo(
     () =>
@@ -208,17 +218,21 @@ export function Shows({ active = true }: { active?: boolean }) {
       <ScrollRootContext.Provider value={scrollEl}>
         <div className="relative flex w-full flex-col gap-14 px-gutter pb-32 pt-24 lg:pt-28">
           <PageMast />
-          <PeekHero
-            slides={hero}
-            tools={
-              <CatalogCustomizeBar
-                editMode={pageRows.editMode}
-                hasChanges={hasPageRowChanges(pageRows.custom)}
-                onToggleEdit={() => pageRows.setEditMode((v) => !v)}
-                onReset={() => pageRows.persist(resetPageRows())}
-              />
-            }
-          />
+          {failed ? (
+            <NoAnswer onRetry={retry} />
+          ) : (
+            <PeekHero
+              slides={hero}
+              tools={
+                <CatalogCustomizeBar
+                  editMode={pageRows.editMode}
+                  hasChanges={hasPageRowChanges(pageRows.custom)}
+                  onToggleEdit={() => pageRows.setEditMode((v) => !v)}
+                  onReset={() => pageRows.persist(resetPageRows())}
+                />
+              }
+            />
+          )}
           {!settings.tmdbKey && <TmdbNudge />}
           {cwItems.length > 0 && (
             <Row title={t("Pick up where you left off")} min={260} shape="wide" scrollKey="shows:cw">
@@ -237,6 +251,7 @@ export function Shows({ active = true }: { active?: boolean }) {
               ))}
             </Row>
           )}
+          {rows.length === 0 && !failed && LOADING}
           {top10.length >= 10 && (
             <Row
               title={t("Top 10 Series Today")}

@@ -3,11 +3,14 @@ import { useArabicText } from "@/lib/arabic-text";
 import { FitText } from "@/components/fit-text";
 import { Kashida } from "@/components/kashida";
 import { MoreText } from "@/components/more-text";
+import { NoAnswer } from "@/components/no-answer";
 import { PickCard } from "@/components/pick-card";
 import { Picture, PictureImg } from "@/components/picture";
 import type { Meta } from "@/lib/cinemeta";
+import { heard } from "@/lib/feed/unanswered";
 import { keptCollection, tmdbCollection } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
+import { useAskAgain } from "@/lib/use-ask-again";
 import { useScrollMemory } from "@/lib/view";
 import { useT } from "@/lib/i18n";
 
@@ -16,6 +19,7 @@ export function CollectionView({ collectionId }: { collectionId: number }) {
   const { settings } = useSettings();
   const [data, setData] = useState(() => keptCollection(collectionId));
   const [loading, setLoading] = useState(!data);
+  const { failed, setFailed, again, retry } = useAskAgain();
   const scrollRef = useRef<HTMLDivElement>(null);
   useScrollMemory(`collection-${collectionId}`, scrollRef);
 
@@ -28,19 +32,16 @@ export function CollectionView({ collectionId }: { collectionId: number }) {
     const kept = keptCollection(collectionId);
     setLoading(!kept);
     setData(kept);
-    tmdbCollection(settings.tmdbKey, collectionId)
-      .then((c) => {
-        if (cancelled) return;
-        if (c) setData(c);
-        setLoading(false);
-      })
-      .catch(() => {
-        if (!cancelled) setLoading(false);
-      });
+    heard(() => tmdbCollection(settings.tmdbKey, collectionId)).then(({ got, lost }) => {
+      if (cancelled) return;
+      if (got) setData(got);
+      setFailed(!got && !kept && lost);
+      setLoading(false);
+    });
     return () => {
       cancelled = true;
     };
-  }, [settings.tmdbKey, collectionId]);
+  }, [settings.tmdbKey, collectionId, again, setFailed]);
 
   const name = useArabicText(data?.name ?? "");
   const story = useArabicText(data?.overview ?? "");
@@ -58,6 +59,9 @@ export function CollectionView({ collectionId }: { collectionId: number }) {
         )}
         <div className="relative px-gutter pt-28">
           <div className="mt-[clamp(24px,7vh,96px)] flex items-end gap-8 pb-2">
+            {loading && !data && (
+              <div className="harbor-loading hidden aspect-[2/3] w-[clamp(168px,13vw,280px)] shrink-0 rounded-xl sm:block" />
+            )}
             {data?.poster && (
               <PictureImg
                 src={data.poster}
@@ -66,9 +70,18 @@ export function CollectionView({ collectionId }: { collectionId: number }) {
             )}
             <div className="min-w-0 max-w-3xl">
               <p className="text-field font-medium text-ink-muted">{t("A film series")}</p>
-              <FitText as="h1" lines={3} min={0.55} data-no-translate className="mt-1 font-display text-[clamp(38px,4.2vw,84px)] font-bold leading-[1.35] text-ink">
-                {name || t("Collection")}
-              </FitText>
+              {loading && !data ? (
+                <div className="mt-1 text-[clamp(38px,4.2vw,84px)]">
+                  <div className="flex h-[1.35em] items-center">
+                    <div className="harbor-loading h-[0.8em] w-[min(9em,46vw)] rounded-lg" />
+                  </div>
+                  <div className="harbor-loading mt-3.5 h-6 w-40 rounded-md" />
+                </div>
+              ) : (
+                <FitText as="h1" lines={3} min={0.55} data-no-translate className="mt-1 font-display text-[clamp(38px,4.2vw,84px)] font-bold leading-[1.35] text-ink">
+                  {name || t("Collection")}
+                </FitText>
+              )}
               {data && data.parts.length > 0 && (
                 <div className="mt-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-field font-medium text-ink">
                   <span>
@@ -95,10 +108,12 @@ export function CollectionView({ collectionId }: { collectionId: number }) {
       </div>
 
       <div className="relative px-gutter pb-16 pt-10">
-        {data && data.parts.length > 0 && (
+        {(loading || (data && data.parts.length > 0)) && (
           <h2 className="mb-5 text-title font-bold text-ink"><Kashida>{t("Films of the series")}</Kashida></h2>
         )}
-        {loading ? (
+        {failed ? (
+          <NoAnswer onRetry={retry} />
+        ) : loading ? (
           <div className="poster-grid">
             {Array.from({ length: 7 }).map((_, i) => (
               <div key={i} className="harbor-loading aspect-[2/3] rounded-[var(--poster-radius,12px)]" />

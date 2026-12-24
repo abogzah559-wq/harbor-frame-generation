@@ -24,7 +24,7 @@ import { inflateSync } from "node:zlib";
 import { showFrame } from "./show-frame.mjs";
 
 const require = createRequire(import.meta.url);
-const { chromium } = require("playwright");
+export const { chromium } = require("playwright");
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CACHE = process.env.HARBOR_UI_CACHE || join(homedir(), ".cache", "harbor-ui");

@@ -1,6 +1,6 @@
 /** Departments and jobs as TMDB names them, and words around a character's name. */
 const roles: Record<string, string> = {
-  "Actors and crew": "الممثلين",
+  "Actors and crew": "الممثلون",
   "Production": "الإنتاج",
   "Camera": "التصوير",
   "Editing": "المونتاج",

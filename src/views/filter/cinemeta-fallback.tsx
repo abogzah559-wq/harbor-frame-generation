@@ -1,9 +1,13 @@
 import { Loader2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { NoAnswer } from "@/components/no-answer";
 import { PickCard } from "@/components/pick-card";
 import { type Meta, topMovies, topSeries } from "@/lib/cinemeta";
+import { heard } from "@/lib/feed/unanswered";
 import { useT } from "@/lib/i18n";
+import { useAskAgain } from "@/lib/use-ask-again";
 import type { MetaFilter } from "@/lib/view";
+import { ahead } from "@/lib/visibility";
 
 const PAGE_SIZE = 100;
 const MAX_ITEMS = 600;
@@ -13,6 +17,7 @@ export function CinemetaFallback({ filter }: { filter: MetaFilter }) {
   const [items, setItems] = useState<Meta[]>([]);
   const [loading, setLoading] = useState(false);
   const [exhausted, setExhausted] = useState(false);
+  const { failed, setFailed, again, retry } = useAskAgain();
   const seenRef = useRef<Set<string>>(new Set());
   const skipRef = useRef(0);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
@@ -25,14 +30,16 @@ export function CinemetaFallback({ filter }: { filter: MetaFilter }) {
     skipRef.current = 0;
     setItems([]);
     setExhausted(false);
-  }, [genre, mediaType]);
+  }, [genre, mediaType, again]);
 
   const loadMore = useCallback(async () => {
     if (loading || exhausted || !genre) return;
     setLoading(true);
     const fetcher = mediaType === "tv" ? topSeries : topMovies;
     try {
-      const batch = await fetcher(genre, skipRef.current);
+      const { got, lost } = await heard(() => fetcher(genre, skipRef.current));
+      const batch = got ?? [];
+      setFailed(batch.length === 0 && lost && skipRef.current === 0);
       const fresh = batch.filter((m) => {
         if (!m.poster) return false;
         if (seenRef.current.has(m.id)) return false;
@@ -54,7 +61,7 @@ export function CinemetaFallback({ filter }: { filter: MetaFilter }) {
     } finally {
       setLoading(false);
     }
-  }, [exhausted, genre, loading, mediaType]);
+  }, [exhausted, genre, loading, mediaType, setFailed]);
 
   useEffect(() => {
     if (items.length === 0 && !loading && !exhausted && genre) {
@@ -69,7 +76,7 @@ export function CinemetaFallback({ filter }: { filter: MetaFilter }) {
       (entries) => {
         if (entries[0]?.isIntersecting) void loadMore();
       },
-      { rootMargin: "800px 0px" },
+      ahead(800),
     );
     io.observe(el);
     return () => io.disconnect();
@@ -98,6 +105,7 @@ export function CinemetaFallback({ filter }: { filter: MetaFilter }) {
         ))}
         {items.length === 0 &&
           loading &&
+          !failed &&
           Array.from({ length: 14 }).map((_, i) => (
             <div
               key={i}
@@ -118,7 +126,8 @@ export function CinemetaFallback({ filter }: { filter: MetaFilter }) {
           })}
         </p>
       )}
-      {exhausted && items.length === 0 && (
+      {failed && <NoAnswer onRetry={retry} />}
+      {exhausted && !failed && items.length === 0 && (
         <p className="empty-note">
           {t("Cinemeta didn't return anything for {genre}. Try a different genre or add a TMDB key.", {
             genre: genre ? t(genre) : "",

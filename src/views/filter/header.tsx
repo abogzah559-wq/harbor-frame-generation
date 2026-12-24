@@ -3,6 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { Kashida } from "@/components/kashida";
 import { useT, t as uiText } from "@/lib/i18n";
 import { MOVIE_GENRES } from "@/lib/feed/tags";
+import { useEscape } from "@/lib/use-escape";
 import { useView, type MetaFilter } from "@/lib/view";
 import { runtimeRange } from "./rails-config";
 
@@ -67,6 +68,7 @@ function GenreSwitcher({
     window.addEventListener("mousedown", onDown);
     return () => window.removeEventListener("mousedown", onDown);
   }, [open]);
+  useEscape(open, () => setOpen(false));
   const names = Object.keys(MOVIE_GENRES);
   return (
     <div ref={wrapRef} className="relative mt-1 flex w-fit">

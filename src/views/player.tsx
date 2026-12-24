@@ -999,6 +999,7 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
           screenshot: () => frameGrab.trigger(),
           menuOpen: setAnyMenuOpen,
           activity: wakeChrome,
+          addSub: async (s) => (await bridgeRef.current?.addSubtitle(s.url, s.lang, s.title, s.select)) ?? false,
         }}
       />
     </main>

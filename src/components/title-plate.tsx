@@ -11,16 +11,17 @@ import { useElapsed } from "@/lib/use-elapsed";
  *  then it waits this long for the Arabic name or logo. */
 const WAIT_MS = 700;
 
+/** `box` is as high as one line of `text`: nothing moves when the name comes. */
 const SIZES = {
   /** across a whole page */
   page: {
-    box: "min-h-[clamp(58px,6.5vw,135px)]",
+    box: "min-h-[clamp(64px,7.25vw,151px)]",
     text: "text-[clamp(44px,5vw,104px)] leading-[1.45]",
     logo: "max-h-[clamp(110px,10vw,190px)] max-w-[min(560px,46vw)]",
   },
   /** inside a card */
   card: {
-    box: "min-h-[68px]",
+    box: "min-h-[clamp(68px,4.76vw,101px)]",
     text: "text-[clamp(34px,3.4vw,72px)] leading-[1.4]",
     logo: "max-h-[88px] max-w-[min(360px,58%)]",
   },
@@ -92,7 +93,8 @@ export function TitlePlate({
   const [failed, setFailed] = useState(false);
   const { shown, onBroken } = usePicture([logo], { owner: logo ?? "", urgent: true, onFail: () => setFailed(true) });
   const known = logo === null || failed ? hasArabic(name) : !!shown;
-  const late = useElapsed(active && !known, WAIT_MS);
+  // A slide that waits beside the banner has done its waiting when it comes.
+  const late = useElapsed(!known, WAIT_MS);
   const [written, setWritten] = useState(false);
   const asText = written || late || (known && !shown);
   useEffect(() => {

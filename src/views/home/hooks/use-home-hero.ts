@@ -89,11 +89,14 @@ export function useHomeHero(settings: Settings, { pool, rows, animeRows, sourceR
   const fresh = useMemo<Slide[]>(() => {
     const ready = !wantsArabic() || (!waiting && told.length === 0) ? wanted : told;
     if (waiting && ready.length < Math.min(2, wanted.length)) return [];
-    return ready.slice(0, HERO_COUNT).map((m, i) => ({
+    return ready.slice(0, HERO_COUNT).map((m) => ({
       meta: m,
-      rank: { label: looksAnime(m) || /^(kitsu|mal):/.test(m.id) ? "Anime" : m.type === "series" ? "TV" : "Movies", position: i + 1 },
+      rank: {
+        label: looksAnime(m) || /^(kitsu|mal):/.test(m.id) ? "Anime" : m.type === "series" ? "TV" : "Movies",
+        position: mix?.places?.get(m.id),
+      },
     }));
-  }, [wanted, told, waiting]);
+  }, [wanted, told, waiting, mix]);
 
   // Until the new banner is complete the saved one is the better one, and it
   // stays when TMDB's lists cannot be had.

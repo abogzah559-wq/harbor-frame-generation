@@ -48,6 +48,8 @@ export function ProfilePickerModal() {
   return createPortal(
     <div
       data-tauri-drag-region
+      role="dialog"
+      aria-modal="true"
       className="fixed inset-0 z-[180] flex items-center justify-center bg-black/85 backdrop-blur-2xl animate-in fade-in duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
     >
       <div className="relative flex max-h-[calc(100vh-3rem)] w-full max-w-[860px] flex-col animate-in fade-in zoom-in-95 slide-in-from-bottom-3 duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">

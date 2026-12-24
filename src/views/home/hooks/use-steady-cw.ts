@@ -35,6 +35,8 @@ export function useSteadyCw({ scope, live, local, library, failed, complete, ver
   items: LibraryItem[];
   /** nothing to show yet, but there may be */
   loading: boolean;
+  /** nothing to show because the library could not be reached */
+  lost: boolean;
 } {
   const saved = useMemo(() => readCw(scope), [scope]);
   const [liveScope, setLiveScope] = useState<string | null>(null);
@@ -43,11 +45,11 @@ export function useSteadyCw({ scope, live, local, library, failed, complete, ver
 
   useEffect(() => {
     if (isLive) return;
-    if (library && complete) return setLiveScope(scope);
+    if ((library && complete) || (failed && !hasSaved)) return setLiveScope(scope);
     if (!library && hasSaved) return;
     const timer = window.setTimeout(() => setLiveScope(scope), library ? OTHERS_MS : FIRST_MS);
     return () => window.clearTimeout(timer);
-  }, [isLive, library, complete, hasSaved, scope]);
+  }, [isLive, library, failed, complete, hasSaved, scope]);
 
   useEffect(() => {
     if (!isLive || !library) return;
@@ -65,6 +67,9 @@ export function useSteadyCw({ scope, live, local, library, failed, complete, ver
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [saved, local, version]);
 
-  if (isLive) return { items: live, loading: live.length === 0 && !library && !failed };
-  return { items: savedItems, loading: savedItems.length === 0 && !hasSaved };
+  if (isLive) {
+    const unknown = live.length === 0 && !library;
+    return { items: live, loading: unknown && !failed, lost: unknown && failed };
+  }
+  return { items: savedItems, loading: savedItems.length === 0 && !hasSaved, lost: false };
 }

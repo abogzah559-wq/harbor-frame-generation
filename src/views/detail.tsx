@@ -1047,7 +1047,7 @@ export function DetailView({
                 </p>
               )}
               <TitlePlate meta={meta} name={heroTitle} as="h1" lines={3} />
-              <div data-facts className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-field font-medium text-ink">
+              <div data-facts className="mt-2 flex min-h-[1.5em] flex-wrap items-center gap-x-4 gap-y-2 text-field font-medium text-ink">
                 {year && (
                   <Pill
                     onClick={() => {

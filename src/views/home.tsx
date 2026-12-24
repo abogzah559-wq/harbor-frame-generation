@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { LayoutGrid } from "lucide-react";
 import { BackToTop } from "@/components/back-to-top";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { TmdbNudge } from "@/components/nudge";
@@ -78,7 +79,9 @@ import {
 } from "./home/home-rows";
 import type { HomeRow } from "./home/home-types";
 import { loadNuvioPresets } from "@/lib/nuvio/presets";
+import { NoAnswer } from "@/components/no-answer";
 import { RowSkeleton } from "@/components/row-skeleton";
+import { useAskAgain } from "@/lib/use-ask-again";
 import { AddSourceModal } from "@/components/add-source-modal";
 import type { SourceRow } from "@/lib/custom-sources";
 
@@ -96,6 +99,8 @@ export function Home({ active = true }: { active?: boolean }) {
   const [isAddSourceModalOpen, setAddSourceModalOpen] = useState(false);
   const [rows, setRows] = useState<HomeRow[]>([]);
   const [animeRows, setAnimeRows] = useState<HomeRow[]>([]);
+  const { failed, setFailed, again, retry } = useAskAgain();
+  const [asked, setAsked] = useState(false);
   const [localWatched, setLocalWatched] = useState<WatchedSet>(() => recentlyPlayed());
   useEffect(() => subscribePlayback(() => setLocalWatched(recentlyPlayed())), []);
   const [heroPool, setHeroPool] = useState<Meta[]>([]);
@@ -132,6 +137,7 @@ export function Home({ active = true }: { active?: boolean }) {
 
   useEffect(() => {
     let cancelled = false;
+    setAsked(false);
     const cacheKey = homeCacheKey(settings, authKey);
     const cached = readHomeCache(cacheKey, settings.tmdbKey ? buildTmdbSpecs(settings) : []);
     if (cached) {
@@ -192,6 +198,8 @@ export function Home({ active = true }: { active?: boolean }) {
         setRows(finalRows);
         writeHomeCache(cacheKey, finalRows, built.hero.length > 0 ? built.hero : (cached?.hero ?? []));
       }
+      setFailed(noOwn || (addons.length === 0 && lost.size > 0));
+      setAsked(true);
 
       if (authKey) {
         const installed = await userAddons(authKey).catch(() => []);
@@ -202,7 +210,7 @@ export function Home({ active = true }: { active?: boolean }) {
     return () => {
       cancelled = true;
     };
-  }, [authKey, settings.tmdbKey, settings.tmdbLanguage, settings.region, settings.homeMode, settings.homeShowAllAddonRows, addonsTick]);
+  }, [authKey, settings.tmdbKey, settings.tmdbLanguage, settings.region, settings.homeMode, settings.homeShowAllAddonRows, addonsTick, again, setFailed]);
 
   useEffect(() => {
     if (settings.hideContent.anime || settings.homeMode === "classic") {
@@ -222,18 +230,20 @@ export function Home({ active = true }: { active?: boolean }) {
     return () => {
       cancelled = true;
     };
-  }, [settings.hideContent.anime, settings.homeMode]);
+  }, [settings.hideContent.anime, settings.homeMode, again]);
 
   const lang = settings.tmdbLanguage || "ar";
   const [arabicRows, setArabicRows] = useSavedRows(
     "arabic",
     uiLang !== "ar" || settings.homeMode === "classic" || !settings.tmdbKey ? null : lang,
     (onLost) => buildArabicHomeRows(settings.tmdbKey, onLost),
+    again,
   );
   const [traktRows] = useSavedRows(
     "trakt",
     traktConnected ? `${profileId}|${traktName ?? ""}|${lang}|${settings.tmdbKey ? "t" : "-"}` : null,
     (onLost) => buildTraktHomeRows(settings.tmdbKey, onLost),
+    again,
   );
   const [simklRows, setSimklRows] = useSavedRows(
     "simkl",
@@ -250,6 +260,7 @@ export function Home({ active = true }: { active?: boolean }) {
         ].join("|")
       : null,
     (onLost) => buildSimklHomeRows(settings, onLost),
+    again,
   );
   const loadMore = useMoreTitles(
     [...rows, ...arabicRows, ...simklRows, ...animeRows],
@@ -484,7 +495,7 @@ export function Home({ active = true }: { active?: boolean }) {
     simklStatusMap,
     animeDetectVer,
   );
-  const { items: cwItems, loading: cwLoading } = useSteadyCw({
+  const { items: cwItems, loading: cwLoading, lost: cwLost } = useSteadyCw({
     scope: `${profileId}:${user?._id ?? (authKey ? "?" : "local")}`,
     live: cwNow.items,
     local: localCw,
@@ -546,13 +557,14 @@ export function Home({ active = true }: { active?: boolean }) {
 
   const scrollRef = useRef<HTMLElement>(null);
   const [scrollEl, setScrollEl] = useState<HTMLElement | null>(null);
+  const noRows = [rows, traktRows, simklRows, animeRows, arabicRows].every((group) => group.length === 0);
   const scrollCb = useCallback((el: HTMLElement | null) => {
     (scrollRef as { current: HTMLElement | null }).current = el;
     setScrollEl(el);
   }, []);
   useScrollMemory("home", scrollRef, active);
 
-  const { homeResetTick } = useView();
+  const { homeResetTick, setView } = useView();
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
   }, [homeResetTick]);
@@ -569,7 +581,8 @@ export function Home({ active = true }: { active?: boolean }) {
     }
     const firstRow = rows[0];
     const firstRowHead = (firstRow?.metas ?? []).slice(0, FIRST_PAGE);
-    const top10 = firstRowHead.filter((m) => typeof m.id === "string" && !seen.has(m.id)).slice(0, 10);
+    // Numbered: what the banner shows keeps its place in it.
+    const top10 = firstRowHead.filter((m) => typeof m.id === "string").slice(0, 10);
     for (const m of top10) seen.add(m.id);
     const rest: HomeRow[] = [];
     for (const row of rows.slice(1)) {
@@ -749,17 +762,19 @@ export function Home({ active = true }: { active?: boolean }) {
               </div>
             </div>
           )}
-          {settings.homeMode !== "classic" && !homeRowsCustom.hidden.includes("hero") && (
+          {settings.homeMode !== "classic" && !homeRowsCustom.hidden.includes("hero") && !(noRows && failed && hero.slides.length === 0) && (
             <div
               data-scroll-anchor="hero"
-              className={`relative ${settings.heroFull ? "-mt-24 lg:-mt-28 -mb-12 harbor-hero-full" : ""}`}
+              className={`relative ${settings.heroFull ? `-mb-12 harbor-hero-full ${editMode ? "" : "-mt-24 lg:-mt-28"}` : ""}`}
             >
               {editMode && (
-                <PinnedRowControls
-                  label={t("Featured hero")}
-                  hidden={false}
-                  onToggleHidden={() => handleToggleHidden("hero")}
-                />
+                <div className={settings.heroFull ? "px-gutter" : ""}>
+                  <PinnedRowControls
+                    label={t("Featured hero")}
+                    hidden={false}
+                    onToggleHidden={() => handleToggleHidden("hero")}
+                  />
+                </div>
               )}
               <HeroCarousel
                 key={hero.key}
@@ -800,6 +815,7 @@ export function Home({ active = true }: { active?: boolean }) {
             <CWSection
               signedIn={!!authKey}
               loading={cwLoading}
+              lost={cwLost}
               items={cwItems}
               watchedSet={traktWatched}
               onDismiss={onDismissCw}
@@ -832,7 +848,18 @@ export function Home({ active = true }: { active?: boolean }) {
               onToggleHidden={() => handleToggleHidden("top10")}
             />
           )}
-          {rows.length === 0 && traktRows.length === 0 && simklRows.length === 0 && animeRows.length === 0 && arabicRows.length === 0 ? (
+          {noRows && failed && <NoAnswer onRetry={retry} />}
+          {noRows && !failed && asked && allCustomizableRows.length === 0 && (
+            <div className="empty-state">
+              <LayoutGrid aria-hidden />
+              <h2>{t("Nothing here yet")}</h2>
+              <p>{t("Add an addon that has lists, and its rows appear here.")}</p>
+              <button type="button" onClick={() => setView("addons")} className="btn btn-primary">
+                {t("Browse addons")}
+              </button>
+            </div>
+          )}
+          {noRows && !failed && !asked ? (
             Array.from({ length: 7 }).map((_, i) => <RowSkeleton key={`skel-${i}`} />)
           ) : (
             <CustomizableRows

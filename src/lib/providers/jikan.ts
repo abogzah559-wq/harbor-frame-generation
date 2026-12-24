@@ -2,6 +2,7 @@ import type { Meta } from "@/lib/cinemeta";
 import { excerpt } from "@/lib/excerpt";
 import { registerEvictable } from "@/lib/maintenance";
 import { adultContentHidden, isAdultText } from "@/lib/addons-store/adult-filter";
+import { noteUnanswered } from "@/lib/feed/unanswered";
 
 const JIKAN = "https://api.jikan.moe/v4";
 const ARM = "https://relations.yuna.moe/api/ids";
@@ -339,7 +340,10 @@ export async function jikanQuery(path: string, params: Record<string, string | n
           await new Promise((resolve) => setTimeout(resolve, 1500 * (attempt + 1)));
           continue;
         }
-        if (!r.ok) return [];
+        if (!r.ok) {
+          if (r.status >= 500) noteUnanswered();
+          return [];
+        }
         const j = await r.json();
         const items: JikanAnime[] = j?.data ?? [];
         const metas = await metasFromJikan(items);
@@ -347,9 +351,10 @@ export async function jikanQuery(path: string, params: Record<string, string | n
         persistCatalog();
         return metas;
       } catch {
-        if (attempt >= 1) return [];
+        if (attempt >= 1) break;
       }
     }
+    noteUnanswered();
     return [];
   })();
 

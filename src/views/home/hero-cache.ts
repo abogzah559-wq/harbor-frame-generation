@@ -32,9 +32,8 @@ export function readHero(key: string): Slide[] {
 }
 
 function write(key: string, slides: Slide[]): void {
-  const numbered = slides.map((s, i) => ({ ...s, rank: { ...s.rank, position: i + 1 } }));
   try {
-    localStorage.setItem(key, JSON.stringify({ at: Date.now(), slides: numbered }));
+    localStorage.setItem(key, JSON.stringify({ at: Date.now(), slides }));
   } catch {
     /* no room: the next start asks the network */
   }

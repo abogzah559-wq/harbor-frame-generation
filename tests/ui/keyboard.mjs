@@ -1,0 +1,74 @@
+// The keyboard alone: what opens over the page keeps Tab to itself, gives the
+// focus back when it closes, and nothing that cannot be seen takes a stop.
+//
+//   pnpm build && node tests/ui/keyboard.mjs
+import { strict as assert } from "node:assert";
+import { fakeNetwork } from "./fake-network.mjs";
+import { chromium, serve } from "./harness.mjs";
+import { SCREENS, openApp } from "./tour.mjs";
+
+const server = await serve();
+const browser = await chromium.launch();
+const app = await openApp({ server, browser, size: [1280, 800], net: fakeNetwork() });
+const { page } = app;
+await page.waitForFunction(() => document.querySelector('[data-scroll-anchor^="row:"] h3 button'), null, { timeout: 20_000 });
+await page.waitForTimeout(1500);
+
+const at = () =>
+  page.evaluate(() => {
+    const el = document.activeElement;
+    const seen = el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    return { name: el.getAttribute("aria-label") || el.textContent.trim().slice(0, 40), menu: !!el.closest("[data-harbor-sidebar]"), modal: !!el.closest('[aria-modal="true"]'), seen, body: el === document.body };
+  });
+const press = async (key) => {
+  await page.keyboard.press(key);
+  await page.waitForTimeout(60);
+  return at();
+};
+
+// Every stop of the page can be seen.
+const hidden = [];
+for (let i = 0; i < 40; i++) {
+  const now = await press("Tab");
+  if (now.menu || (!now.body && !now.seen && (await page.waitForTimeout(350), !(await at()).seen))) hidden.push(now.name);
+}
+assert.deepEqual(hidden, [], "no stop on something hidden");
+console.log("ok stops");
+
+// The side menu.
+await page.locator(".harbor-menu-fab").focus();
+await page.keyboard.press("Enter");
+await page.waitForTimeout(400);
+const inside = new Set();
+for (let i = 0; i < 30; i++) {
+  const now = await press("Tab");
+  assert.ok(now.menu, `Tab stays in the open menu: ${now.name}`);
+  inside.add(now.name);
+}
+assert.ok(inside.size > 8 && inside.size < 30, `it goes round the menu: ${inside.size} stops`);
+await page.keyboard.press("Escape");
+await page.waitForTimeout(400);
+assert.equal(await page.evaluate(() => document.activeElement.classList.contains("harbor-menu-fab")), true, "the menu button has the focus again");
+console.log("ok menu");
+
+// The search, which takes the focus itself.
+await app.show(SCREENS.movies);
+await page.waitForTimeout(1500);
+const card = page.locator("main button:has([data-preview-anchor])").filter({ visible: true }).nth(1);
+await card.focus();
+const from = await at();
+await page.keyboard.press("/");
+await page.waitForSelector('[aria-modal="true"]', { timeout: 8000 });
+await page.waitForTimeout(300);
+for (let i = 0; i < 12; i++) {
+  const now = await press(i % 3 === 2 ? "Shift+Tab" : "Tab");
+  assert.ok(now.modal, `Tab stays in the search: ${now.name}`);
+}
+await page.keyboard.press("Escape");
+await page.waitForTimeout(500);
+assert.equal(await page.locator('[aria-modal="true"]').count(), 0, "Escape closes it");
+assert.equal((await at()).name, from.name, "the card has the focus again");
+console.log("ok search");
+
+await browser.close();
+process.exit(0);

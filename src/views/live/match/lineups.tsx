@@ -5,6 +5,7 @@ import { LEAGUES, type MatchPlayer, type SportsMatchDetail, type SportsSide } fr
 import { TeamCrest } from "../live-home/sports/team-crest";
 import { BallIcon, CardMark } from "./event-mark";
 import { FitText } from "@/components/fit-text";
+import { PictureOr } from "@/components/picture-or";
 
 const isFootball = (tag: string) => LEAGUES.find((l) => l.tag === tag)?.group === "soccer";
 
@@ -62,7 +63,7 @@ function Players({ title, players, football }: { title: string; players: MatchPl
         {players.map((p, i) => (
           <li key={p.id || i} className="flex min-h-9 items-center gap-2 text-label 2xl:gap-3 min-[144rem]:min-h-11 min-[144rem]:text-field">
             <span className="w-6 shrink-0 text-center font-semibold text-ink-subtle">{p.jersey || "–"}</span>
-            <FitText data-no-translate className={`min-w-0 ${p.starter ? "font-semibold text-ink": "text-ink-muted"}`}>{p.name}</FitText>
+            <FitText data-no-translate className={`min-w-0 ${p.starter ? "font-semibold text-ink" : "text-ink-muted"}`}>{p.name}</FitText>
             <span className="flex shrink-0 items-center gap-1.5 text-ink-muted">
               {p.goals > 0 && <span title={t("Scored")} className="flex items-center gap-1 text-caption font-bold text-ink"><BallIcon size={15} />{p.goals > 1 && p.goals}</span>}
               {p.yellowCards > 0 && <CardMark type="yellow_card" />}
@@ -128,12 +129,14 @@ function Half({ lines, tone, facingUp = false }: { lines: MatchPlayer[][]; tone:
         <div key={i} className={`flex min-h-0 flex-1 items-center ${facingUp ? "flex-row-reverse" : ""}`}>
           {line.map((p, j) => (
             <div key={p.id || j} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-              <span className={`flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-label font-bold min-[144rem]:h-12 min-[144rem]:w-12 min-[144rem]:text-subtitle ${tone}`}>
-                {p.image ? <img src={p.image} alt="" draggable={false} className="h-full w-full object-cover" /> : p.jersey || "–"}
+              <span className={`relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-label font-bold min-[144rem]:h-12 min-[144rem]:w-12 min-[144rem]:text-subtitle ${tone}`}>
+                <PictureOr src={p.image}>{p.jersey || "–"}</PictureOr>
               </span>
-              <FitText data-no-translate className="max-w-full rounded-sm bg-canvas/70 px-1 text-micro font-semibold text-ink min-[2000px]:text-caption">
-                {p.name.split(" ").pop()}
-              </FitText>
+              <span className="max-w-full rounded-sm bg-canvas/70 px-1">
+                <FitText data-no-translate className="text-micro font-semibold text-ink min-[2000px]:text-caption">
+                  {p.name.split(" ").pop()}
+                </FitText>
+              </span>
             </div>
           ))}
         </div>

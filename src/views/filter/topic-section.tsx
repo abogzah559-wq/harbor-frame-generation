@@ -7,7 +7,7 @@ import { useT } from "@/lib/i18n";
 import { useDedupOnSeenIds } from "@/lib/feed/seen-ids";
 import { tmdbDiscover, tmdbResolveKeywordIds } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
-import { MAX_PAGES, MIN_INITIAL_FILL, SpotlightGateContext } from "./spotlight-gate";
+import { MAX_PAGES, MIN_INITIAL_FILL, SpotlightGateContext, useTellCount } from "./spotlight-gate";
 
 export function TopicSection({
   topic,
@@ -25,6 +25,7 @@ export function TopicSection({
   const [exhausted, setExhausted] = useState(false);
   const [keywordIds, setKeywordIds] = useState<number[] | null>(null);
   const loadingRef = useRef(false);
+  useTellCount(`topic:${topic.id}`, items);
 
   useEffect(() => {
     let cancelled = false;

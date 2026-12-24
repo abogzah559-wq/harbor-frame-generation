@@ -84,6 +84,7 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
 
   return createPortal(
     <div
+      aria-modal="true"
       className="fixed inset-0 z-[240] flex flex-col bg-canvas animate-[editorIn_220ms_ease-out]"
       style={SUITE_CHROME}
       role="dialog"

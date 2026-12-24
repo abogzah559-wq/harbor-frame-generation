@@ -169,7 +169,7 @@ export function Dropdown({
       >
         <span className="flex min-w-0 items-center gap-2.5">
           {selected?.icon}
-          <FitText className={`${selected ? "text-ink" : "text-ink-subtle"}`}>{t(selected?.label) ?? placeholder ?? ""}</FitText>
+          <FitText className={selected ? "text-ink" : "text-ink-subtle"}>{t(selected?.label) ?? placeholder ?? ""}</FitText>
         </span>
         <ChevronDown
           size={18}

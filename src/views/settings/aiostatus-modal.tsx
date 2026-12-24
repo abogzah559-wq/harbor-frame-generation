@@ -24,6 +24,8 @@ export function AioStatusModal({
 
   return createPortal(
     <div
+      role="dialog"
+      aria-modal="true"
       className="fixed inset-0 z-[200] flex items-center justify-center p-6"
       onMouseDown={onClose}
     >

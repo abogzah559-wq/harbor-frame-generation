@@ -160,3 +160,25 @@ it("a banner takes the titles that have their story in Arabic", async () => {
   expect(hook.result.current.told.map((x) => x.id)).toEqual(["tt1", "tt3", "tt4"]);
   expect(hook.result.current.waiting).toBe(false);
 });
+
+it("a title that came without its story is told in Arabic once the story comes", async () => {
+  answer = "";
+  translate = async (url) => ({ ok: true, json: async () => [[[/story/i.test(decodeURIComponent(url)) ? "قصة طويلة." : "فيلم"]]] });
+  const m = await import("./arabic-meta");
+  m.setArabicMetaKeys({ tmdb: "", gemini: "" });
+  const bare = { id: "tt1", type: "movie" as const, name: "The Film", description: undefined as string | undefined };
+  const page = await renderHook((p: { meta: typeof bare }) => m.useArabicMeta(p.meta, true), { meta: bare });
+  await quiet(200);
+  expect(page.result.current.name).toBe("فيلم");
+  await page.rerender({ meta: { ...bare, description: "A long story." } });
+  await quiet(200);
+  expect(page.result.current.description).toBe("قصة طويلة.");
+});
+
+it("a story that was marked as missing before is looked for when there is one", async () => {
+  disk.set("harbor.ar-meta.v1", JSON.stringify({ "movie:tt1": { n: "فيلم", s: true, at: Date.now() } }));
+  translate = async () => ({ ok: true, json: async () => [[["قصة طويلة."]]] });
+  const m = await import("./arabic-meta");
+  m.setArabicMetaKeys({ tmdb: "", gemini: "" });
+  expect(await m.arabicStory({ id: "tt1", type: "movie", name: "The Film", description: "A long story." })).toBe("قصة طويلة.");
+});

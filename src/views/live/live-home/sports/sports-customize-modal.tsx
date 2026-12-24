@@ -4,6 +4,7 @@ import { Check, Trophy, X } from "lucide-react";
 import { useT, useUiLanguage } from "@/lib/i18n";
 import { LEAGUES, LEAGUE_GROUPS, getLeagueLabel, getGroupLabel, type LeagueDef } from "@/lib/sports/espn";
 import { FitText } from "@/components/fit-text";
+import { PictureOr } from "@/components/picture-or";
 
 interface SportsCustomizeModalProps {
   selected: string[];
@@ -205,7 +206,6 @@ function LeagueCard({
   selected: boolean;
   onToggle: () => void;
 }) {
-  const [imgErr, setImgErr] = useState(false);
   return (
     <button
       onClick={onToggle}
@@ -216,19 +216,11 @@ function LeagueCard({
           : "border-edge-soft bg-elevated hover:border-edge hover:bg-raised"
       }`}
     >
-      {!imgErr ? (
-        <img
-          src={league.logo}
-          alt=""
-          draggable={false}
-          onError={() => setImgErr(true)}
-          className="h-8 w-8 shrink-0 object-contain"
-        />
-      ) : (
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center text-ink-subtle">
+      <span className="relative h-8 w-8 shrink-0 text-ink-subtle">
+        <PictureOr src={league.logo} fit="contain">
           <Trophy size={20} strokeWidth={1.6} />
-        </span>
-      )}
+        </PictureOr>
+      </span>
       <FitText className="min-w-0 flex-1 text-label font-medium text-ink">
         {getLeagueLabel(league)}
       </FitText>

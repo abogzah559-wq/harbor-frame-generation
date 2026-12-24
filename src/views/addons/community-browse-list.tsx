@@ -9,6 +9,7 @@ import { useTopMovers } from "@/lib/providers/stremio-addons-velocity";
 import { openUrl } from "@/lib/window";
 import { useT, formatNumber } from "@/lib/i18n";
 import { FitText } from "@/components/fit-text";
+import { ahead } from "@/lib/visibility";
 
 export type BrowseMode = "top" | "new" | "rising";
 
@@ -107,7 +108,7 @@ function ApiSortedList({
       (entries) => {
         if (entries[0]?.isIntersecting) void loadMore();
       },
-      { rootMargin: "800px 0px" },
+      ahead(800),
     );
     io.observe(el);
     return () => io.disconnect();

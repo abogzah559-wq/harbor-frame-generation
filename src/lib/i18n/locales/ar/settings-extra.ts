@@ -93,8 +93,8 @@ const settingsExtra: Record<string, string> = {
   "Bottom right": "أسفل اليمين",
   "Brand color. Active states, focus rings, buttons.": "لون الهوية. الحالات النشطة وحلقات التركيز والأزرار.",
   "Brand name": "اسم العلامة",
-  "Browse all releases": "تصفح كل الإصدارات",
-  "Browse files →": "تصفح الملفات ←",
+  "Browse all releases": "تصفّح كل الإصدارات",
+  "Browse files →": "تصفّح الملفات ←",
   "Buffer fill": "امتلاء التخزين المؤقت",
   "Buffer fill brightness": "سطوع شريط التخزين المؤقت",
   "A filter hides every source that doesn't match all of its conditions. The ones you leave blank are ignored.":
@@ -731,7 +731,7 @@ const settingsExtra: Record<string, string> = {
   "Ask AI": "اسأل الذكاء الاصطناعي",
   "Authorization denied.": "رُفض السماح.",
   "Backdrop blur, soft tint.": "تمويه الخلفية بلون خفيف.",
-  "Browsing the theme library": "تصفح مكتبة الثيمات",
+  "Browsing the theme library": "تصفّح مكتبة الثيمات",
   "Choose a layout": "اختر تخطيطًا",
   "Clean, no gloss.": "نظيف بدون لمعان.",
   "Click to edit your card CSS.": "اضغط لتعديل CSS البطاقة.",
@@ -879,6 +879,13 @@ const settingsExtra: Record<string, string> = {
   "Ended on {date}": "انتهى يوم {date}",
   "No subscription": "بدون اشتراك",
   "The key is not accepted": "المفتاح غير مقبول",
+  "Couldn't connect": "تعذّر الاتصال",
+  "Check your internet connection. Harbor tries again by itself as soon as it is back.":
+    "تأكّد من اتصالك بالإنترنت. هاربور يحاول وحده فور رجوع الاتصال.",
+  "Add an addon that has lists, and its rows appear here.":
+    "أضف إضافة فيها قوائم، وتظهر صفوفها هنا.",
+  "Main menu": "القائمة الرئيسية",
+  "Nothing found here.": "لم نجد شيئًا هنا.",
 };
 
 export default settingsExtra;

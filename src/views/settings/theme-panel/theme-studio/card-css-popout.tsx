@@ -65,6 +65,8 @@ export function CardCssPopout({
 
   return createPortal(
     <div
+      role="dialog"
+      aria-modal="true"
       className="animate-in fade-in pointer-events-auto fixed inset-0 z-[235] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm duration-150"
       onClick={onClose}
     >

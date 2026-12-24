@@ -62,10 +62,3 @@ export function writePlayerPrefs(metaId: string, patch: Partial<PerShowPrefs>): 
   store[metaId] = { ...prev, ...patch, updatedAt: Date.now() };
   persistStore();
 }
-
-export function clearPlayerPrefs(metaId: string): void {
-  if (!metaId) return;
-  const store = loadStore();
-  delete store[metaId];
-  persistStore();
-}

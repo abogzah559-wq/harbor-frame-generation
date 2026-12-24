@@ -11,12 +11,15 @@ import { withLostRows } from "../saved-rows";
  *
  * `build` names the rows it could not get (`onLost`): they keep their saved copy.
  *
+ * They are asked for again when `again` changes.
+ *
  * The second value changes the rows on screen (further pages); that is not saved.
  */
 export function useSavedRows(
   name: string,
   scope: string | null,
   build: (onLost: (key: string) => void) => Promise<HomeRow[]>,
+  again = 0,
 ): [HomeRow[], (make: (rows: HomeRow[]) => HomeRow[]) => void] {
   const [state, setState] = useState<{ scope: string; rows: HomeRow[] } | null>(null);
   const buildRef = useRef(build);
@@ -42,7 +45,7 @@ export function useSavedRows(
     return () => {
       cancelled = true;
     };
-  }, [name, scope]);
+  }, [name, scope, again]);
 
   const change = useCallback((make: (rows: HomeRow[]) => HomeRow[]) => {
     setState((now) => {

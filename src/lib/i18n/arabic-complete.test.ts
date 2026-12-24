@@ -9,7 +9,6 @@ const FILES = import.meta.glob<string>(["../../**/*.{ts,tsx}", "!**/locales/**",
 const LATIN = new Set([
   "AIOStatus", "Anime4K", "Cloudflare", "DHT", "DVD", "Esc", "HDR", "Jina Reader", "MAL", "REMUX", "RTX Video HDR",
   "SIMKL", "TMDB", "TVDB", "WEB-DL", "UTF-8", "HTML · CSS · JS", "Workers Scripts: Edit", "Account: Read", "GET /health", "GET /r/<code>", "wrangler deploy", "src-tauri/relay/worker.js",
-  "Harb", // the first half of the wordmark
 ]);
 
 /** Shown to nobody watching: the memory meter for developers. */

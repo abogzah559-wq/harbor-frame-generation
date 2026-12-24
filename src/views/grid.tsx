@@ -14,7 +14,7 @@ import { useFolderLogo } from "@/lib/nuvio/logos";
 import { useSettings } from "@/lib/settings";
 import { layoutHasGlobalBack } from "@/lib/theme";
 import { useScrollMemory, useView, type GridSpec, type GridTab } from "@/lib/view";
-import { useNear } from "@/lib/visibility";
+import { ahead, useNear } from "@/lib/visibility";
 
 export function GridView({ grid }: { grid: GridSpec }) {
   return grid.tabs?.length ? <FolderRowsView grid={grid} tabs={grid.tabs} /> : <GridPane grid={grid} />;
@@ -75,7 +75,7 @@ function PictureHeader({ grid, picture, poster, note }: { grid: GridSpec; pictur
     <section ref={ref} className="relative h-[46vh] min-h-[340px] w-full overflow-hidden">
       <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-white/[0.06] via-transparent to-transparent" />
       {picture ? (
-        <Picture owner={picture} sources={[picture, grid.spareBackdrop, poster]} />
+        <Picture owner={grid.title} sources={[picture, grid.spareBackdrop, poster]} />
       ) : (
         poster && <Picture owner={poster} sources={[poster]} className="scale-125 opacity-60 blur-3xl" />
       )}
@@ -140,14 +140,14 @@ function GridPane({ grid }: { grid: GridSpec }) {
   useEffect(() => {
     const end = endRef.current;
     if (!end || page === 0) return;
-    const io = new IntersectionObserver((seen) => seen.some((e) => e.isIntersecting) && void next(), { rootMargin: "900px 0px" });
+    const io = new IntersectionObserver((seen) => seen.some((e) => e.isIntersecting) && void next(), ahead(900));
     io.observe(end);
     return () => io.disconnect();
   }, [page, more, next]);
 
   const kids = grid.kidsHero;
   const picture = grid.backdrop ?? metas.find((m) => m.background)?.background?.replace("/t/p/w780/", "/t/p/w1280/");
-  const count = found?.length ? t("{n} titles", { n: metas.length }) : " ";
+  const count = found?.length ? t("{n} titles", { n: metas.length }) : "\u00a0";
   return (
     <GridPage scrollRef={scrollRef}>
       {kids ? (

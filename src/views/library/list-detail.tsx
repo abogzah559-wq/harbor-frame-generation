@@ -24,7 +24,7 @@ export function ListDetail({ listId, onBack }: { listId: string; onBack: () => v
         onClick={onBack}
         className="flex items-center gap-1.5 self-start text-label font-semibold text-ink-muted transition-colors hover:text-ink"
       >
-        <ArrowLeft size={16} strokeWidth={2.2} />
+        <ArrowLeft size={16} strokeWidth={2.2} className="dir-icon" />
         {t("Back to lists")}
       </button>
 

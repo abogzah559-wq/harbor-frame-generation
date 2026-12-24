@@ -9,6 +9,7 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { isRtl, useUiLanguage } from "@/lib/i18n";
+import { useInSight } from "@/lib/visibility";
 
 export const SLIDE_MS = 720;
 export const SLIDE_EASE = "cubic-bezier(0.32, 0.72, 0.24, 1)";
@@ -31,6 +32,8 @@ export function placeSlides(
   active: number,
   reach: number,
   taken: Array<{ slide: number; place: number }> = [],
+  /** where a slide stood before */
+  was: (slide: number) => number | undefined = () => undefined,
 ): Map<number, number> {
   const places = new Map<number, number>([[active, 0]]);
   const used = new Set([0]);
@@ -42,6 +45,8 @@ export function placeSlides(
   for (const { slide, place } of taken) put(slide, place);
   const at = (i: number) => ((i % count) + count) % count;
   for (let k = 1; k <= reach; k++) {
+    // With an even number the one farthest away is on both sides: it stays on its own.
+    if (at(active + k) === at(active - k) && (was(at(active + k)) ?? 0) < 0) put(at(active - k), -k);
     put(at(active + k), k);
     put(at(active - k), -k);
   }
@@ -101,14 +106,19 @@ export function useBanner({
   if (move) take(move.to, move.side);
   // The only other slide stands on the side it is pulled in from.
   if (count === 2 && dx * sign > 0) taken.push({ slide: 1 - active, place: -1 });
-  const places = placeSlides(count, active, reach, taken);
-
   // A slide that goes from one end to the other does so out of sight, at once.
   const before = useRef(new Map<string, number>());
+  const places = placeSlides(count, active, reach, taken, (slide) => before.current.get(ids[slide]));
   useLayoutEffect(() => {
-    before.current = new Map([...places].map(([slide, place]) => [ids[slide], place]));
-    // A slide that is not drawn any more has to get its picture ready again.
-    if ([...ready].some((id) => !before.current.has(id))) setReady(new Set([...ready].filter((id) => before.current.has(id))));
+    // Only once this has been drawn: drawn again before that, the slide would
+    // go the long way through the picture.
+    const frame = requestAnimationFrame(() => {
+      const drawn = new Map([...places].map(([slide, place]) => [ids[slide], place]));
+      before.current = drawn;
+      // A slide that is not drawn any more has to get its picture ready again.
+      if ([...ready].some((id) => !drawn.has(id))) setReady(new Set([...ready].filter((id) => drawn.has(id))));
+    });
+    return () => cancelAnimationFrame(frame);
   });
 
   const commit = useCallback(
@@ -129,8 +139,10 @@ export function useBanner({
   }, [leaving]);
 
   const here = !!move && ready.has(move.to);
+  const dragging = !!drag;
   useEffect(() => {
-    if (!move || leaving) return;
+    // Under the hand nothing moves by itself.
+    if (!move || leaving || dragging) return;
     if (here) {
       // Drawn beside the others first, so that it has somewhere to come from.
       let frame = requestAnimationFrame(() => {
@@ -145,11 +157,17 @@ export function useBanner({
     }, WAIT_MS);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [move, here, leaving, active, ids.join("\n")]);
+  }, [move, here, leaving, dragging, active, ids.join("\n")]);
 
-  const go = (to: number, side: Side, asked: boolean) =>
-    setMove(count < 2 || to === active ? null : { to: ids[to], side, asked });
-  const step = (side: Side) => go((active + side + count) % count, side, true);
+  const go = (to: number, side: Side) =>
+    // Asking for the slide that is here takes back what was asked for; the next
+    // one still comes when its time is up.
+    setMove((m) => (count < 2 ? null : to !== active ? { to: ids[to], side, asked: true } : m?.asked ? null : m));
+  /** From the one that was asked for last, so that every press counts. */
+  const step = (side: Side) => {
+    const from = move?.asked ? ids.indexOf(move.to) : active;
+    go((from + side + count) % count, side);
+  };
 
   const onReady = useCallback((id: string) => setReady((r) => (r.has(id) ? r : new Set(r).add(id))), []);
 
@@ -162,7 +180,9 @@ export function useBanner({
     const far = Math.abs(dx) > width * SNAP || (Math.abs(dx) > DRAG_PX && Math.abs(speed) > FLICK_PX_MS && speed * dx > 0);
     if (!far) return;
     const side: Side = dx * sign < 0 ? 1 : -1;
-    commit(ids[(active + side + count) % count], side);
+    const to = ids[(active + side + count) % count];
+    if (ready.has(to)) commit(to, side);
+    else step(side);
   };
 
   const asked = move?.asked ? ids.indexOf(move.to) : -1;
@@ -171,15 +191,16 @@ export function useBanner({
     pointed: asked >= 0 ? asked : active,
     placeOf: (slide) => places.get(slide),
     onReady,
-    jump: (to) => go(to, to > active ? 1 : -1, true),
+    jump: (to) => go(to, to > active ? 1 : -1),
     step,
-    advance: () => go((active + 1) % count, 1, false),
-    dragging: !!drag,
+    // One that is already waiting for its picture goes on waiting.
+    advance: () => setMove((m) => m ?? (count < 2 ? null : { to: ids[(active + 1) % count], side: 1, asked: false })),
+    dragging,
     moving: !!leaving,
     slideStyle: (slide, gap = 0) => {
       const place = places.get(slide) ?? 0;
       const was = before.current.get(ids[slide]);
-      const still = !!drag || (was !== undefined && Math.abs(place - was) > 1);
+      const still = dragging || (was !== undefined && Math.abs(place - was) > 1);
       const x = place * sign;
       return {
         transform: `translate3d(calc(${x * 100}% + ${x * gap + dx}px), 0, 0)`,
@@ -195,6 +216,8 @@ export function useBanner({
       },
       onPointerMove: (e) => {
         if (!drag) return;
+        // Let go where the banner could not see it.
+        if (!(e.buttons & 1)) return setDrag(null);
         const h = hand.current;
         const next = e.clientX - drag.x;
         if (!h.moved && Math.abs(next) <= DRAG_PX) return;
@@ -218,5 +241,28 @@ export function useBanner({
         e.preventDefault();
       },
     },
+  };
+}
+
+/** Lets a banner go on by itself every `ms`, while `on`. */
+export function useRotation({ active, advance }: Banner, ms: number, on: boolean): void {
+  const next = useRef(advance);
+  next.current = advance;
+  useEffect(() => {
+    if (!on) return;
+    const timer = window.setInterval(() => next.current(), ms);
+    return () => window.clearInterval(timer);
+  }, [active, ms, on]);
+}
+
+/** What the element around a banner needs to know whether somebody looks at it
+ *  and whether the mouse is on it. */
+export function useWatched() {
+  const { ref, inSight } = useInSight();
+  const [pointed, setPointed] = useState(false);
+  return {
+    around: { ref, onMouseEnter: () => setPointed(true), onMouseLeave: () => setPointed(false) },
+    /** it may go on by itself */
+    free: inSight && !pointed,
   };
 }

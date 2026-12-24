@@ -13,12 +13,14 @@ type Props = {
   signedIn: boolean;
   /** the library has not answered yet */
   loading: boolean;
+  /** the library could not be reached and nothing is known from before */
+  lost: boolean;
   items: LibraryItem[];
   watchedSet?: Set<string>;
   onDismiss: (item: LibraryItem) => void;
 };
 
-export function CWSection({ signedIn, loading, items, watchedSet, onDismiss }: Props) {
+export function CWSection({ signedIn, loading, lost, items, watchedSet, onDismiss }: Props) {
   const t = useT();
   const [showAuth, setShowAuth] = useState(false);
 
@@ -62,11 +64,12 @@ export function CWSection({ signedIn, loading, items, watchedSet, onDismiss }: P
     return (
       <Row title={t("Continue Watching")} min={260} shape="wide" scrollKey="home:cw">
         {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className="aspect-[16/9] rounded-xl bg-elevated/40" aria-hidden />
+          <div key={i} className="harbor-loading aspect-[16/9] rounded-xl" aria-hidden />
         ))}
       </Row>
     );
   }
+  if (signedIn && lost) return null;
   return (
     <div className="flex flex-col gap-4">
       <h3 className="text-title font-bold leading-[1.4] tracking-tight text-ink"><Kashida>{t("Continue Watching")}</Kashida></h3>

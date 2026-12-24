@@ -69,11 +69,7 @@ export function CustomFontTiles({
                 </span>
               )}
               <FitText
-                className={`${
- compact
- ? "mt-1 text-label font-semibold text-ink-muted"
- : "text-label text-ink-muted"
- }`}
+                className={compact ? "mt-1 text-label font-semibold text-ink-muted" : "text-label text-ink-muted"}
               >
                 {f.name}
               </FitText>

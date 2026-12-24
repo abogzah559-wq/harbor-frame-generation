@@ -71,19 +71,13 @@ function BarButtons({ editMode, hasChanges, onToggleEdit, onReset, kids }: Props
   );
 }
 
+/** While the page is changed the buttons float over it, where they can always be reached. */
 export function CatalogCustomizeBar(props: Props) {
   return (
-    <>
-      <div className="flex items-center justify-end gap-2">
+    <div className={props.editMode ? "float-bar" : "flex justify-end"}>
+      <div className="flex items-center gap-2">
         <BarButtons {...props} />
       </div>
-      {props.editMode && (
-        <div className="float-bar">
-          <div>
-            <BarButtons {...props} />
-          </div>
-        </div>
-      )}
-    </>
+    </div>
   );
 }

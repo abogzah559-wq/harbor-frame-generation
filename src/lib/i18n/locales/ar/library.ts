@@ -1,8 +1,8 @@
 const library: Record<string, string> = {
   "My library": "مكتبتي",
-  "Watchlist is what you've saved for later. History is everything you've watched. Local is files on your computer.": "قائمة المشاهدة هي ما حفظته لوقت لاحق. السجل هو كل ما شاهدته. المحلّي هي الملفات الموجودة على جهازك.",
+  "Watchlist is what you've saved for later. History is everything you've watched. Local is files on your computer.": "قائمة المشاهدة هي ما حفظته لوقت لاحق. السجل هو كل ما شاهدته. المحلي هي الملفات الموجودة على جهازك.",
   "library.history": "السجل",
-  Local: "المحلّي",
+  Local: "المحلي",
   Watchlist: "قائمة المشاهدة",
   "Watchlist only": "قائمة المشاهدة فقط",
   "Watchlist shows only saved titles": "تعرض قائمة المشاهدة العناوين المحفوظة فقط",
@@ -118,7 +118,7 @@ const library: Record<string, string> = {
   "Build your own feed from actors, directors, and Trakt lists":
     "ابنِ موجزك الخاص من الممثلين والمخرجين وقوائم Trakt",
 
-  "Discovery Queue": "قائمة الاكتشاف",
+  "Discovery Queue": "قائمة الاستكشاف",
   Queue: "القائمة",
   "Building tonight's queue…": "جارٍ بناء قائمة الليلة…",
   "Add a TMDB key in Settings to unlock the full discovery feed.":

@@ -9,6 +9,7 @@ import { useView } from "@/lib/view";
 import { useInWatchlist } from "@/lib/watchlist";
 import { useT } from "@/lib/i18n";
 import { hydrateLibraryMeta } from "./hydrate-meta";
+import { ahead } from "@/lib/visibility";
 
 export function WatchlistCard({ meta, onRemove }: { meta: Meta; onRemove?: () => void }) {
   const t = useT();
@@ -52,7 +53,7 @@ export function WatchlistCard({ meta, onRemove }: { meta: Meta; onRemove?: () =>
           io.disconnect();
         }
       },
-      { rootMargin: "300px 0px" },
+      ahead(300),
     );
     io.observe(el);
     return () => {

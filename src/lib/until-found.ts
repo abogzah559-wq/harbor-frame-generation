@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { isNear } from "@/lib/visibility";
 
 /** Seconds between the questions; the last pause repeats while the element is in view. */
-const PAUSES_S = [2, 5, 10, 20];
+const PAUSES_S = [2, 5, 10, 20, 40, 80];
 
 /**
  * Asks for something an element shows until there is an answer. A question that

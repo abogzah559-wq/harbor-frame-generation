@@ -54,7 +54,7 @@ describe("watchHeroMix", () => {
     net.lists = after(9000, titles);
     await watch();
     await vi.advanceTimersByTimeAsync(7000);
-    expect(last()).toEqual({ general: [], anime: [], done: true });
+    expect(last()).toMatchObject({ general: [], anime: [], done: true });
     await vi.advanceTimersByTimeAsync(3000);
     expect(found() && last()!.done).toBe(true);
     expect(last()!.general[0].background).toContain("sharp.jpg");

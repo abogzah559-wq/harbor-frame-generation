@@ -400,6 +400,8 @@ export function ThemeStudio({ seed, onClose }: { seed?: ThemePreset; onClose: ()
 
       {confirmClose && (
         <div
+          role="dialog"
+          aria-modal="true"
           className="animate-in fade-in pointer-events-auto fixed inset-0 z-[230] flex items-center justify-center bg-black/55 px-4 backdrop-blur-[2px] duration-150"
           onClick={() => setConfirmClose(false)}
         >

@@ -50,6 +50,8 @@ export function OnboardingModal() {
   return (
     <div
       data-tauri-drag-region
+      role="dialog"
+      aria-modal="true"
       className={`fixed inset-0 z-[125] flex flex-col bg-canvas ${
         closing ? "opacity-0 transition-opacity duration-300" : "animate-fade-in"
       }`}

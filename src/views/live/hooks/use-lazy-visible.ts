@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ahead } from "@/lib/visibility";
 
 const INITIAL_BATCH = 24;
 const BATCH_SIZE = 24;
@@ -53,7 +54,7 @@ export function useLazyVisible<T>(items: T[], resetKey: unknown, atLeast = 0): {
           return Math.min(ceiling, n + BATCH_SIZE);
         });
       },
-      { rootMargin: "150px 0px" },
+      ahead(150),
     );
     obs.observe(el);
     observerRef.current = obs;

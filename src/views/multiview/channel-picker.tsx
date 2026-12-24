@@ -86,7 +86,7 @@ export function ChannelPicker({
   const showLoading = loading && scopedChannels.length === 0;
 
   return (
-    <div className="fixed inset-0 z-[300] flex animate-[mvpicker-in_180ms_ease-out] flex-col bg-canvas">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-[300] flex animate-[mvpicker-in_180ms_ease-out] flex-col bg-canvas">
       <style>{MVPICKER_KEYFRAMES}</style>
       <header className="flex shrink-0 items-center gap-3 border-b border-edge-soft px-gutter py-4">
         <h2 className="section-title me-3">{t("Add to tile {n}", { n: slot + 1 })}</h2>

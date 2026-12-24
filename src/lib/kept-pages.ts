@@ -40,9 +40,23 @@ export function keepPage(id: string | undefined, value: unknown): void {
     if (pages.size <= MOST_PAGES) break;
     pages.delete(first);
   }
+  save();
+}
+
+/** What the page showed is not there any more. */
+export function forgetPage(id: string): void {
+  if (all().delete(own(id))) save();
+}
+
+let saving = false;
+/** Several pages kept in one go are written once. */
+function save(): void {
+  if (saving) return;
+  saving = true;
   whenIdle(() => {
+    saving = false;
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify([...pages]));
+      localStorage.setItem(STORE_KEY, JSON.stringify([...all()]));
     } catch {
       /* no room: the page is asked for again next time */
     }

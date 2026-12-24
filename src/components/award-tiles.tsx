@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import { FitText } from "@/components/fit-text";
 import { AwardLogo, laurelColorFor } from "@/components/icons/award-logo";
 import { Laurel } from "@/components/icons/laurel";
@@ -66,11 +67,8 @@ function AwardTile({ type, name, sub }: { type: AwardType; name: string; sub: st
           </FitText>
           <FitText className="text-caption font-medium text-white/65">{t(sub)}</FitText>
         </div>
-        <span
-          className="dir-icon shrink-0 text-heading text-white/80 transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
-          aria-hidden
-        >
-          ›
+        <span aria-hidden className="shrink-0 text-white/80 transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
+          <ChevronRight size={20} strokeWidth={2.2} className="dir-icon" />
         </span>
       </div>
     </button>

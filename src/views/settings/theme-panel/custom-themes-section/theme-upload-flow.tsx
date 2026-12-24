@@ -93,7 +93,7 @@ export function ThemeUploadFlow({ onClose }: { onClose: () => void }) {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[220] flex flex-col bg-canvas" role="dialog" aria-label={uiText("Share a theme")}>
+    <div aria-modal="true" className="fixed inset-0 z-[220] flex flex-col bg-canvas" role="dialog" aria-label={uiText("Share a theme")}>
       <header data-tauri-drag-region className="flex shrink-0 items-center justify-between gap-4 border-b border-edge-soft bg-surface/40 px-10 py-5">
         <div data-tauri-drag-region className="flex items-center gap-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 text-accent">
@@ -233,7 +233,9 @@ function ThemeStep({ themes, selected, onSelect }: { themes: CustomTheme[]; sele
                   <div key={i} className="flex-1" style={{ background: c }} />
                 ))}
               </div>
-              <FitText className="px-3.5 py-2.5 text-label font-semibold text-ink">{uiText(t.name)}</FitText>
+              <div className="px-3.5 py-2.5">
+                <FitText className="text-label font-semibold text-ink">{uiText(t.name)}</FitText>
+              </div>
             </button>
           );
         })}

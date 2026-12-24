@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BackToTop } from "@/components/back-to-top";
+import { NoAnswer } from "@/components/no-answer";
 import { Poster } from "@/components/poster";
 import {
   creditToMeta,
@@ -13,6 +14,8 @@ import { mergeBundledPersonAwards } from "@/lib/awards-history";
 import { useRankings } from "@/lib/rankings";
 import { useSettings } from "@/lib/settings";
 import { useTopRankModal, type TopRankDept } from "@/lib/top-rank-modal";
+import { heard } from "@/lib/feed/unanswered";
+import { useAskAgain } from "@/lib/use-ask-again";
 import { useScrollMemory, useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
 import { AwardLaurelStrip } from "./person/award-laurel-strip";
@@ -40,6 +43,7 @@ export function PersonView({ personId }: { personId: number }) {
   const initialCached = tmdbPersonCached(personId);
   const [person, setPerson] = useState<PersonDetail | null>(initialCached ?? null);
   const [loading, setLoading] = useState(!initialCached);
+  const { failed, setFailed, again, retry } = useAskAgain();
   const scrollRef = useRef<HTMLElement>(null);
   const personRank = rank(personId, person?.knownForDepartment ?? "Acting");
   const liveAwards = useAwards(person?.imdbId ?? undefined);
@@ -65,15 +69,16 @@ export function PersonView({ personId }: { personId: number }) {
     }
     setPerson(null);
     setLoading(true);
-    tmdbPerson(settings.tmdbKey, personId).then((p) => {
+    heard(() => tmdbPerson(settings.tmdbKey, personId)).then(({ got, lost }) => {
       if (cancelled) return;
-      setPerson(p);
+      setPerson(got);
+      setFailed(!got && lost);
       setLoading(false);
     });
     return () => {
       cancelled = true;
     };
-  }, [personId, settings.tmdbKey]);
+  }, [personId, settings.tmdbKey, again, setFailed]);
 
   const sortedCast = useMemo(
     () => (person ? dedupe(person.cast).sort((a, b) => b.popularity - a.popularity) : []),
@@ -114,10 +119,18 @@ export function PersonView({ personId }: { personId: number }) {
 
   const age = person?.birthday ? calcAge(person.birthday, person.deathday) : null;
 
+  if (failed) {
+    return (
+      <main ref={scrollRef} className="absolute inset-0 z-30 overflow-y-auto bg-canvas px-gutter pt-28">
+        <NoAnswer onRetry={retry} className="min-h-[70vh]!" />
+      </main>
+    );
+  }
+
   return (
     <main
       ref={scrollRef}
-      className="absolute inset-0 z-40 overflow-y-auto bg-canvas"
+      className="absolute inset-0 z-30 overflow-y-auto bg-canvas"
     >
 
       <div className="relative isolate">
@@ -162,9 +175,19 @@ export function PersonView({ personId }: { personId: number }) {
                 </button>
               )}
             </div>
-            <h1 data-no-translate className="title-room font-display text-[clamp(44px,5vw,104px)] font-bold leading-[1.35] text-ink">
-              {person?.name ?? (loading ? "" : t("Unknown"))}
-            </h1>
+            {loading ? (
+              <>
+                <div className="flex h-[1.35em] items-center text-[clamp(44px,5vw,104px)]">
+                  <div className="harbor-loading h-[0.8em] w-[min(8em,40vw)] rounded-lg" />
+                </div>
+                <div className="harbor-loading h-6 w-56 rounded-md" />
+                <div className="harbor-loading h-24 max-w-3xl rounded-lg" />
+              </>
+            ) : (
+              <h1 data-no-translate className="title-room font-display text-[clamp(44px,5vw,104px)] font-bold leading-[1.35] text-ink">
+                {person?.name ?? t("Unknown")}
+              </h1>
+            )}
 
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-label text-ink-muted">
               {person?.birthday && (
