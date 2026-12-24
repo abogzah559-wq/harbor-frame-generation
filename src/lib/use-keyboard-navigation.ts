@@ -258,7 +258,9 @@ export function useKeyboardNavigation(options: TVNavigationOptions = {}) {
           document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
         const zone = active ? zoneOf(active) : 'content';
-        const all = getFocusableInZone(zone);
+        // What is behind an open dialog is not to be used, as with Tab.
+        const dialog = active?.closest('[aria-modal="true"]');
+        const all = getFocusableInZone(zone).filter((el) => !dialog || dialog.contains(el));
         if (!all.length) return;
 
         if (!active || !all.includes(active)) {

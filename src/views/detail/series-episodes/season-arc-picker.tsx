@@ -44,7 +44,7 @@ function SeasonRow({ item, active, onClick }: { item: PickerItem; active: boolea
     >
       <div className="flex min-w-0 flex-col">
         <span className="flex items-center gap-2 text-label font-medium">
-          <FitText lines={2}>{item.name || own}</FitText>
+          <FitText data-season-name lines={2}>{item.name || own}</FitText>
           {item.isNew && <NewBadge />}
           {item.isUpcoming && <UpcomingBadge />}
         </span>

@@ -2,6 +2,7 @@ import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { FitText } from "@/components/fit-text";
+import { useT } from "@/lib/i18n";
 import { menuRight } from "@/lib/menu-right";
 import { useEscape } from "@/lib/use-escape";
 
@@ -29,6 +30,7 @@ export function SeasonMenu({
   className?: string;
   children: (menu: { close: () => void; maxHeight: number }) => ReactNode;
 }) {
+  const t = useT();
   const [menu, setMenu] = useState<MenuPos | null>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -44,7 +46,10 @@ export function SeasonMenu({
     window.addEventListener("mousedown", close);
     window.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", close);
-    menuRef.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
+    const rows = menuRef.current!;
+    const current = rows.querySelector<HTMLElement>('[aria-current="true"]') ?? rows.querySelector("button");
+    current?.scrollIntoView({ block: "nearest" });
+    current?.focus({ preventScroll: true });
     return () => {
       window.removeEventListener("mousedown", close);
       window.removeEventListener("scroll", onScroll, true);
@@ -89,6 +94,10 @@ export function SeasonMenu({
         createPortal(
           <div
             ref={menuRef}
+            data-season-menu
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("Seasons")}
             onMouseDown={(e) => e.stopPropagation()}
             style={{ right: menu.right, top: menu.top, bottom: menu.bottom, width }}
             className={`animate-fade-in fixed z-[200] overflow-hidden rounded-xl border border-edge-soft bg-canvas shadow-2xl ${className}`}
