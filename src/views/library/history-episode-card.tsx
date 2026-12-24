@@ -1,6 +1,9 @@
+import { useArabicMeta } from "@/lib/arabic-meta";
+import { FitText } from "@/components/fit-text";
+import { Picture } from "@/components/picture";
 import { useArabicEpisode } from "@/lib/arabic-text";
 import { Play, RotateCcw, Trash2 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type Meta } from "@/lib/cinemeta";
 import { useContextMenu } from "@/lib/context-menu";
 import { useT } from "@/lib/i18n";
@@ -24,7 +27,7 @@ export function HistoryEpisodeCard({
   const cardRef = useRef<HTMLButtonElement>(null);
   const [still, setStill] = useState<string | undefined>();
   const [epTitle, setEpTitle] = useState<string | null>(null);
-  const [imgIdx, setImgIdx] = useState(0);
+  const name = useArabicMeta(entry.meta).name || entry.meta.id;
   const epName = useArabicEpisode({ name: epTitle ?? "" }).name;
 
   const isEpisode = entry.meta.type === "series" && !!entry.season && !!entry.episode;
@@ -66,22 +69,7 @@ export function HistoryEpisodeCard({
     };
   }, [entry.meta.id, entry.meta.name, entry.season, entry.episode, isEpisode, settings.tmdbKey]);
 
-  useEffect(() => setImgIdx(0), [still]);
-
-  const candidates = useMemo(() => {
-    const seen = new Set<string>();
-    const out: string[] = [];
-    for (const u of [still, entry.meta.background, entry.meta.poster]) {
-      if (!u) continue;
-      const d = downscale(u);
-      if (seen.has(d)) continue;
-      seen.add(d);
-      out.push(d);
-    }
-    return out;
-  }, [still, entry.meta.background, entry.meta.poster]);
-
-  const src = candidates[imgIdx];
+  const pictures = [still, entry.meta.background, entry.meta.poster].map((u) => u && downscale(u));
   const remaining =
     entry.durationMs > 0 && !entry.watched
       ? formatRemaining(t, entry.durationMs - entry.timeOffsetMs)
@@ -103,17 +91,7 @@ export function HistoryEpisodeCard({
       >
         <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-elevated shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.06)] transition-transform duration-[220ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.02]">
           <div className="absolute inset-0 bg-gradient-to-br from-raised via-elevated to-surface" />
-          {src && (
-            <img
-              key={src}
-              src={src}
-              alt=""
-              decoding="async"
-              loading="lazy"
-              onError={() => setImgIdx((i) => i + 1)}
-              className="absolute inset-0 h-full w-full object-cover brightness-95"
-            />
-          )}
+          <Picture owner={`${entry.meta.id}:${entry.season}:${entry.episode}`} sources={pictures} className="brightness-95" />
           <div className="absolute inset-0 shadow-[inset_0_0_90px_rgba(0,0,0,0.4)]" />
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-canvas/80 to-transparent" />
           {entry.watched ? (
@@ -136,18 +114,13 @@ export function HistoryEpisodeCard({
         <div className="flex min-w-0 flex-col gap-1">
           {isEpisode ? (
             <>
-              <p data-no-translate className="truncate text-caption font-semibold uppercase text-ink-subtle">
-                {entry.meta.name || entry.meta.id}
-              </p>
-              <p data-no-translate className="truncate text-label font-medium text-ink">
-                {episodeLabel(entry.season!, entry.episode!)}
-                {epName ? ` - ${epName}` : ""}
-              </p>
+              <FitText data-no-translate className="text-caption font-semibold uppercase text-ink-subtle">{name}</FitText>
+              <FitText dir="rtl" lines={2} data-no-translate className="text-label font-medium text-ink">
+                {[episodeLabel(entry.season!, entry.episode!), epName].filter(Boolean).join(" · ")}
+              </FitText>
             </>
           ) : (
-            <p data-no-translate className="truncate text-label font-medium text-ink">
-              {entry.meta.name || entry.meta.id}
-            </p>
+            <FitText lines={2} data-no-translate className="text-label font-medium text-ink">{name}</FitText>
           )}
           {entry.watchedAt && (
             <p className="text-caption text-ink-subtle">{formatShortDate(entry.watchedAt)}</p>

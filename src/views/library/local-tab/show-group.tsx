@@ -10,6 +10,7 @@ import {
   Wand2,
 } from "lucide-react";
 import { useState } from "react";
+import { FitText } from "@/components/fit-text";
 import { Poster } from "@/components/poster";
 import { removeLocalEntry, type LocalEntry } from "@/lib/local-library";
 import { useView } from "@/lib/view";
@@ -18,6 +19,7 @@ import { LocalBadge } from "@/components/local-badge";
 import { CardIconButton, type LocalCardProps } from "./card-actions";
 import { episodeLabel, localPlayerSrc } from "@/lib/local-library/player-src";
 import { openLocalEpisodes } from "@/lib/player/local-episodes-modal";
+import { useLocalName } from "./use-local-name";
 import { useLocalPoster } from "./use-local-poster";
 
 export { episodeLabel, localPlayerSrc };
@@ -65,6 +67,7 @@ export function ShowGroupCard({
   const { openPlayer } = useView();
   const [confirm, setConfirm] = useState(false);
   const poster = useLocalPoster(head);
+  const name = useLocalName(head);
   const episodeIds = episodes.map((e) => e.id);
   const isSelected = episodeIds.every((id) => selected.has(id));
   const needsReview = episodes.some((e) => e.needsReview);
@@ -170,10 +173,10 @@ export function ShowGroupCard({
         )}
       </div>
       <button type="button" onClick={onActivate} className="text-start">
-        <p data-no-translate className="truncate text-label font-medium text-ink transition-colors hover:text-accent" title={head.title}>
-          {head.title}
-        </p>
-        <p className="-mt-1.5 truncate text-caption text-ink-subtle">{countLabel}</p>
+        <FitText lines={2} data-no-translate className="text-label font-medium text-ink transition-colors hover:text-accent">
+          {name}
+        </FitText>
+        <p className="text-caption text-ink-subtle">{countLabel}</p>
       </button>
     </div>
   );

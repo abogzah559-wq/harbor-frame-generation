@@ -1,5 +1,7 @@
 import { Film, Globe2, Loader2, Plus, Search, Sparkles, Trash2, Tv2, User, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { FitText } from "@/components/fit-text";
+import { PictureImg } from "@/components/picture";
 import { MOVIE_GENRES, TV_GENRES } from "@/lib/feed/tags";
 import { searchAll, type SearchPerson } from "@/lib/search";
 import { useT } from "@/lib/i18n";
@@ -170,14 +172,9 @@ export function CustomManager({
                     selected: value.originCountries.includes(c.code),
                     onToggle: () => onToggleCountry(c.code),
                     leading: (
-                      <img
+                      <PictureImg
                         src={`https://flagcdn.com/w40/${c.code.toLowerCase()}.png`}
-                        alt=""
-                        loading="lazy"
                         className="h-3.5 w-[21px] shrink-0 rounded-[2px] object-cover"
-                        onError={(e) => {
-                          (e.currentTarget as HTMLImageElement).style.display = "none";
-                        }}
                       />
                     ),
                   }))}
@@ -243,10 +240,8 @@ export function CustomManager({
                     >
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-elevated text-ink-subtle">
                         {p.profile ? (
-                          <img
+                          <PictureImg
                             src={`https://image.tmdb.org/t/p/w92${p.profile}`}
-                            alt=""
-                            loading="lazy"
                             className="h-full w-full object-cover"
                           />
                         ) : (
@@ -254,8 +249,8 @@ export function CustomManager({
                         )}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-ink">{p.name}</span>
-                        <span className="block truncate text-caption text-ink-subtle">{p.knownFor}</span>
+                        <FitText data-no-translate className="text-ink">{p.name}</FitText>
+                        <FitText className="text-caption text-ink-subtle">{p.knownFor}</FitText>
                       </span>
                       {tracked ? (
                         <span className="text-caption text-ink-subtle">
@@ -278,17 +273,15 @@ export function CustomManager({
                   >
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-elevated text-ink-subtle">
                       {p.profile ? (
-                        <img
+                        <PictureImg
                           src={`https://image.tmdb.org/t/p/w92${p.profile}`}
-                          alt=""
-                          loading="lazy"
                           className="h-full w-full object-cover"
                         />
                       ) : (
                         <User size={14} strokeWidth={1.8} />
                       )}
                     </span>
-                    <span className="flex-1 truncate text-label text-ink">{p.name}</span>
+                    <FitText lines={2} data-no-translate className="flex-1 text-label text-ink">{p.name}</FitText>
                     <button
                       type="button"
                       onClick={() => onRemovePerson(p.id)}

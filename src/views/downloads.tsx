@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from "react";
 import { Check, Download as DownloadIcon, FolderOpen, Pause, Play, Trash2, X } from "lucide-react";
+import { FitText } from "@/components/fit-text";
 import { PageHeader } from "@/components/page-header";
 import { Poster, usePosterChain } from "@/components/poster";
 import { useSettings } from "@/lib/settings";
@@ -14,6 +15,7 @@ import {
   useDownloads,
   type DownloadItem,
 } from "@/lib/download/downloads-store";
+import { useDownloadName } from "@/lib/download/use-download-name";
 import { t } from "@/lib/i18n";
 import { errorText } from "@/lib/i18n/errors";
 
@@ -143,6 +145,7 @@ function EmptyState() {
 
 function ShowGroup({ group }: { group: Extract<DownloadGroup, { kind: "show" }> }) {
   const { settings } = useSettings();
+  const name = useDownloadName(group.items[0]);
   const poster = usePosterChain(settings.rpdbKey, group.metaId, group.poster ?? undefined, "series");
   const episodes = useMemo(
     () =>
@@ -162,7 +165,7 @@ function ShowGroup({ group }: { group: Extract<DownloadGroup, { kind: "show" }> 
           <Poster src={poster.src} onError={poster.onError} seed={group.metaId} ratio="portrait" />
         </div>
         <div className="flex min-w-0 flex-col">
-          <span data-no-translate className="truncate text-label font-semibold text-ink">{group.title}</span>
+          <FitText lines={2} data-no-translate className="text-label font-semibold text-ink">{name}</FitText>
           <span className="text-body text-ink-muted">
             {t("{n} episodes", { n: episodes.length })}
             {totalBytes > 0 ? `  ·  ${fmtBytes(totalBytes)}` : ""}
@@ -181,6 +184,7 @@ function ShowGroup({ group }: { group: Extract<DownloadGroup, { kind: "show" }> 
 function DownloadRow({ d, compact = false }: { d: DownloadItem; compact?: boolean }) {
   const { openPlayer } = useView();
   const { settings } = useSettings();
+  const name = useDownloadName(d);
   const poster = usePosterChain(
     settings.rpdbKey,
     d.metaId,
@@ -213,12 +217,12 @@ function DownloadRow({ d, compact = false }: { d: DownloadItem; compact?: boolea
         <Poster src={poster.src} onError={poster.onError} seed={d.metaId} ratio="portrait" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <div className="flex min-w-0 items-baseline gap-2">
-          <span className="truncate text-field font-semibold text-ink">
-            {compact ? (d.subtitle ?? d.title) : d.title}
-          </span>
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+          <FitText lines={2} data-no-translate className="text-field font-semibold text-ink">
+            {compact ? (d.subtitle ?? name) : name}
+          </FitText>
           {!compact && d.subtitle && (
-            <span className="shrink-0 truncate text-body text-ink-subtle">{d.subtitle}</span>
+            <FitText dir="rtl" data-no-translate className="text-body text-ink-subtle">{d.subtitle}</FitText>
           )}
         </div>
         {d.status === "downloading" || d.status === "paused" ? (

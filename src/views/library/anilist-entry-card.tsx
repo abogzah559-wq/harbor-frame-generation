@@ -1,9 +1,11 @@
 import { Check, ChevronDown, Minus, Plus, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { AnchoredMenu } from "@/components/anchored-menu";
+import { FitText } from "@/components/fit-text";
 import { Poster, usePosterChain } from "@/components/poster";
 import { anilistMediaToMeta } from "@/lib/anilist/to-meta";
 import type { AnilistMediaEntry, MediaListStatus } from "@/lib/anilist/types";
+import { useArabicMeta } from "@/lib/arabic-meta";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
@@ -43,10 +45,14 @@ export function AnilistEntryCard({
   const { settings } = useSettings();
   const { openMeta } = useView();
   const m = entry.media;
-  const name = m.title.userPreferred || m.title.english || m.title.romaji || t("Untitled");
   const total = m.episodes ?? null;
   const atCeiling = total != null && entry.progress >= total;
   const metaId = m.idMal != null ? `mal:${m.idMal}` : `anilist:${m.id}`;
+  const name = useArabicMeta({
+    id: metaId,
+    type: m.format === "MOVIE" ? "movie" : "series",
+    name: m.title.userPreferred || m.title.english || m.title.romaji || t("Untitled"),
+  }).name;
   const poster = usePosterChain(
     settings.rpdbKey,
     metaId,
@@ -85,8 +91,8 @@ export function AnilistEntryCard({
         </span>
       </button>
 
-      <button data-no-translate type="button" onClick={open} className="truncate text-start text-label font-medium text-ink">
-        {name}
+      <button data-no-translate type="button" onClick={open} className="text-start text-label font-medium text-ink">
+        <FitText lines={2} className="min-h-[calc(2lh+0.16em)]">{name}</FitText>
       </button>
 
       <StatusDropdown value={entry.status} disabled={busy} onChange={onStatus} />
@@ -140,7 +146,7 @@ function StatusDropdown({
         onClick={() => setOpen((v) => !v)}
         className="flex h-9 w-full items-center justify-between gap-2 rounded-lg bg-elevated/50 px-3 text-body font-medium text-ink ring-1 ring-edge-soft transition-colors hover:ring-edge disabled:opacity-60"
       >
-        <span className="truncate">{t(STATUS_LABELS[value])}</span>
+        <FitText>{t(STATUS_LABELS[value])}</FitText>
         <ChevronDown
           size={14}
           className={`shrink-0 text-ink-subtle transition-transform ${open ? "rotate-180" : ""}`}

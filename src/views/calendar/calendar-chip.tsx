@@ -1,9 +1,11 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { FitText } from "@/components/fit-text";
 import { Poster, usePosterChain } from "@/components/poster";
 import type { CalendarItem } from "@/lib/calendar";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
+import { useArabicName, useArabicStory } from "./use-arabic-item";
 import { formatDateLong } from "./utils";
 
 export function CalendarChip({
@@ -21,6 +23,7 @@ export function CalendarChip({
     item.poster ?? undefined,
     item.type === "tv" ? "series" : "movie",
   );
+  const name = useArabicName(item);
   const [hovered, setHovered] = useState(false);
   const ref = useRef<HTMLButtonElement>(null);
   const tag = item.isAnime ? t("Anime") : item.type === "movie" ? t("Movie") : t("TV");
@@ -51,9 +54,9 @@ export function CalendarChip({
           />
         ) : null}
       </div>
-      <span data-no-translate className="flex-1 truncate text-caption font-medium text-ink">{item.name}</span>
+      <FitText lines={2} data-no-translate className="flex-1 text-caption font-medium leading-[1.3] text-ink">{name}</FitText>
       <span
-        className={`hidden shrink-0 rounded-sm px-1 py-px text-micro font-bold xl:inline ${tagClass}`}
+        className={`hidden shrink-0 rounded-sm px-1 py-px text-micro font-bold 2xl:inline ${tagClass}`}
       >
         {tag}
       </span>
@@ -77,6 +80,8 @@ function ChipTooltip({
     item.poster ?? undefined,
     item.type === "tv" ? "series" : "movie",
   );
+  const name = useArabicName(item);
+  const story = useArabicStory(item);
   const tipRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number; ready: boolean }>({
     left: 0,
@@ -98,7 +103,7 @@ function ChipTooltip({
     let top = rect.top + rect.height / 2 - th / 2;
     top = Math.max(16, Math.min(top, window.innerHeight - th - 16));
     setPos({ left, top, ready: true });
-  }, [anchorRef, item.id]);
+  }, [anchorRef, item.id, name, story]);
 
   const tag = item.isAnime ? t("Anime") : item.type === "movie" ? t("Movie") : t("TV");
   const dateLabel = formatDateLong(item.releaseDate);
@@ -126,7 +131,7 @@ function ChipTooltip({
           <span className="text-caption font-bold text-ink-subtle">
             {tag}
           </span>
-          <p data-no-translate className="text-label font-semibold leading-tight text-ink">{item.name}</p>
+          <p data-no-translate className="text-label font-semibold leading-tight text-ink">{name}</p>
           <p className="text-body text-ink-muted">{dateLabel}</p>
           {item.voteAverage > 0 && (
             <p className="text-caption text-ink-muted">
@@ -135,9 +140,7 @@ function ChipTooltip({
           )}
         </div>
       </div>
-      {item.overview && (
-        <p className="line-clamp-4 text-body leading-relaxed text-ink-muted">{item.overview}</p>
-      )}
+      {story && <p className="line-clamp-4 text-body leading-relaxed text-ink-muted">{story}</p>}
     </div>,
     document.body,
   );
