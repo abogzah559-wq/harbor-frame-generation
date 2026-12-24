@@ -150,7 +150,7 @@ await part("languages", async () => {
   const LATIN = /[A-Za-z]{2,}/;
   // One of the sources speaks another language, so the page offers to leave it out.
   const answers = { ...GOOD, torrentio: [GOOD.torrentio[0], from("[RD+] Torrentio\n720p", "The.Series.S01E01.ITALIAN.720p.WEBRip.x264.AAC-GRP.mkv", { url: "https://torrentio.test/9.mkv" })] };
-  for (const size of [[960, 600], [1280, 800]]) {
+  for (const size of [[960, 600], [1280, 800], [1920, 1080]]) {
     const app = await start({ answers, size, settings: { ...CURRENT, pickerLayout: "condensed", preferredLanguages: ["Arabic", "English", "Japanese", "French"], preferredAudioLangs: ["Korean"], subtitlePreselect: true }, subtitles: ["eng", "ara", "pob", "scc", "mon"].map((lang, i) => ({ id: String(i), lang, url: `https://subs.test/${i}.srt` })) });
     const label = size.join("×");
     const pill = app.page.locator("button[aria-pressed]", { hasText: "فقط" }).first();
