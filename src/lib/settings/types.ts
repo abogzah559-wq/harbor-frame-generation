@@ -33,7 +33,6 @@ export type ContentFilters = Record<ContentCategory, boolean>;
 export type LetterboxdSettings = {
   enabled: boolean;
   username: string;
-  encodedConfig: string;
   selectedCatalogs: string[];
   hiddenCatalogs: string[];
   catalogOrder: string[];

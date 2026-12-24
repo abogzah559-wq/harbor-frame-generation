@@ -22,7 +22,8 @@ function isPortable(key: string): boolean {
   if (!key.startsWith("harbor.")) return false;
   if (key === "harbor.auth" || key.startsWith("harbor.auth.")) return false;
   if (key === "harbor.together.clientId") return false;
-  if (key === "harbor.letterboxd.session.v1") return false; // in files saved up to boost-17
+  // a sign-in to Letterboxd, in files saved up to boost-17
+  if (key === "harbor.letterboxd.session.v1" || key === "harbor.home.rows.v1:letterboxd") return false;
   return true;
 }
 

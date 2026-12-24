@@ -1508,8 +1508,6 @@ const settings: Record<string, string> = {
   "Enable Letterboxd integration": "فعّل الربط مع Letterboxd",
   "Shows your Letterboxd catalogs on the home page and Letterboxd reviews on film pages.":
     "يعرض قوائمك من Letterboxd في الصفحة الرئيسية، ومراجعات Letterboxd في صفحات الأفلام.",
-  "Mode": "الوضع",
-  "Public": "عام",
   "Full": "كامل",
   "Your username is enough for your watchlist, liked films, popular and Top 250. Harbor never asks for your password.":
     "يكفي اسم المستخدم لعرض قائمة مشاهدتك وأفلامك المفضلة والأكثر شعبية وأفضل 250. لا يطلب Harbor كلمة المرور أبدًا.",

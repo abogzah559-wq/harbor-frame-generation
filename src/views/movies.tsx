@@ -52,7 +52,7 @@ export function Movies({ active = true }: { active?: boolean }) {
   useScrollMemory("movies", scrollRef, active);
 
   useEffect(() => {
-    if (!letterboxd.isActive || !letterboxd.configSegment) {
+    if (!letterboxd.isActive) {
       setLetterboxdRows([]);
       return;
     }

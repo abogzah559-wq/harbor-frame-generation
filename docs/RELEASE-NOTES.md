@@ -7,11 +7,11 @@ Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harbor
 ## New in boost-18
 
 ### Letterboxd: no more signing in
-- **Harbor no longer asks for your Letterboxd password.** Signing in sent the password to Stremboxd, the service that connects Harbor to Letterboxd, and its developer asked for this to be removed. If you had signed in, the update deletes the sign-in from your computer.
-- **Only your user name is used now**, for what is public: watchlist, liked films, the popular list, the Top 250, lists you add by link, and reviews, those of your friends included. If you had signed in, your name stays filled in.
-- Gone with the sign-in: the diary, friends and recommended rows, and rating or marking a film on Letterboxd from its page.
-- Stremboxd's developer says that lists asked for by apps like Harbor now show a notice instead. If you see it, or miss one of the rows above, get your own address at [stremboxd.com](https://stremboxd.com) and add it to Harbor like any other addon.
-- Harbor's own backup files no longer carry the Letterboxd sign-in.
+- **Harbor no longer asks for your Letterboxd password.** Signing in sent the password to Stremboxd, the service that connects Harbor to Letterboxd, and its developer asked for the sign-in to be removed. If you had signed in, the update deletes what was saved of it from your computer.
+- **Only a user name is used now**, for what is public: watchlist, liked films, the popular list, the Top 250, lists you add by link, and reviews, those of your friends included. A watchlist you keep private no longer shows.
+- Gone with the sign-in: the diary, friends and recommended rows, and rating or marking a film on Letterboxd from its page. If those rows were the only ones you had chosen, choose others in **Settings → Letterboxd**.
+- Stremboxd's developer also says that lists asked for by apps like Harbor now get a notice instead, so the public rows may stay away as well. For any of these rows, get your own address at [stremboxd.com](https://stremboxd.com) and add it to Harbor like any other addon.
+- Backup files no longer carry the sign-in. One you made earlier still does: keep it to yourself, or make a new one.
 
 ## boost-17
 

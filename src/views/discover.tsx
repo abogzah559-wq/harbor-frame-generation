@@ -67,7 +67,7 @@ export function Discover({ active = true }: { active?: boolean }) {
   const [letterboxdRows, setLetterboxdRows] = useState<HomeRow[]>([]);
 
   useEffect(() => {
-    if (!letterboxd.isActive || !letterboxd.configSegment) {
+    if (!letterboxd.isActive) {
       setLetterboxdRows([]);
       return;
     }

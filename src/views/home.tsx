@@ -337,11 +337,9 @@ export function Home({ active = true }: { active?: boolean }) {
     };
   }, [simklOwner, setSimklCw, markAnswered]);
 
-  // Full mode needs a session; public mode needs a configSegment.
-  const letterboxdReady = letterboxd.isActive && !!letterboxd.configSegment;
   const letterboxdRows = useSavedRows(
-    "letterboxd",
-    letterboxdReady
+    "letterboxd-public",
+    letterboxd.isActive
       ? JSON.stringify([
           profileId,
           letterboxd.username,

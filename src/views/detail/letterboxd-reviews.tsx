@@ -51,21 +51,24 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
 
   const effectiveImdbId = imdbId ?? (meta.id.startsWith("tt") ? meta.id : null);
 
+  const shown = lb.isActive && meta.type !== "series";
+
   const fetchReviews = useCallback(async () => {
+    if (!shown) return;
     if (!effectiveImdbId) {
       setTried(true);
       return;
     }
     setLoading(true);
     setReviews([]);
+    setFriendsReviews([]);
     setShowAll(false);
+    let slug: string | null = null;
     try {
       const result = await fetchLetterboxdReviewsDirect(effectiveImdbId);
       setReviews(result.reviews);
-      if (result.reviews[0]?.url) {
-        const m = result.reviews[0].url.match(/letterboxd\.com\/film\/([^/]+)/);
-        if (m) setFilmSlug(m[1]!);
-      }
+      slug = result.reviews[0]?.url.match(/letterboxd\.com\/film\/([^/]+)/)?.[1] ?? null;
+      if (slug) setFilmSlug(slug);
     } catch (e) {
       console.error("[Letterboxd Reviews] fetch error:", e);
     } finally {
@@ -74,25 +77,23 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
     }
 
     // Those of friends are public too: the name is enough
-    if (lb.isActive) {
+    if (slug) {
       setLoadingFriends(true);
-      setFriendsReviews([]);
       try {
-        const friends = await fetchLetterboxdFriendsReviews(lb.username, effectiveImdbId);
-        setFriendsReviews(friends);
+        setFriendsReviews(await fetchLetterboxdFriendsReviews(lb.username, slug));
       } catch (e) {
         console.error("[Letterboxd Reviews] friends fetch error:", e);
       } finally {
         setLoadingFriends(false);
       }
     }
-  }, [effectiveImdbId, lb.isActive, lb.username]);
+  }, [shown, effectiveImdbId, lb.username]);
 
   useEffect(() => {
     fetchReviews();
   }, [fetchReviews]);
 
-  if (!lb.isActive || meta.type === "series") return null;
+  if (!shown) return null;
   if (!effectiveImdbId) return null;
 
   // Skeleton while loading
@@ -174,15 +175,13 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
               label={t("All")}
               count={reviews.length}
             />
-            {lb.isActive && (
-              <FilterBtn
-                active={filter === "friends"}
-                onClick={() => { setFilter("friends"); setShowAll(false); }}
-                icon={<Users size={12} />}
-                label={t("Friends")}
-                count={loadingFriends ? undefined : friendsReviews.length}
-              />
-            )}
+            <FilterBtn
+              active={filter === "friends"}
+              onClick={() => { setFilter("friends"); setShowAll(false); }}
+              icon={<Users size={12} />}
+              label={t("Friends")}
+              count={loadingFriends ? undefined : friendsReviews.length}
+            />
           </div>
 
           {/* Refresh */}

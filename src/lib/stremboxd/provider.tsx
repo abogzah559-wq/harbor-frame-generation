@@ -2,7 +2,6 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   type ReactNode,
 } from "react";
@@ -25,11 +24,14 @@ type Value = {
 
 const Ctx = createContext<Value | null>(null);
 
-/** Up to boost-17 a sign-in with the Letterboxd password was kept here. */
-try {
-  localStorage.removeItem("harbor.letterboxd.session.v1");
-} catch {
-  void 0;
+/** Up to boost-17 one could sign in with the Letterboxd password. The token was
+ *  kept under the first name; the second has the member's number and lists. */
+for (const key of ["harbor.letterboxd.session.v1", "harbor.home.rows.v1:letterboxd"]) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    void 0;
+  }
 }
 
 export function LetterboxdProvider({ children }: { children: ReactNode }) {
@@ -62,18 +64,13 @@ export function LetterboxdProvider({ children }: { children: ReactNode }) {
 
   const isActive = lb.enabled && lb.username.trim().length > 0;
 
-  // A sign-in left it behind: it only cared for the name.
-  useEffect(() => {
-    if (!isActive) return;
-    const encodedConfig = buildStremboxdConfig(lb);
-    if (lb.encodedConfig !== encodedConfig) update({ letterboxd: { ...lb, encodedConfig } });
-  }, [isActive, lb, update]);
+  const configSegment = useMemo(() => buildStremboxdConfig(lb), [lb]);
 
   const value = useMemo<Value>(
     () => ({
       enabled: lb.enabled,
       username: lb.username,
-      configSegment: lb.encodedConfig,
+      configSegment,
       selectedCatalogs: lb.selectedCatalogs,
       hiddenCatalogs: lb.hiddenCatalogs,
       catalogOrder: lb.catalogOrder,
@@ -83,7 +80,7 @@ export function LetterboxdProvider({ children }: { children: ReactNode }) {
       toggleHidden,
       moveCatalog,
     }),
-    [lb, isActive, toggleHidden, moveCatalog],
+    [lb, configSegment, isActive, toggleHidden, moveCatalog],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

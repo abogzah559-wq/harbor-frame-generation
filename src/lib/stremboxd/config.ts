@@ -22,7 +22,7 @@ export type StremboxdPublicConfig = {
 // Encoded config format (base64url, UTF-8 safe) — mirrors what the configure
 // page at https://stremboxd.com/configure generates and what the backend's
 // `encodeConfig` (backend/src/lib/config-encoding.ts) accepts. The segment is
-// placed in the URL path: `{STREMBOXD_BASE}/{encodedConfig}/manifest.json` etc.
+// placed in the URL path: `{STREMBOXD_BASE}/{config}/manifest.json` etc.
 //
 // Fields:
 //   u          Letterboxd username (optional; gates watchlist + liked films)

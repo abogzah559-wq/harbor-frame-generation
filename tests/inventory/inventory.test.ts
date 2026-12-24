@@ -19,10 +19,12 @@ const REPLACED: Record<string, string> = {
 };
 
 /** Defaults that were changed on purpose. */
-const CHANGED = [
-  "uiScale", // follows the size of the screen
-  "letterboxd", // no `mode` any more: Harbor no longer signs in with the password
-];
+const CHANGED = ["uiScale"]; // follows the size of the screen
+
+/** Parts of a setting that went on purpose: Harbor no longer signs in to
+ *  Letterboxd, and makes the address of the public lists when it needs it. */
+const GONE = { letterboxd: ['mode: "public", ', 'encodedConfig: "", '] };
+for (const part of GONE.letterboxd) before.settings.letterboxd = before.settings.letterboxd.replace(part, "");
 
 const missing = (a: string[], b: string[]) => a.filter((x) => !b.includes(x));
 

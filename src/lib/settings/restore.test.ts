@@ -76,12 +76,11 @@ describe("damaged settings", () => {
   });
 
   it("a Letterboxd sign-in of an older version becomes the public profile", () => {
-    const before = { ...DEFAULT.letterboxd, enabled: true, mode: "full", username: "a", encodedConfig: "old" };
+    const before = { ...DEFAULT.letterboxd, enabled: true, username: "a" };
     const ids = ["letterboxd-diary", "letterboxd-watchlist", "letterboxd-friends", "letterboxd-recommended", "letterboxd-list-7"];
     const kept = ["letterboxd-watchlist", "letterboxd-list-7"];
-    const s = load({ ...saved(), letterboxd: { ...before, selectedCatalogs: ids, hiddenCatalogs: ids, catalogOrder: ids } });
-    const { mode: _gone, ...rest } = before;
-    expect(s.letterboxd).toEqual({ ...rest, selectedCatalogs: kept, hiddenCatalogs: kept, catalogOrder: kept });
+    const s = load({ ...saved(), letterboxd: { ...before, mode: "full", encodedConfig: "old", selectedCatalogs: ids, hiddenCatalogs: ids, catalogOrder: ids } });
+    expect(s.letterboxd).toEqual({ ...before, selectedCatalogs: kept, hiddenCatalogs: kept, catalogOrder: kept });
   });
 
   it("numbers come back as numbers, inside what a screen can show", () => {

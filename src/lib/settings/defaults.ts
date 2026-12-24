@@ -375,7 +375,6 @@ export const DEFAULT: Settings = {
   letterboxd: {
     enabled: false,
     username: "",
-    encodedConfig: "",
     selectedCatalogs: ["letterboxd-watchlist", "letterboxd-liked", "letterboxd-popular", "letterboxd-top250"],
     hiddenCatalogs: [],
     catalogOrder: [],

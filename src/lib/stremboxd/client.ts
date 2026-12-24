@@ -257,28 +257,8 @@ export async function fetchLetterboxdReviewsDirect(
 
 // Fetch friends' reviews — uses letterboxd.com/{username}/friends/film/{slug}/reviews/
 // which returns 200 (unlike /by/activity/ which is 403'd by Cloudflare).
-// Requires the user's Letterboxd username + the film slug.
-export async function fetchLetterboxdFriendsReviews(
-  username: string,
-  imdbId: string,
-): Promise<LetterboxdReview[]> {
-  // First resolve the film slug from the IMDb redirect page
-  const url = `https://letterboxd.com/imdb/${imdbId}/`;
-  let html: string;
-  try {
-    const res = await fetchWithCloudflareBypass(url);
-    if (!res.ok) return [];
-    html = await res.text();
-  } catch {
-    return [];
-  }
-  if (html.includes("Just a moment...") || html.includes("__cf_chl_opt")) return [];
-
-  const slugMatch = html.match(/letterboxd\.com\/film\/([^/"'?\s#]+)/);
-  const slug = slugMatch ? slugMatch[1]! : null;
-  if (!slug) return [];
-
-  // Now fetch friends reviews
+// `slug`: the film's name in the address of its page, see fetchLetterboxdReviewsDirect.
+export async function fetchLetterboxdFriendsReviews(username: string, slug: string): Promise<LetterboxdReview[]> {
   const friendsUrl = `https://letterboxd.com/${username}/friends/film/${slug}/reviews/`;
   let friendsHtml: string;
   try {

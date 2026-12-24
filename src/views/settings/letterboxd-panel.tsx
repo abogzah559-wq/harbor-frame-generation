@@ -35,16 +35,13 @@ export function LetterboxdPanel() {
   const [listBusy, setListBusy] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
 
-  const syncConfig = (patch: Partial<LetterboxdSettings>) => {
-    const next = { ...lb, ...patch };
-    update({ letterboxd: { ...next, encodedConfig: buildStremboxdConfig(next) } });
-  };
+  const change = (patch: Partial<LetterboxdSettings>) => update({ letterboxd: { ...lb, ...patch } });
 
   const toggleCatalog = (id: string, on: boolean) => {
     const selected = on
       ? [...lb.selectedCatalogs, id]
       : lb.selectedCatalogs.filter((c) => c !== id);
-    syncConfig({ selectedCatalogs: selected });
+    change({ selectedCatalogs: selected });
     setVerify(null);
   };
 
@@ -55,14 +52,7 @@ export function LetterboxdPanel() {
     const result = await validateStremboxdConfig(config, username.trim().length > 0);
     setVerify(result);
     if (result.ok) {
-      update({
-        letterboxd: {
-          ...lb,
-          enabled: true,
-          username: username.trim(),
-          encodedConfig: config,
-        },
-      });
+      change({ enabled: true, username: username.trim() });
       invalidateLetterboxdCache();
     }
     setBusy(false);
@@ -76,14 +66,12 @@ export function LetterboxdPanel() {
     try {
       const ref = await resolveLetterboxdListPublic(url);
       const catalogId = `letterboxd-list-${ref.id}`;
-      const next = {
-        ...lb,
+      change({
         listRefs: [...lb.listRefs.filter((r) => r.id !== ref.id), { id: ref.id, name: ref.name, owner: ref.owner, filmCount: ref.filmCount }],
         selectedCatalogs: lb.selectedCatalogs.includes(catalogId)
           ? lb.selectedCatalogs
           : [...lb.selectedCatalogs, catalogId],
-      };
-      update({ letterboxd: { ...next, encodedConfig: buildStremboxdConfig(next) } });
+      });
       setListUrl("");
       invalidateLetterboxdCache();
     } catch {
@@ -94,12 +82,10 @@ export function LetterboxdPanel() {
 
   const removeList = (id: string) => {
     const catalogId = `letterboxd-list-${id}`;
-    const next = {
-      ...lb,
+    change({
       listRefs: lb.listRefs.filter((r) => r.id !== id),
       selectedCatalogs: lb.selectedCatalogs.filter((c) => c !== catalogId),
-    };
-    update({ letterboxd: { ...next, encodedConfig: buildStremboxdConfig(next) } });
+    });
     invalidateLetterboxdCache();
   };
 
@@ -260,7 +246,7 @@ export function LetterboxdPanel() {
               label={t("Show my rating on movie posters")}
               sub={t("Overlays your Letterboxd rating on catalog posters (when available).")}
               value={lb.showRatingsOnPosters}
-              onChange={(on) => syncConfig({ showRatingsOnPosters: on })}
+              onChange={(on) => change({ showRatingsOnPosters: on })}
             />
 
             <ToggleRow
