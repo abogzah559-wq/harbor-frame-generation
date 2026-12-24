@@ -34,6 +34,7 @@ const counts: Record<string, string> = {
   "Forward {n} seconds": "تقديم {n|ثانية|ثانيتين|# ثواني|# ثانية}",
   "{n} hr": "{n|ساعة|ساعتين|# ساعات|# ساعة}",
   "{n} years": "{n|سنة|سنتين|# سنوات|# سنة}",
+  "{n} years old": "{n|سنة|سنتين|# سنوات|# سنة}",
   "{length} before": "قبلها بمدة {length}",
   "{n} min lead": "تنبيه قبلها بـ {n|دقيقة|دقيقتين|# دقائق|# دقيقة}",
   "Last synced {n}s ago.": "آخر مزامنة قبل {n|ثانية|ثانيتين|# ثواني|# ثانية}.",
@@ -53,6 +54,7 @@ const counts: Record<string, string> = {
   "{n} episodes · {file}": "{n|حلقة وحدة|حلقتين|# حلقات|# حلقة} · {file}",
   "{n} episodes on disk": "{n|حلقة وحدة|حلقتين|# حلقات|# حلقة} على الجهاز",
   "{n} new episodes since you last watched": "{n|حلقة جديدة|حلقتين جديدة|# حلقات جديدة|# حلقة جديدة} من آخر مرة شاهدت",
+  "{n} collections": "{n|مجموعة وحدة|مجموعتين|# مجموعات|# مجموعة}",
   "{label} · {n} collections": "{label} · {n|مجموعة وحدة|مجموعتين|# مجموعات|# مجموعة}",
   "Showing {shown} of {total} movies. Search to find the rest.":
     "تشوف {shown} من {total|فلم|فلمين|# أفلام|# فلم}. ابحث عشان تلقى الباقي.",

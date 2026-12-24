@@ -7,14 +7,14 @@ export function DiagnosticsCard({ diag }: { diag: Diagnostics | null }) {
   const [open, setOpen] = useState(false);
   if (!diag) {
     return (
-      <div className="flex items-center gap-2 rounded-xl border border-edge-soft/55 bg-canvas/30 px-4 py-3 text-body text-ink-muted">
+      <div className="flex items-center gap-2 rounded-xl bg-surface px-4 py-3 text-body text-ink-muted">
         {uiText("Loading environment details…")}
       </div>
     );
   }
   const compact = `Harbor ${diag.appVersion} · ${diag.os}${diag.osVersion ? ` ${diag.osVersion}` : ""} · ${diag.viewport} · ${diag.locale}`;
   return (
-    <div className="rounded-xl border border-edge-soft/55 bg-canvas/30">
+    <div className="rounded-xl bg-surface">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}

@@ -83,7 +83,7 @@ export function VolumeControl({
         className="flex h-12 w-12 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/10 hover:text-white"
         aria-label={label}
       >
-        {muted ? <VolumeX size={24} strokeWidth={1.75} /> : <Volume2 size={24} strokeWidth={1.75} />}
+        {muted ? <VolumeX size={22} strokeWidth={1.9} /> : <Volume2 size={22} strokeWidth={1.9} />}
       </button>
     </Tooltip>
   );
@@ -113,7 +113,7 @@ export function VolumeControl({
             <Minus size={16} strokeWidth={2.4} />
           </button>
         </Tooltip>
-        <span className="min-w-[2.5rem] text-center font-mono text-[12px] tabular-nums text-white/85">
+        <span className="min-w-[2.5rem] text-center text-body tabular-nums text-white/85">
           {pct}%
         </span>
         <Tooltip label={tr("Volume up")}>
@@ -158,7 +158,7 @@ export function VolumeControl({
       </div>
       {boosting && (
         <span
-          className="text-[12px] font-semibold tabular-nums leading-none"
+          className="text-body font-semibold tabular-nums leading-none"
           style={{ color, minWidth: 36 }}
         >
           {pct}%

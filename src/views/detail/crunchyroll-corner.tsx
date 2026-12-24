@@ -44,12 +44,12 @@ export function CrunchyrollAwardsCorner({
           .getElementById("anime-awards-section")
           ?.scrollIntoView({ behavior: "smooth", block: "start" });
       }}
-      className={`group flex max-w-xs flex-col items-end gap-2 rounded-2xl px-1 py-1 text-end transition-all duration-200 hover:-translate-y-0.5 ${
+      className={`group flex max-w-xs flex-col items-end gap-2 rounded-xl px-1 py-1 text-end transition-all duration-200 hover:-translate-y-0.5 ${
         inline ? "" : "absolute bottom-14 end-12"
       }`}
       title={tooltip}
     >
-      <div className="flex items-center gap-3.5 rounded-2xl px-3 py-2 transition-colors duration-200 group-hover:bg-canvas/45">
+      <div className="flex items-center gap-3.5 rounded-xl px-3 py-2 transition-colors duration-200 group-hover:bg-canvas/45">
         <img
           src={topSource.icon}
           alt={animeAwardTitle(top.source)}
@@ -59,22 +59,22 @@ export function CrunchyrollAwardsCorner({
           draggable={false}
         />
         <div className="flex flex-col gap-1">
-          <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-ink/55">
+          <span className="text-caption font-semibold text-ink/55">
             {animeAwardTitle(top.source)} · {t("Winner")}
           </span>
-          <div className="flex flex-col gap-0.5 text-[13px] font-medium leading-snug text-ink/75">
+          <div className="flex flex-col gap-0.5 text-label font-medium leading-snug text-ink/75">
             {lines.map((l, i) => (
               <span key={i}>{uiText(l)}</span>
             ))}
             {overflow > 0 && (
-              <span className="text-[12px] text-ink-subtle">{t("+{n} more", { n: overflow })}</span>
+              <span className="text-body text-ink-subtle">{t("+{n} more", { n: overflow })}</span>
             )}
           </div>
         </div>
       </div>
       {otherGroups.length > 0 && (
-        <div className="flex items-center gap-2 rounded-full bg-canvas/45 px-3 py-1.5 text-[11px] text-ink-subtle">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/45">{t("Also won")}</span>
+        <div className="flex items-center gap-2 rounded-full bg-canvas/45 px-3 py-1.5 text-caption text-ink-subtle">
+          <span className="text-micro font-semibold text-ink/45">{t("Also won")}</span>
           {otherGroups.map((g) => {
             const meta = awardSourceMeta(g.source);
             return (
@@ -84,7 +84,7 @@ export function CrunchyrollAwardsCorner({
                 title={`${animeAwardTitle(g.source)}: ${t("{n} awards", { n: g.wins.length })}`}
               >
                 {meta.shortName}
-                {g.wins.length > 1 ? ` ×${g.wins.length}` : ""}
+                {g.wins.length > 1 ?` x${g.wins.length}` : ""}
               </span>
             );
           })}

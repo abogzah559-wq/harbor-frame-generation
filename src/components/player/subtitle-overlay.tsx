@@ -1,3 +1,4 @@
+import { subFontCss } from "@/lib/player/sub-font";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useActiveKid } from "@/lib/profiles";
 import { outlineSize, subtitleLineGap } from "@/lib/player/sub-style";
@@ -49,7 +50,7 @@ export function SubtitleOverlay({ text, startSec, scale = 1 }: Props) {
   const marginY = clamp(settings.subMarginY, 0, 100);
   const fontColor = settings.subFontColor || "#FFFFFF";
   const align = settings.subAlignX || "center";
-  const family = fontFamilyFor(settings.subFontFamily);
+  const family = subFontCss(settings.subFontFamily);
   const style = kid ? "shadow" : settings.subStyle ?? "shadow";
   const lines = shown.split("\n");
 
@@ -94,6 +95,7 @@ export function SubtitleOverlay({ text, startSec, scale = 1 }: Props) {
       key={startSec}
       ref={wrapRef}
       data-subtitle=""
+      data-own-font=""
       className={`pointer-events-none absolute inset-x-0 z-10 flex ${justify} px-[6%]`}
       style={{ bottom: `${marginY}%`, opacity }}
     >
@@ -108,25 +110,6 @@ export function SubtitleOverlay({ text, startSec, scale = 1 }: Props) {
       </div>
     </div>
   );
-}
-
-function fontFamilyFor(family: string | undefined): string {
-  const user = typeof document !== "undefined" ? document.documentElement.getAttribute("data-user-font") : null;
-  if (user && !family?.startsWith("custom:")) return `"${user}", "Inter", system-ui, sans-serif`;
-  if (family?.startsWith("custom:")) {
-    return `"harbor-font-${family.slice("custom:".length)}", "Inter", system-ui, sans-serif`;
-  }
-  switch (family) {
-    case "system":
-      return '-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
-    case "serif":
-      return '"Fraunces", Georgia, "Times New Roman", serif';
-    case "rounded":
-      return '"SF Pro Rounded", "Nunito", "Quicksand", system-ui, sans-serif';
-    case "inter":
-    default:
-      return '"Inter", -apple-system, system-ui, sans-serif';
-  }
 }
 
 function buildOutline(color: string, size: number): string {

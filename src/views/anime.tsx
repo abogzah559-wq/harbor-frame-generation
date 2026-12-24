@@ -6,8 +6,9 @@ import { BackToTop } from "@/components/back-to-top";
 import { ContinueCard } from "@/components/continue-card";
 import { dismissCw, isCwDismissed, useCwDismissVersion } from "@/lib/cw-dismiss";
 import { PickCard } from "@/components/pick-card";
+import { RowSkeleton } from "@/components/row-skeleton";
 import { Row, ScrollRootContext } from "@/components/row";
-import { AnimeRankCard } from "@/components/top-rank-card";
+import { TopRankCard } from "@/components/top-rank-card";
 import { useAuth } from "@/lib/auth";
 import { createAddonCatalogFetcher, loadAddonRows, normalizeName, type AddonRow } from "@/lib/addons";
 import type { Meta } from "@/lib/cinemeta";
@@ -29,7 +30,6 @@ import {
   HERO_KEYS,
   ROW_MAX_PAGES,
   ROW_MIN_VISIBLE,
-  RowSkeleton,
   SPECS,
   TOP_PICKS_KEY,
   isAnimeRow,
@@ -479,7 +479,7 @@ export function AnimeView({ active = true }: { active?: boolean }) {
   return (
     <main
       ref={scrollCb}
-      className="flex-1 overflow-y-auto px-12 pt-28 pb-14"
+      className="flex-1 overflow-y-auto px-gutter pt-28 pb-14"
     >
       <ScrollRootContext.Provider value={scrollEl}>
         <div data-tauri-drag-region className="flex flex-col gap-12">
@@ -490,12 +490,12 @@ export function AnimeView({ active = true }: { active?: boolean }) {
                 type="button"
                 onClick={() => setShowPicker(true)}
                 title={t("Tune your Top Picks")}
-                className="absolute end-4 top-4 z-10 flex h-9 items-center gap-1.5 rounded-full border border-edge-soft/60 bg-canvas/80 px-3 text-[12px] font-semibold text-ink-muted shadow-[0_8px_24px_-8px_rgba(0,0,0,0.6)] transition-colors hover:border-accent/50 hover:text-accent"
+                className="btn btn-sm btn-glass absolute end-0 top-0 z-10"
               >
                 <Sparkles size={13} strokeWidth={2.1} />
                 {t("Tune picks")}
                 {favoriteGenres.length > 0 && (
-                  <span className="rounded-full bg-accent/15 px-1.5 text-[10px] font-bold text-accent">
+                  <span className="rounded-full bg-accent/15 px-1.5 text-micro font-bold text-accent">
                     {favoriteGenres.length}
                   </span>
                 )}
@@ -521,7 +521,7 @@ export function AnimeView({ active = true }: { active?: boolean }) {
           )}
           {!malRowsHidden.includes("yourMalLists") && <MalRows />}
           {!anilistHidden.includes("yourLists") && <AnilistRows />}
-          <div className="flex flex-wrap items-center gap-x-7 gap-y-2.5">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
             <AnilistRowControls />
             <MalRowControls />
           </div>
@@ -552,20 +552,20 @@ export function AnimeView({ active = true }: { active?: boolean }) {
                   <RowSkeleton
                     title={
                       spec.rank
-                        ? t("Top 10 {name}", { name: t(spec.title).replace(/^Top\s*/i, "") })
+                        ? t(spec.title.replace(/^Top\s*/i, "Top 10 "))
                         : t(spec.title)
                     }
                   />
                 ) : spec.rank && r.metas.length >= 10 ? (
                   <Row
-                    title={t("Top 10 {name}", { name: t(spec.title).replace(/^Top\s*/i, "") })}
+                    title={t(spec.title.replace(/^Top\s*/i, "Top 10 "))}
                     min={240}
                     shape="rank"
                     scrollKey={`anime:${spec.key}`}
                     onViewAll={viewAll}
                   >
                     {r.metas.slice(0, 10).map((m, i) => (
-                      <AnimeRankCard key={m.id} meta={m} rank={i + 1} />
+                      <TopRankCard key={m.id} meta={m} rank={i + 1} anime />
                     ))}
                   </Row>
                 ) : (

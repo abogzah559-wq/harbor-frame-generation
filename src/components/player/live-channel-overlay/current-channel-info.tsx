@@ -28,7 +28,7 @@ export function CurrentChannelInfo({
   const hydrated = channel ? hydrations.get(channel.name) ?? null : null;
   if (!channel) return null;
   return (
-    <div className="flex h-[140px] w-full overflow-hidden rounded-2xl border border-edge-soft/60 bg-canvas/85">
+    <div className="relative flex h-[152px] min-w-0 flex-1 overflow-hidden rounded-xl border border-edge-soft bg-elevated">
       <Backdrop hydrated={hydrated} logo={channel.logo} />
       <div className="relative flex min-w-0 flex-1 items-center gap-5 px-5 py-4">
         <ChannelLogo channel={channel} hydrated={hydrated} />
@@ -49,7 +49,7 @@ function Backdrop({
   const url = hydrated?.background || hydrated?.poster || logo;
   if (!url || errored) {
     return (
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-elevated/40 to-canvas/95" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-elevated to-canvas" />
     );
   }
   return (
@@ -61,7 +61,7 @@ function Backdrop({
         onError={() => setErrored(true)}
         className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25"
       />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-canvas/90 via-canvas/75 to-canvas/95" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-canvas/70 via-canvas/75 to-canvas/95 rtl:bg-gradient-to-l" />
     </>
   );
 }
@@ -77,7 +77,7 @@ function ChannelLogo({
   const url = hydrated?.poster || channel.logo;
   if (!url || errored) {
     return (
-      <div className="flex h-[108px] w-[80px] shrink-0 items-center justify-center rounded-xl bg-elevated text-ink-subtle">
+      <div className="flex h-[108px] w-[80px] shrink-0 items-center justify-center rounded-lg bg-raised text-ink-subtle">
         <Tv size={24} strokeWidth={1.7} />
       </div>
     );
@@ -85,7 +85,7 @@ function ChannelLogo({
   const isPoster = !!hydrated?.poster;
   return (
     <div
-      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-elevated ${
+      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-raised ${
         isPoster ? "h-[108px] w-[80px]" : "h-[88px] w-[88px] p-3"
       }`}
     >
@@ -123,21 +123,21 @@ function Body({
   const favorites = useFavorites();
   const isFav = favorites.has(channel.id);
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+    <div className="flex min-w-0 flex-1 flex-col gap-1">
       <div className="flex items-center gap-2">
-        <span className="flex h-5 items-center gap-1 rounded-full bg-danger px-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-canvas">
-          <span className="h-1.5 w-1.5 rounded-full bg-canvas" />
+        <span className="flex h-6 items-center gap-1.5 rounded-full bg-[#c8332d] px-2.5 text-caption font-semibold text-white">
+          <span className="h-1.5 w-1.5 rounded-full bg-white" />
           {t("Live")}
         </span>
         {channel.group && (
-          <span className="truncate text-[10.5px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
+          <span className="truncate text-body text-ink-muted">
             {t(channel.group)}
           </span>
         )}
       </div>
       <div className="flex min-w-0 items-center gap-2">
         <HoverTooltip label={title} sublabel={channel.group} className="min-w-0">
-          <h2 data-no-translate className="truncate text-[20px] font-semibold leading-tight text-ink">{title}</h2>
+          <h2 data-no-translate className="truncate text-title font-bold text-ink">{title}</h2>
         </HoverTooltip>
         <FavoriteButton
           active={isFav}
@@ -148,8 +148,8 @@ function Body({
       </div>
       {current ? (
         <>
-          <div className="flex items-center gap-2 text-[13px] text-ink-muted">
-            <span data-no-translate className="truncate font-medium text-ink">{current.title}</span>
+          <div className="flex items-center gap-2 text-field text-ink-muted">
+            <span data-no-translate className="truncate font-semibold text-ink">{current.title}</span>
             <span className="text-ink-subtle">·</span>
             <span className="tabular-nums">
               {formatTimeLabel(current.startMs)} – {formatTimeLabel(current.endMs)}
@@ -162,10 +162,10 @@ function Body({
             )}
           </div>
           {description && (
-            <p className="truncate text-[12.5px] text-ink-muted/85">{description}</p>
+            <p className="truncate text-label text-ink-muted">{description}</p>
           )}
           {progress != null && (
-            <div className="mt-1 h-[3px] w-full max-w-[280px] overflow-hidden rounded-full bg-canvas/55">
+            <div className="mt-1.5 h-1 w-full max-w-[320px] overflow-hidden rounded-full bg-ink/15">
               <div
                 className="h-full rounded-full bg-danger"
                 style={{ width: `${progress * 100}%` }}
@@ -174,9 +174,9 @@ function Body({
           )}
         </>
       ) : description ? (
-        <p className="truncate text-[12.5px] text-ink-muted/85">{description}</p>
+        <p className="truncate text-label text-ink-muted">{description}</p>
       ) : (
-        <p className="text-[12.5px] text-ink-subtle">{t("No program info available")}</p>
+        <p className="text-label text-ink-muted">{t("No program info available")}</p>
       )}
     </div>
   );

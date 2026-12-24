@@ -38,7 +38,7 @@ export function CodeSection({
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
-          className="flex h-11 shrink-0 items-center gap-1.5 rounded-lg border border-edge-soft px-3.5 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+          className="btn shrink-0"
         >
           <BookOpen size={16} strokeWidth={2.2} />
           {t("Cheat sheet")}

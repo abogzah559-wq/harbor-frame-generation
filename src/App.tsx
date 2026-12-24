@@ -12,6 +12,8 @@ import { SideRail } from "@/chrome/siderail";
 import { StremioRail } from "@/chrome/stremio-rail";
 import { TopDock } from "@/chrome/topdock";
 import { CinematicOverlay } from "@/chrome/cinematic-overlay";
+import { screenScale } from "@/lib/settings/screen-scale";
+import { TopShade } from "@/chrome/top-shade";
 import { Topbar } from "@/chrome/topbar";
 import { lazyView, loadViewsWhenIdle } from "@/lib/lazy-view";
 import { startMaintenance, subscribeMemoryPressure } from "@/lib/maintenance";
@@ -22,7 +24,7 @@ import { setNativeMemoryActive } from "@/lib/native-memory";
 import { picturesWhilePlaying } from "@/lib/image-cache";
 import { useOverlayPinned } from "@/lib/overlay-pin";
 import { isMobileDevice, isWeb } from "@/lib/platform";
-import { activeLayout } from "@/lib/theme";
+import { activeLayout, layoutHasTopbar } from "@/lib/theme";
 import { useThemePreview } from "@/lib/theme-preview";
 import { DevErrorTrigger } from "@/components/dev-error-trigger";
 import { ErrorView } from "@/components/error-view";
@@ -80,6 +82,8 @@ import { useSettings } from "@/lib/settings";
 import { effectiveBinding, eventToBinding } from "@/lib/hotkeys";
 import { ViewProvider, useView, type Frame, type MetaFilter, type View } from "@/lib/view";
 import type { MetaType } from "@/lib/cinemeta";
+import { useSavedDebrids } from "@/lib/debrid/registry";
+import { useDebridChecks } from "@/lib/debrid/status";
 import { useDiscordPresence } from "@/lib/discord/use-discord-presence";
 import { Home } from "@/views/home";
 import { ParentalProvider } from "@/lib/parental";
@@ -215,6 +219,7 @@ export function App() {
                       <TogetherLeaveForLiveModal />
                       <TogetherLocationPublisher />
                       <DiscordPresence />
+                      <DebridChecks />
                       <ContextMenu />
                       <WatchLocalModal />
                       <LocalEpisodesModal />
@@ -338,6 +343,12 @@ function TogetherLocationPublisher() {
   return null;
 }
 
+/** Learns early that a debrid subscription ended, not when a server fails. */
+function DebridChecks() {
+  useDebridChecks(useSavedDebrids());
+  return null;
+}
+
 function DiscordPresence() {
   useDiscordPresence();
   return null;
@@ -372,12 +383,7 @@ function Shell() {
     [preview, settings.theme],
   );
   const layout = kid ? "sidebar" : baseLayout;
-  const themeHasTopbar =
-    layout === "sidebar" ||
-    layout === "dracula" ||
-    layout === "nord" ||
-    layout === "forest" ||
-    layout === "stremio";
+  const themeHasTopbar = layoutHasTopbar(layout);
   useEffect(() => loadViewsWhenIdle(), []);
 
   useKeyboardNavigation({
@@ -463,7 +469,7 @@ function Shell() {
       if (e.repeat) return;
       window.dispatchEvent(new Event(UI_SCALE_ACTIVITY_EVENT));
       if (matchesReset) {
-        setUiScale(1);
+        setUiScale(screenScale());
       } else if (matchesUp) {
         stepUiScale(1);
       } else if (matchesDown) {
@@ -711,10 +717,8 @@ function Shell() {
       {!settingsTop && !playerActive && !pickerTop && layout === "royal" && <RoyalTopbar />}
       {!settingsTop && !playerActive && !pickerTop && layout === "rail" && <SideRail />}
       {!playerActive && !pickerTop && layout === "minui" && <MinUIDock />}
-      {!playerActive && !pickerTop && layout === "topdock" && <FloatingBack offsetTop={92} />}
       {!playerActive && !pickerTop && layout === "cinematic" && <FloatingBack offsetTop={92} />}
-      {!playerActive && !pickerTop && layout === "royal" && <FloatingBack offsetTop={92} />}
-      {!playerActive && !pickerTop && layout === "rail" && <FloatingBack offsetLeft={settings.sidebarCollapsed ? 88 : 220} offsetTop={28} />}
+      {!playerActive && !pickerTop && layout === "rail" && <FloatingBack offsetLeft={`calc(${settings.sidebarCollapsed ? 68 : 200}px + var(--spacing-gutter))`} offsetTop={12} />}
       {!playerActive && !pickerTop && layout === "custom" && <FloatingBack offsetLeft={20} offsetTop={20} />}
       {!playerActive && !pickerTop && layout === "custom" && (
         <div className="fixed end-3 top-3 z-[120]">
@@ -938,17 +942,13 @@ function Shell() {
             <WindowControls />
           </div>
         )}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 z-30 h-24 bg-gradient-to-b from-canvas/85 via-canvas/40 to-transparent"
-        />
-        {!immersive && (themeHasTopbar || (settingsTop && layout !== "minui" && layout !== "custom")) && <Topbar />}
-        {!immersive && layout === "rail" && !settingsTop && (
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-20 bg-gradient-to-b from-canvas/90 via-canvas/40 to-transparent"
+        <div className="harbor-top-shade contents">
+          <TopShade
+            page={`${topKind}:${stackKinds.length}:${meta?.id ?? ""}`}
+            plain={settingsTop || !(themeHasTopbar || layout === "minui" || layout === "rail")}
           />
-        )}
+        </div>
+        {!immersive && (themeHasTopbar || (settingsTop && layout !== "minui" && layout !== "custom")) && <Topbar />}
       </div>
       {player && (
         <Suspense fallback={null}>

@@ -232,14 +232,19 @@ export function Movies({ active = true }: { active?: boolean }) {
   return (
     <main ref={scrollCb} className="relative h-full overflow-y-auto bg-canvas">
       <ScrollRootContext.Provider value={scrollEl}>
-        <CinemaHero slides={hero} eyebrow={t("Featured tonight")} />
-        <div className="relative flex w-full flex-col gap-12 px-12 pb-32 pt-12">
-          <CatalogCustomizeBar
-            editMode={pageRows.editMode}
-            hasChanges={hasPageRowChanges(pageRows.custom)}
-            onToggleEdit={() => pageRows.setEditMode((v) => !v)}
-            onReset={() => pageRows.persist(resetPageRows())}
-          />
+        <CinemaHero
+          slides={hero}
+          eyebrow={t("Featured tonight")}
+          tools={
+            <CatalogCustomizeBar
+              editMode={pageRows.editMode}
+              hasChanges={hasPageRowChanges(pageRows.custom)}
+              onToggleEdit={() => pageRows.setEditMode((v) => !v)}
+              onReset={() => pageRows.persist(resetPageRows())}
+            />
+          }
+        />
+        <div className="relative flex w-full flex-col gap-12 px-gutter pb-32 pt-4">
           {!settings.tmdbKey && <TmdbNudge />}
           {letterboxdRows.map((row, i) => {
             const catalogId = row.key.replace("letterboxd-", "");
@@ -249,7 +254,7 @@ export function Movies({ active = true }: { active?: boolean }) {
               title={
                 <>
                   {t(row.name)}
-                  <span className="ms-2 inline-flex items-center gap-1 rounded-full bg-amber-400/10 px-2 py-[2px] text-[10px] font-semibold uppercase tracking-wider text-amber-300/80">
+                  <span className="ms-2 inline-flex items-center gap-1 rounded-full bg-amber-400/10 px-2 py-[2px] text-micro font-semibold text-amber-300/80">
                     Letterboxd
                   </span>
                 </>

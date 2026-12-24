@@ -14,7 +14,7 @@ export function CachedFilterPill({
   return (
     <button
       onClick={onToggle}
-      className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] transition-colors ${
+      className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold transition-colors ${
         on
           ? "bg-accent/15 text-accent hover:bg-accent/22"
           : "text-ink-subtle/80 hover:bg-canvas/60 hover:text-ink-muted"
@@ -47,7 +47,7 @@ export function LanguageFilterPill({
   return (
     <button
       onClick={onToggle}
-      className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] transition-colors ${
+      className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold transition-colors ${
         on
           ? "bg-ink/8 text-ink-muted hover:bg-ink/14 hover:text-ink"
           : "text-ink-subtle/80 hover:bg-canvas/60 hover:text-ink-muted"

@@ -41,13 +41,13 @@ export function RangeRow({
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-edge bg-canvas/50 p-3.5">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
+        <span className="text-caption font-semibold text-ink-subtle">
           {t("Ad {n}", { n: index + 1 })}
         </span>
         <button
           type="button"
           onClick={onRemove}
-          className="text-[11.5px] font-medium text-ink-subtle transition-colors hover:text-danger"
+          className="text-caption font-medium text-ink-subtle transition-colors hover:text-danger"
         >
           {t("Remove")}
         </button>
@@ -68,7 +68,7 @@ export function RangeRow({
         />
       </div>
       {invalid && (
-        <p className="text-[11.5px] text-danger">{t("The end time has to be after the start.")}</p>
+        <p className="text-caption text-danger">{t("The end time has to be after the start.")}</p>
       )}
     </div>
   );
@@ -103,7 +103,7 @@ function TimeField({
 
   return (
     <div className="flex items-center gap-2.5">
-      <span className="w-16 shrink-0 text-[12px] font-medium text-ink-muted">{label}</span>
+      <span className="w-16 shrink-0 text-body font-medium text-ink-muted">{label}</span>
       <input
         inputMode="numeric"
         value={text}
@@ -114,7 +114,7 @@ function TimeField({
           if (e.key === "Enter") e.currentTarget.blur();
         }}
         aria-label={label}
-        className={`h-11 min-w-0 flex-1 rounded-lg border bg-elevated px-3 text-center font-mono text-[15px] font-semibold tabular-nums outline-none transition-colors focus:border-accent ${
+        className={`h-11 min-w-0 flex-1 rounded-lg border bg-elevated px-3 text-center text-field font-semibold tabular-nums outline-none transition-colors focus:border-accent ${
           danger ? "border-danger text-danger" : "border-edge text-ink"
         }`}
       />
@@ -122,7 +122,7 @@ function TimeField({
         type="button"
         onClick={onUseNow}
         title={t("Set to where the video is right now")}
-        className="flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-elevated px-3 text-[12.5px] font-semibold text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+        className="flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-elevated px-3 text-body font-semibold text-ink-muted transition-colors hover:bg-raised hover:text-ink"
       >
         <Clock size={14} strokeWidth={2.2} />
         {t("Now")}

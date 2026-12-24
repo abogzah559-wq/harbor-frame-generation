@@ -11,13 +11,13 @@ export function Section({
 }) {
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
+      <div className="flex items-center gap-2 text-body font-semibold text-ink-muted">
         <span className="flex items-center gap-1.5">
           {icon}
           {title}
         </span>
         {count != null && count > 0 && (
-          <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold tracking-normal text-accent">
+          <span className="rounded-full bg-accent/15 px-2 py-0.5 text-caption font-semibold tracking-normal text-accent">
             {count}
           </span>
         )}
@@ -42,11 +42,7 @@ export function PillToggle({
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-12 items-center gap-2 rounded-full border px-5 text-[14px] font-semibold transition-colors ${
-        on
-          ? "border-ink bg-ink text-canvas"
-          : "border-edge-soft bg-canvas/40 text-ink-muted hover:border-edge hover:text-ink"
-      }`}
+      className={`chip ${on ? "chip-on" : ""}`}
     >
       {icon}
       {label}
@@ -72,7 +68,7 @@ export function ChipMultiselect({
           key={item.key}
           type="button"
           onClick={item.onToggle}
-          className={`inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-[13.5px] font-medium transition-colors ${
+          className={`inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-label font-medium transition-colors ${
             item.selected
               ? "border-accent/55 bg-accent/15 text-accent"
               : "border-edge-soft/70 bg-canvas/40 text-ink-muted hover:border-edge hover:text-ink"
@@ -114,8 +110,8 @@ export function ToggleRow({
     >
       {icon && <span className="text-ink-muted">{icon}</span>}
       <span className="flex flex-1 flex-col gap-0.5">
-        <span className="text-[13.5px] font-semibold text-ink">{label}</span>
-        {sub && <span className="text-[12px] text-ink-subtle">{sub}</span>}
+        <span className="text-label font-semibold text-ink">{label}</span>
+        {sub && <span className="text-body text-ink-subtle">{sub}</span>}
       </span>
       <span
         aria-hidden

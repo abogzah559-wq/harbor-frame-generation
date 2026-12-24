@@ -5,6 +5,7 @@ import { useSettings } from "@/lib/settings";
 import { useT, t as uiText } from "@/lib/i18n";
 import { Section, Segmented, ToggleRow } from "../shared";
 import { SliderRow } from "../slider";
+import { screenScale } from "@/lib/settings/screen-scale";
 
 export function DisplaySection() {
   const t = useT();
@@ -19,7 +20,7 @@ export function DisplaySection() {
         subtitle={t("Tune the size and corner radius of every poster across Home, Discover, and your library. The preview updates live.")}
       >
         <div className="flex flex-col gap-8 sm:flex-row sm:items-start">
-          <div className="flex shrink-0 flex-col gap-4 rounded-2xl border border-edge-soft bg-canvas/40 p-6 sm:w-[250px]">
+          <div className="flex shrink-0 flex-col gap-4 rounded-xl bg-surface p-6 sm:w-[250px]">
             <span className="text-label font-semibold text-ink-muted">{t("Live preview")}</span>
             <div className="flex justify-center py-1">
               <img
@@ -127,6 +128,7 @@ export function DisplaySection() {
         <SizeSlider
           label={t("Interface scale")}
           value={settings.uiScale}
+          base={screenScale()}
           onChange={(v) => update({ uiScale: v })}
         />
       </Section>
@@ -215,10 +217,12 @@ export function DisplaySection() {
 function SizeSlider({
   label,
   value,
+  base = 1,
   onChange,
 }: {
   label: string;
   value: number;
+  base?: number;
   onChange: (v: number) => void;
 }) {
   return (
@@ -230,7 +234,7 @@ function SizeSlider({
       step={0.05}
       value={value}
       onChange={onChange}
-      action={value !== 1 && <ResetButton onClick={() => onChange(1)} />}
+      action={value !== base && <ResetButton onClick={() => onChange(base)} />}
     />
   );
 }
@@ -241,7 +245,7 @@ function ResetButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="min-h-10 shrink-0 rounded-lg px-3 text-body font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+      className="btn btn-sm btn-quiet shrink-0"
     >
       {t("Reset")}
     </button>
@@ -304,7 +308,7 @@ function PxField({
       type="button"
       onClick={() => setEditing(true)}
       title={uiText("Click to edit")}
-      className="min-h-10 min-w-16 rounded-lg px-2 text-end tabular-nums text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+      className="btn btn-sm btn-quiet min-w-16 tabular-nums"
     >
       {value}px
     </button>
@@ -392,7 +396,7 @@ function QualityPreview() {
     "repack",
   ];
   return (
-    <div className="flex flex-wrap items-center gap-0 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3.5">
+    <div className="flex flex-wrap items-center gap-0 rounded-xl bg-surface px-4 py-3.5">
       {samples.map((k) => (
         <FormatBadge key={k} kind={k} />
       ))}

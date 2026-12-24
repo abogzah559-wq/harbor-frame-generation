@@ -55,9 +55,8 @@ export function createDebridLink(apiKey: string): DebridStore {
     const r = await get<DlEnvelope<DlUser>>("/account/infos", signal);
     if (!r.ok) return r;
     const u = r.data.value;
-    const expiresAt = typeof u?.premiumLeft === "number"
-      ? Math.floor(Date.now() / 1000) + u.premiumLeft
-      : undefined;
+    // Zero seconds left says that it ended or never began, not when.
+    const expiresAt = u?.premiumLeft ? Math.floor(Date.now() / 1000) + u.premiumLeft : undefined;
     return {
       ok: true,
       data: {

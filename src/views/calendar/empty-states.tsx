@@ -16,10 +16,10 @@ function EmptyShell({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-edge-soft bg-canvas/30 px-8 py-16 text-center">
+    <div className="empty-state">
       <CalendarIcon size={28} strokeWidth={1.6} className="text-ink-subtle" />
-      <h2 className="text-[16px] font-semibold text-ink">{heading}</h2>
-      <p className="max-w-md text-[13.5px] leading-relaxed text-ink-muted">{body}</p>
+      <h2 className="text-subtitle font-semibold text-ink">{heading}</h2>
+      <p className="max-w-md text-label leading-relaxed text-ink-muted">{body}</p>
       {action}
     </div>
   );
@@ -29,7 +29,7 @@ function ActionButton({ onClick, children }: { onClick: () => void; children: Re
   return (
     <button
       onClick={onClick}
-      className="mt-1 rounded-full bg-ink px-5 py-2 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90"
+      className="btn btn-primary"
     >
       {children}
     </button>
@@ -66,10 +66,12 @@ export function EmptyState({
   source,
   filter,
   watchlistOnly,
+  onAll,
 }: {
   source: Source;
   filter: CalendarFilter;
   watchlistOnly: boolean;
+  onAll: () => void;
 }) {
   const t = useT();
   const heading =
@@ -116,15 +118,21 @@ export function EmptyState({
               : t("No {kind} releases this month. Try a different filter.", {
                   kind: filterKind,
                 });
-  return <EmptyShell heading={heading} body={body} />;
+  return (
+    <EmptyShell
+      heading={heading}
+      body={body}
+      action={source !== "all" && <ActionButton onClick={onAll}>{t("All upcoming")}</ActionButton>}
+    />
+  );
 }
 
 export function ErrorState({ message }: { message: string }) {
   const t = useT();
   return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-rose-300/30 bg-rose-400/[0.06] px-8 py-14 text-center">
-      <p className="text-[14px] font-semibold text-rose-100">{t("Couldn't load the calendar")}</p>
-      <p className="text-[12.5px] text-rose-100/85">{message}</p>
+    <div className="empty-state">
+      <p className="text-label font-semibold text-rose-100">{t("Couldn't load the calendar")}</p>
+      <p className="text-body text-rose-100/85">{message}</p>
     </div>
   );
 }

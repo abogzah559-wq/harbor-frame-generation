@@ -79,7 +79,7 @@ export function BasicsPanel() {
 }
 
 function prettyPreset(id: string): string {
-  return id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  return id.replace(/-/g," ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 function maskEmail(email: string): string {
@@ -105,7 +105,7 @@ function SignInRow({
       <button
         type="button"
         onClick={onManage}
-        className="group flex items-center gap-4 rounded-2xl border border-edge-soft bg-elevated/40 px-5 py-4 text-start transition-colors hover:border-edge hover:bg-elevated/60"
+        className="group flex items-center gap-4 rounded-xl bg-surface px-5 py-4 text-start transition-colors hover:border-edge hover:bg-elevated/60"
       >
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
           <LogIn size={19} strokeWidth={2} />
@@ -128,14 +128,14 @@ function SignInRow({
   }
 
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-edge-soft bg-elevated/40 px-5 py-4">
+    <div className="flex items-center gap-4 rounded-xl bg-surface px-5 py-4">
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-canvas/60 text-ink-muted">
         <LogIn size={19} strokeWidth={2} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-label font-semibold text-ink">{t("Stremio account")}</span>
         <span className="flex items-center gap-2 text-body text-ink-muted">
-          <span className="truncate tracking-wide">
+          <span className="truncate">
             {email ? (reveal ? email : maskEmail(email)) : t("Your library and watch progress sync here.")}
           </span>
           {email && (
@@ -153,7 +153,7 @@ function SignInRow({
       <button
         type="button"
         onClick={onManage}
-        className="group flex shrink-0 items-center gap-1 rounded-full bg-canvas/70 px-3 py-1.5 text-body font-semibold text-ink-muted transition-colors hover:text-ink min-h-10"
+        className="btn btn-sm group shrink-0"
       >
         {t("Manage")}
         <ChevronRight size={15} className="transition-transform group-hover:translate-x-0.5" />
@@ -181,7 +181,7 @@ function LaunchRow({
     <button
       type="button"
       onClick={onClick}
-      className="group flex items-center gap-4 rounded-2xl border border-edge-soft bg-elevated/40 px-5 py-4 text-start transition-colors hover:border-edge hover:bg-elevated/60"
+      className="group flex items-center gap-4 rounded-xl bg-surface px-5 py-4 text-start transition-colors hover:border-edge hover:bg-elevated/60"
     >
       <span
         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors ${

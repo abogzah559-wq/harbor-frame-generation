@@ -1,6 +1,7 @@
 import { Check, ChevronDown, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import anilistLogo from "@/assets/anilist.png";
+import malLogo from "@/assets/mal.png";
 import simklLogo from "@/assets/simkl.png";
 import { deleteListEntry, fetchListEntry, saveListEntry } from "@/lib/anilist/mutations";
 import { useAnilist } from "@/lib/anilist/provider";
@@ -23,6 +24,10 @@ import traktLogo from "@/assets/trakt.png";
 import { useTrakt } from "@/lib/trakt/provider";
 import { pushWatched } from "@/lib/trakt/history";
 import { useT } from "@/lib/i18n";
+import { STATUS_LABELS as MAL_LABELS, STATUS_ORDER as MAL_ORDER } from "@/components/mal/add-to-mal-button";
+import { deleteListEntry as deleteMalEntry, fetchListEntry as fetchMalEntry, resolveMalMediaId, saveListEntry as saveMalEntry } from "@/lib/mal/mutations";
+import { useMal } from "@/lib/mal/provider";
+import type { MalListStatus } from "@/lib/mal/types";
 
 const ANILIST_LABELS: Record<MediaListStatus, string> = {
   CURRENT: "Watching",
@@ -57,7 +62,7 @@ function GroupRow({
     <button
       role="menuitem"
       onClick={onClick}
-      className="flex h-9 items-center gap-2.5 rounded-lg px-3 text-start text-[13px] text-ink transition-colors hover:bg-raised"
+      className="flex h-9 items-center gap-2.5 rounded-lg px-3 text-start text-label text-ink transition-colors hover:bg-raised"
     >
       <img src={logo} alt="" className="h-[14px] w-[14px] rounded-[3px] object-contain" />
       <span className="flex-1 truncate">{label}</span>
@@ -84,7 +89,7 @@ function StatusRow({
     <button
       role="menuitem"
       onClick={onClick}
-      className={`flex h-8 items-center justify-between gap-2 rounded-lg py-1 ps-9 pe-3 text-start text-[12.5px] transition-colors ${
+      className={`flex h-8 items-center justify-between gap-2 rounded-lg py-1 ps-9 pe-3 text-start text-body transition-colors ${
         danger
           ? "text-ink-muted hover:bg-danger/15 hover:text-danger"
           : active
@@ -279,6 +284,57 @@ export function AnilistMenuItems({
   );
 }
 
+export function MalMenuItems({ harborId, onAction }: { harborId: string; onAction: () => void }) {
+  const t = useT();
+  const { isConnected } = useMal();
+  const [entry, setEntry] = useState<{ malId: number; status: MalListStatus | null } | null>(null);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isConnected) return;
+    let cancelled = false;
+    void (async () => {
+      const malId = await resolveMalMediaId(harborId);
+      if (cancelled || malId == null) return;
+      const info = await fetchMalEntry(malId).catch(() => null);
+      if (!cancelled) setEntry({ malId, status: info?.entry?.status ?? null });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [harborId, isConnected]);
+
+  if (!isConnected || !entry) return null;
+  const { malId, status } = entry;
+  const setTo = (next: MalListStatus) => {
+    void saveMalEntry({ malId, status: next }).catch(() => {});
+    onAction();
+  };
+  if (status == null) {
+    return <GroupRow logo={malLogo} label={t("Add to MAL")} open={false} onClick={() => setTo("plan_to_watch")} />;
+  }
+  return (
+    <>
+      <GroupRow logo={malLogo} label={`MyAnimeList  ·  ${t(MAL_LABELS[status])}`} open={open} onClick={() => setOpen((v) => !v)} />
+      {open && (
+        <>
+          {MAL_ORDER.map((s) => (
+            <StatusRow key={s} label={t(MAL_LABELS[s])} active={s === status} onClick={() => setTo(s)} />
+          ))}
+          <StatusRow
+            label={t("Remove from list")}
+            danger
+            onClick={() => {
+              void deleteMalEntry(malId).catch(() => {});
+              onAction();
+            }}
+          />
+        </>
+      )}
+    </>
+  );
+}
+
 export function TraktMenuItems({
   harborId,
   type,
@@ -300,7 +356,7 @@ export function TraktMenuItems({
         void pushWatched(target).catch(() => {});
         onAction();
       }}
-      className="flex h-9 items-center gap-2.5 rounded-lg px-3 text-start text-[13px] text-ink transition-colors hover:bg-raised"
+      className="flex h-9 items-center gap-2.5 rounded-lg px-3 text-start text-label text-ink transition-colors hover:bg-raised"
     >
       <img src={traktLogo} alt="" className="h-[14px] w-[14px] rounded-[3px] object-contain" />
       <span className="flex-1 truncate">{t("Mark watched on Trakt")}</span>

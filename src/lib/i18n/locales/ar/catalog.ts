@@ -39,7 +39,9 @@ const catalog: Record<string, string> = {
   "More Like This": "أعمال مشابهة",
   "You Might Also Like": "قد يعجبك أيضًا",
   "Top {n}": "أفضل {n}",
-  "Top 10 {name}": "أفضل 10 {name}",
+  "Top 10 {name}": "أفضل 10: {name}",
+  "Top 10 Airing on MAL": "أفضل 10 تُعرض الآن على MAL",
+  "Top 10 Series on MAL": "أفضل 10 مسلسلات على MAL",
   "Top 10 Movies Today": "أفضل 10 أفلام اليوم",
   "Top 10 Series Today": "أفضل 10 مسلسلات اليوم",
   "Top 10 Trending This Week": "أفضل 10 رائجة هذا الأسبوع",
@@ -74,8 +76,7 @@ const catalog: Record<string, string> = {
     "هذا كل ما لدى Cinemeta لـ {genre}. أضف مفتاح TMDB لصفوف أعمق.",
   "Year, runtime, language, and country filters need TMDB. Genre browsing falls back to Cinemeta automatically.":
     "تحتاج مرشّحات السنة والمدة واللغة والدولة إلى TMDB. يعود تصفّح الأنواع إلى Cinemeta تلقائيًا.",
-  "The best {genre} {media}, layered by mood. Browse trending, dive into a director's run, sort by decade, find quiet gems.":
-    "أفضل {media} {genre}، مرتّبة حسب المزاج. تصفّح الرائج، وتعمّق في أعمال مخرج، ورتّب حسب العقد، واكتشف الجواهر الهادئة.",
+  "The best {genre} {media}, new and old.": "أفضل {media} من نوع {genre}، الجديدة والقديمة.",
 };
 
 export default catalog;

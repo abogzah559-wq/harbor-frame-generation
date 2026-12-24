@@ -41,7 +41,7 @@ export function TimeStart({
   if (stremio) {
     const fmt: TimeFormat = timeFormat ?? "start-end";
     const positionText = fmtTime(positionSec);
-    const cls = "pointer-events-auto ms-2 shrink-0 font-medium tabular-nums text-[14px] text-white/90";
+    const cls = "pointer-events-auto ms-2 shrink-0 font-medium tabular-nums text-label text-white/90";
     const inner =
       fmt === "elapsed-only" ? (
         <>
@@ -74,7 +74,7 @@ export function TimeStart({
   }
   if (tight) return null;
   return (
-    <span className="shrink-0 font-mono text-[13px] tabular-nums text-white/85 drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]">
+    <span className="shrink-0 text-field font-semibold tabular-nums text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]">
       {fmtTime(positionSec)}
     </span>
   );
@@ -103,7 +103,7 @@ export function TimeEnd({
   const text =
     fmt === "remaining" ? `-${fmtTime(Math.max(0, duration - positionSec))}` : fmtTime(duration);
   const cls =
-    "inline-flex shrink-0 items-center font-mono text-[13px] tabular-nums text-white/65 drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]";
+    "inline-flex shrink-0 items-center text-field font-semibold tabular-nums text-white/75 drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]";
   if (onCycle) {
     return (
       <button

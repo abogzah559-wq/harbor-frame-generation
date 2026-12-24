@@ -64,7 +64,7 @@ export function SimklPanel() {
   return (
     <>
       {!isConnected ? (
-        <section className="flex flex-col gap-5 rounded-2xl border border-edge-soft bg-elevated/40 p-7">
+        <section className="flex flex-col gap-5 rounded-xl bg-surface p-7">
           <div className="flex flex-col gap-2">
             <h2 className="text-heading font-medium text-ink">
               {t("Connect your Simkl account")}
@@ -76,14 +76,14 @@ export function SimklPanel() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setModalOpen(true)}
-              className="flex h-11 items-center gap-2.5 rounded-xl bg-ink px-5 text-body font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97]"
+              className="btn btn-primary"
             >
               <Link2 size={15} strokeWidth={2.2} />
               {t("Connect Simkl")}
             </button>
             <button
               onClick={() => openUrl("https://simkl.com")}
-              className="flex h-11 items-center gap-2 rounded-xl border border-edge-soft px-4 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+              className="btn"
             >
               {t("About Simkl")}
               <ExternalLink size={13} strokeWidth={2.2} />
@@ -96,7 +96,7 @@ export function SimklPanel() {
             title={t("Connected")}
             subtitle={t("Harbor will mark what you finish as watched on Simkl and sync your plan-to-watch list.")}
           >
-            <div className="flex items-center justify-between gap-4 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3">
+            <div className="flex items-center justify-between gap-4 rounded-xl bg-surface px-4 py-3">
               <div className="flex items-center gap-3">
                 {simklAvatar ? (
                   <img
@@ -118,7 +118,7 @@ export function SimklPanel() {
               {username && (
                 <button
                   onClick={() => openUrl(`https://simkl.com/${encodeURIComponent(username)}`)}
-                  className="flex h-10 items-center gap-1.5 rounded-lg border border-edge-soft px-3 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                  className="btn btn-sm"
                 >
                   {t("Open profile")}
                   <ExternalLink size={11} strokeWidth={2.2} />
@@ -199,7 +199,7 @@ export function SimklPanel() {
             {!confirmDisconnect ? (
               <button
                 onClick={() => setConfirmDisconnect(true)}
-                className="flex items-center gap-2 self-start rounded-lg px-2 py-1.5 text-body font-medium text-ink-muted transition-colors hover:text-red-300 min-h-10"
+                className="btn btn-sm btn-quiet self-start hover:text-red-300"
               >
                 <Trash2 size={12} />
                 {t("Disconnect from Simkl")}
@@ -212,7 +212,7 @@ export function SimklPanel() {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setConfirmDisconnect(false)}
-                    className="rounded-md px-2.5 py-1 text-body text-ink-muted hover:text-ink min-h-10"
+                    className="btn btn-sm btn-quiet"
                   >
                     {t("Cancel")}
                   </button>
@@ -259,7 +259,7 @@ export function SimklPanel() {
             subtitle={t("Choose which Simkl rails appear on your home screen.")}
           >
             <div className="flex flex-col gap-6">
-              <div className="flex flex-col gap-2 rounded-xl border border-edge-soft/60 bg-canvas/30 p-4">
+              <div className="flex flex-col gap-2 rounded-xl bg-surface p-4">
                 <h3 className="text-label font-bold text-ink">{t("Movies")}</h3>
                 <ToggleRow
                   label={t("Plan to Watch")}
@@ -275,7 +275,7 @@ export function SimklPanel() {
                 />
               </div>
 
-              <div className="flex flex-col gap-2 rounded-xl border border-edge-soft/60 bg-canvas/30 p-4">
+              <div className="flex flex-col gap-2 rounded-xl bg-surface p-4">
                 <h3 className="text-label font-bold text-ink">{t("TV Shows")}</h3>
                 <ToggleRow
                   label={t("Watching")}
@@ -303,7 +303,7 @@ export function SimklPanel() {
                 />
               </div>
 
-              <div className="flex flex-col gap-2 rounded-xl border border-edge-soft/60 bg-canvas/30 p-4">
+              <div className="flex flex-col gap-2 rounded-xl bg-surface p-4">
                 <h3 className="text-label font-bold text-ink">{t("Anime")}</h3>
                 <ToggleRow
                   label={t("Watching")}

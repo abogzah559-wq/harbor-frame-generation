@@ -47,7 +47,6 @@ const addons: Record<string, string> = {
   "Sign in to sync your addons across devices": "سجّل الدخول لمزامنة إضافاتك عبر الأجهزة",
   "Anything you install in Harbor pushes back to your Stremio account so it shows up on mobile too. Sign in via the avatar in the bottom-left of the sidebar.":
     "أي شيء تثبّته في Harbor يُدفع إلى حساب Stremio الخاص بك ليظهر على الجوال أيضًا. سجّل الدخول عبر الصورة الرمزية أسفل الشريط الجانبي.",
-  Starters: "البدايات",
   "Common picks for a fresh setup.": "اختيارات شائعة لإعداد جديد.",
 
   "Browse by category": "تصفّح حسب الفئة",
@@ -61,7 +60,6 @@ const addons: Record<string, string> = {
   "Captions in your language": "ترجمات بلغتك",
   "Kitsu, MAL, season-aware": "Kitsu وMAL، مدركة للمواسم",
   Torrents: "التورنت",
-  "P2P sources, debrid-ready": "مصادر من المشاركين، وتشتغل مع الديبريد",
   "Live TV": "البث المباشر",
   "OTA channels + IPTV": "قنوات البث الهوائي + IPTV",
 
@@ -254,14 +252,14 @@ const addons: Record<string, string> = {
   "Best for debrid": "الأفضل مع الديبريد",
   "Cached on Real-Debrid, TorBox, AllDebrid. Instant play.":
     "جاهزة على Real-Debrid وTorBox وAllDebrid. تشتغل فورًا.",
-  "Free torrent + usenet": "تورنت + Usenet مجاني",
+  "Free torrent + usenet": "تورنت ويوزنت مجاني",
   "No subscription needed. Quality varies.": "لا يتطلب اشتراكًا. تتفاوت الجودة.",
-  "Anime done right": "أنمي بشكل صحيح",
+  "Anime done right": "أفضل إضافات الأنمي",
   "Kitsu IDs, fansub-friendly, season-aware.": "معرّفات Kitsu، متوافقة مع ترجمات المعجبين، مدركة للمواسم.",
   "Proper search across providers, foreign-language coverage.":
     "بحث دقيق عبر المزوّدين، وتغطية للّغات الأجنبية.",
   "Better posters, ratings, episode info.": "ملصقات وتقييمات ومعلومات حلقات أفضل.",
-  "Sports & live TV": "الرياضة والبث التلفزيوني المباشر",
+  "Sports & live TV": "الرياضة والبث المباشر",
   "Live streams that actually work.": "بثوث مباشرة تعمل فعلًا.",
   "Power tools": "أدوات احترافية",
   "Quality-of-life upgrades. Sync, ratings, trailers.": "تحسينات لجودة الاستخدام. مزامنة وتقييمات ومقاطع دعائية.",

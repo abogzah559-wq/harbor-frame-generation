@@ -24,7 +24,7 @@ const chrome: Record<string, string> = {
   "common.remove": "إزالة",
   "common.more": "المزيد",
 
-  "search.placeholder": "ابحث عن أفلام ومسلسلات وأشخاص…",
+  "search.placeholder": "أفلام، مسلسلات، أشخاص…",
 
   "chrome.minimize": "تصغير",
   "chrome.maximize": "تكبير",
@@ -62,6 +62,7 @@ const chrome: Record<string, string> = {
   "Downloads": "التنزيلات",
   "Addons": "الإضافات",
   "Settings": "الإعدادات",
+  "Menu": "القائمة",
 
   "Who's watching?": "من يشاهد؟",
   "Pick a profile to continue.": "اختر ملفًا شخصيًا للمتابعة.",

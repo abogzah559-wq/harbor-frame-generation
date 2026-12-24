@@ -86,7 +86,7 @@ function ChatBubble({
       ) : (
         <span
           aria-hidden
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10.5px] font-semibold text-canvas"
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-caption font-semibold text-canvas"
           style={{ backgroundColor: fallbackColor }}
         >
           {initial}
@@ -94,12 +94,12 @@ function ChatBubble({
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span data-no-translate
-          className="text-[11px] font-medium"
+          className="text-caption font-medium"
           style={{ color: color ?? undefined }}
         >
           {msg.name}
         </span>
-        <p className="break-words text-[12.5px] leading-snug text-ink">{msg.text}</p>
+        <p className="break-words text-body leading-snug text-ink">{msg.text}</p>
       </div>
     </div>
   );

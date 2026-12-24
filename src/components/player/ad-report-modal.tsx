@@ -54,7 +54,7 @@ export function AdReportModal({
         className="flex max-h-[82vh] w-[440px] max-w-[92vw] flex-col gap-4 overflow-y-auto rounded-2xl border border-edge bg-surface p-5 shadow-[0_24px_70px_-20px_rgba(0,0,0,0.8)] animate-popover-in"
       >
         <header className="flex items-center justify-between gap-3">
-          <h2 className="text-[15px] font-semibold tracking-tight text-ink">
+          <h2 className="text-field font-semibold tracking-tight text-ink">
             {view === "about" ? t("What is this?") : t("Report an injected ad")}
           </h2>
           <div className="flex items-center gap-1">
@@ -62,7 +62,7 @@ export function AdReportModal({
               <button
                 type="button"
                 onClick={() => setView("about")}
-                className="flex h-8 items-center gap-1.5 rounded-full bg-elevated px-3 text-[11.5px] font-semibold text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+                className="flex h-8 items-center gap-1.5 rounded-full bg-elevated px-3 text-caption font-semibold text-ink-muted transition-colors hover:bg-raised hover:text-ink"
               >
                 <HelpCircle size={13} strokeWidth={2} />
                 {t("What is this?")}
@@ -84,7 +84,7 @@ export function AdReportModal({
             <AboutPanel onBack={() => setView("report")} />
           ) : (
             <>
-              <p className="text-[12.5px] leading-relaxed text-ink-muted">
+              <p className="text-body leading-relaxed text-ink-muted">
                 {t("Play to where the ad starts and add it, then play to the end and tap Now. You can also type the times. Add more than one if there are several.")}
               </p>
               {ranges.length > 0 && (
@@ -104,22 +104,22 @@ export function AdReportModal({
               <button
                 type="button"
                 onClick={addRange}
-                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-dashed border-edge text-[13.5px] font-medium text-ink-muted transition-colors hover:border-ink-subtle hover:bg-elevated hover:text-ink"
+                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-dashed border-edge text-label font-medium text-ink-muted transition-colors hover:border-ink-subtle hover:bg-elevated hover:text-ink"
               >
                 <Plus size={16} strokeWidth={2.2} />
                 {t("Add an ad starting at the current time")}
               </button>
               {status === "error" && (
-                <p className="text-[12px] text-danger">{t("Could not send. Try again.")}</p>
+                <p className="text-body text-danger">{t("Could not send. Try again.")}</p>
               )}
               {status === "sent" && (
-                <p className="text-[12px] text-accent">{t("Thanks. Sent for review.")}</p>
+                <p className="text-body text-accent">{t("Thanks. Sent for review.")}</p>
               )}
               <button
                 type="button"
                 onClick={submit}
                 disabled={!valid || status === "sending"}
-                className="inline-flex h-11 items-center justify-center rounded-xl bg-ink text-[13.5px] font-semibold text-canvas transition-transform hover:scale-[1.01] disabled:opacity-40 disabled:hover:scale-100"
+                className="inline-flex h-11 items-center justify-center rounded-xl bg-ink text-label font-semibold text-canvas transition-transform hover:scale-[1.01] disabled:opacity-40 disabled:hover:scale-100"
               >
                 {status === "sending" ? t("Sending...") : t("Submit report")}
               </button>

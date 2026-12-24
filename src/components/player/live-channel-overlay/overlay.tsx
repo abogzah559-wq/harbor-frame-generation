@@ -1,4 +1,5 @@
-import { CalendarRange, List, Loader2, Search, X } from "lucide-react";
+import { CalendarRange, List, Loader2, X } from "lucide-react";
+import { SearchField } from "@/components/search-field";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CategorySidebar } from "@/views/live/category-sidebar";
 import { GuideView } from "@/views/live/guide/guide-view";
@@ -193,56 +194,41 @@ export function LiveChannelOverlay({
   useScrollMemory(`live-overlay:${source.id}`, scrollRef, true);
 
   return (
-    <div className="pointer-events-auto absolute inset-0 z-[60] flex flex-col bg-canvas/95 text-ink">
-      <div className="flex shrink-0 items-start gap-3 px-6 pt-6">
-        <button
-          onClick={onClose}
-          aria-label={t("Close guide")}
-          className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-edge-soft/60 bg-canvas/80 ps-3 pe-4 text-[13.5px] font-medium text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
-        >
-          <X size={15} strokeWidth={2.2} />
-          {t("Close")}
-        </button>
+    // The player itself reads left to right; the guide is a page like the others.
+    <div dir="rtl" className="pointer-events-auto absolute inset-0 z-[60] flex flex-col bg-canvas text-ink">
+      <div className="flex shrink-0 items-start gap-4 px-gutter pt-6">
         <CurrentChannelInfo channel={currentChannel} current={currentProgram} now={nowMs} />
+        <button type="button" onClick={onClose} aria-label={t("Close guide")} title={t("Close guide")} className="btn btn-icon btn-glass ms-auto">
+          <X size={20} strokeWidth={2} />
+        </button>
       </div>
-      <div className="flex shrink-0 items-center gap-2.5 px-6 pt-4 pb-3">
+      <div className="flex shrink-0 items-center gap-2.5 border-b border-edge-soft px-gutter py-4">
         <InlineSourceSwitcher
           sources={sources}
           selectedId={source.id}
           onSelect={onSelectSource}
         />
-        <div className="flex h-11 flex-1 items-center gap-2.5 rounded-xl border border-edge-soft/55 bg-elevated px-3.5">
-          <Search size={15} strokeWidth={2} className="text-ink-subtle" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={
-              inFavorites
-                ? favorites.count === 1
-                  ? t("Search {n} favorite", { n: favorites.count })
-                  : t("Search {n} favorites", { n: favorites.count })
-                : t("Search {n} channels", { n: playlist?.channels.length ?? 0 })
-            }
-            className="flex-1 bg-transparent text-[14px] text-ink placeholder:text-ink-subtle focus:outline-none"
-            autoFocus
-          />
-          {query && (
-            <button
-              onClick={() => setQuery("")}
-              className="text-[12.5px] font-medium text-ink-subtle transition-colors hover:text-ink"
-            >
-              {t("Clear")}
-            </button>
-          )}
-        </div>
+        <SearchField
+          value={query}
+          onChange={setQuery}
+          placeholder={
+            inFavorites
+              ? favorites.count === 1
+                ? t("Search {n} favorite", { n: favorites.count })
+                : t("Search {n} favorites", { n: favorites.count })
+              : t("Search {n} channels", { n: playlist?.channels.length ?? 0 })
+          }
+          className="max-w-[560px] flex-1"
+          autoFocus
+        />
         <button
+          type="button"
           onClick={toggleGuideStyle}
           title={guideStyle === "timeline" ? t("Switch to channel list (hide program guide)") : t("Switch to program guide")}
           aria-label={t("Toggle guide layout")}
-          className="flex h-11 shrink-0 items-center gap-2 rounded-xl border border-edge-soft/55 bg-elevated px-3.5 text-[13px] font-medium text-ink-muted transition-colors hover:text-ink"
+          className="btn shrink-0"
         >
-          {guideStyle === "timeline" ? <List size={15} strokeWidth={2} /> : <CalendarRange size={15} strokeWidth={2} />}
+          {guideStyle === "timeline" ? <List size={18} strokeWidth={2} /> : <CalendarRange size={18} strokeWidth={2} />}
           {guideStyle === "timeline" ? t("List") : t("Guide")}
         </button>
       </div>
@@ -256,12 +242,13 @@ export function LiveChannelOverlay({
             groupLogos={groupLogos}
             favoritesCount={favorites.count}
             sourceId={playlist?.id ?? ""}
+            onPage
           />
         )}
-        <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 pt-2 pb-8">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col pb-6 pe-gutter ps-6 pt-5">
           {inFavorites && loadingFavorites && (
-            <div className="mb-3 flex items-center gap-2 rounded-xl border border-edge-soft/55 bg-elevated/70 px-4 py-2 text-[12.5px] text-ink-muted">
-              <Loader2 size={13} className="animate-spin text-ink-subtle" />
+            <div className="mb-3 flex items-center gap-2 rounded-xl border border-edge-soft bg-elevated px-4 py-2 text-label text-ink-muted">
+              <Loader2 size={16} className="animate-spin text-ink-subtle" />
               {t("Loading favorites from other providers…")}
             </div>
           )}
@@ -272,6 +259,7 @@ export function LiveChannelOverlay({
               nowMs={nowMs}
               currentChannelId={currentChannelId}
               showPrograms={guideStyle === "timeline"}
+              scrollerRef={scrollRef}
               onPlay={(channel) => {
                 const programs = epgProgramsForChannel(channel, epg, tvgIdCounts);
                 onSwitch(channel, findCurrent(programs, nowMs).current?.title);
@@ -280,7 +268,7 @@ export function LiveChannelOverlay({
             />
           )}
           {visible.length === 0 && playlist && (
-            <div className="flex h-40 items-center justify-center text-[13px] text-ink-subtle">
+            <div className="empty-note">
               {inFavorites && favorites.count === 0
                 ? t("No favorites yet. Star a channel to pin it here.")
                 : inFavorites && loadingFavorites

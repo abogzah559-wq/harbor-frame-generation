@@ -84,7 +84,7 @@ export function CardCssPopout({
             type="button"
             onClick={onClose}
             aria-label={t("Done")}
-            className="ms-auto flex h-10 items-center rounded-lg px-5 text-body font-semibold text-canvas transition-opacity hover:opacity-90"
+            className="btn btn-sm btn-quiet ms-auto"
             style={{ background: "var(--color-accent)" }}
           >
             {t("Done")}
@@ -98,7 +98,7 @@ export function CardCssPopout({
               <button
                 type="button"
                 onClick={() => onChange({ css: css.trim() ? css : STARTER })}
-                className="ms-auto flex h-10 items-center gap-1.5 rounded-md border border-edge-soft px-2.5 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                className="btn btn-sm ms-auto"
               >
                 <Sparkles size={13} strokeWidth={2.2} />
                 {t("Insert starter")}

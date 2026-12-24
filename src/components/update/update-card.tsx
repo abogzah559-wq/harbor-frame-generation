@@ -32,7 +32,7 @@ export function UpdateCard() {
         shown ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
       }`}
     >
-      <div className="overflow-hidden rounded-2xl border border-edge bg-elevated shadow-[0_24px_70px_rgba(0,0,0,0.5)]">
+      <div className="overflow-hidden rounded-xl border border-edge bg-elevated shadow-[0_24px_70px_rgba(0,0,0,0.5)]">
         <div className="flex items-start gap-3 px-5 pt-4 pb-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
             {u.status === "installing" ? (
@@ -42,7 +42,7 @@ export function UpdateCard() {
             )}
           </div>
           <div className="flex min-w-0 flex-1 flex-col">
-            <span className="text-[15px] font-semibold text-ink">
+            <span className="text-field font-semibold text-ink">
               {u.status === "downloaded"
                 ? t("Update ready to install")
                 : u.status === "installing"
@@ -54,7 +54,7 @@ export function UpdateCard() {
                       : t("Update available")}
             </span>
             {u.version && (
-              <span className="text-[12.5px] text-ink-subtle">{t("Harbor")} {u.version}</span>
+              <span className="text-body text-ink-subtle">{t("Harbor")} {u.version}</span>
             )}
           </div>
           {u.status !== "installing" && u.status !== "downloading" && (
@@ -69,7 +69,7 @@ export function UpdateCard() {
         </div>
 
         {u.status === "available" && u.notes && (
-          <div className="mx-5 mb-1 max-h-40 overflow-y-auto rounded-xl border border-edge-soft/60 bg-canvas/40 px-3.5 py-3 text-[12.5px] leading-relaxed whitespace-pre-line text-ink-muted">
+          <div className="mx-5 mb-1 max-h-40 overflow-y-auto rounded-xl border border-edge-soft/60 bg-canvas/40 px-3.5 py-3 text-body leading-relaxed whitespace-pre-line text-ink-muted">
             {u.notes.trim()}
           </div>
         )}
@@ -84,7 +84,7 @@ export function UpdateCard() {
                 style={determinate ? { width: `${Math.max(4, pct)}%` } : undefined}
               />
             </div>
-            <div className="mt-1.5 flex items-center justify-between text-[11.5px] text-ink-subtle">
+            <div className="mt-1.5 flex items-center justify-between text-caption text-ink-subtle">
               <span>
                 {u.status === "downloaded"
                   ? t("Download complete")
@@ -98,7 +98,7 @@ export function UpdateCard() {
         )}
 
         {u.status === "error" && (
-          <div className="mx-5 mb-1 rounded-xl border border-danger/40 bg-danger/10 px-3.5 py-3 text-[12.5px] leading-relaxed text-ink-muted">
+          <div className="mx-5 mb-1 rounded-xl border border-danger/40 bg-danger/10 px-3.5 py-3 text-body leading-relaxed text-ink-muted">
             {errorText(u.error, "Something went wrong reaching the update server.")}
           </div>
         )}
@@ -121,7 +121,7 @@ export function UpdateCard() {
             </>
           )}
           {u.status === "installing" && (
-            <span className="text-[12px] text-ink-subtle">{t("Harbor will restart automatically.")}</span>
+            <span className="text-body text-ink-subtle">{t("Harbor will restart automatically.")}</span>
           )}
           {u.status === "error" && (
             <>
@@ -132,7 +132,7 @@ export function UpdateCard() {
             </>
           )}
           {u.status === "downloading" && (
-            <span className="flex items-center gap-1.5 text-[12px] text-ink-subtle">
+            <span className="flex items-center gap-1.5 text-body text-ink-subtle">
               <Check size={14} strokeWidth={2.4} className="text-accent" /> {t("Keep using Harbor while it downloads")}
             </span>
           )}
@@ -146,7 +146,7 @@ function PrimaryButton({ children, onClick }: { children: React.ReactNode; onCli
   return (
     <button
       onClick={onClick}
-      className="flex h-11 items-center gap-2 rounded-xl bg-accent px-4 text-[14px] font-semibold text-[#1b1304] transition-[filter] hover:brightness-105"
+      className="btn btn-accent"
     >
       {children}
     </button>
@@ -157,7 +157,7 @@ function GhostButton({ children, onClick }: { children: React.ReactNode; onClick
   return (
     <button
       onClick={onClick}
-      className="flex h-11 items-center rounded-xl px-4 text-[14px] font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+      className="btn btn-quiet"
     >
       {children}
     </button>

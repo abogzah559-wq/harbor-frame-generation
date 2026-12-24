@@ -2,6 +2,7 @@ import { Bookmark } from "lucide-react";
 import { type Meta } from "@/lib/cinemeta";
 import { useSettings } from "@/lib/settings";
 import { useT, t } from "@/lib/i18n";
+import { useView } from "@/lib/view";
 import { WatchlistCard } from "./watchlist-card";
 
 export { WatchlistCard } from "./watchlist-card";
@@ -26,16 +27,10 @@ export function TabBtn({
     <button
       type="button"
       onClick={onClick}
-      className={`relative -mb-px flex items-center gap-2 px-4 pb-3 pt-2 text-[13.5px] font-semibold transition-colors ${
-        active ? "text-ink" : "text-ink-muted hover:text-ink"
-      }`}
+      aria-pressed={active}
+      className={`chip chip-quiet ${active ? "chip-on" : ""}`}
     >
       {children}
-      <span
-        className={`absolute inset-x-3 -bottom-px h-0.5 rounded-full transition-colors ${
-          active ? "bg-ink" : "bg-transparent"
-        }`}
-      />
     </button>
   );
 }
@@ -63,13 +58,13 @@ export function FilterBar({
       {!hideTypePills && (
         <div className="flex items-center gap-1 rounded-full bg-elevated/40 p-0.5 ring-1 ring-edge-soft/60">
           <FilterPill active={type === "all"} onClick={() => setType("all")}>
-            {t("All")} <span className="ms-1 text-ink-subtle">{counts.all}</span>
+            {t("All")} <span className="font-normal opacity-70">{counts.all}</span>
           </FilterPill>
           <FilterPill active={type === "movie"} onClick={() => setType("movie")}>
-            {t("Movies")} <span className="ms-1 text-ink-subtle">{counts.movie}</span>
+            {t("Movies")} <span className="font-normal opacity-70">{counts.movie}</span>
           </FilterPill>
           <FilterPill active={type === "series"} onClick={() => setType("series")}>
-            {t("Shows")} <span className="ms-1 text-ink-subtle">{counts.series}</span>
+            {t("Shows")} <span className="font-normal opacity-70">{counts.series}</span>
           </FilterPill>
         </div>
       )}
@@ -78,7 +73,7 @@ export function FilterBar({
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={t("Search title…")}
-        className="min-w-[220px] flex-1 max-w-md rounded-full bg-elevated/40 px-4 py-2 text-[13px] text-ink placeholder:text-ink-subtle ring-1 ring-edge-soft/60 outline-none focus:ring-edge"
+        className="field min-w-[220px] max-w-md flex-1 rounded-full!"
       />
       {trailing}
     </div>
@@ -98,11 +93,7 @@ export function FilterPill({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
-        active
-          ? "bg-ink text-canvas"
-          : "text-ink-muted hover:bg-raised hover:text-ink"
-      }`}
+      className={`chip chip-quiet ${active ? "chip-on" : ""}`}
     >
       {children}
     </button>
@@ -193,11 +184,7 @@ export function SortControl() {
           key={key}
           type="button"
           onClick={() => update({ librarySort: key })}
-          className={`rounded-full px-3 py-1.5 text-[12px] font-semibold transition-colors ${
-            settings.librarySort === key
-              ? "bg-ink text-canvas"
-              : "text-ink-muted hover:bg-raised hover:text-ink"
-          }`}
+          className={`chip chip-quiet ${settings.librarySort === key ? "chip-on" : ""}`}
         >
           {label}
         </button>
@@ -220,7 +207,7 @@ export function GroupedGrid<
     <div className="flex flex-col gap-7">
       {groups.map((g) => (
         <div key={g.label} className="flex flex-col gap-3">
-          <h3 className="text-[11px] font-bold uppercase tracking-[0.24em] text-ink-subtle">
+          <h3 className="text-heading font-bold text-ink">
             {t(g.label)} <span className="ms-1 text-ink-subtle/70">{g.items.length}</span>
           </h3>
           <Grid>
@@ -240,16 +227,20 @@ export function GroupedGrid<
 
 export function EmptyWatchlist({ connected }: { connected: boolean }) {
   const t = useT();
+  const { setView } = useView();
   return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-edge-soft bg-canvas/30 px-8 py-16 text-center">
+    <div className="empty-state">
       <Bookmark size={28} strokeWidth={1.6} className="text-ink-subtle" />
-      <h2 className="text-[16px] font-semibold text-ink">{t("Your watchlist is empty")}</h2>
-      <p className="max-w-md text-[13px] leading-relaxed text-ink-muted">
+      <h2 className="text-subtitle font-semibold text-ink">{t("Your watchlist is empty")}</h2>
+      <p className="max-w-md text-label leading-relaxed text-ink-muted">
         {t("Right-click any title in Harbor or hit \"Add to Watchlist\" on its detail page to save it here.")}
         {connected
           ? t(" Anything you save also syncs to your Trakt account.")
           : t(" Connect Trakt in Settings to sync this list across devices.")}
       </p>
+      <button type="button" onClick={() => setView("movies")} className="btn btn-primary">
+        {t("Browse movies")}
+      </button>
     </div>
   );
 }

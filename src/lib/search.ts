@@ -46,6 +46,8 @@ export type AnimeHit = {
   malId: number;
   kitsuId?: number;
   name: string;
+  /** every name the title is known by, for matching */
+  names: string[];
   year: string | null;
   poster: string | null;
   background: string | null;
@@ -129,6 +131,7 @@ export async function searchAnime(query: string, limit = 8): Promise<AnimeHit[]>
       return {
         malId: a.mal_id,
         name,
+        names: [a.title_english, a.title].filter((n): n is string => !!n),
         year: year ? String(year) : null,
         poster: a.images?.jpg?.large_image_url ?? a.images?.jpg?.image_url ?? null,
         background: a.trailer?.images?.maximum_image_url ?? null,

@@ -951,7 +951,7 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
       ref={stageRef}
       data-harbor-player
       dir="ltr"
-      className={`fixed inset-0 z-[100] overflow-hidden ${stageBg}`}
+      className={`fixed inset-0 z-[100] overflow-clip ${stageBg}`}
       style={cursorStyle}
       onMouseMove={wakeChrome}
       onMouseEnter={wakeChrome}

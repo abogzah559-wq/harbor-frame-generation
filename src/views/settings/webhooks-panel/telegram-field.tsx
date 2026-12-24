@@ -62,7 +62,7 @@ export function TelegramComposedField({
   const ready = token.length > 0 && chatId.length > 0;
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-edge-soft bg-canvas/40 p-4">
+    <div className="flex flex-col gap-3 rounded-xl bg-surface p-4">
       <div className="flex items-center justify-between gap-3">
         <span className="flex items-center gap-2 text-label font-semibold text-ink">
           <TelegramMark />
@@ -89,7 +89,7 @@ export function TelegramComposedField({
       <button
         onClick={onTest}
         disabled={!ready || status.state === "busy"}
-        className="flex h-10 items-center justify-center gap-1.5 self-start rounded-lg bg-ink px-5 text-body font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+        className="btn btn-primary self-start disabled:cursor-not-allowed"
       >
         {status.state === "busy" && <Loader2 size={12} strokeWidth={2.4} className="animate-spin" />}
         {t("Send test")}

@@ -119,7 +119,7 @@ export function SeekBarPanel() {
             <button
               type="button"
               onClick={() => update({ seekBarColor: "" })}
-              className="flex h-10 items-center gap-1 rounded-full bg-raised px-3 text-body font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+              className="btn btn-sm"
             >
               <RotateCcw size={11} strokeWidth={2.4} />
               {t("Default")}
@@ -235,7 +235,7 @@ function PickTile({
       className={`flex flex-col gap-0.5 rounded-xl border px-3 py-2.5 text-start transition-all duration-150 ${
         selected
           ? "border-ink bg-elevated text-ink ring-2 ring-ink/30 shadow-[0_0_0_3px_rgba(255,255,255,0.05)]"
-          : "border-edge-soft bg-canvas/30 text-ink-muted hover:border-edge hover:text-ink"
+          : "border-transparent bg-surface text-ink-muted hover:bg-elevated hover:text-ink"
       }`}
     >
       <span className={`text-label font-semibold ${selected ? "text-ink" : ""}`}>{label}</span>
@@ -259,7 +259,7 @@ function Preview({ settings }: { settings: Settings }) {
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-edge shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+    <div className="relative overflow-hidden rounded-xl border border-edge shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
       <img src={seekPreviewBg} alt="" className="block h-auto w-full select-none" draggable={false} />
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent px-7 pb-3 pt-6">
         <div

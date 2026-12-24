@@ -1,9 +1,13 @@
-import { ChevronDown, ChevronLeft, RefreshCw } from "lucide-react";
+import { ArrowLeft, ChevronDown, RefreshCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Kashida } from "@/components/kashida";
+import { Poster } from "@/components/poster";
+import { useArabicMeta } from "@/lib/arabic-meta";
 import type { Meta } from "@/lib/cinemeta";
-import { useT, t as uiText } from "@/lib/i18n";
+import { useT } from "@/lib/i18n";
 import type { PlayEpisode } from "@/lib/view";
 
+/** What is about to be played, beside its sources: above them where the window is narrow. */
 export function PickerHeader({
   meta,
   episode,
@@ -13,60 +17,59 @@ export function PickerHeader({
 }: {
   meta: Meta;
   episode?: PlayEpisode;
-  onBack: () => void;
+  /** Only where the window has no top bar to carry the way back. */
+  onBack?: () => void;
   onRefresh?: () => void;
   refreshing?: boolean;
 }) {
   const t = useT();
+  const name = useArabicMeta(meta).name;
+  const facts = [meta.releaseInfo, ...(meta.genres ?? []).slice(0, 2).map((g) => t(g))].filter(Boolean).join(" · ");
   return (
-    <header className="flex flex-col gap-3">
-      <div className="mb-2 flex items-center justify-between gap-3">
+    <header className="flex flex-col items-start gap-5 lg:sticky lg:top-28 lg:self-start">
+      {onBack && (
+        <button type="button" onClick={onBack} className="btn btn-glass">
+          <ArrowLeft size={16} className="dir-icon" />
+          {t("Back")}
+        </button>
+      )}
+      {(meta.poster || meta.background) && (
+        // what stands under the picture stays in the window: the header does not scroll
+        <div className="hidden w-[min(100%,31vh,calc((100vh-30rem)*2/3))] lg:block">
+          <Poster
+            src={meta.poster ?? meta.background}
+            seed={meta.id}
+            lowResImdb={meta.id}
+            ratio="portrait"
+            className="shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)]"
+          />
+        </div>
+      )}
+      <div className="flex flex-col gap-2">
+        {episode && (
+          <p className="text-label font-medium text-ink-muted">
+            <span data-no-translate>{name}</span>
+            {" · "}
+            {t("Season {s} · Episode {e}", { s: episode.imdbSeason ?? episode.season, e: episode.imdbEpisode ?? episode.episode })}
+          </p>
+        )}
+        <h1 data-no-translate className="title-room line-clamp-3 font-display text-[clamp(32px,2.6vw,52px)] font-bold leading-[1.4] text-ink">
+          <Kashida>{episode ? episode.name || t("Episode {n}", { n: episode.episode }) : name}</Kashida>
+        </h1>
+        {!episode && facts && <p className="text-label font-medium text-ink-muted">{facts}</p>}
+        {episode?.overview && <CollapsibleOverview text={episode.overview} />}
+      </div>
+      {onRefresh && (
         <button
           type="button"
-          onClick={onBack}
-          className="group/back -ms-1 flex w-fit items-center gap-3 rounded-full py-1.5 pe-6 ps-1.5 text-[17px] font-semibold text-ink-muted transition-colors hover:text-ink"
+          onClick={onRefresh}
+          disabled={refreshing}
+          title={t("Refresh sources")}
+          className="btn btn-glass disabled:cursor-not-allowed"
         >
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-elevated/70 ring-1 ring-edge-soft transition-colors group-hover/back:bg-elevated">
-            <ChevronLeft size={26} strokeWidth={2.4} className="dir-icon" />
-          </span>
-          {uiText("Back")}
+          <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} />
+          {t("Refresh")}
         </button>
-        {onRefresh && (
-          <button
-            type="button"
-            onClick={onRefresh}
-            disabled={refreshing}
-            title={t("Refresh sources")}
-            aria-label={t("Refresh sources")}
-            className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-edge-soft bg-elevated/70 ps-4 pe-5 text-[14px] font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <RefreshCw size={17} strokeWidth={2.4} className={refreshing ? "animate-spin" : ""} />
-            {t("Refresh")}
-          </button>
-        )}
-      </div>
-      {episode ? (
-        <>
-          <p data-no-translate className="text-[11px] font-semibold uppercase tracking-[0.32em] text-ink-subtle">
-            {meta.name} · {t("Season {s} · Episode {e}", { s: episode.imdbSeason ?? episode.season, e: episode.imdbEpisode ?? episode.episode })}
-          </p>
-          <h1 data-no-translate className="font-display text-[64px] font-medium leading-[0.96] tracking-tight text-ink">
-            {episode.name || t("Episode {n}", { n: episode.episode })}
-          </h1>
-          {episode.overview && <CollapsibleOverview text={episode.overview} />}
-        </>
-      ) : (
-        <>
-          {meta.releaseInfo && (
-            <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-ink-subtle">
-              {meta.releaseInfo}
-              {meta.genres?.length ? ` · ${meta.genres.slice(0, 2).map((g) => t(g)).join(" · ")}` : ""}
-            </p>
-          )}
-          <h1 data-no-translate className="font-display text-[68px] font-medium leading-[0.96] tracking-tight text-ink">
-            {meta.name}
-          </h1>
-        </>
       )}
     </header>
   );
@@ -86,10 +89,10 @@ function CollapsibleOverview({ text }: { text: string }) {
     return () => window.removeEventListener("resize", check);
   }, [text, expanded]);
   return (
-    <div className="mt-2 max-w-2xl">
+    <div className="mt-1 max-w-2xl">
       <p
         ref={ref}
-        className={`text-[14.5px] leading-relaxed text-ink-muted ${expanded ? "" : "line-clamp-2"}`}
+        className={`text-field leading-[1.75] text-ink-muted ${expanded ? "" : "line-clamp-3"}`}
       >
         {text}
       </p>
@@ -97,7 +100,7 @@ function CollapsibleOverview({ text }: { text: string }) {
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="mt-1.5 inline-flex items-center gap-1 text-[13px] font-semibold text-ink-subtle transition-colors hover:text-ink"
+          className="mt-1.5 inline-flex items-center gap-1 text-label font-semibold text-ink-subtle transition-colors hover:text-ink"
         >
           {expanded ? t("Show less") : t("View more")}
           <ChevronDown

@@ -24,14 +24,13 @@ export function PlayModeHint({ children }: { children: React.ReactNode }) {
     >
       {children}
       {visible && (
-        // One line in the free strip under the button: above it are the title and the facts.
+        // One quiet line in the free strip under the button.
         <div
           ref={popoverRef}
-          className="animate-nudge-in absolute start-0 top-full z-30 mt-2 flex h-10 w-max max-w-[calc(100vw-6rem)] items-center gap-2.5 rounded-full border border-edge-soft bg-elevated/95 pe-1.5 ps-4 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.65)]"
+          className="animate-nudge-in absolute start-0 top-full z-30 mt-4 flex h-8 w-max max-w-[calc(100vw-6rem)] items-center gap-2 text-body text-ink-muted"
         >
-          <div className="absolute bottom-full start-10 -mb-1.5 h-3 w-3 rotate-45 border-s border-t border-edge-soft bg-elevated rtl:border-e rtl:border-s-0" />
-          <p className="shrink-0 whitespace-nowrap text-[13px] font-semibold text-ink">{t("Auto-loading the best stream")}</p>
-          <p className="min-w-0 truncate text-[12px] text-ink-subtle">
+          <p className="min-w-0 truncate">
+            <span className="font-medium text-ink">{t("Auto-loading the best stream")}.</span>{" "}
             {t("Switch to Manual in settings if you'd rather pick the source yourself.")}
           </p>
           <button
@@ -41,7 +40,7 @@ export function PlayModeHint({ children }: { children: React.ReactNode }) {
               e.stopPropagation();
               openSettings("player");
             }}
-            className="shrink-0 whitespace-nowrap text-[12px] font-semibold text-accent transition-colors hover:underline"
+            className="shrink-0 whitespace-nowrap font-medium text-ink underline underline-offset-4 transition-colors hover:text-accent"
           >
             {t("Open settings")}
           </button>
@@ -53,9 +52,9 @@ export function PlayModeHint({ children }: { children: React.ReactNode }) {
               dismiss("play-mode-hint");
             }}
             aria-label={t("Dismiss")}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-raised hover:text-ink"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-raised hover:text-ink"
           >
-            <X size={13} />
+            <X size={14} />
           </button>
         </div>
       )}

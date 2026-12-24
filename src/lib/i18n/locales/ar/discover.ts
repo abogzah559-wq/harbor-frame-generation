@@ -48,6 +48,9 @@ const discover: Record<string, string> = {
   "Themes you keep returning to": "ثيمات تعود إليها دائمًا",
 
   "Collections": "المجموعات",
+  "Film series": "سلاسل الأفلام",
+  "Films of the series": "أفلام السلسلة",
+  "A film series": "سلسلة أفلام",
   "Collection": "مجموعة",
   "Films": "الأفلام",
   "Featured": "مختارة",

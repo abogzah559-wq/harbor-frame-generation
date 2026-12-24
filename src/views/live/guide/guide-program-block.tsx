@@ -2,6 +2,8 @@ import { RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT, t as uiText } from "@/lib/i18n";
+import { LiveBadge } from "../live-badge";
+import { OwnText } from "../own-text";
 import { formatTimeLabel, PX_PER_MS } from "./guide-utils";
 import type { EpgProgram } from "@/lib/iptv/types";
 
@@ -14,6 +16,7 @@ export function GuideProgramBlock({
   rowTop,
   rowHeight,
   nowMs,
+  edge,
   onClick,
   replayable = false,
 }: {
@@ -22,11 +25,13 @@ export function GuideProgramBlock({
   rowTop: number;
   rowHeight: number;
   nowMs: number;
+  /** width of the channel column: the title stops there while its programme scrolls under it */
+  edge: number;
   onClick: () => void;
   replayable?: boolean;
 }) {
   const t = useT();
-  const ref = useRef<HTMLButtonElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const [hovering, setHovering] = useState(false);
   const [pos, setPos] = useState<{ left: number; top: number; below: boolean } | null>(null);
   const hideTimerRef = useRef<number | null>(null);
@@ -93,64 +98,73 @@ export function GuideProgramBlock({
 
   const canReplay = isPast && !isLive && replayable;
   const stateClass = isLive
-    ? "border-danger/45 bg-danger/15 hover:bg-danger/25"
+    ? "border-danger/50 bg-elevated"
     : canReplay
-      ? "border-accent/35 bg-elevated/70 hover:border-accent hover:bg-raised"
+      ? "border-accent/35 bg-elevated hover:border-accent hover:bg-raised"
       : isPast
-        ? "border-edge-soft/30 bg-elevated/35 opacity-50 hover:opacity-70"
-        : "border-edge-soft/55 bg-elevated/85 hover:border-edge hover:bg-raised";
+        ? "border-edge-soft bg-surface hover:bg-elevated"
+        : "border-edge-soft bg-elevated hover:border-edge hover:bg-raised";
+  const start = formatTimeLabel(program.startMs);
+  const end = formatTimeLabel(program.endMs);
+  const state = isLive ? t("Live") : canReplay ? t("Replay") : isPast ? t("Ended") : null;
 
   return (
     <>
-      <button
+      <div
         ref={ref}
-        onClick={onClick}
         onMouseEnter={onEnter}
         onMouseLeave={onLeave}
-        onFocus={onEnter}
-        onBlur={onLeave}
-        className={`group absolute overflow-hidden rounded-lg border text-start transition-colors duration-150 ${stateClass}`}
+        className={`absolute overflow-clip rounded-md border transition-colors duration-150 ${stateClass}`}
         style={{
           top: rowTop + 4,
-          height: rowHeight - 8,
+          height: rowHeight - 9,
           insetInlineStart: at + 3,
           width: Math.max(20, width - 6),
         }}
       >
-        <div className="flex h-full flex-col justify-between gap-1 px-2.5 py-1.5">
-          <div data-no-translate
-            dir="auto"
-            className={`truncate font-semibold leading-tight ${
-              isPast ? "text-ink-muted" : "text-ink"
-            } ${veryCompact ? "text-[11px]" : "text-[12.5px]"}`}
+        {isLive && (
+          // what has gone by, up to the line of the present
+          <span
+            aria-hidden
+            className="absolute inset-y-0 start-0 border-e-2 border-danger/60 bg-danger/20"
+            style={{ width: Math.max(0, (nowMs - program.startMs) * PX_PER_MS - 2) }}
+          />
+        )}
+        <button
+          data-program
+          onClick={onClick}
+          onFocus={onEnter}
+          onBlur={onLeave}
+          aria-label={[program.title, `${start} – ${end}`, state].filter(Boolean).join(", ")}
+          className="absolute! inset-0 rounded-md"
+        />
+        <div
+          className={`pointer-events-none sticky flex h-full w-fit max-w-full flex-col justify-between whitespace-nowrap py-2 ${compact ? "px-2" : "px-3"}`}
+          style={{ insetInlineStart: edge }}
+        >
+          <OwnText
+            className={`font-semibold ${isPast ? "text-ink-subtle" : "text-ink"} ${veryCompact ? "text-caption" : "text-label"}`}
           >
             {program.title}
-          </div>
+          </OwnText>
           {!compact && (
-            <div className="flex items-center gap-1.5 text-[10.5px] tabular-nums text-ink-subtle">
-              <span>{formatTimeLabel(program.startMs)}</span>
-              <span>{formatTimeLabel(program.endMs)}</span>
-              {isLive && (
-                <span className="ms-auto rounded-full bg-danger/80 px-1.5 py-px text-[8.5px] font-semibold uppercase tracking-[0.16em] text-canvas">
-                  {t("Live")}
-                </span>
-              )}
+            <div className={`flex items-center gap-2 text-caption ${isLive ? "text-ink-muted" : "text-ink-subtle"}`}>
+              <span dir="auto">
+                {start}
+                {width >= 160 && ` – ${end}`}
+              </span>
               {canReplay ? (
-                <span className="ms-auto flex items-center gap-1 rounded-full bg-accent/20 px-1.5 py-px text-[8.5px] font-semibold uppercase tracking-[0.16em] text-accent">
-                  <RotateCcw size={9} strokeWidth={2.6} />
+                <span className="flex items-center gap-1 font-semibold text-accent">
+                  <RotateCcw size={12} strokeWidth={2.4} />
                   {t("Replay")}
                 </span>
               ) : (
-                isPast && !isLive && (
-                  <span className="ms-auto rounded-full bg-canvas/55 px-1.5 py-px text-[8.5px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
-                    {t("Ended")}
-                  </span>
-                )
+                isPast && width >= 220 && <span>· {t("Ended")}</span>
               )}
             </div>
           )}
         </div>
-      </button>
+      </div>
       {hovering && pos && (
         <ProgramTooltip
           program={program}
@@ -196,44 +210,33 @@ function ProgramTooltip({
         transform: pos.below ? "translate(-50%, 0)" : "translate(-50%, -100%)",
       }}
     >
-      <div className="flex flex-col gap-1.5 px-3.5 py-3">
+      <div className="flex flex-col gap-1.5 px-4 py-3">
         <div className="flex items-center gap-1.5">
-          {isLive && (
-            <span className="flex h-4 items-center gap-1 rounded-full bg-danger px-1.5 text-[9px] font-semibold uppercase tracking-[0.18em] text-canvas">
-              <span className="h-1 w-1 rounded-full bg-canvas" />
-              {t("Live")}
-            </span>
-          )}
-          {isPast && !isLive && (
-            <span className="flex h-4 items-center rounded-full bg-canvas/55 px-1.5 text-[9px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
-              {t("Ended")}
-            </span>
-          )}
+          {isLive && <LiveBadge />}
+          {isPast && !isLive && <span className="text-caption font-semibold text-ink-muted">{t("Ended")}</span>}
         </div>
-        <h3 data-no-translate dir="auto" className="text-[14px] font-semibold leading-tight text-ink">
+        <h3 data-no-translate className="text-field font-semibold text-ink">
           {program.title}
         </h3>
-        <div className="flex items-center gap-1.5 text-[11.5px] tabular-nums text-ink-muted">
-          <span>{startTime}</span>
-          <span className="text-ink-subtle">→</span>
-          <span>{endTime}</span>
+        <div className="flex items-center gap-1.5 text-body text-ink-muted">
+          <span>{`${startTime} – ${endTime}`}</span>
           <span className="text-ink-subtle">·</span>
-          <span>{durationMin}m</span>
+          <span>{t("{n} min", { n: durationMin })}</span>
         </div>
       </div>
       {program.description && (
-        <div className="border-t border-edge-soft/40 px-3.5 py-2.5">
+        <div className="border-t border-edge-soft px-4 py-2.5">
           <p
             dir="auto"
-            className="text-[12.5px] leading-relaxed text-ink-muted [display:-webkit-box] [-webkit-line-clamp:5] [-webkit-box-orient:vertical] overflow-hidden"
+            className="text-body leading-relaxed text-ink-muted [display:-webkit-box] [-webkit-line-clamp:5] [-webkit-box-orient:vertical] overflow-hidden"
           >
             {program.description}
           </p>
         </div>
       )}
       {program.category && (
-        <div className="border-t border-edge-soft/40 px-3.5 py-2">
-          <span className="rounded-full bg-canvas/55 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
+        <div className="border-t border-edge-soft px-4 py-2">
+          <span className="text-caption font-medium text-ink-muted">
             {uiText(program.category)}
           </span>
         </div>

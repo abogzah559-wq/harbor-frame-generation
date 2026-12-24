@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, SlidersHorizontal } from "lucide-react";
+import { ChevronLeft, ChevronRight, SlidersHorizontal, SearchX } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { BackToTop } from "@/components/back-to-top";
 import { PickCard } from "@/components/pick-card";
@@ -110,6 +110,16 @@ export function ServiceView({ service }: { service: StreamingService }) {
     return () => el.removeEventListener("scroll", onScroll);
   }, [fetching, loading, hasMore]);
 
+  const pillsRef = useRef<HTMLDivElement>(null);
+  const [pillsGone, setPillsGone] = useState(false);
+  useEffect(() => {
+    const el = pillsRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setPillsGone(!e.isIntersecting), { root: scrollRef.current, rootMargin: "-80px 0px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   const merged = useMemo(() => {
     const all = [...bucket.movies, ...bucket.series];
     const seen = new Set<string>();
@@ -118,7 +128,7 @@ export function ServiceView({ service }: { service: StreamingService }) {
 
   return (
     <main ref={scrollRef} className="absolute inset-0 overflow-y-auto pb-14">
-      <div className="relative px-12 pt-28 pb-12">
+      <div className="relative px-gutter pb-8 pt-24 lg:pt-28">
         <div
           aria-hidden
           className="harbor-bleed-stremio pointer-events-none absolute inset-0"
@@ -128,27 +138,29 @@ export function ServiceView({ service }: { service: StreamingService }) {
         />
         <div className="relative flex items-end justify-between gap-8">
           <div className="flex flex-col gap-3">
-            <span className="text-[12.5px] font-medium uppercase tracking-[0.18em] text-ink-subtle">
+            <span className="text-field font-medium text-ink-muted">
               {t("Popular on")}
             </span>
             <div className="flex h-16 items-center">
               <ServiceLogo service={service} height={56} />
             </div>
-            <p className="max-w-xl text-[14.5px] leading-relaxed text-ink-muted">
+            <p className="max-w-[70ch] text-pretty text-field text-ink-muted">
               {t("The most-watched movies and series on {name} right now in {region}.", { name: meta.name, region: t(REGIONS.find((r) => r.code === settings.region)?.label ?? settings.region) })}
             </p>
           </div>
         </div>
       </div>
 
-      <CategoryPills active={category} onChange={setCategory} />
-      <CategoryFab active={category} onChange={setCategory} />
+      <div ref={pillsRef}>
+        <CategoryPills active={category} onChange={setCategory} />
+      </div>
+      {pillsGone && <CategoryFab active={category} onChange={setCategory} />}
 
-      <div className="px-12 pt-10">
+      <div className="px-gutter pt-10">
         {loading && (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-5 gap-y-9">
+          <div className="poster-grid">
             {Array.from({ length: 18 }).map((_, i) => (
-              <div key={i} className="aspect-[2/3] animate-pulse rounded-xl border border-edge-soft bg-elevated/30" />
+              <div key={i} className="harbor-loading aspect-[2/3] rounded-[var(--poster-radius,12px)]" />
             ))}
           </div>
         )}
@@ -161,7 +173,7 @@ export function ServiceView({ service }: { service: StreamingService }) {
               <>
                 {bucket.movies.length >= 10 ? (
                   <>
-                    <Row title={t("Top 10 Movies on {name}", { name: meta.name })} min={180} shape="rank">
+                    <Row title={t("Top 10 Movies on {name}", { name: meta.name })} min={216} shape="rank">
                       {bucket.movies.slice(0, 10).map((m, i) => (
                         <TopRankCard key={m.id} meta={m} rank={i + 1} />
                       ))}
@@ -183,7 +195,7 @@ export function ServiceView({ service }: { service: StreamingService }) {
                 ) : null}
                 {bucket.series.length >= 10 ? (
                   <>
-                    <Row title={t("Top 10 Series on {name}", { name: meta.name })} min={180} shape="rank">
+                    <Row title={t("Top 10 Series on {name}", { name: meta.name })} min={216} shape="rank">
                       {bucket.series.slice(0, 10).map((m, i) => (
                         <TopRankCard key={m.id} meta={m} rank={i + 1} />
                       ))}
@@ -211,7 +223,7 @@ export function ServiceView({ service }: { service: StreamingService }) {
         {!loading && category.id !== "all" && (
           <>
             {merged.length > 0 ? (
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-5 gap-y-9">
+              <div className="poster-grid">
                 {merged.map((m) => (
                   <PickCard key={m.id} meta={m} />
                 ))}
@@ -275,7 +287,7 @@ function CategoryPills({
   };
 
   return (
-    <div className="px-12 pt-8">
+    <div className="px-gutter">
       <div className="group/pills relative">
         <div
           ref={trackRef}
@@ -288,11 +300,7 @@ function CategoryPills({
                 key={c.id}
                 data-cat={c.id}
                 onClick={() => onChange(c)}
-                className={`shrink-0 rounded-full px-4 py-1.5 text-[13.5px] font-medium transition-colors [scroll-snap-align:start] ${
-                  isActive
-                    ? "bg-ink text-canvas"
-                    : "border border-edge-soft bg-canvas/40 text-ink-muted hover:bg-elevated hover:text-ink"
-                }`}
+                className={`chip [scroll-snap-align:start] ${isActive ? "chip-on" : ""}`}
               >
                 {t(c.label)}
               </button>
@@ -371,9 +379,9 @@ function CategoryFab({
   }, [open]);
 
   return (
-    <div data-filter-fab className="fixed bottom-16 end-5 z-40">
+    <div data-filter-fab className="fixed bottom-[var(--float-bottom,2.5rem)] start-1/2 z-40 -translate-x-1/2 rtl:translate-x-1/2">
       {open && (
-        <div className="absolute bottom-full end-0 mb-2 max-h-[60vh] w-44 overflow-y-auto rounded-2xl border border-edge-soft/60 bg-canvas py-1.5 shadow-2xl">
+        <div className="absolute bottom-full start-1/2 mb-2 max-h-[60vh] w-52 -translate-x-1/2 overflow-y-auto rounded-xl border border-edge bg-elevated p-1.5 shadow-2xl rtl:translate-x-1/2">
           {CATEGORIES.map((c) => (
             <button
               key={c.id}
@@ -381,10 +389,10 @@ function CategoryFab({
                 onChange(c);
                 setOpen(false);
               }}
-              className={`block w-full px-4 py-2 text-start text-[13.5px] transition-colors ${
+              className={`block h-10 w-full rounded-md px-3 text-start text-label transition-colors ${
                 c.id === active.id
                   ? "bg-ink/10 text-ink"
-                  : "text-ink-muted hover:bg-elevated/60 hover:text-ink"
+                  : "text-ink-muted hover:bg-ink/6 hover:text-ink"
               }`}
             >
               {t(c.label)}
@@ -394,9 +402,9 @@ function CategoryFab({
       )}
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex h-8 items-center gap-1.5 rounded-md border border-edge-soft/40 bg-canvas/90 px-2.5 text-[12px] font-medium text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
+        className="btn shadow-[0_12px_32px_-8px_rgba(0,0,0,0.8)]"
       >
-        <SlidersHorizontal size={12} strokeWidth={2.2} />
+        <SlidersHorizontal size={18} strokeWidth={2} />
         {t(active.label)}
       </button>
     </div>
@@ -406,10 +414,13 @@ function CategoryFab({
 function EmptyState({ hasKey }: { hasKey: boolean }) {
   const t = useT();
   return (
-    <div className="rounded-2xl border border-dashed border-edge px-6 py-16 text-center text-[14px] text-ink-muted">
-      {hasKey
-        ? t("Nothing matched this filter. Try another category or change your region in Settings.")
-        : t("Add a TMDB key in Settings → Library to power this view.")}
+    <div className="empty-state">
+      <SearchX size={44} strokeWidth={1.5} aria-hidden />
+      <h2>
+        {hasKey
+          ? t("Nothing matched this filter. Try another category or change your region in Settings.")
+          : t("Add a TMDB key in Settings → Library to power this view.")}
+      </h2>
     </div>
   );
 }

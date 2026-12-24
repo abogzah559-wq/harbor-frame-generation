@@ -240,7 +240,7 @@ function RemotePointer({
         />
       </svg>
       <span data-no-translate
-        className="absolute left-[18px] top-[18px] inline-flex max-w-[140px] items-center rounded-full px-2 py-0.5 text-[10.5px] font-semibold text-white shadow-[0_2px_8px_rgba(0,0,0,0.35)] whitespace-nowrap"
+        className="absolute left-[18px] top-[18px] inline-flex max-w-[140px] items-center rounded-full px-2 py-0.5 text-caption font-semibold text-white shadow-[0_2px_8px_rgba(0,0,0,0.35)] whitespace-nowrap"
         style={{ backgroundColor: color }}
       >
         {cursor.name}

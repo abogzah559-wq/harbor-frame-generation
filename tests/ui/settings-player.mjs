@@ -224,13 +224,13 @@ seen("keyboardPauseShowsControls", { keyboardPauseShowsControls: false }, { wait
 }, [true, false]);
 seen("playerVolumeHud", { playerVolumeHud: false }, {}, async (app) => {
   await press(app, "ArrowUp");
-  return app.page.evaluate(() => [...document.querySelectorAll("span.font-mono")].some((d) => /^\d+%$/.test(d.innerText.trim()) && d.checkVisibility({ opacityProperty: true })));
+  return app.page.evaluate(() => [...document.querySelectorAll("span")].some((d) => /^\d+%$/.test(d.innerText.trim()) && d.checkVisibility({ opacityProperty: true })));
 }, [true, false]);
 const titleOf = async (app) => {
   await wake(app);
   return app.page.evaluate(() => { const h = [...document.querySelectorAll("h1")].find((e) => e.checkVisibility()); return h && [h.innerText.trim(), getComputedStyle(h).fontSize]; });
 };
-seen("playerTitleScale", { playerTitleScale: 1.6 }, { src: episode }, titleOf, [["الحلقة 1", "19px"], ["الحلقة 1", "30px"]]);
+seen("playerTitleScale", { playerTitleScale: 1.6 }, { src: episode }, titleOf, [["الحلقة 1", "21px"], ["الحلقة 1", "34px"]]);
 seen("playerTitleSeriesFirst", { playerTitleSeriesFirst: true }, { src: episode }, async (app) => (await titleOf(app))[0], ["الحلقة 1", "مسلسل رقم 1 · S1:E1"]);
 const near = { src: episode, world: { at: 1405 }, wait: 1500 };
 const nextCard = (app) => has(app, "التالي بعد");
@@ -287,7 +287,7 @@ scenario("what the player draws", async (check) => {
   for (const [name, app] of [["plain", plain], ["changed", changed]]) {
     await press(app, "ArrowUp");
     hud[name] = await app.page.evaluate(() => {
-      const el = [...document.querySelectorAll("span.font-mono")].find((d) => /^\d+%$/.test(d.innerText.trim()));
+      const el = [...document.querySelectorAll("span")].find((d) => /^\d+%$/.test(d.innerText.trim()) && d.checkVisibility({ opacityProperty: true }));
       const r = el?.getBoundingClientRect();
       return r ? { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) } : null;
     });

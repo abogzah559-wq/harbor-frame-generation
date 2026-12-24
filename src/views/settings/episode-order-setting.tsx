@@ -12,15 +12,13 @@ function Seg<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="flex shrink-0 items-center gap-1 rounded-full border border-edge-soft bg-canvas/60 p-1">
+    <div className="flex shrink-0 items-center gap-1 rounded-full bg-surface p-1">
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
-          className={`h-10 whitespace-nowrap rounded-full px-3 text-body font-medium transition-colors ${
-            value === o.value ? "bg-ink text-canvas" : "text-ink-muted hover:text-ink"
-          }`}
+          className={`chip chip-quiet ${value === o.value ? "chip-on" : ""}`}
         >
           {o.label}
         </button>

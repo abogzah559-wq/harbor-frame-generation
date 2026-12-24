@@ -158,12 +158,12 @@ export function Kids({ active = true }: { active?: boolean }) {
     <main ref={scrollCb} data-kids="on" className="relative h-full overflow-y-auto bg-canvas">
       <ScrollRootContext.Provider value={scrollEl}>
         <KidsHero featured={hero} />
-        <div className="relative z-10 -mt-[14vh] flex w-full flex-col gap-6 px-12 pb-32 pt-3">
+        <div className="relative z-10 -mt-[14vh] flex w-full flex-col gap-6 px-gutter pb-32 pt-3">
           <div aria-hidden className="kids-page-glow pointer-events-none absolute inset-0 -z-10" />
           <KidsDoodles />
           <div className="relative">
             <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-10 bottom-0">
-              <img src="/kids/doodles/lilleaflitter.png" alt="" draggable={false} className="absolute left-[2%] top-6 h-11 w-auto -rotate-12 opacity-90" />
+              <img src="/kids/doodles/lilleaflitter.png" alt="" draggable={false} className="absolute top-6 h-11 w-auto -rotate-12 ltr:left-[2%] rtl:right-[2%] opacity-90" />
               <img src="/kids/doodles/lilpurpocto.png" alt="" draggable={false} className="absolute left-[26%] top-9 h-12 w-auto opacity-90" />
               <img src="/kids/doodles/lilwhitestar.png" alt="" draggable={false} className="absolute left-[46%] top-3 h-6 w-auto opacity-80" />
               <img src="/kids/doodles/lilorangestar2.png" alt="" draggable={false} className="absolute left-[56%] top-11 h-9 w-auto opacity-90" />

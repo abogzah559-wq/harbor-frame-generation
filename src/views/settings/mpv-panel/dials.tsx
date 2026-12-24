@@ -64,7 +64,7 @@ export function TweakSlider({
     <button
       type="button"
       onClick={() => setTweak(mpvKey, null)}
-      className="min-h-10 shrink-0 rounded-lg px-2 text-body font-medium text-ink-muted transition-colors hover:text-ink"
+      className="btn btn-sm btn-quiet shrink-0"
     >
       {t("Reset")}
     </button>
@@ -124,7 +124,7 @@ export function PictureDialsSection() {
             type="button"
             title={t(tpl.sub)}
             onClick={() => applyPatch(tpl.patch)}
-            className="rounded-full border border-edge-soft bg-canvas/40 px-3.5 py-1.5 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink min-h-10"
+            className="btn btn-sm"
           >
             {t(tpl.label)}
           </button>
@@ -133,7 +133,7 @@ export function PictureDialsSection() {
           <button
             type="button"
             onClick={() => applyPatch(Object.fromEntries(PICTURE_KEYS.map((k) => [k, null])))}
-            className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-body font-semibold text-ink-muted transition-colors hover:text-ink min-h-10"
+            className="btn btn-sm btn-quiet"
           >
             <RotateCcw size={12} strokeWidth={2.4} />
             {t("Reset picture")}

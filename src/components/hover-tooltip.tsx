@@ -53,11 +53,11 @@ export function HoverTooltip({
       {open && (
         <div
           role="tooltip"
-          className={`pointer-events-none absolute z-50 w-max max-w-[260px] rounded-lg border border-edge-soft/70 bg-elevated/95 px-2.5 py-1.5 text-[12px] leading-snug font-medium text-ink shadow-[0_10px_28px_-12px_rgba(0,0,0,0.7)] animate-popover-in ${vCls} ${hCls}`}
+          className={`pointer-events-none absolute z-50 w-max max-w-[260px] rounded-lg border border-edge-soft/70 bg-elevated/95 px-2.5 py-1.5 text-body leading-snug font-medium text-ink shadow-[0_10px_28px_-12px_rgba(0,0,0,0.7)] animate-popover-in ${vCls} ${hCls}`}
         >
           <span className="block whitespace-normal break-words">{label}</span>
           {sublabel && (
-            <span className="mt-0.5 block text-[10.5px] font-normal tracking-[0.04em] uppercase text-ink-subtle">
+            <span className="mt-0.5 block text-caption font-normal text-ink-subtle">
               {t(sublabel)}
             </span>
           )}

@@ -34,19 +34,19 @@ export function PlaylistEmpty({
 function Intro({ onContinue }: { onContinue: () => void }) {
   const t = useT();
   return (
-    <div className="relative flex min-h-full flex-col px-12 py-20">
+    <div className="relative flex min-h-full flex-col px-gutter py-20">
       <div className="mx-auto flex w-full max-w-[820px] flex-1 flex-col justify-center gap-14">
         <header className="flex flex-col gap-6">
-          <span className="text-[11px] font-bold uppercase tracking-[0.42em] text-ink-subtle">
+          <span className="text-caption font-bold text-ink-subtle">
             {t("Live TV")}
           </span>
           <h1
-            className="font-display text-[60px] font-medium leading-[1.02] tracking-tight text-ink"
+            className="font-display text-[60px] font-medium leading-[1.2] tracking-tight text-ink"
             style={{ fontFamily: '"Fraunces", "Iowan Old Style", "Georgia", serif' }}
           >
             {t("Connect a playlist to get started.")}
           </h1>
-          <p className="max-w-[560px] text-[16.5px] leading-relaxed text-ink-muted">
+          <p className="max-w-[560px] text-subtitle leading-relaxed text-ink-muted">
             {t(
               "Connect any IPTV provider. Channels are sorted by category, EPG is pulled automatically when your provider supplies it, and playback runs through native libmpv.",
             )}
@@ -54,7 +54,7 @@ function Intro({ onContinue }: { onContinue: () => void }) {
           <div className="pt-2">
             <button
               onClick={onContinue}
-              className="group inline-flex h-12 items-center gap-2.5 rounded-full bg-ink ps-6 pe-5 text-[14.5px] font-semibold text-canvas transition-all duration-150 ease-out hover:opacity-90 active:scale-[0.97]"
+              className="btn btn-lg btn-primary group"
             >
               {t("Connect a provider")}
               <ArrowRight
@@ -108,8 +108,8 @@ function Feature({
         {icon}
       </span>
       <div className="flex flex-col gap-1.5">
-        <h3 className="text-[14.5px] font-semibold text-ink">{title}</h3>
-        <p className="text-[13px] leading-relaxed text-ink-muted">{body}</p>
+        <h3 className="text-field font-semibold text-ink">{title}</h3>
+        <p className="text-label leading-relaxed text-ink-muted">{body}</p>
       </div>
     </div>
   );
@@ -197,11 +197,11 @@ function Form({
   };
 
   return (
-    <div ref={pageRef} className="relative flex min-h-full flex-col px-12 py-20">
+    <div ref={pageRef} className="relative flex min-h-full flex-col px-gutter py-20">
       <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col justify-center gap-8">
         <button
           onClick={onBack}
-          className="group inline-flex h-11 items-center gap-2 self-start rounded-full border border-edge-soft bg-elevated/60 ps-3.5 pe-5 text-[14px] font-semibold text-ink-muted transition-all duration-150 ease-out hover:border-edge hover:bg-elevated hover:text-ink active:scale-[0.97]"
+          className="btn group self-start"
         >
           <ArrowLeft
             size={16}
@@ -212,12 +212,12 @@ function Form({
         </button>
         <header className="flex flex-col gap-3">
           <h2
-            className="font-display text-[38px] font-medium leading-[1.05] tracking-tight text-ink"
+            className="font-display text-page font-medium leading-[1.2] tracking-tight text-ink"
             style={{ fontFamily: '"Fraunces", "Iowan Old Style", "Georgia", serif' }}
           >
             {t("Connect your provider.")}
           </h2>
-          <p className="text-[14.5px] leading-relaxed text-ink-muted">
+          <p className="text-field leading-relaxed text-ink-muted">
             {t("Pick how you authenticate. Everything is stored locally.")}
           </p>
         </header>
@@ -230,7 +230,7 @@ function Form({
                 key={k.id}
                 type="button"
                 onClick={() => setKind(k.id)}
-                className={`group flex items-center gap-4 rounded-2xl border px-5 py-4 text-start transition-all duration-150 ${
+                className={`group flex items-center gap-4 rounded-xl border px-5 py-4 text-start transition-all duration-150 ${
                   selected
                     ? "border-ink/40 bg-elevated"
                     : "border-edge-soft/60 bg-elevated/30 hover:border-edge hover:bg-elevated/55"
@@ -244,8 +244,8 @@ function Form({
                   {k.icon}
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="text-[14.5px] font-semibold text-ink">{t(k.label)}</span>
-                  <span className="text-[12.5px] text-ink-muted">{t(k.blurb)}</span>
+                  <span className="text-field font-semibold text-ink">{t(k.label)}</span>
+                  <span className="text-body text-ink-muted">{t(k.blurb)}</span>
                 </div>
                 <span
                   className={`h-4 w-4 shrink-0 rounded-full border transition-colors ${
@@ -270,7 +270,7 @@ function Form({
               onChange={(e) => setName(e.target.value)}
               placeholder={t(defaultName(kind))}
               onKeyDown={(e) => e.key === "Enter" && submit()}
-              className="h-12 w-full rounded-xl border border-edge-soft/70 bg-canvas/70 px-4 text-[14.5px] text-ink placeholder:text-ink-subtle/70 transition-colors focus:border-edge focus:outline-none"
+              className="h-12 w-full rounded-xl border border-edge-soft/70 bg-canvas/70 px-4 text-field text-ink placeholder:text-ink-subtle/70 transition-colors focus:border-edge focus:outline-none"
             />
           </Field>
 
@@ -285,7 +285,7 @@ function Form({
                   placeholder="https://example.com/get.php?username=…&password=…&type=m3u_plus"
                   spellCheck={false}
                   onKeyDown={(e) => e.key === "Enter" && submit()}
-                  className="h-12 w-full rounded-xl border border-edge-soft/70 bg-canvas/70 px-4 font-mono text-[13px] text-ink placeholder:text-ink-subtle/70 transition-colors focus:border-edge focus:outline-none"
+                  className="h-12 w-full rounded-xl border border-edge-soft/70 bg-canvas/70 px-4 font-mono text-label text-ink placeholder:text-ink-subtle/70 transition-colors focus:border-edge focus:outline-none"
                 />
               </Field>
               <Field label={t("EPG URL")} hint={t("Optional")}>
@@ -296,7 +296,7 @@ function Form({
                   placeholder="https://example.com/xmltv.php?username=…&password=…"
                   spellCheck={false}
                   onKeyDown={(e) => e.key === "Enter" && submit()}
-                  className="h-12 w-full rounded-xl border border-edge-soft/70 bg-canvas/70 px-4 font-mono text-[13px] text-ink placeholder:text-ink-subtle/70 transition-colors focus:border-edge focus:outline-none"
+                  className="h-12 w-full rounded-xl border border-edge-soft/70 bg-canvas/70 px-4 font-mono text-label text-ink placeholder:text-ink-subtle/70 transition-colors focus:border-edge focus:outline-none"
                 />
               </Field>
             </>
@@ -313,7 +313,7 @@ function Form({
                   placeholder="https://example-iptv.com:8080"
                   spellCheck={false}
                   onKeyDown={(e) => e.key === "Enter" && submit()}
-                  className="h-12 w-full rounded-xl border border-edge-soft/70 bg-canvas/70 px-4 font-mono text-[13px] text-ink placeholder:text-ink-subtle/70 transition-colors focus:border-edge focus:outline-none"
+                  className="h-12 w-full rounded-xl border border-edge-soft/70 bg-canvas/70 px-4 font-mono text-label text-ink placeholder:text-ink-subtle/70 transition-colors focus:border-edge focus:outline-none"
                 />
               </Field>
               <div className="grid grid-cols-2 gap-4">
@@ -326,7 +326,7 @@ function Form({
                     autoComplete="off"
                     spellCheck={false}
                     onKeyDown={(e) => e.key === "Enter" && submit()}
-                    className="h-12 w-full rounded-xl border border-edge-soft/70 bg-canvas/70 px-4 font-mono text-[13px] text-ink placeholder:text-ink-subtle/70 transition-colors focus:border-edge focus:outline-none"
+                    className="h-12 w-full rounded-xl border border-edge-soft/70 bg-canvas/70 px-4 font-mono text-label text-ink placeholder:text-ink-subtle/70 transition-colors focus:border-edge focus:outline-none"
                   />
                 </Field>
                 <Field label={t("Password")}>
@@ -338,7 +338,7 @@ function Form({
                     autoComplete="new-password"
                     spellCheck={false}
                     onKeyDown={(e) => e.key === "Enter" && submit()}
-                    className="h-12 w-full rounded-xl border border-edge-soft/70 bg-canvas/70 px-4 font-mono text-[13px] text-ink placeholder:text-ink-subtle/70 transition-colors focus:border-edge focus:outline-none"
+                    className="h-12 w-full rounded-xl border border-edge-soft/70 bg-canvas/70 px-4 font-mono text-label text-ink placeholder:text-ink-subtle/70 transition-colors focus:border-edge focus:outline-none"
                   />
                 </Field>
               </div>
@@ -355,7 +355,7 @@ function Form({
                 placeholder="https://example.com/epg.xml"
                 spellCheck={false}
                 onKeyDown={(e) => e.key === "Enter" && submit()}
-                className="h-12 w-full rounded-xl border border-edge-soft/70 bg-canvas/70 px-4 font-mono text-[13px] text-ink placeholder:text-ink-subtle/70 transition-colors focus:border-edge focus:outline-none"
+                className="h-12 w-full rounded-xl border border-edge-soft/70 bg-canvas/70 px-4 font-mono text-label text-ink placeholder:text-ink-subtle/70 transition-colors focus:border-edge focus:outline-none"
               />
             </Field>
           )}
@@ -363,14 +363,14 @@ function Form({
           <div className="flex items-center justify-end gap-3 pt-2">
             <button
               onClick={onBack}
-              className="h-12 rounded-full px-5 text-[13.5px] font-medium text-ink-muted transition-colors hover:text-ink"
+              className="h-12 rounded-full px-5 text-label font-medium text-ink-muted transition-colors hover:text-ink"
             >
               {t("Cancel")}
             </button>
             <button
               disabled={!canSave}
               onClick={submit}
-              className="flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[14px] font-semibold text-canvas transition-all duration-150 ease-out hover:opacity-90 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-30"
+              className="btn btn-lg btn-primary disabled:cursor-not-allowed"
             >
               {t("Save and continue")}
               <ArrowRight size={15} strokeWidth={2.4} className="dir-icon" />
@@ -378,7 +378,7 @@ function Form({
           </div>
         </div>
 
-        <p className="text-[11.5px] leading-relaxed text-ink-subtle">
+        <p className="text-caption leading-relaxed text-ink-subtle">
           {t(
             "Stored locally on this device. Credentials never leave your machine. If a channel fails to play, your provider may rate-limit shared accounts: refresh the playlist or check with them.",
           )}
@@ -405,7 +405,7 @@ function Field({
 }) {
   return (
     <label className="flex flex-col gap-2">
-      <span className="flex items-baseline gap-2 text-[11.5px] font-bold uppercase tracking-[0.2em] text-ink-subtle">
+      <span className="flex items-baseline gap-2 text-caption font-bold text-ink-subtle">
         {label}
         {hint && (
           <span className="font-normal normal-case tracking-normal text-ink-subtle/60">{hint}</span>

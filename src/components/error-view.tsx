@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import snip404 from "@/assets/snip404.svg";
 import { HarborMark } from "@/components/icons/harbor-mark";
+import { HarborWordmark } from "@/components/icons/harbor-wordmark";
 import { submitErrorReport } from "@/lib/bug-report";
 import { t } from "@/lib/i18n";
 import { errorText } from "@/lib/i18n/errors";
@@ -146,19 +147,7 @@ export function ErrorView() {
         className="pointer-events-none absolute start-5 top-4 z-10 flex select-none items-center gap-1 text-ink sm:start-7 sm:top-5"
       >
         <HarborMark className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
-        <span
-          className="font-display text-[24px] font-medium leading-none tracking-tight sm:text-[28px]"
-          style={{ transform: "translateY(1px)" }}
-        >
-          Harb
-          <span
-            className="inline-block"
-            style={{ transform: "rotate(7deg)", transformOrigin: "50% 65%" }}
-          >
-            o
-          </span>
-          r
-        </span>
+        <HarborWordmark className="text-title sm:text-display" />
       </div>
 
       <img
@@ -174,7 +163,7 @@ export function ErrorView() {
           {t("Oops..")}
         </h1>
 
-        <p className="max-w-[460px] text-[14.5px] leading-relaxed text-ink-muted sm:text-[15.5px]">
+        <p className="max-w-[460px] text-field leading-relaxed text-ink-muted sm:text-field">
           {errorText(error.message, "An unexpected runtime error occurred.")}
         </p>
 
@@ -184,7 +173,7 @@ export function ErrorView() {
           <button
             type="button"
             onClick={goBack}
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-[13.5px] font-semibold text-canvas transition-colors hover:bg-accent/90"
+            className="btn btn-accent"
           >
             <ArrowLeftIcon className="dir-icon h-[16px] w-[16px]" />
             {t("Take me back")}
@@ -193,7 +182,7 @@ export function ErrorView() {
             type="button"
             onClick={reportBug}
             disabled={report.kind === "sending" || report.kind === "sent"}
-            className={`inline-flex h-11 items-center gap-2 rounded-full border px-5 text-[13.5px] font-medium transition-[background-color,border-color,color] disabled:cursor-default ${
+            className={`inline-flex h-11 items-center gap-2 rounded-full border px-5 text-label font-medium transition-[background-color,border-color,color] disabled:cursor-default ${
               report.kind === "sent"
                 ? "border-accent/55 bg-accent/15 text-accent"
                 : report.kind === "error"
@@ -224,7 +213,7 @@ export function ErrorView() {
           </button>
         </div>
 
-        <p className="text-[11.5px] text-ink-subtle">
+        <p className="text-caption text-ink-subtle">
           {report.kind === "sent" ? (
             t("Thanks. Tracked as {id}.", { id: report.id })
           ) : report.kind === "error" ? (
@@ -280,7 +269,7 @@ function TechnicalDetail({ content }: { content: string }) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex w-fit items-center gap-2 text-[13px] font-medium text-ink-muted transition-colors hover:text-ink"
+        className="inline-flex w-fit items-center gap-2 text-label font-medium text-ink-muted transition-colors hover:text-ink"
       >
         <ChevronIcon className={`h-[10px] w-[10px] transition-transform duration-200 ${open ? "rotate-90" : ""}`} />
         {t("Technical detail")}
@@ -317,7 +306,7 @@ function TechnicalDetail({ content }: { content: string }) {
                 />
               </span>
             </button>
-            <pre className="max-h-[300px] overflow-auto whitespace-pre-wrap break-words p-5 pe-14 font-mono text-[13.5px] leading-[1.6] text-ink">
+            <pre className="max-h-[300px] overflow-auto whitespace-pre-wrap break-words p-5 pe-14 font-mono text-label leading-[1.6] text-ink">
               {content}
             </pre>
           </div>

@@ -206,7 +206,7 @@ function SpeedTestButtonInner() {
       <button
         type="button"
         onClick={run}
-        className="flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-danger/40 px-3 text-label font-semibold text-danger transition-colors hover:bg-danger/10"
+        className="btn btn-sm shrink-0 text-danger hover:bg-danger/10"
       >
         {uiText("Retry")}
       </button>
@@ -217,7 +217,7 @@ function SpeedTestButtonInner() {
       <button
         type="button"
         onClick={run}
-        className="flex h-10 shrink-0 items-center rounded-full border border-edge-soft px-3 text-label font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+        className="btn btn-sm shrink-0"
       >
         {uiText("Run speed test")}
       </button>

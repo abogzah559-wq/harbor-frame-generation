@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
+import { Kashida } from "@/components/kashida";
 import { useT } from "@/lib/i18n";
 import { peekCachedLogo, resolveLogo } from "@/lib/logo";
 import { useTmdbImdbId } from "@/lib/providers/tmdb";
@@ -119,7 +120,7 @@ export function BigCardStack({
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
+        if (e.key === "Enter" || e.key ===" ") {
           e.preventDefault();
           openMeta({ ...current, logo: logos[current.id] ?? current.logo });
         } else if (e.key === "ArrowLeft") {
@@ -134,7 +135,7 @@ export function BigCardStack({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
-      className={`group relative block h-full min-h-[420px] w-full min-w-0 overflow-hidden rounded-2xl border border-edge-soft bg-canvas text-start transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] hover:-translate-y-1 ${
+      className={`group relative block h-full min-h-[clamp(420px,54vh,660px)] w-full min-w-0 overflow-hidden rounded-xl bg-canvas text-start ${
         dragging ? "cursor-grabbing select-none" : "cursor-pointer"
       }`}
       style={{ isolation: "isolate", touchAction: "pan-y" }}
@@ -151,7 +152,7 @@ export function BigCardStack({
           <div
             key={m.id}
             aria-hidden={i !== active}
-            className="absolute inset-[2px] overflow-hidden rounded-[14px]"
+            className="absolute inset-0"
             style={{
               opacity: i === active ? 1 : 0,
               transition: `opacity ${FADE_MS}ms cubic-bezier(0.32, 0.72, 0.24, 1)`,
@@ -168,27 +169,19 @@ export function BigCardStack({
           </div>
         );
       })}
-      <div
-        aria-hidden
-        className="absolute inset-[2px] rounded-[14px]"
-        style={{
-          background:
-            "linear-gradient(to top, oklch(0.10 0.02 260 / 0.92) 0%, oklch(0.10 0.02 260 / 0.20) 38%, transparent 60%)",
-        }}
-      />
-      <div className="absolute start-7 top-6 flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-accent">
-        <span className="rounded-full bg-canvas/55 px-2.5 py-1">{t("Featured")}</span>
-      </div>
-      <div
-        className="absolute inset-x-7 bottom-7 flex flex-col gap-3"
-        style={{ transition: `opacity ${FADE_MS}ms ease-out` }}
-      >
+      {/* The picture's own edge: a hairline, so a dark picture still ends somewhere. */}
+      <div aria-hidden className="absolute inset-0 rounded-xl bg-gradient-to-t from-canvas via-canvas/35 via-35% to-transparent to-70% shadow-[inset_0_0_0_1px_var(--color-edge-soft)]" />
+      <div className="absolute start-8 end-44 bottom-7 flex flex-col">
+        <span className="text-field font-medium text-ink-muted">{t("Featured")}</span>
         <TitlePlate title={current.name} logo={logo} />
-        <div className="flex items-center gap-2.5 text-[13px] text-ink/80">
+        <div className="mt-2 flex items-center gap-3 text-field font-medium text-ink">
           {current.releaseInfo && <span>{current.releaseInfo}</span>}
+          {current.genres && current.genres.length > 0 && (
+            <span className="text-ink-muted">{current.genres.slice(0, 2).map((g) => t(g)).join(" · ")}</span>
+          )}
         </div>
       </div>
-      <div className="pointer-events-none absolute end-7 top-6 z-10">
+      <div className="pointer-events-none absolute end-8 top-7 z-10">
         <MetaAwardsCorner meta={current} imdbId={resolvedImdb} />
       </div>
       {onPrev && items.length > 1 && (
@@ -202,7 +195,7 @@ export function BigCardStack({
             onPrev();
           }}
           style={{ position: "absolute", insetInlineStart: 12, top: "50%", transform: "translateY(-50%)", zIndex: 10 }}
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-canvas/70 text-ink opacity-0 transition-all duration-200 hover:bg-canvas/85 hover:scale-105 group-hover:opacity-100"
+          className="btn btn-lg btn-icon btn-glass opacity-0 group-hover:opacity-100"
         >
           <ChevronLeft size={22} strokeWidth={2.2} className="dir-icon" />
         </button>
@@ -218,7 +211,7 @@ export function BigCardStack({
             onNext();
           }}
           style={{ position: "absolute", insetInlineEnd: 12, top: "50%", transform: "translateY(-50%)", zIndex: 10 }}
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-canvas/70 text-ink opacity-0 transition-all duration-200 hover:bg-canvas/85 hover:scale-105 group-hover:opacity-100"
+          className="btn btn-lg btn-icon btn-glass opacity-0 group-hover:opacity-100"
         >
           <ChevronRight size={22} strokeWidth={2.2} className="dir-icon" />
         </button>
@@ -237,7 +230,7 @@ function TitlePlate({ title, logo }: { title: string; logo?: string }) {
   }, [logo]);
   const showLogo = !!logo && !logoFailed;
   return (
-    <div className="relative flex min-h-[64px] flex-col justify-end">
+    <div className="relative mt-1 flex min-h-[64px] flex-col justify-end">
       {showLogo ? (
         <img
           src={logo}
@@ -252,8 +245,8 @@ function TitlePlate({ title, logo }: { title: string; logo?: string }) {
           }}
         />
       ) : (
-        <h3 data-no-translate className="font-display text-[42px] font-medium leading-[1.0] tracking-tight text-ink drop-shadow-[0_2px_22px_rgba(0,0,0,0.6)]">
-          {title}
+        <h3 data-no-translate className="title-room line-clamp-2 font-display text-[clamp(34px,3.4vw,72px)] font-bold leading-[1.4] text-ink">
+          <Kashida>{title}</Kashida>
         </h3>
       )}
     </div>

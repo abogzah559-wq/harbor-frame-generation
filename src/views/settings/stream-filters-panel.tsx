@@ -34,10 +34,10 @@ export function StreamFiltersPanel() {
 
   return (
     <Section
+      untitled
       title={t("Saved stream filters")}
-      subtitle={t("Build a named filter once, then apply it in the source picker to hide everything that doesn't match. Each filter ANDs its dimensions and ignores any you leave blank.")}
     >
-      <div className="flex flex-col gap-3 rounded-xl border border-edge-soft bg-canvas/40 p-5">
+      <div className="flex flex-col gap-3 rounded-xl bg-surface p-5">
         <div className="flex items-center justify-between gap-3">
           <span className="flex items-center gap-1.5 text-label font-bold text-ink-muted">
             <Filter size={11} strokeWidth={2.3} />
@@ -49,7 +49,7 @@ export function StreamFiltersPanel() {
               setEditing(null);
               setBuilding(true);
             }}
-            className="flex h-10 items-center gap-1.5 rounded-full bg-ink px-3.5 text-body font-semibold text-canvas transition-opacity hover:opacity-90"
+            className="btn btn-primary"
           >
             <Plus size={13} strokeWidth={2.4} />
             {t("New filter")}
@@ -65,7 +65,7 @@ export function StreamFiltersPanel() {
             {filters.map((f) => (
               <li
                 key={f.id}
-                className="flex items-center gap-3 rounded-lg border border-edge-soft bg-elevated/40 px-3.5 py-2.5"
+                className="flex items-center gap-3 rounded-lg bg-surface px-3.5 py-2.5"
               >
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <input
@@ -88,7 +88,7 @@ export function StreamFiltersPanel() {
                     setEditing(f);
                   }}
                   aria-label={t("Edit filter")}
-                  className="flex h-10 items-center gap-1.5 rounded-full px-2.5 text-body font-medium text-ink-muted transition-colors hover:bg-canvas/60 hover:text-ink"
+                  className="btn btn-sm btn-quiet"
                 >
                   <Pencil size={12} strokeWidth={2} />
                   {t("Edit")}

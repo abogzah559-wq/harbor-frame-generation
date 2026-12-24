@@ -111,9 +111,9 @@ export function BoostControl({
             : "text-white/85 hover:bg-white/10 hover:text-white"
       }`}
     >
-      {busy || calibrating ? <Loader2 size={iconSize - 2} className="animate-spin" /> : <Sparkles size={iconSize - 2} />}
+      {busy || calibrating ? <Loader2 size={iconSize} strokeWidth={1.9} className="animate-spin" /> : <Sparkles size={iconSize} strokeWidth={1.9} />}
       {busy && pct != null && (
-        <span className="absolute bottom-1 text-[9px] font-bold tabular-nums text-white/90">{pct}%</span>
+        <span className="absolute bottom-1 text-micro font-bold tabular-nums text-white/90">{pct}%</span>
       )}
       {on && !busy && (
         <span className="absolute bottom-2 end-1.5 h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_6px_var(--color-accent)]" />
@@ -126,11 +126,11 @@ export function BoostControl({
       type="button"
       onClick={() => setSettingsOpen(true)}
       aria-label={t("Frame generation settings")}
-      className={`pointer-events-auto flex items-center justify-center text-white/60 transition-colors hover:text-white ${
-        big ? "h-16 w-7 rounded-e-xl hover:bg-white/[0.05]" : "h-12 w-6 rounded-e-full pe-1 hover:bg-white/10"
+      className={`pointer-events-auto flex items-center justify-center text-white/75 transition-colors hover:text-white ${
+        big ? "h-16 w-7 rounded-e-xl hover:bg-white/[0.05]" : "h-12 w-7 rounded-e-full pe-1.5 hover:bg-white/10"
       } ${on ? (big ? "bg-white/[0.08]" : "bg-white/22") : ""}`}
     >
-      <Settings2 size={big ? 16 : 14} />
+      <Settings2 size={16} strokeWidth={1.9} />
     </button>
   );
 
@@ -142,7 +142,7 @@ export function BoostControl({
         <div
           role="alert"
           onClick={() => boostClearError()}
-          className="pointer-events-auto absolute bottom-[calc(100%+10px)] end-0 w-[320px] cursor-pointer rounded-xl border border-red-400/30 bg-black/85 px-3 py-2 text-[12.5px] leading-snug text-red-200 shadow-xl"
+          className="pointer-events-auto absolute bottom-[calc(100%+10px)] end-0 w-[320px] cursor-pointer rounded-xl border border-red-400/30 bg-black/85 px-3 py-2 text-body leading-snug text-red-200 shadow-xl"
         >
           {errorText(error)}
         </div>
@@ -151,7 +151,7 @@ export function BoostControl({
         <div
           role="status"
           onClick={() => boostClearNotice()}
-          className="pointer-events-auto absolute bottom-[calc(100%+10px)] end-0 w-[320px] cursor-pointer rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-[12.5px] leading-snug text-white/90 shadow-xl"
+          className="pointer-events-auto absolute bottom-[calc(100%+10px)] end-0 w-[320px] cursor-pointer rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-body leading-snug text-white/90 shadow-xl"
         >
           {notice}
         </div>
@@ -171,11 +171,11 @@ function Measuring() {
       role="status"
       className="pointer-events-none fixed inset-0 z-[2147482900] flex items-center justify-center bg-black/45 p-6"
     >
-      <div className="flex max-w-[440px] items-center gap-5 rounded-[24px] border border-edge bg-elevated px-7 py-6 text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)]">
+      <div className="flex max-w-[440px] items-center gap-5 rounded-2xl border border-edge bg-elevated px-7 py-6 text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)]">
         <Loader2 size={34} className="shrink-0 animate-spin text-accent" />
         <div className="flex flex-col gap-1">
-          <span className="text-[18px] font-semibold">{t("Measuring your GPU…")}</span>
-          <span className="text-[14.5px] leading-relaxed text-ink-muted">
+          <span className="text-heading font-semibold">{t("Measuring your GPU…")}</span>
+          <span className="text-field leading-relaxed text-ink-muted">
             {t("Once only, about 10 seconds. The video goes on by itself.")}
           </span>
         </div>

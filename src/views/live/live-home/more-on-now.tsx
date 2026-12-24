@@ -1,84 +1,110 @@
-import { Play } from "lucide-react";
+import { useState } from "react";
+import { Tv } from "lucide-react";
 import type { Meta } from "@/lib/cinemeta";
-import { Poster, usePosterChain } from "@/components/poster";
+import { usePosterChain } from "@/components/poster";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import type { IptvChannel } from "@/lib/iptv/types";
+import { OwnText } from "../own-text";
+import { ProgressLine } from "../progress-line";
+import { fmtLeft } from "./now-format";
 import { hydrationKey, type NowItem } from "./use-live-home";
 
+/** What is on the channels of the large picture, one line for each. */
 export function MoreOnNow({
   items,
+  activeIdx,
+  nowMs,
   hydrations,
   onPlay,
 }: {
   items: NowItem[];
+  activeIdx: number;
+  nowMs: number;
   hydrations: Map<string, Meta | null>;
   onPlay: (ch: IptvChannel) => void;
 }) {
   const t = useT();
-  if (items.length === 0) return null;
   return (
-    <div className="flex w-[40%] min-w-[300px] shrink-0 flex-col gap-3">
-      <h3 className="ps-0.5 text-[15px] font-medium italic text-ink-muted">{t("On now")}</h3>
-      <div className="flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {items.map((it) => (
-          <Pick
-            key={it.channel.id}
-            item={it}
-            hydrated={hydrations.get(hydrationKey(it)) ?? null}
-            onPlay={onPlay}
-          />
-        ))}
-      </div>
+    <div
+      aria-label={t("On now")}
+      className="flex w-[34%] min-w-[300px] max-w-[680px] shrink-0 flex-col divide-y divide-edge-soft overflow-y-auto rounded-xl border border-edge bg-surface [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      {items.map((it, i) => (
+        <Pick
+          key={it.channel.id}
+          item={it}
+          active={i === activeIdx}
+          nowMs={nowMs}
+          hydrated={hydrations.get(hydrationKey(it)) ?? null}
+          onPlay={onPlay}
+        />
+      ))}
     </div>
   );
 }
 
 function Pick({
   item,
+  active,
+  nowMs,
   hydrated,
   onPlay,
 }: {
   item: NowItem;
+  active: boolean;
+  nowMs: number;
   hydrated: Meta | null;
   onPlay: (ch: IptvChannel) => void;
 }) {
   const t = useT();
   const { settings } = useSettings();
-  const { channel, current } = item;
+  const { channel, current, progress } = item;
+  const [logoErr, setLogoErr] = useState(false);
   const poster = usePosterChain(
     settings.rpdbKey,
     hydrated?.id ?? "",
     hydrated?.poster ?? undefined,
     hydrated?.type === "series" ? "series" : "movie",
   );
+  const title = current?.title || hydrated?.name || channel.name;
+  const left = current ? fmtLeft(current.endMs, nowMs, t) : null;
   return (
     <button
       data-art={hydrated?.background || hydrated?.poster || channel.logo || ""}
       onClick={() => onPlay(channel)}
       title={channel.name}
-      className="group/p flex w-[164px] shrink-0 flex-col gap-2 text-start"
+      className={`relative flex min-h-16 max-h-28 flex-1 items-center gap-4 px-4 text-start transition-colors duration-150 ${
+        active ? "bg-raised" : "hover:bg-elevated"
+      }`}
     >
-      <div className="relative overflow-hidden rounded-lg ring-1 ring-edge-soft/40 transition-shadow duration-200 group-hover/p:ring-edge group-hover/p:shadow-[0_8px_24px_-10px_rgba(0,0,0,0.6)]">
-        <Poster
-          src={poster.src}
-          onError={poster.onError}
-          seed={channel.id}
-          ratio="portrait"
-          className="harbor-card-ring rounded-lg shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)]"
-        />
-        <div className="absolute inset-0 flex items-center justify-center bg-canvas/0 opacity-0 transition-all duration-200 group-hover/p:bg-canvas/35 group-hover/p:opacity-100">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-canvas shadow-[0_4px_14px_rgba(0,0,0,0.4)]">
-            <Play size={17} fill="currentColor" />
-          </span>
-        </div>
-        <span className="absolute start-2 top-2 flex h-[19px] items-center rounded bg-danger px-1.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-white">
-          {t("Live")}
+      <span
+        className={`absolute inset-y-3 start-0 w-[3px] rounded-full bg-ink transition-opacity duration-300 ${active ? "opacity-100" : "opacity-0"}`}
+      />
+      <span className="relative flex h-12 w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-md bg-canvas">
+        {poster.src ? (
+          <img src={poster.src} alt="" draggable={false} loading="lazy" onError={poster.onError} className="h-full w-full object-cover" />
+        ) : channel.logo && !logoErr ? (
+          <img
+            src={channel.logo}
+            alt=""
+            draggable={false}
+            loading="lazy"
+            onError={() => setLogoErr(true)}
+            className="h-full w-full object-contain px-2 pb-3 pt-1.5"
+          />
+        ) : (
+          <Tv size={20} strokeWidth={1.7} className="text-ink-subtle" />
+        )}
+        {progress != null && <ProgressLine value={progress} className="absolute inset-x-1.5 bottom-1.5" />}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <OwnText className="text-field font-semibold text-ink">{title}</OwnText>
+        <span className="flex min-w-0 items-center gap-2 text-body text-ink-muted">
+          <OwnText>{title === channel.name ? (channel.group ? t(channel.group) : t("Live channel")) : channel.name}</OwnText>
+          {left && <span className="ms-auto shrink-0">{left}</span>}
         </span>
-      </div>
-      <p data-no-translate className="line-clamp-2 text-[12.5px] font-medium leading-snug text-ink">
-        {current?.title || hydrated?.name || channel.name}
-      </p>
+      </span>
     </button>
   );
 }

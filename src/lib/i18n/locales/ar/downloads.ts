@@ -1,5 +1,5 @@
 const downloads: Record<string, string> = {
-  Downloads: "التحميلات",
+  Downloads: "التنزيلات",
   "Saved movies and episodes for offline watching": "الأفلام والمسلسلات المحفوظة للمشاهدة بدون اتصال",
   "1 item": "عنصر واحد",
   "{size} saved": "تم حفظ {size}",

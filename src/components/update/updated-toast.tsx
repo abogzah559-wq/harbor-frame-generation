@@ -42,11 +42,11 @@ export function UpdatedToast() {
       }`}
     >
       <CheckCircle2 size={18} strokeWidth={2.4} />
-      <span className="text-[13.5px] font-semibold">{t("Harbor was updated to {tag}", { tag })}</span>
+      <span className="text-label font-semibold">{t("Harbor was updated to {tag}", { tag })}</span>
       <button
         type="button"
         onClick={() => openUrl(`${RELEASES_URL}/tag/${tag}`)}
-        className="rounded-full bg-white/20 px-3 py-1 text-[12.5px] font-semibold transition-colors hover:bg-white/30"
+        className="rounded-full bg-white/20 px-3 py-1 text-body font-semibold transition-colors hover:bg-white/30"
       >
         {t("Details")}
       </button>
@@ -66,11 +66,11 @@ function UpdateReadyNote() {
   return createPortal(
     <div className="fixed bottom-6 left-1/2 z-[130] flex -translate-x-1/2 items-center gap-3 rounded-full border border-edge bg-raised/95 py-2 ps-3 pe-2 text-ink shadow-[0_14px_40px_rgba(0,0,0,0.45)]">
       <Download size={17} strokeWidth={2.4} className="text-accent" />
-      <span className="text-[13.5px] font-semibold">{t("{tag} is ready to install", { tag: u.tag })}</span>
+      <span className="text-label font-semibold">{t("{tag} is ready to install", { tag: u.tag })}</span>
       <button
         type="button"
         onClick={installSelfUpdateNow}
-        className="rounded-full bg-accent px-3 py-1 text-[12.5px] font-semibold text-[#1b1304] transition-[filter] hover:brightness-105"
+        className="rounded-full bg-accent px-3 py-1 text-body font-semibold text-[#1b1304] transition-[filter] hover:brightness-105"
       >
         {t("Restart now")}
       </button>

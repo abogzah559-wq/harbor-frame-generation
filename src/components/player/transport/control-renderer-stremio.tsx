@@ -193,13 +193,13 @@ export function RenderedStremioControl({
                   <span style={small} className="shrink-0 font-normal text-white/55">{secondary}</span>
                 )}
                 {!showQuality && res && (
-                  <span className="shrink-0 rounded-md bg-white/15 px-1.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-white/80">
+                  <span className="shrink-0 rounded-md bg-white/15 px-1.5 py-0.5 text-caption font-bold uppercase text-white/80">
                     {res}
                   </span>
                 )}
               </span>
               {showQuality && (
-                <span className="truncate text-[12px] font-normal tabular-nums text-white/55">{ctx.quality}</span>
+                <span className="truncate text-body font-normal tabular-nums text-white/55">{ctx.quality}</span>
               )}
             </span>
             <Info size={13} strokeWidth={2.1} className="shrink-0 opacity-40 transition-opacity group-hover:opacity-90" />
@@ -212,14 +212,14 @@ export function RenderedStremioControl({
           {showQuality ? (
             <>
               {secondary && <p style={small} className="truncate text-white/55">{secondary}</p>}
-              <p className="truncate text-[12px] tabular-nums text-white/50">{ctx.quality}</p>
+              <p className="truncate text-body tabular-nums text-white/50">{ctx.quality}</p>
             </>
           ) : (
             (secondary || res) && (
               <p style={small} className="flex items-center gap-1.5 text-white/55">
                 {secondary && <span className="truncate">{secondary}</span>}
                 {res && (
-                  <span className="shrink-0 rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white/80">
+                  <span className="shrink-0 rounded-md bg-white/15 px-1.5 py-0.5 text-micro font-bold uppercase text-white/80">
                     {res}
                   </span>
                 )}

@@ -36,7 +36,7 @@ export function SourceDiagnostic({
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="flex items-center gap-2 self-start text-[12px] text-ink-subtle/80 transition-colors hover:text-ink-muted"
+        className="flex items-center gap-2 self-start text-body text-ink-subtle/80 transition-colors hover:text-ink-muted"
       >
         <span className="font-semibold text-ink-muted">{t("{n} cached", { n: cachedTotal })}</span>
         <span className="text-ink-subtle/40">·</span>
@@ -48,7 +48,7 @@ export function SourceDiagnostic({
         />
       </button>
       {expanded && (
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 ps-1 text-[11px] text-ink-subtle/70">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 ps-1 text-caption text-ink-subtle/70">
           <span>{t("{n} left after removing duplicates", { n: result.picker.all.length })}</span>
           <span className="text-ink-subtle/40">·</span>
           {counts.length === 0 ? (

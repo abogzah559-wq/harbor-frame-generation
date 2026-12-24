@@ -8,10 +8,10 @@ export function Still({
   alt: string;
   onClick?: () => void;
 }) {
-  if (!src) return <div className="aspect-[16/9] rounded-md bg-elevated/45" />;
+  if (!src) return <div className="aspect-[16/9] rounded-md lg:rounded-lg bg-elevated/45" />;
   if (!onClick) {
     return (
-      <div className="relative aspect-[16/9] overflow-hidden rounded-md border border-edge-soft">
+      <div className="relative aspect-[16/9] overflow-hidden rounded-md lg:rounded-lg border border-edge-soft">
         <img src={src} alt={alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
       </div>
     );
@@ -21,7 +21,7 @@ export function Still({
       type="button"
       onClick={onClick}
       aria-label={t("Enlarge the picture of {name}", { name: alt })}
-      className="group/still relative aspect-[16/9] overflow-hidden rounded-md border border-edge-soft transition-colors duration-200 hover:border-ink"
+      className="group/still relative aspect-[16/9] overflow-hidden rounded-md lg:rounded-lg border border-edge-soft transition-colors duration-200 hover:border-ink"
     >
       <img
         src={src}

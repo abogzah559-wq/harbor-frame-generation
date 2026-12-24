@@ -261,7 +261,6 @@ const settings: Record<string, string> = {
   "Background image": "صورة الخلفية",
   "Ambience": "الأجواء",
   "The quick brown fox jumps over the lazy dog": "أبجد هوز حطي كلمن سعفص قرشت ثخذ ضظغ",
-  "Default. Humanist serif, warm sans.": "الافتراضي. خط كلاسيكي وآخر حديث، يوفران دفئاً.",
   "Classic. Was Harbor's original pair.": "كلاسيكي. الخط الأصلي لـ Harbor.",
   "Clean modern. Sans across the board.": "عصري ونظيف. خطوط بلا حواف في جميع الأقسام.",
   "Editorial. Headline-strong display.": "تحريري. خط عناوين قوي.",
@@ -959,7 +958,7 @@ const settings: Record<string, string> = {
     "يشغّل التورنت من محرك Harbor الخاص بدل سيرفر Stremio المدمج، ويرجع له لحاله إذا ما قدر يتصل. الحالة والاختبار في بطاقة المحرك المحلي تحت.",
   "Convert for the TV when casting (recommended)": "حوّل المقطع ليناسب التلفزيون عند البث (موصى به)",
   "When your TV can't play the picture or sound format, Harbor converts it on the fly. Off always sends the original file: only for receivers that play everything, such as HEVC and DTS.":
-    "لو تلفزيونك ما يشغّل صيغة الصورة أو الصوت، هاربور يحوّلها أثناء البث. لو قفلته يرسل الملف الأصلي دائمًا: مناسب فقط لجهاز يشغّل كل الصيغ مثل HEVC وDTS.",
+    "لو تلفزيونك ما يشغّل صيغة الصورة أو الصوت، Harbor يحوّلها أثناء البث. لو قفلته يرسل الملف الأصلي دائمًا: مناسب فقط لجهاز يشغّل كل الصيغ مثل HEVC وDTS.",
   "Sharper lines and cleaner gradients on anime, in real time. One-tap setup below.":
     "خطوط أحدّ وتدرّجات أنظف على الأنمي، في الوقت الفعلي. إعداد بنقرة واحدة أدناه.",
   "Disabled while strict remote streaming is on": "معطّل أثناء تفعيل البثّ البعيد الصارم",

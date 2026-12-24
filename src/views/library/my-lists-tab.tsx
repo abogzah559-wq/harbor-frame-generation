@@ -22,14 +22,14 @@ export function MyListsTab() {
     <section className="flex flex-col gap-6">
       {lists.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <span className="text-[12px] tabular-nums text-ink-muted">
+          <span className="text-body tabular-nums text-ink-muted">
             {t("{n} / {max} lists", { n: lists.length, max: MAX_LISTS })}
           </span>
           <button
             type="button"
             disabled={atMax}
             onClick={() => setCreating(true)}
-            className="flex h-10 items-center gap-2 rounded-full border border-edge bg-canvas/80 px-4 text-[13.5px] font-semibold text-ink transition-colors hover:border-ink-subtle hover:bg-canvas/95 disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn btn-glass disabled:cursor-not-allowed"
           >
             <Plus size={16} strokeWidth={2.2} />
             {t("Create new list")}
@@ -63,20 +63,20 @@ export function MyListsTab() {
 function EmptyLists({ onCreate }: { onCreate: () => void }) {
   const t = useT();
   return (
-    <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-edge-soft bg-canvas/30 px-8 py-20 text-center">
+    <div className="empty-state">
       <span className="flex h-14 w-14 items-center justify-center rounded-full bg-elevated/60 text-ink-subtle ring-1 ring-edge-soft/60">
         <Layers size={24} strokeWidth={1.6} />
       </span>
       <div className="flex flex-col gap-1.5">
-        <h2 className="font-display text-[20px] font-medium text-ink">{t("Create your first list")}</h2>
-        <p className="max-w-sm text-[13px] leading-relaxed text-ink-muted">
+        <h2 className="font-display text-heading font-medium text-ink">{t("Create your first list")}</h2>
+        <p className="max-w-sm text-label leading-relaxed text-ink-muted">
           {t("Group the movies and shows you love. Rewatch shelf, weekend picks, whatever keeps them close.")}
         </p>
       </div>
       <button
         type="button"
         onClick={onCreate}
-        className="mt-1 flex h-11 items-center gap-2 rounded-full bg-ink px-6 text-[14px] font-semibold text-canvas shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
+        className="btn btn-primary mt-1"
       >
         <Plus size={17} strokeWidth={2.2} />
         {t("New list")}

@@ -76,23 +76,19 @@ export function MediaGallery({ detail, title, logo }: { detail: TmdbDetail; titl
   if (tabs.length === 0) return null;
 
   return (
-    <section className="flex flex-col gap-5 ps-[9px]">
-      <div className="flex items-center gap-2.5 pe-1">
-        <h3 className="text-[17px] font-medium tracking-tight text-ink">{t("Media")}</h3>
-        <div className="flex flex-wrap items-center gap-1.5">
+    <section className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <h3 className="section-title">{t("Media")}</h3>
+        <div className="flex flex-wrap items-center gap-2">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActive(tab.id)}
-              className={`flex h-7 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold transition-colors ${
-                current === tab.id
-                  ? "bg-elevated text-ink ring-1 ring-edge"
-                  : "text-ink-muted hover:bg-elevated/60 hover:text-ink"
-              }`}
+              className={`chip chip-quiet ${current === tab.id ? "chip-on" : ""}`}
             >
               {tab.label}
-              <span className="text-[11px] tabular-nums text-ink-subtle">{tab.count}</span>
+              <span className="font-normal opacity-70">{tab.count}</span>
             </button>
           ))}
         </div>
@@ -165,7 +161,7 @@ export function MediaGallery({ detail, title, logo }: { detail: TmdbDetail; titl
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent/15 text-accent">
                 <Check size={13} strokeWidth={2.6} />
               </span>
-              <span className="text-[12.5px] font-medium text-ink">{toast}</span>
+              <span className="text-body font-medium text-ink">{toast}</span>
             </div>
           </div>,
           document.body,

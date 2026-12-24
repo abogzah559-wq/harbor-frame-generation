@@ -1,3 +1,4 @@
+/** One fact in the line under a title; it can be a link to more like it. */
 export function Pill({
   children,
   onClick,
@@ -10,15 +11,11 @@ export function Pill({
       <button
         type="button"
         onClick={onClick}
-        className="flex items-center gap-1.5 rounded-full border border-edge-soft bg-canvas/85 px-3 py-1 transition-all hover:scale-[1.04] hover:border-edge hover:bg-canvas"
+        className="flex items-center gap-1.5 underline-offset-4 transition-colors hover:text-white hover:underline"
       >
         {children}
       </button>
     );
   }
-  return (
-    <span className="flex items-center gap-1.5 rounded-full border border-edge-soft bg-canvas/85 px-3 py-1">
-      {children}
-    </span>
-  );
+  return <span className="flex items-center gap-1.5">{children}</span>;
 }

@@ -5,9 +5,9 @@ const sync: Record<string, string> = {
   "Open invite link panel": "فتح لوحة رابط الدعوة",
   "Close invite link panel": "إغلاق لوحة رابط الدعوة",
   "Invite": "دعوة",
-  "Watch Together needs a relay.": "المشاهدة الجماعية تحتاج مُرحّل.",
-  "A relay is a tiny Cloudflare Worker that passes play/pause/seek messages between you and your friends. No video data ever touches it. Deploy your own in one click (free tier is plenty), or paste a friend's invite link to use theirs.":
-    "المُرحِّل عبارة عن Cloudflare Worker صغير يمرّر رسائل التشغيل/الإيقاف/التقديم بينك وبين أصدقائك. لا تمرّ به أي بيانات فيديو إطلاقًا. انشر مُرحِّلك الخاص بنقرة واحدة (الباقة المجانية تكفي)، أو ألصق رابط دعوة صديق لاستخدام مُرحِّله.",
+  "Watch Together needs a relay.": "المشاهدة الجماعية تحتاج مُرحّلًا.",
+  "The relay keeps everyone's playback in step. Paste a friend's invite link to join them, or set up your own for free in Settings.":
+    "الخادم الوسيط يجعل الفيديو يعمل عند الجميع في اللحظة نفسها. الصق رابط دعوة من صديقك للانضمام إليه، أو أنشئ خادمك مجانًا من الإعدادات.",
   "Paste invite link": "ألصق رابط الدعوة",
   "Join": "انضمام",
   "Your name": "اسمك",

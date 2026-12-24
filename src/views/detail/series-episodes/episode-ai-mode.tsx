@@ -92,7 +92,7 @@ export function EpisodeAiMode({
     <div className="animate-ai-morph flex flex-col gap-4">
       <form
         onSubmit={submit}
-        className="relative flex items-center gap-2.5 overflow-hidden rounded-2xl bg-accent/10 px-3.5 ring-1 ring-accent/40"
+        className="relative flex items-center gap-2.5 overflow-hidden rounded-xl bg-accent/10 px-3.5 ring-1 ring-accent/40"
       >
         <span className="pointer-events-none absolute inset-0 -translate-x-full skew-x-[-16deg] bg-gradient-to-r from-transparent via-ink/10 to-transparent animate-ai-sheen" />
         <span className="animate-ai-logo-swap relative shrink-0">
@@ -103,7 +103,7 @@ export function EpisodeAiMode({
             autoFocus
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            className="h-12 w-full bg-transparent text-[14.5px] text-ink outline-none"
+            className="h-12 w-full bg-transparent text-field text-ink outline-none"
           />
           <AiExampleHint hidden={input.length > 0} />
         </div>
@@ -118,7 +118,7 @@ export function EpisodeAiMode({
       </form>
 
       {status === "idle" && (
-        <p className="animate-ai-entrance text-[13px] text-ink-subtle [animation-delay:80ms]">
+        <p className="animate-ai-entrance text-label text-ink-subtle [animation-delay:80ms]">
           {t("Ask AI to find an episode by vibe")}
         </p>
       )}
@@ -147,7 +147,7 @@ export function EpisodeAiMode({
 
       {status === "done" && fellBack && (
         <div className="flex flex-col gap-3">
-          <p className="animate-ai-entrance text-[13px] text-ink-muted">
+          <p className="animate-ai-entrance text-label text-ink-muted">
             {t("Showing keyword matches instead")}
           </p>
           <CrossSeasonResults meta={meta} videos={videos} query={ranQuery} imdbId={imdbId} />

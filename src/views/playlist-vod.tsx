@@ -133,10 +133,10 @@ export function PlaylistVodView({ active }: { active: boolean }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={tab === "movies" ? t("Search movies") : t("Search shows")}
-            className="flex-1 bg-transparent text-[14px] text-ink placeholder:text-ink-subtle focus:outline-none"
+            className="flex-1 bg-transparent text-label text-ink placeholder:text-ink-subtle focus:outline-none"
           />
           {query && (
-            <button onClick={() => setQuery("")} className="text-[12.5px] font-medium text-ink-subtle transition-colors hover:text-ink">
+            <button onClick={() => setQuery("")} className="text-body font-medium text-ink-subtle transition-colors hover:text-ink">
               {t("Clear")}
             </button>
           )}
@@ -228,14 +228,14 @@ function TabButton({ active, onClick, icon, label, count }: { active: boolean; o
   return (
     <button
       onClick={onClick}
-      className={`flex h-full items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold transition-colors ${
+      className={`flex h-full items-center gap-1.5 rounded-lg px-3 text-label font-semibold transition-colors ${
         active ? "bg-ink text-canvas" : "text-ink-muted hover:bg-raised hover:text-ink"
       }`}
     >
       {icon}
       {label}
       {count > 0 && (
-        <span className={`rounded-full px-1.5 text-[10.5px] tabular-nums ${active ? "bg-canvas/25" : "bg-canvas/70 text-ink-subtle"}`}>
+        <span className={`rounded-full px-1.5 text-caption tabular-nums ${active ? "bg-canvas/25" : "bg-canvas/70 text-ink-subtle"}`}>
           {formatNumber(count)}
         </span>
       )}
@@ -256,16 +256,16 @@ function CapNote({ shown, total, kind }: { shown: number; total: number; kind: "
           shown: formatNumber(shown),
           total: formatNumber(total),
         });
-  return <p className="mb-4 text-[12.5px] text-ink-subtle">{text}</p>;
+  return <p className="mb-4 text-body text-ink-subtle">{text}</p>;
 }
 
 function Notice({ text, onRetry }: { text: string; onRetry?: () => void }) {
   const t = useT();
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-edge px-6 py-16 text-center">
-      <p className="max-w-[520px] text-[14.5px] leading-relaxed text-ink-muted">{text}</p>
+    <div className="empty-state">
+      <p className="max-w-[520px] text-field leading-relaxed text-ink-muted">{text}</p>
       {onRetry && (
-        <button onClick={onRetry} className="h-9 rounded-lg bg-elevated px-4 text-[13px] font-semibold text-ink transition-colors hover:bg-raised">
+        <button onClick={onRetry} className="btn btn-sm">
           {t("Try again")}
         </button>
       )}

@@ -252,7 +252,9 @@ function buried() {
   main.scrollTo({ top: main.scrollHeight, behavior: "instant" });
   const bars = [...root.children, ...main.parentElement.children]
     .filter((el) => el !== main && /fixed|absolute/.test(getComputedStyle(el).position))
-    .flatMap((el) => (el.children.length ? [...el.children] : [el]));
+    .flatMap((el) => (el.children.length ? [...el.children] : [el]))
+    // the shade at the top covers what was scrolled past, not what comes last
+    .filter((el) => el.getBoundingClientRect().bottom > innerHeight / 2);
   const out = [];
   for (const el of main.querySelectorAll("button, input, textarea, [role=combobox]")) {
     if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;

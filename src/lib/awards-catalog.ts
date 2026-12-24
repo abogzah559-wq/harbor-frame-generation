@@ -20,7 +20,7 @@ export const AWARD_CATALOG: Record<AwardType, AwardMeta> = {
     type: "oscar",
     title: "Academy Awards",
     shorthand: "The Oscars",
-    tagline: "The Academy of Motion Picture Arts and Sciences · since 1929",
+    tagline: "The Academy of Motion Picture Arts and Sciences",
     description:
       "The most-watched film awards in the world. Voted on by ~10,000 working members of the film industry across 17 branches, from cinematographers to actors to costume designers.",
     founded: 1929,
@@ -41,7 +41,7 @@ export const AWARD_CATALOG: Record<AwardType, AwardMeta> = {
     type: "emmy",
     title: "Primetime Emmy Awards",
     shorthand: "The Emmys",
-    tagline: "Television Academy · since 1949",
+    tagline: "Television Academy",
     description:
       "Television's highest honor. Presented annually by the Television Academy for excellence in primetime programming, with categories spanning drama, comedy, limited series, and acting.",
     founded: 1949,
@@ -59,7 +59,7 @@ export const AWARD_CATALOG: Record<AwardType, AwardMeta> = {
     type: "golden_globe",
     title: "Golden Globe Awards",
     shorthand: "Golden Globes",
-    tagline: "Golden Globe Foundation · since 1944",
+    tagline: "Golden Globe Foundation",
     description:
       "A sprawling celebration of both film and television. Famously loose, often the season's first major signal, and the only major awards that drink at the ceremony.",
     founded: 1944,
@@ -77,7 +77,7 @@ export const AWARD_CATALOG: Record<AwardType, AwardMeta> = {
     type: "bafta",
     title: "BAFTA Awards",
     shorthand: "BAFTAs",
-    tagline: "British Academy of Film and Television Arts · since 1947",
+    tagline: "British Academy of Film and Television Arts",
     description:
       "Britain's answer to the Oscars, with a separate Television ceremony. Voted on by BAFTA's working membership of film and television professionals, often a strong predictor of Oscar outcomes.",
     founded: 1947,
@@ -92,7 +92,7 @@ export const AWARD_CATALOG: Record<AwardType, AwardMeta> = {
     type: "sag",
     title: "Screen Actors Guild Awards",
     shorthand: "SAG Awards",
-    tagline: "SAG-AFTRA · since 1995",
+    tagline: "SAG-AFTRA",
     description:
       "The actors' awards: voted entirely by performers in the Screen Actors Guild union. Famous for the Outstanding Cast trophy, the closest thing in awards season to a 'Best Picture by performers' verdict.",
     founded: 1995,
@@ -108,7 +108,7 @@ export const AWARD_CATALOG: Record<AwardType, AwardMeta> = {
     type: "critics_choice",
     title: "Critics' Choice Awards",
     shorthand: "Critics' Choice",
-    tagline: "Critics Choice Association · since 1995",
+    tagline: "Critics Choice Association",
     description:
       "Voted by ~600 working film and television critics across the US and Canada. Typically tracks closely with eventual Oscar and Emmy outcomes, and announces a couple of weeks before either.",
     founded: 1995,
@@ -125,7 +125,7 @@ export const AWARD_CATALOG: Record<AwardType, AwardMeta> = {
     type: "cannes",
     title: "Cannes Film Festival",
     shorthand: "Cannes",
-    tagline: "Festival de Cannes · since 1946",
+    tagline: "Festival de Cannes",
     description:
       "Held every May on the French Riviera. The Palme d'Or is arguably the most prestigious single film prize in cinema, decided by a small jury of filmmakers and actors.",
     founded: 1946,
@@ -139,7 +139,7 @@ export const AWARD_CATALOG: Record<AwardType, AwardMeta> = {
     type: "venice",
     title: "Venice Film Festival",
     shorthand: "Venice",
-    tagline: "Mostra Internazionale d'Arte Cinematografica · since 1932",
+    tagline: "Mostra Internazionale d'Arte Cinematografica",
     description:
       "The world's oldest film festival. The Golden Lion launches the autumn awards season every year and has become a reliable bellwether for the Oscars in the streaming era.",
     founded: 1932,
@@ -152,7 +152,7 @@ export const AWARD_CATALOG: Record<AwardType, AwardMeta> = {
     type: "berlin",
     title: "Berlin International Film Festival",
     shorthand: "Berlinale",
-    tagline: "Berlin International Film Festival · since 1951",
+    tagline: "Berlin International Film Festival",
     description:
       "The most political of the big three European festivals. The Golden Bear has gone to bold, often confrontational films from across the world for over seventy years.",
     founded: 1951,

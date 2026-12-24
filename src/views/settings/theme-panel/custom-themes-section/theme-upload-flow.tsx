@@ -149,7 +149,7 @@ export function ThemeUploadFlow({ onClose }: { onClose: () => void }) {
         <footer className="flex shrink-0 items-center justify-between gap-4 border-t border-edge-soft bg-surface/40 px-10 py-4">
           <button
             onClick={() => (step === 0 ? onClose() : setStep((s) => s - 1))}
-            className="flex h-11 items-center gap-2 rounded-xl border border-edge-soft px-4 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="btn"
           >
             <ArrowLeft size={15} className="dir-icon" /> {step === 0 ? uiText("Cancel") : uiText("Back")}
           </button>
@@ -157,7 +157,7 @@ export function ThemeUploadFlow({ onClose }: { onClose: () => void }) {
             <button
               onClick={() => canAdvance && setStep((s) => s + 1)}
               disabled={!canAdvance}
-              className="flex h-11 items-center gap-2 rounded-xl bg-ink px-6 text-body font-semibold text-canvas transition-opacity hover:opacity-90 disabled:opacity-40"
+              className="btn btn-primary"
             >
               {uiText("Continue")} <ArrowRight size={15} className="dir-icon" />
             </button>
@@ -165,7 +165,7 @@ export function ThemeUploadFlow({ onClose }: { onClose: () => void }) {
             <button
               onClick={submit}
               disabled={submitting || !theme || !coverBlob || !name.trim()}
-              className="flex h-11 items-center gap-2 rounded-xl bg-accent px-6 text-body font-semibold text-canvas transition-opacity hover:opacity-90 disabled:opacity-40"
+              className="btn btn-accent"
             >
               {submitting ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
               {submitting ? uiText("Submitting…") : uiText("Submit for review")}
@@ -207,7 +207,7 @@ function StepRail({ step }: { step: number }) {
 function ThemeStep({ themes, selected, onSelect }: { themes: CustomTheme[]; selected: CustomTheme | null; onSelect: (t: CustomTheme) => void }) {
   if (themes.length === 0) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-edge px-6 py-16 text-center">
+      <div className="flex h-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-edge px-6 py-16 text-center">
         <span className="text-label font-semibold text-ink">{uiText("No themes to share yet")}</span>
         <span className="max-w-[38ch] text-body text-ink-muted">{uiText("Build one in the studio or import a theme file first, then come back to share it.")}</span>
       </div>
@@ -223,7 +223,7 @@ function ThemeStep({ themes, selected, onSelect }: { themes: CustomTheme[]; sele
             <button
               key={t.id}
               onClick={() => onSelect(t)}
-              className={`flex flex-col overflow-hidden rounded-2xl border text-start transition-all min-h-10 ${
+              className={`flex flex-col overflow-hidden rounded-xl border text-start transition-all min-h-10 ${
                 active ? "border-accent shadow-[0_0_0_2px_var(--color-accent-soft)]" : "border-edge-soft bg-surface hover:border-edge"
               }`}
             >
@@ -252,7 +252,7 @@ function ShotsStep({ shots, onAdd, onRemove }: { shots: { url: string }[]; onAdd
             <button
               onClick={() => onRemove(i)}
               aria-label={uiText("Remove")}
-              className="absolute end-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition-opacity hover:bg-black/88 group-hover:opacity-100"
+              className="btn btn-icon btn-glass absolute end-2 top-2 opacity-0 group-hover:opacity-100"
             >
               <Trash2 size={13} />
             </button>
@@ -322,13 +322,13 @@ function SuccessView({ share, copied, onCopy, onDone }: { share: string; copied:
         <h2 className="font-display text-display font-medium text-ink">{uiText("Submitted for review")}</h2>
         <p className="max-w-[42ch] text-body text-ink-muted">{uiText("Thanks for sharing. It'll appear in the library once it's approved. You can manage it any time from your uploads.")}</p>
       </div>
-      <div className="flex items-center gap-2 rounded-xl border border-edge-soft bg-elevated/40 px-3 py-2">
+      <div className="flex items-center gap-2 rounded-xl bg-surface px-3 py-2">
         <span className="max-w-[280px] truncate text-body text-ink-muted">{share}</span>
-        <button onClick={onCopy} className="flex h-10 items-center gap-1.5 rounded-lg bg-ink px-3 text-body font-semibold text-canvas">
+        <button onClick={onCopy} className="btn btn-primary">
           {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? uiText("Copied") : uiText("Copy link")}
         </button>
       </div>
-      <button onClick={onDone} className="mt-2 h-11 rounded-xl bg-accent px-8 text-body font-semibold text-canvas transition-opacity hover:opacity-90">
+      <button onClick={onDone} className="btn btn-accent mt-2">
         {uiText("Done")}
       </button>
     </div>

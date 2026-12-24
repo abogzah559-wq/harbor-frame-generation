@@ -18,7 +18,7 @@ export function EditLayoutCard({
   const t = useT();
   const themeName = theme === "stremio" ? t("Stremio") : t("Default");
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-edge-soft bg-canvas/40 p-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-4 rounded-xl bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-col gap-1.5">
         <h3 className="text-label font-semibold text-ink">{t("Player layout")}</h3>
         <p className="text-body text-ink-muted">
@@ -56,7 +56,7 @@ export function ThemeTabs({ value, onChange }: { value: ThemeId; onChange: (v: T
     { id: "stremio", label: t("Stremio"), sub: t("Familiar Stremio button order.") },
   ];
   return (
-    <div className="flex items-center gap-2 rounded-2xl border border-edge-soft bg-canvas/40 p-1.5">
+    <div className="flex items-center gap-2 rounded-xl bg-surface p-1.5">
       {tabs.map((t) => {
         const selected = value === t.id;
         return (
@@ -98,7 +98,7 @@ export function FooterBar({
 }) {
   const t = useT();
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-edge-soft bg-canvas/40 px-5 py-4">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface px-5 py-4">
       <button
         type="button"
         onClick={onResetAll}
@@ -117,7 +117,7 @@ export function FooterBar({
           type="button"
           onClick={onDiscard}
           disabled={!dirty}
-          className="flex items-center gap-1.5 rounded-full px-3.5 py-2 text-body font-semibold text-ink-muted transition-colors hover:bg-raised hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 min-h-10"
+          className="btn btn-sm btn-quiet"
         >
           <Undo2 size={12.5} strokeWidth={2.4} />
           {t("Discard changes")}

@@ -129,7 +129,7 @@ export function SavePill({ path, onDismiss }: { path: string; onDismiss: () => v
         <button
           type="button"
           onClick={reveal}
-          className="ms-1 flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-raised px-3 text-body font-semibold text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
+          className="btn btn-sm ms-1 shrink-0"
         >
           <FolderOpen size={13} strokeWidth={2.2} />
           {t("Show")}

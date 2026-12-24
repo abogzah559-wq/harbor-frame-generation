@@ -1,0 +1,177 @@
+/**
+ * Arabic for the short English texts of a title: its name, the names of its
+ * episodes and what happens in them. Free Google Translate, no key needed.
+ * Texts asked for together go out in one request, and what came back is kept.
+ */
+import { useEffect, useState } from "react";
+import { safeFetch } from "@/lib/safe-fetch";
+import { whenIdle } from "@/lib/when-idle";
+
+const ARABIC_RX = /[؀-ۿ]/;
+
+export function hasArabic(text: string | undefined | null): boolean {
+  return !!text && ARABIC_RX.test(text);
+}
+
+/** Free Google Translate (no key). Returns null when it can't be reached. */
+export async function googleTranslate(text: string, target: "ar" | "en"): Promise<string | null> {
+  const q = text.trim();
+  if (!q) return null;
+  try {
+    const url =
+      `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${target}&dt=t&q=` +
+      encodeURIComponent(short(q));
+    const res = await safeFetch(url);
+    if (!res.ok) return null;
+    const data = (await res.json()) as unknown;
+    if (!Array.isArray(data) || !Array.isArray(data[0])) return null;
+    const out = (data[0] as unknown[])
+      .map((part) => (Array.isArray(part) && typeof part[0] === "string" ? part[0] : ""))
+      .join("")
+      .trim();
+    return out || null;
+  } catch {
+    return null;
+  }
+}
+
+/** The texts travel in the address, where a Japanese letter takes nine places. */
+const MAX_LENGTH = 7000;
+const TEXTS_PER_REQUEST = 25;
+
+const lengthOf = (text: string) => encodeURIComponent(text).length;
+
+function short(text: string): string {
+  let out = text;
+  while (lengthOf(out) > MAX_LENGTH) out = [...out].slice(0, Math.floor(([...out].length * MAX_LENGTH) / lengthOf(out))).join("");
+  return out;
+}
+
+type Job = { text: string; done: (out: string | null) => void };
+let waiting: Job[] = [];
+let timer = 0;
+
+/** Many short texts go out in one translation request instead of one each. */
+export function translateBatched(text: string): Promise<string | null> {
+  return new Promise((done) => {
+    waiting.push({ text: text.replace(/\s*\n\s*/g, " "), done });
+    if (!timer) timer = window.setTimeout(flush, 120);
+  });
+}
+
+function flush(): void {
+  timer = 0;
+  const jobs = waiting;
+  waiting = [];
+  while (jobs.length > 0) {
+    const chunk = [jobs.shift()!];
+    let length = lengthOf(chunk[0].text);
+    while (jobs.length > 0 && chunk.length < TEXTS_PER_REQUEST && length + lengthOf(jobs[0].text) + 3 <= MAX_LENGTH) {
+      length += lengthOf(jobs[0].text) + 3;
+      chunk.push(jobs.shift()!);
+    }
+    void (async () => {
+      const out = await googleTranslate(chunk.map((j) => j.text).join("\n"), "ar");
+      const lines = out ? out.split("\n") : [];
+      if (lines.length === chunk.length) {
+        chunk.forEach((j, k) => j.done(lines[k].trim() || null));
+        return;
+      }
+      // Lines merged or the service failed: one by one.
+      for (const j of chunk) j.done(out == null ? null : await googleTranslate(j.text, "ar"));
+    })();
+  }
+}
+
+const STORE_KEY = "harbor.ar-text.v1";
+const MAX_KEPT_CHARS = 600_000;
+
+let kept: Map<string, string> | null = null;
+let saving = false;
+const asked = new Map<string, Promise<void>>();
+
+function load(): Map<string, string> {
+  if (kept) return kept;
+  kept = new Map();
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) kept = new Map(Object.entries(JSON.parse(raw) as Record<string, string>));
+  } catch {
+    /* start empty */
+  }
+  return kept;
+}
+
+function save(): void {
+  saving = false;
+  let room = MAX_KEPT_CHARS;
+  // The newest are at the end.
+  const newest = [...load()].reverse().filter(([k, v]) => (room -= k.length + v.length) > 0);
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(Object.fromEntries(newest.reverse())));
+  } catch {
+    /* storage full; what is in memory still works this session */
+  }
+}
+
+function keep(text: string, arabic: string): void {
+  load().set(text, arabic);
+  if (saving) return;
+  saving = true;
+  window.setTimeout(() => whenIdle(save), 1500);
+}
+
+function ask(text: string): Promise<void> {
+  let job = asked.get(text);
+  if (!job) {
+    job = translateBatched(text).then((out) => {
+      // A name that stays as it is ("M*A*S*H") is an answer too.
+      if (out != null) keep(text, hasArabic(out) ? out : text);
+      asked.delete(text);
+    });
+    asked.set(text, job);
+  }
+  return job;
+}
+
+const NUMBER_ONLY = /^(?:episode|ep\.?|e|الحلقة|حلقة)?\s*#?\s*\d+$/i;
+
+/** An episode called "Episode 4" has no name: it is counted in Arabic where it is shown. */
+export function realEpisodeName(name: string | null | undefined): string {
+  const n = name?.trim() ?? "";
+  return NUMBER_ONLY.test(n) ? "" : n;
+}
+
+type EpisodeTexts = { name?: string | null; title?: string | null; overview?: string | null; synopsis?: string | null };
+const FIELDS = ["name", "title", "overview", "synopsis"] as const;
+
+/** An episode with its name and story in Arabic; English ones are replaced once their translation is here. */
+export function useArabicEpisode<T extends EpisodeTexts | null | undefined>(episode: T): T {
+  const [, bump] = useState(0);
+  const texts = textsOf(episode);
+  useEffect(() => {
+    const missing = texts.filter((text) => text && !hasArabic(text) && !load().has(text));
+    if (missing.length === 0) return;
+    let alive = true;
+    void Promise.all(missing.map(ask)).then(() => alive && bump((n) => n + 1));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, texts);
+  return arabicEpisodeNow(episode);
+}
+
+/** The same with what is known now, for handing an episode on. */
+export function arabicEpisodeNow<T extends EpisodeTexts | null | undefined>(episode: T): T {
+  if (!episode) return episode;
+  const out = { ...episode } as NonNullable<T> & EpisodeTexts;
+  textsOf(episode).forEach((text, i) => {
+    if (typeof episode[FIELDS[i]] === "string") out[FIELDS[i]] = load().get(text) ?? text;
+  });
+  return out;
+}
+
+function textsOf(episode: EpisodeTexts | null | undefined): string[] {
+  return FIELDS.map((f) => (f === "name" || f === "title" ? realEpisodeName(episode?.[f]) : (episode?.[f]?.trim() ?? "")));
+}

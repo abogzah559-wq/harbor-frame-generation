@@ -2,6 +2,7 @@ import { Check, ChevronLeft, ExternalLink, Loader2 } from "lucide-react";
 import { useState } from "react";
 import stremioLogo from "@/assets/stremio-wordmark.png";
 import { useAuth } from "@/lib/auth";
+import { StepHeading } from "./step-heading";
 import { useT } from "@/lib/i18n";
 import { openUrl } from "@/lib/window";
 import { errorText } from "@/lib/i18n/errors";
@@ -50,30 +51,22 @@ export function StremioStep() {
 
   if (user) {
     return (
-      <div className="flex flex-col gap-6">
-        <span className="text-[12.5px] font-medium uppercase tracking-[0.16em] text-ink-subtle">
-          {t("Step 2 · Stremio")}
-        </span>
-        <div className="flex flex-col gap-3">
-          <h1 className="font-display text-[36px] font-medium leading-[1.08] tracking-tight text-ink">
-            {t("You're in")}
-          </h1>
-          <p className="text-[15px] leading-relaxed text-ink-muted">
-            {t("Library and addons will sync in once you're past setup.")}
-          </p>
-        </div>
-        <div className="flex items-center gap-3 rounded-2xl border border-edge-soft bg-canvas px-5 py-4">
+      <div className="flex flex-col gap-8">
+        <StepHeading about="Stremio" title={t("You're in")}>
+          {t("Library and addons will sync in once you're past setup.")}
+        </StepHeading>
+        <div className="flex max-w-[560px] items-center gap-4 rounded-lg border border-edge-soft bg-elevated px-5 py-4">
           <StremioAvatar
             src={user.avatar}
             initial={(user.fullname || user.email || "?").trim()[0]?.toUpperCase() ?? "?"}
           />
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[14.5px] font-medium text-ink">
+            <div className="truncate text-field font-medium text-ink">
               {user.fullname || user.email.split("@")[0]}
             </div>
-            <div className="truncate text-[12.5px] text-ink-subtle">{user.email}</div>
+            <div className="truncate text-label text-ink-muted">{user.email}</div>
           </div>
-          <Check size={18} strokeWidth={2.4} className="text-accent" />
+          <Check size={20} className="text-accent" />
         </div>
       </div>
     );
@@ -81,13 +74,13 @@ export function StremioStep() {
 
   if (mode === "form") {
     return (
-      <form key="form" onSubmit={submit} className={`flex flex-col gap-5 ${animClass}`}>
+      <form key="form" onSubmit={submit} className={`mx-auto flex max-w-[460px] flex-col gap-5 ${animClass}`}>
         <button
           type="button"
           onClick={goToIntro}
-          className="flex w-fit items-center gap-1.5 text-[12.5px] font-medium text-ink-subtle transition-colors hover:text-ink-muted"
+          className="btn btn-sm btn-quiet w-fit -ms-4"
         >
-          <ChevronLeft size={14} strokeWidth={2.2} className="dir-icon" />
+          <ChevronLeft size={16} className="dir-icon" />
           {t("Back")}
         </button>
         <div className="flex justify-center">
@@ -116,16 +109,12 @@ export function StremioStep() {
           />
         </div>
         {error && (
-          <p className="rounded-lg bg-danger/15 px-3 py-2 text-[13px] text-danger">{errorText(error)}</p>
+          <p className="rounded-lg bg-danger/15 px-3 py-2 text-label text-danger">{errorText(error)}</p>
         )}
         <button
           type="submit"
           disabled={busy || !email || !password}
-          className="flex h-12 items-center justify-center gap-2 rounded-xl text-[15px] font-semibold text-white transition-transform hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
-          style={{
-            background: "linear-gradient(135deg, #6c5cff 0%, #8b5cff 100%)",
-            boxShadow: "0 10px 30px -12px rgba(108, 92, 255, 0.55)",
-          }}
+          className="btn btn-lg btn-primary"
         >
           {busy ? (
             <>
@@ -139,47 +128,39 @@ export function StremioStep() {
         <button
           type="button"
           onClick={() => openUrl("https://www.stremio.com/register")}
-          className="flex items-center justify-center gap-1.5 text-[12.5px] text-ink-subtle transition-colors hover:text-ink-muted"
+          className="flex items-center justify-center gap-1.5 text-label text-ink-muted transition-colors hover:text-ink"
         >
           <span>{t("Don't have an account?")}</span>
-          <span className="font-medium text-ink-muted">{t("Create one")}</span>
-          <ExternalLink size={11} />
+          <span className="font-medium text-ink">{t("Create one")}</span>
+          <ExternalLink size={14} />
         </button>
       </form>
     );
   }
 
   return (
-    <div key="intro" className={`flex flex-col gap-6 ${animClass}`}>
-      <span className="text-[12.5px] font-medium uppercase tracking-[0.16em] text-ink-subtle">
-        {t("Step 2 · Stremio")}
-      </span>
-      <div className="flex flex-col gap-3">
-        <h1 className="font-display text-[36px] font-medium leading-[1.08] tracking-tight text-ink">
-          {t("Bring in your library")}
-        </h1>
-        <p className="text-[15px] leading-relaxed text-ink-muted">
-          {t(
-            "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.",
-          )}
-        </p>
-      </div>
-      <div className="flex flex-col gap-2">
+    <div key="intro" className={`flex flex-col gap-8 ${animClass}`}>
+      <StepHeading about="Stremio" title={t("Bring in your library")}>
+        {t(
+          "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.",
+        )}
+      </StepHeading>
+      <div className="flex flex-col items-start gap-4">
         <button
           onClick={goToForm}
-          className="group flex h-14 items-center justify-center gap-3 rounded-2xl border border-edge bg-canvas/60 px-6 transition-all hover:border-ink-subtle/40 hover:bg-canvas"
+          className="btn btn-lg"
         >
-          <span className="text-[14.5px] font-medium text-ink">{t("Sign in with")}</span>
+          {t("Sign in with")}
           <img
             src={stremioLogo}
             alt="Stremio"
-            className="h-7 opacity-90 transition-opacity group-hover:opacity-100"
+            className="h-7"
             style={{ filter: "grayscale(1) invert(1)" }}
           />
         </button>
         <button
           onClick={() => openUrl("https://www.stremio.com/register")}
-          className="text-center text-[12.5px] text-ink-subtle transition-colors hover:text-ink-muted"
+          className="text-label text-ink-muted transition-colors hover:text-ink"
         >
           {t("Don't have an account? Create one →")}
         </button>
@@ -205,7 +186,7 @@ function FormField({
 }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
+      <span className="text-label font-medium text-ink-muted">
         {label}
       </span>
       <input
@@ -216,7 +197,7 @@ function FormField({
         onChange={(e) => onChange(e.target.value)}
         spellCheck={false}
         autoComplete={type === "password" ? "current-password" : "email"}
-        className="h-12 rounded-xl border border-edge bg-canvas px-4 text-[14px] text-ink outline-none transition-colors focus:border-[#8b5cff]/60 disabled:opacity-50"
+        className="field disabled:opacity-50"
       />
     </label>
   );
@@ -236,7 +217,7 @@ function StremioAvatar({ src, initial }: { src?: string; initial: string }) {
     );
   }
   return (
-    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-[15px] font-medium text-canvas">
+    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-field font-medium text-canvas">
       {initial}
     </div>
   );

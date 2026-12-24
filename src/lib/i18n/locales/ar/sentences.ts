@@ -276,8 +276,8 @@ const sentences: Record<string, string> = {
   "{name} is not an image or video.": "{name} مو صورة ولا فيديو.",
   "Icon must be under {max} KB. Yours is {size} KB.": "الأيقونة لازم تكون أقل من {max} KB. وحقتك {size} KB.",
   "large file ({n} KB)": "ملف كبير ({n} KB)",
-  "very small ({w}×{h} px)": "صغيرة مرة ({w}×{h})",
-  "very big ({w}×{h} px)": "كبيرة مرة ({w}×{h})",
+  "very small ({w}×{h} px)": "صغيرة مرة ({w} x {h})",
+  "very big ({w}×{h} px)": "كبيرة مرة ({w} x {h})",
   "That SVG is {size} (max 512 KB). Optimize it at svgomg or save it smaller and try again.":
     "حجم ملف SVG هو {size} والحد 512 KB. صغّره في svgomg وجرّب مرة ثانية.",
   "Animated GIFs are kept as-is to preserve animation, but this one is {size} and the cap is 2 MB. Try a shorter or lower-frame-rate version.":

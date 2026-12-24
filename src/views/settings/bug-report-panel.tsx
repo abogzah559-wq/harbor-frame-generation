@@ -227,7 +227,7 @@ export function BugReportPanel() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-edge-soft bg-elevated/85 px-5 py-3">
+      <div className="flex flex-wrap items-center justify-end gap-3 rounded-xl border border-edge-soft bg-elevated/85 px-5 py-3">
         <span className="me-auto text-body text-ink-muted">
           {canSubmit ? t("Ready to send") : summary.trim().length < 6 ? t("Summary needs at least 6 characters") : t("Preparing…")}
         </span>
@@ -235,7 +235,7 @@ export function BugReportPanel() {
           type="button"
           onClick={submit}
           disabled={!canSubmit}
-          className="h-11 rounded-xl bg-ink px-5 text-body font-semibold text-canvas transition-opacity hover:opacity-90 disabled:opacity-40"
+          className="btn btn-primary"
         >
           {submitting ? t("Sending…") : t("Submit bug report")}
         </button>
@@ -278,7 +278,7 @@ function ExportLogButton() {
           type="button"
           onClick={() => void run()}
           disabled={state === "exporting"}
-          className="h-11 w-fit rounded-xl border border-edge bg-canvas px-5 text-body font-semibold text-ink transition-colors hover:border-ink-subtle disabled:opacity-50"
+          className="btn w-fit"
         >
           {t("Export player log")}
         </button>

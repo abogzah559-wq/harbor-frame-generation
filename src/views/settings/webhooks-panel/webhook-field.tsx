@@ -27,7 +27,7 @@ export function WebhookField({
 }) {
   const t = useT();
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-edge-soft bg-canvas/40 p-4">
+    <div className="flex flex-col gap-3 rounded-xl bg-surface p-4">
       <div className="flex items-center justify-between gap-3">
         <span className="flex items-center gap-2 text-label font-semibold text-ink">
           {logo}
@@ -48,7 +48,7 @@ export function WebhookField({
         <button
           onClick={onTest}
           disabled={!value || status.state === "busy"}
-          className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-ink px-4 text-body font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          className="btn btn-primary disabled:cursor-not-allowed"
         >
           {status.state === "busy" && <Loader2 size={12} strokeWidth={2.4} className="animate-spin" />}
           {t("Send test")}
@@ -151,7 +151,7 @@ function ExternalLinkButton({ label, url }: { label: string; url: string }) {
     <button
       type="button"
       onClick={() => openUrl(url)}
-      className="inline-flex items-center gap-1.5 self-start rounded-lg border border-edge-soft bg-canvas/60 px-3 py-1.5 text-body font-semibold text-ink transition-colors hover:border-edge hover:bg-canvas/80 min-h-10"
+      className="btn btn-sm self-start"
     >
       {t(label)}
       <ExternalLink size={11} strokeWidth={2.2} />

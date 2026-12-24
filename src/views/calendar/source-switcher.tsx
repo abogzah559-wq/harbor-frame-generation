@@ -93,12 +93,9 @@ export function SourceSwitcher({
           <button
             key={opt.id}
             onClick={() => onChange(opt.id)}
+            aria-pressed={active}
             title={t(opt.hint)}
-            className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
-              active
-                ? "bg-ink text-canvas"
-                : "text-ink-muted hover:bg-raised/60 hover:text-ink"
-            }`}
+            className={`chip chip-quiet ${active ? "chip-on" : ""}`}
           >
             {opt.icon()}
             {t(opt.label)}

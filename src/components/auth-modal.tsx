@@ -43,10 +43,10 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
         className="animate-modal-in flex w-[min(92vw,400px)] flex-col gap-5 rounded-2xl border border-edge-soft bg-elevated p-7 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)]"
       >
         <div className="flex flex-col items-center gap-2">
-          <h2 className="font-display text-[22px] font-medium tracking-tight text-ink">
+          <h2 className="font-display text-title font-medium tracking-tight text-ink">
             {t("Login to Stremio")}
           </h2>
-          <p className="text-center text-[13px] leading-snug text-ink-muted">
+          <p className="text-center text-label leading-snug text-ink-muted">
             {t("Brings in your library, watchlist, and installed addons.")}
           </p>
         </div>
@@ -55,7 +55,7 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
 
         <div className="flex items-center gap-3">
           <span className="h-px flex-1 bg-edge-soft" />
-          <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
+          <span className="text-caption font-medium text-ink-subtle">
             {t("or use email")}
           </span>
           <span className="h-px flex-1 bg-edge-soft" />
@@ -92,19 +92,19 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
             {remember && <Check size={11} strokeWidth={3} className="text-canvas" />}
           </span>
           <span className="flex flex-col">
-            <span className="text-[13px] font-medium text-ink">{t("Remember me")}</span>
-            <span className="text-[11.5px] text-ink-subtle">{t("Stays signed in on this device only.")}</span>
+            <span className="text-label font-medium text-ink">{t("Remember me")}</span>
+            <span className="text-caption text-ink-subtle">{t("Stays signed in on this device only.")}</span>
           </span>
         </button>
 
         {error && (
-          <p className="rounded-lg bg-danger/15 px-3 py-2 text-[12.5px] text-danger">{errorText(error)}</p>
+          <p className="rounded-lg bg-danger/15 px-3 py-2 text-body text-danger">{errorText(error)}</p>
         )}
 
         <button
           type="submit"
           disabled={busy || !email || !password}
-          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-edge bg-elevated text-[14px] font-semibold text-ink transition-colors hover:bg-raised disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn"
         >
           {busy ? (
             <>
@@ -120,14 +120,14 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={onClose}
-            className="text-[12.5px] text-ink-subtle transition-colors hover:text-ink-muted"
+            className="text-body text-ink-subtle transition-colors hover:text-ink-muted"
           >
             {t("Cancel")}
           </button>
           <button
             type="button"
             onClick={() => openUrl("https://www.stremio.com/register")}
-            className="flex items-center gap-1.5 text-[12.5px] text-ink-subtle transition-colors hover:text-ink-muted"
+            className="flex items-center gap-1.5 text-body text-ink-subtle transition-colors hover:text-ink-muted"
           >
             <span>{t("Create account")}</span>
             <ExternalLink size={11} />
@@ -159,7 +159,7 @@ function Field({
   const isPassword = type === "password";
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
+      <span className="text-caption font-medium text-ink-subtle">
         {label}
       </span>
       <div className="relative">
@@ -171,7 +171,7 @@ function Field({
           onChange={(e) => onChange(e.target.value)}
           spellCheck={false}
           autoComplete={isPassword ? "current-password" : "email"}
-          className={`h-11 w-full rounded-xl border border-edge bg-canvas px-3.5 text-[14px] text-ink outline-none transition-colors focus:border-ink disabled:opacity-50 ${
+          className={`h-11 w-full rounded-xl border border-edge bg-canvas px-3.5 text-label text-ink outline-none transition-colors focus:border-ink disabled:opacity-50 ${
             isPassword ? "pe-11" : ""
           }`}
         />

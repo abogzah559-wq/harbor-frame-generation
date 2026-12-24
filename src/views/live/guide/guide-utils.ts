@@ -1,9 +1,11 @@
 import { formatDate } from "@/lib/i18n";
 export const PX_PER_MIN = 5;
 export const PX_PER_MS = PX_PER_MIN / 60_000;
-export const CHANNEL_COL_PX = 200;
+export const CHANNEL_COL_PX = 300;
 export const ROW_HEIGHT_PX = 76;
-export const RULER_HEIGHT_PX = 52;
+export const RULER_HEIGHT_PX = 56;
+export const SLOT_MIN = 30;
+export const SLOT_PX = SLOT_MIN * PX_PER_MIN;
 export const WINDOW_HOURS = 8;
 export const WINDOW_PX = WINDOW_HOURS * 60 * PX_PER_MIN;
 

@@ -5,9 +5,11 @@ import { searchAll, searchAnime, searchCinemeta, searchLiveTvChannels, type Sear
 import { searchAddonCatalogs, searchAddonGroups, mergeMetas } from "@/lib/search-addons";
 import { searchAddonIndex } from "@/lib/search-addon-index";
 import { gatherCatalogAddons, type Addon } from "@/lib/addons";
+import type { Meta } from "@/lib/cinemeta";
 import { useAuth } from "@/lib/auth";
 import { useSettings } from "@/lib/settings";
 import { googleTranslate, hasArabic } from "@/lib/arabic-meta";
+import { answersSearch } from "@/lib/search-relevance";
 import { eventToBinding } from "@/lib/hotkeys";
 import { useEscape } from "@/lib/use-escape";
 
@@ -117,6 +119,10 @@ export function SearchProvider({ children }: { children: ReactNode }) {
         .then((q) => searchCinemeta(q))
         .catch(() => ({ movies: [], series: [] }));
       let tmdbResult: Awaited<typeof tmdbPromise> | null = null;
+      let translated: string | null = null;
+      void latinQuery.then((q) => {
+        translated = q === trimmed ? null : q;
+      });
       const acc = {
         anime: [] as Awaited<typeof animePromise>,
         addon: { movies: [], series: [] } as Awaited<typeof addonPromise>,
@@ -125,18 +131,22 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       };
       const publish = () => {
         if (id !== reqIdRef.current || !tmdbResult) return;
-        const mergedMovies = mergeMetas(mergeMetas(tmdbResult.movies, acc.addon.movies), acc.cine.movies);
-        const mergedSeries = mergeMetas(mergeMetas(tmdbResult.series, acc.addon.series), acc.cine.series);
+        // With nothing from TMDB, what the others found is better than an empty page.
+        const strict = tmdbResult.movies.length + tmdbResult.series.length > 0;
+        const answers = (...names: string[]) => !strict || !translated || names.some((n) => answersSearch(n, trimmed, translated!));
+        const fit = (metas: Meta[]) => metas.filter((m) => answers(m.name));
+        const mergedMovies = mergeMetas(mergeMetas(tmdbResult.movies, fit(acc.addon.movies)), fit(acc.cine.movies));
+        const mergedSeries = mergeMetas(mergeMetas(tmdbResult.series, fit(acc.addon.series)), fit(acc.cine.series));
         const shown = new Set<string>([...mergedMovies, ...mergedSeries].map((m) => m.id));
         const dedupedGroups = acc.groups
-          .map((g) => ({ ...g, metas: g.metas.filter((m) => !shown.has(m.id)) }))
+          .map((g) => ({ ...g, metas: fit(g.metas).filter((m) => !shown.has(m.id)) }))
           .filter((g) => g.metas.length > 0);
         setResults({
           ...tmdbResult,
           movies: mergedMovies,
           series: mergedSeries,
           liveTv,
-          anime: acc.anime,
+          anime: acc.anime.filter((a) => answers(...a.names)),
           addonGroups: dedupedGroups,
           addons: searchAddonIndex(trimmed),
         });

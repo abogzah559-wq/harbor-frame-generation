@@ -35,8 +35,8 @@ export function TogetherLeaveForLiveModal() {
             <Tv size={20} strokeWidth={2} />
           </span>
           <div className="flex flex-col gap-1.5">
-            <h2 className="text-[17px] font-semibold text-ink">{t("Watch Live TV?")}</h2>
-            <p className="text-[14px] leading-relaxed text-ink-muted">
+            <h2 className="text-subtitle font-semibold text-ink">{t("Watch Live TV?")}</h2>
+            <p className="text-label leading-relaxed text-ink-muted">
               {t("Live TV can't be synced in a watch party, so playing {name} will leave your party. Everyone else can keep watching together.", { name })}
             </p>
           </div>
@@ -45,14 +45,14 @@ export function TogetherLeaveForLiveModal() {
           <button
             type="button"
             onClick={cancelLeavePartyForLive}
-            className="inline-flex h-11 items-center rounded-xl border border-edge px-5 text-[14px] font-semibold text-ink-muted transition-colors hover:text-ink"
+            className="btn"
           >
             {t("Stay in party")}
           </button>
           <button
             type="button"
             onClick={confirmLeavePartyForLive}
-            className="inline-flex h-11 items-center rounded-xl bg-ink px-5 text-[14px] font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.98]"
+            className="btn btn-primary"
           >
             {t("Leave & watch live")}
           </button>

@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { Settings } from "@/lib/settings";
+import { subFontMpv } from "./sub-font";
 
 function clamp(n: number, lo: number, hi: number): number {
   if (!Number.isFinite(n)) return lo;
@@ -13,29 +14,6 @@ function mpvColor(hex: string, opacity: number): string {
     .padStart(2, "0")
     .toUpperCase();
   return `#${a}${rgb}`;
-}
-
-/** Thmanyah (or whichever font applyUserFont found) when installed on this PC. */
-function installedUserFont(): string | null {
-  if (typeof document === "undefined") return null;
-  return document.documentElement.getAttribute("data-user-font");
-}
-
-function mpvFontFor(id: string): string {
-  const user = installedUserFont();
-  if (user && !id.startsWith("custom:")) return user;
-  switch (id) {
-    case "arabic":
-      return "Noto Sans Arabic";
-    case "system":
-      return "Segoe UI";
-    case "serif":
-      return "Times New Roman";
-    case "rounded":
-      return "Segoe UI";
-    default:
-      return "Inter";
-  }
 }
 
 /** Room added between two lines, as a share of the letters' size. */
@@ -64,7 +42,7 @@ export async function applySubStyle(
   const reposition = !context.assNativeActive || override !== "no";
   const props: Array<[string, unknown]> = [
     ["sub-font-size", 32],
-    ["sub-font", mpvFontFor(s.subFontFamily)],
+    ["sub-font", subFontMpv(s.subFontFamily)],
     ["sub-scale", Math.min(4, Math.max(0.4, (Number(s.subFontSize) || 32) / 32))],
     ["sub-color", mpvColor(s.subFontColor, opacity)],
     ["sub-border-color", mpvColor(s.subBorderColor, opacity)],

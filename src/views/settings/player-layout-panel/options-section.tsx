@@ -60,7 +60,7 @@ function OptionCard<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-edge-soft bg-elevated/40 p-5">
+    <div className="flex flex-col gap-3 rounded-xl bg-surface p-5">
       <div className="flex flex-col gap-1">
         <span className="text-label font-semibold text-ink-muted">
           {title}
@@ -78,7 +78,7 @@ function OptionCard<T extends string>({
               className={`flex items-start gap-3 rounded-xl border px-3.5 py-2.5 text-start transition-colors ${
                 selected
                   ? "border-ink bg-elevated"
-                  : "border-edge-soft bg-canvas/40 hover:border-edge"
+                  : "border-transparent bg-surface hover:bg-elevated"
               }`}
             >
               <span

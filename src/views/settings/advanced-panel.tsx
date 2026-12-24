@@ -145,7 +145,7 @@ export function AdvancedPanel() {
 
 function LegalDisclaimer() {
   return (
-    <section className="rounded-2xl border border-edge-soft bg-canvas/30 p-5">
+    <section className="rounded-xl bg-surface p-5">
       <span className="block text-label font-bold text-ink-muted">
         {uiText("Legal")}
       </span>
@@ -168,7 +168,7 @@ function LegalDisclaimer() {
 function WebBuildBanner() {
   const t = useT();
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-edge bg-elevated/60 p-7">
+    <section className="relative overflow-hidden rounded-xl border border-edge bg-elevated/60 p-7">
       <div className="group absolute -end-6 bottom-0 aspect-square h-[82%] cursor-default">
         <img
           src={cornerPicture}
@@ -184,7 +184,7 @@ function WebBuildBanner() {
         </div>
       </div>
       <div className="relative z-10 flex max-w-[54%] flex-col gap-3">
-        <span className="w-fit rounded-full border border-edge-soft bg-canvas/60 px-2.5 py-0.5 text-caption font-semibold text-ink-muted">
+        <span className="w-fit rounded-full bg-surface px-2.5 py-0.5 text-caption font-semibold text-ink-muted">
           {t("Web build")}
         </span>
         <h2 className="text-heading font-medium text-ink">
@@ -200,7 +200,7 @@ function WebBuildBanner() {
           <button
             type="button"
             onClick={() => openUrl(DOWNLOAD_URL)}
-            className="flex h-10 w-fit items-center gap-2 rounded-xl bg-ink px-4 text-body font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97]"
+            className="btn btn-primary"
           >
             <Download size={14} strokeWidth={2.4} />
             {t("Get Harbor for desktop")}
@@ -208,7 +208,7 @@ function WebBuildBanner() {
           <button
             type="button"
             onClick={() => openUrl(SOURCE_URL)}
-            className="flex h-10 w-fit items-center gap-2 rounded-xl border border-edge bg-elevated/60 px-4 text-body font-semibold text-ink transition-colors hover:border-ink hover:bg-elevated"
+            className="btn btn-sm w-fit"
           >
             <Github size={14} strokeWidth={2.2} />
             {t("Source code")}
@@ -267,7 +267,7 @@ function UpdatesRow() {
               ? t("Couldn't reach the update server. Try again in a moment.")
               : t("Harbor checks automatically every 30 minutes.");
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3.5">
+    <div className="flex items-center gap-3 rounded-xl bg-surface px-4 py-3.5">
       <div
         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
           ready ? "bg-accent/15 text-accent" : "bg-raised text-ink-muted"
@@ -283,14 +283,14 @@ function UpdatesRow() {
       </div>
       <button
         onClick={() => openUrl(RELEASES_URL)}
-        className="flex h-10 shrink-0 items-center rounded-lg px-3 text-body font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+        className="btn btn-sm btn-quiet shrink-0"
       >
         {t("Release notes")}
       </button>
       {ready ? (
         <button
           onClick={installSelfUpdateNow}
-          className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-accent px-4 text-body font-semibold text-[#1b1304] transition-[filter] hover:brightness-105"
+          className="btn btn-sm btn-accent shrink-0"
         >
           <Download size={15} strokeWidth={2.2} /> {t("Restart now")}
         </button>
@@ -298,7 +298,7 @@ function UpdatesRow() {
         <button
           onClick={() => void checkSelfUpdate()}
           disabled={busy}
-          className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-edge px-3.5 text-body font-medium text-ink transition-colors hover:bg-raised disabled:opacity-60"
+          className="btn btn-sm shrink-0"
         >
           {busy ? <Loader2 size={15} className="animate-spin" /> : <RotateCw size={15} strokeWidth={2.2} />}
           {busy ? t("Checking") : t("Check for updates")}
@@ -453,15 +453,23 @@ function OnboardingRow() {
 function AboutRow() {
   const t = useT();
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3.5 text-body text-ink-muted">
+    <div className="flex flex-col gap-2 rounded-xl bg-surface px-4 py-3.5 text-body text-ink-muted">
       <InfoLine label={t("Version")} value={`boost-${HARBOR_BUILD} (Harbor ${__APP_VERSION__})`} />
       <InfoLine label={t("Build")} value={isTauri ? t("Desktop (Tauri 2 / WebView2)") : t("Web")} />
       <InfoLine label={t("Maintained by")} value="3zT" />
+      <InfoLine
+        label={t("Font")}
+        value={
+          <button type="button" onClick={() => openUrl("https://font.thmanyah.com")} className="-my-2.5 min-h-10 underline decoration-ink-subtle underline-offset-4 transition-colors hover:text-accent">
+            {t("Thmanyah font © Thmanyah Publishing and Distribution")}
+          </button>
+        }
+      />
     </div>
   );
 }
 
-function InfoLine({ label, value }: { label: string; value: string }) {
+function InfoLine({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-4">
       <span className="text-label font-semibold text-ink-muted">
@@ -491,7 +499,7 @@ function ActionRow({
 }) {
   return (
     <div
-      className={`flex items-center justify-between gap-4 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3 ${
+      className={`flex items-center justify-between gap-4 rounded-xl bg-surface px-4 py-3 ${
         disabled ? "opacity-60" : ""
       }`}
     >

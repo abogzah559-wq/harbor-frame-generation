@@ -36,7 +36,7 @@ export function HomeLanguagePicker() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2.5 rounded-xl border border-edge-soft bg-canvas/40 px-3.5 py-2.5">
+      <div className="flex items-center gap-2.5 rounded-xl bg-surface px-3.5 py-2.5">
         <Globe size={16} className={count ? "text-accent" : "text-ink-subtle"} />
         <span className="text-body text-ink-muted">
           {count === 0 ? (
@@ -51,7 +51,7 @@ export function HomeLanguagePicker() {
         {count > 0 && (
           <button
             onClick={() => update({ homeLanguages: [] })}
-            className="ms-auto rounded-md px-2 py-1 text-body font-medium text-ink-muted transition-colors hover:bg-elevated hover:text-ink min-h-10"
+            className="btn btn-sm btn-quiet ms-auto"
           >
             {t("Clear")}
           </button>
@@ -68,7 +68,7 @@ export function HomeLanguagePicker() {
               className={`group relative flex flex-col items-start gap-0.5 rounded-xl border px-3 py-2.5 text-start transition-all ${
                 on
                   ? "border-accent/50 bg-accent/[0.1] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.02)]"
-                  : "border-edge-soft bg-canvas/40 hover:border-edge hover:bg-elevated/60"
+                  : "border-transparent bg-surface hover:bg-elevated"
               }`}
             >
               <span className="flex w-full items-center justify-between gap-2">

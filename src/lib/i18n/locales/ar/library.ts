@@ -1,8 +1,7 @@
 const library: Record<string, string> = {
   "My library": "مكتبتي",
-  "Your collection.": "مجموعتك.",
   "Watchlist is what you've saved for later. History is everything you've watched. Local is files on your computer.": "قائمة المشاهدة هي ما حفظته لوقت لاحق. السجل هو كل ما شاهدته. المحلّي هي الملفات الموجودة على جهازك.",
-  History: "السجل",
+  "library.history": "السجل",
   Local: "المحلّي",
   Watchlist: "قائمة المشاهدة",
   "Watchlist only": "قائمة المشاهدة فقط",
@@ -81,6 +80,7 @@ const library: Record<string, string> = {
 
   "Syncing Trakt…": "جارٍ المزامنة مع Trakt…",
   "{n} on Trakt": "{n} على Trakt",
+  "Browse movies": "تصفّح الأفلام",
   "Connect Trakt in Settings to sync": "اربط Trakt في الإعدادات للمزامنة",
   "{n} saved on this device": "{n} محفوظ على هذا الجهاز",
   "{n} in your Stremio library": "{n} في مكتبة Stremio لديك",

@@ -1,4 +1,4 @@
-import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   applyCalendarFilter,
@@ -10,6 +10,7 @@ import {
 import { CalendarSkeleton } from "./calendar/calendar-skeleton";
 import { CustomCalendarBar } from "./calendar/custom-bar";
 import { useCalendarData } from "./calendar/use-calendar-data";
+import { PageHeader } from "@/components/page-header";
 import { useAuth } from "@/lib/auth";
 import { library, type LibraryItem } from "@/lib/stremio";
 import { useSettings } from "@/lib/settings";
@@ -143,7 +144,7 @@ export function CalendarView() {
   } else if (loading && filtered.length === 0) {
     body = <CalendarSkeleton />;
   } else if (filtered.length === 0) {
-    body = <EmptyState source={source} filter={filter} watchlistOnly={watchlistOnly} />;
+    body = <EmptyState source={source} filter={filter} watchlistOnly={watchlistOnly} onAll={() => update({ calendarSource: "all" })} />;
   } else {
     body = (
       <MonthGrid
@@ -159,44 +160,12 @@ export function CalendarView() {
 
   return (
     <main className="flex h-full flex-col overflow-hidden">
-      <header className="shrink-0 border-b border-edge-soft px-12 pb-5 pt-24">
-        <div className="flex items-end justify-between gap-6">
-          <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-[0.32em] text-ink-subtle">
-              {t("Releases")}
-            </span>
-            <h1 className="font-display text-[44px] font-medium leading-none tracking-tight text-ink">
-              {t("Calendar")}
-            </h1>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              onClick={goPrev}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-edge-soft text-ink-muted transition-colors hover:border-edge hover:text-ink"
-              aria-label={t("Previous month")}
-            >
-              <ChevronLeft size={16} strokeWidth={2.2} className="dir-icon" />
-            </button>
-            <button
-              onClick={goToday}
-              className="h-10 rounded-full border border-edge-soft px-4 text-[13px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
-            >
-              {t("Today")}
-            </button>
-            <div className="flex h-10 min-w-[150px] items-center justify-center gap-2 rounded-full border border-edge-soft px-5 text-[14px] font-semibold text-ink">
-              <CalendarIcon size={14} strokeWidth={2} className="text-ink-subtle" />
-              {monthTitle(year, month)}
-            </div>
-            <button
-              onClick={goNext}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-edge-soft text-ink-muted transition-colors hover:border-edge hover:text-ink"
-              aria-label={t("Next month")}
-            >
-              <ChevronRight size={16} strokeWidth={2.2} className="dir-icon" />
-            </button>
-          </div>
-        </div>
-        <nav className="mt-6 flex flex-wrap items-center gap-3">
+      <header className="mx-gutter shrink-0 border-b border-edge-soft pb-4 pt-24 lg:pt-28">
+        <PageHeader
+          title={t("Calendar")}
+          text={t("Upcoming movies and episodes, day by day.")}
+        />
+        <nav className="mt-4 flex flex-wrap items-center gap-3">
           <SourceSwitcher
             value={source}
             onChange={(s) => update({ calendarSource: s })}
@@ -205,11 +174,7 @@ export function CalendarView() {
           />
           <button
             onClick={() => update({ weekStartsMonday: !settings.weekStartsMonday })}
-            className={`rounded-full px-4 py-1.5 text-[12.5px] font-semibold transition-colors ${
-              settings.weekStartsMonday
-                ? "bg-ink text-canvas"
-                : "border border-edge-soft text-ink-muted hover:border-edge hover:text-ink"
-            }`}
+            className={`chip ${settings.weekStartsMonday ? "chip-on" : ""}`}
           >
             {t("Start week on Monday")}
           </button>
@@ -235,15 +200,11 @@ export function CalendarView() {
                     <button
                       key={f.id}
                       onClick={() => setFilter(f.id)}
-                      className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors ${
-                        active
-                          ? "bg-ink text-canvas"
-                          : "border border-edge-soft text-ink-muted hover:border-edge hover:text-ink"
-                      }`}
+                      className={`chip ${active ? "chip-on" : ""}`}
                     >
                       {t(f.label)}
                       <span
-                        className={`text-[11px] tabular-nums ${
+                        className={`text-caption font-normal ${
                           active ? "text-canvas/65" : "text-ink-subtle"
                         }`}
                       >
@@ -256,15 +217,11 @@ export function CalendarView() {
                   onClick={() => authKey && setWatchlistOnly((v) => !v)}
                   disabled={!authKey}
                   title={!authKey ? t("Sign in to filter by your library") : undefined}
-                  className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                    watchlistOnly
-                      ? "bg-ink text-canvas"
-                      : "border border-edge-soft text-ink-muted hover:border-edge hover:text-ink"
-                  }`}
+                  className={`chip ${watchlistOnly ? "chip-on" : ""}`}
                 >
                   <Star
-                    size={11}
-                    strokeWidth={2.4}
+                    size={16}
+                    strokeWidth={2}
                     className={watchlistOnly ? "fill-canvas" : ""}
                   />
                   {t("Watchlist only")}
@@ -284,15 +241,11 @@ export function CalendarView() {
                     <button
                       key={f.id}
                       onClick={() => setFilter(f.id)}
-                      className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors ${
-                        active
-                          ? "bg-ink text-canvas"
-                          : "border border-edge-soft text-ink-muted hover:border-edge hover:text-ink"
-                      }`}
+                      className={`chip ${active ? "chip-on" : ""}`}
                     >
                       {t(f.label)}
                       <span
-                        className={`text-[11px] tabular-nums ${
+                        className={`text-caption font-normal ${
                           active ? "text-canvas/65" : "text-ink-subtle"
                         }`}
                       >
@@ -304,10 +257,22 @@ export function CalendarView() {
               </div>
             </>
           )}
+          <div className="ms-auto flex shrink-0 items-center gap-2">
+            <button type="button" onClick={goPrev} className="btn btn-sm btn-icon" aria-label={t("Previous month")}>
+              <ChevronLeft size={20} strokeWidth={2} className="dir-icon" />
+            </button>
+            <h2 className="min-w-[11rem] text-center text-subtitle font-bold text-ink">{monthTitle(year, month)}</h2>
+            <button type="button" onClick={goNext} className="btn btn-sm btn-icon" aria-label={t("Next month")}>
+              <ChevronRight size={20} strokeWidth={2} className="dir-icon" />
+            </button>
+            <button type="button" onClick={goToday} className="btn btn-sm">
+              {t("Today")}
+            </button>
+          </div>
         </nav>
       </header>
 
-      <div ref={scrollRef} className="flex-1 overflow-y-auto px-12 py-8">{body}</div>
+      <div ref={scrollRef} className="flex-1 overflow-y-auto px-gutter py-8">{body}</div>
 
       {dayModal && dayModalItems.length > 0 && (
         <DayModal

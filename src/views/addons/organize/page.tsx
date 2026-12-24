@@ -211,21 +211,21 @@ export function OrganizeAddonsPage({
         data-tauri-drag-region
         className="relative z-50 shrink-0 border-b border-edge-soft bg-canvas/85"
       >
-        <div className="mx-auto flex w-full max-w-[1160px] items-center gap-4 px-6 py-5 sm:px-10">
+        <div className="mx-auto flex w-full max-w-[1160px] items-center gap-4 px-gutter py-5 ">
           <button
             onClick={onClose}
             disabled={saving}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-elevated text-ink-muted ring-1 ring-edge-soft transition-colors hover:bg-raised hover:text-ink disabled:opacity-40"
+            className="btn btn-icon"
             aria-label={t("Back to addons")}
             title={t("Back to addons")}
           >
             <ArrowLeft size={18} strokeWidth={2.2} className="dir-icon" />
           </button>
           <div className="flex min-w-0 flex-1 flex-col">
-            <h1 className="truncate font-display text-[26px] font-medium tracking-tight text-ink sm:text-[30px]">
+            <h1 className="truncate page-title text-ink">
               {t("Organize addons")}
             </h1>
-            <p className="hidden truncate text-[13px] text-ink-muted sm:block">
+            <p className="hidden truncate text-label text-ink-muted sm:block">
               {t("The order decides who answers first when you press Play. Drag, use the arrows, or jump anything straight to the top.")}
             </p>
           </div>
@@ -233,7 +233,7 @@ export function OrganizeAddonsPage({
             <div ref={backupsWrapRef} className="relative shrink-0">
               <button
                 onClick={() => setBackupsOpen((v) => !v)}
-                className={`flex h-11 items-center gap-2 rounded-full px-4 text-[13.5px] font-semibold ring-1 transition-colors ${
+                className={`flex h-11 items-center gap-2 rounded-full px-4 text-label font-semibold ring-1 transition-colors ${
                   backupsOpen
                     ? "bg-raised text-ink ring-edge"
                     : "bg-elevated text-ink-muted ring-edge-soft hover:bg-raised hover:text-ink"
@@ -242,7 +242,7 @@ export function OrganizeAddonsPage({
                 <History size={15} strokeWidth={2.2} />
                 {t("Backups")}
                 {backupCount > 0 && (
-                  <span className="rounded-full bg-accent/15 px-2 text-[11px] font-bold text-accent">
+                  <span className="rounded-full bg-accent/15 px-2 text-caption font-bold text-accent">
                     {backupCount}
                   </span>
                 )}
@@ -253,7 +253,7 @@ export function OrganizeAddonsPage({
                 />
               </button>
               {backupsOpen && (
-                <div className="absolute end-0 top-[calc(100%+12px)] z-20 max-h-[64vh] w-[min(92vw,420px)] overflow-y-auto rounded-2xl border border-edge bg-elevated shadow-[0_28px_72px_-20px_rgba(0,0,0,0.7)] animate-popover-in">
+                <div className="absolute end-0 top-[calc(100%+12px)] z-20 max-h-[64vh] w-[min(92vw,420px)] overflow-y-auto rounded-lg border border-edge bg-elevated shadow-[0_28px_72px_-20px_rgba(0,0,0,0.7)] animate-popover-in">
                   <BackupsPanel
                     refreshKey={backupsKey}
                     busy={saving}
@@ -270,14 +270,14 @@ export function OrganizeAddonsPage({
               <button
                 onClick={onClose}
                 disabled={saving}
-                className="flex h-11 items-center rounded-full bg-elevated px-5 text-[13.5px] font-semibold text-ink-muted ring-1 ring-edge-soft transition-colors hover:bg-raised hover:text-ink disabled:opacity-40"
+                className="btn"
               >
                 {t("Cancel")}
               </button>
               <button
                 onClick={() => void handleSave()}
                 disabled={!dirty || phase.kind !== "ready"}
-                className={`flex h-11 items-center gap-2 rounded-full bg-ink px-6 text-[14px] font-semibold text-canvas transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 ${
+                className={`flex h-11 items-center gap-2 rounded-full bg-ink px-6 text-label font-semibold text-canvas transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 ${
                   dirty && !saving ? "ring-2 ring-accent/50" : ""
                 }`}
               >
@@ -296,22 +296,22 @@ export function OrganizeAddonsPage({
       </header>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-[1160px] px-6 py-8 sm:px-10">
+        <div className="mx-auto w-full max-w-[1160px] px-gutter py-8 ">
           {phase.kind === "loadError" ? (
             <div className="mx-auto flex max-w-md flex-col items-center gap-5 py-20 text-center">
-              <p className="text-[15px] leading-relaxed text-ink-muted">
+              <p className="text-field leading-relaxed text-ink-muted">
                 {t("Couldn't load your Stremio collection. Nothing can be reordered safely without it.")}
               </p>
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => void load()}
-                  className="flex h-12 items-center rounded-full bg-ink px-6 text-[14.5px] font-semibold text-canvas transition-opacity hover:opacity-90"
+                  className="btn btn-lg btn-primary"
                 >
                   {t("Try again")}
                 </button>
                 <button
                   onClick={onClose}
-                  className="flex h-12 items-center rounded-full bg-elevated px-6 text-[14.5px] font-semibold text-ink-muted ring-1 ring-edge-soft transition-colors hover:bg-raised hover:text-ink"
+                  className="btn"
                 >
                   {t("Go back")}
                 </button>
@@ -322,7 +322,7 @@ export function OrganizeAddonsPage({
               <div className="flex min-w-0 flex-col gap-6">
                 {notice && (
                   <div
-                    className={`flex flex-col gap-3 rounded-2xl px-5 py-4 text-[13.5px] ring-1 ${
+                    className={`flex flex-col gap-3 rounded-xl px-5 py-4 text-label ring-1 ${
                       notice.tone === "danger"
                         ? "bg-danger/15 text-danger ring-danger/30"
                         : "bg-elevated/70 text-ink-muted ring-edge"
@@ -334,7 +334,7 @@ export function OrganizeAddonsPage({
                         {notice.retry && (
                           <button
                             onClick={() => void handleSave()}
-                            className="rounded-full bg-raised px-4 py-1.5 text-[12.5px] font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+                            className="rounded-full bg-raised px-4 py-1.5 text-body font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
                           >
                             {t("Retry")}
                           </button>
@@ -342,7 +342,7 @@ export function OrganizeAddonsPage({
                         {notice.reload && (
                           <button
                             onClick={() => void load()}
-                            className="rounded-full bg-raised px-4 py-1.5 text-[12.5px] font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+                            className="rounded-full bg-raised px-4 py-1.5 text-body font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
                           >
                             {t("Reload list")}
                           </button>
@@ -361,7 +361,7 @@ export function OrganizeAddonsPage({
                       {phase.kind === "loading" ? (
                         <SkeletonRows />
                       ) : workingCloud.length === 0 ? (
-                        <p className="rounded-xl border border-dashed border-edge-soft bg-canvas/30 px-5 py-4 text-[13.5px] text-ink-subtle">
+                        <p className="rounded-xl border border-dashed border-edge-soft bg-canvas/30 px-5 py-4 text-label text-ink-subtle">
                           {t("No addons are synced to this account yet.")}
                         </p>
                       ) : (
@@ -412,14 +412,14 @@ export function OrganizeAddonsPage({
               </div>
 
               <div className="flex flex-col gap-6 lg:sticky lg:top-6 lg:self-start">
-                <section className="rounded-2xl border border-edge-soft bg-elevated/40 p-5">
+                <section className="rounded-xl border border-edge-soft bg-elevated/40 p-5">
                   <div className="mb-2 flex items-center gap-2">
                     <Info size={15} strokeWidth={2.2} className="text-ink-muted" />
-                    <h2 className="font-display text-[18px] font-medium tracking-tight text-ink">
+                    <h2 className="font-display text-heading font-medium tracking-tight text-ink">
                       {t("Good to know")}
                     </h2>
                   </div>
-                  <ul className="flex flex-col gap-2.5 text-[13px] leading-relaxed text-ink-muted">
+                  <ul className="flex flex-col gap-2.5 text-label leading-relaxed text-ink-muted">
                     <li>{t("Number 1 gets asked first for streams when you press Play.")}</li>
                     <li>{t("The order also decides which addon's rows win on your Home screen.")}</li>
                     <li>{t("Nothing changes until you press Save. Leaving this page discards edits.")}</li>

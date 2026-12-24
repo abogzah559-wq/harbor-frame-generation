@@ -72,7 +72,7 @@ export function FauxBackdrop({
           className="font-mono text-subtitle text-white"
           style={{ fontFeatureSettings: '"tnum" 1' }}
         >
-          {width} × {height} · {sizeLabel.toUpperCase()}
+          {width} x {height} · {sizeLabel.toUpperCase()}
         </span>
         <span
           className="text-[180px] font-medium leading-none tracking-tight text-white"

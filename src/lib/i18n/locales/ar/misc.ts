@@ -204,7 +204,7 @@ const misc: Record<string, string> = {
   "Spoiler — Click": "حرق — انقر",
   "Run test": "تشغيل الاختبار",
   "Use a different URL": "استخدام رابط مختلف",
-  "Deploy a relay": "نشر المرحل (Deploy a relay)",
+  "Deploy a relay": "نشر مُرحّل",
   "Copied": "تم النسخ",
   "Continue": "متابعة",
   "Types": "الأنواع",
@@ -213,7 +213,7 @@ const misc: Record<string, string> = {
   "Top Rated": "الأعلى تقييماً",
   "Nothing here yet": "لا يوجد شيء هنا بعد",
   "Invite via link": "دعوة عبر الرابط",
-  "Watch Together needs a relay.": "المشاهدة الجماعية تحتاج مُرحّل.",
+  "Watch Together needs a relay.": "المشاهدة الجماعية تحتاج مُرحّلًا.",
   "Join": "انضمام",
   "Play tonight": "تشغيل الليلة",
   "Skip": "تخطي",
@@ -500,11 +500,11 @@ const misc: Record<string, string> = {
   "Show password": "عرض كلمة المرور",
   "Episodes": "الحلقات",
   "Movie": "فيلم",
-  "Season {n}": "موسم {n}",
+  "Season {n}": "الموسم {n}",
   "Play Together": "المشاهدة معاً",
   "Resume S{s}:E{e}": "متابعة م{s}:ح{e}",
   "No episodes available for this season.": "لا توجد حلقات متاحة لهذا الموسم.",
-  "Top Picks for You": "أفضل اللقطات لك",
+  "Top Picks for You": "مختارات لك",
   "S{s} E{e}": "م{s} ح{e}",
   "S{n}": "م{n}",
   "E{n}": "ح{n}",
@@ -645,7 +645,10 @@ const misc: Record<string, string> = {
   "Curated for popularity and reliability. No paid placements. Install anything else by URL on the Browse tab.": "محتوى منتقى للشعبية والموثوقية. لا توجد مواضع مدفوعة. ثبّت أي شيء آخر عبر URL في تبويب التصفّح.",
   "Sign in to sync your addons across devices": "سجّل الدخول لمزامنة إضافاتك عبر الأجهزة",
   "Anything you install in Harbor pushes back to your Stremio account so it shows up on mobile too. Sign in via the avatar in the bottom-left of the sidebar.": "كل ما تثبّته في Harbor يُرسَل إلى حساب Stremio الخاص بك ليظهر على الجوال أيضًا. سجّل الدخول عبر الصورة الرمزية في أسفل يسار الشريط الجانبي.",
-  "Starters": "البدايات",
+  "Upcoming movies and episodes, day by day.": "مواعيد الأفلام والحلقات الجاية، يوم بيوم.",
+  "{n} of {total}": "{n} من {total}",
+  "Try a different filter.": "جرّب فلترًا ثاني.",
+  "Starters": "إضافات للبداية",
   "Common picks for a fresh setup.": "اختيارات شائعة لإعداد جديد.",
   "Streaming": "البث",
   "Where your video comes from": "مصدر مقاطع الفيديو الخاصة بك",
@@ -655,7 +658,7 @@ const misc: Record<string, string> = {
   "Captions in your language": "تسميات توضيحية بلغتك",
   "Kitsu, MAL, season-aware": "Kitsu و MAL ومدرك للمواسم",
   "Torrents": "التورنت",
-  "P2P sources, debrid-ready": "مصادر من المشاركين، وتشتغل مع الديبريد",
+  "P2P sources, debrid-ready": "مصادر من المشاركين",
   "Live TV": "البث المباشر",
   "OTA channels + IPTV": "قنوات OTA + IPTV",
   "New": "جديد",
@@ -766,16 +769,12 @@ const misc: Record<string, string> = {
   "For watching things": "لمشاهدة الأشياء",
 
   "Harbor curated": "اختيار Harbor",
-  "Hero, Top 10, Trending, In Theaters, per-service rails. Your addons append underneath.":
-    "الواجهة البارزة، وأفضل 10، والرائج، وفي دور السينما، وصفوف كل خدمة. تُضاف إضافاتك في الأسفل.",
   "Classic Stremio": "Stremio الكلاسيكي",
-  "Continue Watching, then your addon catalogs in install order. No hero, no Harbor rails.":
-    "متابعة المشاهدة، ثم كتالوجات إضافاتك بترتيب التثبيت. بلا واجهة بارزة، وبلا صفوف Harbor.",
   "Pick a home layout": "اختر تخطيط الصفحة الرئيسية",
   "You can switch later in Settings under Library & metadata.":
     "يمكنك التبديل لاحقًا من الإعدادات ضمن المكتبة والبيانات الوصفية.",
 
-  "Step 1 · Metadata": "الخطوة 1 · البيانات الوصفية",
+  "Metadata": "البيانات الوصفية",
   "Free, two-minute signup. Unlocks Trending, In Theaters Now, Top Rated, and per-streaming catalogs (Netflix, Disney+, Hulu, …). Your key stays on this machine.":
     "تسجيل مجاني في دقيقتين. يفتح الرائج، وفي دور السينما الآن، والأعلى تقييمًا، وكتالوجات كل خدمة بث (Netflix و Disney+ و Hulu، …). يبقى مفتاحك على هذا الجهاز.",
   "Get a free key at themoviedb.org": "احصل على مفتاح مجاني من themoviedb.org",
@@ -785,7 +784,6 @@ const misc: Record<string, string> = {
     "تخطَّ إن كنت تفضّل استخدام Cinemeta فقط. سيظل Harbor يعمل، لكنك سترى صفوفًا أقل.",
 
   "Sign-in failed": "فشل تسجيل الدخول",
-  "Step 2 · Stremio": "الخطوة 2 · Stremio",
   "You're in": "تم تسجيل دخولك",
   "Library and addons will sync in once you're past setup.":
     "ستتزامن المكتبة والإضافات بمجرد انتهائك من الإعداد.",
@@ -799,14 +797,12 @@ const misc: Record<string, string> = {
   "Sign in with": "تسجيل الدخول عبر",
   "Don't have an account? Create one →": "ليس لديك حساب؟ أنشئ واحدًا ←",
 
-  "Step 3 · Streaming": "الخطوة 3 · البث",
   "Pick what you actually use": "اختر ما تستخدمه فعلًا",
   "Harbor pulls the most popular titles each service has right now. Toggle off anything you don't subscribe to.":
     "يجلب Harbor أكثر العناوين شهرة لدى كل خدمة الآن. عطّل أي خدمة لست مشتركًا بها.",
   "These rails activate once a TMDB key is set. You can come back to this anytime in Settings.":
     "تُفعَّل هذه الصفوف بمجرد تعيين مفتاح TMDB. يمكنك العودة إلى هذا في أي وقت من الإعدادات.",
 
-  "Step 4 · Subtitles": "الخطوة 4 · الترجمات",
   "Pick your subtitle languages": "اختر لغات الترجمة",
   "When playback starts, Harbor finds and loads a subtitle in one of these languages automatically. The first available match wins, so put your main language first.":
     "عند بدء التشغيل، يبحث Harbor تلقائيًا عن ترجمة بإحدى هذه اللغات ويحمّلها. تُعتمد أول مطابقة متاحة، لذا ضع لغتك الأساسية أولًا.",

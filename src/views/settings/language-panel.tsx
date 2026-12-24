@@ -129,13 +129,13 @@ export function LanguagePanel() {
         value={settings.requirePreferredLanguage}
         onChange={(v) => update({ requirePreferredLanguage: v })}
       />
-      <div className="mt-2 flex flex-col gap-3 rounded-xl border border-edge-soft bg-canvas/30 p-4 min-[1100px]:flex-row min-[1100px]:items-center min-[1100px]:justify-between">
+      <div className="mt-2 flex flex-col gap-3 rounded-xl bg-surface p-4 min-[1100px]:flex-row min-[1100px]:items-center min-[1100px]:justify-between">
         <p className="text-body text-ink-muted min-[1100px]:max-w-[480px]">
           {t("Heads up: Harbor was built in English. Multi-language support is partial, so your addons usually catch what Harbor's own filters miss. If you speak another language and want to help fill the gaps, the source is open.")}
         </p>
         <button
           onClick={() => openUrl("https://github.com/harborstremio/harbor")}
-          className="flex shrink-0 items-center gap-2 self-start rounded-full border border-edge-soft px-4 py-2 text-body font-semibold text-ink transition-colors hover:border-edge min-[1100px]:self-auto min-h-10"
+          className="btn btn-sm shrink-0 self-start"
         >
           <Github size={13} strokeWidth={2.2} />
           {t("Contribute on GitHub")}

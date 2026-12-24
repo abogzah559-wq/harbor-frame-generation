@@ -57,7 +57,7 @@ export function MalPanel() {
   return (
     <>
       {!isConnected ? (
-        <section className="flex flex-col gap-5 rounded-2xl border border-edge-soft bg-elevated/40 p-7">
+        <section className="flex flex-col gap-5 rounded-xl bg-surface p-7">
           <div className="flex flex-col gap-2">
             <h2 className="text-heading font-medium text-ink">
               {t("Connect your MyAnimeList account")}
@@ -70,14 +70,14 @@ export function MalPanel() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setModalOpen(true)}
-              className="flex h-11 items-center gap-2.5 rounded-xl bg-ink px-5 text-body font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97]"
+              className="btn btn-primary"
             >
               <Link2 size={15} strokeWidth={2.2} />
               {t("Connect MyAnimeList")}
             </button>
             <button
               onClick={() => openUrl("https://myanimelist.net")}
-              className="flex h-11 items-center gap-2 rounded-xl border border-edge-soft px-4 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+              className="btn"
             >
               {t("About MyAnimeList")}
               <ExternalLink size={13} strokeWidth={2.2} />
@@ -111,7 +111,7 @@ export function MalPanel() {
               }
             />
           )}
-          <div className="flex items-center justify-between gap-4 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3">
+          <div className="flex items-center justify-between gap-4 rounded-xl bg-surface px-4 py-3">
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-400/12 ring-1 ring-emerald-400/30 text-emerald-300">
                 <Check size={16} strokeWidth={2.4} />
@@ -130,7 +130,7 @@ export function MalPanel() {
                 onClick={() =>
                   openUrl(`https://myanimelist.net/profile/${encodeURIComponent(userName)}`)
                 }
-                className="flex h-10 items-center gap-1.5 rounded-lg border border-edge-soft px-3 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                className="btn btn-sm"
               >
                 {t("Open profile")}
                 <ExternalLink size={11} strokeWidth={2.2} />
@@ -140,7 +140,7 @@ export function MalPanel() {
           {!confirmDisconnect ? (
             <button
               onClick={() => setConfirmDisconnect(true)}
-              className="flex items-center gap-2 self-start rounded-lg px-2 py-1.5 text-body font-medium text-ink-muted transition-colors hover:text-red-300 min-h-10"
+              className="btn btn-sm btn-quiet self-start hover:text-red-300"
             >
               <Trash2 size={12} />
               {t("Disconnect from MyAnimeList")}
@@ -153,7 +153,7 @@ export function MalPanel() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setConfirmDisconnect(false)}
-                  className="rounded-md px-2.5 py-1 text-body text-ink-muted hover:text-ink min-h-10"
+                  className="btn btn-sm btn-quiet"
                 >
                   {t("Cancel")}
                 </button>

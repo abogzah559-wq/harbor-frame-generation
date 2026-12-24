@@ -20,7 +20,7 @@ export function ExportBlock({
     }
   };
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-edge-soft bg-canvas/40 p-4">
+    <div className="flex flex-col gap-2 rounded-xl bg-surface p-4">
       <div className="flex items-center justify-between gap-2">
         <span className="text-label font-bold text-ink-muted">
           {t("Theme code")}
@@ -29,7 +29,7 @@ export function ExportBlock({
           <button
             type="button"
             onClick={copy}
-            className="flex h-10 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-body font-semibold text-canvas transition-opacity hover:opacity-90"
+            className="btn btn-primary"
           >
             {copied ? <Check size={12} strokeWidth={2.6} /> : <Copy size={12} strokeWidth={2.2} />}
             {copied ? t("Copied") : t("Copy")}

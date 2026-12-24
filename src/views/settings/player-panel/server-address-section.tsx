@@ -71,7 +71,7 @@ function AddressRow({ label, url, openable }: { label: string; url: string; open
           <button
             type="button"
             onClick={() => openUrl(url)}
-            className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-edge px-3.5 text-body font-medium text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+            className="btn btn-sm shrink-0"
           >
             <ExternalLink size={13} strokeWidth={1.9} />
             {t("Open")}
@@ -98,7 +98,7 @@ function ControlButton({
       type="button"
       disabled={busy}
       onClick={onClick}
-      className="flex h-10 items-center gap-1.5 rounded-lg border border-edge px-3 text-body font-medium text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:opacity-60"
+      className="btn btn-sm"
     >
       {busy ? <Loader2 size={13} strokeWidth={1.9} className="animate-spin" /> : icon}
       {label}
@@ -181,7 +181,7 @@ export function ServerAddressSection() {
   };
 
   return (
-    <section id={settingsAnchor("Your streaming server address")} className="scroll-mt-28 flex flex-col gap-4 rounded-2xl border border-edge-soft bg-elevated/40 p-7">
+    <section id={settingsAnchor("Your streaming server address")} className="scroll-mt-28 flex flex-col gap-4 rounded-xl bg-surface p-7">
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h2 className="text-heading font-medium text-ink">{t("Your streaming server address")}</h2>

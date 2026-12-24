@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { isLinuxDesktop, isMacDesktop, isWindowsDesktop } from "@/lib/platform";
 import "@/index.css";
 import { installDiagLog } from "@/lib/diag-log";
-import { applyUserFont } from "@/lib/user-font";
+import { thmanyahEverywhere } from "@/lib/user-font";
 
 function detectPipMode(): boolean {
   if (new URLSearchParams(window.location.search).get("pip") === "1") return true;
@@ -60,9 +60,9 @@ if (import.meta.env.DEV) console.log("[harbor] entry: pip =", isPip, "modal =", 
 if (import.meta.env.DEV && !isPip && !isModal && !isHdrOverlay) {
   void import("./lib/streams/__fixtures__/verify").then((m) => m.logVerificationReport());
 }
-// Synchronous on purpose: the Thmanyah check must be done before the first
-// render so the font prompt and subtitle font see the right answer.
-applyUserFont();
+// Before the first render, so no text is drawn in another font first; the
+// settings step in right after if the user picked one.
+thmanyahEverywhere(true);
 // Each kind of window loads only its own code.
 const kind = isHdrOverlay
   ? import("@/views/hdr-overlay-app").then((m) => m.HdrOverlayApp)

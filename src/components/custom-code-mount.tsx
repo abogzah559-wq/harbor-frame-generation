@@ -24,7 +24,7 @@ function runThemeCleanup(key: "__harborCustomCleanup" | "__harborThemeCleanup") 
 
 export function CustomCodeMount() {
   const { settings } = useSettings();
-  const { player } = useView();
+  const { player, topKind } = useView();
 
   const themeExt = useMemo(() => {
     if (settings.theme.preset === "custom") return null;
@@ -87,15 +87,23 @@ export function CustomCodeMount() {
   }, [themeExt?.js]);
 
   const html = `${settings.customHtml ?? ""}${themeExt?.html ?? ""}`;
+  // The same object as long as the text is the same: a new one writes the menu again and loses its marks.
+  const markup = useMemo(() => ({ __html: html }), [html]);
   const overlay = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => (html ? keepTranslated(overlay.current!) : undefined), [html]);
+  // A theme's own menu is put in the page after the first page was opened.
+  useLayoutEffect(() => {
+    overlay.current?.querySelectorAll("[data-harbor-nav]").forEach((el) => {
+      el.toggleAttribute("data-active", el.getAttribute("data-harbor-nav") === topKind);
+    });
+  }, [html, topKind]);
   return (
     <div
       ref={overlay}
       id={OVERLAY_ID}
-      aria-hidden
+      aria-hidden={html ? undefined : true}
       className={`pointer-events-none fixed inset-0 z-[100] ${player ? "hidden" : ""}`}
-      dangerouslySetInnerHTML={{ __html: html }}
+      dangerouslySetInnerHTML={markup}
     />
   );
 }

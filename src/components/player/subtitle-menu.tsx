@@ -117,19 +117,20 @@ export function SubtitleMenu(props: Props) {
         <button
           type="button"
           onClick={handleClick}
+          aria-expanded={open}
           aria-label={t("Subtitles")}
           className={`relative flex h-12 w-12 items-center justify-center rounded-full transition-colors ${
             open ? "bg-white/22 text-white" : "text-white/85 hover:bg-white/10 hover:text-white"
           }`}
         >
-          <SubsIcon size={19} strokeWidth={2} />
+          <SubsIcon size={22} strokeWidth={1.9} />
           {subSelected && (
             <span className="absolute end-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-emerald-400" />
           )}
         </button>
       </Tooltip>
       {open && (forceInline || !useOverlay) && (
-        <div className={`absolute bottom-[calc(100%+10px)] ${side === "start" ? "start-0" : "end-0"} flex h-[400px] max-h-[72vh] w-[500px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-2xl border border-edge bg-elevated shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)]`}>
+        <div dir="rtl" className={`absolute bottom-[calc(100%+14px)] ${side === "start" ? "left-0" : "right-0"} flex h-[440px] max-h-[72vh] w-[600px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-lg border border-edge bg-elevated shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)]`}>
           <MenuBody {...props} onClose={() => setOpen(false)} onOpenStyleBar={openStyleBar} />
         </div>
       )}

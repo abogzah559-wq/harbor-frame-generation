@@ -26,7 +26,7 @@ export function AiExampleHint({
   hidden,
   examples = EPISODE_EXAMPLES,
   prefix = "Describe the episode.",
-  sizeClass = "text-[14.5px]",
+  sizeClass = "text-field",
 }: {
   hidden: boolean;
   examples?: string[];

@@ -80,7 +80,7 @@ export function RemoteServerSection() {
   const pill = !saved ? PILL.off : reach === null ? PILL.checking : reach ? PILL.connected : PILL.unreachable;
 
   return (
-    <section id={settingsAnchor("Remote streaming server")} className="scroll-mt-28 flex flex-col gap-4 rounded-2xl border border-edge-soft bg-elevated/40 p-7">
+    <section id={settingsAnchor("Remote streaming server")} className="scroll-mt-28 flex flex-col gap-4 rounded-xl bg-surface p-7">
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h2 className="text-heading font-medium text-ink">{t("Remote streaming server")}</h2>
@@ -112,7 +112,7 @@ export function RemoteServerSection() {
           <button
             type="button"
             onClick={() => update({ remoteStreamServerUrl: "" })}
-            className="h-11 shrink-0 rounded-xl border border-edge px-4 text-body text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+            className="btn shrink-0"
           >
             {t("Forget")}
           </button>
@@ -127,7 +127,7 @@ export function RemoteServerSection() {
             value={settings.remoteStreamServerStrict}
             onChange={(v) => update({ remoteStreamServerStrict: v })}
           />
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-edge-soft bg-canvas/40 px-4 py-3">
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3">
             <div className="flex min-w-0 flex-col">
               <span className="text-label font-medium text-ink">{t("Test connection")}</span>
               <span className="text-body text-ink-muted">
@@ -138,7 +138,7 @@ export function RemoteServerSection() {
               type="button"
               onClick={() => void test()}
               disabled={testing}
-              className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-edge px-3 text-body text-ink-muted transition-colors hover:bg-elevated hover:text-ink disabled:opacity-60"
+              className="btn btn-sm shrink-0"
             >
               {testing ? <Loader2 size={13} strokeWidth={1.9} className="animate-spin" /> : <Wifi size={13} strokeWidth={1.9} />}
               {testing ? t("Testing") : t("Run test")}

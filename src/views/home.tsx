@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { BackToTop } from "@/components/back-to-top";
 import { HeroCarousel } from "@/components/hero-carousel";
-import { ThmanyahNudge, TmdbNudge } from "@/components/nudge";
+import { TmdbNudge } from "@/components/nudge";
 import { Row, ScrollRootContext } from "@/components/row";
 import {
   applyHomeRowCustomization,
@@ -78,7 +78,7 @@ import {
 } from "./home/home-rows";
 import type { HomeRow } from "./home/home-types";
 import { loadNuvioPresets } from "@/lib/nuvio/presets";
-import { RowSkeleton } from "./home/row-skeleton";
+import { RowSkeleton } from "@/components/row-skeleton";
 import { AddSourceModal } from "@/components/add-source-modal";
 import type { SourceRow } from "@/lib/custom-sources";
 
@@ -789,19 +789,18 @@ export function Home({ active = true }: { active?: boolean }) {
   return (
     <main
       ref={scrollCb}
-      className="flex-1 overflow-y-auto overflow-x-hidden px-5 pt-24 pb-14 sm:px-8 lg:px-12 lg:pt-28"
+      className="flex-1 overflow-y-auto overflow-x-hidden px-gutter pt-24 pb-14  lg:pt-28"
     >
       <ScrollRootContext.Provider value={scrollEl}>
         <div data-tauri-drag-region className="relative flex flex-col gap-12">
           <div className="pointer-events-none absolute inset-x-0 top-0 z-30">
             <div className="pointer-events-auto flex flex-col gap-3">
               <TmdbNudge suppress={settings.homeMode === "classic"} />
-              <ThmanyahNudge />
             </div>
           </div>
           {editMode && (
-            <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
-              <div className="pointer-events-auto rounded-xl border border-edge-soft bg-canvas/95 px-3 py-2 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.75)]">
+            <div className="float-bar">
+              <div>
                 <CustomizeBar
                   editMode={editMode}
                   customization={homeRowsCustom}
@@ -829,17 +828,17 @@ export function Home({ active = true }: { active?: boolean }) {
                 slides={hero.slides}
                 full={settings.heroFull}
                 fullQuality={settings.heroFullQuality}
+                tools={
+                  !editMode && (
+                    <CustomizeBar
+                      editMode={editMode}
+                      customization={homeRowsCustom}
+                      onToggleEdit={() => setEditMode((v) => !v)}
+                      onReset={() => mutateHomeRows(resetHomeRows())}
+                    />
+                  )
+                }
               />
-              {!editMode && (
-                <div className="pointer-events-none absolute -bottom-3 end-5 z-20 flex justify-end [&>*]:pointer-events-auto">
-                  <CustomizeBar
-                    editMode={editMode}
-                    customization={homeRowsCustom}
-                    onToggleEdit={() => setEditMode((v) => !v)}
-                    onReset={() => mutateHomeRows(resetHomeRows())}
-                  />
-                </div>
-              )}
             </div>
           )}
           {editMode && homeRowsCustom.hidden.includes("hero") && (
@@ -850,7 +849,7 @@ export function Home({ active = true }: { active?: boolean }) {
             />
           )}
           {!editMode && settings.homeMode !== "classic" && homeRowsCustom.hidden.includes("hero") && (
-            <div className="pointer-events-none absolute end-5 top-0 z-20 [&>*]:pointer-events-auto">
+            <div className="pointer-events-none absolute end-0 top-0 z-20 [&>*]:pointer-events-auto">
               <CustomizeBar
                 editMode={editMode}
                 customization={homeRowsCustom}
@@ -976,17 +975,17 @@ function PinnedRowControls({
 }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-edge-soft/60 bg-elevated/40 px-4 py-2">
-      <span className="flex items-center gap-2 text-[13px] font-semibold text-ink">
-        <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] uppercase tracking-[0.16em] text-accent">
+      <span className="flex items-center gap-2 text-label font-semibold text-ink">
+        <span className="rounded-full bg-accent/15 px-2 py-0.5 text-micro text-accent">
           {t("Pinned")}
         </span>
         {label}
-        {hidden && <span className="text-[11.5px] font-normal text-ink-subtle">{t("· currently hidden")}</span>}
+        {hidden && <span className="text-caption font-normal text-ink-subtle">{t("· currently hidden")}</span>}
       </span>
       <button
         type="button"
         onClick={onToggleHidden}
-        className="h-8 rounded-md border border-edge-soft/60 bg-canvas/70 px-3 text-[12px] font-medium text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
+        className="h-8 rounded-md border border-edge-soft/60 bg-canvas/70 px-3 text-body font-medium text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
       >
         {hidden ? t("Show") : t("Hide")}
       </button>

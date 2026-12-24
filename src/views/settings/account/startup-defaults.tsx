@@ -25,7 +25,7 @@ export function StartupDefaults() {
   const intervalLabel = t(INTERVALS.find(([v]) => v === interval)?.[1] ?? "Every launch");
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-edge-soft/60 bg-canvas/30 p-3">
+    <div className="flex flex-col gap-3 rounded-xl bg-surface p-3">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -56,11 +56,7 @@ export function StartupDefaults() {
                     key={val}
                     type="button"
                     onClick={() => update({ profilePromptInterval: val })}
-                    className={`h-10 rounded-full border px-4 text-body font-medium transition-colors ${
-                      active
-                        ? "border-ink bg-ink text-canvas"
-                        : "border-edge-soft bg-canvas/60 text-ink-muted hover:border-ink-subtle hover:text-ink"
-                    }`}
+                    className={`chip ${active ? "chip-on" : ""}`}
                   >
                     {t(label)}
                   </button>
@@ -84,11 +80,7 @@ export function StartupDefaults() {
                       key={id || "ask"}
                       type="button"
                       onClick={() => update({ defaultProfileId: id })}
-                      className={`h-10 rounded-full border px-4 text-body font-medium transition-colors ${
-                        active
-                          ? "border-ink bg-ink text-canvas"
-                          : "border-edge-soft bg-canvas/60 text-ink-muted hover:border-ink-subtle hover:text-ink"
-                      }`}
+                      className={`chip ${active ? "chip-on" : ""}`}
                     >
                       {t(label)}
                     </button>

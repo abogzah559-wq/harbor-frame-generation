@@ -99,7 +99,7 @@ export function LocalEngineSection() {
   const udpBlocked = !!udpStep && !udpStep.ok && !!httpsStep && httpsStep.ok;
 
   return (
-    <section id={settingsAnchor("Local engine")} className="scroll-mt-28 flex flex-col gap-4 rounded-2xl border border-edge-soft bg-elevated/40 p-7">
+    <section id={settingsAnchor("Local engine")} className="scroll-mt-28 flex flex-col gap-4 rounded-xl bg-surface p-7">
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h2 className="text-heading font-medium text-ink">{t("Local engine")}</h2>
@@ -117,7 +117,7 @@ export function LocalEngineSection() {
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-body text-ink-muted">
         <span>
-          {t("Port")} <span className="font-mono text-accent">{status?.port ?? "n/a"}</span>
+          {t("Port")} <span className="font-mono text-accent">{status?.port ?? "—"}</span>
         </span>
         <span>
           {t("Active torrents")} <span className="font-mono text-accent">{status?.active_torrents ?? 0}</span>
@@ -160,7 +160,7 @@ export function LocalEngineSection() {
           type="button"
           onClick={() => void runTest()}
           disabled={busy || strictRemote}
-          className="flex h-10 items-center gap-2 rounded-lg bg-ink px-4 text-body font-semibold text-canvas transition-transform hover:scale-[1.02] active:scale-[0.97] disabled:opacity-60 disabled:hover:scale-100"
+          className="btn btn-primary"
         >
           {running ? (
             <Loader2 size={15} className="animate-spin" />
@@ -173,7 +173,7 @@ export function LocalEngineSection() {
           type="button"
           onClick={() => void restart()}
           disabled={busy}
-          className="flex h-10 items-center gap-2 rounded-lg border border-edge-soft px-4 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:opacity-60"
+          className="btn btn-sm"
         >
           {restarting ? (
             <Loader2 size={15} className="animate-spin" />
@@ -186,7 +186,7 @@ export function LocalEngineSection() {
           type="button"
           onClick={() => void clearAll()}
           disabled={busy}
-          className="flex h-10 items-center gap-2 rounded-lg border border-edge-soft px-4 text-body font-semibold text-ink-muted transition-colors hover:border-danger/50 hover:text-danger disabled:opacity-60"
+          className="btn btn-sm hover:border-danger/50 hover:text-danger"
         >
           {clearing ? (
             <Loader2 size={15} className="animate-spin" />
@@ -204,7 +204,7 @@ export function LocalEngineSection() {
       )}
 
       {result && (
-        <div className="flex flex-col gap-2.5 rounded-xl border border-edge-soft bg-canvas/40 p-3.5">
+        <div className="flex flex-col gap-2.5 rounded-xl bg-surface p-3.5">
           <div className="flex items-center gap-2">
             <span className="text-label font-semibold text-ink-muted">
               {t("Self-test")}

@@ -36,7 +36,7 @@ export function TmdbGuideModal({ open, onClose }: { open: boolean; onClose: () =
       onClick={onClose}
     >
       <div
-        className="flex max-h-[86vh] w-full max-w-[520px] flex-col overflow-hidden rounded-3xl border border-edge bg-elevated shadow-[0_40px_120px_-30px_rgba(0,0,0,0.8)] animate-popover-in"
+        className="flex max-h-[86vh] w-full max-w-[520px] flex-col overflow-hidden rounded-2xl border border-edge bg-elevated shadow-[0_40px_120px_-30px_rgba(0,0,0,0.8)] animate-popover-in"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-edge-soft px-6 py-5">
@@ -83,7 +83,7 @@ export function TmdbGuideModal({ open, onClose }: { open: boolean; onClose: () =
         <div className="flex items-center justify-between gap-3 border-t border-edge-soft px-6 py-4">
           <button
             onClick={onClose}
-            className="rounded-full px-4 py-2 text-body font-semibold text-ink-muted transition-colors hover:text-ink min-h-10"
+            className="btn btn-sm btn-quiet"
           >
             {t("Close")}
           </button>

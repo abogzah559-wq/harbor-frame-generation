@@ -1,6 +1,7 @@
 import { AlertTriangle, Loader2, Plus, RefreshCw, Repeat2, Volume2, VolumeX, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { SlotChannel } from "@/lib/multiview/store";
+import { OwnText } from "@/views/live/own-text";
 import { MultiPlayer } from "./multi-player";
 import { t } from "@/lib/i18n";
 
@@ -51,12 +52,12 @@ export function Cell({
     return (
       <button
         onClick={onPick}
-        className="group flex h-full w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-edge-soft bg-elevated/20 transition-colors hover:border-edge hover:bg-elevated/40"
+        className="group flex h-full w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-ink/25 bg-surface transition-colors hover:border-ink/50 hover:bg-elevated"
       >
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-elevated text-ink-muted transition-colors group-hover:text-ink">
-          <Plus size={22} strokeWidth={2.2} />
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-raised text-ink-muted transition-colors group-hover:bg-ink group-hover:text-canvas">
+          <Plus size={24} strokeWidth={2} />
         </span>
-        <span className="text-[13px] font-medium text-ink-muted">{t("Add a channel")}</span>
+        <span className="text-field font-semibold text-ink-muted transition-colors group-hover:text-ink">{t("Add a channel")}</span>
       </button>
     );
   }
@@ -102,14 +103,13 @@ export function Cell({
   return (
     <div
       onClick={onFocus}
-      className={`flex h-full w-full flex-col overflow-hidden rounded-2xl ring-1 transition-[box-shadow] ${
-        focused ? "ring-2 ring-accent" : "ring-edge-soft hover:ring-edge"
+      className={`flex h-full w-full flex-col overflow-hidden rounded-xl bg-surface ring-1 transition-[box-shadow] ${
+        focused ? "ring-2 ring-accent" : "ring-edge hover:ring-ink/30"
       }`}
-      style={{ background: "oklch(0.13 0.004 260)" }}
     >
-      <div className="flex h-9 shrink-0 items-center gap-2 border-b border-edge-soft/60 px-3">
-        <span data-no-translate className="truncate text-[12px] font-medium text-ink">{channel.name}</span>
-        <div className="ml-auto flex items-center gap-1">
+      <div className="flex h-11 shrink-0 items-center gap-2 pe-2 ps-4">
+        <OwnText className="text-label font-semibold text-ink">{channel.name}</OwnText>
+        <div className="ms-auto flex items-center gap-1">
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -117,9 +117,9 @@ export function Cell({
             }}
             aria-label={t("Change channel")}
             title={t("Change channel")}
-            className="flex h-6 w-6 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-elevated hover:text-ink"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-elevated hover:text-ink"
           >
-            <Repeat2 size={13} />
+            <Repeat2 size={16} />
           </button>
           <button
             onClick={(e) => {
@@ -129,11 +129,11 @@ export function Cell({
             }}
             aria-label={focused ? t("Mute") : t("Unmute this cell")}
             title={focused ? t("Mute") : t("Unmute this cell")}
-            className={`flex h-6 w-6 items-center justify-center rounded-full transition-colors ${
-              focused ? "bg-accent text-black" : "text-ink-subtle hover:bg-elevated hover:text-ink"
+            className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+              focused ? "bg-accent text-canvas" : "text-ink-subtle hover:bg-elevated hover:text-ink"
             }`}
           >
-            {focused ? <Volume2 size={13} /> : <VolumeX size={13} />}
+            {focused ? <Volume2 size={16} /> : <VolumeX size={16} />}
           </button>
           <button
             onClick={(e) => {
@@ -141,13 +141,13 @@ export function Cell({
               onClose();
             }}
             aria-label={t("Close cell")}
-            className="flex h-6 w-6 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-danger/20 hover:text-danger"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-danger/20 hover:text-danger"
           >
-            <X size={13} />
+            <X size={16} />
           </button>
         </div>
       </div>
-      <div className="relative min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1 bg-black">
         {!exhausted && (
           <MultiPlayer
             key={playerKey}
@@ -158,13 +158,13 @@ export function Cell({
           />
         )}
         {status !== "playing" && (
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/30 text-ink-subtle">
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/70">
             {status === "offline" ? (
               <>
-                <AlertTriangle size={22} className="text-danger" />
-                <span className="text-[12px] font-medium text-ink-muted">{t("Stream offline")}</span>
+                <AlertTriangle size={28} strokeWidth={1.6} className="text-danger" />
+                <span className="text-field font-semibold text-white">{t("Stream offline")}</span>
                 {exhausted && (
-                  <p className="max-w-[260px] text-center text-[11px] leading-snug text-ink-subtle">
+                  <p className="max-w-[320px] text-balance px-4 text-center text-body text-white/70">
                     {t("If multiple streams are running, your IPTV provider may limit concurrent connections.")}
                   </p>
                 )}
@@ -174,17 +174,17 @@ export function Cell({
                     e.stopPropagation();
                     manualRetry();
                   }}
-                  className="pointer-events-auto mt-1 flex h-7 items-center gap-1.5 rounded-full border border-edge-soft px-3 text-[11.5px] font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                  className="pointer-events-auto mt-1 flex h-9 items-center gap-2 rounded-full bg-white/15 px-4 text-label font-medium text-white transition-colors hover:bg-white/25"
                 >
-                  <RefreshCw size={11} strokeWidth={2.4} />
+                  <RefreshCw size={16} />
                   {t("Retry")}
                 </button>
               </>
             ) : (
               <>
-                <Loader2 size={20} className="animate-spin" />
+                <Loader2 size={24} className="animate-spin" />
                 {status === "retrying" && (
-                  <span className="text-[11px] font-medium text-ink-muted">{t("Reconnecting…")}</span>
+                  <span className="text-body font-medium">{t("Reconnecting…")}</span>
                 )}
               </>
             )}

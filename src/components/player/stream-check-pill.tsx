@@ -39,7 +39,7 @@ export function StreamCheckPill({
 
   return (
     <div
-      className={`pointer-events-auto absolute left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-2xl border border-white/12 bg-black/85 py-2.5 ps-3.5 pe-2.5 shadow-[0_18px_48px_-18px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.06)] animate-in fade-in slide-in-from-top-2 duration-300 ${compact ? "top-2" : "top-7"}`}
+      className={`pointer-events-auto absolute left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-lg border border-white/12 bg-black/85 py-2.5 ps-3.5 pe-2.5 shadow-[0_18px_48px_-18px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.06)] animate-in fade-in slide-in-from-top-2 duration-300 ${compact ? "top-2" : "top-7"}`}
       role="status"
     >
       <span
@@ -49,14 +49,14 @@ export function StreamCheckPill({
         <Icon size={14} strokeWidth={2.4} style={{ color: copy.accent }} />
       </span>
       <div className="flex min-w-0 flex-col leading-tight">
-        <span className="text-[13px] font-semibold text-white">{copy.title}</span>
-        <span className="text-[11px] text-white/55">{copy.sub}</span>
+        <span className="text-label font-semibold text-white">{copy.title}</span>
+        <span className="text-caption text-white/55">{copy.sub}</span>
       </div>
       <div className="flex items-center gap-1.5 ps-1">
         {variant === "check" && onLooksGood && (
           <button
             onClick={onLooksGood}
-            className="flex h-7 items-center gap-1 rounded-full px-3 text-[11.5px] font-semibold text-white/75 transition-colors hover:bg-white/8 hover:text-white"
+            className="flex h-7 items-center gap-1 rounded-full px-3 text-caption font-semibold text-white/75 transition-colors hover:bg-white/8 hover:text-white"
             aria-label={t("Dismiss")}
           >
             {t("Looks good")}
@@ -64,7 +64,7 @@ export function StreamCheckPill({
         )}
         <button
           onClick={onPickAnother}
-          className="flex h-7 items-center gap-1.5 rounded-full bg-white/12 px-3 text-[11.5px] font-semibold text-white transition-colors hover:bg-white/22"
+          className="flex h-7 items-center gap-1.5 rounded-full bg-white/12 px-3 text-caption font-semibold text-white transition-colors hover:bg-white/22"
         >
           <Replace size={11.5} strokeWidth={2.4} />
           {live ? t("Other sources") : t("Pick another")}

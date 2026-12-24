@@ -43,29 +43,30 @@ export function AspectMenu({
             if (!open) measure();
             setOpen((o) => !o);
           }}
+          aria-expanded={open}
           aria-label={t("Picture")}
           className={`flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 transition-[background-color,color] ${
             accent ? "bg-white/22 text-white hover:bg-white/30" : "text-white/85 hover:bg-white/10 hover:text-white"
           }`}
         >
-          <SlidersHorizontal size={21} strokeWidth={1.9} />
+          <SlidersHorizontal size={22} strokeWidth={1.9} />
           {aspectActive && current ? (
-            <span className="text-[11px] font-bold tabular-nums tracking-wider">{current.label}</span>
+            <span className="text-caption font-bold tabular-nums">{current.label}</span>
           ) : null}
         </button>
       </Tooltip>
       {open && (
-        <div className={`absolute bottom-[calc(100%+10px)] ${side === "start" ? "start-0" : "end-0"} flex max-h-[70vh] w-[360px] max-w-[calc(100vw-32px)] flex-col overflow-y-auto rounded-2xl border border-edge bg-elevated shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)]`}>
+        <div dir="rtl" className={`absolute bottom-[calc(100%+14px)] ${side === "start" ? "left-0" : "right-0"} flex max-h-[70vh] w-[360px] max-w-[calc(100vw-32px)] flex-col overflow-y-auto rounded-lg border border-edge bg-elevated shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)]`}>
           <div className="p-3">
             <div className="flex items-center justify-between px-1 pb-2">
-              <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
+              <span className="text-caption font-semibold text-ink-subtle">
                 {t("Picture")}
               </span>
               {pictureActive && (
                 <button
                   type="button"
                   onClick={() => applyPatch(Object.fromEntries(PICTURE_KEYS.map((k) => [k, null])))}
-                  className="flex items-center gap-1 text-[11.5px] font-semibold text-ink-subtle transition-colors hover:text-ink"
+                  className="flex items-center gap-1 text-caption font-semibold text-ink-subtle transition-colors hover:text-ink"
                 >
                   <RotateCcw size={11} strokeWidth={2.4} />
                   {t("Reset")}
@@ -79,7 +80,7 @@ export function AspectMenu({
                   type="button"
                   title={t(tpl.sub)}
                   onClick={() => applyPatch(tpl.patch)}
-                  className="rounded-full border border-edge-soft bg-canvas/40 px-3 py-1.5 text-[12px] font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                  className="rounded-full border border-edge-soft bg-canvas/40 px-3 py-1.5 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
                 >
                   {t(tpl.label)}
                 </button>
@@ -94,7 +95,7 @@ export function AspectMenu({
             </div>
           </div>
           <div className="border-t border-edge-soft/60 p-2">
-            <div className="px-3 pb-1.5 pt-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
+            <div className="px-3 pb-1.5 pt-1 text-caption font-semibold text-ink-subtle">
               {t("Aspect ratio")}
             </div>
             <div className="flex flex-col gap-0.5">
@@ -107,13 +108,13 @@ export function AspectMenu({
                       onMode(m.id);
                       setOpen(false);
                     }}
-                    className={`flex h-10 w-full items-center justify-between rounded-lg px-3 text-start text-[14px] transition-colors ${
+                    className={`flex h-10 w-full items-center justify-between rounded-lg px-3 text-start text-label transition-colors ${
                       sel ? "bg-elevated text-ink ring-1 ring-edge" : "text-ink-muted hover:bg-canvas/55 hover:text-ink"
                     }`}
                   >
                     <span className={sel ? "font-medium" : ""}>{t(m.label)}</span>
                     {m.id === "fit" && (
-                      <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
+                      <span className="text-caption font-semibold text-ink-subtle">
                         {t("default")}
                       </span>
                     )}
