@@ -225,8 +225,6 @@ const ar: Record<string, string> = {
   "Reset to 0": "صفّر",
   "Fully downloaded": "تحمّل بالكامل",
   "Finding peers": "جارٍ البحث عن مشاركين",
-  "peer": "قرين",
-  "peers": "مشاركون",
   "Leave the show?": "الخروج من العمل؟",
   "We'll save your spot so you can pick up right where you left off.": "سنحفظ مكانك لتكمل من النقطة نفسها.",
   "Don't ask me again": "لا تسألني مرة أخرى",
