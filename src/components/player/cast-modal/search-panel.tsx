@@ -2,10 +2,8 @@ import { Search as SearchIcon, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
-import { useParental } from "@/lib/parental";
-import { searchAll, type SearchResults } from "@/lib/search";
-import { searchAnime } from "@/lib/search-anime";
 import { tmdbTrending } from "@/lib/providers/tmdb/tmdb-catalogs";
+import { useTitleSearch } from "@/lib/use-title-search";
 import { PeopleRail, PosterRail, RailSection, RailSkeleton, type Person } from "./rails";
 
 export function SearchPanel({
@@ -18,10 +16,8 @@ export function SearchPanel({
   onOpenPerson: (id: number, name: string) => void;
 }) {
   const t = useT();
-  const { hiddenTabs } = useParental();
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<SearchResults | null>(null);
-  const [loading, setLoading] = useState(false);
+  const { results, loading } = useTitleSearch(query, tmdbKey ?? "");
   const [trending, setTrending] = useState<{ movies: Meta[]; series: Meta[] } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -41,33 +37,6 @@ export function SearchPanel({
       cancelled = true;
     };
   }, [tmdbKey]);
-
-  useEffect(() => {
-    const q = query.trim();
-    if (!q) {
-      setResults(null);
-      setLoading(false);
-      return;
-    }
-    let cancelled = false;
-    setLoading(true);
-    const timer = window.setTimeout(() => {
-      Promise.all([searchAll(tmdbKey ?? "", q), hiddenTabs.anime ? [] : searchAnime(q)])
-        .then(([r, anime]) => {
-          if (!cancelled) {
-            setResults({ ...r, anime });
-            setLoading(false);
-          }
-        })
-        .catch(() => {
-          if (!cancelled) setLoading(false);
-        });
-    }, 260);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [query, tmdbKey, hiddenTabs.anime]);
 
   const movies = results?.movies ?? [];
   const series = results?.series ?? [];

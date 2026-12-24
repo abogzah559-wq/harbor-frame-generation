@@ -80,10 +80,12 @@ async function get<T>(path: string): Promise<T | null> {
 
 /** A list that is longer than Kitsu gives at a time. */
 async function getList<T, I = unknown>(path: string, limit: number): Promise<{ data: Resource<T>[]; included: Resource<I>[] }> {
-  const page = (offset: number) =>
-    get<Doc<Resource<T>[], I> & { meta?: { count?: number } }>(
-      `${path}&page[limit]=${Math.min(KITSU_PAGE, limit - offset)}${offset ? `&page[offset]=${offset}` : ""}`,
-    );
+  const page = async (offset: number) => {
+    const part = `${path}&page[limit]=${Math.min(KITSU_PAGE, limit - offset)}${offset ? `&page[offset]=${offset}` : ""}`;
+    const ask = () => get<Doc<Resource<T>[], I> & { meta?: { count?: number } }>(part);
+    // Without one page the list would have a gap in the middle.
+    return (await ask()) ?? ask();
+  };
   const first = await page(0);
   const offsets: number[] = [];
   for (let at = KITSU_PAGE; at < Math.min(limit, first?.meta?.count ?? 0); at += KITSU_PAGE) offsets.push(at);
@@ -224,8 +226,9 @@ export const kitsuOfAnilist = gathered<number, number>(async (ids) => {
   );
 }, KITSU_PAGE);
 
-export async function anilistOfKitsu(id: number): Promise<number | null> {
-  const j = await get<Doc<Resource<{ externalId?: string }>[]>>(`/anime/${id}/mappings?filter[externalSite]=anilist/anime`);
+/** Its number at another site. */
+export async function kitsuLink(id: number, site: "anilist" | "myanimelist"): Promise<number | null> {
+  const j = await get<Doc<Resource<{ externalId?: string }>[]>>(`/anime/${id}/mappings?filter[externalSite]=${site}/anime`);
   return Number(j?.data?.[0]?.attributes.externalId) || null;
 }
 

@@ -3,9 +3,9 @@
  * card, banner, title page, server picker, "continue watching". They are the
  * largest its official sources have, are searched once and kept on this machine.
  */
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Meta } from "@/lib/cinemeta";
-import { isAnimeId } from "@/lib/providers/anime-links";
+import { hasAnimeLinks } from "@/lib/providers/anime-links";
 import { imageLangPriority } from "@/lib/providers/tmdb/tmdb-image-lang";
 import { useSettings } from "@/lib/settings";
 import { storedSettings } from "@/lib/settings/load";
@@ -23,6 +23,8 @@ const SHARP_MS = 90 * DAY_MS;
 const WEAK_MS = 14 * DAY_MS;
 /** A search that a failing network cut short is not repeated before this. */
 const RETRY_MS = 60_000;
+/** A banner or a page waits this long, then the poster stands in. */
+const PAGE_WAIT_MS = 3000;
 
 const running = new Map<string, Promise<void>>();
 const failedAt = new Map<string, number>();
@@ -68,34 +70,64 @@ export function findArt(kind: Kind, id: string): Promise<void> {
 /** Whether a title can stand in a banner. An anime can before its picture is known,
  *  and cannot once it is known that there is none. */
 export function hasBackdrop(meta: Meta): boolean {
-  if (!isAnimeId(meta.id)) return !!meta.background;
+  if (!hasAnimeLinks(meta.id)) return !!meta.background;
   const kept = readChoice("backdrop", meta.id);
   return !kept || !!kept.url || !!getTitleBackdrop(meta.id);
 }
 
-/** Those of `metas` that can stand in a banner. One that turns out to have no
- *  picture for it leaves. */
-export function useWithBackdrop(metas: Meta[]): Meta[] {
-  const without = useSyncExternalStore(onChoice, () => metas.flatMap((m) => (hasBackdrop(m) ? [] : m.id)).join());
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => metas.filter(hasBackdrop), [metas, without]);
+/**
+ * The first `most` of `metas` that can stand in a banner. The picture of an anime
+ * is searched before the anime comes in, and one that has none is passed over.
+ * Where no title has a picture they all come in, with their posters.
+ */
+export function useBannerTitles(metas: Meta[], most: number): Meta[] {
+  const ruledOut = (m: Meta) => backdropKnown(m) && !hasBackdrop(m);
+  const known = useSyncExternalStore(onChoice, () => metas.map((m) => (backdropKnown(m) ? Number(hasBackdrop(m)) : "?")).join(""));
+  // Ends also when the network cut the search short.
+  const [ended, setEnded] = useState("");
+  const wanted = metas.filter((m) => !ruledOut(m)).slice(0, most).filter((m) => !backdropKnown(m)).map((m) => m.id);
+  const asking = wanted.join(" ");
+  useEffect(() => {
+    if (!asking) return;
+    let alive = true;
+    void Promise.all(asking.split(" ").map((id) => findArt("backdrop", id))).then(() => alive && setEnded(asking));
+    return () => {
+      alive = false;
+    };
+  }, [asking]);
+  const late = useElapsed(metas.length > 0, PAGE_WAIT_MS);
+  // A banner that has shown something is not emptied again.
+  const begun = useRef(false);
+  const waits = !begun.current && !!asking && ended !== asking && !late;
+  const titles = useMemo(() => {
+    const pictured = metas.filter((m) => backdropKnown(m) && hasBackdrop(m));
+    if (pictured.length > 0) return pictured.slice(0, most);
+    if (waits) return [];
+    const open = metas.filter((m) => !ruledOut(m));
+    return (open.length > 0 ? open : metas).slice(0, most);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [metas, known, waits, most]);
+  useEffect(() => {
+    if (titles.length > 0) begun.current = true;
+  }, [titles]);
+  return titles;
 }
 
 /** The backdrop `useTitleArt` gives, for work that no component waits for. */
 export async function titleBackdrop(meta: Meta): Promise<string | undefined> {
   const pinned = getTitleBackdrop(meta.id);
-  if (pinned || !isAnimeId(meta.id)) return pinned ?? meta.background;
+  if (pinned || !hasAnimeLinks(meta.id)) return pinned ?? meta.background;
   await findArt("backdrop", meta.id);
   return readChoice("backdrop", meta.id)?.url ?? undefined;
 }
 
 /** Whether a title without a backdrop has none: a search that the network cut
  *  short says nothing. */
-export const backdropKnown = (meta: Meta): boolean => !isAnimeId(meta.id) || !!readChoice("backdrop", meta.id);
+export const backdropKnown = (meta: Meta): boolean => !hasAnimeLinks(meta.id) || !!readChoice("backdrop", meta.id);
 
 /** The poster `useCardPoster` gives, as far as it is known now. */
 export function cardPoster(meta: Meta): string | undefined {
-  const choice = isAnimeId(meta.id) ? readChoice("poster", meta.id) : null;
+  const choice = hasAnimeLinks(meta.id) ? readChoice("poster", meta.id) : null;
   return choice?.card ?? choice?.url ?? meta.poster;
 }
 
@@ -124,15 +156,12 @@ const CARD_WAIT_MS = 1200;
  *  `narrow`: its width in pixels, when it is too small to fill a card. */
 export function useCardPoster(id: string, given: string | undefined, near = true): { src: string | null | undefined; narrow?: number } {
   const { rpdbKey, posterBaseUrl } = useSettings().settings;
-  const anime = isAnimeId(id) && !rpdbKey && !posterBaseUrl;
+  const anime = hasAnimeLinks(id) && !rpdbKey && !posterBaseUrl;
   const { choice, settled } = useArt("poster", anime && near ? id : null);
   const late = useElapsed(anime && near && !settled, CARD_WAIT_MS);
   if (!anime) return { src: given };
   return { src: choice?.card ?? choice?.url ?? (settled || late ? given : null), narrow: choice?.narrow };
 }
-
-/** A banner or a page waits this long, then the poster stands in. */
-const PAGE_WAIT_MS = 3000;
 
 export type TitleArt = {
   poster?: string;
@@ -148,7 +177,7 @@ export type TitleArt = {
  *  pinned comes first; a title that is not an anime has the ones it came with. */
 export function useTitleArt(meta: Pick<Meta, "id" | "poster" | "background">): TitleArt {
   const pinned = useTitleBackdrop(meta.id);
-  const id = isAnimeId(meta.id) ? meta.id : null;
+  const id = hasAnimeLinks(meta.id) ? meta.id : null;
   const poster = useArt("poster", id);
   const backdrop = useArt("backdrop", id);
   const late = useElapsed(!!id && !backdrop.settled, PAGE_WAIT_MS);

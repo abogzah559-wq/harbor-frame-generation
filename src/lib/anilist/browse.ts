@@ -31,7 +31,8 @@ async function fetchAnilistBrowse(sort: string, count: number): Promise<Meta[]> 
         BROWSE_QUERY,
         { page: i + 1, perPage, sort: [sort], isAdult: false },
         undefined,
-        false,
+        true,
+        "later",
       ).catch(() => null),
     ),
   );
@@ -72,13 +73,16 @@ const PICTURES_QUERY = `query ($ids: [Int]) {
 
 type PicturesResponse = { Page: { media: Array<Pick<AnilistMedia, "id" | "coverImage" | "bannerImage">> } | null };
 
+/** Cards come on the screen one after another: they share one question. */
+const GATHER_MS = 250;
+
 /** The cover and the banner of an anime. Rejects when AniList cannot be asked. */
 export const anilistPictures = gathered<number, { cover?: string; banner?: string }>(async (ids) => {
-  const data = await anilistRequest<PicturesResponse>(PICTURES_QUERY, { ids }, undefined, true);
+  const data = await anilistRequest<PicturesResponse>(PICTURES_QUERY, { ids }, undefined, true, "later");
   return new Map(
     (data.Page?.media ?? []).map((m) => [m.id, { cover: m.coverImage?.extraLarge ?? undefined, banner: m.bannerImage ?? undefined }]),
   );
-}, 50);
+}, 50, GATHER_MS);
 
 export function fetchAnilistTopAnime(count = 100): Promise<Meta[]> {
   return fetchAnilistBrowse("SCORE_DESC", count);

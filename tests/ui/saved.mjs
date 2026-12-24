@@ -165,6 +165,14 @@ const button = (a, key) => a.offer.getByRole("button", { name: ARABIC[key], exac
 for (const size of [[1280, 720], [1920, 1080]]) {
   const watched = Array.from({ length: 24 }, (_, i) => item(i, SAVED));
   const a = await account([...watched, item(24, SAVED, { timeOffset: 0 })], { size });
+  if (size[0] === 1280) {
+    const kept = await account(watched);
+    await button(kept, "Keep them").click();
+    assert.deepEqual([await kept.marks.count(), await kept.offer.count(), kept.writes.length], [24, 0, 0], "who saved them can say so");
+    await kept.restart();
+    assert.deepEqual([await kept.marks.count(), await kept.offer.count()], [24, 0], "and is not asked again");
+    await kept.app.close();
+  }
   assert.equal(await a.marks.count(), 24);
   assert.equal(await a.offer.getAttribute("data-saved-marks"), "offer");
   await a.shot("spoiled");

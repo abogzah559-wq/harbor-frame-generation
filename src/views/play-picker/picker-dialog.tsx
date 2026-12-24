@@ -1,4 +1,4 @@
-import { useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { WaitingBackdrop } from "@/components/waiting-backdrop";
 import type { Meta } from "@/lib/cinemeta";
 import { useEscape } from "@/lib/use-escape";
@@ -28,8 +28,10 @@ export function PickerDialog({
   const page = useRef<HTMLElement>(null);
   const [heading, words] = [useId(), useId()];
   useEscape(true, onClose, page);
+  // The keyboard goes on inside it, not in the page behind it.
+  useEffect(() => page.current?.focus({ preventScroll: true }), []);
   return (
-    <main ref={page} role="dialog" aria-modal="true" aria-labelledby={heading} aria-describedby={words} className="fixed inset-0 z-[120] overflow-hidden">
+    <main ref={page} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={heading} aria-describedby={words} className="fixed inset-0 z-[120] overflow-hidden outline-none">
       <WaitingBackdrop meta={meta} still={episode?.still} />
       <div data-tauri-drag-region className="absolute inset-x-0 top-0 z-20 h-16" />
       <div className="absolute inset-0 overflow-y-auto">

@@ -33,9 +33,8 @@ function isPlayableKind(p: ParsedStream): boolean {
 }
 
 /**
- * Leaves out links an addon made with a subscription that ended or a key that
- * is refused: they open nothing. Must run before our own cache check adds
- * services to the marks.
+ * Leaves out links an addon made with a subscription that ended: they open
+ * nothing. Must run before our own cache check adds services to the marks.
  */
 export function dropStopped(parsed: ParsedStream[], stopped: DebridSlug[] = []): ParsedStream[] {
   if (stopped.length === 0) return parsed;
@@ -53,17 +52,18 @@ type ReadOptions = Pick<PipelineInput, "debrids" | "stoppedDebrids" | "keepRepor
  * the service itself accepts the viewer's own key, that is all it means; without
  * such a key it is the best answer there is, for the links of every addon.
  */
-export function readRows(rows: Stream[], { debrids, stoppedDebrids = [], keepReported }: ReadOptions): { videos: ParsedStream[]; notices: AddonNotice[] } {
+export function readRows(rows: Stream[], { debrids, stoppedDebrids = [], keepReported }: ReadOptions): { videos: ParsedStream[]; notices: AddonNotice[]; hidden: number } {
   const { videos, notices } = splitMessages(rows.map(parseStream));
   const hides = (n: AddonNotice, v: ParsedStream) =>
     n.service != null &&
     n.reason !== "error" &&
     ((v.addonUrl ?? v.addonId) === n.addonId || (!keepReported && !debrids.some((d) => d.slug === n.service))) &&
     dropStopped([v], [n.service]).length === 0;
-  const running = dropStopped(videos, stoppedDebrids);
+  const running = keepReported ? videos : dropStopped(videos, stoppedDebrids);
   return {
     videos: running.filter((v) => !notices.some((n) => hides(n, v))),
     notices: notices.map((n) => ({ ...n, hides: running.filter((v) => hides(n, v)).length })),
+    hidden: videos.length - running.length,
   };
 }
 
@@ -157,6 +157,8 @@ export type PipelineResult = {
   rejected: Rejection[];
   raw: { addon: Stream[]; library: Stream[] };
   notices: AddonNotice[];
+  /** links of an ended subscription that were left out */
+  hidden: number;
 };
 
 export async function runPipeline(
@@ -175,14 +177,14 @@ export async function runPipeline(
 
   const buildPartial = (addonStreams: Stream[]): PipelineResult => {
     const merged = mergeAndDedupe(library, addonStreams);
-    const { videos, notices } = readRows(merged, input);
+    const { videos, notices, hidden } = readRows(merged, input);
     const parsed = pruneUnplayable(videos);
     const { keep, rejected } = applyTrust(parsed, input.trust ?? {});
     const corpus = computeCorpusStats(keep, input.score);
     const scored = keep.map((s) => scoreStream(s, input.score, corpus));
     const picker = rankAndPick(scored, input.score.activeDebrids, PREFER_AAC, input.score.respectAddonOrder === true);
     const fin = finalizeWithRescue(picker, rejected, input.trust ?? {}, input.score);
-    return { picker: settle(fin.picker), rejected: fin.rejected, raw: { addon: addonStreams, library }, notices };
+    return { picker: settle(fin.picker), rejected: fin.rejected, raw: { addon: addonStreams, library }, notices, hidden };
   };
 
   const emitPartial = (addonStreams: Stream[]) => {
@@ -211,7 +213,7 @@ export async function runPipeline(
   const addonStreams = addonSettled.status === "fulfilled" ? addonSettled.value : [];
   const merged = mergeAndDedupe(library, addonStreams);
 
-  const { videos, notices } = readRows(merged, input);
+  const { videos, notices, hidden } = readRows(merged, input);
   let parsed = videos;
 
   if (input.isAnime) {
@@ -281,7 +283,7 @@ export async function runPipeline(
       dlog(`[pipeline] (core) trust kept ${core.picker.all.length}/${parsed.length} · rejected: ${summary}`);
     }
     const fin = finalizeWithRescue(core.picker, core.rejected, input.trust ?? {}, input.score);
-    return { picker: settle(fin.picker), rejected: fin.rejected, raw: { addon: addonStreams, library }, notices };
+    return { picker: settle(fin.picker), rejected: fin.rejected, raw: { addon: addonStreams, library }, notices, hidden };
   }
   const { keep, rejected } = applyTrust(parsed, input.trust ?? {});
   if (rejected.length > 0) {
@@ -300,7 +302,7 @@ export async function runPipeline(
   const scored = keep.map((s) => scoreStream(s, input.score, corpus));
   const picker = rankAndPick(scored, input.score.activeDebrids, PREFER_AAC, input.score.respectAddonOrder === true);
   const fin = finalizeWithRescue(picker, rejected, input.trust ?? {}, input.score);
-  return { picker: settle(fin.picker), rejected: fin.rejected, raw: { addon: addonStreams, library }, notices };
+  return { picker: settle(fin.picker), rejected: fin.rejected, raw: { addon: addonStreams, library }, notices, hidden };
 }
 
 async function runCorePipeline(

@@ -1,3 +1,4 @@
+import { isAnimeId } from "@/lib/anime-id";
 import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { savePlayback } from "@/lib/playback-history";
 import { pushWatched } from "@/lib/trakt/history";
@@ -66,7 +67,7 @@ export async function markMetaWatched(
   });
   const eps = await releasedEpisodes(meta);
   if (eps.length > 0) setManualWatchedMany(meta.id, eps, true);
-  const isAnime = /^(kitsu|mal|anilist|anidb):/.test(meta.id);
+  const isAnime = isAnimeId(meta.id);
   const imdb = imdbId ?? (meta.id.startsWith("tt") ? meta.id : undefined);
   const tmdb = typeof tmdbId === "string" ? Number(tmdbId) || undefined : tmdbId ?? undefined;
   if (!isAnime && (imdb || tmdb)) {

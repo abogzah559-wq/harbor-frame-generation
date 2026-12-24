@@ -17,12 +17,12 @@
  * Results are kept and always shown at once. After 30 days a title is looked up
  * again behind the name already on screen.
  */
+import { isAnimeId } from "@/lib/anime-id";
 import { useEffect, useMemo, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { ask } from "@/lib/providers/tmdb/tmdb-client";
 import { animeNameById, animeNameBySound } from "@/lib/anime-names";
 import { aniZipById } from "@/lib/providers/anizip";
-import { isAnimeId } from "@/lib/providers/anime-links";
 import { externalToKitsu, kitsuToImdb } from "@/lib/providers/anime-mapping";
 import { cleanStory } from "@/lib/clean-story";
 import { animeKitsuMeta } from "@/lib/providers/anime-kitsu-addon";
@@ -32,7 +32,7 @@ import { arabicAwareMatch } from "@/lib/iptv/rtl";
 
 export { googleTranslate, hasArabic };
 
-/** n: Arabic name, said: it is an anime's, written by its sounds, d: Arabic
+/** n: Arabic name, said: an anime's was looked for by its sounds, d: Arabic
  *  story, s: there is no story, kept: its translation came back as it was, at:
  *  when it was looked up. */
 type Entry = { n?: string; said?: boolean; d?: string; s?: boolean; kept?: boolean; at: number };
@@ -167,7 +167,7 @@ async function foreignStory(meta: Meta): Promise<string | null | undefined> {
     const r = await ask<TmdbHit>(tmdbKey, path, { language: "en-US" }).catch(() => undefined);
     return r === undefined ? undefined : cleanStory(r?.overview);
   }
-  if (!/^(kitsu|mal|anilist|anidb):/.test(meta.id)) return null;
+  if (!isAnimeId(meta.id)) return null;
   const known = await animeKitsuMeta(meta.id).catch(() => null);
   return known && cleanStory(known.description);
 }
@@ -199,16 +199,18 @@ function resolve(meta: Meta, wantStory: boolean): Promise<void> {
         // What an old entry says about a missing story is asked again too.
         const entry: Entry = old(prev) ? { n: prev?.n, said: prev?.said, d: prev?.d, at: Date.now() } : { ...prev! };
         let unreachable = false;
-        const nameless = !arabicName(meta, entry) || (old(prev) && !hasArabic(meta.name) && !animeNameById(meta.id));
-        const romaji = nameless ? await romajiOf(meta) : undefined;
+        const nameless = !arabicName(meta, entry) || (!hasArabic(meta.name) && nameDue(meta));
+        const romaji = nameless ? await romajiOf(meta).catch(() => void (unreachable = true)) : undefined;
         const anime = !!romaji || isAnimeId(meta.id);
+        // Drawn, and nobody says that it is Japanese: what it is called is not asked again.
+        if (nameless && !anime && !unreachable && isDrawn(meta)) entry.said = true;
         if (old(prev)) {
           const fromTmdb = await tmdbArabic(meta).catch(() => undefined);
           if (fromTmdb === undefined) unreachable = true;
           if (hasArabic(fromTmdb?.n) && !anime) entry.n = fromTmdb!.n!.trim();
           if (hasArabic(fromTmdb?.d)) entry.d = fromTmdb!.d!.trim();
         }
-        if (nameless && (anime ? !entry.said : !entry.n)) {
+        if (nameless && (anime ? !prev?.said : !entry.n)) {
           const n = await (anime ? animeNameBySound(romaji || meta.name) : translateBatched(meta.name));
           if (n === null) unreachable = true;
           else if (anime) entry.said = true;
@@ -256,14 +258,17 @@ function arabicName(meta: Meta, e: Entry | undefined): string | undefined {
 function nameDue(meta: Meta): boolean {
   if (animeNameById(meta.id)) return false;
   const e = load().get(cacheId(meta));
-  return old(e) || (isAnimeId(meta.id) && !!e?.n && !e.said);
+  return old(e) || (isDrawn(meta) && !!e?.n && !e.said);
 }
 
-/** The Japanese name in Latin letters, of an anime of any site. */
+/** An anime, or a cartoon: the film sites do not tell them apart. */
+const isDrawn = (meta: Meta): boolean => isAnimeId(meta.id) || !!meta.genres?.some((g) => /^(anim|رسوم|أنمي)/i.test(g));
+
+/** The Japanese name in Latin letters, of an anime of any site. Rejects when it
+ *  could not be asked for. */
 async function romajiOf(meta: Meta): Promise<string | undefined> {
   if (meta.romaji) return meta.romaji;
-  if (!isAnimeId(meta.id) && !meta.genres?.some((g) => /^(anim|رسوم|أنمي)/i.test(g))) return undefined;
-  return (await aniZipById(meta.id).catch(() => null))?.titles?.["x-jat"];
+  return isDrawn(meta) ? (await aniZipById(meta.id))?.titles?.["x-jat"] : undefined;
 }
 
 function needsWork(meta: Meta, withStory: boolean): boolean {

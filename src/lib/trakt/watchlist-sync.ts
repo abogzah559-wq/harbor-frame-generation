@@ -1,10 +1,10 @@
+import { isAnimeId } from "@/lib/anime-id";
 import { saveStremioBookmark } from "@/lib/stremio";
 import { traktRequest } from "./client";
 import { fetchWatchlist } from "./watchlist";
 import type { TraktIds, TraktItem } from "./types";
 
 const CHUNK = 100;
-const ANIME_ID = /^(kitsu|mal|anilist|anidb):/;
 
 type SyncEntry = { ids: TraktIds };
 type SyncCount = { movies?: number; shows?: number };
@@ -45,7 +45,7 @@ export function planExport(items: WatchlistSource[]): ExportPlan {
     if (item.removed || item.temp || !item.id || seen.has(item.id)) continue;
     seen.add(item.id);
     total++;
-    if (ANIME_ID.test(item.id)) {
+    if (isAnimeId(item.id)) {
       skippedAnime++;
       continue;
     }

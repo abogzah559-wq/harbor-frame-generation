@@ -2,7 +2,6 @@
  * The pictures chosen for each anime, kept on this machine: a title is searched
  * once, and has the same picture wherever it is shown and after a restart.
  */
-import { lruSet } from "@/lib/cache";
 import { registerCache } from "@/lib/memory-profiler";
 import { whenIdle } from "@/lib/when-idle";
 import type { Kind } from "./choose";
@@ -25,10 +24,12 @@ type Title = { ids: string[] } & Partial<Record<Kind, Choice>>;
 const STORE_KEY = "harbor.anime-art.v1";
 const MOST = 800;
 
-/** By the first id of each title; the last found are at the end. */
+/** By the first id of each title; the last seen are at the end. */
 let titles: Map<string, Title> | null = null;
 /** Every id → the first one of its title. */
 const firstIds = new Map<string, string>();
+/** Those seen since the start. */
+const seen = new Set<string>();
 let writing = false;
 const listeners = new Set<() => void>();
 
@@ -46,8 +47,14 @@ function all(): Map<string, Title> {
 }
 
 function add(t: Title): void {
-  lruSet(titles!, t.ids[0], t, MOST);
+  const known = titles!;
+  known.delete(t.ids[0]);
+  known.set(t.ids[0], t);
   for (const id of t.ids) firstIds.set(id, t.ids[0]);
+  if (known.size <= MOST) return;
+  const [unused] = known.values();
+  known.delete(unused.ids[0]);
+  for (const id of unused.ids) firstIds.delete(id);
 }
 
 function find(id: string): Title | undefined {
@@ -57,7 +64,12 @@ function find(id: string): Title | undefined {
 
 /** The same object every time, until there is another choice. */
 export function readChoice(kind: Kind, id: string): Choice | null {
-  return find(id)?.[kind] ?? null;
+  const title = find(id);
+  if (title && !seen.has(title.ids[0])) {
+    seen.add(title.ids[0]);
+    add(title);
+  }
+  return title?.[kind] ?? null;
 }
 
 export function onChoice(cb: () => void): () => void {

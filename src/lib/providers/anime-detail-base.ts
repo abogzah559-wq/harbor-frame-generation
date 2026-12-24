@@ -2,8 +2,6 @@ import type { FranchiseEntry } from "@/lib/providers/anime-franchise";
 import type { KitsuEpisode, KitsuStreamer } from "@/lib/providers/kitsu";
 import type { TmdbDetail } from "@/lib/providers/tmdb";
 
-export type AnimeDetailExtras = Partial<TmdbDetail>;
-
 export type AnimeDetailResult = {
   detail: TmdbDetail;
   episodes: KitsuEpisode[];
@@ -11,7 +9,8 @@ export type AnimeDetailResult = {
   imdbId?: string;
   franchisePromise: Promise<FranchiseEntry[]>;
   enrichPromise: Promise<KitsuEpisode[]>;
-  extrasPromise: Promise<AnimeDetailExtras>;
+  /** what the page does not wait for, each as soon as it is there */
+  later: Array<Promise<Partial<TmdbDetail>>>;
   /** the entry it was found at: `kitsu:N`, or `anilist:N` while Kitsu does not have it */
   canonicalId: string;
 };

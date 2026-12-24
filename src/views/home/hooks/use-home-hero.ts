@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { hasBackdrop, useWithBackdrop } from "@/lib/anime-art";
+import { hasBackdrop, useBannerTitles } from "@/lib/anime-art";
 import { useToldInArabic } from "@/lib/arabic-meta";
 import type { Meta } from "@/lib/cinemeta";
 import type { Settings } from "@/lib/settings";
@@ -87,7 +87,7 @@ export function useHomeHero(settings: Settings, { pool, rows, animeRows, sourceR
 
   // A title enters once its story is there in Arabic.
   const { told: allTold, waiting } = useToldInArabic(wanted, wantsArabic());
-  const pictured = useWithBackdrop(allTold);
+  const pictured = useBannerTitles(allTold, HERO_COUNT);
   const told = pictured.length >= 2 ? pictured : allTold;
   const fresh = useMemo<Slide[]>(() => {
     const ready = !wantsArabic() || (!waiting && told.length === 0) ? wanted : told;

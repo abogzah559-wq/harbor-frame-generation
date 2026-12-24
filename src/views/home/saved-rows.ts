@@ -25,10 +25,11 @@ export function withLostRows(
   return out;
 }
 
-const baseOf = (row: HomeRow) => row.metas[0]?.addonOrigin?.base;
+/** The address of the addon a row comes from. */
+export const baseOf = (row: Pick<HomeRow, "metas">) => row.metas[0]?.addonOrigin?.base;
 
 /** Rows of Harbor itself; the titles of the others name their addon. */
-export const isOwnRow = (row: HomeRow): boolean => !baseOf(row);
+export const isOwnRow = (row: Pick<HomeRow, "metas">): boolean => !baseOf(row);
 
 /** Whether the addon behind this row was turned off here. */
 export const isOffRow = (row: HomeRow): boolean => loadDisabledAddons().has(`${baseOf(row)}/manifest.json`);

@@ -12,6 +12,7 @@ import { anilistCatalog } from "@/lib/nuvio/anilist-source";
 import { tmdbMovieRow, tmdbSeriesRow, tmdbTrending } from "@/lib/providers/tmdb";
 import { type Settings } from "@/lib/settings";
 import type { HomeRow, RowSpec } from "./home-types";
+import { isOwnRow } from "./saved-rows";
 
 export const MAX_PER_ROW = 30;
 
@@ -312,7 +313,7 @@ export function homeCacheKey(settings: Settings, authKey: string | null): string
 }
 
 /** `scope`: whose rows these are; rows saved for another one are not returned.
- *  Those of versions before 21 do not all say it. */
+ *  Those of versions before 21 do not all say it: then only Harbor's own are. */
 export function readHomeCache(key: string, specs: RowSpec[], scope?: string): { rows: HomeRow[]; hero: Meta[] } | null {
   try {
     const raw = localStorage.getItem(key);
@@ -321,7 +322,7 @@ export function readHomeCache(key: string, specs: RowSpec[], scope?: string): { 
     if (!data || !Array.isArray(data.rows) || data.rows.length === 0 || (data.scope && data.scope !== scope)) return null;
     const fetchers = new Map(specs.map((s) => [s.key, s.fetcher]));
     const rows: HomeRow[] = data.rows
-      .filter((r) => r && typeof r.key === "string" && Array.isArray(r.metas) && r.metas.length > 0)
+      .filter((r) => r && typeof r.key === "string" && Array.isArray(r.metas) && r.metas.length > 0 && (data.scope === scope || isOwnRow(r)))
       .map((r) => {
         const fetcher = fetchers.get(r.key);
         return { ...r, page: 1, hasMore: !!fetcher, fetcher };

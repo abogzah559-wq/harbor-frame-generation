@@ -4,7 +4,7 @@ import { AnimeGenrePicker } from "@/components/anime-genre-picker";
 import { AnimeHero } from "@/components/anime-hero";
 import { BackToTop } from "@/components/back-to-top";
 import { ContinueCard } from "@/components/continue-card";
-import { hasBackdrop, useWithBackdrop } from "@/lib/anime-art";
+import { hasBackdrop, useBannerTitles } from "@/lib/anime-art";
 import { isCwDismissed, removeFromCw, useCwDismissVersion } from "@/lib/cw-dismiss";
 import { PickCard } from "@/components/pick-card";
 import { RowSkeleton } from "@/components/row-skeleton";
@@ -54,8 +54,9 @@ import { useScrollMemory, useView } from "@/lib/view";
 export { isAnimeRow } from "./anime/anime-rows";
 
 const SLIDES = 4;
+/** That many of them have won an award. */
+const WINNERS = 3;
 const SPARE_SLIDES = 3;
-const NO_SLIDES: Meta[] = [];
 /** Rows asked for together; the banner comes from the first ones. */
 const BATCH = 6;
 /** The banner does not wait longer than this for the slow ones among them. */
@@ -149,7 +150,7 @@ export function AnimeView({ active = true }: { active?: boolean }) {
 
   const rowsLoading = SPECS.some((s) => !rowsByKey[s.key]?.ready);
   const lateRows = useElapsed(true, BANNER_WAIT_MS);
-  const [awarded, listed] = useMemo<[Meta[], Meta[]]>(() => {
+  const candidates = useMemo<Meta[]>(() => {
     const allWithBg = new Map<string, Meta>();
     for (const spec of SPECS) {
       const r = rowsByKey[spec.key];
@@ -166,19 +167,16 @@ export function AnimeView({ active = true }: { active?: boolean }) {
     winners.sort((a, b) => b.year - a.year);
 
     // The best is chosen among all of them, not among the first to arrive.
-    if (!SPECS.slice(0, BATCH).every((s) => rowsByKey[s.key]?.ready) && !lateRows) return [NO_SLIDES, NO_SLIDES];
+    if (!SPECS.slice(0, BATCH).every((s) => rowsByKey[s.key]?.ready) && !lateRows) return [];
     // One of each row, then the next one of each: more than are shown, for those
     // that turn out to have no picture.
     const rows = SPECS.filter((s) => HERO_KEYS.has(s.key) && rowsByKey[s.key]?.ready).map((s) => rowsByKey[s.key].metas.filter(hasBackdrop));
     const listed = Array.from({ length: SPARE_SLIDES }, (_, i) => rows.flatMap((metas) => metas[i] ?? [])).flat();
-    return [winners.slice(0, 3 * SPARE_SLIDES).map((w) => cleanMeta(w.meta)), listed.map(cleanMeta)];
+    const awarded = winners.map((w) => w.meta).slice(0, WINNERS + SPARE_SLIDES);
+    const all = [...awarded.slice(0, WINNERS), ...listed, ...awarded.slice(WINNERS)];
+    return [...new Map(all.map((m) => [m.id, cleanMeta(m)])).values()];
   }, [rowsByKey, lateRows]);
-  const winnerSlides = useWithBackdrop(awarded);
-  const listSlides = useWithBackdrop(listed);
-  const heroMetas = useMemo(
-    () => [...new Map([...winnerSlides.slice(0, 3), ...listSlides].map((m) => [m.id, m])).values()].slice(0, SLIDES),
-    [winnerSlides, listSlides],
-  );
+  const heroMetas = useBannerTitles(candidates, SLIDES);
 
   const { settings, update } = useSettings();
   const { openGrid } = useView();

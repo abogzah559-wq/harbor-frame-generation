@@ -319,6 +319,9 @@ const REACH_WAIT_MS = 5000;
 const REACH_AGAIN_MS = 10 * 60 * 1000;
 let reach: { answer: Promise<boolean>; until: number } | null = null;
 
+/** It answered before and does not any more. */
+const jikanAway = (): void => void (reach = { answer: Promise.resolve(false), until: Date.now() + REACH_AGAIN_MS });
+
 /** Not every network can reach Jikan, and it has days when nobody can. One quick
  *  question instead of waiting out a time limit for every list. */
 export function jikanReachable(): Promise<boolean> {
@@ -359,7 +362,10 @@ export async function jikanQuery(path: string, params: Record<string, string | n
     return metas;
   };
   const p = (async () => {
-    if (standIn && !(await jikanReachable())) return fromAnilist();
+    if (!(await jikanReachable())) {
+      if (!standIn) noteUnanswered();
+      return fromAnilist();
+    }
     const url = `${JIKAN}${path}${qs.toString() ? `?${qs.toString()}` : ""}`;
     for (let attempt = 0; attempt < 4; attempt++) {
       try {
@@ -385,7 +391,10 @@ export async function jikanQuery(path: string, params: Record<string, string | n
         persistCatalog();
         return metas;
       } catch {
-        if (attempt >= 1) break;
+        if (attempt >= 1) {
+          jikanAway();
+          break;
+        }
       }
     }
     noteUnanswered();
@@ -446,7 +455,7 @@ export const jikanByGenre = (genreId: number, page = 1) =>
   jikanQuery(
     "/anime",
     { genres: genreId, order_by: "score", sort: "desc", min_score: 7, sfw: "true", page },
-    ANILIST_GENRE.has(genreId) ? { genre: ANILIST_GENRE.get(genreId), sort: "SCORE_DESC" } : undefined,
+    ANILIST_GENRE.has(genreId) ? { genre: ANILIST_GENRE.get(genreId), sort: "SCORE_DESC", ...KNOWN } : undefined,
   );
 
 export const jikanSearchByTitle = (title: string, limit = 1) =>
@@ -460,6 +469,7 @@ export const jikanSearchByTitle = (title: string, limit = 1) =>
 
 export async function jikanResolveMalId(title: string): Promise<number | null> {
   const url = `${JIKAN}/anime?q=${encodeURIComponent(title)}&limit=1&sfw=true&order_by=popularity&sort=desc`;
+  if (!(await jikanReachable())) return null;
   try {
     const r = await throttledJikanFetch(url, 12000);
     if (!r.ok) return null;
@@ -473,6 +483,7 @@ export async function jikanResolveMalId(title: string): Promise<number | null> {
 
 export async function jikanRecommendationsForMalId(malId: number): Promise<Meta[]> {
   const url = `${JIKAN}/anime/${malId}/recommendations`;
+  if (!(await jikanReachable())) return [];
   try {
     const r = await throttledJikanFetch(url, 12000);
     if (!r.ok) return [];
@@ -494,7 +505,7 @@ export const jikanByEra = (start: string, end: string, page = 1) =>
   jikanQuery(
     "/anime",
     { start_date: start, end_date: end, order_by: "score", sort: "desc", min_score: 7.5, sfw: "true", page },
-    { startGreater: Number(start.replaceAll("-", "")) - 1, startLesser: Number(end.replaceAll("-", "")) + 1, sort: "SCORE_DESC" },
+    { startGreater: Number(start.replaceAll("-", "")) - 1, startLesser: Number(end.replaceAll("-", "")) + 1, sort: "SCORE_DESC", ...KNOWN, scoreGreater: 74 },
   );
 
 const GEM_MEMBER_CEILING = 350_000;
@@ -537,6 +548,10 @@ async function fetchRawAnimePage(params: Record<string, string | number>): Promi
 export async function jikanUnderratedGems(page = 1): Promise<Meta[]> {
   const hit = gemCache.get(page);
   if (hit && Date.now() - hit.t < CACHE_TTL) return hit.metas;
+  if (!(await jikanReachable())) {
+    noteUnanswered();
+    return [];
+  }
 
   const [p1, p2] = await Promise.all([
     fetchRawAnimePage({

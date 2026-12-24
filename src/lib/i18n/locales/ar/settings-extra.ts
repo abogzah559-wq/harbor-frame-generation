@@ -859,8 +859,8 @@ const settingsExtra: Record<string, string> = {
   "The {name} key in the addon {addon} is not accepted.": "مفتاح {name} في إضافة {addon} غير مقبول.",
   "The {name} subscription in the addon {addon} has ended.": "اشتراك {name} في إضافة {addon} انتهى.",
   "The addon {addon} could not get its sources.": "تعذّر على إضافة {addon} جلب مصادرها.",
-  "Its sources are hidden because they won't play. Copy a new key from your account and save it in the settings.":
-    "أخفينا مصادره لأنها لن تعمل. انسخ مفتاحًا جديدًا من حسابك واحفظه في الإعدادات.",
+  "Your addons go on with the keys they have. Copy a new key from your account and save it in the settings.":
+    "إضافاتك تكمل بالمفاتيح التي فيها. انسخ مفتاحًا جديدًا من حسابك واحفظه في الإعدادات.",
   "Its sources are hidden because they won't play. They come back as soon as you renew.":
     "أخفينا مصادره لأنها لن تعمل، وتعود فور تجديدك.",
   "The sources of your other addons are below.": "مصادر إضافاتك الأخرى في الأسفل.",

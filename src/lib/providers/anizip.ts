@@ -72,32 +72,26 @@ export async function aniZipById(id: string): Promise<AniZipMapping | null> {
 }
 
 const TIMEOUT_MS = 4000;
+/** It could not be asked: not asked again for this long. */
+const AWAY_MS = 60 * 1000;
 
+/** Rejects when the service cannot be asked: null is its answer that it does not know the anime. */
 async function get(query: string): Promise<AniZipMapping | null> {
   if (cache.has(query)) return cache.get(query) ?? null;
   const existing = inflight.get(query);
   if (existing) return existing;
   const p = (async () => {
-    const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), TIMEOUT_MS);
-    try {
-      const res = await fetch(`${ENDPOINT}?${query}`, { signal: ac.signal });
-      if (!res.ok) {
-        cache.set(query, null);
-        return null;
-      }
-      const json = (await res.json()) as AniZipMapping;
-      cache.set(query, json);
-      return json;
-    } catch {
-      cache.set(query, null);
-      return null;
-    } finally {
-      clearTimeout(timer);
-      inflight.delete(query);
-    }
+    const res = await fetch(`${ENDPOINT}?${query}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (res.status >= 500 || res.status === 429) throw new Error(`ani.zip HTTP ${res.status}`);
+    const json = res.ok ? ((await res.json()) as AniZipMapping) : null;
+    cache.set(query, json);
+    return json;
   })();
   inflight.set(query, p);
+  p.then(
+    () => inflight.delete(query),
+    () => setTimeout(() => inflight.delete(query), AWAY_MS),
+  );
   return p;
 }
 

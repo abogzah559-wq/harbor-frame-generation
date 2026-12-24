@@ -1,3 +1,4 @@
+import { isAnimeEpisode } from "@/lib/anime-id";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { LayoutGrid } from "lucide-react";
 import { BackToTop } from "@/components/back-to-top";
@@ -62,7 +63,7 @@ import { CWSection } from "./home/cw-section";
 import { useCwAdvanceState } from "./home/hooks/use-cw-advance";
 import { useHomeHero } from "./home/hooks/use-home-hero";
 import { useSavedRows } from "./home/hooks/use-saved-rows";
-import { isOffRow, isOwnRow, withLostRows, withoutDeletedAddons } from "./home/saved-rows";
+import { baseOf, isOffRow, isOwnRow, withLostRows, withoutDeletedAddons } from "./home/saved-rows";
 import { useSteadyCw } from "./home/hooks/use-steady-cw";
 import { useOwned } from "./home/hooks/use-owned";
 import { usePinnedRows } from "./home/hooks/use-pinned-rows";
@@ -199,7 +200,7 @@ export function Home({ active = true }: { active?: boolean }) {
       const finalRows = withLostRows(
         mergeRows(built.rows, addons, { dedup: dedupRows }),
         cached?.rows ?? [],
-        (row) => lost.has(row.key) || (isOwnRow(row) ? noOwn : lost.has("*") && !isOffRow(row)),
+        (row) => lost.has(row.key) || (isOwnRow(row) ? noOwn : (lost.has("*") || lost.has(baseOf(row)!)) && !isOffRow(row)),
         { dedup: dedupRows },
       );
       setRows(finalRows);
@@ -343,8 +344,7 @@ export function Home({ active = true }: { active?: boolean }) {
             const mt = lastWatchedAt(i);
             if (i.state?.timeOffset && i.state.timeOffset > 0) {
               const vid = i.state.video_id ?? "";
-              const kitsuThreeSeg =
-                /^(kitsu|mal|anilist|anidb):/.test(i._id) && vid.split(":").length === 3;
+              const kitsuThreeSeg = isAnimeEpisode(i._id, vid);
               const se = kitsuThreeSeg ? null : episodeFromVideoId(i.state.video_id);
               const s = i.state.season ?? (kitsuThreeSeg ? 1 : se?.season);
               const e = i.state.episode ?? (kitsuThreeSeg ? Number(vid.split(":")[2]) : se?.episode);

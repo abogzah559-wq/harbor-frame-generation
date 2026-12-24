@@ -1,3 +1,4 @@
+import { isAnimeId } from "@/lib/anime-id";
 import { useEffect, useState } from "react";
 import { kitsuToTvdb } from "@/lib/providers/anime-mapping";
 import { parseKitsuId } from "@/lib/providers/kitsu";
@@ -19,7 +20,7 @@ export function useEpisodeOrder(
       : metaId.startsWith("tmdb:tv:")
         ? metaId.slice(8)
         : null;
-  const kitsuId = /^(kitsu|mal|anilist|anidb):/.test(metaId) ? parseKitsuId(metaId) : null;
+  const kitsuId = isAnimeId(metaId) ? parseKitsuId(metaId) : null;
   const active = provider === "tvdb" && !!tvdbKey && (!!remoteId || kitsuId != null);
 
   useEffect(() => {

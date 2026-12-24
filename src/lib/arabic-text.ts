@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from "react";
 import { safeFetch } from "@/lib/safe-fetch";
+import { atMost } from "@/lib/at-most";
 import { whenIdle } from "@/lib/when-idle";
 
 const ARABIC_RX = /[؀-ۿ]/;
@@ -13,15 +14,26 @@ export function hasArabic(text: string | undefined | null): boolean {
   return !!text && ARABIC_RX.test(text);
 }
 
+/** Google refuses who asks too much, for a while: every question more makes it longer. */
+const REFUSED_MS = 5 * 60 * 1000;
+let refusedUntil = 0;
+const AT_ONCE = 3;
+const inTurn = atMost(AT_ONCE);
+
 /** Free Google Translate (no key). Returns null when it can't be reached. */
-export async function googleTranslate(text: string, target: "ar" | "en"): Promise<string | null> {
-  const q = text.trim();
-  if (!q) return null;
+export function googleTranslate(text: string, target: "ar" | "en"): Promise<string | null> {
+  return inTurn(() => askGoogle(text.trim(), target));
+}
+
+async function askGoogle(q: string, target: "ar" | "en"): Promise<string | null> {
+  if (!q || Date.now() < refusedUntil) return null;
   try {
     const url =
       `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${target}&dt=t&q=` +
       encodeURIComponent(short(q));
     const res = await safeFetch(url);
+    // It refuses with a page that says "Sorry", not always with an error.
+    if (res.status === 429 || /html/.test(res.headers?.get("content-type") ?? "")) refusedUntil = Date.now() + REFUSED_MS;
     if (!res.ok) return null;
     const data = (await res.json()) as unknown;
     if (!Array.isArray(data) || !Array.isArray(data[0])) return null;

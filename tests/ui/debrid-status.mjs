@@ -79,9 +79,10 @@ try {
   await has("لم يعد Real-Debrid يقبل مفتاحك").waitFor({ timeout: 15_000 });
   await has("1080p.WEB-DL").waitFor({ timeout: 15_000 });
   await shot("refused");
-  assert.equal(await has("2160p.WEB-DL").count(), 0, "a source of the service that refuses the key is still offered");
+  await has("إضافاتك تكمل بالمفاتيح التي فيها").waitFor({ timeout: 2000 });
+  assert.equal(await has("2160p.WEB-DL").count(), 1, "an addon has a key of its own: what it offers stays");
   await page.getByRole("button", { name: "فتح الإعدادات" }).waitFor({ timeout: 2000 });
-  console.log("ok   refused: one notice with the way to the settings, its sources are hidden");
+  console.log("ok   refused: one notice with the way to the settings, what addons offer stays");
   assert.deepEqual(app.errors.filter((e) => e.startsWith("pageerror")), []);
 } catch (e) {
   await page.screenshot({ path: join(shots ?? "/tmp", "debrid-failed.png") });

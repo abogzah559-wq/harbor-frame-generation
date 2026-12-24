@@ -7,7 +7,7 @@ import { buildKitsuEpisodes, mergeAniZipEpisodes, tidyEpisodes } from "@/lib/pro
 import { animeKitsuMeta } from "@/lib/providers/anime-kitsu-addon";
 import { kitsuToTvdb, kitsuToImdb, externalToKitsu } from "@/lib/providers/anime-mapping";
 import { anilistCast, anilistDetails } from "@/lib/providers/anime-detail-anilist";
-import { emptyDetail, type AnimeDetailExtras, type AnimeDetailResult } from "@/lib/providers/anime-detail-base";
+import { emptyDetail, type AnimeDetailResult } from "@/lib/providers/anime-detail-base";
 import { buildFranchise, type FranchiseEntry } from "@/lib/providers/anime-franchise";
 import { enrichEpisodes } from "@/lib/providers/anime-episode-enrich";
 import { fanartMovie, fanartTv } from "@/lib/providers/fanart";
@@ -81,13 +81,12 @@ export async function animeDetails(
   const castPromise = anilistCast(kitsuId);
   const franchisePromise = buildFranchise(kitsuId, anime).catch(() => [] as FranchiseEntry[]);
 
-  const [kitsuRawEpisodes, cast, related, studios, streamers, genreSimilar, aniZip] = await Promise.all([
+  const [kitsuRawEpisodes, cast, related, studios, streamers, aniZip] = await Promise.all([
     kitsuEpisodes(kitsuId, 100),
     Promise.race([castPromise, new Promise<CastEntry[]>((none) => setTimeout(none, CAST_WAIT_MS, []))]),
     kitsuRelated(kitsuId),
     kitsuStudios(kitsuId),
     kitsuStreamingLinks(kitsuId),
-    kitsuSimilar(anime, kitsuId, 54),
     aniZipByKitsu(kitsuId).catch(() => null),
   ]);
 
@@ -106,22 +105,6 @@ export async function animeDetails(
   }
 
   const kind: "movie" | "tv" = anime.subtype === "movie" ? "movie" : "tv";
-
-  const franchiseIds = new Set<string>([meta.id, `kitsu:${kitsuId}`]);
-  for (const r of related) franchiseIds.add(r.meta.id);
-
-  const similarPool: Meta[] = [];
-  // Every season is an entry of its own: one of each series is enough.
-  const showOf = (name: string) => splitSeason(name).base.toLowerCase();
-  const poolSeen = new Set([showOf(anime.title)]);
-  for (const m of genreSimilar) {
-    const show = showOf(m.name);
-    if (franchiseIds.has(m.id) || poolSeen.has(show)) continue;
-    poolSeen.add(show);
-    similarPool.push(m);
-  }
-  const moreLikeThis = similarPool.slice(0, 14);
-  const youMightLike = similarPool.slice(14, 28);
 
   const sortedStudios = [...studios].sort((a, b) => {
     const ra = STUDIO_ROLE_RANK[a.role] ?? 9;
@@ -155,8 +138,6 @@ export async function animeDetails(
     trailerCandidates: anime.trailerYtId ? [anime.trailerYtId] : [],
     gallery: { backdrops: anime.backdrop ? [anime.backdrop] : [], posters: [], logos: [] },
     cast,
-    recommendations: moreLikeThis,
-    similar: youMightLike,
     numberOfEpisodes: anime.episodeCount ?? 0,
     numberOfSeasons: kind === "tv" ? 1 : 0,
     firstAirDate: anime.startDate,
@@ -167,7 +148,25 @@ export async function animeDetails(
     .then(() => episodes)
     .catch(() => episodes);
 
-  const extrasPromise: Promise<AnimeDetailExtras> = (async () => {
+  const alike = async (): Promise<Partial<TmdbDetail>> => {
+    const franchiseIds = new Set<string>([meta.id, `kitsu:${kitsuId}`]);
+    for (const r of related) franchiseIds.add(r.meta.id);
+
+    const similarPool: Meta[] = [];
+    // Every season is an entry of its own: one of each series is enough.
+    const showOf = (name: string) => splitSeason(name).base.toLowerCase();
+    const poolSeen = new Set([showOf(anime.title)]);
+    for (const m of await kitsuSimilar(anime, kitsuId, 54)) {
+      const show = showOf(m.name);
+      if (franchiseIds.has(m.id) || poolSeen.has(show)) continue;
+      poolSeen.add(show);
+      similarPool.push(m);
+    }
+    return { recommendations: similarPool.slice(0, 14), similar: similarPool.slice(14, 28) };
+  };
+
+  /** What TMDB and fanart.tv add, and whom TMDB lists as the cast. */
+  const extras = async (): Promise<{ patch: Partial<TmdbDetail>; actors: CastEntry[] }> => {
     const [tmdbHit, tvdbId] = await Promise.all([
       settings.tmdbKey
         ? tmdbAnimeLogo(settings.tmdbKey, anime.title, anime.year, kind).catch(() => null)
@@ -214,7 +213,7 @@ export async function animeDetails(
       const ty = Number(fullRaw.year);
       if (!Number.isFinite(ay) || !Number.isFinite(ty) || Math.abs(ty - ay) <= 1) tmdbFull = fullRaw;
     }
-    const patch: AnimeDetailExtras = {
+    const patch = {
       logo,
       backdrop,
       poster,
@@ -235,27 +234,25 @@ export async function animeDetails(
       editor: tmdbFull?.editor ?? [],
       keywords: tmdbFull?.keywords ?? [],
     };
-    if (cast.length === 0) {
-      const late = await castPromise;
-      patch.cast = late.length > 0 ? late : tmdbFull?.cast.length ? tmdbFull.cast : await kitsuCast(kitsuId);
-    }
-    return patch;
-  })().catch(() => ({}) as AnimeDetailExtras);
+    return { patch, actors: tmdbFull?.cast ?? [] };
+  };
 
-  const franchiseResult = (async () => {
-    const [franchise, extras] = await Promise.all([franchisePromise, extrasPromise]);
-    if (extras.logo) for (const f of franchise) if (!f.meta.logo) f.meta.logo = extras.logo;
-    return franchise;
-  })();
+  const more = extras().catch(() => ({ patch: {}, actors: [] as CastEntry[] }));
+  const lateCast = async (): Promise<Partial<TmdbDetail>> => {
+    const late = await castPromise;
+    if (late.length > 0) return { cast: late };
+    const { actors } = await more;
+    return { cast: actors.length > 0 ? actors : await kitsuCast(kitsuId) };
+  };
 
   return {
     detail,
     episodes,
     streamers,
     imdbId: addonMeta?.imdb_id,
-    franchisePromise: franchiseResult,
+    franchisePromise,
     enrichPromise,
-    extrasPromise,
+    later: [more.then((m) => m.patch), alike(), ...(cast.length === 0 ? [lateCast()] : [])],
     canonicalId: `kitsu:${kitsuId}`,
   };
 }

@@ -1,3 +1,4 @@
+import { isAnimeId } from "@/lib/anime-id";
 import { ArrowRight, Loader2, Play } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
@@ -18,10 +19,6 @@ import { PeopleRail, PosterRail, RailSection, RailSkeleton, type Person } from "
 import { useModalRatings } from "./use-modal-ratings";
 import { useTitleDetail } from "./use-title-detail";
 import { characterText } from "@/lib/i18n/roles";
-
-function isAnimeId(id: string): boolean {
-  return id.startsWith("kitsu:") || id.startsWith("mal:") || id.startsWith("anilist:");
-}
 
 function posterUrl(poster: string | undefined, fallback: string | undefined): string | undefined {
   if (!poster) return fallback;

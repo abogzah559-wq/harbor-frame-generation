@@ -1,3 +1,4 @@
+import { isAnimeId } from "@/lib/anime-id";
 import { meta as cinemetaMeta } from "./cinemeta";
 import { library, type LibraryItem } from "./stremio";
 import { titleKey } from "./title-key";
@@ -9,7 +10,7 @@ import {
   tmdbMovieRelease,
   tmdbTvUpcoming,
 } from "./providers/tmdb/tmdb-calendar";
-import { aniZipByAnilist, aniZipByKitsu, aniZipByMal, pickEpisodeTitle } from "./providers/anizip";
+import { aniZipById, pickEpisodeTitle } from "./providers/anizip";
 import type { CalendarItem } from "./calendar";
 import { episodeLabel } from "@/lib/i18n/format";
 
@@ -83,26 +84,11 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promis
   return out;
 }
 
-function isAnimeId(id: string): boolean {
-  return id.startsWith("kitsu:") || id.startsWith("mal:") || id.startsWith("anilist:");
-}
-
-function animeNumericId(id: string): number | null {
-  const n = Number(id.split(":")[1]);
-  return Number.isFinite(n) ? n : null;
-}
-
 async function animeUpcoming(
   id: string,
   inWindow: (date: string) => boolean,
 ): Promise<ResolvedSeries | null> {
-  const numId = animeNumericId(id);
-  if (numId == null) return null;
-  const mapping = id.startsWith("kitsu:")
-    ? await aniZipByKitsu(numId)
-    : id.startsWith("mal:")
-      ? await aniZipByMal(numId)
-      : await aniZipByAnilist(numId);
+  const mapping = await aniZipById(id).catch(() => null);
   if (!mapping?.episodes) return null;
   const episodes: ResolvedEpisode[] = [];
   for (const [k, ep] of Object.entries(mapping.episodes)) {

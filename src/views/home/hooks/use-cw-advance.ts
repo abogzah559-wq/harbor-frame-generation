@@ -1,3 +1,4 @@
+import { isAnimeEpisode, isAnimeId } from "@/lib/anime-id";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { fetchEpisodeList, followingSeasons, nextUnwatchedAfter } from "@/lib/series-episodes";
 import type { Meta } from "@/lib/cinemeta";
@@ -8,7 +9,6 @@ import { episodeFromVideoId, isAnimeCwItem, libraryMetaType, type LibraryItem } 
 import { isNextAired, resurfaceCandidates, upNextCard, type AnimeMode } from "@/lib/cw-resurface";
 
 const FINISHED_RATIO = 0.9;
-const ANIME_ID = /^(kitsu|mal|anilist|anidb):/;
 
 const EMPTY_TRAKT_WATCHED: Set<string> = new Set();
 const EMPTY_SIMKL_WATCHED: Map<string, Set<string>> = new Map();
@@ -28,7 +28,7 @@ function currentEpisode(i: LibraryItem): { season: number; episode: number } | n
   const episode = i.state?.episode;
   if (season && episode) return { season, episode };
   const vid = i.state?.video_id ?? "";
-  if (/^(kitsu|mal|anilist|anidb):/.test(i._id) && vid.split(":").length === 3) {
+  if (isAnimeEpisode(i._id, vid)) {
     const ep = Number(vid.split(":")[2]);
     return Number.isFinite(ep) && ep > 0 ? { season: 1, episode: ep } : null;
   }
@@ -182,10 +182,10 @@ export function useCwAdvanceState(
           cur,
           watchedPredicate(i, cur, traktWatched, simklWatched, anilistWatched, simklStatus),
         );
-        if (nextEp && isNextAired(isAnimeCwItem(i) || ANIME_ID.test(i._id), nextEp.airDate)) {
+        if (nextEp && isNextAired(isAnimeCwItem(i) || isAnimeId(i._id), nextEp.airDate)) {
           next.set(i._id, upNextCard(i, nextEp));
         } else if (fetchOk && list.length > 0) {
-          const later = nextEp || !ANIME_ID.test(i._id) ? null : await inLaterSeasons(i);
+          const later = nextEp || !isAnimeId(i._id) ? null : await inLaterSeasons(i);
           if (cancelled) return;
           if (later && isNextAired(true, later.airDate)) {
             next.set(i._id, upNextCard(i, later));

@@ -1,11 +1,14 @@
 import { Bookmark } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { emitListToast } from "@/components/lists/list-toast";
+import { activeProfileId } from "@/lib/active-profile-id";
 import { useT } from "@/lib/i18n";
 import { removeFromWatchlist, subscribeWatchlist, watchlistHas } from "@/lib/watchlist";
 import type { WatchlistMerged } from "./shared";
 
 const MANY = 5;
+/** Asked once per profile: from then on what is saved was saved by the user. */
+const answeredKey = () => `harbor.saved-marks.answered.${activeProfileId()}`;
 
 /** Marking episodes as watched used to save their title as well, so a history can
  *  be full of saved marks nobody put there. They look the same as real ones, so
@@ -13,6 +16,7 @@ const MANY = 5;
 export function SavedMarks({ entries }: { entries: WatchlistMerged[] }) {
   const t = useT();
   const [step, setStep] = useState<"offer" | "ask" | "running" | "failed">("offer");
+  const [answered, setAnswered] = useState(() => localStorage.getItem(answeredKey()) !== null);
   const [change, setChange] = useState(0);
   useEffect(() => subscribeWatchlist(() => setChange((n) => n + 1)), []);
   const marked = useMemo(
@@ -21,13 +25,22 @@ export function SavedMarks({ entries }: { entries: WatchlistMerged[] }) {
     [entries, change],
   );
   const many = marked.length >= MANY && marked.length * 3 >= entries.length;
-  if (step !== "running" && (marked.length === 0 || (step === "offer" && !many))) return null;
+  if (step !== "running" && (marked.length === 0 || (step === "offer" && (answered || !many)))) return null;
+
+  const answer = () => {
+    try {
+      localStorage.setItem(answeredKey(), "1");
+    } catch {}
+    setAnswered(true);
+  };
 
   const run = async () => {
     setStep("running");
     const done = await removeFromWatchlist(marked.map((e) => e.meta));
     setStep(done ? "offer" : "failed");
-    if (done) emitListToast(t("Your history is no longer in the watchlist"));
+    if (!done) return;
+    answer();
+    emitListToast(t("Your history is no longer in the watchlist"));
   };
 
   const text = {
@@ -57,9 +70,14 @@ export function SavedMarks({ entries }: { entries: WatchlistMerged[] }) {
       </div>
       <div className="flex shrink-0 items-center gap-2">
         {step === "offer" && (
-          <button type="button" onClick={() => setStep("ask")} className="btn btn-sm">
-            {t("Take them all off")}
-          </button>
+          <>
+            <button type="button" onClick={answer} className="btn btn-sm btn-quiet">
+              {t("Keep them")}
+            </button>
+            <button type="button" onClick={() => setStep("ask")} className="btn btn-sm">
+              {t("Take them all off")}
+            </button>
+          </>
         )}
         {step === "ask" && (
           <>

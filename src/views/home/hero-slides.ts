@@ -16,8 +16,9 @@ export const saysOf = (slides: Array<{ meta: Meta; rank?: Slide["rank"] }>): str
 export function keepShown<S extends { meta: Meta }>(prev: S[], active: number, next: S[]): { slides: S[]; active: number } {
   const shown = prev[active];
   const same = next.find((s) => s.meta.id === shown?.meta.id);
-  // One that turned out to have no picture does not stay.
-  if (!shown || next.length === 0 || (!same && !hasBackdrop(shown.meta))) return { slides: next, active: 0 };
+  // One that turned out to have no picture gives way to one that has.
+  const bare = !!shown && !same && !hasBackdrop(shown.meta) && next.some((s) => hasBackdrop(s.meta));
+  if (!shown || next.length === 0 || bare) return { slides: next, active: 0 };
   const kept: S = same
     ? {
         ...same,

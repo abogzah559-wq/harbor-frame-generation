@@ -15,7 +15,7 @@ import { SeekBar } from "./transport/seek-bar";
 import { LiveBadge, GoToLive, LiveSeekBar } from "./transport/live-controls";
 import { PipChrome } from "./transport/pip-chrome";
 import { fmtTime } from "./transport/transport-utils";
-import { useBarFit } from "./transport/use-bar-fit";
+import { fitBar } from "./transport/fit-bar";
 import {
   controlsInSlot,
   PLAYER_CHROME_CHANGED_EVENT,
@@ -176,8 +176,6 @@ export function Transport({
   const { openMeta, exitPlayer } = useView();
   const castModalPlay = useCastModalPlay();
   const controlsRef = useRef<HTMLDivElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
-  useBarFit(bottomRef);
   const [mid, setMid] = useState(false);
   const [compact, setCompact] = useState(false);
   const [tight, setTight] = useState(false);
@@ -464,7 +462,7 @@ export function Transport({
         {/* The icons sit in 48px buttons: pulled out by the empty rim, the first and
             the last one end exactly under the times above them. */}
         <div
-          ref={bottomRef}
+          ref={fitBar}
           className={`group/bar pointer-events-auto -mx-[13px] grid grid-cols-[1fr_auto_1fr] items-center data-[fit=lines]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] data-[fit=narrow]:[--bar-button:2rem] ${
             // Narrower buttons keep play in the middle when all of them are there.
             mid ? "gap-1.5 [--bar-button:clamp(37px,3.9vw,3rem)]" : "gap-4"

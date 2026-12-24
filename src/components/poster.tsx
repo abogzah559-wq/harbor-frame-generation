@@ -1,3 +1,4 @@
+import { isAnimeId } from "@/lib/anime-id";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Picture } from "@/components/picture";
 import { useCardPoster } from "@/lib/anime-art";
@@ -68,7 +69,7 @@ function useAnimeRpdbIds(
   const { settings } = useSettings();
   const [animeImdb, setAnimeImdb] = useState<string>();
   const [animeTvdb, setAnimeTvdb] = useState<string>();
-  const isAnime = /^(kitsu|mal|anilist|anidb):/.test(metaId);
+  const isAnime = isAnimeId(metaId);
   useEffect(() => {
     setAnimeImdb(undefined);
     setAnimeTvdb(undefined);

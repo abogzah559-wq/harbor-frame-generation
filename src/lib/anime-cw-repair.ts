@@ -1,13 +1,13 @@
+import { isAnimeId } from "@/lib/anime-id";
 import { library, libraryPut, type LibraryItem } from "@/lib/stremio";
 
 const TT_ID = /^tt\d+$/;
-const ANIME_VID = /^(kitsu|mal|anilist|anidb):/;
 
 export function isCorruptAnimeEntry(i: LibraryItem): boolean {
   if (!TT_ID.test(i._id)) return false;
   if (i.removed && !i.temp) return false;
   const vid = i.state?.video_id ?? "";
-  return ANIME_VID.test(vid);
+  return isAnimeId(vid);
 }
 
 export async function findCorruptAnimeEntries(authKey: string): Promise<LibraryItem[]> {

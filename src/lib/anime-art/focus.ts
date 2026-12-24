@@ -1,5 +1,5 @@
+import { isAnimeId } from "@/lib/anime-id";
 import { animeNameById } from "@/lib/anime-names";
-import { isAnimeId } from "@/lib/providers/anime-links";
 
 /**
  * Which part of a wide picture stays when a banner is flatter than it, as an

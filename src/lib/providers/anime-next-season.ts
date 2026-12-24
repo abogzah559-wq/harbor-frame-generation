@@ -8,6 +8,8 @@ type Saved = Record<string, Around & { at: number }>;
 const KEY = "harbor.anime.seasons.v1";
 /** A new season is there a day later at most. */
 const FRESH_MS = 24 * 60 * 60 * 1000;
+/** One without other seasons, or one that could not be asked. */
+const ALONE_MS = 10 * 60 * 1000;
 const KEPT = 60;
 const NONE: Around = { before: [], after: [] };
 
@@ -32,7 +34,7 @@ function save(kitsuId: number, around: Around): void {
 
 async function look(kitsuId: number): Promise<Around> {
   const saved = readSaved()[kitsuId];
-  if (saved && Date.now() - saved.at < FRESH_MS) return saved;
+  if (saved && Date.now() - saved.at < (saved.before.length + saved.after.length > 0 ? FRESH_MS : ALONE_MS)) return saved;
   const anime = await kitsuAnime(kitsuId);
   if (!anime) return NONE;
   const seasons = (await buildFranchise(kitsuId, anime)).filter((f) => f.place.kind === "season");

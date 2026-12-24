@@ -34,7 +34,7 @@ it("the saved rows are kept when an addon without a stored manifest cannot be re
   const { loadAddonRows } = await import("./addons");
   const lost: string[] = [];
   expect(await loadAddonRows(null, { onLost: (k) => lost.push(k) })).toEqual([]);
-  expect(lost).toEqual(["*"]);
+  expect(lost).toEqual(["https://bare.test"]);
 });
 
 it("the saved rows are only kept when the account could not be reached", async () => {

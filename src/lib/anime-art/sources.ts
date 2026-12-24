@@ -104,9 +104,9 @@ const tmdbByName: Source = async ({ ids, tmdb }, keys) => {
 };
 
 /** The first of the series it belongs to. */
-const ofTheSeries: Source = async ({ kitsu }, keys) => {
-  if (!kitsu) return [];
-  const family = await anilistFranchise(kitsu);
+const ofTheSeries: Source = async ({ anilist }, keys) => {
+  if (!anilist) return [];
+  const family = await anilistFranchise(anilist);
   const first = family.filter((n) => n.year && !n.upcoming).sort((a, b) => a.year! - b.year!)[0];
   if (!first) return [];
   const links = await animeLinks(`anilist:${first.id}`);

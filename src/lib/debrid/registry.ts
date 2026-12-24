@@ -68,9 +68,10 @@ export function useStoppedDebrids(): StoppedDebrid[] {
   );
 }
 
-/** What addons offer through these services plays nothing. */
+/** What addons offer through these services plays nothing. A key that is refused
+ *  says that of Harbor's own only: an addon has a key of its own. */
 export function useStoppedSlugs(): DebridSlug[] {
-  const which = useStoppedDebrids().map((d) => d.client.slug).join();
+  const which = useStoppedDebrids().flatMap((d) => (d.status.state === "badKey" ? [] : d.client.slug)).join();
   return useMemo(() => (which ? (which.split(",") as DebridSlug[]) : []), [which]);
 }
 

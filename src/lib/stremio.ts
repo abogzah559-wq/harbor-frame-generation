@@ -1,3 +1,4 @@
+import { isAnimeEpisode } from "@/lib/anime-id";
 import { safeFetch as fetch } from "@/lib/safe-fetch";
 import { readResumeEntry } from "@/lib/resume";
 import { isDetectedAnime } from "./anime-detect";
@@ -69,7 +70,7 @@ export function episodeFromVideoId(
 
 function resumeForItem(i: LibraryItem): { ms: number; t: number } | null {
   const vid = i.state?.video_id ?? "";
-  const kitsuThreeSeg = /^(kitsu|mal|anilist|anidb):/.test(i._id) && vid.split(":").length === 3;
+  const kitsuThreeSeg = isAnimeEpisode(i._id, vid);
   const se = kitsuThreeSeg ? null : episodeFromVideoId(i.state?.video_id);
   const season = i.state?.season ?? (kitsuThreeSeg ? 1 : se?.season);
   const episode = i.state?.episode ?? (kitsuThreeSeg ? Number(vid.split(":")[2]) : se?.episode);
@@ -233,12 +234,13 @@ export async function saveStremioBookmark(
 const PUT_AT_ONCE = 100;
 
 /** Takes the bookmark off all of these. What was watched stays in the history,
- *  with its marks and the place where it stopped. Gives back the ids that are
- *  still bookmarked because the library could not be read or written. */
-export async function removeStremioBookmarks(authKey: string, ids: string[]): Promise<string[]> {
-  if (ids.length === 0) return [];
+ *  with its marks and the place where it stopped. `left`: the ids that are still
+ *  bookmarked. When the library could not be read, `seen` is false and they are
+ *  all there, also those it never had. */
+export async function removeStremioBookmarks(authKey: string, ids: string[]): Promise<{ left: string[]; seen: boolean }> {
+  if (ids.length === 0) return { left: [], seen: true };
   const items = await libraryGet(authKey, ids).catch(() => null);
-  if (!items) return ids;
+  if (!items) return { left: ids, seen: false };
   const saved = items.filter((it) => !it.removed);
   const now = new Date().toISOString();
   for (let i = 0; i < saved.length; i += PUT_AT_ONCE) {
@@ -248,10 +250,10 @@ export async function removeStremioBookmarks(authKey: string, ids: string[]): Pr
     try {
       await libraryPutAll(authKey, changes);
     } catch {
-      return saved.slice(i).map((it) => it._id);
+      return { left: saved.slice(i).map((it) => it._id), seen: true };
     }
   }
-  return [];
+  return { left: [], seen: true };
 }
 
 function hasHistory({ state }: LibraryItem): boolean {

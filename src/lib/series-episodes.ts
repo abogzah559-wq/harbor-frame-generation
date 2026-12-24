@@ -1,3 +1,4 @@
+import { isAnimeId } from "@/lib/anime-id";
 import { lruSet } from "@/lib/cache";
 import { registerCache } from "@/lib/memory-profiler";
 import { safeFetch as fetch } from "@/lib/safe-fetch";
@@ -10,15 +11,6 @@ import { externalToKitsu } from "./providers/anime-mapping";
 import { seasonsAround } from "./providers/anime-next-season";
 import { parseKitsuId } from "./providers/kitsu";
 import { aniZipByKitsu } from "./providers/anizip";
-
-export function isAnimeId(id: string): boolean {
-  return (
-    id.startsWith("kitsu:") ||
-    id.startsWith("mal:") ||
-    id.startsWith("anilist:") ||
-    id.startsWith("anidb:")
-  );
-}
 
 function animeSeriesFromStreamId(streamId: string | undefined): string | null {
   if (!streamId) return null;

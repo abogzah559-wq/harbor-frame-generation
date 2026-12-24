@@ -16,6 +16,7 @@ vi.mock("@/lib/anilist/browse", () => ({
 }));
 vi.mock("@/lib/safe-fetch", () => ({ safeFetch: async () => ({ ok: true, json: async () => ({ data: jikan }) }) }));
 vi.mock("@/lib/arabic-text", async (real) => ({ ...(await real<object>()), googleTranslate: async () => "Monster" }));
+vi.mock("@/lib/providers/jikan", () => ({ jikanReachable: async () => true }));
 const { searchAnime } = await import("./search-anime");
 
 beforeEach(() => {

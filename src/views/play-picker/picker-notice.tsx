@@ -38,8 +38,10 @@ function whatAddonSaid({ addonName: addon, reason, service }: AddonNotice, t: T)
  * Why sources are missing, once, above the list: a saved service that stopped,
  * and what the addons answered in place of sources.
  */
-export function PickerNotice({ notices, others, onShowHidden, onRefresh, forKid }: {
+export function PickerNotice({ notices, hidden, others, onShowHidden, onRefresh, forKid }: {
   notices: AddonNotice[];
+  /** How many links of an ended subscription are left out. */
+  hidden: number;
   /** There are sources all the same. */
   others: boolean;
   onShowHidden: () => void;
@@ -58,18 +60,21 @@ export function PickerNotice({ notices, others, onShowHidden, onRefresh, forKid 
 
   const checkAgain = () => {
     setAsking(true);
-    void Promise.all(stopped.map(({ client, key }) => checkDebrid(client, key, true))).finally(() => setAsking(false));
+    void Promise.all(stopped.map(({ client, key }) => checkDebrid(client, key, true))).finally(() => {
+      setAsking(false);
+      onRefresh();
+    });
   };
   const only = stopped.length === 1 && said.length === 0 ? stopped[0] : null;
-  const canShow = said.some((n) => n.hides > 0 && n.reason !== "error");
+  const canShow = hidden > 0 || said.some((n) => n.hides > 0 && n.reason !== "error");
   const body = only
     ? only.status.state === "badKey"
-      ? t("Its sources are hidden because they won't play. Copy a new key from your account and save it in the settings.")
+      ? t("Your addons go on with the keys they have. Copy a new key from your account and save it in the settings.")
       : t("Its sources are hidden because they won't play. They come back as soon as you renew.")
     : stopped.length === 0 && said.every((n) => n.reason === "error")
       ? others && t("The sources of your other addons are below.")
       : said.length === 0
-        ? t("Their sources are hidden because they won't play.")
+        ? hidden > 0 && t("Their sources are hidden because they won't play.")
         : t("Sources that won't play are hidden. Set the addon up again with a working key.");
 
   return (

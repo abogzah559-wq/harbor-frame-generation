@@ -7,7 +7,7 @@ import { fetchWatchlist } from "@/lib/trakt/watchlist";
 import { useTrakt } from "@/lib/trakt/provider";
 import { traktItemToMeta } from "@/lib/trakt/to-meta";
 import type { TraktItem } from "@/lib/trakt/types";
-import { listedIds, type LocalEntry, readLocalEntries, subscribeWatchlist, unsave, unsavedSince } from "@/lib/watchlist";
+import { listedIds, type LocalEntry, readLocalEntries, subscribeWatchlist, unsave, unsavedSince, withKnownIds } from "@/lib/watchlist";
 import { titleKey } from "@/lib/title-key";
 import { useT } from "@/lib/i18n";
 import {
@@ -198,13 +198,12 @@ type Listed = WatchlistMerged & { ids: string[] };
 
 const kindOf = (id: string) => id.replace(/\d+$/, "");
 
-/** Titles with one name share a card. They are one title, to be removed together,
- *  unless they have different ids of the same kind: two films can share a name. */
-function addIds(entry: Listed, ids: string[]): void {
-  const other =
-    !ids.some((id) => entry.ids.includes(id)) &&
-    ids.some((id) => entry.ids.some((own) => kindOf(own) === kindOf(id)));
-  if (!other) entry.ids = [...new Set([...entry.ids, ...ids])];
+/** Titles with one name share a card and are removed together, unless they have
+ *  different ids of the same kind: two films can share a name. */
+function isSameTitle(card: Listed, ids: Set<string>): boolean {
+  const own = withKnownIds(card.ids);
+  const kinds = new Set([...own].map(kindOf));
+  return [...ids].some((id) => own.has(id)) || ![...ids].some((id) => kinds.has(kindOf(id)));
 }
 
 export function mergeWatchlist(
@@ -212,21 +211,16 @@ export function mergeWatchlist(
   stremio: LibraryItem[],
   trakt: TraktItem[],
 ): WatchlistMerged[] {
-  const byKey = new Map<string, Listed>();
-  const setOrUpgrade = (key: string, entry: Listed) => {
-    const existing = byKey.get(key);
-    if (!existing) {
-      byKey.set(key, entry);
-      return;
-    }
-    const existingTt = existing.meta.id.startsWith("tt");
-    const incomingTt = entry.meta.id.startsWith("tt");
-    if (incomingTt && !existingTt) {
-      addIds(entry, existing.ids);
-      byKey.set(key, entry);
-    } else {
-      addIds(existing, entry.ids);
-    }
+  const cards: Listed[] = [];
+  const byName = new Map<string, Listed[]>();
+  const cardFor = (name: string, ids: string[]) => {
+    const known = withKnownIds(ids);
+    return byName.get(name)?.find((card) => isSameTitle(card, known));
+  };
+  const join = (card: Listed, ids: string[]) => void (card.ids = [...new Set([...card.ids, ...ids])]);
+  const add = (name: string, card: Listed) => {
+    cards.push(card);
+    byName.set(name, [...(byName.get(name) ?? []), card]);
   };
   for (const item of stremio) {
     const meta: Meta = {
@@ -236,33 +230,29 @@ export function mergeWatchlist(
       poster: item.poster,
       background: item.background,
     };
-    const dedupKey = `${item.type}:${titleKey(item.name ?? "")}`;
-    setOrUpgrade(dedupKey, { key: item._id, meta, date: parseTs(item._mtime), ids: [item._id] });
+    const name = `${item.type}:${titleKey(item.name ?? "")}`;
+    const entry: Listed = { key: item._id, meta, date: parseTs(item._mtime), ids: [item._id] };
+    const card = cardFor(name, entry.ids);
+    if (!card) add(name, entry);
+    // The film sites know more of a title under its imdb id.
+    else if (entry.meta.id.startsWith("tt") && !card.meta.id.startsWith("tt")) Object.assign(card, { ...entry, ids: [...entry.ids, ...card.ids] });
+    else join(card, entry.ids);
   }
   for (const t of trakt) {
     const m = traktItemToMeta(t);
     if (!m) continue;
-    const dedupKey = `${m.type}:${titleKey(m.name ?? "")}`;
+    const name = `${m.type}:${titleKey(m.name ?? "")}`;
     const ids = [...new Set([m.id, ...listedIds(t)])];
-    const existing = byKey.get(dedupKey);
-    if (existing) addIds(existing, ids);
-    else byKey.set(dedupKey, { key: m.id, meta: m, date: parseTs(t.contextDate), ids });
+    const card = cardFor(name, ids);
+    if (card) join(card, ids);
+    else add(name, { key: m.id, meta: m, date: parseTs(t.contextDate), ids });
   }
   for (const e of localEntries) {
     const ids = e.imdbId ? [e.id, e.imdbId] : [e.id];
-    const nameKey = e.name ? `${e.type}:${titleKey(e.name)}` : null;
-    const existing =
-      [...byKey.values()].find((v) => v.meta.id === e.id) ?? (nameKey ? byKey.get(nameKey) : undefined);
-    if (existing) {
-      addIds(existing, ids);
-      continue;
-    }
-    byKey.set(nameKey ?? `local:${e.id}`, {
-      key: e.id,
-      meta: { id: e.id, type: e.type, name: e.name || e.id, poster: e.poster },
-      date: e.addedAt || null,
-      ids,
-    });
+    const name = e.name ? `${e.type}:${titleKey(e.name)}` : `local:${e.id}`;
+    const card = cards.find((c) => c.meta.id === e.id) ?? cardFor(name, ids);
+    if (card) join(card, ids);
+    else add(name, { key: e.id, meta: { id: e.id, type: e.type, name: e.name || e.id, poster: e.poster }, date: e.addedAt || null, ids });
   }
-  return Array.from(byKey.values());
+  return cards;
 }

@@ -211,6 +211,19 @@ describe("what is kept", () => {
     await (await art()).findArt("backdrop", "kitsu:10");
     expect(await kept("backdrop", "kitsu:10")).toBeNull();
   });
+  it.each(["strem.fun", "ani.zip", "anilist.co"])("is nothing either when only %s was away", async (host) => {
+    network({ [LINKS]: [SHOW], ...EMPTY, [host]: undefined });
+    await (await art()).findArt("backdrop", "kitsu:10");
+    expect(await kept("backdrop", "kitsu:10")).toBeNull();
+  });
+  it("goes when there are too many, those first that were not looked at since the start", async () => {
+    const choice = { url: "a.jpg", sharp: true, at: Date.now(), keys: "" };
+    const { keepChoice, readChoice } = await import("./kept");
+    for (let i = 0; i < 800; i++) keepChoice("poster", [`kitsu:${i}`, `mal:${i}`], choice);
+    expect(readChoice("poster", "mal:0")).toEqual(choice);
+    for (let i = 800; i < 810; i++) keepChoice("poster", [`kitsu:${i}`], choice);
+    expect([0, 1, 9, 10, 11].map((i) => !!readChoice("poster", `mal:${i}`))).toEqual([true, false, false, false, true]);
+  });
   it("does not touch titles that are not anime, nor a picture the user has pinned", async () => {
     network({});
     const { titleBackdrop } = await art();

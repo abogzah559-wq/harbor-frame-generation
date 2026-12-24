@@ -1,3 +1,4 @@
+import { isAnimeId } from "@/lib/anime-id";
 import { useEffect, useRef } from "react";
 import { cloudWriteId, libraryGetOne, libraryPut, type LibraryItem } from "@/lib/stremio";
 import type { PlayerSnapshot } from "@/lib/player/bridge";
@@ -321,7 +322,7 @@ async function writeLibraryItem(
   if (snap.durationSec > 0 && snap.durationSec < STUB_MAX_SEC) return null;
   const baseName = typeof base?.name === "string" ? base.name.trim() : "";
   const metaName = (src.meta.name ?? "").trim();
-  const isAnimeWrite = /^(kitsu|mal|anilist|anidb):/.test(canonicalId) || src.meta.type === "anime";
+  const isAnimeWrite = isAnimeId(canonicalId) || src.meta.type === "anime";
   const name = isAnimeWrite ? baseName || metaName : metaName || baseName;
   if (!name) return null;
 

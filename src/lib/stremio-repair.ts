@@ -1,3 +1,4 @@
+import { isAnimeId } from "@/lib/anime-id";
 import { meta as fetchMeta, narrowMediaType } from "@/lib/cinemeta";
 import { animeKitsuMeta } from "@/lib/providers/anime-kitsu-addon";
 import { tmdbLiteMeta } from "@/lib/providers/tmdb/tmdb-lite";
@@ -21,7 +22,7 @@ async function canonicalFor(
       const m = await fetchMeta(narrowMediaType(item.type), id);
       return m?.name ? { name: m.name, poster: m.poster ?? null } : null;
     }
-    if (/^(kitsu|mal|anilist|anidb):/.test(id)) {
+    if (isAnimeId(id)) {
       const m = await animeKitsuMeta(id);
       return m?.name ? { name: m.name, poster: m.poster ?? null } : null;
     }

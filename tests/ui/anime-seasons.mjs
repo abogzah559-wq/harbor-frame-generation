@@ -4,7 +4,7 @@
 //
 //   node tests/ui/anime-seasons.mjs
 import assert from "node:assert/strict";
-import { SHOW, entryOf, fakeAnime } from "./fake-anime.mjs";
+import { CHARACTERS, SHOW, entryOf, fakeAnime } from "./fake-anime.mjs";
 import { fakeNetwork } from "./fake-network.mjs";
 import { open } from "./harness.mjs";
 
@@ -64,6 +64,21 @@ try {
   await show(entryOf(100), SEASONS[0]);
   assert.deepEqual(await titles(), Array.from({ length: 12 }, (_, i) => (i === 7 ? "الحلقة 8" : `Chapter 100-${i + 1}`)), "each episode once, in order, with a name in Arabic where it has none");
   console.log("episodes: ok");
+
+  // The characters in AniList's order, in Arabic. They are nobody at TMDB: a card
+  // that opened a page would open a stranger's.
+  const people = page.locator("[data-person-card]:visible");
+  await people.first().scrollIntoViewIfNeeded();
+  // What is far from the window is not drawn, and says nothing until then.
+  await people.first().getByText(/^هانا/).waitFor({ timeout: 5000 });
+  const cards = await people.evaluateAll((all) => all.map((el) => ({ tag: el.tagName, text: [...el.querySelectorAll("p")].map((p) => p.textContent.trim()) })));
+  assert.equal(cards.length, CHARACTERS.length);
+  assert.deepEqual(cards.map((c) => c.tag), CHARACTERS.map(() => "DIV"), "a character's card opens nothing");
+  assert.deepEqual([cards[1].text[1], cards[2].text[1]], ["شخصية رئيسية", "شخصية مساندة"]);
+  assert.ok(cards.every((c) => c.text.every((line) => /[؀-ۿ]/.test(line) && !/[a-z]/i.test(line))), JSON.stringify(cards));
+  assert.match(cards[0].text[0], /^هانا/, "the best known first");
+  console.log(`characters: ok: ${cards.map((c) => c.text.join(" / ")).join(", ")}`);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/anime-characters.png` });
 
   // By keyboard: the menu takes the focus, keeps Tab and the arrows, and gives the
   // focus back.

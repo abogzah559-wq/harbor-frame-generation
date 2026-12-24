@@ -15,6 +15,7 @@ const library: Record<string, string> = {
   "Confirm remove from library": "تأكيد الإزالة من المكتبة",
   "Couldn't take it off the watchlist. Check your connection and try again.":
     "تعذّرت إزالته من قائمة المشاهدة. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.",
+  "Keep them": "أبقها",
   "Take them all off": "أزلها كلها من القائمة",
   "Yes, take them off": "نعم، أزلها",
   "All of them stay in your history, and each one goes on from where you stopped. What you haven't watched yet stays in the watchlist. Any of these you saved yourself are taken off it too.":

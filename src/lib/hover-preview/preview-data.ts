@@ -1,7 +1,7 @@
+import { isAnimeId } from "@/lib/anime-id";
 import { cardPoster, titleBackdrop } from "../anime-art";
 import type { Meta } from "../cinemeta";
 import { animeKitsuMeta } from "../providers/anime-kitsu-addon";
-import { isAnimeId } from "../providers/anime-links";
 import { omdbScoresCached } from "../providers/omdb";
 import { tmdbImdbCached } from "../providers/tmdb";
 import { tmdbLiteMeta } from "../providers/tmdb/tmdb-lite";

@@ -71,7 +71,7 @@ const toCast = (raw: RawCast): CastEntry[] =>
   );
 
 const ask = <T>(query: string, id: number) =>
-  anilistRequest<{ Media: T | null }>(query, { id }, undefined, false).then((r) => r.Media).catch(() => null);
+  anilistRequest<{ Media: T | null }>(query, { id }, undefined, true).then((r) => r.Media).catch(() => null);
 
 const casts = new Map<number, CastEntry[]>();
 
@@ -144,7 +144,7 @@ export async function anilistDetails(meta: Meta): Promise<AnimeDetailResult | nu
     imdbId,
     franchisePromise: franchiseOfAnilist(id).catch(() => []),
     enrichPromise: Promise.resolve(episodes),
-    extrasPromise: Promise.resolve({}),
+    later: [],
     canonicalId: `anilist:${id}`,
   };
 }

@@ -1,3 +1,4 @@
+import { isAnimeId } from "@/lib/anime-id";
 import type { PlayEpisode } from "@/lib/view";
 
 export function buildStreamIds(
@@ -18,7 +19,7 @@ export function buildStreamIds(
   if (episode?.videoId) push(episode.videoId);
   if (!episode && defaultVideoId) push(defaultVideoId);
 
-  const animeMeta = /^(kitsu|mal|anilist|anidb):/.test(metaId) || episode?.kitsuStreamId != null;
+  const animeMeta = isAnimeId(metaId) || episode?.kitsuStreamId != null;
   const mappedImdb =
     episode?.imdbSeason != null && episode?.imdbEpisode != null ? (episode.imdbId ?? imdbId) : null;
   if (mappedImdb && mappedImdb.startsWith("tt")) {

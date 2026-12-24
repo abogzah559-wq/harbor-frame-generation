@@ -1,3 +1,4 @@
+import { isAnimeId } from "@/lib/anime-id";
 import { useEffect, useRef } from "react";
 import { markAnimeWatching, syncAnimeProgress } from "@/lib/anilist/sync";
 import { markMalWatching, syncMalProgress } from "@/lib/mal/sync";
@@ -20,9 +21,6 @@ const MIN_POSITION_SEC = 5;
 const TASTE_MIN_SEC = 90;
 const WATCHED_RATIO = 0.85;
 const STUB_MAX_SEC = 150;
-
-const isAnimeId = (id: string) =>
-  id.startsWith("kitsu:") || id.startsWith("mal:") || id.startsWith("anilist:");
 
 const animeTrackId = (s: PlayerSrc): string | null => {
   if (isAnimeId(s.meta.id)) return s.meta.id;

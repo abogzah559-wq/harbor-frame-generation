@@ -43,7 +43,8 @@ type Site = keyof typeof SITES;
 /** One number the service does not take, and it refuses the whole question. */
 const ANIME_ID = /^(kitsu|mal|anilist|anidb):([1-9]\d{0,6})$/;
 
-export const isAnimeId = (id: string): boolean => ANIME_ID.test(id);
+/** Whether it can be asked for with `animeLinks`. */
+export const hasAnimeLinks = (id: string): boolean => ANIME_ID.test(id);
 
 /** From the service's answer; without one, what the id itself says. */
 export function toLinks(id: string, a?: Answer | null): AnimeLinks {

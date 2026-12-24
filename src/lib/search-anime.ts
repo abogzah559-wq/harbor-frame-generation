@@ -3,10 +3,13 @@ import { anilistMediaToMeta } from "@/lib/anilist/to-meta";
 import { animeByName, animeNameById } from "@/lib/anime-names";
 import { googleTranslate, hasArabic } from "@/lib/arabic-text";
 import type { Meta } from "@/lib/cinemeta";
+import { jikanReachable } from "@/lib/providers/jikan";
 import { safeFetch } from "@/lib/safe-fetch";
 
 /** of each of the two sources */
 const MOST = 8;
+/** Once there is a hit by its name, MyAnimeList's have this much longer to come. */
+const MORE_MS = 1500;
 
 export type AnimeHit = {
   meta: Meta;
@@ -30,7 +33,7 @@ type JikanAnime = {
 const real = (names: Array<string | null | undefined>) => names.flatMap((n) => n?.trim() || []);
 
 async function onJikan(q: string): Promise<AnimeHit[]> {
-  if (q.length < 2) return [];
+  if (q.length < 2 || !(await jikanReachable())) return [];
   try {
     const url = `https://api.jikan.moe/v4/anime?q=${encodeURIComponent(q)}&order_by=popularity&sort=asc&limit=${MOST}&sfw=true`;
     const res = await safeFetch(url);
@@ -82,7 +85,9 @@ export async function inEnglish(typed: string): Promise<string> {
 }
 
 export async function searchAnime(query: string, english = inEnglish(query.trim()), named = animeNamed(query.trim())): Promise<AnimeHit[]> {
-  const [own, found] = await Promise.all([named, english.then(onJikan)]);
+  const asked = english.then(onJikan);
+  const own = await named;
+  const found = own.length === 0 ? await asked : await Promise.race([asked, new Promise<AnimeHit[]>((none) => setTimeout(none, MORE_MS, []))]);
   const known = new Set(own.map((h) => h.meta.id));
   return [...own, ...found.filter((h) => !known.has(h.meta.id))].slice(0, 12);
 }

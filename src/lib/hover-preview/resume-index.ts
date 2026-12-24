@@ -1,3 +1,4 @@
+import { isAnimeEpisode } from "@/lib/anime-id";
 import type { Meta } from "../cinemeta";
 import { lastPlayedEpisode, readResumeEntry } from "../resume";
 import { tmdbImdbCached } from "../providers/tmdb";
@@ -21,9 +22,7 @@ export function publishResumeStates(items: LibraryItem[]): void {
   for (const item of items) {
     const dur = item.state?.duration ?? 0;
     const off = item.state?.timeOffset ?? 0;
-    const kitsuThreeSeg =
-      /^(kitsu|mal|anilist|anidb):/.test(item._id) &&
-      (item.state?.video_id ?? "").split(":").length === 3;
+    const kitsuThreeSeg = isAnimeEpisode(item._id, item.state?.video_id ?? "");
     const ep =
       item.state?.season && item.state?.episode
         ? { season: item.state.season, episode: item.state.episode }

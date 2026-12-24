@@ -18,6 +18,7 @@ const PRUNABLE_EXACT = new Set<string>([
   "harbor.armkitsucache",
   "harbor.armsrcmalcache",
   "harbor.extkitsucache",
+  "harbor.kitsu-to-mal.cache.v1",
   "harbor.imdb.tmdb.v1",
   "harbor.tmdb.imdb.v1",
   "harbor.tmdb.personName.v1",

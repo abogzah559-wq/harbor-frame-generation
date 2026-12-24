@@ -1,6 +1,5 @@
 import { lruSet } from "@/lib/cache";
 import { family, type Link, type LinksOf, type Relation, type WorkFormat } from "@/lib/anime-franchise";
-import { kitsuToAnilist } from "@/lib/providers/anime-mapping";
 import { anilistRequest } from "./client";
 
 const WORK = `id type format episodes duration status averageScore seasonYear isAdult
@@ -129,12 +128,10 @@ export async function anilistFamily(rootId: number): Promise<{ works: AnilistFra
   return { works: family(rootId, linksOf).ids.flatMap((id) => nodes.get(id) ?? []), linksOf };
 }
 
-/** The others of the same series, without those that only tell it another way. */
-export async function anilistFranchise(kitsuId: number): Promise<AnilistFranchiseNode[]> {
-  const root = await kitsuToAnilist(kitsuId).catch(() => null);
-  if (!root) return [];
-  const { linksOf } = await anilistFamily(root).catch(() => ({ linksOf: undefined }));
-  if (!linksOf) return [];
+/** The others of the same series, without those that only tell it another way.
+ *  Rejects when AniList cannot be asked. */
+export async function anilistFranchise(root: number): Promise<AnilistFranchiseNode[]> {
+  const { linksOf } = await anilistFamily(root);
   const own = family(root, (id) => linksOf(id)?.filter((l) => l.relation !== "BESIDE"));
   return own.ids.filter((id) => id !== root).flatMap((id) => nodes.get(id) ?? []);
 }

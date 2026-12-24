@@ -240,21 +240,24 @@ export function withDebridKeys(addons: Addon[], keys: DebridKeySet): Addon[] {
   });
 }
 
-/** `onNoAccount`: the account's own addons could not be asked for. */
-export async function gatherCatalogAddons(authKey: string | null, onUnreachable?: () => void): Promise<Addon[]> {
-  const stremioRaw = (authKey && (await getUserAddonsRaw(authKey, onUnreachable))) || [];
+/** `onUnreachable`: the address of an addon that nothing is known of, or none:
+ *  the account could not be asked which addons it has. */
+export async function gatherCatalogAddons(authKey: string | null, onUnreachable?: (addon?: string) => void): Promise<Addon[]> {
+  const stremioRaw = (authKey && (await getUserAddonsRaw(authKey, () => onUnreachable?.()))) || [];
   const stremio = filterEnabled(stremioRaw);
   const seen = new Set(stremio.map((a) => a.transportUrl));
   const localOnly = filterEnabled(loadInstalled()).filter((l) => !seen.has(l.transportUrl));
   const localFull = await Promise.all(
     localOnly.map(async (l): Promise<Addon | null> => {
       if (l.manifest?.catalogs?.length) return { manifest: l.manifest, transportUrl: l.transportUrl };
-      const manifest = await fetchManifestAt(l.transportUrl).catch(() => l.manifest ?? (onUnreachable?.(), null));
+      const manifest = await fetchManifestAt(l.transportUrl).catch(() => l.manifest ?? (onUnreachable?.(l.transportUrl), null));
       return manifest ? { manifest, transportUrl: l.transportUrl } : null;
     }),
   );
   return [...stremio, ...localFull.filter((a): a is Addon => a != null)];
 }
+
+const baseUrl = (transportUrl: string) => transportUrl.replace(/\/manifest\.json$/, "");
 
 const NON_CONTENT_TYPES = new Set(["addon_catalog"]);
 
@@ -281,8 +284,9 @@ function catalogRequestUrl(base: string, cat: CatalogDef): string | null {
 /**
  * One row for every catalog of every addon, all asked at once, in the order of
  * the addons. `onPartial` gets what has answered so far, so a slow addon holds
- * back only its own rows; `onLost` names a row whose addon did not answer, or
- * "*" when it is not known which addons the account has, or which rows an addon has.
+ * back only its own rows; `onLost` names a row whose addon did not answer, the
+ * address of an addon whose rows are not known, or "*" when it is not known which
+ * addons the account has.
  */
 export async function loadAddonRows(
   authKey: string | null,
@@ -290,12 +294,12 @@ export async function loadAddonRows(
 ): Promise<AddonRow[]> {
   const dedup = opts.dedup ?? true;
   const cap = opts.cap ?? (dedup ? MAX_ROWS : 200);
-  const addons = await gatherCatalogAddons(authKey, () => opts.onLost?.("*"));
+  const addons = await gatherCatalogAddons(authKey, (addon) => opts.onLost?.(addon ? baseUrl(addon) : "*"));
   const tasks = addons.flatMap((addon) =>
     (addon.manifest.catalogs ?? [])
       .filter((c) => c && c.name && c.type && c.id && !NON_CONTENT_TYPES.has(c.type.toLowerCase()))
       .map(async (cat): Promise<AddonRow | null> => {
-        const base = addon.transportUrl.replace(/\/manifest\.json$/, "");
+        const base = baseUrl(addon.transportUrl);
         const url = catalogRequestUrl(base, cat);
         if (!url) return null;
         const key = `${addon.manifest.id}-${cat.type}-${cat.id}`;

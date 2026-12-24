@@ -31,6 +31,9 @@ type FanartTv = {
 const cache = new Map<string, { v: unknown; t: number }>();
 const TTL = 6 * 60 * 60 * 1000;
 
+/** The key is refused: it has nothing for this user. */
+const NOTHING = [401, 403, 404];
+
 /** Rejects when the service cannot be asked: null is its answer that it has nothing. */
 async function get<T>(key: string, path: string): Promise<T | null> {
   if (!key) return null;
@@ -38,7 +41,7 @@ async function get<T>(key: string, path: string): Promise<T | null> {
   const hit = cache.get(url);
   if (hit && Date.now() - hit.t < TTL) return hit.v as T;
   const r = await fetch(url);
-  if (!r.ok && r.status !== 404) throw new Error(`fanart.tv HTTP ${r.status}`);
+  if (!r.ok && !NOTHING.includes(r.status)) throw new Error(`fanart.tv HTTP ${r.status}`);
   const j = r.ok ? ((await r.json()) as T) : null;
   cache.set(url, { v: j, t: Date.now() });
   return j;

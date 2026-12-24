@@ -1,3 +1,4 @@
+import { isAnimeId } from "@/lib/anime-id";
 import { TopShade } from "@/chrome/top-shade";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUp, Loader2, RefreshCw } from "lucide-react";
@@ -227,7 +228,7 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
         if (s.infoHash && byHash.get(s.infoHash)!.length >= 2) {
           if (seen.has(s.infoHash)) continue;
           seen.add(s.infoHash);
-          grouped.push({ ...s, name: `${s.name} (${t("{n} episodes", { n: byHash.get(s.infoHash)!.length })})` });
+          grouped.push({ ...s, episodesInPack: byHash.get(s.infoHash)!.length });
         } else if (s.size != null && s.size > (isAnimeRequest ? 3 : 15) * 1024 * 1024 * 1024) {
           grouped.push(s);
         }
@@ -283,7 +284,7 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
     setSelectedTier((s) => s ?? filteredPicker.primary!.tier);
   }, [filteredPicker]);
 
-  const isAnimeMetaId = /^(kitsu|mal|anilist|anidb):/.test(meta.id);
+  const isAnimeMetaId = isAnimeId(meta.id);
   const previousPlayback = useMemo(
   () =>
     settings.rememberLastStream
@@ -634,6 +635,8 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
   }
 
   const asList = (settings.pickerLayout === "stremio" || isDownload) && !!filteredPicker && filteredPicker.all.length > 0;
+  // With nothing to list, the notice that says why has a button of its own.
+  const offerAgain = !asList && (!explained || allCount > 0);
   const again = (
     <button type="button" onClick={refresh} disabled={loading} title={t("Refresh sources")} className={`btn disabled:cursor-not-allowed ${asList ? "h-auto rounded-lg border border-edge-soft bg-elevated hover:bg-raised" : "btn-glass"}`}>
       <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
@@ -657,13 +660,13 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
           onBack={layoutHasTopbar(kidProfile ? "sidebar" : activeLayout(settings.theme)) ? undefined : backToDetail}
         />
         <div className="flex min-w-0 flex-col gap-5 [&_.empty-state]:min-h-0">
-        {((!asList && !explained) || (debrids.length > 0 && allCount > 0)) && (
+        {(offerAgain || (debrids.length > 0 && allCount > 0)) && (
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-3">
               {debrids.length > 0 && allCount > 0 && <CachedTip />}
               {!asList && !loading && result && rawCount > 0 && <SourceDiagnostic result={result} debrids={debrids} />}
             </div>
-            {!asList && !explained && again}
+            {offerAgain && again}
           </div>
         )}
 
@@ -671,7 +674,7 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
           <LocalStreamCard entry={localMatch} onPlay={() => openPlayerGated(localPlayerSrc(localMatch))} />
         )}
 
-        <PickerNotice notices={notices} others={allCount > 0} onShowHidden={showReported} onRefresh={refresh} forKid={!!kidProfile} />
+        <PickerNotice notices={notices} hidden={result?.hidden ?? 0} others={allCount > 0} onShowHidden={showReported} onRefresh={refresh} forKid={!!kidProfile} />
 
         {hostSourceForMedia && <HostSourceBanner source={hostSourceForMedia} />}
 

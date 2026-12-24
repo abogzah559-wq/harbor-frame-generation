@@ -1,6 +1,7 @@
+import { isAnimeId } from "@/lib/anime-id";
 import { useEffect, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
-import { fetchSeasonEpisodes, fetchSeasonList, isAnimeId } from "@/lib/series-episodes";
+import { fetchSeasonEpisodes, fetchSeasonList } from "@/lib/series-episodes";
 import { useSettings } from "@/lib/settings";
 import type { PlayEpisode } from "@/lib/view";
 

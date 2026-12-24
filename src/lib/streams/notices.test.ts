@@ -22,6 +22,9 @@ describe("a message of an addon", () => {
   it("about a subscription is told apart from a wrong key", () => {
     expect(told(torrentio("RD", "Expired/invalid RealDebrid subscription!"))).toEqual([["torrentio", "ended", "rd"]]);
   });
+  it("about a failure is known by its sign, alone, or after the name of the addon", () => {
+    for (const name of ["Error", "⚠ Error", "[error] Comet", "Comet [stream error]", "comet error"]) expect(told(row("comet", { name, url: "https://comet.test/e" })), name).toEqual([["comet", "error", undefined]]);
+  });
   it("about a failure is told only when the addon had no sources", () => {
     const failed = torrentio("RD", "Something went wrong");
     expect(told(failed)).toEqual([["torrentio", "error", "rd"]]);
@@ -36,6 +39,7 @@ describe("a message of an addon", () => {
       row("a", { name: "Human Error", title: "Human.Error.2024.1080p.WEB-DL.mkv", url: "https://a.test/1.mkv" }),
       row("a", { name: "The Comedy of Errors", url: "https://a.test/2.mkv" }),
       row("a", { name: "Trial and Error", title: "S01E01", infoHash: "1".repeat(40) }),
+      ...["Human Error", "Trial & Error", "Trial and Error"].map((name) => row("a", { name, url: "https://a.test/4.mkv" })),
       row("a", { name: "Bad Account", title: "Bad.Account.2160p.mkv", url: "https://a.test/3.mkv" }),
     ].map(parseStream);
     expect(splitMessages(videos)).toEqual({ videos, notices: [] });
@@ -63,5 +67,9 @@ describe("servers of a service whose key an addon says is refused", () => {
   });
   it("come back when the viewer asks for them", () => {
     expect(read({ keepReported: true })).toEqual({ names: ["elfhosted", "other", "p2p"], hides: 0 });
+  });
+  it("so do those of a subscription that has ended", () => {
+    const ended = (keepReported: boolean) => readRows(rows.slice(1), { debrids: [], stoppedDebrids: ["rd"], keepReported });
+    expect([ended(false), ended(true)].map((r) => [r.videos.length, r.hidden])).toEqual([[2, 1], [3, 0]]);
   });
 });

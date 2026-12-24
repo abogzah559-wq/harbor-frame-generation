@@ -14,7 +14,8 @@ it("a new GIF leaves the cover as it is, and an empty cover the logo", () => {
   const cropped = folder("a", { coverCrop: true, spareCoverUrl: "s.jpg" });
   expect(withOwnImages(cropped, "a.jpg", "mine.gif")).toEqual({ ...cropped, focusGifUrl: "mine.gif" });
   const logo = { kind: "network", id: 1 } as const;
-  expect(withOwnImages(folder("a", { logo }), "", "").logo).toEqual(logo);
+  expect(withOwnImages(folder("a", { logo, coverImageUrl: null }), "", "").logo).toEqual(logo);
+  expect(withOwnImages(folder("a", { logo, art: "content" }), "a.jpg", "mine.gif")).toEqual(folder("a", { logo, art: "content", focusGifUrl: "mine.gif" }));
 });
 
 it("the user's rows are shown beside the built-in ones, unless they are a mere copy", () => {

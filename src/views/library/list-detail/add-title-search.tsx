@@ -1,54 +1,23 @@
 import { Check, Plus, Search as SearchIcon, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { FitText } from "@/components/fit-text";
 import type { Meta } from "@/lib/cinemeta";
 import { addToList, MAX_ITEMS, type CustomList } from "@/lib/custom-lists";
 import { useT } from "@/lib/i18n";
-import { useParental } from "@/lib/parental";
-import { searchAll, type SearchResults } from "@/lib/search";
-import { searchAnime } from "@/lib/search-anime";
 import { useSettings } from "@/lib/settings";
+import { useTitleSearch } from "@/lib/use-title-search";
 import { emitListToast } from "@/components/lists/list-toast";
 import { Poster } from "@/components/poster";
 
 export function AddTitleSearch({ list }: { list: CustomList }) {
   const t = useT();
   const { settings } = useSettings();
-  const { hiddenTabs } = useParental();
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<SearchResults | null>(null);
-  const [loading, setLoading] = useState(false);
+  const { results, loading } = useTitleSearch(query, settings.tmdbKey ?? "");
   const inputRef = useRef<HTMLInputElement>(null);
 
   const memberIds = new Set(list.items.map((it) => it.id));
   const atMax = list.items.length >= MAX_ITEMS;
-
-  useEffect(() => {
-    const q = query.trim();
-    if (!q) {
-      setResults(null);
-      setLoading(false);
-      return;
-    }
-    let cancelled = false;
-    setLoading(true);
-    const timer = window.setTimeout(() => {
-      Promise.all([searchAll(settings.tmdbKey ?? "", q), hiddenTabs.anime ? [] : searchAnime(q)])
-        .then(([r, anime]) => {
-          if (!cancelled) {
-            setResults({ ...r, anime });
-            setLoading(false);
-          }
-        })
-        .catch(() => {
-          if (!cancelled) setLoading(false);
-        });
-    }, 260);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [query, settings.tmdbKey, hiddenTabs.anime]);
 
   const hits: Meta[] = [
     ...(results?.movies ?? []),

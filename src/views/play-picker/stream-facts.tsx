@@ -1,4 +1,4 @@
-import { Film, HardDrive, Languages, Users, Volume2, Zap, type LucideIcon } from "lucide-react";
+import { Film, HardDrive, Languages, ListVideo, Users, Volume2, Zap, type LucideIcon } from "lucide-react";
 import { qualityConfidence } from "@/components/format-badge";
 import { SourceLines } from "@/components/source-lines";
 import { t } from "@/lib/i18n";
@@ -27,9 +27,10 @@ export function StreamQuality({ stream, className = "" }: { stream: ScoredStream
   );
 }
 
-/** Size, sound, languages, picture and peers, always in this order, with the same signs. */
+/** Episodes of a pack, size, sound, languages, picture and peers, always in this order, with the same signs. */
 export function StreamFacts({ stream, className = "" }: { stream: ScoredStream; className?: string }) {
   const facts: Array<[LucideIcon, string, string | null]> = [
+    [ListVideo, "Episodes", stream.episodesInPack ? t("{n} episodes", { n: stream.episodesInPack }) : null],
     [HardDrive, "Size", sizeText(stream)],
     [Volume2, "Audio", audioText(stream)],
     [Languages, "Languages", languagesText(stream)],

@@ -1,6 +1,6 @@
 import { aniZipByAnidb, aniZipByAnilist, aniZipByImdb, aniZipByKitsu, aniZipByTmdbTv } from "@/lib/providers/anizip";
 import { showOnKitsu } from "@/lib/providers/anime-links";
-import { anilistOfKitsu, kitsuMainTvSeries, kitsuOfAnilist } from "@/lib/providers/kitsu";
+import { kitsuLink, kitsuMainTvSeries, kitsuOfAnilist } from "@/lib/providers/kitsu";
 
 const SIDE_ENTRY_TYPES = new Set(["ova", "ona", "special", "music"]);
 
@@ -174,14 +174,14 @@ export async function kitsuToAnilist(kitsuId: number): Promise<number | null> {
   const arm = await armFromKitsu(kitsuId);
   if (arm?.anilist != null) return arm.anilist;
   const az = await aniZipByKitsu(kitsuId).catch(() => null);
-  return az?.mappings?.anilist_id ?? anilistOfKitsu(kitsuId);
+  return az?.mappings?.anilist_id ?? kitsuLink(kitsuId, "anilist");
 }
 
 export async function kitsuToMal(kitsuId: number): Promise<number | null> {
   const arm = await armFromKitsu(kitsuId);
   if (arm?.mal != null) return arm.mal;
   const az = await aniZipByKitsu(kitsuId).catch(() => null);
-  return az?.mappings?.mal_id ?? null;
+  return az?.mappings?.mal_id ?? kitsuLink(kitsuId, "myanimelist");
 }
 
 const ARM_SRC_KEY = "harbor.armsrcmalcache";

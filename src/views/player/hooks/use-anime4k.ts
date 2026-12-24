@@ -1,3 +1,4 @@
+import { isAnimeId } from "@/lib/anime-id";
 import { useEffect, type RefObject } from "react";
 import type { PlayerBridge } from "@/lib/player/bridge";
 import { anime4kChain, type Anime4kMode, type Anime4kTier } from "@/lib/player/anime4k-modes";
@@ -8,7 +9,7 @@ export type Anime4kChoice = "auto" | "off" | Anime4kMode;
 
 function isAnimeSrc(src: PlayerSrc): boolean {
   const id = src.meta.id ?? "";
-  if (/^(kitsu|mal|anilist|anidb):/.test(id)) return true;
+  if (isAnimeId(id)) return true;
   return (src.meta.genres ?? []).some((g) => {
     const lg = g.toLowerCase();
     return lg === "anime" || lg === "animation";

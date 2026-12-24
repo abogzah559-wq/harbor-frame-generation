@@ -74,17 +74,16 @@ export type SourceRow = {
   folders: SourceFolder[];
 };
 
-/** The folder with the pictures its owner chose: the cover takes the place of
+/** The folder with the pictures its owner chose: a new cover takes the place of
  *  whatever else the tile would draw. */
 export function withOwnImages(folder: SourceFolder, cover: string, gif: string): SourceFolder {
   const own = { ...folder, coverImageUrl: cover || null, focusGifUrl: gif || null };
+  if (cover === (folder.coverImageUrl ?? "")) return own;
+  delete own.coverCrop;
+  delete own.spareCoverUrl;
   if (cover) {
     delete own.art;
     delete own.logo;
-  }
-  if (cover !== folder.coverImageUrl) {
-    delete own.coverCrop;
-    delete own.spareCoverUrl;
   }
   return own;
 }

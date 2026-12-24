@@ -298,7 +298,7 @@ await part("wheel", async () => {
       const inside = tasks.filter((e) => e.tid === main.tid && e.pid === main.pid && e.ts >= t.ts && e.ts < t.ts + t.wall * 1000 && e.dur > 1500 && !/RunTask/.test(e.name));
       console.log(`   ${t.ms.toFixed(1)} ms: ${inside.sort((a, b) => b.dur - a.dur).slice(0, 7).map((e) => `${e.name} ${(e.dur / 1000).toFixed(1)}${e.args?.data?.functionName ? ` ${e.args.data.functionName}` : ""}`).join(", ")}`);
     }
-  check("nothing keeps the page busy for longer than a frame", long.length === 0, `${run.length} tasks, ${long.length} over 16 ms, longest ${Math.max(...run.map((t) => t.ms)).toFixed(1)} ms`);
+  check("nothing keeps the page busy for longer than a frame", run.length > 0 && long.length === 0, `${run.length} tasks, ${long.length} over 16 ms, longest ${Math.max(...run.map((t) => t.ms)).toFixed(1)} ms`);
   await app.close();
 });
 

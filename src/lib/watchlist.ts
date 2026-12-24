@@ -1,3 +1,4 @@
+import { isAnimeId } from "@/lib/anime-id";
 import { useEffect, useMemo, useState } from "react";
 import { addToWatchlist as traktAdd, removeFromWatchlist as traktRemove } from "@/lib/trakt/watchlist";
 import { stremioIdToTraktTarget, traktTargetAs } from "@/lib/trakt/ids";
@@ -8,6 +9,7 @@ import { simklTargetAs, stremioIdToSimklTarget } from "@/lib/simkl/ids";
 import { isAuthenticated as simklConnected } from "@/lib/simkl/session";
 import { setItemWithRecovery, freeStorageSpace } from "@/lib/storage-recovery";
 import { CLOUD_OK, cloudWriteId, saveStremioBookmark, removeStremioBookmarks } from "@/lib/stremio";
+import { storedSettings } from "@/lib/settings/load";
 import { tmdbFromImdbCached, tmdbImdbCached, tmdbImdbId } from "@/lib/providers/tmdb";
 import { readActiveStremioAuthKey } from "@/lib/auth";
 
@@ -227,7 +229,7 @@ const ANIME_ID = /^(kitsu|mal|anilist|anidb):/;
 const IMDB_ID = /^tt\d+$/;
 
 /** With the ids that are known to belong to the same title. */
-function withKnownIds(ids: Array<string | null | undefined>): Set<string> {
+export function withKnownIds(ids: Array<string | null | undefined>): Set<string> {
   const given = ids.filter((id): id is string => !!id);
   const more = given.flatMap((id) => [tmdbImdbCached(id), tmdbFromImdbCached(id)]);
   return new Set([...given, ...more.filter((id): id is string => !!id)]);
@@ -238,7 +240,15 @@ function isEntryOf(entry: LocalEntry, ids: Set<string>): boolean {
   if (ids.has(entry.id)) return true;
   const imdb = imdbOf(entry);
   if (!imdb || !ids.has(imdb)) return false;
-  return !(ANIME_ID.test(entry.id) && [...ids].some((id) => ANIME_ID.test(id)));
+  return !(isAnimeId(entry.id) && [...ids].some((id) => isAnimeId(id)));
+}
+
+/** Two seasons that a service lists under one imdb id: an anime site has a number
+ *  for each, and these differ. */
+function isOtherSeason(ids: string[], title: Title): boolean {
+  if (ids.some((id) => isAnimeId(id) && title.ids.has(id))) return false;
+  const sites = new Set([...title.ids].map((id) => id.match(ANIME_ID)?.[1]));
+  return ids.some((id) => isAnimeId(id) && sites.has(id.match(ANIME_ID)![1]));
 }
 
 function imdbOf(entry: LocalEntry): string | null | undefined {
@@ -269,10 +279,13 @@ function forget(titles: Title[]): Record<Service, string[][]> {
     for (const service of SERVICES) {
       linked[service] =
         linked[service]?.filter((ids) => {
-          const title = ids.map((id) => byId.get(id)).find(Boolean);
+          const title = ids.map((id) => byId.get(id)).find((t) => t && !isOtherSeason(ids, t));
           if (!title) return true;
           held[service].push(ids);
-          for (const id of ids) learn(title, id);
+          // The number of a season is learned only for a title that has none: it
+          // may be another season's that shares the imdb id.
+          const isSeason = [...title.ids].some((id) => isAnimeId(id));
+          for (const id of ids) if (!isSeason || !isAnimeId(id)) learn(title, id);
           return false;
         }) ?? null;
     }
@@ -327,17 +340,19 @@ async function removeFromServices(
   const unsure = titles.filter((t) => ![...t.ids].some((id) => IMDB_ID.test(id) || inStremio.has(id)));
   if (unsure.length > 0 && (authKey || traktConnected() || simklConnected())) {
     // Saved from a page that knew its imdb id, removed from a card that does not.
-    const key = savedTmdbKey();
+    const key = storedSettings().tmdbKey;
     const found = await Promise.all(unsure.map((title) => findImdbId(title, key)));
     if (found.some(Boolean)) for (const service of SERVICES) held[service].push(...forget(titles)[service]);
   }
 
   const all = [...new Set(titles.flatMap((t) => [...t.ids]))];
   const left: Record<Service, string[]> = { stremio: [], trakt: [], simkl: [] };
+  /** `left` names only what the library really has. */
+  let seen = false;
   await Promise.all([
-    authKey && removeStremioBookmarks(authKey, all.filter((id) => CLOUD_OK.test(id))).then((ids) => void (left.stremio = ids)),
+    authKey && removeStremioBookmarks(authKey, all.filter((id) => CLOUD_OK.test(id))).then((r) => void ((left.stremio = r.left), (seen = r.seen))),
     traktConnected() && traktRemove(titles.flatMap(traktTargets)).then((ok) => void (left.trakt = ok ? [] : all)),
-    simklConnected() && simklRemove(all).then((ok) => void (left.simkl = ok ? [] : all)),
+    simklConnected() && simklRemove(titles.map((t) => [...t.ids])).then((ok) => void (left.simkl = ok ? [] : all)),
   ]);
 
   let done = true;
@@ -347,9 +362,9 @@ async function removeFromServices(
     // What it holds is not known before it has answered: the marks there were count.
     const there = linked[service] ? held[service] : all.filter((id) => marked.has(id)).map((id) => [id]);
     const back = there.filter((ids) => ids.some((id) => still.has(id)));
-    if (linked[service] && back.length === 0) continue;
+    if (linked[service] && back.length === 0 && !(service === "stremio" && seen)) continue;
     done = false;
-    for (const id of linked[service] ? back.flat() : all) unsavedAt.delete(id);
+    for (const id of linked[service] ? [...back.flat(), ...(service === "stremio" ? still : [])] : all) unsavedAt.delete(id);
     if (linked[service]) linked[service] = [...linked[service], ...back];
     setWatchlistAggregate([...aggregateIds, ...back.flat()]);
   }
@@ -361,14 +376,6 @@ async function findImdbId(title: Title, tmdbKey: string): Promise<boolean> {
   const imdb = tmdb && (await tmdbImdbId(tmdbKey, tmdb).catch(() => null));
   if (imdb) title.ids.add(imdb);
   return !!imdb;
-}
-
-function savedTmdbKey(): string {
-  try {
-    return String(JSON.parse(localStorage.getItem("harbor.settings") ?? "{}").tmdbKey ?? "");
-  } catch {
-    return "";
-  }
 }
 
 const unsaveFailed = new Set<() => void>();
@@ -409,7 +416,7 @@ function keepLinked(service: Service, id: string, ids: string[]): void {
 }
 
 /** The ids it has on the lists of Trakt and Simkl: see `listedIds`. */
-const idsThere = ({ ids }: Title) => [...ids].filter((id) => !ANIME_ID.test(id));
+const idsThere = ({ ids }: Title) => [...ids].filter((id) => !isAnimeId(id));
 
 async function saveToTrakt(id: string, title: Title): Promise<void> {
   const r = stremioIdToTraktTarget(id);

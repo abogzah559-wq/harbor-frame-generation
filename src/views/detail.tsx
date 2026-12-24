@@ -1,3 +1,4 @@
+import { isAnimeId } from "@/lib/anime-id";
 import { useArabicLogo } from "@/lib/arabic-logo";
 import { hasArabic, useArabicMeta, useArabicStory } from "@/lib/arabic-meta";
 import { useElapsed } from "@/lib/use-elapsed";
@@ -6,6 +7,7 @@ import { TitlePlate } from "@/components/title-plate";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Bookmark, BookmarkCheck, Check, HardDrive, Layers, Pencil, Play, RotateCcw, Star } from "lucide-react";
 import { animeDetails } from "@/lib/providers/anime-detail";
+import type { AnimeDetailResult } from "@/lib/providers/anime-detail-base";
 import { lastSeason, placeLabel, type FranchiseEntry } from "@/lib/providers/anime-franchise";
 import { imdbToKitsu, tmdbTvToKitsu } from "@/lib/providers/anime-mapping";
 import { kitsuAnime } from "@/lib/providers/kitsu";
@@ -313,7 +315,7 @@ export function DetailView({
     };
   }, [meta.id, meta.type, setNavStack]);
 
-  const idAnime = /^(kitsu|mal|anilist|anidb):/.test(meta.id);
+  const idAnime = isAnimeId(meta.id);
   const isAnime = idAnime || detectedKitsu != null;
   // Everything the title may be saved under.
   const altIds = [
@@ -544,6 +546,7 @@ export function DetailView({
       return;
     }
     setLoading(true);
+    let later: AnimeDetailResult["later"] = [];
     const work = isAnime
       ? animeDetails(settingsRef.current, detectedKitsu != null ? { ...meta, id: `kitsu:${detectedKitsu}` } : meta).then((res) => {
           if (cancelled) return null;
@@ -570,12 +573,7 @@ export function DetailView({
               if (!cancelled) setAnimeEpisodes([...eps]);
             })
             .catch(() => {});
-          void res.extrasPromise
-            .then((patch) => {
-              if (cancelled) return;
-              setDetail((prev) => (prev ? { ...prev, ...patch } : prev));
-            })
-            .catch(() => {});
+          later = res.later;
           setAnimeCanonicalId(res.canonicalId);
           setStreamers(res.streamers);
           return res.detail;
@@ -590,6 +588,8 @@ export function DetailView({
         if (cancelled) return;
         setDetail(d);
         setLoading(false);
+        const add = (more: Partial<TmdbDetail>) => !cancelled && setDetail((prev) => prev && { ...prev, ...more });
+        for (const part of later) void part.then(add, () => {});
       })
       .catch(() => {
         if (cancelled) return;
@@ -691,7 +691,10 @@ export function DetailView({
   const storyComing = pending ? settling || !!told.description : !story && settling;
   // An anime from a list of films and shows has other facts than it had there.
   const factsLate = useElapsed(settling, 2500);
-  const factsReady = factsLate || !settling;
+  // Once they are there they stay, whatever is looked up after that.
+  const factsOf = useRef("");
+  if (factsLate || !settling) factsOf.current = meta.id;
+  const factsReady = factsOf.current === meta.id;
   const glide = useGlideAbove();
   const tagline = detail?.tagline ?? "";
   const art = useTitleArt({ ...meta, id: idAnime ? meta.id : (animeCanonicalId ?? meta.id) });
@@ -1050,7 +1053,7 @@ export function DetailView({
 
           <div className="absolute inset-x-0 bottom-0 px-gutter pb-16">
             <div className="max-w-3xl">
-              {tagline && !loading && !detectingAnime && (
+              {tagline && factsReady && (
                 <p className="mb-1 text-field font-medium text-ink-muted">
                   {tagline}
                 </p>

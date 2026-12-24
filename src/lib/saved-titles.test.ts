@@ -215,6 +215,33 @@ describe("taking off the watchlist", () => {
     ]);
   });
 
+  it("leaves the other seasons of an anime on Simkl's list", async () => {
+    signIn("simkl");
+    const season = (mal: number) => ({ show: { ids: { simkl: 10 + mal, imdb: "tt3", mal } } });
+    net.planned = { movies: [], shows: [season(1), season(2)] };
+    list.setLinkedWatchlist("simkl", [["tt3", "mal:1"], ["tt3", "mal:2"]]);
+    await list.removeFromWatchlist({ id: "mal:2", type: "series", imdbId: "tt3" });
+    expect(sentTo("/sync/history/remove").map((r) => r.body)).toEqual([{ movies: [], shows: [{ ids: { simkl: 12, imdb: "tt3", mal: 2 } }] }]);
+    expect(list.watchlistHas("mal:1")).toBe(true);
+    // The number at MyAnimeList is not to be had: which season it is stays open.
+    net.sent.length = 0;
+    await list.removeFromWatchlist({ id: "kitsu:900001", type: "series", imdbId: "tt3" });
+    expect(sentTo("/sync/history/remove")).toEqual([]);
+    net.planned.shows = [season(1)];
+    await list.removeFromWatchlist({ id: "kitsu:900001", type: "series", imdbId: "tt3" });
+    expect(sentTo("/sync/history/remove")).toHaveLength(1);
+  });
+
+  it("says so when the library did not take a title nobody knew was saved", async () => {
+    signIn("stremio");
+    list.setLinkedWatchlist("stremio", []);
+    put(item("tt1", { temp: true }));
+    net.down = (path) => path.endsWith("/datastorePut");
+    expect(await list.removeFromWatchlist({ id: "tt1", type: "movie" })).toBe(false);
+    net.down = (path) => path.endsWith("/datastoreGet");
+    expect(await list.removeFromWatchlist({ id: "tt2", type: "movie" })).toBe(true);
+  });
+
   it("never deletes what was watched on Simkl", async () => {
     signIn("simkl");
     net.planned = {
@@ -245,6 +272,6 @@ it("the star comes off under whichever id the title was added", () => {
 
 it("a card of the watchlist stands for all the ids of its title, but not for another film of that name", () => {
   const local = (id: string) => ({ id, type: "movie", name: "Dune", addedAt: 1 }) as const;
-  const [card] = mergeWatchlist([local("tmdb:movie:7"), local("tt2")], [item("tt1", { name: "Dune" })], []);
-  expect([card.meta.id, card.ids]).toEqual(["tt1", ["tt1", "tmdb:movie:7"]]);
+  const cards = mergeWatchlist([local("tmdb:movie:7"), local("tt2")], [item("tt1", { name: "Dune" })], []);
+  expect(cards.map((c) => c.ids)).toEqual([["tt1", "tmdb:movie:7"], ["tt2"]]);
 });

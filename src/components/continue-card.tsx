@@ -1,3 +1,4 @@
+import { isAnimeEpisode, isAnimeId } from "@/lib/anime-id";
 import { titleBackdrop, useTitleArt } from "@/lib/anime-art";
 import { useArabicEpisode } from "@/lib/arabic-text";
 import { memo, useEffect, useRef, useState } from "react";
@@ -6,7 +7,6 @@ import { Check, Play, X } from "lucide-react";
 import simklLogo from "@/assets/simkl.png";
 import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { animeKitsuMeta, type AnimeKitsuVideo } from "@/lib/providers/anime-kitsu-addon";
-import { isAnimeId } from "@/lib/providers/anime-links";
 import { tmdbLiteMeta } from "@/lib/providers/tmdb/tmdb-lite";
 import { useContextMenu } from "@/lib/context-menu";
 import { readCwArt, saveCwArt, type CwArt } from "@/lib/cw-saved";
@@ -73,9 +73,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
   const progress = dur > 0 ? Math.min(1, off / dur) : 0;
   const remaining = dur > 0 && !isExternal ? formatRemaining(t, dur - off) : "";
   const upNext = item.upNext === true;
-  const kitsuThreeSeg =
-    /^(kitsu|mal|anilist|anidb):/.test(item._id) &&
-    (item.state?.video_id ?? "").split(":").length === 3;
+  const kitsuThreeSeg = isAnimeEpisode(item._id, item.state?.video_id ?? "");
   const ep =
     item.state?.season && item.state?.episode
       ? { season: item.state.season, episode: item.state.episode }
@@ -117,6 +115,8 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
   );
   const src = !ready ? undefined : useThumb ? thumb : picture?.src;
   const instant = useThumb || !!picture?.instant;
+  // Its address can be known and the picture still not to be had.
+  const pictureLate = useElapsed(anime && ready && !src, 1200);
 
   useEffect(() => {
     setHydratedMeta(null);
@@ -143,24 +143,23 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
     const start = () => {
       timer = window.setTimeout(unknown, ART_WAIT_MS);
       if (anime) {
-        Promise.all([animeKitsuMeta(item._id), titleBackdrop(meta)])
-          .then(([m, background]) => {
+        const wide = titleBackdrop(meta);
+        animeKitsuMeta(item._id)
+          .then(async (m) => {
             if (cancelled || !m) return unknown();
             const name = m.name?.trim() ? m.name : item.name;
-            setHydratedMeta({
-              id: item._id,
-              type: libraryMetaType(item.type),
-              name,
-              poster: m.poster,
-              background,
-            });
-            settle({ background, name });
+            const known = { id: item._id, type: libraryMetaType(item.type), name, poster: m.poster };
+            setHydratedMeta(known);
             if (kitsuThreeSeg) {
               const vid =
                 m.videos.find((v) => v.id === item.state?.video_id) ??
                 m.videos.find((v) => v.episode === animeEp);
               if (vid) setKitsuVideo(vid);
             }
+            const background = await wide;
+            if (cancelled) return;
+            setHydratedMeta({ ...known, background });
+            settle({ background, name });
           })
           .catch(unknown);
         return;
@@ -298,7 +297,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
       >
         <div className="harbor-lift relative w-full [--card-radius:var(--radius-xl)]">
           <div className="harbor-poster relative aspect-[16/9] overflow-hidden rounded-xl bg-elevated shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)]">
-            {anime && ready && !src && !own.backdrop && <PosterBackdrop owner={item._id} poster={own.card} />}
+            {anime && ready && !src && (!own.backdrop || pictureLate) && <PosterBackdrop owner={item._id} poster={own.card} />}
             {src && (
               <img
                 key={src}

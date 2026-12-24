@@ -61,6 +61,7 @@ export async function anilistCatalog(p: AnilistParams, page: number): Promise<Me
       { id: p.studio, page, perPage: PER_PAGE, sort: [p.sort ?? "POPULARITY_DESC"] },
       undefined,
       true,
+      "later",
     );
     return toMetas(data?.Studio?.media?.nodes);
   }
@@ -83,6 +84,7 @@ export async function anilistCatalog(p: AnilistParams, page: number): Promise<Me
     },
     undefined,
     true,
+    "later",
   );
   return toMetas(data?.Page?.media);
 }

@@ -28,8 +28,13 @@ export function PickerHeader({
   const t = useT();
   const { episode, pending } = useWholeEpisode(meta, namedEpisode(meta, given));
   const [pixels, setPixels] = useState(0);
+  // Grows with the window; a smaller one has no need of another picture.
   const measure = useCallback((box: HTMLDivElement | null) => {
-    if (box) setPixels((was) => was || Math.round(box.offsetWidth * window.devicePixelRatio));
+    if (!box) return;
+    const look = () => setPixels((was) => Math.max(was, Math.round(box.offsetWidth * window.devicePixelRatio)));
+    look();
+    window.addEventListener("resize", look);
+    return () => window.removeEventListener("resize", look);
   }, []);
   const still = useSharpStill(episode?.still, pixels);
   const art = useTitleArt(meta);

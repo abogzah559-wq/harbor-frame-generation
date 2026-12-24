@@ -57,6 +57,10 @@ const videos = (w) => {
   }));
 };
 
+/** Their numbers are AniList's: at TMDB somebody else has the same. */
+export const CHARACTERS = [["MAIN", 501, "Hana Mizuki", "Aoi Tanaka"], ["MAIN", 502, "Ren Kurosawa", null], ["SUPPORTING", 503, "Sora Nakamura", null]];
+const characters = { edges: CHARACTERS.map(([role, id, full, voice]) => ({ role, node: { id, name: { full }, image: { large: `https://pics.test/person/${id}.png` } }, voiceActors: voice ? [{ name: { full: voice } }] : [] })) };
+
 export function fakeAnime() {
   return (address, req) => {
     const url = new URL(address);
@@ -64,6 +68,7 @@ export function fakeAnime() {
     if (url.hostname === "translate.googleapis.com") return reply([[[url.searchParams.get("q")]]]);
     if (url.hostname === "graphql.anilist.co") {
       const { query, variables = {} } = JSON.parse(req.body ?? "{}");
+      if (/characters\(/.test(query)) return reply({ data: { Media: { characters } } });
       if (!/relations/.test(query)) return reply({ data: { Page: { media: [] }, Media: null } });
       const asked = (variables.ids ?? []).map((id) => byAnilist.get(id)).filter(Boolean);
       return reply({ data: { Page: { media: asked.map((w) => ({ ...media(w), ...related(w, (n) => ({ ...media(n), ...related(n, (x) => ({ id: x.id, type: "ANIME" })) })) })) } } });

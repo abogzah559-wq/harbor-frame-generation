@@ -142,6 +142,8 @@ export type ScoredStream = ParsedStream & {
   nativeIdx?: number;
   /** Goes after all others, also in the order of the addons. */
   last?: boolean;
+  /** of the season that is downloaded, in this one torrent */
+  episodesInPack?: number;
 };
 
 export type RankedPicker = {

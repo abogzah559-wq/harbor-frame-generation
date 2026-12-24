@@ -1,3 +1,4 @@
+import { animeLinks, hasAnimeLinks } from "@/lib/providers/anime-links";
 import { simklRequest } from "./client";
 import { simklTargetIds } from "./ids";
 import type { SimklIds, SimklItem, SimklTarget } from "./types";
@@ -105,25 +106,45 @@ export async function addToWatchlist(target: SimklTarget): Promise<boolean> {
   }
 }
 
-function namesOf(kind: "movie" | "show", ids: RawIds | undefined): string[] {
+type Names = { all: string[]; imdb?: string };
+
+function namesOf(kind: "movie" | "show", ids: RawIds | undefined): Names {
   const { imdb, tmdb, mal } = mapIds(ids);
-  return [imdb, tmdb && `tmdb:${kind === "movie" ? "movie" : "tv"}:${tmdb}`, mal && `mal:${mal}`].filter((v): v is string => !!v);
+  const all = [imdb, tmdb && `tmdb:${kind === "movie" ? "movie" : "tv"}:${tmdb}`, mal && `mal:${mal}`].filter((v): v is string => !!v);
+  return { all, imdb };
 }
 
-/** Off "plan to watch", by the ids Harbor has for the titles. Simkl has one call
+/** The number a season has at MyAnimeList, the site whose numbers Simkl gives. */
+async function withMal(ids: string[]): Promise<string[]> {
+  const anime = ids.find(hasAnimeLinks);
+  if (!anime || ids.some((id) => id.startsWith("mal:"))) return ids;
+  return animeLinks(anime).then((links) => [...ids, ...links.ids], () => ids);
+}
+
+/** The seasons of an anime are on the list one by one and share the imdb id of
+ *  the series: there the number of the season decides. When it is not known, the
+ *  imdb id does if only one season is on the list. */
+function isTitle({ all, imdb }: Names, title: string[], planned: Names[]): boolean {
+  if (!all.some((id) => title.includes(id))) return false;
+  const mal = all.find((id) => id.startsWith("mal:"));
+  if (!mal || title.includes(mal) || !title.some(hasAnimeLinks)) return true;
+  return !title.some((id) => id.startsWith("mal:")) && planned.filter((p) => p.imdb === imdb).length === 1;
+}
+
+/** Off "plan to watch", by the ids Harbor has for each title. Simkl has one call
  *  to take a title off a list, and it deletes what was watched of it as well. So
  *  that one is only for titles without a history. The others move to the list
  *  where a title that was watched belongs, and those on another list stay there. */
-export async function removeFromWatchlist(harborIds: string[]): Promise<boolean> {
-  const wanted = new Set(harborIds);
+export async function removeFromWatchlist(titles: string[][]): Promise<boolean> {
   const remove = { movies: [] as object[], shows: [] as object[] };
   const move = { movies: [] as object[], shows: [] as object[] };
   try {
-    const planned = await requestStatus("plantowatch");
-    const sort = (entries: RawEntry[] | undefined, kind: "movie" | "show") => {
-      for (const e of entries ?? []) {
+    const [planned, wanted] = await Promise.all([requestStatus("plantowatch"), Promise.all(titles.map(withMal))]);
+    const sort = (entries: RawEntry[] = [], kind: "movie" | "show") => {
+      const names = entries.map((e) => namesOf(kind, (kind === "movie" ? e.movie : e.show)?.ids));
+      for (const [i, e] of entries.entries()) {
         const ids = (kind === "movie" ? e.movie : e.show)?.ids;
-        if (!ids || !namesOf(kind, ids).some((id) => wanted.has(id))) continue;
+        if (!ids || !wanted.some((title) => isTitle(names[i], title, names))) continue;
         const bucket = kind === "movie" ? "movies" : "shows";
         const { last_watched_at: at } = e;
         if (!at && !e.watched_episodes_count) remove[bucket].push({ ids });

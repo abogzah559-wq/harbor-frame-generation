@@ -20,8 +20,9 @@ const OTHER_MESSAGE =
 const KEY = "(?:api[\\s_-]?key|token|credentials|account)";
 const BAD_KEY = new RegExp(`\\b(?:invalid|wrong|bad|incorrect|missing)\\b[^\\n]{0,40}\\b${KEY}|\\b${KEY}\\b[^\\n]{0,30}\\b(?:invalid|wrong|incorrect|rejected)|\\bunauthori[sz]ed\\b`, "i");
 const ENDED = /\b(?:expired|ended|inactive|no active|not)\b[^\n]{0,30}\b(?:premium|subscription)|\b(?:premium|subscription)\b[^\n]{0,30}\b(?:expired|ended|required|inactive)/i;
-/** As the end of the name or of its [sign]: a title can have the word too. */
-const FAILED = /(?:^|[\s[])error\s*(?:$|\])|⚠|\bfailed to (?:get|fetch|load)\b|access to [^\n]{1,30} is blocked/im;
+/** Alone, in its [sign], or after the name of the addon or a service: a title can have the word too. */
+const ERROR = /^\W*error\W*$|\[[^\]]*\berror\]/im;
+const FAILED = /⚠|\bfailed to (?:get|fetch|load)\b|access to [^\n]{1,30} is blocked/im;
 /** What only the name of a file has. */
 const FILE = /\b(?:2160|1080|720|576|480)[pi]\b|\b(?:blu-?ray|web-?(?:dl|rip)|hdtv|dvdrip|[xh]\.?26[45]|hevc|av1)\b|\.(?:mkv|mp4|avi)\b/i;
 
@@ -47,7 +48,8 @@ function messageOf(s: ParsedStream): AddonNotice | "other" | null {
     const service = serviceIn(text);
     if (service && ENDED.test(text)) return { ...from, reason: "ended", service };
     if (service && BAD_KEY.test(text)) return { ...from, reason: "badKey", service };
-    if (BAD_KEY.test(text) || FAILED.test(s.name ?? "") || FAILED.test(s.title ?? s.description ?? "")) return { ...from, reason: "error", service };
+    const failed = (line = "") => FAILED.test(line) || ERROR.test(line) || (/\berror\s*$/im.test(line) && (!!service || line.trim().toLowerCase().startsWith(s.addonName.toLowerCase())));
+    if (BAD_KEY.test(text) || failed(s.name) || failed(s.title ?? s.description)) return { ...from, reason: "error", service };
   }
   return OTHER_MESSAGE.test(text) ? "other" : null;
 }

@@ -1,3 +1,4 @@
+import { isAnimeEpisode } from "@/lib/anime-id";
 import { Clock } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { NoAnswer } from "@/components/no-answer";
@@ -285,7 +286,7 @@ function episodeOf(i: LibraryItem): { season: number; episode: number } | null {
   const e = i.state?.episode;
   if (s && e) return { season: s, episode: e };
   const vid = i.state?.video_id ?? "";
-  if (/^(kitsu|mal|anilist|anidb):/.test(i._id) && vid.split(":").length === 3) {
+  if (isAnimeEpisode(i._id, vid)) {
     const ep = Number(vid.split(":")[2]);
     return ep > 0 ? { season: 1, episode: ep } : null;
   }

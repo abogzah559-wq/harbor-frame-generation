@@ -3,7 +3,6 @@ import { anilistRequest } from "./client";
 import { anilistFamily, anilistFranchise } from "./relations";
 
 vi.mock("./client", () => ({ anilistRequest: vi.fn() }));
-vi.mock("@/lib/providers/anime-mapping", () => ({ kitsuToAnilist: async (id: number) => id }));
 
 type Edge = [string, number];
 let shows: Record<number, Edge[]> = {};
@@ -46,5 +45,7 @@ describe("the relations of an anime at AniList", () => {
   it("leave out other tellings for the picture of the series", async () => {
     shows = { 31: [["SEQUEL", 32], ["ALTERNATIVE", 33]], 32: [], 33: [] };
     expect((await anilistFranchise(31)).map((w) => w.id)).toEqual([32]);
+    ask.mockRejectedValueOnce(new Error("HTTP 429"));
+    await expect(anilistFranchise(41)).rejects.toThrow();
   });
 });

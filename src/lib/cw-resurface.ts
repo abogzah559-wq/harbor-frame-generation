@@ -1,3 +1,4 @@
+import { isAnimeEpisode, isAnimeId } from "@/lib/anime-id";
 import { fetchAdjacentEpisodes } from "@/lib/series-episodes";
 import type { Meta } from "@/lib/cinemeta";
 import type { PlayEpisode } from "@/lib/view";
@@ -10,7 +11,6 @@ import {
 } from "@/lib/stremio";
 import { isCwDismissed } from "@/lib/cw-dismiss";
 
-const ANIME_ID = /^(kitsu|mal|anilist|anidb):/;
 
 export type AnimeMode = "all" | "exclude" | "only";
 
@@ -30,7 +30,7 @@ function currentEpisode(i: LibraryItem): { season: number; episode: number } | n
   const episode = i.state?.episode;
   if (season && episode) return { season, episode };
   const vid = i.state?.video_id ?? "";
-  if (ANIME_ID.test(i._id) && vid.split(":").length === 3) return null;
+  if (isAnimeEpisode(i._id, vid)) return null;
   return episodeFromVideoId(vid);
 }
 
@@ -73,7 +73,7 @@ export async function resurfaceCandidates(
   const out = new Map<string, Next>();
   const started = new Set(library.filter((i) => i.state).map((i) => i._id));
   const candidates = library.filter((i) => {
-    if (i.type !== "series" && !ANIME_ID.test(i._id)) return false;
+    if (i.type !== "series" && !isAnimeId(i._id)) return false;
     if (!i.state || (i.removed && !i.temp)) return false;
     if (inCw.has(i._id) || isCwMember(i) || isCwDismissed(i)) return false;
     const anime = isAnimeCwItem(i);
