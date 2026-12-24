@@ -168,17 +168,20 @@ await part("posters", async () => {
   await app.close();
 });
 
-/** The titles of all slides, by stepping through them. */
+/** The titles of all slides, by stepping through them: a slide comes when its
+ *  picture is there. */
 const slides = (app) => app.page.evaluate(async () => {
   const hero = document.querySelector('[data-scroll-anchor="hero"]');
+  const now = () => hero.querySelector('[data-slide="0"] h2')?.textContent.replaceAll("ـ", "").trim() ?? "";
   const dots = [...hero.querySelectorAll("button[aria-label]")].filter((b) => /\d$/.test(b.ariaLabel));
-  const out = [];
+  const out = new Set([now()]);
   for (const dot of dots) {
+    const was = now();
     dot.click();
-    await new Promise((r) => setTimeout(r, 80));
-    out.push([...hero.querySelectorAll('[aria-hidden="false"] h2')].map((h) => h.textContent).join());
+    for (let i = 0; i < 60 && now() === was; i++) await new Promise((r) => setTimeout(r, 50));
+    out.add(now());
   }
-  return out.sort();
+  return [...out].filter(Boolean).sort();
 });
 const savedSlides = (app) => app.page.evaluate(() => {
   const key = Object.keys(localStorage).find((k) => k.startsWith("harbor.home.hero.v2"));
@@ -293,7 +296,7 @@ await part("profiles", async () => {
     await app.page.locator("button:not([aria-label])", { hasText: name }).first().dispatchEvent("click");
   };
   const saved = (scope) => app.page.evaluate((k) => JSON.parse(localStorage.getItem(`harbor.home.cw.v1:${k}`) ?? "{}").items?.map((i) => i.name) ?? [], scope);
-  const shown = () => app.page.evaluate(() => [...document.querySelectorAll('[data-scroll-anchor="cw"] .harbor-poster')].map((c) => c.closest("button").querySelector("p").textContent));
+  const shown = () => app.page.evaluate(() => [...document.querySelectorAll('[data-scroll-anchor="cw"] [data-card-text] .fit-text:first-child')].map((c) => c.textContent.replaceAll("ـ", "")));
   const all = (list, word) => list.length >= 6 && list.filter((n) => n.includes(word)).length === 6;
   await restart(app, 6000);
   await choose("الثاني");
@@ -302,7 +305,8 @@ await part("profiles", async () => {
   check("each profile has its own saved Continue Watching", all(first[0], "Library") && all(first[1], "Other"), first.map((l) => l.join(", ")).join(" | "));
   silent = "test";
   await choose("الأول");
-  await app.page.waitForTimeout(300);
+  // The library is still silent. A name nobody translates shows after 700 ms.
+  await app.page.waitForTimeout(1000);
   const now = await shown();
   check("back to the first profile: its own list, not the other one's", all(now, "Library") && !now.some((n) => n.includes("Other")), now.join(", "));
   await app.page.waitForTimeout(2000);

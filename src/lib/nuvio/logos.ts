@@ -2,9 +2,10 @@
  * Company / network logos for collection tiles, from TMDB (transparent PNG
  * or SVG in the brand's own colours). Looked up once and remembered.
  */
-import { useEffect, useState } from "react";
+import type { RefObject } from "react";
 import type { FolderLogo } from "@/lib/custom-sources";
 import { get } from "@/lib/providers/tmdb/tmdb-client";
+import { useUntilFound } from "@/lib/until-found";
 
 const CACHE_KEY = "harbor.nuvio-logos.v1";
 type Entry = { url: string | null; dark?: boolean };
@@ -29,7 +30,7 @@ function remember(k: string, e: Entry) {
   }, 500);
 }
 
-const inflight = new Map<string, Promise<Entry>>();
+const inflight = new Map<string, Promise<Entry | null>>();
 
 export function logoKey(l: FolderLogo): string {
   return l.kind === "company-search" ? `q:${l.query.toLowerCase()}` : `${l.kind}:${l.id}`;
@@ -37,12 +38,17 @@ export function logoKey(l: FolderLogo): string {
 
 type Img = { logo_path?: string | null; name?: string };
 
+/** Rejects when TMDB did not answer: that says nothing about the logo. */
 async function lookup(key: string, l: FolderLogo): Promise<string | null> {
   let path: string | null | undefined = null;
-  if (l.kind !== "company-search") path = (await get<Img>(key, `${l.kind}/${l.id}`))?.logo_path;
-  else {
+  if (l.kind !== "company-search") {
+    const res = await get<Img>(key, `${l.kind}/${l.id}`);
+    if (!res) throw new Error("no answer");
+    path = res.logo_path;
+  } else {
     const res = await get<{ results?: Img[] }>(key, "search/company", { query: l.query });
-    const list = res?.results ?? [];
+    if (!res?.results) throw new Error("no answer");
+    const list = res.results;
     const q = l.query.toLowerCase();
     const hit =
       list.find((r) => r.logo_path && r.name?.toLowerCase() === q) ?? list.find((r) => r.logo_path);
@@ -82,36 +88,34 @@ function measureDark(url: string): Promise<boolean> {
   });
 }
 
-export function resolveLogo(tmdbKey: string | undefined, l: FolderLogo): Promise<Entry> {
+/** Null when it cannot be told now. */
+export function resolveLogo(tmdbKey: string, l: FolderLogo): Promise<Entry | null> {
   const k = logoKey(l);
   if (mem[k]) return Promise.resolve(mem[k]);
-  if (!tmdbKey) return Promise.resolve({ url: null });
   let p = inflight.get(k);
   if (!p) {
     p = (async () => {
-      const url = await lookup(tmdbKey, l).catch(() => null);
+      const url = await lookup(tmdbKey, l);
       const entry: Entry = { url, dark: url ? await measureDark(url) : false };
       remember(k, entry);
       return entry;
-    })();
+    })()
+      .catch(() => null)
+      .finally(() => inflight.delete(k));
     inflight.set(k, p);
   }
   return p;
 }
 
-export function useFolderLogo(tmdbKey: string | undefined, l: FolderLogo | undefined, active = true): Entry | null {
-  const [entry, setEntry] = useState<Entry | null>(() => (l ? (mem[logoKey(l)] ?? null) : null));
-  useEffect(() => {
-    if (!l || !active) return;
-    let cancelled = false;
-    void resolveLogo(tmdbKey, l).then((e) => {
-      if (!cancelled) setEntry(e);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [tmdbKey, l, active]);
-  return entry;
+export function useFolderLogo(tmdbKey: string | undefined, l: FolderLogo | undefined, el: RefObject<Element | null>, near = true): Entry | null {
+  const k = l ? logoKey(l) : "";
+  return useUntilFound<Entry>({
+    id: k,
+    known: () => mem[k] ?? null,
+    ask: () => resolveLogo(tmdbKey!, l!),
+    el,
+    active: near && !!l && !!tmdbKey,
+  }).found;
 }
 
 /* ---- picture of the folder's best-known title (never the same picture twice) ---- */
@@ -149,40 +153,39 @@ function rememberBg(key: string, url: string | null) {
   }, 500);
 }
 
-/** Picks the first title with a picture that no other tile is using. */
+type Pictured = { background?: string };
+
+/** The first title with a picture that no other tile is using, or else the
+ *  first one with a picture at all. Null when the list could not be had. */
+function findBackdrop(key: string, load: () => Promise<Pictured[]>): Promise<string | null> {
+  let p = bgInflight.get(key);
+  if (!p) {
+    p = load()
+      .then((list) => {
+        const url = (list.find((m) => m.background && claim(key, m.background)) ?? list.find((m) => m.background))?.background ?? null;
+        if (url) rememberBg(key, url);
+        return url;
+      })
+      .catch(() => null)
+      .finally(() => bgInflight.delete(key));
+    bgInflight.set(key, p);
+  }
+  return p;
+}
+
+/** `failed`: there is no picture yet, and something else should stand in. */
 export function useFolderBackdrop(
   key: string,
-  load: () => Promise<{ background?: string }[]>,
-  active: boolean,
-): string | null {
-  const [bg, setBg] = useState<string | null>(() => {
-    const cached = bgMem[key];
-    return cached && claim(key, cached) ? cached : null;
-  });
-  useEffect(() => {
-    if (!active || bg) return;
-    let cancelled = false;
-    let p = bgInflight.get(key);
-    if (!p) {
-      p = load()
-        .catch(() => [] as { background?: string }[])
-        .then((list) => {
-          const free = list.find((m) => m.background && claim(key, m.background));
-          const url = free?.background ?? null;
-          rememberBg(key, url);
-          return url;
-        });
-      bgInflight.set(key, p);
-    }
-    void p.then((url) => {
-      if (!cancelled) setBg(url);
-    });
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, active]);
-  return bg;
+  load: () => Promise<Pictured[]>,
+  el: RefObject<Element | null>,
+  near: boolean,
+): { url: string | null; failed: boolean } {
+  const known = () => {
+    const kept = bgMem[key];
+    return kept && claim(key, kept) ? kept : null;
+  };
+  const { found, failed } = useUntilFound<string>({ id: key, known, ask: () => findBackdrop(key, load), el, active: near });
+  return { url: found, failed };
 }
 
 /** The picture a folder's tile is using (for its page header). */

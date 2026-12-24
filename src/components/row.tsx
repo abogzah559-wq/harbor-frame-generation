@@ -1,3 +1,4 @@
+import { FitText } from "@/components/fit-text";
 import { Kashida } from "@/components/kashida";
 import {
   Children,
@@ -13,15 +14,12 @@ import {
 } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useT, t as uiText } from "@/lib/i18n";
+import { pageWidth, POSTER_BASE, rowLayout, type RowLayout, type RowShape } from "@/lib/row-layout";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 
-const GAP = 20;
 /** Cards past the visible ones that are drawn ahead, on both sides. */
 const AHEAD = 3;
-
-/** "wide" and "tall" are pictures with nothing written under them. */
-export type RowShape = "portrait" | "landscape" | "service" | "rank" | "tile" | "wide" | "tall";
 
 const RowTrackContext = createContext<HTMLDivElement | null>(null);
 export const ScrollRootContext = createContext<HTMLElement | null>(null);
@@ -92,45 +90,27 @@ function LazyChild({
   );
 }
 
+/** The place of a card that is still out of sight: nothing moves in it, there
+ *  can be hundreds of them on a page. */
 function Skeleton({ shape }: { shape: RowShape }) {
   const { settings } = useSettings();
-  if (shape === "service") {
-    return <div className="harbor-loading h-20 w-full rounded-lg" />;
-  }
-  if (shape === "rank") {
-    return <div className="harbor-loading ms-[40%] aspect-[2/3] w-[60%] rounded-[var(--poster-radius,12px)]" />;
-  }
-  if (shape === "tile") {
-    return <div className="harbor-loading aspect-[5/4] w-full rounded-xl" />;
-  }
-  if (shape === "wide" || shape === "tall") {
-    return <div className={`harbor-loading w-full rounded-xl ${shape === "wide" ? "aspect-[16/9]" : "aspect-[2/3]"}`} />;
-  }
-  const aspect = shape === "landscape" ? "aspect-[16/9]" : "aspect-[2/3]";
-  const hideText = shape === "portrait" && settings.hidePosterTitles;
+  if (shape === "service") return <div className="harbor-plate h-20 w-full rounded-lg" />;
+  if (shape === "rank") return <div className="harbor-plate ms-[46%] aspect-[2/3] w-[54%] rounded-[var(--poster-radius,12px)]" />;
+  if (shape === "tile") return <div className="harbor-plate aspect-[5/4] w-full rounded-xl" />;
+  if (shape === "wide" || shape === "tall") return <div className={`harbor-plate w-full rounded-xl ${shape === "wide" ? "aspect-[16/9]" : "aspect-[2/3]"}`} />;
+  const wide = shape === "landscape";
   return (
     <div className="flex w-full min-w-0 flex-col gap-2.5">
-      <div className={`harbor-loading ${aspect} rounded-[var(--poster-radius,12px)]`} />
-      {!hideText && (
-        <div className={`flex flex-col gap-1.5 ${shape === "landscape" ? "" : "h-7"}`}>
-          <div className="harbor-loading h-3 w-3/5 rounded-full" />
-          <div className="harbor-loading h-3 w-2/5 rounded-full" />
-        </div>
-      )}
+      <div className={`harbor-plate rounded-[var(--poster-radius,12px)] ${wide ? "aspect-[16/9]" : "aspect-[2/3]"}`} />
+      {(wide || !settings.hidePosterTitles) && <div className="harbor-plate h-3 w-3/5 rounded-full" />}
     </div>
   );
-}
-
-/** Cards grow with the row: six posters in a small window, eight at 1920, ten at 2560. */
-function cardGrowth(rowWidth: number, shape: RowShape): number {
-  const grown = Math.min(1.6, 0.95 + rowWidth / 4000);
-  return shape === "portrait" || shape === "tall" ? grown : 1 + (grown - 1) * 0.8;
 }
 
 export function Row({
   title,
   className = "",
-  min = 144,
+  min = POSTER_BASE,
   shape = "portrait",
   scrollKey,
   arrowsAlways = false,
@@ -142,6 +122,7 @@ export function Row({
   headerRight,
   titleClassName = "text-ink",
   titleScale = 1,
+  layout: given,
 }: {
   title?: React.ReactNode;
   className?: string;
@@ -159,11 +140,15 @@ export function Row({
   headerRight?: React.ReactNode;
   titleClassName?: string;
   titleScale?: number;
+  /** For a row that has only a part of the page's width: the cards as wide as
+   *  in the rows around it. Otherwise they are made for the row's own width. */
+  layout?: RowLayout;
 }) {
   const { settings } = useSettings();
   const t = useT();
   const base = Math.max(72, min * settings.posterScale);
-  const [effMin, setEffMin] = useState(() => Math.round(base * cardGrowth(window.innerWidth * 0.94, shape)));
+  const [own, setOwn] = useState<RowLayout>(() => rowLayout(pageWidth(), base, shape));
+  const { cell, gap, count: fits } = given ?? own;
   const containerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [trackEl, setTrackEl] = useState<HTMLDivElement | null>(null);
@@ -171,8 +156,6 @@ export function Row({
     trackRef.current = el;
     setTrackEl(el);
   }, []);
-  const [cellWidth, setCellWidth] = useState<number | null>(null);
-  const [fits, setFits] = useState(6);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
   const onEndRef = useRef(onEndReached);
@@ -185,11 +168,8 @@ export function Row({
     if (!container) return;
     const available = container.clientWidth;
     if (available <= 0) return;
-    const min = Math.round(base * cardGrowth(available, shape));
-    setEffMin(min);
-    const count = Math.max(1, Math.floor((available + GAP) / (min + GAP)));
-    setCellWidth((available - (count - 1) * GAP) / count);
-    setFits(count);
+    const next = rowLayout(available, base, shape);
+    setOwn((was) => (was.count === next.count && was.cell === next.cell && was.gap === next.gap ? was : next));
   };
 
   const isRtlTrack = (el: HTMLDivElement) => getComputedStyle(el).direction === "rtl";
@@ -215,7 +195,7 @@ export function Row({
   useLayoutEffect(() => {
     measure();
     measureScroll();
-    if (!trackEl || cellWidth == null) return;
+    if (!trackEl) return;
     if (scrollKey && !restoredRef.current && childCount > 0) {
       const n = recallRowScroll(scrollKey);
       const max = trackEl.scrollWidth - trackEl.clientWidth;
@@ -227,7 +207,7 @@ export function Row({
     if (!userInteractedRef.current && readPos(trackEl) !== 0) {
       writePos(trackEl, 0);
     }
-  }, [children, childCount, cellWidth, trackEl, scrollKey, recallRowScroll, effMin, base]);
+  }, [children, childCount, cell, gap, trackEl, scrollKey, recallRowScroll, base]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -351,8 +331,8 @@ export function Row({
   const rafId = useRef<number | null>(null);
   /** Where the running glide ends. */
   const goal = useRef(0);
-  const strideRef = useRef(effMin + GAP);
-  strideRef.current = (cellWidth ?? effMin) + GAP;
+  const strideRef = useRef(cell + gap);
+  strideRef.current = cell + gap;
 
   const cancelGlide = () => {
     if (rafId.current != null) {
@@ -457,7 +437,7 @@ export function Row({
     const projection = -((v * Math.abs(v)) / (2 * friction));
     const projectedRaw = el.scrollLeft + projection;
     const projected = isRtlTrack(el) ? -projectedRaw : projectedRaw;
-    const stride = (cellWidth ?? effMin) + GAP;
+    const stride = cell + gap;
     const max = el.scrollWidth - el.clientWidth;
     const targetIdx = Math.round(projected / stride);
     const target = Math.max(0, Math.min(targetIdx * stride, max));
@@ -481,13 +461,15 @@ export function Row({
         // above the row before it, whose cards reach a little past their place
         <div className="relative z-[1] flex items-baseline justify-between gap-4">
           {title && (
-            <div className="flex min-w-0 items-center gap-2">
-              <h3
-                className={`truncate font-medium leading-[1.4] tracking-tight ${titleClassName}`}
-                style={{ fontWeight: 700, fontSize: `${Math.round(24 * settings.rowTitleScale * titleScale)}px` }}
+            <div className="min-w-0 flex-1">
+              <FitText
+                as="h3"
+                min={0.7}
+                className={`font-bold leading-[1.4] tracking-tight ${titleClassName}`}
+                style={{ fontSize: `${Math.round(24 * settings.rowTitleScale * titleScale)}px` }}
               >
                 {typeof title === "string" ? <Kashida>{uiText(title)}</Kashida> : title}
-              </h3>
+              </FitText>
             </div>
           )}
           {(onViewAll || headerRight) && (
@@ -521,11 +503,10 @@ export function Row({
             onPointerCancel={endDrag}
             onClickCapture={onClickCapture}
             onDragStart={(e) => e.preventDefault()}
-            className="harbor-row-track grid grid-flow-col items-start gap-5 overflow-x-auto px-5 pb-10 pt-5 -mx-5 -mb-10 -mt-5 scroll-ps-5 scroll-pe-5 [scroll-snap-type:x_mandatory] [&>*]:[scroll-snap-align:start] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [overflow-anchor:none] [overscroll-behavior-x:contain] [&_img]:select-none [&_img]:[-webkit-user-drag:none]"
+            className="harbor-row-track grid grid-flow-col items-start overflow-x-auto px-5 pb-10 pt-5 -mx-5 -mb-10 -mt-5 scroll-ps-5 scroll-pe-5 [scroll-snap-type:x_mandatory] [&>*]:[scroll-snap-align:start] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [overflow-anchor:none] [overscroll-behavior-x:contain] [&_img]:select-none [&_img]:[-webkit-user-drag:none]"
             style={{
-              gridAutoColumns: cellWidth != null ? `${cellWidth}px` : `${effMin}px`,
-              willChange: "transform",
-              transform: "translateZ(0)",
+              gridAutoColumns: `${cell}px`,
+              columnGap: gap,
               contain: "layout style",
             }}
           >
@@ -536,7 +517,7 @@ export function Row({
               return (
                 <LazyChild
                   eager={i < fits + AHEAD}
-                  ahead={AHEAD * ((cellWidth ?? effMin) + GAP)}
+                  ahead={AHEAD * (cell + gap)}
                   shape={shape}
                   span={span}
                 >

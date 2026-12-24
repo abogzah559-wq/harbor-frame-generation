@@ -8,6 +8,7 @@ import { dismissCw, isCwDismissed, useCwDismissVersion } from "@/lib/cw-dismiss"
 import { PickCard } from "@/components/pick-card";
 import { RowSkeleton } from "@/components/row-skeleton";
 import { Row, ScrollRootContext } from "@/components/row";
+import { RowTitle } from "@/components/row-title";
 import { TopRankCard } from "@/components/top-rank-card";
 import { useAuth } from "@/lib/auth";
 import { createAddonCatalogFetcher, loadAddonRows, normalizeName, type AddonRow } from "@/lib/addons";
@@ -37,6 +38,7 @@ import {
   type RowState,
 } from "./anime/anime-rows";
 import { animeFranchiseKey, stripFranchiseSuffix } from "@/lib/providers/jikan";
+import { rowNameNow } from "@/lib/row-names";
 import { useSettings } from "@/lib/settings";
 import { isAdultAnime } from "@/lib/addons-store/adult-filter";
 import { isAnimeCwItem, isCwMember, library, type LibraryItem } from "@/lib/stremio";
@@ -503,7 +505,7 @@ export function AnimeView({ active = true }: { active?: boolean }) {
             </div>
           )}
           {cwItems.length > 0 && (
-            <Row title={t("Continue Watching")} min={260} shape="landscape" scrollKey="anime:cw">
+            <Row title={t("Continue Watching")} min={260} shape="wide" scrollKey="anime:cw">
               {cwItems.map((item) => (
                 <ContinueCard
                   key={item._id}
@@ -586,13 +588,13 @@ export function AnimeView({ active = true }: { active?: boolean }) {
           {dedupedAddonRows.map((row) => (
             <div key={row.key} data-scroll-anchor={`row:${row.key}`}>
               <Row
-                title={row.name}
+                title={<RowTitle name={row.name} />}
                 scrollKey={`anime:addon:${row.key}`}
                 onViewAll={
                   row.more && row.metas.length > 0
                     ? () =>
                         openGrid({
-                          title: t(row.name),
+                          title: rowNameNow(row.name),
                           fetcher: createAddonCatalogFetcher(row.more!, {
                             initialPageSize: row.metas.length,
                             mapMeta: cleanMeta,

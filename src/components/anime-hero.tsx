@@ -99,9 +99,9 @@ export function AnimeHero({
           <h2 className="section-title">{t("Top Picks for You")}</h2>
           <HeroPager
             count={slides.length}
-            active={active}
+            active={banner.pointed}
             onJump={banner.jump}
-            fill={{ ms: ROTATE_MS, running: !paused && inView && visible, onDone: banner.advance }}
+            fill={{ ms: ROTATE_MS, running: !paused && inView && visible && banner.pointed === active, onDone: banner.advance }}
             className="-me-2.5"
           />
         </div>

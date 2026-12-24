@@ -15,12 +15,14 @@ import {
   type HomeRowCustomization,
 } from "@/lib/home-customization";
 import { TopRankCard } from "@/components/top-rank-card";
+import { useMoreTitles, withRow } from "@/lib/feed/more-titles";
 import { hasTmdbProviderAddon, loadAddonRows, userAddons, type AddonRow } from "@/lib/addons";
 import { isAnimeRow } from "@/views/anime";
 import { buildArabicHomeRows } from "@/lib/arabic/home-rows";
 import { useAuth } from "@/lib/auth";
 import { type Meta } from "@/lib/cinemeta";
 import { t, useT, useUiLanguage } from "@/lib/i18n";
+import { useRowName } from "@/lib/row-names";
 import { useSettings } from "@/lib/settings";
 import { trackEvent } from "@/lib/discover";
 import { publishResumeStates } from "@/lib/hover-preview/store";
@@ -121,43 +123,6 @@ export function Home({ active = true }: { active?: boolean }) {
     (name: string) => setAnswered((prev) => (prev.has(name) ? prev : new Set(prev).add(name))),
     [],
   );
-  const rowsRef = useRef<HomeRow[]>([]);
-  const loadingRef = useRef<Set<string>>(new Set());
-  useEffect(() => {
-    rowsRef.current = rows;
-  }, [rows]);
-
-  const loadMore = useCallback((rowKey: string) => {
-    if (loadingRef.current.has(rowKey)) return;
-    const row = rowsRef.current.find((r) => r.key === rowKey);
-    if (!row || !row.fetcher || !row.hasMore || row.metas.length === 0) return;
-    if (row.metas.length >= MAX_PER_ROW) return;
-    loadingRef.current.add(rowKey);
-    const next = row.page + 1;
-    row
-      .fetcher(next)
-      .then((more) => {
-        setRows((rs) =>
-          rs.map((r) => {
-            if (r.key !== rowKey) return r;
-            const ids = new Set(r.metas.map((m) => m.id));
-            const fresh = more.filter((m) => !ids.has(m.id));
-            const combined = [...r.metas, ...fresh];
-            const reachedCap = combined.length >= MAX_PER_ROW;
-            return {
-              ...r,
-              metas: reachedCap ? combined.slice(0, MAX_PER_ROW) : combined,
-              page: next,
-              hasMore: !reachedCap && fresh.length > 0,
-            };
-          }),
-        );
-      })
-      .catch(() => {})
-      .finally(() => {
-        loadingRef.current.delete(rowKey);
-      });
-  }, []);
 
   useEffect(() => {
     const onAddonsChanged = () => setAddonsTick((t) => t + 1);
@@ -260,17 +225,17 @@ export function Home({ active = true }: { active?: boolean }) {
   }, [settings.hideContent.anime, settings.homeMode]);
 
   const lang = settings.tmdbLanguage || "ar";
-  const arabicRows = useSavedRows(
+  const [arabicRows, setArabicRows] = useSavedRows(
     "arabic",
     uiLang !== "ar" || settings.homeMode === "classic" || !settings.tmdbKey ? null : lang,
     (onLost) => buildArabicHomeRows(settings.tmdbKey, onLost),
   );
-  const traktRows = useSavedRows(
+  const [traktRows] = useSavedRows(
     "trakt",
     traktConnected ? `${profileId}|${traktName ?? ""}|${lang}|${settings.tmdbKey ? "t" : "-"}` : null,
     (onLost) => buildTraktHomeRows(settings.tmdbKey, onLost),
   );
-  const simklRows = useSavedRows(
+  const [simklRows, setSimklRows] = useSavedRows(
     "simkl",
     simklConnected
       ? [
@@ -285,6 +250,13 @@ export function Home({ active = true }: { active?: boolean }) {
         ].join("|")
       : null,
     (onLost) => buildSimklHomeRows(settings, onLost),
+  );
+  const loadMore = useMoreTitles(
+    [...rows, ...arabicRows, ...simklRows, ...animeRows],
+    (key, make) => {
+      for (const set of [setRows, setArabicRows, setSimklRows, setAnimeRows]) set((rs) => withRow(rs, key, make));
+    },
+    MAX_PER_ROW,
   );
 
   useEffect(() => {
@@ -612,6 +584,7 @@ export function Home({ active = true }: { active?: boolean }) {
   }, [rows, settings.homeMode]);
 
   const top10 = displayed.top10;
+  const firstRowName = useRowName(rows[0]?.name ?? "");
   const restRows = displayed.rest;
 
   const homeRowsCustom = settings.homeRows;
@@ -842,7 +815,7 @@ export function Home({ active = true }: { active?: boolean }) {
                 />
               )}
               <Row
-                title={rows[0].name.toLowerCase().includes("top") ? t(rows[0].name) : t("Top 10 {name}", { name: t(rows[0].name) })}
+                title={/\btop\b/i.test(rows[0].name) ? firstRowName : t("Top 10 {name}", { name: firstRowName })}
                 min={240}
                 shape="rank"
               >

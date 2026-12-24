@@ -7,12 +7,13 @@ const SMALL_WILL_DO_MS = 3000;
 const FADE_MS = 320;
 
 /** An <img> that says when it can be painted without a gap. */
-function Drawable({ src, className, style, onDrawable, onBroken }: {
+function Drawable({ src, className, style, onDrawable, onBroken, onFaded }: {
   src: string;
   className: string;
   style?: React.CSSProperties;
   onDrawable: () => void;
   onBroken: () => void;
+  onFaded?: () => void;
 }) {
   const img = useRef<HTMLImageElement>(null);
   const told = useRef({ onDrawable, onBroken });
@@ -28,7 +29,7 @@ function Drawable({ src, className, style, onDrawable, onBroken }: {
       alive = false;
     };
   }, [src]);
-  return <img ref={img} src={src} alt="" draggable={false} decoding="sync" className={className} style={style} />;
+  return <img ref={img} src={src} alt="" draggable={false} decoding="sync" onTransitionEnd={onFaded} className={className} style={style} />;
 }
 
 /**
@@ -67,12 +68,13 @@ export function HeroPicture({
   const src = sharp.shown?.src;
   const instant = !!sharp.shown?.instant;
   const ready = !!src && drawn === src;
-  // The small one stays under the sharp one until that has faded in.
+  // The small one stays under the sharp one until that has faded in, which takes
+  // longer than it should on a busy PC. The timer is for a fade that never ran.
   const [covered, setCovered] = useState<string | null>(null);
-  const whole = !!src && covered === src;
+  const whole = ready && (instant || covered === src);
   useEffect(() => {
-    if (!ready) return;
-    const timer = window.setTimeout(() => setCovered(src!), instant ? 0 : FADE_MS + 40);
+    if (!ready || instant) return;
+    const timer = window.setTimeout(() => setCovered(src!), FADE_MS + 1000);
     return () => window.clearTimeout(timer);
   }, [ready, src, instant]);
   const tell = useRef(onReady);
@@ -99,6 +101,7 @@ export function HeroPicture({
           src={src}
           onDrawable={() => setDrawn(src)}
           onBroken={sharp.onBroken}
+          onFaded={() => ready && setCovered(src)}
           className="absolute inset-0 h-full w-full object-cover [object-position:inherit]"
           style={instant ? undefined : { opacity: ready ? 1 : 0, transition: `opacity ${FADE_MS}ms cubic-bezier(0.32, 0.72, 0.24, 1)` }}
         />

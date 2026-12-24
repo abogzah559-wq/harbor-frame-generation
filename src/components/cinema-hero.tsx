@@ -83,7 +83,7 @@ export function CinemaHero({
       )}
       <HeroPager
         count={slides.length}
-        active={active}
+        active={banner.pointed}
         onJump={banner.jump}
         end={tools}
         className="absolute inset-x-gutter bottom-8 z-10"

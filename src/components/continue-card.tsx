@@ -1,6 +1,6 @@
 import { useArabicEpisode } from "@/lib/arabic-text";
 import { memo, useEffect, useRef, useState } from "react";
-import { useArabicMeta } from "@/lib/arabic-meta";
+import { hasArabic, useArabicMeta } from "@/lib/arabic-meta";
 import { Check, Play, X } from "lucide-react";
 import simklLogo from "@/assets/simkl.png";
 import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
@@ -10,14 +10,14 @@ import { useContextMenu } from "@/lib/context-menu";
 import { readCwArt, saveCwArt, type CwArt } from "@/lib/cw-saved";
 import { useT } from "@/lib/i18n";
 import { savePicture } from "@/lib/image-cache";
-import { usePicture, useWidePicture } from "@/lib/image-cache/use-picture";
+import { useWidePicture } from "@/lib/image-cache/use-picture";
 import { readSnapshot, useSnapshotVersion } from "@/lib/snapshots";
 import { episodeFromVideoId, isAnimeCwItem, libraryMetaType, type LibraryItem } from "@/lib/stremio";
 import { useHasNewEpisode } from "@/lib/new-episodes";
-import { peekCachedLogo, resolveLogo } from "@/lib/logo";
 import { Tooltip } from "@/views/detail/tooltip";
 import { useProfiles } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
+import { useElapsed } from "@/lib/use-elapsed";
 import { useView, type PlayEpisode } from "@/lib/view";
 import { getWatchedBy } from "@/lib/watched-by";
 import { playLocalAware } from "@/lib/local-library/playback";
@@ -25,12 +25,17 @@ import { localPlayerSrc } from "@/lib/local-library/player-src";
 import { fetchSeasonEpisodes } from "@/lib/series-episodes";
 import { whenNear } from "@/lib/visibility";
 import { episodeLabel } from "@/lib/i18n/format";
+import { FitText } from "./fit-text";
 
-/** A title seen for the first time is drawn once its picture and logo are known,
- *  or after this long with what the library says about it. */
+/** A title seen for the first time is drawn once its picture is known, or after
+ *  this long with what the library says about it. */
 const ART_WAIT_MS = 2500;
-/** The logo appears together with the picture; it is not waited for longer. */
-const LOGO_WAIT_MS = 1000;
+/** The first time a title is seen its Arabic name is on the way; the other name
+ *  is not shown before this long. */
+const NAME_WAIT_MS = 700;
+/** The text always stands on this, whatever the picture is: dark enough for
+ *  white letters on a white picture. */
+const SHADE = "linear-gradient(to top, rgb(5 6 9 / 0.94), rgb(5 6 9 / 0.86) 34%, rgb(5 6 9 / 0.68) 62%, rgb(5 6 9 / 0.3) 82%, transparent)";
 
 type Props = {
   item: LibraryItem;
@@ -94,28 +99,12 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
   const [badThumb, setBadThumb] = useState<string | null>(null);
   const useThumb = !!thumb && thumb !== badThumb;
   const { shown: picture, onBroken } = useWidePicture(
-    [art?.background, item.background].map((u) => downscaleTmdb(u)),
-    downscaleTmdb(item.poster),
+    [art?.background, item.background].map((u) => wideEnough(u)),
+    wideEnough(item.poster),
     { owner: item._id, el: cardRef, hold: !art || useThumb, steady: true },
   );
-  const [noLogo, setNoLogo] = useState(false);
-  const { shown: logo, onBroken: onBrokenLogo } = usePicture([art?.logo], {
-    owner: `${item._id}|${art?.logo ?? ""}`,
-    hold: !art,
-    onFail: () => setNoLogo(true),
-  });
   const src = !art ? undefined : useThumb ? thumb : picture?.src;
-  const [drawn, setDrawn] = useState<{ picture?: string; logo?: string }>({});
-  const pictureReady = !!src && drawn.picture === src;
-  const complete = pictureReady && (!art?.logo || noLogo || (!!logo && drawn.logo === logo.src));
-  const [revealed, setRevealed] = useState<string | null>(null);
-  const isRevealed = revealed === item._id;
-  useEffect(() => {
-    if (isRevealed || !pictureReady) return;
-    if (complete) return setRevealed(item._id);
-    const timer = window.setTimeout(() => setRevealed(item._id), LOGO_WAIT_MS);
-    return () => window.clearTimeout(timer);
-  }, [isRevealed, pictureReady, complete, item._id]);
+  const instant = useThumb || !!picture?.instant;
 
   useEffect(() => {
     setHydratedMeta(null);
@@ -130,13 +119,13 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
       setChosen((prev) => (prev?.id === item._id ? prev : { id: item._id, art: found }));
     /** Everything about the title is known: draw it if it is not drawn yet, and
      *  keep it, with its pictures, for the next start. */
-    const settle = (found: { background?: string; logo?: string; name?: string }) => {
+    const settle = (found: CwArt) => {
       if (cancelled) return;
       window.clearTimeout(timer);
-      const next: CwArt = { ...found, background: downscaleTmdb(found.background) };
+      const next: CwArt = { ...found, background: wideEnough(found.background) };
       saveCwArt(item._id, next);
       choose(next);
-      for (const url of [next.background, next.logo]) if (url) void savePicture(url);
+      if (next.background) void savePicture(next.background);
     };
     const unknown = () => {
       if (!cancelled) choose({});
@@ -154,9 +143,8 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
               name,
               poster: m.poster,
               background: m.background,
-              logo: m.logo,
             });
-            settle({ background: m.background || item.background || m.poster || undefined, logo: m.logo, name });
+            settle({ background: m.background || item.background || m.poster || undefined, name });
             if (kitsuThreeSeg) {
               const vid =
                 m.videos.find((v) => v.id === item.state?.video_id) ??
@@ -189,15 +177,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
         .then((full) => {
           if (cancelled || !full) return unknown();
           setHydratedMeta(full);
-          const found = { background: full.background || item.background || full.poster || undefined, name: full.name };
-          // Cinemeta's logo is English-only; resolveLogo honours the artwork
-          // language preference and falls back to it when nothing else exists.
-          const key = settingsRef.current.tmdbKey;
-          const cachedLogo = peekCachedLogo(key, full);
-          if (cachedLogo) return settle({ ...found, logo: cachedLogo });
-          return resolveLogo(key, full)
-            .catch(() => undefined)
-            .then((logo) => settle({ ...found, logo }));
+          settle({ background: full.background || item.background || full.poster || undefined, name: full.name });
         })
         .catch(unknown);
     };
@@ -243,7 +223,11 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
         background: item.background,
       };
   // The card's title in Arabic (name only; no story is needed here).
-  const arTitle = useArabicMeta({ ...meta, name: hydratedMeta?.name?.trim() || art?.name || item.name, description: undefined }).name;
+  const name = useArabicMeta({ ...meta, name: hydratedMeta?.name?.trim() || art?.name || item.name, description: undefined }).name;
+
+  const named = hasArabic(name);
+  const nameIsLate = useElapsed(!named, NAME_WAIT_MS);
+  const detail = [sub, upNext ? t("Up Next") : episodeTitle || remaining].filter(Boolean).join(" · ");
 
   const onClick = () => {
     openMeta(meta, ep ? { episodeHint: ep } : undefined);
@@ -300,118 +284,88 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
         ref={cardRef}
         onClick={onClick}
         onContextMenu={(e) => openContextMenu(e, { kind: "meta", meta })}
-        className="flex w-full min-w-0 flex-col gap-2.5 text-start"
+        className="block w-full min-w-0 text-start"
       >
-      <div className="harbor-lift relative w-full [--card-radius:var(--radius-xl)]">
-      <div className="harbor-poster relative aspect-[16/9] overflow-hidden rounded-xl bg-elevated shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.06)]">
-        <div className="absolute inset-0 bg-gradient-to-br from-raised via-elevated to-surface" />
-        {src && (
-          <img
-            src={src}
-            alt=""
-            decoding="sync"
-            onLoad={() => setDrawn((d) => ({ ...d, picture: src }))}
-            onError={() => (useThumb ? setBadThumb(thumb ?? null) : onBroken())}
-            className="absolute inset-0 h-full w-full object-cover brightness-95"
-            style={{ opacity: isRevealed ? 1 : 0 }}
-          />
-        )}
-        <div className="absolute inset-0 shadow-[inset_0_0_100px_rgba(0,0,0,0.45)]" />
-        {watched && (
-          <span
-            className="absolute start-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-950/80 text-emerald-200 ring-1 ring-emerald-400/40"
-            title={t("Watched on Trakt")}
-          >
-            <Check size={12} strokeWidth={3} />
-          </span>
-        )}
-        {newEpisode > 0 && (
-          <span className={`absolute top-2 ${watched ? "start-10" : "start-2"}`}>
-            <Tooltip
-              label={
-                newEpisode === 1
-                  ? t("1 new episode since you last watched")
-                  : t("{n} new episodes since you last watched", { n: newEpisode })
-              }
-              side="bottom"
-            >
-              <span className="flex h-6 items-center rounded-full bg-accent/90 px-2 text-micro font-bold text-canvas">
-                +{newEpisode}
+        <div className="harbor-lift relative w-full [--card-radius:var(--radius-xl)]">
+          <div className="harbor-poster relative aspect-[16/9] overflow-hidden rounded-xl bg-elevated shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)]">
+            {src && (
+              <img
+                key={src}
+                src={src}
+                alt=""
+                decoding="sync"
+                onError={() => (useThumb ? setBadThumb(thumb ?? null) : onBroken())}
+                className={`absolute inset-0 h-full w-full object-cover ${instant ? "" : "picture-fade"}`}
+              />
+            )}
+            {watched && (
+              <span
+                className="absolute start-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-950/80 text-emerald-200 ring-1 ring-emerald-400/40"
+                title={t("Watched on Trakt")}
+              >
+                <Check size={12} strokeWidth={3} />
               </span>
-            </Tooltip>
-          </span>
-        )}
-        {logo && (
-          <div
-            className="pointer-events-none absolute inset-0 flex items-center justify-center px-6"
-            style={{ opacity: isRevealed ? 1 : 0 }}
-          >
-            <img
-              src={logo.src}
-              alt=""
-              decoding="sync"
-              onLoad={() => setDrawn((d) => ({ ...d, logo: logo.src }))}
-              onError={onBrokenLogo}
-              className="max-h-[55%] w-auto max-w-[78%] object-contain opacity-80 transition-opacity duration-[220ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:opacity-25"
-            />
-          </div>
-        )}
-        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-canvas/80 to-transparent" />
-        {(sub || remaining || isExternal || upNext || episodeTitle) && (
-          <div className="absolute bottom-2 start-2 flex max-w-[calc(100%-16px)] items-center gap-1.5 rounded-md bg-canvas/95 px-2 py-1 text-caption">
-            {isExternal ? (
-              <img src={simklLogo} alt="" className="h-3.5 w-3.5 shrink-0 rounded-sm" title={t("Paused on Simkl")} />
-            ) : (
-              <Play size={11} fill="currentColor" className="shrink-0 text-ink" />
             )}
-            {sub && <span className="shrink-0 font-medium text-ink">{sub}</span>}
-            {upNext ? (
-              <>
-                {sub && <span className="shrink-0 text-ink-subtle">·</span>}
-                <span className="shrink-0 font-medium text-accent">{t("Up Next")}</span>
-              </>
-            ) : episodeTitle ? (
-              <>
-                {sub && <span className="shrink-0 text-ink-subtle">·</span>}
-                <span data-no-translate className="min-w-0 truncate text-ink-muted">{episodeTitle}</span>
-              </>
-            ) : (
-              remaining && (
-                <>
-                  {sub && <span className="shrink-0 text-ink-subtle">·</span>}
-                  <span className="shrink-0 text-ink-muted">{remaining}</span>
-                </>
-              )
+            {newEpisode > 0 && (
+              <span className={`absolute top-2 ${watched ? "start-10" : "start-2"}`}>
+                <Tooltip
+                  label={
+                    newEpisode === 1
+                      ? t("1 new episode since you last watched")
+                      : t("{n} new episodes since you last watched", { n: newEpisode })
+                  }
+                  side="bottom"
+                >
+                  <span className="flex h-6 items-center rounded-full bg-accent/90 px-2 text-micro font-bold text-canvas">
+                    +{newEpisode}
+                  </span>
+                </Tooltip>
+              </span>
             )}
-          </div>
-        )}
-        {showWatcher && watcher && (
-          <div
-            className="absolute bottom-2.5 end-2 z-[1]"
-            title={t("Watched by {name}", { name: watcher.name })}
-          >
-            <span
-              className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-elevated text-caption font-bold text-white"
-              style={{ boxShadow: `0 0 0 2px ${watcher.color}, 0 2px 8px rgba(0,0,0,0.5)` }}
+            <div
+              data-card-text
+              className={`absolute inset-x-0 bottom-0 flex flex-col gap-1 px-4 pb-4 pt-10 text-white ${showWatcher ? "pe-14" : ""}`}
+              style={{ background: SHADE }}
             >
-              {watcher.avatar ? (
-                <img src={watcher.avatar} alt="" className="h-full w-full object-cover" draggable={false} />
-              ) : (
-                (watcher.name.trim()[0]?.toUpperCase() ?? "?")
+              <FitText as="p" data-no-translate lines={2} min={0.8} className="text-heading font-bold leading-[1.35]">
+                {named || nameIsLate ? name : "\u00a0"}
+              </FitText>
+              {(detail || isExternal) && (
+                <div className="flex min-w-0 items-center gap-2 text-label leading-[1.4]">
+                  {isExternal ? (
+                    <img src={simklLogo} alt="" className="h-4 w-4 shrink-0 rounded-sm" title={t("Paused on Simkl")} />
+                  ) : (
+                    <Play size={12} fill="currentColor" className="shrink-0 rtl:-scale-x-100" />
+                  )}
+                  <FitText data-no-translate min={0.85} className="min-w-0 flex-1 font-medium">
+                    {detail}
+                  </FitText>
+                </div>
               )}
-            </span>
+            </div>
+            {showWatcher && watcher && (
+              <div className="absolute bottom-4 end-4 z-[1]" title={t("Watched by {name}", { name: watcher.name })}>
+                <span
+                  className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-elevated text-caption font-bold text-white"
+                  style={{ boxShadow: `0 0 0 2px ${watcher.color}, 0 2px 8px rgba(0,0,0,0.5)` }}
+                >
+                  {watcher.avatar ? (
+                    <img src={watcher.avatar} alt="" className="h-full w-full object-cover" draggable={false} />
+                  ) : (
+                    (watcher.name.trim()[0]?.toUpperCase() ?? "?")
+                  )}
+                </span>
+              </div>
+            )}
+            {progress > 0 && (
+              <div className="absolute inset-x-0 bottom-0 h-1 bg-white/20">
+                <div className="h-full bg-accent" style={{ width: `${progress * 100}%` }} />
+              </div>
+            )}
           </div>
-        )}
-        <div className="absolute inset-x-0 bottom-0 h-[3px] bg-canvas/40">
-          <div className="h-full bg-accent" style={{ width: `${progress * 100}%` }} />
         </div>
-      </div>
-      </div>
-      <p data-no-translate className="truncate text-label font-medium text-ink">
-        {arTitle}
-      </p>
       </button>
-      <div className="harbor-lift-along pointer-events-none absolute inset-x-0 top-0 z-10 flex aspect-[16/9] items-center justify-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
+      <div className="harbor-lift-along pointer-events-none absolute inset-x-0 top-0 z-10 flex aspect-[16/9] items-center justify-center pb-10 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
         <button
           type="button"
           onClick={onPlay}
@@ -419,7 +373,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
           title={t("Play")}
           className="btn btn-lg btn-icon pointer-events-auto"
         >
-          <Play size={22} fill="currentColor" className="ml-0.5 text-ink" />
+          <Play size={22} fill="currentColor" className="ms-0.5 text-ink" />
         </button>
       </div>
       {onDismiss && (
@@ -441,9 +395,9 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
   );
 });
 
-function downscaleTmdb(url?: string): string | undefined {
-  if (!url) return url;
-  return url.replace(/\/t\/p\/(original|w1280|w780|w500)\//, "/t/p/w300/");
+/** TMDB's pictures come in every size; a card is up to 520 pixels wide. */
+function wideEnough(url?: string): string | undefined {
+  return url?.replace(/\/t\/p\/(original|w1280|w500|w300)\//, "/t/p/w780/");
 }
 
 function formatRemaining(t: (key: string, vars?: Record<string, string | number>) => string, ms: number) {

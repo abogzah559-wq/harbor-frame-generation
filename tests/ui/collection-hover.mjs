@@ -4,9 +4,9 @@
 // nothing around it cuts it off.
 //
 //   pnpm build && node tests/ui/collection-hover.mjs
-import { inflateSync } from "node:zlib";
 import { open } from "./harness.mjs";
 import { fakeNetwork, png } from "./fake-network.mjs";
+import { decode } from "./pixels.mjs";
 
 const FRAMES = 20;
 const STEP_MS = 30;
@@ -17,34 +17,6 @@ function check(name, ok, detail = "") {
   console.log(`${ok ? "ok  " : "FAIL"} ${name}${detail ? `  (${detail})` : ""}`);
 }
 
-/** Pixels of a PNG screenshot: { width, height, at(x, y) → [r, g, b] }. */
-function decode(file) {
-  const width = file.readUInt32BE(16);
-  const height = file.readUInt32BE(20);
-  const bytes = file[25] === 6 ? 4 : 3;
-  const parts = [];
-  for (let i = 8; i < file.length; ) {
-    const size = file.readUInt32BE(i);
-    if (file.toString("latin1", i + 4, i + 8) === "IDAT") parts.push(file.subarray(i + 8, i + 8 + size));
-    i += size + 12;
-  }
-  const raw = inflateSync(Buffer.concat(parts));
-  const line = width * bytes;
-  const out = Buffer.alloc(line * height);
-  for (let y = 0; y < height; y++) {
-    const filter = raw[y * (line + 1)];
-    for (let x = 0; x < line; x++) {
-      const a = x >= bytes ? out[y * line + x - bytes] : 0;
-      const b = y ? out[(y - 1) * line + x] : 0;
-      const c = x >= bytes && y ? out[(y - 1) * line + x - bytes] : 0;
-      const p = a + b - c;
-      const [pa, pb, pc] = [Math.abs(p - a), Math.abs(p - b), Math.abs(p - c)];
-      const guess = [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][filter];
-      out[y * line + x] = raw[y * (line + 1) + 1 + x] + guess;
-    }
-  }
-  return { width, height, at: (x, y) => [...out.subarray((y * width + x) * bytes, (y * width + x) * bytes + 3)] };
-}
 function brightness(img) {
   let sum = 0;
   let n = 0;
@@ -262,7 +234,7 @@ async function tile(app, title, n = 1) {
   // but the title below it, which opens all of its list, takes the mouse.
   const app = await start(0);
   await app.goto("kids");
-  const titles = app.page.locator(".harbor-row-track:visible").locator("xpath=../preceding-sibling::*//h3/button");
+  const titles = app.page.locator(".harbor-row-track:visible").locator("xpath=../preceding-sibling::*//h3//button");
   await titles.nth(1).waitFor();
   await app.page.waitForTimeout(1500);
   const n = await titles.count();
@@ -288,8 +260,10 @@ async function tile(app, title, n = 1) {
 }
 
 {
+  // Windows asks for less motion on every PC whose window animations are off:
+  // the cards answer to the mouse there too.
   const app = await start(120, { reducedMotion: true });
-  judge("less motion: tile", await hover(app, await tile(app, "التصنيفات"), FACE), 1);
+  judge("less motion: tile", await hover(app, await tile(app, "التصنيفات"), FACE));
   await app.close();
 }
 

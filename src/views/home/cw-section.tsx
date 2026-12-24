@@ -3,6 +3,7 @@ import { LogIn } from "lucide-react";
 import stremioWordmark from "@/assets/stremio-wordmark.png";
 import { AuthModal } from "@/components/auth-modal";
 import { ContinueCard } from "@/components/continue-card";
+import { Kashida } from "@/components/kashida";
 import { Row } from "@/components/row";
 import { useT } from "@/lib/i18n";
 import { type LibraryItem } from "@/lib/stremio";
@@ -40,7 +41,7 @@ export function CWSection({ signedIn, loading, items, watchedSet, onDismiss }: P
         <Row
           title={t("Continue Watching")}
           min={260}
-          shape="landscape"
+          shape="wide"
           scrollKey="home:cw"
           headerRight={signInButton}
         >
@@ -59,19 +60,16 @@ export function CWSection({ signedIn, loading, items, watchedSet, onDismiss }: P
   }
   if (signedIn && loading) {
     return (
-      <Row title={t("Continue Watching")} min={260} shape="landscape" scrollKey="home:cw">
+      <Row title={t("Continue Watching")} min={260} shape="wide" scrollKey="home:cw">
         {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className="flex flex-col gap-2.5" aria-hidden>
-            <div className="aspect-[16/9] rounded-xl bg-elevated/40" />
-            <div className="h-3 w-3/5 rounded bg-elevated/30" />
-          </div>
+          <div key={i} className="aspect-[16/9] rounded-xl bg-elevated/40" aria-hidden />
         ))}
       </Row>
     );
   }
   return (
     <div className="flex flex-col gap-4">
-      <h3 className="text-subtitle font-medium tracking-tight text-ink">{t("Continue Watching")}</h3>
+      <h3 className="text-title font-bold leading-[1.4] tracking-tight text-ink"><Kashida>{t("Continue Watching")}</Kashida></h3>
       <div className="empty-note">
         {signedIn ? (
           <p className="text-field leading-relaxed text-ink-muted">

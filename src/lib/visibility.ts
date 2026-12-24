@@ -1,4 +1,5 @@
 import { useEffect, useState, type RefObject } from "react";
+import { turns } from "./turns";
 
 type Callback = (visible: boolean) => void;
 
@@ -44,6 +45,10 @@ export function isNear(el: Element, margin = AHEAD_PX): boolean {
   );
 }
 
+/** Told a few per frame: a whole row that comes near would otherwise start
+ *  everything its cards do in one go, and the page would stand still for it. */
+const tell = turns(4);
+
 type Near = { io: IntersectionObserver; waiting: Map<Element, Set<() => void>> };
 const near = new Map<number, Near>();
 
@@ -60,7 +65,7 @@ function nearObserver(margin: number): Near {
       const calls = waiting.get(e.target);
       waiting.delete(e.target);
       io.unobserve(e.target);
-      calls?.forEach((call) => call());
+      if (calls) tell(() => calls.forEach((call) => call()));
     }
   }, init);
   const made = { io, waiting };

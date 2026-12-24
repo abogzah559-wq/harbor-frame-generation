@@ -90,11 +90,11 @@ export function HeroCarousel({
       </div>
       <HeroPager
         count={slides.length}
-        active={active}
+        active={banner.pointed}
         onJump={banner.jump}
         // It keeps running under the mouse (a frozen bar looks like a hang) and
         // only waits while the banner is dragged, off screen or hidden.
-        fill={{ ms: STAY_MS, running: inViewport && pageVisible && !banner.dragging, onDone: banner.advance }}
+        fill={{ ms: STAY_MS, running: inViewport && pageVisible && !banner.dragging && banner.pointed === active, onDone: banner.advance }}
         end={tools}
         centred={!full}
         className={pager}

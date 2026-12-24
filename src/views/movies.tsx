@@ -6,6 +6,7 @@ import { CinemaHero } from "@/components/cinema-hero";
 import { Row, ScrollRootContext } from "@/components/row";
 import { TopRankCard } from "@/components/top-rank-card";
 import { TmdbNudge } from "@/components/nudge";
+import { useMoreTitles, withRow } from "@/lib/feed/more-titles";
 import { topMovies, type Meta } from "@/lib/cinemeta";
 import { recentlyPlayed } from "@/lib/playback-history";
 import { useT } from "@/lib/i18n";
@@ -33,14 +34,9 @@ export function Movies({ active = true }: { active?: boolean }) {
   const pageRows = usePageRows("movies");
   const [hero, setHero] = useState<Meta[]>([]);
   const [rows, setRows] = useState<MovieRow[]>([]);
-  const rowsRef = useRef<MovieRow[]>([]);
-  const loadingRef = useRef<Set<string>>(new Set());
   const scrollRef = useRef<HTMLElement>(null);
   const [scrollEl, setScrollEl] = useState<HTMLElement | null>(null);
 
-  useEffect(() => {
-    rowsRef.current = rows;
-  }, [rows]);
 
   useScrollMemory("movies", scrollRef, active);
 
@@ -126,36 +122,7 @@ export function Movies({ active = true }: { active?: boolean }) {
     };
   }, [settings.tmdbKey, settings.region]);
 
-  const loadMore = useCallback((rowKey: string) => {
-    if (loadingRef.current.has(rowKey)) return;
-    const row = rowsRef.current.find((r) => r.key === rowKey);
-    if (!row || !row.fetcher || !row.hasMore || row.metas.length >= MAX_PER_ROW) return;
-    loadingRef.current.add(rowKey);
-    const next = row.page + 1;
-    row
-      .fetcher(next)
-      .then((more) => {
-        setRows((rs) =>
-          rs.map((r) => {
-            if (r.key !== rowKey) return r;
-            const ids = new Set(r.metas.map((m) => m.id));
-            const fresh = more.filter((m) => !ids.has(m.id));
-            const combined = [...r.metas, ...fresh];
-            const reachedCap = combined.length >= MAX_PER_ROW;
-            return {
-              ...r,
-              metas: reachedCap ? combined.slice(0, MAX_PER_ROW) : combined,
-              page: next,
-              hasMore: !reachedCap && fresh.length > 0,
-            };
-          }),
-        );
-      })
-      .catch(() => {})
-      .finally(() => {
-        loadingRef.current.delete(rowKey);
-      });
-  }, []);
+  const loadMore = useMoreTitles(rows, (key, make) => setRows((rs) => withRow(rs, key, make)), MAX_PER_ROW);
 
   const top10 = useMemo(() => {
     const trending = rows.find((r) => r.key === "trending");

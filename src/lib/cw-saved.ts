@@ -39,7 +39,6 @@ export function withNewer(saved: SavedList, local: LibraryItem[]): LibraryItem[]
 /** What a card looked like once everything about its title was known. */
 export type CwArt = {
   background?: string;
-  logo?: string;
   name?: string;
   episode?: { season: number; episode: number; title: string };
 };

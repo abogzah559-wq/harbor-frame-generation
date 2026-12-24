@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { readHomeCache, writeHomeCache } from "../home-rows";
 import type { HomeRow } from "../home-types";
 import { withLostRows } from "../saved-rows";
@@ -10,12 +10,14 @@ import { withLostRows } from "../saved-rows";
  * saved for another scope are not shown. Null: the group is off.
  *
  * `build` names the rows it could not get (`onLost`): they keep their saved copy.
+ *
+ * The second value changes the rows on screen (further pages); that is not saved.
  */
 export function useSavedRows(
   name: string,
   scope: string | null,
   build: (onLost: (key: string) => void) => Promise<HomeRow[]>,
-): HomeRow[] {
+): [HomeRow[], (make: (rows: HomeRow[]) => HomeRow[]) => void] {
   const [state, setState] = useState<{ scope: string; rows: HomeRow[] } | null>(null);
   const buildRef = useRef(build);
   buildRef.current = build;
@@ -42,7 +44,13 @@ export function useSavedRows(
     };
   }, [name, scope]);
 
-  return state && state.scope === scope ? state.rows : EMPTY;
+  const change = useCallback((make: (rows: HomeRow[]) => HomeRow[]) => {
+    setState((now) => {
+      const rows = now && make(now.rows);
+      return rows && rows !== now.rows ? { ...now, rows } : now;
+    });
+  }, []);
+  return [state && state.scope === scope ? state.rows : EMPTY, change];
 }
 
 const EMPTY: HomeRow[] = [];

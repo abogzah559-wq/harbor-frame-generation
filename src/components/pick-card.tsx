@@ -29,12 +29,14 @@ import { useSimklCardScores, useSimklCardScoresByAnimeId } from "@/lib/simkl/rat
 import { simklRequest } from "@/lib/simkl/client";
 import { getLocalCache } from "@/lib/simkl/activities";
 import { aniZipByKitsu, aniZipByMal } from "@/lib/providers/anizip";
+import { lookUpInTurn } from "@/lib/turns";
 import { useView } from "@/lib/view";
 import { observe } from "@/lib/visibility";
 import { useInWatchlist } from "@/lib/watchlist";
 import { useMetaWatched } from "@/lib/watched-flag";
 import { useInLocalLibrary } from "@/lib/local-library";
 import { LocalDot } from "@/components/local-badge";
+import { FitText } from "./fit-text";
 import { ClapperMini } from "./icons/clapper-mini";
 import { ImdbIcon } from "./icons/imdb-icon";
 import { MalLogo } from "./icons/mal-logo";
@@ -108,13 +110,16 @@ export const PickCard = memo(function PickCard({
     setHarborRating(undefined);
     if (!ratingTt || !ratingTt.startsWith("tt")) return;
     let cancelled = false;
-    harborImdbTitle(ratingTt)
-      .then((r) => {
-        if (!cancelled && r != null) setHarborRating(r.toFixed(1));
-      })
-      .catch(() => {});
+    const forget = lookUpInTurn(() => {
+      harborImdbTitle(ratingTt)
+        .then((r) => {
+          if (!cancelled && r != null) setHarborRating(r.toFixed(1));
+        })
+        .catch(() => {});
+    });
     return () => {
       cancelled = true;
+      forget();
     };
   }, [ratingTt]);
   const mediaKind = meta.type === "series" ? "show" : "movie";
@@ -527,15 +532,14 @@ export const PickCard = memo(function PickCard({
         </div>
       </div>
       {!settings.hidePosterTitles && (
-        <p data-no-translate
-          className={
-            kids
-              ? "line-clamp-2 min-h-[2.9em] text-field font-bold leading-[1.45] text-[#0e3a43]"
-              : "line-clamp-2 min-h-[2.9em] text-field font-medium leading-[1.45] text-ink"
-          }
+        <FitText
+          as="p"
+          data-no-translate
+          lines={2}
+          className={`min-h-[2.9em] text-field leading-[1.45] ${kids ? "font-bold text-[#0e3a43]" : "font-medium text-ink"}`}
         >
           {translatedTitle || meta.name}
-        </p>
+        </FitText>
       )}
     </button>
   );

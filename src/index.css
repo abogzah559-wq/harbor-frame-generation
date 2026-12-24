@@ -268,8 +268,8 @@
 /* Posters that fill a page, as wide as the ones in a row. */
 @utility poster-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(clamp(140px, 10.6vw, 240px), 1fr));
-  gap: 40px 20px;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(126px, 9.54vw, 216px), 1fr));
+  gap: 36px 16px;
 }
 @utility section-title {
   font-size: var(--text-title);
@@ -2342,6 +2342,13 @@ html[data-theme-card="crunch"][dir="rtl"] .harbor-profile-dropdown {
   );
 }
 
+/* A part of a page that is far from the screen takes no work at all. What its
+   cards show past their row (shadows, a card that comes forward) stays whole. */
+.harbor-far {
+  content-visibility: auto;
+  overflow-clip-margin: 64px;
+}
+
 /* Loading: a surface with a slow light passing over it. */
 @keyframes harbor-loading {
   from { transform: translateX(-100%); }
@@ -2349,10 +2356,13 @@ html[data-theme-card="crunch"][dir="rtl"] .harbor-profile-dropdown {
 }
 /* in a layer, so that a class of the element can still place it */
 @layer components {
+  .harbor-plate,
+  .harbor-loading {
+    background-color: color-mix(in oklab, var(--color-ink) 8%, transparent);
+  }
   .harbor-loading {
     position: relative;
     overflow: hidden;
-    background-color: color-mix(in oklab, var(--color-ink) 8%, transparent);
   }
   .harbor-loading::after {
     content: "";
@@ -2431,8 +2441,9 @@ header .harbor-win-control.harbor-win-solid.harbor-win-close:hover {
   color: #ffffff !important;
 }
 
-/* Top 10: on hover the poster lifts, moves toward its rank and catches a
-   sweep of light, while the rank behind it fills with colour. Smooth, springy, and the number is always fully readable. */
+/* Top 10: under the mouse the poster lifts, moves toward its rank and catches
+   the light. The number stands still: the mouse passes over the cards when the
+   page scrolls, and numbers that react to it seem to move by themselves. */
 .harbor-rank-poster {
   --rank-slide: 6%;
   transform: translate3d(0, 0, 0) scale(1);
@@ -2461,25 +2472,6 @@ header .harbor-win-control.harbor-win-solid.harbor-win-close:hover {
 .group:hover > .harbor-rank-poster::after,
 .group:focus-visible > .harbor-rank-poster::after {
   opacity: 1;
-}
-.harbor-rank-fill {
-  /* the colour is cut to the box, which the tight letter spacing makes narrower
-     than the digits */
-  padding-inline: 0.14em;
-  margin-inline: -0.14em;
-  background-image: linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--color-accent) 65%, #ffffff) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.harbor-rank-num {
-  transition:
-    transform var(--card-time) var(--card-ease),
-    opacity var(--card-time) var(--card-ease);
-}
-.group:hover > .harbor-rank-num,
-.group:focus-visible > .harbor-rank-num {
-  transform: translate3d(0, -6px, 0) scale(1.08);
 }
 
 /* Cards under the mouse. Every card in a row speaks the same way: it comes

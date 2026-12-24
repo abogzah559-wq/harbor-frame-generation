@@ -1,3 +1,4 @@
+import { lookUpInTurn } from "@/lib/turns";
 import { useEffect, useState } from "react";
 import { simklRequest } from "./client";
 import type { SimklIds, SimklTarget } from "./types";
@@ -140,14 +141,16 @@ export function useSimklCardScores(imdbId: string | undefined): {
     }
     let cancelled = false;
     setLoading(true);
-    resolveSimklCardScore(imdbId).then((result) => {
-      if (!cancelled) {
+    const forget = lookUpInTurn(() => {
+      void resolveSimklCardScore(imdbId).then((result) => {
+        if (cancelled) return;
         setScore(result);
         setLoading(false);
-      }
+      });
     });
     return () => {
       cancelled = true;
+      forget();
     };
   }, [imdbId]);
 
@@ -260,14 +263,16 @@ export function useSimklCardScoresByAnimeId(animeId: string | undefined): {
     }
     let cancelled = false;
     setLoading(true);
-    resolveSimklCardScoreByAnimeId(animeId).then((result) => {
-      if (!cancelled) {
+    const forget = lookUpInTurn(() => {
+      void resolveSimklCardScoreByAnimeId(animeId).then((result) => {
+        if (cancelled) return;
         setScore(result);
         setLoading(false);
-      }
+      });
     });
     return () => {
       cancelled = true;
+      forget();
     };
   }, [animeId]);
 

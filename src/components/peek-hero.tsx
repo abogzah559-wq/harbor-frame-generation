@@ -86,7 +86,7 @@ export function PeekHero({ slides, tools }: { slides: Meta[]; /** what the page 
           })}
         </div>
       )}
-      <HeroPager count={slides.length} active={active} onJump={banner.jump} end={tools} centred />
+      <HeroPager count={slides.length} active={banner.pointed} onJump={banner.jump} end={tools} centred />
     </div>
   );
 }

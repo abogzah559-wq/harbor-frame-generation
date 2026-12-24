@@ -48,10 +48,11 @@ function FolderRowsView({ grid }: { grid: GridSpec }) {
 
 function FolderHeader({ grid, onBack }: { grid: GridSpec; onBack: () => void }) {
   const { settings } = useSettings();
-  const logoEntry = useFolderLogo(settings.tmdbKey, grid.logo ? undefined : grid.folderLogo);
+  const ref = useRef<HTMLElement>(null);
+  const logoEntry = useFolderLogo(settings.tmdbKey, grid.logo ? undefined : grid.folderLogo, ref);
   const logo = grid.logo ?? logoEntry?.url ?? undefined;
   return (
-    <section className={`relative w-full overflow-hidden ${grid.backdrop ? "h-[46vh] min-h-[340px]" : "h-[300px]"}`}>
+    <section ref={ref} className={`relative w-full overflow-hidden ${grid.backdrop ? "h-[46vh] min-h-[340px]" : "h-[300px]"}`}>
       {grid.backdrop ? (
         <img src={grid.backdrop} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
       ) : (

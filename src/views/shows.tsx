@@ -4,6 +4,7 @@ import { BackToTop } from "@/components/back-to-top";
 import { CatalogRows } from "@/components/catalog/catalog-rows";
 import { CatalogCustomizeBar } from "@/components/catalog/customize-bar";
 import { ContinueCard } from "@/components/continue-card";
+import { useMoreTitles, withRow } from "@/lib/feed/more-titles";
 import { dismissCw, isCwDismissed, useCwDismissVersion } from "@/lib/cw-dismiss";
 import { PeekHero } from "@/components/peek-hero";
 import { Row, ScrollRootContext } from "@/components/row";
@@ -51,14 +52,9 @@ export function Shows({ active = true }: { active?: boolean }) {
   const [hero, setHero] = useState<Meta[]>([]);
   const [rows, setRows] = useState<ShowRow[]>([]);
   const [items, setItems] = useState<LibraryItem[]>([]);
-  const rowsRef = useRef<ShowRow[]>([]);
-  const loadingRef = useRef<Set<string>>(new Set());
   const scrollRef = useRef<HTMLElement>(null);
   const [scrollEl, setScrollEl] = useState<HTMLElement | null>(null);
 
-  useEffect(() => {
-    rowsRef.current = rows;
-  }, [rows]);
 
   useScrollMemory("shows", scrollRef, active);
 
@@ -187,36 +183,7 @@ export function Shows({ active = true }: { active?: boolean }) {
     publishResumeStates(cwItems);
   }, [cwItems]);
 
-  const loadMore = useCallback((rowKey: string) => {
-    if (loadingRef.current.has(rowKey)) return;
-    const row = rowsRef.current.find((r) => r.key === rowKey);
-    if (!row || !row.fetcher || !row.hasMore || row.metas.length >= MAX_PER_ROW) return;
-    loadingRef.current.add(rowKey);
-    const next = row.page + 1;
-    row
-      .fetcher(next)
-      .then((more) => {
-        setRows((rs) =>
-          rs.map((r) => {
-            if (r.key !== rowKey) return r;
-            const ids = new Set(r.metas.map((m) => m.id));
-            const fresh = more.filter((m) => !ids.has(m.id));
-            const combined = [...r.metas, ...fresh];
-            const reachedCap = combined.length >= MAX_PER_ROW;
-            return {
-              ...r,
-              metas: reachedCap ? combined.slice(0, MAX_PER_ROW) : combined,
-              page: next,
-              hasMore: !reachedCap && fresh.length > 0,
-            };
-          }),
-        );
-      })
-      .catch(() => {})
-      .finally(() => {
-        loadingRef.current.delete(rowKey);
-      });
-  }, []);
+  const loadMore = useMoreTitles(rows, (key, make) => setRows((rs) => withRow(rs, key, make)), MAX_PER_ROW);
 
   const top10 = useMemo(() => {
     const trending = rows.find((r) => r.key === "trending");
@@ -254,7 +221,7 @@ export function Shows({ active = true }: { active?: boolean }) {
           />
           {!settings.tmdbKey && <TmdbNudge />}
           {cwItems.length > 0 && (
-            <Row title={t("Pick up where you left off")} min={260} shape="landscape" scrollKey="shows:cw">
+            <Row title={t("Pick up where you left off")} min={260} shape="wide" scrollKey="shows:cw">
               {cwItems.map((it) => (
                 <ContinueCard
                   key={it._id}

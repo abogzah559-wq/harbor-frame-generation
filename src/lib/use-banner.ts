@@ -12,10 +12,9 @@ import { isRtl, useUiLanguage } from "@/lib/i18n";
 
 export const SLIDE_MS = 720;
 export const SLIDE_EASE = "cubic-bezier(0.32, 0.72, 0.24, 1)";
-/** The banner moves on without a slide whose picture does not come. */
-const SKIP_MS = 6000;
-/** A slide that was asked for by hand comes after this long in any case. */
-const ASKED_MS = 2500;
+/** The banner moves on without a slide whose picture does not come; one that was
+ *  asked for by hand comes then in any case. */
+const WAIT_MS = 6000;
 /** Dragged this far, a click is a drag. */
 const DRAG_PX = 6;
 /** Let go beyond this share of the width, or faster than this, and it moves on. */
@@ -51,6 +50,8 @@ export function placeSlides(
 
 export type Banner = {
   active: number;
+  /** the slide its lines point to: the one that was asked for, from that moment on */
+  pointed: number;
   /** where a slide stands; undefined: it need not be drawn */
   placeOf: (slide: number) => number | undefined;
   /** the picture of the slide with this id can be drawn from now on */
@@ -137,14 +138,11 @@ export function useBanner({
       });
       return () => cancelAnimationFrame(frame);
     }
-    const timer = window.setTimeout(
-      () => {
-        if (move.asked) return commit(move.to, move.side);
-        const after = (ids.indexOf(move.to) + 1) % count;
-        setMove({ ...move, to: ids[after === active ? (after + 1) % count : after] });
-      },
-      move.asked ? ASKED_MS : SKIP_MS,
-    );
+    const timer = window.setTimeout(() => {
+      if (move.asked) return commit(move.to, move.side);
+      const after = (ids.indexOf(move.to) + 1) % count;
+      setMove({ ...move, to: ids[after === active ? (after + 1) % count : after] });
+    }, WAIT_MS);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [move, here, leaving, active, ids.join("\n")]);
@@ -167,8 +165,10 @@ export function useBanner({
     commit(ids[(active + side + count) % count], side);
   };
 
+  const asked = move?.asked ? ids.indexOf(move.to) : -1;
   return {
     active,
+    pointed: asked >= 0 ? asked : active,
     placeOf: (slide) => places.get(slide),
     onReady,
     jump: (to) => go(to, to > active ? 1 : -1, true),

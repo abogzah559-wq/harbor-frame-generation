@@ -3,17 +3,44 @@
  *
  * A mouse wheel moves a page in fixed jumps (about 100 px per notch), which
  * looks like stutter on a fast screen. Here each notch moves a target and the
- * page glides to it over a few frames, easing out. Touchpads already send
- * small, continuous steps and are left alone, as are text fields, zoom
- * (Ctrl + wheel) and sideways scrolling.
+ * page follows it like a weight on a well damped spring: it gathers speed, and
+ * comes to rest slowly without ever going past. The way is worked out from the
+ * time that has passed, so it is the same at 60, 144 and 240 Hz. Touchpads
+ * already send small, continuous steps and are left alone, as are text fields,
+ * zoom (Ctrl + wheel) and sideways scrolling.
  */
 
-type Glide = { target: number; last: number; raf: number; behavior: string };
+/** Stiffness of the spring, per second: 99% of the way takes 0.55 s. */
+const PULL = 11;
+/** The part of a notch's speed that is there at once, so the page answers
+ *  in the first frame. */
+const KICK = 0.2;
+/** After a hitch the page goes on from where it is instead of leaping ahead. */
+const LONGEST_FRAME_MS = 50;
+
+export type Motion = { at: number; speed: number; target: number };
+
+/** Where the page is after `ms`. Speeds are in pixels per second. */
+export function follow(m: Motion, ms: number): Motion {
+  const t = ms / 1000;
+  const from = m.at - m.target;
+  const b = m.speed + PULL * from;
+  const fade = Math.exp(-PULL * t);
+  return { target: m.target, at: m.target + (from + b * t) * fade, speed: (b - PULL * (from + b * t)) * fade };
+}
+
+/** One more notch of `dy` pixels. */
+export function push(m: Motion, dy: number): Motion {
+  return { at: m.at, target: m.target + dy, speed: m.speed + dy * PULL * KICK };
+}
+
+const atRest = (m: Motion) => Math.abs(m.target - m.at) < 0.5 && Math.abs(m.speed) < 20;
+
+/** `limit` is measured when the wheel turns and not in every frame: reading it
+ *  would make the browser lay the page out in the middle of the movement. */
+type Glide = { motion: Motion; shown: number; limit: number; raf: number; time: number; behavior: string };
 
 const glides = new WeakMap<HTMLElement, Glide>();
-
-/** How much of the remaining distance is covered per 60 Hz frame. */
-const EASE = 0.15;
 
 function scrollableY(el: HTMLElement, dy: number): boolean {
   const style = getComputedStyle(el);
@@ -34,29 +61,31 @@ function findScroller(start: EventTarget | null, dy: number): HTMLElement | null
   return null;
 }
 
-function step(el: HTMLElement, g: Glide, prevTime: number) {
+function rest(el: HTMLElement, g: Glide): void {
+  cancelAnimationFrame(g.raf);
+  g.raf = 0;
+  el.style.scrollBehavior = g.behavior;
+}
+
+function step(el: HTMLElement, g: Glide): void {
   g.raf = requestAnimationFrame((now) => {
-    // frame-rate independent easing (same feel at 60, 144 or 240 Hz)
-    const dt = Math.min(64, now - prevTime || 16.7);
-    const k = 1 - Math.pow(1 - EASE, dt / 16.7);
-    const cur = el.scrollTop;
-    // someone else moved the page (scrollbar drag, code): follow them
-    if (Math.abs(cur - g.last) > 2) g.target += cur - g.last;
-    const max = el.scrollHeight - el.clientHeight;
-    g.target = Math.max(0, Math.min(max, g.target));
-    const diff = g.target - cur;
-    if (Math.abs(diff) < 0.5) {
-      el.scrollTop = g.target;
-      g.last = el.scrollTop;
-      g.raf = 0;
-      el.style.scrollBehavior = g.behavior;
-      return;
+    const moved = el.scrollTop - g.shown;
+    if (Math.abs(moved) > 2) {
+      const limit = el.scrollHeight - el.clientHeight;
+      // Someone else moved the page (the scrollbar, a key, the app): it is theirs.
+      if (limit === g.limit) return rest(el, g);
+      // Something above came or went and the browser kept the view in place.
+      g.limit = limit;
+      g.motion = { at: g.motion.at + moved, speed: g.motion.speed, target: Math.max(0, Math.min(limit, g.motion.target + moved)) };
     }
-    // at least a whole pixel per frame: scrollTop can round small steps away
-    const move = Math.abs(diff) <= 1 ? diff : Math.sign(diff) * Math.max(1, Math.abs(diff * k));
-    el.scrollTop = cur + move;
-    g.last = el.scrollTop;
-    step(el, g, now);
+    const passed = Math.min(LONGEST_FRAME_MS, Math.max(0, now - g.time));
+    g.time = now;
+    g.motion = follow(g.motion, passed);
+    const done = atRest(g.motion);
+    el.scrollTop = done ? g.motion.target : g.motion.at;
+    g.shown = el.scrollTop;
+    if (done) return rest(el, g);
+    step(el, g);
   });
 }
 
@@ -70,14 +99,17 @@ function onWheel(e: WheelEvent) {
   if (!el) return;
   e.preventDefault();
   let g = glides.get(el);
-  if (!g || !g.raf) {
+  if (!g?.raf) {
     // CSS smooth scrolling would fight the per-frame steps: off while gliding
-    g = { target: el.scrollTop, last: el.scrollTop, raf: 0, behavior: el.style.scrollBehavior };
+    const at = el.scrollTop;
+    g = { motion: { at, speed: 0, target: at }, shown: at, limit: 0, raf: 0, time: performance.now(), behavior: el.style.scrollBehavior };
     el.style.scrollBehavior = "auto";
     glides.set(el, g);
   }
-  g.target += dy;
-  if (!g.raf) step(el, g, performance.now());
+  g.limit = el.scrollHeight - el.clientHeight;
+  const next = push(g.motion, dy);
+  g.motion = { ...next, target: Math.max(0, Math.min(g.limit, next.target)) };
+  if (!g.raf) step(el, g);
 }
 
 let installed = false;

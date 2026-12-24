@@ -210,10 +210,15 @@ await part("home", async () => {
 await part("slow", async () => {
   // Pictures take their time: the banner stays where it is until the next one is there.
   const net = network();
-  net.delay = (u) => (/image\.tmdb\.org.*\/b\d+/.test(u) ? 1500 : 0);
+  // The first one in a moment, the others much later: they are asked for ahead.
+  let first = "";
+  net.delay = (u) => {
+    const id = u.match(/image\.tmdb\.org.*\/(b\d+)/)?.[1];
+    first ||= id ?? "";
+    return id ? (id === first ? 800 : 5000) : 0;
+  };
   const app = await open({ width: W, height: H, route: net.route, settings: { tmdbKey: "test", heroFull: true }, storage: net.signedIn });
-  await app.page.waitForFunction((root) => [...document.querySelectorAll(`${root} [data-slide="0"] img`)].some((i) => i.naturalWidth && i.getBoundingClientRect().width > innerWidth / 2), HERO, { timeout: 20_000 });
-  await app.page.waitForTimeout(400);
+  await app.page.waitForFunction((root) => [...document.querySelectorAll(`${root} [data-slide="0"] img`)].some((i) => i.naturalWidth && i.getBoundingClientRect().width > innerWidth / 2 && Number(getComputedStyle(i).opacity) === 1), HERO, { timeout: 20_000 });
   const far = 4;
   await app.page.evaluate(() => {
     const rec = (window.__rec = { frames: 0, empty: 0, loading: 0 });
@@ -224,7 +229,10 @@ await part("slow", async () => {
         return r.right > 1 && r.left < innerWidth - 1;
       });
       rec.frames++;
-      if (now.some((s) => ![...s.querySelectorAll("img")].some((i) => i.getBoundingClientRect().width > innerWidth / 2 && i.complete && i.naturalWidth && Number(getComputedStyle(i).opacity) > 0.99))) rec.empty++;
+      if (now.some((s) => ![...s.querySelectorAll("img")].some((i) => i.getBoundingClientRect().width > innerWidth / 2 && i.complete && i.naturalWidth && Number(getComputedStyle(i).opacity) > 0.99))) {
+        rec.empty++;
+        rec.which ??= now.map((s) => `${s.dataset.slide}: ${[...s.querySelectorAll("img")].map((i) => `${i.complete} ${i.naturalWidth} ${getComputedStyle(i).opacity}`).join(" / ")}`);
+      }
       if (root.querySelector(".harbor-loading, .animate-spin, .animate-pulse")) rec.loading++;
       if (rec.frames < 100000) requestAnimationFrame(tick);
     };
@@ -234,10 +242,12 @@ await part("slow", async () => {
   await app.page.locator(`${HERO} .group\\/line`).nth(far).click();
   await app.page.waitForTimeout(700);
   const waiting = titleOf(current(await look(app, HERO)));
+  const line = await app.page.locator(`${HERO} .group\\/line`).evaluateAll((all) => all.findIndex((b) => b.ariaCurrent === "true"));
   await arrived(app, HERO, was);
   const then = titleOf(current(await look(app, HERO)));
   const rec = await app.page.evaluate(() => window.__rec);
   check("a slide whose picture is still on its way does not come yet", waiting === was, `${was} → ${waiting}`);
+  check("the lines answer to the press at once", line === far, `${line}`);
   check("it comes when the picture is there", then !== was, then);
   check("no frame without a picture, none with a loading sign", rec.empty === 0 && rec.loading === 0, JSON.stringify(rec));
   await app.close();

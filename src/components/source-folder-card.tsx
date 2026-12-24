@@ -206,9 +206,9 @@ function FolderLogoArt({ folder }: { folder: SourceFolder }) {
   const { settings } = useSettings();
   const ref = useRef<HTMLSpanElement>(null);
   const near = useNear(ref);
-  const entry = useFolderLogo(settings.tmdbKey, folder.logo, near);
+  const entry = useFolderLogo(settings.tmdbKey, folder.logo, ref, near);
   const { shown: logo, onBroken: onBrokenLogo } = usePicture([entry?.url], { owner: `${folder.id}|logo`, el: ref });
-  const bg = useFolderBackdrop(`bg:${folder.id}`, useFolderTitles(folder), near);
+  const { url: bg } = useFolderBackdrop(`bg:${folder.id}`, useFolderTitles(folder), ref, near);
   return (
     <span ref={ref} className="absolute inset-0">
       {bg && (
@@ -239,10 +239,12 @@ function FolderLogoArt({ folder }: { folder: SourceFolder }) {
 function FolderContentArt({ folder }: { folder: SourceFolder }) {
   const ref = useRef<HTMLSpanElement>(null);
   const near = useNear(ref);
-  const bg = useFolderBackdrop(`art:${folder.id}`, useFolderTitles(folder), near);
+  const { url, failed } = useFolderBackdrop(`art:${folder.id}`, useFolderTitles(folder), ref, near);
+  // Until the list answers, the pictures the folder came with are better than none.
+  const spare = failed ? [folder.heroBackdropUrl, folder.coverImageUrl] : [];
   return (
     <span ref={ref} className="absolute inset-0 bg-gradient-to-br from-white/[0.06] to-transparent">
-      {bg && <TilePicture owner={folder.id} url={tmdbSized(bg, "w780")} />}
+      <TilePicture owner={folder.id} url={url && tmdbSized(url, "w780")} spare={spare} />
       <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
       <span aria-hidden className="absolute inset-0 bg-gradient-to-l from-black/35 via-transparent to-transparent rtl:bg-gradient-to-r" />
     </span>

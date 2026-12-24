@@ -142,7 +142,7 @@ export function MediaGallery({ detail, title, logo }: { detail: TmdbDetail; titl
         </MediaRail>
       )}
 
-      {trailer && <TrailerOverlay id={trailer} title={title} logo={logo} onClose={() => setTrailer(null)} />}
+      {trailer && createPortal(<TrailerOverlay id={trailer} title={title} logo={logo} onClose={() => setTrailer(null)} />, document.body)}
       {lightbox &&
         createPortal(
           <MediaLightbox

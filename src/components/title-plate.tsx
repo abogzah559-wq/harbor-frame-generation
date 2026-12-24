@@ -5,6 +5,7 @@ import { useArabicLogo } from "@/lib/arabic-logo";
 import { hasArabic, useArabicMeta } from "@/lib/arabic-meta";
 import type { Meta } from "@/lib/cinemeta";
 import { usePicture } from "@/lib/image-cache/use-picture";
+import { useElapsed } from "@/lib/use-elapsed";
 
 /** What a plate shows is known at once, except the first time a title is seen:
  *  then it waits this long for the Arabic name or logo. */
@@ -24,18 +25,6 @@ const SIZES = {
     logo: "max-h-[88px] max-w-[min(360px,58%)]",
   },
 };
-
-/** False until `ms` after `on` became true. */
-function useElapsed(on: boolean, ms: number): boolean {
-  const [elapsed, setElapsed] = useState(false);
-  useEffect(() => {
-    setElapsed(false);
-    if (!on) return;
-    const timer = window.setTimeout(() => setElapsed(true), ms);
-    return () => window.clearTimeout(timer);
-  }, [on, ms]);
-  return elapsed;
-}
 
 /** A name in the letters of a plate, whole, however long it is. */
 export function PlateName({

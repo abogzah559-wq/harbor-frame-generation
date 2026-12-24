@@ -52,9 +52,12 @@ const KEEP_WIDTH = 960;
 /** The tile's picture, from disk when it was shown before. Hovering puts things
  *  above it and never changes it. `behind` is there until the picture is, for
  *  pictures that carry the name of the tile. */
-export function TilePicture(props: Omit<ComponentProps<typeof Picture>, "sources" | "keepWidth"> & { url: string | null | undefined }) {
-  const { url, ...picture } = props;
-  return <Picture {...picture} sources={[url]} keepWidth={KEEP_WIDTH} />;
+export function TilePicture({
+  url,
+  spare = [],
+  ...picture
+}: Omit<ComponentProps<typeof Picture>, "sources" | "keepWidth"> & { url: string | null | undefined; spare?: Array<string | null | undefined> }) {
+  return <Picture {...picture} sources={[url, ...spare]} keepWidth={KEEP_WIDTH} />;
 }
 
 /** A name standing where a picture that says it belongs. It waits a moment, so

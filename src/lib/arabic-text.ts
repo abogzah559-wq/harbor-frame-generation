@@ -134,6 +134,16 @@ function ask(text: string): Promise<void> {
   return job;
 }
 
+/** The kept translation of a text, if there is one. */
+export function keptArabic(text: string): string | undefined {
+  return load().get(text);
+}
+
+/** Has a short text translated and kept, unless it is already. */
+export function translateOnce(text: string): Promise<void> {
+  return load().has(text) ? Promise.resolve() : ask(text);
+}
+
 const NUMBER_ONLY = /^(?:episode|ep\.?|e|الحلقة|حلقة)?\s*#?\s*\d+$/i;
 
 /** An episode called "Episode 4" has no name: it is counted in Arabic where it is shown. */
@@ -160,6 +170,32 @@ export function useArabicEpisode<T extends EpisodeTexts | null | undefined>(epis
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, texts);
   return arabicEpisodeNow(episode);
+}
+
+/** A paragraph too long for one request, cut where a sentence ends. */
+function pieces(paragraph: string): string[] {
+  if (lengthOf(paragraph) <= MAX_LENGTH) return [paragraph];
+  const end = paragraph.lastIndexOf(". ", paragraph.length / 2);
+  return end < 0 ? [paragraph] : [...pieces(paragraph.slice(0, end + 1)), ...pieces(paragraph.slice(end + 2))];
+}
+
+/** A longer text in Arabic, such as the life of an actor: every paragraph is
+ *  asked for by itself, since one request carries only so much. `wanted` holds
+ *  it back until then. */
+export function useArabicText(text: string, wanted = true): string {
+  const parts = hasArabic(text) ? [] : text.split(/\n+/).map((p) => p.trim()).filter(Boolean).flatMap(pieces);
+  const [, bump] = useState(0);
+  useEffect(() => {
+    const missing = wanted ? parts.filter((p) => !load().has(p)) : [];
+    if (missing.length === 0) return;
+    let alive = true;
+    void Promise.all(missing.map(ask)).then(() => alive && bump((n) => n + 1));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text, wanted]);
+  return parts.length > 0 && parts.every((p) => load().has(p)) ? parts.map((p) => load().get(p)).join("\n") : text;
 }
 
 /** The same with what is known now, for handing an episode on. */

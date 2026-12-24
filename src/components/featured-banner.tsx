@@ -59,7 +59,7 @@ export function FeaturedBanner({ items, tools }: { items: Meta[]; /** what the p
         />
       </div>
 
-      <HeroPager count={items.length} active={active} onJump={banner.jump} end={tools} />
+      <HeroPager count={items.length} active={banner.pointed} onJump={banner.jump} end={tools} />
 
       {lightbox && (
         <Lightbox

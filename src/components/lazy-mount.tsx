@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { startTransition, useEffect, useRef, useState, type ReactNode } from "react";
 import { useNear } from "@/lib/visibility";
 
 /** After this long everything is mounted, near the screen or not: scrolling
@@ -18,14 +18,15 @@ export function LazyMount({
   const near = useNear(ref);
   const [late, setLate] = useState(false);
   useEffect(() => {
-    const timer = window.setTimeout(() => setLate(true), ALL_MS);
+    const timer = window.setTimeout(() => startTransition(() => setLate(true)), ALL_MS);
     return () => window.clearTimeout(timer);
   }, []);
 
-  if (near || late) return <>{children}</>;
+  const here = near || late;
   return (
-    <div ref={ref} style={{ minHeight }} aria-hidden>
-      {fallback}
+    // What is far from the screen is neither laid out nor painted (index.css).
+    <div ref={ref} className="harbor-far" style={{ containIntrinsicHeight: `auto ${minHeight}px`, minHeight: here ? undefined : minHeight }} aria-hidden={!here}>
+      {here ? children : fallback}
     </div>
   );
 }

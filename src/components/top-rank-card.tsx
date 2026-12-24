@@ -15,6 +15,7 @@ import { useTmdbImdbId } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { useInWatchlist } from "@/lib/watchlist";
+import { FitText } from "./fit-text";
 import { Poster, usePosterChain } from "./poster";
 import { animeAwardTitle, awardCategory } from "@/lib/i18n/awards";
 
@@ -55,29 +56,25 @@ function WatchlistDot() {
 
 type RankCardProps = { meta: Meta; rank: number; anime?: boolean };
 
-/** The place as an outline, which fills with colour under the mouse. */
-function RankNumber({ rank, anime, filled }: { rank: number; anime?: boolean; filled?: boolean }) {
+/** The place as an outline, partly behind the poster. It never moves. */
+function RankNumber({ rank, anime }: { rank: number; anime?: boolean }) {
   // The poster would cover the first digit of 10, so two digits are as wide as one.
   const two = rank > 9;
   return (
     <span
       aria-hidden
-      className={`harbor-rank-num pointer-events-none absolute top-0 ${two ? "origin-bottom-left rtl:origin-bottom-right" : "origin-bottom"} font-bold leading-[0.85] ${anime ? "font-anime" : ""} ${
-        filled
-          ? "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
-          : "text-transparent group-hover:opacity-0 group-focus-visible:opacity-0"
-      }`}
+      className={`harbor-rank-num pointer-events-none absolute top-0 font-bold leading-[0.85] text-transparent ${two ? "origin-bottom-left rtl:origin-bottom-right" : ""} ${anime ? "font-anime" : ""}`}
       style={{
         fontFamily: anime ? undefined : '"Fraunces", "Iowan Old Style", "Georgia", serif',
-        fontSize: "calc(100cqw * 240 / 228)",
+        fontSize: "calc(100cqw * 216 / 228)",
         letterSpacing: two ? "-0.12em" : anime ? "-0.02em" : "-0.05em",
         scale: two ? "0.46 1" : undefined,
         // The tight spacing also pulls the box in, and the digit would stand out over the page's margin.
         insetInlineStart: anime && !two ? "0.03em" : "0.06em",
-        WebkitTextStroke: filled ? undefined : `${two ? 3.5 : 2.5}px color-mix(in srgb, var(--color-ink) 78%, transparent)`,
+        WebkitTextStroke: `${two ? 3.5 : 2.5}px color-mix(in srgb, var(--color-ink) 78%, transparent)`,
       }}
     >
-      {filled ? <span className="harbor-rank-fill inline-block">{rank}</span> : rank}
+      {rank}
     </span>
   );
 }
@@ -106,20 +103,19 @@ export const TopRankCard = memo(function TopRankCard({ meta: rawMeta, rank, anim
       style={{ containerType: "inline-size" }}
     >
       <RankNumber rank={rank} anime={anime} />
-      <RankNumber rank={rank} anime={anime} filled />
       <div
         data-preview-anchor
         onPointerEnter={(e) => hoverPreviewEnter(meta, e.currentTarget, e.buttons)}
         onPointerLeave={(e) => hoverPreviewLeave(e.currentTarget)}
-        className="harbor-rank-poster relative z-10 w-[60%]"
+        className="harbor-rank-poster relative z-10 w-[54%]"
       >
         <Poster src={poster.src} onError={poster.onError} seed={meta.id} ratio="portrait" className="harbor-card-ring" />
         {inWatchlist && <WatchlistDot />}
         <AwardDot name={meta.name} year={parseAwardYear(meta.releaseInfo)} />
       </div>
-      <p data-no-translate className="mt-2.5 w-[60%] truncate text-start text-field font-medium text-ink">
+      <FitText as="p" data-no-translate lines={2} className="mt-2.5 w-[54%] text-start text-field font-medium text-ink">
         {meta.name}
-      </p>
+      </FitText>
     </button>
   );
 });
