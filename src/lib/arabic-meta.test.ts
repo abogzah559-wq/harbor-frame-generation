@@ -202,3 +202,13 @@ it("a translated name an older version kept for an anime is written anew, withou
   expect(hook.result.current.name).toBe("كوروي هانا");
   expect(asked).toEqual([]);
 });
+
+it("a rare anime with an id of another site is found by its Japanese name", async () => {
+  const film = { id: "tt9999999", type: "series" as const, name: "The Dark Flower", genres: ["Animation", "Drama"] };
+  vi.stubGlobal("fetch", async () => ({ ok: true, json: async () => ({ titles: { "x-jat": "Kuroi Hana" } }) }));
+  translate = async () => ({ ok: true, json: async () => [[["الزهرة المظلمة", ""]]] });
+  const m = await import("./arabic-meta");
+  const hook = await renderHook((p: { meta: typeof film }) => m.useArabicMeta(p.meta), { meta: film });
+  await quiet();
+  expect(hook.result.current.name).toBe("كوروي هانا");
+});
