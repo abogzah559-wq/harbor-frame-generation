@@ -124,9 +124,9 @@ export function WatchlistCard({
             }}
             title={t("Remove from watchlist")}
             aria-label={t("Remove from watchlist")}
-            className="group/mark absolute start-0 top-0 flex h-10 w-10 items-center justify-center rounded-full outline-none"
+            className="group/mark absolute start-0 top-0 flex h-10 w-10 items-center justify-center rounded-full"
           >
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ink/80 text-canvas ring-offset-2 ring-offset-canvas transition-transform duration-150 group-hover/mark:scale-[1.2] group-hover/mark:bg-ink group-focus-visible/mark:bg-ink group-focus-visible/mark:ring-2 group-focus-visible/mark:ring-ink">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ink/80 text-canvas transition-transform duration-150 group-hover/mark:scale-[1.2] group-hover/mark:bg-ink">
               <Bookmark size={12} strokeWidth={2.6} fill="currentColor" />
             </span>
           </button>

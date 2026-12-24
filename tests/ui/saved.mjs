@@ -4,7 +4,7 @@
 //
 //   pnpm build && node tests/ui/saved.mjs [--shots=<dir>]
 import { strict as assert } from "node:assert";
-import { ARABIC } from "./english.mjs";
+import { ARABIC, leftInEnglish } from "./english.mjs";
 import { fakeNetwork } from "./fake-network.mjs";
 import { chromium, open, serve } from "./harness.mjs";
 
@@ -117,7 +117,8 @@ const button = (a, key) => a.offer.getByRole("button", { name: ARABIC[key], exac
   await mark(1).click();
   assert.equal(await a.marks.count(), 2, "one click takes the mark off");
   for (let i = 0; i < 8 && !(await mark(2).evaluate((el) => el === document.activeElement)); i++) await a.page.keyboard.press("Tab");
-  assert.notEqual(await mark(2).evaluate((el) => getComputedStyle(el.firstElementChild).boxShadow), await mark(3).evaluate((el) => getComputedStyle(el.firstElementChild).boxShadow), "the keyboard reaches the mark, and shows it");
+  const outline = (n) => mark(n).evaluate((el) => getComputedStyle(el).outlineStyle);
+  assert.deepEqual([await outline(2), await outline(3)], ["solid", "none"], "the keyboard reaches the mark, and shows it");
   await a.shot("mark-focused");
   await a.page.keyboard.press("Enter");
   await a.page.waitForTimeout(800);
@@ -159,6 +160,7 @@ for (const size of [[1280, 720], [1920, 1080]]) {
   await a.shot("spoiled");
   await button(a, "Take them all off").click();
   await a.shot("spoiled-ask");
+  assert.deepEqual(await leftInEnglish(a.page), []);
   await button(a, "Cancel").click();
   assert.deepEqual([await a.marks.count(), a.writes.length], [24, 0], "nothing happens before it is confirmed");
 
