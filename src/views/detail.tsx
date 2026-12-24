@@ -678,6 +678,7 @@ export function DetailView({
   // Arabic name and story whatever the source (TMDB in Arabic, then free translation).
   const arabic = useArabicMeta({ ...meta, name: title || meta.name, description: baseOverview || meta.description }, true);
   const overview = hasArabic(arabic.description) ? arabic.description! : baseOverview;
+  const storyComing = (loading || detectingAnime) && !meta.description;
   const tagline = detail?.tagline ?? "";
   const art = useTitleArt({ ...meta, id: idAnime ? meta.id : (animeCanonicalId ?? meta.id) });
   // Chosen once per title and kept: no swapping as later sources answer. An anime
@@ -713,9 +714,12 @@ export function DetailView({
   const recommendations = detail?.recommendations ?? [];
   const similar = detail?.similar ?? [];
   const liveAwards = useAwards(detail?.imdbId ?? undefined);
+  // The list that comes with the app knows titles only by name, and the anime
+  // Monster is not the film Monster of the same years.
+  const awardName = isAnime && meta.type !== "movie" ? undefined : meta.name;
   const awards = useMemo(
-    () => mergeBundledAwards(liveAwards, meta.name, releaseYearNum ?? undefined),
-    [liveAwards, meta.name, releaseYearNum],
+    () => mergeBundledAwards(liveAwards, awardName, releaseYearNum ?? undefined),
+    [liveAwards, awardName, releaseYearNum],
   );
   const heroAwardSummary = awardSummary(awards).slice(0, 2);
   const heroAwardsInline = (() => {
@@ -1136,13 +1140,11 @@ export function DetailView({
                   </button>
                 )}
               </div>
-              {(overview || loading || detectingAnime) && (
-                <div className="mt-4">
-                  {overview ? (
-                    <MoreText text={overview} className="text-subtitle leading-[1.75] text-ink-muted" />
-                  ) : (
-                    <TextRoom className="text-subtitle leading-[1.75]" />
-                  )}
+              {(overview || storyComing) && (
+                <div className="mt-4 grid *:[grid-area:1/1]">
+                  {overview && <MoreText text={overview} className="text-subtitle leading-[1.75] text-ink-muted" />}
+                  {/* kept under the first story too: that of an anime can take its place */}
+                  {storyComing && <TextRoom className="text-subtitle leading-[1.75]" />}
                 </div>
               )}
               <div ref={actionRowRef} className="mt-7 flex items-center gap-3 [&>*]:shrink-0">
