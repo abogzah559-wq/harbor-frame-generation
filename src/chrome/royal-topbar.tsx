@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LogIn, LogOut, Pencil, Search, Settings as SettingsLucide, Users } from "lucide-react";
 import { HarborMark } from "@/components/icons/harbor-mark";
+import { WordMark } from "@/components/word-mark";
 import { CatAvatar } from "@/components/icons/cat-avatar";
 import { AuthModal } from "@/components/auth-modal";
 import { BarBack } from "@/chrome/floating-back";
 import { ParentalPinModal } from "@/components/parental-pin-modal";
 import { TogetherButton } from "@/chrome/topbar";
 import { useAuth } from "@/lib/auth";
-import { useT, t as uiText } from "@/lib/i18n";
+import { useT } from "@/lib/i18n";
 import { useProfiles } from "@/lib/profiles";
 import { useSearch } from "@/lib/search-context";
 import { effectiveBinding, eventToBinding, formatBindingForDisplay, isTypingTarget } from "@/lib/hotkeys";
@@ -113,12 +114,7 @@ export function RoyalTopbar() {
               ) : (
                 <HarborMark className="h-7 w-7" />
               )}
-              <span
-                className="hidden text-heading font-medium leading-none text-ink lg:inline"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                {uiText("Harbor")}
-              </span>
+              <WordMark className="hidden text-heading text-ink lg:inline" />
             </button>
 
             <Filigree />

@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { HarborMark } from "@/components/icons/harbor-mark";
+import { WordMark } from "@/components/word-mark";
 import { RecordingPill } from "@/chrome/recording-pill";
 import { TogetherButton } from "@/chrome/topbar";
-import { useT, t as uiText } from "@/lib/i18n";
+import { useT } from "@/lib/i18n";
 import { useSearch } from "@/lib/search-context";
 import { useSettings } from "@/lib/settings";
 import { getThemeById } from "@/lib/theme";
@@ -111,9 +112,7 @@ export function CinematicOverlay() {
               <HarborMark className="h-7 w-7" />
             )}
             {themePreset?.id === "crunch" && (
-              <span className="font-display text-title font-bold leading-none text-ink">
-                {uiText("Harbor")}
-              </span>
+              <WordMark className="text-title text-ink" />
             )}
           </button>
 
