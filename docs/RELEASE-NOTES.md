@@ -28,6 +28,8 @@ Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harbor
 - Pages stand still while they load, and posters no longer change after they have appeared.
 - **More settings within reach**: automatic subtitle timing, which subtitle services are asked, your languages first in Discover, the time shift of the programme guide, and saving where you stopped to Trakt and Simkl.
 - The player bar shows all of its buttons in small windows too.
+- **The keyboard reaches everything.** Escape closes one thing at a time and gives the focus back to where you were, and PageUp, PageDown, Home and End move the page at once.
+- If the addons do not answer, or a search cannot be asked, Harbor says so and offers to try again, instead of saying that there is nothing.
 - Languages, teams and awards are named in Arabic, and one thing has one name in the whole app.
 
 ## boost-20
