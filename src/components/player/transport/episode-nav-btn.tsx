@@ -21,7 +21,7 @@ export function EpisodeNavBtn({
       aria-label={label}
       title={label}
       className={`inline-flex h-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color] ${
-        iconOnly ? "w-11" : "mx-1 gap-1.5 px-3.5"
+        iconOnly ? "w-[min(2.75rem,var(--bar-button,3rem))]" : "mx-1 gap-1.5 px-3.5"
       } ${
         disabled
           ? "cursor-not-allowed text-white/25"

@@ -46,7 +46,7 @@ export function AspectMenu({
           }}
           aria-expanded={open}
           aria-label={t("Picture")}
-          className={`flex h-12 min-w-12 items-center justify-center gap-1 rounded-full px-2 transition-[background-color,color] ${
+          className={`flex h-12 min-w-[var(--bar-button,3rem)] items-center justify-center gap-1 rounded-full px-1.5 transition-[background-color,color] ${
             accent ? "bg-white/22 text-white hover:bg-white/30" : "text-white/85 hover:bg-white/10 hover:text-white"
           }`}
         >

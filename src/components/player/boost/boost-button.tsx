@@ -101,7 +101,7 @@ export function BoostControl({
       aria-label={t("Toggle frame generation")}
       aria-pressed={on}
       className={`pointer-events-auto relative flex items-center justify-center transition-[background-color,color] ${
-        big ? "h-16 w-12 rounded-xl" : "h-12 w-12 rounded-full"
+        big ? "h-16 w-12 rounded-xl" : "h-12 w-[var(--bar-button,3rem)] rounded-full"
       } ${
         on
           ? big
@@ -128,7 +128,7 @@ export function BoostControl({
       onClick={() => setSettingsOpen(true)}
       aria-label={t("Frame generation settings")}
       className={`pointer-events-auto flex items-center justify-center transition-colors ${
-        big ? "h-16 w-12 rounded-xl text-white/90 hover:bg-white/[0.05]" : "h-12 w-12 rounded-full text-white/85 hover:bg-white/10 hover:text-white"
+        big ? "h-16 w-12 rounded-xl text-white/90 hover:bg-white/[0.05]" : "h-12 w-[var(--bar-button,3rem)] rounded-full text-white/85 hover:bg-white/10 hover:text-white"
       }`}
     >
       <Settings2 size={22} strokeWidth={1.9} />

@@ -54,7 +54,7 @@ export function LiveHero({
   const { channel, current, progress } = active;
   const left = current ? fmtLeft(current.endMs, nowMs, t) : null;
   const title = current?.title || hydrations.get(hydrationKey(active))?.name || channel.name;
-  const about = [title === channel.name ? null : channel.name, channel.group ? t(channel.group) : null].filter(Boolean).join(" · ");
+  const about = [title === channel.name ? null : channel.name, channel.group ? t(channel.group) : null].filter(Boolean).join("\u00a0·\u00a0"); // no line ends or starts with the dot
 
   return (
     <section

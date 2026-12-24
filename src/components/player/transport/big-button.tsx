@@ -20,7 +20,7 @@ export function BigButton({
       onClick={onClick}
       disabled={disabled}
       aria-label={ariaLabel}
-      className={`flex h-12 w-12 items-center justify-center rounded-full transition-[background-color,color,opacity] ${
+      className={`flex h-12 w-[var(--bar-button,3rem)] items-center justify-center rounded-full transition-[background-color,color,opacity] ${
         disabled
           ? "cursor-not-allowed text-white/30"
           : active

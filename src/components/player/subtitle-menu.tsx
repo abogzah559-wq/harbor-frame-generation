@@ -120,7 +120,7 @@ export function SubtitleMenu(props: Props) {
           onClick={handleClick}
           aria-expanded={open}
           aria-label={t("Subtitles")}
-          className={`relative flex h-12 w-12 items-center justify-center rounded-full transition-colors ${
+          className={`relative flex h-12 w-[var(--bar-button,3rem)] items-center justify-center rounded-full transition-colors ${
             open ? "bg-white/22 text-white" : "text-white/85 hover:bg-white/10 hover:text-white"
           }`}
         >

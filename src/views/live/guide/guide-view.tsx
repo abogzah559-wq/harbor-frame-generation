@@ -187,10 +187,11 @@ export function GuideView({
           {t("Loading program listings… channels are ready to play in the meantime.")}
         </div>
       )}
+      <div className="relative flex min-h-0 flex-col after:pointer-events-none after:absolute after:bottom-2 after:end-2 after:top-px after:z-40 after:w-6 after:bg-gradient-to-l after:from-surface after:to-transparent rtl:after:bg-gradient-to-r">
       <div
         ref={scrollRef}
         onScrollEnd={(e) => markFrom(e.currentTarget)}
-        className="relative min-h-0 overflow-auto rounded-xl border border-edge-soft bg-surface"
+        className="relative min-h-0 overflow-x-auto overflow-y-scroll rounded-xl border border-edge-soft bg-surface"
       >
         <div
           className="relative"
@@ -304,6 +305,7 @@ export function GuideView({
           })}
           {sentinel}
         </div>
+      </div>
       </div>
       {!hasMore && allChannels.length > channels.length && (
         <div className="mx-6 mt-3 text-center text-body text-ink-subtle">

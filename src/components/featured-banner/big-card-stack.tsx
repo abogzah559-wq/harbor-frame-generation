@@ -22,7 +22,7 @@ export function BigCardStack({ items, banner }: { items: Meta[]; banner: Banner 
   const resolvedImdb = useTmdbImdbId(current.id);
   const several = items.length > 1;
   // The words keep clear of the thumbs, and of what is said about them once.
-  const end = useOnboarding().isDismissed(THUMBS_HINT) ? "end-44" : "end-[372px]";
+  const end = useOnboarding().isDismissed(THUMBS_HINT) ? "end-44" : "end-[calc(var(--thumbs-hint)+52px)]";
 
   return (
     <div
@@ -38,7 +38,7 @@ export function BigCardStack({ items, banner }: { items: Meta[]; banner: Banner 
       }}
       onClick={() => openMeta(current)}
       {...banner.dragHandlers}
-      className={`group relative isolate block h-full min-h-[clamp(420px,54vh,660px)] w-full min-w-0 touch-pan-y overflow-hidden rounded-xl bg-canvas text-start ${
+      className={`group @container relative isolate block h-full min-h-[clamp(420px,54vh,660px)] w-full min-w-0 touch-pan-y overflow-hidden rounded-xl bg-canvas text-start ${
         banner.dragging ? "cursor-grabbing select-none" : "cursor-pointer"
       }`}
     >
@@ -52,7 +52,8 @@ export function BigCardStack({ items, banner }: { items: Meta[]; banner: Banner 
         );
       })}
       {/* The picture's own edge: a hairline, so a dark picture still ends somewhere. */}
-      <div aria-hidden className="absolute inset-0 rounded-xl bg-gradient-to-t from-canvas via-canvas/35 via-35% to-transparent to-70% shadow-[inset_0_0_0_1px_var(--color-edge-soft)]" />
+      <div aria-hidden className="absolute -inset-px bg-gradient-to-t from-canvas via-canvas/35 via-35% to-transparent to-70%" />
+      <div aria-hidden className="absolute inset-0 rounded-xl shadow-[inset_0_0_0_1px_var(--color-edge-soft)]" />
       {items.map((m, i) => {
         const place = banner.placeOf(i);
         if (place === undefined) return null;
@@ -60,7 +61,7 @@ export function BigCardStack({ items, banner }: { items: Meta[]; banner: Banner 
           <div
             key={m.id}
             aria-hidden={place !== 0}
-            className={`absolute start-8 ${end} bottom-7 flex flex-col`}
+            className={`absolute start-8 ${end} bottom-7 flex flex-col [--thumbs-hint:min(320px,44cqw)]`}
             style={{ ...FADE, opacity: place === 0 ? 1 : 0 }}
           >
             <span className="text-field font-medium text-ink">{t("Featured")}</span>

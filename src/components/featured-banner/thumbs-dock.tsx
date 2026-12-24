@@ -81,7 +81,7 @@ export function ThumbsDock({ meta }: { meta: Meta }) {
 function ThumbsHint({ onDismiss }: { onDismiss: () => void }) {
   const t = useT();
   return (
-    <div className="pointer-events-none absolute bottom-full end-0 z-30 mb-3 flex w-[320px] justify-end">
+    <div className="pointer-events-none absolute bottom-full end-0 z-30 mb-3 flex w-[min(320px,44cqw)] justify-end">
       <div className="pointer-events-auto animate-nudge-in relative flex w-full items-start gap-3 rounded-lg border border-edge bg-elevated px-4 py-3.5 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.65)]">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <p className="text-label font-semibold text-ink">{t("Tune your recommendations")}</p>

@@ -43,7 +43,7 @@ export function DvrButton({
       <button
         onClick={onClick}
         aria-label={t("Manage recording")}
-        className="relative flex h-12 w-12 items-center justify-center rounded-full text-white transition-[background-color] hover:bg-white/10"
+        className="relative flex h-12 w-[var(--bar-button,3rem)] items-center justify-center rounded-full text-white transition-[background-color] hover:bg-white/10"
       >
         <ProgressRing ratio={ratio} />
         <DvrIcon recording size={22} />

@@ -285,7 +285,7 @@ export function AddonsView() {
                 else setAgeGateOpen(true);
               }}
               title={settings.showAdultAddons ? t("Hide adult addons") : t("Show adult addons")}
-              className="btn btn-sm btn-quiet -me-4"
+              className="btn btn-sm btn-quiet -mb-2 -me-4"
             >
               <span
                 className={`flex h-4 w-4 items-center justify-center rounded-sm border ${

@@ -387,7 +387,7 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
       );
     }
     case "speed-menu": {
-      if (ctx.compact || ctx.isLiveChannel) return null;
+      if (ctx.tight || ctx.isLiveChannel) return null;
       return (
         <SpeedMenu
           rate={ctx.snap.rate}

@@ -460,18 +460,23 @@ export function Transport({
         </div>
         {/* The icons sit in 48px buttons: pulled out by the empty rim, the first and
             the last one end exactly under the times above them. */}
-        <div className={`pointer-events-auto -mx-[13px] grid grid-cols-[minmax(0,1fr)_auto_1fr] items-center ${mid ? "gap-2" : "gap-4"}`}>
+        <div
+          className={`pointer-events-auto -mx-[13px] grid grid-cols-[minmax(0,1fr)_auto_1fr] items-center ${
+            // Narrower buttons keep play in the middle when all of them are there.
+            mid ? "gap-1.5 [--bar-button:clamp(37px,3.9vw,3rem)]" : "gap-4"
+          }`}
+        >
           <div className="flex min-w-0 max-w-full items-center gap-2 justify-self-start">
             {controlsInSlot(chromeConfig, "bottom-left").map((c) => (
               <Fragment key={c.id}>{renderControl(c.id, ctx)}</Fragment>
             ))}
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className={`flex items-center ${mid ? "gap-0.5" : "gap-1.5"}`}>
             {controlsInSlot(chromeConfig, "bottom-center").map((c) => (
               <Fragment key={c.id}>{renderControl(c.id, ctx)}</Fragment>
             ))}
           </div>
-          <div className={`flex items-center justify-self-end ${mid ? "gap-0.5" : "gap-1.5"}`}>
+          <div className={`flex items-center justify-self-end ${mid ? "mr-[calc((3rem-var(--bar-button))/2)]" : "gap-1.5"}`}>
             {controlsInSlot(chromeConfig, "bottom-right").map((c) => (
               <Fragment key={c.id}>{renderControl(c.id, ctx)}</Fragment>
             ))}

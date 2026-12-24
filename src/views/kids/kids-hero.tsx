@@ -27,7 +27,7 @@ export function KidsHero({ featured, notice }: { featured: Meta[]; notice?: Reac
         style={{
           backgroundImage: "url(/kids/kidbgsvg.svg)",
           backgroundSize: "cover",
-          backgroundPosition: "center 24px",
+          backgroundPosition: "right 24px",
           backgroundRepeat: "no-repeat",
         }}
       />

@@ -53,7 +53,7 @@ export function DownloadButton({
         <button
           onClick={onCancel}
           aria-label={t("Downloading {pct}%, click to cancel", { pct })}
-          className="group relative flex h-12 w-12 items-center justify-center rounded-full text-white/85 transition-[background-color,color] hover:bg-white/10 hover:text-white"
+          className="group relative flex h-12 w-[var(--bar-button,3rem)] items-center justify-center rounded-full text-white/85 transition-[background-color,color] hover:bg-white/10 hover:text-white"
         >
           <ProgressRing ratio={status.ratio} indeterminate={!status.totalBytes} />
           <Download size={20} strokeWidth={1.9} className="relative transition-opacity group-hover:opacity-0" />

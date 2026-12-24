@@ -94,7 +94,7 @@ export function SeekStepBtn({
             setPickerOpen(true);
           }}
           aria-label={t("{word} {n} seconds. Hold for options", { word, n: seconds })}
-          className={`relative flex h-14 w-14 items-center justify-center rounded-full transition-colors ${
+          className={`relative flex h-14 w-[calc(var(--bar-button,3rem)+0.5rem)] items-center justify-center rounded-full transition-colors ${
             pickerOpen ? "bg-white/15 text-white" : "text-white/85 hover:bg-white/10 hover:text-white"
           }`}
         >
