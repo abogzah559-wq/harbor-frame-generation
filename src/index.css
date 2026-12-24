@@ -2679,6 +2679,8 @@ html[data-title-kashida] i[data-kashida]::before {
 @layer components {
   .fit-text {
     display: block;
+    /* A column that is as wide as its text would grow with a long name. */
+    max-width: 100%;
     text-align: -webkit-match-parent;
     text-align: match-parent;
   }

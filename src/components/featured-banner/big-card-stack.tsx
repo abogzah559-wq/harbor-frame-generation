@@ -3,12 +3,13 @@ import { HeroPicture } from "@/components/hero-picture";
 import { TitlePlate } from "@/components/title-plate";
 import type { Meta } from "@/lib/cinemeta";
 import { isRtl, useT, useUiLanguage } from "@/lib/i18n";
+import { useOnboarding } from "@/lib/onboarding";
 import { useTmdbImdbId } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 import { SLIDE_EASE, SLIDE_MS, type Banner } from "@/lib/use-banner";
 import { useView } from "@/lib/view";
 import { MetaAwardsCorner } from "../meta-awards-corner";
-import { ThumbsDock } from "./thumbs-dock";
+import { THUMBS_HINT, ThumbsDock } from "./thumbs-dock";
 
 const FADE = { transition: `opacity ${SLIDE_MS}ms ${SLIDE_EASE}` };
 
@@ -20,6 +21,8 @@ export function BigCardStack({ items, banner }: { items: Meta[]; banner: Banner 
   const current = items[banner.active] ?? items[0];
   const resolvedImdb = useTmdbImdbId(current.id);
   const several = items.length > 1;
+  // The words keep clear of the thumbs, and of what is said about them once.
+  const end = useOnboarding().isDismissed(THUMBS_HINT) ? "end-44" : "end-[372px]";
 
   return (
     <div
@@ -66,7 +69,7 @@ export function BigCardStack({ items, banner }: { items: Meta[]; banner: Banner 
           <div
             key={m.id}
             aria-hidden={place !== 0}
-            className="absolute start-8 end-44 bottom-7 flex flex-col"
+            className={`absolute start-8 ${end} bottom-7 flex flex-col`}
             style={{ ...FADE, opacity: place === 0 ? 1 : 0 }}
           >
             <span className="text-field font-medium text-ink">{t("Featured")}</span>

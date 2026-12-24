@@ -90,7 +90,7 @@ export function TitlePlate({
   }, [active, asText]);
   const s = SIZES[size];
   return (
-    <div className={`relative flex items-end ${s.box} ${className}`}>
+    <div className={`relative flex max-w-full items-end ${s.box} ${className}`}>
       {asText ? (
         <PlateName as={as} lines={lines} size={size}>
           {name}

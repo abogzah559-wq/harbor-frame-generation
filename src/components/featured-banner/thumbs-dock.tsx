@@ -7,6 +7,9 @@ import { useT } from "@/lib/i18n";
 import { useOnboarding } from "@/lib/onboarding";
 import { Tooltip } from "@/views/detail/tooltip";
 
+/** Said until it is closed or a thumb is pressed. */
+export const THUMBS_HINT = "featured-thumbs";
+
 function profileFromMeta(meta: Meta) {
   const year = meta.releaseInfo ? parseInt(meta.releaseInfo.slice(0, 4), 10) : NaN;
   const decade = Number.isFinite(year) ? `${Math.floor(year / 10) * 10}s` : undefined;
@@ -25,7 +28,7 @@ export function ThumbsDock({ meta }: { meta: Meta }) {
   const metaId = meta.id;
   const [vote, setVoteState] = useState<FeedVote | null>(() => getVote(metaId));
   const { isDismissed, dismiss } = useOnboarding();
-  const showHint = !isDismissed("featured-thumbs");
+  const showHint = !isDismissed(THUMBS_HINT);
   useEffect(() => {
     setVoteState(getVote(metaId));
     return subscribePrefs(() => setVoteState(getVote(metaId)));
@@ -35,7 +38,7 @@ export function ThumbsDock({ meta }: { meta: Meta }) {
     setVote(metaId, next);
     if (next === "up") trackEvent(metaId, "vote_up", profileFromMeta(meta));
     else if (next === "down") trackEvent(metaId, "vote_down", profileFromMeta(meta));
-    if (showHint) dismiss("featured-thumbs");
+    if (showHint) dismiss(THUMBS_HINT);
   };
   return (
     <div
@@ -69,7 +72,7 @@ export function ThumbsDock({ meta }: { meta: Meta }) {
             <ThumbsUp size={18} />
           </ThumbButton>
         </Tooltip>
-        {showHint && <ThumbsHint onDismiss={() => dismiss("featured-thumbs")} />}
+        {showHint && <ThumbsHint onDismiss={() => dismiss(THUMBS_HINT)} />}
       </div>
     </div>
   );
