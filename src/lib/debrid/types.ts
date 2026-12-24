@@ -3,6 +3,8 @@ import type { EpisodeHint } from "@/lib/streams/episode-file";
 
 export type { DebridSlug };
 
+export const DEBRID_NAME: Record<DebridSlug, string> = { rd: "Real-Debrid", tb: "TorBox", ad: "AllDebrid", pm: "Premiumize", dl: "Debrid-Link" };
+
 export type DebridResult<T> =
   | { ok: true; data: T }
   | { ok: false; code: string; status: number; raw?: unknown };

@@ -856,9 +856,22 @@ const settingsExtra: Record<string, string> = {
   "Your {name} account has no subscription.": "حسابك في {name} بدون اشتراك.",
   "Your {name} subscription ended on {date}.": "اشتراكك في {name} انتهى يوم {date}.",
   "Your {name} subscription has ended.": "اشتراكك في {name} انتهى.",
-  "Copy a new key from your account and save it in the settings.": "انسخ مفتاحًا جديدًا من حسابك واحفظه في الإعدادات.",
-  "Its servers are hidden because they won't play. They come back as soon as you renew.":
-    "أخفينا خوادمه لأنها لن تعمل، وتعود فور تجديدك.",
+  "The {name} key in the addon {addon} is not accepted.": "مفتاح {name} في إضافة {addon} غير مقبول.",
+  "The {name} subscription in the addon {addon} has ended.": "اشتراك {name} في إضافة {addon} انتهى.",
+  "The addon {addon} could not get its sources.": "تعذّر على إضافة {addon} جلب مصادرها.",
+  "Its sources are hidden because they won't play. Copy a new key from your account and save it in the settings.":
+    "أخفينا مصادره لأنها لن تعمل. انسخ مفتاحًا جديدًا من حسابك واحفظه في الإعدادات.",
+  "Its sources are hidden because they won't play. They come back as soon as you renew.":
+    "أخفينا مصادره لأنها لن تعمل، وتعود فور تجديدك.",
+  "The sources of your other addons are below.": "مصادر إضافاتك الأخرى في الأسفل.",
+  "Their sources are hidden because they won't play.": "أخفينا مصادرها لأنها لن تعمل.",
+  "Sources that won't play are hidden. Set the addon up again with a working key.":
+    "أخفينا المصادر التي لن تعمل. أعد إعداد الإضافة بمفتاح صالح.",
+  "Open the addons": "افتح الإضافات",
+  "Show them anyway": "اعرضها مع ذلك",
+  "Nothing else has this title now": "لا توجد مصادر أخرى لهذا العمل الآن",
+  "Once what is said above is settled, the sources show here.": "بعد حل ما هو مكتوب في الأعلى تظهر المصادر هنا.",
+  "Peers": "المشاركون",
   "Open the account": "افتح الحساب",
   "Renew": "جدّد الاشتراك",
   "Check again": "تحقّق الآن",

@@ -1,115 +1,58 @@
-import { ArrowLeft, ChevronDown, RefreshCw } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ArrowLeft } from "lucide-react";
+import { FitText } from "@/components/fit-text";
+import { HeroPicture } from "@/components/hero-picture";
 import { Kashida } from "@/components/kashida";
-import { Poster } from "@/components/poster";
-import { useArabicMeta } from "@/lib/arabic-meta";
+import { MoreText } from "@/components/more-text";
+import { useArabicMeta, useArabicStory } from "@/lib/arabic-meta";
+import { useArabicEpisode } from "@/lib/arabic-text";
 import type { Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
 import type { PlayEpisode } from "@/lib/view";
 
-/** What is about to be played, beside its sources: above them where the window is narrow. */
+/** What is about to be played, above its sources: a wide picture, the name,
+ *  where it belongs and its story, in the middle of the page. */
 export function PickerHeader({
   meta,
   episode,
+  picture,
   onBack,
-  onRefresh,
-  refreshing = false,
 }: {
   meta: Meta;
   episode?: PlayEpisode;
+  picture: { url?: string; spare?: string };
   /** Only where the window has no top bar to carry the way back. */
   onBack?: () => void;
-  onRefresh?: () => void;
-  refreshing?: boolean;
 }) {
   const t = useT();
-  const name = useArabicMeta(meta).name;
-  const facts = [meta.releaseInfo, ...(meta.genres ?? []).slice(0, 2).map((g) => t(g))].filter(Boolean).join(" · ");
+  const { name } = useArabicMeta(meta);
+  const film = useArabicStory(meta);
+  const told = useArabicEpisode({ name: episode?.name ?? "", overview: episode?.overview ?? "" });
+  const place = episode
+    ? [name, t("Season {s} · Episode {e}", { s: episode.imdbSeason ?? episode.season, e: episode.imdbEpisode ?? episode.episode })]
+    : [meta.releaseInfo, ...(meta.genres ?? []).slice(0, 2).map((g) => t(g))];
+  const story = episode ? told.overview : film.story;
   return (
-    <header className="flex flex-col items-start gap-5 lg:sticky lg:top-28 lg:self-start">
+    <header className="flex flex-col items-center gap-7 text-center">
       {onBack && (
-        <button type="button" onClick={onBack} className="btn btn-glass">
+        <button type="button" onClick={onBack} className="btn btn-glass self-start">
           <ArrowLeft size={16} className="dir-icon" />
           {t("Back")}
         </button>
       )}
-      {(meta.poster || meta.background) && (
-        // what stands under the picture stays in the window: the header does not scroll
-        <div className="hidden w-[min(100%,31vh,calc((100vh-30rem)*2/3))] lg:block">
-          <Poster
-            src={meta.poster ?? meta.background}
-            seed={meta.id}
-            lowResImdb={meta.id}
-            ratio="portrait"
-            className="shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)]"
-          />
+      {picture.url && (
+        // Never so high that the first sources are out of the window.
+        <div data-picture className="relative aspect-video w-[min(100%,calc(38vh*16/9))] overflow-hidden rounded-xl bg-elevated shadow-[0_32px_80px_-28px_rgba(0,0,0,0.85)]">
+          <HeroPicture owner={meta.id} url={picture.url} fallback={picture.spare} fullQuality />
+          <div aria-hidden className="absolute inset-0 rounded-xl ring-1 ring-inset ring-ink/10" />
         </div>
       )}
-      <div className="flex flex-col gap-2">
-        {episode && (
-          <p className="text-label font-medium text-ink-muted">
-            <span data-no-translate>{name}</span>
-            {" · "}
-            {t("Season {s} · Episode {e}", { s: episode.imdbSeason ?? episode.season, e: episode.imdbEpisode ?? episode.episode })}
-          </p>
-        )}
-        <h1 data-no-translate className="title-room line-clamp-3 font-display text-[clamp(32px,2.6vw,52px)] font-bold leading-[1.4] text-ink">
-          <Kashida>{episode ? episode.name || t("Episode {n}", { n: episode.episode }) : name}</Kashida>
-        </h1>
-        {!episode && facts && <p className="text-label font-medium text-ink-muted">{facts}</p>}
-        {episode?.overview && <CollapsibleOverview text={episode.overview} />}
+      <div className="flex w-full max-w-3xl flex-col items-center gap-2">
+        <FitText as="h1" data-no-translate lines={2} min={0.6} className="title-room w-full font-display text-[clamp(30px,2.5vw,48px)] font-bold leading-[1.4] text-ink">
+          <Kashida>{episode ? told.name || t("Episode {n}", { n: episode.episode }) : name}</Kashida>
+        </FitText>
+        <p className="text-field font-medium text-ink-muted">{place.filter(Boolean).join(" · ")}</p>
+        {story && <MoreText key={story} text={story} lines={3} className="mt-1 text-field leading-[1.75] text-ink-muted" />}
       </div>
-      {onRefresh && (
-        <button
-          type="button"
-          onClick={onRefresh}
-          disabled={refreshing}
-          title={t("Refresh sources")}
-          className="btn btn-glass disabled:cursor-not-allowed"
-        >
-          <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} />
-          {t("Refresh")}
-        </button>
-      )}
     </header>
-  );
-}
-
-function CollapsibleOverview({ text }: { text: string }) {
-  const t = useT();
-  const [expanded, setExpanded] = useState(false);
-  const [truncated, setTruncated] = useState(false);
-  const ref = useRef<HTMLParagraphElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || expanded) return;
-    const check = () => setTruncated(el.scrollHeight - el.clientHeight > 2);
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, [text, expanded]);
-  return (
-    <div className="mt-1 max-w-2xl">
-      <p
-        ref={ref}
-        className={`text-field leading-[1.75] text-ink-muted ${expanded ? "" : "line-clamp-3"}`}
-      >
-        {text}
-      </p>
-      {(truncated || expanded) && (
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          className="mt-1.5 inline-flex items-center gap-1 text-label font-semibold text-ink-subtle transition-colors hover:text-ink"
-        >
-          {expanded ? t("Show less") : t("View more")}
-          <ChevronDown
-            size={14}
-            strokeWidth={2.4}
-            className={`transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
-          />
-        </button>
-      )}
-    </div>
   );
 }

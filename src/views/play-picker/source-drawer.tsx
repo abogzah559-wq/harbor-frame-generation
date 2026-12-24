@@ -2,25 +2,21 @@ import { ChevronDown, Download, ExternalLink, Loader2, Play, Zap } from "lucide-
 import { useEffect, useMemo, useState } from "react";
 import { AddonLogo, AddonLogoStack } from "@/components/addon-logo";
 import { CopyLinkButton, resolveStreamLink } from "@/components/player/copy-link-button";
-import { FlagStack } from "@/components/flag";
 import { FormatBadge } from "@/components/format-badge";
 import { HostMatchChip } from "@/components/host-match-chip";
 import { useDebridClients } from "@/lib/debrid/registry";
+import { t } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import type { ScoredStream } from "@/lib/streams/types";
-import type { PlayEpisode } from "@/lib/view";
 import { EditionChip } from "./edition-chip";
 import {
   addonInstanceKey,
   anyStreamCached,
   buildAddonOptions,
   contributorLabel,
-  displayTitle,
-  streamSummaryParts,
   tierChipBadges,
-  torrentFilename,
 } from "./picker-utils";
-import { t } from "@/lib/i18n";
+import { StreamFacts, StreamFile, StreamQuality } from "./stream-facts";
 
 export function SourceDrawer({
   open,
@@ -34,8 +30,6 @@ export function SourceDrawer({
   matchFor,
   onPlay,
   resolvingId,
-  showName,
-  episode,
 }: {
   open: boolean;
   onToggle: () => void;
@@ -48,8 +42,6 @@ export function SourceDrawer({
   matchFor?: (s: ScoredStream) => "same" | "close" | null;
   onPlay: (s: ScoredStream) => void;
   resolvingId: string | null;
-  showName: string;
-  episode?: PlayEpisode;
 }) {
   const [addonFilter, setAddonFilter] = useState("all");
   const addonOptions = useMemo(() => buildAddonOptions(streams), [streams]);
@@ -107,8 +99,6 @@ export function SourceDrawer({
               onPlay={() => onPlay(s)}
               resolving={resolvingId !== null && s.infoHash === resolvingId}
               divider={i > 0}
-              showName={showName}
-              episode={episode}
             />
           ))}
         </ul>
@@ -147,8 +137,6 @@ function SourceRow({
   onPlay,
   resolving,
   divider,
-  showName,
-  episode,
 }: {
   stream: ScoredStream;
   debrids: ReturnType<typeof useDebridClients>;
@@ -157,17 +145,12 @@ function SourceRow({
   onPlay: () => void;
   resolving: boolean;
   divider: boolean;
-  showName: string;
-  episode?: PlayEpisode;
 }) {
   const { settings } = useSettings();
   const cachedDebrids = debrids.filter((d) => stream.cached[d.slug]);
   const libraryDebrids = debrids.filter((d) => stream.inLibrary[d.slug]);
   const addonCached = anyStreamCached(stream);
-  const summary = streamSummaryParts(stream);
   const link = resolveStreamLink(stream);
-  const title = displayTitle(stream, showName, episode);
-  const fname = settings.pickerShowFilename ? torrentFilename(stream) : "";
 
   return (
     <li className={divider ? "border-t border-edge-soft/30" : ""}>
@@ -182,38 +165,24 @@ function SourceRow({
           ))}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <div className="flex min-w-0 items-center gap-2">
-            <p data-no-translate className="source-text min-w-0 truncate font-mono text-label text-ink">{title}</p>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+            <StreamQuality stream={stream} className="text-label" />
             <EditionChip stream={stream} />
           </div>
-          {fname && fname !== title && (
-            <p data-no-translate className="min-w-0 break-all font-mono text-caption leading-snug text-ink-subtle/75 line-clamp-2">
-              {fname}
-            </p>
+          <StreamFacts stream={stream} />
+          {settings.pickerShowFilename && (
+            <div className="text-caption leading-relaxed text-ink-subtle empty:hidden">
+              <StreamFile stream={stream} wrap />
+            </div>
           )}
-          <p className="flex items-center gap-2 truncate text-body font-semibold text-ink-subtle">
-            <AddonLogo
-              addonId={stream.addonId}
-              addonName={stream.addonName}
-              manifestLogo={addonLogo}
-              size="sm"
-            />
-            <span className="truncate">
-              {t(contributorLabel(stream))}
-              {summary.length > 0 && <span className="text-ink-subtle/60"> · {summary.join(" · ")}</span>}
-            </span>
+          <p className="flex items-center gap-2 text-caption text-ink-subtle">
+            <AddonLogo addonId={stream.addonId} addonName={stream.addonName} manifestLogo={addonLogo} size="sm" />
+            <bdi>{t(contributorLabel(stream))}</bdi>
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-3 pt-0.5">
           {link && <CopyLinkButton url={link} />}
           <HostMatchChip match={match} />
-          {stream.audioLanguages.filter((l) => l.toLowerCase() !== "unknown").length > 0 && (
-            <FlagStack
-              languages={stream.audioLanguages.filter((l) => l.toLowerCase() !== "unknown")}
-              size="md"
-              max={4}
-            />
-          )}
           {libraryDebrids.length > 0 ? (
             <span className="inline-flex items-center gap-1.5 text-body font-bold text-accent">
               <Zap size={12} fill="currentColor" strokeWidth={0} />

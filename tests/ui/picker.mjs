@@ -1,0 +1,189 @@
+// The page of the sources: the wide picture of what is played in the middle on
+// top, its name, where it belongs, its story, then the sources in one column.
+// What an addon says in place of a source is never a source: it is told once,
+// in Arabic, above the list.
+//
+//   pnpm build && node tests/ui/picker.mjs [part]   (SHOTS=dir keeps pictures)
+import { writeFileSync } from "node:fs";
+import { fakeNetwork, png } from "./fake-network.mjs";
+import { open } from "./harness.mjs";
+
+let failed = 0;
+function check(name, ok, detail = "") {
+  if (!ok) failed++;
+  console.log(`${ok ? "ok  " : "FAIL"} ${name}${detail ? `  (${detail})` : ""}`);
+}
+const only = process.argv[2];
+const part = (name, run) => (!only || only === name ? run() : undefined);
+const json = (v) => ({ status: 200, contentType: "application/json", body: JSON.stringify(v) });
+const image = (w, h, [r, g, b]) => ({ status: 200, contentType: "image/png", body: png(w, h, (x, y) => [(r + (x * 90) / w) | 0, (g + (y * 90) / h) | 0, b, 255]) });
+
+const LONG = "The.Long.Name.Of.A.Series.That.Goes.On.And.On.S01E01.2160p.NF.WEB-DL.DDP5.1.Atmos.DV.HDR10+.H.265-GROUPNAME.mkv";
+const from = (name, file, more = {}) => ({ name, title: `${file}\n👤 210 💾 8.2 GB ⚙️ ExampleSite`, behaviorHints: { filename: file }, ...more });
+const GOOD = {
+  torrentio: [
+    from("[RD+] Torrentio\n4k", LONG, { url: "https://torrentio.test/1.mkv" }),
+    from("[RD+] Torrentio\n1080p", "The.Series.S01E01.1080p.BluRay.x264.DTS-HD.MA.5.1-GRP.mkv", { url: "https://torrentio.test/2.mkv" }),
+    from("Torrentio\n720p", "The.Series.S01E01.720p.WEBRip.x264.AAC-GRP.mkv", { infoHash: "a".repeat(40) }),
+  ],
+  comet: [from("[RD⚡] Comet 1080p", "The.Series.S01E01.MULTi.1080p.WEB-DL.H264-OTHER.mkv", { url: "https://comet.test/3.mkv" })],
+};
+const SAID = {
+  badKey: [{ name: "[❌] Comet", title: "Invalid Real-Debrid ApiKey", description: "Invalid Real-Debrid ApiKey", url: "https://comet.test/e.mp4" }],
+  error: [{ name: "[RD error] Torrentio", title: "Failed to get streams from Real-Debrid", externalUrl: "https://torrentio.test/" }],
+};
+const addon = (id, name) => ({
+  id: `${id}.test`,
+  transportUrl: `https://${id}.test/manifest.json`,
+  manifest: { id: `${id}.test`, version: "1.0.0", name, resources: ["stream"], types: ["movie", "series"], idPrefixes: ["tt"] },
+});
+const ADDONS = [addon("torrentio", "Torrentio"), addon("comet", "Comet")];
+const SERIES = { id: "tt0000101", type: "series", name: "السلسلة", releaseInfo: "2024–", poster: "https://pics.test/tall/1.png", background: "https://pics.test/wide/1.png", description: "قصة السلسلة كاملة بالعربي." };
+const EPISODE = {
+  season: 1, episode: 1, name: "البداية", still: "https://pics.test/still/1.png",
+  overview: "تصل عائلة صغيرة إلى مدينة ساحلية بعد سنوات من الغياب، وتكتشف في ليلتها الأولى سرًا قديمًا يقلب حياتها رأسًا على عقب.",
+};
+
+async function start({ answers, settings = {}, meta = SERIES, episode = EPISODE, size = [1920, 1080], intent = "play", slow = 0 }) {
+  const net = fakeNetwork();
+  net.extra = (address) => {
+    const u = new URL(address);
+    if (u.hostname === "pics.test") {
+      if (u.pathname.startsWith("/tall")) return image(400, 600, [150, 40, 40]);
+      if (u.pathname.startsWith("/still")) return image(1280, 720, [30, 90, 140]);
+      return image(1920, 1080, [40, 60, 90]);
+    }
+    const own = u.hostname.match(/^(torrentio|comet)\.test$/)?.[1];
+    if (!own) return null;
+    if (u.pathname.endsWith("manifest.json")) return json(ADDONS.find((a) => a.transportUrl.includes(own)).manifest);
+    return json({ streams: answers[own] ?? [] });
+  };
+  net.delay = (u) => (/(torrentio|comet)\.test\/stream/.test(u) ? slow : 0);
+  const app = await open({
+    width: size[0], height: size[1], route: net.route,
+    settings: { streamFilterLevel: "off", pickerLayout: "stremio", ...settings },
+    storage: { "harbor.addons.seeded.v1": "1", "harbor.installed-addons": JSON.stringify(ADDONS) },
+  });
+  await app.page.waitForFunction(() => window.harbor?.navigate);
+  if (!(await app.show({ kind: "picker", meta, episode, intent }))) throw new Error("no page");
+  await app.page.waitForSelector("[data-picture] img", { timeout: 15_000 });
+  return { ...app, net };
+}
+const shot = async (app, name) => process.env.SHOTS && writeFileSync(`${process.env.SHOTS}/${name}.png`, await app.page.screenshot());
+const sources = (app) => app.page.locator("[data-source]");
+const own = (app) => app.errors.filter((e) => !/Failed to load resource/.test(e));
+
+/** Where the parts of the page are. */
+const places = (app) =>
+  app.page.evaluate(() => {
+    const box = (el) => {
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), mid: Math.round(r.left + r.width / 2) };
+    };
+    const main = [...document.querySelectorAll("main")].at(-1);
+    const head = main.querySelector("header");
+    const shown = main.querySelector("[data-picture] img");
+    return {
+      page: main.clientWidth / 2,
+      wide: innerWidth,
+      high: innerHeight,
+      over: main.scrollWidth - main.clientWidth,
+      picture: box(main.querySelector("[data-picture]")),
+      src: [...main.querySelectorAll("[data-picture] img")].map((i) => i.currentSrc || i.src),
+      sharp: shown.naturalWidth / shown.getBoundingClientRect().width,
+      title: box(head.querySelector("h1")),
+      titleText: head.querySelector("h1").textContent.replaceAll("ـ", ""),
+      line: box(head.querySelector("h1 ~ p")),
+      lineText: head.querySelector("h1 ~ p").textContent,
+      row: box(main.querySelector("[data-source]")),
+    };
+  });
+
+for (const size of [[1280, 720], [1920, 1080], [2560, 1440]]) {
+  await part("place", async () => {
+    const app = await start({ answers: GOOD, size });
+    await sources(app).nth(3).waitFor({ timeout: 15_000 });
+    await app.page.waitForTimeout(1200);
+    const at = await places(app);
+    const label = size.join("×");
+    const near = (x) => Math.abs(x - at.page) <= 2;
+    check(`${label}: picture, name, line and list are in the middle`, [at.picture, at.title, at.line, at.row].every((b) => near(b.mid)), JSON.stringify([at.page, at.picture.mid, at.title.mid, at.line.mid, at.row.mid]));
+    check(`${label}: from top to bottom`, at.picture.y < at.title.y && at.title.y < at.line.y && at.line.y < at.row.y);
+    check(`${label}: the picture is wide and no tall poster`, Math.abs(at.picture.w / at.picture.h - 16 / 9) < 0.02 && at.src.every((s) => !s.includes("/tall/")), `${at.picture.w}×${at.picture.h}`);
+    check(`${label}: the picture of the episode, sharp`, at.src.some((s) => s.includes("/still/")) && at.sharp >= 1, at.sharp.toFixed(2));
+    check(`${label}: the first source is in the window without scrolling`, at.row.y + at.row.h / 2 < at.high, `${at.row.y} of ${at.high}`);
+    check(`${label}: name of the episode, then the series, season and episode`, at.titleText === "البداية" && /السلسلة · .*1.*1/.test(at.lineText), `${at.titleText} / ${at.lineText}`);
+    check(`${label}: nothing is wider than the page`, at.over <= 0, `${at.over}`);
+    await shot(app, `picker-${size[0]}`);
+    check(`${label}: no console errors`, own(app).length === 0, own(app).slice(0, 2).join(" | "));
+    await app.close();
+  });
+}
+
+await part("words", async () => {
+  const app = await start({ answers: GOOD });
+  await sources(app).nth(3).waitFor({ timeout: 15_000 });
+  const rows = await sources(app).evaluateAll((all) => all.map((r) => [...r.querySelectorAll("li")].map((l) => l.title)));
+  const order = ["الحجم", "الصوت", "اللغات", "الترميز", "المشاركون"];
+  check("every row tells its facts in the same order", rows.every((r) => r.length > 1 && r.every((w, i) => order.indexOf(w) > (i ? order.indexOf(r[i - 1]) : -1))), rows.map((r) => r.join(" ")).join(" | "));
+  const words = await sources(app).evaluateAll((all) =>
+    all.map((r) => {
+      const c = r.cloneNode(true);
+      c.querySelectorAll("[data-file], .sr-only").forEach((e) => e.remove());
+      return c.innerText ?? c.textContent;
+    }),
+  );
+  const LATIN = /\b(?!GB|MB|WEB|DL|WEBRip|BluRay|REMUX|Dolby|Atmos|Digital|Vision|DTS|HD|HDR10|AAC|Torrentio|Comet|x26|H26|HEVC|AVC|ExampleSite|\d)[A-Za-z]{2,}/;
+  check("only names and units are in Latin letters", words.every((w) => !LATIN.test(w)), words.map((w) => w.match(LATIN)?.[0]).filter(Boolean).join());
+  const cut = await app.page.evaluate(() => [...document.querySelectorAll("[data-source] *")].filter((e) => !e.matches("[data-file], [data-file] *") && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow === "ellipsis").length);
+  check("nothing but the name of the file is ever shortened", cut === 0, `${cut}`);
+  await app.close();
+});
+
+await part("notice", async () => {
+  // An addon with a refused key, another that works.
+  const app = await start({ answers: { torrentio: GOOD.torrentio.slice(2), comet: SAID.badKey } });
+  await sources(app).first().waitFor({ timeout: 15_000 });
+  await app.page.waitForTimeout(1500);
+  const notices = app.page.locator("main section[role=status]");
+  const text = await notices.first().innerText();
+  await shot(app, "picker-bad-key");
+  check("a refused key is told once, in Arabic", (await notices.count()) === 1 && /مفتاح Real-Debrid في إضافة Comet غير مقبول/.test(text), text.replaceAll("\n", " / "));
+  check("and it is not a source", (await sources(app).count()) === 1 && !/ApiKey|❌/.test(await app.page.locator("main").last().innerText()));
+  check("it leads to where the addon is set up", (await notices.getByRole("button", { name: "افتح الإضافات" }).count()) === 1);
+  await app.close();
+
+  // The same addon says that it failed, and nothing else has the title.
+  const none = await start({ answers: { torrentio: SAID.error, comet: [] } });
+  const only = none.page.locator("main section[role=status]");
+  await only.waitFor({ timeout: 15_000 });
+  await none.page.waitForTimeout(1500);
+  await shot(none, "picker-only-error");
+  const said = await only.innerText();
+  check("an addon that failed is told in Arabic, not listed", (await sources(none).count()) === 0 && /تعذّر على إضافة Torrentio/.test(said), said.replaceAll("\n", " / "));
+  check("nothing in English is left on the page", !/RD error|Failed to get/.test(await none.page.locator("main").last().innerText()));
+  await none.close();
+});
+
+await part("poster", async () => {
+  // A film whose only picture is its tall poster: no picture is better than a tall one.
+  const app = await start({ answers: GOOD, meta: { ...SERIES, id: "tt0000102", type: "movie", background: undefined, releaseInfo: "2024" }, episode: undefined }).catch((e) => e);
+  check("a tall poster never takes the place of the wide picture", app instanceof Error, app instanceof Error ? "no picture" : JSON.stringify((await places(app)).src));
+  if (!(app instanceof Error)) await app.close();
+});
+
+await part("waiting", async () => {
+  const app = await start({ answers: GOOD, slow: 4000 });
+  await app.page.waitForTimeout(900);
+  const before = await places(app);
+  await shot(app, "picker-waiting");
+  check("while the addons are asked the places of the sources are there", (await app.page.locator("main .harbor-loading:visible").count()) > 4);
+  await sources(app).first().waitFor({ timeout: 15_000 });
+  await app.page.waitForTimeout(600);
+  const after = await places(app);
+  check("nothing above moves when the sources come", ["picture", "title", "line"].every((k) => before[k].y === after[k].y), JSON.stringify([before.title, after.title]));
+  await app.close();
+});
+
+process.exit(failed ? 1 : 0);

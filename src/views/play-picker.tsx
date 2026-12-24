@@ -1,12 +1,12 @@
 import { TopShade } from "@/chrome/top-shade";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, Loader2 } from "lucide-react";
+import { ArrowUp, Loader2, RefreshCw } from "lucide-react";
 import { useT, t, t as uiText } from "@/lib/i18n";
 import { resolveAddonLogo } from "@/components/addon-logo";
 import { torrentEngineStatus } from "@/lib/torrent/local-engine";
 import { useAuth } from "@/lib/auth";
 import type { Meta } from "@/lib/cinemeta";
-import { useDebridClients, useStoppedSlugs } from "@/lib/debrid/registry";
+import { useDebridClients, useStoppedDebrids } from "@/lib/debrid/registry";
 import { useTogether } from "@/lib/together/provider";
 import { buildMatchScores, matchBadge, MATCH_CLOSE } from "@/lib/together/source-match";
 import { HostSourceBanner } from "@/components/host-source-banner";
@@ -24,9 +24,9 @@ import { useWindowFullscreen } from "@/lib/use-window-fullscreen";
 import { AutoExhaustedModal } from "./play-picker/auto-exhausted-modal";
 import { AutoPlayTransition } from "./play-picker/auto-play-transition";
 import { BackdropLayer } from "./play-picker/backdrop-layer";
-import { CinematicLoader } from "./play-picker/cinematic-loader";
 import { DebridDownModal } from "./play-picker/debrid-down-modal";
-import { DebridNotice } from "./play-picker/debrid-notice";
+import { PickerNotice } from "./play-picker/picker-notice";
+import { PickerWaiting } from "./play-picker/picker-waiting";
 import { P2pConfirmModal } from "./play-picker/p2p-confirm-modal";
 import { CachedFilterPill, LanguageFilterPill } from "./play-picker/filter-pills";
 import { PickerEmptyLadder } from "./play-picker/picker-empty-ladder";
@@ -120,6 +120,7 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
     autoSettleReady,
     resolveError,
     refresh,
+    showReported,
     setAutoSettleReady,
     setResolveError,
   } = usePipelineResult({
@@ -309,7 +310,7 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
   const kidProfile = useActiveKid();
   // A child is not asked. But when a debrid subscription ended, torrents would start on their own
   // where they went through that service before, so the question comes back.
-  const debridEnded = useStoppedSlugs().length > 0;
+  const debridEnded = useStoppedDebrids().length > 0;
   const p2pAutoConsent = settings.p2pAutoConsent || (!!kidProfile && !debridEnded);
   const autoCandidates = useAutoCandidates({
     filteredPicker,
@@ -497,6 +498,10 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
     return [...seen.values()];
   }, [result, addonLogoMap]);
   const backdropSrc = episode?.still || meta.background || meta.poster;
+  const wide = episode?.still || meta.background;
+  const notices = result?.notices ?? [];
+  // The notice above says why there is nothing; a second reason would contradict it.
+  const explained = debridEnded || notices.length > 0;
 
   const [maxWaitElapsed, setMaxWaitElapsed] = useState(false);
   useEffect(() => {
@@ -645,21 +650,27 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
       </div>
       <div aria-hidden data-tauri-drag-region={fs ? "false" : "true"} className="absolute inset-x-0 top-0 z-10 h-20" />
 
-      <div className="relative grid min-h-full w-full grid-cols-[minmax(0,1fr)] content-start gap-x-14 gap-y-10 px-gutter pb-24 pt-28 lg:grid-cols-[clamp(240px,20vw,460px)_minmax(0,1fr)]">
+      <div className="relative mx-auto flex min-h-full w-full max-w-[1160px] flex-col gap-10 px-gutter pb-24 pt-28">
         <PickerHeader
           meta={meta}
           episode={episode}
+          picture={{ url: wide, spare: meta.background }}
           onBack={layoutHasTopbar(kidProfile ? "sidebar" : activeLayout(settings.theme)) ? undefined : backToDetail}
-          onRefresh={refresh}
-          refreshing={loading}
         />
-        <div className="flex min-w-0 max-w-[1500px] flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {debrids.length > 0 && allCount > 0 ? <CachedTip /> : <span />}
+          <button type="button" onClick={refresh} disabled={loading} title={t("Refresh sources")} className="btn btn-glass disabled:cursor-not-allowed">
+            <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+            {t("Refresh")}
+          </button>
+        </div>
 
         {!isDownload && localMatch && (
           <LocalStreamCard entry={localMatch} onPlay={() => openPlayerGated(localPlayerSrc(localMatch))} />
         )}
 
-        <DebridNotice />
+        <PickerNotice notices={notices} onShowHidden={showReported} onRefresh={refresh} forKid={!!kidProfile} />
 
         {hostSourceForMedia && <HostSourceBanner source={hostSourceForMedia} />}
 
@@ -675,9 +686,7 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
           </div>
         )}
 
-        {!addonsSettled && (!filteredPicker || filteredPicker.all.length === 0) && (
-          <CinematicLoader meta={meta} />
-        )}
+        {!addonsSettled && allCount === 0 && <PickerWaiting />}
 
         <PickerEmptyLadder
           meta={meta}
@@ -691,6 +700,7 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
           rawCount={rawCount}
           strictMode={strictMode}
           forceShowAll={forceShowAll}
+          explained={explained}
           onOpenLibrarySettings={() => openSettings("library")}
           onOpenStreamingSettings={() => openSettings("streaming")}
           onShowAll={() => setForceShowAll(true)}
@@ -699,8 +709,6 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
             else setForceShowAll(true);
           }}
         />
-
-        {debrids.length > 0 && filteredPicker && filteredPicker.all.length > 0 && <CachedTip />}
 
         {(settings.pickerLayout === "stremio" || isDownload) && filteredPicker && filteredPicker.all.length > 0 ? (
           <StremioLayout
@@ -782,8 +790,6 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
                 matchFor={hostMatch ? matchFor : undefined}
                 onPlay={playManually}
                 resolvingId={resolving?.stream.infoHash ?? null}
-                showName={meta.name}
-                episode={episode}
               />
             )}
           </>

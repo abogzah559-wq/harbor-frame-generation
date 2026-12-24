@@ -56,7 +56,6 @@ export function AddonGroup({
             <StreamPill
               key={`${s.url ?? s.infoHash ?? s.title}-${i}`}
               stream={s}
-              cached={isCached(s)}
               onPick={() => onPick(s)}
             />
           ))}

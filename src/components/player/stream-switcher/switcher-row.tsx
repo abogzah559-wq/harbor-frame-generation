@@ -1,12 +1,12 @@
 import { Loader2, Zap } from "lucide-react";
 import { AddonLogo } from "@/components/addon-logo";
 import { CopyLinkButton, resolveStreamLink } from "@/components/player/copy-link-button";
-import { FlagStack } from "@/components/flag";
 import { useSettings } from "@/lib/settings";
 import { FormatBadge, streamBadges } from "@/components/format-badge";
 import type { ScoredStream } from "@/lib/streams/types";
 import { useT } from "@/lib/i18n";
-import { rejectionLabel } from "@/views/play-picker/picker-utils";
+import { anyStreamCached, rejectionLabel } from "@/views/play-picker/picker-utils";
+import { ReadyChip, StreamFacts, StreamFile, StreamQuality } from "@/views/play-picker/stream-facts";
 
 export function streamKey(s: ScoredStream): string {
   return s.infoHash ?? s.url ?? `${s.addonId}:${s.title ?? ""}`;
@@ -23,11 +23,6 @@ export function isCurrentStream(
     return true;
   }
   return s.url != null && s.url === currentUrl;
-}
-
-const FLAG_EMOJI_RX = /[\u{1F1E6}-\u{1F1FF}]{2}/gu;
-function stripFlagEmoji(s: string): string {
-  return s.replace(FLAG_EMOJI_RX, "").replace(/\s{2,}/g," ").trim();
 }
 
 export function SwitcherRow({
@@ -50,10 +45,7 @@ export function SwitcherRow({
   const t = useT();
   const { settings } = useSettings();
   const addonName = stream.addonName ?? t("Source");
-  const headline = stripFlagEmoji(stream.name?.trim() || addonName) || addonName;
-  const description = stripFlagEmoji(stream.title?.trim() || stream.description?.trim() || "");
   const cornerBadges = settings.showQualityBadge ? streamBadges(stream) : [];
-  const langs = stream.audioLanguages ?? [];
   const link = resolveStreamLink(stream);
   const filterReason = stream.reasons?.find((r) => r.signal.startsWith("filtered:"))?.signal.slice(9);
 
@@ -74,15 +66,18 @@ export function SwitcherRow({
           manifestLogo={addonLogo}
           size="xl"
         />
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <p className="source-text whitespace-pre-line text-label font-semibold leading-snug text-ink">
-            {t(headline)}
-          </p>
-          {description && (
-            <p className="source-text whitespace-pre-line text-body leading-snug text-ink-muted">
-              {description}
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <StreamQuality stream={stream} className="text-label" />
+            {anyStreamCached(stream) && !isCurrent && <ReadyChip />}
+          </div>
+          <StreamFacts stream={stream} />
+          <div className="flex flex-col gap-0.5 text-caption leading-relaxed text-ink-subtle">
+            <p>
+              <bdi>{addonName}</bdi>
             </p>
-          )}
+            <StreamFile stream={stream} full={settings.fullStreamDescription} />
+          </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {filterReason && (
@@ -103,9 +98,6 @@ export function SwitcherRow({
             >
               {match === "same" ? t("Same file") : t("Close match")}
             </span>
-          )}
-          {langs.length > 0 && !isCurrent && (
-            <FlagStack languages={langs} size="sm" max={3} />
           )}
           {cornerBadges.length > 0 && !isCurrent && (
             <span className="flex items-center gap-1">

@@ -1,3 +1,4 @@
+import { SearchX } from "lucide-react";
 import { useMemo } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { EmptyState, FilteredOutState, NoSourcesState, TheatresEmptyState } from "./empty-states";
@@ -18,6 +19,7 @@ export function PickerEmptyLadder({
   rawCount,
   strictMode,
   forceShowAll,
+  explained,
   onOpenLibrarySettings,
   onOpenStreamingSettings,
   onShowAll,
@@ -34,6 +36,8 @@ export function PickerEmptyLadder({
   rawCount: number;
   strictMode: boolean;
   forceShowAll: boolean;
+  /** The notice above the list says why sources are missing. */
+  explained: boolean;
   onOpenLibrarySettings: () => void;
   onOpenStreamingSettings: () => void;
   onShowAll: () => void;
@@ -65,6 +69,10 @@ export function PickerEmptyLadder({
     ).length;
     return trashRejections >= Math.max(3, Math.floor(rawCount * 0.5));
   }, [result, meta.type, meta.inTheaters, meta.releaseDate, allCount, rawCount]);
+
+  if (explained && addonsSettled && !!streamIds?.length && allCount === 0 && !result?.rejected.length) {
+    return <EmptyState icon={SearchX} title="Nothing else has this title now" message="Once what is said above is settled, the sources show here." />;
+  }
 
   return (
     <>

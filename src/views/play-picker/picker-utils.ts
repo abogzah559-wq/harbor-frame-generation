@@ -11,7 +11,7 @@ import type { Rejection } from "@/lib/streams/trust";
 import type { Addon } from "@/lib/addons";
 import type { ScoredStream, Stream, Tier } from "@/lib/streams/types";
 import { hasCachedMarker } from "@/lib/streams/cached";
-import type { PlayEpisode, PlayerStreamRef } from "@/lib/view";
+import type { PlayerStreamRef } from "@/lib/view";
 import { t } from "@/lib/i18n";
 
 export async function cinemetaImdbFallback(
@@ -291,44 +291,6 @@ export function tierChipBadges(s: ScoredStream): BadgeKind[] {
   const h = hdrBadge(s);
   if (h) out.push(h);
   return out;
-}
-
-export function displayTitle(s: ScoredStream, showName: string, episode?: PlayEpisode): string {
-  const raw = s.name?.trim();
-  if (raw) return raw;
-  if (!episode) {
-    const filename = s.behaviorHints?.filename ?? s.behaviorHints?.fileName ?? "";
-    const firstLine = (s.title ?? "").split("\n").map((l) => l.trim()).find((l) => l.length > 0);
-    return filename || firstLine || s.name || showName || s.parsedTitle || "";
-  }
-  const parts = [showName || s.parsedTitle];
-  parts.push(
-    `S${String(episode.imdbSeason ?? episode.season).padStart(2, "0")}E${String(episode.imdbEpisode ?? episode.episode).padStart(2, "0")}`,
-  );
-  if (episode.name) parts.push(episode.name);
-  else if (s.episodeTitle) parts.push(s.episodeTitle);
-  return parts.filter(Boolean).join(" · ");
-}
-
-export function torrentFilename(s: ScoredStream): string {
-  const fn = s.behaviorHints?.filename ?? s.behaviorHints?.fileName;
-  if (fn && fn.trim()) return fn.trim();
-  const firstLine = (s.title ?? "").split("\n").map((l) => l.trim()).find((l) => l.length > 0);
-  return firstLine ?? "";
-}
-
-export function streamSummaryParts(s: ScoredStream, withSeeders = true): string[] {
-  const parts: string[] = [];
-  if (s.size != null) parts.push(formatSize(s.size));
-  if (s.audio.codec !== "Other") parts.push(s.audio.codec);
-  if (s.audio.channels >= 6) {
-    const label = s.audio.channels === 8 ? "7.1" : s.audio.channels === 7 ? "6.1" : "5.1";
-    parts.push(label);
-  }
-  if (s.codec !== "Other") parts.push(s.codec);
-  if (s.hdrFormat) parts.push(s.hdrFormat);
-  if (withSeeders && s.seeders != null) parts.push(t("{n} seeders", { n: s.seeders }));
-  return parts;
 }
 
 const HDR_LABEL: Record<string, string> = {

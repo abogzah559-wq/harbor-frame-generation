@@ -1,9 +1,9 @@
-import { Radio, Users, X } from "lucide-react";
+import { Radio, X } from "lucide-react";
 import { useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import type { ScoredStream } from "@/lib/streams/types";
-import { formatSize, streamSummaryParts } from "./picker-utils";
 import { t } from "@/lib/i18n";
+import { StreamFacts, StreamQuality } from "./stream-facts";
 
 export function P2pConfirmModal({
   meta,
@@ -19,7 +19,6 @@ export function P2pConfirmModal({
   const [remember, setRemember] = useState(false);
   const backdrop = meta.background || meta.poster;
   const title = stream.parsedTitle || stream.title || stream.name || t("This source");
-  const summary = streamSummaryParts(stream, false);
   return (
     <main className="fixed inset-0 z-[120] overflow-hidden bg-black">
       {backdrop && (
@@ -39,17 +38,9 @@ export function P2pConfirmModal({
           {t("This source isn't cached on your debrid, so Harbor would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.")}
         </p>
         <div className="flex max-w-xl flex-col items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-5 py-3.5">
-          <span data-no-translate className="line-clamp-2 font-mono text-label text-white/90">{title}</span>
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-body text-white/60">
-            {stream.seeders != null && (
-              <span className="flex items-center gap-1.5 text-white/80">
-                <Users size={12} strokeWidth={2.2} />
-                {t("{n} seeders", { n: stream.seeders })}
-              </span>
-            )}
-            {stream.size != null && <span>{formatSize(stream.size)}</span>}
-            {summary.length > 0 && <span>{summary.join(" · ")}</span>}
-          </div>
+          <span data-no-translate className="source-text break-words text-label text-white/90">{title}</span>
+          <StreamQuality stream={stream} className="text-label" />
+          <StreamFacts stream={stream} className="justify-center" />
         </div>
         <label className="flex cursor-pointer items-center gap-2.5 text-label text-white/70 transition-colors hover:text-white/90">
           <input

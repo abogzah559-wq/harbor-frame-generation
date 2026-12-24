@@ -1,5 +1,5 @@
 import { parse } from "parse-torrent-title";
-import type { DebridSlug, DebridStore, LibraryEntry } from "@/lib/debrid/types";
+import { DEBRID_NAME, type DebridSlug, type DebridStore, type LibraryEntry } from "@/lib/debrid/types";
 import type { Stream } from "./types";
 import { t } from "@/lib/i18n";
 
@@ -88,20 +88,12 @@ function buildLibraryStream(slug: DebridSlug, entry: LibraryEntry, m: MatchInfo)
   const cacheTag = `[${slug.toUpperCase()}+]`;
   return {
     name: filename,
-    title: `${cacheTag} ${t("Your {name} library", { name: displayName(slug) })}`,
+    title: `${cacheTag} ${t("Your {name} library", { name: DEBRID_NAME[slug] })}`,
     infoHash: entry.hash,
     fileIdx: m.fileIdx,
     addonId: `${slug}-library`,
-    addonName: t("Your {name} library", { name: displayName(slug) }),
+    addonName: t("Your {name} library", { name: DEBRID_NAME[slug] }),
   };
-}
-
-function displayName(slug: DebridSlug): string {
-  if (slug === "rd") return "Real-Debrid";
-  if (slug === "tb") return "TorBox";
-  if (slug === "ad") return "AllDebrid";
-  if (slug === "pm") return "Premiumize";
-  return "Debrid-Link";
 }
 
 type MatchInfo = {

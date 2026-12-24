@@ -41,7 +41,7 @@ export function useSavedDebrids(): SavedDebrid[] {
   );
 }
 
-/** The services that can play: a subscription that ended takes its servers along. */
+/** The services that can play: a subscription that ended or a key that is refused takes its servers along. */
 export function useDebridClients(): DebridStore[] {
   const saved = useSavedDebrids();
   const statuses = useDebridStatuses();
@@ -62,15 +62,15 @@ export function useStoppedDebrids(): StoppedDebrid[] {
     () =>
       saved.flatMap((d) => {
         const status = statusFor(statuses[d.client.slug], d.key);
-        return status && (!plays(status) || status.state === "badKey") ? [{ ...d, status }] : [];
+        return status && !plays(status) ? [{ ...d, status }] : [];
       }),
     [saved, statuses],
   );
 }
 
-/** Services whose subscription ended: what addons offer through them plays nothing. */
+/** What addons offer through these services plays nothing. */
 export function useStoppedSlugs(): DebridSlug[] {
-  const which = useStoppedDebrids().filter((d) => !plays(d.status)).map((d) => d.client.slug).join();
+  const which = useStoppedDebrids().map((d) => d.client.slug).join();
   return useMemo(() => (which ? (which.split(",") as DebridSlug[]) : []), [which]);
 }
 

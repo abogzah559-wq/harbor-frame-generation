@@ -1,42 +1,29 @@
 import { FormatBadge, streamBadges } from "@/components/format-badge";
-import type { ScoredStream } from "@/lib/streams/types";
-import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
+import type { ScoredStream } from "@/lib/streams/types";
+import { anyStreamCached } from "@/views/play-picker/picker-utils";
+import { ReadyChip, StreamFacts, StreamFile, StreamQuality } from "@/views/play-picker/stream-facts";
 
-export function StreamPill({
-  stream,
-  cached,
-  onPick,
-}: {
-  stream: ScoredStream;
-  cached: boolean;
-  onPick: () => void;
-}) {
-  const t = useT();
+export function StreamPill({ stream, onPick }: { stream: ScoredStream; onPick: () => void }) {
   const { settings } = useSettings();
-  void cached;
-  const headline = stream.name?.trim() || stream.parsedTitle || stream.title || stream.addonName || t("Source");
-  const description = stream.title?.trim() || stream.description?.trim() || "";
   const badges = settings.showQualityBadge ? streamBadges(stream) : [];
   return (
     <button
+      type="button"
+      data-source
       onClick={onPick}
-      className="group flex w-full items-start gap-3 rounded-xl bg-elevated/40 px-3 py-2.5 text-start ring-1 ring-edge-soft/40 transition-colors hover:bg-raised hover:ring-edge"
+      className="flex w-full flex-col gap-1.5 rounded-xl bg-elevated/40 px-3 py-3 text-start ring-1 ring-edge-soft/40 transition-colors hover:bg-raised hover:ring-edge"
     >
-      <div className="flex flex-1 flex-col gap-1.5 min-w-0">
-        <div className="flex items-center gap-2">
-          {badges.slice(0, 3).map((k) => (
-            <FormatBadge key={k} kind={k} size="sm" />
-          ))}
-          <p className="source-text min-w-0 whitespace-pre-line text-label font-semibold leading-snug text-ink">
-            {t(headline)}
-          </p>
-        </div>
-        {description && (
-          <p className="source-text whitespace-pre-line text-body leading-snug text-ink-muted">
-            {description}
-          </p>
-        )}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <StreamQuality stream={stream} className="text-label" />
+        {anyStreamCached(stream) && <ReadyChip />}
+        {badges.slice(0, 3).map((k) => (
+          <FormatBadge key={k} kind={k} size="sm" />
+        ))}
+      </div>
+      <StreamFacts stream={stream} />
+      <div className="flex w-full flex-col gap-0.5 text-caption leading-relaxed text-ink-subtle">
+        <StreamFile stream={stream} full={settings.fullStreamDescription} />
       </div>
     </button>
   );

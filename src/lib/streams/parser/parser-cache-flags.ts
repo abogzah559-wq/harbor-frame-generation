@@ -142,7 +142,8 @@ export function parseCacheFlags(
 
   const isElfHosted =
     (url ? /elfhosted/i.test(url) : false) || (addonName ? /elfhosted/i.test(addonName) : false);
-  if (isElfHosted && ELFHOSTED_CACHE_RX.test(text)) {
+  // A row that names its service is stored there and nowhere else.
+  if (isElfHosted && ELFHOSTED_CACHE_RX.test(text) && !Object.values(out).includes(true)) {
     const slugFromBinge = bingeGroup ? cometServiceFrom(bingeGroup) : null;
     const targets: DebridSlug[] = slugFromBinge ? [slugFromBinge] : ["rd", "tb", "ad", "pm", "dl"];
     for (const slug of targets) {

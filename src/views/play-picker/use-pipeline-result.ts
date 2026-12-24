@@ -40,16 +40,17 @@ export function usePipelineResult({
   const [autoSettleReady, setAutoSettleReady] = useState(false);
   const [resolveError, setResolveError] = useState<string | null>(null);
   const [refreshNonce, setRefreshNonce] = useState(0);
+  const [keepReported, setKeepReported] = useState(false);
 
   const configHash = useMemo(
     () =>
       buildPickerConfigHash({
         addonTransportUrls: (addons ?? []).map((a) => a.transportUrl),
-        debridSlugs: [...debrids.map((d) => d.slug), ...stoppedDebrids.map((s) => `-${s}`)],
+        debridSlugs: [...debrids.map((d) => d.slug), ...stoppedDebrids.map((s) => `-${s}`), ...(keepReported ? ["all"] : [])],
         scraperKeys: [],
         filterMode: filterDisabled ? "off" : strictMode ? "strict" : "balanced",
       }),
-    [addons, debrids, stoppedDebrids, filterDisabled, strictMode],
+    [addons, debrids, stoppedDebrids, keepReported, filterDisabled, strictMode],
   );
 
   useEffect(() => {
@@ -80,6 +81,7 @@ export function usePipelineResult({
         addons,
         debrids,
         stoppedDebrids,
+        keepReported,
         settings,
         strictMode,
         filterDisabled,
@@ -118,6 +120,7 @@ export function usePipelineResult({
     addons,
     debrids,
     stoppedDebrids,
+    keepReported,
     meta.id,
     meta.name,
     meta.type,
@@ -145,6 +148,8 @@ export function usePipelineResult({
     autoSettleReady,
     resolveError,
     refresh,
+    /** Shows the links an addon's message had hidden. */
+    showReported: useCallback(() => setKeepReported(true), []),
     setResult,
     setLoading,
     setPipelineDone,

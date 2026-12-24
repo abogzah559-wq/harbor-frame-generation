@@ -5,6 +5,7 @@ import { fetchAddonStreams, type StreamRequest } from "./addons";
 import { enhanceAnimeStreams } from "./anitomy";
 import { hasUncachedMarker } from "./cached";
 import { fetchLibraryStreams, type LibraryQuery } from "./library";
+import { splitMessages, type AddonNotice } from "./notices";
 import { parseStream } from "./parser";
 import { applyTrust, type Rejection, type TrustOptions } from "./trust";
 import { computeCorpusStats, playsAtOnce, rankAndPick, scoreStream, type ScoreOptions } from "./scoring";
@@ -22,21 +23,6 @@ function isCachedAnywhere(p: ParsedStream): boolean {
   return Object.values(p.cached).some(Boolean);
 }
 
-/**
- * Hides sources that will not play smoothly: debrid links that still need a
- * download (they never start), and torrents with almost no seeders. If that
- * would leave nothing, everything is kept so the user still has a choice.
- */
-/** Rows some addons add that are messages, not videos ("searches disabled,
- *  use a debrid provider", "donation needed", "invalid key", ...). */
-const NOTICE_RX =
-  /disabled|use a debrid|debrid provider|donation|join the discord|discord server|not configured|configure (it|the addon)|invalid (api )?key|api key|expired|limit reached|rate limit|no (streams|results) found|unavailable|⛔|🚫|❌|release: ?\d{4}|popularity:|rating: ?[\d.]+ ?\/ ?10|tmdb ?: ?[\d.]|ratings aggregator|watch ?next|sync debrid|retry this title|^\s*subscription\s*$/im;
-
-function isNoticeRow(p: ParsedStream): boolean {
-  if (p.infoHash || p.size != null) return false;
-  return NOTICE_RX.test(`${p.name ?? ""} ${p.title ?? ""} ${p.description ?? ""}`);
-}
-
 /** Something the player can actually open: a torrent, a direct link or a
  *  local file. Rows that only link out (YouTube, recommendations, ratings, a web
  *  page, a "stremio://" title link) are not sources. */
@@ -47,8 +33,9 @@ function isPlayableKind(p: ParsedStream): boolean {
 }
 
 /**
- * Leaves out links an addon made with a subscription that ended: they open
- * nothing. Must run before our own cache check adds services to the marks.
+ * Leaves out links an addon made with a subscription that ended or a key that
+ * is refused: they open nothing. Must run before our own cache check adds
+ * services to the marks.
  */
 export function dropStopped(parsed: ParsedStream[], stopped: DebridSlug[] = []): ParsedStream[] {
   if (stopped.length === 0) return parsed;
@@ -58,10 +45,36 @@ export function dropStopped(parsed: ParsedStream[], stopped: DebridSlug[] = []):
   });
 }
 
+type ReadOptions = Pick<PipelineInput, "debrids" | "stoppedDebrids" | "keepReported">;
+
+/**
+ * The rows that can be sources, and what the addons said about missing ones.
+ * An addon whose key for a service is refused has no working links of it. When
+ * the service itself accepts the viewer's own key, that is all it means; without
+ * such a key it is the best answer there is, for the links of every addon.
+ */
+export function readRows(rows: Stream[], { debrids, stoppedDebrids = [], keepReported }: ReadOptions): { videos: ParsedStream[]; notices: AddonNotice[] } {
+  const { videos, notices } = splitMessages(rows.map(parseStream));
+  const hides = (n: AddonNotice, v: ParsedStream) =>
+    n.service != null &&
+    n.reason !== "error" &&
+    ((v.addonUrl ?? v.addonId) === n.addonId || (!keepReported && !debrids.some((d) => d.slug === n.service))) &&
+    dropStopped([v], [n.service]).length === 0;
+  const running = dropStopped(videos, stoppedDebrids);
+  return {
+    videos: running.filter((v) => !notices.some((n) => hides(n, v))),
+    notices: notices.map((n) => ({ ...n, hides: running.filter((v) => hides(n, v)).length })),
+  };
+}
+
+/**
+ * Hides sources that will not play smoothly: debrid links that still need a
+ * download (they never start), and torrents with almost no seeders. If that
+ * would leave nothing, everything is kept so the user still has a choice.
+ */
 export function pruneUnplayable(parsed: ParsedStream[]): ParsedStream[] {
-  // Message and link-only rows are never playable, so they go even if
-  // nothing else is left.
-  parsed = parsed.filter((p) => isPlayableKind(p) && !isNoticeRow(p));
+  // Rows that only link out are never playable, so they go even if nothing else is left.
+  parsed = parsed.filter(isPlayableKind);
   const kept = parsed.filter((p) => {
     if (isCachedAnywhere(p)) return true;
     const p2pOnly = !!p.infoHash && !p.url;
@@ -129,6 +142,8 @@ export type PipelineInput = {
   debrids: DebridStore[];
   /** Services whose subscription ended; their links are left out. */
   stoppedDebrids?: DebridSlug[];
+  /** Keeps the links of a service although an addon said that its key is refused. */
+  keepReported?: boolean;
   trust?: TrustOptions;
   score: ScoreOptions;
   /** ISO code of the language the title was made in, when it is known. */
@@ -141,6 +156,7 @@ export type PipelineResult = {
   picker: RankedPicker;
   rejected: Rejection[];
   raw: { addon: Stream[]; library: Stream[] };
+  notices: AddonNotice[];
 };
 
 export async function runPipeline(
@@ -159,13 +175,14 @@ export async function runPipeline(
 
   const buildPartial = (addonStreams: Stream[]): PipelineResult => {
     const merged = mergeAndDedupe(library, addonStreams);
-    const parsed = pruneUnplayable(dropStopped(merged.map(parseStream), input.stoppedDebrids));
+    const { videos, notices } = readRows(merged, input);
+    const parsed = pruneUnplayable(videos);
     const { keep, rejected } = applyTrust(parsed, input.trust ?? {});
     const corpus = computeCorpusStats(keep, input.score);
     const scored = keep.map((s) => scoreStream(s, input.score, corpus));
     const picker = rankAndPick(scored, input.score.activeDebrids, PREFER_AAC, input.score.respectAddonOrder === true);
     const fin = finalizeWithRescue(picker, rejected, input.trust ?? {}, input.score);
-    return { picker: settle(fin.picker), rejected: fin.rejected, raw: { addon: addonStreams, library } };
+    return { picker: settle(fin.picker), rejected: fin.rejected, raw: { addon: addonStreams, library }, notices };
   };
 
   const emitPartial = (addonStreams: Stream[]) => {
@@ -194,7 +211,8 @@ export async function runPipeline(
   const addonStreams = addonSettled.status === "fulfilled" ? addonSettled.value : [];
   const merged = mergeAndDedupe(library, addonStreams);
 
-  let parsed = dropStopped(merged.map(parseStream), input.stoppedDebrids);
+  const { videos, notices } = readRows(merged, input);
+  let parsed = videos;
 
   if (input.isAnime) {
     await enhanceAnimeStreams(parsed);
@@ -263,7 +281,7 @@ export async function runPipeline(
       dlog(`[pipeline] (core) trust kept ${core.picker.all.length}/${parsed.length} · rejected: ${summary}`);
     }
     const fin = finalizeWithRescue(core.picker, core.rejected, input.trust ?? {}, input.score);
-    return { picker: settle(fin.picker), rejected: fin.rejected, raw: { addon: addonStreams, library } };
+    return { picker: settle(fin.picker), rejected: fin.rejected, raw: { addon: addonStreams, library }, notices };
   }
   const { keep, rejected } = applyTrust(parsed, input.trust ?? {});
   if (rejected.length > 0) {
@@ -282,7 +300,7 @@ export async function runPipeline(
   const scored = keep.map((s) => scoreStream(s, input.score, corpus));
   const picker = rankAndPick(scored, input.score.activeDebrids, PREFER_AAC, input.score.respectAddonOrder === true);
   const fin = finalizeWithRescue(picker, rejected, input.trust ?? {}, input.score);
-  return { picker: settle(fin.picker), rejected: fin.rejected, raw: { addon: addonStreams, library } };
+  return { picker: settle(fin.picker), rejected: fin.rejected, raw: { addon: addonStreams, library }, notices };
 }
 
 async function runCorePipeline(

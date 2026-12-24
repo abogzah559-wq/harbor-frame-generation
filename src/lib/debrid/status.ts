@@ -46,7 +46,7 @@ export function judge(r: DebridResult<Account>, now = Date.now()): { state: Debr
 
 /** Servers of this service can play. Only a clear "no" hides them. */
 export function plays(s: DebridStatus | undefined): boolean {
-  return s?.state !== "expired" && s?.state !== "none";
+  return s?.state !== "expired" && s?.state !== "none" && s?.state !== "badKey";
 }
 
 export function isFresh(s: DebridStatus | undefined, keyTag: string, now = Date.now()): boolean {

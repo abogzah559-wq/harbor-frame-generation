@@ -48,11 +48,12 @@ export function buildEpisodePipelineInput(params: {
   addons: Addon[];
   debrids: DebridStore[];
   stoppedDebrids?: DebridSlug[];
+  keepReported?: boolean;
   settings: Settings;
   strictMode: boolean;
   filterDisabled: boolean;
 }): PipelineInput {
-  const { meta, episode, imdbId, streamIds, addons, debrids, stoppedDebrids, settings, strictMode, filterDisabled } = params;
+  const { meta, episode, imdbId, streamIds, addons, debrids, stoppedDebrids, keepReported, settings, strictMode, filterDisabled } = params;
   const embedded = embeddedStreams(meta, episode);
   const addonNative = isAddonNativeMeta(meta);
   const requestType = addonNative
@@ -85,6 +86,7 @@ export function buildEpisodePipelineInput(params: {
     addons,
     debrids,
     stoppedDebrids,
+    keepReported,
     originalLanguage: meta.originalLanguage,
     isAnime: animeReq,
     presetStreams: embedded.length > 0 ? embedded : undefined,
