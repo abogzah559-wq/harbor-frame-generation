@@ -36,7 +36,6 @@ export {
 
 export {
   tmdbMovieImages,
-  tmdbLogo,
 } from "./tmdb/tmdb-images";
 
 export { tmdbTrailerList } from "./tmdb/tmdb-trailers";

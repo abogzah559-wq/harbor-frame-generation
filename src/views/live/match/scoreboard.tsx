@@ -8,6 +8,7 @@ import { TeamCrest } from "../live-home/sports/team-crest";
 import { CardMark } from "./event-mark";
 import { eventSide, type Side } from "./sides";
 import { FitText } from "@/components/fit-text";
+import { PictureImg } from "@/components/picture";
 
 export function Scoreboard({ game, detail }: { game: SportsGame; detail: SportsMatchDetail | null }) {
   return (
@@ -30,12 +31,10 @@ function Watermark({ logo, className }: { logo: string; className: string }) {
   const [failed, setFailed] = useState<string | null>(null);
   if (!logo || failed === logo) return null;
   return (
-    <img
+    <PictureImg
       src={logo}
-      alt=""
       aria-hidden
-      draggable={false}
-      onError={() => setFailed(logo)}
+      onFail={() => setFailed(logo)}
       className={`pointer-events-none absolute top-1/2 h-[190%] w-[34%] -translate-y-1/2 object-contain opacity-[0.07] ${className}`}
     />
   );
@@ -60,7 +59,9 @@ function Team({ side, game, detail }: { side: Side; game: SportsGame; detail: Sp
         className={`h-24 w-24 lg:row-span-2 lg:row-start-1 lg:h-[clamp(112px,8.4vw,184px)] lg:w-[clamp(112px,8.4vw,184px)] lg:self-center ${home ? "lg:col-start-2" : "lg:col-start-1"}`}
         letter="text-[clamp(32px,2.6vw,60px)]"
       />
-      <FitText as="h2" lines={2}
+      <FitText
+        as="h2"
+        lines={2}
         data-no-translate
         className={`text-balance text-[clamp(24px,2.1vw,48px)] font-bold leading-[1.35] text-ink lg:self-end ${text}`}
       >
@@ -156,7 +157,7 @@ function League({ tag }: { tag: string }) {
   const [failed, setFailed] = useState(false);
   return (
     <span className="flex items-center gap-2.5 rounded-full border border-edge-soft bg-canvas/40 px-4 py-1.5 text-label font-semibold text-ink-muted">
-      {logo && !failed && <img src={logo} alt="" draggable={false} onError={() => setFailed(true)} className="h-6 w-6 object-contain" />}
+      {logo && !failed && <PictureImg src={logo} onFail={() => setFailed(true)} className="h-6 w-6 object-contain" />}
       {leagueName(tag)}
     </span>
   );

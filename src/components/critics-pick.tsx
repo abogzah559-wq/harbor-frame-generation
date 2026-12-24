@@ -25,6 +25,7 @@ import { ImdbIcon } from "./icons/imdb-icon";
 import { MetaAwardsCorner } from "./meta-awards-corner";
 import { Poster } from "./poster";
 import { RtBadge } from "./rt-badge";
+import { PictureImg } from "@/components/picture";
 
 export function CriticsPick({ meta }: { meta: Meta }) {
   const { settings } = useSettings();
@@ -180,10 +181,8 @@ export function CriticsPick({ meta }: { meta: Meta }) {
           {(() => {
             const src = rpdbPoster(settings.rpdbKey, meta.id, backdrop);
             return src ? (
-              <img
+              <PictureImg
                 src={src}
-                alt=""
-                decoding="async"
                 className="absolute inset-[2px] h-[calc(100%-4px)] w-[calc(100%-4px)] rounded-[14px] object-cover"
               />
             ) : (

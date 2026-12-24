@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useBanner } from "@/lib/use-banner";
 import { useInSight } from "@/lib/visibility";
-import { keepShown, type Slide } from "@/views/home/hero-slides";
+import { keepShown, saysOf, type Slide } from "@/views/home/hero-slides";
 import { Hero } from "./hero";
 import { HeroPager } from "./hero-pager";
 
@@ -24,7 +24,8 @@ export function HeroCarousel({
   /** what the page shows at the end of the banner's last line */
   tools?: ReactNode;
 }) {
-  const [shown, setShown] = useState({ given, slides: given, active: 0 });
+  const told = saysOf(given);
+  const [shown, setShown] = useState({ told, slides: given, active: 0 });
   const { slides, active } = shown;
   const banner = useBanner({
     ids: slides.map((s) => s.meta.id),
@@ -32,8 +33,8 @@ export function HeroCarousel({
     onActive: (i) => setShown((s) => ({ ...s, active: i })),
   });
   // A new list replaces the slides around the one on screen, which stays.
-  if (shown.given !== given && !banner.moving && !banner.dragging) {
-    setShown({ given, ...keepShown(slides, active, given) });
+  if (shown.told !== told && !banner.moving && !banner.dragging) {
+    setShown({ told, ...keepShown(slides, active, given) });
   }
   const { ref, inSight } = useInSight();
   const empty = slides.length === 0;

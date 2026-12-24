@@ -233,7 +233,9 @@ function ThemeStep({ themes, selected, onSelect }: { themes: CustomTheme[]; sele
                   <div key={i} className="flex-1" style={{ background: c }} />
                 ))}
               </div>
-              <FitText className="px-3.5 py-2.5 text-label font-semibold text-ink">{uiText(t.name)}</FitText>
+              <div className="px-3.5 py-2.5">
+                <FitText className="text-label font-semibold text-ink">{uiText(t.name)}</FitText>
+              </div>
             </button>
           );
         })}

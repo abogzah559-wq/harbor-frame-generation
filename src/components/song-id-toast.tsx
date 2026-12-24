@@ -5,6 +5,7 @@ import { useSettings } from "@/lib/settings";
 import { onSongIdToast, type SongIdToastMsg } from "@/lib/song-id";
 import { t, t as uiText } from "@/lib/i18n";
 import { FitText } from "@/components/fit-text";
+import { PictureImg } from "@/components/picture";
 
 type SongCardStyle = "compact" | "cinematic";
 
@@ -127,7 +128,7 @@ function Vinyl({
         <div className="pointer-events-none absolute inset-[6%] rounded-full ring-1 ring-white/5" />
         <div className="pointer-events-none absolute inset-[12%] rounded-full ring-1 ring-white/5" />
         {art ? (
-          <img src={art} alt="" className="h-2/3 w-2/3 rounded-full object-cover" />
+          <PictureImg src={art} className="h-2/3 w-2/3 rounded-full object-cover" />
         ) : (
           <div className="flex h-2/3 w-2/3 items-center justify-center rounded-full bg-white/10">
             <Music size={28} strokeWidth={1.8} className={listening ? "animate-pulse" : undefined} />

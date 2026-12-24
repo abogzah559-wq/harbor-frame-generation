@@ -9,6 +9,7 @@ import { ProgressLine } from "../progress-line";
 import { fmtClock, fmtLeft } from "./now-format";
 import { hydrationKey, type NowItem } from "./use-live-home";
 import { FitText } from "@/components/fit-text";
+import { PictureImg } from "@/components/picture";
 
 const NEXT_AFTER_MS = 9000;
 
@@ -155,11 +156,9 @@ function ChannelBug({ logo }: { logo: string }) {
   if (err) return null;
   return (
     <div className="absolute end-8 top-8 flex h-14 items-center rounded-lg bg-canvas/85 px-4">
-      <img
+      <PictureImg
         src={logo}
-        alt=""
-        draggable={false}
-        onError={() => setErr(true)}
+        onFail={() => setErr(true)}
         className="max-h-8 max-w-[112px] object-contain"
       />
     </div>
@@ -182,22 +181,17 @@ function HeroBackdrop({
   return (
     <div className="absolute inset-0 transition-opacity duration-700" style={{ opacity: visible ? 1 : 0 }}>
       {art ? (
-        <img
+        <PictureImg
           src={art}
-          alt=""
-          draggable={false}
-          fetchPriority={visible ? "high" : "low"}
-          onError={() => onArtError(art)}
+          onFail={() => onArtError(art)}
           className="absolute inset-0 h-full w-full object-cover"
         />
       ) : (
         <>
           {logo && (
-            <img
+            <PictureImg
               src={logo}
-              alt=""
               aria-hidden
-              draggable={false}
               className="absolute inset-y-[-25%] end-[-5%] h-[150%] w-[65%] object-contain opacity-25 blur-3xl saturate-150"
             />
           )}
@@ -205,11 +199,9 @@ function HeroBackdrop({
           {/* no picture of the programme: the channel's own mark on the free side */}
           <div className="absolute end-0 top-0 flex h-36 w-44 items-center justify-center lg:h-[88%] lg:w-1/2">
             {logo ? (
-              <img
+              <PictureImg
                 src={logo}
-                alt=""
-                draggable={false}
-                onError={() => setLogoErr(true)}
+                onFail={() => setLogoErr(true)}
                 className="h-1/2 max-w-[70%] object-contain"
               />
             ) : (

@@ -3,6 +3,7 @@ import { Play } from "lucide-react";
 import type { SyncState } from "@/lib/together/protocol";
 import { episodeLabel } from "@/lib/i18n/format";
 import { FitText } from "@/components/fit-text";
+import { PictureImg } from "@/components/picture";
 
 export function ReturnToVideo({ media, onReturn }: { media: SyncState; onReturn: () => void }) {
   return (
@@ -12,11 +13,9 @@ export function ReturnToVideo({ media, onReturn }: { media: SyncState; onReturn:
     >
       <div className="relative h-12 w-8 shrink-0 overflow-hidden rounded-md bg-canvas/60 ring-1 ring-edge-soft/60">
         {media.posterUrl ? (
-          <img
+          <PictureImg
             src={media.posterUrl}
-            alt=""
             className="absolute inset-0 h-full w-full object-cover"
-            draggable={false}
           />
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-canvas to-elevated" />

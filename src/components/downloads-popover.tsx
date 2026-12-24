@@ -108,7 +108,7 @@ function DownloadRow({ d, t, onOpen }: { d: DownloadItem; t: T; onOpen: () => vo
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <FitText lines={2} data-no-translate className="text-label font-medium text-ink">{name}</FitText>
-          {d.subtitle && <FitText dir="rtl" className="text-caption text-ink-subtle">{d.subtitle}</FitText>}
+          {d.subtitle && <FitText dir="rtl" data-no-translate className="text-caption text-ink-subtle">{d.subtitle}</FitText>}
           {active ? (
             <span className="mt-0.5 flex items-center gap-2">
               <span className="h-1 flex-1 overflow-hidden rounded-full bg-canvas">

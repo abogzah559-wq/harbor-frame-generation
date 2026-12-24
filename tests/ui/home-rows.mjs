@@ -135,10 +135,10 @@ await part("rows", async () => {
   const foreign = seen.rows.filter((r) => !ARABIC.test(r.title));
   check("every row has an Arabic name", foreign.length === 0, foreign.map((r) => `${r.key}: ${r.title}`).join(" | ") || posterRows.map((r) => r.title).join("، "));
 
-  const number = app.page.locator('[data-scroll-anchor="top10"] .harbor-rank-num').first();
+  const number = app.page.locator('[data-scroll-anchor="top10"] [data-rank-number]').first();
   const looks = () => number.evaluate((el) => {
     const s = getComputedStyle(el);
-    return `${s.transform} ${s.opacity} ${s.color} ${s.webkitTextStroke} ${el.getBoundingClientRect().top} ${el.parentElement.querySelectorAll(".harbor-rank-num").length}`;
+    return `${s.transform} ${s.opacity} ${s.color} ${s.webkitTextStroke} ${el.getBoundingClientRect().top} ${el.parentElement.querySelectorAll("[data-rank-number]").length}`;
   });
   const calm = await looks();
   await app.page.locator('[data-scroll-anchor="top10"] .harbor-rank-poster').first().hover();

@@ -209,6 +209,33 @@ await part("home", async () => {
   check("pulled to the right the next slide comes", right.to === right.expected && right.whole, JSON.stringify(right));
   const left = await pull(-500);
   check("pulled to the left the one before comes back", left.to === left.expected && left.to === right.from && left.whole, JSON.stringify(left));
+
+  // From one end of the lines to the other, and back.
+  const jump = async (to) => {
+    const was = titleOf(current(await look(app, HERO)));
+    await app.page.evaluate((root) => {
+      const rec = (window.__gap = { most: 0, way: 0, on: true });
+      const tick = () => {
+        const slides = [...document.querySelectorAll(`${root} [data-slide]`)].map((s) => [s.getBoundingClientRect(), s.dataset.slide]);
+        let end = 0;
+        for (const [r] of slides.sort((a, b) => a[0].left - b[0].left)) if (r.left <= end + 1) end = Math.max(end, r.right);
+        rec.most = Math.max(rec.most, Math.round(innerWidth - end));
+        const mid = slides.find(([, place]) => place === "0")[0].left;
+        if (Math.abs(mid) > 50) rec.way ||= Math.sign(mid);
+        if (rec.on) requestAnimationFrame(tick);
+      };
+      tick();
+    }, HERO);
+    await app.page.locator(`${HERO} .group\\/line`).nth(to).click();
+    await arrived(app, HERO, was);
+    return app.page.evaluate(() => ((window.__gap.on = false), window.__gap));
+  };
+  await jump(1);
+  await jump(0);
+  const over = await jump(count - 1);
+  check("from the first line to the last: no empty place, in from the left", over.most <= 1 && over.way === -1, JSON.stringify(over));
+  const back = await jump(0);
+  check("from the last line to the first: no empty place, in from the right", back.most <= 1 && back.way === 1, JSON.stringify(back));
   check("no console errors", own(app).length === 0, own(app).slice(0, 2).join(" | "));
   await app.close();
 });

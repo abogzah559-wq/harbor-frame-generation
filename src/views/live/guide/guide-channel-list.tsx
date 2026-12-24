@@ -11,6 +11,7 @@ import { GuideChannelCell } from "./guide-channel-cell";
 import { dayHint } from "./guide-time-ruler";
 import { formatTimeLabel } from "./guide-utils";
 import { FitText } from "@/components/fit-text";
+import { PictureOr } from "@/components/picture-or";
 
 /** The pointer rests this long on a channel before its programmes are shown, so that
  *  crossing the list does not draw every one of them. */
@@ -94,7 +95,6 @@ function ChannelPrograms({
   nowAbove: boolean;
 }) {
   const t = useT();
-  const [logoFailed, setLogoFailed] = useState(false);
   const { current } = findCurrent(programs, nowMs);
   const coming = programs.filter((p) => p.startMs > nowMs).slice(0, MAX_COMING);
 
@@ -104,12 +104,10 @@ function ChannelPrograms({
       className="flex min-w-0 flex-1 flex-col overflow-y-auto rounded-xl border border-edge-soft bg-surface"
     >
       <header className="flex shrink-0 items-center gap-4 px-6 py-5">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-md bg-raised text-ink-subtle">
-          {channel.logo && !logoFailed ? (
-            <img src={channel.logo} alt="" draggable={false} onError={() => setLogoFailed(true)} className="h-full w-full object-contain p-1" />
-          ) : (
+        <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md bg-raised text-ink-subtle">
+          <PictureOr src={channel.logo} fit="contain" className="p-1">
             <Tv size={22} strokeWidth={1.7} />
-          )}
+          </PictureOr>
         </span>
         <div className="flex min-w-0 flex-col">
           <OwnText className="text-heading font-bold text-ink">{channel.name}</OwnText>

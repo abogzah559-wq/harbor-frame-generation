@@ -7,6 +7,7 @@ import { hiddenEnds, scrollOn } from "@/lib/scroll-dir";
 import { LiveBadge } from "../../live-badge";
 import { SportsCard } from "./sports-card";
 import { SportsCustomizeModal } from "./sports-customize-modal";
+import { PictureImg } from "@/components/picture";
 
 /** Whole cards only: the row never ends in the middle of one, and a few cards
  *  (`--have`) share all of it. */
@@ -119,8 +120,6 @@ export function SportsMarquee({
   );
 }
 
-
-
 function LeagueChip({
   active,
   onClick,
@@ -143,11 +142,9 @@ function LeagueChip({
       }`}
     >
       {logo && !err && (
-        <img
+        <PictureImg
           src={logo}
-          alt=""
-          draggable={false}
-          onError={() => setErr(true)}
+          onFail={() => setErr(true)}
           className="h-6 w-6 shrink-0 object-contain"
         />
       )}

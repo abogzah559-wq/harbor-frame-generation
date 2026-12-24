@@ -2,6 +2,10 @@ import type { Meta } from "@/lib/cinemeta";
 
 export type Slide = { meta: Meta; rank: { label: string; position: number } };
 
+/** Everything a list of slides shows: one that says the same is not a new one. */
+export const saysOf = (slides: Slide[]): string =>
+  slides.map(({ meta: m }) => [m.id, m.name, m.background, m.description].join("\t")).join("\n");
+
 /**
  * The new slides without moving the one on screen: it keeps its place, its
  * picture and its name, and only gains a story when it had none.

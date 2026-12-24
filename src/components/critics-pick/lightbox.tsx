@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
 import { useEscape } from "@/lib/use-escape";
+import { PictureImg } from "@/components/picture";
 
 export function Lightbox({
   images,
@@ -95,7 +96,7 @@ export function Lightbox({
           </button>
         </>
       )}
-      <img
+      <PictureImg
         key={images[index]}
         src={images[index]}
         alt={`${title} ${index + 1}`}

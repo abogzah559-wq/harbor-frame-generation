@@ -63,7 +63,8 @@ function RankNumber({ rank, anime }: { rank: number; anime?: boolean }) {
   return (
     <span
       aria-hidden
-      className={`harbor-rank-num pointer-events-none absolute top-0 font-bold leading-[0.85] text-transparent ${two ? "origin-bottom-left rtl:origin-bottom-right" : ""} ${anime ? "font-anime" : ""}`}
+      data-rank-number
+      className={`pointer-events-none absolute top-0 font-bold leading-[0.85] text-transparent ${two ? "origin-bottom-left rtl:origin-bottom-right" : ""} ${anime ? "font-anime" : ""}`}
       style={{
         fontFamily: anime ? undefined : '"Fraunces", "Iowan Old Style", "Georgia", serif',
         fontSize: "calc(100cqw * 216 / 228)",

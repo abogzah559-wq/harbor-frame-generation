@@ -37,7 +37,6 @@ export function Movies({ active = true }: { active?: boolean }) {
   const scrollRef = useRef<HTMLElement>(null);
   const [scrollEl, setScrollEl] = useState<HTMLElement | null>(null);
 
-
   useScrollMemory("movies", scrollRef, active);
 
   const scrollCb = useCallback((el: HTMLElement | null) => {

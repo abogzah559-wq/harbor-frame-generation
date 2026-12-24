@@ -1048,21 +1048,6 @@ main[data-kids="on"]::-webkit-scrollbar-thumb:hover {
   100% { opacity: 0; }
 }
 
-@keyframes loader-bounce {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0, -8px, 0); }
-}
-
-@keyframes splash-scroll-up {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(0, -50%, 0); }
-}
-
-@keyframes splash-scroll-down {
-  from { transform: translate3d(0, -50%, 0); }
-  to { transform: translate3d(0, 0, 0); }
-}
-
 @keyframes splash-title-in {
   0% { opacity: 0; transform: translateY(12px) scale(0.96); letter-spacing: 0; }
   100% { opacity: 1; transform: translateY(0) scale(1); letter-spacing: -0.02em; }

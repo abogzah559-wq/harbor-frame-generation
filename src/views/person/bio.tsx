@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { useArabicText } from "@/lib/arabic-text";
 import { MoreText } from "@/components/more-text";
-import type { PersonCredit } from "@/lib/providers/tmdb";
+import { arabicMetaNow } from "@/lib/arabic-meta";
+import { creditToMeta, type PersonCredit } from "@/lib/providers/tmdb";
 
 export function Bio({
   text,
@@ -18,10 +19,14 @@ export function Bio({
     if (!credits || credits.length === 0 || !onOpenCredit) return null;
     const byTitle = new Map<string, PersonCredit>();
     for (const c of credits) {
-      const t = c.title?.trim();
-      if (!t || t.length < 4) continue;
-      const existing = byTitle.get(t);
-      if (!existing || (c.popularity ?? 0) > (existing.popularity ?? 0)) byTitle.set(t, c);
+      if (!c.title) continue;
+      // The story is told in Arabic, and so may its titles be.
+      for (const name of [c.title, arabicMetaNow(creditToMeta(c)).name]) {
+        const t = name.trim();
+        if (t.length < 4) continue;
+        const existing = byTitle.get(t);
+        if (!existing || (c.popularity ?? 0) > (existing.popularity ?? 0)) byTitle.set(t, c);
+      }
     }
     if (byTitle.size === 0) return null;
     const titles = [...byTitle.keys()].sort((a, b) => b.length - a.length);
