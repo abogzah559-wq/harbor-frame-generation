@@ -22,7 +22,7 @@ vi.mock("@/lib/settings", async () => {
   const { DEFAULT } = await import("@/lib/settings/defaults");
   return { useSettings: () => ({ settings: DEFAULT, update: () => {} }) };
 });
-vi.mock("@/lib/stremio-server", async (original) => ({ ...(await original<object>()), probeStremioServer: async () => true, buildTranscodedUrl: (url: string) => `http://127.0.0.1:11470/copy?of=${url}` }));
+vi.mock("@/lib/stremio-server", async (original) => ({ ...(await original<object>()), canTranscode: async () => true, buildTranscodedUrl: (url: string) => `http://127.0.0.1:11470/copy?of=${url}` }));
 vi.mock("@/lib/stremio", () => ({ CLOUD_OK: /^tt/, libraryGetOne: () => library(), cloudWriteId: () => "", episodeFromVideoId: () => null }));
 vi.mock("./use-stremio-sync", () => ({ videoIdFor: () => null }));
 vi.mock("@/lib/streams/resolve", () => ({

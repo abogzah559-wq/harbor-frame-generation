@@ -141,6 +141,13 @@ describe("settings survive a restart", () => {
     }
   });
 
+  it("the sources of subtitles: on for older settings, then as chosen", () => {
+    const off = { wyzie: true, opensubtitles: false, jimaku: false, addons: false };
+    const { _subSourcesV1: _, ...older } = saved() as Settings & { _subSourcesV1?: boolean };
+    expect(load({ ...older, subProvidersEnabled: off }).subProvidersEnabled).toMatchObject({ wyzie: false, opensubtitles: true, addons: false });
+    expect(load({ ...saved(), subProvidersEnabled: off }).subProvidersEnabled).toMatchObject({ wyzie: false, opensubtitles: false, addons: false });
+  });
+
   it("two profiles keep their own", () => {
     persistEffective({ ...loadStoredSettings(), region: "SA", posterScale: 1.25 }, "default", true);
     seedSharedFromLegacy();

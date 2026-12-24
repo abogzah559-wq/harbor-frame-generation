@@ -5,7 +5,7 @@ import { isLocalUrl } from "@/lib/player/local-url";
 import { clearOnePickerCache } from "@/lib/picker-cache";
 import { resolveViaDebrids } from "@/lib/streams/resolve";
 import { registerStreamProxy } from "@/lib/stream-proxy";
-import { buildTranscodedUrl, probeStremioServer } from "@/lib/stremio-server";
+import { buildTranscodedUrl, canTranscode } from "@/lib/stremio-server";
 import type { DebridStore } from "@/lib/debrid/types";
 import type { Meta } from "@/lib/cinemeta";
 import type { PlayerSrc, PlayEpisode } from "@/lib/view";
@@ -228,7 +228,7 @@ export function useAutoRetry(params: {
       transcodedUrl == null
     ) {
       transcodedTriedRef.current = true;
-      void probeStremioServer().then((ok) => {
+      void canTranscode(src.url).then((ok) => {
         if (tooLate()) return;
         if (ok) {
           console.warn("[player] decode error — retrying via p2p transcoding");

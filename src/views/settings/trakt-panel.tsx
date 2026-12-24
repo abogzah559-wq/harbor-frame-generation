@@ -140,6 +140,12 @@ export function TraktPanel() {
               }
             />
           )}
+          <ToggleRow
+            label={t("Save where I stopped")}
+            sub={t("Sends your place to Trakt and Simkl when you pause or leave, so another app can go on from there.")}
+            value={settings.pauseListStatusOnPause}
+            onChange={(v) => update({ pauseListStatusOnPause: v })}
+          />
           {!confirmDisconnect ? (
             <button
               onClick={() => setConfirmDisconnect(true)}

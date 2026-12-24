@@ -1,6 +1,7 @@
 import { lruSet } from "@/lib/cache";
 import { registerCache } from "@/lib/memory-profiler";
 import { safeFetch as tauriFetch } from "@/lib/safe-fetch";
+import { storedSettings } from "@/lib/settings/load";
 
 const BASE = "https://api4.thetvdb.com/v4";
 const TOKEN_KEY = "harbor.tvdb.token.v1";
@@ -80,8 +81,11 @@ function saveCachedToken(tc: TokenCache) {
 
 async function getToken(apiKey: string): Promise<string | null> {
   if (!apiKey) return null;
+  // Keys paid for by the viewers themselves only open with the PIN of a subscriber.
+  const pin = storedSettings().tvdbPin.trim();
+  const account = pin ? `${apiKey}:${pin}` : apiKey;
   const cached = loadCachedToken();
-  if (cached && cached.key === apiKey && Date.now() - cached.t < TOKEN_TTL_MS) {
+  if (cached && cached.key === account && Date.now() - cached.t < TOKEN_TTL_MS) {
     return cached.token;
   }
   if (tokenInflight) return tokenInflight;
@@ -90,13 +94,13 @@ async function getToken(apiKey: string): Promise<string | null> {
       const res = await tauriFetch(`${BASE}/login`, {
         method: "POST",
         headers: { "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify({ apikey: apiKey }),
+        body: JSON.stringify(pin ? { apikey: apiKey, pin } : { apikey: apiKey }),
       });
       if (!res.ok) return null;
       const j = (await res.json()) as { data?: { token?: string } };
       const token = j?.data?.token;
       if (!token) return null;
-      saveCachedToken({ token, t: Date.now(), key: apiKey });
+      saveCachedToken({ token, t: Date.now(), key: account });
       return token;
     } catch {
       return null;

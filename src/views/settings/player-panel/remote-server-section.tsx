@@ -119,6 +119,15 @@ export function RemoteServerSection() {
         )}
       </div>
 
+      <div className="-mx-5 flex flex-col">
+        <ToggleRow
+          label={t("Let the server convert what this PC can't play")}
+          sub={t("When a file's picture or sound won't open here, a Stremio server turns it into one that does. It uses the server above, or the Stremio app running on this PC.")}
+          value={settings.stremioServerTranscode}
+          onChange={(v) => update({ stremioServerTranscode: v })}
+        />
+      </div>
+
       {saved && (
         <div className="-mx-5 flex flex-col">
           <ToggleRow

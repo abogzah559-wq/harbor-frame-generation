@@ -127,6 +127,18 @@ async function httpProbe(force: boolean, base: string): Promise<boolean> {
   }
 }
 
+const THIS_PC = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(?=[:/]|$)/i;
+
+/** A Stremio server converts files. Harbor's own server answers on the same
+ *  port and only hands them out, and another machine can't open an address
+ *  that this PC serves to itself. */
+export async function canTranscode(sourceUrl: string): Promise<boolean> {
+  const base = engineBaseFor(sourceUrl);
+  if (!THIS_PC.test(base)) return !THIS_PC.test(sourceUrl) && httpProbe(true, base);
+  if (base.endsWith(":11470") && (await getCastServerStatus())?.running) return false;
+  return httpProbe(true, base);
+}
+
 function randomId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
     return crypto.randomUUID().replace(/-/g, "");

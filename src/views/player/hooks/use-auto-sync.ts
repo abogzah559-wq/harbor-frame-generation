@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import type { PlayerBridge } from "@/lib/player/bridge";
-import type { PlayerSnapshot, PlayerSource } from "@/lib/player/bridge";
+import type { PlayerSnapshot, PlayerSource, TrackInfo } from "@/lib/player/bridge";
 import type { Settings } from "@/lib/settings";
 import { fetchAndParse, type SubCue } from "@/lib/subtitles/parser";
 import { applySync } from "@/lib/subtitles/text-sync";
@@ -22,17 +22,21 @@ export function useAutoSync(params: {
   const { bridgeRef, loaded, snap, engine, settings } = params;
   const [status, setStatus] = useState<AutoSyncStatus>("idle");
   const doneRef = useRef<{ file: PlayerSource; id: string } | null>(null);
+  const selected = snap.subtitleTracks.find((t) => t.selected);
+  // Our translation follows the timing of its source, corrected in its own session.
+  const id = selected?.external && !isOurTrack(selected) && !isCorrected(selected) ? selected.id : null;
+  const lang = selected?.lang;
+  const longEnough = snap.durationSec >= 60;
 
+  // The list of tracks is a new one whenever a track arrives, and the
+  // measurement takes longer than that: only another choice may stop it.
   useEffect(() => {
     if (!settings.subtitleAutoSync || engine !== "mpv") return;
     if (!loaded || isLoopback(loaded.url)) return;
-    if (snap.durationSec < 60) return;
-    const selected = snap.subtitleTracks.find((t) => t.selected);
-    // Our translation follows the timing of its source, corrected in its own session.
-    if (!selected || !selected.external || isOurTrack(selected)) return;
+    if (!longEnough || id === null) return;
     const done = doneRef.current;
-    if (done?.file === loaded && done.id === selected.id) return;
-    doneRef.current = { file: loaded, id: selected.id };
+    if (done?.file === loaded && done.id === id) return;
+    doneRef.current = { file: loaded, id };
 
     let cancelled = false;
     void (async () => {
@@ -54,7 +58,7 @@ export function useAutoSync(params: {
           setStatus("declined");
           return;
         }
-        await applyResult(b, cues, result, formatOf(b), selected.lang);
+        await applyResult(b, cues, result, formatOf(b), lang);
         if (!cancelled) setStatus("synced");
       } catch (e) {
         console.warn("[auto-sync] failed", e);
@@ -68,8 +72,9 @@ export function useAutoSync(params: {
     settings.subtitleAutoSync,
     engine,
     loaded,
-    snap.subtitleTracks,
-    snap.durationSec,
+    id,
+    lang,
+    longEnough,
     bridgeRef,
   ]);
 
@@ -78,6 +83,11 @@ export function useAutoSync(params: {
 
 export function isLoopback(url: string): boolean {
   return /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])[:/]/i.test(url);
+}
+
+/** Written here, or by the viewer's own sync in the player. */
+function isCorrected(t: TrackInfo): boolean {
+  return /[\\/]harbor-subs[\\/](?:preview\.|(?:autosync|synced)-\d)/.test(t.externalFilename ?? "");
 }
 
 async function loadCues(b: PlayerBridge): Promise<SubCue[] | null> {
