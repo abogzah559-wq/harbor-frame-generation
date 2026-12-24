@@ -607,9 +607,15 @@ fn run_python(r: &Path, name: &str, code: &str) -> Result<(String, String), Stri
     std::fs::create_dir_all(&dir).map_err(|e| format!("create {}: {e}", dir.display()))?;
     let py = dir.join(name);
     // A driver that hangs must not leave Python behind when Harbor is closed
-    // before the watchdog below stops it.
+    // before the watchdog below stops it. One that hangs only while Windows takes
+    // the process apart must not cost the answer: with everything printed, the
+    // process ends itself at once.
     let limit = CALIB_TIMEOUT.as_secs() + 10;
-    let code = format!("import faulthandler\nfaulthandler.dump_traceback_later({limit}, exit=True)\n{code}");
+    let code = format!(
+        "import atexit, faulthandler, os, sys\n\
+         atexit.register(lambda: (sys.stdout.flush(), sys.stderr.flush(), os.kill(os.getpid(), 15)))\n\
+         faulthandler.dump_traceback_later({limit}, exit=True)\n{code}"
+    );
     std::fs::write(&py, code).map_err(|e| format!("write {name}: {e}"))?;
     let mut cmd = std::process::Command::new(vs_dir(r).join("python.exe"));
     cmd.arg(&py)
