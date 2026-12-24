@@ -186,7 +186,7 @@ function RailTab({
         )}
       </span>
       <span
-        className={`text-caption font-semibold leading-none transition-opacity duration-150 [@container(max-height:40px)]:hidden ${
+        className={`text-caption font-semibold leading-none transition-opacity duration-150 [@container(max-height:54px)]:hidden ${
           active ? "opacity-100" : "opacity-0 group-hover:opacity-100"
         }`}
       >

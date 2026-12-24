@@ -404,7 +404,7 @@ function CategoryFab({
   return (
     <div data-filter-fab className="fixed bottom-[var(--float-bottom,2.5rem)] start-1/2 z-50 -translate-x-1/2 rtl:translate-x-1/2">
       {open && (
-        <div className="absolute bottom-full start-1/2 mb-2 max-h-[60vh] w-52 -translate-x-1/2 overflow-y-auto rounded-xl border border-edge bg-elevated p-1.5 shadow-2xl rtl:translate-x-1/2">
+        <div className="absolute bottom-full start-1/2 harbor-list-fade mb-2 max-h-[60vh] w-52 -translate-x-1/2 overflow-y-auto rounded-xl border border-edge bg-elevated p-1.5 shadow-2xl rtl:translate-x-1/2">
           {CATEGORIES.map((c) => (
             <button
               key={c.id}
@@ -425,7 +425,7 @@ function CategoryFab({
       )}
       <button
         onClick={() => setOpen((v) => !v)}
-        className="btn shadow-[0_12px_32px_-8px_rgba(0,0,0,0.8)]"
+        className="btn border-edge bg-elevated shadow-[0_12px_32px_-8px_rgba(0,0,0,0.8)] hover:bg-raised"
       >
         <SlidersHorizontal size={18} strokeWidth={2} />
         {t(active.label)}

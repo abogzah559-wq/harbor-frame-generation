@@ -110,7 +110,7 @@ export function NordSidebar() {
           <div className={`relative z-20 shrink-0 px-2 pb-3 pt-1 ${collapsed ? "" : "lg:px-3"}`}>
             <FrostLine className="mb-2" />
             <div className={`mb-1 flex ${collapsed ? "justify-center" : ""}`}>
-              <CollapseToggle collapsed={collapsed} />
+              <CollapseToggle collapsed={collapsed} narrow />
             </div>
             {locked ? (
               <div

@@ -172,7 +172,7 @@ export function Kids({ active = true }: { active?: boolean }) {
             src="/kids/octofooter.svg"
             alt=""
             draggable={false}
-            className="pointer-events-none absolute bottom-0 end-0 w-[clamp(150px,18vw,280px)] opacity-95"
+            className="pointer-events-none absolute bottom-0 end-0 w-[clamp(150px,18vw,280px)] opacity-95 rtl:-scale-x-100"
           />
         </div>
         <BackToTop scrollRef={scrollRef} />

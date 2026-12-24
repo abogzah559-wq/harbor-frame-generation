@@ -25,7 +25,8 @@ export function LazyMount({
   const here = near || late;
   return (
     // What is far from the screen is neither laid out nor painted (index.css).
-    <div ref={ref} className="harbor-far" style={{ containIntrinsicHeight: `auto ${minHeight}px`, minHeight: here ? undefined : minHeight }} aria-hidden={!here}>
+    // A part that turns out to have nothing to show leaves no gap.
+    <div ref={ref} className={`harbor-far ${here ? "empty:hidden" : ""}`} style={{ containIntrinsicHeight: `auto ${minHeight}px`, minHeight: here ? undefined : minHeight }} aria-hidden={!here}>
       {here ? children : fallback}
     </div>
   );

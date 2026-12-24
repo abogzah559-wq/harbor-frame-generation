@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Search } from "lucide-react";
 import { HarborMark } from "@/components/icons/harbor-mark";
 import { WordMark } from "@/components/word-mark";
@@ -81,7 +81,7 @@ export function SideRail() {
         <div className="flex min-h-0 flex-1 flex-col gap-[min(var(--side-gap),2px)] harbor-list-fade overflow-y-auto py-[calc(var(--side-gap)*2)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <nav className="contents">
             {primary.map((item) => (
-              <RailItem key={item.id} label={item.label} active={view === item.view} collapsed={collapsed} onClick={() => navigate(item)} />
+              <RailItem key={item.id} render={item.render} label={item.label} active={view === item.view} collapsed={collapsed} onClick={() => navigate(item)} />
             ))}
           </nav>
 
@@ -90,7 +90,7 @@ export function SideRail() {
               <GoldRule collapsed={collapsed} />
               <nav className="contents">
                 {secondary.map((item) => (
-                  <RailItem key={item.id} label={item.label} active={view === item.view} collapsed={collapsed} onClick={() => navigate(item)} />
+                  <RailItem key={item.id} render={item.render} label={item.label} active={view === item.view} collapsed={collapsed} onClick={() => navigate(item)} />
                 ))}
               </nav>
             </>
@@ -100,7 +100,7 @@ export function SideRail() {
             <>
               <GoldRule collapsed={collapsed} />
               <nav className="contents">
-                <RailItem key={settingsItem.id} label={settingsItem.label} active={view === settingsItem.view} collapsed={collapsed} onClick={() => setView(settingsItem.view)} />
+                <RailItem key={settingsItem.id} render={settingsItem.render} label={settingsItem.label} active={view === settingsItem.view} collapsed={collapsed} onClick={() => setView(settingsItem.view)} />
               </nav>
             </>
           )}
@@ -156,11 +156,13 @@ export function SideRail() {
 }
 
 function RailItem({
+  render,
   label,
   active,
   collapsed,
   onClick,
 }: {
+  render: (active: boolean) => ReactNode;
   label: string;
   active: boolean;
   collapsed: boolean;
@@ -193,7 +195,7 @@ function RailItem({
           style={{ background: "var(--color-accent)", boxShadow: "0 0 12px 0 var(--color-accent)" }}
         />
       )}
-      <span className="relative">{collapsed ? translated.slice(0, 1) : translated}</span>
+      <span className="relative">{collapsed ? render(active) : translated}</span>
     </button>
   );
 }

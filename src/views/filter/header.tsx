@@ -89,7 +89,7 @@ function GenreSwitcher({
         </span>
       </button>
       {open && (
-        <div className="absolute start-0 top-[calc(100%+12px)] z-30 grid max-h-[420px] w-[440px] grid-cols-2 gap-1 overflow-y-auto rounded-lg border border-edge bg-surface/98 p-1.5 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.55)]">
+        <div className="absolute start-0 top-[calc(100%+12px)] z-30 harbor-list-fade grid max-h-[min(480px,60vh)] w-[440px] grid-cols-2 gap-1 overflow-y-auto rounded-xl border border-edge bg-elevated p-1.5 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.55)]">
           {names.map((name) => {
             const isActive = name === activeName;
             return (
@@ -100,10 +100,10 @@ function GenreSwitcher({
                   setOpen(false);
                   openFilter({ kind: "genre", mediaType, name, id: MOVIE_GENRES[name] });
                 }}
-                className={`rounded-xl px-3.5 py-2.5 text-start text-label font-medium transition-colors ${
+                className={`rounded-lg px-3.5 py-2.5 text-start text-label font-medium transition-colors ${
                   isActive
                     ? "bg-accent/15 text-accent"
-                    : "text-ink-muted hover:bg-elevated hover:text-ink"
+                    : "text-ink-muted hover:bg-ink/6 hover:text-ink"
                 }`}
               >
                 {t(name)}

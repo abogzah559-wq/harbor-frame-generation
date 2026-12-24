@@ -48,7 +48,7 @@ export function AwardHero({ type, tint, films }: { type: AwardType; tint: string
       )}
 
       <div aria-hidden className="harbor-scrim-side pointer-events-none absolute inset-0" />
-      <div aria-hidden className="harbor-scrim-bottom pointer-events-none absolute inset-x-0 bottom-0 h-3/4" />
+      <div aria-hidden className="harbor-scrim-bottom pointer-events-none absolute inset-x-0 -bottom-px h-3/4" />
       <div className="relative z-10 flex w-full items-end justify-between gap-12 px-gutter">
         <div className="flex max-w-[min(820px,60vw)] flex-col">
           <span className="text-field font-medium text-ink-muted">{t("Film & TV awards")}</span>

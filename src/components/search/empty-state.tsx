@@ -410,7 +410,7 @@ export function EmptyState({ onClose, onOpenGuide }: { onClose: () => void; onOp
       </section>
 
       <section>
-        <div className="mb-4 flex items-end justify-between gap-4">
+        <div className="mb-4 flex items-center justify-between gap-4">
           <Title className="">{t("Try a genre")}</Title>
           <button type="button" onClick={onSurprise} disabled={surpriseBusy} className="btn group">
             <Dices

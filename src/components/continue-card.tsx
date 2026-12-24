@@ -379,6 +379,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
         <button
           type="button"
           onClick={onPlay}
+          onContextMenu={(e) => openContextMenu(e, { kind: "meta", meta })}
           aria-label={t("Play")}
           title={t("Play")}
           className="btn btn-lg btn-icon pointer-events-auto"

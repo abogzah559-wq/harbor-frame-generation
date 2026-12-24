@@ -220,7 +220,8 @@ export function TogetherButton({
         ? "h-9 w-9 justify-center"
         : "h-10 w-11 justify-center";
   const sizing =
-    modalOpen && !above ? (live ? "h-14 gap-2 px-3" : "h-14 w-11 justify-center") : idleSize;
+    // the room under the sign keeps it where it was before the window opened
+    modalOpen && !above ? (live ? "h-14 gap-2 px-3 pb-6" : "h-14 w-11 justify-center pb-6") : idleSize;
   const idleChrome = `border border-transparent ${"rounded-full"} ${
     live
       ? variant === "ghost"

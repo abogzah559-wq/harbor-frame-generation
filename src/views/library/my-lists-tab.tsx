@@ -64,19 +64,13 @@ function EmptyLists({ onCreate }: { onCreate: () => void }) {
   const t = useT();
   return (
     <div className="empty-state">
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-elevated/60 text-ink-subtle ring-1 ring-edge-soft/60">
-        <Layers size={24} strokeWidth={1.6} />
-      </span>
-      <div className="flex flex-col gap-1.5">
-        <h2 className="font-display text-heading font-medium text-ink">{t("Create your first list")}</h2>
-        <p className="max-w-sm text-label leading-relaxed text-ink-muted">
-          {t("Group the movies and shows you love. Rewatch shelf, weekend picks, whatever keeps them close.")}
-        </p>
-      </div>
+      <Layers aria-hidden />
+      <h2>{t("Create your first list")}</h2>
+      <p>{t("Group the movies and shows you love. Rewatch shelf, weekend picks, whatever keeps them close.")}</p>
       <button
         type="button"
         onClick={onCreate}
-        className="btn btn-primary mt-1"
+        className="btn btn-primary"
       >
         <Plus size={17} strokeWidth={2.2} />
         {t("New list")}

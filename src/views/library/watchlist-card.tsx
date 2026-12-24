@@ -140,10 +140,10 @@ export function WatchlistCard({
                 setConfirm(true);
               }
             }}
-            className={`absolute end-2 top-2 flex h-7 items-center justify-center gap-1 rounded-full text-white shadow-[0_2px_8px_rgba(0,0,0,0.4)] transition-all duration-200 ${
+            className={`absolute end-2 top-2 flex h-6 items-center justify-center gap-1 rounded-full text-white shadow-[0_2px_8px_rgba(0,0,0,0.4)] transition-all duration-200 before:absolute before:-inset-2 ${
               confirm
-                ? "bg-danger px-2.5 text-caption font-semibold"
-                : "w-7 bg-canvas/70 opacity-0 hover:bg-canvas/90 focus-visible:opacity-100 group-hover:opacity-100"
+                ? "bg-danger px-2 text-caption font-semibold"
+                : "w-6 bg-canvas/70 opacity-0 hover:bg-canvas/90 focus-visible:opacity-100 group-hover:opacity-100"
             }`}
             aria-label={confirm ? t("Confirm remove from library") : t("Remove from library")}
           >

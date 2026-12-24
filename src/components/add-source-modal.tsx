@@ -79,23 +79,18 @@ export function AddSourceModal({
           </button>
         </div>
 
-        <div className="flex gap-2 rounded-lg bg-surface-muted p-1">
-          <button
-            onClick={() => setMode("url")}
-            className={`flex-1 rounded-md py-1.5 text-label font-medium transition-colors ${
-              mode === "url" ? "bg-surface text-ink shadow-sm" : "text-ink-subtle hover:text-ink"
-            }`}
-          >
-            {t("JSON URL")}
-          </button>
-          <button
-            onClick={() => setMode("json")}
-            className={`flex-1 rounded-md py-1.5 text-label font-medium transition-colors ${
-              mode === "json" ? "bg-surface text-ink shadow-sm" : "text-ink-subtle hover:text-ink"
-            }`}
-          >
-            {t("Paste JSON")}
-          </button>
+        <div className="flex gap-1 rounded-full bg-ink/6 p-1">
+          {([["url", "JSON URL"], ["json", "Paste JSON"]] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={mode === id}
+              onClick={() => setMode(id)}
+              className={`chip chip-quiet flex-1 ${mode === id ? "chip-on" : ""}`}
+            >
+              {t(label)}
+            </button>
+          ))}
         </div>
 
         {mode === "url" ? (
@@ -103,15 +98,19 @@ export function AddSourceModal({
             value={url}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUrl(e.target.value)}
             placeholder="https://example.com/sources.json"
+            aria-label={t("JSON URL")}
+            dir="ltr"
             autoFocus
-            className="w-full rounded-lg border border-edge-soft bg-canvas/60 px-4 py-2.5 text-label text-ink outline-none transition-colors focus:border-accent"
+            className="field w-full"
           />
         ) : (
           <textarea
             value={jsonText}
             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setJsonText(e.target.value)}
             placeholder='[ { "id": "...", "title": "Directors", "folders": [ ... ] } ]'
-            className="h-48 w-full resize-none rounded-lg border border-edge-soft bg-canvas/60 p-3 text-sm font-mono text-ink outline-none transition-colors focus:border-accent"
+            aria-label={t("Paste JSON")}
+            dir="ltr"
+            className="field field-area h-48 w-full resize-none font-mono"
           />
         )}
 
@@ -121,14 +120,14 @@ export function AddSourceModal({
           <button
             onClick={onClose}
             disabled={loading}
-            className="rounded-full border border-edge bg-transparent px-5 py-2 text-label font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+            className="btn"
           >
             {t("Cancel")}
           </button>
           <button
             onClick={handleSave}
-            disabled={loading}
-            className="rounded-full bg-accent px-5 py-2 text-label font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+            disabled={loading || !(mode === "url" ? url : jsonText).trim()}
+            className="btn btn-primary"
           >
             {loading ? t("Loading...") : t("Add Source")}
           </button>

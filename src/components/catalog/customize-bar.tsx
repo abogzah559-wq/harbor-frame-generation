@@ -44,11 +44,14 @@ function BarButtons({ editMode, hasChanges, onToggleEdit, onReset, kids }: Props
         ) : (
           <button
             onClick={onToggleEdit}
-            className="relative inline-flex transition-transform duration-200 hover:scale-[1.05] active:scale-[0.96]"
+            // the picture has a clear edge of 5 pixels, which stands outside the margin
+            className="relative -me-[5px] inline-flex transition-transform duration-200 hover:scale-[1.05] active:scale-[0.96]"
           >
             <img
               src="/kids/buttonkids2.webp"
               alt=""
+              width={900}
+              height={224}
               draggable={false}
               className="block h-10 w-auto select-none"
             />

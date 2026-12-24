@@ -147,11 +147,11 @@ export function PersonView({ personId }: { personId: number }) {
                 opacity: 0.45,
               }}
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-canvas/40 via-canvas/70 to-canvas" />
+            <div className="absolute inset-0 -bottom-px bg-gradient-to-b from-canvas/40 via-canvas/70 to-canvas" />
           </div>
         )}
 
-        <div className="relative flex flex-col gap-8 px-gutter pb-12 pt-28 lg:flex-row lg:items-center lg:gap-14">
+        <div className="relative flex flex-col gap-8 px-gutter pb-12 pt-28 lg:flex-row lg:items-start lg:gap-14">
           <div className="w-44 shrink-0 lg:w-[clamp(18rem,15vw,24rem)]">
             <div className="overflow-hidden rounded-xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)]">
               <Poster src={photo} seed={String(personId)} ratio="portrait" />

@@ -151,7 +151,7 @@ export function Row({
   const base = Math.max(72, min * settings.posterScale);
   const [own, setOwn] = useState<RowLayout>(() => rowLayout(pageWidth(), base, shape));
   const { cell, gap, count: fits } = given ?? own;
-  const bleed = Math.min(20, Math.floor(gap));
+  const bleed = Math.min(20, Math.floor(gap) - 2);
   const containerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [trackEl, setTrackEl] = useState<HTMLDivElement | null>(null);
@@ -475,9 +475,10 @@ export function Row({
     <div className={`flex min-w-0 flex-col gap-4 ${className}`}>
       {(title || onViewAll || headerRight) && (
         // above the row before it, whose cards reach a little past their place
-        <div className="relative z-[1] flex items-baseline justify-between gap-4">
+        // On a line that another row shares, "view all" stays beside its own title.
+        <div className={`relative z-[1] flex items-baseline gap-4 ${given ? "" : "justify-between"}`}>
           {title && (
-            <div className="min-w-0 flex-1">
+            <div className={`min-w-0 ${given ? "" : "flex-1"}`}>
               <FitText
                 as="h3"
                 min={0.7}

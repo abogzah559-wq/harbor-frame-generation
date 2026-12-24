@@ -110,7 +110,7 @@ export function DraculaSidebar() {
               className="pointer-events-none mb-2 h-px bg-gradient-to-r from-transparent via-edge-soft to-transparent"
             />
             <div className={`mb-1 flex ${collapsed ? "justify-center" : ""}`}>
-              <CollapseToggle collapsed={collapsed} />
+              <CollapseToggle collapsed={collapsed} narrow />
             </div>
             {locked ? (
               <div

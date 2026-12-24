@@ -76,8 +76,9 @@ export function CriticsPick({ meta }: { meta: Meta }) {
     setReviewIdx(0);
   }, [meta.id]);
   const activeReview: CriticReview | null = reviews[reviewIdx] ?? null;
+  const reviewText = useArabicText(activeReview?.content ?? "");
   const quote = activeReview
-    ? excerpt(activeReview.content, 320)
+    ? excerpt(reviewText, 320)
     : tagline || (overview ? overview.split(/(?<=[.!?])\s+/)[0] : t("A standout this week."));
 
   const linkablePeople = useMemo<PersonRef[]>(() => {
@@ -165,9 +166,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
   return (
     <section className="flex flex-col gap-5">
       <div className="flex items-baseline justify-between">
-        <h2 className="font-display text-display font-medium leading-tight tracking-tight text-ink">
-          {uiText("Critics' Pick")}
-        </h2>
+        <h2 className="section-title">{uiText("Critics' Pick")}</h2>
         <span className="text-body text-ink-subtle">
           {uiText("Loved by reviewers today")}
         </span>
@@ -182,19 +181,19 @@ export function CriticsPick({ meta }: { meta: Meta }) {
           {backdrop ? (
             <PictureImg
               src={backdrop}
-              className="absolute inset-[2px] h-[calc(100%-4px)] w-[calc(100%-4px)] rounded-[14px] object-cover"
+              className="absolute inset-0 h-full w-full object-cover"
             />
           ) : (
             <Poster
               src={undefined}
               seed={meta.id}
               ratio="landscape"
-              className="absolute inset-[2px] h-[calc(100%-4px)] w-[calc(100%-4px)] rounded-[14px]"
+              className="absolute inset-0 h-full w-full !rounded-none"
             />
           )}
           <div
             aria-hidden
-            className="absolute inset-[2px] rounded-[14px]"
+            className="absolute inset-0 -bottom-px"
             style={{
               background:
                 "linear-gradient(to top, oklch(0.10 0.02 260 / 0.92) 0%, oklch(0.10 0.02 260 / 0.30) 40%, transparent 70%)",
@@ -423,7 +422,7 @@ export function CriticsPick({ meta }: { meta: Meta }) {
           title={meta.name}
           tagline={tagline}
           overview={overview}
-          review={activeReview}
+          review={activeReview && { ...activeReview, content: reviewText }}
           people={linkablePeople}
           onClose={() => setOverviewOpen(false)}
           onPersonClick={handlePersonClick}
