@@ -6,6 +6,7 @@ import { DragClickStage } from "./player/drag-click-stage";
 import { emptySnapshot, type PlayerSnapshot } from "@/lib/player/bridge";
 import { createForwardingMpvBridge } from "@/lib/player/mpv-forward";
 import { hdrOverlayEmitAction, onHdrStageProps } from "@/lib/hdr-overlay";
+import { onSubsSignal, setSubsState, type SubsState } from "@/lib/subtitles/ai/state";
 import type { PlayerSrc } from "@/lib/view";
 import { secondLine } from "./player/player-utils";
 import { episodeLabel } from "@/lib/i18n/format";
@@ -23,6 +24,7 @@ export type HdrStagePayload = {
   hasPrevEp: boolean;
   hasNextEp: boolean;
   pipMode: boolean;
+  subs: SubsState;
 };
 
 function emitDead() {
@@ -79,6 +81,7 @@ function HdrOverlayChrome() {
       setPayload(p);
       snapRef.current = p.snap;
       bridge.pushSnapshot(p.snap);
+      setSubsState(p.subs);
     });
     void hdrOverlayEmitAction("hdr-stage://request", {});
     let tries = 0;
@@ -94,6 +97,14 @@ function HdrOverlayChrome() {
       void un.then((fn) => fn()).catch(() => {});
     };
   }, [bridge]);
+
+  // The translation runs in the main window; what is pressed here is meant for it.
+  useEffect(() => {
+    let sent: Promise<unknown> = Promise.resolve();
+    return onSubsSignal((s) => {
+      sent = sent.then(() => hdrOverlayEmitAction("hdr-stage://subs-signal", s));
+    });
+  }, []);
 
   useEffect(() => {
     if (!payload) return;
@@ -116,7 +127,7 @@ function HdrOverlayChrome() {
   if (!payload) return <div className="fixed inset-0" style={{ background: "transparent" }} />;
   const { snap, src } = payload;
 
-  const act = (event: string, args: unknown = {}) => void hdrOverlayEmitAction(event, args);
+  const act = (event: string, args: unknown = {}) => hdrOverlayEmitAction(event, args);
   const download = {
     status: { kind: "idle" } as const,
     start: async () => {},
