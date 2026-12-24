@@ -2,6 +2,7 @@ import { Check, Globe } from "lucide-react";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { LangFlags } from "./home-language-flags";
+import { FitText } from "@/components/fit-text";
 
 const LANGS: Array<{ code: string; native: string; name: string; flags: string[] }> = [
   { code: "en", native: "English", name: "English", flags: ["us"] },
@@ -88,7 +89,7 @@ export function HomeLanguagePicker() {
               </span>
               <span className="flex w-full items-center gap-1.5">
                 <LangFlags codes={flags} />
-                <span className="truncate text-body text-ink-muted">{t(name)}</span>
+                <FitText className="text-body text-ink-muted">{t(name)}</FitText>
               </span>
             </button>
           );

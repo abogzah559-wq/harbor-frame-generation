@@ -8,6 +8,7 @@ import { LiveBadge } from "../live-badge";
 import { ProgressLine } from "../progress-line";
 import { fmtClock, fmtLeft } from "./now-format";
 import { hydrationKey, type NowItem } from "./use-live-home";
+import { FitText } from "@/components/fit-text";
 
 const NEXT_AFTER_MS = 9000;
 
@@ -98,9 +99,9 @@ export function LiveHero({
         style={{ animation: "harbor-fade-in 420ms cubic-bezier(0.32,0.72,0.24,1) both" }}
       >
         <LiveBadge />
-        <h2 data-no-translate className={`line-clamp-2 pb-1 ${playing || artOf(active) ? "max-w-[80%]" : "lg:max-w-[52%]"} font-display text-[clamp(32px,2.3vw,52px)] font-bold leading-[1.3] text-ink`}>
+        <FitText as="h2" lines={2} data-no-translate className={`${playing || artOf(active) ? "max-w-[80%]" : "lg:max-w-[52%]"} font-display text-[clamp(32px,2.3vw,52px)] font-bold leading-[1.3] text-ink`}>
           {title}
-        </h2>
+        </FitText>
         {about && <p className="text-field font-medium text-ink-muted">{about}</p>}
         {current && progress != null && (
           <div className="flex w-full max-w-[520px] items-center gap-3 text-body font-medium text-ink-muted">

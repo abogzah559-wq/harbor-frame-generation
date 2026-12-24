@@ -156,7 +156,7 @@ export function NewRecordingView({
       <Footer>
         <div className="flex min-w-0 flex-1 flex-col text-body">
           {error ? (
-            <span className="truncate text-amber-300" title={errorText(error)}>{errorText(error)}</span>
+            <span className="line-clamp-2 text-amber-300" title={errorText(error)}>{errorText(error)}</span>
           ) : (
             <span className="text-ink-subtle">{t("Saved as .ts (works in mpv, VLC, ffmpeg)")}</span>
           )}

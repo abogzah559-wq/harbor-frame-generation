@@ -39,6 +39,7 @@ import flagUs from "@/assets/regions/us.svg";
 import flagZa from "@/assets/regions/za.svg";
 import { searchable } from "@/components/dropdown-keys";
 import { useEscape } from "@/lib/use-escape";
+import { FitText } from "@/components/fit-text";
 
 export const REGIONS: Array<{ code: string; label: string }> = [
   { code: "US", label: "United States" },
@@ -207,7 +208,7 @@ export function RegionPicker({
           <span className="text-label font-semibold text-ink-muted">
             {t("Region")}
           </span>
-          <span className="truncate text-label font-medium text-ink">{t(current.label)}</span>
+          <FitText className="text-label font-medium text-ink">{t(current.label)}</FitText>
         </span>
         <ChevronDown
           size={16}
@@ -266,7 +267,7 @@ export function RegionPicker({
                     }`}
                   >
                     <FlagChip code={r.code} size={30} />
-                    <span className="flex-1 truncate text-label font-medium">{t(r.label)}</span>
+                    <FitText className="flex-1 text-label font-medium">{t(r.label)}</FitText>
                     <span className="shrink-0 font-mono text-body text-ink-muted">
                       {r.code}
                     </span>

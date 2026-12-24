@@ -6,6 +6,7 @@ import { CardArtBackdrop } from "@/components/card-art-backdrop";
 import type { ResolvedAddon } from "@/lib/addons-store/store";
 import { useT } from "@/lib/i18n";
 import { idOf, nameOf, subtitleFromManifest } from "./addons-utils";
+import { FitText } from "@/components/fit-text";
 
 export function TileCard({
   resolved,
@@ -60,9 +61,9 @@ export function TileCard({
           size="tile"
         />
         <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-          <span className="line-clamp-2 text-field font-semibold leading-tight text-ink">
+          <FitText lines={2} className="text-field font-semibold leading-tight text-ink">
             {nameOf(resolved)}
-          </span>
+          </FitText>
           <AddonStarBadge manifestId={resolved.manifest?.id} size="xs" />
         </div>
       </div>

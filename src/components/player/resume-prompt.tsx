@@ -1,6 +1,7 @@
 import { Play, RotateCcw } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { useActiveKid } from "@/lib/profiles";
+import { FitText } from "@/components/fit-text";
 
 const KID_BUBBLES = [10, 24, 40, 55, 70, 84, 93];
 
@@ -52,9 +53,9 @@ export function ResumePrompt({
           draggable={false}
           className="pointer-events-none absolute bottom-[10%] right-[10%] h-20 w-auto opacity-75"
         />
-        <h2 data-no-translate className="relative line-clamp-2 max-w-4xl font-display text-[clamp(36px,6vw,64px)] font-bold leading-[1.2] tracking-tight drop-shadow-[0_3px_12px_rgba(0,0,0,0.4)]">
+        <FitText as="h2" lines={2} data-no-translate className="relative max-w-4xl font-display text-[clamp(36px,6vw,64px)] font-bold leading-[1.2] tracking-tight drop-shadow-[0_3px_12px_rgba(0,0,0,0.4)]">
           {title}
-        </h2>
+        </FitText>
         <p className="relative mt-5 text-title font-bold text-white/90">
           {t("Where do you want to start?")}
         </p>
@@ -80,13 +81,13 @@ export function ResumePrompt({
   }
   return (
     <div className="absolute inset-0 z-[90] flex items-end justify-center bg-gradient-to-t from-black/90 via-black/55 to-transparent pb-16">
-      <div className="w-full max-w-xl rounded-2xl bg-surface p-7 ring-1 ring-edge-soft shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)]">
+      <div dir="rtl" className="w-full max-w-xl rounded-2xl bg-surface p-7 ring-1 ring-edge-soft shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)]">
         <p className="text-caption font-semibold text-ink-subtle">
           {t("Pick up where you left off")}
         </p>
-        <h2 data-no-translate className="mt-3 line-clamp-2 font-display text-title font-semibold leading-tight text-ink">
+        <FitText as="h2" lines={2} data-no-translate className="mt-3 font-display text-title font-semibold leading-tight text-ink">
           {title}
-        </h2>
+        </FitText>
         <p className="mt-2 text-label text-ink-muted">
           {t("{watched} of {total} watched ({pct}%).", {
             watched: formatTime(resumeSec),

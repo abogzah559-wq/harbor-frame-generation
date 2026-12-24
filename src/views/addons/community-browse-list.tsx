@@ -8,6 +8,7 @@ import { listAddons, risingEntryFor, useRising, type SAAddon } from "@/lib/provi
 import { useTopMovers } from "@/lib/providers/stremio-addons-velocity";
 import { openUrl } from "@/lib/window";
 import { useT, formatNumber } from "@/lib/i18n";
+import { FitText } from "@/components/fit-text";
 
 export type BrowseMode = "top" | "new" | "rising";
 
@@ -329,7 +330,7 @@ function CommunityRow({
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span data-no-translate className="truncate text-subtitle font-semibold text-ink">{name}</span>
+          <FitText data-no-translate className="text-subtitle font-semibold text-ink">{name}</FitText>
           {addon.stars > 0 && (
             <span className="inline-flex h-5 items-center gap-1 rounded-full bg-canvas/70 px-1.5 text-caption font-bold text-accent ring-1 ring-accent/30">
               <Star size={9} strokeWidth={2.6} fill="currentColor" className="harbor-rating-star" />

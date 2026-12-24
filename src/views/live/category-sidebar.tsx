@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useT, formatNumber } from "@/lib/i18n";
 import { FAVORITES_GROUP_KEY } from "@/lib/iptv/favorites";
 import { toggleGroupHidden, toggleGroupPin, useGroupPrefs } from "@/lib/iptv/group-order";
+import { FitText } from "@/components/fit-text";
+import { PictureOr } from "@/components/picture-or";
 
 export function CategorySidebar({
   groups,
@@ -173,7 +175,7 @@ export function CategorySidebar({
                   key={g}
                   className="flex items-center gap-2 rounded-md px-2 py-1 text-body text-ink-subtle"
                 >
-                  <span className="flex-1 truncate">{t(g)}</span>
+                  <FitText className="flex-1">{t(g)}</FitText>
                   <button
                     onClick={() => toggleGroupHidden(sourceId, g)}
                     aria-label={t("Unhide {name}", { name: t(g) })}
@@ -215,8 +217,6 @@ function CategoryItem({
   pinned?: boolean;
 }) {
   const t = useT();
-  const [errored, setErrored] = useState(false);
-  const showLogo = logoUrl && !errored;
   const hasActions = !!groupName && !!sourceId;
   return (
     <div className="group/cat relative">
@@ -231,28 +231,17 @@ function CategoryItem({
         }`}
       >
         <span
-          className={`flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md ${
+          className={`relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md ${
             active ? "bg-canvas" : "bg-elevated"
           }`}
         >
-          {showLogo ? (
-            <img
-              src={logoUrl!}
-              alt=""
-              draggable={false}
-              loading="lazy"
-              onError={() => setErrored(true)}
-              className="max-h-full max-w-full object-contain"
-            />
-          ) : icon ? (
-            icon
-          ) : (
-            <Tv size={15} strokeWidth={1.9} className="text-ink-subtle" />
-          )}
+          <PictureOr src={logoUrl} fit="down">
+            {icon ?? <Tv size={15} strokeWidth={1.9} className="text-ink-subtle" />}
+          </PictureOr>
         </span>
         <span className="flex min-w-0 flex-1 items-center gap-1.5 text-label font-medium">
           {pinned && <Pin size={11} strokeWidth={2.4} className="shrink-0 fill-current text-accent" />}
-          <span dir="auto" className="truncate">{label}</span>
+          <FitText className="flex-1">{label}</FitText>
         </span>
         <span
           className={`shrink-0 text-body transition-opacity ${

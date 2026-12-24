@@ -1,5 +1,6 @@
 import { t } from "@/lib/i18n";
 import { PanelRightClose, Redo2, Undo2, X } from "lucide-react";
+import { FitText } from "@/components/fit-text";
 
 export function StudioHeader({
   name,
@@ -36,9 +37,9 @@ export function StudioHeader({
         <span className="text-label font-bold text-ink-muted">
           {t("Theme studio")}
         </span>
-        <span className="truncate text-label font-semibold text-ink">
+        <FitText className="text-label font-semibold text-ink">
           {name || t("Untitled theme")}
-        </span>
+        </FitText>
       </div>
       <div className="flex items-center">
         <button

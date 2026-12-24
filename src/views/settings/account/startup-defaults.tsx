@@ -3,6 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { useProfiles } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
+import { FitText } from "@/components/fit-text";
 
 const INTERVALS = [
   ["launch", "Every launch"],
@@ -33,9 +34,9 @@ export function StartupDefaults() {
       >
         <div className="flex min-w-0 flex-col">
           <span className="text-label font-medium text-ink">{t("Startup & default")}</span>
-          <span className="truncate text-body text-ink-muted">
+          <FitText className="text-body text-ink-muted">
             {t("Who's watching: {a} · Default: {b}", { a: intervalLabel, b: defaultName })}
-          </span>
+          </FitText>
         </div>
         <ChevronDown
           size={16}

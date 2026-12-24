@@ -5,6 +5,7 @@ import type { SportsGame, SportsMatchDetail } from "@/lib/sports/espn";
 import { fetchMatchSummary } from "@/lib/sports/espn";
 import { leagueName, matchEventText, matchStatus, sideScore } from "@/lib/sports/arabic";
 import { TeamCrest } from "./team-crest";
+import { FitText } from "@/components/fit-text";
 
 export function SportsHoverPreview({
   game,
@@ -96,7 +97,7 @@ function PreviewPortal({
       style={{ top: pos.top, left: pos.left, transformOrigin: "bottom" }}
     >
       <div className="flex items-center justify-between gap-3 text-body font-semibold">
-        <span className="truncate text-ink-muted">{leagueName(game.league)}</span>
+        <FitText className="text-ink-muted">{leagueName(game.league)}</FitText>
         <span className="shrink-0 text-ink">{matchStatus(game)}</span>
       </div>
 
@@ -138,7 +139,7 @@ function PreviewSide({ side }: { side: SportsGame["home"] }) {
   return (
     <span className="flex min-w-0 flex-col items-center gap-2">
       <TeamCrest side={side} className="h-12 w-12" letter="text-label" />
-      <span data-no-translate className="max-w-full truncate text-body font-semibold text-ink">{side.abbr || side.name}</span>
+      <FitText lines={2} data-no-translate className="text-center max-w-full text-body font-semibold text-ink">{side.abbr || side.name}</FitText>
     </span>
   );
 }

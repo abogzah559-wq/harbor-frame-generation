@@ -5,6 +5,7 @@ import { useTogether } from "@/lib/together/provider";
 import { useView } from "@/lib/view";
 import type { Meta } from "@/lib/cinemeta";
 import { episodeLabel } from "@/lib/i18n/format";
+import { FitText } from "@/components/fit-text";
 
 const AUTO_JOIN_MS = 4000;
 const TICK_MS = 60;
@@ -98,8 +99,8 @@ export function TogetherInviteToast() {
           <span className="text-caption font-semibold text-accent">
             {guestPick ? t("Pick your source") : t("{name} started watching", { name })}
           </span>
-          <span className="flex items-center gap-2 truncate text-label font-semibold text-ink">
-            <span data-no-translate className="max-w-[280px] truncate">{invite.mediaTitle}</span>
+          <span className="flex min-w-0 items-center gap-2 text-label font-semibold text-ink">
+            <FitText data-no-translate className="max-w-[280px]">{invite.mediaTitle}</FitText>
             {subtitle && (
               <span className="font-mono text-caption text-ink-subtle">{subtitle}</span>
             )}

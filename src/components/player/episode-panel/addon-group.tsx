@@ -4,6 +4,7 @@ import { AddonLogo } from "@/components/addon-logo";
 import type { ScoredStream } from "@/lib/streams/types";
 import { useT } from "@/lib/i18n";
 import { StreamPill } from "./stream-pill";
+import { FitText } from "@/components/fit-text";
 
 export function AddonGroup({
   addonId,
@@ -33,7 +34,7 @@ export function AddonGroup({
       >
         <AddonLogo addonId={addonId} addonName={addonName} manifestLogo={addonLogo} size="sm" />
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-label font-semibold text-ink">{t(addonName)}</span>
+          <FitText className="text-label font-semibold text-ink">{t(addonName)}</FitText>
           <span className="text-caption text-ink-subtle">
             {streams.length === 1
               ? t("{n} source", { n: streams.length })

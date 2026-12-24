@@ -4,6 +4,7 @@ import { Kashida } from "@/components/kashida";
 import { useT, formatNumber } from "@/lib/i18n";
 import { countryName } from "@/lib/i18n/format";
 import { flagUrl, type Country } from "@/lib/iptv/country-detect";
+import { FitText } from "@/components/fit-text";
 
 /** Real countries by their code; the groups that are not one country ("Nordic") by their name. */
 function countryLabel(c: Country, t: (key: string) => string): string {
@@ -80,7 +81,7 @@ function Chip({
           <Globe size={13} strokeWidth={2.2} />
         </span>
       )}
-      <span className="max-w-[150px] truncate">{label}</span>
+      <FitText className="max-w-[150px]">{label}</FitText>
       {count != null && (
         <span className={`text-body ${active ? "text-canvas/75" : "text-ink-subtle"}`}>
           {formatNumber(count)}

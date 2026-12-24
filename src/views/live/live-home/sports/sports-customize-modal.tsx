@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Check, Trophy, X } from "lucide-react";
 import { useT, useUiLanguage } from "@/lib/i18n";
 import { LEAGUES, LEAGUE_GROUPS, getLeagueLabel, getGroupLabel, type LeagueDef } from "@/lib/sports/espn";
+import { FitText } from "@/components/fit-text";
 
 interface SportsCustomizeModalProps {
   selected: string[];
@@ -228,9 +229,9 @@ function LeagueCard({
           <Trophy size={20} strokeWidth={1.6} />
         </span>
       )}
-      <span className="min-w-0 flex-1 truncate text-label font-medium text-ink">
+      <FitText className="min-w-0 flex-1 text-label font-medium text-ink">
         {getLeagueLabel(league)}
-      </span>
+      </FitText>
       {selected && (
         <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ink">
           <Check size={12} strokeWidth={3} className="text-canvas" />

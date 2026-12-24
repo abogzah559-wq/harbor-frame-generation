@@ -4,6 +4,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { useSettings } from "@/lib/settings";
 import { onSongIdToast, type SongIdToastMsg } from "@/lib/song-id";
 import { t, t as uiText } from "@/lib/i18n";
+import { FitText } from "@/components/fit-text";
 
 type SongCardStyle = "compact" | "cinematic";
 
@@ -74,8 +75,8 @@ export function SongIdToast() {
         >
           <Vinyl art={msg.art} size="h-20 w-20" listening={listening} />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <span data-no-translate className="truncate text-lg font-semibold leading-tight">{msg.title}</span>
-            {body ? <span className="truncate text-sm text-white/65">{body}</span> : null}
+            <FitText lines={2} data-no-translate className="text-lg font-semibold leading-tight">{msg.title}</FitText>
+            {body ? <FitText className="text-sm text-white/65">{body}</FitText> : null}
             {isResult ? (
               <span className="mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-body font-semibold text-white/85 transition-colors group-hover:bg-white/16 group-hover:text-white">
                 {uiText("Open on YouTube")}
@@ -96,8 +97,8 @@ export function SongIdToast() {
         >
           <Vinyl art={msg.art} size={isResult ? "h-44 w-44" : "h-32 w-32"} listening={listening} />
           <div className="flex w-full min-w-0 flex-col items-center gap-1">
-            <span data-no-translate className="truncate text-xl font-bold leading-tight">{msg.title}</span>
-            {body ? <span className="truncate text-sm text-white/65">{body}</span> : null}
+            <FitText lines={2} data-no-translate className="text-xl font-bold leading-tight">{msg.title}</FitText>
+            {body ? <FitText className="text-sm text-white/65">{body}</FitText> : null}
             {isResult ? (
               <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-label font-semibold text-white/85 transition-colors group-hover:bg-white/16 group-hover:text-white">
                 {uiText("Open on YouTube")}

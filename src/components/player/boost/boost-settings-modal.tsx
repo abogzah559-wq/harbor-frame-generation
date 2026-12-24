@@ -374,7 +374,7 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="text-heading font-bold text-ink">{t("Harbor Boost")}</h2>
-            <p className="truncate text-body text-ink-muted">{t("Runs inside Harbor's player. No other program needed.")}</p>
+            <p className="text-body text-ink-muted">{t("Runs inside Harbor's player. No other program needed.")}</p>
           </div>
           <button
             type="button"
@@ -643,7 +643,7 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
 
         <footer className="relative flex items-center gap-2 border-t border-edge-soft px-6 py-3 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-gradient-to-t before:from-elevated before:to-transparent">
           <div
-            className={`min-w-0 flex-1 truncate text-body ${error ? "text-danger" : "text-ink-muted"}`}
+            className={`line-clamp-2 min-w-0 flex-1 text-body ${error ? "text-danger" : "text-ink-muted"}`}
             title={error ?? notice ?? ""}
           >
             {error ?? status?.primeError ?? notice ?? ""}

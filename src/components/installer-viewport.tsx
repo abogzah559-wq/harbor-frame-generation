@@ -12,6 +12,7 @@ import { InstallOverlay } from "./installer-viewport/install-overlay";
 import { errorText } from "@/lib/i18n/errors";
 import { t } from "@/lib/i18n";
 import { useEscape } from "@/lib/use-escape";
+import { FitText } from "@/components/fit-text";
 
 const EVENT = "harbor:open-installer";
 
@@ -255,9 +256,9 @@ function InstallerViewport({
               />
             </span>
           )}
-          <span className="truncate text-caption font-bold text-accent">
+          <FitText className="text-caption font-bold text-accent">
             {t("Setup · {name}", { name: title })}
-          </span>
+          </FitText>
         </div>
         <div className="flex items-center gap-2">
           <button

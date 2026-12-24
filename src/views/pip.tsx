@@ -3,6 +3,7 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { errorText } from "@/lib/i18n/errors";
 import { t as tr, t as uiText } from "@/lib/i18n";
+import { FitText } from "@/components/fit-text";
 
 type PipSubtitle = {
   url: string;
@@ -305,9 +306,9 @@ export function PipApp() {
             {uiText("Exit PiP")}
           </button>
           {session?.title && (
-            <span data-no-translate className="pointer-events-none truncate text-body font-medium text-white/75">
+            <FitText data-no-translate className="pointer-events-none text-body font-medium text-white/75">
               {session.title}
-            </span>
+            </FitText>
           )}
         </div>
 

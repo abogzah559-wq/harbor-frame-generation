@@ -35,7 +35,7 @@ export function HoverTooltip({
   const enter = () => {
     cancel();
     timer.current = window.setTimeout(() => {
-      const cut = [...(hostRef.current?.querySelectorAll(".truncate") ?? [])].some((el) => el.scrollWidth > el.clientWidth);
+      const cut = !!hostRef.current?.querySelector(".fit-text[data-cut]");
       setNamed(!repeats || cut);
       setOpen(!repeats || cut || !!sublabel);
     }, delayMs);
@@ -53,6 +53,7 @@ export function HoverTooltip({
   return (
     <div
       ref={hostRef}
+      data-names-itself={repeats || undefined}
       className={`relative ${className ?? ""}`}
       onMouseEnter={enter}
       onMouseLeave={leave}

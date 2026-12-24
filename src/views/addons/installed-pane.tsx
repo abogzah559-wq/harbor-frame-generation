@@ -6,6 +6,7 @@ import { isAddonEnabled, setAddonEnabled } from "@/lib/addon-store";
 import type { ResolvedAddon } from "@/lib/addons-store/store";
 import { useT } from "@/lib/i18n";
 import { addonKey, idOf, nameOf, subtitleFromManifest } from "./addons-utils";
+import { FitText } from "@/components/fit-text";
 
 export function InstalledPane({
   installed,
@@ -141,7 +142,7 @@ function InstalledRow({
         />
       </div>
       <div className={`flex min-w-0 flex-1 flex-col gap-0.5 ${enabled ? "" : "opacity-55"}`}>
-        <span data-no-translate className="truncate text-field font-semibold text-ink">{nameOf(r)}</span>
+        <FitText data-no-translate className="text-field font-semibold text-ink">{nameOf(r)}</FitText>
         <span className="truncate text-caption text-ink-subtle">
           {enabled ? subtitleFromManifest(r) : t("Off · catalogs and streams hidden")}
         </span>

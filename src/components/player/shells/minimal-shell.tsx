@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import type { PlayerShellProps } from "@/lib/player-shells/types";
 import { usePlaybackPositionGated } from "@/lib/player/playback-clock";
 import { useT } from "@/lib/i18n";
+import { FitText } from "@/components/fit-text";
 
 export function MinimalShell({
   snap,
@@ -46,9 +47,9 @@ export function MinimalShell({
           )}
         </button>
         <div className="flex min-w-0 flex-1 flex-col">
-          <span data-no-translate className="truncate text-label font-semibold text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
+          <FitText data-no-translate className="text-label font-semibold text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
             {title}
-          </span>
+          </FitText>
           <MinimalTime durationSec={snap.durationSec} visible={visible} />
         </div>
         <button

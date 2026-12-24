@@ -6,7 +6,7 @@ export function installFullNames(): void {
     "pointerover",
     (e) => {
       const el = e.target instanceof Element ? e.target.closest<HTMLElement>(SHORTENED) : null;
-      if (!el || (el.title && !el.dataset.fullName)) return;
+      if (!el || (el.title && !el.dataset.fullName) || el.closest("[data-names-itself]")) return;
       const hidden = el.classList.contains("fit-text")
         ? el.hasAttribute("data-cut")
         : el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 2;

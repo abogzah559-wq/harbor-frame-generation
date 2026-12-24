@@ -4,6 +4,7 @@ import { discoverCastDevices, type CastDeviceInfo } from "@/lib/cast";
 import { useT } from "@/lib/i18n";
 import { CastIcon } from "./cast-icon";
 import { useEscape } from "@/lib/use-escape";
+import { FitText } from "@/components/fit-text";
 
 /** From the top of the cast button to above the seek bar. */
 const ABOVE_SEEK_BAR = 64;
@@ -155,8 +156,8 @@ export function CastMenu({
                 <CastIcon device={d} size={28} />
               </span>
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="flex items-center gap-1.5 truncate text-label font-medium text-ink">
-                  <span data-no-translate className="truncate">{d.name}</span>
+                <span className="flex min-w-0 items-center gap-1.5 text-label font-medium text-ink">
+                  <FitText data-no-translate>{d.name}</FitText>
                   {d.audio_only && (
                     <span className="shrink-0 rounded-md bg-accent/20 px-1.5 py-0.5 text-micro font-bold text-accent">
                       {t("Audio")}

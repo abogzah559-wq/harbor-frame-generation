@@ -38,6 +38,7 @@ import { StremioVolume } from "./stremio-volume";
 import { renderCustomIconControlStremio } from "./custom-icon-renderer";
 import { WindowControlButtons } from "./window-control-buttons";
 import { IdentifySongButton } from "@/components/identify-song-button";
+import { FitText } from "@/components/fit-text";
 
 export type StremioRenderCtx = {
   snap: PlayerSnapshot;
@@ -184,40 +185,40 @@ export function RenderedStremioControl({
           <button
             type="button"
             onClick={ctx.onTitleClick}
-            className="pointer-events-auto group flex min-w-0 items-center gap-2 rounded-lg px-2 py-1 text-start in-data-[slot$=right]:[direction:rtl] text-white/90 transition-colors hover:bg-white/[0.05]"
+            className="pointer-events-auto group flex min-w-0 rounded-lg px-2 py-1 text-start in-data-[slot$=right]:[direction:rtl] text-white/90 transition-colors hover:bg-white/[0.05]"
           >
             <span className="flex min-w-0 flex-col">
-              <span className="flex min-w-0 items-center gap-2 truncate">
-                <h1 data-no-translate style={big} className="title-room truncate font-medium leading-normal">{primary}</h1>
+              <span className="flex min-w-0 flex-wrap items-center gap-x-2">
+                <FitText as="h1" data-no-translate style={big} className="font-medium leading-normal">{primary}</FitText>
                 {secondary && (
-                  <span style={small} className="shrink-0 font-normal text-white/55">{secondary}</span>
+                  <FitText data-no-translate style={small} className="font-normal text-white/55">{secondary}</FitText>
                 )}
                 {!showQuality && res && (
                   <span className="shrink-0 rounded-md bg-white/15 px-1.5 py-0.5 text-caption font-bold uppercase text-white/80">
                     {res}
                   </span>
                 )}
+                <Info size={13} strokeWidth={2.1} className="shrink-0 opacity-40 transition-opacity group-hover:opacity-90" />
               </span>
               {showQuality && (
                 <span className="truncate text-body font-normal tabular-nums text-white/55">{ctx.quality}</span>
               )}
             </span>
-            <Info size={13} strokeWidth={2.1} className="shrink-0 opacity-40 transition-opacity group-hover:opacity-90" />
           </button>
         );
       }
       return (
-        <div className="pointer-events-none min-w-0 truncate text-white/90 in-data-[slot$=right]:[direction:rtl]">
-          <h1 data-no-translate style={big} className="title-room truncate font-medium leading-normal">{primary}</h1>
+        <div className="pointer-events-none min-w-0 text-white/90 in-data-[slot$=right]:[direction:rtl]">
+          <FitText as="h1" data-no-translate style={big} className="font-medium leading-normal">{primary}</FitText>
           {showQuality ? (
             <>
-              {secondary && <p style={small} className="title-room truncate text-white/55">{secondary}</p>}
+              {secondary && <FitText as="p" data-no-translate style={small} className="text-white/55">{secondary}</FitText>}
               <p className="truncate text-body tabular-nums text-white/50">{ctx.quality}</p>
             </>
           ) : (
             (secondary || res) && (
               <p style={small} className="flex items-center gap-1.5 text-white/55">
-                {secondary && <span className="title-room truncate">{secondary}</span>}
+                {secondary && <FitText data-no-translate>{secondary}</FitText>}
                 {res && (
                   <span className="shrink-0 rounded-md bg-white/15 px-1.5 py-0.5 text-micro font-bold uppercase text-white/80">
                     {res}

@@ -6,6 +6,7 @@ import { StepHeading } from "./step-heading";
 import { useT } from "@/lib/i18n";
 import { openUrl } from "@/lib/window";
 import { errorText } from "@/lib/i18n/errors";
+import { FitText } from "@/components/fit-text";
 
 export function StremioStep() {
   const { user, signIn } = useAuth();
@@ -61,9 +62,9 @@ export function StremioStep() {
             initial={(user.fullname || user.email).trim()[0]?.toUpperCase()}
           />
           <div className="min-w-0 flex-1">
-            <div className="truncate text-field font-medium text-ink">
+            <FitText as="div" className="text-field font-medium text-ink">
               {user.fullname || user.email.split("@")[0] || t("Your account")}
-            </div>
+            </FitText>
             {user.email && <div className="truncate text-label text-ink-muted">{user.email}</div>}
           </div>
           <Check size={20} className="text-accent" />

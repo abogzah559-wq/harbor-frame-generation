@@ -17,6 +17,7 @@ import { ParentalPinModal } from "@/components/parental-pin-modal";
 import { close, minimize, toggleMaximize, useMaximized } from "@/lib/window";
 import { OverflowNav, type NavEntry } from "@/chrome/nav-overflow";
 import { NAV_ITEMS, applyNavCustomization, type NavItem } from "@/chrome/nav-items";
+import { FitText } from "@/components/fit-text";
 
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -271,7 +272,7 @@ function ProfileChipCompact({
             <CatAvatar className="h-full w-full" />
           )}
         </span>
-        <span data-no-translate className="hidden max-w-[8rem] truncate sm:inline">{name}</span>
+        <FitText data-no-translate className="hidden max-w-[8rem] sm:block">{name}</FitText>
       </button>
       {open && (
         <div className="harbor-profile-dropdown absolute end-0 top-[calc(100%+8px)] z-40 w-60 overflow-hidden rounded-lg border border-white/15 bg-canvas/95 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8)]">
@@ -310,7 +311,7 @@ function ProfileChipCompact({
                       p.name.slice(0, 1).toUpperCase()
                     )}
                   </span>
-                  <span data-no-translate className="truncate text-body text-ink">{p.name}</span>
+                  <FitText data-no-translate className="flex-1 text-body text-ink">{p.name}</FitText>
                 </button>
               ))}
             </div>

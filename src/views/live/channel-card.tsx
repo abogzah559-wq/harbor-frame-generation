@@ -9,6 +9,9 @@ import { HoverTooltip } from "@/components/hover-tooltip";
 import { FavoriteButton } from "./favorite-button";
 import { OwnText } from "./own-text";
 import { ProgressLine } from "./progress-line";
+import { FitText } from "@/components/fit-text";
+import { PictureOr } from "@/components/picture-or";
+import { Picture } from "@/components/picture";
 
 function formatRemaining(
   t: (key: string, vars?: Record<string, string | number>) => string,
@@ -45,15 +48,13 @@ export function ChannelCard({
   /** The other channels have a programme guide: say when this one is not in it. */
   inGuide?: boolean;
 }) {
-  const [loaded, setLoaded] = useState(false);
-  const [errored, setErrored] = useState(false);
+  const [noPoster, setNoPoster] = useState(false);
   const t = useT();
   const favorites = useFavorites();
   const isFav = favorites.has(channel.id);
   const pinned = usePinnedOrder();
   const isChannelPinned = pinned.includes(channel.id);
-  const posterUrl = hydrated?.poster && !errored ? hydrated.poster : null;
-  const logoUrl = !posterUrl && channel.logo && !errored ? channel.logo : null;
+  const posterUrl = hydrated?.poster && !noPoster ? hydrated.poster : null;
   const displayName = hydrated?.name?.trim() || channel.name;
   const progress =
     current && now && current.endMs > current.startMs
@@ -87,34 +88,15 @@ export function ChannelCard({
         >
           {posterUrl ? (
             <>
-              {!loaded && <div className="absolute inset-0 bg-canvas/60" />}
-              <img
-                src={posterUrl}
-                alt=""
-                draggable={false}
-                loading="lazy"
-                onLoad={() => setLoaded(true)}
-                onError={() => setErrored(true)}
-                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${
-                  loaded ? "opacity-100" : "opacity-0"
-                }`}
-              />
+              <Picture owner={posterUrl} sources={[posterUrl]} onFail={() => setNoPoster(true)} />
               <div className="absolute inset-0 bg-gradient-to-t from-canvas/85 via-canvas/0 to-transparent" />
             </>
-          ) : logoUrl ? (
-              <img
-                src={logoUrl}
-                alt=""
-                draggable={false}
-                loading="lazy"
-                onLoad={() => setLoaded(true)}
-                onError={() => setErrored(true)}
-                className={`h-full max-w-[80%] object-contain transition-opacity duration-200 ${
-                  loaded ? "opacity-100" : "opacity-0"
-                }`}
-              />
           ) : (
-            <Tv size={36} strokeWidth={1.4} className="text-ink-subtle" />
+            <span className="relative h-full w-[80%]">
+              <PictureOr src={channel.logo} fit="contain">
+                <Tv size={36} strokeWidth={1.4} className="text-ink-subtle" />
+              </PictureOr>
+            </span>
           )}
         </div>
         <div className="flex w-full flex-1 flex-col px-4 pb-3.5 pt-3">
@@ -139,7 +121,7 @@ export function ChannelCard({
             </>
           ) : (
             <>
-              {channel.group && <div className="truncate text-body text-ink-muted">{uiText(channel.group)}</div>}
+              {channel.group && <FitText as="div" className="text-body text-ink-muted">{uiText(channel.group)}</FitText>}
               {(inGuide || !channel.group) && (
                 <div className="mt-auto truncate text-caption text-ink-subtle">{t("No program info")}</div>
               )}

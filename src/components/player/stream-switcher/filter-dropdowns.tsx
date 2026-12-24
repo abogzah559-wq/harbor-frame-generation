@@ -3,6 +3,7 @@ import { AddonLogo } from "@/components/addon-logo";
 import { FormatBadge, type BadgeKind } from "@/components/format-badge";
 import { useT } from "@/lib/i18n";
 import { QUALITY_BADGE, QUALITY_LABEL, type QualityKey } from "./quality";
+import { FitText } from "@/components/fit-text";
 
 export function AddonFilterMenu({
   addonFilter,
@@ -37,7 +38,7 @@ export function AddonFilterMenu({
         aria-expanded={open}
       >
         <Boxes size={13} strokeWidth={2.2} />
-        <span className="max-w-[140px] truncate">{activeAddonName}</span>
+        <FitText className="max-w-[140px]">{activeAddonName}</FitText>
         <ChevronDown
           size={12}
           strokeWidth={2.4}
@@ -80,7 +81,7 @@ export function AddonFilterMenu({
                   size="md"
                 />
               </span>
-              <span className="flex-1 truncate">{opt.name}</span>
+              <FitText className="flex-1">{opt.name}</FitText>
               <span className="text-caption tabular-nums text-ink-subtle">{opt.count}</span>
             </button>
           ))}

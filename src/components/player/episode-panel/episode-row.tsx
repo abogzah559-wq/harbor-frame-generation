@@ -1,5 +1,4 @@
 import { useArabicEpisode } from "@/lib/arabic-text";
-import { useState } from "react";
 import { Check, ChevronDown, Hourglass, Play, RotateCcw } from "lucide-react";
 import { SPOILER_TEXT_CLASS, SPOILER_THUMB_CLASS, type SpoilerMask } from "@/lib/spoilers";
 import type { PlayEpisode } from "@/lib/view";
@@ -7,6 +6,8 @@ import { useSettings } from "@/lib/settings";
 import { EpisodeRatingBadge } from "@/views/detail/episode-rating-badge";
 import { useT, formatDate } from "@/lib/i18n";
 import { episodeLabel } from "@/lib/i18n/format";
+import { FitText } from "@/components/fit-text";
+import { PictureOr } from "@/components/picture-or";
 
 function formatAirDate(d: string): string {
   const date = new Date(d.length <= 10 ? `${d}T00:00:00` : d);
@@ -36,8 +37,6 @@ export function EpisodeRow({
   const { settings } = useSettings();
   const hasMeta = episode.rating != null || !!episode.airDate || episode.runtime != null;
   const epLabel = episodeLabel(episode.imdbSeason ?? episode.season, episode.imdbEpisode ?? episode.episode);
-  const hasStill = !!episode.still;
-  const [imgFailed, setImgFailed] = useState(false);
   return (
     <div
       className={`group overflow-hidden rounded-xl bg-elevated/60 ring-1 ${
@@ -46,23 +45,9 @@ export function EpisodeRow({
     >
       <div className="flex gap-4 p-3">
         <div className="relative aspect-video h-[88px] shrink-0 overflow-hidden rounded-xl bg-canvas/60 ring-1 ring-edge-soft/60">
-          {hasStill && !imgFailed && (
-            <div className={`h-full w-full overflow-hidden ${spoiler?.thumb ? SPOILER_THUMB_CLASS : ""}`}>
-              <img
-                src={episode.still}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                onError={() => setImgFailed(true)}
-                className="h-full w-full object-cover"
-              />
-            </div>
-          )}
-          {(!hasStill || imgFailed) && (
-            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-elevated/50 to-canvas/70">
-              <Hourglass size={18} strokeWidth={1.8} className="text-ink-subtle/45" />
-            </div>
-          )}
+          <PictureOr src={episode.still} className={spoiler?.thumb ? SPOILER_THUMB_CLASS : ""}>
+            <Hourglass size={18} strokeWidth={1.8} className="text-ink-subtle/45" />
+          </PictureOr>
           <div className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" />
           <span className="absolute bottom-1.5 start-2 text-caption font-bold text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]">
             {epLabel}
@@ -78,9 +63,9 @@ export function EpisodeRow({
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
           <div className="flex items-start justify-between gap-2">
-            <p data-no-translate className={`line-clamp-2 text-field font-semibold leading-snug text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
+            <FitText as="p" lines={2} data-no-translate className={`text-field font-semibold leading-snug text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
               {episode.name || t("Episode {n}", { n: episode.episode })}
-            </p>
+            </FitText>
             {isCurrent && (
               <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-micro font-bold text-accent ring-1 ring-accent/30">
                 {t("Now Playing")}

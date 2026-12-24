@@ -1,6 +1,7 @@
 import { useT } from "@/lib/i18n";
 import type { MatchTeamStatRow, SportsMatchDetail } from "@/lib/sports/espn";
 import { TeamCrest } from "../live-home/sports/team-crest";
+import { FitText } from "@/components/fit-text";
 
 const number = (raw: string) => parseFloat(raw.replace(/,/g, "")) || 0;
 /** "28-1-0" is a record, not an amount. */
@@ -13,11 +14,11 @@ export function StatsPanel({ detail, rows, children }: { detail: SportsMatchDeta
       <div className="flex items-center justify-between gap-4 border-b border-edge-soft pb-4 text-label font-bold text-ink min-[144rem]:text-subtitle">
         <span className="flex min-w-0 items-center gap-2.5">
           <TeamCrest side={detail.home} className="h-8 w-8" letter="text-caption" />
-          <span data-no-translate className="truncate">{detail.home.name}</span>
+          <FitText data-no-translate>{detail.home.name}</FitText>
         </span>
         <span className="flex min-w-0 flex-row-reverse items-center gap-2.5">
           <TeamCrest side={detail.away} className="h-8 w-8" letter="text-caption" />
-          <span data-no-translate className="truncate">{detail.away.name}</span>
+          <FitText data-no-translate>{detail.away.name}</FitText>
         </span>
       </div>
       {rows.map((row, i) => (

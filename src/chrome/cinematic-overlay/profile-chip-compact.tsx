@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import { useProfiles } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
+import { FitText } from "@/components/fit-text";
 
 export function ProfileChipCompact({
   onOpenSettings,
@@ -64,7 +65,7 @@ export function ProfileChipCompact({
             <CatAvatar className="h-full w-full" />
           )}
         </span>
-        <span data-no-translate className="hidden max-w-[8rem] truncate sm:inline">{name}</span>
+        <FitText data-no-translate className="hidden max-w-[8rem] sm:block">{name}</FitText>
       </button>
       {open && (
         <div className="harbor-profile-dropdown absolute end-0 top-[calc(100%+8px)] z-40 w-60 overflow-hidden rounded-lg border border-white/15 bg-canvas/95 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8)]">
@@ -101,9 +102,9 @@ export function ProfileChipCompact({
                   >
                     {p.name.slice(0, 1).toUpperCase()}
                   </span>
-                  <span data-no-translate className="truncate text-body text-ink">
+                  <FitText data-no-translate className="flex-1 text-body text-ink">
                     {p.name}
-                  </span>
+                  </FitText>
                 </button>
               ))}
             </div>

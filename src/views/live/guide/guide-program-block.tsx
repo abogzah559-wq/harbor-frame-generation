@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT, t as uiText } from "@/lib/i18n";
 import { LiveBadge } from "../live-badge";
-import { OwnText } from "../own-text";
 import { formatTimeLabel, PX_PER_MS } from "./guide-utils";
 import type { EpgProgram } from "@/lib/iptv/types";
 
@@ -150,11 +149,16 @@ export function GuideProgramBlock({
           className={`pointer-events-none sticky flex h-full w-fit flex-col justify-center whitespace-nowrap ${compact ? "px-2" : "px-3"}`}
           style={{ insetInlineStart: edge, maxWidth: shownWidth(at + width - 6) }}
         >
-          <OwnText
-            className={`font-semibold ${isPast ? "text-ink-subtle" : "text-ink"} ${veryCompact ? "text-caption" : "text-label"}`}
-          >
-            {program.title}
-          </OwnText>
+          {/* As wide as its time, so a long title fades out here: the card that
+              opens over it has all of it. */}
+          <span data-no-translate className="flex min-w-0">
+            <span
+              dir="auto"
+              className={`truncate font-semibold ${isPast ? "text-ink-subtle" : "text-ink"} ${veryCompact ? "text-caption" : "text-label"}`}
+            >
+              {program.title}
+            </span>
+          </span>
           {!compact && (
             // What does not fit wraps to a second line, which is out of sight. The
             // button's label says all of it.

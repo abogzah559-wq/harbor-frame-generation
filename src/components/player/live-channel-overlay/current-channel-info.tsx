@@ -9,9 +9,9 @@ import { FavoriteButton } from "@/views/live/favorite-button";
 import { LiveBadge } from "@/views/live/live-badge";
 import { ProgressLine } from "@/views/live/progress-line";
 import { fmtLeft } from "@/views/live/live-home/now-format";
-import { HoverTooltip } from "@/components/hover-tooltip";
 import type { EpgProgram, IptvChannel } from "@/lib/iptv/types";
 import { useT } from "@/lib/i18n";
+import { FitText } from "@/components/fit-text";
 
 export function CurrentChannelInfo({
   channel,
@@ -129,15 +129,13 @@ function Body({
       <div className="flex items-center gap-2">
         <LiveBadge />
         {channel.group && (
-          <span className="truncate text-body text-ink-muted">
+          <FitText className="text-body text-ink-muted">
             {t(channel.group)}
-          </span>
+          </FitText>
         )}
       </div>
       <div className="flex min-w-0 items-center gap-2">
-        <HoverTooltip label={title} repeats className="min-w-0">
-          <h2 data-no-translate className="truncate text-title font-bold text-ink">{title}</h2>
-        </HoverTooltip>
+        <FitText as="h2" data-no-translate className="text-title font-bold text-ink">{title}</FitText>
         <FavoriteButton
           active={isFav}
           onToggle={() => favorites.toggle(channel)}
@@ -148,7 +146,7 @@ function Body({
       {current ? (
         <>
           <div className="flex items-center gap-2 text-field text-ink-muted">
-            <span data-no-translate className="truncate font-semibold text-ink">{current.title}</span>
+            <FitText data-no-translate className="font-semibold text-ink">{current.title}</FitText>
             <span className="text-ink-subtle">·</span>
             <span className="tabular-nums">
               {formatTimeLabel(current.startMs)} – {formatTimeLabel(current.endMs)}

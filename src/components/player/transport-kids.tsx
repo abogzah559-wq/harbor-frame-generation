@@ -15,6 +15,7 @@ import { useRef, useState } from "react";
 import type { PlayerCapabilities, PlayerSnapshot } from "@/lib/player/bridge";
 import { useT, t as uiText } from "@/lib/i18n";
 import { fmtTime } from "./transport/transport-utils";
+import { FitText } from "@/components/fit-text";
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
@@ -77,7 +78,7 @@ export function TransportKids({
           {t("common.back")}
         </button>
         <div className="pointer-events-none flex min-w-0 items-center gap-3 text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
-          <span data-no-translate className="truncate font-display text-title font-bold">{title}</span>
+          <FitText data-no-translate className="font-display text-title font-bold">{title}</FitText>
           {resolution && (
             <span className="shrink-0 rounded-full bg-white/20 px-3 py-1 text-label font-extrabold uppercase">
               {resolution}

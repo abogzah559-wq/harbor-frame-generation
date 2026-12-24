@@ -3,6 +3,8 @@ import { matchEventText } from "@/lib/sports/arabic";
 import type { MatchEvent, SportsMatchDetail } from "@/lib/sports/espn";
 import { EventMark } from "./event-mark";
 import { eventPlayer, eventSide, type Side } from "./sides";
+import { FitText } from "@/components/fit-text";
+import { PictureImg } from "@/components/picture";
 
 /** The match minute by minute: each team's events on its own side of the line. */
 export function Timeline({ detail }: { detail: SportsMatchDetail }) {
@@ -54,19 +56,16 @@ function Happened({ detail, event, side }: { detail: SportsMatchDetail; event: M
     >
       <EventMark type={event.type} />
       {player?.image && !noPhoto && (
-        <img
+        <PictureImg
           src={player.image}
-          alt=""
-          draggable={false}
-          loading="lazy"
-          onError={() => setNoPhoto(true)}
+          onFail={() => setNoPhoto(true)}
           className="h-10 w-10 shrink-0 rounded-full bg-canvas object-cover"
         />
       )}
       <span className="flex min-w-0 flex-col">
-        <span data-no-translate={name ? "" : undefined} className={`truncate text-ink ${goal ? "text-subtitle font-bold min-[144rem]:text-heading" : "text-field font-semibold min-[144rem]:text-subtitle"}`}>
+        <FitText data-no-translate={name ? true : undefined} className={`text-ink ${goal ? "text-subtitle font-bold min-[144rem]:text-heading" : "text-field font-semibold min-[144rem]:text-subtitle"}`}>
           {name || matchEventText(event)}
-        </span>
+        </FitText>
         {name && <span className="truncate text-body text-ink-muted min-[144rem]:text-field">{matchEventText(event)}</span>}
       </span>
     </div>

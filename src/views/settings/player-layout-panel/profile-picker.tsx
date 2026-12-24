@@ -13,6 +13,7 @@ import { createPortal } from "react-dom";
 import type { LayoutProfile } from "@/lib/player-chrome-profiles";
 import { useEscape } from "@/lib/use-escape";
 import { t } from "@/lib/i18n";
+import { FitText } from "@/components/fit-text";
 
 type Dialog =
   | { kind: "input"; title: string; placeholder: string; initial: string; confirmLabel: string; onConfirm: (value: string) => void }
@@ -138,7 +139,7 @@ export function ProfilePicker({
         aria-expanded={open}
         className="flex h-11 max-w-[200px] items-center gap-2 rounded-full border border-white/15 bg-white/8 ps-4 pe-3 text-body font-medium text-white/90 transition-colors hover:bg-white/15 hover:text-white"
       >
-        <span className="truncate">{t(label)}</span>
+        <FitText>{t(label)}</FitText>
         <ChevronDown size={14} strokeWidth={2.3} className={open ? "rotate-180 transition-transform" : "transition-transform"} />
       </button>
 
@@ -168,7 +169,7 @@ export function ProfilePicker({
                       <span className="flex h-4 w-4 shrink-0 items-center justify-center">
                         {isActive && <Check size={14} strokeWidth={2.4} />}
                       </span>
-                      <span className="truncate">{t(p.name)}</span>
+                      <FitText className="flex-1">{t(p.name)}</FitText>
                     </button>
                   </li>
                 );

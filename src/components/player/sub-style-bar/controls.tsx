@@ -6,6 +6,7 @@ import { SUB_FONTS, subFontCss } from "@/lib/player/sub-font";
 import { type Settings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { useEscape } from "@/lib/use-escape";
+import { FitText } from "@/components/fit-text";
 
 export const SWATCHES = ["#FFFFFF", "#FFE45E", "#9AE6B4", "#93C5FD", "#FCA5A5", "#C4B5FD"];
 
@@ -59,9 +60,9 @@ export function FontMenu({
         data-own-font
         style={{ fontFamily: subFontCss(value) }}
       >
-        <span className="truncate">
+        <FitText>
           {current.id.startsWith("custom:") ? t(current.label) : t(current.label)}
-        </span>
+        </FitText>
         <ChevronDown size={15} className="shrink-0 text-ink-subtle" />
       </button>
       {open &&
@@ -95,9 +96,9 @@ export function FontMenu({
                     data-own-font
                     style={{ fontFamily: subFontCss(it.id) }}
                   >
-                    <span className="truncate">
+                    <FitText>
                       {it.id.startsWith("custom:") ? t(it.label) : t(it.label)}
-                    </span>
+                    </FitText>
                     {active && <Check size={15} className="shrink-0 text-ink" />}
                   </button>
                 );

@@ -4,6 +4,7 @@ import { AddonLogo } from "@/components/addon-logo";
 import { HoverTooltip } from "@/components/hover-tooltip";
 import { useT } from "@/lib/i18n";
 import type { DragList } from "./use-drag-list";
+import { FitText } from "@/components/fit-text";
 
 export type OrganizeEntry = {
   key: string;
@@ -138,7 +139,7 @@ function OrganizeRow({
       </span>
       <AddonLogo addonId={entry.addonId} addonName={entry.name} manifestLogo={entry.logo} size="lg" />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span data-no-translate className="truncate text-field font-medium text-ink">{entry.name}</span>
+        <FitText data-no-translate className="text-field font-medium text-ink">{entry.name}</FitText>
         <span className="truncate text-body text-ink-subtle">{entry.host}</span>
       </div>
       <div className="flex shrink-0 items-center gap-0.5">

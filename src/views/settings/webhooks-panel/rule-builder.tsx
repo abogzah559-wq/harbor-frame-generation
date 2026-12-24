@@ -7,6 +7,7 @@ import { Dropdown } from "@/components/dropdown";
 import { useEscape } from "@/lib/use-escape";
 import { Switch, ToggleRow } from "../shared";
 import { countryName } from "@/lib/i18n/format";
+import { FitText } from "@/components/fit-text";
 
 type Rule = Settings["webhookRules"][number];
 type TrackedPerson = Settings["customCalendar"]["trackedPeople"][number];
@@ -204,9 +205,9 @@ export function RuleBuilder({
                 <Switch on={r.enabled} />
               </button>
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-label font-semibold text-ink">
+                <FitText className="text-label font-semibold text-ink">
                   {r.name || uiText(EVENT_LABELS[r.trigger.event])}
-                </span>
+                </FitText>
                 <span className="truncate text-body text-ink-muted">
                   {describeTrigger(r.trigger, trackedPeople)} →{" "}
                   {[r.channels.discord && t("Discord"), r.channels.telegram && t("Telegram")]

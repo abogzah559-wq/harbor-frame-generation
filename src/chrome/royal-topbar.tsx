@@ -18,6 +18,7 @@ import { useView, type View } from "@/lib/view";
 import { close, minimize, toggleMaximize, useMaximized } from "@/lib/window";
 import { OverflowNav, type NavEntry } from "@/chrome/nav-overflow";
 import { NAV_ITEMS, applyNavCustomization, type NavItem } from "@/chrome/nav-items";
+import { FitText } from "@/components/fit-text";
 
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -307,7 +308,7 @@ function RoyalProfileMenu({
             <CatAvatar className="h-full w-full" />
           )}
         </span>
-        <span data-no-translate className="hidden max-w-[8rem] truncate md:inline">{name}</span>
+        <FitText data-no-translate className="hidden max-w-[8rem] md:block">{name}</FitText>
       </button>
       {open && (
         <div className="harbor-royal-menu absolute end-0 top-[calc(100%+10px)] z-40 w-60 overflow-hidden rounded-[10px] border border-[color-mix(in_srgb,var(--color-accent)_24%,var(--color-edge))] bg-canvas shadow-[0_24px_60px_-18px_rgba(0,0,0,0.85)]">
@@ -340,7 +341,7 @@ function RoyalProfileMenu({
                   >
                     {p.name.slice(0, 1).toUpperCase()}
                   </span>
-                  <span data-no-translate className="truncate text-body text-ink">{p.name}</span>
+                  <FitText data-no-translate className="flex-1 text-body text-ink">{p.name}</FitText>
                 </button>
               ))}
             </div>

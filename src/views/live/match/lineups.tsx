@@ -4,6 +4,7 @@ import { playerPosition } from "@/lib/sports/arabic";
 import { LEAGUES, type MatchPlayer, type SportsMatchDetail, type SportsSide } from "@/lib/sports/espn";
 import { TeamCrest } from "../live-home/sports/team-crest";
 import { BallIcon, CardMark } from "./event-mark";
+import { FitText } from "@/components/fit-text";
 
 const isFootball = (tag: string) => LEAGUES.find((l) => l.tag === tag)?.group === "soccer";
 
@@ -43,7 +44,7 @@ function Roster({
     <section className={`flex flex-col gap-4 rounded-xl border border-edge-soft bg-surface p-4 2xl:p-5 ${className}`}>
       <div className="flex items-center gap-3 border-b border-edge-soft pb-4">
         <TeamCrest side={team} className="h-9 w-9" letter="text-body" />
-        <h3 data-no-translate className="min-w-0 flex-1 truncate text-subtitle font-bold text-ink">{team.name}</h3>
+        <FitText as="h3" data-no-translate className="min-w-0 flex-1 text-subtitle font-bold text-ink">{team.name}</FitText>
         {formation && <span dir="ltr" className="shrink-0 rounded-full bg-raised px-3 py-1 text-body font-semibold text-ink-muted">{formation}</span>}
       </div>
       {starters.length > 0 && <Players title={others.length > 0 ? t("Starting line-up") : t("Full Roster")} players={starters} football={football} />}
@@ -61,7 +62,7 @@ function Players({ title, players, football }: { title: string; players: MatchPl
         {players.map((p, i) => (
           <li key={p.id || i} className="flex min-h-9 items-center gap-2 text-label 2xl:gap-3 min-[144rem]:min-h-11 min-[144rem]:text-field">
             <span className="w-6 shrink-0 text-center font-semibold text-ink-subtle">{p.jersey || "–"}</span>
-            <span data-no-translate dir="auto" className={`min-w-0 truncate ${p.starter ? "font-semibold text-ink" : "text-ink-muted"}`}>{p.name}</span>
+            <FitText data-no-translate className={`min-w-0 ${p.starter ? "font-semibold text-ink": "text-ink-muted"}`}>{p.name}</FitText>
             <span className="flex shrink-0 items-center gap-1.5 text-ink-muted">
               {p.goals > 0 && <span title={t("Scored")} className="flex items-center gap-1 text-caption font-bold text-ink"><BallIcon size={15} />{p.goals > 1 && p.goals}</span>}
               {p.yellowCards > 0 && <CardMark type="yellow_card" />}
@@ -130,9 +131,9 @@ function Half({ lines, tone, facingUp = false }: { lines: MatchPlayer[][]; tone:
               <span className={`flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-label font-bold min-[144rem]:h-12 min-[144rem]:w-12 min-[144rem]:text-subtitle ${tone}`}>
                 {p.image ? <img src={p.image} alt="" draggable={false} className="h-full w-full object-cover" /> : p.jersey || "–"}
               </span>
-              <span data-no-translate dir="auto" className="max-w-full truncate rounded-sm bg-canvas/70 px-1 text-micro font-semibold text-ink min-[2000px]:text-caption">
+              <FitText data-no-translate className="max-w-full rounded-sm bg-canvas/70 px-1 text-micro font-semibold text-ink min-[2000px]:text-caption">
                 {p.name.split(" ").pop()}
-              </span>
+              </FitText>
             </div>
           ))}
         </div>

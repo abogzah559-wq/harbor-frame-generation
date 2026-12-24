@@ -10,6 +10,7 @@ import { useProfiles, type Profile } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
 import type { User } from "@/lib/stremio";
 import { openUrl } from "@/lib/window";
+import { FitText } from "@/components/fit-text";
 
 const STREMIO_REGISTER_URL = "https://www.stremio.com/register";
 
@@ -62,9 +63,9 @@ export function ProfileChip({ collapsed = false }: { collapsed?: boolean } = {})
       >
         <ProfileAvatar profile={activeProfile} user={user} fallbackAvatar={harborAvatar} />
         <div className={`hidden min-w-0 flex-1 ${collapsed ? "" : "lg:block"}`}>
-          <div data-no-translate className="truncate text-field font-medium tracking-tight text-ink">
+          <FitText as="div" data-no-translate className="text-field font-medium tracking-tight text-ink">
             {activeProfile?.name ?? user?.fullname ?? user?.email?.split("@")[0] ?? t("profile.fallback")}
-          </div>
+          </FitText>
           <div className="truncate text-body text-ink-subtle">
             <SubtitleText active={activeProfile} profiles={profiles} user={user} />
           </div>
@@ -97,7 +98,7 @@ export function ProfileChip({ collapsed = false }: { collapsed?: boolean } = {})
                     )}
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span data-no-translate className="truncate text-label font-medium text-ink">{p.name}</span>
+                    <FitText data-no-translate className="text-label font-medium text-ink">{p.name}</FitText>
                     {p.isPrimary && (
                       <span
                         className="text-micro font-bold"

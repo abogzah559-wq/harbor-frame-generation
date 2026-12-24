@@ -4,6 +4,7 @@ import { CardArtBackdrop } from "@/components/card-art-backdrop";
 import type { ResolvedAddon } from "@/lib/addons-store/store";
 import { idOf, nameOf, subtitleFromManifest } from "./addons-utils";
 import { InstallPill } from "./install-pill";
+import { FitText } from "@/components/fit-text";
 
 export function ListCard({
   resolved,
@@ -39,7 +40,7 @@ export function ListCard({
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span data-no-translate className="truncate text-subtitle font-semibold text-ink">{nameOf(resolved)}</span>
+          <FitText data-no-translate className="text-subtitle font-semibold text-ink">{nameOf(resolved)}</FitText>
           <AddonStarBadge manifestId={resolved.manifest?.id} size="sm" />
         </div>
         <p className="line-clamp-3 text-body text-ink-muted">{description}</p>

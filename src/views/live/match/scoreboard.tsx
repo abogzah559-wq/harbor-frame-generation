@@ -7,6 +7,7 @@ import { fmtClock } from "../live-home/now-format";
 import { TeamCrest } from "../live-home/sports/team-crest";
 import { CardMark } from "./event-mark";
 import { eventSide, type Side } from "./sides";
+import { FitText } from "@/components/fit-text";
 
 export function Scoreboard({ game, detail }: { game: SportsGame; detail: SportsMatchDetail | null }) {
   return (
@@ -59,12 +60,12 @@ function Team({ side, game, detail }: { side: Side; game: SportsGame; detail: Sp
         className={`h-24 w-24 lg:row-span-2 lg:row-start-1 lg:h-[clamp(112px,8.4vw,184px)] lg:w-[clamp(112px,8.4vw,184px)] lg:self-center ${home ? "lg:col-start-2" : "lg:col-start-1"}`}
         letter="text-[clamp(32px,2.6vw,60px)]"
       />
-      <h2
+      <FitText as="h2" lines={2}
         data-no-translate
-        className={`title-room line-clamp-2 text-balance text-[clamp(24px,2.1vw,48px)] font-bold leading-[1.35] text-ink lg:self-end ${text}`}
+        className={`text-balance text-[clamp(24px,2.1vw,48px)] font-bold leading-[1.35] text-ink lg:self-end ${text}`}
       >
         {team.name || team.abbr}
-      </h2>
+      </FitText>
       <div className={`flex min-w-0 flex-col items-center gap-3 lg:pt-3 ${text} ${home ? "lg:items-end" : "lg:items-start"}`}>
         {(yellow > 0 || red > 0) && (
           <div className="flex items-center gap-4 text-field font-semibold text-ink-muted">
@@ -76,7 +77,7 @@ function Team({ side, game, detail }: { side: Side; game: SportsGame; detail: Sp
           <ul className={`hidden flex-col gap-0.5 text-label text-ink-muted lg:flex ${home ? "lg:items-end" : "lg:items-start"}`}>
             {scorers.map((s) => (
               <li key={s.name} className="flex max-w-full gap-2">
-                <span data-no-translate className="truncate">{s.name}</span>
+                <FitText data-no-translate>{s.name}</FitText>
                 <span className="flex shrink-0 gap-1.5 text-ink-subtle">
                   {s.minutes.map((m) => (
                     <bdi key={m}>{m}</bdi>
