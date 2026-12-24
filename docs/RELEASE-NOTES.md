@@ -1,10 +1,34 @@
-# Harbor Frame Generation boost-19
+# Harbor Frame Generation boost-20
 
 Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harborstremio/harbor), a desktop app for watching films and series through Stremio addons, with **Boost** added to its built-in mpv player: AI frame generation, GPU upscaling and a GPU budget that keeps playback smooth. Everything runs inside Harbor; no other program is needed.
 
 > If you are on boost-11 or older, install this release once by hand; from boost-12 on, updates install by themselves.
 
-## New in boost-19
+## New in boost-20
+
+### Subtitles
+- **Arabic starts by itself, always.** Whatever subtitles a film or an episode comes with, Harbor translates them into Arabic without a click, with Google when there is no Gemini key. If you choose another subtitle yourself, it stays for that title, and one button in the subtitles menu brings the automatic one back.
+- **Plain, correct letters.** Subtitles are written in the Thmanyah typeface without any stretched letters, and Arabic letters join the way they should.
+- Subtitles move up while the time bar shows, so it no longer covers them.
+- A Gemini key that is refused is asked about once instead of for every text.
+
+### Boost keeps your picture
+- **Always at the resolution of your file.** Harbor no longer makes the picture smaller to have room for more frames. When the graphics card is short of room, only the number of new frames goes down, to twice the film's own at the least. The film's own frames are shown untouched.
+- **If the card cannot do even that**, Harbor says so and asks you: play without Boost, or allow a smaller size for the new frames only. This is off until you choose it.
+- `boost-log.txt` now says the size of the file and the size Boost works at, for every video.
+
+### Pictures and the front page
+- **Pictures no longer wait for the mouse.** Everything on screen and the row below it loads at once. A picture that fails is tried again for as long as you look at it, and other addresses for it are tried too.
+- **A new banner movement.** Slides come in reading direction, never through black, with the Arabic name and story ready before they come.
+- Posters are a tenth smaller, the numbers of the Top 10 stand still, every collection moves the same way under the mouse, and scrolling with the wheel is smoother.
+- All row names are in Arabic, rows continue past their first page, and names in "Continue watching" are readable on any picture.
+- **A collection opens at once** with what it showed last time, then with what is new.
+
+### Names in full
+- **No name ends in dots any more.** A long one takes a second line, then becomes a little smaller; only then does it fade out at the edge, and pointing at it shows all of it. Long stories have a "show more" button.
+- The player's menus read from right to left like the rest of the app.
+
+## boost-19
 
 ### Letterboxd lists come from your own address
 - **Harbor no longer makes addresses of Stremboxd by itself.** Its developer asked for this along with the sign-in. The Letterboxd rows on the home, films and discover pages, the Letterboxd tab of the library and their settings are gone, and Harbor asks Stremboxd for no list on its own any more.
