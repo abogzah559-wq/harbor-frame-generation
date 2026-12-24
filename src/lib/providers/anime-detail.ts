@@ -38,7 +38,6 @@ export type AnimeDetailResult = {
   detail: TmdbDetail;
   episodes: KitsuEpisode[];
   streamers: KitsuStreamer[];
-  backdrops: string[];
   imdbId?: string;
   franchisePromise: Promise<FranchiseEntry[]>;
   enrichPromise: Promise<KitsuEpisode[]>;
@@ -491,7 +490,6 @@ export async function animeDetails(
     detail,
     episodes,
     streamers,
-    backdrops: anime.backdrop ? [anime.backdrop] : [],
     imdbId: addonMeta?.imdb_id,
     franchisePromise: franchiseResult,
     enrichPromise,
