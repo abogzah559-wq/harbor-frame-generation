@@ -244,4 +244,30 @@ await part("waiting", async () => {
   await app.close();
 });
 
+await part("dialogs", async () => {
+  const dialog = (app) => app.page.locator("main[role=dialog]");
+  const looks = async (app, name) => {
+    const seen = await dialog(app).evaluate((el) => ({
+      drawn: [...el.querySelectorAll("img")].some((i) => i.naturalWidth > 0),
+      named: document.getElementById(el.getAttribute("aria-labelledby"))?.textContent,
+      out: [...el.querySelectorAll("h1, p, li, button")].filter((x) => { const r = x.getBoundingClientRect(); return r.left < 16 || r.right > innerWidth - 16 || r.top < 0; }).length,
+    }));
+    check(`${name}: on the title's own colours, with a name, all of it inside the window`, seen.drawn && !!seen.named && !seen.out, JSON.stringify(seen));
+  };
+  for (const size of [[960, 600], [1920, 1080]]) {
+    const app = await start({ answers: GOOD, size });
+    const row = app.page.locator("[data-source]", { hasText: "720p" }).first();
+    await row.waitFor({ timeout: 15_000 });
+    await row.locator("button").first().click();
+    await dialog(app).waitFor({ timeout: 8000 });
+    await app.page.waitForTimeout(700);
+    await shot(app, `picker-p2p-${size[0]}`);
+    await looks(app, `torrent question ${size[0]}`);
+    await app.page.keyboard.press("Escape");
+    await sources(app).first().waitFor({ timeout: 5000 });
+    check(`Escape goes back to the sources ${size[0]}`, (await dialog(app).count()) === 0);
+    await app.close();
+  }
+});
+
 process.exit(failed ? 1 : 0);

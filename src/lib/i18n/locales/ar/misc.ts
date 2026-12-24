@@ -339,8 +339,6 @@ const misc: Record<string, string> = {
   "We could not find a working stream": "لم نتمكن من العثور على مصدر يعمل",
   "Browse streams manually": "تصفّح المصادر يدويًا",
   "Send a bug report": "إرسال تقرير خطأ",
-  "Debrid is down": "الديبريد متوقف",
-  "No streaming sources yet": "لا توجد مصادر بث بعد",
   "Browse addons": "تصفّح الإضافات",
   "seeders": "مشاركين",
   "this title": "هذا العنوان",

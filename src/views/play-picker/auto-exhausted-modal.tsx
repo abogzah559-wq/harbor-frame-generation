@@ -3,6 +3,7 @@ import { useView, type PlayEpisode } from "@/lib/view";
 import { openUrl } from "@/lib/window";
 import { t } from "@/lib/i18n";
 import { episodeLabel } from "@/lib/i18n/format";
+import { PickerDialog } from "./picker-dialog";
 
 export function AutoExhaustedModal({
   meta,
@@ -29,43 +30,30 @@ export function AutoExhaustedModal({
     `\n(Add any extra detail here)`;
   const mailto = `mailto:bugs@harbor.site?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   return (
-    <main role="dialog" aria-modal="true" className="fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-black px-6">
-      <div className="w-full max-w-md rounded-xl bg-elevated p-8 ring-1 ring-edge-soft">
-        <p className="text-caption font-semibold text-ink-subtle">
-          {t("Harbor")}
-        </p>
-        <h2 className="mt-3 text-start text-title font-semibold leading-tight text-ink" dir="auto">
-          {t("We could not find a working stream")}
-        </h2>
-        <p className="mt-3 text-start text-label leading-relaxed text-ink-muted" dir="auto">
-          {t("Harbor checked every available source for {name} and none of them played. The most common reasons:", { name: `${title}${epSuffix}` })}
-        </p>
-        <ul className="mt-3 space-y-1.5 text-start text-label leading-relaxed text-ink-muted" dir="auto">
-          <li dir="auto">· {t("A debrid key (TorBox, Real-Debrid, etc.) is missing or expired.")}</li>
-          <li dir="auto">· {t("No stream addon is installed yet (Torrentio, MediaFusion, Comet).")}</li>
-          <li dir="auto">· {t("This title is too new and no source has it cached yet.")}</li>
-        </ul>
-        <div className="mt-7 flex flex-col gap-2.5">
-          <button
-            onClick={onBrowseManually}
-            className="btn btn-primary"
-          >
+    <PickerDialog
+      meta={meta}
+      episode={episode}
+      title={t("We could not find a working stream")}
+      text={t("Harbor checked every available source for {name} and none of them played. The most common reasons:", { name: `${meta.name ?? t("this title")}${epSuffix}` })}
+      points={[
+        t("A debrid key (TorBox, Real-Debrid, etc.) is missing or expired."),
+        t("No stream addon is installed yet (Torrentio, MediaFusion, Comet)."),
+        t("This title is too new and no source has it cached yet."),
+      ]}
+      onClose={goBack}
+      actions={
+        <>
+          <button type="button" onClick={onBrowseManually} className="btn btn-primary">
             {t("Browse streams manually")}
           </button>
-          <button
-            onClick={() => openUrl(mailto)}
-            className="btn"
-          >
+          <button type="button" onClick={() => openUrl(mailto)} className="btn btn-glass">
             {t("Send a bug report")}
           </button>
-          <button
-            onClick={goBack}
-            className="mt-1 text-body text-ink-subtle transition-colors hover:text-ink-muted"
-          >
+          <button type="button" onClick={goBack} className="btn btn-glass">
             {t("Back")}
           </button>
-        </div>
-      </div>
-    </main>
+        </>
+      }
+    />
   );
 }

@@ -1,75 +1,55 @@
-import { Radio, X } from "lucide-react";
+import { Radio } from "lucide-react";
 import { useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import type { ScoredStream } from "@/lib/streams/types";
 import { t } from "@/lib/i18n";
+import type { PlayEpisode } from "@/lib/view";
+import { PickerDialog } from "./picker-dialog";
 import { StreamFacts, StreamQuality } from "./stream-facts";
 
 export function P2pConfirmModal({
   meta,
+  episode,
   stream,
   onConfirm,
   onCancel,
 }: {
   meta: Meta;
+  episode?: PlayEpisode;
   stream: ScoredStream;
   onConfirm: (remember: boolean) => void;
   onCancel: () => void;
 }) {
   const [remember, setRemember] = useState(false);
-  const backdrop = meta.background || meta.poster;
   const title = stream.parsedTitle || stream.title || stream.name || t("This source");
   return (
-    <main role="dialog" aria-modal="true" className="fixed inset-0 z-[120] overflow-hidden bg-black">
-      {backdrop && (
-        <img
-          src={backdrop}
-          alt=""
-          aria-hidden
-          className="absolute inset-0 h-full w-full object-cover opacity-30 blur-[28px] saturate-150"
-        />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black/85" />
-      <div className="relative flex h-full flex-col items-center justify-center gap-6 px-8 text-center">
-        <h1 className="page-title text-ink">
-          {t("Stream this via peer-to-peer?")}
-        </h1>
-        <p className="max-w-xl text-field leading-relaxed text-white/75">
-          {t("This source isn't cached on your debrid, so Harbor would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.")}
-        </p>
-        <div className="flex max-w-xl flex-col items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-5 py-3.5">
-          <span data-no-translate className="source-text break-words text-label text-white/90">{title}</span>
-          <StreamQuality stream={stream} className="text-label" />
-          <StreamFacts stream={stream} className="justify-center" />
-        </div>
-        <label className="flex cursor-pointer items-center gap-2.5 text-label text-white/70 transition-colors hover:text-white/90">
-          <input
-            type="checkbox"
-            checked={remember}
-            onChange={(e) => setRemember(e.target.checked)}
-            className="h-4 w-4 accent-accent"
-          />
-          {t("Auto-play peer-to-peer sources from now on")}
-        </label>
-        <div className="flex items-center gap-3 pt-1">
-          <button
-            type="button"
-            onClick={() => onConfirm(remember)}
-            className="btn btn-accent"
-          >
-            <Radio size={15} strokeWidth={2.4} />
+    <PickerDialog
+      meta={meta}
+      episode={episode}
+      title={t("Stream this via peer-to-peer?")}
+      text={t("This source isn't cached on your debrid, so Harbor would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.")}
+      onClose={onCancel}
+      actions={
+        <>
+          <button type="button" onClick={() => onConfirm(remember)} className="btn btn-primary">
+            <Radio size={16} />
             {t("Stream via P2P")}
           </button>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="flex h-12 items-center gap-2 rounded-xl border border-white/15 bg-black/55 px-6 text-label font-medium text-white/75 transition-all hover:border-white/30 hover:bg-white/10 hover:text-white"
-          >
-            <X size={15} strokeWidth={2.2} />
+          <button type="button" onClick={onCancel} className="btn btn-glass">
             {t("Back to sources")}
           </button>
-        </div>
+        </>
+      }
+    >
+      <div className="flex max-w-full flex-col items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-5 py-3.5">
+        <span data-no-translate className="source-text max-w-full break-words text-label text-white/90">{title}</span>
+        <StreamQuality stream={stream} className="text-label" />
+        <StreamFacts stream={stream} className="justify-center" />
       </div>
-    </main>
+      <label className="flex min-h-10 cursor-pointer items-center gap-2.5 text-label text-white/75 transition-colors hover:text-white">
+        <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 accent-accent" />
+        {t("Auto-play peer-to-peer sources from now on")}
+      </label>
+    </PickerDialog>
   );
 }

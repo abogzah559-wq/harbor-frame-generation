@@ -1,54 +1,36 @@
 import type { Meta } from "@/lib/cinemeta";
 import { t } from "@/lib/i18n";
+import type { PlayEpisode } from "@/lib/view";
+import { PickerDialog } from "./picker-dialog";
 
 export function DebridDownModal({
   meta,
+  episode,
   onTryAgain,
   onBack,
 }: {
   meta: Meta;
+  episode?: PlayEpisode;
   onTryAgain: () => void;
   onBack: () => void;
 }) {
-  const backdrop = meta.background || meta.poster;
   return (
-    <main role="dialog" aria-modal="true" className="fixed inset-0 z-[120] overflow-hidden bg-black">
-      {backdrop && (
-        <img
-          src={backdrop}
-          alt=""
-          aria-hidden
-          className="absolute inset-0 h-full w-full object-cover opacity-30 blur-[28px] saturate-150"
-        />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black/85" />
-      <div className="relative flex h-full flex-col items-center justify-center gap-7 px-8 text-center">
-        <span className="rounded-full bg-danger/20 px-3 py-1 text-caption font-bold text-danger ring-1 ring-danger/40">
-          {t("Debrid is down")}
-        </span>
-        <h1 className="page-title text-ink">
-          {t("Your debrid service can't process this right now.")}
-        </h1>
-        <p className="max-w-xl text-field leading-relaxed text-white/75">
-          {t("Stremio hits the same wall when this happens. Real-Debrid, TorBox, AllDebrid and Premiumize all have brief outages where they stop returning links. Wait a few minutes and try again, or check the service's status page.")}
-        </p>
-        <div className="flex items-center gap-3 pt-2">
-          <button
-            type="button"
-            onClick={onTryAgain}
-            className="flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-label font-semibold text-black transition-colors hover:bg-white/90"
-          >
+    <PickerDialog
+      meta={meta}
+      episode={episode}
+      title={t("Your debrid service can't process this right now.")}
+      text={t("Stremio hits the same wall when this happens. Real-Debrid, TorBox, AllDebrid and Premiumize all have brief outages where they stop returning links. Wait a few minutes and try again, or check the service's status page.")}
+      onClose={onBack}
+      actions={
+        <>
+          <button type="button" onClick={onTryAgain} className="btn btn-primary">
             {t("Try again")}
           </button>
-          <button
-            type="button"
-            onClick={onBack}
-            className="flex h-12 items-center gap-2 rounded-xl border border-white/15 bg-black/55 px-6 text-label font-medium text-white/75 transition-all hover:border-white/30 hover:bg-white/10 hover:text-white"
-          >
+          <button type="button" onClick={onBack} className="btn btn-glass">
             {t("Back")}
           </button>
-        </div>
-      </div>
-    </main>
+        </>
+      }
+    />
   );
 }

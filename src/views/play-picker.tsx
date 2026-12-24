@@ -30,7 +30,6 @@ import { PickerWaiting } from "./play-picker/picker-waiting";
 import { P2pConfirmModal } from "./play-picker/p2p-confirm-modal";
 import { CachedFilterPill, LanguageFilterPill } from "./play-picker/filter-pills";
 import { PickerEmptyLadder } from "./play-picker/picker-empty-ladder";
-import { NoSourcesConfiguredModal } from "./play-picker/no-sources-modal";
 import {
   hasCachedMarker,
   hasUncachedMarker,
@@ -564,9 +563,6 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
       resolving != null);
   void terminalEmpty;
 
-  const noSourcesConfigured =
-    addons !== null && addons.length === 0 && debrids.length === 0;
-
   if (pendingPreselect) {
     return (
       <SubtitleSelectStep
@@ -580,14 +576,11 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
     );
   }
 
-  if (noSourcesConfigured) {
-    return <NoSourcesConfiguredModal meta={meta} />;
-  }
-
   if (p2pConfirm) {
     return (
       <P2pConfirmModal
         meta={meta}
+        episode={episode}
         stream={p2pConfirm.stream}
         onConfirm={(remember) => {
           if (remember) update({ p2pAutoConsent: true });
@@ -619,6 +612,7 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
     return (
       <DebridDownModal
         meta={meta}
+        episode={episode}
         onTryAgain={resetDebridDown}
         onBack={() => backToDetail()}
       />

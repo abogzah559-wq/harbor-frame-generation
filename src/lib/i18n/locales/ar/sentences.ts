@@ -182,11 +182,6 @@ const sentences: Record<string, string> = {
   "{name} only": "{name} فقط",
   "Show {name} only": "اعرض {name} فقط",
   "Show {name}": "اعرض {name}",
-  "Harbor needs at least one streaming source before it can play {name}. Pick one of the options below to get set up.":
-    "يحتاج هاربور إلى مصدر واحد على الأقل ليشغّل {name}. اختر واحدًا مما يلي لنجهّزه.",
-  "Install a stream addon (Torrentio, Comet, MediaFusion).": "ركّب إضافة مصادر (Torrentio أو Comet أو MediaFusion).",
-  "Add a debrid key (TorBox, Real-Debrid, AllDebrid, Premiumize, Debrid-Link).":
-    "أضف مفتاح ديبريد (TorBox أو Real-Debrid أو AllDebrid أو Premiumize أو Debrid-Link).",
   "This source isn't cached on your debrid, so Harbor would pull it directly from peers. It can take a moment to start and may buffer on low-seed torrents.":
     "هذا المصدر غير جاهز في الديبريد، فسنجلبه مباشرة من المشاركين. قد يتأخر قليلًا في البداية، ويتقطّع إذا كان المشاركون قليلين.",
   "{name} + {n} more": "{name} و{n} غيره",
