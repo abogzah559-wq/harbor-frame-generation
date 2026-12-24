@@ -15,6 +15,10 @@ on:
         description: "Or a test build: the number of its windows-build run"
         required: false
         default: ""
+      keep_runtime:
+        description: "Leave Microsoft's C++ runtime in Windows"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -71,6 +75,7 @@ jobs:
       # Most computers have Microsoft's C++ runtime from some game or program;
       # a clean Windows does not. Harbor brings what Boost needs of it.
       - name: Take the C++ runtime out of Windows
+        if: ${{ !inputs.keep_runtime }}
         shell: bash
         run: |
           app="$(dirname "$(find "$LOCALAPPDATA" -maxdepth 3 -iname 'harbor.exe' | head -1)")"

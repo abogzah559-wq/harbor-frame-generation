@@ -113,9 +113,12 @@ fn rife_ready(r: &Path) -> bool {
     rife_dir(r).join("librife.dll").is_file() || shipped("librife.dll").is_some()
 }
 
+fn shipped_dir() -> Option<PathBuf> {
+    Some(std::env::current_exe().ok()?.parent()?.join(SHIPPED))
+}
+
 fn shipped(file: &str) -> Option<PathBuf> {
-    let p = std::env::current_exe().ok()?.parent()?.join(SHIPPED).join(file);
-    p.is_file().then_some(p)
+    shipped_dir().map(|d| d.join(file)).filter(|p| p.is_file())
 }
 
 /// Puts the plugin that comes with Harbor next to its models, also over an
@@ -127,27 +130,32 @@ fn place_plugin(r: &Path) -> Result<(), String> {
         if !plugin.is_file() {
             return Err(e);
         }
-        log::boost_report(vec!["[start] the plugin of an earlier version could not be replaced and stays in use".into()]);
+        log::boost_report(vec![format!("[start] the plugin of an earlier version could not be replaced and stays in use: {e}")]);
         Ok(())
     })
 }
 
 /// Puts the C++ runtime next to python.exe when Windows has none, or one older
 /// than the plugin was built with. All three files or none: they belong
-/// together. Only before anything is loaded from there. True when it is needed.
-fn place_runtime(r: &Path) -> Result<bool, String> {
-    let system = PathBuf::from(std::env::var_os("SystemRoot").unwrap_or_default()).join("System32");
-    let lacks = |f: &&str| shipped(f).is_some_and(|ours| file_version(&system.join(f)) < file_version(&ours));
-    if !CPP_RUNTIME.iter().any(lacks) {
+/// together. Files that are there already follow the plugin, because python.exe
+/// finds them before those of Windows. Only before anything is loaded from
+/// there. True when Windows' own do not do.
+fn place_runtime(ours: &Path, system: &Path, vs: &Path) -> Result<bool, String> {
+    let lacks = CPP_RUNTIME.iter().any(|f| file_version(&system.join(f)) < file_version(&ours.join(f)));
+    if !lacks && !CPP_RUNTIME.iter().any(|f| vs.join(f).is_file()) {
         return Ok(false);
     }
-    for file in CPP_RUNTIME {
-        let to = vs_dir(r).join(file);
-        if let Some(from) = shipped(file) {
-            replace_if_other(&from, &to).or_else(|e| if to.is_file() { Ok(()) } else { Err(e) })?;
+    for file in CPP_RUNTIME.iter().filter(|f| ours.join(f).is_file()) {
+        let to = vs.join(file);
+        if let Err(e) = replace_if_other(&ours.join(file), &to) {
+            log::boost_report(vec![format!("[start] {file} could not be put in place: {e}")]);
+            if !to.is_file() {
+                // An older one is better than no Boost: it did for the plugin before this one.
+                return if CPP_RUNTIME.iter().all(|f| system.join(f).is_file()) { Ok(false) } else { Err(e) };
+            }
         }
     }
-    Ok(true)
+    Ok(lacks)
 }
 
 /// The version in a program file (VS_FIXEDFILEINFO), as Windows shows it.
@@ -158,27 +166,38 @@ fn file_version(file: &Path) -> Option<[u32; 2]> {
     Some([word(8)?, word(12)?])
 }
 
+/// Several tasks, and several Harbors that start together, may do this at once.
 fn replace_if_other(from: &Path, to: &Path) -> Result<(), String> {
+    static ONE_BY_ONE: Mutex<()> = Mutex::new(());
+    let _turn = ONE_BY_ONE.lock();
     let new = std::fs::read(from).map_err(|e| format!("read {}: {e}", from.display()))?;
+    let there = || std::fs::read(to).is_ok_and(|old| old == new);
     let aside = to.with_extension("old");
-    if std::fs::read(to).is_ok_and(|old| old == new) {
+    if there() {
         let _ = std::fs::remove_file(aside);
         return Ok(());
     }
     if let Some(p) = to.parent() {
         std::fs::create_dir_all(p).map_err(|e| format!("create {}: {e}", p.display()))?;
     }
-    let part = to.with_extension("part");
-    std::fs::write(&part, new).map_err(|e| format!("write {}: {e}", part.display()))?;
-    if std::fs::rename(&part, to).is_ok() {
-        return Ok(());
+    let part = to.with_extension(format!("part{}", std::process::id()));
+    let placed = std::fs::write(&part, &new).map_err(|e| format!("write {}: {e}", part.display())).and_then(|()| {
+        if std::fs::rename(&part, to).is_ok() {
+            return Ok(());
+        }
+        // Windows does not write over a program file in use, but lets it be renamed.
+        let _ = std::fs::rename(to, &aside);
+        std::fs::rename(&part, to).map_err(|e| {
+            if !to.is_file() {
+                let _ = std::fs::rename(&aside, to);
+            }
+            format!("move {}: {e}", to.display())
+        })
+    });
+    if placed.is_err() {
+        let _ = std::fs::remove_file(&part);
     }
-    // Windows does not write over a program file in use, but lets it be renamed.
-    let _ = std::fs::rename(to, &aside);
-    std::fs::rename(&part, to).map_err(|e| {
-        let _ = std::fs::rename(&aside, to);
-        format!("move {}: {e}", to.display())
-    })
+    placed.or_else(|e| if there() { Ok(()) } else { Err(e) })
 }
 
 // ---------------------------------------------------------------------------
@@ -233,7 +252,9 @@ pub fn prime_env() -> bool {
 fn prime_inner(r: &Path) -> Result<(), String> {
     let vs = vs_dir(r);
     let script = find_vsscript(r).ok_or("VSScript.dll missing")?;
-    let own_runtime = place_runtime(r)?;
+    let ours = shipped_dir().unwrap_or_default();
+    let system = PathBuf::from(std::env::var_os("SystemRoot").unwrap_or_default()).join("System32");
+    let own_runtime = place_runtime(&ours, &system, &vs)?;
     #[cfg(not(windows))]
     let _ = own_runtime;
     let script_dir = script.parent().map(Path::to_path_buf).unwrap_or_default();
@@ -949,6 +970,61 @@ mod tests {
             replace_if_other(&from, &to).unwrap();
             assert_eq!(std::fs::read_to_string(&to).unwrap(), text);
             assert_eq!(std::fs::read_dir(to.parent().unwrap()).unwrap().count(), 1, "nothing half written stays");
+        }
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn the_runtime_is_ours_only_where_windows_needs_it() {
+        let root = std::env::temp_dir().join(format!("harbor-runtime-{}", std::process::id()));
+        let (ours, system, vs) = (root.join("boost"), root.join("System32"), root.join("vs"));
+        let put = |dir: &Path, version: u32| {
+            std::fs::create_dir_all(dir).unwrap();
+            for f in CPP_RUNTIME {
+                let bytes: Vec<u8> = [0xfeef_04bd, 0x0001_0000, version, 0].iter().flat_map(|w: &u32| w.to_le_bytes()).collect();
+                std::fs::write(dir.join(f), bytes).unwrap();
+            }
+        };
+        let version = |dir: &Path| CPP_RUNTIME.iter().map(|f| file_version(&dir.join(f)).map(|v| v[0])).collect::<Vec<_>>();
+        put(&ours, 52);
+        assert_eq!(place_runtime(&ours, &system, &vs), Ok(true), "Windows has none");
+        assert_eq!(version(&vs), [Some(52); 3]);
+        put(&system, 60);
+        put(&vs, 44);
+        assert_eq!(place_runtime(&ours, &system, &vs), Ok(false), "Windows has a newer one");
+        assert_eq!(version(&vs), [Some(52); 3], "what an earlier version left follows");
+        std::fs::remove_dir_all(&vs).unwrap();
+        assert_eq!(place_runtime(&ours, &system, &vs), Ok(false));
+        assert!(!vs.exists(), "nothing to do");
+        put(&system, 44);
+        assert_eq!(place_runtime(&ours, &system, &vs), Ok(true), "Windows has an older one");
+        // A file in place of the folder: nothing can be written there.
+        std::fs::remove_dir_all(&vs).unwrap();
+        std::fs::write(&vs, "").unwrap();
+        assert_eq!(place_runtime(&ours, &system, &vs), Ok(false), "Windows' older one is used");
+        std::fs::remove_dir_all(&system).unwrap();
+        assert!(place_runtime(&ours, &system, &vs).is_err());
+        assert_eq!(place_runtime(&root.join("none"), &system, &vs), Ok(false), "an installer without them");
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn files_are_put_in_place_from_two_sides() {
+        let dir = std::env::temp_dir().join(format!("harbor-both-{}", std::process::id()));
+        let (from, to) = (dir.join("new.dll"), dir.join("rife").join("librife.dll"));
+        std::fs::create_dir_all(&dir).unwrap();
+        let text = vec![7u8; 1 << 20];
+        std::fs::write(&from, &text).unwrap();
+        for _ in 0..20 {
+            let _ = std::fs::remove_file(&to);
+            std::thread::scope(|s| {
+                for _ in 0..2 {
+                    s.spawn(|| {
+                        replace_if_other(&from, &to).unwrap();
+                        assert!(std::fs::read(&to).unwrap() == text, "whole as soon as one is done");
+                    });
+                }
+            });
         }
         std::fs::remove_dir_all(dir).unwrap();
     }

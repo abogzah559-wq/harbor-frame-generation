@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [frame-gen, "check-*"]
-    paths: ["src-tauri/src/boost/**", "src-tauri/src/boost.rs", "tests/boost/**", ".github/scripts/sc_*.py", ".github/workflows/sc-test.yml"]
+    paths: ["src-tauri/src/boost/**", "src-tauri/src/boost.rs", "tests/boost/**", ".github/scripts/sc_*.py", ".github/scripts/binaries.json", ".github/workflows/sc-test.yml"]
 
 jobs:
   test:
@@ -76,7 +76,9 @@ jobs:
           7z x -y py.zip -ort > /dev/null && 7z x -y vs.zip -ostg > /dev/null
           printf 'Lib\\site-packages\r\n' >> rt/python312._pth
           7z x -y stg/wheel/*.whl -ort/Lib/site-packages > /dev/null
-          curl -sSfL "$(url 'librife_windows_x86-64.dll')" -o rife/librife.dll
+          gh release download "$(jq -r .rife.tag .github/scripts/binaries.json)" -p rife-plugin.zip # the one Harbor comes with
+          7z x -y rife-plugin.zip -oplugin > /dev/null && cp plugin/librife.dll rife/
+          jq -r '.rife.files["librife.dll"] + "  rife/librife.dll"' .github/scripts/binaries.json | tr -d '\r' | sha256sum -c
           models="$(grep -oE 'https://raw[^"]*/models' src-tauri/src/boost.rs)"
           m=rife-v4.6_ensembleFalse; mkdir -p rife/models/$m
           for f in flownet.param flownet.bin; do curl -sSfL "$models/$m/$f" -o rife/models/$m/$f; done

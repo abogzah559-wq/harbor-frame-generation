@@ -7,9 +7,9 @@ Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harbor
 ## New in boost-17
 
 ### Frame generation on new NVIDIA drivers
-- **The frame generation plugin now comes inside the installer, built by this project.** The engine inside the published plugin has a known fault that can make it hang with NVIDIA drivers newer than 565. Ours carries the engine's own fix for it, and runs through a test on Windows before every release. If you have such a card, your report is welcome.
+- **The frame generation plugin now comes inside the installer, built by this project.** The engine inside the published plugin has a known fault that can make it hang with NVIDIA drivers newer than 565. Ours carries the engine's own fix for it. It passed our tests on Windows, but those run without a graphics card: if you have an NVIDIA card with such a driver, your report is welcome.
 - **Nothing else to install.** The parts of Microsoft's C++ runtime that Boost needs come with Harbor. On a computer without them Boost could not start.
-- The plugin from earlier versions is replaced by itself the next time Boost starts.
+- The plugin from earlier versions is replaced by itself the next time Boost starts. Boost then measures your card once more, which takes a few seconds at the first video.
 
 ### Fixed
 - When the very first start of Harbor is a double click on a video, the setup no longer covers it: it waits until the video is closed.

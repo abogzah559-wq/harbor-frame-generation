@@ -90,6 +90,17 @@ const invoke = (page, cmd, args = {}) => page.evaluate(([c, a]) => window.__TAUR
 const mpv = (page, name) => invoke(page, "mpv_get_property", { name }).catch(() => null);
 const read = (f) => (fs.existsSync(path.join(data, f)) ? fs.readFileSync(path.join(data, f), "utf8") : "");
 
+// The release that is tested; a test build has no number.
+const [, build, trial] = /^boost-(\d+)(-rc\d+)?$/.exec(process.env.TAG ?? "") ?? [];
+const RUNTIME = ["msvcp140.dll", "msvcp140_atomic_wait.dll", "vcomp140.dll"];
+/** The version of a program file (VS_FIXEDFILEINFO), or -1. */
+const version = (file) => {
+  if (!fs.existsSync(file)) return -1;
+  const bytes = fs.readFileSync(file);
+  const at = bytes.indexOf(Buffer.from([0xbd, 0x04, 0xef, 0xfe, 0, 0, 1, 0]));
+  return at < 0 ? -1 : bytes.readUInt32LE(at + 8) * 2 ** 32 + bytes.readUInt32LE(at + 12);
+};
+
 const POLICY = "HKLM\\Software\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments";
 
 try {
@@ -112,7 +123,6 @@ try {
   // loads here is Harbor's own.
   const packed = fs.existsSync(path.join(dir, "fonts", "thmanyah.pak"));
   if (!packed) {
-    const [, build, trial] = /^boost-(\d+)(-rc\d+)?$/.exec(process.env.TAG ?? "") ?? [];
     if (Number(build) >= (trial ? 17 : 16)) check("the Thmanyah font comes with the installer", false);
     else console.log("     no Thmanyah font in this installer: its checks are skipped");
   } else {
@@ -168,10 +178,16 @@ try {
     );
     const status = await invoke(app.page, "boost_install", { framegen: true, model: "4.6" }).catch((e) => ({ error: String(e) }));
     check("Boost's files download", status.runtime && status.rife && status.shaders, JSON.stringify(status));
-    if (fs.existsSync(ours)) {
+    if (Number(build) >= 17 || fs.existsSync(ours)) {
+      check("the plugin and the C++ runtime come with the installer", [ours, ...RUNTIME.map((f) => path.join(dir, "boost", f))].every((f) => fs.existsSync(f)));
       check("the plugin is the one that came with the app", fs.readFileSync(ours).equals(fs.readFileSync(path.join(data, "rife", "librife.dll"))));
-      const runtime = ["msvcp140.dll", "msvcp140_atomic_wait.dll", "vcomp140.dll"].filter((f) => !fs.existsSync(path.join(process.env.SystemRoot, "System32", f)));
-      check("the C++ runtime Windows lacks came with the app", runtime.length > 0 && runtime.every((f) => fs.existsSync(path.join(data, "vs", f))), runtime.join(" "));
+      const windows = RUNTIME.map((f) => version(path.join(process.env.SystemRoot, "System32", f)));
+      const lacks = RUNTIME.some((f, i) => windows[i] < version(path.join(dir, "boost", f)));
+      check(
+        `the C++ runtime comes from ${lacks ? "the app" : "Windows"}`,
+        RUNTIME.every((f) => fs.existsSync(path.join(data, "vs", f)) === lacks),
+        `Windows has ${windows.map((v) => (v < 0 ? "none" : `${Math.floor(v / 2 ** 48)}.${Math.floor(v / 2 ** 32) % 65536}.${Math.floor(v / 65536) % 65536}`)).join(", ")}`,
+      );
     }
     check("VapourSynth loads inside the app", status.primed === true, status.primeError ?? "");
     await app.page.mouse.move(400, 300);
@@ -196,10 +212,10 @@ try {
   // As after an update: files of an earlier version, or none, where Boost keeps its own.
   if (name != null && fs.existsSync(ours)) {
     await app.close();
-    const runtime = ["msvcp140.dll", "msvcp140_atomic_wait.dll", "vcomp140.dll"].map((f) => path.join(data, "vs", f));
+    const runtime = RUNTIME.map((f) => path.join(data, "vs", f));
     fs.writeFileSync(path.join(data, "rife", "librife.dll"), "an earlier plugin");
     fs.writeFileSync(runtime[0], "an earlier runtime");
-    for (const f of runtime.slice(1)) fs.rmSync(f);
+    for (const f of runtime.slice(1)) fs.rmSync(f, { force: true });
     app = await launch(clip);
     await until("playback", async () => (await mpv(app.page, "time-pos")) > 3, 60);
     check("the runtime is put back before it is needed", runtime.every((f) => fs.readFileSync(f).equals(fs.readFileSync(path.join(dir, "boost", path.basename(f))))));
