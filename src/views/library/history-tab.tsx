@@ -10,6 +10,7 @@ import {
 } from "@/lib/stremio";
 import { fetchWatchedHistory, type HistoryItem } from "@/lib/trakt/history";
 import { useTrakt } from "@/lib/trakt/provider";
+import { forgetStremioCopy } from "@/lib/watchlist";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import {
@@ -25,6 +26,7 @@ import {
   type WatchlistMerged,
 } from "./shared";
 import { HistoryEpisodeCard } from "./history-episode-card";
+import { SavedMarks } from "./saved-marks";
 
 export type HistoryEntry = WatchlistMerged & {
   season?: number;
@@ -71,6 +73,7 @@ export function HistoryTab() {
       setStremio((prev) => prev.filter((i) => i._id !== stremioId));
       try {
         await removeStremioLibraryItem(authKey, stremioId);
+        forgetStremioCopy(stremioId);
       } catch {
         library(authKey)
           .then((items) => setStremio(filterHistory(items)))
@@ -180,6 +183,7 @@ export function HistoryTab() {
           {traktConnected && traktStatus === "loading" ? t(" · Syncing Trakt…") : ""}
         </span>
       </div>
+      <SavedMarks entries={merged} />
       {merged.length === 0 ? (
         <div className="empty-state">
           <Clock size={28} strokeWidth={1.6} className="text-ink-subtle" />
@@ -195,7 +199,11 @@ export function HistoryTab() {
       ) : view === "episodes" ? (
         <EpisodesGrid groups={groups} onRemove={handleRemove} />
       ) : (
-        <GroupedGrid groups={groups} onRemove={handleRemove} />
+        <GroupedGrid
+          groups={groups}
+          onRemove={(entry) => handleRemove(entry.stremioId!)}
+          removable={(entry) => !!entry.stremioId}
+        />
       )}
     </section>
   );
@@ -304,6 +312,7 @@ function mergeHistory(stremio: LibraryItem[], trakt: HistoryItem[]): HistoryEntr
     const off = item.state?.timeOffset ?? 0;
     const progress = dur > 0 ? Math.min(1, off / dur) : 0;
     const ep = item.type === "movie" ? null : episodeOf(item);
+    const watchedAt = parseTs(item.state?.lastWatched ?? item._mtime);
     out.set(item._id, {
       key: item._id,
       meta: {
@@ -313,7 +322,7 @@ function mergeHistory(stremio: LibraryItem[], trakt: HistoryItem[]): HistoryEntr
         poster: item.poster,
         background: item.background,
       },
-      date: parseTs(item._mtime),
+      date: watchedAt,
       stremioId: item._id,
       season: ep?.season,
       episode: ep?.episode,
@@ -321,7 +330,7 @@ function mergeHistory(stremio: LibraryItem[], trakt: HistoryItem[]): HistoryEntr
       watched: item.state?.flaggedWatched === 1 || progress >= 0.9,
       durationMs: dur,
       timeOffsetMs: off,
-      watchedAt: parseTs(item.state?.lastWatched ?? item._mtime),
+      watchedAt,
       item,
     });
   }

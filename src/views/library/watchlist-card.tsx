@@ -7,16 +7,30 @@ import { narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { useInWatchlist } from "@/lib/watchlist";
+import { useContextMenu } from "@/lib/context-menu";
 import { useT } from "@/lib/i18n";
 import { hydrateLibraryMeta } from "./hydrate-meta";
+import { useUnsave } from "./use-unsave";
 import { ahead } from "@/lib/visibility";
 
-export function WatchlistCard({ meta, onRemove }: { meta: Meta; onRemove?: () => void }) {
+/** `ids`: the other ids the title has in the lists the card stands for. */
+export function WatchlistCard({
+  meta,
+  ids,
+  onRemove,
+}: {
+  meta: Meta;
+  ids?: string[];
+  onRemove?: () => void;
+}) {
   const t = useT();
   const { openMeta } = useView();
+  const { open: openContextMenu } = useContextMenu();
   const { settings } = useSettings();
-  const inList = useInWatchlist(meta.id);
+  const unsave = useUnsave();
+  const inList = useInWatchlist(meta.id, ids);
   const cardRef = useRef<HTMLDivElement>(null);
+  const posterRef = useRef<HTMLDivElement>(null);
   const [hydrated, setHydrated] = useState<Meta | null>(null);
   const [posterFailed, setPosterFailed] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -74,38 +88,53 @@ export function WatchlistCard({ meta, onRemove }: { meta: Meta; onRemove?: () =>
       ref={cardRef}
       className="group relative flex flex-col gap-2 text-start"
       onMouseLeave={() => setConfirm(false)}
+      onContextMenu={(e) => openContextMenu(e, { kind: "meta", meta: display })}
     >
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={open}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            open();
-          }
-        }}
-        className="relative aspect-[2/3] cursor-pointer overflow-hidden rounded-xl bg-elevated shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)] outline-none ring-offset-2 ring-offset-canvas transition-transform duration-200 focus-visible:ring-2 focus-visible:ring-ink group-hover:scale-[1.02]"
-      >
-        <Poster
-          src={poster.src}
-          seed={display.id}
-          className="h-full w-full"
-          onError={() => {
-            poster.onError();
-            onPosterError();
+      <div className="relative transition-transform duration-200 group-hover:scale-[1.02]">
+        <div
+          ref={posterRef}
+          role="button"
+          tabIndex={0}
+          onClick={open}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              open();
+            }
           }}
-        />
+          className="relative aspect-[2/3] cursor-pointer overflow-hidden rounded-xl bg-elevated shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)] outline-none ring-offset-2 ring-offset-canvas focus-visible:ring-2 focus-visible:ring-ink"
+        >
+          <Poster
+            src={poster.src}
+            seed={display.id}
+            className="h-full w-full"
+            onError={() => {
+              poster.onError();
+              onPosterError();
+            }}
+          />
+        </div>
         {inList && (
-          <span className="absolute start-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-ink/80 text-canvas">
-            <Bookmark size={12} strokeWidth={2.6} fill="currentColor" />
-          </span>
+          <button
+            type="button"
+            onClick={() => {
+              // The button goes with the mark; the focus stays on the card.
+              posterRef.current?.focus({ preventScroll: true });
+              unsave({ ...meta, altIds: ids });
+            }}
+            title={t("Remove from watchlist")}
+            aria-label={t("Remove from watchlist")}
+            className="group/mark absolute start-0 top-0 flex h-10 w-10 items-center justify-center rounded-full outline-none"
+          >
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ink/80 text-canvas ring-offset-2 ring-offset-canvas transition-transform duration-150 group-hover/mark:scale-[1.2] group-hover/mark:bg-ink group-focus-visible/mark:bg-ink group-focus-visible/mark:ring-2 group-focus-visible/mark:ring-ink">
+              <Bookmark size={12} strokeWidth={2.6} fill="currentColor" />
+            </span>
+          </button>
         )}
         {onRemove && (
           <button
             type="button"
-            onClick={(e) => {
-              e.stopPropagation();
+            onClick={() => {
               if (confirm) {
                 onRemove();
                 setConfirm(false);
@@ -116,7 +145,7 @@ export function WatchlistCard({ meta, onRemove }: { meta: Meta; onRemove?: () =>
             className={`absolute end-2 top-2 flex h-7 items-center justify-center gap-1 rounded-full text-white shadow-[0_2px_8px_rgba(0,0,0,0.4)] transition-all duration-200 ${
               confirm
                 ? "bg-danger px-2.5 text-caption font-semibold"
-                : "w-7 bg-canvas/70 opacity-0 hover:bg-canvas/90 group-hover:opacity-100"
+                : "w-7 bg-canvas/70 opacity-0 hover:bg-canvas/90 focus-visible:opacity-100 group-hover:opacity-100"
             }`}
             aria-label={confirm ? t("Confirm remove from library") : t("Remove from library")}
           >

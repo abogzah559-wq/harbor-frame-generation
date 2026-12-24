@@ -13,6 +13,14 @@ const library: Record<string, string> = {
   "Back to library": "العودة إلى المكتبة",
   "Remove from library": "إزالة من المكتبة",
   "Confirm remove from library": "تأكيد الإزالة من المكتبة",
+  "Couldn't take it off the watchlist. Check your connection and try again.":
+    "تعذّرت إزالته من قائمة المشاهدة. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.",
+  "Take them all off": "أزلها كلها من القائمة",
+  "Yes, take them off": "نعم، أزلها",
+  "All of them stay in your history, and each one goes on from where you stopped. What you haven't watched yet stays in the watchlist. Any of these you saved yourself are taken off it too.":
+    "تبقى كلها في السجلّ، ويُكمل كل عمل من حيث توقّفت. وما لم تشاهده بعد يبقى في قائمة المشاهدة. أما ما حفظته منها بنفسك فيُزال من القائمة أيضًا.",
+  "Taking them off the watchlist…": "جارٍ إزالتها من قائمة المشاهدة…",
+  "Your history is no longer in the watchlist": "أُزيلت أعمال السجلّ من قائمة المشاهدة",
   "Confirm remove": "تأكيد الإزالة",
   Watched: "تمت المشاهدة",
   "Watched {ago}": "تمت المشاهدة {ago}",

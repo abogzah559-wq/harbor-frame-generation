@@ -2,12 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useSettings } from "@/lib/settings";
 import { type Meta } from "@/lib/cinemeta";
-import { library, libraryMetaType, removeStremioLibraryItem, type LibraryItem } from "@/lib/stremio";
+import { isBookmarked, library, libraryMetaType, type LibraryItem } from "@/lib/stremio";
 import { fetchWatchlist } from "@/lib/trakt/watchlist";
 import { useTrakt } from "@/lib/trakt/provider";
 import { traktItemToMeta } from "@/lib/trakt/to-meta";
 import type { TraktItem } from "@/lib/trakt/types";
-import { readLocalEntries, removeFromWatchlist, subscribeWatchlist, type LocalEntry } from "@/lib/watchlist";
+import { listedIds, readLocalEntries, subscribeWatchlist, unsavedSince, type LocalEntry } from "@/lib/watchlist";
 import { titleKey } from "@/lib/title-key";
 import { useT } from "@/lib/i18n";
 import {
@@ -23,15 +23,20 @@ import {
   type TypeKey,
   type WatchlistMerged,
 } from "./shared";
+import { useUnsave } from "./use-unsave";
+
+/** A list as it was at the time `asked`. */
+type Asked<T> = { items: T[]; asked: number };
+const NOTHING = { items: [], asked: 0 };
 
 export function WatchlistTab() {
   const tr = useT();
   const { authKey } = useAuth();
   const { settings } = useSettings();
   const { isConnected: traktConnected } = useTrakt();
-  const [stremio, setStremio] = useState<LibraryItem[]>([]);
-  const [rawCount, setRawCount] = useState(0);
-  const [trakt, setTrakt] = useState<TraktItem[]>([]);
+  const unsave = useUnsave();
+  const [stremioList, setStremioList] = useState<Asked<LibraryItem>>(NOTHING);
+  const [traktList, setTraktList] = useState<Asked<TraktItem>>(NOTHING);
   const [localEntries, setLocalEntries] = useState<LocalEntry[]>(() => readLocalEntries());
   const [traktStatus, setTraktStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
 
@@ -46,52 +51,40 @@ export function WatchlistTab() {
   }, []);
 
   useEffect(() => {
-    if (!authKey) return;
+    if (!authKey) {
+      setStremioList(NOTHING);
+      return;
+    }
     let cancelled = false;
+    const asked = Date.now();
     library(authKey)
       .then((items) => {
-        if (cancelled) return;
-        setRawCount(items.filter((i) => !i.removed).length);
-        setStremio(filterLibrary(items, settings.libraryBookmarkedOnly));
+        if (!cancelled) setStremioList({ items, asked });
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [authKey, settings.libraryBookmarkedOnly]);
+  }, [authKey]);
 
   const handleRemove = useCallback(
-    async (stremioId: string) => {
-      if (!authKey) return;
-      setStremio((prev) => prev.filter((i) => i._id !== stremioId));
-      setRawCount((c) => Math.max(0, c - 1));
-      try {
-        await removeStremioLibraryItem(authKey, stremioId);
-        removeFromWatchlist(stremioId);
-      } catch {
-        library(authKey)
-          .then((items) => {
-            setRawCount(items.filter((i) => !i.removed).length);
-            setStremio(filterLibrary(items, settings.libraryBookmarkedOnly));
-          })
-          .catch(() => {});
-      }
-    },
-    [authKey, settings.libraryBookmarkedOnly],
+    (entry: WatchlistMerged) => unsave({ ...entry.meta, altIds: entry.ids }),
+    [unsave],
   );
 
   useEffect(() => {
     if (!traktConnected) {
-      setTrakt([]);
+      setTraktList(NOTHING);
       setTraktStatus("idle");
       return;
     }
     let cancelled = false;
     setTraktStatus("loading");
+    const asked = Date.now();
     fetchWatchlist()
       .then((items) => {
         if (!cancelled) {
-          setTrakt(items);
+          setTraktList({ items, asked });
           setTraktStatus("ready");
         }
       })
@@ -103,10 +96,20 @@ export function WatchlistTab() {
     };
   }, [traktConnected]);
 
-  const merged = useMemo(
-    () => mergeWatchlist(localEntries, stremio, trakt),
-    [localEntries, stremio, trakt],
+  // `localEntries` is a new list whenever a title is saved or un-saved.
+  const stremio = useMemo(
+    () => stremioList.items.filter((i) => !unsavedSince([i._id], stremioList.asked)),
+    [localEntries, stremioList],
   );
+  const trakt = useMemo(
+    () => traktList.items.filter((i) => !unsavedSince(listedIds(i), traktList.asked)),
+    [localEntries, traktList],
+  );
+  const merged = useMemo(
+    () => mergeWatchlist(localEntries, filterLibrary(stremio, settings.libraryBookmarkedOnly), trakt),
+    [localEntries, stremio, trakt, settings.libraryBookmarkedOnly],
+  );
+  const inStremio = useMemo(() => stremio.filter(isBookmarked).length, [stremio]);
 
   const [type, setType] = useState<TypeKey>("all");
   const [query, setQuery] = useState("");
@@ -131,7 +134,7 @@ export function WatchlistTab() {
       );
     else parts.push(tr("Connect Trakt in Settings to sync"));
     parts.push(tr("{n} saved on this device", { n: localEntries.length }));
-    if (authKey && rawCount > 0) parts.push(tr("{n} in your Stremio library", { n: rawCount }));
+    if (inStremio > 0) parts.push(tr("{n} in your Stremio library", { n: inStremio }));
     return parts.join(" · ");
   })();
 
@@ -205,13 +208,26 @@ function filterLibrary(items: LibraryItem[], bookmarkedOnly: boolean): LibraryIt
   });
 }
 
-function mergeWatchlist(
+type Listed = WatchlistMerged & { ids: string[] };
+
+const kindOf = (id: string) => id.replace(/\d+$/, "");
+
+/** Titles with one name share a card. They are one title, to be removed together,
+ *  unless they have different ids of the same kind: two films can share a name. */
+function addIds(entry: Listed, ids: string[]): void {
+  const other =
+    !ids.some((id) => entry.ids.includes(id)) &&
+    ids.some((id) => entry.ids.some((own) => kindOf(own) === kindOf(id)));
+  if (!other) entry.ids = [...new Set([...entry.ids, ...ids])];
+}
+
+export function mergeWatchlist(
   localEntries: LocalEntry[],
   stremio: LibraryItem[],
   trakt: TraktItem[],
 ): WatchlistMerged[] {
-  const byKey = new Map<string, WatchlistMerged>();
-  const setOrUpgrade = (key: string, entry: WatchlistMerged) => {
+  const byKey = new Map<string, Listed>();
+  const setOrUpgrade = (key: string, entry: Listed) => {
     const existing = byKey.get(key);
     if (!existing) {
       byKey.set(key, entry);
@@ -220,7 +236,10 @@ function mergeWatchlist(
     const existingTt = existing.meta.id.startsWith("tt");
     const incomingTt = entry.meta.id.startsWith("tt");
     if (incomingTt && !existingTt) {
+      addIds(entry, existing.ids);
       byKey.set(key, entry);
+    } else {
+      addIds(existing, entry.ids);
     }
   };
   for (const item of stremio) {
@@ -232,27 +251,31 @@ function mergeWatchlist(
       background: item.background,
     };
     const dedupKey = `${item.type}:${titleKey(item.name ?? "")}`;
-    setOrUpgrade(dedupKey, { key: item._id, meta, date: parseTs(item._mtime), stremioId: item._id });
+    setOrUpgrade(dedupKey, { key: item._id, meta, date: parseTs(item._mtime), ids: [item._id] });
   }
   for (const t of trakt) {
     const m = traktItemToMeta(t);
     if (!m) continue;
     const dedupKey = `${m.type}:${titleKey(m.name ?? "")}`;
-    if (byKey.has(dedupKey)) continue;
-    byKey.set(dedupKey, { key: m.id, meta: m, date: parseTs(t.contextDate) });
+    const ids = [...new Set([m.id, ...listedIds(t)])];
+    const existing = byKey.get(dedupKey);
+    if (existing) addIds(existing, ids);
+    else byKey.set(dedupKey, { key: m.id, meta: m, date: parseTs(t.contextDate), ids });
   }
   for (const e of localEntries) {
-    let dupById = false;
-    for (const v of byKey.values()) {
-      if (v.meta.id === e.id) { dupById = true; break; }
-    }
-    if (dupById) continue;
+    const ids = e.imdbId ? [e.id, e.imdbId] : [e.id];
     const nameKey = e.name ? `${e.type}:${titleKey(e.name)}` : null;
-    if (nameKey && byKey.has(nameKey)) continue;
+    const existing =
+      [...byKey.values()].find((v) => v.meta.id === e.id) ?? (nameKey ? byKey.get(nameKey) : undefined);
+    if (existing) {
+      addIds(existing, ids);
+      continue;
+    }
     byKey.set(nameKey ?? `local:${e.id}`, {
       key: e.id,
       meta: { id: e.id, type: e.type, name: e.name || e.id, poster: e.poster },
       date: e.addedAt || null,
+      ids,
     });
   }
   return Array.from(byKey.values());
