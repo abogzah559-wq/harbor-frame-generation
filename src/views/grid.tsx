@@ -77,7 +77,8 @@ function PictureHeader({ grid, picture, poster, note }: { grid: GridSpec; pictur
     <section ref={ref} className="relative h-[46vh] min-h-[340px] w-full overflow-hidden">
       <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-white/[0.06] via-transparent to-transparent" />
       {poster && (!picture || failed === picture) && <PosterBackdrop owner={grid.title} poster={poster} />}
-      {picture && <Picture owner={picture} sources={[picture, grid.spareBackdrop]} onFail={() => setFailed(picture)} />}
+      {/* A strip of the picture, from its upper part: that is where the faces are. */}
+      {picture && <Picture owner={picture} sources={[picture, grid.spareBackdrop]} onFail={() => setFailed(picture)} className="object-[50%_15%]" />}
       <div aria-hidden className="harbor-scrim-side absolute inset-0" />
       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/40 to-transparent" />
       <BackButton className="btn-glass absolute start-12 top-24" />
