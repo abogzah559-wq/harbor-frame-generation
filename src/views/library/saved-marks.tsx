@@ -36,7 +36,9 @@ export function SavedMarks({ entries }: { entries: WatchlistMerged[] }) {
       "All of them stay in your history, and each one goes on from where you stopped. What you haven't watched yet stays in the watchlist. Any of these you saved yourself are taken off it too.",
     ),
     running: t("Taking them off the watchlist…"),
-    failed: t("{n} titles are still saved: the connection dropped before the end.", { n: marked.length }),
+    failed: t("Not all of them could be taken off: {n} titles are still saved. Check your connection and try again.", {
+      n: marked.length,
+    }),
   }[step];
 
   return (

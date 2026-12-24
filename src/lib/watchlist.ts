@@ -312,16 +312,17 @@ export function removeFromWatchlist(
 ): Promise<boolean> {
   const titles = (Array.isArray(input) ? input : [input]).map(titleOf);
   const marked = new Set(aggregateIds);
+  const authKey = readActiveStremioAuthKey();
   const held = forget(titles);
-  return inTurn(() => removeFromServices(titles, held, marked));
+  return inTurn(() => removeFromServices(titles, held, marked, authKey));
 }
 
 async function removeFromServices(
   titles: Title[],
   held: Record<Service, string[][]>,
   marked: Set<string>,
+  authKey: string | null,
 ): Promise<boolean> {
-  const authKey = readActiveStremioAuthKey();
   const inStremio = new Set(held.stremio.flat());
   const unsure = titles.filter((t) => ![...t.ids].some((id) => IMDB_ID.test(id) || inStremio.has(id)));
   if (unsure.length > 0 && (authKey || traktConnected() || simklConnected())) {
@@ -380,7 +381,10 @@ export function toggleWatchlist(input: WatchlistInput): boolean {
   map.set(input.id, toEntry(input, [...title.ids].find((id) => IMDB_ID.test(id))));
   for (const id of title.ids) unsavedAt.delete(id);
   write(map);
-  void inTurn(() => Promise.all([saveToTrakt(input.id, title), saveToSimkl(input.id, title), saveToStremio(input, title)]));
+  const authKey = readActiveStremioAuthKey();
+  void inTurn(() =>
+    Promise.all([saveToTrakt(input.id, title), saveToSimkl(input.id, title), saveToStremio(authKey, input, title)]),
+  );
   return true;
 }
 
@@ -406,8 +410,11 @@ async function saveToSimkl(id: string, title: Title): Promise<void> {
   if (await simklAdd(simklTargetAs(r.target, title.type))) keepLinked("simkl", id, idsThere(title));
 }
 
-async function saveToStremio({ id, imdbId, name, poster }: WatchlistInput, title: Title): Promise<void> {
-  const authKey = readActiveStremioAuthKey();
+async function saveToStremio(
+  authKey: string | null,
+  { id, imdbId, name, poster }: WatchlistInput,
+  title: Title,
+): Promise<void> {
   const writeId = authKey && cloudWriteId(id, imdbId ?? null, !!imdbId);
   if (!writeId) return;
   try {

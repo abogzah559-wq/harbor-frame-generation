@@ -7,10 +7,12 @@ import { fetchWatchlist as fetchSimklWatchlist } from "@/lib/simkl/watchlist";
 import { useSimkl } from "@/lib/simkl/provider";
 import { listedIds, setLinkedWatchlist } from "@/lib/watchlist";
 
+/** Keeps the marks in step with the accounts. Those of one account go with it: the
+ *  next profile has a list of its own. */
 export function WatchlistSync() {
   const { authKey } = useAuth();
-  const { isConnected: traktConnected } = useTrakt();
-  const { isConnected: simklConnected } = useSimkl();
+  const { isConnected: traktConnected, username: traktUser } = useTrakt();
+  const { isConnected: simklConnected, username: simklUser } = useSimkl();
 
   useEffect(() => {
     if (!authKey) {
@@ -26,6 +28,7 @@ export function WatchlistSync() {
       .catch(() => {});
     return () => {
       cancelled = true;
+      setLinkedWatchlist("stremio", []);
     };
   }, [authKey]);
 
@@ -44,8 +47,9 @@ export function WatchlistSync() {
       .catch(() => {});
     return () => {
       cancelled = true;
+      setLinkedWatchlist("trakt", []);
     };
-  }, [traktConnected]);
+  }, [traktConnected, traktUser]);
 
   useEffect(() => {
     if (!simklConnected) {
@@ -62,8 +66,9 @@ export function WatchlistSync() {
       .catch(() => {});
     return () => {
       cancelled = true;
+      setLinkedWatchlist("simkl", []);
     };
-  }, [simklConnected]);
+  }, [simklConnected, simklUser]);
 
   return null;
 }

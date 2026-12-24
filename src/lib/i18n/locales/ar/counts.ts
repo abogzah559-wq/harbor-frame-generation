@@ -46,10 +46,10 @@ const counts: Record<string, string> = {
   "{count} items": "{count|عنصر واحد|عنصران|# عناصر|# عنصرًا}",
   "{n} titles": "{n|عمل واحد|عملان|# أعمال|# عملًا}",
   "{n} titles in your history are marked as saved in the watchlist.":
-    "{n|عمل واحد|عملان|# أعمال|# عملًا} من سجلّك عليها علامة الحفظ في قائمة المشاهدة.",
+    "{n|عمل واحد|عملان|# أعمال|# عملًا} من سجلك عليها علامة الحفظ في قائمة المشاهدة.",
   "Take {n} titles off the watchlist?": "إزالة {n|عمل واحد|عملين|# أعمال|# عملًا} من قائمة المشاهدة؟",
-  "{n} titles are still saved: the connection dropped before the end.":
-    "انقطع الاتصال قبل أن تنتهي الإزالة، وبقي {n|عمل واحد محفوظًا|عملان محفوظين|# أعمال محفوظة|# عملًا محفوظًا}.",
+  "Not all of them could be taken off: {n} titles are still saved. Check your connection and try again.":
+    "لم تكتمل الإزالة، وبقي {n|عمل واحد محفوظًا|عملان محفوظين|# أعمال محفوظة|# عملًا محفوظًا}. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.",
   "{n} films": "{n|فيلم واحد|فيلمان|# أفلام|# فيلمًا}",
   "{n} film": "{n|فيلم واحد|فيلمان|# أفلام|# فيلمًا}",
   "{count} films": "{count|فيلم واحد|فيلمان|# أفلام|# فيلمًا}",
