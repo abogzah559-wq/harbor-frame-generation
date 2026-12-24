@@ -56,10 +56,18 @@ jobs:
           dumpbin //dependents out/librife.dll | grep -i '\.dll'
           grep -c robustness2 out/librife.dll
           mkdir -p "$GITHUB_WORKSPACE/out" && cp out/* "$GITHUB_WORKSPACE/out/"
+      # Files Microsoft lets programs carry along; not every Windows has them.
+      - name: C++ runtime
+        run: |
+          vs="$("/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe" -latest -property installationPath)"
+          redist="$(ls -d "$(cygpath "$vs")"/VC/Redist/MSVC/14.*/x64 | sort -V | tail -1)"; echo "$redist"
+          cp "$redist"/Microsoft.VC*.CRT/msvcp140.dll "$redist"/Microsoft.VC*.CRT/msvcp140_atomic_wait.dll "$redist"/Microsoft.VC*.OpenMP/vcomp140.dll out/
+          (cd out && 7z a -mx=9 ../rife-plugin.zip . > /dev/null)
+          sha256sum out/*
       - uses: actions/upload-artifact@v4
         with:
           name: rife-plugin
-          path: out
+          path: rife-plugin.zip
           retention-days: 30
 
   test:
@@ -71,7 +79,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: rife-plugin
-          path: built
+      - run: 7z x -y rife-plugin.zip -obuilt > /dev/null
       - name: Runtime (same files Harbor downloads)
         shell: bash
         env:
@@ -103,6 +111,19 @@ jobs:
           ./rt/python.exe tests/boost/run.py rife/librife.dll 2> err.txt | tee out.txt || { tail -20 err.txt; echo "::error title=built plugin::$(cat out.txt <(tail -5 err.txt) | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"; exit 1; }
           grep -m3 '^\[0 ' err.txt
           echo "::notice title=built plugin::$(sed 's/%/%25/g' out.txt | awk '{printf "%s%%0A", $0}')"
+      # As on a computer without Microsoft's C++ runtime: Windows' own copies are
+      # out of the way, so only the ones next to python.exe can be found.
+      - name: Without the C++ runtime in Windows
+        run: |
+          for f in msvcp140 msvcp140_atomic_wait vcomp140; do
+            w="C:\\Windows\\System32\\$f.dll"
+            MSYS_NO_PATHCONV=1 takeown /f "$w" > /dev/null && MSYS_NO_PATHCONV=1 icacls "$w" /grant "Administrators:F" > /dev/null
+            mv "/c/Windows/System32/$f.dll" "/c/Windows/System32/$f.away"
+          done
+          if ./rt/python.exe -c "import vapoursynth" 2> /dev/null; then echo "::error::the runtime is still found"; exit 1; fi
+          cp built/msvcp140.dll built/msvcp140_atomic_wait.dll built/vcomp140.dll rt/
+          ./rt/python.exe tests/boost/run.py rife/librife.dll 2> err.txt || { tail -20 err.txt; exit 1; }
+          for f in msvcp140 msvcp140_atomic_wait vcomp140; do mv "/c/Windows/System32/$f.away" "/c/Windows/System32/$f.dll"; done
       - name: The published plugin, to compare the times
         if: always()
         run: ./rt/python.exe tests/boost/run.py rife/published.dll 2> /dev/null || true

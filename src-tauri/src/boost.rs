@@ -5,7 +5,7 @@
 //! Runtime layout (downloaded on demand, ~60 MB + one model):
 //!   %LOCALAPPDATA%\app.harbor\boost\
 //!     vs\            embeddable Python 3.12 + VapourSynth wheel
-//!     rife\          librife.dll + models\<model>\flownet.{bin,param}
+//!     rife\          librife.dll (comes with Harbor, see SHIPPED) + models\<model>\flownet.{bin,param}
 //!     shaders\       FSR.glsl, NVScaler.glsl, CAS-scaled.glsl (+ generated variants)
 //!     scripts\       generated .vpy
 //!     calib.json     measured RIFE speeds
@@ -26,6 +26,12 @@ const RIFE_DLL_URL: &str =
     "https://github.com/styler00dollar/VapourSynth-RIFE-ncnn-Vulkan/releases/download/r9_mod_v33/librife_windows_x86-64.dll";
 const RIFE_MODELS_BASE: &str =
     "https://raw.githubusercontent.com/styler00dollar/VapourSynth-RIFE-ncnn-Vulkan/c3ec6aabc07c8fa37a4f58d7fed9e2ad1fc1b13f/models";
+
+/// The folder next to harbor.exe with the RIFE plugin Harbor builds itself
+/// (.github/workflows/rife-plugin.yml) and the C++ runtime that VapourSynth and
+/// the plugin need, for a Windows that does not have it.
+const SHIPPED: &str = "boost";
+const CPP_RUNTIME: &[&str] = &["msvcp140.dll", "msvcp140_atomic_wait.dll", "vcomp140.dll"];
 
 /// (id used by the UI, plugin model index, folder name)
 const MODELS: &[(&str, u32, &str)] = &[
@@ -102,8 +108,48 @@ fn model_ready(r: &Path, id: &str) -> bool {
     d.join("flownet.bin").is_file() && d.join("flownet.param").is_file()
 }
 
+/// The plugin is there, or comes with Harbor and is put there before its first use.
 fn rife_ready(r: &Path) -> bool {
-    rife_dir(r).join("librife.dll").is_file()
+    rife_dir(r).join("librife.dll").is_file() || shipped("librife.dll").is_some()
+}
+
+fn shipped(file: &str) -> Option<PathBuf> {
+    let p = std::env::current_exe().ok()?.parent()?.join(SHIPPED).join(file);
+    p.is_file().then_some(p)
+}
+
+fn in_windows(file: &str) -> bool {
+    std::env::var("SystemRoot").is_ok_and(|w| Path::new(&w).join("System32").join(file).is_file())
+}
+
+/// Puts what comes with Harbor where the scripts use it: the plugin next to its
+/// models, also over an older one that was downloaded, and the C++ runtime next
+/// to python.exe when Windows has none.
+fn place_shipped(r: &Path) -> Result<(), String> {
+    let plugin = rife_dir(r).join("librife.dll");
+    if let Some(from) = shipped("librife.dll") {
+        // An older plugin that cannot be replaced right now still works.
+        replace_if_other(&from, &plugin).or_else(|e| if plugin.is_file() { Ok(()) } else { Err(e) })?;
+    }
+    for file in CPP_RUNTIME.iter().filter(|f| !in_windows(f)) {
+        if let Some(from) = shipped(file) {
+            replace_if_other(&from, &vs_dir(r).join(file))?;
+        }
+    }
+    Ok(())
+}
+
+fn replace_if_other(from: &Path, to: &Path) -> Result<(), String> {
+    let new = std::fs::read(from).map_err(|e| format!("read {}: {e}", from.display()))?;
+    if std::fs::read(to).is_ok_and(|old| old == new) {
+        return Ok(());
+    }
+    if let Some(p) = to.parent() {
+        std::fs::create_dir_all(p).map_err(|e| format!("create {}: {e}", p.display()))?;
+    }
+    let part = to.with_extension("part");
+    std::fs::write(&part, new).map_err(|e| format!("write {}: {e}", part.display()))?;
+    std::fs::rename(&part, to).map_err(|e| format!("move {}: {e}", to.display()))
 }
 
 // ---------------------------------------------------------------------------
@@ -175,6 +221,10 @@ fn prime_inner(r: &Path) -> Result<(), String> {
     #[cfg(windows)]
     {
         crt_putenv("VSSCRIPT_PATH", &script_str);
+        // Loaded by name from here on: what Windows has comes first.
+        for name in CPP_RUNTIME.iter().filter(|n| !in_windows(n)) {
+            let _ = load_dll(&vs.join(name));
+        }
         for name in ["python3.dll", "python312.dll"] {
             let _ = load_dll(&vs.join(name));
         }
@@ -375,6 +425,7 @@ pub async fn boost_install(app: tauri::AppHandle, framegen: bool, model: String)
         if !runtime_ready(&r) {
             install_runtime(&app, &r, &c).await?;
         }
+        place_shipped(&r)?;
         if !rife_ready(&r) {
             download(&app, &c, RIFE_DLL_URL, &rife_dir(&r).join("librife.dll"), "RIFE").await?;
         }
@@ -443,6 +494,7 @@ fn framegen_script(opts: FrameGenOpts) -> Result<String, String> {
     if !runtime_ready(&r) || !rife_ready(&r) || !model_ready(&r, &opts.model) {
         return Err("Frame generation is not installed yet".into());
     }
+    place_shipped(&r)?;
     let primed = || PRIMED.lock().ok().and_then(|g| g.clone());
     if !matches!(primed(), Some(Ok(()))) && !prime_env() {
         return Err(primed().and_then(|r| r.err()).unwrap_or_else(|| "VapourSynth could not be loaded".into()));
@@ -643,6 +695,7 @@ pub async fn boost_calibrate(model: String, gpu_id: i32, threads: u32, flow_scal
     }
     let _g = INSTALL_LOCK.lock().await;
     tokio::task::spawn_blocking(move || {
+        place_shipped(&r)?;
         let (id, card) = resolve_gpu(&r, gpu_id);
         let label = gpu_label(card.as_ref());
         let key = calib_key(&model, flow_scale, threads, id, &label);
@@ -839,6 +892,20 @@ mod tests {
             assert!(c.contains(key), "{key}");
         }
         assert!(CALIB_PY.contains("__CHAIN__") && CALIB_PY.contains("__THREADS__"));
+    }
+
+    #[test]
+    fn a_shipped_file_takes_the_place_of_another() {
+        let dir = std::env::temp_dir().join(format!("harbor-boost-{}", std::process::id()));
+        let (from, to) = (dir.join("new.dll"), dir.join("rife").join("librife.dll"));
+        std::fs::create_dir_all(&dir).unwrap();
+        for text in ["one", "two", "two"] {
+            std::fs::write(&from, text).unwrap();
+            replace_if_other(&from, &to).unwrap();
+            assert_eq!(std::fs::read_to_string(&to).unwrap(), text);
+            assert_eq!(std::fs::read_dir(to.parent().unwrap()).unwrap().count(), 1, "nothing half written stays");
+        }
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

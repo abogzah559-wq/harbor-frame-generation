@@ -1,4 +1,5 @@
-"""The programs Harbor ships with: mpv, ffmpeg, yt-dlp, each at a fixed version.
+"""The programs Harbor ships with: mpv, ffmpeg, yt-dlp and the frame generation
+plugin (.github/workflows/rife-plugin.yml), each at a fixed version.
 
   python .github/scripts/binaries.py            put them in src-tauri/binaries
   python .github/scripts/binaries.py --update   move binaries.json to the newest versions
@@ -27,7 +28,10 @@ TOOLS = {
     "mpv": ("shinchiro/mpv-winbuild-cmake", "mpv-x86_64-2*.7z", ["mpv.exe"]),
     "ffmpeg": ("BtbN/FFmpeg-Builds", "ffmpeg-N-*-win64-gpl-shared.zip", ["ffmpeg.exe", "ffprobe.exe"]),
     "yt-dlp": ("yt-dlp/yt-dlp", "yt-dlp.exe", ["yt-dlp.exe"]),
+    "rife": (OURS, "rife-plugin.zip", ["librife.dll"]),
 }
+# What does not go next to harbor.exe but in a folder of its own there.
+FOLDER = {"rife": "boost"}
 
 sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
 gh = lambda *a: subprocess.run(["gh", *a], check=True, capture_output=True, text=True).stdout
@@ -46,7 +50,7 @@ def files_of(tool: str, tag: str, asset: str, tmp: Path) -> dict[str, Path]:
         return {got.name: got}
     unpack(got, tmp / tool / "x")
     home = next((tmp / tool / "x").rglob(programs[0])).parent
-    return {p: home / p for p in programs} | {d.name: d for d in sorted(home.glob("*.dll"))}
+    return {p: home / p for p in programs} | {d.name: d for d in sorted([*home.glob("*.dll"), *home.glob("LICENSE-*")])}
 
 
 def newest(tool: str) -> tuple[str, str]:
@@ -108,8 +112,9 @@ def fetch():
                     shutil.copy2(got, OUT / f"{name[:-4]}-{TARGET}.exe")
                 else:
                     shutil.copy2(got, deps / name)
-                    if name not in bundled.values():
-                        bundled[f"binaries/{tool}-deps/{name}"] = name
+                    to = f"{FOLDER[tool]}/{name}" if tool in FOLDER else name
+                    if to not in bundled.values():
+                        bundled[f"binaries/{tool}-deps/{name}"] = to
             print(f"{tool} {pin['tag']}: {len(pin['files'])} files checked")
     CONF.write_text(json.dumps(resources, indent=2) + "\n")
 
