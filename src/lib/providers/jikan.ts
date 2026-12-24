@@ -400,11 +400,14 @@ export async function jikanQuery(path: string, params: Record<string, string | n
   }
 }
 
+/** AniList counts advertisements and shorts that nobody knows among what is on the air. */
+const KNOWN = { scoreGreater: 60, popularGreater: 5000 };
+
 // Those without a list of AniList are shown as MyAnimeList's own.
 export const jikanAiringNow = (page = 1) => jikanQuery("/seasons/now", { page }, { status: "RELEASING", sort: "POPULARITY_DESC" });
 export const jikanUpcoming = (page = 1) => jikanQuery("/seasons/upcoming", { page }, { status: "NOT_YET_RELEASED", sort: "POPULARITY_DESC" });
 export const jikanTopAnime = (page = 1) => jikanQuery("/top/anime", { page });
-export const jikanTopAiring = (page = 1) => jikanQuery("/top/anime", { filter: "airing", page }, { status: "RELEASING", sort: "TRENDING_DESC", scoreGreater: 60 });
+export const jikanTopAiring = (page = 1) => jikanQuery("/top/anime", { filter: "airing", page }, { status: "RELEASING", sort: "TRENDING_DESC", ...KNOWN });
 export const jikanTopPopular = (page = 1) => jikanQuery("/top/anime", { filter: "bypopularity", page });
 export const jikanTopMovies = (page = 1) => jikanQuery("/top/anime", { type: "movie", page });
 export const jikanTopTv = (page = 1) => jikanQuery("/top/anime", { type: "tv", page });
@@ -414,8 +417,7 @@ export const jikanNewReleases = (page = 1) =>
   jikanQuery(
     "/anime",
     { order_by: "start_date", sort: "desc", status: "airing", min_score: 6, page },
-    // Sorted by date AniList begins with shorts that nobody knows.
-    { status: "RELEASING", sort: "POPULARITY_DESC", startGreater: fuzzyDate(Date.now() - NEW_FOR_MS), scoreGreater: 60 },
+    { status: "RELEASING", sort: "POPULARITY_DESC", startGreater: fuzzyDate(Date.now() - NEW_FOR_MS), ...KNOWN },
   );
 
 export const GENRE = {

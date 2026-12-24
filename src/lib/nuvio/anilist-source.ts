@@ -21,14 +21,16 @@ export type AnilistParams = {
   startLesser?: number;
   /** out of 100, and more than this */
   scoreGreater?: number;
+  /** on the lists of more people than this */
+  popularGreater?: number;
   studio?: number;
 };
 
 const FIELDS = `id idMal title { romaji english native userPreferred } coverImage { extraLarge large medium } bannerImage format episodes averageScore seasonYear genres description(asHtml: false)`;
 
-const MEDIA_QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $status: MediaStatus, $format: MediaFormat, $season: MediaSeason, $seasonYear: Int, $genre: String, $tag: String, $startGreater: FuzzyDateInt, $startLesser: FuzzyDateInt, $scoreGreater: Int) {
+const MEDIA_QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $status: MediaStatus, $format: MediaFormat, $season: MediaSeason, $seasonYear: Int, $genre: String, $tag: String, $startGreater: FuzzyDateInt, $startLesser: FuzzyDateInt, $scoreGreater: Int, $popularGreater: Int) {
   Page(page: $page, perPage: $perPage) {
-    media(type: ANIME, isAdult: false, sort: $sort, status: $status, format: $format, season: $season, seasonYear: $seasonYear, genre: $genre, tag: $tag, startDate_greater: $startGreater, startDate_lesser: $startLesser, averageScore_greater: $scoreGreater) { ${FIELDS} }
+    media(type: ANIME, isAdult: false, sort: $sort, status: $status, format: $format, season: $season, seasonYear: $seasonYear, genre: $genre, tag: $tag, startDate_greater: $startGreater, startDate_lesser: $startLesser, averageScore_greater: $scoreGreater, popularity_greater: $popularGreater) { ${FIELDS} }
   }
 }`;
 
@@ -77,6 +79,7 @@ export async function anilistCatalog(p: AnilistParams, page: number): Promise<Me
       startGreater: p.startGreater,
       startLesser: p.startLesser,
       scoreGreater: p.scoreGreater,
+      popularGreater: p.popularGreater,
     },
     undefined,
     true,
