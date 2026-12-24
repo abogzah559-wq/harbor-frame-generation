@@ -2694,12 +2694,18 @@ html[data-title-kashida] i[data-kashida]::before {
 .fit-one > span {
   white-space: nowrap;
 }
-.fit-text[data-cut] {
+/* It is the text that is held to its lines, not the box around it: the text is
+   the smaller of the two, and so are its lines. A single word that is too long
+   goes on in the next one. */
+.fit-text[data-cut] > span {
   overflow: hidden;
+  overflow-wrap: anywhere;
   max-height: calc(var(--lines) * 1lh + 0.16em);
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
   animation: harbor-cut-lines linear both;
 }
-.fit-one[data-cut] {
+.fit-one[data-cut] > span {
   animation-name: harbor-cut-line;
 }
 @supports (animation-timeline: scroll()) {
@@ -2709,6 +2715,9 @@ html[data-title-kashida] i[data-kashida]::before {
   }
   [class*="line-clamp-"]:not(.line-clamp-none) {
     animation: harbor-cut-lines linear both;
+    animation-timeline: scroll(self block);
+  }
+  .fit-text[data-cut]:not(.fit-one) > span {
     animation-timeline: scroll(self block);
   }
 }
