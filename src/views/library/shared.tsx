@@ -2,6 +2,7 @@ import { Bookmark } from "lucide-react";
 import { type Meta } from "@/lib/cinemeta";
 import { useSettings } from "@/lib/settings";
 import { useT, t } from "@/lib/i18n";
+import { useParental } from "@/lib/parental";
 import { useView } from "@/lib/view";
 import { WatchlistCard } from "./watchlist-card";
 
@@ -228,6 +229,7 @@ export function GroupedGrid<
 export function EmptyWatchlist({ connected }: { connected: boolean }) {
   const t = useT();
   const { setView } = useView();
+  const { locked, hiddenTabs } = useParental();
   return (
     <div className="empty-state">
       <Bookmark size={28} strokeWidth={1.6} className="text-ink-subtle" />
@@ -238,9 +240,11 @@ export function EmptyWatchlist({ connected }: { connected: boolean }) {
           ? t(" Anything you save also syncs to your Trakt account.")
           : t(" Connect Trakt in Settings to sync this list across devices.")}
       </p>
-      <button type="button" onClick={() => setView("movies")} className="btn btn-primary">
-        {t("Browse movies")}
-      </button>
+      {!(locked && hiddenTabs.movies) && (
+        <button type="button" onClick={() => setView("movies")} className="btn btn-primary">
+          {t("Browse movies")}
+        </button>
+      )}
     </div>
   );
 }

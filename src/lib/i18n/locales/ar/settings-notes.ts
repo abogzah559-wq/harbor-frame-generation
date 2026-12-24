@@ -12,7 +12,7 @@ const settingsNotes: Record<string, string> = {
   "Off while SVP is on: both work on the same picture. Turn off SVP in Anime to use it.":
     "متوقف ما دام SVP مفعّلًا، لأن الاثنين يعملان على الصورة نفسها. أطفئ SVP من قسم الأنمي لتستخدمه.",
   "It needs the graphics card to decode the video, and Hardware acceleration is set to the CPU.":
-    "يحتاج إلى أن يفك كرت الشاشة الفيديو، و«تسريع الأجهزة» لديك على المعالج.",
+    "يحتاج إلى أن يفك كرت الشاشة الفيديو، و«تسريع كرت الشاشة» لديك على المعالج.",
   "Don't turn on frame generation from Boost while SVP is on. Both would generate frames, which is heavy and looks worse.":
     "لا تشغّل توليد الفريمات من المشغّل مع SVP: كلاهما يولّد فريمات، فيثقل الجهاز وتسوء الصورة.",
   "While Boost generates frames, RTX HDR waits, then comes back when you turn Boost off.": "يتوقف RTX HDR أثناء توليد الفريمات، ويعود عندما توقفه.",

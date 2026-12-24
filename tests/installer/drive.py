@@ -55,7 +55,7 @@ CLOSE_APP, RUN, CLOSE = "إغلاق هاربور والمتابعة", "تشغي�
 REMOVE, CANCEL, DATA = "إزالة", "إلغاء", "حذف بياناتي وإعداداتي أيضًا"
 TERMS, CHANGE, FOLDER = "شروط الاستخدام", "تغيير", "مجلد التثبيت"
 DESKTOP, REMOVE_FIRST = "اختصار على سطح المكتب", "إزالة النسخة الحالية قبل التثبيت"
-RUNNING_TITLE, FAILED_TITLE = "هاربور مفتوح الآن", "ما اكتمل التثبيت"
+RUNNING_TITLE, FAILED_TITLE = "هاربور مفتوح الآن", "لم يكتمل التثبيت"
 DONE_TITLE, REMOVED_TITLE = "هاربور جاهز", "تمت إزالة هاربور"
 CAPTIONS = ("تثبيت هاربور", "إزالة هاربور")
 

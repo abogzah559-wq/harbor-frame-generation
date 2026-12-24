@@ -69,7 +69,9 @@ export function GuideView({
   scrollerRef?: RefObject<HTMLDivElement | null>;
 }) {
   const t = useT();
-  const { visible: channels, sentinelRef, hasMore } = useLazyVisible(allChannels, resetKey);
+  const [currentAt] = useState(() => (openAtCurrent ? allChannels.findIndex((c) => c.id === currentChannelId) : -1));
+  // Rows are light, but a thousand of them at once would be felt.
+  const { visible: channels, sentinelRef, hasMore } = useLazyVisible(allChannels, resetKey, currentAt < 500 ? currentAt + 25 : 0);
   const ownRef = useRef<HTMLDivElement>(null);
   const scrollRef = scrollerRef ?? ownRef;
   const scrolledRef = useRef(false);

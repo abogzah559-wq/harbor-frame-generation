@@ -711,7 +711,7 @@ const settingsExtra: Record<string, string> = {
   "Z-index map": "خريطة z-index",
   "Zoom": "تكبير",
   "Zoom and play": "تكبير وتشغيل",
-  "and the posters on the right update live. Hit Insert starter for a head start.": "والملصقات على اليمين تتحدث مباشرة. اضغط «أدرج قالبًا» لبداية سريعة.",
+  "and the posters on the right update live. Hit Insert starter for a head start.": "والملصقات على اليسار تتحدث مباشرة. اضغط «أدرج قالبًا» لبداية سريعة.",
   "click swatch or drag": "اضغط على اللون أو اسحب",
   "drag to position": "اسحب لتحديد المكان",
   "each poster": "كل ملصق",

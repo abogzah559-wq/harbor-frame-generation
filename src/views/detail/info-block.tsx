@@ -1,5 +1,6 @@
 import { genreById, genresOf } from "@/lib/feed/tags";
 import type { TmdbDetail } from "@/lib/providers/tmdb";
+import { useParental } from "@/lib/parental";
 import { useView } from "@/lib/view";
 import { useT, formatNumber } from "@/lib/i18n";
 import { countryName, languageName } from "@/lib/i18n/format";
@@ -28,6 +29,7 @@ function focusAnimeRow(key: string) {
 }
 
 export function InfoBlock({ detail, isAnime = false }: { detail: TmdbDetail; isAnime?: boolean }) {
+  const { locked, hiddenTabs } = useParental();
   const t = useT();
   const { openFilter, setView } = useView();
   const mediaType: "movie" | "tv" = detail.kind === "tv" ? "tv" : "movie";
@@ -51,7 +53,7 @@ export function InfoBlock({ detail, isAnime = false }: { detail: TmdbDetail; isA
     const label = languageName(iso, name);
     return { label, onClick: () => openFilter({ kind: "language", mediaType, name: label, iso }) };
   });
-  const genreChips = isAnime
+  const genreChips = isAnime && !(locked && hiddenTabs.anime)
     ? detail.genres.map((name) => ({
         label: t(name),
         onClick: () => {

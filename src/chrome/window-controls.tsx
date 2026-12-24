@@ -8,12 +8,12 @@ import { useT } from "@/lib/i18n";
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 /** `bare` leaves out the round frames, like the buttons of the main top bar. The middle button
- *  fills the whole screen, or with `maximize` only what the taskbar leaves. */
+ *  fills the whole screen, or with `maximize` only what the taskbar leaves. It leaves the whole screen either way. */
 export function WindowControls({ bare = false, maximize = false }: { bare?: boolean; maximize?: boolean }) {
   const { settings } = useSettings();
   const fullscreen = useWindowFullscreen();
   const maximized = useMaximized();
-  const large = maximize ? maximized : fullscreen;
+  const large = fullscreen || (maximize && maximized);
   const t = useT();
   if (!IS_TAURI || settings.useNativeTitleBar) return null;
   return (
@@ -21,7 +21,7 @@ export function WindowControls({ bare = false, maximize = false }: { bare?: bool
       <Ctl bare={bare} label={t("chrome.minimize")} onClick={minimize}>
         <path d="M3 6.5h7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
       </Ctl>
-      <Ctl bare={bare} label={large ? t("chrome.restore") : t("chrome.maximize")} onClick={() => void (maximize ? toggleMaximize() : toggleWindowFullscreen())}>
+      <Ctl bare={bare} label={large ? t("chrome.restore") : t("chrome.maximize")} onClick={() => void (maximize && !fullscreen ? toggleMaximize() : toggleWindowFullscreen())}>
         {large ? (
           <>
             <rect x="2.5" y="4.5" width="6" height="6" stroke="currentColor" strokeWidth="1.4" rx="1" />
