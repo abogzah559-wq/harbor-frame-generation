@@ -40,7 +40,7 @@ export function DiscoveryQueueCta({ items }: { items: FeedItem[] }) {
                 src={item.meta.background ?? rpdbPoster(settings.rpdbKey, item.meta.id, item.meta.poster)}
                 seed={item.meta.id}
                 ratio="landscape"
-                className="absolute inset-0 rounded-none"
+                className="absolute inset-0 h-full rounded-none"
               />
             </div>
           ))}

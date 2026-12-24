@@ -31,7 +31,7 @@ export function ColorTile({
               src={m.background}
               seed={m.id}
               ratio="landscape"
-              className="absolute inset-0 rounded-none [transform:skewX(8deg)_scale(1.4)]"
+              className="absolute inset-0 h-full rounded-none [transform:skewX(8deg)_scale(1.4)]"
             />
           </span>
         ))}
