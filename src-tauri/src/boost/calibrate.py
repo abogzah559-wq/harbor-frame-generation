@@ -54,10 +54,12 @@ class Run:
         out = vs.get_output(0)
         self.out = getattr(out, "clip", out)
         # Not `out.frames()`: left before its end, it never lets go of the clip.
-        self.asked = threads + 1
+        # Enough of them at once that the card never waits for a finished one to be
+        # taken: the player holds more than this.
+        self.asked = 3 * (threads + 1)
         self.coming = deque(self.out.get_frame_async(n) for n in range(self.asked))
         end = time.perf_counter() + 1.5
-        for i in range(12):
+        for i in range(2 * self.asked):
             self.next()
             if time.perf_counter() > end:
                 break

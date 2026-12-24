@@ -397,7 +397,7 @@ fn parse_clock(s: &str) -> Option<f64> {
 fn parse_time_base(line: &str) -> Option<f64> {
     let (num, den) = line.strip_prefix("#tb 0:")?.trim().split_once('/')?;
     let (num, den): (f64, f64) = (num.parse().ok()?, den.parse().ok()?);
-    (den > 0.0).then(|| num * 1000.0 / den)
+    (den > 0.0).then_some(num * 1000.0 / den)
 }
 
 /// `0,     288023,     288023,       41,    51291, 0x674e905a`
