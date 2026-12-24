@@ -1,3 +1,7 @@
+; Where the installer's own files are. The bundler renders installer.nsi into its
+; output folder, but includes this file from where it is.
+!define INSTALLERDIR "${__FILEDIR__}\installer"
+
 !macro NSIS_HOOK_PREINSTALL
   ; Harbor (#419): force-close any running sidecars (mpv, ffmpeg, ffprobe, yt-dlp, stremio-server) so their
   ; .exe files aren't locked when we overwrite them during an install / update / reinstall.
