@@ -54,7 +54,7 @@ export function LiveTvRow({ items, onClose }: { items: LiveTvHit[]; onClose: () 
                 <span className="flex h-1.5 w-1.5 shrink-0 rounded-full bg-danger" />
                 <FitText lines={2} data-no-translate className="text-field font-semibold text-ink">{hit.name}</FitText>
               </span>
-              <FitText dir="rtl" data-no-translate className="text-body text-ink-muted">
+              <FitText data-no-translate className="text-body text-ink-muted">
                 {hit.group ? `${hit.group} · ` : ""}
                 {hit.playlistName}
               </FitText>

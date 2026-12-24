@@ -56,7 +56,7 @@ function FilmCard({ credit, showRole }: { credit: PersonCredit; showRole: boolea
       <div className="flex flex-col gap-0.5">
         <FitText as="p" lines={2} data-no-translate className="text-label font-medium leading-snug text-ink">{name}</FitText>
         {showRole && (role || credit.releaseInfo) && (
-          <FitText as="p" dir="rtl" className="text-caption text-ink-subtle">
+          <FitText as="p" className="text-caption text-ink-subtle">
             {[role, credit.releaseInfo].filter(Boolean).join(" · ")}
           </FitText>
         )}

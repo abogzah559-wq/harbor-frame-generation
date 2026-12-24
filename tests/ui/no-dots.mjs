@@ -1,5 +1,6 @@
 // Opens every screen of the app with very long Arabic and English names, scrolls
-// through it, and fails when a text ends in dots or is cut without fading out.
+// through it, and fails when a text ends in dots, is cut without fading out or
+// has lost its beginning.
 //
 //   pnpm build && node tests/ui/no-dots.mjs [--shots=<dir>] [--size=1280x800] [--screen=detail]
 import { mkdir } from "node:fs/promises";
@@ -53,21 +54,31 @@ function installed(address) {
 /** Texts of the interface that end in dots by themselves: "loading…". */
 const OWN = Object.values(ARABIC).filter((v) => /(…|\.\.\.)$/.test(v)).map((v) => v.split(/\{\w+\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".*"));
 
-/** Runs in the page: dots in what is on screen now. */
+/** Runs in the page: dots in what is on screen now, and names that fade out at
+ *  their beginning, as English ones do in a line written from the right. */
 function dots(OWN) {
   const own = new RegExp(`^(${OWN.join("|")})$`);
   const found = [];
   const hides = (v) => v !== "visible";
   for (const el of document.body.querySelectorAll("*")) {
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
     const text = el.textContent.replace(/\s+/g, " ").trim();
     if (!text || el.closest("svg, script, style, textarea, [aria-hidden=true], [data-preview]")) continue;
     const css = getComputedStyle(el);
     const drawn = (css.textOverflow === "ellipsis" && hides(css.overflowX)) || (css.webkitLineClamp !== "none" && hides(css.overflowY));
-    const written = [...el.childNodes].some((n) => n.nodeType === 3 && /(…|\.\.\.)$/.test(n.data.trim())) && !own.test(text);
-    if (!drawn && !written) continue;
-    const r = el.getBoundingClientRect();
-    if (r.width < 2 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
-    found.push({ kind: "dots", text: text.slice(-60), where: `${el.tagName.toLowerCase()}.${String(el.className).split(/\s+/).slice(0, 6).join(".")}` });
+    const written = [...el.childNodes].some((n) => n.nodeType === 3 && /(…|\.\.\.)["”»]*$/.test(n.data.trim())) && !own.test(text);
+    const faded = css.maskImage !== "none" && el.scrollWidth > el.clientWidth + 1 && !el.querySelector("img, svg, button");
+    if (!drawn && !written && !faded) continue;
+    if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    if (faded) {
+      const first = document.createRange();
+      first.setStart(document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode(), 0);
+      first.setEnd(first.startContainer, 1);
+      const begins = first.getBoundingClientRect();
+      if (begins.left > r.left - 2 && begins.right < r.right + 2) continue;
+    }
+    found.push({ kind: drawn || written ? "dots" : "beginning", text: drawn || written ? text.slice(-60) : text.slice(0, 60), where: `${el.tagName.toLowerCase()}.${String(el.className).split(/\s+/).slice(0, 6).join(".")}` });
   }
   return found;
 }
@@ -99,7 +110,7 @@ async function look(app, name, width) {
     const found = [...(await app.page.evaluate(dots, OWN)), ...(await app.page.evaluate(measure)).found];
     for (const f of found) add(`${f.kind}: ${f.where}`, `${name} ${width}: ${f.text}`);
     if (!(await scrollOn(app.page))) break;
-    await app.page.waitForTimeout(250);
+    await app.page.waitForTimeout(150);
   }
 }
 

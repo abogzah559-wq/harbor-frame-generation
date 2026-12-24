@@ -136,7 +136,7 @@ function ManageRow({
       )}
       <div className="min-w-0 flex-1">
         <FitText lines={2} className="text-label font-medium text-ink">{t(catalog.name)}</FitText>
-        <FitText dir="rtl" className="text-body text-ink-subtle">
+        <FitText className="text-body text-ink-subtle">
           {catalog.addonName} · {contentType(catalog.type)}
         </FitText>
       </div>
