@@ -210,8 +210,8 @@ const live: Record<string, string> = {
   "EPG URL (optional)": "رابط EPG (اختياري)",
   "EPG fetch failed:": "فشل جلب EPG:",
   "Home": "الرئيسية",
-  "Grid": "شبكة",
-  "Multiview": "متعدد",
+  "Grid": "الشبكة",
+  "Multiview": "عدة قنوات",
   "Stored as a standalone EPG source. No channels are loaded for EPG-only entries; they're kept here for future attachment to existing playlists.": "يُحفظ كدليل برامج مستقل بدون قنوات، ليرتبط لاحقًا بقوائمك.",
 
   // Sports customization

@@ -108,7 +108,7 @@ export function measure() {
   return { found, words: words.filter((w) => /[A-Za-z]{2,}/.test(w.text) && !w.el.closest("[data-no-translate]")).map((w) => ({ text: w.text.trim().slice(0, 120), where: w.el.tagName.toLowerCase() })) };
 }
 
-const TV_BUTTONS = { "tv-grid": "شبكة", "tv-guide": "الدليل", "tv-multiview": "متعدد" };
+const TV_BUTTONS = { "tv-grid": "الشبكة", "tv-guide": "الدليل", "tv-multiview": "عدة قنوات" };
 const CHANNELS = new RegExp([...tv.channels.map((c) => c.name), "NBA", "NFL"].join("|"), "g");
 
 /** The app with everything SCREENS needs; `playlist` for the ones named tv*. */

@@ -128,7 +128,7 @@ const misc: Record<string, string> = {
   Year: "السنة",
   "Play {name}": "تشغيل {name}",
   "Slide {n}": "الشريحة {n}",
-  "#{position} in {label} This Week": "#{position} في {label} هذا الأسبوع",
+  "#{position} in {label} This Week": "رقم {position} في {label} هذا الأسبوع",
   "In Cinema": "في السينما",
   Rerun: "إعادة عرض",
   "In your watchlist": "في قائمة مشاهدتك",
