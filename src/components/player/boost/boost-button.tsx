@@ -34,7 +34,7 @@ export function BoostControl({
 }) {
   const t = useT();
   const { settings } = useSettings();
-  const { on, busy, calibrating, error, notice, progress } = useBoost();
+  const { on, busy, calibrating, error, notice, progress, tooHeavy } = useBoost();
   const svp = svpActive(settings);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const errTimer = useRef<number | null>(null);
@@ -82,7 +82,9 @@ export function BoostControl({
       ? `${stepLabel(progress.step)}${pct != null ? ` ${pct}%` : ""}`
       : t("Working…")
     : on
-      ? t("Frame Generation: On")
+      ? tooHeavy
+        ? t("Frame Generation: On, but not for this video")
+        : t("Frame Generation: On")
       : t("Frame Generation: Off");
 
   const main = (
@@ -114,7 +116,7 @@ export function BoostControl({
       {busy && pct != null && (
         <span className="absolute bottom-1 text-micro font-bold tabular-nums text-white/90">{pct}%</span>
       )}
-      {on && !busy && (
+      {on && !busy && !tooHeavy && (
         <span className="absolute bottom-2 end-1.5 h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_6px_var(--color-accent)]" />
       )}
     </button>

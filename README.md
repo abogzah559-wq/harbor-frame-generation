@@ -44,32 +44,33 @@ The first time frame generation is switched on, about 60 MB (Python, VapourSynth
 
 | Setting | Value | Notes |
 |---|---|---|
-| Model | **RIFE 4.6** | Fastest with good quality. Heavier models work; Boost lowers resolution or frame rate to stay in your limit. |
-| Output | **Auto** | The smoothest rate that fits your GPU and divides your refresh rate evenly (240 Hz → 48 / 60 / 80 fps). |
-| Processing resolution | **Auto** | Up to 1080p. RIFE is about 3× slower at 1440p and 11× slower at 4K, so larger video is interpolated at 1080p and scaled back up. |
+| Model | **RIFE 4.6** | Fastest with good quality. Heavier models work; Boost lowers the frame rate to stay in your limit. |
+| Output | **Auto** | The highest whole multiple of the video's rate that fits your GPU and divides your refresh rate evenly (24 fps on 240 Hz → 120 or 48 fps). |
+| Size of new frames | **Same as the video** | The video's own frames always reach the screen untouched. RIFE is about 3× slower at 1440p and 11× slower at 4K: when your card can't make them at that size, Harbor asks whether new frames may be smaller. |
 | GPU limit | **80 %** | Leaves room for decoding and rendering. |
 | Head start | **1 s** | 2 s covers longer spikes but uses more memory and refills more slowly after a seek. |
 | Scene detection | **On** | |
 
-The settings panel shows what Boost is doing at that moment, for example `2160p → 1080p · 60 fps · GPU 78% / 80%`.
+The settings panel shows what Boost is doing at that moment, for example `1080p · 24 → 48 fps · GPU 67% / 80%`.
 
 ## How it works
 
 ```mermaid
 flowchart LR
     A[Stream] --> B[Decoder]
-    B --> C[VapourSynth<br/>scale to ≤1080p]
+    B --> C[VapourSynth]
+    C -->|the video's own frames, untouched| E[mpv renderer<br/>FSR / NIS / CAS]
     C --> S[Scene cuts]
     S --> D[RIFE ncnn-Vulkan]
-    D --> E[mpv renderer<br/>FSR / NIS / CAS]
+    D -->|new frames, same size and format| E
     E --> F[Screen]
     G[GPU use] -.-> H[Planner]
     I[Dropped frames] -.-> H
-    H -.->|resolution + fps| C
+    H -.->|fps| C
 ```
 
 1. **Calibration.** Once per GPU and model, Boost measures RIFE's speed at 720p and 1080p (a short pause the first time).
-2. **Planning.** For each video it picks a processing resolution and an output rate that divides the refresh rate, so every frame stays on screen for the same time.
+2. **Planning.** New frames have the video's own size. For each video Boost picks an output rate that divides the refresh rate, so every frame stays on screen for the same time, and goes down to twice the video's rate if it has to. When even that is too much, the video plays without new frames and Harbor asks what to do.
 3. **Scene cuts.** A tiny copy of each frame is compared with the next. A cut is a change that stands out sharply from the frames around it, or a jump in the brightness histogram. A fast pan changes a lot too, but steadily and without moving the histogram, so it is still interpolated.
 4. **Paced work.** mpv asks for frames ahead of the one on screen with a deep buffer, so the GPU works at an even pace instead of in bursts.
 5. **Steady by design.** Every change reloads the filter, and that is a hitch you would see, so one high reading, a dropped frame or a slow connection never moves the plan. Boost goes one step down only when RIFE misses the needed rate for 8 seconds in a row on a busy GPU (20 seconds otherwise), or when the GPU stays more than 5 points over your limit. GPU use comes from Windows' own counters, on any card.

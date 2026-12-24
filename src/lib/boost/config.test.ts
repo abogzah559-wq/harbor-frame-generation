@@ -20,6 +20,28 @@ describe("readConfig", () => {
   });
 });
 
+describe("the size of new frames", () => {
+  const load = (v: number | undefined, profile: Record<string, unknown>) => readConfig(JSON.stringify({ v, profile })).profile;
+  it("goes back to the video's own once, whatever an older version had saved", () => {
+    for (const v of [undefined, 1, 2, 3])
+      for (const procRes of ["auto", "1080", "720"])
+        expect(load(v, { procRes, model: "4.26", maxGpu: 70 }), `v${v} ${procRes}`).toMatchObject({ procRes: "auto", allowSmaller: false, model: "4.26", maxGpu: 70 });
+  });
+  it("stays what the user chooses after that", () => {
+    const first = readConfig(JSON.stringify({ v: 3, profile: { procRes: "720" } }));
+    const chosen = { ...first, profile: { ...first.profile, procRes: "720" as const, allowSmaller: true } };
+    let saved = JSON.stringify(chosen);
+    for (let start = 0; start < 3; start++) {
+      expect(readConfig(saved).profile).toMatchObject({ procRes: "720", allowSmaller: true });
+      saved = JSON.stringify(readConfig(saved));
+    }
+  });
+  it("is only smaller on a clear yes", () => {
+    for (const allowSmaller of [undefined, null, "false", 1, "yes"]) expect(load(4, { allowSmaller }).allowSmaller).toBe(false);
+    expect(load(3, { allowSmaller: true }).allowSmaller).toBe(false);
+  });
+});
+
 describe("explainFailure", () => {
   it.each([
     ["vkAllocateMemory failed -2", /memory/],

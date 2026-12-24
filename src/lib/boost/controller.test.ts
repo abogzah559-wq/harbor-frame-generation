@@ -12,6 +12,8 @@ import {
   type Verdict,
 } from "./controller";
 
+import { choosePlan, planAt, stepDown, type PlanInput } from "./planner";
+
 const at = (t: number, o: Partial<Sample> = {}): Sample => ({ t, gpu: 60, ratio: 1, valid: true, ...o });
 
 /** Run seconds of playback; returns every verdict that is not "hold". */
@@ -110,5 +112,36 @@ describe("pace", () => {
       expect(pace(p, 6, to, 1)).toEqual({ ratio: null, jumped: true });
       expect(pace(p, 7, to + 1, 1)).toEqual({ ratio: null, jumped: false });
     }
+  });
+});
+
+describe("the controller on the planner's ladder", () => {
+  it("lowers the rate and never the size, however bad the readings", () => {
+    let changes = 0;
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let run = 0; run < 400; run++) {
+      const input: PlanInput = { procRes: "auto", allowSmaller: false, fgMode: "auto", multiplier: 2, target: 60, maxGpu: 50 + 5 * Math.floor(rnd() * 10) };
+      const gen1080 = 20 + rnd() * 600;
+      const c = { gen720: gen1080 * 2.3, gen1080 };
+      const srcHeight = [720, 1080, 1440, 2160][run % 4];
+      const m = { srcHeight, srcFps: [24, 25, 30][run % 3], refresh: [60, 120, 144, 240][(run >> 2) % 4] };
+      let plan = choosePlan(input, c, m);
+      const watch = newController();
+      const mood = rnd();
+      for (let t = 0; t < 1200; t++) {
+        const v = observe(watch, at(t, { gpu: 40 + 60 * Math.max(mood, rnd()), ratio: Math.min(1, mood + rnd()) }), input.maxGpu);
+        if (v.action !== "down") continue;
+        const next = stepDown(plan, plan.share * (v.reason === "overload" ? v.ratio : 0.8));
+        if (next >= 0) {
+          plan = planAt(plan.ladder, next, input, c, m);
+          changes++;
+        }
+        changed(watch, t);
+        expect([plan.rows, plan.maxHeight]).toEqual([srcHeight, 0]);
+        expect(plan.outFps).toBeGreaterThanOrEqual(m.srcFps * 2 - 0.5);
+      }
+    }
+    expect(changes).toBeGreaterThan(50);
   });
 });

@@ -7,10 +7,12 @@
  * amounts: 24 → 48 generates every second frame (24 a second), 24 → 60
  * generates four out of five (48 a second).
  *
- * A plan is chosen once per video. Steps are ordered by what the viewer sees
- * first: the highest processing size, then the highest output rate. The first
- * one whose share of RIFE's measured speed fits the user's GPU limit wins; the
- * rest of the list is the ladder the controller steps on.
+ * RIFE works at the video's own size. All that is lowered for a slow card is the
+ * output rate, down to ×2; a smaller size needs the user's word (`procRes`,
+ * `allowSmaller`). A plan is chosen once per video. Steps are ordered by what
+ * the viewer sees first: the highest size, then the best rate. The first one
+ * whose share of RIFE's measured speed fits the user's GPU limit wins; the rest
+ * of the list is the ladder the controller steps on.
  */
 
 /** Generated frames per second, measured through the real playback chain. */
@@ -37,7 +39,10 @@ export type Media = {
 };
 
 export type PlanInput = {
+  /** auto = the video's own size; a number is the most the user wants. */
   procRes: "auto" | "1080" | "720";
+  /** The user lets new frames be made smaller when the card needs it. */
+  allowSmaller: boolean;
   fgMode: "auto" | "fixed" | "target";
   multiplier: number;
   target: number;
@@ -48,7 +53,8 @@ export type PlanInput = {
 export type Step = {
   /** Size class: 1080 is anything that fits 1920×1080. */
   height: number;
-  /** Rows RIFE really works on (a 2.40:1 film at 1080p has 800). */
+  /** The picture RIFE really works on (a 2.40:1 film at 1080p has 800 rows). */
+  cols: number;
   rows: number;
   outFps: number;
   /** Output frames per source frame, as RIFE takes it. */
@@ -61,6 +67,9 @@ export type Step = {
 export type Plan = Step & {
   /** Size class of the source. */
   srcHeight: number;
+  /** Its real size. */
+  srcCols: number;
+  srcRows: number;
   srcFps: number;
   refresh: number;
   sync: SyncMode;
@@ -70,7 +79,7 @@ export type Plan = Step & {
   gpu: number;
   /** Frames per second this card generates at 1080p, corrections included. */
   speed1080: number;
-  /** Not even the lightest step fits the limit. */
+  /** Not even the lightest step fits the limit, or it failed here lately. */
   overBudget: boolean;
   /** The screen shows no more frames than the video has: nothing to make. */
   idle: boolean;
@@ -86,7 +95,8 @@ export const BASE_LOAD = 10;
 export const MIN_GAIN = 0.1;
 export const FACTOR_MIN = 0.7;
 export const FACTOR_MAX = 1.15;
-const LEVELS = [1080, 900, 720, 540];
+/** Sizes below the video's own, for users who allowed them. */
+const LEVELS = [1440, 1080, 900, 720, 540];
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const round2 = (v: number) => Math.round(v * 100) / 100;
@@ -102,14 +112,16 @@ export function sizeClass(w: number, h: number): number {
   return Math.round(Math.max(h, (w * 9) / 16));
 }
 
-/** Frames per second RIFE generates on a picture of w × h pixels. ncnn's time
- *  goes with the pixel count up to 1080p and collapses above it (measured:
- *  1440p ≈ 1/3, 2160p ≈ 1/11 of the 1080p speed). */
+/** How steeply it gets slower above 1080p, where ncnn collapses. Measured:
+ *  1440p ≈ 1/3 and 2160p ≈ 1/11 of the 1080p speed; this stays under both. */
+const ABOVE_1080 = 3.85;
+
+/** Frames per second RIFE generates on a picture of w × h pixels. */
 export function speedAt(c: Calib, w: number, h: number): number {
   const rows = Math.sqrt((w * h * 9) / 16);
   const e = Math.log(c.gen720 / c.gen1080) / Math.log(1080 / 720);
   const k = Number.isFinite(e) && e > 1 && e < 4 ? e : 2;
-  return c.gen1080 * Math.pow(1080 / rows, rows > 1080 ? 3.5 : k);
+  return c.gen1080 * Math.pow(1080 / rows, rows > 1080 ? ABOVE_1080 : k);
 }
 
 /** The simplest fraction within 0.15 % of a ratio. Fewer different positions
@@ -156,41 +168,54 @@ function ownRate(p: PlanInput, srcFps: number, refresh: number): number | null {
 
 function source(m: Media) {
   const h = m.srcHeight > 0 ? m.srcHeight : 1080;
-  const w = m.srcWidth && m.srcWidth > 0 ? m.srcWidth : (h * 16) / 9;
+  const w = m.srcWidth && m.srcWidth > 0 ? m.srcWidth : Math.round((h * 16) / 9);
   return { w, h, cls: sizeClass(w, h), fps: m.srcFps > 1 ? m.srcFps : 23.976 };
+}
+
+/** The rates worth trying, best first. Whole multiples of the source show each
+ *  of its frames, so they come first. Where none of them is even on the screen
+ *  (24 on 60 Hz) others stand in, and ×2 out of step with it comes last. */
+function rates(p: PlanInput, srcFps: number, refresh: number, sync: SyncMode): number[] {
+  const steady = evenRates(srcFps, refresh, sync).sort((a, b) => b - a);
+  const whole = steady.filter((f) => fraction(f / srcFps).den === 1);
+  const twice = srcFps * 2;
+  const fitsTwice = twice <= refresh + 0.5;
+  const others = steady.filter((f) => !whole.includes(f) && f < Math.min(...whole) && (f > twice || !fitsTwice));
+  const list = [...whole, ...others];
+  if (fitsTwice && !list.some((f) => f <= twice * 1.01)) list.push(twice);
+  const own = ownRate(p, srcFps, refresh);
+  return own == null ? list : [own, ...list.filter((f) => f < own - 0.5)];
 }
 
 /** Every step this video can run at, best first. */
 export function ladder(p: PlanInput, c: Calib, m: Media): Step[] {
   const src = source(m);
-  const top = Math.min(src.cls, p.procRes === "720" ? 720 : 1080);
-  const levels = [...new Set([top, ...LEVELS.filter((h) => h < top)])];
+  const most = p.procRes === "auto" ? Infinity : Number(p.procRes);
+  // 1088 rows are 1080p with the encoder's padding.
+  const top = src.cls <= most * 1.02 ? src.cls : most;
+  const levels = [top, ...(p.allowSmaller ? LEVELS.filter((h) => h <= top * 0.9) : [])];
   const step = (height: number, f: number): Step => {
-    const k = Math.min(1, height / src.cls);
-    const [w, rows] = k < 1 ? [even(src.w * k), even(src.h * k)] : [src.w, src.h];
+    const k = height / src.cls;
+    const rows = k < 1 ? even(src.h * k) : src.h;
+    const cols = k < 1 ? even((src.w * rows) / src.h) : src.w;
     const { num, den } = fraction(f / src.fps);
-    // Scaling the source down first costs something too; for 4K it is measured.
+    // Scaling there and back costs something too; for 4K it is measured.
     const scaled = k === 1 ? 1 : src.cls > 1440 && c.gen1080Uhd ? Math.min(1, c.gen1080Uhd / c.gen1080) : 0.85;
-    return { height, rows, outFps: round2(f), num, den, share: (f * (1 - 1 / num)) / (speedAt(c, w, rows) * scaled) };
+    return { height, cols, rows, outFps: round2(f), num, den, share: (f * (1 - 1 / num)) / (speedAt(c, cols, rows) * scaled) };
   };
-  const auto = evenRates(src.fps, m.refresh, m.sync ?? "display").sort((a, b) => b - a);
-  const own = ownRate(p, src.fps, m.refresh);
-  const steps = own != null ? levels.map((h) => step(h, own)) : [];
-  for (const h of levels) {
-    for (const f of auto) {
-      if (!steps.some((s) => s.height === h && Math.abs(s.outFps - f) < 0.5)) steps.push(step(h, f));
-    }
-  }
-  return steps;
+  const all = rates(p, src.fps, m.refresh, m.sync ?? "display");
+  return levels.flatMap((h) => all.map((f) => step(h, f)));
 }
 
 /** The plan at one step of a ladder. */
 export function planAt(steps: Step[], index: number, p: PlanInput, c: Calib, m: Media, factor = 1): Plan {
   const src = source(m);
-  const s = steps[index] ?? { height: src.cls, rows: src.h, outFps: src.fps, num: 1, den: 1, share: 0 };
+  const s = steps[index] ?? { height: src.cls, cols: src.w, rows: src.h, outFps: src.fps, num: 1, den: 1, share: 0 };
   return {
     ...s,
     srcHeight: src.cls,
+    srcCols: src.w,
+    srcRows: src.h,
     srcFps: src.fps,
     refresh: m.refresh,
     sync: m.sync ?? "display",
@@ -215,9 +240,10 @@ export function choosePlan(
 ): Plan {
   const steps = ladder(p, c, m);
   const room = margin(p.maxGpu) * factor;
-  let index = steps.findIndex((s) => s.share <= room && !blocked(s));
-  if (index < 0) index = steps.reduce((best, s, i) => (s.share < steps[best].share ? i : best), 0);
-  return planAt(steps, index, p, c, m, factor);
+  const index = steps.findIndex((s) => s.share <= room && !blocked(s));
+  if (index >= 0 || steps.length === 0) return planAt(steps, Math.max(0, index), p, c, m, factor);
+  const lightest = steps.reduce((best, s, i) => (s.share < steps[best].share ? i : best), 0);
+  return { ...planAt(steps, lightest, p, c, m, factor), overBudget: true };
 }
 
 /** The next step down: worth a filter reload and within `fits`, the share the
@@ -242,20 +268,30 @@ export function learn(factor: number, observed: number, weight = 0.5): number {
   return clamp(factor + (clamp(observed, FACTOR_MIN, FACTOR_MAX) - factor) * weight, FACTOR_MIN, FACTOR_MAX);
 }
 
+/** Bytes a second of head start holds for each pixel of a 1080p picture: the
+ *  video's frames and the finished ones (3 at 10 bit) and what RIFE reads (12). */
+const held = (p: Pick<Plan, "outFps" | "srcFps">, src: number, work: number) =>
+  (p.srcFps + p.outFps) * src * 3 + p.srcFps * work * 12;
+const FULL_HD = 1920 * 1080;
+
 /** mpv's vapoursynth filter sizes. mpv asks for `concurrent-frames` output
  *  frames ahead of the picture and holds the finished ones until they are
  *  shown: that window is the head start (99 at most). Its input buffer is
  *  `buffered-frames` × `concurrent-frames` decoded frames, so with a long
  *  window `buffered-frames` has to shrink: 10 × 48 would hold ~480 source
- *  frames (gigabytes at 1440p) and stall the PC. */
+ *  frames (gigabytes at 1440p) and stall the PC.
+ *
+ *  Above 1080p the window is shorter, so that it takes no more memory than at
+ *  1080p: a second of 4K would be 5 GB. */
 export function filterSizes(
   seconds: number,
   threads: number,
-  plan: Pick<Plan, "outFps" | "srcFps">,
+  plan: Pick<Plan, "outFps" | "srcFps" | "srcCols" | "srcRows" | "cols" | "rows">,
   grow = 1,
 ): { conc: number; buffered: number } {
   const least = Math.min(6, threads + 1);
-  const sec = clamp(seconds, 0, 2);
+  const need = held(plan, plan.srcCols * plan.srcRows, plan.cols * plan.rows);
+  const sec = clamp(seconds, 0, 2) * Math.min(1, held(plan, FULL_HD, FULL_HD) / need);
   if (!sec) return { conc: least, buffered: 10 * grow };
   const conc = Math.max(least, Math.min(96, Math.ceil(plan.outFps * sec)));
   // Source frames the window reaches into, plus RIFE's neighbours, scene

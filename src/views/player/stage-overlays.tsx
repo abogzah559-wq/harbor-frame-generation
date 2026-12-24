@@ -1,4 +1,5 @@
 import { ArabicSubsBadge } from "@/components/player/arabic-subs-badge";
+import { TooHeavyCard } from "@/components/player/boost/too-heavy-card";
 import { Anime4kIndicator } from "@/components/player/anime4k-indicator";
 import { MutedBadge } from "@/components/player/muted-badge";
 import { SvpIndicator } from "@/components/player/svp-indicator";
@@ -65,6 +66,7 @@ export function StageOverlays({
         />
       )}
       {!pipMode && <ArabicSubsBadge chromeVisible={chromeVisible} />}
+      {!pipMode && <TooHeavyCard chromeVisible={chromeVisible} />}
       {showStats && !pipMode && <StatsOverlay snap={snap} engine={engine} />}
       {!pipMode && <Anime4kIndicator engine={engine} chromeVisible={chromeVisible} suppressed={topVolumeShowing} />}
       {!pipMode && <SvpIndicator engine={engine} chromeVisible={chromeVisible} suppressed={topVolumeShowing} />}
