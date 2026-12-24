@@ -317,4 +317,39 @@ for (const tracks of [builtIn(), []]) {
   assert.ok(asked.some((u) => u.includes("/subtitles/")));
   await app.close();
 }
+// 7. Subtitles are turned off while Arabic is still being prepared: it never comes.
+for (const [width, height] of [[960, 600], [1280, 800], [1920, 1080]]) {
+  let asked = 0;
+  const app = await play({
+    tracks: builtIn(),
+    width,
+    height,
+    route: async (req) => {
+      if (/translate_a\/t/.test(req.url)) await new Promise((r) => setTimeout(r, ++asked && 5000));
+      return null;
+    },
+  });
+  const menu = await openMenu(app.page);
+  assert.equal(await app.page.evaluate(() => window.__mpv.sid), null, "nothing is shown yet");
+  await app.shot(`9-off-before-${width}`);
+  const over = await app.page.evaluate(() => {
+    const badge = document.querySelector('[role="status"]');
+    badge.style.pointerEvents = "auto"; // or no point ever finds it
+    const [b, m] = [badge, document.querySelector("aside").parentElement.parentElement].map((e) => e.getBoundingClientRect());
+    return b.bottom > m.top && badge.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2));
+  });
+  assert.equal(over, false, "the news of the translation does not lie over the menu");
+  await menu.getByRole("button", { name: "تشغيل", exact: true }).click({ timeout: 3000 });
+  const before = asked;
+  await app.page.waitForTimeout(8000); // the answers to what was sent come back
+  const now = await app.page.evaluate(() => ({ sid: window.__mpv.sid, subs: window.__mpv.subs.length, shown: window.__shown.length }));
+  assert.deepEqual(now, { sid: null, subs: 1, shown: 0 });
+  assert.equal(asked, before, "nothing more is sent to the translator");
+  assert.equal(await badge(app.page), null);
+  await openMenu(app.page);
+  assert.ok(await menu.getByRole("button", { name: "إيقاف", exact: true }).isDisabled());
+  await menu.getByText("أوقفت الترجمة لهذا العمل").waitFor({ timeout: 2000 });
+  await app.shot(`9-off-after-${width}`);
+  await app.close();
+}
 console.log("arabic-subtitles: ok");

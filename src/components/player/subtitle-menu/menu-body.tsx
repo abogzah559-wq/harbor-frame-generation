@@ -8,7 +8,7 @@ import { trackLanguage } from "@/lib/i18n/format";
 import { openSyncBar } from "@/lib/player/sub-sync";
 import { subsStateText } from "@/components/player/arabic-subs-badge";
 import { hasArabicLetters } from "@/lib/subtitles/ai/lines";
-import { sendSubsSignal, useSubsState } from "@/lib/subtitles/ai/state";
+import { arabicOnItsWay, sendSubsSignal, useSubsState } from "@/lib/subtitles/ai/state";
 import { isArabicTrack } from "@/lib/subtitles/ai/tracks";
 import { MenuHeader, PickMark } from "../transport/menu-parts";
 import { Tooltip } from "../transport/tooltip";
@@ -74,7 +74,10 @@ export function MenuBody(props: SubtitleMenuProps & { onClose: () => void }) {
     });
   }, [allLangs, tracks, activeGroup, source, hideHI, forcedOnly]);
 
-  const offSelected = selectedId == null;
+  const { phase } = useSubsState();
+  const offSelected = selectedId == null && !arabicOnItsWay(phase);
+  // Nothing is shown while Arabic is prepared, or tried again after a failure: "off" stops that too.
+  const nothingToStop = selectedId == null && phase === "idle";
   const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
   const [localError, setLocalError] = useState<string | null>(null);
   const delayNonZero = delaySec !== 0;
@@ -151,11 +154,10 @@ export function MenuBody(props: SubtitleMenuProps & { onClose: () => void }) {
         <aside className="flex w-[190px] shrink-0 flex-col gap-0.5 overflow-y-auto border-e border-edge-soft p-2">
           <button
             onClick={() => {
-              if (offSelected) return;
               onSelect(null);
               onClose();
             }}
-            disabled={offSelected}
+            disabled={nothingToStop}
             className={`flex items-center min-h-10 gap-2.5 rounded-md px-3 py-1.5 text-start text-label font-semibold transition-colors ${
               offSelected
                 ? "text-ink-subtle"
@@ -440,7 +442,7 @@ function BackToArabic({ shown }: { shown: TrackInfo | undefined }) {
 function AiTranslateButton({ disabled }: { disabled: boolean }) {
   const tr = useT();
   const st = useSubsState();
-  const working = st.phase === "looking" || st.phase === "reading" || st.phase === "translating" || st.phase === "waiting";
+  const working = arabicOnItsWay(st.phase);
   const label = working
     ? st.phase === "translating"
       ? tr("Translating {pct}%", { pct: Math.round(st.progress * 100) })

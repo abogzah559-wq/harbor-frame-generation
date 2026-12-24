@@ -54,7 +54,8 @@ export function ArabicSubsBadge({ chromeVisible }: { chromeVisible: boolean }) {
       role="status"
       // the player itself is laid out left to right
       dir={hasArabicLetters(text) ? "rtl" : "ltr"}
-      className={`pointer-events-none absolute left-1/2 top-[5.75rem] z-30 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-edge-soft bg-canvas/85 px-3 py-1.5 text-body font-semibold text-ink/85 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6)] transition-opacity duration-300 ${chromeVisible || news ? "opacity-100" : "opacity-0"}`}
+      // z-10: under the menus of the bar, which reach up here in a low window
+      className={`pointer-events-none absolute left-1/2 top-[5.75rem] z-10 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-edge-soft bg-canvas/85 px-3 py-1.5 text-body font-semibold text-ink/85 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6)] transition-opacity duration-300 ${chromeVisible || news ? "opacity-100" : "opacity-0"}`}
     >
       <Icon size={13} className={`shrink-0 text-accent ${busy ? "animate-spin" : ""}`} />
       <span>{text}</span>

@@ -85,8 +85,9 @@ export function createGoogle(send: Post = post, now: () => number = Date.now) {
   return {
     /** 0 when a request can go now, else how long every address still rests. */
     restingMs: () => Math.max(0, Math.min(...rest.map((r) => r.until)) - now()),
-    /** Null when the service did not answer; null items where a line failed. */
-    async translate(lines: string[], from = "auto"): Promise<(string | null)[] | null> {
+    /** Null when the service did not answer; null items where a line failed.
+     *  `wanted` is asked again before each request leaves the queue. */
+    async translate(lines: string[], from = "auto", wanted = () => true): Promise<(string | null)[] | null> {
       const groups: string[][] = [[]];
       let size = 0;
       for (const l of lines) {
@@ -99,7 +100,7 @@ export function createGoogle(send: Post = post, now: () => number = Date.now) {
           size += l.length;
         }
       }
-      const done = await Promise.all(groups.map((g) => slot(() => request(g, from))));
+      const done = await Promise.all(groups.map((g) => slot(async () => (wanted() ? request(g, from) : null))));
       if (done.every((d) => d == null)) return null;
       return done.flatMap((d, i) => (d ?? groups[i].map(() => null)).map((t) => (t == null ? null : tidyArabic(t))));
     },
