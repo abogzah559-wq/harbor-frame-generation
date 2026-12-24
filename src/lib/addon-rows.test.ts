@@ -27,6 +27,16 @@ it("a slow addon holds back only its own row, and one that fails is named", asyn
   expect(lost).toEqual(["broken-movie-top"]);
 });
 
+it("the saved rows are kept when an addon without a stored manifest cannot be reached", async () => {
+  const { manifest: _, ...bare } = addon("bare");
+  disk.set("harbor.installed-addons", JSON.stringify([bare]));
+  vi.stubGlobal("fetch", async () => Promise.reject(new Error("offline")));
+  const { loadAddonRows } = await import("./addons");
+  const lost: string[] = [];
+  expect(await loadAddonRows(null, { onLost: (k) => lost.push(k) })).toEqual([]);
+  expect(lost).toEqual(["*"]);
+});
+
 it("the saved rows are only kept when the account could not be reached", async () => {
   const { loadAddonRows } = await import("./addons");
   const ask = async (answer: () => Promise<object>) => {

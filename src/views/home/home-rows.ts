@@ -361,7 +361,7 @@ export function readHomeCache(key: string, specs: RowSpec[], scope?: string): { 
 }
 
 export function writeHomeCache(key: string, rows: HomeRow[], hero: Meta[], scope?: string): void {
-  if (rows.length === 0) return;
+  if (rows.length === 0) return localStorage.removeItem(key);
   const data: CachedHome = {
     rows: rows
       .filter((r) => !r.sourceRow && r.metas.length > 0)

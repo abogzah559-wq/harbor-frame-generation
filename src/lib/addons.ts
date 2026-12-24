@@ -249,7 +249,7 @@ export async function gatherCatalogAddons(authKey: string | null, onUnreachable?
   const localFull = await Promise.all(
     localOnly.map(async (l): Promise<Addon | null> => {
       if (l.manifest?.catalogs?.length) return { manifest: l.manifest, transportUrl: l.transportUrl };
-      const manifest = await fetchManifestAt(l.transportUrl).catch(() => l.manifest ?? null);
+      const manifest = await fetchManifestAt(l.transportUrl).catch(() => l.manifest ?? (onUnreachable?.(), null));
       return manifest ? { manifest, transportUrl: l.transportUrl } : null;
     }),
   );
@@ -282,7 +282,7 @@ function catalogRequestUrl(base: string, cat: CatalogDef): string | null {
  * One row for every catalog of every addon, all asked at once, in the order of
  * the addons. `onPartial` gets what has answered so far, so a slow addon holds
  * back only its own rows; `onLost` names a row whose addon did not answer, or
- * "*" when it is not known which addons the account has.
+ * "*" when it is not known which addons the account has, or which rows an addon has.
  */
 export async function loadAddonRows(
   authKey: string | null,

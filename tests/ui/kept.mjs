@@ -48,6 +48,36 @@ const answer = (v) => ({ status: 200, contentType: "application/json", body: JSO
   await app.close();
 }
 
+// An addon deleted while an account was open: its rows do not come back when the
+// account is closed, neither from the disk nor from what was on screen.
+for (const homeMode of ["harbor", "classic"]) {
+  const manifest = { id: "old.addon", name: "Old", version: "1.0.0", resources: ["catalog"], types: ["movie"], catalogs: [{ type: "movie", id: "old", name: "قائمة قديمة" }] };
+  const net = fakeNetwork();
+  net.extra = (u) => (u.startsWith("https://old.test/catalog/") ? answer({ metas: Array.from({ length: 12 }, (_, i) => ({ id: `tt98${i}00`, type: "movie", name: `old ${i}`, poster: `https://pics.test/poster/${330 + i}.png` })) }) : null);
+  const { "harbor.auth.p1": session, ...signedOut } = net.signedIn;
+  const app = await open({ width: 1920, height: 2300, route: net.route, settings: { ...CURRENT, tmdbKey: "test", homeMode }, storage: { ...signedOut, "harbor.addons.seeded.v1": "1" } });
+  const shown = () => app.page.evaluate(() => document.querySelector("#root").textContent.includes("قائمة قديمة"));
+  const put = (values) => app.page.evaluate((v) => Object.entries(v).forEach(([k, x]) => (x == null ? localStorage.removeItem(k) : localStorage.setItem(k, x))), values);
+  const restart = async (values) => {
+    await put(values);
+    await app.page.reload({ waitUntil: "commit" });
+    await app.page.waitForTimeout(9000);
+    return shown();
+  };
+  check(`${homeMode}: the rows of an addon are there`, await restart({ "harbor.installed-addons": JSON.stringify([{ id: "old.addon", transportUrl: "https://old.test/manifest.json", manifest, installedAt: 1 }]) }));
+  check(`${homeMode}: and gone once it is deleted`, !(await restart({ "harbor.auth.p1": session, "harbor.installed-addons": "[]" })));
+  net.delay = (u) => (/fonts/.test(u) ? 0 : 6000);
+  await put({ "harbor.auth.p1": null });
+  await app.page.reload({ waitUntil: "commit" });
+  let back = 0;
+  for (let i = 0; i < 24; i++) {
+    await app.page.waitForTimeout(500);
+    if (await shown().catch(() => false)) back++;
+  }
+  check(`${homeMode}: closing the account does not bring them back`, back === 0, `seen ${back} times in 12 s`);
+  await app.close();
+}
+
 {
   const net = fakeNetwork();
   const chosen = { region: "SA", posterScale: 1.25, hidePosterTitles: true };
