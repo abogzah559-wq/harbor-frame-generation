@@ -52,6 +52,31 @@ await page.waitForTimeout(400);
 assert.equal(await page.evaluate(() => document.activeElement.classList.contains("harbor-menu-fab")), true, "the menu button has the focus again");
 console.log("ok menu");
 
+// The page itself, before anything in it has the focus.
+await app.show(SCREENS.movies);
+await page.waitForTimeout(1500);
+const scroll = () => page.evaluate(() => { const m = document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest("main"); return { top: m.scrollTop, left: m.scrollHeight - m.clientHeight - m.scrollTop }; });
+await page.evaluate(() => document.activeElement.blur());
+await page.keyboard.press("PageDown");
+await page.waitForTimeout(700);
+assert.ok((await scroll()).top > 400, `PageDown moves the page: ${(await scroll()).top}`);
+await page.keyboard.press("End");
+await page.waitForTimeout(2000);
+assert.ok((await scroll()).left <= 2, `one End reaches the end: ${(await scroll()).left} px are left`);
+await page.keyboard.press("Home");
+await page.waitForTimeout(700);
+assert.equal((await scroll()).top, 0, "Home goes back up");
+// What gets the focus from below stands clear of the top bar.
+await page.evaluate(() => { const m = document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest("main"); m.scrollTop = 1400; });
+await page.waitForTimeout(800);
+const top = await page.evaluate(() => {
+  const above = [...document.querySelectorAll("main button:has([data-preview-anchor])")].filter((e) => e.checkVisibility() && e.getBoundingClientRect().bottom < -50 && e.getBoundingClientRect().left > 100).at(-1);
+  above.focus();
+  return new Promise((done) => setTimeout(() => done(above.getBoundingClientRect().top), 600));
+});
+assert.ok(top >= 80, `the focused poster is below the top bar: ${top}`);
+console.log("ok page keys");
+
 // The search, which takes the focus itself.
 await app.show(SCREENS.movies);
 await page.waitForTimeout(1500);

@@ -93,6 +93,7 @@ import { MalProvider } from "@/lib/mal/provider";
 import { SimklProvider } from "@/lib/simkl/provider";
 import { keepFocusInDialogs } from "@/lib/keep-focus";
 import { useKeyboardNavigation } from "@/lib/use-keyboard-navigation";
+import { movePageByKeys } from "@/lib/page-keys";
 
 const AnimeView = lazyView(() => import("@/views/anime").then((m) => m.AnimeView));
 const CalendarView = lazyView(() => import("@/views/calendar").then((m) => m.CalendarView));
@@ -384,6 +385,7 @@ function Shell() {
   const themeHasTopbar = layoutHasTopbar(layout);
   useEffect(() => loadViewsWhenIdle(), []);
   useEffect(() => keepFocusInDialogs(), []);
+  useEffect(() => movePageByKeys(), []);
 
   useKeyboardNavigation({
     enabled: !player,

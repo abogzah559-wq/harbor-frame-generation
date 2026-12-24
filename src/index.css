@@ -1471,6 +1471,10 @@ html[data-theme-layout="minui"] main {
   padding-bottom: 7.5rem !important;
 }
 
+/* What gets the focus comes to rest clear of the top bar and of the window's foot. */
+main :focus-visible {
+  scroll-margin-block: 96px 24px;
+}
 /* What gets the focus at the foot of the settings comes to rest above the bars there. */
 main:has(~ .harbor-jump-bar) {
   scroll-padding-bottom: 96px;

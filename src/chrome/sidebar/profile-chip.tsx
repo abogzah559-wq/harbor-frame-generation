@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { verifyProfilePassword } from "@/lib/profile-password";
 import { useProfiles, type Profile } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
+import { useEscape } from "@/lib/use-escape";
 import type { User } from "@/lib/stremio";
 import { openUrl } from "@/lib/window";
 import { FitText } from "@/components/fit-text";
@@ -37,6 +38,7 @@ export function ProfileChip({ collapsed = false }: { collapsed?: boolean } = {})
     doSwitch(p);
   };
 
+  useEscape(menuOpen, () => setMenuOpen(false));
   useEffect(() => {
     if (!menuOpen) return;
     const onDown = (e: MouseEvent) => {
@@ -57,6 +59,8 @@ export function ProfileChip({ collapsed = false }: { collapsed?: boolean } = {})
       <button
         onClick={() => setMenuOpen((o) => !o)}
         aria-label={activeProfile?.name ?? user?.email ?? t("profile.fallback")}
+        aria-haspopup="menu"
+        aria-expanded={menuOpen}
         className={`flex w-full items-center justify-center gap-3.5 rounded-xl py-2.5 text-start transition-colors hover:bg-elevated/60 ${
           collapsed ? "" : "lg:justify-start lg:px-3"
         }`}

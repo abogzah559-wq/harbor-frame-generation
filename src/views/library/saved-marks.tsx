@@ -1,5 +1,5 @@
 import { Bookmark } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { emitListToast } from "@/components/lists/list-toast";
 import { activeProfileId } from "@/lib/active-profile-id";
 import { useT } from "@/lib/i18n";
@@ -24,6 +24,20 @@ export function SavedMarks({ entries }: { entries: WatchlistMerged[] }) {
     // `change`: the watchlist is not a value of this component.
     [entries, change],
   );
+  // The button that was pressed goes with its step: the focus stays in the bar.
+  const buttons = useRef<HTMLDivElement>(null);
+  const pressed = useRef(false);
+  useEffect(() => {
+    if (!pressed.current) return;
+    const next = buttons.current?.querySelector("button");
+    if (!next) return;
+    pressed.current = step === "running";
+    if (document.activeElement === document.body) next.focus({ preventScroll: true });
+  }, [step]);
+  const go = (to: typeof step) => {
+    pressed.current = true;
+    setStep(to);
+  };
   const many = marked.length >= MANY && marked.length * 3 >= entries.length;
   if (step !== "running" && (marked.length === 0 || (step === "offer" && (answered || !many)))) return null;
 
@@ -35,7 +49,7 @@ export function SavedMarks({ entries }: { entries: WatchlistMerged[] }) {
   };
 
   const run = async () => {
-    setStep("running");
+    go("running");
     const done = await removeFromWatchlist(marked.map((e) => e.meta));
     setStep(done ? "offer" : "failed");
     if (!done) return;
@@ -57,7 +71,8 @@ export function SavedMarks({ entries }: { entries: WatchlistMerged[] }) {
   return (
     <div
       data-saved-marks={step}
-      className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-edge-soft bg-elevated/40 px-4 py-3"
+      // as high in all its steps, so that nothing below it moves
+      className="flex min-h-[4.5rem] flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-edge-soft bg-elevated/40 px-4 py-3"
     >
       <Bookmark size={18} strokeWidth={2} className="shrink-0 text-ink-muted" />
       <div role="status" className="min-w-[260px] flex-1">
@@ -68,20 +83,20 @@ export function SavedMarks({ entries }: { entries: WatchlistMerged[] }) {
         )}
         <p className="text-body leading-relaxed text-ink-muted">{text}</p>
       </div>
-      <div className="flex shrink-0 items-center gap-2">
+      <div ref={buttons} className="flex shrink-0 items-center gap-2">
         {step === "offer" && (
           <>
             <button type="button" onClick={answer} className="btn btn-sm btn-quiet">
               {t("Keep them")}
             </button>
-            <button type="button" onClick={() => setStep("ask")} className="btn btn-sm">
+            <button type="button" onClick={() => go("ask")} className="btn btn-sm">
               {t("Take them all off")}
             </button>
           </>
         )}
         {step === "ask" && (
           <>
-            <button type="button" autoFocus onClick={() => setStep("offer")} className="btn btn-sm btn-quiet">
+            <button type="button" onClick={() => go("offer")} className="btn btn-sm btn-quiet">
               {t("Cancel")}
             </button>
             <button type="button" onClick={() => void run()} className="btn btn-sm btn-primary">

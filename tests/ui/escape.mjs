@@ -38,5 +38,21 @@ await layer("side menu", { kind: "movies" }, () => page.locator(".harbor-menu-fa
 await layer("poster menu", { kind: "movies" }, () => page.locator('main a:has(img), main button:has(img), main [role="button"]:has(img)').filter({ visible: true }).nth(3).hover().then(() => wait(600)).then(() => page.mouse.down({ button: "right" })).then(() => page.mouse.up({ button: "right" })), "[role=menu]");
 await layer("search", { kind: "meta", meta: film }, () => page.evaluate(() => window.harbor.search()), 'input[type="text"]:focus');
 await layer("season list", { kind: "meta", meta: show }, async () => { await page.locator("button").filter({ hasText: "الموسم 1" }).filter({ visible: true }).last().hover(); await wait(600); await page.mouse.down(); await page.mouse.up(); }, ".animate-fade-in.fixed");
+
+// The menu of the profile lies over the side menu: one Escape each.
+await app.show({ kind: "movies" });
+await wait(1200);
+await page.locator(".harbor-menu-fab").click();
+await wait(500);
+const PROFILE = "[data-harbor-sidebar] button[aria-haspopup='menu'][aria-expanded='true']";
+await page.locator("[data-harbor-sidebar] button[aria-haspopup='menu']").click();
+await wait(400);
+check(await visible(PROFILE), "profile menu: opens");
+await page.keyboard.press("Escape");
+await wait(500);
+check(!(await visible(PROFILE)) && (await visible("[data-harbor-sidebar]")), "profile menu: Escape closes it alone");
+await page.keyboard.press("Escape");
+await wait(500);
+check(!(await visible("[data-harbor-sidebar]")), "side menu: the next Escape closes it");
 await app.close();
 process.exit(failed ? 1 : 0);

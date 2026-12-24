@@ -176,10 +176,15 @@ for (const size of [[1280, 720], [1920, 1080]]) {
   assert.equal(await a.marks.count(), 24);
   assert.equal(await a.offer.getAttribute("data-saved-marks"), "offer");
   await a.shot("spoiled");
+  const height = async () => Math.round((await a.offer.boundingBox()).height);
+  const first = await height();
+  const focusInside = () => a.offer.evaluate((el) => el.contains(document.activeElement));
   await button(a, "Take them all off").click();
   await a.shot("spoiled-ask");
+  assert.deepEqual([await height(), await focusInside()], [first, true], "the bar keeps its height, and the focus");
   assert.deepEqual(await leftInEnglish(a.page), []);
   await button(a, "Cancel").click();
+  assert.deepEqual([await height(), await focusInside()], [first, true], "also after Cancel");
   assert.deepEqual([await a.marks.count(), a.writes.length], [24, 0], "nothing happens before it is confirmed");
 
   a.net.fail = (u) => u.includes("datastorePut");
@@ -188,6 +193,7 @@ for (const size of [[1280, 720], [1920, 1080]]) {
   await button(a, "Try again").waitFor({ timeout: 5000 });
   assert.equal(await a.marks.count(), 24, "the marks are back when it failed");
   await a.shot("spoiled-failed");
+  assert.deepEqual([await height(), await focusInside()], [first, true], "and after a failure");
   a.net.fail = () => false;
   await button(a, "Try again").click();
   await a.offer.waitFor({ state: "detached", timeout: 5000 });
