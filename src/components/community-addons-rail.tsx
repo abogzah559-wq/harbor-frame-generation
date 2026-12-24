@@ -254,7 +254,7 @@ function CommunityCard({
             draggable={false}
             loading="lazy"
             decoding="async"
-            className="absolute bottom-2.5 start-2.5 h-10 w-10 rounded-lg bg-canvas/80 object-contain p-1 ring-1 ring-edge-soft"
+            className="absolute bottom-2.5 start-3.5 h-10 w-10 rounded-lg bg-canvas/80 object-contain p-1 ring-1 ring-edge-soft"
           />
         )}
       </div>

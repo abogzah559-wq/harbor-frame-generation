@@ -10,11 +10,13 @@ import { FloatingTop } from "./minui-dock/floating-top";
 
 const ICON_BASE = 54;
 const ICON_GAP = 6;
+/** The ground of the MinUI theme at the foot of the window (theme.ts); the home page has no other. */
+const MINUI_FOOT = "#ececef";
 const MAG_RANGE = 140;
 const MAG_PEAK = 1.42;
 
 export function MinUIDock() {
-  const { view, setView, chromeHidden } = useView();
+  const { view, setView, topKind, chromeHidden } = useView();
   const { locked, unlock, hiddenTabs } = useParental();
   const { settings } = useSettings();
   const t = useT();
@@ -78,12 +80,18 @@ export function MinUIDock() {
       <FloatingTop />
       {/* The page fades out around the dock instead of being cut by its edge. The
           buttons that float over a page lie above this, and a picture of the
-          viewer's own behind the page stays whole. */}
-      {!settings.theme?.backgroundImage && (
+          viewer's own behind the page stays whole. The settings fade by themselves,
+          over the whole width of their page (index.css). */}
+      {!settings.theme?.backgroundImage && topKind !== "settings" && (
         <div
           aria-hidden
-          className={`pointer-events-none fixed bottom-0 left-1/2 z-30 h-[9.5rem] max-w-full -translate-x-1/2 bg-gradient-to-t from-canvas from-80% to-transparent [mask-image:linear-gradient(to_right,transparent,#000_1.25rem,#000_calc(100%-1.25rem),transparent)] transition-opacity duration-300 ${chromeHidden ? "opacity-0" : "opacity-100"}`}
-          style={{ width: visible.length * (ICON_BASE + ICON_GAP) + 60 }}
+          className={`pointer-events-none fixed bottom-0 left-1/2 z-30 h-[9.5rem] max-w-full -translate-x-1/2 bg-gradient-to-t from-(--fade) from-80% to-transparent [mask-image:linear-gradient(to_right,transparent,#000_0.5rem,#000_calc(100%-0.5rem),transparent)] transition-opacity duration-300 ${chromeHidden ? "opacity-0" : "opacity-100"}`}
+          style={
+            {
+              width: visible.length * (ICON_BASE + ICON_GAP) + 38,
+              "--fade": topKind === "home" && (settings.theme?.preset as string) === "minui" ? MINUI_FOOT : "var(--color-canvas)",
+            } as React.CSSProperties
+          }
         />
       )}
       <div

@@ -244,7 +244,7 @@ export function Settings({ active: activeView = true }: { active?: boolean }) {
     <SettingsActiveContext.Provider value={{ setActive }}>
     <div ref={rootRef} className="flex h-full bg-canvas">
       <SettingsNav active={active} onChange={handleNav} />
-      <div className="relative min-w-0 flex-1">
+      <div className="harbor-settings-page relative min-w-0 flex-1">
       <main ref={scrollRef} className="h-full overflow-y-auto px-12 pb-28 pt-28 [scrollbar-gutter:stable_both-edges] max-[1000px]:px-6">
         <div data-tauri-drag-region className="settings-column flex flex-col gap-8">
           {!(active === "relay" && relayMode !== "panel") && (
