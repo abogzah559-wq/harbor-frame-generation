@@ -6,9 +6,11 @@
  * Cards call useArabicMeta(meta): it returns the Arabic version from a cache
  * on disk right away, and fills misses in the background:
  *
- *   1. TMDB in Arabic (needs the user's own TMDB key): official Arabic title
+ *   1. The name of an anime is written as it is said, from a table or by its
+ *      sounds. Nobody's translation of it is used.
+ *   2. TMDB in Arabic (needs the user's own TMDB key): official Arabic title
  *      and overview, found by tmdb id, IMDb id, or the anime's IMDb mapping.
- *   2. Whatever is still in another language is translated: stories by Gemini
+ *   3. Whatever is still in another language is translated: stories by Gemini
  *      when the user has a key for it, everything else by Google, which needs
  *      no key.
  *
@@ -18,6 +20,8 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { ask } from "@/lib/providers/tmdb/tmdb-client";
+import { animeNameById, animeNameBySound, isAnimeId } from "@/lib/anime-names";
+import { aniZipById } from "@/lib/providers/anizip";
 import { externalToKitsu, kitsuToImdb } from "@/lib/providers/anime-mapping";
 import { cleanStory } from "@/lib/clean-story";
 import { animeKitsuMeta } from "@/lib/providers/anime-kitsu-addon";
@@ -26,9 +30,10 @@ import { googleTranslate, hasArabic, translateBatched } from "@/lib/arabic-text"
 
 export { googleTranslate, hasArabic };
 
-/** n: Arabic name, d: Arabic story, s: there is no story, kept: its translation
- *  came back as it was, at: when it was looked up. */
-type Entry = { n?: string; d?: string; s?: boolean; kept?: boolean; at: number };
+/** n: Arabic name, said: it is an anime's, written by its sounds, d: Arabic
+ *  story, s: there is no story, kept: its translation came back as it was, at:
+ *  when it was looked up. */
+type Entry = { n?: string; said?: boolean; d?: string; s?: boolean; kept?: boolean; at: number };
 
 const STORE_KEY = "harbor.ar-meta.v1";
 const MAX_ENTRIES = 4000;
@@ -190,18 +195,21 @@ function resolve(meta: Meta, wantStory: boolean): Promise<void> {
       try {
         const prev = load().get(key);
         // What an old entry says about a missing story is asked again too.
-        const entry: Entry = old(prev) ? { n: prev?.n, d: prev?.d, at: Date.now() } : { ...prev! };
+        const entry: Entry = old(prev) ? { n: prev?.n, said: prev?.said, d: prev?.d, at: Date.now() } : { ...prev! };
         let unreachable = false;
         if (old(prev)) {
           const fromTmdb = await tmdbArabic(meta).catch(() => undefined);
           if (fromTmdb === undefined) unreachable = true;
-          if (hasArabic(fromTmdb?.n)) entry.n = fromTmdb!.n!.trim();
+          if (hasArabic(fromTmdb?.n) && !isAnimeId(meta.id)) entry.n = fromTmdb!.n!.trim();
           if (hasArabic(fromTmdb?.d)) entry.d = fromTmdb!.d!.trim();
         }
-        if (!entry.n && meta.name && !hasArabic(meta.name)) {
-          const n = await translateBatched(meta.name);
-          if (hasArabic(n)) entry.n = n!;
-          else if (n == null) unreachable = true;
+        if (meta.name && !arabicName(meta, entry)) {
+          const anime = isAnimeId(meta.id);
+          const n = await (anime ? animeName(meta) : translateBatched(meta.name));
+          if (n === null) unreachable = true;
+          else if (anime) entry.said = true;
+          // One that cannot be written stays as it came.
+          entry.n = hasArabic(n) ? n! : undefined;
         }
         if (wantStory && !storyKnown(entry, meta)) {
           const story = await foreignStory(meta);
@@ -231,20 +239,43 @@ function resolve(meta: Meta, wantStory: boolean): Promise<void> {
   return p;
 }
 
+/** The Arabic name known so far. What versions before 21 kept for the anime of
+ *  the anime sites is a translation: it is looked up anew. */
+function arabicName(meta: Meta, e: Entry | undefined): string | undefined {
+  const anime = animeNameById(meta.id);
+  if (anime) return anime;
+  if (hasArabic(meta.name)) return meta.name;
+  return isAnimeId(meta.id) && !e?.said ? undefined : e?.n;
+}
+
+/** Its name is to be looked up, or looked up again. */
+function nameDue(meta: Meta): boolean {
+  if (animeNameById(meta.id)) return false;
+  const e = load().get(cacheId(meta));
+  return old(e) || (isAnimeId(meta.id) && !!e?.n && !e.said);
+}
+
+/** null: nobody could be reached. undefined: there is no way to write it. */
+async function animeName(meta: Meta): Promise<string | null | undefined> {
+  const title = meta.romaji ?? (await aniZipById(meta.id).catch(() => null))?.titles?.["x-jat"];
+  return animeNameBySound(title || meta.name);
+}
+
 function needsWork(meta: Meta, withStory: boolean): boolean {
   if (!meta?.id || !meta.name) return false;
-  return !hasArabic(meta.name) || (withStory && !hasArabic(meta.description));
+  return !hasArabic(meta.name) || !!animeNameById(meta.id) || (withStory && !hasArabic(meta.description));
 }
 
 /** The Arabic version of a meta from the cache, or the meta itself. */
 export function arabicMetaNow(meta: Meta): Meta {
   if (!needsWork(meta, true)) return meta;
   const e = load().get(cacheId(meta));
-  if (!e) return meta;
-  const name = !hasArabic(meta.name) && e.n ? e.n : meta.name;
-  const description = !hasArabic(meta.description) && e.d ? e.d : meta.description;
+  const name = arabicName(meta, e) ?? meta.name;
+  const description = !hasArabic(meta.description) && e?.d ? e.d : meta.description;
   if (name === meta.name && description === meta.description) return meta;
-  return name === meta.name ? { ...meta, description } : { ...meta, name, releaseTitle: meta.releaseTitle ?? meta.name, description };
+  // An Arabic name does not say what the files are called.
+  const releaseTitle = meta.releaseTitle ?? (hasArabic(meta.name) ? undefined : meta.name);
+  return name === meta.name ? { ...meta, description } : { ...meta, name, ...(releaseTitle && { releaseTitle }), description };
 }
 
 const storySettled = (meta: Meta): boolean => storyKnown(load().get(cacheId(meta)), meta);
@@ -284,7 +315,7 @@ export function useArabicMeta<T extends Meta | null | undefined>(meta: T, withSt
     }
     set.add(onChange);
     if (needStory()) void arabicStory(meta);
-    else if (old(load().get(id))) void resolve(meta, withStory);
+    else if (nameDue(meta)) void resolve(meta, withStory);
     return () => {
       const s = listeners.get(id);
       s?.delete(onChange);

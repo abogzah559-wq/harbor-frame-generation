@@ -1,3 +1,4 @@
+import { tmdbName } from "../../anime-names";
 import type { Meta } from "../../cinemeta";
 import { MOVIE_GENRES, TV_GENRES } from "../../feed/tags";
 import { storedSettings } from "../../settings/load";
@@ -65,7 +66,7 @@ export const movieMeta = (m: RawMovie): Meta => {
   return {
     id: `tmdb:movie:${m.id}`,
     type: "movie",
-    name: translate ? m.title : m.original_title || m.title,
+    name: translate ? tmdbName("movie", m.id, m.title) : m.original_title || m.title,
     ...releaseTitle(m.original_language, m.original_title, m.title),
     poster: poster(m.poster_path),
     background: back(m.backdrop_path),
@@ -84,7 +85,7 @@ export const seriesMeta = (s: RawSeries): Meta => {
   return {
     id: `tmdb:tv:${s.id}`,
     type: "series",
-    name: translate ? s.name : s.original_name || s.name,
+    name: translate ? tmdbName("tv", s.id, s.name) : s.original_name || s.name,
     ...releaseTitle(s.original_language, s.original_name, s.name),
     poster: poster(s.poster_path),
     background: back(s.backdrop_path),

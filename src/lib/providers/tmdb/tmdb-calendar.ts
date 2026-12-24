@@ -1,3 +1,4 @@
+import { tmdbName } from "@/lib/anime-names";
 import { realEpisodeName } from "@/lib/arabic-text";
 import { get, IMG } from "./tmdb-client";
 
@@ -124,7 +125,7 @@ export async function tmdbMovieRelease(
   }>(key, `movie/${movieId}`);
   if (!m) return null;
   return {
-    name: m.title ?? "",
+    name: tmdbName("movie", movieId, m.title ?? ""),
     poster: poster(m.poster_path),
     background: backdrop(m.backdrop_path),
     releaseDate: (m.release_date ?? "").slice(0, 10),

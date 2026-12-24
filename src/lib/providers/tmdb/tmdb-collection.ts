@@ -1,3 +1,4 @@
+import { tmdbName } from "@/lib/anime-names";
 import type { Meta } from "../../cinemeta";
 import { briefly, keepPage, keptPage } from "../../kept-pages";
 import { get, IMG } from "./tmdb-client";
@@ -47,7 +48,7 @@ async function run(key: string, id: number): Promise<TmdbCollection | null> {
       (p: any): Meta => ({
         id: `tmdb:movie:${p.id}`,
         type: "movie",
-        name: p.title ?? p.name ?? "",
+        name: tmdbName("movie", p.id, p.title ?? p.name ?? ""),
         poster: p.poster_path ? `${IMG}/w342${p.poster_path}` : undefined,
         background: p.backdrop_path ? `${IMG}/w780${p.backdrop_path}` : undefined,
         description: p.overview,

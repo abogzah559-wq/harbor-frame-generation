@@ -9,6 +9,7 @@ export function anilistMediaToMeta(m: AnilistMedia): Meta | null {
     id,
     type: m.format === "MOVIE" ? "movie" : "series",
     name,
+    romaji: m.title.romaji ?? undefined,
     poster: m.coverImage.extraLarge ?? m.coverImage.large ?? undefined,
     background: m.bannerImage ?? undefined,
     releaseInfo: m.seasonYear != null ? String(m.seasonYear) : undefined,

@@ -182,3 +182,23 @@ it("a story that was marked as missing before is looked for when there is one", 
   m.setArabicMetaKeys({ tmdb: "", gemini: "" });
   expect(await m.arabicStory({ id: "tt1", type: "movie", name: "The Film", description: "A long story." })).toBe("قصة طويلة.");
 });
+
+const MONSTER = { id: "tmdb:tv:30981", type: "series" as const, name: "وحش" };
+it("the name of an anime is the one it is known by, not a translation", async () => {
+  const m = await import("./arabic-meta");
+  expect(m.arabicMetaNow(MONSTER)).toEqual({ ...MONSTER, name: "مونستر" });
+  expect(m.arabicMetaNow({ ...MONSTER, id: "kitsu:10", name: "Monster" })).toMatchObject({ name: "مونستر", releaseTitle: "Monster" });
+});
+
+it("a translated name an older version kept for an anime is written anew, without the translator", async () => {
+  const anime = { id: "kitsu:999999", type: "series" as const, name: "The Dark Flower", romaji: "Kuroi Hana" };
+  disk.set("harbor.ar-meta.v1", JSON.stringify({ "series:kitsu:999999": { n: "الزهرة المظلمة", at: Date.now() } }));
+  const asked: string[] = [];
+  translate = async (url) => (asked.push(url), { ok: false });
+  const m = await import("./arabic-meta");
+  expect(m.arabicMetaNow(anime).name).toBe("The Dark Flower");
+  const hook = await renderHook((p: { meta: typeof anime }) => m.useArabicMeta(p.meta), { meta: anime });
+  await quiet();
+  expect(hook.result.current.name).toBe("كوروي هانا");
+  expect(asked).toEqual([]);
+});

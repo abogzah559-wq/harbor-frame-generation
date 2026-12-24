@@ -15,6 +15,8 @@ export type Meta = {
   name: string;
   /** The English name, as files carry it, when `name` is in another language. */
   releaseTitle?: string;
+  /** The Japanese name of an anime in Latin letters: its Arabic one is written from it. */
+  romaji?: string;
   poster?: string;
   background?: string;
   logo?: string;

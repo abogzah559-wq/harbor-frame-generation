@@ -58,6 +58,8 @@ const detail: Record<string, string> = {
   "Episode {n}": "الحلقة {n}",
   Seasons: "المواسم",
   "Season {n}": "الموسم {n}",
+  "Final Season": "الموسم الأخير",
+  "Part {n}": "الجزء {n}",
   "Season {n} of {m}": "الموسم {n} من {m}",
   Specials: "حلقات خاصة",
   "Next episode": "الحلقة التالية",

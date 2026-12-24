@@ -1,3 +1,4 @@
+import { tmdbName } from "@/lib/anime-names";
 import type { Meta } from "../../cinemeta";
 import { lruSet } from "../../cache";
 import { ask, effectiveTmdbLanguage, get, IMG } from "./tmdb-client";
@@ -155,7 +156,7 @@ async function fetchPerson(key: string, personId: number): Promise<PersonDetail 
   const toCredit = (c: any): PersonCredit => ({
     id: c.id,
     mediaType: c.media_type,
-    title: c.title ?? c.name ?? "",
+    title: tmdbName(c.media_type, c.id, c.title ?? c.name ?? ""),
     poster: c.poster_path ? `${IMG}/w342${c.poster_path}` : undefined,
     background: c.backdrop_path ? `${IMG}/w780${c.backdrop_path}` : undefined,
     releaseInfo: (c.release_date ?? c.first_air_date)?.slice(0, 4),

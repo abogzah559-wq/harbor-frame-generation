@@ -1,3 +1,4 @@
+import { tmdbName } from "@/lib/anime-names";
 import { effectiveTmdbLanguage, get, IMG } from "./tmdb-client";
 
 export type TmdbLiteMeta = {
@@ -48,7 +49,7 @@ export async function tmdbLiteMeta(key: string, metaId: string): Promise<TmdbLit
       const raw = await get<RawLite>(key, `${match[1]}/${match[2]}`);
       const out: TmdbLiteMeta | null = raw
         ? {
-            name: (raw.title ?? raw.name ?? "").trim() || null,
+            name: tmdbName(match[1] as "movie" | "tv", Number(match[2]), (raw.title ?? raw.name ?? "").trim()) || null,
             poster: raw.poster_path ? `${IMG}/w300${raw.poster_path}` : null,
             background: raw.backdrop_path ? `${IMG}/w780${raw.backdrop_path}` : null,
           }

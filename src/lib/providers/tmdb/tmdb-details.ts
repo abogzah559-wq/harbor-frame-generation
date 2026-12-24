@@ -1,3 +1,4 @@
+import { tmdbName } from "@/lib/anime-names";
 import { realEpisodeName } from "@/lib/arabic-text";
 import type { Meta } from "../../cinemeta";
 import { get, IMG, effectiveTmdbLanguage } from "./tmdb-client";
@@ -267,7 +268,7 @@ export async function tmdbDetails(key: string, meta: Meta): Promise<TmdbDetail |
   const toMeta = (r: any): Meta => ({
     id: kind === "movie" ? `tmdb:movie:${r.id}` : `tmdb:tv:${r.id}`,
     type: kind === "movie" ? "movie" : "series",
-    name: r.title ?? r.name,
+    name: tmdbName(kind, r.id, r.title ?? r.name),
     poster: r.poster_path ? `${IMG}/w342${r.poster_path}` : undefined,
     background: r.backdrop_path ? `${IMG}/w780${r.backdrop_path}` : undefined,
     description: r.overview,
@@ -326,7 +327,7 @@ export async function tmdbDetails(key: string, meta: Meta): Promise<TmdbDetail |
     id: raw.id,
     imdbId: raw.external_ids?.imdb_id ?? null,
     title: settings.translateTitles
-      ? (raw.title || raw.name)
+      ? tmdbName(kind, raw.id, raw.title || raw.name)
       : (raw.original_title || raw.original_name || raw.title || raw.name),
     originalTitle: raw.original_title ?? raw.original_name ?? "",
     tagline,

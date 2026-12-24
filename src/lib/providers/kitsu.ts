@@ -246,6 +246,7 @@ function attrsToMeta(id: string, a: KitsuAnimeAttrs): Meta {
     id: `kitsu:${id}`,
     type: a.subtype === "movie" ? "movie" : "series",
     name: a.titles?.en || a.canonicalTitle || a.titles?.en_jp || "Unknown",
+    romaji: a.titles?.en_jp,
     poster: posterImg(a.posterImage),
     background: pickImg(a.coverImage),
     description: a.synopsis || a.description || "",
@@ -437,16 +438,7 @@ export async function kitsuRelated(id: number): Promise<KitsuRelated[]> {
     const at = a.attributes;
     out.push({
       role: rel.attributes.role || "related",
-      meta: {
-        id: `kitsu:${a.id}`,
-        type: at.subtype === "movie" ? "movie" : "series",
-        name: at.titles?.en || at.canonicalTitle || at.titles?.en_jp || "Unknown",
-        poster: posterImg(at.posterImage),
-        background: pickImg(at.coverImage),
-        description: at.synopsis || at.description || "",
-        releaseInfo: at.startDate ? at.startDate.slice(0, 4) : undefined,
-        imdbRating: ratingToTen(at.averageRating),
-      },
+      meta: attrsToMeta(a.id, at),
     });
   }
   return out;

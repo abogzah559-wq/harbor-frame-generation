@@ -165,6 +165,7 @@ function toMeta(a: JikanAnime, id: string): Meta {
     id,
     type: isSeries ? "series" : "movie",
     name: bestTitle(a),
+    romaji: a.title,
     poster: bestPoster(a),
     description: a.synopsis,
     releaseInfo,

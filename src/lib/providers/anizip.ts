@@ -60,6 +60,12 @@ export async function aniZipByTmdbTv(tmdbId: number): Promise<AniZipMapping | nu
   return get(`themoviedb_id=${tmdbId}`);
 }
 
+/** By an id as the titles of the app carry it: "kitsu:7442". */
+export async function aniZipById(id: string): Promise<AniZipMapping | null> {
+  const [, site, number] = id.match(/^(kitsu|mal|anilist|anidb):(\d+)/) ?? [];
+  return site ? get(`${site}_id=${number}`) : null;
+}
+
 const TIMEOUT_MS = 4000;
 
 async function get(query: string): Promise<AniZipMapping | null> {
