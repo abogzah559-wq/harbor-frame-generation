@@ -13,6 +13,7 @@ import { TileCard, TileHoverPicture, TileName, TilePicture } from "./tile-card";
 import { useT } from "@/lib/i18n";
 import { usePicture } from "@/lib/image-cache/use-picture";
 import { useSettings } from "@/lib/settings";
+import { useElapsed } from "@/lib/use-elapsed";
 import { useNear } from "@/lib/visibility";
 
 export function SourceFolderCard({
@@ -57,9 +58,8 @@ export function SourceFolderCard({
   const isLogo = !!folder.logo;
   const isPoster = !isLogo && folder.tileShape === "POSTER";
   const crop = folder.coverCrop ? { transform: "scale(1.8)", transformOrigin: "100% 0%" } : undefined;
-  // The cover's place is taken by a picture of the folder's best-known title,
-  // with the name over it, when there is no cover or it cannot be had.
-  const fromContent = !isLogo && (folder.art === "content" || !folder.coverImageUrl || noCover === folder.coverImageUrl);
+  /** the picture of the folder's best-known title is its cover */
+  const fromContent = !isLogo && (folder.art === "content" || !folder.coverImageUrl);
   const showTitle = !isLogo && (fromContent || !folder.hideTitle);
 
   return (
@@ -80,13 +80,14 @@ export function SourceFolderCard({
           <FolderLogoArt folder={folder} />
         ) : (
           <>
-            {fromContent && <FolderContentArt folder={folder} />}
-            {folder.coverImageUrl && folder.art !== "content" && (
+            {fromContent ? (
+              <FolderContentArt folder={folder} />
+            ) : (
               <TilePicture
                 owner={folder.id}
                 url={folder.coverImageUrl}
                 style={crop}
-                behind={!showTitle && <TileName>{folder.title}</TileName>}
+                behind={<UntilCover folder={folder} failed={noCover === folder.coverImageUrl} />}
                 onFail={() => setNoCover(folder.coverImageUrl)}
               />
             )}
@@ -97,14 +98,7 @@ export function SourceFolderCard({
           </>
         )}
 
-        {showTitle && (
-          <div className="harbor-tile-title absolute inset-x-5 bottom-4 flex flex-col text-start drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)]">
-            <FitText as="h3" lines={2} className="font-display text-title font-bold leading-[1.35] text-white">
-              {folder.title}
-            </FitText>
-            {folder.subtitle && <p className="mt-1.5 text-body font-medium leading-snug text-white/85">{folder.subtitle}</p>}
-          </div>
-        )}
+        {showTitle && <TileTitle folder={folder} />}
         {loading && (
           <span className="absolute inset-0 flex items-center justify-center bg-black/35">
             <span className="h-7 w-7 animate-spin rounded-full border-2 border-white/30 border-t-white" />
@@ -160,6 +154,17 @@ export function SourceFolderCard({
   );
 }
 
+function TileTitle({ folder }: { folder: SourceFolder }) {
+  return (
+    <div className="harbor-tile-title absolute inset-x-5 bottom-4 flex flex-col text-start drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)]">
+      <FitText as="h3" lines={2} className="font-display text-title font-bold leading-[1.35] text-white">
+        {folder.title}
+      </FitText>
+      {folder.subtitle && <p className="mt-1.5 text-body font-medium leading-snug text-white/85">{folder.subtitle}</p>}
+    </div>
+  );
+}
+
 /** Why a folder cannot be opened, and what to do about it. */
 function Notice({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const t = useT();
@@ -202,15 +207,17 @@ function useFolderTitles(folder: SourceFolder) {
   };
 }
 
-/** A company / network logo in its own colours over a dimmed backdrop of
- *  its best-known title. */
+/** A company / network logo in its own colours over a dimmed wide picture: the
+ *  folder's own, or else that of its best-known title. */
 function FolderLogoArt({ folder }: { folder: SourceFolder }) {
   const { settings } = useSettings();
   const ref = useRef<HTMLSpanElement>(null);
   const near = useNear(ref);
-  const entry = useFolderLogo(settings.tmdbKey, folder.logo, ref, near);
+  const entry = useFolderLogo(settings.tmdbKey, folder, ref, near);
   const { shown: logo, onBroken: onBrokenLogo } = usePicture([entry?.url], { owner: `${folder.id}|logo`, el: ref });
-  const { url: bg } = useFolderBackdrop(`bg:${folder.id}`, useFolderTitles(folder), ref, near);
+  const own = folder.heroBackdropUrl;
+  const { url: found } = useFolderBackdrop(`bg:${folder.id}`, useFolderTitles(folder), ref, near && !own);
+  const bg = own ?? found;
   return (
     <span ref={ref} className="absolute inset-0">
       {bg && (
@@ -242,10 +249,42 @@ function FolderContentArt({ folder }: { folder: SourceFolder }) {
   const ref = useRef<HTMLSpanElement>(null);
   const near = useNear(ref);
   const { url, failed } = useFolderBackdrop(`art:${folder.id}`, useFolderTitles(folder), ref, near);
-  // Until the list answers, the pictures the folder came with are better than none.
-  const spare = failed ? [folder.heroBackdropUrl, folder.coverImageUrl] : [];
+  // Until the list answers, the pictures the folder came with are better than
+  // none; not a cover that has the name drawn in.
+  const spare = failed ? [folder.heroBackdropUrl, folder.hideTitle ? null : folder.coverImageUrl] : [];
   return (
-    <span ref={ref} className="absolute inset-0 bg-gradient-to-br from-white/[0.06] to-transparent">
+    <span ref={ref} className="absolute inset-0">
+      <UnderTitle folder={folder} url={url} spare={spare} />
+    </span>
+  );
+}
+
+/** A cover that takes longer than this is stood in for. */
+const COVER_WAIT_MS = 6000;
+
+/** What a tile shows until its cover is drawn, and then no more: after a while
+ *  another picture. A name that is drawn into the cover is written here. */
+function UntilCover({ folder, failed }: { folder: SourceFolder; failed: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const near = useNear(ref);
+  const late = useElapsed(near, COVER_WAIT_MS);
+  return (
+    <span ref={ref} className="absolute inset-0">
+      {failed || late ? (
+        <>
+          {folder.spareCoverUrl ? <UnderTitle folder={folder} url={folder.spareCoverUrl} /> : <FolderContentArt folder={folder} />}
+          {folder.hideTitle && <TileTitle folder={folder} />}
+        </>
+      ) : (
+        folder.hideTitle && <TileName>{folder.title}</TileName>
+      )}
+    </span>
+  );
+}
+
+function UnderTitle({ folder, url, spare }: { folder: SourceFolder; url: string | null; spare?: Array<string | null | undefined> }) {
+  return (
+    <span className="absolute inset-0 bg-gradient-to-br from-white/[0.06] to-transparent">
       <TilePicture owner={folder.id} url={url} spare={spare} />
       <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
       <span aria-hidden className="absolute inset-0 bg-gradient-to-l from-black/35 via-transparent to-transparent rtl:bg-gradient-to-r" />

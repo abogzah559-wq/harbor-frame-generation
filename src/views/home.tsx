@@ -84,7 +84,7 @@ import { NoAnswer } from "@/components/no-answer";
 import { RowSkeleton } from "@/components/row-skeleton";
 import { useAskAgain } from "@/lib/use-ask-again";
 import { AddSourceModal } from "@/components/add-source-modal";
-import type { SourceRow } from "@/lib/custom-sources";
+import { withOwnImages, type SourceRow } from "@/lib/custom-sources";
 
 const NO_ITEMS: LibraryItem[] = [];
 const NO_KEYS = new Set<string>();
@@ -666,6 +666,7 @@ export function Home({ active = true }: { active?: boolean }) {
         : ["nuvio-anime", "nuvio-anime-genres", "nuvio-anime-moods"].map(homePreset).filter((r): r is HomeRow => !!r),
     [homePreset, settings.hideContent.anime],
   );
+  const builtInRows = [...filmCollections, ...animeCollections];
   const arabicKeys = useMemo(() => new Set(arabicRows.map((r) => r.key)), [arabicRows]);
   const editRows = useMemo(
     () => applyHomeRowCustomization(allCustomizableRows, homeRowsCustom, true),
@@ -733,7 +734,7 @@ export function Home({ active = true }: { active?: boolean }) {
           ...sr,
           folders: sr.folders.map((f) => {
             if (f.id !== folderId) return f;
-            return { ...f, coverImageUrl: coverImageUrl || null, focusGifUrl: focusGifUrl || null };
+            return withOwnImages(f, coverImageUrl, focusGifUrl);
           }),
         };
       }),
@@ -888,6 +889,19 @@ export function Home({ active = true }: { active?: boolean }) {
               stremioWatched={stremioWatchedIds}
               homeLanguages={settings.homeLanguages}
             />
+          )}
+          {/* The built-in collections have places of their own between the rows. */}
+          {editMode && !noRows && builtInRows.length > 0 && (
+            <div className="pb-10">
+              {builtInRows.map((row) => (
+                <PinnedRowControls
+                  key={row.key}
+                  label={row.name}
+                  hidden={homeRowsCustom.hidden.includes(row.key)}
+                  onToggleHidden={() => handleToggleHidden(row.key)}
+                />
+              ))}
+            </div>
           )}
         </div>
       </ScrollRootContext.Provider>

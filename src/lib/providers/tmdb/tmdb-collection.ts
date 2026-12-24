@@ -1,7 +1,7 @@
 import { tmdbName } from "@/lib/anime-names";
 import type { Meta } from "../../cinemeta";
 import { briefly, keepPage, keptPage } from "../../kept-pages";
-import { get, IMG } from "./tmdb-client";
+import { ask, get, IMG } from "./tmdb-client";
 
 export type TmdbCollection = {
   id: number;
@@ -94,17 +94,22 @@ export function tmdbSearchCollectionId(key: string, query: string): Promise<numb
   const ck = query.toLowerCase();
   const existing = searchCache.get(ck);
   if (existing) return existing;
-  const promise = runSearch(key, query);
+  const promise = runSearch(key, query).catch(() => {
+    // No answer is not remembered.
+    searchCache.delete(ck);
+    return null;
+  });
   searchCache.set(ck, promise);
   return promise;
 }
 
 async function runSearch(key: string, query: string): Promise<number | null> {
-  const raw = await get<{ results?: Array<{ id: number; name?: string }> }>(
-    key,
-    "search/collection",
-    { query },
-  );
+  // The names to compare with are English, whatever language the user reads in.
+  const raw = await ask<{ results?: Array<{ id: number; name?: string }> }>(key, "search/collection", {
+    query,
+    language: "en-US",
+  });
+  if (raw === undefined) throw new Error("no answer");
   const results = raw?.results ?? [];
   if (results.length === 0) return null;
   const want = normName(query);

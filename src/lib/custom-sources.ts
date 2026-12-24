@@ -23,14 +23,23 @@ export type NativeSource = {
   listId?: string;
 };
 
-export type FolderLogo =
+/** Where the logo is looked up when the folder has no `titleLogoUrl`. "none":
+ *  nowhere, the name is written in its place. */
+export type FolderLogo = (
   | { kind: "network" | "company"; id: number }
-  | { kind: "company-search"; query: string };
+  | { kind: "company-search"; query: string }
+  | { kind: "none" }
+) & {
+  /** the folder's own logo is too dark for a tile: drawn white */
+  dark?: boolean;
+};
 
 export type SourceFolder = {
   id: string;
   title: string;
   coverImageUrl: string | null;
+  /** a wide picture without writing, for as long as the cover cannot be had */
+  spareCoverUrl?: string;
   focusGifUrl: string | null;
   coverEmoji?: string | null;
   tileShape: "LANDSCAPE" | "POSTER" | "SQUARE";
@@ -64,6 +73,32 @@ export type SourceRow = {
   layout?: string;
   folders: SourceFolder[];
 };
+
+/** The folder with the pictures its owner chose: the cover takes the place of
+ *  whatever else the tile would draw. */
+export function withOwnImages(folder: SourceFolder, cover: string, gif: string): SourceFolder {
+  const own = { ...folder, coverImageUrl: cover || null, focusGifUrl: gif || null };
+  if (cover) {
+    delete own.art;
+    delete own.logo;
+  }
+  if (cover !== folder.coverImageUrl) {
+    delete own.coverCrop;
+    delete own.spareCoverUrl;
+  }
+  return own;
+}
+
+/** The user's rows that are more than a copy of a built-in one: one with the same
+ *  name can have other folders, or covers of his own. */
+export function ownRows(rows: SourceRow[], builtIn: SourceRow[]): SourceRow[] {
+  const shipped = new Map(builtIn.flatMap((r) => r.folders).map((f) => [f.id, f]));
+  const isCopy = (f: SourceFolder) => {
+    const same = shipped.get(f.id);
+    return !!same && f.coverImageUrl === same.coverImageUrl && (f.focusGifUrl ?? null) === (same.focusGifUrl ?? null);
+  };
+  return rows.filter((r) => !r.folders.every(isCopy));
+}
 
 export function isValidSourceRow(data: any): data is SourceRow {
   if (!data || typeof data !== "object") return false;

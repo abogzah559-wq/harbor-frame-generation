@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { BackToTop } from "@/components/back-to-top";
 import { CollectionCard } from "@/components/collection-card";
 import { HarborLoader } from "@/components/harbor-loader";
-import { COLLECTION_CATEGORIES, COLLECTIONS_CATALOG } from "@/lib/collections-catalog";
+import { catalogCollection, COLLECTION_CATEGORIES, COLLECTIONS_CATALOG } from "@/lib/collections-catalog";
 import { layoutHasGlobalBack } from "@/lib/theme";
 import { tmdbSearchCollections, type CollectionHit } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
@@ -49,16 +49,10 @@ export function CollectionsView() {
     return COLLECTIONS_CATALOG.filter((c) => c.cats.includes(category));
   }, [category]);
 
-  const curatedNames = useMemo(
-    () => new Set(COLLECTIONS_CATALOG.map((c) => c.name.toLowerCase())),
-    [],
-  );
-
   const catFeed = useCategoryFeed({
     tmdbKey: settings.tmdbKey,
     category,
-    active: !searchActive && category !== "All",
-    excludeNames: curatedNames,
+    active: !!settings.tmdbKey && !searchActive && category !== "All",
     stripSuffix,
   });
 
@@ -95,7 +89,7 @@ export function CollectionsView() {
                 const fresh = batch.filter(
                   (h) =>
                     !seen.has(h.id) &&
-                    !(remoteQuery === FEED_QUERY && curatedNames.has(stripSuffix(h.name).toLowerCase())),
+                    !(remoteQuery === FEED_QUERY && catalogCollection(h.id)),
                 );
                 return [...prev, ...fresh];
               });
@@ -115,7 +109,7 @@ export function CollectionsView() {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [remoteQuery, page, done, searchActive, settings.tmdbKey, curatedNames]);
+  }, [remoteQuery, page, done, searchActive, settings.tmdbKey]);
 
   return (
     <main ref={scrollRef} className="absolute inset-0 z-30 overflow-y-auto bg-canvas">
@@ -169,7 +163,7 @@ export function CollectionsView() {
               <div className="grid grid-cols-2 gap-5 lg:grid-cols-3 2xl:grid-cols-4">
                 {curated.map((c) => (
                   <div
-                    key={`${c.id}-${c.name}`}
+                    key={c.id}
                     style={CELL}
                   >
                     <CollectionCard id={c.id} name={c.name} />
@@ -179,7 +173,7 @@ export function CollectionsView() {
             </section>
           )}
 
-          {!searchActive && category !== "All" && (
+          {settings.tmdbKey && !searchActive && category !== "All" && (
             <section className="flex flex-col gap-5">
               <p className="text-label text-ink-subtle">{t("More {category}", { category: t(category) })}</p>
               {catFeed.hits.length > 0 && (
@@ -215,7 +209,11 @@ export function CollectionsView() {
             </section>
           )}
 
-          {remoteQuery && (
+          {!settings.tmdbKey && searchActive && (
+            <div className="empty-note">{t("Add a TMDB key in Settings to browse collections.")}</div>
+          )}
+
+          {settings.tmdbKey && remoteQuery && (
             <section className="flex flex-col gap-5">
               <p className="text-label text-ink-subtle">
                 {searchActive

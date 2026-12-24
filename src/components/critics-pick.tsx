@@ -31,7 +31,8 @@ export function CriticsPick({ meta }: { meta: Meta }) {
   const { settings } = useSettings();
   const { openMeta, openPicker, openPerson } = useView();
   const t = useT();
-  const backdrop = upsizeTmdb(meta.background ?? meta.poster);
+  // Wide: a poster service's portrait only stands in when there is no such picture.
+  const backdrop = upsizeTmdb(meta.background ?? rpdbPoster(settings.rpdbKey, meta.id, meta.poster));
 
   const [data, setData] = useState<CriticData | null>(null);
   const [stills, setStills] = useState<string[]>([]);
@@ -178,22 +179,19 @@ export function CriticsPick({ meta }: { meta: Meta }) {
           className="group relative min-h-[520px] overflow-hidden rounded-xl border border-edge-soft bg-canvas text-start transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0.24,1)] hover:-translate-y-1"
           style={{ isolation: "isolate" }}
         >
-          {(() => {
-            const src = rpdbPoster(settings.rpdbKey, meta.id, backdrop);
-            return src ? (
-              <PictureImg
-                src={src}
-                className="absolute inset-[2px] h-[calc(100%-4px)] w-[calc(100%-4px)] rounded-[14px] object-cover"
-              />
-            ) : (
-              <Poster
-                src={undefined}
-                seed={meta.id}
-                ratio="landscape"
-                className="absolute inset-[2px] h-[calc(100%-4px)] w-[calc(100%-4px)] rounded-[14px]"
-              />
-            );
-          })()}
+          {backdrop ? (
+            <PictureImg
+              src={backdrop}
+              className="absolute inset-[2px] h-[calc(100%-4px)] w-[calc(100%-4px)] rounded-[14px] object-cover"
+            />
+          ) : (
+            <Poster
+              src={undefined}
+              seed={meta.id}
+              ratio="landscape"
+              className="absolute inset-[2px] h-[calc(100%-4px)] w-[calc(100%-4px)] rounded-[14px]"
+            />
+          )}
           <div
             aria-hidden
             className="absolute inset-[2px] rounded-[14px]"

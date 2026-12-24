@@ -1,13 +1,33 @@
 import { Layers } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { getUiLanguage, useT } from "@/lib/i18n";
+import { useRef } from "react";
+import { hasArabic } from "@/lib/arabic-text";
+import { catalogCollection, catalogPicture } from "@/lib/collections-catalog";
+import { useT } from "@/lib/i18n";
 import { get } from "@/lib/providers/tmdb/tmdb-client";
-import { collectionNameMatches, tmdbCollection, tmdbSearchCollectionId } from "@/lib/providers/tmdb";
+import { tmdbCollection, tmdbSearchCollectionId } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
+import { useUntilFound } from "@/lib/until-found";
 import { useView } from "@/lib/view";
 import { useNear } from "@/lib/visibility";
 import { FitText } from "./fit-text";
 import { TileCard, TilePicture } from "./tile-card";
+
+type Series = { id: number; count: number; backdrop?: string; arabic?: string };
+
+/** What TMDB says about a series; `named`: its Arabic name is known already.
+ *  Null when it cannot be told now. */
+async function askTmdb(key: string, id: number, name: string, named: boolean): Promise<Series | null> {
+  let c = await tmdbCollection(key, id);
+  if (!c) {
+    // TMDB gives a series another number now and then; the name stays.
+    const other = await tmdbSearchCollectionId(key, name);
+    if (other != null && other !== id) c = await tmdbCollection(key, other);
+  }
+  if (!c) return null;
+  const { name: own } = c;
+  const told = named || hasArabic(own) ? own : (await get<{ name?: string }>(key, `collection/${c.id}`, { language: "ar" }))?.name;
+  return { id: c.id, count: c.parts.length, backdrop: c.backdrop, arabic: hasArabic(told) ? told : undefined };
+}
 
 export function CollectionCard({
   id,
@@ -21,58 +41,40 @@ export function CollectionCard({
   knownCount?: number | null;
 }) {
   const { settings } = useSettings();
-  const { openCollection } = useView();
+  const { openCollection, openMeta } = useView();
   const t = useT();
   const ref = useRef<HTMLButtonElement>(null);
-  const inView = useNear(ref);
-  const [backdrop, setBackdrop] = useState<string | null>(knownBackdrop ?? null);
-  const [count, setCount] = useState<number | null>(knownCount ?? null);
-  const [resolvedId, setResolvedId] = useState<number>(id);
-  const [localName, setLocalName] = useState<string | null>(null);
+  const near = useNear(ref);
+  // The series of our own list have one picture and one Arabic name for
+  // everybody, with a key or without.
+  const ours = catalogCollection(id);
+  const written = t(ours?.name ?? name);
+  const named = hasArabic(written);
+  const { found } = useUntilFound<Series>({
+    id: `${id}:${name}`,
+    known: () => null,
+    ask: () => askTmdb(settings.tmdbKey, id, name, named),
+    el: ref,
+    active: near && !!settings.tmdbKey && id !== 0 && !(named && knownCount != null && (ours || knownBackdrop)),
+  });
+  const theirs = knownBackdrop ?? found?.backdrop;
+  const backdrop = ours ? catalogPicture(ours) : theirs;
+  const count = knownCount ?? found?.count;
 
-  useEffect(() => {
-    if (!inView) return;
-    if (knownBackdrop && knownCount != null && getUiLanguage() !== "ar") return;
-    let cancelled = false;
-    void (async () => {
-      let c = id > 0 ? await tmdbCollection(settings.tmdbKey, id).catch(() => null) : null;
-      if (!c || (id <= 0 && !collectionNameMatches(c.name, name))) {
-        const healedId = await tmdbSearchCollectionId(settings.tmdbKey, name).catch(() => null);
-        if (healedId != null && healedId !== id) {
-          c = await tmdbCollection(settings.tmdbKey, healedId).catch(() => null);
-        }
-      }
-      if (cancelled || !c) return;
-      setBackdrop((prev) => c.backdrop ?? prev);
-      setCount(c.parts.length);
-      setResolvedId(c.id);
-      // the collection's name in Arabic when the app is in Arabic and TMDB has it
-      if (getUiLanguage() === "ar") {
-        const ar = /[\u0600-\u06FF]/.test(c.name ?? "")
-          ? c.name
-          : (await get<{ name?: string }>(settings.tmdbKey, `collection/${c.id}`, { language: "ar" }).catch(() => null))?.name;
-        if (!cancelled && ar && /[\u0600-\u06FF]/.test(ar)) setLocalName(ar);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [inView, id, name, settings.tmdbKey, knownBackdrop, knownCount]);
-
-  const hue = ((id || name.length * 37) * 47) % 360;
+  const hue = (id * 47) % 360;
   const from = `oklch(0.42 0.13 ${hue})`;
   const to = `oklch(0.15 0.06 ${hue})`;
 
   return (
     <TileCard
       ref={ref}
-      onClick={() => {
-        if (resolvedId > 0) openCollection(resolvedId);
-      }}
+      onClick={() =>
+        ours?.film && !id ? openMeta({ id: ours.film, type: "movie", name: ours.name }) : openCollection(found?.id ?? id)
+      }
       faceClassName=""
       faceStyle={{ backgroundImage: `linear-gradient(140deg, ${from}, ${to})` }}
     >
-      {backdrop && <TilePicture owner={`collection:${id}:${name}`} url={backdrop} />}
+      {backdrop && <TilePicture owner={`collection:${id}:${name}`} url={backdrop} spare={[theirs]} />}
       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/30 to-transparent" />
       <span className="absolute end-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-1 text-caption font-semibold text-white/85">
         <Layers size={14} strokeWidth={2} />
@@ -80,7 +82,7 @@ export function CollectionCard({
       </span>
       <span className="harbor-tile-title absolute inset-x-5 bottom-4 block">
         <FitText as="h3" lines={2} className="font-display text-title font-bold leading-[1.35] text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.7)]">
-          {localName ?? t(name)}
+          {named ? written : (found?.arabic ?? written)}
         </FitText>
       </span>
     </TileCard>

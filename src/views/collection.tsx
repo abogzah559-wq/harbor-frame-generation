@@ -7,6 +7,7 @@ import { NoAnswer } from "@/components/no-answer";
 import { PickCard } from "@/components/pick-card";
 import { Picture, PictureImg } from "@/components/picture";
 import type { Meta } from "@/lib/cinemeta";
+import { catalogCollection, catalogPicture } from "@/lib/collections-catalog";
 import { heard } from "@/lib/feed/unanswered";
 import { keptCollection, tmdbCollection } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
@@ -43,16 +44,19 @@ export function CollectionView({ collectionId }: { collectionId: number }) {
     };
   }, [settings.tmdbKey, collectionId, again, setFailed]);
 
-  const name = useArabicText(data?.name ?? "");
+  // The name and the picture of its card, which need no key.
+  const ours = catalogCollection(collectionId);
+  const name = useArabicText(ours ? t(ours.name) : (data?.name ?? ""));
+  const backdrop = data?.backdrop ?? (loading ? null : ours && catalogPicture(ours));
   const story = useArabicText(data?.overview ?? "");
   const years = data ? yearRange(data.parts) : null;
 
   return (
     <main ref={scrollRef} data-rail-flush className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
       <div className="relative">
-        {data?.backdrop && (
+        {backdrop && (
           <div className="harbor-bleed-stremio pointer-events-none absolute inset-x-0 top-0 h-[max(560px,58vh)] overflow-hidden">
-            <Picture owner={data.backdrop} sources={[data.backdrop]} />
+            <Picture owner={backdrop} sources={[backdrop]} />
             <div className="harbor-scrim-side absolute inset-0" />
             <div className="harbor-scrim-bottom absolute inset-0" />
           </div>

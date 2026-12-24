@@ -1,6 +1,4 @@
 import type { Meta } from "@/lib/cinemeta";
-import { rpdbPoster } from "@/lib/providers/rpdb";
-import { useSettings } from "@/lib/settings";
 import { FitText } from "./fit-text";
 import { Poster } from "./poster";
 import { TileCard } from "./tile-card";
@@ -23,7 +21,6 @@ export function ColorTile({
   titles: Meta[];
   onClick: () => void;
 }) {
-  const { settings } = useSettings();
   const shown = titles.filter((m) => m.background).slice(0, 3);
   return (
     <TileCard shape="low" onClick={onClick} faceClassName="" faceStyle={{ backgroundImage: `linear-gradient(150deg, ${from}, ${to})` }}>
@@ -31,10 +28,10 @@ export function ColorTile({
         {shown.map((m, i) => (
           <span key={m.id} className="relative block overflow-hidden" style={{ transform: `skewX(-8deg) translateX(${(i - 1) * 6}px)` }}>
             <Poster
-              src={rpdbPoster(settings.rpdbKey, m.id, m.background ?? m.poster)}
+              src={m.background}
               seed={m.id}
               ratio="landscape"
-              className="absolute inset-0 rounded-none [transform:skewX(8deg)_scale(1.4)]"
+              className="absolute inset-0 h-full rounded-none [transform:skewX(8deg)_scale(1.4)]"
             />
           </span>
         ))}

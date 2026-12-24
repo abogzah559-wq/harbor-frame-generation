@@ -5,7 +5,7 @@ import { BackToTop } from "@/components/back-to-top";
 import { CollectionsRow } from "@/components/collections-row";
 import { CustomSourcesRow } from "@/components/custom-sources-row";
 import { SourceFolderCard } from "@/components/source-folder-card";
-import type { SourceRow } from "@/lib/custom-sources";
+import { ownRows, type SourceRow } from "@/lib/custom-sources";
 import { useT } from "@/lib/i18n";
 import { loadNuvioPresets, NUVIO_ANIME_PREFIX } from "@/lib/nuvio/presets";
 import { useSettings } from "@/lib/settings";
@@ -29,10 +29,7 @@ export function CollectionsHub() {
   }, []);
 
   const rows = useMemo(() => {
-    const own = settings.homeRows.customSources ?? [];
-    const titles = new Set(presets.map((p) => p.title.trim().toLowerCase()));
-    const extra = own.filter((sr) => !titles.has(sr.title.trim().toLowerCase()));
-    return [...presets, ...extra].filter(
+    return [...presets, ...ownRows(settings.homeRows.customSources ?? [], presets)].filter(
       (sr) => !(settings.hideContent.anime && sr.id.startsWith(NUVIO_ANIME_PREFIX)),
     );
   }, [presets, settings.homeRows.customSources, settings.hideContent.anime]);
@@ -69,9 +66,10 @@ export function CollectionsHub() {
       ) : (
         <div className="flex flex-col gap-14">
           <PageHeader title={t("nav.hub")} />
-          {settings.tmdbKey && <CollectionsRow />}
-          {rows.map((sr) => (
-            <CustomSourcesRow key={sr.id} sourceRow={sr} onViewAll={() => setOpen(sr)} />
+          <CollectionsRow />
+          {rows.map((sr, i) => (
+            // A row the user brought in can have the id of a built-in one.
+            <CustomSourcesRow key={`${sr.id}-${i}`} sourceRow={sr} onViewAll={() => setOpen(sr)} />
           ))}
           {rows.length === 0 && (
             <div className="flex gap-4">
