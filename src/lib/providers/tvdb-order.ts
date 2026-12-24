@@ -58,6 +58,21 @@ export async function fetchTvdbOrderBySeriesId(
   return result;
 }
 
+/** Each episode once, in the order that was asked for. */
+function inOrder(bucket: Episode[], places: Map<number, TvdbEpisode>): Episode[] {
+  const place = (e: Episode) => places.get(e.id) ?? { seasonNumber: e.seasonNumber, number: e.episodeNumber };
+  return [...new Map(bucket.map((e) => [e.id, e])).values()].sort(
+    (a, b) => place(a).seasonNumber - place(b).seasonNumber || place(a).number - place(b).number,
+  );
+}
+
+/** Its number in the language of the interface, and the name it has of its own. */
+export function seasonName(n: number, own?: string): string {
+  if (n === 0) return t("Specials");
+  const number = t("Season {n}", { n });
+  return own && !/^(?:season|series|part|cour)?\s*\d*$/i.test(own.trim()) ? `${number} · ${own}` : number;
+}
+
 async function build(
   apiKey: string,
   seriesId: number,
@@ -102,6 +117,7 @@ async function build(
     bySeason.set(bucketKey, bucket);
   }
   if (bySeason.size === 0) return null;
+  for (const [n, bucket] of bySeason) bySeason.set(n, inOrder(bucket, new Map(altEps.map((e) => [e.id, e]))));
 
   const absByEpId = new Map<number, number>();
   const imageByAbs = new Map<number, string>();
@@ -120,7 +136,7 @@ async function build(
       name:
         seasonType === "absolute"
           ? t("All Episodes")
-          : names.get(n) || (n === 0 ? t("Specials") : t("Season {n}", { n })),
+          : seasonName(n, names.get(n)),
       overview: "",
       posterPath: null,
       episodeCount: bySeason.get(n)!.length,

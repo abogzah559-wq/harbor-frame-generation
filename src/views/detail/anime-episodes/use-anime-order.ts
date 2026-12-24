@@ -23,8 +23,8 @@ export function useAnimeOrder(
   const t = useT();
   const ordering = useEpisodeOrder(imdbId, metaId, provider, seasonType, tvdbKey);
   const built = useMemo(
-    () => buildAnimeOrder(ordering, episodes, t("Specials")),
-    [ordering, episodes, t],
+    () => buildAnimeOrder(ordering, episodes, t("Specials"), imdbId),
+    [ordering, episodes, t, imdbId],
   );
   const [sel, setSel] = useState<string | null>(null);
   if (!built) return null;

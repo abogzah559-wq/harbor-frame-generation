@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from "react";
+import { clearLocalCw } from "./local-cw";
+import { dismissManualWatched } from "./manual-watched";
 import { clearResume } from "./resume";
 import { episodeFromVideoId, libraryGetOne, libraryPut, type LibraryItem } from "./stremio";
 
@@ -26,12 +28,13 @@ function emit(): void {
 
 export function isCwDismissed(item: LibraryItem): boolean {
   return (
+    (item.follows !== undefined && isCwDismissed(item.follows)) ||
     dismissed.has(item._id) ||
     (item.external === "simkl" && dismissed.has(`simkl|${item._id}`))
   );
 }
 
-export function dismissCw(item: LibraryItem, authKey: string | null): void {
+function dismissCw(item: LibraryItem, authKey: string | null): void {
   const id = item._id;
   dismissed.add(id);
   if (item.external === "simkl") {
@@ -69,6 +72,15 @@ async function clearCloudOffset(authKey: string, id: string): Promise<void> {
     state: { ...item.state, timeOffset: 0 },
     _mtime: new Date().toISOString(),
   });
+}
+
+/** Takes a card away from where it came from: the library, this machine or the marks
+ *  made by hand. */
+export function removeFromCw(card: LibraryItem, authKey: string | null): void {
+  const item = card.follows ?? card;
+  if (item.manualWatched) dismissManualWatched(item._id);
+  else if (item.local) clearLocalCw(item._id);
+  else dismissCw(item, authKey);
 }
 
 function subscribe(cb: () => void): () => void {

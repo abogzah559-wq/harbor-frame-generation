@@ -33,10 +33,10 @@ export function usePinnedRows(): HomeRow[] {
 
   const extraMap = useMemo(() => {
     const m = new Map<string, HomeRow>();
-    if (trendingMetas.length > 0) {
+    if (trendingMetas?.length) {
       m.set("trending", { key: "", type: "series", name: "", metas: trendingMetas, page: 1, hasMore: false, noDedup: true });
     }
-    if (topMetas.length > 0) {
+    if (topMetas?.length) {
       m.set("top100", { key: "", type: "series", name: "", metas: topMetas, page: 1, hasMore: false, noDedup: true });
     }
     return m;

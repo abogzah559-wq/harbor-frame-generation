@@ -9,6 +9,7 @@ export function useAnimeProgressMap({
   episodes,
   displayEpisodes,
   metaId,
+  trackId,
   traktWatched,
   anilistWatched,
   malWatched,
@@ -18,6 +19,8 @@ export function useAnimeProgressMap({
   episodes: KitsuEpisode[];
   displayEpisodes: KitsuEpisode[];
   metaId: string;
+  /** the id of the entry at Kitsu, when the page was opened by that of the show */
+  trackId?: string;
   traktWatched: Set<string>;
   anilistWatched?: Set<string>;
   malWatched?: Set<string>;
@@ -44,13 +47,14 @@ export function useAnimeProgressMap({
           isCurrent ? malWatched : undefined,
           ep.imdbSeason,
           ep.imdbEpisode,
+          isCurrent ? trackId : undefined,
         ),
       );
     };
     for (const ep of episodes) add(ep);
     for (const ep of displayEpisodes) add(ep);
     return m;
-  }, [episodes, displayEpisodes, metaId, traktWatched, anilistWatched, malWatched, mwVersion]);
+  }, [episodes, displayEpisodes, metaId, trackId, traktWatched, anilistWatched, malWatched, mwVersion]);
 
   const progressFor = (ep: KitsuEpisode) => progressById.get(ep.id) ?? NO_PROGRESS;
 

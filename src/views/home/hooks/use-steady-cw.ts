@@ -62,7 +62,10 @@ export function useSteadyCw({ scope, live, local, library, failed, complete, ver
     const localIds = new Set(listLocalCw().map((e) => e.id));
     const manualIds = new Set(manualWatchedLibraryItems().map((i) => i._id));
     return withNewer(saved, local).filter(
-      (i) => !isCwDismissed(i) && (!i.local || localIds.has(i._id)) && (!i.manualWatched || manualIds.has(i._id)),
+      (i) => {
+        const id = (i.follows ?? i)._id;
+        return !isCwDismissed(i) && (!i.local || localIds.has(id)) && (!i.manualWatched || manualIds.has(id));
+      },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [saved, local, version]);

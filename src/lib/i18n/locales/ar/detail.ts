@@ -45,9 +45,12 @@ const detail: Record<string, string> = {
   "Watch on": "المشاهدة على",
   "Customize layout": "تخصيص الصفحة",
   Seasons: "المواسم",
+  "Season {n} of {m}": "الموسم {n} من {m}",
   "Final Season": "الموسم الأخير",
   "Part {n}": "الجزء {n}",
-  "Season {n} of {m}": "الموسم {n} من {m}",
+  Special: "حلقة خاصة",
+  "Related series": "مسلسلات مرتبطة",
+  "Date not set": "لم يُحدد الموعد",
   Specials: "حلقات خاصة",
 
   // Episode Detail Page

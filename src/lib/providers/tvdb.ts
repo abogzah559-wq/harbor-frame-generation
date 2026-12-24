@@ -180,18 +180,18 @@ export async function tvdbSeriesByRemote(apiKey: string, remoteId: string): Prom
 export type TvdbOrderType = "aired" | "dvd" | "absolute" | "alternate" | "regional";
 export type TvdbSeasonTypeOption = { value: TvdbOrderType; label: string };
 
-const ORDER_PRIORITY: TvdbOrderType[] = ["aired", "dvd", "absolute", "alternate", "regional"];
+/** The orders of the series itself. The alternate and regional ones are those of a
+ *  dubbed or cut version: only the viewer chooses them. */
+export const TVDB_OWN_ORDERS: TvdbOrderType[] = ["aired", "dvd", "absolute"];
+const ORDER_PRIORITY: TvdbOrderType[] = [...TVDB_OWN_ORDERS, "alternate", "regional"];
 
-function defaultOrderLabel(value: TvdbOrderType): string {
-  const map: Record<TvdbOrderType, string> = {
-    aired: "Aired Order",
-    dvd: "DVD Order",
-    absolute: "Absolute Order",
-    alternate: "Alternate Order",
-    regional: "Regional Order",
-  };
-  return map[value];
-}
+const ORDER_LABELS: Record<TvdbOrderType, string> = {
+  aired: "Aired Order",
+  dvd: "DVD Order",
+  absolute: "Absolute Order",
+  alternate: "Alternate Order",
+  regional: "Regional Order",
+};
 
 export async function tvdbSeasonTypes(
   apiKey: string,
@@ -200,15 +200,14 @@ export async function tvdbSeasonTypes(
   if (!apiKey || !seriesId) return [];
   const data = await getJson<any>(apiKey, `/series/${seriesId}/extended?short=true`);
   const seasons = (data?.seasons ?? []) as any[];
-  const labels = new Map<TvdbOrderType, string>();
+  const known = new Set<TvdbOrderType>();
   for (const s of seasons) {
     const slug = s?.type?.type as string | undefined;
     if (!slug) continue;
     const value = (slug === "official" ? "aired" : slug) as TvdbOrderType;
-    if (!ORDER_PRIORITY.includes(value)) continue;
-    if (!labels.has(value)) labels.set(value, (s?.type?.name as string) || defaultOrderLabel(value));
+    known.add(value);
   }
-  return ORDER_PRIORITY.filter((v) => labels.has(v)).map((v) => ({ value: v, label: labels.get(v)! }));
+  return ORDER_PRIORITY.filter((v) => known.has(v)).map((v) => ({ value: v, label: ORDER_LABELS[v] }));
 }
 
 export async function tvdbSeasonNames(

@@ -21,6 +21,7 @@ import { animeAwardTitle, awardCategory } from "@/lib/i18n/awards";
 const ROTATE_MS = 14000;
 const FADE = { transition: `opacity ${SLIDE_MS}ms ${SLIDE_EASE}` };
 
+/** Without slides it keeps their room, until they are there. */
 export function AnimeHero({
   slides,
   topPicks,
@@ -34,10 +35,6 @@ export function AnimeHero({
   const active = at < slides.length ? at : 0;
   const { around, free } = useWatched();
   const banner = useBanner({ ids: slides.map((m) => m.id), active, onActive: setActive });
-  const empty = slides.length === 0;
-
-  if (empty) return null;
-
   const drawn = slides.flatMap((meta, i) => {
     const place = banner.placeOf(i);
     return place === undefined ? [] : [{ meta, active: place === 0 }];
@@ -87,7 +84,7 @@ export function AnimeHero({
       </div>
 
       <div className="relative z-10 flex flex-col gap-4 px-gutter">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex min-h-10 items-center justify-between gap-4">
           <h2 className="section-title">{t("Top Picks for You")}</h2>
           <HeroPager
             count={slides.length}

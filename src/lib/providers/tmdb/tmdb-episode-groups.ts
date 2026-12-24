@@ -26,6 +26,10 @@ type GroupDetail = {
   }>;
 };
 
+const STORY_ARCS = 5;
+/** Orders of a dubbed version, of a channel or of a disc set. */
+const OTHER_RELEASE = /\b(?:dub(?:bed|s)?|english|funimation|netflix|crunchyroll|toonami|blu-?ray|dvd|region(?:al)?|recaps?)\b/i;
+
 const groupIdCache = new Map<number, { id: string; name: string } | null>();
 const arcsCache = new Map<string, StoryArc[]>();
 
@@ -35,7 +39,7 @@ export async function tmdbEpisodeGroups(
 ): Promise<{ id: string; name: string } | null> {
   if (groupIdCache.has(tvId)) return groupIdCache.get(tvId) ?? null;
   const data = await get<GroupsList>(key, `tv/${tvId}/episode_groups`);
-  const arcs = (data?.results ?? []).filter((r) => r.type === 5);
+  const arcs = (data?.results ?? []).filter((r) => r.type === STORY_ARCS && !OTHER_RELEASE.test(r.name));
   const pick = arcs.sort((a, b) => (b.group_count ?? 0) - (a.group_count ?? 0))[0] ?? null;
   const out = pick ? { id: pick.id, name: pick.name } : null;
   groupIdCache.set(tvId, out);

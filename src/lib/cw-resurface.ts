@@ -1,5 +1,6 @@
 import { fetchAdjacentEpisodes } from "@/lib/series-episodes";
 import type { Meta } from "@/lib/cinemeta";
+import type { PlayEpisode } from "@/lib/view";
 import {
   episodeFromVideoId,
   isAnimeCwItem,
@@ -33,10 +34,30 @@ function currentEpisode(i: LibraryItem): { season: number; episode: number } | n
   return episodeFromVideoId(vid);
 }
 
+/** The card of the episode that comes next, which may be the first of another season. */
+export function upNextCard(i: LibraryItem, next: Next): LibraryItem {
+  const { season, episode, meta } = next;
+  const id = meta?.id ?? i._id;
+  return {
+    ...i,
+    ...(meta && { _id: id, name: meta.name, poster: meta.poster, background: meta.background, follows: i }),
+    state: {
+      ...i.state!,
+      season,
+      episode,
+      video_id: `${id}:${season}:${episode}`,
+      timeOffset: 0,
+      flaggedWatched: 0,
+    },
+    upNext: true,
+  };
+}
+
 const RESURFACE_TTL = 6 * 3600 * 1000;
 const RECENT_MS = 45 * 864e5;
 
-type CacheVal = { next: { season: number; episode: number } | null; t: number };
+type Next = Pick<PlayEpisode, "season" | "episode" | "meta">;
+type CacheVal = { next: Next | null; t: number };
 const cache = new Map<string, CacheVal>();
 
 export function clearResurfaceCache(): void {
@@ -47,9 +68,10 @@ export async function resurfaceCandidates(
   library: LibraryItem[],
   inCw: Set<string>,
   opts: { tmdbKey: string; animeMode: AnimeMode },
-): Promise<Map<string, { season: number; episode: number }>> {
+): Promise<Map<string, Next>> {
   const now = Date.now();
-  const out = new Map<string, { season: number; episode: number }>();
+  const out = new Map<string, Next>();
+  const started = new Set(library.filter((i) => i.state).map((i) => i._id));
   const candidates = library.filter((i) => {
     if (i.type !== "series" && !ANIME_ID.test(i._id)) return false;
     if (!i.state || (i.removed && !i.temp)) return false;
@@ -66,7 +88,7 @@ export async function resurfaceCandidates(
     const cur = currentEpisode(i)!;
     const key = `${i._id}:${cur.season}:${cur.episode}`;
     const cached = cache.get(key);
-    let nx: { season: number; episode: number } | null;
+    let nx: Next | null;
     if (cached && now - cached.t < RESURFACE_TTL) {
       nx = cached.next;
     } else {
@@ -80,13 +102,14 @@ export async function resurfaceCandidates(
       nx = await fetchAdjacentEpisodes(meta, cur, { tmdbKey: opts.tmdbKey })
         .then((adj) =>
           adj.next && resurfaceAired(adj.next.airDate)
-            ? { season: adj.next.season, episode: adj.next.episode }
+            ? { season: adj.next.season, episode: adj.next.episode, meta: adj.next.meta }
             : null,
         )
         .catch(() => null);
       cache.set(key, { next: nx, t: now });
     }
-    if (nx) out.set(i._id, nx);
+    // A season that was begun has its own place in the list.
+    if (nx && !(nx.meta && (started.has(nx.meta.id) || inCw.has(nx.meta.id)))) out.set(i._id, nx);
   }
   return out;
 }

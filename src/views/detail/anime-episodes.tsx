@@ -1,7 +1,7 @@
 ﻿import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { scrollToDataEp } from "@/lib/episode-scroll";
-import { type FranchiseEntry } from "@/lib/providers/anime-detail";
+import type { FranchiseEntry } from "@/lib/providers/anime-franchise";
 import type { KitsuEpisode } from "@/lib/providers/kitsu";
 import { useSettings } from "@/lib/settings";
 import { fetchWatchedKeySet } from "@/lib/trakt/history";
@@ -12,7 +12,6 @@ import { EpisodeWatchedMenu, type WatchedMenuTarget } from "@/components/episode
 import { manualWatchedVersion, subscribeManualWatched } from "@/lib/manual-watched";
 import { useT } from "@/lib/i18n";
 import { AnimeEpisodeRow } from "./anime-episodes/episode-row";
-import { AnimeSeasonPicker } from "./anime-episodes/anime-season-picker";
 import { MovieEntryCard } from "./anime-episodes/movie-entry-card";
 import { useAnimeOrder } from "./anime-episodes/use-anime-order";
 import { SeasonArcPicker } from "./series-episodes/season-arc-picker";
@@ -41,6 +40,7 @@ export function AnimeEpisodes({
   meta,
   episodes,
   franchise,
+  franchiseLoading,
   currentId,
   scrollRef,
   trackId,
@@ -49,6 +49,8 @@ export function AnimeEpisodes({
   meta: Meta;
   episodes: KitsuEpisode[];
   franchise: FranchiseEntry[];
+  /** the other seasons are still on their way */
+  franchiseLoading: boolean;
   currentId: string;
   scrollRef: React.RefObject<HTMLElement | null>;
   trackId?: string;
@@ -122,7 +124,7 @@ export function AnimeEpisodes({
       return img ? { ...ep, thumbnail: img } : ep;
     });
   }, [baseDisplay, proxyImages]);
-  const { pickerItems, selectPickerItem } = useAnimeFranchiseNav(order, franchise, currentId);
+  const picker = useAnimeFranchiseNav(order, franchise, currentId, episodes.length);
   const mwVersion = useSyncExternalStore(subscribeManualWatched, manualWatchedVersion);
   const [watchedMenu, setWatchedMenu] = useState<WatchedMenuTarget | null>(null);
   const openWatchedMenu = (
@@ -140,6 +142,7 @@ export function AnimeEpisodes({
     episodes,
     displayEpisodes,
     metaId: meta.id,
+    trackId,
     traktWatched,
     anilistWatched,
     malWatched,
@@ -279,11 +282,11 @@ export function AnimeEpisodes({
               activeType={tvdbPanel.activeType}
               onSelectType={(v) => update({ tvdbSeasonType: v })}
             />
-          ) : order ? (
-            <SeasonArcPicker items={pickerItems} activeKey={order.activeKey} onSelect={selectPickerItem} />
-          ) : franchise.length > 1 ? (
-            <AnimeSeasonPicker franchise={franchise} currentId={currentId} />
-          ) : null}
+          ) : picker.pickerItems.length > 1 ? (
+            <SeasonArcPicker items={picker.pickerItems} activeKey={picker.activeKey} onSelect={picker.selectPickerItem} />
+          ) : (
+            franchiseLoading && <span aria-hidden className="harbor-loading h-10 w-28 rounded-full" />
+          )}
         </div>
       </div>
       {!isOneOff && aiMode && (

@@ -23,6 +23,8 @@ export type PlayEpisode = {
   rating?: number;
   airDate?: string;
   runtime?: number;
+  /** The title it belongs to, where that is not the one being played: the next season of an anime. */
+  meta?: Meta;
 };
 
 export type PlayerSrc = {

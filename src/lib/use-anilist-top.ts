@@ -5,8 +5,9 @@ import type { Meta } from "@/lib/cinemeta";
 const cache: Record<string, Meta[]> = {};
 const inflight: Record<string, Promise<Meta[]> | undefined> = {};
 
-function useBrowse(key: "top" | "trending"): Meta[] {
-  const [metas, setMetas] = useState<Meta[]>(() => cache[key] ?? []);
+/** null while it is being asked for. */
+function useBrowse(key: "top" | "trending"): Meta[] | null {
+  const [metas, setMetas] = useState<Meta[] | null>(() => cache[key] ?? null);
 
   useEffect(() => {
     if (cache[key]) {
@@ -28,6 +29,7 @@ function useBrowse(key: "top" | "trending"): Meta[] {
       .catch((e) => {
         console.error(`[useBrowse] Anilist ${key} fetch failed:`, e);
         inflight[key] = undefined;
+        if (!cancelled) setMetas([]);
       });
     return () => {
       cancelled = true;
@@ -37,10 +39,10 @@ function useBrowse(key: "top" | "trending"): Meta[] {
   return metas;
 }
 
-export function useAnilistTop(): Meta[] {
+export function useAnilistTop(): Meta[] | null {
   return useBrowse("top");
 }
 
-export function useAnilistTrending(): Meta[] {
+export function useAnilistTrending(): Meta[] | null {
   return useBrowse("trending");
 }

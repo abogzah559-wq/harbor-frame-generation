@@ -5,7 +5,7 @@ import { AnimeHero } from "@/components/anime-hero";
 import { BackToTop } from "@/components/back-to-top";
 import { ContinueCard } from "@/components/continue-card";
 import { hasBackdrop } from "@/lib/anime-art";
-import { dismissCw, isCwDismissed, useCwDismissVersion } from "@/lib/cw-dismiss";
+import { isCwDismissed, removeFromCw, useCwDismissVersion } from "@/lib/cw-dismiss";
 import { PickCard } from "@/components/pick-card";
 import { RowSkeleton } from "@/components/row-skeleton";
 import { Row, ScrollRootContext } from "@/components/row";
@@ -43,8 +43,7 @@ import { rowNameNow } from "@/lib/row-names";
 import { useSettings } from "@/lib/settings";
 import { isAdultAnime } from "@/lib/addons-store/adult-filter";
 import { isAnimeCwItem, isCwMember, library, type LibraryItem } from "@/lib/stremio";
-import { clearLocalCw } from "@/lib/local-cw";
-import { dismissManualWatched, manualWatchedLibraryItems, manualWatchedVersion, subscribeManualWatched } from "@/lib/manual-watched";
+import { manualWatchedLibraryItems, manualWatchedVersion, subscribeManualWatched } from "@/lib/manual-watched";
 import { fetchSimklPlaybackItems } from "@/lib/simkl/playback";
 import { loadSimklWatchedMap, loadSimklStatusMap, type WatchlistStatus } from "@/lib/simkl/list-status";
 import { loadAnilistWatchedMap } from "@/lib/anilist/watched-map";
@@ -140,6 +139,7 @@ export function AnimeView({ active = true }: { active?: boolean }) {
       });
   }, []);
 
+  const rowsLoading = SPECS.some((s) => !rowsByKey[s.key]?.ready);
   const heroMetas = useMemo<Meta[]>(() => {
     const allWithBg = new Map<string, Meta>();
     for (const spec of SPECS) {
@@ -486,7 +486,7 @@ export function AnimeView({ active = true }: { active?: boolean }) {
     >
       <ScrollRootContext.Provider value={scrollEl}>
         <div data-tauri-drag-region className="flex flex-col gap-14">
-          {heroMetas.length > 0 && (
+          {(heroMetas.length > 0 || rowsLoading) && (
             <div data-scroll-anchor="hero" className="relative harbor-anime-hero">
               <AnimeHero slides={heroMetas} topPicks={topPicks} />
               <button
@@ -511,13 +511,7 @@ export function AnimeView({ active = true }: { active?: boolean }) {
                 <ContinueCard
                   key={item._id}
                   item={item}
-                  onDismiss={(it) =>
-                    it.manualWatched
-                      ? dismissManualWatched(it._id)
-                      : it.local
-                        ? clearLocalCw(it._id)
-                        : dismissCw(it, authKey)
-                  }
+                  onDismiss={(it) => removeFromCw(it, authKey)}
                 />
               ))}
             </Row>
@@ -530,7 +524,9 @@ export function AnimeView({ active = true }: { active?: boolean }) {
           </div>
           {!anilistHidden.includes("trending") && <AnilistTrendingRow />}
           {!anilistHidden.includes("top100") && <AnilistTopRow />}
-          {awardWinnerMetas.length > 0 && (
+          {awardWinnerMetas.length === 0 ? (
+            rowsLoading && <RowSkeleton title={t("Award Winning Anime")} />
+          ) : (
             <div data-scroll-anchor="row:anime-awards">
               <Row title={t("Award Winning Anime")} scrollKey="anime:awards">
                 {awardWinnerMetas.map((m) => (

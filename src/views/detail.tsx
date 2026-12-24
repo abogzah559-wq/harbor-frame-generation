@@ -3,7 +3,8 @@ import { hasArabic, useArabicMeta } from "@/lib/arabic-meta";
 import { TitlePlate } from "@/components/title-plate";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Bookmark, BookmarkCheck, Check, HardDrive, Layers, Pencil, Play, RotateCcw, Star } from "lucide-react";
-import { animeDetails, franchiseTags, type FranchiseEntry } from "@/lib/providers/anime-detail";
+import { animeDetails } from "@/lib/providers/anime-detail";
+import { lastSeason, placeLabel, type FranchiseEntry } from "@/lib/providers/anime-franchise";
 import { imdbToKitsu, tmdbTvToKitsu } from "@/lib/providers/anime-mapping";
 import { kitsuAnime } from "@/lib/providers/kitsu";
 import { stripFranchiseSuffix } from "@/lib/providers/jikan";
@@ -60,7 +61,7 @@ import { AddToListMenu } from "@/components/lists/add-to-list-menu";
 import type { ListItemInput } from "@/lib/custom-lists";
 import { AddToAnilistButton } from "./detail/add-to-anilist-button";
 import { AddToMalButton } from "@/components/mal/add-to-mal-button";
-import { MoreText } from "@/components/more-text";
+import { MoreText, TextRoom } from "@/components/more-text";
 import { PictureImg } from "@/components/picture";
 import { AddToSimklButton } from "./detail/add-to-simkl-button";
 import { getLocalCache, saveLocalCache } from "@/lib/simkl/activities";
@@ -169,6 +170,7 @@ export function DetailView({
   const [detail, setDetail] = useState<TmdbDetail | null>(null);
   const [animeEpisodes, setAnimeEpisodes] = useState<KitsuEpisode[]>([]);
   const [franchise, setFranchise] = useState<FranchiseEntry[]>([]);
+  const [franchiseLoading, setFranchiseLoading] = useState(false);
   const [animeCanonicalId, setAnimeCanonicalId] = useState<string | null>(null);
   const [detectedKitsu, setDetectedKitsu] = useState<number | null>(null);
   const [detectingAnime, setDetectingAnime] = useState(false);
@@ -387,8 +389,11 @@ export function DetailView({
       if (k != null && k !== failedKitsu.current) {
         const verdict = await kitsuYearVerdict(k, meta.releaseInfo, detail?.year);
         if (cancelled) return;
-        if (verdict === "ok") setDetectedKitsu(k);
-        else if (verdict === "reject") failedKitsu.current = k;
+        if (verdict === "ok") {
+          setDetectedKitsu(k);
+          // The page of the anime loads next: no empty frame in between.
+          setLoading(true);
+        } else if (verdict === "reject") failedKitsu.current = k;
       }
       setDetectingAnime(false);
     })().catch(() => {
@@ -549,11 +554,15 @@ export function DetailView({
           }
           setAnimeEpisodes(res.episodes);
           setFranchise([]);
+          setFranchiseLoading(true);
           void res.franchisePromise
             .then((fr) => {
               if (!cancelled) setFranchise(fr);
             })
-            .catch(() => {});
+            .catch(() => {})
+            .finally(() => {
+              if (!cancelled) setFranchiseLoading(false);
+            });
           void res.enrichPromise
             .then((eps) => {
               if (!cancelled) setAnimeEpisodes([...eps]);
@@ -565,7 +574,7 @@ export function DetailView({
               setDetail((prev) => (prev ? { ...prev, ...patch } : prev));
             })
             .catch(() => {});
-          setAnimeCanonicalId(`kitsu:${res.kitsuId}`);
+          setAnimeCanonicalId(res.canonicalId);
           setStreamers(res.streamers);
           return res.detail;
         })
@@ -675,6 +684,7 @@ export function DetailView({
   // Arabic name and story whatever the source (TMDB in Arabic, then free translation).
   const arabic = useArabicMeta({ ...meta, name: title || meta.name, description: baseOverview || meta.description }, true);
   const overview = hasArabic(arabic.description) ? arabic.description! : baseOverview;
+  const storyComing = (loading || detectingAnime) && !meta.description;
   const tagline = detail?.tagline ?? "";
   const art = useTitleArt({ ...meta, id: idAnime ? meta.id : (animeCanonicalId ?? meta.id) });
   // Chosen once per title and kept: no swapping as later sources answer. An anime
@@ -710,9 +720,12 @@ export function DetailView({
   const recommendations = detail?.recommendations ?? [];
   const similar = detail?.similar ?? [];
   const liveAwards = useAwards(detail?.imdbId ?? undefined);
+  // The list that comes with the app knows titles only by name, and the anime
+  // Monster is not the film Monster of the same years.
+  const awardName = isAnime && meta.type !== "movie" ? undefined : meta.name;
   const awards = useMemo(
-    () => mergeBundledAwards(liveAwards, meta.name, releaseYearNum ?? undefined),
-    [liveAwards, meta.name, releaseYearNum],
+    () => mergeBundledAwards(liveAwards, awardName, releaseYearNum ?? undefined),
+    [liveAwards, awardName, releaseYearNum],
   );
   const heroAwardSummary = awardSummary(awards).slice(0, 2);
   const heroAwardsInline = (() => {
@@ -820,20 +833,8 @@ export function DetailView({
 
   const upcoming = !loading && isTitleUpcoming(detail, meta);
   const currentFranchiseId = animeCanonicalId ?? meta.id;
-  const franchiseIdx = isAnime
-    ? franchise.findIndex((f) => f.meta.id === currentFranchiseId)
-    : -1;
-  const showSeasonPill = isAnime && franchise.length > 1 && franchiseIdx >= 0;
-  const seasonPillTags = showSeasonPill ? franchiseTags(franchise) : [];
-  const seasonPillCount = seasonPillTags.filter((tag) => tag.kind === "season").length;
-  const seasonPillTag = seasonPillTags[franchiseIdx];
-  const seasonPillLabel = !seasonPillTag
-    ? ""
-    : seasonPillTag.kind === "movie"
-      ? t("Movie")
-      : seasonPillCount > 1
-        ? t("Season {n} of {m}", { n: seasonPillTag.seasonNum, m: seasonPillCount })
-        : t("Season {n}", { n: seasonPillTag.seasonNum });
+  const franchisePlace = isAnime && franchise.length > 1 ? franchise.find((f) => f.meta.id === currentFranchiseId)?.place : undefined;
+  const seasonPillLabel = franchisePlace && placeLabel(franchisePlace, lastSeason(franchise));
 
   const lastPlay = useMemo(() => {
     if (episodeHint) return episodeHint;
@@ -1098,18 +1099,6 @@ export function DetailView({
                     {runtimeText(runtime)}
                   </Pill>
                 )}
-                {showSeasonPill && (
-                  <button
-                    onClick={() => {
-                      document
-                        .querySelector('[data-anime-episodes]')
-                        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                    }}
-                    className="flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/12 px-3 py-1 text-body font-semibold text-accent transition-colors hover:bg-accent/20"
-                  >
-                    {seasonPillLabel}
-                  </button>
-                )}
                 {meta.addonOrigin ? (
                   <span data-no-translate className="flex items-center gap-2 rounded-full border border-edge bg-canvas/80 py-1 ps-1.5 pe-3 text-body font-medium text-ink-muted">
                     {meta.addonOrigin.logo ? (
@@ -1137,10 +1126,25 @@ export function DetailView({
                     ))}
                   </div>
                 )}
+                {/* last and no higher than the row: it comes later than the rest */}
+                {seasonPillLabel && (
+                  <button
+                    onClick={() => {
+                      document
+                        .querySelector('[data-anime-episodes]')
+                        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }}
+                    className="-my-1.5 flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/12 px-3 py-1 text-body font-semibold text-accent transition-colors hover:bg-accent/20"
+                  >
+                    {seasonPillLabel}
+                  </button>
+                )}
               </div>
-              {overview && (
-                <div className="mt-4">
-                  <MoreText text={overview} className="text-subtitle leading-[1.75] text-ink-muted" />
+              {(overview || storyComing) && (
+                <div className="mt-4 grid *:[grid-area:1/1]">
+                  {overview && <MoreText text={overview} className="text-subtitle leading-[1.75] text-ink-muted" />}
+                  {/* kept under the first story too: that of an anime can take its place */}
+                  {storyComing && <TextRoom className="text-subtitle leading-[1.75]" />}
                 </div>
               )}
               <div ref={actionRowRef} className="mt-7 flex items-center gap-3 [&>*]:shrink-0">
@@ -1350,6 +1354,7 @@ export function DetailView({
             meta={playMeta}
             episodes={animeEpisodes}
             franchise={franchise}
+            franchiseLoading={franchiseLoading}
             currentId={currentFranchiseId}
             scrollRef={scrollRef}
             trackId={animeCanonicalId ?? undefined}

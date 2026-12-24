@@ -46,7 +46,7 @@ vi.mock("@/lib/simkl/session", () => ({ getSession: () => (session.simkl ? { acc
 const stremio = await import("./stremio");
 const sync = await import("./stremio-watched-sync");
 const list = await import("./watchlist");
-const { dismissCw } = await import("./cw-dismiss");
+const { removeFromCw } = await import("./cw-dismiss");
 const { toggled } = await import("./media-list-store");
 const { mergeWatchlist } = await import("@/views/library/watchlist-tab");
 
@@ -232,7 +232,7 @@ describe("taking off the watchlist", () => {
 it("removing from continue watching leaves saved or not saved as it is by then", async () => {
   const seen = item("tt1", { state: played });
   put({ ...seen, removed: true, temp: true });
-  dismissCw(seen, "key");
+  removeFromCw(seen, "key");
   await vi.waitFor(() => expect(held("tt1").state?.timeOffset).toBe(0));
   expect(flags("tt1")).toEqual([true, true]);
 });

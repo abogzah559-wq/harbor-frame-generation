@@ -5,6 +5,8 @@ import { adultContentHidden } from "@/lib/addons-store/adult-filter";
 import { t } from "@/lib/i18n";
 
 const KITSU = "https://kitsu.io/api/edge";
+/** Kitsu refuses a question for more than this many. */
+const KITSU_PAGE = 20;
 
 type Img = { original?: string; large?: string; medium?: string; small?: string };
 
@@ -76,6 +78,19 @@ async function get<T>(path: string): Promise<T | null> {
   }
 }
 
+/** A list that is longer than Kitsu gives at a time. */
+async function getList<T, I = unknown>(path: string, limit: number): Promise<{ data: Resource<T>[]; included: Resource<I>[] }> {
+  const page = (offset: number) =>
+    get<Doc<Resource<T>[], I> & { meta?: { count?: number } }>(
+      `${path}&page[limit]=${Math.min(KITSU_PAGE, limit - offset)}${offset ? `&page[offset]=${offset}` : ""}`,
+    );
+  const first = await page(0);
+  const offsets: number[] = [];
+  for (let at = KITSU_PAGE; at < Math.min(limit, first?.meta?.count ?? 0); at += KITSU_PAGE) offsets.push(at);
+  const all = [first, ...(await Promise.all(offsets.map(page)))];
+  return { data: all.flatMap((p) => p?.data ?? []), included: all.flatMap((p) => p?.included ?? []) };
+}
+
 export type KitsuEpisode = {
   id: number;
   number: number;
@@ -111,6 +126,11 @@ export type KitsuCharacter = {
 export type KitsuRelated = {
   role: string;
   meta: Meta;
+  subtype?: string;
+  status?: string;
+  startDate?: string;
+  episodeCount?: number;
+  episodeLength?: number;
 };
 
 export type KitsuAnimeDetail = {
@@ -135,7 +155,7 @@ export type KitsuAnimeDetail = {
   ratingRank?: number;
   genres: string[];
   genreSlugs: string[];
-  categories: string[];
+  categorySlugs: string[];
 };
 
 export type KitsuStudio = {
@@ -175,22 +195,51 @@ export function parseKitsuId(metaId: string): number | null {
 }
 
 type KitsuPictures = { poster?: Img | null; cover?: Img | null };
-/** Kitsu answers with no more than this many at a time. */
-const PICTURES_AT_ONCE = 20;
-const PICTURES_TIMEOUT_MS = 10_000;
+const TIMEOUT_MS = 10_000;
 
 /** The poster and the wide cover of an anime in all their sizes. Rejects when
  *  Kitsu cannot be asked. */
 export const kitsuPictures = gathered<number, KitsuPictures>(async (ids) => {
-  const query = `filter[id]=${ids.join(",")}&fields[anime]=posterImage,coverImage&page[limit]=${PICTURES_AT_ONCE}`;
+  const query = `filter[id]=${ids.join(",")}&fields[anime]=posterImage,coverImage&page[limit]=${KITSU_PAGE}`;
   const res = await fetch(`${KITSU}/anime?${query}`, {
     headers: { Accept: "application/vnd.api+json" },
-    signal: AbortSignal.timeout(PICTURES_TIMEOUT_MS),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`Kitsu HTTP ${res.status}`);
   const { data } = (await res.json()) as Doc<Resource<KitsuAnimeAttrs>[]>;
   return new Map(data.map((a) => [Number(a.id), { poster: a.attributes.posterImage, cover: a.attributes.coverImage }]));
-}, PICTURES_AT_ONCE);
+}, KITSU_PAGE);
+
+/** Which entry of Kitsu is that of AniList: it knows new ones before the services
+ *  that map all sites. Rejects when Kitsu cannot be asked. */
+export const kitsuOfAnilist = gathered<number, number>(async (ids) => {
+  const query = `filter[externalSite]=anilist/anime&filter[externalId]=${ids.join(",")}&include=item&fields[anime]=slug&page[limit]=${KITSU_PAGE}`;
+  const res = await fetch(`${KITSU}/mappings?${query}`, {
+    headers: { Accept: "application/vnd.api+json" },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`Kitsu HTTP ${res.status}`);
+  const { data } = (await res.json()) as Doc<Resource<{ externalId?: string }>[]>;
+  return new Map(
+    data.flatMap((m): Array<[number, number]> => {
+      const item = m.relationships?.item?.data;
+      return item && !Array.isArray(item) && item.type === "anime" ? [[Number(m.attributes.externalId), Number(item.id)]] : [];
+    }),
+  );
+}, KITSU_PAGE);
+
+export async function anilistOfKitsu(id: number): Promise<number | null> {
+  const j = await get<Doc<Resource<{ externalId?: string }>[]>>(`/anime/${id}/mappings?filter[externalSite]=anilist/anime`);
+  return Number(j?.data?.[0]?.attributes.externalId) || null;
+}
+
+/** Newer entries have no genres any more, only categories: of those the ones which
+ *  are genres, and not a place or a detail of the story. */
+const GENRE_CATEGORIES = new Set([
+  "action", "adventure", "comedy", "drama", "science-fiction", "mystery", "magic", "supernatural", "fantasy", "sports",
+  "romance", "slice-of-life", "horror", "psychological", "thriller", "martial-arts", "super-power", "historical",
+  "military", "mecha", "music", "vampire",
+]);
 
 type GenreAttrs = { name?: string; slug?: string; description?: string };
 type CategoryAttrs = { title?: string; slug?: string; description?: string };
@@ -204,7 +253,7 @@ export async function kitsuAnime(id: number): Promise<KitsuAnimeDetail | null> {
   const startYear = a.startDate ? a.startDate.slice(0, 4) : undefined;
   const genres: string[] = [];
   const genreSlugs: string[] = [];
-  const categories: string[] = [];
+  const categories: CategoryAttrs[] = [];
   for (const inc of j.included ?? []) {
     if (inc.type === "genres") {
       const g = inc.attributes as GenreAttrs;
@@ -212,7 +261,7 @@ export async function kitsuAnime(id: number): Promise<KitsuAnimeDetail | null> {
       if (g.slug) genreSlugs.push(g.slug);
     } else if (inc.type === "categories") {
       const c = inc.attributes as CategoryAttrs;
-      if (c.title) categories.push(c.title);
+      if (c.slug && GENRE_CATEGORIES.has(c.slug)) categories.push(c);
     }
   }
   return {
@@ -235,9 +284,9 @@ export async function kitsuAnime(id: number): Promise<KitsuAnimeDetail | null> {
     trailerYtId: a.youtubeVideoId ?? undefined,
     popularityRank: a.popularityRank ?? undefined,
     ratingRank: a.ratingRank ?? undefined,
-    genres,
+    genres: genres.length > 0 ? genres : categories.flatMap((c) => c.title ?? []),
     genreSlugs,
-    categories,
+    categorySlugs: categories.map((c) => c.slug!),
   };
 }
 
@@ -255,31 +304,30 @@ function attrsToMeta(id: string, a: KitsuAnimeAttrs): Meta {
   };
 }
 
-export async function kitsuSimilarByGenres(
-  genreSlugs: string[],
+/** Those that share most of the genres first, then those that share fewer, until
+ *  there are enough. */
+export async function kitsuSimilar(
+  anime: Pick<KitsuAnimeDetail, "genreSlugs" | "categorySlugs">,
   excludeId: number,
   limit = 18,
 ): Promise<Meta[]> {
-  if (genreSlugs.length === 0) return [];
-  const slug = genreSlugs.slice(0, 4).join(",");
+  const [field, slugs] =
+    anime.genreSlugs.length > 0 ? ["genres", anime.genreSlugs] as const : ["categories", anime.categorySlugs] as const;
   const ageFilter = adultContentHidden() ? "&filter[ageRating]=G,PG,R" : "";
-  const params = `filter[genres]=${encodeURIComponent(slug)}${ageFilter}&sort=-userCount&page[limit]=${limit + 6}`;
-  const j = await get<Doc<Resource<KitsuAnimeAttrs>[]>>(`/anime?${params}`);
-  if (!j?.data) return [];
-  const out: Meta[] = [];
-  for (const a of j.data) {
-    if (Number(a.id) === excludeId) continue;
-    out.push(attrsToMeta(a.id, a.attributes));
-    if (out.length >= limit) break;
+  const out = new Map<string, Meta>();
+  for (let shared = Math.min(4, slugs.length); shared > 0 && out.size < limit; shared--) {
+    const slug = encodeURIComponent(slugs.slice(0, shared).join(","));
+    const { data } = await getList<KitsuAnimeAttrs>(`/anime?filter[${field}]=${slug}${ageFilter}&sort=-userCount`, limit + 6);
+    for (const a of data) if (Number(a.id) !== excludeId && !out.has(a.id)) out.set(a.id, attrsToMeta(a.id, a.attributes));
   }
-  return out;
+  return [...out.values()].slice(0, limit);
 }
 
 export async function kitsuStudios(id: number): Promise<KitsuStudio[]> {
   type ProdAttrs = { role?: string };
   type ProducerAttrs = { name?: string; slug?: string };
   const j = await get<Doc<Resource<ProdAttrs>[], ProducerAttrs>>(
-    `/anime/${id}/anime-productions?include=producer&page[limit]=20`,
+    `/anime/${id}/anime-productions?include=producer&page[limit]=${KITSU_PAGE}`,
   );
   if (!j?.data) return [];
   const byId = new Map<string, Resource<ProducerAttrs>>();
@@ -306,7 +354,7 @@ export async function kitsuStreamingLinks(id: number): Promise<KitsuStreamer[]> 
   type LinkAttrs = { url?: string; subs?: string[]; dubs?: string[] };
   type StreamerAttrs = { siteName?: string };
   const j = await get<Doc<Resource<LinkAttrs>[], StreamerAttrs>>(
-    `/anime/${id}/streaming-links?include=streamer&page[limit]=20`,
+    `/anime/${id}/streaming-links?include=streamer&page[limit]=${KITSU_PAGE}`,
   );
   if (!j?.data) return [];
   const byId = new Map<string, Resource<StreamerAttrs>>();
@@ -332,10 +380,7 @@ export async function kitsuStreamingLinks(id: number): Promise<KitsuStreamer[]> 
 }
 
 export async function kitsuEpisodes(id: number, limit = 60): Promise<KitsuEpisode[]> {
-  const j = await get<Doc<Resource<KitsuEpisodeAttrs>[]>>(
-    `/anime/${id}/episodes?page[limit]=${limit}&sort=number`,
-  );
-  if (!j?.data) return [];
+  const j = await getList<KitsuEpisodeAttrs>(`/anime/${id}/episodes?sort=number`, limit);
   return j.data.map((ep) => {
     const a = ep.attributes;
     return {
@@ -356,16 +401,14 @@ type CastingAttrs = { locale?: string; notes?: string };
 type PersonAttrs = { name?: string; image?: Img | null };
 
 export async function kitsuCharacters(id: number, limit = 30): Promise<KitsuCharacter[]> {
-  const j = await get<
-    Doc<Resource<AnimeCharAttrs>[], KitsuCharacterAttrs | CastingAttrs | PersonAttrs>
-  >(
-    `/anime/${id}/anime-characters?include=character,castings.person&page[limit]=${limit}&sort=role`,
+  const j = await getList<AnimeCharAttrs, KitsuCharacterAttrs | CastingAttrs | PersonAttrs>(
+    `/anime/${id}/anime-characters?include=character,castings.person&sort=role`,
+    limit,
   );
-  if (!j?.data) return [];
   const charById = new Map<string, Resource<KitsuCharacterAttrs>>();
   const castingById = new Map<string, Resource<CastingAttrs>>();
   const personById = new Map<string, Resource<PersonAttrs>>();
-  for (const inc of j.included ?? []) {
+  for (const inc of j.included) {
     if (inc.type === "characters") charById.set(inc.id, inc as Resource<KitsuCharacterAttrs>);
     else if (inc.type === "animeCastings") castingById.set(inc.id, inc as Resource<CastingAttrs>);
     else if (inc.type === "people") personById.set(inc.id, inc as Resource<PersonAttrs>);
@@ -421,7 +464,7 @@ export async function kitsuRelated(id: number): Promise<KitsuRelated[]> {
   type RelAttrs = { role?: string };
   type DestAttrs = KitsuAnimeAttrs;
   const j = await get<Doc<Resource<RelAttrs>[], DestAttrs>>(
-    `/anime/${id}/media-relationships?include=destination&page[limit]=12`,
+    `/anime/${id}/media-relationships?include=destination&page[limit]=${KITSU_PAGE}`,
   );
   if (!j?.data) return [];
   const animeById = new Map<string, Resource<DestAttrs>>();
@@ -439,6 +482,11 @@ export async function kitsuRelated(id: number): Promise<KitsuRelated[]> {
     out.push({
       role: rel.attributes.role || "related",
       meta: attrsToMeta(a.id, at),
+      subtype: at.subtype,
+      status: at.status,
+      startDate: at.startDate ?? undefined,
+      episodeCount: at.episodeCount ?? undefined,
+      episodeLength: at.episodeLength ?? undefined,
     });
   }
   return out;
@@ -449,7 +497,7 @@ const mainTvCache = new Map<number, number | null>();
 export async function kitsuMainTvSeries(id: number): Promise<number | null> {
   if (mainTvCache.has(id)) return mainTvCache.get(id)!;
   const j = await get<Doc<Resource<{ role?: string }>[], { subtype?: string; episodeCount?: number }>>(
-    `/anime/${id}/media-relationships?include=destination&page[limit]=20`,
+    `/anime/${id}/media-relationships?include=destination&page[limit]=${KITSU_PAGE}`,
   );
   let best: number | null = null;
   let bestEps = -1;
