@@ -3,6 +3,7 @@
  * words, the Gregorian calendar and Latin digits, whatever Windows is set to
  * (an Arabic Windows would otherwise give Hijri dates and ٠١٢ digits).
  */
+import { languageName as englishName, normalizeLang } from "@/lib/subtitles/language";
 import { t } from "./translate";
 
 export const DATE_LOCALE = "ar-SA-u-ca-gregory-nu-latn";
@@ -82,6 +83,13 @@ function nameOf(kind: keyof typeof names, code: string, otherwise: string): stri
 export const countryName = (code: string, otherwise = code) => nameOf("region", code, otherwise);
 /** By its code: "ja" → "اليابانية". */
 export const languageName = (code: string, otherwise = code) => nameOf("language", code, otherwise);
+/** The language of a sound, a subtitle or a source, which comes as a code or in English: "ara", "en-US", "Japanese". */
+export function trackLanguage(lang: string): string {
+  const english = englishName(lang);
+  return english === lang.toUpperCase() ? languageName(normalizeLang(lang), lang) : t(english);
+}
+/** "الإنجليزية، العربية" */
+export const trackLanguages = (langs: string[]) => [...new Set(langs.map(trackLanguage))].join("، ");
 
 /** "م1 ح4": where an episode belongs, short enough for a card or a list row. */
 export function episodeLabel(season: number, episode: number): string {

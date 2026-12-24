@@ -8,7 +8,7 @@ import {
   type AwardWin,
 } from "@/lib/anime-awards";
 import { useView } from "@/lib/view";
-import { animeAwardTitle, awardCategory } from "@/lib/i18n/awards";
+import { animeAwardTitle, awardCategory, awardWinner } from "@/lib/i18n/awards";
 import { useT } from "@/lib/i18n";
 
 export function AnimeAwardsBlock({ name, year }: { name: string; year?: number }) {
@@ -107,7 +107,7 @@ function WinRow({ win }: { win: AwardWin }) {
           {win.isAOTY ? t("Anime of the Year") : awardCategory(win.categoryName)}
         </span>
         <FitText lines={2} data-no-translate className="text-body leading-tight text-ink-subtle">
-          {win.title}
+          {awardWinner(win.title)}
         </FitText>
       </div>
     </li>

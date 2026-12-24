@@ -29,7 +29,7 @@ export function EpisodeNavBtn({
       }`}
     >
       {direction === "prev" && <Icon size={iconOnly ? 22 : 20} strokeWidth={2.2} />}
-      {!iconOnly && <span className="text-label font-medium">{label}</span>}
+      {!iconOnly && <span className="whitespace-nowrap text-label font-medium">{label}</span>}
       {direction === "next" && <Icon size={iconOnly ? 22 : 20} strokeWidth={2.2} />}
     </button>
   );

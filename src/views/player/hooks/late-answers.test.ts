@@ -11,7 +11,7 @@ vi.mock("@/lib/settings", async () => {
   return { useSettings: () => ({ settings: DEFAULT, update: () => {} }) };
 });
 vi.mock("@/lib/streams/resolve", () => ({ resolveStream: async () => ({ ok: false }), resolveViaDebrids: () => new Promise((done) => (wait.debrid = done)) }));
-vi.mock("@/lib/stremio-server", async (real) => ({ ...(await real<object>()), probeStremioServer: () => new Promise((done) => (wait.probe = done)) }));
+vi.mock("@/lib/stremio-server", async (real) => ({ ...(await real<object>()), canTranscode: () => new Promise((done) => (wait.probe = done)) }));
 vi.mock("mpegts.js", () => ({ default: {} }));
 vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {}, removeItem: () => {} });
 

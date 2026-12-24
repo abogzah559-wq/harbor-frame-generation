@@ -253,17 +253,18 @@ export class ArabicEngine {
     return [...out];
   }
 
-  private async askGoogle(units: string[], asked: Set<string>): Promise<void> {
+  private async askGoogle(units: string[], asked: Set<string>, wanted = () => this.active && !this.stopped): Promise<void> {
     if (units.length === 0) return;
     for (const u of units) asked.add(u);
     const begun = this.deps.now();
-    const out = await this.deps.google.translate(units, this.lang).catch(() => null);
+    const out = await this.deps.google.translate(units, this.lang, wanted).catch(() => null);
     for (const u of units) asked.delete(u);
     if (this.stopped) return;
     if (out) {
       units.forEach((u, i) => {
         const tries = (this.googleTries.get(u) ?? 0) + 1;
         if (out[i] != null) this.learn(u, out[i]!, 1);
+        else if (!wanted()) return; // it may never have been sent
         else if (tries >= MAX_TRIES) this.learn(u, "", 1);
         else this.googleTries.set(u, tries);
       });
@@ -382,7 +383,7 @@ export class ArabicEngine {
       for (const l of this.lines) for (const u of l.units) if (!this.known.has(u)) units.add(u);
       if (units.size === 0 && readTo === Infinity) return;
       const ready = [...units].filter((u) => !this.quickAsked.has(u));
-      if (ready.length > 0 && this.deps.google.restingMs() === 0) await this.askGoogle(ready, this.quickAsked);
+      if (ready.length > 0 && this.deps.google.restingMs() === 0) await this.askGoogle(ready, this.quickAsked, () => !this.stopped);
       else await new Promise((r) => setTimeout(r, 250));
     }
   }

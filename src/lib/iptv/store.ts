@@ -1,6 +1,7 @@
 import { filterChannelsForDisplay } from "./divider-filter";
 import { loadFromShape } from "./ingest/load";
 import { detectProviderShape } from "./ingest/detect";
+import { liveContainerPref } from "./settings-bridge";
 import type { IptvChannel, IptvPlaylist, IptvPlaylistSource } from "./types";
 import { clearSeriesInfoCache } from "./xtream-vod";
 
@@ -10,6 +11,8 @@ const cache = new Map<string, IptvPlaylist>();
 const inflight = new Map<string, Promise<IptvPlaylist>>();
 const listeners = new Set<() => void>();
 const vodHydrated = new Set<string>();
+/** The channel format each playlist was asked for: the addresses hold it. */
+const formats = new Map<string, string>();
 
 let notifyScheduled = false;
 function notify() {
@@ -51,6 +54,11 @@ export async function loadPlaylist(
   src: IptvPlaylistSource,
   opts?: { force?: boolean },
 ): Promise<IptvPlaylist> {
+  const format = liveContainerPref();
+  if (formats.get(src.id) !== format) {
+    if (formats.has(src.id)) clearPlaylistCache(src.id);
+    formats.set(src.id, format);
+  }
   const existing = cache.get(src.id);
   if (!opts?.force && existing && Date.now() - existing.fetchedAt < CACHE_TTL_MS) {
     return existing;

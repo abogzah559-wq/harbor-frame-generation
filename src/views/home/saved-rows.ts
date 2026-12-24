@@ -1,5 +1,5 @@
 import { normalizeName } from "@/lib/addons";
-import { loadDisabledAddons } from "@/lib/addon-store";
+import { loadDisabledAddons, loadInstalled } from "@/lib/addon-store";
 import type { HomeRow } from "./home-types";
 
 /** The fresh rows, and in its old place the saved copy of every row that could
@@ -32,3 +32,12 @@ export const isOwnRow = (row: HomeRow): boolean => !baseOf(row);
 
 /** Whether the addon behind this row was turned off here. */
 export const isOffRow = (row: HomeRow): boolean => loadDisabledAddons().has(`${baseOf(row)}/manifest.json`);
+
+/** What was saved while no account was open, without the rows of addons that
+ *  were deleted since: with no account, every addon there is is on this PC. */
+export function withoutDeletedAddons<T extends { rows: HomeRow[] }>(saved: T | null): T | null {
+  if (!saved) return null;
+  const here = new Set(loadInstalled().map((a) => a.transportUrl.replace(/\/manifest\.json$/, "")));
+  const rows = saved.rows.filter((row) => isOwnRow(row) || here.has(baseOf(row)!));
+  return rows.length > 0 ? { ...saved, rows } : null;
+}

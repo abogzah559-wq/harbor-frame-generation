@@ -167,6 +167,14 @@ export function SimklPanel() {
               value={settings.simklScrobbleEnabled}
               onChange={(val) => update({ simklScrobbleEnabled: val })}
             />
+            {settings.simklScrobbleEnabled && (
+              <ToggleRow
+                label={t("Save where I stopped")}
+                sub={t("Sends your place to Trakt and Simkl when you pause or leave, so another app can go on from there.")}
+                value={settings.pauseListStatusOnPause}
+                onChange={(val) => update({ pauseListStatusOnPause: val })}
+              />
+            )}
             <ToggleRow
               label={t("Display SIMKL Community Ratings")}
               sub={t("Display SIMKL community score badge on details pages.")}

@@ -63,6 +63,24 @@ export function LanguagePanel() {
         value={settings.subtitlePreselect}
         onChange={(v) => update({ subtitlePreselect: v })}
       />
+      <ToggleRow
+        label={t("Fix subtitle timing automatically")}
+        sub={t("Harbor compares the subtitle with the sound and moves it when it runs early or late, except in torrents streamed directly.")}
+        value={settings.subtitleAutoSync}
+        onChange={(v) => update({ subtitleAutoSync: v })}
+      />
+      <ToggleRow
+        label={t("Subtitles from OpenSubtitles")}
+        sub={t("Searches the free OpenSubtitles library when a title starts.")}
+        value={settings.subProvidersEnabled.opensubtitles}
+        onChange={(v) => update({ subProvidersEnabled: { ...settings.subProvidersEnabled, opensubtitles: v } })}
+      />
+      <ToggleRow
+        label={t("Subtitles from your add-ons")}
+        sub={t("Also asks the add-ons you installed that offer subtitles.")}
+        value={settings.subProvidersEnabled.addons}
+        onChange={(v) => update({ subProvidersEnabled: { ...settings.subProvidersEnabled, addons: v } })}
+      />
       <div className="flex flex-col gap-1.5 pt-1">
         <p className="text-label font-medium text-ink">{t("Never auto-select tracks containing")}</p>
         <p className="text-body text-ink-muted">

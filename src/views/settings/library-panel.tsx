@@ -41,6 +41,7 @@ import { TvdbGuideModal } from "./tvdb-tutorial-modal";
 import { EpisodeOrderSetting } from "./episode-order-setting";
 
 export type LibraryKey = "tmdb" | "omdb" | "rpdb" | "fanart" | "tvdb";
+type ExtraKey = "mdblist" | "postersrv" | "ai" | "audd" | "tvdbPin";
 
 export function LibraryPanel({
   tmdbDraft,
@@ -107,12 +108,13 @@ export function LibraryPanel({
   const [mdblistDraft, setMdblistDraft] = useState(settings.mdblistKey);
   const [posterSrvDraft, setPosterSrvDraft] = useState(settings.posterBaseUrl);
   const [auddDraft, setAuddDraft] = useState(settings.auddKey);
+  const [tvdbPinDraft, setTvdbPinDraft] = useState(settings.tvdbPin);
   const [geminiDraft, setGeminiDraft] = useState(settings.geminiKey);
-  const [extraSaved, setExtraSaved] = useState<"mdblist" | "postersrv" | "ai" | "audd" | null>(null);
+  const [extraSaved, setExtraSaved] = useState<ExtraKey | null>(null);
   const [tmdbGuide, setTmdbGuide] = useState(false);
   const [tvdbGuide, setTvdbGuide] = useState(false);
   const extraTimerRef = useRef<number | null>(null);
-  const flashExtra = (k: "mdblist" | "postersrv" | "ai" | "audd") => {
+  const flashExtra = (k: ExtraKey) => {
     setExtraSaved(k);
     if (extraTimerRef.current) window.clearTimeout(extraTimerRef.current);
     extraTimerRef.current = window.setTimeout(() => setExtraSaved(null), 1800);
@@ -348,6 +350,12 @@ export function LibraryPanel({
         subtitle={t("Used for streaming availability and the Now Playing release window. Pick a country and Harbor can also add its audio and subtitle languages. The interface stays in Arabic.")}
       >
         <RegionField />
+        <ToggleRow
+          label={t("Put my languages first in Discover")}
+          sub={t("Titles in your preferred languages move up in the rows of Discover. Off treats every language the same.")}
+          value={settings.feedLocaleBias}
+          onChange={(v) => update({ feedLocaleBias: v })}
+        />
       </Section>
 
       <AiSearchSection />
@@ -576,6 +584,19 @@ export function LibraryPanel({
               {uiText(". Choose the \"Less than $50k per year\" tier.")}
             </>
           }
+        />
+        <KeyField
+          label={t("TheTVDB · subscriber PIN")}
+          placeholder={t("Only if your key asks for it")}
+          value={tvdbPinDraft}
+          onChange={setTvdbPinDraft}
+          onSave={() => {
+            update({ tvdbPin: tvdbPinDraft.trim() });
+            flashExtra("tvdbPin");
+          }}
+          saved={extraSaved === "tvdbPin"}
+          iconSrc={tvdbLogo}
+          help={t("Needed only with a user-supported key: TheTVDB shows the PIN of your subscription on your account page.")}
         />
         <EpisodeOrderSetting />
         <div className="mt-2 border-t border-edge-soft/60 pt-4">

@@ -288,6 +288,40 @@ it("keeps subtitles off after the file is opened again", async () => {
   expect([mpv.selected(), arabicOwnsScreen()]).toEqual([null, false]);
 });
 
+describe("subtitles turned off while Arabic is on its way", () => {
+  const slow = (cmd: "subtitle_cache_write" | "mpv_sub_add") => {
+    player.mpv.answers[cmd] = async (args) => {
+      await new Promise((r) => setTimeout(r, 3000));
+      delete player.mpv.answers[cmd];
+      return player.mpv.invoke(cmd, args);
+    };
+  };
+  const off = () => expect([player.mpv.selected(), arabicOwnsScreen(), readPlayerPrefs("tt1")?.subChoice]).toEqual([null, false, "off"]);
+  beforeEach(async () => {
+    player = await play(film("http://x/film.mkv"), { "http://x/film.mkv": [AUDIO, ENGLISH] });
+    await player.wait(1);
+    expect([player.mpv.selected(), arabicOwnsScreen()]).toEqual([null, true]);
+  });
+
+  it("before a line of it was read", async () => {
+    await player.choose(null);
+    await player.read("Hello.");
+    await player.wait(60);
+    off();
+    expect(player.mpv.subs()).toHaveLength(1);
+  });
+
+  it.each(["subtitle_cache_write", "mpv_sub_add"] as const)("while its file is on the way (%s)", async (step) => {
+    slow(step);
+    await player.read("Hello.");
+    await player.wait(2);
+    expect(player.mpv.called(step)).not.toHaveLength(0);
+    await player.choose(null);
+    await player.wait(60);
+    off();
+  });
+});
+
 it("applies the subtitle chosen before the start each time the file is opened", async () => {
   const src = film("http://x/film.mkv", { subtitlePreselect: { off: false, url: "https://subs.example/z.srt", lang: "English", title: "z", byHand: true } });
   player = await play(src, { "http://x/film.mkv": [AUDIO, ENGLISH] });

@@ -2,10 +2,10 @@ import { Sparkles } from "lucide-react";
 import type { TrackInfo } from "@/lib/player/bridge";
 import { useContextMenu } from "@/lib/context-menu";
 import { isImageSubTrack } from "@/lib/player/sub-format";
-import { languageName } from "@/lib/subtitles/language";
 import { saveSubtitleToDisk } from "@/lib/subtitles/save-to-disk";
 import { useImportedSubs } from "@/lib/player/imported-subs";
 import { useT, t as uiText } from "@/lib/i18n";
+import { trackLanguage } from "@/lib/i18n/format";
 import { PickMark } from "../transport/menu-parts";
 import { FitText } from "@/components/fit-text";
 
@@ -41,7 +41,7 @@ export function VariantRow({
   const release = pickReleaseHint(track);
   const titleText =
     track.title?.trim() || (track.external ? tr("External subtitle") : tr("Embedded track"));
-  const langName = track.lang ? languageName(track.lang) : tr("Unknown");
+  const langName = track.lang ? trackLanguage(track.lang) : tr("Unknown");
 
   return (
     <button
@@ -72,7 +72,7 @@ export function VariantRow({
       <PickMark on={selected} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex min-w-0 items-center gap-1.5">
-          <FitText as="p" lines={2} className="text-label font-semibold text-ink">{titleText}</FitText>
+          <FitText as="p" lines={2} className="text-label font-semibold text-ink">{uiText(titleText)}</FitText>
           {isImported && (
             <span className="flex shrink-0 items-center gap-1 rounded-full bg-accent/15 px-1.5 py-px text-micro font-bold text-accent ring-1 ring-accent/30">
               <Sparkles size={9} strokeWidth={2.6} />
@@ -84,7 +84,7 @@ export function VariantRow({
           <p className="truncate text-body text-ink-muted">{release}</p>
         )}
         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-body text-ink-muted">
-          <span>{uiText(langName)}</span>
+          <span>{langName}</span>
           <span aria-hidden>·</span>
           <span className={isImported ? "font-semibold text-accent" : ""}>{sourceLabel}</span>
           {codec && (

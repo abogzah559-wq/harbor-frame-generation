@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { PlayerSnapshot } from "@/lib/player/bridge";
 import { useT } from "@/lib/i18n";
+import { trackLanguage } from "@/lib/i18n/format";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -112,8 +113,8 @@ export function StatsOverlay({
     ]);
   if (stats.cacheBufferingState != null)
     rows.push([tr("Cache buffering"), `${stats.cacheBufferingState.toFixed(0)}%`]);
-  rows.push([tr("Audio track"), audioTrack ? audioTrack.title || audioTrack.lang || audioTrack.id : "—"]);
-  rows.push([tr("Subtitle track"), subTrack ? subTrack.title || subTrack.lang || subTrack.id : tr("Off")]);
+  rows.push([tr("Audio track"), audioTrack ? audioTrack.title || (audioTrack.lang && trackLanguage(audioTrack.lang)) || audioTrack.id : "—"]);
+  rows.push([tr("Subtitle track"), subTrack ? subTrack.title || (subTrack.lang && trackLanguage(subTrack.lang)) || subTrack.id : tr("Off")]);
   rows.push([tr("Speed"), `${snap.rate.toFixed(2)}x`]);
   rows.push([tr("Volume"), `${Math.round(snap.volume * 100)}%${snap.muted ? tr(" · muted") : ""}`]);
 

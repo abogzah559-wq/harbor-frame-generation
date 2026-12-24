@@ -1,5 +1,7 @@
 import type { AwardSourceId } from "@/lib/anime-awards";
+import { animeNameById } from "@/lib/anime-names";
 import type { AwardType } from "@/lib/providers/wikidata";
+import { AWARD_WINNERS } from "./locales/ar-names/award-winners";
 import { ANIME_AWARD_NAMES, AWARD_CATEGORIES, AWARD_NAMES, AWARD_SCOPES, AWARD_SUBJECTS } from "./locales/ar-names/awards";
 import { t } from "./translate";
 
@@ -9,6 +11,12 @@ export function awardTitle(type: AwardType): string {
 
 export function animeAwardTitle(source: AwardSourceId): string {
   return ANIME_AWARD_NAMES[source];
+}
+
+/** "Vinland Saga" → "فينلاند ساغا". One nobody listed keeps its own name. */
+export function awardWinner(title: string): string {
+  const known = AWARD_WINNERS[title];
+  return (typeof known === "number" ? animeNameById(`anilist:${known}`) : known) ?? title;
 }
 
 /** "3 جوائز أوسكار" */

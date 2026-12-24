@@ -105,6 +105,7 @@ type Flags = {
   _streamSortAddonV1?: boolean;
   _uiScaleScreenV1?: boolean;
   _aiAutoOnV1?: boolean;
+  _subSourcesV1?: boolean;
 };
 
 /** Nothing to change on a new install: without these, the second start would
@@ -124,6 +125,7 @@ const DONE: Required<Flags> = {
   _streamSortAddonV1: true,
   _uiScaleScreenV1: true,
   _aiAutoOnV1: true,
+  _subSourcesV1: true,
 };
 
 function freshSettings(): Settings {
@@ -159,6 +161,10 @@ function migrate(parsed: Partial<Settings> & Flags): void {
   if (!parsed._uiScaleScreenV1 && parsed.uiScale === 1) parsed.uiScale = DEFAULT.uiScale;
   // Arabic subtitles start by themselves; the switch counts again from here on
   if (!parsed._aiAutoOnV1) parsed.aiAutoTranslate = true;
+  // OpenSubtitles used to be on whatever was saved; its switch counts from here on
+  if (!parsed._subSourcesV1 && parsed.subProvidersEnabled) {
+    parsed.subProvidersEnabled = { ...parsed.subProvidersEnabled, opensubtitles: true };
+  }
   // the home banner now runs edge to edge by default
   if (!parsed._heroFullV1) parsed.heroFull = true;
   if (!parsed._subStyleV2) {
@@ -183,7 +189,7 @@ export function loadStoredSettings(rawKey: string = STORAGE_KEY): Settings {
     ...s,
     ...oneAvatar(s),
     aiSearchModel: s.aiSearchModel && migrateModelId(s.aiSearchModel),
-    subProvidersEnabled: { ...s.subProvidersEnabled, wyzie: false, opensubtitles: true },
+    subProvidersEnabled: { ...s.subProvidersEnabled, wyzie: false },
     preferredSubLangs: s.preferredSubLangs.map(languageName),
     preferredAudioLangs: s.preferredAudioLangs.map(languageName),
     harborColor: HEX_RE.test(s.harborColor) ? s.harborColor : DEFAULT.harborColor,

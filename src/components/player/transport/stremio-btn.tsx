@@ -17,7 +17,7 @@ export function StremioBtn({
       onClick={onClick}
       disabled={disabled}
       aria-label={ariaLabel}
-      className={`pointer-events-auto flex h-16 w-12 shrink-0 items-center justify-center rounded-xl transition-colors duration-150 ${
+      className={`pointer-events-auto flex h-16 w-[var(--bar-button,3rem)] shrink-0 items-center justify-center rounded-xl transition-colors duration-150 ${
         disabled
           ? "cursor-not-allowed text-white/30"
           : active

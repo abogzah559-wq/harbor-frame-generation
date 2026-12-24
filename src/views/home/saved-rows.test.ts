@@ -1,8 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Settings } from "@/lib/settings";
 import type { HomeRow } from "./home-types";
-import { isOwnRow, withLostRows } from "./saved-rows";
+import { homeCacheKey, readHomeCache, writeHomeCache } from "./home-rows";
+import { isOwnRow, withLostRows, withoutDeletedAddons } from "./saved-rows";
 
+const disk = vi.hoisted(() => {
+  const kept = new Map<string, string>();
+  vi.stubGlobal("localStorage", { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) });
+  return kept;
+});
 /** What the services answer; an address without an answer cannot be reached. */
 const net = vi.hoisted(() => ({ answers: {} as Record<string, unknown>, titles: true }));
 const answer = vi.hoisted(() => async (path: string) => {
@@ -52,6 +58,31 @@ describe("withLostRows", () => {
   });
   it("follows a new order", () => {
     expect(show(withLostRows([row("c"), row("a")], saved, lost("b")))).toBe("caB");
+  });
+});
+
+describe("rows of a deleted addon", () => {
+  const of = (key: string, base?: string) => ({ ...row(key), metas: [{ id: "tt1", type: "movie", name: "x", addonOrigin: base && { id: "x", name: "x", base } }] }) as HomeRow;
+  const installed = (...bases: string[]) => disk.set("harbor.installed-addons", JSON.stringify(bases.map((b) => ({ id: b, transportUrl: `${b}/manifest.json`, installedAt: 1 }))));
+  const settings = { homeMode: "harbor", region: "SA" } as unknown as Settings;
+  const signedOut = homeCacheKey(settings, null);
+  const start = () => withoutDeletedAddons(readHomeCache(signedOut, []))?.rows.map((r) => r.key);
+
+  it("do not come back when the account is closed", () => {
+    installed("https://a.test", "https://b.test");
+    writeHomeCache(signedOut, [of("own"), of("a", "https://a.test"), of("b", "https://b.test")], []);
+    // An account is opened, "a" is deleted, and what is saved then is the account's.
+    installed("https://b.test");
+    writeHomeCache(homeCacheKey(settings, "key"), [of("own"), of("b", "https://b.test")], []);
+    expect(start()).toEqual(["own", "b"]);
+  });
+  it("leave nothing behind when it was the last one", () => {
+    installed("https://a.test");
+    writeHomeCache(signedOut, [of("a", "https://a.test")], []);
+    installed();
+    expect(start()).toBeUndefined();
+    writeHomeCache(signedOut, [], []);
+    expect(disk.has(signedOut)).toBe(false);
   });
 });
 

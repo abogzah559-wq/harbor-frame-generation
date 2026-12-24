@@ -1,5 +1,5 @@
 import { Languages, RotateCcw } from "lucide-react";
-import { signedSeconds } from "@/lib/i18n/format";
+import { signedSeconds, trackLanguage } from "@/lib/i18n/format";
 import { useEffect, useRef, useState } from "react";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { Flag } from "@/components/flag";
@@ -217,13 +217,14 @@ function TrackSection({
 
 function trackTitle(t: TrackInfo, tr: (key: string) => string): string {
   if (t.title && t.title.trim() && t.title !== t.lang) return t.title;
-  if (t.lang) return tr(languageName(t.lang));
+  if (t.lang) return trackLanguage(t.lang);
   return t.label || tr("Track");
 }
 
 function trackSubtitle(t: TrackInfo, tr: (key: string) => string): string {
   const parts: string[] = [];
-  if (t.lang && t.title && t.title !== t.lang) parts.push(tr(languageName(t.lang)));
+  // A track that is called by its language says it once.
+  if (t.lang && t.title && t.title !== t.lang && tr(t.title) !== trackLanguage(t.lang)) parts.push(trackLanguage(t.lang));
   if (t.codec) parts.push(t.codec);
   if (t.channels) parts.push(t.channels);
   if (t.default) parts.push(tr("Default"));

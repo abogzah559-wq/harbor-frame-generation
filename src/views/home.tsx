@@ -62,7 +62,7 @@ import { CWSection } from "./home/cw-section";
 import { useCwAdvanceState } from "./home/hooks/use-cw-advance";
 import { useHomeHero } from "./home/hooks/use-home-hero";
 import { useSavedRows } from "./home/hooks/use-saved-rows";
-import { isOffRow, isOwnRow, withLostRows } from "./home/saved-rows";
+import { isOffRow, isOwnRow, withLostRows, withoutDeletedAddons } from "./home/saved-rows";
 import { useSteadyCw } from "./home/hooks/use-steady-cw";
 import { useOwned } from "./home/hooks/use-owned";
 import { usePinnedRows } from "./home/hooks/use-pinned-rows";
@@ -141,7 +141,8 @@ export function Home({ active = true }: { active?: boolean }) {
     let cancelled = false;
     setAskedFor(-1);
     const cacheKey = homeCacheKey(settings, authKey);
-    const cached = readHomeCache(cacheKey, settings.tmdbKey ? buildTmdbSpecs(settings) : []);
+    const saved = readHomeCache(cacheKey, settings.tmdbKey ? buildTmdbSpecs(settings) : []);
+    const cached = authKey ? saved : withoutDeletedAddons(saved);
     if (cached) {
       setRows((prev) => (prev.length > 0 ? prev : cached.rows));
       setHeroPool((prev) => (prev.length > 0 ? prev : cached.hero));
@@ -196,10 +197,8 @@ export function Home({ active = true }: { active?: boolean }) {
         (row) => lost.has(row.key) || (isOwnRow(row) ? noOwn : lost.has("*") && !isOffRow(row)),
         { dedup: dedupRows },
       );
-      if (finalRows.length > 0 || !cached) {
-        setRows(finalRows);
-        writeHomeCache(cacheKey, finalRows, built.hero.length > 0 ? built.hero : (cached?.hero ?? []));
-      }
+      setRows(finalRows);
+      writeHomeCache(cacheKey, finalRows, built.hero.length > 0 ? built.hero : (cached?.hero ?? []));
       // One addon that never answers is no reason to ask for all the rest again.
       setFailed(isClassic ? addons.length === 0 && lost.size > 0 : noOwn);
       setAskedFor(again);

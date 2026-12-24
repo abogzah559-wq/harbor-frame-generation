@@ -84,7 +84,7 @@ export function StremioVolume({
           onClick={onMute}
           aria-label={muted ? tr("Unmute") : tr("Mute")}
           onWheel={onWheel}
-          className="pointer-events-auto flex h-16 w-12 items-center justify-center rounded-xl text-white/90 transition-colors duration-150 hover:bg-white/[0.05]"
+          className="pointer-events-auto flex h-16 w-[var(--bar-button,3rem)] items-center justify-center rounded-xl text-white/90 transition-colors duration-150 hover:bg-white/[0.05]"
         >
           {muted ? <VolumeX size={28} strokeWidth={1.9} /> : <Volume2 size={28} strokeWidth={1.9} />}
         </button>
@@ -147,7 +147,7 @@ export function StremioVolume({
           type="button"
           onClick={onMute}
           aria-label={muted ? tr("Unmute") : tr("Mute")}
-          className="pointer-events-auto flex h-16 w-12 items-center justify-center rounded-xl text-white/90 transition-colors duration-150 hover:bg-white/[0.05]"
+          className="pointer-events-auto flex h-16 w-[var(--bar-button,3rem)] items-center justify-center rounded-xl text-white/90 transition-colors duration-150 hover:bg-white/[0.05]"
         >
           {muted ? <VolumeX size={28} strokeWidth={1.9} /> : <Volume2 size={28} strokeWidth={1.9} />}
         </button>
@@ -157,7 +157,7 @@ export function StremioVolume({
             type="button"
             onClick={onMute}
             aria-label={muted ? tr("Unmute") : tr("Mute")}
-            className="pointer-events-auto flex h-16 w-12 items-center justify-center rounded-xl text-white/90 transition-colors duration-150 hover:bg-white/[0.05]"
+            className="pointer-events-auto flex h-16 w-[var(--bar-button,3rem)] items-center justify-center rounded-xl text-white/90 transition-colors duration-150 hover:bg-white/[0.05]"
           >
             {muted ? <VolumeX size={28} strokeWidth={1.9} /> : <Volume2 size={28} strokeWidth={1.9} />}
           </button>

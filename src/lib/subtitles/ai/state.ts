@@ -15,6 +15,9 @@ export type SubsPhase =
   | "images" // only picture subtitles
   | "nothing"; // no subtitle at all
 
+/** Arabic is wanted and not on the screen yet: it comes by itself. */
+export const arabicOnItsWay = (phase: SubsPhase) => phase === "looking" || phase === "reading" || phase === "translating" || phase === "waiting";
+
 export type SubsState = {
   phase: SubsPhase;
   engine: "gemini" | "google";

@@ -139,6 +139,20 @@ describe("engine", () => {
     expect(w.jobs.length).toBe(before[0] + 1);
   });
 
+  it("sends nothing more once it is turned off, not even what waited for its turn", async () => {
+    const { engine, run, shown, w } = setup();
+    engine.add(episode(200).map((c) => ({ ...c, text: `${c.text} ${"long ".repeat(60)}` })), 0, Infinity);
+    engine.tick();
+    engine.setActive(false);
+    const sent = w.googleLines;
+    expect(sent).toBeGreaterThan(0);
+    await run(10);
+    expect(w.googleLines).toBe(sent);
+    engine.setActive(true);
+    await run(10);
+    expect(shown(101)).toBe("قوقل 25");
+  });
+
   it("works without a key, on Google alone", async () => {
     const { engine, run, shown, w } = setup();
     engine.add(episode(), 0, Infinity);

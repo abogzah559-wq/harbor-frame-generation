@@ -10,7 +10,8 @@ import {
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { useT, formatNumber } from "@/lib/i18n";
-import { animeAwardTitle, awardCategory } from "@/lib/i18n/awards";
+import { animeAwardTitle, awardCategory, awardWinner } from "@/lib/i18n/awards";
+import { arabicAwareMatch } from "@/lib/iptv/rtl";
 
 const SOURCE_TINTS: Record<AwardSourceId, string> = {
   crunchyroll: "#f47521",
@@ -43,10 +44,7 @@ export function AnimeAwardView({ sourceId }: { sourceId: AwardSourceId }) {
         ...c,
         winners: c.winners.filter((w) => {
           if (year !== null && w.year !== year) return false;
-          if (q && !w.title.toLowerCase().includes(q) && !c.name.toLowerCase().includes(q) && !awardCategory(c.name).includes(q)) {
-            return false;
-          }
-          return true;
+          return !q || [w.title, awardWinner(w.title), c.name, awardCategory(c.name)].some((s) => arabicAwareMatch(s, q));
         }),
       }))
       .filter((c) => c.winners.length > 0);
@@ -265,6 +263,7 @@ function WinnerRow({ year, title, tint }: { year: number; title: string; tint: s
   const { openMeta } = useView();
   const [resolving, setResolving] = useState(false);
   const clickable = !!settings.tmdbKey;
+  const name = awardWinner(title);
 
   const onClick = async () => {
     if (!clickable || resolving) return;
@@ -272,12 +271,12 @@ function WinnerRow({ year, title, tint }: { year: number; title: string; tint: s
     try {
       const tv = await searchTmdb(settings.tmdbKey, title, year, "tv");
       if (tv) {
-        openMeta({ id: `tmdb:tv:${tv.id}`, type: "series", name: title });
+        openMeta({ id: `tmdb:tv:${tv.id}`, type: "series", name });
         return;
       }
       const movie = await searchTmdb(settings.tmdbKey, title, year, "movie");
       if (movie) {
-        openMeta({ id: `tmdb:movie:${movie.id}`, type: "movie", name: title });
+        openMeta({ id: `tmdb:movie:${movie.id}`, type: "movie", name });
       }
     } finally {
       setResolving(false);
@@ -296,7 +295,7 @@ function WinnerRow({ year, title, tint }: { year: number; title: string; tint: s
           disabled={resolving}
           className="group flex flex-1 items-center gap-1.5 text-start text-ink transition-colors hover:text-accent disabled:cursor-default disabled:opacity-60"
         >
-          <span data-no-translate className="flex-1"><bdi>{title}</bdi></span>
+          <span data-no-translate className="flex-1"><bdi>{name}</bdi></span>
           <ArrowUpRight
             size={13}
             className="dir-icon shrink-0 text-ink-subtle opacity-0 transition-opacity group-hover:opacity-100"
@@ -304,7 +303,7 @@ function WinnerRow({ year, title, tint }: { year: number; title: string; tint: s
           />
         </button>
       ) : (
-        <span data-no-translate className="flex-1 text-ink"><bdi>{title}</bdi></span>
+        <span data-no-translate className="flex-1 text-ink"><bdi>{name}</bdi></span>
       )}
     </li>
   );

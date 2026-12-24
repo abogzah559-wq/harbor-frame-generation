@@ -18,7 +18,7 @@ function newest(game: SportsGame, detail: SportsMatchDetail | null): SportsGame 
   if (!detail) return game;
   const side = (was: SportsGame["home"], is: SportsGame["home"]) => ({
     ...was,
-    name: was.name || is.name,
+    name: is.name || was.name,
     logo: was.logo || is.logo,
     score: is.score || was.score,
     winner: is.winner || was.winner,

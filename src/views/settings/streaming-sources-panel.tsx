@@ -14,7 +14,8 @@ import {
   type AioStatusSnapshot,
   type ServiceHealth,
 } from "@/lib/streams/aiostatus";
-import { ExtLink, KeyField, Section, ToggleRow } from "./shared";
+import { ExtLink, KeyField, Section, Segmented, SettingRow, ToggleRow } from "./shared";
+import { SliderRow } from "./slider";
 import { ManualAddonCard, ServiceCard } from "./streaming-panel";
 import { AioStatusModal } from "./aiostatus-modal";
 import { StreamFilterPreview } from "./stream-filter-preview";
@@ -24,6 +25,13 @@ import { useDebridStatuses, type DebridState } from "@/lib/debrid/status";
 import { statusFor } from "@/lib/debrid/registry";
 import { useT, t as uiText } from "@/lib/i18n";
 import { shortDate } from "@/lib/i18n/format";
+
+/** Hours as a clock shows them: 2.5 is +2:30. */
+function shiftText(hours: number): string {
+  const minutes = Math.round(Math.abs(hours) * 60);
+  const sign = hours > 0 ? "+" : hours < 0 ? "-" : "";
+  return `${sign}${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
+}
 
 export type DebridKey = "rd" | "tb" | "ad" | "pm" | "dl";
 
@@ -269,6 +277,37 @@ export function StreamingSourcesPanel({
             {t("Save a TMDB key in Library & metadata to turn on streaming catalogs.")}
           </p>
         )}
+      </Section>
+
+      <Section
+        title={t("Live TV")}
+        subtitle={t("For the channels of your own playlists.")}
+      >
+        <SettingRow
+          label={t("Channel format")}
+          sub={t("For Xtream playlists. When channels stop or don't open, try the other one.")}
+        >
+          <Segmented
+            value={settings.iptvLiveContainer}
+            options={[
+              { value: "ts", label: "TS" },
+              { value: "m3u8", label: "HLS" },
+            ]}
+            onChange={(v) => update({ iptvLiveContainer: v })}
+          />
+        </SettingRow>
+        <div className="rounded-xl bg-surface px-5 py-4">
+          <SliderRow
+            label={t("Move the times of the guide")}
+            display={shiftText(settings.iptvEpgOffsetHours)}
+            min={-12}
+            max={12}
+            step={0.5}
+            value={settings.iptvEpgOffsetHours}
+            onChange={(v) => update({ iptvEpgOffsetHours: v })}
+            help={t("When programs show at the wrong hour, move the guide until it matches the channel.")}
+          />
+        </div>
       </Section>
     </>
   );

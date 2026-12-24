@@ -275,6 +275,35 @@ const settingsNotes: Record<string, string> = {
   "Igbo": "الإيغبو",
   "Zulu": "الزولو",
 
+  // Subtitles, the guide of Live TV, and what the linked services are told
+  "Fix subtitle timing automatically": "اضبط توقيت الترجمة تلقائيًا",
+  "Harbor compares the subtitle with the sound and moves it when it runs early or late, except in torrents streamed directly.":
+    "يقارن هاربور الترجمة بالصوت ويصحّحها إذا سبقته أو تأخرت عنه، إلا في التورنت المباشر.",
+  "Subtitles from OpenSubtitles": "ترجمات من OpenSubtitles",
+  "Searches the free OpenSubtitles library when a title starts.": "يبحث في مكتبة OpenSubtitles المجانية عند بدء التشغيل.",
+  "Subtitles from your add-ons": "ترجمات من إضافاتك",
+  "Also asks the add-ons you installed that offer subtitles.": "يطلب الترجمة أيضًا من إضافاتك المثبّتة التي توفّرها.",
+  "Let the server convert what this PC can't play": "دع الخادم يحوّل ما لا يعمل على هذا الجهاز",
+  "When a file's picture or sound won't open here, a Stremio server turns it into one that does. It uses the server above, or the Stremio app running on this PC.":
+    "إذا لم يفتح الملف هنا حوّله خادم Stremio إلى صيغة تعمل: الخادم المكتوب أعلاه، أو برنامج Stremio المفتوح على هذا الجهاز.",
+  "Put my languages first in Discover": "قدّم لغاتي في «اكتشف»",
+  "Titles in your preferred languages move up in the rows of Discover. Off treats every language the same.":
+    "تتقدم الأعمال بلغاتك المفضلة في صفوف «اكتشف». إذا أطفأته تتساوى كل اللغات.",
+  "TheTVDB · subscriber PIN": "THETVDB · رمز المشترك",
+  "Only if your key asks for it": "فقط إذا كان مفتاحك يطلبه",
+  "Needed only with a user-supported key: TheTVDB shows the PIN of your subscription on your account page.":
+    "تحتاج إليه مع المفاتيح التي يموّلها المشتركون فقط، وتجده في صفحة حسابك على TheTVDB.",
+  "Save where I stopped": "احفظ أين توقفت",
+  "Sends your place to Trakt and Simkl when you pause or leave, so another app can go on from there.":
+    "يرسل موضعك إلى Trakt وSimkl عند الإيقاف أو الخروج، لتُكمل منه في برنامج آخر.",
+  "For the channels of your own playlists.": "لقنوات قوائمك الخاصة.",
+  "Channel format": "صيغة القنوات",
+  "For Xtream playlists. When channels stop or don't open, try the other one.":
+    "لقوائم Xtream. إذا كانت القنوات تتقطع أو لا تفتح، جرّب الصيغة الأخرى.",
+  "Move the times of the guide": "حرّك مواعيد الدليل",
+  "When programs show at the wrong hour, move the guide until it matches the channel.":
+    "إذا ظهرت البرامج في غير وقتها، حرّك الدليل حتى يطابق القناة.",
+
   // Filters of the source list
   "Filter": "فلتر",
   "Reset": "إعادة ضبط",

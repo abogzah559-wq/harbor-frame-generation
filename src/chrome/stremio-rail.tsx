@@ -44,7 +44,7 @@ export function StremioRail() {
       >
         <div
           data-tauri-drag-region
-          className="flex h-[5.5rem] shrink-0 items-center justify-center text-ink"
+          className="flex h-[calc(var(--side-head)*1.1)] shrink-0 items-center justify-center text-ink"
         >
           {customMark ? (
             <img
@@ -57,7 +57,7 @@ export function StremioRail() {
             <HarborMark className="h-10 w-10" />
           )}
         </div>
-        <nav className="flex flex-1 flex-col items-center gap-1 harbor-list-fade overflow-y-auto px-2 pb-3 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <nav className="flex flex-1 flex-col items-center gap-[min(var(--side-gap),4px)] harbor-list-fade overflow-y-auto px-2 pb-1 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {visible.map((item) => {
             const active = view === item.view;
             const gated = !!item.pinGated && locked;
@@ -171,7 +171,7 @@ function RailTab({
       onMouseLeave={() => setHovered(false)}
       aria-label={gated ? t("chrome.lockedRequiresPin", { label: translated }) : translated}
       title={gated ? t("chrome.lockedShort", { label: translated }) : translated}
-      className={`group flex h-[4.5rem] min-h-[3.25rem] w-full flex-col items-center justify-center gap-0.5 rounded-xl transition-colors duration-150 ${
+      className={`group flex h-[4.5rem] min-h-7 w-full flex-col [container-type:size] items-center justify-center gap-0.5 rounded-xl transition-colors duration-150 ${
         active
           ? "bg-accent-soft text-accent"
           : "text-ink-subtle hover:bg-white/[0.06] hover:text-ink"
@@ -186,7 +186,7 @@ function RailTab({
         )}
       </span>
       <span
-        className={`text-caption font-semibold leading-none transition-opacity duration-150 ${
+        className={`text-caption font-semibold leading-none transition-opacity duration-150 [@container(max-height:40px)]:hidden ${
           active ? "opacity-100" : "opacity-0 group-hover:opacity-100"
         }`}
       >

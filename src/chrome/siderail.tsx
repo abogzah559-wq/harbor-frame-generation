@@ -56,7 +56,7 @@ export function SideRail() {
       >
         <div
           data-tauri-drag-region
-          className={`relative flex h-20 shrink-0 items-end pb-3.5 ${
+          className={`relative flex h-(--side-head) shrink-0 items-end pb-3.5 ${
             collapsed ? "justify-center px-3" : "px-7"
           }`}
         >
@@ -78,8 +78,8 @@ export function SideRail() {
           </button>
         </div>
 
-        <div className="flex-1 harbor-list-fade overflow-y-auto py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <nav className="flex flex-col gap-0.5">
+        <div className="flex min-h-0 flex-1 flex-col gap-[min(var(--side-gap),2px)] harbor-list-fade overflow-y-auto py-[calc(var(--side-gap)*2)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <nav className="contents">
             {primary.map((item) => (
               <RailItem key={item.id} label={item.label} active={view === item.view} collapsed={collapsed} onClick={() => navigate(item)} />
             ))}
@@ -88,7 +88,7 @@ export function SideRail() {
           {secondary.length > 0 && (
             <>
               <GoldRule collapsed={collapsed} />
-              <nav className="flex flex-col gap-0.5">
+              <nav className="contents">
                 {secondary.map((item) => (
                   <RailItem key={item.id} label={item.label} active={view === item.view} collapsed={collapsed} onClick={() => navigate(item)} />
                 ))}
@@ -99,14 +99,14 @@ export function SideRail() {
           {settingsItem && (
             <>
               <GoldRule collapsed={collapsed} />
-              <nav className="flex flex-col gap-0.5">
+              <nav className="contents">
                 <RailItem key={settingsItem.id} label={settingsItem.label} active={view === settingsItem.view} collapsed={collapsed} onClick={() => setView(settingsItem.view)} />
               </nav>
             </>
           )}
         </div>
 
-        <div className={`relative flex flex-col gap-1 py-4 ${collapsed ? "px-2" : "px-4"}`}>
+        <div className={`relative flex shrink-0 flex-col gap-1 py-[calc(var(--side-gap)*2+4px)] ${collapsed ? "px-2" : "px-4"}`}>
           <span
             aria-hidden
             className="absolute inset-x-0 top-0 h-px"
@@ -174,14 +174,14 @@ function RailItem({
       onClick={onClick}
       aria-label={translated}
       title={collapsed ? translated : undefined}
-      className={`group relative flex h-10 items-center text-subtitle tracking-tight transition-colors ${
+      className={`group relative flex h-10 min-h-6 items-center text-subtitle tracking-tight transition-colors ${
         collapsed ? "justify-center px-2" : "ps-7 pe-3 text-start"
       } ${active ? "text-accent" : "text-ink-muted hover:text-ink"}`}
       style={{ fontFamily: "var(--font-display)" }}
     >
       <span
         aria-hidden
-        className={`absolute inset-y-1 rounded-lg transition-opacity duration-200 ${
+        className={`absolute inset-y-[min(var(--side-gap),4px)] rounded-lg transition-opacity duration-200 ${
           collapsed ? "inset-x-2" : "start-2.5 end-2"
         } ${active ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}
         style={{ background: active ? "var(--color-accent-soft)" : "var(--color-elevated)" }}
@@ -202,7 +202,7 @@ function GoldRule({ collapsed }: { collapsed: boolean }) {
   return (
     <div
       aria-hidden
-      className={`my-4 h-px ${collapsed ? "mx-3" : "mx-7"}`}
+      className={`my-[calc(var(--side-gap)*2+2px)] h-px shrink-0 ${collapsed ? "mx-3" : "mx-7"}`}
       style={{ background: "linear-gradient(90deg, transparent, var(--color-accent-soft), transparent)" }}
     />
   );
