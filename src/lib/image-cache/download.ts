@@ -8,6 +8,7 @@
  */
 import { fetch as rustFetch } from "@tauri-apps/plugin-http";
 import { firstOf } from "./first-of";
+import { takeTurns } from "./take-turns";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -22,6 +23,12 @@ export function neverChanges(url: string): boolean {
 /** No answer in this time: ask a second way as well, whichever comes first wins. */
 const HEDGE_MS = 3000;
 const GIVE_UP_MS = 30_000;
+/** The covers of the collections: 1 to 4 MB each, and a page shows dozens. On a
+ *  slow line all of them at once, some of them twice, would take so long that
+ *  every one is given up. They come a few at a time, once, and have longer. */
+const isHeavy = (url: string) => hostOf(url) === "art.joryuzero.com" && !url.includes("/title-logo/");
+const HEAVY_GIVE_UP_MS = 120_000;
+const heavy = takeTurns(3);
 /** For the first bytes of a picture only. */
 const START_MS = 10_000;
 
@@ -88,6 +95,7 @@ export function download(url: string, urgent = false): Promise<Blob | HTMLImageE
   const webview: Way = (signal) => (open ? viaWebview(url, urgent, signal) : viaImg(url, urgent, signal));
   const rust: Way = (signal) => viaRust(url, signal);
   const ways = !isTauri || !isRemote(url) ? [webview] : open ? [webview, rust] : [rust, webview];
+  if (isHeavy(url)) return heavy(() => firstOf(ways, HEAVY_GIVE_UP_MS, HEAVY_GIVE_UP_MS), urgent);
   return firstOf(ways, HEDGE_MS, GIVE_UP_MS);
 }
 
