@@ -155,7 +155,7 @@ export type KitsuAnimeDetail = {
   ratingRank?: number;
   genres: string[];
   genreSlugs: string[];
-  categories: string[];
+  categorySlugs: string[];
 };
 
 export type KitsuStudio = {
@@ -233,6 +233,14 @@ export async function anilistOfKitsu(id: number): Promise<number | null> {
   return Number(j?.data?.[0]?.attributes.externalId) || null;
 }
 
+/** Newer entries have no genres any more, only categories: of those the ones which
+ *  are genres, and not a place or a detail of the story. */
+const GENRE_CATEGORIES = new Set([
+  "action", "adventure", "comedy", "drama", "science-fiction", "mystery", "magic", "supernatural", "fantasy", "sports",
+  "romance", "slice-of-life", "horror", "psychological", "thriller", "martial-arts", "super-power", "historical",
+  "military", "mecha", "music", "vampire",
+]);
+
 type GenreAttrs = { name?: string; slug?: string; description?: string };
 type CategoryAttrs = { title?: string; slug?: string; description?: string };
 
@@ -245,7 +253,7 @@ export async function kitsuAnime(id: number): Promise<KitsuAnimeDetail | null> {
   const startYear = a.startDate ? a.startDate.slice(0, 4) : undefined;
   const genres: string[] = [];
   const genreSlugs: string[] = [];
-  const categories: string[] = [];
+  const categories: CategoryAttrs[] = [];
   for (const inc of j.included ?? []) {
     if (inc.type === "genres") {
       const g = inc.attributes as GenreAttrs;
@@ -253,7 +261,7 @@ export async function kitsuAnime(id: number): Promise<KitsuAnimeDetail | null> {
       if (g.slug) genreSlugs.push(g.slug);
     } else if (inc.type === "categories") {
       const c = inc.attributes as CategoryAttrs;
-      if (c.title) categories.push(c.title);
+      if (c.slug && GENRE_CATEGORIES.has(c.slug)) categories.push(c);
     }
   }
   return {
@@ -276,9 +284,9 @@ export async function kitsuAnime(id: number): Promise<KitsuAnimeDetail | null> {
     trailerYtId: a.youtubeVideoId ?? undefined,
     popularityRank: a.popularityRank ?? undefined,
     ratingRank: a.ratingRank ?? undefined,
-    genres,
+    genres: genres.length > 0 ? genres : categories.flatMap((c) => c.title ?? []),
     genreSlugs,
-    categories,
+    categorySlugs: categories.map((c) => c.slug!),
   };
 }
 
@@ -297,16 +305,18 @@ function attrsToMeta(id: string, a: KitsuAnimeAttrs): Meta {
 
 /** Those that share most of the genres first, then those that share fewer, until
  *  there are enough. */
-export async function kitsuSimilarByGenres(
-  genreSlugs: string[],
+export async function kitsuSimilar(
+  anime: Pick<KitsuAnimeDetail, "genreSlugs" | "categorySlugs">,
   excludeId: number,
   limit = 18,
 ): Promise<Meta[]> {
+  const [field, slugs] =
+    anime.genreSlugs.length > 0 ? ["genres", anime.genreSlugs] as const : ["categories", anime.categorySlugs] as const;
   const ageFilter = adultContentHidden() ? "&filter[ageRating]=G,PG,R" : "";
   const out = new Map<string, Meta>();
-  for (let shared = Math.min(4, genreSlugs.length); shared > 0 && out.size < limit; shared--) {
-    const slug = encodeURIComponent(genreSlugs.slice(0, shared).join(","));
-    const { data } = await getList<KitsuAnimeAttrs>(`/anime?filter[genres]=${slug}${ageFilter}&sort=-userCount`, limit + 6);
+  for (let shared = Math.min(4, slugs.length); shared > 0 && out.size < limit; shared--) {
+    const slug = encodeURIComponent(slugs.slice(0, shared).join(","));
+    const { data } = await getList<KitsuAnimeAttrs>(`/anime?filter[${field}]=${slug}${ageFilter}&sort=-userCount`, limit + 6);
     for (const a of data) if (Number(a.id) !== excludeId && !out.has(a.id)) out.set(a.id, attrsToMeta(a.id, a.attributes));
   }
   return [...out.values()].slice(0, limit);

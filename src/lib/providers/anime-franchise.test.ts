@@ -39,6 +39,31 @@ describe("the seasons of an anime page", () => {
     expect(list.map((f) => [f.isCurrent, f.isUpcoming])).toEqual([[true, false], [false, false], [false, true]]);
   });
 
+  it("have what only Kitsu keeps apart: a prologue, and the last part of a season", async () => {
+    vi.mocked(anilistFamily).mockResolvedValue({ works: [node(1, "Show", "2013-04-07", { episodes: 38 })], linksOf: () => [] });
+    const related = (role: string, id: number, name: string, startDate: string, subtype: string, episodeLength: number): KitsuRelated => ({
+      role, meta: { id: `kitsu:${id}`, type: "series", name }, subtype, startDate, episodeCount: 14, episodeLength,
+    });
+    vi.mocked(kitsuRelated).mockResolvedValue([
+      related("sequel", 11, "Show Part 2", "2014-01-01", "ONA", 24),
+      related("prequel", 12, "Prologue", "2013-01-01", "special", 51),
+      related("side_story", 13, "Commercial", "2013-01-01", "special", 1),
+      related("sequel", 14, "Another Show", "2015-01-01", "TV", 24),
+    ]);
+    vi.mocked(animeLinks).mockImplementation(async (id) => ({
+      "anilist:1": { ids: [id], kitsu: 10, isShow: true },
+      "kitsu:11": { ids: [id], tvdbSeason: 1, isShow: false },
+      "kitsu:12": { ids: [id], isShow: false },
+      "kitsu:14": { ids: [id, "anilist:99"], isShow: true },
+    })[id]!);
+    const list = await buildFranchise(10, page);
+    expect(list.map((f) => [f.meta.id, placeLabel(f.place), f.episodeCount])).toEqual([
+      ["kitsu:10", "الموسم 1 · الجزء 1", 11],
+      ["kitsu:11", "الموسم 1 · الجزء 2", 14],
+      ["kitsu:12", "حلقة خاصة", 14],
+    ]);
+  });
+
   it("come from Kitsu when AniList does not answer", async () => {
     vi.mocked(anilistFamily).mockRejectedValue(new Error("HTTP 429"));
     const related = (role: string, id: number, name: string, startDate: string, subtype = "TV"): KitsuRelated => ({

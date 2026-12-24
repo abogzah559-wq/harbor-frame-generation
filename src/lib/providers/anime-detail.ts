@@ -4,6 +4,8 @@ import { aniZipByKitsu } from "@/lib/providers/anizip";
 import { buildKitsuEpisodes, mergeAniZipEpisodes, tidyEpisodes } from "@/lib/providers/anime-episode-build";
 import { animeKitsuMeta } from "@/lib/providers/anime-kitsu-addon";
 import { kitsuToTvdb, kitsuToImdb, externalToKitsu } from "@/lib/providers/anime-mapping";
+import { anilistCast, anilistDetails } from "@/lib/providers/anime-detail-anilist";
+import { emptyDetail, type AnimeDetailExtras, type AnimeDetailResult } from "@/lib/providers/anime-detail-base";
 import { buildFranchise, type FranchiseEntry } from "@/lib/providers/anime-franchise";
 import { enrichEpisodes } from "@/lib/providers/anime-episode-enrich";
 import { fanartMovie, fanartTv } from "@/lib/providers/fanart";
@@ -12,72 +14,14 @@ import {
   kitsuCharacters,
   kitsuEpisodes,
   kitsuRelated,
-  kitsuSimilarByGenres,
+  kitsuSimilar,
   kitsuStreamingLinks,
   kitsuStudios,
   parseKitsuId,
-  type KitsuEpisode,
-  type KitsuStreamer,
 } from "@/lib/providers/kitsu";
 import { tmdbAnimeLogo, tmdbDetails } from "@/lib/providers/tmdb";
 import type { CastEntry, TmdbDetail } from "@/lib/providers/tmdb";
 import type { Settings } from "@/lib/settings";
-
-export type AnimeDetailExtras = Partial<TmdbDetail>;
-
-export type AnimeDetailResult = {
-  detail: TmdbDetail;
-  episodes: KitsuEpisode[];
-  streamers: KitsuStreamer[];
-  imdbId?: string;
-  franchisePromise: Promise<FranchiseEntry[]>;
-  enrichPromise: Promise<KitsuEpisode[]>;
-  extrasPromise: Promise<AnimeDetailExtras>;
-  kitsuId: number;
-};
-
-function emptyDetail(kind: "movie" | "tv"): TmdbDetail {
-  return {
-    kind,
-    id: 0,
-    imdbId: null,
-    title: "",
-    originalTitle: "",
-    tagline: "",
-    overview: "",
-    voteCount: 0,
-    status: "",
-    genres: [],
-    originalLanguage: "",
-    spokenLanguages: [],
-    productionCountries: [],
-    productionCompanies: [],
-    networks: [],
-    productionCompaniesRich: [],
-    productionCountriesRich: [],
-    spokenLanguagesRich: [],
-    networksRich: [],
-    trailerYtId: null,
-    trailerCandidates: [],
-    extraVideos: [],
-    gallery: { backdrops: [], posters: [], logos: [] },
-    cast: [],
-    crew: [],
-    directors: [],
-    writers: [],
-    creators: [],
-    producers: [],
-    composer: [],
-    cinematography: [],
-    editor: [],
-    recommendations: [],
-    similar: [],
-    seasons: [],
-    numberOfSeasons: 0,
-    numberOfEpisodes: 0,
-    keywords: [],
-  };
-}
 
 const STATUS_LABELS: Record<string, string> = {
   current: "Currently Airing",
@@ -114,7 +58,7 @@ export async function animeDetails(
       }
     }
   }
-  if (kitsuId == null) return null;
+  if (kitsuId == null) return anilistDetails(meta);
 
   const [anime, addonMeta] = await Promise.all([
     kitsuAnime(kitsuId),
@@ -124,20 +68,13 @@ export async function animeDetails(
 
   const franchisePromise = buildFranchise(kitsuId, anime).catch(() => [] as FranchiseEntry[]);
 
-  const slugify = (s: string) =>
-    s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-  const effectiveSlugs =
-    anime.genreSlugs.length > 0 ? anime.genreSlugs : anime.genres.map(slugify).filter(Boolean);
-
   const [kitsuRawEpisodes, characters, related, studios, streamers, genreSimilar, aniZip] = await Promise.all([
     kitsuEpisodes(kitsuId, 100),
     kitsuCharacters(kitsuId, 30),
     kitsuRelated(kitsuId),
     kitsuStudios(kitsuId),
     kitsuStreamingLinks(kitsuId),
-    effectiveSlugs.length > 0
-      ? kitsuSimilarByGenres(effectiveSlugs, kitsuId, 54)
-      : Promise.resolve([] as Meta[]),
+    kitsuSimilar(anime, kitsuId, 54),
     aniZipByKitsu(kitsuId).catch(() => null),
   ]);
 
@@ -310,7 +247,7 @@ export async function animeDetails(
         fallback = tmdbFull.cast;
         for (const k of castKeys) FRANCHISE_CAST_CACHE.set(k, tmdbFull.cast);
       }
-      if (fallback) patch.cast = fallback;
+      patch.cast = fallback ?? (await anilistCast(kitsuId));
     }
     return patch;
   })().catch(() => ({}) as AnimeDetailExtras);
@@ -329,6 +266,6 @@ export async function animeDetails(
     franchisePromise: franchiseResult,
     enrichPromise,
     extrasPromise,
-    kitsuId,
+    canonicalId: `kitsu:${kitsuId}`,
   };
 }

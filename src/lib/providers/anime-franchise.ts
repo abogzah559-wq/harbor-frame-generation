@@ -43,6 +43,10 @@ const KITSU_ROLES: Partial<Record<string, Relation>> = {
   spinoff: "BESIDE",
 };
 
+const KITSU_OWN_ROLES = new Set(["prequel", "sequel", "side_story", "alternative_version"]);
+/** Minutes: below it are commercials and clips. */
+const FULL_EPISODE = 20;
+
 function isAhead(status: string | undefined, startDate: string | undefined): boolean {
   if (/^(unreleased|upcoming|tba)$/i.test(status ?? "")) return true;
   return !!startDate && new Date(startDate).getTime() > Date.now();
@@ -85,12 +89,18 @@ function anilistEntry(n: AnilistFranchiseNode, kitsu: number | undefined): Entry
   };
 }
 
+const relatedEntry = (r: KitsuRelated): Entry => ({
+  meta: r.meta,
+  year: parseInt(r.startDate ?? "", 10) || 0,
+  startDate: r.startDate,
+  episodeCount: r.episodeCount,
+  isUpcoming: isAhead(r.status, r.startDate),
+});
+
 const linksFor = async (ids: string[]): Promise<Array<AnimeLinks | null>> =>
   Promise.all(ids.map((id) => animeLinks(id).catch(() => null)));
 
-async function fromAnilist(kitsuId: number, root: Entry): Promise<FranchiseEntry[]> {
-  const rootId = await kitsuToAnilist(kitsuId);
-  if (!rootId) return [];
+async function fromAnilist(rootId: number, page?: Entry): Promise<FranchiseEntry[]> {
   const { works: nodes, linksOf } = await anilistFamily(rootId);
   const shown = nodes.filter((n) => n.id === rootId || !n.adult || !adultContentHidden());
   const links = new Map((await linksFor(shown.map((n) => `anilist:${n.id}`))).map((l, i) => [shown[i].id, l]));
@@ -102,10 +112,55 @@ async function fromAnilist(kitsuId: number, root: Entry): Promise<FranchiseEntry
   );
   const placed = arrange(rootId, works, linksOf);
   const byId = new Map(shown.map((n) => [n.id, n]));
+  const root = page ?? anilistEntry(byId.get(rootId)!, undefined);
   const kitsuIds = await Promise.all(
     placed.map(({ work }) => links.get(work.id)?.kitsu ?? kitsuOfAnilist(work.id).catch(() => undefined)),
   );
-  return entries(placed, rootId, root, (work, i) => anilistEntry(byId.get(work.id)!, kitsuIds[i]));
+  return withKitsuOnly(entries(placed, rootId, root, (work, i) => anilistEntry(byId.get(work.id)!, kitsuIds[i])));
+}
+
+/** What only Kitsu has as a work of its own: the prologue of a season, or the last
+ *  part of one that AniList counts together with the part before. */
+async function withKitsuOnly(list: FranchiseEntry[]): Promise<FranchiseEntry[]> {
+  const seasons = list.filter((f) => f.place.kind === "season");
+  const lists = await Promise.all(
+    seasons.map((f) => {
+      const id = parseKitsuId(f.meta.id);
+      return id ? kitsuRelated(id) : [];
+    }),
+  );
+  const known = new Set(list.map((f) => f.meta.id));
+  const found = new Map<string, { r: KitsuRelated; from: string }>();
+  lists.forEach((related, i) => {
+    for (const r of related) {
+      const own = KITSU_OWN_ROLES.has(r.role.toLowerCase()) && (r.episodeLength ?? 0) >= FULL_EPISODE;
+      if (own && !known.has(r.meta.id) && !found.has(r.meta.id)) found.set(r.meta.id, { r, from: seasons[i].meta.id });
+    }
+  });
+  const links = await linksFor([...found.keys()]);
+  const out = [...list];
+  [...found.values()].forEach(({ r, from }, i) => {
+    // AniList has it, and says that it does not belong here.
+    if (!links[i] || links[i].ids.some((id) => id.startsWith("anilist:"))) return;
+    const entry = { ...relatedEntry(r), isCurrent: false };
+    const before = out.findIndex((f) => f.meta.id === from);
+    const { place, episodeCount } = out[before];
+    if (r.role.toLowerCase() === "sequel" && links[i].tvdbSeason && place.kind === "season") {
+      const part = place.part ?? 1;
+      const both = episodeCount ?? 0;
+      const here = r.episodeCount && both > r.episodeCount ? both - r.episodeCount : episodeCount;
+      out[before] = { ...out[before], episodeCount: here, place: { ...place, part } };
+      out.splice(before + 1, 0, { ...entry, place: { ...place, part: part + 1 } });
+      return;
+    }
+    const format = KITSU_FORMATS[r.subtype?.toLowerCase() ?? ""];
+    const kind = format === "MOVIE" ? "movie" : format === "OVA" ? "ova" : "special";
+    const later = (f: FranchiseEntry) =>
+      f.place.kind === "series" || (f.place.kind !== "season" && (f.startDate ?? "9") > (r.startDate ?? "9"));
+    const at = out.findIndex(later);
+    out.splice(at < 0 ? out.length : at, 0, { ...entry, place: { kind } });
+  });
+  return out;
 }
 
 async function fromKitsu(rootId: number, root: Entry, subtype: string | undefined, minutes?: number): Promise<FranchiseEntry[]> {
@@ -149,16 +204,7 @@ async function fromKitsu(rootId: number, root: Entry, subtype: string | undefine
       ];
     }),
   );
-  return entries(arrange(rootId, works, (id) => links.get(id)), rootId, root, ({ id }) => {
-    const r = related.get(id)!;
-    return {
-      meta: r.meta,
-      year: parseInt(r.startDate ?? "", 10) || 0,
-      startDate: r.startDate,
-      episodeCount: r.episodeCount,
-      isUpcoming: isAhead(r.status, r.startDate),
-    };
-  });
+  return entries(arrange(rootId, works, (id) => links.get(id)), rootId, root, ({ id }) => relatedEntry(related.get(id)!));
 }
 
 /** One entry for each id, and the page's own as the page itself has it. */
@@ -177,9 +223,13 @@ function entries(placed: Placed[], rootId: number, root: Entry, read: (work: Wor
 export async function buildFranchise(kitsuId: number, anime: KitsuAnimeDetail): Promise<FranchiseEntry[]> {
   const root = kitsuEntry(kitsuId, anime);
   const patience = new Promise<FranchiseEntry[]>((go) => setTimeout(() => go([]), ANILIST_PATIENCE_MS));
-  const list = await Promise.race([fromAnilist(kitsuId, root).catch(() => []), patience]);
+  const anilist = kitsuToAnilist(kitsuId).then((id) => (id ? fromAnilist(id, root) : []));
+  const list = await Promise.race([anilist.catch(() => []), patience]);
   return list.length > 0 ? list : fromKitsu(kitsuId, root, anime.subtype, anime.episodeLength);
 }
+
+/** The same for an entry only AniList has. */
+export const franchiseOfAnilist = (id: number): Promise<FranchiseEntry[]> => fromAnilist(id);
 
 const KIND_LABELS = { movie: "Movie", ova: "OVA", special: "Special", series: "Series" } as const;
 

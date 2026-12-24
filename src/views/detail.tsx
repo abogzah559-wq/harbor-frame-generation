@@ -560,7 +560,7 @@ export function DetailView({
               setDetail((prev) => (prev ? { ...prev, ...patch } : prev));
             })
             .catch(() => {});
-          setAnimeCanonicalId(`kitsu:${res.kitsuId}`);
+          setAnimeCanonicalId(res.canonicalId);
           setStreamers(res.streamers);
           return res.detail;
         })
