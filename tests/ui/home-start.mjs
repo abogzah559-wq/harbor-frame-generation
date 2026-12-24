@@ -345,4 +345,23 @@ await part("lists", async () => {
   await app.close();
 });
 
+await part("first-video", async () => {
+  // The very first start may be a double click on a video file: the video comes
+  // first and the setup waits until it is closed.
+  const net = fakeNetwork();
+  const app = await open({
+    route: net.route,
+    storage: { "harbor.onboarding": "{}" },
+    invoke: { mpv_probe: { available: true, binary: "libmpv", version: "0.40", error: null }, harbor_take_pending_file: "C:\\Films\\film.mkv" },
+  });
+  const setup = app.page.getByRole("button", { name: "تخطّي الإعداد" });
+  await app.page.waitForFunction(() => window.__uiCalls.some((c) => c.cmd === "mpv_start"), null, { timeout: 20_000 });
+  await app.page.waitForTimeout(6000); // the setup's own first picture is over by then
+  check("a video opened on the first start is not covered by the setup", !(await setup.isVisible()));
+  await app.page.evaluate(() => window.harbor.navigate("home"));
+  await setup.waitFor({ timeout: 15_000 }).catch(() => {});
+  check("the setup follows once the video is closed", await setup.isVisible());
+  await app.close();
+});
+
 process.exit(failed ? 1 : 0);

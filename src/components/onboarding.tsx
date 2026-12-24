@@ -14,24 +14,27 @@ import { TmdbStep } from "@/components/onboarding/tmdb-step";
 import { WelcomeStep } from "@/components/onboarding/welcome-step";
 import { useT } from "@/lib/i18n";
 import { useOnboarding } from "@/lib/onboarding";
+import { useView } from "@/lib/view";
 
 type StepId = "splash" | "welcome" | "layout" | "tmdb" | "stremio" | "streaming" | "subtitles" | "done";
 const STEPS: StepId[] = ["splash", "welcome", "layout", "tmdb", "stremio", "streaming", "subtitles", "done"];
 
 export function OnboardingModal() {
   const { onboarded, finishOnboarding } = useOnboarding();
+  // Harbor may be opened for the first time by a video: that comes first.
+  const playing = useView().topKind === "player";
   const t = useT();
   const [stepIdx, setStepIdx] = useState(0);
   const [closing, setClosing] = useState(false);
 
   useEffect(() => {
-    if (!onboarded) document.body.style.overflow = "hidden";
+    if (!onboarded && !playing) document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [onboarded]);
+  }, [onboarded, playing]);
 
-  if (onboarded) return null;
+  if (onboarded || playing) return null;
 
   const step = STEPS[stepIdx];
   const isSplash = step === "splash";
