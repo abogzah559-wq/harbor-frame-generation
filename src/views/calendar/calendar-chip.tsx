@@ -54,12 +54,10 @@ export function CalendarChip({
           />
         ) : null}
       </div>
-      <FitText lines={2} data-no-translate className="flex-1 text-caption font-medium leading-[1.3] text-ink">{name}</FitText>
-      <span
-        className={`hidden shrink-0 rounded-sm px-1 py-px text-micro font-bold 2xl:inline ${tagClass}`}
-      >
-        {tag}
-      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <FitText lines={2} data-no-translate className="text-caption font-medium leading-[1.3] text-ink">{name}</FitText>
+        <span className={`hidden self-start rounded-sm px-1 py-px text-micro font-bold xl:block ${tagClass}`}>{tag}</span>
+      </div>
       {hovered && <ChipTooltip item={item} anchorRef={ref} />}
     </button>
   );
