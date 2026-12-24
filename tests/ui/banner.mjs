@@ -141,7 +141,13 @@ await part("home", async () => {
   const net = network();
   const app = await open({ width: W, height: H, route: net.route, settings: { tmdbKey: "test", heroFull: true }, storage: net.signedIn });
   await app.page.waitForSelector(`${HERO} [data-slide="1"] img`, { timeout: 20_000 });
-  await app.page.waitForTimeout(4000);
+  // The first titles come from the lists; the checked ones take their place a little later.
+  for (let was = "", still = 0; still < 6; ) {
+    const now = JSON.stringify((await look(app, HERO)).map(titleOf));
+    still = now === was ? still + 1 : 0;
+    was = now;
+    await app.page.waitForTimeout(500);
+  }
   const count = await app.page.locator(`${HERO} [aria-current], ${HERO} button[aria-label*="شريحة"], ${HERO} button[aria-label*="Slide"]`).count();
 
   const bar = await app.page.evaluate((root) => {
