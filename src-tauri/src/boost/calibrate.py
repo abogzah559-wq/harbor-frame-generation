@@ -10,6 +10,7 @@ import json
 import random
 import statistics
 import time
+from collections import deque
 
 import vapoursynth as vs
 
@@ -48,28 +49,41 @@ class Run:
         code = CHAIN
         for key, value in (("NUM", NUM), ("DEN", DEN), ("MAXH", max_height), ("THREADS", threads)):
             code = code.replace("__%s__" % key, str(value))
-        scope = {"video_in": clip, "container_fps": 24000 / 1001, "display_fps": 240.0}
-        exec(compile(code, "framegen.vpy", "exec"), scope)
+        self.scope = {"video_in": clip, "container_fps": 24000 / 1001, "display_fps": 240.0}
+        exec(compile(code, "framegen.vpy", "exec"), self.scope)
         out = vs.get_output(0)
-        self.frames = getattr(out, "clip", out).frames(prefetch=threads + 1, close=True)
+        self.out = getattr(out, "clip", out)
+        # Not `out.frames()`: left before its end, it never lets go of the clip.
+        self.asked = threads + 1
+        self.coming = deque(self.out.get_frame_async(n) for n in range(self.asked))
         end = time.perf_counter() + 1.5
         for i in range(12):
-            next(self.frames)
+            self.next()
             if time.perf_counter() > end:
                 break
+
+    def next(self):
+        self.coming.popleft().result().close()
+        self.coming.append(self.out.get_frame_async(self.asked))
+        self.asked += 1
 
     def speed(self, seconds):
         start = time.perf_counter()
         n = 0
         while True:
-            next(self.frames)
+            self.next()
             n += 1
             took = time.perf_counter() - start
             if took >= seconds and n >= 5:
                 return n / took * (1 - 1 / NUM)
 
     def close(self):
-        self.frames.close()
+        """Let go of the network. One left behind stays in the card's memory beside
+        the next one, and keeps Python from ending on Windows."""
+        while self.coming:
+            self.coming.popleft().result().close()
+        self.out = None
+        self.scope.clear()  # its functions hold it, and the clips made of them
         vs.clear_outputs()
 
 
