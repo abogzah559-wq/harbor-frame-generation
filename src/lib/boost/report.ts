@@ -42,6 +42,12 @@ export const describePlan = (p: Plan) =>
       `needs ${Math.round(p.share * 100)}% of measured speed, expected GPU ${p.gpu}%, step ${p.index + 1}/${p.ladder.length}` +
       (p.overBudget ? ", OVER the limit" : "");
 
+/** One line per video: do the video's own size and the size RIFE works at agree? */
+export const describeSize = (p: Plan, running: boolean) =>
+  `source ${p.srcCols}x${p.srcRows}, processing ${running ? `${p.cols}x${p.rows}` : "none"}, ` +
+  (running && p.maxHeight > 0 ? "new frames scaled back up, " : "") +
+  "the video's own frames pass through untouched";
+
 let headed = false;
 
 /** Once per launch: this PC. */
@@ -71,6 +77,9 @@ export const LINE_PROPS = [
   "hwdec-current",
   "current-vo",
   "display-fps",
+  "video-out-params/w",
+  "video-out-params/h",
+  "video-out-params/pixelformat",
 ];
 
 export type Props = Record<string, number | string | undefined>;
@@ -104,6 +113,7 @@ export function reportLine(o: {
       ` | avsync ${num(p.avsync, 3)} jitter ${num(p["vsync-jitter"], 3)}` +
       ` | vf ${num(p["estimated-vf-fps"], 2)} display ${num(p["display-fps"], 2)} sync ${p["video-sync"] ?? "-"}` +
       ` hwdec ${p["hwdec-current"] ?? "-"} vo ${p["current-vo"] ?? "-"}` +
+      ` | picture ${p["video-out-params/w"] ?? "-"}x${p["video-out-params/h"] ?? "-"} ${p["video-out-params/pixelformat"] ?? "-"}` +
       ` | vram ${o.vramMb ?? "-"} ram ${o.ramMb ?? "-"} MB${o.judged ? "" : " (settling or waiting)"}`,
   );
   lastDrops = drops;

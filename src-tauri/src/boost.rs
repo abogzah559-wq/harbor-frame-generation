@@ -168,6 +168,10 @@ fn file_version(file: &Path) -> Option<[u32; 2]> {
 
 /// Several tasks, and several Harbors that start together, may do this at once.
 fn replace_if_other(from: &Path, to: &Path) -> Result<(), String> {
+    replace_with(from, to, |a, b| std::fs::rename(a, b))
+}
+
+fn replace_with(from: &Path, to: &Path, rename: impl Fn(&Path, &Path) -> std::io::Result<()>) -> Result<(), String> {
     static ONE_BY_ONE: Mutex<()> = Mutex::new(());
     let _turn = ONE_BY_ONE.lock();
     let new = std::fs::read(from).map_err(|e| format!("read {}: {e}", from.display()))?;
@@ -182,20 +186,20 @@ fn replace_if_other(from: &Path, to: &Path) -> Result<(), String> {
     }
     let part = to.with_extension(format!("part{}", std::process::id()));
     let placed = std::fs::write(&part, &new).map_err(|e| format!("write {}: {e}", part.display())).and_then(|()| {
-        if std::fs::rename(&part, to).is_ok() {
+        if rename(&part, to).is_ok() {
             return Ok(());
         }
         // Windows does not write over a program file in use, but lets it be renamed.
-        let _ = std::fs::rename(to, &aside);
-        std::fs::rename(&part, to).map_err(|e| {
-            if !to.is_file() {
-                let _ = std::fs::rename(&aside, to);
-            }
-            format!("move {}: {e}", to.display())
-        })
+        let _ = rename(to, &aside);
+        rename(&part, to).map_err(|e| format!("move {}: {e}", to.display()))
     });
     if placed.is_err() {
         let _ = std::fs::remove_file(&part);
+        // The old one still works. It can also be missing since an earlier start
+        // that ended between the two renames.
+        if !to.is_file() {
+            let _ = rename(&aside, to);
+        }
     }
     placed.or_else(|e| if there() { Ok(()) } else { Err(e) })
 }
@@ -506,8 +510,8 @@ pub struct FrameGenOpts {
     /// -1 = choose the card (see gpu::pick).
     gpu_id: i32,
     gpu_threads: u32,
-    /// Largest height RIFE works at (0 = source size). 4K is scaled down to
-    /// this before interpolation and mpv scales the result back up.
+    /// Largest height of the new frames (0 = source size). They are scaled back
+    /// up in the script; the video's own frames never go through it.
     max_height: u32,
 }
 
@@ -960,6 +964,19 @@ mod tests {
         assert!(CALIB_PY.contains("__CHAIN__") && CALIB_PY.contains("__THREADS__"));
     }
 
+    /// What tests/boost/run.py proves with real frames, kept here as text: that
+    /// one needs a graphics driver and does not run with these.
+    #[test]
+    fn the_videos_own_frames_do_not_go_through_rife() {
+        let code: Vec<&str> = VPY.lines().map(str::trim).filter(|l| !l.starts_with('#')).collect();
+        let line = |start: &str| *code.iter().find(|l| l.starts_with(start)).unwrap_or_else(|| panic!("{start}"));
+        assert!(line("own = ").starts_with("own = core.std.SelectEvery(clip,"), "straight from the source");
+        assert!(line("both = ").contains("own") && line("both = ").contains("new"));
+        assert!(line("new = core.resize").contains("format=orig.id") && line("new = core.resize").contains("width=clip.width, height=clip.height"));
+        assert!(!code.iter().any(|l| l.starts_with("clip = ") && *l != "clip = video_in" && *l != "clip = clip[:most]"), "nothing touches the source");
+        assert_eq!(code.iter().filter(|l| l.contains("set_output()")).count(), 2);
+    }
+
     #[test]
     fn a_shipped_file_takes_the_place_of_another() {
         let dir = std::env::temp_dir().join(format!("harbor-boost-{}", std::process::id()));
@@ -971,6 +988,32 @@ mod tests {
             assert_eq!(std::fs::read_to_string(&to).unwrap(), text);
             assert_eq!(std::fs::read_dir(to.parent().unwrap()).unwrap().count(), 1, "nothing half written stays");
         }
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn the_old_file_comes_back_when_the_new_one_cannot_take_its_place() {
+        let dir = std::env::temp_dir().join(format!("harbor-back-{}", std::process::id()));
+        let (from, to) = (dir.join("new.dll"), dir.join("rife").join("librife.dll"));
+        let (aside, part) = (to.with_extension("old"), to.with_extension(format!("part{}", std::process::id())));
+        std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+        std::fs::write(&from, "new").unwrap();
+        std::fs::write(&to, "old").unwrap();
+        // The new file is held by something: only the others can be renamed.
+        let held = |a: &Path, b: &Path| if a == part { Err(std::io::Error::other("in use")) } else { std::fs::rename(a, b) };
+        assert!(replace_with(&from, &to, held).is_err());
+        assert_eq!(std::fs::read_to_string(&to).unwrap(), "old");
+        assert!(!aside.exists() && !part.exists());
+
+        // Harbor ended with the old file moved away, and now the disk takes nothing.
+        std::fs::rename(&to, &aside).unwrap();
+        std::fs::create_dir(&part).unwrap();
+        assert!(replace_if_other(&from, &to).is_err());
+        assert_eq!(std::fs::read_to_string(&to).unwrap(), "old");
+
+        std::fs::remove_dir(&part).unwrap();
+        replace_if_other(&from, &to).unwrap();
+        assert_eq!(std::fs::read_to_string(&to).unwrap(), "new");
         std::fs::remove_dir_all(dir).unwrap();
     }
 

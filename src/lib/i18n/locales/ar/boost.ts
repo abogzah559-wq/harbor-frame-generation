@@ -12,8 +12,8 @@ const boost: Record<string, string> = {
     "يمزج الفريمات حسب تردّد شاشتك. خفيف جدًا ويعمل على أي كرت شاشة.",
   "Stay on for the next episodes": "يبقى مفعّلًا للحلقات التالية",
   "Head start": "يسبق المشهد",
-  "RIFE works this far ahead of the picture, so heavy scenes never stutter. Uses more memory and takes a moment longer after a seek.":
-    "يجهّز RIFE الفريمات قبل وصولك إليها بهذه المدة، فلا تتقطّع المشاهد الثقيلة. يستهلك ذاكرة أكثر، ويحتاج بعد التقديم إلى لحظة إضافية.",
+  "RIFE works this far ahead of the picture, so heavy scenes never stutter. Uses more memory and takes a moment longer after a seek. Shorter for videos above 1080p.":
+    "يجهّز RIFE الفريمات قبل وصولك إليها بهذه المدة، فلا تتقطّع المشاهد الثقيلة. يستهلك ذاكرة أكثر، ويحتاج بعد التقديم إلى لحظة إضافية. تقصر المدة مع الفيديو الأعلى من 1080p.",
   "1 s": "ثانية",
   "2 s": "ثانيتين",
   Downloading: "جارٍ تحميل",
@@ -40,10 +40,28 @@ const boost: Record<string, string> = {
   Output: "الناتج",
   Multiplier: "مضاعِف",
   "Target FPS": "فريمات مستهدفة",
-  "Processing resolution": "دقة المعالجة",
-  "Larger videos are scaled down before frame generation, then upscaled back to your screen.":
-    "الفيديو الأكبر يُصغَّر قبل توليد الفريمات، ثم يُكبَّر إلى حجم شاشتك.",
-  "Now: {h}p": "حاليًا: {h}p",
+  "Size of new frames": "دقة الفريمات الجديدة",
+  "Same as the video": "دقة الفيديو نفسها",
+  "New frames are made at the video's own size, 4K included. If your card is slower than that, only the frame rate goes down.":
+    "تُصنع الفريمات الجديدة على دقة الفيديو نفسها، حتى 4K. إذا كان كرتك أبطأ من ذلك ينخفض عدد الفريمات فقط.",
+  "Only new frames are limited to {h}p, then scaled up to the video's size. The video's own frames stay untouched.":
+    "الحد {h}p للفريمات الجديدة وحدها، ثم تُكبَّر إلى دقة الفيديو. فريمات الفيديو نفسها لا تُمسّ.",
+  "Allow a smaller size for new frames": "السماح بدقة أقل للفريمات الجديدة",
+  "Only for videos your card can't manage at the size above. The video's own frames stay at full size.":
+    "فقط للفيديو الذي لا يقدر عليه كرتك بالدقة المختارة فوق. فريمات الفيديو نفسها تبقى بدقتها الكاملة.",
+  "New frames are made at {h}p and scaled up. The video's own frames are untouched.":
+    "تُصنع الفريمات الجديدة على {h}p ثم تُكبَّر. فريمات الفيديو نفسها لا تُمسّ.",
+  "This video plays without new frames": "هذا الفيديو يعمل بدون فريمات جديدة",
+  "Your graphics card can't generate frames at this file's resolution.": "كرتك لا يكفي لتوليد الفريمات على دقة هذا الملف.",
+  "Your graphics card can't generate frames at {h}p.": "كرتك لا يكفي لتوليد الفريمات على دقة {h}p.",
+  "It needs about {n}% of the card, and your limit is {limit}%.": "يحتاج حوالي {n}% من الكرت، وحدّك {limit}%.",
+  "The video plays without them for now. A smaller size is only for the new frames; the video's own stay at full size.":
+    "الفيديو يعمل الآن بدونها. الدقة الأقل للفريمات المولَّدة وحدها، وفريمات الفيديو نفسها تبقى كاملة.",
+  "At this speed the video needs more frames than your card can make, so it plays without new ones.":
+    "بهذه السرعة يحتاج الفيديو فريمات أكثر مما يصنعه كرتك، فيعمل بدون فريمات جديدة.",
+  "Play this video without Boost": "تشغيل هذا الفيديو بدون Boost",
+  "Allow a smaller size for new frames only": "اسمح بدقة أقل للفريمات المولَّدة فقط",
+  "Frame Generation: On, but not for this video": "توليد الفريمات: مشغّل، لكن ليس لهذا الفيديو",
   "Scene detection": "كشف تغيّر المشهد",
   "Skips blending across hard cuts, so scene changes stay clean.":
     "لا يدمج بين اللقطات المختلفة، فيبقى الانتقال بين المشاهد نظيفًا.",
@@ -67,14 +85,12 @@ const boost: Record<string, string> = {
   "Model {m}": "النموذج {m}",
   Ready: "جاهز",
   "Not downloaded": "غير محمّل",
-  "Up to 1080p, lower only if your GPU needs it. 4K and 1440p videos are processed at 1080p and upscaled back.":
-    "حتى 1080p، ويخفض الدقة فقط إذا احتاج كرتك. تُعالَج أفلام 4K و1440p على 1080p ثم تُكبَّر من جديد.",
-  "Picks the smoothest frame rate that fits your GPU limit and divides your screen's refresh rate evenly.":
-    "يختار أنعم عدد فريمات يناسب حد كرتك وينقسم على تردّد شاشتك بالتساوي.",
+  "Picks the highest frame rate that fits your GPU limit: a whole multiple of the video's, spread evenly over your screen's refresh rate.":
+    "يختار أعلى عدد فريمات يناسب حد كرتك: من مضاعفات فريمات الفيديو، وموزّع بالتساوي على تردّد شاشتك.",
   "Your own frame rate, capped at the screen's refresh rate.": "عدد فريمات تختاره أنت، ولا يتعدى تردّد الشاشة.",
   "GPU limit": "حد استهلاك الكرت",
-  "Boost keeps total GPU use under this, lowering frame rate or resolution when needed.":
-    "يُبقي Boost استهلاك الكرت كله تحت هذا الحد، ويخفض الفريمات أو الدقة عند الحاجة.",
+  "Boost keeps total GPU use under this by lowering the frame rate when needed.":
+    "يُبقي Boost استهلاك الكرت كله تحت هذا الحد، ويخفض عدد الفريمات عند الحاجة.",
   "Measuring your GPU…": "جارٍ قياس قوة كرتك…",
   "Screen {hz} Hz. Your GPU makes {f} new frames a second at 1080p with this model.":
     "شاشتك {hz} هرتز، وكرتك يصنع {f} فريم جديد في الثانية على 1080p بهذا النموذج.",
@@ -98,8 +114,8 @@ const boost: Record<string, string> = {
   "Smooth mode is on instead.": "شغّلنا الوضع السلس بدلًا منه.",
   "AI frames could not run for this video. The reason is in the Boost log.":
     "لم يعمل الذكاء الاصطناعي على هذا الفيديو. السبب مكتوب في سجل Boost.",
-  "Your graphics card ran out of memory. Close other programs that use it, or choose 720p processing.":
-    "ذاكرة كرت الشاشة لم تكفِ. أغلق البرامج الأخرى التي تستخدمه، أو اختر معالجة 720p.",
+  "Your graphics card ran out of memory. Close other programs that use it, or limit new frames to 720p.":
+    "ذاكرة كرت الشاشة لم تكفِ. أغلق البرامج الأخرى التي تستخدمه، أو اختر 720p للفريمات الجديدة.",
   "The graphics driver stopped answering. Updating it usually helps.": "توقّف تعريف كرت الشاشة عن الرد. تحديثه يحل المشكلة غالبًا.",
   "The graphics driver doesn't support Vulkan properly. Update it, or choose another card in the advanced settings.":
     "تعريف كرت الشاشة لا يدعم Vulkan جيدًا. حدّثه، أو اختر كرتًا آخر من الإعدادات المتقدمة.",
@@ -116,7 +132,8 @@ const boost: Record<string, string> = {
   "Measure now": "قِس الآن",
   "Your GPU can't reach this output with these settings. Try RIFE 4.6 or Auto output.":
     "لا يصل كرتك إلى هذا الناتج بهذه الإعدادات. جرّب RIFE 4.6 أو اجعل الناتج تلقائيًا.",
-  "Boost lowered its load to keep playback smooth.": "خفّف Boost الحمل ليبقى التشغيل سلسًا.",
+  "Boost makes fewer frames now, to keep playback smooth.": "خفّض Boost عدد الفريمات ليبقى التشغيل سلسًا.",
+  "New frames are made at a smaller size now, to keep playback smooth.": "صارت الفريمات الجديدة بدقة أقل ليبقى التشغيل سلسًا.",
   "Frame generation failed to start": "لم يعمل توليد الفريمات",
 };
 

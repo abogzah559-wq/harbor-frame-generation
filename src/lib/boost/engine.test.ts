@@ -114,6 +114,13 @@ class Pc {
 let pc: Pc;
 let boost: typeof import("./index");
 
+/** A card that manages ×5 at 1080p. */
+const FAST = { gen720: 360, gen1080: 150 };
+const withProfile = (p: Partial<import("./config").BoostProfile>) => ({
+  ...boost.DEFAULT_BOOST_CONFIG,
+  profile: { ...boost.DEFAULT_BOOST_CONFIG.profile, ...p },
+});
+
 const minutes = (m: number) => vi.advanceTimersByTimeAsync(m * 60_000);
 /** Output rate and rows of the filter mpv has now: "2of1at0" = ×2 at full size. */
 const plan = () => pc.vf?.match(/\d+of\d+at\d+/)?.[0] ?? null;
@@ -175,26 +182,41 @@ describe("Boost on a simulated PC", () => {
   });
 
   it("steps down once when the card can't keep up, and starts the next episode there", async () => {
-    pc.real = 20; // measured 41.75: something else is using the card
+    pc.calib = { ...pc.calib, ...FAST };
+    pc.real = 80; // measured 150: something else is using the card
     pc.gpu = () => (pc.rate() < 1 ? 98 : 72);
     await start();
+    expect(plan()).toBe("5of1at0"); // 1080p, 120 fps
     await minutes(10);
     expect(pc.adds.length).toBe(2);
-    expect(plan()).toBe("2of1at900");
+    expect(plan()).toBe("2of1at0"); // fewer frames, at the same size
     expect(pc.rate()).toBe(1);
     pc.path = "https://srv.example.com/secret-token-1234567890/Some.Show.S01E02.mkv";
     await minutes(10);
     expect(pc.adds.length).toBe(2);
-    expect(plan()).toBe("2of1at900");
+    expect(plan()).toBe("2of1at0");
   });
 
   it("keeps GPU use under the user's limit", async () => {
+    pc.calib = { ...pc.calib, ...FAST };
+    pc.real = 400;
+    pc.gpu = () => (plan() === "5of1at0" ? 93 : 60);
+    await start();
+    expect(plan()).toBe("5of1at0");
+    await minutes(20);
+    expect(plan()).toBe("2of1at0");
+    expect(pc.adds).toHaveLength(2);
+    expect(boost.useBoost().notice).toContain("fewer frames");
+  });
+
+  it("leaves the picture alone when only the limit is passed and nothing lighter is left", async () => {
     pc.real = 200;
-    pc.gpu = () => (plan() === "2of1at0" ? 93 : 75);
+    pc.gpu = () => 93;
     await start();
     await minutes(20);
-    expect(plan()).toBe("2of1at900");
-    expect(pc.adds).toHaveLength(2);
+    expect(plan()).toBe("2of1at0");
+    expect(pc.adds).toHaveLength(1);
+    expect(boost.useBoost().tooHeavy).toBeNull();
   });
 
   it("switches to Smooth when the card can't manage even the lightest step", async () => {
@@ -254,9 +276,9 @@ describe("Boost on a simulated PC", () => {
   });
 
   it("uses a card's spare room at the next episode, not in the middle of one", async () => {
-    pc.calib = { ...pc.calib, gen720: 160, gen1080: 64 };
+    pc.calib = { ...pc.calib, gen720: 292, gen1080: 122 };
     pc.real = 200;
-    pc.gpu = () => 40;
+    pc.gpu = () => 22;
     await start();
     expect(plan()).toBe("2of1at0");
     await minutes(8);
@@ -265,14 +287,14 @@ describe("Boost on a simulated PC", () => {
       pc.path = `https://srv.example.com/e${e}.mkv`;
       await minutes(8);
     }
-    expect(plan()).toBe("5of2at0"); // 1080p, 60 fps
+    expect(plan()).toBe("5of1at0"); // 1080p, 120 fps
     expect(pc.adds).toHaveLength(2);
   });
 
   it("goes up at a pause after ten steady minutes", async () => {
-    pc.calib = { ...pc.calib, gen720: 160, gen1080: 64 };
+    pc.calib = { ...pc.calib, gen720: 312, gen1080: 130 };
     pc.real = 200;
-    pc.gpu = () => 35;
+    pc.gpu = () => 25;
     await start();
     await minutes(11);
     expect(pc.adds).toHaveLength(1);
@@ -280,7 +302,7 @@ describe("Boost on a simulated PC", () => {
     await minutes(0.1);
     pc.props.pause = "no";
     await minutes(5);
-    expect(plan()).toBe("5of2at0");
+    expect(plan()).toBe("5of1at0");
     expect(pc.adds).toHaveLength(2);
   });
 
@@ -384,10 +406,15 @@ describe("Boost on a simulated PC", () => {
   });
 
   it("goes straight to a step the card can hold when it slows down a lot", async () => {
+    pc.calib = { ...pc.calib, ...FAST };
+    pc.real = 200;
+    await boost.boostSaveConfig(withProfile({ fgMode: "fixed", multiplier: 4 }));
     await start();
     await minutes(4);
-    pc.real = 9;
+    expect(plan()).toBe("4of1at0");
+    pc.real = 26; // too few for ×3 as well
     await minutes(2);
+    expect(plan()).toBe("2of1at0");
     expect(pc.adds).toHaveLength(2);
     expect(pc.rate()).toBeGreaterThan(0.95);
   });
@@ -408,6 +435,8 @@ describe("Boost on a simulated PC", () => {
   });
 
   it("takes the evening's game for what it is: free again the next day", async () => {
+    pc.calib = { ...pc.calib, ...FAST };
+    pc.real = 200;
     await start();
     await minutes(4);
     const before = plan();
@@ -424,7 +453,7 @@ describe("Boost on a simulated PC", () => {
     expect(stored).toBe(0);
 
     vi.setSystemTime(new Date("2026-12-24T20:00:00"));
-    pc.gpu = () => 45;
+    pc.gpu = () => (plan() === "2of1at0" ? 20 : 60);
     for (const e of [2, 3]) {
       pc.path = `https://srv.example.com/e${e}.mkv`;
       await minutes(24);
@@ -521,6 +550,186 @@ describe("Boost on a simulated PC", () => {
   });
 });
 
+describe("a video too heavy for the card at its own size", () => {
+  const uhd = () => Object.assign(pc.props, { width: 3840, height: 2160 });
+  const next = (name: string) => (pc.path = `https://srv.example.com/${name}.mkv`);
+  /** Every change of what the viewer is asked, in order. */
+  const asked = () => {
+    const seen: boolean[] = [];
+    const id = setInterval(() => {
+      const now = !!boost.useBoost().tooHeavy?.ask;
+      if (now !== (seen.at(-1) ?? false)) seen.push(now);
+    }, 200);
+    return { seen, stop: () => clearInterval(id) };
+  };
+
+  it("plays on without frames, says so, and lowers nothing by itself", async () => {
+    uhd();
+    pc.props.interpolation = "no";
+    const question = asked();
+    await start();
+    await minutes(20);
+    question.stop();
+    expect(boost.useBoost()).toMatchObject({ on: true, error: null, fallback: false, plan: null, tooHeavy: { ask: true, height: null, gpu: 100, limit: 80 } });
+    expect(question.seen).toEqual([true]);
+    expect([pc.adds.length, pc.scripts]).toEqual([0, 0]);
+    // Boost's filter and its timing are out of the way, its upscaling stays.
+    expect([pc.props["video-sync"], pc.props.interpolation, pc.props.pause]).toEqual(["audio", "no", "no"]);
+    expect(pc.shader).toMatchObject({ kind: "FSR" });
+  });
+
+  it("is played without Boost when the viewer says so, and not asked about again", async () => {
+    uhd();
+    const question = asked();
+    await start();
+    const video = pc.path;
+    boost.boostPlayWithout();
+    expect(boost.useBoost().tooHeavy).toMatchObject({ ask: false });
+    await minutes(20);
+    Object.assign(pc.props, { width: 1920, height: 1080 });
+    next("hd"); // the answer was for that video alone
+    await minutes(2);
+    expect([plan(), boost.useBoost().tooHeavy]).toEqual(["2of1at0", null]);
+    uhd();
+    pc.path = video;
+    await minutes(2);
+    await boost.boostSaveConfig(withProfile({ sharpness: 3 }));
+    await boost.boostSaveConfig(withProfile({ maxGpu: 95 }));
+    await minutes(2);
+    question.stop();
+    expect(question.seen).toEqual([true, false]);
+    expect([plan(), pc.adds.length]).toEqual([null, 1]);
+    next("another-uhd");
+    await minutes(0.2);
+    expect(boost.useBoost().tooHeavy).toMatchObject({ ask: true });
+  });
+
+  it("asks again after Boost was switched off and on by hand", async () => {
+    uhd();
+    await start();
+    boost.boostPlayWithout();
+    await boost.boostSetOn(false);
+    expect(boost.useBoost().tooHeavy).toBeNull();
+    await boost.boostSetOn(true);
+    await minutes(0.1);
+    expect(boost.useBoost().tooHeavy).toMatchObject({ ask: true });
+  });
+
+  it("gets smaller new frames once that is allowed, now and for the videos after it", async () => {
+    uhd();
+    const question = asked();
+    await start();
+    await boost.boostAllowSmaller();
+    await minutes(0.1);
+    expect(plan()).toBe("2of1at1080");
+    expect(boost.useBoost()).toMatchObject({ tooHeavy: null, config: { profile: { allowSmaller: true, procRes: "auto" } }, plan: { rows: 1080, srcRows: 2160 } });
+    expect(JSON.parse(localStorage.getItem("harbor.boost.v1")!)).toMatchObject({ v: 4, profile: { allowSmaller: true } });
+    next("another-uhd");
+    await minutes(5);
+    question.stop();
+    expect(plan()).toBe("2of1at1080");
+    expect(question.seen).toEqual([true, false]);
+    Object.assign(pc.props, { width: 1920, height: 1080 });
+    next("hd");
+    await minutes(2);
+    expect(plan()).toBe("2of1at0"); // still at its own size where the card can
+  });
+
+  it("is also found out while it plays, at the lightest rate", async () => {
+    pc.real = 15;
+    pc.gpu = () => (pc.rate() < 1 ? 98 : 40);
+    const question = asked();
+    await start();
+    expect(plan()).toBe("2of1at0");
+    await minutes(3);
+    expect([plan(), boost.useBoost().tooHeavy?.ask, boost.useBoost().fallback]).toEqual([null, true, false]);
+    await minutes(10);
+    expect(pc.adds.every((f) => f.includes("at0.vpy"))).toBe(true);
+    boost.boostPlayWithout();
+    await minutes(10);
+    question.stop();
+    expect(question.seen).toEqual([true, false]);
+    expect([plan(), pc.adds.length]).toEqual([null, 1]);
+    next("same-evening");
+    await minutes(1);
+    expect([boost.useBoost().tooHeavy?.ask, pc.adds.length]).toEqual([true, 1]); // known without another try
+    vi.setSystemTime(new Date("2026-12-24T12:00:00"));
+    pc.real = 60;
+    next("next-day");
+    await minutes(5);
+    expect([plan(), boost.useBoost().tooHeavy]).toEqual(["2of1at0", null]);
+  });
+
+  it("goes down in size while it plays only where that is allowed", async () => {
+    await boost.boostSaveConfig(withProfile({ allowSmaller: true }));
+    pc.real = 20;
+    pc.gpu = () => (pc.rate() < 1 ? 98 : 60);
+    await start();
+    expect(plan()).toBe("2of1at0");
+    await minutes(5);
+    expect(plan()).toBe("2of1at900");
+    expect(boost.useBoost().notice).toContain("smaller size");
+  });
+
+  it("does not ask when it is only the playback speed", async () => {
+    await start();
+    const question = asked();
+    pc.props.speed = 2;
+    await minutes(1);
+    expect([plan(), boost.useBoost().tooHeavy]).toEqual([null, expect.objectContaining({ speed: 2, ask: false })]);
+    expect(boost.useBoost().notice).toContain("At this speed");
+    pc.props.speed = 1;
+    await minutes(1);
+    question.stop();
+    expect([plan(), boost.useBoost().tooHeavy, question.seen]).toEqual(["2of1at0", null, []]);
+  });
+
+  it("never gets a smaller size, whatever goes wrong", async () => {
+    const card = [[3.6, 8], [20, 48], [41.75, 102.85], [130, 320]];
+    const real = [0.3, 0.6, 1, 2];
+    for (const [i, [gen1080, gen720]] of card.entries())
+      for (const [k, part] of real.entries())
+        for (const [width, height] of [[1280, 720], [1920, 1080], [2560, 1440], [3840, 2160]]) {
+          pc.calib = { ...pc.calib, gen720, gen1080, gen1080Uhd: gen1080 * 0.85, gpu: `card ${i} ${k}` };
+          pc.real = gen1080 * part;
+          pc.gpu = () => (pc.rate() < 1 ? 99 : 70 + k * 8);
+          Object.assign(pc.props, { width, height });
+          await boost.boostRecalibrate();
+          const detach = await start();
+          await minutes(6);
+          next(`v${i}${k}${height}`);
+          await minutes(6);
+          detach();
+          await boost.boostSetOn(false);
+        }
+    expect(pc.adds.length).toBeGreaterThan(20);
+    expect(pc.adds.filter((f) => !/at0\.vpy/.test(f))).toEqual([]);
+    expect(pc.log.filter((l) => l.includes("[size]")).every((l) => /source (\d+x\d+), processing (none|\1),/.test(l))).toBe(true);
+  });
+
+  it("is named in the log with both sizes, for every video", async () => {
+    uhd();
+    await start();
+    await boost.boostAllowSmaller();
+    next("two");
+    await minutes(1);
+    Object.assign(pc.props, { width: 1920, height: 1080 });
+    next("three");
+    await minutes(1);
+    const sizes = pc.log.filter((l) => l.includes("[size]")).map((l) => l.replace(/.*\[size\] /, ""));
+    const own = "the video's own frames pass through untouched";
+    expect(sizes).toEqual([
+      `source 3840x2160, processing none, ${own}`,
+      `source 3840x2160, processing 1920x1080, new frames scaled back up, ${own}`,
+      `source 3840x2160, processing 1920x1080, new frames scaled back up, ${own}`,
+      `source 1920x1080, processing 1920x1080, ${own}`,
+    ]);
+    const text = pc.log.join("\n");
+    expect(text).toContain("the viewer allows smaller new frames");
+    expect(text).not.toMatch(/srv\.example|two|three/);
+  });
+});
+
 describe("each option of Boost", () => {
   /** The filter and what was asked for, with these options changed. */
   const run = async (profile: Partial<import("./config").BoostProfile>) => {
@@ -551,6 +760,7 @@ describe("each option of Boost", () => {
   });
 
   it("the limit on the card", async () => {
+    pc.calib = { ...pc.calib, ...FAST };
     await run({ maxGpu: 95 });
     const high = boost.useBoost().plan!.gpu;
     await boost.boostSaveConfig({ ...boost.DEFAULT_BOOST_CONFIG, profile: { ...boost.DEFAULT_BOOST_CONFIG.profile, maxGpu: 50 } });

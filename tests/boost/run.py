@@ -4,15 +4,19 @@
 
 The plugin needs a models/ folder beside it and any Vulkan device; a software
 one (lavapipe) is enough. Checks the frame count, that the video's own frames
-pass through, that new frames really differ, that a scene cut is not blended,
-and that the calibration script returns speeds.
+come out untouched and at their time, that new frames lie between them in place
+and in colour, that a scene cut is not blended, and that the calibration script
+returns speeds.
 """
 import json
 import pathlib
+import random
+import statistics
 import subprocess
 import sys
 import tempfile
 import time
+from fractions import Fraction
 
 import vapoursynth as vs
 
@@ -56,22 +60,93 @@ def moving(w, h, fmt, n=8):
     return clip if fmt == vs.YUV420P8 else core.resize.Bicubic(clip, format=fmt)
 
 
-def diff(a, b, i, j):
-    return core.std.PlaneStats(a[i], b[j]).get_frame(0).props["PlaneStatsDiff"]
+def planes(frame):
+    return [bytes(frame[p]) for p in range(3)]
 
 
-for num, den, fmt, maxh, size in ((2, 1, vs.YUV420P8, 0, (192, 112)), (5, 2, vs.YUV420P10, 0, (192, 112)), (10, 3, vs.YUV420P8, 112, (384, 224))):
-    src = moving(*size, fmt)
+def middle(frame):
+    """Where the box is: the average column of the bright pixels, over its rows."""
+    rows = memoryview(frame[0]).tolist()[frame.height * 9 // 28 : frame.height * 5 // 14]
+    top = max(max(row) for row in rows)
+    at = [x for row in rows for x, v in enumerate(row) if v > top * 0.7]
+    return sum(at) / len(at)
+
+
+def length(frame):
+    return Fraction(frame.props["_DurationNum"], frame.props["_DurationDen"])
+
+
+def averages(frame):
+    return [statistics.fmean(v for row in memoryview(frame[p]).tolist() for v in row) for p in range(3)]
+
+
+def texture(fmt, props, n=4, size=(192, 112)):
+    """A still picture with detail in every plane, some of it brighter than white."""
+    seed = core.std.BlankClip(width=48, height=28, format=vs.YUV444P8, length=1, fpsnum=24000, fpsden=1001)
+
+    def paint(n, f):
+        out, rnd = f.copy(), random.Random(3)
+        for p in range(3):
+            view = out[p]
+            for y in range(f.height):
+                for x in range(f.width):
+                    grey = x < 12
+                    view[y, x] = rnd.randrange(220, 252) if grey and p == 0 else 128 if grey else rnd.randrange(60, 190) if p == 0 else rnd.randrange(108, 148)
+        return out
+
+    big = core.resize.Bicubic(core.std.ModifyFrame(seed, seed, paint), *size, format=fmt)
+    return core.std.SetFrameProps(big * n, **props)
+
+
+SMALL, HALF = (192, 112), (384, 224)
+for num, den, fmt, maxh, size, n in (
+    (2, 1, vs.YUV420P8, 0, SMALL, 8),
+    (3, 1, vs.YUV420P10, 0, SMALL, 6),
+    (5, 1, vs.YUV420P8, 0, SMALL, 4),
+    (5, 2, vs.YUV420P10, 0, SMALL, 9),
+    (10, 3, vs.YUV420P8, 0, SMALL, 8),
+    (39, 17, vs.YUV420P8, 0, SMALL, 20),
+    (2, 1, vs.YUV422P10, 0, SMALL, 4),
+    (2, 1, vs.YUV420P10, 112, HALF, 6),
+    (5, 2, vs.YUV420P8, 112, HALF, 6),
+    (10, 3, vs.YUV420P10, 112, HALF, 8),
+):
+    src = moving(*size, fmt, n)
     out = chain(src, NUM=num, DEN=den, MAXH=maxh)
-    name = f"x{num}/{den} {src.format.name} {size[0]}x{size[1]} -> {out.width}x{out.height}"
-    check(out.num_frames == src.num_frames * num // den, f"{name}: {out.num_frames} frames")
-    check(out.format.id == src.format.id and out.height == (maxh or size[1]), f"{name}: format and size")
+    name = f"x{num}/{den} {src.format.name} {size[0]}x{size[1]}" + (f", new frames made at {maxh} rows" if maxh else "")
+    check(out.num_frames == n * num // den, f"{name}: {out.num_frames} frames")
+    check((out.format.id, out.width, out.height) == (src.format.id, *size), f"{name}: the video's format and size")
     started = time.time()
-    count = sum(1 for _ in out.frames(prefetch=2, close=True))
-    check(count == out.num_frames, f"{name}: every frame came out ({time.time() - started:.1f} s)")
-    ref = src if not maxh else core.resize.Spline36(src, out.width, out.height)
-    check(diff(out, ref, 0, 0) < 0.004 and diff(out, ref, num, den) < 0.004, f"{name}: the video's own frames pass through")
-    check(diff(out, out, 1, 0) > 0.0005 and diff(out, out, 1, num) > 0.0005, f"{name}: generated frames are new")
+    frames = list(out.frames(prefetch=2, close=False))
+    check(len(frames) == out.num_frames, f"{name}: every frame came out ({time.time() - started:.1f} s)")
+    own = [j for j in range(len(frames)) if j % num == 0]
+    check(all(planes(frames[j]) == planes(src.get_frame(j // num * den)) for j in own), f"{name}: the video's own {len(own)} frames are untouched")
+    check(all(length(f) == Fraction(1001, 24000) * den / num for f in frames), f"{name}: every frame is shown for the same time")
+    # After the last frame of the video there is nothing to go to: it stays.
+    late = [abs(middle(f) - middle(frames[0]) - 6 * j * den / num) for j, f in enumerate(frames[: len(frames) - num // den])]
+    check(max(late) < 1, f"{name}: the picture moves on evenly (at most {max(late):.2f} pixels off)")
+
+# New frames look like their neighbours: a still picture must not change at all.
+for fmt, props in (
+    (vs.YUV420P8, {}),
+    (vs.YUV420P8, dict(_ColorRange=0)),
+    (vs.YUV420P10, dict(_ColorRange=1, _ChromaLocation=2)),
+    (vs.YUV420P10, dict(_ChromaLocation=1, _Matrix=9)),
+):
+    still = texture(fmt, props)
+    for maxh in (0, 56):
+        out = chain(still, NUM=2, DEN=1, MAXH=maxh)
+        name = f"still {still.format.name} {props}" + (f", new frames made at {maxh} rows" if maxh else "")
+        off = [abs(a - b) for a, b in zip(averages(out.get_frame(0)), averages(out.get_frame(1)))]
+        far = [core.std.PlaneStats(out[0], out[1], plane=p).get_frame(0).props["PlaneStatsDiff"] * 255 for p in range(3)]
+        check(max(off) < 0.004 * 2 ** still.format.bits_per_sample * 0.25, f"{name}: same brightness and colour (off by {[round(v, 2) for v in off]}, pixels by {[round(v, 2) for v in far]} of 255)")
+
+# mpv does not know the length of a film and gives this one.
+endless = core.std.BlankClip(width=64, height=64, format=vs.YUV420P8, length=(2 ** 31 - 1) // 16, fpsnum=24000, fpsden=1001)
+for num, den in ((2, 1), (5, 1), (10, 1), (297, 89), (10, 3)):
+    out = chain(endless, NUM=num, DEN=den)
+    at = 200_000 * num // den
+    check(all(out.get_frame(at + k).width == 64 for k in range(3)), f"x{num}/{den} of a film without an end")
 
 # A cut from dark to bright between frames 3 and 4: the frame between them must repeat one side.
 dark = core.std.BlankClip(width=192, height=112, format=vs.YUV420P8, length=4, color=[40, 128, 128], fpsnum=24000, fpsden=1001)

@@ -7,6 +7,8 @@ except vs.Error as e:
     if "already loaded" not in str(e):
         raise
 
+# The video's own frames reach the screen as they are: full size, every bit. Only
+# the frames between them go through RIFE.
 clip = video_in
 # Output frames per source frame, chosen by the planner (src/lib/boost/planner.ts).
 num, den = __NUM__, __DEN__
@@ -14,6 +16,11 @@ num, den = __NUM__, __DEN__
 if num <= den:
     clip.set_output()
 else:
+    # mpv gives the clip a length for "unknown", and the longest step below has to
+    # stay countable.
+    most = (2 ** 31 - 1) * den // (2 * num)
+    if clip.num_frames > most:
+        clip = clip[:most]
     orig = clip.format
     if orig.bits_per_sample > 8 and clip.height > 1100:
         matrix = "2020ncl"
@@ -21,12 +28,21 @@ else:
         matrix = "709"
     else:
         matrix = "170m"
+    # mpv shows every frame with the video's own colour tags, whatever the script
+    # did. The way back is therefore the exact mirror of the way in, with nothing
+    # left to defaults, or new frames would differ from their neighbours. Tags are
+    # taken off first, because resize believes them more than its arguments. Read
+    # as full range, no value of either range falls outside of the picture.
+    yuv = dict(matrix=matrix, range="full", chromaloc="left")
+    way_in = {key + "_in_s": value for key, value in yuv.items()}
+    way_out = {key + "_s": value for key, value in yuv.items()}
+    plain = core.std.RemoveFrameProps(clip, ["_Matrix", "_Range", "_ColorRange", "_ChromaLocation"])
+    # Rows RIFE works at: 0 = the video's own.
     mh = __MAXH__
+    size = {}
     if mh > 0 and clip.height > mh:
-        w = int(round(clip.width * mh / clip.height / 2)) * 2
-        rgb = core.resize.Spline36(clip, width=w, height=mh, format=vs.RGBS, matrix_in_s=matrix)
-    else:
-        rgb = core.resize.Bicubic(clip, format=vs.RGBS, matrix_in_s=matrix)
+        size = dict(width=int(round(clip.width * mh / clip.height / 2)) * 2, height=mh)
+    rgb = core.resize.Spline36(plain, format=vs.RGBS, **size, **way_in)
     use_sc = False
     if __SC__:
         # Scene cuts from a tiny luma proxy (VapourSynth R79 has no misc.SCDetect).
@@ -74,6 +90,19 @@ else:
               gpu_thread=__THREADS__, uhd=uhd, sc=use_sc)
     if __GPU__ >= 0:
         kw["gpu_id"] = __GPU__
-    out = core.rife.RIFE(rgb, **kw)
-    out = core.resize.Bicubic(out, format=orig.id, matrix_s=matrix)
-    out.set_output()
+    # Pictures at full size are large and VapourSynth's own guess drops them too
+    # early: it converted most of them twice. A few are enough, both sides of what
+    # RIFE works on and the scene detection behind it.
+    for held in (clip, rgb):
+        core.std.SetVideoCache(held, mode=1, fixedsize=1, maxsize=5, maxhistory=5)
+    # The plugin adds half a step of 8 bit to every value it makes, meant for
+    # rounding. Left in, every new frame is a little brighter than the video's own.
+    new = core.std.Expr(core.rife.RIFE(rgb, **kw), "x 0.5 255 / -")
+    new = core.resize.Spline36(new, width=clip.width, height=clip.height, format=orig.id, **way_out)
+    # The first of every `num` output frames falls on every `den`-th frame of the
+    # video and is that frame. RIFE is never asked for it. (Two cycles in one,
+    # because SelectEvery knows no cycle of one frame.)
+    own = core.std.SelectEvery(clip, cycle=2 * den, offsets=[0] * num + [den] * num)
+    both = core.std.Interleave([own[:new.num_frames], new], modify_duration=False)
+    order = [0] + [2 * k + 1 for k in range(1, num)]
+    core.std.SelectEvery(both, cycle=2 * num, offsets=order, modify_duration=False).set_output()

@@ -14,8 +14,10 @@ import {
   type BoostPlan,
   type BoostProfile,
   type BoostStatus,
+  type TooHeavy,
   stepLabel,
 } from "@/lib/boost";
+import { tooHeavyText } from "./too-heavy-card";
 
 /*
  * Boost settings, drawn with Harbor's own tokens (canvas / elevated / edge /
@@ -212,6 +214,7 @@ function ModelList({ value, onChange, t }: { value: BoostProfile["model"]; onCha
 function NowPlaying({
   calibrating,
   plan,
+  tooHeavy,
   fallback,
   gpuNow,
   limit,
@@ -219,6 +222,7 @@ function NowPlaying({
 }: {
   calibrating: boolean;
   plan: BoostPlan | null;
+  tooHeavy: TooHeavy | null;
   fallback: boolean;
   gpuNow: number | null;
   limit: number;
@@ -232,19 +236,24 @@ function NowPlaying({
   } else if (fallback) {
     title = t("Smooth mode is on instead.");
     detail = t("AI frames could not run for this video. The reason is in the Boost log.");
+  } else if (tooHeavy) {
+    title = t("This video plays without new frames");
+    detail = tooHeavyText(tooHeavy, t);
   } else if (plan?.idle) {
     title = t("This video already fills your screen's refresh rate");
     detail = t("There are no frames to add, so your GPU stays free.");
   } else if (plan) {
     title = (
       <span dir="ltr">
-        {plan.srcHeight}p {plan.height < plan.srcHeight ? `→ ${plan.height}p ` : ""}· {Math.round(plan.srcFps)} → {Math.round(plan.outFps)} {t("frames per second")}
+        {plan.srcHeight}p · {Math.round(plan.srcFps)} → {Math.round(plan.outFps)} {t("frames per second")}
       </span>
     );
     detail =
-      plan.index === 0
-        ? t("Best quality this video can get, within your limit.")
-        : t("Screen {hz} Hz. Your GPU makes {f} new frames a second at 1080p with this model.", { hz: plan.refresh, f: plan.speed1080 });
+      plan.maxHeight > 0
+        ? t("New frames are made at {h}p and scaled up. The video's own frames are untouched.", { h: plan.height })
+        : plan.index === 0
+          ? t("Best quality this video can get, within your limit.")
+          : t("Screen {hz} Hz. Your GPU makes {f} new frames a second at 1080p with this model.", { hz: plan.refresh, f: plan.speed1080 });
   }
   return (
     <div className="flex items-center gap-3 rounded-xl bg-accent-soft px-3 py-2.5">
@@ -275,7 +284,7 @@ function mb(n: number) {
 
 export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
   const t = useT();
-  const { config: saved, error, notice, progress, plan, calibrating, gpuNow, fallback } = useBoost();
+  const { config: saved, error, notice, progress, plan, tooHeavy, calibrating, gpuNow, fallback } = useBoost();
   const [cfg, setCfg] = useState<BoostConfig>(saved);
   const [status, setStatus] = useState<BoostStatus | null>(null);
   const [saving, setSaving] = useState(false);
@@ -322,17 +331,17 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
         : t("Frame generation is off. Upscaling can still be used.");
 
   const resOptions: Opt<BoostProfile["procRes"]>[] = [
-    { value: "auto", label: t("Auto") },
+    { value: "auto", label: t("Same as the video") },
     { value: "1080", label: "1080p" },
     { value: "720", label: "720p" },
   ];
   const resHint =
     p.procRes === "auto"
-      ? t("Up to 1080p, lower only if your GPU needs it. 4K and 1440p videos are processed at 1080p and upscaled back.")
-      : t("Larger videos are scaled down before frame generation, then upscaled back to your screen.");
+      ? t("New frames are made at the video's own size, 4K included. If your card is slower than that, only the frame rate goes down.")
+      : t("Only new frames are limited to {h}p, then scaled up to the video's size. The video's own frames stay untouched.", { h: p.procRes });
   const outHint =
     p.fgMode === "auto"
-      ? t("Picks the smoothest frame rate that fits your GPU limit and divides your screen's refresh rate evenly.")
+      ? t("Picks the highest frame rate that fits your GPU limit: a whole multiple of the video's, spread evenly over your screen's refresh rate.")
       : p.fgMode === "fixed"
         ? t("Tip: X2 on a 24 fps episode gives 48 fps. Higher needs a strong GPU.")
         : t("Your own frame rate, capped at the screen's refresh rate.");
@@ -402,8 +411,8 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
                 <Pills value={p.frameGeneration} options={fgOptions} onChange={(v) => set({ frameGeneration: v })} />
               </Field>
 
-              {p.frameGeneration === "RIFE" && (calibrating || plan || fallback) && (
-                <NowPlaying calibrating={calibrating} plan={plan} fallback={fallback} gpuNow={gpuNow} limit={saved.profile.maxGpu} t={t} />
+              {p.frameGeneration === "RIFE" && (calibrating || plan || tooHeavy || fallback) && (
+                <NowPlaying calibrating={calibrating} plan={plan} tooHeavy={tooHeavy} fallback={fallback} gpuNow={gpuNow} limit={saved.profile.maxGpu} t={t} />
               )}
 
               {p.frameGeneration === "RIFE" && (
@@ -439,9 +448,15 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
                     </div>
                   </Field>
 
-                  <Field label={t("Processing resolution")} hint={resHint}>
+                  <Field label={t("Size of new frames")} hint={resHint}>
                     <Pills value={p.procRes} options={resOptions} onChange={(v) => set({ procRes: v })} />
                   </Field>
+                  <Switch
+                    label={t("Allow a smaller size for new frames")}
+                    hint={t("Only for videos your card can't manage at the size above. The video's own frames stay at full size.")}
+                    on={p.allowSmaller}
+                    onChange={(v) => set({ allowSmaller: v })}
+                  />
                 </>
               )}
             </Section>
@@ -451,7 +466,7 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
               <Section title={t("Performance")}>
                 <Field
                   label={t("Head start")}
-                  hint={t("RIFE works this far ahead of the picture, so heavy scenes never stutter. Uses more memory and takes a moment longer after a seek.")}
+                  hint={t("RIFE works this far ahead of the picture, so heavy scenes never stutter. Uses more memory and takes a moment longer after a seek. Shorter for videos above 1080p.")}
                 >
                   <Pills
                     value={p.lookahead ?? 0}
@@ -466,7 +481,7 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
 
                 <Field
                   label={t("GPU limit")}
-                  hint={t("Boost keeps total GPU use under this, lowering frame rate or resolution when needed.")}
+                  hint={t("Boost keeps total GPU use under this by lowering the frame rate when needed.")}
                 >
                   <Range value={p.maxGpu} min={50} max={95} step={5} suffix="%" onChange={(v) => set({ maxGpu: v })} />
                   {gpuNow != null && (

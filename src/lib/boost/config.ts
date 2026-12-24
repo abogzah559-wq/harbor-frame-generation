@@ -1,6 +1,6 @@
 export type BoostModel = "4.6" | "4.22-lite" | "4.25-lite" | "4.26";
 
-/** Highest size RIFE may work at. Never above 1080p: RIFE ncnn collapses there. */
+/** Highest size of the new frames. auto = the video's own, whatever it is. */
 export type BoostProcRes = "auto" | "1080" | "720";
 
 /** auto = smoothest rate that fits the GPU limit and matches the screen. */
@@ -21,6 +21,8 @@ export type BoostProfile = {
   /** 0 = the fewest that reach full speed, found by the measurement. */
   gpuThreads: number;
   procRes: BoostProcRes;
+  /** New frames may be made smaller when the card can't make them at that size. */
+  allowSmaller: boolean;
   /** Upper limit for total GPU use, in percent. */
   maxGpu: number;
   /** Seconds of video RIFE works ahead of the picture on screen (0 = only
@@ -38,7 +40,7 @@ export type BoostConfig = {
   v?: number;
 };
 
-export const CONFIG_VERSION = 3;
+export const CONFIG_VERSION = 4;
 
 export const DEFAULT_BOOST_PROFILE: BoostProfile = {
   frameGeneration: "RIFE",
@@ -51,6 +53,7 @@ export const DEFAULT_BOOST_PROFILE: BoostProfile = {
   gpuId: -1,
   gpuThreads: 0,
   procRes: "auto",
+  allowSmaller: false,
   maxGpu: 80,
   lookahead: 1,
   sync: "auto",
@@ -91,7 +94,10 @@ export function readConfig(raw: string | null): BoostConfig {
   }
   // Up to v2 the default was a number (2, then 3); now it is measured.
   if (v < 3 && Number(old.gpuThreads ?? 3) <= 3) p.gpuThreads = 0;
-  if (!["auto", "1080", "720"].includes(p.procRes)) p.procRes = "auto";
+  // Up to v3 a smaller size was how Boost got on with a slow card. Everyone
+  // starts at the video's own size once; what is chosen after that stays.
+  if (v < 4 || !["auto", "1080", "720"].includes(p.procRes)) p.procRes = "auto";
+  p.allowSmaller = v >= 4 && p.allowSmaller === true;
   if (!["auto", "fixed", "target"].includes(p.fgMode)) p.fgMode = "auto";
   if (!["auto", "display", "audio"].includes(p.sync)) p.sync = "auto";
   return { ...DEFAULT_BOOST_CONFIG, ...saved, v: CONFIG_VERSION, profile: p };

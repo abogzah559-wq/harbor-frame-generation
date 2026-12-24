@@ -207,6 +207,13 @@ try {
     await sleep(2000);
     const log = read("boost-log.txt");
     for (const tag of ["[start]", "[pc]", "[settings]", "[video]", "[plan]"]) check(`boost-log.txt has ${tag}`, log.includes(tag), log.split("\n").find((l) => l.includes(tag)) ?? "");
+    const sizes = log.split("\n").filter((l) => l.includes("[size]"));
+    if (Number(build) >= 20 || sizes.length > 0) {
+      const same = sizes.every((l) => /source (\d+x\d+), processing \1,.*untouched/.test(l));
+      check("Boost works at the video's own size", sizes.length > 0 && same, sizes.join(" | ") || "no [size] line");
+      const [w, h] = [await mpv(app.page, "video-out-params/w"), await mpv(app.page, "video-out-params/h")].map(Number);
+      check("the picture comes out of Boost at the same size", w === Number(await mpv(app.page, "width")) && h === Number(await mpv(app.page, "height")), `${w}x${h}`);
+    }
     check("logs name no files or user", !/clip\.mkv|Users\\\\?[a-z]/i.test(log + read("player-log.txt").split("[diag] Harbor started").pop()));
   }
   // As after an update: files of an earlier version, or none, where Boost keeps its own.

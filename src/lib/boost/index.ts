@@ -35,6 +35,7 @@ import {
 import { guardPosition, mpvCmd, mpvGet, mpvNum, mpvSet, notePos, quietFor, readPos, samePath } from "./player";
 import {
   describePlan,
+  describeSize,
   LINE_PROPS,
   openBoostLog,
   report,
@@ -50,8 +51,8 @@ import {
  * Harbor Boost — frame generation (RIFE through VapourSynth inside mpv) and
  * GPU upscaling (FSR / NIS / CAS shaders), toggled from the player bar.
  *
- *   planner.ts     which size and rate a video gets: chosen once, from the
- *                  speed measured on this PC (boost_calibrate, ~10 s, once)
+ *   planner.ts     which rate a video gets, at its own size: chosen once, from
+ *                  the speed measured on this PC (boost_calibrate, ~10 s, once)
  *   controller.ts  when to leave that plan: almost never
  *   learned.ts     what playback taught about the measured speed
  *   report.ts      boost-log.txt
@@ -74,6 +75,20 @@ export type BoostStatus = {
 
 export type BoostProgress = { step: string; done: number; total: number };
 
+/** The card can't make frames for this video at its size, and nothing smaller
+ *  is used without the viewer's word. The video plays without them meanwhile. */
+export type TooHeavy = {
+  /** Set when the viewer chose a smaller size and even that is too much. */
+  height: number | null;
+  /** GPU use the lightest rate would take, and the viewer's limit, in percent. */
+  gpu: number;
+  limit: number;
+  /** Set when it is only the playback speed that makes it too much. */
+  speed: number | null;
+  /** Still waiting for the viewer's choice. */
+  ask: boolean;
+};
+
 type State = {
   config: BoostConfig;
   on: boolean;
@@ -81,9 +96,10 @@ type State = {
   calibrating: boolean;
   progress: BoostProgress | null;
   error: string | null;
-  /** Neutral, non-error message (e.g. "Boost lowered its load"). */
+  /** Neutral, non-error message (e.g. "Boost makes fewer frames now"). */
   notice: string | null;
   plan: Plan | null;
+  tooHeavy: TooHeavy | null;
   /** RIFE could not run here; the light "Smooth" mode took over. */
   fallback: boolean;
   /** Measured GPU use in percent (median of the last seconds), null if unknown. */
@@ -118,6 +134,7 @@ let state: State = {
   error: null,
   notice: null,
   plan: null,
+  tooHeavy: null,
   fallback: false,
   gpuNow: null,
 };
@@ -232,6 +249,7 @@ export async function boostRecalibrate(): Promise<void> {
     try {
       await calibrate(state.config.profile, true);
       video = null;
+      without.clear();
       failures = 0;
       retryRife();
     } catch (e) {
@@ -269,7 +287,7 @@ let appliedAt = Number.NEGATIVE_INFINITY;
 let screen: Screen | null = null;
 
 const settingsOf = (p: BoostProfile) =>
-  JSON.stringify([profileKey(p), p.fgMode, p.multiplier, p.target, p.procRes, p.maxGpu, p.sync]);
+  JSON.stringify([profileKey(p), p.fgMode, p.multiplier, p.target, p.procRes, p.allowSmaller, p.maxGpu, p.sync]);
 
 const REFRESH_RATES = [50, 60, 75, 90, 100, 120, 144, 155, 160, 165, 170, 175, 180, 200, 240, 280, 300, 360, 480];
 
@@ -321,10 +339,14 @@ async function readMedia(p: BoostProfile): Promise<(Media & { speed: number }) |
   };
 }
 
+/** Why the next plan is made, when it is not for what changed around it. */
+let planWhy = "";
+
 /** The current video's plan. Chosen once; made again only for another video,
  *  other settings or another screen. */
 async function planVideo(p: BoostProfile): Promise<Video | null> {
   const path = await mpvGet("path");
+  if (path !== playing) setTooHeavy(null);
   const media = await readMedia(p);
   if (!media || !path) return null;
   playing = path;
@@ -339,7 +361,8 @@ async function planVideo(p: BoostProfile): Promise<Video | null> {
   const key = learnedKey(p, c);
   if (!sameFile) keepWhatUseShowed();
   const plan = choosePlan(p, c, media, factorOf(key), failedSteps(key, p.maxGpu));
-  const why = !before ? "first video" : !sameFile ? "new video" : before.settings !== settings ? "settings changed" : before.speed !== media.speed ? "speed changed" : "screen changed";
+  const why = planWhy ? planWhy : !before ? "first video" : !sameFile ? "new video" : before.settings !== settings ? "settings changed" : before.speed !== media.speed ? "speed changed" : "screen changed";
+  planWhy = "";
   watch = newController();
   video = { path, settings, media, calib: c, plan, sync: media.sync ?? "display", speed: media.speed, battery: !!screen?.battery };
   const codec = await mpvGet("video-codec-name");
@@ -347,9 +370,6 @@ async function planVideo(p: BoostProfile): Promise<Video | null> {
   report("video", `${media.srcWidth ?? "?"}x${media.srcHeight} ${media.srcFps} fps${media.speed === 1 ? "" : ` (speed x${media.speed})`} ${codec} ${hdr} on ${media.refresh} Hz ${media.sync}${screen?.hdr ? " HDR" : ""}${screen?.battery ? ", on battery" : ""}`);
   report("plan", `${describePlan(plan)} | why: ${why}, correction ${factorOf(key).toFixed(2)}, limit ${p.maxGpu}%`);
   setState({ plan });
-  if (plan.overBudget && !plan.idle && before?.settings !== settings) {
-    setState({ notice: t("Your GPU can't reach this output with these settings. Try RIFE 4.6 or Auto output.") });
-  }
   return video;
 }
 
@@ -381,6 +401,68 @@ async function changeTo(index: number, why: string) {
   changed(watch, seconds());
   setState({ plan });
   await runSync();
+}
+
+// ---------------------------------------------------------------------------
+// When the card can't hold the video's own size
+// ---------------------------------------------------------------------------
+
+/** Videos to play without frames, with the settings they were too heavy for.
+ *  In memory only, like every path. */
+const without = new Map<string, string>();
+
+function setTooHeavy(next: TooHeavy | null) {
+  if (JSON.stringify(next) !== JSON.stringify(state.tooHeavy)) setState({ tooHeavy: next });
+}
+
+const hopeless = (plan: Plan) => plan.overBudget && plan.gpu >= 100;
+
+/** What would give a video that is too heavy its frames: normal speed, or a
+ *  smaller size for them. */
+function wayOut(p: BoostProfile, v: Video): "speed" | "size" | null {
+  const key = learnedKey(p, v.calib);
+  const failed = failedSteps(key, p.maxGpu);
+  const plan = (q: BoostProfile, m: Media) => choosePlan(q, v.calib, m, factorOf(key), failed);
+  if (v.speed > 1 && !plan(p, { ...v.media, srcFps: v.media.srcFps / v.speed }).overBudget) return "speed";
+  if (p.allowSmaller) return null;
+  const small = plan({ ...p, allowSmaller: true }, v.media);
+  return small.rows < v.plan.rows && !hopeless(small) && !failed(small) ? "size" : null;
+}
+
+/** Take the frames away from a video too heavy for them, and say why. */
+function goWithout(p: BoostProfile, v: Video, speed: number | null, ask: boolean) {
+  const { plan } = v;
+  reportSize(v, false);
+  if (state.tooHeavy?.speed !== speed) {
+    report("choice", speed ? `too heavy at speed x${speed}: no new frames until it is normal again` : `too heavy at this size: no new frames, ${ask ? "the viewer is asked" : "as the viewer chose"}`);
+    if (speed) setState({ notice: t("At this speed the video needs more frames than your card can make, so it plays without new ones.") });
+  }
+  setTooHeavy({ height: plan.maxHeight > 0 ? plan.height : null, gpu: plan.gpu, limit: p.maxGpu, speed, ask: ask && !speed });
+  if (state.plan) setState({ plan: null, gpuNow: null });
+}
+
+let sized = "";
+
+/** Once per video and size: what RIFE works at, next to the video's own size. */
+function reportSize(v: Video, running: boolean) {
+  const line = describeSize(v.plan, running);
+  if (sized !== v.path + line) report("size", line);
+  sized = v.path + line;
+}
+
+/** This video goes on without Boost's frames, as the viewer wants. */
+export function boostPlayWithout() {
+  if (!video || !state.tooHeavy) return;
+  without.set(video.path, video.settings);
+  report("choice", "the viewer plays this video without new frames");
+  setTooHeavy({ ...state.tooHeavy, ask: false });
+}
+
+/** From now on new frames may be smaller than the video. */
+export function boostAllowSmaller(): Promise<void> {
+  report("choice", "the viewer allows smaller new frames");
+  const { config } = state;
+  return boostSaveConfig({ ...config, profile: { ...config.profile, allowSmaller: true } });
 }
 
 // ---------------------------------------------------------------------------
@@ -497,15 +579,35 @@ async function scriptFor(opts: Record<string, unknown>): Promise<string> {
   return script.path;
 }
 
+/** The settings the viewer was told are too much. */
+let warned = "";
+
 /** The filter this video needs: null for none, undefined while no video plays. */
 async function wantedFilter(p: BoostProfile): Promise<string | null | undefined> {
   const v = await planVideo(p);
   if (!v) return undefined;
   const { plan } = v;
-  if (plan.idle) return null;
-  if (plan.gpu >= 100 && plan.overBudget) {
+  if (plan.idle) {
+    reportSize(v, false);
+    setTooHeavy(null);
+    return null;
+  }
+  const answer = without.get(v.path);
+  const way = plan.overBudget ? wayOut(p, v) : null;
+  if (way || answer === v.settings) {
+    goWithout(p, v, way === "speed" && answer !== v.settings ? v.speed : null, answer === undefined);
+    return null;
+  }
+  setTooHeavy(null);
+  if (hopeless(plan)) {
+    reportSize(v, false);
     failRife(`needs ${Math.round(plan.share * 100)}% of this card at the lightest step`, TOO_SLOW);
     return null;
+  }
+  reportSize(v, true);
+  if (plan.overBudget && warned !== v.settings) {
+    warned = v.settings;
+    setState({ notice: t("Your GPU can't reach this output with these settings. Try RIFE 4.6 or Auto output.") });
   }
   const threads = p.gpuThreads || v.calib.threads || 2;
   const path = await scriptFor({
@@ -528,6 +630,7 @@ async function sync(): Promise<void> {
     await removeFilter();
     await setTiming(null);
     video = null;
+    setTooHeavy(null);
     if (state.plan || state.fallback || state.gpuNow != null) setState({ plan: null, gpuNow: null, fallback: false });
     return;
   }
@@ -580,6 +683,7 @@ async function sync(): Promise<void> {
     await setTiming(smooth ? "smooth" : null);
     if (p.frameGeneration !== "RIFE" || rifeFailed) {
       video = null;
+      setTooHeavy(null);
       if (state.plan) setState({ plan: null });
     }
   }
@@ -658,11 +762,11 @@ async function look() {
   const paused = s.props.pause === "yes";
   const cache = Number(s.props["demuxer-cache-duration"] ?? NaN);
   const starving = s.props["paused-for-cache"] === "yes" || (cache < 2 && s.props["demuxer-via-network"] === "yes");
-  const waiting = paused || starving || s.props.seeking === "yes";
-  // mpv calls it seeking until the first frame arrives, which a hung filter never sends.
-  const noData = starving || (s.props["demuxer-via-network"] === "yes" && !(cache >= 2));
   // No position at all: mpv is still opening a file, or the last one has ended.
   const noFile = s.props["time-pos"] == null || s.props["eof-reached"] === "yes";
+  const waiting = paused || starving || noFile || s.props.seeking === "yes";
+  // mpv calls it seeking until the first frame arrives, which a hung filter never sends.
+  const noData = starving || (s.props["demuxer-via-network"] === "yes" && !(cache >= 2));
   if (paused || noData || noFile) still = null;
   else if (still?.pos !== pos) still = { pos, since: now };
   else if (now - Math.max(still.since, appliedAt) >= STUCK_SECONDS) {
@@ -709,10 +813,22 @@ async function look() {
     }
     if (!passing) setFactor(key, learn(factorOf(key), over ? plan.share * verdict.ratio : factorFromUse(plan, use ?? 100)));
     // Going over the limit does not hurt the picture, so it is tried again sooner.
-    markFailed(key, plan, over ? null : p.maxGpu, passing || !over);
+    // So is the lightest step: with it, these videos get no new frames at all.
+    markFailed(key, plan, over ? null : p.maxGpu, passing || !over || next < 0);
     if (next >= 0) {
-      setState({ notice: t("Boost lowered its load to keep playback smooth.") });
+      const smaller = plan.ladder[next].rows < plan.rows;
+      setState({
+        notice: smaller
+          ? t("New frames are made at a smaller size now, to keep playback smooth.")
+          : t("Boost makes fewer frames now, to keep playback smooth."),
+      });
       await changeTo(next, why);
+    } else if (over && wayOut(p, v)) {
+      // The new plan knows this one failed, finds none left and asks the viewer.
+      report("change", `${plan.height}p@${plan.outFps} -> none | why: ${why}`);
+      video = null;
+      planWhy = "the card could not keep up";
+      await runSync();
     } else if (over) {
       failRife(`${why}, nothing lighter left`, TOO_SLOW);
       await runSync();
@@ -776,6 +892,7 @@ export async function boostSetOn(on: boolean): Promise<void> {
   try {
     if (on) {
       failures = 0;
+      without.clear();
       retryRife();
       void reportSystem().then(() => reportSettings(state.config.profile));
       await ensureInstalled(state.config.profile);
@@ -847,7 +964,7 @@ function resetPlayer() {
   bufferGrow = 1;
   bufferRetryAt = 0;
   forgetErrors();
-  setState({ plan: null, gpuNow: null });
+  setState({ plan: null, gpuNow: null, tooHeavy: null });
 }
 
 /** mpv gives the cause of a failed script a few lines after the failure. */
