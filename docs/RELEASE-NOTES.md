@@ -1,10 +1,32 @@
-# Harbor Frame Generation boost-20
+# Harbor Frame Generation boost-21
 
 Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harborstremio/harbor), a desktop app for watching films and series through Stremio addons, with **Boost** added to its built-in mpv player: AI frame generation, GPU upscaling and a GPU budget that keeps playback smooth. Everything runs inside Harbor; no other program is needed.
 
 > If you are on boost-11 or older, install this release once by hand; from boost-12 on, updates install by themselves.
 
-## New in boost-20
+## New in boost-21
+
+### Anime, from the name to the last episode
+- **Names as they are said.** An anime is called «مونستر» in Arabic letters, not «وحش»: Harbor knows the names of 4000 anime and writes the rest by their sounds. Type a name that way in the search and the anime comes first.
+- **Pictures that fit.** Banners, the large picture of a title and posters are the title's own, in the largest size there is, and faces are no longer cut off.
+- **Seasons and episodes in order.** Seasons follow each other by number, films and specials have their own place, and a season is not listed twice.
+
+### Choosing a source
+- **A new page for the sources**: what you are about to watch at the top, then the sources with what matters about each. For an episode it tells the story of that episode only, for a film the film's.
+- Problems of an addon, such as a subscription that has ended, are told once and in Arabic instead of filling the list with links that do not work.
+
+### Your lists are yours
+- **Watching a title no longer saves it.** On some computers everything in the history was marked as saved and could not be unmarked. Now one click on the mark takes a title off, and where the old fault has marked a whole history, Harbor offers to clear all the marks at once. Nothing leaves your history.
+- The library searches and sorts by the names on its cards, and says when a list could not be loaded instead of calling it empty.
+
+### Collections
+- **The same pictures on every computer.** The covers of the built-in collections no longer depend on a TMDB key, on the day or on how fast the network was the first time.
+
+### Everywhere
+- Pages stand still while they load, and posters no longer change after they have appeared.
+- Languages, teams and awards are named in Arabic, and one thing has one name in the whole app.
+
+## boost-20
 
 ### Subtitles
 - **Arabic starts by itself, always.** Whatever subtitles a film or an episode comes with, Harbor translates them into Arabic without a click, with Google when there is no Gemini key. If you choose another subtitle yourself, it stays for that title, and one button in the subtitles menu brings the automatic one back.
