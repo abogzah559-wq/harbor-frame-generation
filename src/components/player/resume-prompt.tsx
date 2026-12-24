@@ -23,7 +23,7 @@ export function ResumePrompt({
   const pct = totalSec > 0 ? Math.min(100, Math.round((resumeSec / totalSec) * 100)) : 0;
   if (kid) {
     return (
-      <div className="absolute inset-0 z-[90] flex flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#3aa6c4] via-[#1c789f] to-[#0a3d5c] px-8 text-center text-white">
+      <div role="dialog" aria-modal="true" className="absolute inset-0 z-[90] flex flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#3aa6c4] via-[#1c789f] to-[#0a3d5c] px-8 text-center text-white">
         <div className="pointer-events-none absolute inset-0">
           {KID_BUBBLES.map((left, i) => (
             <span
@@ -80,7 +80,7 @@ export function ResumePrompt({
     );
   }
   return (
-    <div className="absolute inset-0 z-[90] flex items-end justify-center bg-gradient-to-t from-black/90 via-black/55 to-transparent pb-16">
+    <div role="dialog" aria-modal="true" className="absolute inset-0 z-[90] flex items-end justify-center bg-gradient-to-t from-black/90 via-black/55 to-transparent pb-16">
       <div dir="rtl" className="w-full max-w-xl rounded-2xl bg-surface p-7 ring-1 ring-edge-soft shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)]">
         <p className="text-caption font-semibold text-ink-subtle">
           {t("Pick up where you left off")}

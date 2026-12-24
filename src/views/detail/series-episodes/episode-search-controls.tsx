@@ -1,4 +1,5 @@
 import { Search, X } from "lucide-react";
+import { useRef } from "react";
 import type { AiProvider } from "@/lib/ai-models";
 import { ProviderLogo } from "@/components/ai-provider-logo";
 import { useT } from "@/lib/i18n";
@@ -65,9 +66,10 @@ export function EpisodeSearchBar({
   onClose: () => void;
 }) {
   const t = useT();
-  useEscape(true, () => (value ? onChange("") : onClose()));
+  const bar = useRef<HTMLDivElement>(null);
+  useEscape(true, () => (value ? onChange("") : onClose()), bar);
   return (
-    <div className="flex items-center gap-2.5 rounded-xl bg-elevated px-3.5 ring-1 ring-edge-soft">
+    <div ref={bar} className="flex items-center gap-2.5 rounded-xl bg-elevated px-3.5 ring-1 ring-edge-soft">
       <Search size={16} className="shrink-0 text-ink-subtle" />
       <input
         autoFocus

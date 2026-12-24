@@ -100,7 +100,8 @@ export function Home({ active = true }: { active?: boolean }) {
   const [rows, setRows] = useState<HomeRow[]>([]);
   const [animeRows, setAnimeRows] = useState<HomeRow[]>([]);
   const { failed, setFailed, again, retry } = useAskAgain();
-  const [asked, setAsked] = useState(false);
+  // The round of asking that has ended.
+  const [askedFor, setAskedFor] = useState(-1);
   const [localWatched, setLocalWatched] = useState<WatchedSet>(() => recentlyPlayed());
   useEffect(() => subscribePlayback(() => setLocalWatched(recentlyPlayed())), []);
   const [heroPool, setHeroPool] = useState<Meta[]>([]);
@@ -137,7 +138,7 @@ export function Home({ active = true }: { active?: boolean }) {
 
   useEffect(() => {
     let cancelled = false;
-    setAsked(false);
+    setAskedFor(-1);
     const cacheKey = homeCacheKey(settings, authKey);
     const cached = readHomeCache(cacheKey, settings.tmdbKey ? buildTmdbSpecs(settings) : []);
     if (cached) {
@@ -198,8 +199,9 @@ export function Home({ active = true }: { active?: boolean }) {
         setRows(finalRows);
         writeHomeCache(cacheKey, finalRows, built.hero.length > 0 ? built.hero : (cached?.hero ?? []));
       }
-      setFailed(noOwn || (addons.length === 0 && lost.size > 0));
-      setAsked(true);
+      // One addon that never answers is no reason to ask for all the rest again.
+      setFailed(isClassic ? addons.length === 0 && lost.size > 0 : noOwn);
+      setAskedFor(again);
 
       if (authKey) {
         const installed = await userAddons(authKey).catch(() => []);
@@ -849,7 +851,7 @@ export function Home({ active = true }: { active?: boolean }) {
             />
           )}
           {noRows && failed && <NoAnswer onRetry={retry} />}
-          {noRows && !failed && asked && allCustomizableRows.length === 0 && (
+          {noRows && !failed && askedFor === again && allCustomizableRows.length === 0 && (
             <div className="empty-state">
               <LayoutGrid aria-hidden />
               <h2>{t("Nothing here yet")}</h2>
@@ -859,7 +861,7 @@ export function Home({ active = true }: { active?: boolean }) {
               </button>
             </div>
           )}
-          {noRows && !failed && !asked ? (
+          {noRows && !failed && askedFor !== again ? (
             Array.from({ length: 7 }).map((_, i) => <RowSkeleton key={`skel-${i}`} />)
           ) : (
             <CustomizableRows

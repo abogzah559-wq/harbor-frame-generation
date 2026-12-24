@@ -1,5 +1,5 @@
 import { lruSet } from "@/lib/cache";
-import { get } from "./tmdb-client";
+import { ask } from "./tmdb-client";
 
 const KEYWORD_CACHE_MAX = 500;
 const keywordCache = new Map<string, number | null>();
@@ -14,11 +14,12 @@ export async function tmdbKeywordIdByName(
   if (keywordCache.has(k)) return keywordCache.get(k) ?? null;
   if (keywordInflight.has(k)) return keywordInflight.get(k)!;
   const p = (async () => {
-    const data = await get<{ results?: Array<{ id: number; name: string }> }>(
+    const data = await ask<{ results?: Array<{ id: number; name: string }> }>(
       key,
       "search/keyword",
       { query: name },
     );
+    if (data === undefined) return null;
     const results = data?.results ?? [];
     const exact = results.find((r) => r.name.trim().toLowerCase() === k);
     const id = exact?.id ?? results[0]?.id ?? null;

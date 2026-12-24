@@ -21,7 +21,7 @@ export function P2pConfirmModal({
   const title = stream.parsedTitle || stream.title || stream.name || t("This source");
   const summary = streamSummaryParts(stream, false);
   return (
-    <main className="fixed inset-0 z-[120] overflow-hidden bg-black">
+    <main role="dialog" aria-modal="true" className="fixed inset-0 z-[120] overflow-hidden bg-black">
       {backdrop && (
         <img
           src={backdrop}

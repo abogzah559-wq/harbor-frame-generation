@@ -7,6 +7,7 @@ import { ScrollRootContext } from "@/components/row";
 import { RowSkeleton } from "@/components/row-skeleton";
 import { TmdbNudge } from "@/components/nudge";
 import { useMoreTitles, withRow } from "@/lib/feed/more-titles";
+import { unanswered } from "@/lib/feed/unanswered";
 import { topMovies, type Meta } from "@/lib/cinemeta";
 import { recentlyPlayed } from "@/lib/playback-history";
 import { listPager } from "@/lib/list-pager";
@@ -50,6 +51,7 @@ export function Kids({ active = true }: { active?: boolean }) {
 
   useEffect(() => {
     let cancelled = false;
+    const before = unanswered();
     (async () => {
       const seen = recentlyPlayed();
       if (settings.tmdbKey) {
@@ -71,39 +73,42 @@ export function Kids({ active = true }: { active?: boolean }) {
             fetcher: spec.fetcher,
           }))
           .filter((r) => r.metas.length > 0);
-        setRows(built);
-        setFailed(built.length === 0);
-      } else {
-        const [anim, family] = await Promise.all([
-          topMovies("Animation").catch(() => [] as Meta[]),
-          topMovies("Family").catch(() => [] as Meta[]),
-        ]);
-        if (cancelled) return;
-        setHero(dropUnreleased(anim.filter((m) => m.background)).slice(0, 5));
-        const built: KidsRow[] = [];
-        if (anim.length > 0) {
-          built.push({
-            key: "cinemeta-animation",
-            title: "Animated Movies",
-            metas: anim.slice(0, 30),
-            page: 1,
-            hasMore: false,
-            fetcher: listPager(anim),
-          });
+        if (built.length > 0) {
+          setRows(built);
+          setFailed(false);
+          return;
         }
-        if (family.length > 0) {
-          built.push({
-            key: "cinemeta-family",
-            title: "Family Movies",
-            metas: family.slice(0, 30),
-            page: 1,
-            hasMore: false,
-            fetcher: listPager(family),
-          });
-        }
-        setRows(built);
-        setFailed(built.length === 0);
       }
+      // No key, or one that TMDB refuses.
+      const [anim, family] = await Promise.all([
+        topMovies("Animation").catch(() => [] as Meta[]),
+        topMovies("Family").catch(() => [] as Meta[]),
+      ]);
+      if (cancelled) return;
+      setHero(dropUnreleased(anim.filter((m) => m.background)).slice(0, 5));
+      const built: KidsRow[] = [];
+      if (anim.length > 0) {
+        built.push({
+          key: "cinemeta-animation",
+          title: "Animated Movies",
+          metas: anim.slice(0, 30),
+          page: 1,
+          hasMore: false,
+          fetcher: listPager(anim),
+        });
+      }
+      if (family.length > 0) {
+        built.push({
+          key: "cinemeta-family",
+          title: "Family Movies",
+          metas: family.slice(0, 30),
+          page: 1,
+          hasMore: false,
+          fetcher: listPager(family),
+        });
+      }
+      setRows(built);
+      setFailed(built.length === 0 && unanswered() !== before);
     })().catch(console.error);
     return () => {
       cancelled = true;

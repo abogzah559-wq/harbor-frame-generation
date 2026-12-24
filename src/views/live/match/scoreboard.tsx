@@ -28,13 +28,11 @@ export function Scoreboard({ game, detail }: { game: SportsGame; detail: SportsM
 
 /** The team's own mark, very large and faint, running off the edge of the board. */
 function Watermark({ logo, className }: { logo: string; className: string }) {
-  const [failed, setFailed] = useState<string | null>(null);
-  if (!logo || failed === logo) return null;
+  if (!logo) return null;
   return (
     <PictureImg
       src={logo}
       aria-hidden
-      onFail={() => setFailed(logo)}
       className={`pointer-events-none absolute top-1/2 h-[190%] w-[34%] -translate-y-1/2 object-contain opacity-[0.07] ${className}`}
     />
   );

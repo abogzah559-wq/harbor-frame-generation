@@ -148,6 +148,8 @@ export function ColorPopoverTrigger({
             />
             <div
               ref={panelRef}
+              role="dialog"
+              aria-modal="true"
               className="animate-nudge-in fixed z-[320] w-[280px] rounded-xl border border-edge bg-elevated p-3 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)]"
               style={pos ?? { top: 0, left: 0, visibility: "hidden" }}
             >

@@ -4,7 +4,7 @@
  * MyAnimeList via Jikan, or a Stremio addon catalog).
  */
 import type { Meta } from "@/lib/cinemeta";
-import { createAddonCatalogFetcher, gatherCatalogAddons } from "@/lib/addons";
+import { createAddonCatalogFetcher, gatherCatalogAddons, type Addon } from "@/lib/addons";
 import type { NativeSource, SourceFolder } from "@/lib/custom-sources";
 import { resolveMdblist } from "@/lib/lists/sources/mdblist";
 import { jikanQuery } from "@/lib/providers/jikan";
@@ -180,12 +180,22 @@ export async function buildFolderGrid(
     else if (tab) tabs.push({ ...tab, id: `${folder.id}:${JSON.stringify(s)}` });
   }
   if (folder.catalogSources?.length) {
-    const addons = onceItWorks(() => gatherCatalogAddons(ctx.authKey ?? null));
+    /** Without an answer from the account, only the addons set up on this PC. */
+    let asked: Promise<{ list: Addon[]; accountAway: boolean }> | null = null;
+    const addons = () =>
+      (asked ??= (async () => {
+        let accountAway = false;
+        const list = await gatherCatalogAddons(ctx.authKey ?? null, () => (accountAway = true));
+        if (accountAway) asked = null;
+        return { list, accountAway };
+      })());
     for (const src of folder.catalogSources) {
       const id = `${folder.id}:${src.addonId}:${src.type}:${src.catalogId}`;
       /** null: the addon is not installed */
       const find = onceItWorks(async () => {
-        const addon = (await addons()).find((a) => a.manifest.id === src.addonId);
+        const { list, accountAway } = await addons();
+        const addon = list.find((a) => a.manifest.id === src.addonId);
+        if (!addon && accountAway) throw new Error("the account, which may have this addon, cannot be asked");
         return addon ? createAddonCatalogFetcher({ base: addon.transportUrl.replace(/\/manifest\.json$/, ""), type: src.type, id: src.catalogId }) : null;
       });
       // What was there last time is shown before the list of addons has come. A

@@ -24,7 +24,10 @@ export function readHero(key: string): Slide[] {
   try {
     const data = JSON.parse(localStorage.getItem(key) ?? "null") as { at: number; slides: Slide[] } | null;
     if (!data || Date.now() - data.at > MAX_AGE_MS || !Array.isArray(data.slides)) return [];
-    const slides = data.slides.filter((s) => s?.meta?.id && s.meta.name && s.meta.background && s.rank);
+    const slides = data.slides
+      .filter((s) => s?.meta?.id && s.meta.name && s.meta.background && s.rank)
+      // A place in this week's list is only true in that week.
+      .map((s) => ({ ...s, rank: { label: s.rank.label } }));
     return wantsArabic() ? slides.filter((s) => hasArabic(s.meta.description)) : slides;
   } catch {
     return [];

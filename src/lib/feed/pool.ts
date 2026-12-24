@@ -1,5 +1,6 @@
 import { topMovies, topSeries, type Meta } from "@/lib/cinemeta";
 import { tmdbDiscover, tmdbMovieRow, tmdbSeriesRow, tmdbTrending } from "@/lib/providers/tmdb";
+import { heard } from "./unanswered";
 import { DECADES, LANGUAGES, MOVIE_GENRES, dailySeed, pickRandom, shuffle } from "./tags";
 import { t } from "@/lib/i18n";
 
@@ -16,22 +17,27 @@ const TAG_ACCLAIMED = "Acclaimed";
 const TAG_CULT = "Cult Classic";
 const TAG_SERIES = "Series";
 
-let poolCache: { date: number; key: string; items: FeedItem[] } | null = null;
+/** One that a failing network left incomplete is made again after this. */
+const PARTIAL_MS = 5 * 60 * 1000;
+
+let poolCache: { date: number; key: string; items: FeedItem[]; until: number } | null = null;
 let poolInflight: { date: number; key: string; promise: Promise<FeedItem[]> } | null = null;
 
 export async function getPool(tmdbKey: string): Promise<FeedItem[]> {
   const today = dailySeed();
-  if (poolCache && poolCache.date === today && poolCache.key === tmdbKey) {
+  if (poolCache && poolCache.date === today && poolCache.key === tmdbKey && Date.now() < poolCache.until) {
     return poolCache.items;
   }
   if (poolInflight && poolInflight.date === today && poolInflight.key === tmdbKey) {
     return poolInflight.promise;
   }
-  const promise = buildPool(tmdbKey).then((items) => {
-    if (items.length > 0) poolCache = { date: today, key: tmdbKey, items };
-    poolInflight = null;
-    return items;
-  });
+  const promise = heard(() => buildPool(tmdbKey))
+    .then(({ got, lost }) => {
+      const items = got ?? [];
+      if (items.length > 0) poolCache = { date: today, key: tmdbKey, items, until: lost ? Date.now() + PARTIAL_MS : Infinity };
+      return items;
+    })
+    .finally(() => (poolInflight = null));
   poolInflight = { date: today, key: tmdbKey, promise };
   return promise;
 }

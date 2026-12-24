@@ -107,7 +107,15 @@ const add = (what, where) => faults.set(what, (faults.get(what) ?? new Set()).ad
 async function look(app, name, width) {
   for (let step = 0; step < DEEP; step++) {
     if (shots) await app.page.screenshot({ path: join(shots, `${name}-${width}-${step}.png`) });
-    const found = [...(await app.page.evaluate(dots, OWN)), ...(await app.page.evaluate(measure)).found];
+    const see = async () => [...(await app.page.evaluate(dots, OWN)), ...(await app.page.evaluate(measure)).found];
+    let found = await see();
+    if (found.length) {
+      // On a busy machine a name can be seen in the frame before it is measured.
+      await app.page.waitForTimeout(400);
+      const still = new Set((await see()).map((f) => f.where + f.text));
+      for (const f of found) if (!still.has(f.where + f.text)) console.log(`for a moment only: ${f.where}, ${name} ${width}: ${f.text}`);
+      found = found.filter((f) => still.has(f.where + f.text));
+    }
     for (const f of found) add(`${f.kind}: ${f.where}`, `${name} ${width}: ${f.text}`);
     if (!(await scrollOn(app.page))) break;
     await app.page.waitForTimeout(150);

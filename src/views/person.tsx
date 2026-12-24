@@ -64,6 +64,7 @@ export function PersonView({ personId }: { personId: number }) {
     const cached = tmdbPersonCached(personId);
     if (cached) {
       setPerson(cached);
+      setFailed(false);
       setLoading(false);
       return;
     }

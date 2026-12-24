@@ -65,7 +65,7 @@ async function catalog(path: string): Promise<Meta[]> {
     throw e;
   });
   if (!res.ok) {
-    if (res.status >= 500) noteUnanswered();
+    if (res.status >= 500 || res.status === 429) noteUnanswered();
     return [];
   }
   const json = await res.json();

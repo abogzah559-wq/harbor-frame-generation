@@ -262,6 +262,8 @@ export function StreamSwitcher({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
       dir="rtl"
       className="pointer-events-auto absolute inset-0 z-[60] flex items-center justify-center bg-black/72 backdrop-blur-md animate-in fade-in duration-200"
       onClick={(e) => {

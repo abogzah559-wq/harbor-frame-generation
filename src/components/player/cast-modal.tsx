@@ -126,6 +126,8 @@ export function CastModal({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
       dir="rtl"
       className="pointer-events-auto absolute inset-0 z-[60] flex items-center justify-center bg-black/70 p-6 backdrop-blur-md animate-in fade-in duration-200"
       onClick={(e) => {
