@@ -48,6 +48,7 @@ export function LeaveConfirmModal() {
       onClick={closeLeaveConfirm}
     >
       <div
+        dir="rtl"
         className="mx-4 w-full max-w-md rounded-2xl border border-edge bg-surface p-7 text-center shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
