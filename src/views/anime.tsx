@@ -139,6 +139,7 @@ export function AnimeView({ active = true }: { active?: boolean }) {
       });
   }, []);
 
+  const rowsLoading = SPECS.some((s) => !rowsByKey[s.key]?.ready);
   const heroMetas = useMemo<Meta[]>(() => {
     const allWithBg = new Map<string, Meta>();
     for (const spec of SPECS) {
@@ -485,7 +486,7 @@ export function AnimeView({ active = true }: { active?: boolean }) {
     >
       <ScrollRootContext.Provider value={scrollEl}>
         <div data-tauri-drag-region className="flex flex-col gap-14">
-          {heroMetas.length > 0 && (
+          {(heroMetas.length > 0 || rowsLoading) && (
             <div data-scroll-anchor="hero" className="relative harbor-anime-hero">
               <AnimeHero slides={heroMetas} topPicks={topPicks} />
               <button
@@ -523,7 +524,9 @@ export function AnimeView({ active = true }: { active?: boolean }) {
           </div>
           {!anilistHidden.includes("trending") && <AnilistTrendingRow />}
           {!anilistHidden.includes("top100") && <AnilistTopRow />}
-          {awardWinnerMetas.length > 0 && (
+          {awardWinnerMetas.length === 0 ? (
+            rowsLoading && <RowSkeleton title={t("Award Winning Anime")} />
+          ) : (
             <div data-scroll-anchor="row:anime-awards">
               <Row title={t("Award Winning Anime")} scrollKey="anime:awards">
                 {awardWinnerMetas.map((m) => (

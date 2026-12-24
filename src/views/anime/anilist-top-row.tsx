@@ -1,12 +1,14 @@
 import { PickCard } from "@/components/pick-card";
 import { PinHomeButton } from "@/components/pin-home-button";
 import { Row } from "@/components/row";
+import { RowSkeleton } from "@/components/row-skeleton";
 import { useT } from "@/lib/i18n";
 import { useAnilistTop, useAnilistTrending } from "@/lib/use-anilist-top";
 
 export function AnilistTrendingRow() {
   const t = useT();
   const metas = useAnilistTrending();
+  if (!metas) return <RowSkeleton title={t("Trending on AniList")} />;
   if (metas.length === 0) return null;
   return (
     <div data-scroll-anchor="row:anilist-trending">
@@ -30,6 +32,7 @@ export function AnilistTrendingRow() {
 export function AnilistTopRow() {
   const t = useT();
   const metas = useAnilistTop();
+  if (!metas) return <RowSkeleton title={t("Top 100 on AniList")} />;
   if (metas.length === 0) return null;
   return (
     <div data-scroll-anchor="row:anilist-top">
