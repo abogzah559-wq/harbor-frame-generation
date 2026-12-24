@@ -74,7 +74,22 @@ type HarborFetchResponse = {
   contentType: string | null;
 };
 
-async function tauriHarborFetch(input: string, init?: RequestInit): Promise<Response> {
+/** Questions that are on their way. Parts of a page that want the same thing at the
+ *  same moment share one answer. */
+const underway = new Map<string, Promise<HarborFetchResponse>>();
+
+function askRust(args: { url: string; method: string; headers: Record<string, string>; body?: string; proxied: boolean }): Promise<HarborFetchResponse> {
+  const ask = () => invoke<HarborFetchResponse>("harbor_fetch", { args: { ...args, timeoutMs: 30000 } });
+  if (args.method.toUpperCase() !== "GET" || args.body !== undefined) return ask();
+  const key = JSON.stringify(args);
+  const same = underway.get(key);
+  if (same) return same;
+  const answer = ask().finally(() => underway.delete(key));
+  underway.set(key, answer);
+  return answer;
+}
+
+async function tauriHarborFetch(input: string, init?: RequestInit, proxied = false): Promise<Response> {
   const headers: Record<string, string> = {};
   if (init?.headers) {
     const h = new Headers(init.headers as HeadersInit);
@@ -90,15 +105,7 @@ async function tauriHarborFetch(input: string, init?: RequestInit): Promise<Resp
         : init?.body
           ? JSON.stringify(init.body)
           : undefined;
-  const resp = await invoke<HarborFetchResponse>("harbor_fetch", {
-    args: {
-      url: input,
-      method: init?.method ?? "GET",
-      headers,
-      body,
-      timeoutMs: 30000,
-    },
-  });
+  const resp = await askRust({ url: input, method: init?.method ?? "GET", headers, body, proxied });
   return new Response(resp.body, {
     status: resp.status,
     headers: resp.contentType ? { "content-type": resp.contentType } : {},
@@ -137,3 +144,9 @@ export const safeFetch: typeof fetch = (input, init) => {
   }
   return fetch(input, init);
 };
+
+/** A GET through the proxy that is set up in Windows, if there is one. */
+export function proxiedGet(url: string, headers: Record<string, string>): Promise<Response> {
+  if (!isTauri) return fetch(url, { headers });
+  return tauriHarborFetch(url, { headers }, true).catch(() => tauriFetchImpl(url, { headers }) as Promise<Response>);
+}

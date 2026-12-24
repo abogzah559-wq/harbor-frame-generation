@@ -7,6 +7,7 @@ import { HeroPicture } from "@/components/hero-picture";
 import { ImdbIcon } from "@/components/icons/imdb-icon";
 import { MetaAwardsCorner } from "@/components/meta-awards-corner";
 import { TitlePlate } from "@/components/title-plate";
+import { useReady } from "@/lib/title-ahead";
 import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { tmdbTrailerList, useTmdbImdbId } from "@/lib/providers/tmdb";
 import { useImdbRating } from "@/lib/imdb-rating";
@@ -93,6 +94,7 @@ function CinemaSlide({
   const t = useT();
   const { settings } = useSettings();
   const { openMeta, openPicker } = useView();
+  useReady(meta, active);
   const resolvedImdb = useTmdbImdbId(meta.id);
   const imdbRating = useImdbRating(meta, resolvedImdb);
   const [trailerCandidates, setTrailerCandidates] = useState<string[]>([]);

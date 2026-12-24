@@ -17,6 +17,7 @@ import { MalLogo } from "./icons/mal-logo";
 import { PickCard } from "./pick-card";
 import { Row } from "./row";
 import { TitlePlate } from "./title-plate";
+import { useReady } from "@/lib/title-ahead";
 import { useSteadyBanner } from "./use-steady-banner";
 import { animeAwardTitle, awardCategory, awardWinner } from "@/lib/i18n/awards";
 
@@ -113,6 +114,7 @@ export function AnimeHero({
 function SlideText({ meta, active }: { meta: Meta; active: boolean }) {
   const { openMeta } = useView();
   const t = useT();
+  useReady(meta, active);
   const rating = useMalRating(meta);
   const [saved, setSaved] = useState(() => isSaved(meta.id));
   return (

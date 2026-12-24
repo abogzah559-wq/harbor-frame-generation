@@ -7,6 +7,7 @@ import { ImdbIcon } from "@/components/icons/imdb-icon";
 import { MetaAwardsCorner } from "@/components/meta-awards-corner";
 import { RtBadge } from "@/components/rt-badge";
 import { TitlePlate } from "@/components/title-plate";
+import { useReady } from "@/lib/title-ahead";
 import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { useT, runtimeText } from "@/lib/i18n";
 import { omdbPrefetch, useOmdbScores } from "@/lib/providers/omdb";
@@ -36,6 +37,7 @@ export const Hero = memo(function Hero({
   const { settings } = useSettings();
   const { openMeta } = useView();
   const t = useT();
+  useReady(meta, active);
   const resolvedImdb = useTmdbImdbId(meta.id);
   const inWatchlist = useInWatchlist(meta.id, [resolvedImdb]);
   const [bgUrl, setBgUrl] = useState<string | undefined>(meta.background);

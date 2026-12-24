@@ -25,7 +25,7 @@ describe("an anime only AniList knows", () => {
     const page = await anilistDetails({ id: "anilist:210482", type: "series", name: "?" });
     expect(page?.canonicalId).toBe("anilist:210482");
     expect(page?.detail).toMatchObject({ kind: "tv", title: "2nd STAGE", overview: "A race.", rating: "8.8", firstAirDate: "2026-09-01", numberOfEpisodes: 3 });
-    expect(page?.episodes.map((e) => [e.number, e.title, e.thumbnail])).toEqual([[1, "To the East", "/1.jpg"], [2, "الحلقة 2", null], [3, "الحلقة 3", null]]);
+    expect((await page!.episodes).map((e) => [e.number, e.title, e.thumbnail])).toEqual([[1, "To the East", "/1.jpg"], [2, "الحلقة 2", null], [3, "الحلقة 3", null]]);
   });
 
   it("is none for any other id", async () => {

@@ -1,7 +1,7 @@
 import { tmdbName } from "@/lib/anime-names";
 import type { Meta } from "../../cinemeta";
 import { lruSet } from "../../cache";
-import { ask, effectiveTmdbLanguage, get, IMG } from "./tmdb-client";
+import { ask, effectiveTmdbLanguage, getKept, IMG } from "./tmdb-client";
 
 const PERSON_NAME_CACHE_MAX = 3000;
 const PERSON_CACHE_MAX = 10;
@@ -147,7 +147,7 @@ export async function tmdbPerson(key: string, personId: number): Promise<PersonD
 }
 
 async function fetchPerson(key: string, personId: number): Promise<PersonDetail | null> {
-  const raw = await get<any>(key, `person/${personId}`, {
+  const raw = await getKept<any>(key, `person/${personId}`, {
     append_to_response: "combined_credits,external_ids",
     language: effectiveTmdbLanguage() || "en",
   });
@@ -178,7 +178,7 @@ async function fetchPerson(key: string, personId: number): Promise<PersonDetail 
     id: raw.id,
     name: raw.name ?? "",
     // Few have one in Arabic: the English one is translated where it is shown.
-    biography: raw.biography || ((await get<any>(key, `person/${personId}`, { language: "en" }))?.biography ?? ""),
+    biography: raw.biography || ((await getKept<any>(key, `person/${personId}`, { language: "en" }))?.biography ?? ""),
     birthday: raw.birthday ?? null,
     deathday: raw.deathday ?? null,
     placeOfBirth: raw.place_of_birth ?? null,

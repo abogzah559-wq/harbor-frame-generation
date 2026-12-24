@@ -6,7 +6,7 @@ import type {
   CrewMember,
   StillImage,
 } from "./tmdb-episode-types";
-import { effectiveTmdbLanguage, get } from "./tmdb-client";
+import { effectiveTmdbLanguage, getKept } from "./tmdb-client";
 import { imageLangParam } from "./tmdb-image-lang";
 
 /**
@@ -32,7 +32,7 @@ export async function tmdbEpisodeDetail(
       include_image_language: imageLangParam(),
     };
 
-    const data = await get<TmdbEpisodeResponse>(apiKey, path, params);
+    const data = await getKept<TmdbEpisodeResponse>(apiKey, path, params);
 
     if (!data) {
       return null;

@@ -6,7 +6,7 @@
  * every picture would have to be downloaded a second time to keep it. Each way
  * is the other's second one when a connection fails or hangs.
  */
-import { fetch as rustFetch } from "@tauri-apps/plugin-http";
+import { convertFileSrc } from "@tauri-apps/api/core";
 import { firstOf } from "./first-of";
 import { takeTurns } from "./take-turns";
 
@@ -64,12 +64,18 @@ async function viaWebview(url: string, urgent: boolean, signal: AbortSignal): Pr
   return asPicture(await res.blob());
 }
 
+/** Where the Rust side hands out the picture at `url`; the first `most` bytes of it
+ *  when only those are wanted. It keeps its connections to the hosts open. */
+function fromRust(url: string, most?: number): string {
+  const asked = new URLSearchParams({ u: url, ...(most ? { n: String(most) } : {}) });
+  return `${convertFileSrc("", "harborpic")}?${asked}`;
+}
+
 export async function viaRust(url: string, signal?: AbortSignal): Promise<Blob> {
   if (!isTauri || !isRemote(url)) throw new Error("not available");
-  const res = await rustFetch(url, { method: "GET", headers: { Accept: "image/*,*/*;q=0.5" }, signal });
+  const res = await fetch(fromRust(url), { signal, cache: "no-store" });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const type = res.headers.get("content-type") ?? "";
-  return asPicture(new Blob([await res.arrayBuffer()], { type }));
+  return asPicture(await res.blob());
 }
 
 function viaImg(url: string, urgent: boolean, signal: AbortSignal): Promise<HTMLImageElement> {
@@ -104,10 +110,11 @@ export function download(url: string, urgent = false): Promise<Blob | HTMLImageE
 export async function readStart<T>(url: string, most: number, read: (bytes: Uint8Array) => T | null): Promise<T | "none" | null> {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), START_MS);
-  // Most hosts only let the Rust side see a picture's bytes.
-  const ask = isTauri ? rustFetch : fetch;
   try {
-    const res = await ask(url, { headers: { Range: `bytes=0-${most - 1}` }, signal: stop.signal });
+    // Most hosts only let the Rust side see a picture's bytes.
+    const res = isTauri
+      ? await fetch(fromRust(url, most), { signal: stop.signal, cache: "no-store" })
+      : await fetch(url, { headers: { Range: `bytes=0-${most - 1}` }, signal: stop.signal });
     if (res.status >= 500 || res.status === 429) throw new Error(`HTTP ${res.status}`);
     if (!res.ok || !res.body) return "none";
     const reader = res.body.getReader();

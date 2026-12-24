@@ -1,6 +1,6 @@
 import type { Meta } from "@/lib/cinemeta";
 import { gathered } from "@/lib/gather";
-import { registerEvictable } from "@/lib/maintenance";
+import { kept } from "@/lib/kept-answers";
 import { adultContentHidden } from "@/lib/addons-store/adult-filter";
 import { t } from "@/lib/i18n";
 
@@ -54,28 +54,13 @@ type KitsuCharacterAttrs = {
 type Resource<T> = { id: string; type: string; attributes: T; relationships?: Record<string, { data?: { id: string; type: string } | Array<{ id: string; type: string }> }> };
 type Doc<D, I = unknown> = { data: D; included?: Resource<I>[] };
 
-const cache = new Map<string, { v: unknown; t: number }>();
-const TTL = 30 * 60 * 1000;
-
-registerEvictable("kitsu", (aggressive) => {
-  if (aggressive) return cache.clear();
-  const now = Date.now();
-  for (const [k, e] of cache) if (now - e.t > TTL) cache.delete(k);
-});
-
 async function get<T>(path: string): Promise<T | null> {
   const url = `${KITSU}${path}`;
-  const hit = cache.get(url);
-  if (hit && Date.now() - hit.t < TTL) return hit.v as T;
-  try {
+  const ask = async () => {
     const r = await fetch(url, { headers: { Accept: "application/vnd.api+json" } });
-    if (!r.ok) return null;
-    const j = (await r.json()) as T;
-    cache.set(url, { v: j, t: Date.now() });
-    return j;
-  } catch {
-    return null;
-  }
+    return r.ok ? ((await r.json()) as T) : null;
+  };
+  return kept(url, ask).catch(() => null);
 }
 
 /** A list that is longer than Kitsu gives at a time. */
@@ -208,9 +193,7 @@ export const kitsuPictures = gathered<number, KitsuPictures>(async (ids) => {
   return new Map(data.map((a) => [Number(a.id), { poster: a.attributes.posterImage, cover: a.attributes.coverImage }]));
 }, KITSU_PAGE);
 
-/** Which entry of Kitsu is that of AniList: it knows new ones before the services
- *  that map all sites. Rejects when Kitsu cannot be asked. */
-export const kitsuOfAnilist = gathered<number, number>(async (ids) => {
+const askKitsuOfAnilist = gathered<number, number>(async (ids) => {
   const query = `filter[externalSite]=anilist/anime&filter[externalId]=${ids.join(",")}&include=item&fields[anime]=slug&page[limit]=${KITSU_PAGE}`;
   const res = await fetch(`${KITSU}/mappings?${query}`, {
     headers: { Accept: "application/vnd.api+json" },
@@ -225,6 +208,11 @@ export const kitsuOfAnilist = gathered<number, number>(async (ids) => {
     }),
   );
 }, KITSU_PAGE);
+
+/** Which entry of Kitsu is that of AniList: it knows new ones before the services
+ *  that map all sites. Rejects when Kitsu cannot be asked. */
+export const kitsuOfAnilist = (id: number): Promise<number | undefined> =>
+  kept(`kitsu of anilist ${id}`, () => askKitsuOfAnilist(id).then((found) => found ?? null)).then((found) => found ?? undefined);
 
 /** Its number at another site. */
 export async function kitsuLink(id: number, site: "anilist" | "myanimelist"): Promise<number | null> {

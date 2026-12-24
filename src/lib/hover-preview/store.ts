@@ -1,4 +1,5 @@
 import type { Meta } from "../cinemeta";
+import { cardEnter, cardLeave } from "../title-ahead";
 import { createDismissListeners } from "./dismiss-listeners";
 import { assemblePreviewData, type PreviewArt, type PreviewAssembly } from "./preview-data";
 import {
@@ -267,6 +268,7 @@ function armMorph(meta: Meta, el: HTMLElement): void {
 }
 
 export function hoverPreviewEnter(meta: Meta, el: HTMLElement, buttons = 0): void {
+  cardEnter(meta);
   if (!gatesPass() || buttons !== 0) return;
   if (open) {
     if (el === open.el) {
@@ -282,6 +284,7 @@ export function hoverPreviewEnter(meta: Meta, el: HTMLElement, buttons = 0): voi
 }
 
 export function hoverPreviewLeave(el: HTMLElement): void {
+  cardLeave();
   if (pending?.el === el) {
     clearPending();
     syncListeners();

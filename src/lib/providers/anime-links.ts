@@ -1,5 +1,6 @@
 import { lruSet } from "@/lib/cache";
 import { gathered } from "@/lib/gather";
+import { kept } from "@/lib/kept-answers";
 
 /** The same anime on the other sites. */
 export type AnimeLinks = {
@@ -92,7 +93,7 @@ const ask = gathered<string, AnimeLinks>(async (ids) => {
 export async function animeLinks(id: string): Promise<AnimeLinks> {
   const here = known.get(id);
   if (here) return here;
-  const links = (await ask(id))!;
+  const links = (await kept(`links ${id}`, () => ask(id).then((found) => found ?? null)))!;
   lruSet(known, id, links, REMEMBERED);
   return links;
 }
@@ -116,14 +117,15 @@ export function showOnKitsu(site: "imdb" | "themoviedb", id: string | number): P
   const key = `${site}:${id}`;
   const here = shows.get(key);
   if (here) return here;
-  const asked = (async () => {
+  // That a show is not an anime is kept as well.
+  const asked = kept(`show ${key}`, async () => {
     const res = await fetch(`${SERVICE.replace(/ids$/, site)}?id=${id}&include=kitsu,media,thetvdb-season,themoviedb-season`, {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     // It says 404 for a show it does not know.
     if (!res.ok && res.status !== 404) throw new Error(`HTTP ${res.status}`);
-    return res.ok ? firstSeason((await res.json()) as Entry[]) : null;
-  })();
+    return { kitsu: res.ok ? firstSeason((await res.json()) as Entry[]) : null };
+  }).then((found) => found?.kitsu ?? null);
   lruSet(shows, key, asked, REMEMBERED);
   asked.catch(() => shows.delete(key));
   return asked;

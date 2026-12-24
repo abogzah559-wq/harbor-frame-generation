@@ -1,7 +1,7 @@
 import { tmdbName } from "@/lib/anime-names";
 import { realEpisodeName } from "@/lib/arabic-text";
 import type { Meta } from "../../cinemeta";
-import { get, IMG, effectiveTmdbLanguage } from "./tmdb-client";
+import { getKept, IMG, effectiveTmdbLanguage } from "./tmdb-client";
 import { storedSettings } from "@/lib/settings/load";
 import { pickLogo, fetchMovieAssets } from "./tmdb-images";
 import { imageLangParam, imageLangRank } from "./tmdb-image-lang";
@@ -180,7 +180,7 @@ export async function tmdbDetails(key: string, meta: Meta): Promise<TmdbDetail |
     kind = "tv";
     id = meta.id.slice("tmdb:tv:".length);
   } else if (meta.id.startsWith("tt")) {
-    const find = await get<any>(key, `find/${meta.id}`, { external_source: "imdb_id" });
+    const find = await getKept<any>(key, `find/${meta.id}`, { external_source: "imdb_id" });
     if (!find) return null;
     if (meta.type === "movie" && find.movie_results?.[0]) {
       kind = "movie";
@@ -197,7 +197,7 @@ export async function tmdbDetails(key: string, meta: Meta): Promise<TmdbDetail |
 
   const settings = storedSettings();
   const metaLang = effectiveTmdbLanguage() || "en";
-  const raw = await get<any>(key, `${kind}/${id}`, {
+  const raw = await getKept<any>(key, `${kind}/${id}`, {
     append_to_response: "credits,aggregate_credits,recommendations,similar,videos,external_ids,images,keywords,translations",
     language: metaLang,
     include_image_language: imageLangParam(),
@@ -409,8 +409,8 @@ export async function tmdbSeasonEpisodes(
   const path = `tv/${tvId}/season/${seasonNumber}`;
   const language = effectiveTmdbLanguage() || "en";
   const [data, english] = await Promise.all([
-    get<any>(key, path, { language }),
-    language.startsWith("en") ? null : get<any>(key, path, { language: "en" }).catch(() => null),
+    getKept<any>(key, path, { language }),
+    language.startsWith("en") ? null : getKept<any>(key, path, { language: "en" }).catch(() => null),
   ]);
   if (!data?.episodes) return [];
   // Few episodes have a name or a story in Arabic there: the English ones are

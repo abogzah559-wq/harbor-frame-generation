@@ -28,6 +28,7 @@ import { localPlayerSrc } from "@/lib/local-library/player-src";
 import { fetchSeasonEpisodes } from "@/lib/series-episodes";
 import { whenNear } from "@/lib/visibility";
 import { episodeLabel } from "@/lib/i18n/format";
+import { cardEnter, cardLeave } from "@/lib/title-ahead";
 import { FitText } from "./fit-text";
 import { PosterBackdrop } from "./poster-backdrop";
 
@@ -292,6 +293,10 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
       <button
         ref={cardRef}
         onClick={onClick}
+        onPointerEnter={() => cardEnter(meta)}
+        onPointerLeave={cardLeave}
+        onFocus={() => cardEnter(meta)}
+        onBlur={cardLeave}
         onContextMenu={(e) => openContextMenu(e, { kind: "meta", meta })}
         className="block w-full min-w-0 text-start"
       >

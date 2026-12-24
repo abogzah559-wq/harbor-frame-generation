@@ -39,9 +39,6 @@ const STUDIO_ROLE_RANK: Record<string, number> = {
   licensor: 2,
 };
 
-/** The characters, as long as the page is ready to wait for them. */
-const CAST_WAIT_MS = 2000;
-
 const kitsuCast = async (kitsuId: number): Promise<CastEntry[]> =>
   (await kitsuCharacters(kitsuId, 30)).map((c, order) => ({
     id: -c.id,
@@ -73,52 +70,53 @@ export async function animeDetails(
   }
   if (kitsuId == null) return anilistDetails(meta);
 
-  const [anime, addonMeta] = await Promise.all([
-    kitsuAnime(kitsuId),
-    animeKitsuMeta(`kitsu:${kitsuId}`).catch(() => null),
-  ]);
+  // All of it is asked for at once; the page has its name and story with the first.
+  const animePromise = kitsuAnime(kitsuId);
+  const addonPromise = animeKitsuMeta(`kitsu:${kitsuId}`).catch(() => null);
+  const rawEpisodes = kitsuEpisodes(kitsuId, 100);
+  const aniZipPromise = aniZipByKitsu(kitsuId).catch(() => null);
+  const castPromise = anilistCast(kitsuId).catch(() => [] as CastEntry[]);
+  const relatedPromise = kitsuRelated(kitsuId);
+  const studiosPromise = kitsuStudios(kitsuId);
+  const streamers = kitsuStreamingLinks(kitsuId);
+
+  const anime = await animePromise;
   if (!anime) return null;
 
-  const castPromise = anilistCast(kitsuId);
   const franchisePromise = buildFranchise(kitsuId, anime).catch(() => [] as FranchiseEntry[]);
 
-  const [kitsuRawEpisodes, cast, related, studios, streamers, aniZip] = await Promise.all([
-    kitsuEpisodes(kitsuId, 100),
-    Promise.race([castPromise, new Promise<CastEntry[]>((none) => setTimeout(none, CAST_WAIT_MS, []))]),
-    kitsuRelated(kitsuId),
-    kitsuStudios(kitsuId),
-    kitsuStreamingLinks(kitsuId),
-    aniZipByKitsu(kitsuId).catch(() => null),
-  ]);
-
-  const built = buildKitsuEpisodes(addonMeta, kitsuRawEpisodes);
-  mergeAniZipEpisodes(built, aniZip);
-  const episodes = tidyEpisodes(built, anime.episodeCount);
-
-  let seriesImdb = aniZip?.mappings?.imdb_id ?? episodes.find((e) => e.imdbId)?.imdbId ?? null;
-  if (!seriesImdb) seriesImdb = await kitsuToImdb(kitsuId).catch(() => null);
-
-  if (seriesImdb?.startsWith("tt")) {
-    for (const ep of episodes) {
-      const [season, number] = ep.imdbSeason && ep.imdbEpisode ? [ep.imdbSeason, ep.imdbEpisode] : [1, ep.absoluteNumber ?? ep.number];
-      ep.thumbnailFallback = `https://episodes.metahub.space/${ep.imdbId ?? seriesImdb}/${season}/${number}/w780.jpg`;
+  const listed = (async () => {
+    const [addonMeta, raw, aniZip] = await Promise.all([addonPromise, rawEpisodes, aniZipPromise]);
+    const built = buildKitsuEpisodes(addonMeta, raw);
+    mergeAniZipEpisodes(built, aniZip);
+    const episodes = tidyEpisodes(built, anime.episodeCount);
+    const imdb = aniZip?.mappings?.imdb_id ?? episodes.find((e) => e.imdbId)?.imdbId ?? null;
+    // Only a list from elsewhere has to be fetched for it, and once a week.
+    const seriesImdb = imdb ?? (await kitsuToImdb(kitsuId).catch(() => null));
+    if (seriesImdb?.startsWith("tt")) {
+      for (const ep of episodes) {
+        const [season, number] = ep.imdbSeason && ep.imdbEpisode ? [ep.imdbSeason, ep.imdbEpisode] : [1, ep.absoluteNumber ?? ep.number];
+        ep.thumbnailFallback = `https://episodes.metahub.space/${ep.imdbId ?? seriesImdb}/${season}/${number}/w780.jpg`;
+      }
     }
-  }
+    return { episodes, seriesImdb };
+  })();
+  const episodes = listed.then((l) => l.episodes);
 
   const kind: "movie" | "tv" = anime.subtype === "movie" ? "movie" : "tv";
 
-  const sortedStudios = [...studios].sort((a, b) => {
-    const ra = STUDIO_ROLE_RANK[a.role] ?? 9;
-    const rb = STUDIO_ROLE_RANK[b.role] ?? 9;
-    return ra - rb;
-  });
-  const productionCompanies = Array.from(new Set(sortedStudios.map((s) => s.name)));
-  const networks = Array.from(new Set(streamers.map((s) => s.service)));
+  const makers = async (): Promise<Partial<TmdbDetail>> => {
+    const [studios, services] = await Promise.all([studiosPromise, streamers]);
+    const rank = (role: string) => STUDIO_ROLE_RANK[role] ?? 9;
+    return {
+      productionCompanies: [...new Set([...studios].sort((a, b) => rank(a.role) - rank(b.role)).map((s) => s.name))],
+      networks: [...new Set(services.map((s) => s.service))],
+    };
+  };
 
   const detail: TmdbDetail = {
     ...emptyDetail(kind),
     id: anime.id,
-    imdbId: addonMeta?.imdb_id ?? null,
     title: anime.title,
     originalTitle: anime.title,
     overview: anime.synopsis,
@@ -133,25 +131,23 @@ export async function animeDetails(
     originalLanguage: "ja",
     spokenLanguages: ["Japanese"],
     productionCountries: ["Japan"],
-    productionCompanies,
-    networks,
     trailerYtId: anime.trailerYtId ?? null,
     trailerCandidates: anime.trailerYtId ? [anime.trailerYtId] : [],
     gallery: { backdrops: anime.backdrop ? [anime.backdrop] : [], posters: [], logos: [] },
-    cast,
     numberOfEpisodes: anime.episodeCount ?? 0,
     numberOfSeasons: kind === "tv" ? 1 : 0,
     firstAirDate: anime.startDate,
     lastAirDate: anime.endDate,
   };
 
-  const enrichPromise = enrichEpisodes(episodes, settings, kitsuId, seriesImdb)
-    .then(() => episodes)
-    .catch(() => episodes);
+  const enrichPromise = listed.then(async ({ episodes, seriesImdb }) => {
+    await enrichEpisodes(episodes, settings, kitsuId, seriesImdb).catch(() => {});
+    return episodes;
+  });
 
   const alike = async (): Promise<Partial<TmdbDetail>> => {
     const franchiseIds = new Set<string>([meta.id, `kitsu:${kitsuId}`]);
-    for (const r of related) franchiseIds.add(r.meta.id);
+    for (const r of await relatedPromise) franchiseIds.add(r.meta.id);
 
     const similarPool: Meta[] = [];
     // Every season is an entry of its own: one of each series is enough.
@@ -218,7 +214,7 @@ export async function animeDetails(
       logo,
       backdrop,
       poster,
-      imdbId: addonMeta?.imdb_id ?? tmdbFull?.imdbId ?? null,
+      ...(tmdbFull?.imdbId && !(await addonPromise)?.imdb_id ? { imdbId: tmdbFull.imdbId } : {}),
       extraVideos: tmdbFull?.extraVideos ?? [],
       gallery: {
         backdrops: Array.from(new Set([...backdrops, ...(tmdbFull?.gallery.backdrops ?? [])])),
@@ -239,9 +235,9 @@ export async function animeDetails(
   };
 
   const more = extras().catch(() => ({ patch: {}, actors: [] as CastEntry[] }));
-  const lateCast = async (): Promise<Partial<TmdbDetail>> => {
-    const late = await castPromise;
-    if (late.length > 0) return { cast: late };
+  const cast = async (): Promise<Partial<TmdbDetail>> => {
+    const voiced = await castPromise;
+    if (voiced.length > 0) return { cast: voiced };
     const { actors } = await more;
     return { cast: actors.length > 0 ? actors : await kitsuCast(kitsuId) };
   };
@@ -250,10 +246,15 @@ export async function animeDetails(
     detail,
     episodes,
     streamers,
-    imdbId: addonMeta?.imdb_id,
     franchisePromise,
     enrichPromise,
-    later: [more.then((m) => m.patch), alike(), ...(cast.length === 0 ? [lateCast()] : [])],
+    later: [
+      more.then((m) => m.patch),
+      addonPromise.then((addon) => (addon?.imdb_id ? { imdbId: addon.imdb_id } : {})),
+      cast(),
+      makers(),
+      alike(),
+    ],
     canonicalId: `kitsu:${kitsuId}`,
   };
 }

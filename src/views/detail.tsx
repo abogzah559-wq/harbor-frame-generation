@@ -7,7 +7,6 @@ import { TitlePlate } from "@/components/title-plate";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Bookmark, BookmarkCheck, Check, HardDrive, Layers, Pencil, Play, RotateCcw, Star } from "lucide-react";
 import { animeDetails } from "@/lib/providers/anime-detail";
-import type { AnimeDetailResult } from "@/lib/providers/anime-detail-base";
 import { lastSeason, placeLabel, type FranchiseEntry } from "@/lib/providers/anime-franchise";
 import { imdbToKitsu, tmdbTvToKitsu } from "@/lib/providers/anime-mapping";
 import { kitsuAnime } from "@/lib/providers/kitsu";
@@ -19,7 +18,7 @@ import { AwardsBlock } from "@/components/awards-block";
 import { BackToTop } from "@/components/back-to-top";
 import { PickCard } from "@/components/pick-card";
 import { Row } from "@/components/row";
-import { meta as fetchCinemetaMeta, narrowMediaType, isAddonNativeMeta, type Meta } from "@/lib/cinemeta";
+import { titleMeta, narrowMediaType, isAddonNativeMeta, type Meta } from "@/lib/cinemeta";
 import { fetchAddonMeta } from "@/lib/addons";
 import { resolveMeta } from "@/lib/meta-resource";
 import { useMdblistScores } from "@/lib/providers/mdblist";
@@ -36,6 +35,7 @@ import {
   type TmdbDetail,
   type WatchProvider,
 } from "@/lib/providers/tmdb";
+import { useNewAnswers } from "@/lib/kept-answers";
 import { cinemetaDetails } from "@/lib/providers/cinemeta-details";
 import { useAuth } from "@/lib/auth";
 import { useSettings } from "@/lib/settings";
@@ -85,7 +85,7 @@ import {
 } from "@/lib/detail-customization";
 import { EpisodeDownloadButton } from "./detail/episode-download-button";
 import { HeroBackdrop } from "./detail/hero-backdrop";
-import { useSettledHeroArt } from "./detail/settled-hero-art";
+import { useSettledHeroArt } from "@/lib/hero-art";
 import { isTitleUpcoming } from "./detail/helpers";
 import { HeroAwardsCorner } from "./detail/hero-awards";
 import { CrunchyrollAwardsCorner } from "./detail/crunchyroll-corner";
@@ -154,6 +154,13 @@ if (typeof document !== "undefined") {
   }
 }
 
+/** Only what a source says: a part that has not come in yet does not take away
+ *  what is on the page. */
+function said(part: Partial<TmdbDetail>): Partial<TmdbDetail> {
+  const empty = (v: unknown) => v == null || v === "" || v === 0 || (Array.isArray(v) && v.length === 0);
+  return Object.fromEntries(Object.entries(part).filter(([, v]) => !empty(v)));
+}
+
 function FadeInUp({ children }: { children: ReactNode }) {
   return <div className="harbor-fade-in-up">{children}</div>;
 }
@@ -173,6 +180,11 @@ export function DetailView({
   settingsRef.current = settings;
   const [detail, setDetail] = useState<TmdbDetail | null>(null);
   const [animeEpisodes, setAnimeEpisodes] = useState<KitsuEpisode[]>([]);
+  const [episodesComing, setEpisodesComing] = useState(false);
+  /** for who presses play before the list of an anime is there */
+  const comingEpisodes = useRef<Promise<KitsuEpisode[]> | null>(null);
+  const newAnswers = useNewAnswers();
+  const madeOf = useRef(newAnswers);
   const [franchise, setFranchise] = useState<FranchiseEntry[]>([]);
   const [franchiseLoading, setFranchiseLoading] = useState(false);
   const [animeCanonicalId, setAnimeCanonicalId] = useState<string | null>(null);
@@ -364,7 +376,7 @@ export function DetailView({
     setStreamers([]);
     setCinemetaFull(meta.videos && meta.videos.length > 0 ? meta : null);
     if (meta.id.startsWith("tt") && !addonNative) {
-      fetchCinemetaMeta(narrowMediaType(meta.type), meta.id)
+      titleMeta(narrowMediaType(meta.type), meta.id)
         .then((full) => {
           if (cancelled || !full) return;
           setCinemetaFull(full);
@@ -426,7 +438,7 @@ export function DetailView({
     if (!imdb) return;
     if (cinemetaFull?.videos && cinemetaFull.videos.length > 0) return;
     let cancelled = false;
-    fetchCinemetaMeta(narrowMediaType(meta.type), imdb)
+    titleMeta(narrowMediaType(meta.type), imdb)
       .then((full) => {
         if (cancelled || !full) return;
         setCinemetaFull(full);
@@ -546,9 +558,16 @@ export function DetailView({
       setLoading(false);
       return;
     }
-    setLoading(true);
-    let later: AnimeDetailResult["later"] = [];
-    const work = isAnime
+    // Newer answers than those the page was made of: it stays as it is meanwhile.
+    const quiet = madeOf.current !== newAnswers;
+    madeOf.current = newAnswers;
+    if (!quiet) {
+      setLoading(true);
+      setEpisodesComing(isAnime);
+    }
+    comingEpisodes.current = null;
+    type Page = { detail: TmdbDetail; later: Array<Promise<Partial<TmdbDetail>>> } | null;
+    const work: Promise<Page> = isAnime
       ? animeDetails(settingsRef.current, detectedKitsu != null ? { ...meta, id: `kitsu:${detectedKitsu}` } : meta).then((res) => {
           if (cancelled) return null;
           if (!res) {
@@ -558,9 +577,15 @@ export function DetailView({
             }
             return null;
           }
-          setAnimeEpisodes(res.episodes);
-          setFranchise([]);
-          setFranchiseLoading(true);
+          comingEpisodes.current = res.episodes;
+          void res.episodes
+            .then((eps) => !cancelled && setAnimeEpisodes(eps))
+            .catch(() => {})
+            .finally(() => !cancelled && setEpisodesComing(false));
+          if (!quiet) {
+            setFranchise([]);
+            setFranchiseLoading(true);
+          }
           void res.franchisePromise
             .then((fr) => {
               if (!cancelled) setFranchise(fr);
@@ -574,27 +599,28 @@ export function DetailView({
               if (!cancelled) setAnimeEpisodes([...eps]);
             })
             .catch(() => {});
-          later = res.later;
           setAnimeCanonicalId(res.canonicalId);
-          setStreamers(res.streamers);
-          return res.detail;
+          void res.streamers.then((s) => !cancelled && setStreamers(s)).catch(() => {});
+          return res;
         })
       : settingsRef.current.tmdbKey
         ? tmdbDetails(settingsRef.current.tmdbKey, meta).then((d) =>
-            d ?? cinemetaDetails(meta),
+            d ? { detail: d, later: [] } : cinemetaDetails(meta),
           )
         : cinemetaDetails(meta);
     work
-      .then((d) => {
-        if (cancelled) return;
-        setDetail(d);
+      .then((page) => {
+        if (cancelled || (quiet && !page)) return;
+        setDetail((prev) => (quiet && prev && page ? { ...prev, ...said(page.detail) } : (page?.detail ?? null)));
         setLoading(false);
-        const add = (more: Partial<TmdbDetail>) => !cancelled && setDetail((prev) => prev && { ...prev, ...more });
-        for (const part of later) void part.then(add, () => {});
+        if (!page) return setEpisodesComing(false);
+        const add = (more: Partial<TmdbDetail>) => !cancelled && setDetail((prev) => prev && { ...prev, ...(quiet ? said(more) : more) });
+        for (const part of page.later) void part.then(add, () => {});
       })
       .catch(() => {
         if (cancelled) return;
         setLoading(false);
+        setEpisodesComing(false);
       });
     return () => {
       cancelled = true;
@@ -609,15 +635,21 @@ export function DetailView({
     isAnime,
     addonNative,
     detectedKitsu,
+    newAnswers,
   ]);
 
+  // Once for a page: its details come in parts.
+  const isThere = detail != null;
+  const latestDetail = useRef(detail);
+  latestDetail.current = detail;
   useEffect(() => {
-    if (!detail) return;
-    const profile = profileFromDetail(detail);
-    trackEvent(meta.id, "open", profile);
-    const t = setTimeout(() => trackEvent(meta.id, "dwell", profile), 8000);
+    if (!isThere) return;
+    const track = (what: "open" | "dwell") =>
+      latestDetail.current && trackEvent(meta.id, what, profileFromDetail(latestDetail.current));
+    track("open");
+    const t = setTimeout(() => track("dwell"), 8000);
     return () => clearTimeout(t);
-  }, [detail, meta.id]);
+  }, [isThere, meta.id]);
 
   useEffect(() => {
     setScores(null);
@@ -638,7 +670,7 @@ export function DetailView({
     const imdb = detail?.imdbId;
     if (!imdb || !imdb.startsWith("tt")) return;
     let cancelled = false;
-    fetchCinemetaMeta(narrowMediaType(meta.type), imdb)
+    titleMeta(narrowMediaType(meta.type), imdb)
       .then((full) => {
         if (!cancelled && full?.imdbRating) setCinemetaRating(full.imdbRating);
       })
@@ -688,7 +720,10 @@ export function DetailView({
   const told = { ...meta, name: title || meta.name, description: baseOverview || meta.description };
   const arabic = useArabicMeta(told, true);
   const { story, pending } = useArabicStory(told);
-  const settling = loading || detectingAnime;
+  // Whether a title is an anime is looked up for all; those that are not animated
+  // do not wait for the answer.
+  const mayBeAnime = detectingAnime && (!detail || detail.genres.some((g) => /anim|متحرك|كرتون|أنمي/i.test(g)));
+  const settling = loading || mayBeAnime;
   const storyComing = pending ? settling || !!told.description : !story && settling;
   // An anime from a list of films and shows has other facts than it had there.
   const factsLate = useElapsed(settling, 2500);
@@ -703,7 +738,7 @@ export function DetailView({
   // that came from a list of films and shows keeps the picture it had there.
   const heroArt = useSettledHeroArt({
     id: meta.id,
-    ready: addonNative || (!loading && !detectingAnime),
+    ready: addonNative || !settling,
     candidates: idAnime ? [] : isAnime ? [meta.background, detail?.backdrop] : [detail?.backdrop, meta.background],
     title,
     sharp: isAnime,
@@ -820,7 +855,7 @@ export function DetailView({
         if (stremioVideosRef.current?.imdb === imdb) {
           videos = stremioVideosRef.current.videos;
         } else {
-          const full = await fetchCinemetaMeta(narrowMediaType(meta.type), imdb).catch(() => null);
+          const full = await titleMeta(narrowMediaType(meta.type), imdb).catch(() => null);
           if (full?.videos?.length) {
             videos = full.videos;
             stremioVideosRef.current = { imdb, videos: full.videos };
@@ -890,7 +925,7 @@ export function DetailView({
     return { season: candidates[0].season, episode: candidates[0].episode };
   }, [meta.id, detail?.imdbId, detail?.id, libraryItem, isAnime, episodeHint]);
   useEffect(() => {
-    if (loading) return;
+    if (loading || episodesComing) return;
     let targetEp: PlayEpisode | undefined;
     if (isSeries) {
       if (isAnime) {
@@ -920,7 +955,7 @@ export function DetailView({
       }
     }
     prefetchSegments(playMeta, targetEp);
-  }, [loading, isSeries, isAnime, lastPlay, animeEpisodes, cinemetaFull?.videos, playMeta]);
+  }, [loading, episodesComing, isSeries, isAnime, lastPlay, animeEpisodes, cinemetaFull?.videos, playMeta]);
 
   const [currentSeason, setCurrentSeason] = useState<number>(
     () => getLastSeason(meta.id) ?? lastPlay?.season ?? 1,
@@ -970,11 +1005,12 @@ export function DetailView({
       return;
     }
     if (isAnime) {
+      const listed = animeEpisodes.length > 0 ? animeEpisodes : ((await comingEpisodes.current?.catch(() => null)) ?? []);
       const wantedEp = lastPlay
-        ? animeEpisodes.find(
+        ? listed.find(
             (e) => (e.seasonNumber || 1) === lastPlay.season && e.number === lastPlay.episode,
           )
-        : animeEpisodes[0];
+        : listed[0];
       if (wantedEp) {
         launch({
           season: wantedEp.seasonNumber || 1,
@@ -1041,11 +1077,7 @@ export function DetailView({
           data-tauri-drag-region
           className="harbor-bleed-stremio relative h-[round(84vh,4px)] min-h-[640px] overflow-hidden"
         >
-          {(idAnime || heroArt) && backdropSettled ? (
-            <HeroBackdrop owner={meta.id} url={backdrop} poster={art.card} />
-          ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-white/[0.035] via-transparent to-black/20" />
-          )}
+          <HeroBackdrop owner={meta.id} url={(idAnime || heroArt) && backdropSettled ? backdrop : undefined} poster={meta.poster ?? art.card} />
           {settings.detailTrailerAutoplay && trailerCandidate && (
             <DetailHeroTrailer candidateId={trailerCandidate} paused={trailerOpen} />
           )}
@@ -1059,7 +1091,7 @@ export function DetailView({
                   {tagline}
                 </p>
               )}
-              <TitlePlate meta={meta} name={heroTitle} as="h1" lines={3} />
+              <TitlePlate meta={meta} name={heroTitle} as="h1" />
               <div data-facts className={`${factsReady ? "transition-opacity duration-200" : "opacity-0"} mt-2 flex ${isAnime ? "min-h-8" : "min-h-[1.5em]"} flex-wrap items-center gap-x-4 gap-y-2 text-field font-medium text-ink`}>
                 {year && (
                   <Pill
@@ -1362,7 +1394,7 @@ export function DetailView({
 
       <div data-tauri-drag-region className="flex flex-col gap-16 px-gutter pb-24 pt-8">
         {heroAwardsInline}
-        {loading && (meta.type === "series" || isAnime) && <EpisodeGridSkeleton />}
+        {(loading || (episodesComing && detail?.kind !== "movie")) && (meta.type === "series" || isAnime) && <EpisodeGridSkeleton />}
 
         {isAnime && streamers.length > 0 && <FadeInUp><StreamingLinks streamers={streamers} /></FadeInUp>}
 

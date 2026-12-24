@@ -1,10 +1,7 @@
-import { safeFetch as fetch } from "@/lib/safe-fetch";
-import { topMovies, topSeries, type Meta } from "@/lib/cinemeta";
-import { registerEvictable } from "@/lib/maintenance";
+import { titleMeta, topMovies, topSeries, type Meta } from "@/lib/cinemeta";
+import { kept } from "@/lib/kept-answers";
 import type { CastEntry, TmdbDetail } from "./tmdb/tmdb-details";
 import type { PersonRef } from "./tmdb/tmdb-people";
-
-const CINEMETA = "https://v3-cinemeta.strem.io";
 
 type CinemetaMeta = {
   id?: string;
@@ -54,7 +51,7 @@ function people(arr: string[] | undefined): PersonRef[] {
   return out;
 }
 
-function toDetail(m: CinemetaMeta, kind: "movie" | "tv", related: Meta[]): TmdbDetail {
+function toDetail(m: CinemetaMeta, kind: "movie" | "tv"): TmdbDetail {
   const cast: CastEntry[] = (m.cast ?? []).map((name, i) => ({
     id: synthId(name),
     name,
@@ -120,7 +117,7 @@ function toDetail(m: CinemetaMeta, kind: "movie" | "tv", related: Meta[]): TmdbD
     cinematography: [],
     editor: [],
     recommendations: [],
-    similar: related,
+    similar: [],
     seasons: [],
     numberOfSeasons: 0,
     numberOfEpisodes: 0,
@@ -135,46 +132,21 @@ function toDetail(m: CinemetaMeta, kind: "movie" | "tv", related: Meta[]): TmdbD
   };
 }
 
-const detailCache = new Map<string, { v: TmdbDetail | null; t: number }>();
-const TTL = 30 * 60 * 1000;
-
-registerEvictable("cinemeta-details", (aggressive) => {
-  if (aggressive) return detailCache.clear();
-  const now = Date.now();
-  for (const [k, e] of detailCache) if (now - e.t > TTL) detailCache.delete(k);
-});
-
-export async function cinemetaDetails(meta: Meta): Promise<TmdbDetail | null> {
+/** What Cinemeta says about a title, and what is like it: that is a question of
+ *  its own, which the page does not wait for. */
+export async function cinemetaDetails(meta: Meta): Promise<{ detail: TmdbDetail; later: Array<Promise<Partial<TmdbDetail>>> } | null> {
   const imdbId = extractImdbId(meta.id);
   if (!imdbId) return null;
-  const cacheKey = `${meta.type}:${imdbId}`;
-  const hit = detailCache.get(cacheKey);
-  if (hit && Date.now() - hit.t < TTL) return hit.v;
-  const kind: "movie" | "tv" = meta.type === "series" ? "tv" : "movie";
-  const typePath = kind === "tv" ? "series" : "movie";
-  try {
-    const res = await fetch(`${CINEMETA}/meta/${typePath}/${imdbId}.json`);
-    if (!res.ok) {
-      detailCache.set(cacheKey, { v: null, t: Date.now() });
-      return null;
-    }
-    const json = (await res.json()) as { meta?: CinemetaMeta };
-    const m = json.meta;
-    if (!m) {
-      detailCache.set(cacheKey, { v: null, t: Date.now() });
-      return null;
-    }
-    const primaryGenre = (m.genre ?? m.genres ?? [])[0];
-    const relatedFetcher = kind === "movie" ? topMovies : topSeries;
-    const related = primaryGenre
-      ? await relatedFetcher(primaryGenre).catch(() => [] as Meta[])
-      : [];
-    const filtered = related.filter((r) => r.id !== imdbId).slice(0, 30);
-    const out = toDetail(m, kind, filtered);
-    detailCache.set(cacheKey, { v: out, t: Date.now() });
-    return out;
-  } catch {
-    detailCache.set(cacheKey, { v: null, t: Date.now() });
-    return null;
-  }
+  const type = meta.type === "series" ? "series" : "movie";
+  const m = (await titleMeta(type, imdbId).catch(() => null)) as CinemetaMeta | null;
+  if (!m) return null;
+  const genre = (m.genre ?? m.genres ?? [])[0];
+  const alike = async (): Promise<Partial<TmdbDetail>> => {
+    const list = await kept(`cinemeta top ${type} ${genre}`, async () => {
+      const top = await (type === "movie" ? topMovies : topSeries)(genre);
+      return top.length > 0 ? top : null;
+    });
+    return { similar: (list ?? []).filter((r) => r.id !== imdbId).slice(0, 30) };
+  };
+  return { detail: toDetail(m, type === "series" ? "tv" : "movie"), later: genre ? [alike()] : [] };
 }

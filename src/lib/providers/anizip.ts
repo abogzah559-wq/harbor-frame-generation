@@ -1,5 +1,6 @@
+import { kept } from "@/lib/kept-answers";
+
 const ENDPOINT = "https://api.ani.zip/mappings";
-const cache = new Map<string, AniZipMapping | null>();
 const inflight = new Map<string, Promise<AniZipMapping | null>>();
 
 export type AniZipEpisode = {
@@ -77,16 +78,14 @@ const AWAY_MS = 60 * 1000;
 
 /** Rejects when the service cannot be asked: null is its answer that it does not know the anime. */
 async function get(query: string): Promise<AniZipMapping | null> {
-  if (cache.has(query)) return cache.get(query) ?? null;
   const existing = inflight.get(query);
   if (existing) return existing;
-  const p = (async () => {
+  // That it does not know an anime is kept as well.
+  const p = kept(`ani.zip ${query}`, async () => {
     const res = await fetch(`${ENDPOINT}?${query}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (res.status >= 500 || res.status === 429) throw new Error(`ani.zip HTTP ${res.status}`);
-    const json = res.ok ? ((await res.json()) as AniZipMapping) : null;
-    cache.set(query, json);
-    return json;
-  })();
+    return { mapping: res.ok ? ((await res.json()) as AniZipMapping) : null };
+  }).then((answer) => answer?.mapping ?? null);
   inflight.set(query, p);
   p.then(
     () => inflight.delete(query),

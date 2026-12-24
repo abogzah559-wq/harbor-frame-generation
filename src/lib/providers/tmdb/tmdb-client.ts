@@ -1,8 +1,7 @@
-import { fetch as tauriHttpFetch } from "@tauri-apps/plugin-http";
 import { noteUnanswered } from "@/lib/feed/unanswered";
+import { kept } from "@/lib/kept-answers";
+import { proxiedGet } from "@/lib/safe-fetch";
 import { imageRequestLang } from "./tmdb-image-lang";
-
-const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 export const TMDB = "https://api.themoviedb.org/3";
 export const IMG = "https://image.tmdb.org/t/p";
@@ -61,22 +60,11 @@ async function readJsonBody(res: Response, path: string): Promise<string> {
   return new TextDecoder("utf-8").decode(bytes);
 }
 
-async function tmdbHttpFetch(url: string): Promise<Response> {
-  const init = {
-    method: "GET",
-    headers: { Accept: "application/json" },
-  };
-  if (isTauri) {
-    return (await tauriHttpFetch(url, init as unknown as RequestInit)) as unknown as Response;
-  }
-  return await fetch(url, init);
-}
-
 async function fetchTmdbOnce<T>(
   url: string,
   path: string,
 ): Promise<{ status: number; data: T | null }> {
-  const res = await tmdbHttpFetch(url);
+  const res = await proxiedGet(url, { Accept: "application/json" });
   if (!res.ok) {
     const body = await readJsonBody(res, path).catch(() => "");
     logTmdbFailure(path, res.status, body);
@@ -134,4 +122,11 @@ export async function ask<T>(
   }
   noteUnanswered();
   return undefined;
+}
+
+/** Like `get`, for what a title's page shows: what was kept of it is there at once. */
+export function getKept<T>(key: string, path: string, params: Record<string, string> = {}): Promise<T | null> {
+  if (!key) return Promise.resolve(null);
+  const language = params.language ?? (effectiveTmdbLanguage() || imageRequestLang());
+  return kept(`tmdb ${path} ${JSON.stringify({ ...params, language })}`, () => get<T>(key, path, params));
 }

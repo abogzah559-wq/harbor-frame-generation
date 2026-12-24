@@ -12,6 +12,7 @@ import { HeroPicture } from "./hero-picture";
 import { ImdbIcon } from "./icons/imdb-icon";
 import { MetaAwardsCorner } from "./meta-awards-corner";
 import { TitlePlate } from "./title-plate";
+import { useReady } from "@/lib/title-ahead";
 
 /** Which way the title is on its way out. */
 export type Leaving = "skip" | "block" | "back" | null;
@@ -35,6 +36,7 @@ export function FeedHero({
   const { openMeta, openPicker } = useView();
   const t = useT();
   const meta = item.meta;
+  useReady(meta);
   const resolvedImdb = useTmdbImdbId(meta.id);
   const live = useLiveImdbRating(meta);
   const saved = useInWatchlist(meta.id, [resolvedImdb]);

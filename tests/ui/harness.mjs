@@ -171,7 +171,7 @@ function tauriStandIn({ overrides }) {
   window.__TAURI_INTERNALS__ = {
     metadata: { currentWindow: win, currentWebview: { windowLabel: "main", label: "main" } },
     plugins: {},
-    convertFileSrc: (p) => p,
+    convertFileSrc: (p, protocol = "asset") => (protocol === "asset" ? p : `http://${protocol}.localhost/${p}`),
     transformCallback: (cb, once) => {
       const id = nextId++;
       callbacks.set(id, (v) => {
@@ -240,7 +240,14 @@ export async function open(o = {}) {
       const font = shippedFont(Number(r.url().match(/(\d+)\.otf$/)?.[1]));
       return route.fulfill(font ? { contentType: "font/otf", body: font, headers: { "access-control-allow-origin": "*" } } : { status: 404 });
     }
-    const res = await answer({ url: r.url(), method: r.method(), headers: r.headers(), body: r.postData() ?? undefined, resource: r.resourceType() });
+    const asked = { url: r.url(), method: r.method(), headers: r.headers(), body: r.postData() ?? undefined, resource: r.resourceType() };
+    // Pictures that src-tauri/src/http_fetch.rs fetches for the page.
+    const at = new URL(r.url());
+    if (at.hostname === "harborpic.localhost") {
+      const most = at.searchParams.get("n");
+      Object.assign(asked, { url: at.searchParams.get("u"), headers: most ? { range: `bytes=0-${most - 1}` } : {}, resource: "rust" });
+    }
+    const res = await answer(asked);
     if (res.status === 599) return route.abort().catch(() => {});
     await route
       .fulfill({ status: res.status ?? 200, contentType: res.contentType, body: Buffer.from(res.body ?? ""), headers: { "access-control-allow-origin": "*" } })

@@ -1,7 +1,7 @@
 import { tmdbName } from "@/lib/anime-names";
 import type { Meta } from "../../cinemeta";
 import { briefly, keepPage, keptPage } from "../../kept-pages";
-import { ask, get, IMG } from "./tmdb-client";
+import { ask, getKept, IMG } from "./tmdb-client";
 
 export type TmdbCollection = {
   id: number;
@@ -35,7 +35,7 @@ export function keptCollection(id: number): TmdbCollection | null {
 }
 
 async function run(key: string, id: number): Promise<TmdbCollection | null> {
-  const raw = await get<any>(key, `collection/${id}`);
+  const raw = await getKept<any>(key, `collection/${id}`);
   if (!raw) return null;
   const genreCounts: Record<number, number> = {};
   for (const p of raw.parts ?? []) {
@@ -62,7 +62,7 @@ async function run(key: string, id: number): Promise<TmdbCollection | null> {
     id: raw.id,
     name: raw.name ?? "",
     // Few have a story in Arabic: the English one is translated where it is shown.
-    overview: raw.overview || ((await get<any>(key, `collection/${id}`, { language: "en" }))?.overview ?? ""),
+    overview: raw.overview || ((await getKept<any>(key, `collection/${id}`, { language: "en" }))?.overview ?? ""),
     poster: raw.poster_path ? `${IMG}/w342${raw.poster_path}` : undefined,
     backdrop: raw.backdrop_path ? `${IMG}/original${raw.backdrop_path}` : undefined,
     parts,

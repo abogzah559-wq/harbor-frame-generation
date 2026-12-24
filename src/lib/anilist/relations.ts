@@ -1,5 +1,6 @@
 import { lruSet } from "@/lib/cache";
 import { family, type Link, type LinksOf, type Relation, type WorkFormat } from "@/lib/anime-franchise";
+import { kept } from "@/lib/kept-answers";
 import { anilistRequest } from "./client";
 
 const WORK = `id type format episodes duration status averageScore seasonYear isAdult
@@ -117,7 +118,9 @@ export async function anilistFamily(rootId: number): Promise<{ works: AnilistFra
     const { unknown } = family(rootId, linksOf);
     if (unknown.length === 0) break;
     const ids = unknown.slice(0, AT_ONCE);
-    const { Page } = await anilistRequest<FamilyResponse>(FAMILY_QUERY, { ids }, undefined, true);
+    const answer = await kept(`anilist family ${ids}`, () => anilistRequest<FamilyResponse>(FAMILY_QUERY, { ids }, undefined, true));
+    if (!answer) break;
+    const { Page } = answer;
     for (const work of Page.media) {
       remember(work);
       for (const { node } of work.relations?.edges ?? []) if (node?.type === "ANIME") remember(node);

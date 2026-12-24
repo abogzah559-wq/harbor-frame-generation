@@ -1,4 +1,5 @@
 import { noteUnanswered } from "@/lib/feed/unanswered";
+import { kept } from "@/lib/kept-answers";
 import { safeFetch as fetch } from "@/lib/safe-fetch";
 
 const CINEMETA = "https://v3-cinemeta.strem.io";
@@ -93,3 +94,7 @@ export async function meta(type: "movie" | "series", id: string): Promise<Meta |
   const json = await res.json();
   return json.meta ?? null;
 }
+
+/** The same for a title's page: what was kept of it is there at once. */
+export const titleMeta = (type: "movie" | "series", id: string): Promise<Meta | null> =>
+  kept(`cinemeta ${type} ${id}`, () => meta(type, id));

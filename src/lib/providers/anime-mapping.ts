@@ -110,9 +110,13 @@ export async function externalToKitsu(source: string, id: number): Promise<numbe
 }
 
 let xmlInflight: Promise<AnidbMapCache> | null = null;
+let anidbMaps: AnidbMapCache | null = null;
+/** The list is several megabytes long: it is read in pieces, between frames. */
+const PIECE_MS = 6;
 
 async function loadAnidbMaps(): Promise<AnidbMapCache> {
-  const cached = readJson<AnidbMapCache | null>(ANIDB_TVDB_KEY, null);
+  anidbMaps ??= readJson<AnidbMapCache | null>(ANIDB_TVDB_KEY, null);
+  const cached = anidbMaps;
   if (cached && Date.now() - cached.t < XML_TTL_MS) return cached;
   if (xmlInflight) return xmlInflight;
   xmlInflight = (async () => {
@@ -124,7 +128,12 @@ async function loadAnidbMaps(): Promise<AnidbMapCache> {
       const imdb: Record<string, string> = {};
       const re = /<anime\b([^>]*)>/g;
       let m: RegExpExecArray | null;
+      let since = performance.now();
       while ((m = re.exec(text)) !== null) {
+        if (performance.now() - since > PIECE_MS) {
+          await new Promise((next) => setTimeout(next));
+          since = performance.now();
+        }
         const attrs = m[1];
         const anidbMatch = /\banidbid="(\d+)"/.exec(attrs);
         if (!anidbMatch) continue;
@@ -142,6 +151,7 @@ async function loadAnidbMaps(): Promise<AnidbMapCache> {
       }
       const out: AnidbMapCache = { tvdb, imdb, t: Date.now() };
       writeJson(ANIDB_TVDB_KEY, out);
+      anidbMaps = out;
       return out;
     } catch {
       return cached ?? { tvdb: {}, imdb: {}, t: 0 };

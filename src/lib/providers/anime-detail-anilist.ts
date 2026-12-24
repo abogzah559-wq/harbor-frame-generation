@@ -3,6 +3,7 @@ import { personInArabic } from "@/lib/anime-names";
 import type { Meta } from "@/lib/cinemeta";
 import { cleanStory } from "@/lib/clean-story";
 import { t } from "@/lib/i18n";
+import { kept } from "@/lib/kept-answers";
 import { emptyDetail, type AnimeDetailResult } from "@/lib/providers/anime-detail-base";
 import { mergeAniZipEpisodes } from "@/lib/providers/anime-episode-build";
 import { franchiseOfAnilist } from "@/lib/providers/anime-franchise";
@@ -71,21 +72,17 @@ const toCast = (raw: RawCast): CastEntry[] =>
       : [],
   );
 
-const ask = <T>(query: string, id: number) =>
-  anilistRequest<{ Media: T | null }>(query, { id }, undefined, true).then((r) => r.Media).catch(() => null);
-
-const casts = new Map<number, CastEntry[]>();
+const ask = <T>(query: string, id: number): Promise<T | null> =>
+  kept(`anilist ${query === CAST_QUERY ? "cast" : "page"} ${id}`, () =>
+    anilistRequest<{ Media: T | null }>(query, { id }, undefined, true).then((r) => r.Media),
+  ).catch(() => null);
 
 /** The characters of an entry, the best known first, and who speaks for them.
  *  None when AniList cannot be had. */
 export async function anilistCast(kitsuId: number): Promise<CastEntry[]> {
-  const known = casts.get(kitsuId);
-  if (known) return known;
   const id = await kitsuToAnilist(kitsuId);
   const media = id ? await ask<RawCast>(CAST_QUERY, id) : null;
-  const cast = media ? toCast(media) : [];
-  if (cast.length > 0) casts.set(kitsuId, cast);
-  return cast;
+  return media ? toCast(media) : [];
 }
 
 /** The page of an anime only AniList knows, as the newest often are. */
@@ -140,9 +137,8 @@ export async function anilistDetails(meta: Meta): Promise<AnimeDetailResult | nu
       numberOfSeasons: kind === "tv" ? 1 : 0,
       firstAirDate: year ? [year, month ?? 1, day ?? 1].map((n) => String(n).padStart(2, "0")).join("-") : undefined,
     },
-    episodes,
-    streamers: [],
-    imdbId,
+    episodes: Promise.resolve(episodes),
+    streamers: Promise.resolve([]),
     franchisePromise: franchiseOfAnilist(id).catch(() => []),
     enrichPromise: Promise.resolve(episodes),
     later: [],

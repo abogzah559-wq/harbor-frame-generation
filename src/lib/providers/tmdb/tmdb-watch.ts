@@ -1,4 +1,4 @@
-import { get, IMG } from "./tmdb-client";
+import { getKept, IMG } from "./tmdb-client";
 
 export type WatchProvider = {
   id: number;
@@ -28,7 +28,7 @@ export async function tmdbWatchProviders(
   region: string,
 ): Promise<WatchProvider[]> {
   if (!key || !id) return [];
-  const data = await get<{ results?: Record<string, RegionProviders> }>(
+  const data = await getKept<{ results?: Record<string, RegionProviders> }>(
     key,
     `${kind}/${id}/watch/providers`,
   ).catch(() => null);

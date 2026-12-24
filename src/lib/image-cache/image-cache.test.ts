@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { pickEvictions, type Entry } from "./evict";
+import { pickEvictions, type Entry } from "@/lib/disk-store";
 import { firstOf } from "./first-of";
 import { openInOrder } from "./in-order";
 import { bannerSize, tileSized, tmdbSized, widthOfCopy } from "./tmdb-size";

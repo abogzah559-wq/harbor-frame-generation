@@ -4,7 +4,7 @@ import { sizeFromBytes, type Found, type Size } from "./choose";
 
 /** Some pictures carry a colour profile or a preview before they say their size. */
 const STARTS = [64 * 1024, 1024 * 1024];
-/** Asked at the same time: every question from the Rust side is a new connection. */
+/** Asked at the same time. */
 const AT_ONCE = 8;
 /** How wide the hosts' copies for a card are, at most. */
 const COPY_PIXELS = 550;

@@ -468,7 +468,10 @@ pub fn run() {
     });
 
     let app_builder = app_builder
-        .register_uri_scheme_protocol("harborfont", |ctx, request| fonts::serve(ctx.app_handle(), request.uri().path()));
+        .register_uri_scheme_protocol("harborfont", |ctx, request| fonts::serve(ctx.app_handle(), request.uri().path()))
+        .register_asynchronous_uri_scheme_protocol("harborpic", |_ctx, request, responder| {
+            tauri::async_runtime::spawn(async move { responder.respond(http_fetch::picture(request).await) });
+        });
 
     app_builder
         .setup(move |app| {

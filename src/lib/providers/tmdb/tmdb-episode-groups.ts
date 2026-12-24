@@ -1,4 +1,4 @@
-import { get } from "./tmdb-client";
+import { getKept } from "./tmdb-client";
 
 export type StoryArc = {
   id: string;
@@ -38,7 +38,7 @@ export async function tmdbEpisodeGroups(
   tvId: number,
 ): Promise<{ id: string; name: string } | null> {
   if (groupIdCache.has(tvId)) return groupIdCache.get(tvId) ?? null;
-  const data = await get<GroupsList>(key, `tv/${tvId}/episode_groups`);
+  const data = await getKept<GroupsList>(key, `tv/${tvId}/episode_groups`);
   const arcs = (data?.results ?? []).filter((r) => r.type === STORY_ARCS && !OTHER_RELEASE.test(r.name));
   const pick = arcs.sort((a, b) => (b.group_count ?? 0) - (a.group_count ?? 0))[0] ?? null;
   const out = pick ? { id: pick.id, name: pick.name } : null;
@@ -49,7 +49,7 @@ export async function tmdbEpisodeGroups(
 export async function tmdbEpisodeGroup(key: string, groupId: string): Promise<StoryArc[]> {
   const cached = arcsCache.get(groupId);
   if (cached) return cached;
-  const data = await get<GroupDetail>(key, `tv/episode_group/${groupId}`);
+  const data = await getKept<GroupDetail>(key, `tv/episode_group/${groupId}`);
   const arcs: StoryArc[] = (data?.groups ?? [])
     .slice()
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))

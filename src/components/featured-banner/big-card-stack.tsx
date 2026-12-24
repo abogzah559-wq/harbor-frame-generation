@@ -6,6 +6,7 @@ import { isRtl, useT, useUiLanguage } from "@/lib/i18n";
 import { useOnboarding } from "@/lib/onboarding";
 import { useTmdbImdbId } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
+import { useReady } from "@/lib/title-ahead";
 import { SLIDE_EASE, SLIDE_MS, type Banner } from "@/lib/use-banner";
 import { useView } from "@/lib/view";
 import { MetaAwardsCorner } from "../meta-awards-corner";
@@ -20,6 +21,7 @@ export function BigCardStack({ items, banner }: { items: Meta[]; banner: Banner 
   const rtl = isRtl(useUiLanguage());
   const current = items[banner.active] ?? items[0];
   const resolvedImdb = useTmdbImdbId(current.id);
+  useReady(current);
   const several = items.length > 1;
   // The words keep clear of the thumbs, and of what is said about them once.
   const end = useOnboarding().isDismissed(THUMBS_HINT) ? "end-44" : "end-[calc(var(--thumbs-hint)+52px)]";
