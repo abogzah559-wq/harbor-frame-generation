@@ -7,7 +7,7 @@ import type { RawCue } from "./lines";
 import type { LiveMode } from "./live";
 import { ArabicSession, type SessionDeps, type SessionStart } from "./session";
 import type { SubsState } from "./state";
-import { isOurTrack, pickedTrack, pickSource } from "./tracks";
+import { isArabicTrack, isOurTrack, pickedTrack, pickSource } from "./tracks";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -42,6 +42,8 @@ function setup(tracks: TrackInfo[], start: Partial<SessionStart> = {}, opts: { g
     translated: 0,
     closedFeeds: 0,
     addFails: false,
+    held: false,
+    log: [] as string[],
   };
   const session = new ArabicSession(
     {
@@ -53,7 +55,7 @@ function setup(tracks: TrackInfo[], start: Partial<SessionStart> = {}, opts: { g
         if (!w.googleDown) w.translated += texts.length;
         return w.googleDown ? { status: 429, body: "" } : { status: 200, body: JSON.stringify(texts.map((q) => [`ع ${q}`, "en"])) };
       }),
-      log: () => {},
+      log: (line) => void (line.startsWith("auto: ") && w.log.push(line)),
       select: (id) => (w.tracks = w.tracks.map((t) => ({ ...t, selected: t.id === id }))),
       addTrack: async (path) => {
         if (w.addFails) return false;
@@ -61,6 +63,7 @@ function setup(tracks: TrackInfo[], start: Partial<SessionStart> = {}, opts: { g
         return true;
       },
       removeTrack: (id) => (w.tracks = w.tracks.filter((t) => t.id !== id)),
+      held: () => w.held,
       blocked: () => false,
       original: (t) => t[0]?.id ?? null,
       load: async () => null,
@@ -115,6 +118,14 @@ it("takes only the entry for none as turning subtitles off", () => {
   expect(pickedTrack(tracks, "1")).toBe(tracks[0]);
   expect(pickedTrack([], "1")).toEqual({ id: "1" });
   expect(pickedTrack(tracks, null)).toBeNull();
+});
+
+it("knows Arabic subtitles and our own", () => {
+  const arabic = [["ara"], ["ar-SA"], ["Arabic (SDH)"], ["", "Arabic"], ["und", "Film العربية"], ["eng", "Arabic SDH"]];
+  for (const [lang, title] of arabic) expect(isArabicTrack({ lang, title }), `${lang} ${title}`).toBe(true);
+  for (const [lang, title] of [["eng"], ["eng", "Film.2020.ARABIC.1080p.WEB"], ["", "English"]]) expect(isArabicTrack({ lang, title }), `${lang} ${title}`).toBe(false);
+  for (const url of ["C:\\x\\ai-subs\\a.srt", "/x/ai-subs/a.srt", "http://asset.localhost/C%3A%5Cx%5Cai-subs%5Ca.srt"]) expect(isOurTrack({ url })).toBe(true);
+  expect(isOurTrack({ url: "https://x/ai-subs.srt" })).toBe(false);
 });
 
 describe("session", () => {
@@ -182,17 +193,74 @@ describe("session", () => {
     session.signal({ type: "translate" });
     await run(2);
     expect(w.mode).toBe("on");
-    w.tracks = w.tracks.map((t) => ({ ...t, selected: false }));
-    await run(2); // turned off without a signal
-    expect([w.mode, selected()]).toEqual(["off", null]);
+  });
+
+  it("takes only a press for a choice, not a track that is selected some other way", async () => {
+    const { w, run } = setup([track("1", "eng"), track("2", "fre", { forced: true })]);
+    await run(1);
+    w.embedded!.events.add(lines, 0, 60);
+    await run(2);
+    for (const id of [null, "1", "2", "5"]) {
+      if (id === "5") w.tracks = [...w.tracks, track("5", "en", { external: true, url: "https://addon.example/5.srt" })];
+      w.tracks = w.tracks.map((t) => ({ ...t, selected: t.id === id }));
+      await run(2);
+      expect([w.mode, isOurTrack(w.tracks.find((t) => t.selected))]).toEqual(["on", true]);
+    }
   });
 
   it("leaves a file added by the viewer alone", async () => {
-    const { w, run, selected } = setup([track("1", "eng")]);
+    for (const tracks of [[track("1", "eng")], []]) {
+      const { w, session, run, selected } = setup(tracks, { searched: true });
+      await run(2);
+      w.held = true; // from the press until the file is loaded
+      w.tracks = [...w.tracks, track("5", "", { external: true, externalFilename: "/films/mine.srt", selected: true })];
+      await run(2);
+      expect([w.mode, selected()]).toEqual(["off", "5"]);
+      session.signal({ type: "picked", off: false, ours: false });
+      w.held = false;
+      await run(3);
+      expect([w.mode, selected(), w.log.at(-1)]).toEqual(["off", "5", "auto: skipped (the viewer chose another subtitle)"]);
+    }
+  });
+
+  it("lets the timing of our own subtitle be edited, and comes back after that", async () => {
+    for (const native of [false, true]) {
+      const { w, session, run, selected } = setup([track("1", "eng")], {}, { native });
+      await run(1);
+      w.embedded!.events.add([lines[0]], 0, 4);
+      await run(2);
+      const ours = selected()!;
+      w.held = true;
+      w.tracks = [...w.tracks.map((t) => ({ ...t, selected: false })), track("7", "", { external: true, externalFilename: "/tmp/preview.srt", selected: true })];
+      w.embedded!.events.add([lines[1]], 0, 60);
+      await run(10);
+      expect([w.mode, selected(), w.tracks.length]).toEqual(["off", "7", 3]);
+      w.held = false;
+      session.signal({ type: "hold", id: "x", on: false });
+      await run(8);
+      expect([w.mode, w.tracks.filter(isOurTrack).length, native || selected() === ours]).toEqual(["on", 1, true]);
+      expect(w.written.get(w.tracks.find((t) => t.selected)!.externalFilename!)).toHaveLength(2);
+    }
+  });
+
+  it("goes back to automatic Arabic after subtitles were turned off", async () => {
+    const { w, session, run } = setup([track("1", "eng", { selected: true })], { choice: "off" });
+    await run(2);
+    expect([w.mode, w.state.choice]).toEqual(["off", "off"]);
+    session.signal({ type: "automatic" });
     await run(1);
-    w.tracks = [...w.tracks, track("5", "", { external: true, externalFilename: "/films/mine.srt", selected: true })];
-    await run(3);
-    expect([w.mode, selected()]).toEqual(["off", "5"]);
+    w.embedded!.events.add(lines, 0, 60);
+    await run(2);
+    expect([w.mode, w.state.choice]).toEqual(["on", null]);
+    w.tracks = [...w.tracks, track("9", "ar", { external: true, url: "https://x/ar.srt" })];
+    await run(1);
+    expect(w.tracks.find((t) => t.selected)?.id).toBe("9"); // a ready one is still better
+  });
+
+  it("offers no way back when the setting is off", async () => {
+    const { w, run } = setup([track("1", "eng")], { auto: false, choice: "off" });
+    await run(1);
+    expect(w.state.choice).toBeNull();
   });
 
   it("goes to the next source when one cannot be read or is too slow", async () => {
@@ -360,12 +428,39 @@ describe("session", () => {
     }
   });
 
-  it("leaves a file alone that is added to a film without subtitles", async () => {
-    const { w, run, selected } = setup([], { searched: true });
+  it("translates a subtitle that comes late to a film without any", async () => {
+    const { w, run } = setup([], { searched: true });
     await run(4);
-    w.tracks = [track("5", "en", { external: true, externalFilename: "/films/mine.srt", selected: true })];
+    w.tracks = [track("5", "en", { external: true, url: "https://addon.example/5.srt", selected: true })];
     await run(3);
-    expect([w.mode, selected()]).toEqual(["off", "5"]);
+    expect(w.mode).toBe("on");
+    expect(w.log).toEqual(["auto: skipped (no subtitle to translate)", "auto: started (from the downloaded en subtitle)"]);
+  });
+
+  it("says in the log once why Arabic started, or did not", async () => {
+    const eng = (more: Partial<TrackInfo> = {}) => track("1", "eng", { title: "Some.Film.2020", ...more });
+    const cases: [string, TrackInfo[], Partial<SessionStart>, string?][] = [
+      ["started (from the built-in en subtitle)", [eng()], {}],
+      ["started (asked for by the viewer, from the built-in en subtitle)", [eng()], { auto: false, forced: true }],
+      ["started (from the downloaded unnamed subtitle)", [track("1", "https://x/y", { external: true, url: "good" })], { searched: true }],
+      ["skipped (the viewer turned subtitles off)", [eng()], { choice: "off" }],
+      ["skipped (the viewer chose another subtitle)", [eng()], { choice: "other" }],
+      ["skipped (turned off in the settings)", [eng()], { auto: false }],
+      ["skipped (Arabic is there: built-in ar subtitle)", [eng(), track("2", "ara")], {}],
+      ["skipped (the audio is Arabic)", [eng()], {}, "ar"],
+      ["skipped (the subtitles are pictures)", [eng({ codec: "HDMV_PGS_SUBTITLE" })], { searched: true }],
+      ["skipped (no subtitle to translate)", [], { searched: true }],
+    ];
+    for (const [line, tracks, start, audio] of cases) {
+      const { w, run } = setup(tracks, start);
+      w.audioLang = audio ?? "en";
+      await run(6);
+      expect(w.log).toEqual([`auto: ${line}`]);
+    }
+    const { w, session, run } = setup([]);
+    await run(2);
+    session.close();
+    expect(w.log).toEqual(["auto: skipped (closed before a subtitle to translate was found)"]);
   });
 
   it("shows our translation next to a ready one when the viewer asks for it", async () => {

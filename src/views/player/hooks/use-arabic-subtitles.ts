@@ -10,14 +10,15 @@ import { createGemini } from "@/lib/subtitles/ai/gemini";
 import { createGoogle } from "@/lib/subtitles/ai/google";
 import { setLiveCues, setLiveMode, setLivePlayback } from "@/lib/subtitles/ai/live";
 import { ArabicSession, type SessionStart } from "@/lib/subtitles/ai/session";
-import { alreadySearched, forgetSearch, onSubsSignal, setFinishArabic, setSubsState } from "@/lib/subtitles/ai/state";
+import { alreadySearched, forgetHolds, forgetSearch, onSubsSignal, setFinishArabic, setSubsState, subsHeld } from "@/lib/subtitles/ai/state";
 import { episodeFile, loadSaved, writeSaved, writeSubtitle } from "@/lib/subtitles/ai/store";
-import { isOurTrack } from "@/lib/subtitles/ai/tracks";
+import { isArabicTrack, isOurTrack } from "@/lib/subtitles/ai/tracks";
 import { estimateSubtitleOffset } from "@/lib/subtitles/auto-sync";
 import { resolveReadableUrl } from "@/lib/subtitles/extract";
 import { normalizeLang, pickBestTrack } from "@/lib/subtitles/language";
 import { fetchAndParse } from "@/lib/subtitles/parser";
 import type { PlayerSrc } from "@/lib/view";
+import { startChoice } from "../viewer-subtitle";
 import { isLoopback } from "./use-auto-sync";
 import { blockWords, trackMatchesWords } from "./use-track-autoload";
 
@@ -27,14 +28,14 @@ const TICK_MS = 500;
 const google = createGoogle();
 const log = (message: string) => console.warn(`[ai-sub] ${message}`);
 
-/** What the viewer decided for this title before it started. */
+/** What the viewer pressed for this title before it started. */
 function earlierChoice(src: PlayerSrc, settings: Settings): SessionStart["choice"] {
-  const pre = src.subtitlePreselect;
+  const pre = startChoice(src, settings.aiAutoTranslate);
   if (pre?.off) return "off";
-  if (pre?.url) return "other";
-  const prefs = readPlayerPrefs(src.meta.id);
-  if (prefs?.subsOff ?? settings.subtitlesOffByDefault) return "off";
-  return prefs?.ownSubLang && prefs.subLang ? "other" : null;
+  if (pre?.url) return isArabicTrack(pre) && !pre.byHand ? null : "other";
+  const choice = readPlayerPrefs(src.meta.id)?.subChoice;
+  if (choice) return choice === "off" ? "off" : "other";
+  return settings.subtitlesOffByDefault ? "off" : null;
 }
 
 /** Arabic subtitles by themselves: a ready one when there is, else a translation. */
@@ -70,6 +71,7 @@ export function useArabicSubtitles(params: {
   const file = loaded && JSON.stringify([loaded.url, loaded.headers]);
   useEffect(() => {
     const open = loadedRef.current;
+    if (live && bridgeReady && open) log("auto: skipped (a live channel)");
     if (live || !bridgeReady || !open) return;
     const s = srcRef.current;
     const decided = decidedRef.current?.title === title ? decidedRef.current : null;
@@ -86,6 +88,7 @@ export function useArabicSubtitles(params: {
         select: (id) => bridgeRef.current?.setSubtitleTrack(id),
         addTrack: (path, title) => bridgeRef.current?.addSubtitle(path, "ar", title, true) ?? Promise.resolve(false),
         removeTrack: (id) => void invoke("mpv_command", { cmd: ["sub-remove", Number(id)] }).catch(() => {}),
+        held: subsHeld,
         blocked: (t) => trackMatchesWords(t, words),
         original: (tracks) => {
           const own = tracks.filter((t) => !isOurTrack(t) && !t.forced);
@@ -127,8 +130,8 @@ export function useArabicSubtitles(params: {
     );
     sessionRef.current = session;
     const offSignal = onSubsSignal((signal) => {
-      // Asked for by hand: remembered like any other choice in the menu.
-      if (signal.type === "translate") writePlayerPrefs(metaId, { subLang: "ar", subsOff: false, ownSubLang: false });
+      // Asked for by hand: an earlier choice for this title does not count any more.
+      if (signal.type === "translate" || signal.type === "automatic") writePlayerPrefs(metaId, { subChoice: undefined });
       session.signal(signal);
     });
     setFinishArabic((limitMs) => session.finish(limitMs));
@@ -151,6 +154,7 @@ export function useArabicSubtitles(params: {
   }, [bridgeReady, live, file, title, metaId, season, episode, key, settings.aiAutoTranslate, settings.subtitleAutoSync, bridgeRef]);
 
   useEffect(() => forgetSearch, [file]);
+  useEffect(() => forgetHolds, [title]);
 
   const playing = snap.status === "playing";
   const open = snap.durationSec > 0 || snap.audioTracks.length > 0 || snap.subtitleTracks.length > 0;

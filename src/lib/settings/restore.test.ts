@@ -158,4 +158,21 @@ describe("settings survive a restart", () => {
       anilistAutoSync: false,
     });
   });
+
+  it("automatic Arabic that an older version saved as off is on again, once and in every profile", () => {
+    const older = JSON.stringify({ aiAutoTranslate: false, region: "SA" });
+    const auto = () => [loadEffective("default", true), loadEffective("p2", false)].map((s) => [s.aiAutoTranslate, s.region]);
+    data.set("harbor.settings", older);
+    seedSharedFromLegacy();
+    forkToProfile("p2");
+    const stores = [...data.keys()];
+    expect(stores).toHaveLength(3);
+    // The second time is a backup of that version, put back later.
+    for (let i = 0; i < 2; i++) {
+      for (const k of stores) data.set(k, older);
+      expect(auto()).toEqual([[true, "SA"], [true, "SA"]]);
+    }
+    persistEffective({ ...loadEffective("p2", false), aiAutoTranslate: false }, "p2", false);
+    expect(auto()).toEqual([[true, "SA"], [false, "SA"]]);
+  });
 });

@@ -10,9 +10,6 @@ import { isOurTrack } from "@/lib/subtitles/ai/tracks";
 import { estimateSubtitleOffset, type AutoSyncResult } from "@/lib/subtitles/auto-sync";
 import { t as tr } from "@/lib/i18n";
 
-/** The file written here in place of a subtitle that was off. */
-export const isAutoSynced = (path: string | undefined) => /[\\/]harbor-subs[\\/]autosync-/.test(path ?? "");
-
 export type AutoSyncStatus = "idle" | "analyzing" | "synced" | "declined" | "error";
 
 export function useAutoSync(params: {

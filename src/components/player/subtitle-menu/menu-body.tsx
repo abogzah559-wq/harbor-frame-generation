@@ -1,12 +1,14 @@
 import { Check, FolderOpen, Languages, Loader2, Search as SearchIcon, SlidersHorizontal, Sparkles, Timer } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Flag } from "@/components/flag";
+import type { TrackInfo } from "@/lib/player/bridge";
 import { markImportedSub } from "@/lib/player/imported-subs";
 import { useT, t as uiText } from "@/lib/i18n";
 import { openSyncBar } from "@/lib/player/sub-sync";
 import { subsStateText } from "@/components/player/arabic-subs-badge";
 import { hasArabicLetters } from "@/lib/subtitles/ai/lines";
 import { sendSubsSignal, useSubsState } from "@/lib/subtitles/ai/state";
+import { isArabicTrack } from "@/lib/subtitles/ai/tracks";
 import { MenuHeader, PickMark } from "../transport/menu-parts";
 import { Tooltip } from "../transport/tooltip";
 import { SearchSection } from "./search-section";
@@ -138,6 +140,8 @@ export function MenuBody(props: SubtitleMenuProps & { onClose: () => void }) {
           </button>
         )}
       </MenuHeader>
+
+      <BackToArabic shown={tracks.find((t) => t.id === selectedId)} />
 
       {/* ── Body ── */}
       <div className="flex min-h-0 flex-1">
@@ -409,6 +413,24 @@ function EmptyState({ searchSettled, veryNewMovie }: { searchSettled: boolean; v
     <p className="px-5 py-6 text-label text-ink-muted">
       {tr("No subtitles found yet. Try the search at the bottom.")}
     </p>
+  );
+}
+
+/** After the viewer turned subtitles off, or chose another one, for this title. */
+function BackToArabic({ shown }: { shown: TrackInfo | undefined }) {
+  const tr = useT();
+  const { choice } = useSubsState();
+  if (!choice || (shown && isArabicTrack(shown))) return null;
+  return (
+    <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-edge-soft bg-accent/10 px-4 py-2.5">
+      <span className="text-label text-ink">
+        {choice === "off" ? tr("You turned subtitles off for this title") : tr("You chose another subtitle for this title")}
+      </span>
+      <button type="button" onClick={() => sendSubsSignal({ type: "automatic" })} className="btn btn-sm btn-accent">
+        <Languages size={16} strokeWidth={2} />
+        {tr("Back to automatic Arabic")}
+      </button>
+    </div>
   );
 }
 

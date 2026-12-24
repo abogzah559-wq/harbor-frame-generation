@@ -104,6 +104,7 @@ type Flags = {
   _rememberLastStreamOnV1?: boolean;
   _streamSortAddonV1?: boolean;
   _uiScaleScreenV1?: boolean;
+  _aiAutoOnV1?: boolean;
 };
 
 /** Nothing to change on a new install: without these, the second start would
@@ -122,6 +123,7 @@ const DONE: Required<Flags> = {
   _rememberLastStreamOnV1: true,
   _streamSortAddonV1: true,
   _uiScaleScreenV1: true,
+  _aiAutoOnV1: true,
 };
 
 function freshSettings(): Settings {
@@ -155,6 +157,8 @@ function migrate(parsed: Partial<Settings> & Flags): void {
   if (!parsed._nuvioLayoutV1 && parsed.homeRows) parsed.homeRows = { ...parsed.homeRows, order: [] };
   // the size now follows the screen; one the viewer chose stays
   if (!parsed._uiScaleScreenV1 && parsed.uiScale === 1) parsed.uiScale = DEFAULT.uiScale;
+  // Arabic subtitles start by themselves; the switch counts again from here on
+  if (!parsed._aiAutoOnV1) parsed.aiAutoTranslate = true;
   // the home banner now runs edge to edge by default
   if (!parsed._heroFullV1) parsed.heroFull = true;
   if (!parsed._subStyleV2) {

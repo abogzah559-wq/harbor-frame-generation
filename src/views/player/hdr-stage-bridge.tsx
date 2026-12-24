@@ -1,6 +1,7 @@
 import type { TrackInfo } from "@/lib/player/bridge";
 import { useEffect, useRef } from "react";
 import { hdrOverlayEmitProps } from "@/lib/hdr-overlay";
+import { forgetHolds, sendSubsSignal, useSubsState, type Signal } from "@/lib/subtitles/ai/state";
 import type { HdrStagePayload } from "../hdr-overlay-app";
 
 export type HdrStageHandlers = {
@@ -22,22 +23,23 @@ export type HdrStageHandlers = {
 
 export function HdrStageBridge({
   active,
-  payload,
+  payload: stage,
   handlers,
 }: {
   active: boolean;
-  payload: HdrStagePayload;
+  payload: Omit<HdrStagePayload, "subs">;
   handlers: HdrStageHandlers;
 }) {
   const handlersRef = useRef(handlers);
   handlersRef.current = handlers;
-  const payloadRef = useRef(payload);
-  payloadRef.current = payload;
+  const subs = useSubsState();
+  const payloadRef = useRef<HdrStagePayload>({ ...stage, subs });
+  payloadRef.current = { ...stage, subs };
 
   useEffect(() => {
     if (!active) return;
-    void hdrOverlayEmitProps(payload);
-  }, [active, payload]);
+    void hdrOverlayEmitProps(payloadRef.current);
+  }, [active, stage, subs]);
 
   useEffect(() => {
     if (!active) return;
@@ -66,6 +68,7 @@ export function HdrStageBridge({
       await bind("hdr-stage://remember-sub", (p) => {
         h().rememberSub((p as { track: Partial<TrackInfo> | null }).track);
       });
+      await bind("hdr-stage://subs-signal", (p) => sendSubsSignal(p as Signal));
       await bind("hdr-stage://pip", () => h().pip());
       await bind("hdr-stage://cast", () => h().cast());
       await bind("hdr-stage://back", () => h().back());
@@ -80,6 +83,7 @@ export function HdrStageBridge({
     return () => {
       cancelled = true;
       for (const off of offs) off();
+      forgetHolds(); // that window may have closed in the middle of one
     };
   }, [active]);
 

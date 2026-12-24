@@ -1,7 +1,7 @@
 // The subtitle hooks together, with the real mpv bridge on a stand-in for mpv.
 import { useRef } from "react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { clearPlayerPrefs, writePlayerPrefs } from "@/lib/player-prefs";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { clearPlayerPrefs, readPlayerPrefs } from "@/lib/player-prefs";
 import type { PlayerBridge } from "@/lib/player/bridge";
 import { DEFAULT } from "@/lib/settings/defaults";
 import type { Settings } from "@/lib/settings";
@@ -11,6 +11,7 @@ import type { SubResult } from "@/lib/subtitles/types";
 import { fakeMpv } from "@/lib/testing/fake-mpv";
 import { renderHook } from "@/lib/testing/render-hook";
 import type { PlayerSrc } from "@/lib/view";
+import { addOwnSubtitle } from "../viewer-subtitle";
 import { useArabicSubtitles } from "./use-arabic-subtitles";
 import { useBridgeLoad } from "./use-bridge-load";
 import { useLoadedSource } from "./use-loaded-source";
@@ -18,7 +19,19 @@ import { usePlaybackControls } from "./use-playback-controls";
 import { usePlayerBridge } from "./use-player-bridge";
 import { useTrackAutoload } from "./use-track-autoload";
 
-const world = vi.hoisted(() => ({ mpv: null as unknown as ReturnType<typeof import("@/lib/testing/fake-mpv").fakeMpv>, found: [] as unknown[], searches: 0, slowSearchMs: 0, slowLibraryMs: 0 }));
+/** What versions before boost-20 left for a few titles. */
+const LEFT = vi.hoisted(() => {
+  const left = {
+    "tt-off": { subsOff: true, rate: 1.25, subDelaySec: 0.4, audioLang: "eng", updatedAt: 1 },
+    "tt-own": { subLang: "eng", subsOff: false, ownSubLang: true, updatedAt: 1 },
+    "tt-lang": { subLang: "eng", subsOff: false, updatedAt: 1 },
+    "kitsu:7": { subsOff: true, ownSubLang: true, subLang: "jpn", updatedAt: 1 },
+  };
+  const data = new Map([["harbor.player.prefs.v1", JSON.stringify(left)]]);
+  vi.stubGlobal("localStorage", { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v), removeItem: (k: string) => void data.delete(k) });
+  return left;
+});
+const world = vi.hoisted(() => ({ mpv: null as unknown as ReturnType<typeof import("@/lib/testing/fake-mpv").fakeMpv>, found: [] as unknown[], searches: 0, slowSearchMs: 0, slowLibraryMs: 0, lines: [] as unknown[] }));
 vi.mock("@tauri-apps/api/core", () => ({ invoke: (cmd: string, args?: Record<string, unknown>) => world.mpv.invoke(cmd, args) }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: (event: string, cb: (e: { payload: unknown }) => void) => world.mpv.listen(event, cb) }));
 vi.mock("@/lib/settings", async () => {
@@ -36,6 +49,8 @@ vi.mock("@/lib/subtitles/search", () => ({
     return world.found;
   },
 }));
+vi.mock("@/lib/subtitles/extract", () => ({ resolveReadableUrl: async (url: string) => url, getCuesAnySource: async () => ({ ok: false, reason: "none" }) }));
+vi.mock("@/lib/subtitles/parser", () => ({ fetchAndParse: async () => world.lines }));
 vi.mock("../player-utils", async () => {
   const { createMpvBridge } = await import("@/lib/player/mpv");
   return { pickBridge: async () => ({ engine: "mpv", bridge: { ...createMpvBridge(), attach: () => {} } }) };
@@ -97,6 +112,11 @@ async function play(src: PlayerSrc, files: ReturnType<typeof fakeMpv>["files"], 
         bridge.current!.setSubtitleTrack(id === null ? null : String(id));
         rememberSubChoice(id === null ? null : snap.subtitleTracks.find((t) => t.id === String(id)));
       }),
+    /** The viewer adds a file or a search result. */
+    add(url: string, lang?: string) {
+      const { bridge, rememberSubChoice } = player.result.current;
+      return addOwnSubtitle(bridge.current, { url, lang, title: url }, rememberSubChoice);
+    },
     /** ffmpeg gives all lines of the running read. */
     read: (...texts: string[]) =>
       player.act(() => {
@@ -114,7 +134,7 @@ let day = Date.UTC(2030, 0, 1);
 beforeEach(() => {
   vi.useFakeTimers({ now: (day += 86_400_000) }); // pauses between downloads outlive a test
   for (const level of ["warn", "info", "error"] as const) vi.spyOn(console, level).mockImplementation(() => {});
-  Object.assign(world, { found: [], searches: 0, slowSearchMs: 0, slowLibraryMs: 0 });
+  Object.assign(world, { found: [], searches: 0, slowSearchMs: 0, slowLibraryMs: 0, lines: [] });
   clearPlayerPrefs("tt1");
 });
 afterEach(async () => {
@@ -215,10 +235,9 @@ it("brings a file back that the viewer added", async () => {
   await wait(8);
   expect(mpv.selected()).toBeNull();
   const own = "D:\\films\\mine.srt";
-  await act(() => bridge().addSubtitle(own, undefined, "mine", true));
+  await act(() => player.add(own));
   await wait(1);
   expect(mpv.selected()?.["external-filename"]).toBe(own);
-  writePlayerPrefs("tt1", { subsOff: false });
   for (const url of ["http://x/film.mkv", "http://x/other.mkv"]) {
     await act(() => bridge().load({ url }));
     await wait(8);
@@ -245,7 +264,7 @@ it("uses the copy on this PC when the site of a picked subtitle refuses", async 
   player = await play(film("http://x/film.mkv"), { "http://x/film.mkv": [AUDIO, ENGLISH] });
   const { mpv, wait, bridge, act } = player;
   await wait(8);
-  await act(() => bridge().addSubtitle("https://subs.example/es.srt", "spa", "es", true));
+  await act(() => player.add("https://subs.example/es.srt", "spa"));
   await wait(2);
   const file = "C:\\temp\\harbor-subs\\es.srt";
   expect(mpv.selected()?.["external-filename"]).toBe(file);
@@ -270,7 +289,7 @@ it("keeps subtitles off after the file is opened again", async () => {
 });
 
 it("applies the subtitle chosen before the start each time the file is opened", async () => {
-  const src = film("http://x/film.mkv", { subtitlePreselect: { url: "https://subs.example/z.srt", lang: "English", title: "z" } as PlayerSrc["subtitlePreselect"] });
+  const src = film("http://x/film.mkv", { subtitlePreselect: { off: false, url: "https://subs.example/z.srt", lang: "English", title: "z", byHand: true } });
   player = await play(src, { "http://x/film.mkv": [AUDIO, ENGLISH] });
   const { mpv, wait, bridge, act } = player;
   await wait(2);
@@ -297,4 +316,154 @@ it("goes on translating by hand when another source is opened", async () => {
   await read("Hello.");
   await wait(2);
   expect(arabicShown(mpv)).toBe(true);
+});
+
+/** Something other than the viewer adds a subtitle and selects it: an addon, mpv, a tool. */
+const arrivesSelected = (p: typeof player, url: string, lang: string) => p.act(() => p.mpv.invoke("mpv_sub_add", { url, lang, title: url, select: true }));
+
+describe("Arabic starts by itself", () => {
+  const FILE = "http://x/film.mkv";
+  const translated = async () => {
+    await player.wait(1);
+    expect(player.reads()).toHaveLength(1);
+    await player.read("Hello.");
+    await player.wait(3);
+    expect(arabicShown(player.mpv)).toBe(true);
+  };
+
+  for (const id of Object.keys(LEFT) as (keyof typeof LEFT)[]) {
+    it(`whatever an older version saved for ${id}`, async () => {
+      player = await play(film(FILE, { meta: { id, type: "movie", name: "Film" } as PlayerSrc["meta"] }), { [FILE]: [AUDIO, ENGLISH] });
+      await translated();
+      if (id === "tt-off") expect([player.mpv.set("speed"), player.mpv.set("sub-delay")]).toEqual([[1.25], [0.4]]);
+    });
+  }
+
+  it("when an English subtitle is selected without a press, before and after", async () => {
+    player = await play(film(FILE), { [FILE]: [AUDIO, ENGLISH] });
+    await player.wait(2);
+    await arrivesSelected(player, "C:\\temp\\addon-1.srt", "eng");
+    await translated();
+    await arrivesSelected(player, "C:\\temp\\addon-2.srt", "eng");
+    await player.wait(2);
+    expect(arabicShown(player.mpv)).toBe(true);
+    await player.act(() => player.bridge().load({ url: FILE })); // the PC woke up
+    await player.wait(5);
+    expect(arabicShown(player.mpv)).toBe(true);
+  });
+
+  it("when mpv goes back to the default or a forced subtitle", async () => {
+    player = await play(film(FILE), { [FILE]: [AUDIO, ENGLISH, { ...FRENCH, title: "Forced" }] });
+    await translated();
+    for (const id of [1, 2, "no"]) {
+      await player.act(() => player.mpv.select(id));
+      await player.wait(2);
+      expect(arabicShown(player.mpv)).toBe(true);
+    }
+  });
+
+  it("when the subtitles of an addon come late", async () => {
+    world.found = [found("English", "a.srt")];
+    world.slowSearchMs = 25_000;
+    player = await play(film(FILE), { [FILE]: [AUDIO] });
+    await player.wait(22);
+    expect(arabicOwnsScreen()).toBe(false);
+    world.lines = [{ start: 1, end: 3, text: "Hello." }];
+    await player.wait(10);
+    expect(arabicShown(player.mpv)).toBe(true);
+  });
+
+  it("when nothing was pressed on the page before the start", async () => {
+    for (const subtitlePreselect of [{ off: true }, { off: false, url: "https://subs.example/z.srt", lang: "English", title: "z" }]) {
+      player = await play(film(FILE, { subtitlePreselect }), { [FILE]: [AUDIO, ENGLISH] });
+      await translated();
+      await player.close();
+    }
+    player = await play(film(FILE), {});
+  });
+
+  it("in the next episode, after a file without a language was added to this one", async () => {
+    const episode = (n: number) => film(`http://x/e${n}.mkv`, { episode: { season: 1, episode: n } as PlayerSrc["episode"] });
+    player = await play(episode(1), { "http://x/e1.mkv": [AUDIO, ENGLISH], "http://x/e2.mkv": [AUDIO, ENGLISH] });
+    await player.act(() => sendSubsSignal({ type: "translate" }));
+    await translated();
+    await player.act(() => player.add("D:\\films\\e1.srt"));
+    await player.wait(2);
+    expect([player.mpv.selected()?.["external-filename"], arabicOwnsScreen()]).toEqual(["D:\\films\\e1.srt", false]);
+    await player.next(episode(2));
+    await player.wait(2);
+    expect(player.reads()).toHaveLength(2);
+    await player.read("Hello.");
+    await player.wait(3);
+    expect(arabicShown(player.mpv)).toBe(true);
+  });
+
+  it("not for a title where the viewer turned subtitles off, until that is taken back", async () => {
+    const episode = (n: number) => film(`http://x/e${n}.mkv`, { episode: { season: 1, episode: n } as PlayerSrc["episode"] });
+    const files = { "http://x/e1.mkv": [AUDIO, ENGLISH], "http://x/e2.mkv": [AUDIO, ENGLISH] };
+    player = await play(episode(1), files);
+    await translated();
+    await player.choose(null);
+    await player.next(episode(2));
+    await player.wait(4);
+    expect([player.mpv.selected(), arabicOwnsScreen(), player.reads().length]).toEqual([null, false, 1]);
+    await player.close();
+
+    player = await play(episode(2), files); // another evening
+    await player.wait(2);
+    expect([player.mpv.selected(), player.reads().length]).toEqual([null, 0]);
+    await player.act(() => sendSubsSignal({ type: "automatic" }));
+    await translated();
+    expect(readPlayerPrefs("tt1")?.subChoice).toBeUndefined();
+  });
+
+  it("not while a language is chosen for this title, until that is taken back", async () => {
+    player = await play(film(FILE), { [FILE]: [AUDIO, ENGLISH, FRENCH] });
+    await player.wait(1);
+    await player.choose(2);
+    await player.wait(3);
+    expect([player.mpv.selected()?.id, arabicOwnsScreen()]).toEqual([2, false]);
+    await player.close();
+    player = await play(film(FILE), { [FILE]: [AUDIO, ENGLISH, FRENCH] });
+    await player.wait(3);
+    expect([player.mpv.selected()?.id, arabicOwnsScreen()]).toEqual([2, false]);
+    await player.act(() => sendSubsSignal({ type: "automatic" }));
+    await translated();
+  });
+
+  it("with the usual subtitle for whoever switched the translation off, also after going back", async () => {
+    world.found = [found("Arabic", "c.srt")];
+    player = await play(film(FILE), { [FILE]: [AUDIO, ENGLISH, FRENCH] }, { aiAutoTranslate: false, subtitleAutoUpgrade: true });
+    await player.wait(8);
+    expect(player.mpv.selected()?.title).toBe("c.srt");
+    await player.choose(2);
+    await player.wait(2);
+    expect(player.mpv.selected()?.id).toBe(2);
+    await player.act(() => sendSubsSignal({ type: "automatic" }));
+    await player.wait(2);
+    expect(player.mpv.selected()?.title).toBe("c.srt");
+  });
+
+  it("nothing takes the place of a file while the viewer adds it", async () => {
+    player = await play(film(FILE), { [FILE]: [AUDIO, ENGLISH] });
+    await translated();
+    player.mpv.answers.sub_download = async () => (await new Promise((r) => setTimeout(r, 3000)), "C:\\temp\\harbor-subs\\mine.srt");
+    await player.act(() => void player.add("https://subs.example/mine.srt", "eng"));
+    await player.wait(8);
+    expect([player.mpv.selected()?.title, arabicOwnsScreen()]).toEqual(["https://subs.example/mine.srt", false]);
+  });
+
+  it("and the log says so once", async () => {
+    player = await play(film(FILE), { [FILE]: [AUDIO, ENGLISH] });
+    await translated();
+    await player.wait(20);
+    await player.choose(null);
+    await player.wait(20);
+    const said = vi.mocked(console.warn).mock.calls.map(String).filter((line) => line.includes("[ai-sub] auto: "));
+    expect(said).toEqual(["[ai-sub] auto: started (from the built-in en subtitle)", "[ai-sub] auto: skipped (the viewer turned subtitles off)"]);
+    await player.close();
+    player = await play(film("http://tv/1.ts", { isLive: true }), { "http://tv/1.ts": [AUDIO, ENGLISH] });
+    await player.wait(3);
+    expect(vi.mocked(console.warn).mock.calls.map(String)).toContain("[ai-sub] auto: skipped (a live channel)");
+  });
 });

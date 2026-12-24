@@ -6,14 +6,17 @@
  *
  *   node tests/smoke/smoke.mjs <folder with harbor.exe> <output folder>
  *
- * Opens the app, saves an audio device that no longer exists, plays a short
- * clip (picture, sound, embedded subtitles) the way a double-clicked file
- * does, then switches Boost on. Writes result.json, both logs and screenshots.
+ * Opens the app, lets a film with English subtitles get Arabic ones by itself,
+ * saves an audio device that no longer exists, plays a short clip (picture,
+ * sound, embedded subtitles) the way a double-clicked file does, then switches
+ * Boost on. Writes result.json, both logs and screenshots.
  */
 import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
+import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { showFrame } from "../ui/show-frame.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright-core");
 const [dir, out] = process.argv.slice(2).map((p) => path.resolve(p));
@@ -101,6 +104,111 @@ const version = (file) => {
   return at < 0 ? -1 : bytes.readUInt32LE(at + 8) * 2 ** 32 + bytes.readUInt32LE(at + 12);
 };
 
+/** The subtitles mpv has, asked for one by one: a whole list comes as text. */
+async function subtitles(page) {
+  const list = [];
+  const count = Number(await mpv(page, "track-list/count"));
+  for (let i = 0; i < count; i++) {
+    const of = (what) => mpv(page, `track-list/${i}/${what}`);
+    if ((await of("type")) !== "sub") continue;
+    list.push({ id: await of("id"), title: String((await of("title")) ?? ""), file: String((await of("external-filename")) ?? ""), selected: (await of("selected")) === "yes" });
+  }
+  return list;
+}
+
+/** Runs in the page: the app's requests to the translator are answered here. The
+ *  rest of the way is real: each request leaves through the page's own fetch. */
+function translateHere() {
+  const send = window.fetch;
+  window.__translated = 0;
+  window.fetch = async (to, init) => {
+    if (!/\/harbor_fetch$/.test(String(to?.url ?? to))) return send.call(window, to, init);
+    const { args } = JSON.parse(init.body);
+    if (!/translate_a\/t/.test(args.url)) return send.call(window, to, init);
+    const lines = new URLSearchParams(args.body).getAll("q");
+    window.__translated += lines.length;
+    const body = JSON.stringify(lines.map((l) => [`سطر ${l.match(/\d+/)?.[0] ?? ""}`, "en"]));
+    return new Response(JSON.stringify({ status: 200, ok: true, body, contentType: "application/json" }), {
+      headers: { "content-type": "application/json", "Tauri-Response": "ok" },
+    });
+  };
+}
+
+/** Nobody presses anything: a film with English built in, an addon with English,
+ *  and what an older version had saved against Arabic. */
+async function arabicByItself(page) {
+  const id = "tt99999999";
+  const file = path.join(out, "english.mkv");
+  const time = (s) => `00:0${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")},000`;
+  const srt = Array.from({ length: 50 }, (_, i) => `${i + 1}\n${time(1 + i * 4)} --> ${time(4 + i * 4)}\nLine ${i}.\n`).join("\n");
+  fs.writeFileSync(path.join(out, "english.srt"), srt);
+  execFileSync(path.join(dir, "ffmpeg.exe"), [
+    ..."-v error -y -f lavfi -i testsrc2=s=128x72:r=24 -f lavfi -i sine=440:r=48000".split(" "), "-i", path.join(out, "english.srt"),
+    ..."-t 200 -map 0 -map 1 -map 2 -c:v libx264 -preset ultrafast -g 48 -c:a aac -c:s srt -metadata:s:a:0 language=eng -metadata:s:s:0 language=eng -disposition:s:0 default".split(" "), file,
+  ]);
+
+  const asked = [];
+  const manifest = { id: "smoke.subtitles", name: "Smoke subtitles", version: "1.0.0", description: "", types: ["movie"], idPrefixes: ["tt"], resources: ["subtitles"], catalogs: [] };
+  const addon = createServer((req, res) => {
+    asked.push(req.url);
+    const json = (o) => (res.setHeader("content-type", "application/json"), res.end(JSON.stringify(o)));
+    if (req.url.endsWith(".srt")) return res.end(srt);
+    if (req.url.startsWith("/subtitles/")) return json({ subtitles: [{ id: "1", lang: "eng", url: `${base}/addon.srt` }] });
+    return json(manifest);
+  });
+  await new Promise((r) => addon.listen(0, "127.0.0.1", r));
+  const base = `http://127.0.0.1:${addon.address().port}`;
+
+  const before = await page.evaluate(
+    ({ id, installed }) => {
+      const keys = ["harbor.onboarding", "harbor.installed-addons", "harbor.player.prefs.v1"];
+      const old = keys.map((k) => [k, localStorage.getItem(k)]);
+      for (const key of ["harbor.settings.shared", "harbor.settings"]) {
+        const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
+        delete saved._aiAutoOnV1;
+        localStorage.setItem(key, JSON.stringify({ ...saved, aiAutoTranslate: false, subtitlesOffByDefault: true }));
+      }
+      localStorage.setItem(keys[0], JSON.stringify({ onboarded: true, nudges: {} }));
+      localStorage.setItem(keys[1], JSON.stringify(installed));
+      localStorage.setItem(keys[2], JSON.stringify({ [id]: { subsOff: true, ownSubLang: true, subLang: "eng", updatedAt: 1 } }));
+      return old;
+    },
+    { id, installed: [{ id: manifest.id, transportUrl: `${base}/manifest.json`, installedAt: 1, manifest }] },
+  );
+  try {
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await until("the interface", () => page.evaluate(() => !!window.harbor?.navigate), 40);
+    await page.evaluate(translateHere);
+    const src = { meta: { id, type: "movie", name: "Film" }, imdbId: id, imdbIdVerified: true, url: file, title: "Film", notWebReady: true };
+    check("a film opens", await until("the player", () => page.evaluate(showFrame, { kind: "player", src }), 20));
+
+    const ours = async () => (await subtitles(page)).some((t) => t.selected && /[\\/]ai-subs[\\/]/.test(t.file));
+    const seen = async () => JSON.stringify((await subtitles(page)).map((t) => `${t.id}${t.selected ? "*" : ""} ${t.title}`));
+    check("Arabic subtitles start by themselves", await until("our subtitle", ours, 60), await seen());
+    const shown = () => page.evaluate(() => document.querySelector("[data-subtitle]")?.innerText ?? "");
+    check("an Arabic line is on screen", await until("the line", async () => /سطر/.test((await shown()) + (await mpv(page, "sub-text"))), 20), await shown());
+    check("its lines come from the stand-in", (await page.evaluate(() => window.__translated)) > 0);
+
+    const theirs = await until("the addon's subtitle", async () => (await subtitles(page)).find((t) => t.file && t.title.includes(manifest.name)), 60);
+    check("the addon's subtitle is found", theirs, asked.join(" "));
+    if (theirs) {
+      await invoke(page, "mpv_set_property", { name: "sid", value: Number(theirs.id) });
+      await sleep(1000);
+      const back = await until("our subtitle", ours, 15);
+      await sleep(5000);
+      check("an addon's subtitle that is selected without a press does not stay", back && (await ours()), await seen());
+    }
+    const why = "[ai-sub] auto: started (from the built-in en subtitle)";
+    check("the log says why Arabic started", await until("the log line", () => read("player-log.txt").includes(why), 20));
+    screenshot("1b-arabic");
+  } finally {
+    await page.evaluate(showFrame, { kind: "home" }).catch(() => {});
+    await page.evaluate((old) => old.forEach(([k, v]) => (v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v))), before).catch(() => {});
+    addon.close();
+    fs.rmSync(file, { force: true });
+  }
+}
+
 const POLICY = "HKLM\\Software\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments";
 
 try {
@@ -134,6 +242,8 @@ try {
     check("the Thmanyah font loads in every weight", font.loaded.length === 5 && font.loaded.every(Boolean) && /thmanyah/i.test(font.used), JSON.stringify(font));
   }
   screenshot("1-first-start");
+  if (build && Number(build) < 20) console.log("     Arabic starts by itself since boost-20: not tested here");
+  else await arabicByItself(app.page).catch((e) => check("the Arabic subtitles were tested to the end", false, e.stack));
   await app.page.evaluate(() => {
     // The first profile's settings live under "shared"; "harbor.settings" is only a copy.
     const gone = "wasapi/{00000000-dead-beef-0000-000000000000}";
