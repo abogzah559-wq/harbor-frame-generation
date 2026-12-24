@@ -2,7 +2,7 @@ import { useArabicLogo } from "@/lib/arabic-logo";
 import { hasArabic, useArabicMeta } from "@/lib/arabic-meta";
 import { TitlePlate } from "@/components/title-plate";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Check, HardDrive, Layers, Pencil, Play, Plus, RotateCcw, Star } from "lucide-react";
+import { Bookmark, BookmarkCheck, Check, HardDrive, Layers, Pencil, Play, RotateCcw, Star } from "lucide-react";
 import { animeDetails, franchiseTags, type FranchiseEntry } from "@/lib/providers/anime-detail";
 import { imdbToKitsu, tmdbTvToKitsu } from "@/lib/providers/anime-mapping";
 import { kitsuAnime } from "@/lib/providers/kitsu";
@@ -1179,12 +1179,12 @@ export function DetailView({
                   >
                     {inWatchlist ? (
                       <>
-                        <Check size={18} strokeWidth={2.4} />
+                        <BookmarkCheck size={18} className="text-accent" />
                         {t("In Watchlist")}
                       </>
                     ) : (
                       <>
-                        <Plus size={18} strokeWidth={2} />
+                        <Bookmark size={18} />
                         {t("Add to Watchlist")}
                       </>
                     )}

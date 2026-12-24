@@ -7,7 +7,7 @@ const library: Record<string, string> = {
   "Watchlist only": "قائمة المشاهدة فقط",
   "Watchlist shows only saved titles": "تعرض قائمة المشاهدة العناوين المحفوظة فقط",
   "In Watchlist": "في قائمة المشاهدة",
-  "Add to Watchlist": "إضافة إلى قائمة المشاهدة",
+  "Add to Watchlist": "أضف لقائمة المشاهدة",
   "Add to favorites": "إضافة إلى المفضّلة",
   "Remove from favorites": "إزالة من المفضّلة",
   "Back to library": "العودة إلى المكتبة",

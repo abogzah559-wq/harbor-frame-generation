@@ -1,6 +1,6 @@
 import { Kashida } from "@/components/kashida";
 import { memo, useEffect, useState } from "react";
-import { Check, Play, Plus, TrendingUp } from "lucide-react";
+import { Bookmark, BookmarkCheck, Play, TrendingUp } from "lucide-react";
 import { HeroPicture } from "@/components/hero-picture";
 import { ImdbIcon } from "@/components/icons/imdb-icon";
 import { MetaAwardsCorner } from "@/components/meta-awards-corner";
@@ -160,7 +160,7 @@ export const Hero = memo(function Hero({
               }}
               className="btn btn-lg btn-glass"
             >
-              {inWatchlist ? <Check size={20} strokeWidth={2.4} /> : <Plus size={20} strokeWidth={2.2} />}
+              {inWatchlist ? <BookmarkCheck size={20} className="text-accent" /> : <Bookmark size={20} />}
               {inWatchlist ? t("In Watchlist") : t("Add to Watchlist")}
             </button>
           </div>

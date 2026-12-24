@@ -198,7 +198,7 @@ export function ContextMenu() {
       <Item
         key="watchlist"
         icon={isWatchlisted ? <BookmarkCheck size={14} strokeWidth={2} /> : <Bookmark size={14} strokeWidth={2} />}
-        label={isWatchlisted ? "In watchlist" : "Add to watchlist"}
+        label={isWatchlisted ? "Remove from watchlist" : "Add to watchlist"}
         onClick={handleWatchlist}
         accent={isWatchlisted}
       />,

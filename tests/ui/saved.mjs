@@ -130,9 +130,17 @@ const button = (a, key) => a.offer.getByRole("button", { name: ARABIC[key], exac
   assert.deepEqual([await a.marks.count(), await mark(3).count()], [1, 1], "still off after a restart");
   a.net.fail = (u) => u.includes("datastorePut");
   await mark(3).click();
-  await a.page.getByText(ARABIC["Couldn't take it off the watchlist. Check your connection and try again."]).waitFor({ timeout: 5000 });
+  const told = a.page.getByText(ARABIC["Couldn't take it off the watchlist. Check your connection and try again."]);
+  await told.waitFor({ timeout: 5000 });
   assert.equal(await mark(3).count(), 1, "the mark is back when it could not be taken off, and it is said why");
   await a.shot("one-failed");
+  // The same from the menu of a card.
+  await a.page.waitForTimeout(6500);
+  assert.equal(await told.count(), 0);
+  await a.card(title(3)).click({ button: "right" });
+  await a.page.getByText(ARABIC["Remove from watchlist"], { exact: true }).last().click();
+  await told.waitFor({ timeout: 15_000 });
+  assert.equal(await mark(3).count(), 1, "the menu says it too");
   a.net.fail = () => false;
 
   await a.watchlist();

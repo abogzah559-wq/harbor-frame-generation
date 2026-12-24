@@ -5,7 +5,9 @@ import { fetchWatchlist } from "@/lib/trakt/watchlist";
 import { useTrakt } from "@/lib/trakt/provider";
 import { fetchWatchlist as fetchSimklWatchlist } from "@/lib/simkl/watchlist";
 import { useSimkl } from "@/lib/simkl/provider";
-import { listedIds, setLinkedWatchlist } from "@/lib/watchlist";
+import { emitListToast } from "@/components/lists/list-toast";
+import { useT } from "@/lib/i18n";
+import { listedIds, onUnsaveFailed, setLinkedWatchlist } from "@/lib/watchlist";
 
 /** Keeps the marks in step with the accounts. Those of one account go with it: the
  *  next profile has a list of its own. */
@@ -13,6 +15,12 @@ export function WatchlistSync() {
   const { authKey } = useAuth();
   const { isConnected: traktConnected, username: traktUser } = useTrakt();
   const { isConnected: simklConnected, username: simklUser } = useSimkl();
+  const t = useT();
+
+  useEffect(
+    () => onUnsaveFailed(() => emitListToast(t("Couldn't take it off the watchlist. Check your connection and try again."), true)),
+    [t],
+  );
 
   useEffect(() => {
     if (!authKey) {

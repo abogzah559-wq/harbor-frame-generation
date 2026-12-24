@@ -371,10 +371,23 @@ function savedTmdbKey(): string {
   }
 }
 
+const unsaveFailed = new Set<() => void>();
+
+/** Told when a service did not let go of a title: its mark is back then. */
+export function onUnsaveFailed(fn: () => void): () => void {
+  unsaveFailed.add(fn);
+  return () => void unsaveFailed.delete(fn);
+}
+
+/** Takes a title off the watchlist. A failure is told by itself. */
+export async function unsave(input: WatchlistInput): Promise<void> {
+  if (!(await removeFromWatchlist(input))) for (const fn of unsaveFailed) fn();
+}
+
 export function toggleWatchlist(input: WatchlistInput): boolean {
   const title = titleOf(input);
   if (watchlistHas(...title.ids)) {
-    void removeFromWatchlist(input);
+    void unsave(input);
     return false;
   }
   const map = read();

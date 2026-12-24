@@ -1,4 +1,4 @@
-import { Check, Heart, Play } from "lucide-react";
+import { Bookmark, Check, Play } from "lucide-react";
 import { useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { markMovieWatched } from "@/lib/mark-watched";
@@ -75,7 +75,7 @@ export function ElegantHoverActions({
           }
           className={`${btn} flex h-9 w-9 items-center justify-center rounded-full text-white transition-transform hover:scale-110`}
         >
-          <Heart size={17} strokeWidth={2.2} fill={inWatchlist ? "currentColor" : "none"} />
+          <Bookmark size={17} strokeWidth={2.2} fill={inWatchlist ? "currentColor" : "none"} />
         </span>
       </span>
     </div>

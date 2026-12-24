@@ -6,11 +6,10 @@ import { Poster, usePosterChain } from "@/components/poster";
 import { narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
-import { useInWatchlist } from "@/lib/watchlist";
+import { unsave, useInWatchlist } from "@/lib/watchlist";
 import { useContextMenu } from "@/lib/context-menu";
 import { useT } from "@/lib/i18n";
 import { hydrateLibraryMeta } from "./hydrate-meta";
-import { useUnsave } from "./use-unsave";
 import { ahead } from "@/lib/visibility";
 
 /** `ids`: the other ids the title has in the lists the card stands for. */
@@ -27,7 +26,6 @@ export function WatchlistCard({
   const { openMeta } = useView();
   const { open: openContextMenu } = useContextMenu();
   const { settings } = useSettings();
-  const unsave = useUnsave();
   const inList = useInWatchlist(meta.id, ids);
   const cardRef = useRef<HTMLDivElement>(null);
   const posterRef = useRef<HTMLDivElement>(null);
@@ -120,7 +118,7 @@ export function WatchlistCard({
             onClick={() => {
               // The button goes with the mark; the focus stays on the card.
               posterRef.current?.focus({ preventScroll: true });
-              unsave({ ...meta, altIds: ids });
+              void unsave({ ...meta, altIds: ids });
             }}
             title={t("Remove from watchlist")}
             aria-label={t("Remove from watchlist")}

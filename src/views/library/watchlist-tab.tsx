@@ -7,7 +7,7 @@ import { fetchWatchlist } from "@/lib/trakt/watchlist";
 import { useTrakt } from "@/lib/trakt/provider";
 import { traktItemToMeta } from "@/lib/trakt/to-meta";
 import type { TraktItem } from "@/lib/trakt/types";
-import { listedIds, readLocalEntries, subscribeWatchlist, unsavedSince, type LocalEntry } from "@/lib/watchlist";
+import { listedIds, type LocalEntry, readLocalEntries, subscribeWatchlist, unsave, unsavedSince } from "@/lib/watchlist";
 import { titleKey } from "@/lib/title-key";
 import { useT } from "@/lib/i18n";
 import {
@@ -23,7 +23,6 @@ import {
   type TypeKey,
   type WatchlistMerged,
 } from "./shared";
-import { useUnsave } from "./use-unsave";
 
 /** A list as it was at the time `asked`. */
 type Asked<T> = { items: T[]; asked: number };
@@ -34,7 +33,6 @@ export function WatchlistTab() {
   const { authKey } = useAuth();
   const { settings } = useSettings();
   const { isConnected: traktConnected } = useTrakt();
-  const unsave = useUnsave();
   const [stremioList, setStremioList] = useState<Asked<LibraryItem>>(NOTHING);
   const [traktList, setTraktList] = useState<Asked<TraktItem>>(NOTHING);
   const [localEntries, setLocalEntries] = useState<LocalEntry[]>(() => readLocalEntries());
@@ -69,7 +67,7 @@ export function WatchlistTab() {
 
   const handleRemove = useCallback(
     (entry: WatchlistMerged) => unsave({ ...entry.meta, altIds: entry.ids }),
-    [unsave],
+    [],
   );
 
   useEffect(() => {
