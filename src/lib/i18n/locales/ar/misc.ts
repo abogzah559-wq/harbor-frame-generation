@@ -442,7 +442,6 @@ const misc: Record<string, string> = {
   "Movie": "فيلم",
   "Season {n}": "الموسم {n}",
   "Play Together": "المشاهدة معًا",
-  "Resume S{s}:E{e}": "متابعة م{s}:ح{e}",
   "No episodes available for this season.": "لا توجد حلقات متاحة لهذا الموسم.",
   "Top Picks for You": "مختارات لك",
   "S{s} E{e}": "م{s} ح{e}",

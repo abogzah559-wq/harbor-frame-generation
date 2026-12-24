@@ -1,4 +1,5 @@
 import { Bookmark } from "lucide-react";
+import { byShownName, titleHas } from "@/lib/arabic-meta";
 import { type Meta } from "@/lib/cinemeta";
 import { POSTER_GRID_BASE } from "@/lib/row-layout";
 import { useSettings } from "@/lib/settings";
@@ -110,12 +111,7 @@ export function FilterPill({
 }
 
 export function applyFilter<T extends { meta: Meta }>(items: T[], type: TypeKey, query: string): T[] {
-  const q = query.trim().toLowerCase();
-  return items.filter((it) => {
-    if (type !== "all" && it.meta.type !== type) return false;
-    if (q && !(it.meta.name ?? "").toLowerCase().includes(q)) return false;
-    return true;
-  });
+  return items.filter((it) => (type === "all" || it.meta.type === type) && titleHas(it.meta, query));
 }
 
 export function countByType<T extends { meta: Meta }>(items: T[]) {
@@ -166,9 +162,7 @@ export function sortedGroups<T extends { meta: Meta; date: number | null }>(
   sort: SortKey,
 ): Array<{ label: string; items: T[] }> {
   if (sort === "title") {
-    const items = [...entries].sort((a, b) =>
-      (a.meta.name ?? "").localeCompare(b.meta.name ?? "", undefined, { sensitivity: "base" }),
-    );
+    const items = [...entries].sort((a, b) => byShownName(a.meta, b.meta));
     return [{ label: "A to Z", items }];
   }
   if (sort === "year") {

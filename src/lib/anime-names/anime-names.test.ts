@@ -9,7 +9,7 @@ vi.mock("@/lib/safe-fetch", () => ({
     return { ok: true, json: async () => answer };
   },
 }));
-const { animeNameById, animeNameBySound, tmdbName } = await import("./index");
+const { animeByName, animeNameById, animeNameBySound, tmdbName } = await import("./index");
 
 beforeEach(() => {
   asked.length = 0;
@@ -20,6 +20,14 @@ it("an anime has the same name by every id of it", () => {
   for (const id of ["anilist:19", "mal:19", "kitsu:10", "tt0434706", "tmdb:tv:30981", "kitsu:10:3"]) expect(animeNameById(id)).toBe("مونستر");
   expect(animeNameById("tt2560140")).toBe("أتاك أون تايتن");
   expect(animeNameById("mal:25777")).toBe("أتاك أون تايتن · الموسم 2");
+});
+
+it("is found by that name, however it is typed, the title itself before its films", () => {
+  expect(animeByName("مونستر", 3)[0]).toBe(19);
+  expect(animeByName("ناروتو", 3)[0]).toBe(20);
+  expect(animeByName("اتاك اون تايتن", 1)).toEqual([16498]);
+  expect(animeByName("ديمون سلاير", 8).map((id) => animeNameById(`anilist:${id}`)!.split(" · ")[0])).toEqual(Array(8).fill("ديمون سلاير"));
+  expect(animeByName("مسلسل عن الطبخ", 8)).toEqual([]);
 });
 
 it("a title that is not in the table keeps its name", () => {

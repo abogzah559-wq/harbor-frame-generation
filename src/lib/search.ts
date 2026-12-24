@@ -4,6 +4,7 @@ import { MOVIE_GENRES, TV_GENRES } from "@/lib/feed/tags";
 import type { Meta } from "@/lib/cinemeta";
 import type { AddonResultGroup } from "@/lib/search-addons";
 import type { AddonHit } from "@/lib/search-addon-index";
+import type { AnimeHit } from "@/lib/search-anime";
 import { getCachedPlaylist } from "@/lib/iptv/store";
 import { arabicAwareMatch } from "@/lib/iptv/rtl";
 import type { Settings } from "@/lib/settings";
@@ -40,19 +41,6 @@ export type LiveTvHit = {
   group: string | null;
   playlistId: string;
   playlistName: string;
-};
-
-export type AnimeHit = {
-  malId: number;
-  kitsuId?: number;
-  name: string;
-  /** every name the title is known by, for matching */
-  names: string[];
-  year: string | null;
-  poster: string | null;
-  background: string | null;
-  overview: string;
-  score: number;
 };
 
 export type SearchResults = {
@@ -103,45 +91,6 @@ export function searchLiveTvChannels(
     }
   }
   return hits;
-}
-
-type JikanAnime = {
-  mal_id: number;
-  title?: string;
-  title_english?: string;
-  year?: number | null;
-  aired?: { from?: string };
-  images?: { jpg?: { large_image_url?: string; image_url?: string } };
-  trailer?: { images?: { maximum_image_url?: string } };
-  synopsis?: string;
-  score?: number;
-};
-
-export async function searchAnime(query: string, limit = 8): Promise<AnimeHit[]> {
-  const q = query.trim();
-  if (q.length < 2) return [];
-  try {
-    const url = `https://api.jikan.moe/v4/anime?q=${encodeURIComponent(q)}&order_by=popularity&sort=asc&limit=${limit}&sfw=true`;
-    const res = await safeFetch(url);
-    if (!res.ok) return [];
-    const data = (await res.json()) as { data?: JikanAnime[] };
-    return (data.data ?? []).map((a) => {
-      const year = a.year ?? (a.aired?.from ? Number(a.aired.from.slice(0, 4)) : null);
-      const name = a.title_english?.trim() || a.title?.trim() || t("Untitled");
-      return {
-        malId: a.mal_id,
-        name,
-        names: [a.title_english, a.title].filter((n): n is string => !!n),
-        year: year ? String(year) : null,
-        poster: a.images?.jpg?.large_image_url ?? a.images?.jpg?.image_url ?? null,
-        background: a.trailer?.images?.maximum_image_url ?? null,
-        overview: a.synopsis ?? "",
-        score: a.score ?? 0,
-      };
-    });
-  } catch {
-    return [];
-  }
 }
 
 export async function searchCinemeta(query: string): Promise<{ movies: Meta[]; series: Meta[] }> {

@@ -7,20 +7,22 @@
 import { splitSeason } from "@/lib/anime-season";
 import { t } from "@/lib/i18n";
 import { safeFetch } from "@/lib/safe-fetch";
+import { arabicNameHas, arabicWords } from "@/lib/search-relevance";
 import { isRomaji, romajiInArabic } from "./romaji";
 import { FAMILIES, PIECES, SHOWS, WORKS } from "./table";
 import { foreignWord } from "./words";
+
+const FAMILY_NAMES = FAMILIES.split("|");
 
 let table: Map<string, string> | null = null;
 
 function load(): Map<string, string> {
   if (table) return table;
   table = new Map();
-  const families = FAMILIES.split("|");
   const pieces = PIECES.split("|");
   const name = (family: string, piece = "0") => {
     const more = pieces[Number(piece)];
-    return families[Number(family)] + (more && (more.startsWith("(") ? ` ${more}` : ` · ${more}`));
+    return FAMILY_NAMES[Number(family)] + (more && (more.startsWith("(") ? ` ${more}` : ` · ${more}`));
   };
   for (const row of WORKS.split(";")) {
     const [anilist, mal, kitsu, family, piece] = row.split(",");
@@ -40,6 +42,23 @@ function load(): Map<string, string> {
 export function animeNameById(id: string): string | undefined {
   const known = load();
   return known.get(id) ?? known.get(id.match(/^(tt\d+|(?:kitsu|mal|anilist):\d+):/)?.[1] ?? "");
+}
+
+let works: Array<{ anilist: number; family: string; words: string[] }> | null = null;
+
+/** The AniList ids of the anime that are shown under this name: those that are
+ *  called exactly so, then those that begin with it, each from the oldest. Where
+ *  there are none, those that have it somewhere. */
+export function animeByName(typed: string, most: number): number[] {
+  works ??= WORKS.split(";").flatMap((row) => {
+    const [anilist, , , family] = row.split(",");
+    const name = anilist && animeNameById(`anilist:${anilist}`);
+    return name ? [{ anilist: Number(anilist), family: arabicWords(FAMILY_NAMES[Number(family)]).join(" "), words: arabicWords(name) }] : [];
+  });
+  const wanted = arabicWords(typed).join(" ");
+  const hits = works.filter((w) => arabicNameHas(w.words, typed));
+  const first = [...hits.filter((w) => w.family === wanted), ...hits.filter((w) => w.family !== wanted && w.family.startsWith(wanted))];
+  return (first.length > 0 ? first : hits).slice(0, most).map((w) => w.anilist);
 }
 
 /** What TMDB calls a title, or the name of the anime it is. */

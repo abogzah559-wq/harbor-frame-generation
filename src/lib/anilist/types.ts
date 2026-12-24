@@ -37,6 +37,8 @@ export type AnilistMedia = {
   episodes: number | null;
   averageScore: number | null;
   seasonYear: number | null;
+  /** only when it was asked for */
+  description?: string | null;
 };
 
 export type AnilistMediaEntry = {

@@ -28,6 +28,7 @@ import { cleanStory } from "@/lib/clean-story";
 import { animeKitsuMeta } from "@/lib/providers/anime-kitsu-addon";
 import { whenIdle } from "@/lib/when-idle";
 import { googleTranslate, hasArabic, translateBatched } from "@/lib/arabic-text";
+import { arabicAwareMatch } from "@/lib/iptv/rtl";
 
 export { googleTranslate, hasArabic };
 
@@ -281,6 +282,15 @@ export function arabicMetaNow(meta: Meta): Meta {
   const releaseTitle = meta.releaseTitle ?? (hasArabic(meta.name) ? undefined : meta.name);
   return name === meta.name ? { ...meta, description } : { ...meta, name, ...(releaseTitle && { releaseTitle }), description };
 }
+
+/** Whether a title answers what is typed into the search field of a list: by the
+ *  name on its card or by its own. */
+export const titleHas = (meta: Meta, typed: string): boolean =>
+  arabicAwareMatch(`${arabicMetaNow(meta).name ?? ""}\n${meta.name ?? ""}`, typed.trim().toLowerCase());
+
+/** Titles in the order of the names on their cards. */
+export const byShownName = (a: Meta, b: Meta): number =>
+  (arabicMetaNow(a).name ?? "").localeCompare(arabicMetaNow(b).name ?? "", "ar", { sensitivity: "base", numeric: true });
 
 const storySettled = (meta: Meta): boolean => storyKnown(load().get(cacheId(meta)), meta);
 

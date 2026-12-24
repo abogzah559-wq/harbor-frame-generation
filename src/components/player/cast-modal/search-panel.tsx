@@ -2,21 +2,11 @@ import { Search as SearchIcon, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
-import { searchAll, type AnimeHit, type SearchResults } from "@/lib/search";
+import { useParental } from "@/lib/parental";
+import { searchAll, type SearchResults } from "@/lib/search";
+import { searchAnime } from "@/lib/search-anime";
 import { tmdbTrending } from "@/lib/providers/tmdb/tmdb-catalogs";
 import { PeopleRail, PosterRail, RailSection, RailSkeleton, type Person } from "./rails";
-
-function animeToMeta(a: AnimeHit): Meta {
-  return {
-    id: a.kitsuId ? `kitsu:${a.kitsuId}` : `mal:${a.malId}`,
-    type: "series",
-    name: a.name,
-    poster: a.poster ?? undefined,
-    background: a.background ?? undefined,
-    releaseInfo: a.year ?? undefined,
-    imdbRating: a.score > 0 ? a.score.toFixed(1) : undefined,
-  };
-}
 
 export function SearchPanel({
   tmdbKey,
@@ -28,6 +18,7 @@ export function SearchPanel({
   onOpenPerson: (id: number, name: string) => void;
 }) {
   const t = useT();
+  const { hiddenTabs } = useParental();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResults | null>(null);
   const [loading, setLoading] = useState(false);
@@ -61,10 +52,10 @@ export function SearchPanel({
     let cancelled = false;
     setLoading(true);
     const timer = window.setTimeout(() => {
-      searchAll(tmdbKey ?? "", q)
-        .then((r) => {
+      Promise.all([searchAll(tmdbKey ?? "", q), hiddenTabs.anime ? [] : searchAnime(q)])
+        .then(([r, anime]) => {
           if (!cancelled) {
-            setResults(r);
+            setResults({ ...r, anime });
             setLoading(false);
           }
         })
@@ -76,11 +67,11 @@ export function SearchPanel({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [query, tmdbKey]);
+  }, [query, tmdbKey, hiddenTabs.anime]);
 
   const movies = results?.movies ?? [];
   const series = results?.series ?? [];
-  const animeMetas = (results?.anime ?? []).map(animeToMeta);
+  const animeMetas = (results?.anime ?? []).map((hit) => hit.meta);
   const people: Person[] = (results?.people ?? []).map((p) => ({
     id: p.id,
     name: p.name,

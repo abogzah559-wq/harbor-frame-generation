@@ -492,6 +492,7 @@ const ar: Record<string, string> = {
   "1 title needs review — help us identify it.": "عمل واحد يحتاج مراجعة — ساعدنا نتعرف عليه.",
   "Review": "راجع",
   "Recent": "الأخيرة",
+  "A-Z": "أ-ي",
   "Anything you save also syncs to your Trakt account.": "أي شيء تحفظه يتزامن مع حسابك في Trakt.",
   "Connect Trakt in Settings to sync this list across devices.": "اربط Trakt من الإعدادات لتتزامن القائمة بين أجهزتك.",
   "A to Z": "من أ إلى ي",

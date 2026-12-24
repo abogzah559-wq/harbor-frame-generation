@@ -1015,7 +1015,7 @@ export function DetailView({
   const smartPlayLabel = inSession && !liveContext
     ? t("Play Together")
     : isSeries && lastPlay
-      ? t("Resume S{s}:E{e}", { s: lastPlay.season, e: lastPlay.episode })
+      ? t("Resume S{s} E{e}", { s: lastPlay.season, e: lastPlay.episode })
       : t("Play");
 
   return (

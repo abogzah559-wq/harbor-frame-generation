@@ -2,15 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchMediaListCollection, readCachedCollection } from "@/lib/anilist/lists";
 import { deleteListEntry, saveListEntry } from "@/lib/anilist/mutations";
 import { useAnilist } from "@/lib/anilist/provider";
+import { anilistEntryToMeta } from "@/lib/anilist/to-meta";
 import type { AnilistMediaEntry, MediaListStatus } from "@/lib/anilist/types";
+import { titleHas } from "@/lib/arabic-meta";
+import type { Meta } from "@/lib/cinemeta";
 import { RAIL_ORDER } from "@/lib/use-anilist-anime-rails";
 import { useT } from "@/lib/i18n";
 import { AnilistEntryCard } from "./anilist-entry-card";
 import { FilterBar, Grid, type TypeKey } from "./shared";
-
-function entryName(e: AnilistMediaEntry): string {
-  return e.media.title.userPreferred || e.media.title.english || e.media.title.romaji || "";
-}
 
 function entryType(e: AnilistMediaEntry): "movie" | "series" {
   return e.media.format === "MOVIE" ? "movie" : "series";
@@ -121,12 +120,8 @@ export function AnilistTab() {
   );
 
   const visible = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return entries.filter((e) => {
-      if (type !== "all" && entryType(e) !== type) return false;
-      if (q && !entryName(e).toLowerCase().includes(q)) return false;
-      return true;
-    });
+    const answers = (meta: Meta | null) => !query.trim() || (!!meta && titleHas(meta, query));
+    return entries.filter((e) => (type === "all" || entryType(e) === type) && answers(anilistEntryToMeta(e)));
   }, [entries, type, query]);
 
   const counts = useMemo(

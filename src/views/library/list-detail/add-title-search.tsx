@@ -4,24 +4,17 @@ import { FitText } from "@/components/fit-text";
 import type { Meta } from "@/lib/cinemeta";
 import { addToList, MAX_ITEMS, type CustomList } from "@/lib/custom-lists";
 import { useT } from "@/lib/i18n";
-import { searchAll, type AnimeHit, type SearchResults } from "@/lib/search";
+import { useParental } from "@/lib/parental";
+import { searchAll, type SearchResults } from "@/lib/search";
+import { searchAnime } from "@/lib/search-anime";
 import { useSettings } from "@/lib/settings";
 import { emitListToast } from "@/components/lists/list-toast";
 import { Poster } from "@/components/poster";
 
-function animeToMeta(a: AnimeHit): Meta {
-  return {
-    id: a.kitsuId ? `kitsu:${a.kitsuId}` : `mal:${a.malId}`,
-    type: "series",
-    name: a.name,
-    poster: a.poster ?? undefined,
-    releaseInfo: a.year ?? undefined,
-  };
-}
-
 export function AddTitleSearch({ list }: { list: CustomList }) {
   const t = useT();
   const { settings } = useSettings();
+  const { hiddenTabs } = useParental();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResults | null>(null);
   const [loading, setLoading] = useState(false);
@@ -40,10 +33,10 @@ export function AddTitleSearch({ list }: { list: CustomList }) {
     let cancelled = false;
     setLoading(true);
     const timer = window.setTimeout(() => {
-      searchAll(settings.tmdbKey ?? "", q)
-        .then((r) => {
+      Promise.all([searchAll(settings.tmdbKey ?? "", q), hiddenTabs.anime ? [] : searchAnime(q)])
+        .then(([r, anime]) => {
           if (!cancelled) {
-            setResults(r);
+            setResults({ ...r, anime });
             setLoading(false);
           }
         })
@@ -55,12 +48,12 @@ export function AddTitleSearch({ list }: { list: CustomList }) {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [query, settings.tmdbKey]);
+  }, [query, settings.tmdbKey, hiddenTabs.anime]);
 
   const hits: Meta[] = [
     ...(results?.movies ?? []),
     ...(results?.series ?? []),
-    ...(results?.anime ?? []).map(animeToMeta),
+    ...(results?.anime ?? []).map((hit) => hit.meta),
   ].slice(0, 24);
 
   const add = (m: Meta) => {

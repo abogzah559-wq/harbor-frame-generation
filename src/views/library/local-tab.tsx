@@ -15,6 +15,7 @@ import { exportMovie, exportSeries, type ExportSizes } from "@/lib/local-library
 import { confirmDialog } from "@/lib/dialog";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
+import { titleHas } from "@/lib/arabic-meta";
 import { useT } from "@/lib/i18n";
 import { FilterBar, Grid, type TypeKey } from "./shared";
 import { groupLocal, ShowGroupCard } from "./local-tab/show-group";
@@ -24,6 +25,7 @@ import { type LocalCardProps } from "./local-tab/card-actions";
 import { OwnedCard } from "./local-tab/movie-card";
 import { BulkBar, SortMenu, sortGroups, type LocalSortKey, type SortDir } from "./local-tab/toolbar";
 import { buildNfoEntry, buildTmdbEntry, type ScannedFile } from "./local-tab/scan";
+import { localMeta } from "./local-tab/use-local-name";
 import { errorText } from "@/lib/i18n/errors";
 
 type PendingScan = { folder: string; files: ScannedFile[]; nfoCount: number };
@@ -276,12 +278,10 @@ export function LocalTab() {
     [items],
   );
   const visible = useMemo(() => {
-    const q = query.trim().toLowerCase();
     return items.filter((it) => {
       if (type === "movie" && it.type !== "movie") return false;
       if (type === "series" && it.type !== "show") return false;
-      if (q && !(it.title ?? "").toLowerCase().includes(q)) return false;
-      return true;
+      return titleHas(localMeta(it), query);
     });
   }, [items, type, query]);
   const groups = useMemo(

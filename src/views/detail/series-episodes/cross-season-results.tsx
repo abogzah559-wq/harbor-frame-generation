@@ -1,5 +1,7 @@
 import { useMemo } from "react";
+import { arabicEpisodeNow } from "@/lib/arabic-text";
 import type { Meta } from "@/lib/cinemeta";
+import { arabicAwareMatch } from "@/lib/iptv/rtl";
 import { useLocalAwareSeriesPlay } from "@/lib/local-library/use-series-play";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
@@ -28,9 +30,8 @@ export function CrossSeasonResults({
     return videos
       .filter((v) => v.season != null && v.season >= 1 && v.episode != null)
       .filter((v) => {
-        const name = (v.name ?? "").toLowerCase();
         return (
-          name.includes(q) ||
+          arabicAwareMatch(`${v.name ?? ""}\n${arabicEpisodeNow(v).name ?? ""}`, q) ||
           String(v.episode).includes(q) ||
           `s${v.season}e${v.episode}`.includes(q)
         );

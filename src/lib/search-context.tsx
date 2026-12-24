@@ -1,15 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { MOVIE_GENRES } from "@/lib/feed/tags";
 import { useParental } from "@/lib/parental";
-import { searchAll, searchAnime, searchCinemeta, searchLiveTvChannels, type SearchResults } from "@/lib/search";
+import { searchAll, searchCinemeta, searchLiveTvChannels, type SearchResults } from "@/lib/search";
 import { searchAddonCatalogs, searchAddonGroups, mergeMetas } from "@/lib/search-addons";
 import { searchAddonIndex } from "@/lib/search-addon-index";
 import { gatherCatalogAddons, type Addon } from "@/lib/addons";
 import type { Meta } from "@/lib/cinemeta";
 import { useAuth } from "@/lib/auth";
 import { useSettings } from "@/lib/settings";
-import { googleTranslate, hasArabic } from "@/lib/arabic-meta";
-import { answersSearch } from "@/lib/search-relevance";
+import { animeNamed, inEnglish, searchAnime } from "@/lib/search-anime";
+import { answersSearch, isCalled } from "@/lib/search-relevance";
 import { eventToBinding } from "@/lib/hotkeys";
 import { useEscape } from "@/lib/use-escape";
 
@@ -52,6 +52,15 @@ function saveRecent(items: string[]): void {
     /* noop */
   }
 }
+
+const animeMatch = (meta: Meta): SearchResults["topMatch"] => ({
+  kind: meta.type === "movie" ? "movie" : "series",
+  meta,
+  popularity: 0,
+  backdrop: meta.background,
+  overview: meta.description,
+  voteAverage: Number(meta.imdbRating ?? 0),
+});
 
 export function SearchProvider({ children }: { children: ReactNode }) {
   const { settings } = useSettings();
@@ -101,13 +110,21 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       const id = ++reqIdRef.current;
       setStatus("loading");
       const liveTv = liveTvAllowed ? searchLiveTvChannels(trimmed, settings.iptvPlaylists) : [];
-      const tmdbPromise = searchAll(settings.tmdbKey, trimmed, { excludeGenres });
+      const named = animeAllowed ? animeNamed(trimmed) : Promise.resolve([]);
+      // An anime called exactly what is typed is the best answer, unless TMDB has
+      // one of that name too. It is waited for: a result does not turn into another.
+      const tmdbPromise = Promise.all([
+        searchAll(settings.tmdbKey, trimmed, { excludeGenres }),
+        Promise.race([named, new Promise<[]>((none) => window.setTimeout(none, 1500, []))]),
+      ]).then(([found, [hit]]) =>
+        hit && isCalled(hit.names[0], trimmed) && !(found.topMatch && isCalled(found.topMatch.meta.name, trimmed))
+          ? { ...found, topMatch: animeMatch(hit.meta) }
+          : found,
+      );
       // Arabic typed in: TMDB understands it, but Cinemeta, anime and most addon
       // catalogs only know English names, so they get the English translation.
-      const latinQuery: Promise<string> = hasArabic(trimmed)
-        ? googleTranslate(trimmed, "en").then((en) => (en && !hasArabic(en) ? en : trimmed)).catch(() => trimmed)
-        : Promise.resolve(trimmed);
-      const animePromise = animeAllowed ? latinQuery.then((q) => searchAnime(q)) : Promise.resolve([]);
+      const latinQuery = inEnglish(trimmed);
+      const animePromise = animeAllowed ? searchAnime(trimmed, latinQuery, named) : Promise.resolve([]);
       const addonsP = ensureAddons();
       const addonPromise = Promise.all([addonsP, latinQuery])
         .then(([a, q]) => searchAddonCatalogs(a, q))

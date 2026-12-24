@@ -18,6 +18,9 @@ it.each([
   ["Itaewon Class", "إت", "It", false],
   ["مسلسل المؤسس عثمان", "المؤسس عثمان", "Founder Othman", true],
   ["مسلسل عثمان", "المؤسس عثمان", "Founder Othman", false],
+  ["أتاك أون تايتن", "اتاك اون تايتن", "Attack on Titan", true],
+  ["ناروتو شيبودن", "ناروتو شيبودين", "Naruto Shippuden", true],
+  ["ناروتو شيبودن", "بوروتو", "Boruto", false],
 ])("%s for %s (%s): %s", (name, typed, translated, want) => {
   expect(answersSearch(name, typed, translated)).toBe(want);
 });

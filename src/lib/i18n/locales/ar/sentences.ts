@@ -76,7 +76,7 @@ const sentences: Record<string, string> = {
   "Mark all watched": "علّم الكل كمُشاهد",
   "In my list": "موجود في قائمتي",
   "Add to my list": "أضف إلى قائمتي",
-  "Resume S{s} E{e}": "تابع الموسم {s} الحلقة {e}",
+  "Resume S{s} E{e}": "متابعة م{s} ح{e}",
   "Season {s} · Episode {e}": "الموسم {s} · الحلقة {e}",
   "No items found in this section.": "لا يوجد شيء في هذا القسم.",
   "Enlarge the picture of {name}": "كبّر صورة {name}",

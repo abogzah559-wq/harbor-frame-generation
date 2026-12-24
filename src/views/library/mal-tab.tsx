@@ -2,7 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchMalList, readCachedMalList } from "@/lib/mal/lists";
 import { deleteListEntry, saveListEntry } from "@/lib/mal/mutations";
 import { useMal } from "@/lib/mal/provider";
+import { malAnimeToMeta } from "@/lib/mal/to-meta";
 import type { MalListEntry, MalListStatus } from "@/lib/mal/types";
+import { titleHas } from "@/lib/arabic-meta";
+import type { Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
 import { MalEntryCard } from "./mal-entry-card";
 import { FilterBar, Grid, type TypeKey } from "./shared";
@@ -14,10 +17,6 @@ const MAL_RAIL_ORDER: Array<{ key: string; title: string; statuses: MalListStatu
   { key: "paused", title: "On Hold", statuses: ["on_hold"] },
   { key: "dropped", title: "Dropped", statuses: ["dropped"] },
 ];
-
-function entryName(e: MalListEntry): string {
-  return e.anime.title || "";
-}
 
 function entryType(e: MalListEntry): "movie" | "series" {
   return e.anime.mediaType === "movie" ? "movie" : "series";
@@ -141,12 +140,8 @@ export function MalTab() {
   );
 
   const visible = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return entries.filter((e) => {
-      if (type !== "all" && entryType(e) !== type) return false;
-      if (q && !entryName(e).toLowerCase().includes(q)) return false;
-      return true;
-    });
+    const answers = (meta: Meta | null) => !query.trim() || (!!meta && titleHas(meta, query));
+    return entries.filter((e) => (type === "all" || entryType(e) === type) && answers(malAnimeToMeta(e.anime)));
   }, [entries, type, query]);
 
   const counts = useMemo(

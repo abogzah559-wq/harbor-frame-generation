@@ -10,9 +10,11 @@ import {
   Trash2,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { byShownName } from "@/lib/arabic-meta";
 import { useT } from "@/lib/i18n";
 import type { LocalEntry } from "@/lib/local-library";
 import type { LocalGroup } from "./show-group";
+import { localMeta } from "./use-local-name";
 import { useEscape } from "@/lib/use-escape";
 
 export type LocalSortKey = "added" | "title" | "year" | "rating" | "runtime";
@@ -27,9 +29,7 @@ export function sortGroups(groups: LocalGroup[], key: LocalSortKey, dir: SortDir
   const mul = dir === "asc" ? 1 : -1;
   const decorated = groups.map((g) => ({ g, ...groupSortEntry(g) }));
   decorated.sort((a, b) => {
-    if (key === "title") {
-      return mul * (a.entry.title ?? "").localeCompare(b.entry.title ?? "", undefined, { sensitivity: "base" });
-    }
+    if (key === "title") return mul * byShownName(localMeta(a.entry), localMeta(b.entry));
     if (key === "runtime") {
       const ra = a.g.kind === "show" ? 0 : 1;
       const rb = b.g.kind === "show" ? 0 : 1;

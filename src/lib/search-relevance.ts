@@ -1,4 +1,4 @@
-import { arabicAwareMatch, hasArabic } from "@/lib/iptv/rtl";
+import { hasArabic, normalizeArabic } from "@/lib/iptv/rtl";
 
 const plain = (s: string) =>
   s
@@ -20,10 +20,22 @@ function near(a: string, b: string): boolean {
   return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1);
 }
 
+/** The words of an Arabic name, however its hamzas are written. */
+export const arabicWords = (name: string): string[] => plain(normalizeArabic(name)).split(" ");
+
+/** Whether a title is called exactly what is typed in Arabic. */
+export const isCalled = (name: string, typed: string): boolean =>
+  hasArabic(name) && arabicWords(name).join(" ") === arabicWords(typed).join(" ");
+
+/** All the words typed are in the name, give or take a letter of the long ones. */
+export function arabicNameHas(name: string[], typed: string): boolean {
+  return arabicWords(typed).every((w) => name.some((own) => own.includes(w) || near(own, w)));
+}
+
 /** A search typed in Arabic reaches the English catalogs translated, and they answer with anything that
  *  shares a word with the translation. This keeps the names that hold all of its words. */
 export function answersSearch(name: string, typed: string, translated: string): boolean {
-  if (hasArabic(name)) return plain(typed).split(" ").every((w) => arabicAwareMatch(name, w));
+  if (hasArabic(name)) return arabicNameHas(arabicWords(name), typed);
   const words = plain(translated).split(" ").filter((w) => w && !SMALL.has(w));
   const own = plain(name).split(" ");
   if (words.length === 0) return plain(name) === plain(translated);

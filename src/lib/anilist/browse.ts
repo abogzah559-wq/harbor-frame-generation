@@ -4,19 +4,19 @@ import { anilistRequest } from "./client";
 import { anilistMediaToMeta } from "./to-meta";
 import type { AnilistMedia } from "./types";
 
+const FIELDS = `id
+  idMal
+  title { romaji english native userPreferred }
+  coverImage { extraLarge large medium }
+  bannerImage
+  format
+  episodes
+  averageScore
+  seasonYear`;
+
 const BROWSE_QUERY = `query ($page: Int, $perPage: Int, $sort: [MediaSort], $isAdult: Boolean) {
   Page(page: $page, perPage: $perPage) {
-    media(type: ANIME, sort: $sort, isAdult: $isAdult) {
-      id
-      idMal
-      title { romaji english native userPreferred }
-      coverImage { extraLarge large medium }
-      bannerImage
-      format
-      episodes
-      averageScore
-      seasonYear
-    }
+    media(type: ANIME, sort: $sort, isAdult: $isAdult) { ${FIELDS} }
   }
 }`;
 
@@ -46,6 +46,18 @@ async function fetchAnilistBrowse(sort: string, count: number): Promise<Meta[]> 
     }
   }
   return out.slice(0, count);
+}
+
+const BY_IDS_QUERY = `query ($ids: [Int]) {
+  Page(perPage: 50) {
+    media(id_in: $ids, type: ANIME, isAdult: false) { ${FIELDS} description(asHtml: false) }
+  }
+}`;
+
+/** Up to 50 anime. Rejects when AniList cannot be asked. */
+export async function fetchAnilistByIds(ids: number[]): Promise<AnilistMedia[]> {
+  const data = await anilistRequest<BrowseResponse>(BY_IDS_QUERY, { ids }, undefined, true);
+  return data.Page?.media ?? [];
 }
 
 const PICTURES_QUERY = `query ($ids: [Int]) {

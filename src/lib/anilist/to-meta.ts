@@ -1,4 +1,5 @@
 import type { Meta } from "@/lib/cinemeta";
+import { cleanStory } from "@/lib/clean-story";
 import type { AnilistMedia, AnilistMediaEntry } from "./types";
 
 export function anilistMediaToMeta(m: AnilistMedia): Meta | null {
@@ -13,6 +14,7 @@ export function anilistMediaToMeta(m: AnilistMedia): Meta | null {
     poster: m.coverImage.extraLarge ?? m.coverImage.large ?? undefined,
     background: m.bannerImage ?? undefined,
     releaseInfo: m.seasonYear != null ? String(m.seasonYear) : undefined,
+    description: cleanStory(m.description) || undefined,
     imdbRating: m.averageScore != null ? (m.averageScore / 10).toFixed(1) : undefined,
   };
 }

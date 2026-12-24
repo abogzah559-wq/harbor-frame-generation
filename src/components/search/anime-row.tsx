@@ -4,32 +4,20 @@ import { FitText } from "@/components/fit-text";
 import { PictureImg } from "@/components/picture";
 import { usePosterChain } from "@/components/poster";
 import { useCardPoster } from "@/lib/anime-art";
-import type { AnimeHit } from "@/lib/search";
+import type { AnimeHit } from "@/lib/search-anime";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import type { Meta } from "@/lib/cinemeta";
-
-const toMeta = (hit: AnimeHit) =>
-  ({
-    id: `mal:${hit.malId}`,
-    type: "anime",
-    name: hit.name,
-    poster: hit.poster ?? undefined,
-    background: hit.background ?? undefined,
-    description: hit.overview,
-    releaseInfo: hit.year ?? undefined,
-    imdbRating: hit.score > 0 ? hit.score.toFixed(1) : undefined,
-  }) as Meta;
 
 export function AnimeRow({ items, onClose }: { items: AnimeHit[]; onClose: () => void }) {
   const { openMeta } = useView();
   const t = useT();
   if (items.length === 0) return null;
 
-  const open = (hit: AnimeHit) => {
+  const open = (meta: Meta) => {
     onClose();
-    openMeta(toMeta(hit));
+    openMeta(meta);
   };
 
   return (
@@ -38,23 +26,23 @@ export function AnimeRow({ items, onClose }: { items: AnimeHit[]; onClose: () =>
         {t("Anime")}
       </h3>
       <div className="grid min-w-0 gap-1 lg:grid-cols-2 lg:gap-x-8">
-        {items.map((hit) => (
-          <AnimeRowItem key={hit.malId} hit={hit} onOpen={open} />
+        {items.map(({ meta }) => (
+          <AnimeRowItem key={meta.id} meta={meta} onOpen={open} />
         ))}
       </div>
     </section>
   );
 }
 
-function AnimeRowItem({ hit, onOpen }: { hit: AnimeHit; onOpen: (hit: AnimeHit) => void }) {
+function AnimeRowItem({ meta, onOpen }: { meta: Meta; onOpen: (meta: Meta) => void }) {
   const t = useT();
   const { settings } = useSettings();
-  const shown = useArabicMeta(toMeta(hit), true);
-  const poster = usePosterChain(settings.rpdbKey, `mal:${hit.malId}`, hit.poster ?? undefined, "series");
-  const { src: own } = useCardPoster(`mal:${hit.malId}`, poster.src);
+  const shown = useArabicMeta(meta, true);
+  const poster = usePosterChain(settings.rpdbKey, meta.id, meta.poster, meta.type === "movie" ? "movie" : "series");
+  const { src: own } = useCardPoster(meta.id, poster.src);
   return (
     <button
-      onClick={() => onOpen(hit)}
+      onClick={() => onOpen(meta)}
       className="group -mx-3 flex min-w-0 items-center gap-4 rounded-lg px-3 py-2.5 text-start transition-colors hover:bg-elevated"
     >
       <span className="flex h-[96px] w-[64px] shrink-0 overflow-hidden rounded-md bg-canvas">
@@ -67,11 +55,11 @@ function AnimeRowItem({ hit, onOpen }: { hit: AnimeHit; onOpen: (hit: AnimeHit) 
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <FitText lines={2} data-no-translate className="text-subtitle font-semibold text-ink">{shown.name}</FitText>
         <span className="flex items-center gap-2 text-body text-ink-muted">
-          {hit.year && <span>{hit.year}</span>}
-          {hit.score > 0 && (
+          {meta.releaseInfo && <span>{meta.releaseInfo}</span>}
+          {meta.imdbRating && (
             <span className="flex items-center gap-1 text-ink">
               <Star size={13} className="text-amber-400" fill="currentColor" strokeWidth={0} />
-              {hit.score.toFixed(1)}
+              {meta.imdbRating}
             </span>
           )}
         </span>
