@@ -67,7 +67,7 @@ function HeroCard({
     <button
       type="button"
       onClick={onClick}
-      className={`group relative flex h-full min-h-[200px] flex-col items-start justify-between overflow-hidden rounded-2xl border p-6 text-start transition-all hover:-translate-y-0.5 ${
+      className={`group relative flex h-full min-h-[200px] flex-col items-start justify-between overflow-hidden rounded-xl border p-6 text-start transition-all hover:-translate-y-0.5 ${
         accent
           ? "border-accent/40 hover:border-accent"
           : "border-edge-soft bg-surface hover:border-edge hover:bg-canvas/55"
@@ -90,8 +90,8 @@ function HeroCard({
       )}
       {badge && <ImportBadge name={badge} />}
       <span
-        className={`relative flex h-14 w-14 items-center justify-center rounded-2xl ${
-          accent ? "text-canvas" : "border border-edge-soft bg-canvas/40 text-ink-muted"
+        className={`relative flex h-14 w-14 items-center justify-center rounded-xl ${
+          accent ? "text-canvas" : "bg-surface text-ink-muted"
         }`}
         style={accent ? { background: "var(--color-accent)" } : undefined}
       >

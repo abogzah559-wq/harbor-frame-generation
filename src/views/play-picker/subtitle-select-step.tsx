@@ -76,20 +76,20 @@ export function SubtitleSelectStep({
             type="button"
             onClick={onCancel}
             aria-label={t("Back")}
-            className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-elevated/70 text-ink-muted ring-1 ring-edge-soft transition-colors hover:bg-raised hover:text-ink"
+            className="btn btn-icon mt-1"
           >
             <ArrowLeft size={20} strokeWidth={2.2} />
           </button>
           <div className="flex min-w-0 flex-col gap-1">
             <div className="flex items-center gap-2.5">
               <Captions size={22} strokeWidth={2} className="shrink-0 text-accent" />
-              <h1 className="text-[26px] font-semibold tracking-tight text-ink">{t("Choose subtitles")}</h1>
+              <h1 className="page-title text-ink">{t("Choose subtitles")}</h1>
             </div>
-            {context && <p className="truncate text-[14px] text-ink-muted">{context}</p>}
+            {context && <p className="truncate text-label text-ink-muted">{context}</p>}
           </div>
         </header>
 
-        <div className="flex min-h-0 flex-1 overflow-hidden rounded-3xl border border-edge-soft bg-elevated/70 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]">
+        <div className="flex min-h-0 flex-1 overflow-hidden rounded-xl border border-edge-soft bg-elevated/70 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]">
           {loading ? (
             <LoadingSkeleton />
           ) : (
@@ -103,7 +103,7 @@ export function SubtitleSelectStep({
                   count={total}
                 />
                 {groups.length > 0 && (
-                  <div className="mt-2 mb-1 px-2.5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-ink-subtle">
+                  <div className="mt-2 mb-1 px-2.5 text-caption font-bold text-ink-subtle">
                     {t("Languages")}
                   </div>
                 )}
@@ -125,12 +125,12 @@ export function SubtitleSelectStep({
                   <OffRow selected={selected === "off"} onPick={() => setSelected("off")} label={t("No subtitles")} />
 
                   {error && total === 0 && (
-                    <p className="px-4 py-6 text-[14px] text-ink-muted">
+                    <p className="px-4 py-6 text-label text-ink-muted">
                       {t("Couldn't load subtitles. You can start anyway and add one later in the player.")}
                     </p>
                   )}
                   {!error && total === 0 && (
-                    <p className="px-4 py-6 text-[14px] text-ink-muted">
+                    <p className="px-4 py-6 text-label text-ink-muted">
                       {t("No subtitles found. Start anyway, Harbor keeps looking while you watch.")}
                     </p>
                   )}
@@ -158,7 +158,7 @@ export function SubtitleSelectStep({
           <button
             type="button"
             onClick={() => onStart(src)}
-            className="h-12 rounded-full px-6 text-[15px] font-semibold text-ink-muted transition-colors hover:text-ink"
+            className="btn btn-quiet"
           >
             {t("Skip, let Harbor choose")}
           </button>
@@ -166,7 +166,7 @@ export function SubtitleSelectStep({
             type="button"
             onClick={start}
             disabled={loading}
-            className="flex h-12 items-center gap-2.5 rounded-full bg-accent px-8 text-[16px] font-bold text-canvas shadow-[0_16px_40px_-12px_var(--color-accent)] transition-transform duration-150 hover:scale-[1.03] active:scale-[0.98] disabled:opacity-50"
+            className="btn btn-accent"
           >
             <Play size={20} strokeWidth={2.6} fill="currentColor" />
             {t("Start playback")}
@@ -201,14 +201,14 @@ function SidebarItem({
   return (
     <button
       onClick={onClick}
-      className={`flex min-h-[44px] items-center gap-2.5 rounded-xl px-3 text-start text-[13.5px] transition-colors ${
+      className={`flex min-h-[44px] items-center gap-2.5 rounded-xl px-3 text-start text-label transition-colors ${
         active ? "bg-elevated text-ink ring-1 ring-edge" : "text-ink-muted hover:bg-elevated/60 hover:text-ink"
       }`}
     >
       {icon}
       <span className="min-w-0 flex-1 truncate font-medium">{label}</span>
       {dot && <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />}
-      <span className="shrink-0 text-[11.5px] tabular-nums text-ink-subtle">{count}</span>
+      <span className="shrink-0 text-caption tabular-nums text-ink-subtle">{count}</span>
     </button>
   );
 }
@@ -217,13 +217,13 @@ function OffRow({ selected, onPick, label }: { selected: boolean; onPick: () => 
   return (
     <button
       onClick={onPick}
-      className={`flex min-h-[52px] w-full items-center gap-3.5 rounded-2xl px-4 text-start transition-colors ${
+      className={`flex min-h-[52px] w-full items-center gap-3.5 rounded-xl px-4 text-start transition-colors ${
         selected ? "bg-accent/12 ring-1 ring-accent/50" : "hover:bg-canvas/50"
       }`}
     >
       <SelectDot selected={selected} />
       <CaptionsOff size={19} strokeWidth={2} className="shrink-0 text-ink-subtle" />
-      <span className="text-[15px] font-medium text-ink">{label}</span>
+      <span className="text-field font-medium text-ink">{label}</span>
     </button>
   );
 }
@@ -244,21 +244,21 @@ function TrackRow({
   return (
     <button
       onClick={onPick}
-      className={`flex min-h-[56px] w-full items-center gap-3.5 rounded-2xl px-4 py-2.5 text-start transition-colors ${
+      className={`flex min-h-[56px] w-full items-center gap-3.5 rounded-xl px-4 py-2.5 text-start transition-colors ${
         selected ? "bg-accent/12 ring-1 ring-accent/50" : "hover:bg-canvas/50"
       }`}
     >
       <SelectDot selected={selected} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex items-center gap-2">
-          <span data-no-translate className="truncate text-[14.5px] text-ink">{title}</span>
+          <span data-no-translate className="truncate text-field text-ink">{title}</span>
           {isBest && (
-            <span className="shrink-0 rounded-full bg-accent/18 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-accent">
+            <span className="shrink-0 rounded-full bg-accent/18 px-2 py-0.5 text-micro font-bold text-accent">
               {t("Best match")}
             </span>
           )}
         </span>
-        <span className="flex flex-wrap items-center gap-2 text-[12px] text-ink-subtle">
+        <span className="flex flex-wrap items-center gap-2 text-body text-ink-subtle">
           <span className="font-semibold capitalize text-ink-muted">{t(result.source)}</span>
           {result.format && (
             <>
@@ -267,12 +267,12 @@ function TrackRow({
             </>
           )}
           {result.hearingImpaired && (
-            <span className="rounded bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-200">
+            <span className="rounded bg-amber-400/15 px-1.5 py-0.5 text-micro font-bold text-amber-200">
               {t("HI/SDH")}
             </span>
           )}
           {result.forced && (
-            <span className="rounded bg-sky-400/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-sky-200">
+            <span className="rounded bg-sky-400/15 px-1.5 py-0.5 text-micro font-bold text-sky-200">
               {t("Forced")}
             </span>
           )}
@@ -302,16 +302,16 @@ function LoadingSkeleton() {
       <div className="flex flex-1">
         <div className="flex w-[190px] shrink-0 flex-col gap-1.5 border-e border-edge-soft bg-canvas/30 p-3">
           {[0, 1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-11 animate-pulse rounded-xl bg-elevated/60" style={{ opacity: 1 - i * 0.15 }} />
+            <div key={i} className="harbor-loading h-11 rounded-xl" style={{ opacity: 1 - i * 0.15 }} />
           ))}
         </div>
         <div className="flex flex-1 flex-col gap-2 p-3">
           {[0, 1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-14 animate-pulse rounded-2xl bg-elevated/50" style={{ opacity: 1 - i * 0.12 }} />
+            <div key={i} className="harbor-loading h-14 rounded-xl" style={{ opacity: 1 - i * 0.12 }} />
           ))}
         </div>
       </div>
-      <p className="flex items-center gap-2.5 border-t border-edge-soft px-5 py-3.5 text-[13.5px] text-ink-muted">
+      <p className="flex items-center gap-2.5 border-t border-edge-soft px-5 py-3.5 text-label text-ink-muted">
         <Loader2 size={15} className="animate-spin text-ink-subtle" />
         {t("Finding subtitles…")}
       </p>

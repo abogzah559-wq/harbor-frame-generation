@@ -62,15 +62,15 @@ export function AddSourceModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex w-full max-w-[420px] flex-col gap-6 rounded-[24px] border border-edge-soft bg-elevated/95 px-8 py-8 shadow-[0_30px_80px_-25px_rgba(0,0,0,0.85)] animate-in zoom-in-95 fade-in duration-200">
+      <div className="flex w-full max-w-[420px] flex-col gap-6 rounded-2xl border border-edge-soft bg-elevated/95 px-8 py-8 shadow-[0_30px_80px_-25px_rgba(0,0,0,0.85)] animate-in zoom-in-95 fade-in duration-200">
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-0.5">
-            <h2 className="text-[19px] font-medium tracking-tight text-ink">{t("Add Custom Source")}</h2>
-            <p className="text-[12.5px] leading-relaxed text-ink-muted">{t("Provide a JSON link or paste it directly.")}</p>
+            <h2 className="text-heading font-medium tracking-tight text-ink">{t("Add Custom Source")}</h2>
+            <p className="text-body leading-relaxed text-ink-muted">{t("Provide a JSON link or paste it directly.")}</p>
           </div>
           <button
             onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-canvas/40 text-ink-subtle transition-colors hover:bg-canvas/60 hover:text-ink"
+            className="btn btn-sm btn-icon"
             aria-label={t("Cancel")}
           >
             <X size={16} />
@@ -80,7 +80,7 @@ export function AddSourceModal({
         <div className="flex gap-2 rounded-lg bg-surface-muted p-1">
           <button
             onClick={() => setMode("url")}
-            className={`flex-1 rounded-md py-1.5 text-[13px] font-medium transition-colors ${
+            className={`flex-1 rounded-md py-1.5 text-label font-medium transition-colors ${
               mode === "url" ? "bg-surface text-ink shadow-sm" : "text-ink-subtle hover:text-ink"
             }`}
           >
@@ -88,7 +88,7 @@ export function AddSourceModal({
           </button>
           <button
             onClick={() => setMode("json")}
-            className={`flex-1 rounded-md py-1.5 text-[13px] font-medium transition-colors ${
+            className={`flex-1 rounded-md py-1.5 text-label font-medium transition-colors ${
               mode === "json" ? "bg-surface text-ink shadow-sm" : "text-ink-subtle hover:text-ink"
             }`}
           >
@@ -102,7 +102,7 @@ export function AddSourceModal({
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUrl(e.target.value)}
             placeholder="https://example.com/sources.json"
             autoFocus
-            className="w-full rounded-lg border border-edge-soft bg-canvas/60 px-4 py-2.5 text-[14px] text-ink outline-none transition-colors focus:border-accent"
+            className="w-full rounded-lg border border-edge-soft bg-canvas/60 px-4 py-2.5 text-label text-ink outline-none transition-colors focus:border-accent"
           />
         ) : (
           <textarea
@@ -113,20 +113,20 @@ export function AddSourceModal({
           />
         )}
 
-        {error && <p className="text-[12.5px] font-medium text-red-400">{errorText(error)}</p>}
+        {error && <p className="text-body font-medium text-red-400">{errorText(error)}</p>}
 
         <div className="mt-2 flex justify-end gap-3">
           <button
             onClick={onClose}
             disabled={loading}
-            className="rounded-full border border-edge bg-transparent px-5 py-2 text-[13px] font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+            className="rounded-full border border-edge bg-transparent px-5 py-2 text-label font-semibold text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
           >
             {t("Cancel")}
           </button>
           <button
             onClick={handleSave}
             disabled={loading}
-            className="rounded-full bg-accent px-5 py-2 text-[13px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="rounded-full bg-accent px-5 py-2 text-label font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             {loading ? t("Loading...") : t("Add Source")}
           </button>

@@ -32,7 +32,7 @@ export function FloatingTop() {
     <div
       aria-hidden={chromeHidden}
       data-tauri-drag-region
-      className={`fixed inset-x-0 top-0 z-[55] flex h-14 items-center gap-2 px-5 transition-opacity duration-300 ${chromeHidden ? "pointer-events-none opacity-0" : "opacity-100"}`}
+      className={`fixed inset-x-0 top-0 z-[55] flex h-20 items-center gap-2 px-gutter transition-opacity duration-300 ${chromeHidden ? "pointer-events-none opacity-0" : "opacity-100"}`}
     >
       <button
         type="button"
@@ -51,7 +51,7 @@ export function FloatingTop() {
           type="button"
           onClick={onBack}
           aria-label={t("common.back")}
-          className="pointer-events-auto flex h-10 shrink-0 items-center gap-2 rounded-full border border-edge-soft bg-surface ps-2.5 pe-4 text-[13px] font-semibold text-ink-muted shadow-[0_2px_8px_-4px_rgba(15,15,18,0.16)] transition-all hover:-translate-y-px hover:border-edge hover:text-ink hover:shadow-[0_4px_12px_-4px_rgba(15,15,18,0.22)]"
+          className="pointer-events-auto flex h-10 shrink-0 items-center gap-2 rounded-full border border-edge-soft bg-surface ps-2.5 pe-4 text-label font-semibold text-ink-muted shadow-[0_2px_8px_-4px_rgba(15,15,18,0.16)] transition-all hover:-translate-y-px hover:border-edge hover:text-ink hover:shadow-[0_4px_12px_-4px_rgba(15,15,18,0.22)]"
         >
           <ArrowLeft size={15} strokeWidth={2.2} className="dir-icon" />
           {t("common.back")}
@@ -99,7 +99,7 @@ function PillBtn({
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="flex h-10 items-center gap-2 rounded-full border border-edge-soft bg-surface px-3.5 text-[13px] font-semibold text-ink-muted shadow-[0_2px_8px_-4px_rgba(15,15,18,0.18)] transition-all hover:-translate-y-px hover:border-edge hover:text-ink hover:shadow-[0_4px_12px_-4px_rgba(15,15,18,0.22)]"
+      className="btn btn-sm"
     >
       {children}
     </button>
@@ -166,7 +166,7 @@ function ProfilePill({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex h-10 items-center gap-2 rounded-full border border-edge-soft bg-surface ps-1.5 pe-3 text-[13px] font-semibold text-ink-muted shadow-[0_2px_8px_-4px_rgba(15,15,18,0.18)] transition-all hover:-translate-y-px hover:border-edge hover:text-ink hover:shadow-[0_4px_12px_-4px_rgba(15,15,18,0.22)]"
+        className="flex h-10 items-center gap-2 rounded-full border border-edge-soft bg-surface ps-1.5 pe-3 text-label font-semibold text-ink-muted shadow-[0_2px_8px_-4px_rgba(15,15,18,0.18)] transition-all hover:-translate-y-px hover:border-edge hover:text-ink hover:shadow-[0_4px_12px_-4px_rgba(15,15,18,0.22)]"
       >
         <span
           className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full ring-2"
@@ -181,16 +181,16 @@ function ProfilePill({
         <span data-no-translate className="hidden max-w-[9rem] truncate sm:inline">{name}</span>
       </button>
       {open && (
-        <div className="absolute end-0 top-[calc(100%+10px)] z-50 w-64 overflow-hidden rounded-2xl border border-edge bg-surface shadow-[0_24px_60px_-20px_rgba(15,15,18,0.35)]">
+        <div className="absolute end-0 top-[calc(100%+10px)] z-50 w-64 overflow-hidden rounded-lg border border-edge bg-surface shadow-[0_24px_60px_-20px_rgba(15,15,18,0.35)]">
           <div className="border-b border-edge-soft px-4 py-3">
-            <div data-no-translate className="text-[13.5px] font-semibold text-ink">{name}</div>
+            <div data-no-translate className="text-label font-semibold text-ink">{name}</div>
             {user?.email && (
-              <div className="truncate text-[11.5px] text-ink-subtle">{user.email}</div>
+              <div className="truncate text-caption text-ink-subtle">{user.email}</div>
             )}
           </div>
           {otherProfiles.length > 0 && (
             <div className="flex flex-col gap-0.5 border-b border-edge-soft p-1.5">
-              <span className="px-2.5 pb-1 pt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-ink-subtle">
+              <span className="px-2.5 pb-1 pt-1 text-micro font-bold text-ink-subtle">
                 {t("profile.switch")}
               </span>
               {otherProfiles.map((p) => (
@@ -205,12 +205,12 @@ function ProfilePill({
                   className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-start transition-colors hover:bg-raised"
                 >
                   <span
-                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-canvas"
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-micro font-bold text-canvas"
                     style={{ background: p.color }}
                   >
                     {p.name.slice(0, 1).toUpperCase()}
                   </span>
-                  <span data-no-translate className="truncate text-[12.5px] text-ink">{p.name}</span>
+                  <span data-no-translate className="truncate text-body text-ink">{p.name}</span>
                 </button>
               ))}
             </div>
@@ -282,7 +282,7 @@ function MenuRow({
     <button
       type="button"
       onClick={onClick}
-      className={`flex items-center gap-2.5 px-4 py-2.5 text-start text-[13.5px] font-medium transition-colors hover:bg-raised ${active ? "text-ink" : "text-ink-muted hover:text-ink"} ${separator ? "border-t border-edge-soft" : ""}`}
+      className={`flex items-center gap-2.5 px-4 py-2.5 text-start text-label font-medium transition-colors hover:bg-raised ${active ? "text-ink" : "text-ink-muted hover:text-ink"} ${separator ? "border-t border-edge-soft" : ""}`}
     >
       {icon} {children}
     </button>

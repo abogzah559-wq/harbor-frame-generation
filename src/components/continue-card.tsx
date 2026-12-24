@@ -1,3 +1,4 @@
+import { useArabicEpisode } from "@/lib/arabic-text";
 import { memo, useEffect, useRef, useState } from "react";
 import { useArabicMeta } from "@/lib/arabic-meta";
 import { Check, Play, X } from "lucide-react";
@@ -230,7 +231,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item._id, ep?.season, ep?.episode, kitsuThreeSeg]);
 
-  const episodeTitle = epTitle ?? kitsuVideo?.title ?? null;
+  const episodeTitle = useArabicEpisode({ name: epTitle ?? kitsuVideo?.title ?? "" }).name;
 
   const meta: Meta = hydratedMeta
     ? { ...hydratedMeta, id: item._id, type: libraryMetaType(item.type) }
@@ -334,7 +335,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
               }
               side="bottom"
             >
-              <span className="flex h-6 items-center rounded-full bg-accent/90 px-2 text-[10px] font-bold tracking-[0.1em] text-canvas">
+              <span className="flex h-6 items-center rounded-full bg-accent/90 px-2 text-micro font-bold text-canvas">
                 +{newEpisode}
               </span>
             </Tooltip>
@@ -357,7 +358,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
         )}
         <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-canvas/80 to-transparent" />
         {(sub || remaining || isExternal || upNext || episodeTitle) && (
-          <div className="absolute bottom-2 start-2 flex max-w-[calc(100%-16px)] items-center gap-1.5 rounded-md bg-canvas/95 px-2 py-1 text-[11px]">
+          <div className="absolute bottom-2 start-2 flex max-w-[calc(100%-16px)] items-center gap-1.5 rounded-md bg-canvas/95 px-2 py-1 text-caption">
             {isExternal ? (
               <img src={simklLogo} alt="" className="h-3.5 w-3.5 shrink-0 rounded-sm" title={t("Paused on Simkl")} />
             ) : (
@@ -390,7 +391,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
             title={t("Watched by {name}", { name: watcher.name })}
           >
             <span
-              className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-elevated text-[11px] font-bold text-white"
+              className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-elevated text-caption font-bold text-white"
               style={{ boxShadow: `0 0 0 2px ${watcher.color}, 0 2px 8px rgba(0,0,0,0.5)` }}
             >
               {watcher.avatar ? (
@@ -406,7 +407,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
         </div>
       </div>
       </div>
-      <p data-no-translate className="truncate text-[13px] font-medium text-ink">
+      <p data-no-translate className="truncate text-label font-medium text-ink">
         {arTitle}
       </p>
       </button>
@@ -416,7 +417,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
           onClick={onPlay}
           aria-label={t("Play")}
           title={t("Play")}
-          className="pointer-events-auto flex h-14 w-14 items-center justify-center rounded-full bg-canvas ring-1 ring-white/15 shadow-[0_10px_28px_-8px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-[1.06]"
+          className="btn btn-lg btn-icon pointer-events-auto"
         >
           <Play size={22} fill="currentColor" className="ml-0.5 text-ink" />
         </button>

@@ -18,13 +18,13 @@ export function WebSearchButton() {
         onClick={() => update({ aiWebSearch: !active })}
         aria-label={t("Toggle live web")}
         aria-pressed={active}
-        className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all ${
+        className={`flex h-11 w-11 items-center justify-center rounded-full border transition-all ${
           active
             ? "border-accent/60 bg-accent/15 text-accent shadow-[0_0_0_3px_var(--color-accent-soft)]"
             : "border-edge-soft bg-canvas/60 text-ink-muted hover:border-edge hover:text-ink"
         }`}
       >
-        <Globe size={17} strokeWidth={1.9} />
+        <Globe size={20} strokeWidth={1.8} />
       </button>
     </HoverTooltip>
   );

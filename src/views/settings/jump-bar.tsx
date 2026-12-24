@@ -1,6 +1,7 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
-import { scrolled, setScrolled } from "@/lib/scroll-dir";
+import { hiddenEnds, scrolled, scrollOn, setScrolled } from "@/lib/scroll-dir";
 import type { SectionId } from "./shared";
 
 type Item = { id: string; title: string };
@@ -22,6 +23,7 @@ export function SettingsJumpBar({
   const dragRef = useRef<{ x: number; left: number } | null>(null);
   const draggedRef = useRef(false);
   const [dragging, setDragging] = useState(false);
+  const [hidden, setHidden] = useState({ before: false, after: false });
 
   const rebuild = useCallback(() => {
     const root = scrollRef.current;
@@ -78,6 +80,7 @@ export function SettingsJumpBar({
           if (el.getBoundingClientRect().top - rootTop <= 140) current = it.id;
           else break;
         }
+        if (root.scrollTop > 0 && root.scrollTop + root.clientHeight > root.scrollHeight - 2) current = items[items.length - 1].id;
         if (lockedIdRef.current) {
           if (current === lockedIdRef.current) {
             lockedIdRef.current = null;
@@ -106,7 +109,38 @@ export function SettingsJumpBar({
       ?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
   }, [activeId]);
 
-  if (items.length < 2 || !scrollable) return null;
+  const shown = items.length >= 2 && scrollable;
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!shown || !rail) return;
+    const look = () =>
+      setHidden((was) => {
+        const now = hiddenEnds(rail);
+        return now.before === was.before && now.after === was.after ? was : now;
+      });
+    look();
+    rail.addEventListener("scroll", look, { passive: true });
+    const size = new ResizeObserver(look);
+    size.observe(rail);
+    // A name that is only partly in sight is not shown: the arrows say that more wait.
+    const whole = new IntersectionObserver(
+      (tabs) => tabs.forEach((tab) => tab.target.toggleAttribute("data-cut", tab.intersectionRatio < 0.98)),
+      { root: rail, threshold: [0, 0.98] },
+    );
+    for (const tab of rail.children) whole.observe(tab);
+    return () => {
+      rail.removeEventListener("scroll", look);
+      size.disconnect();
+      whole.disconnect();
+    };
+  }, [shown, items]);
+
+  if (!shown) return null;
+
+  const page = (dir: -1 | 1) => {
+    const rail = railRef.current;
+    if (rail) scrollOn(rail, dir * rail.clientWidth * 0.75);
+  };
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const rail = railRef.current;
@@ -153,36 +187,56 @@ export function SettingsJumpBar({
   };
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-5 z-30 flex justify-center px-[72px] max-[1000px]:px-[60px]">
-      <div
-        ref={railRef}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        onWheel={onWheel}
-        className={`pointer-events-auto flex max-w-[760px] min-w-0 select-none items-center gap-1 overflow-x-auto rounded-full border border-edge bg-surface px-1.5 py-1.5 shadow-[0_10px_34px_rgba(0,0,0,0.4)] [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
-      >
-        <span className="shrink-0 ps-2.5 pe-1.5 text-body font-semibold text-ink-muted max-[1000px]:hidden">
-          {t("On this page")}
-        </span>
-        {items.map((it) => {
-          const on = it.id === activeId;
-          return (
-            <button
-              key={it.id}
-              type="button"
-              data-jump={it.id}
-              onClick={() => jump(it.id)}
-              className={`shrink-0 whitespace-nowrap min-h-10 rounded-full px-4 py-1 text-body font-medium transition-colors ${
-                on ? "bg-ink text-canvas" : "text-ink-muted hover:bg-elevated hover:text-ink"
-              }`}
-            >
-              {it.title}
-            </button>
-          );
-        })}
+    <div className="harbor-jump-bar pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-canvas from-60% to-transparent pb-5 pt-20">
+      <div className="settings-column flex justify-center px-[72px] max-[1000px]:px-[60px]">
+        <div className="pointer-events-auto flex min-w-0 items-center gap-1 rounded-pill border border-edge bg-elevated p-1.5 shadow-[0_10px_34px_rgba(0,0,0,0.4)]">
+          <span className="shrink-0 ps-2.5 pe-1.5 text-body font-semibold text-ink-muted max-[1000px]:hidden">
+            {t("On this page")}
+          </span>
+          {(hidden.before || hidden.after) && <Turn back shown={hidden.before} onClick={() => page(-1)} />}
+          <div
+            ref={railRef}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
+            onWheel={onWheel}
+            className={`flex min-w-0 select-none items-center gap-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+          >
+            {items.map((it) => {
+              const on = it.id === activeId;
+              return (
+                <button
+                  key={it.id}
+                  type="button"
+                  data-jump={it.id}
+                  onClick={() => jump(it.id)}
+                  className={`chip chip-quiet data-cut:pointer-events-none data-cut:opacity-0 ${on ? "chip-on" : ""}`}
+                >
+                  {it.title}
+                </button>
+              );
+            })}
+          </div>
+          {(hidden.before || hidden.after) && <Turn shown={hidden.after} onClick={() => page(1)} />}
+        </div>
       </div>
     </div>
+  );
+}
+
+function Turn({ back = false, shown, onClick }: { back?: boolean; shown: boolean; onClick: () => void }) {
+  const t = useT();
+  const Icon = back ? ChevronLeft : ChevronRight;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={!shown}
+      aria-label={back ? t("Previous") : t("Next")}
+      className="btn btn-icon btn-quiet shrink-0 disabled:opacity-30"
+    >
+      <Icon size={18} className="dir-icon" />
+    </button>
   );
 }

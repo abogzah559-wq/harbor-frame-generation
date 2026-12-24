@@ -21,8 +21,8 @@ export function RailSection({
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-baseline gap-2 px-1">
-        <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/45">{label}</h3>
-        {count != null && count > 0 && <span className="text-[11px] text-white/30">{count}</span>}
+        <h3 className="text-caption font-bold text-white/45">{label}</h3>
+        {count != null && count > 0 && <span className="text-caption text-white/30">{count}</span>}
       </div>
       {children}
     </section>
@@ -110,24 +110,24 @@ function PersonCard({ person, onOpen }: { person: Person; onOpen?: (p: Person) =
         {src ? (
           <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-[22px] font-semibold text-white/40">
+          <div className="flex h-full w-full items-center justify-center text-title font-semibold text-white/40">
             {initials(person.name)}
           </div>
         )}
       </div>
       <div className="flex flex-col gap-0.5 px-0.5">
-        <span data-no-translate className="line-clamp-1 text-[12.5px] font-semibold leading-tight text-white/90">
+        <span data-no-translate className="line-clamp-1 text-body font-semibold leading-tight text-white/90">
           {person.name}
         </span>
         {person.role && (
-          <span className="line-clamp-1 text-[11.5px] leading-tight text-white/45">{person.role}</span>
+          <span className="line-clamp-1 text-caption leading-tight text-white/45">{person.role}</span>
         )}
       </div>
     </>
   );
   const cls =
     "group flex w-[104px] shrink-0 flex-col gap-2 text-start [scroll-snap-align:start]" +
-    (clickable ? " cursor-pointer" : " cursor-default");
+    (clickable ?" cursor-pointer" :" cursor-default");
   return clickable ? (
     <button type="button" onClick={() => onOpen!(person)} className={cls}>
       {body}
@@ -175,17 +175,17 @@ function PosterCard({
             className={`h-full w-full object-cover ${watched ? "brightness-[0.6]" : ""}`}
           />
         ) : (
-          <div data-no-translate className="flex h-full w-full items-center justify-center px-2 text-center text-[12px] font-medium text-white/45">
+          <div data-no-translate className="flex h-full w-full items-center justify-center px-2 text-center text-body font-medium text-white/45">
             {meta.name}
           </div>
         )}
         {imdb ? (
-          <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-[10.5px] font-bold text-white">
+          <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-caption font-bold text-white">
             <ImdbIcon className="h-[11px] w-auto rounded-[2px]" />
             {imdb}
           </span>
         ) : meta.imdbRating ? (
-          <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/70 px-1.5 py-0.5 text-[10.5px] font-bold text-amber-300">
+          <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/70 px-1.5 py-0.5 text-caption font-bold text-amber-300">
             {meta.imdbRating}
           </span>
         ) : null}
@@ -195,8 +195,8 @@ function PosterCard({
           </span>
         )}
       </div>
-      <span data-no-translate className="line-clamp-1 text-[12.5px] font-medium text-white/90">{meta.name}</span>
-      {meta.releaseInfo && <span className="text-[11px] text-white/40">{meta.releaseInfo}</span>}
+      <span data-no-translate className="line-clamp-1 text-body font-medium text-white/90">{meta.name}</span>
+      {meta.releaseInfo && <span className="text-caption text-white/40">{meta.releaseInfo}</span>}
     </button>
   );
 }
@@ -229,7 +229,7 @@ export function RailSkeleton({ portrait }: { portrait?: boolean }) {
           <div
             className={`w-full animate-pulse rounded-xl bg-white/[0.07] ${portrait ? "aspect-[3/4]" : "aspect-[2/3]"}`}
           />
-          <div className="h-2.5 w-3/4 animate-pulse rounded bg-white/[0.07]" />
+          <div className="harbor-loading h-2.5 w-3/4 rounded-full" />
         </div>
       ))}
     </div>

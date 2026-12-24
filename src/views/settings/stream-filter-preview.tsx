@@ -61,7 +61,7 @@ export function StreamFilterPreview({ level }: { level: Level }) {
   const blocked = STREAMS.filter((s) => isBlocked(s.reason, level)).length;
   const shown = STREAMS.length - blocked;
   return (
-    <div className="mt-1 flex flex-col gap-3 rounded-2xl border border-edge-soft bg-canvas/30 p-4">
+    <div className="mt-1 flex flex-col gap-3 rounded-xl bg-surface p-4">
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-2 text-label font-bold text-ink-muted">
           <ShieldCheck size={14} className={level === "off" ? "text-ink-subtle" : "text-accent"} />
@@ -105,11 +105,11 @@ export function StreamFilterPreview({ level }: { level: Level }) {
                 {s.name}
               </span>
               {off ? (
-                <span className="shrink-0 rounded-md bg-danger/15 px-1.5 py-0.5 text-caption font-semibold text-danger ring-1 ring-danger/25">
+                <span className="ms-auto shrink-0 rounded-md bg-danger/15 px-1.5 py-0.5 text-caption font-semibold text-danger ring-1 ring-danger/25">
                   {t(REASON_LABEL[s.reason as Exclude<Reason, "clean">])}
                 </span>
               ) : (
-                <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-500/90 text-canvas">
+                <span className="ms-auto flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-500/90 text-canvas">
                   <Check size={10} strokeWidth={3} />
                 </span>
               )}

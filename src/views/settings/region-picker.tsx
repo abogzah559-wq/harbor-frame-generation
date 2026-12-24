@@ -196,7 +196,7 @@ export function RegionPicker({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className={`flex h-14 w-full items-center gap-3.5 rounded-2xl border bg-elevated px-4 text-start transition-all ${
+        className={`flex h-14 w-full items-center gap-3.5 rounded-xl border bg-elevated px-4 text-start transition-all ${
           open
             ? "border-ink shadow-[0_0_0_3px_rgba(255,255,255,0.04)]"
             : "border-edge hover:border-edge"
@@ -225,7 +225,7 @@ export function RegionPicker({
             }}
           />
         <div
-          className="absolute left-0 right-0 z-50 mt-2 flex max-h-[420px] flex-col overflow-hidden rounded-2xl border border-edge bg-elevated shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
+          className="absolute left-0 right-0 z-50 mt-2 flex max-h-[420px] flex-col overflow-hidden rounded-lg border border-edge bg-elevated shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
           style={{ animation: "harbor-fade-in 140ms ease-out both" }}
         >
           <div className="flex items-center gap-2 border-b border-edge-soft px-4 py-3">

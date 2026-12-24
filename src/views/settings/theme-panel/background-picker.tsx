@@ -67,7 +67,7 @@ export function BackgroundPicker({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative aspect-[16/9] overflow-hidden rounded-2xl border border-edge-soft bg-elevated/30">
+      <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-surface">
         {imageData ? (
           <>
             <div
@@ -109,7 +109,7 @@ export function BackgroundPicker({
         <button
           onClick={() => inputRef.current?.click()}
           disabled={busy}
-          className="flex items-center gap-2 rounded-full bg-ink px-5 py-2 text-label font-semibold text-canvas transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 min-h-10"
+          className="btn btn-sm btn-primary"
         >
           <ImageDown size={14} strokeWidth={2.2} />
           {busy ? t("Compressing…") : imageData ? t("Replace image") : t("Choose image")}
@@ -117,7 +117,7 @@ export function BackgroundPicker({
         {imageData && !busy && (
           <button
             onClick={() => onImageChange(null)}
-            className="flex items-center gap-2 rounded-full border border-edge-soft px-5 py-2 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink min-h-10"
+            className="btn btn-sm"
           >
             <Trash2 size={13} strokeWidth={2.2} />
             {t("Remove")}

@@ -78,13 +78,13 @@ export function AnimeSeasonPicker({
           isActive ? "bg-ink/10 text-ink" : "text-ink-muted hover:bg-elevated/60 hover:text-ink"
         }`}
       >
-        <span className="mt-0.5 font-mono text-[11px] text-ink-subtle">{tags[i]?.short ?? `S${i + 1}`}</span>
+        <span className="mt-0.5 text-caption text-ink-subtle">{tags[i]?.short ?? `S${i + 1}`}</span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="flex items-center gap-2 text-[13.5px] font-medium">
+          <span className="flex items-center gap-2 text-label font-medium">
             <span data-no-translate className="truncate">{f.meta.name}</span>
             {f.isUpcoming && <UpcomingBadge />}
           </span>
-          <span className="text-[11.5px] text-ink-subtle">
+          <span className="text-caption text-ink-subtle">
             {f.episodeCount
               ? f.episodeCount === 1
                 ? t("{n} ep", { n: f.episodeCount })
@@ -104,9 +104,9 @@ export function AnimeSeasonPicker({
         ref={btnRef}
         onMouseDown={(e) => e.stopPropagation()}
         onClick={() => (menu ? setMenu(null) : openMenu())}
-        className="flex h-10 items-center gap-2 rounded-full border border-edge-soft bg-elevated/70 ps-4 pe-3 text-[13.5px] font-medium text-ink transition-colors hover:bg-elevated"
+        className="btn"
       >
-        <span className="font-mono text-[11.5px] text-ink-subtle">{positionLabel}</span>
+        <span className="text-caption text-ink-subtle">{positionLabel}</span>
         <span data-no-translate className="max-w-[280px] truncate">{current.meta.name}</span>
         {current.isUpcoming && <UpcomingBadge />}
         <ChevronDown
@@ -120,12 +120,12 @@ export function AnimeSeasonPicker({
             ref={menuRef}
             onMouseDown={(e) => e.stopPropagation()}
             style={{ right: menu.right, top: menu.top, bottom: menu.bottom }}
-            className="animate-fade-in fixed z-[200] w-[360px] max-w-[min(360px,calc(100vw-3rem))] overflow-hidden rounded-2xl border border-edge-soft bg-canvas py-1.5 shadow-2xl"
+            className="animate-fade-in fixed z-[200] w-[360px] max-w-[min(360px,calc(100vw-3rem))] overflow-hidden rounded-xl border border-edge-soft bg-canvas py-1.5 shadow-2xl"
           >
             <div className="overflow-y-auto" style={{ maxHeight: menu.maxH }}>
               {seasonIdxs.map(renderEntry)}
               {extraIdxs.length > 0 && (
-                <div className="mt-1 border-t border-edge-soft/60 px-4 pb-1.5 pt-2.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+                <div className="mt-1 border-t border-edge-soft/60 px-4 pb-1.5 pt-2.5 text-caption font-semibold text-ink-subtle">
                   {t("Movies & Specials")}
                 </div>
               )}

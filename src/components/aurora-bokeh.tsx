@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 
+// Wide and faint: a small bright one between two rows of a page reads as a stain.
 const ORBS = 7;
 
 type Orb = {
@@ -7,7 +8,6 @@ type Orb = {
   y: number;
   size: number;
   color: string;
-  blur: number;
   opacity: number;
   delay: number;
   duration: number;
@@ -32,14 +32,13 @@ export function AuroraBokeh() {
       const r1 = seeded(i * 3 + 1);
       const r2 = seeded(i * 3 + 2);
       const r3 = seeded(i * 3 + 3);
-      const size = 180 + r1 * 220;
+      const size = 700 + r3 * 500;
       return {
         x: r1 * 100,
         y: r2 * 100,
         size,
         color: PALETTE[i % PALETTE.length],
-        blur: 24 + r3 * 28,
-        opacity: 0.4 + r2 * 0.35,
+        opacity: 0.16 + r2 * 0.14,
         delay: -r1 * 30,
         duration: 28 + r3 * 24,
       };
@@ -57,8 +56,7 @@ export function AuroraBokeh() {
             top: `${o.y}%`,
             width: `${o.size}px`,
             height: `${o.size}px`,
-            background: `radial-gradient(circle, ${o.color}, transparent 65%)`,
-            filter: `blur(${o.blur}px)`,
+            background: `radial-gradient(closest-side, ${o.color}, transparent)`,
             opacity: o.opacity,
             transform: "translate(-50%, -50%)",
             animation: `aurora-orb ${o.duration}s ease-in-out ${o.delay}s infinite alternate`,

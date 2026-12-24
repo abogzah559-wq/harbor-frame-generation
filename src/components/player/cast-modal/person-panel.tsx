@@ -98,15 +98,15 @@ export function PersonPanel({
           {photo ? (
             <img src={photo} alt="" className="h-full w-full object-cover" />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-[30px] font-semibold text-white/40">
+            <div className="flex h-full w-full items-center justify-center text-display font-semibold text-white/40">
               {displayName.trim()[0]?.toUpperCase() ?? "?"}
             </div>
           )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <h2 data-no-translate className="text-[26px] font-semibold leading-[1.1] text-white">{displayName}</h2>
+          <h2 data-no-translate className="text-display font-semibold leading-[1.2] text-white">{displayName}</h2>
           {facts.length > 0 && (
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] font-medium text-white/60">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-label font-medium text-white/60">
               {facts.map((f, i) => (
                 <span key={i} className="inline-flex items-center gap-2.5">
                   {i > 0 && <span className="text-white/30">·</span>}
@@ -119,7 +119,7 @@ export function PersonPanel({
             <div className="pt-0.5">
               <p
                 ref={bioRef}
-                className={`text-[14px] leading-relaxed text-white/72 ${expanded ? "" : "line-clamp-4"}`}
+                className={`text-label leading-relaxed text-white/72 ${expanded ? "" : "line-clamp-4"}`}
               >
                 {bio}
               </p>
@@ -127,7 +127,7 @@ export function PersonPanel({
                 <button
                   type="button"
                   onClick={() => setExpanded((v) => !v)}
-                  className="mt-1 text-[12.5px] font-semibold text-white/55 transition-colors hover:text-white/90"
+                  className="mt-1 text-body font-semibold text-white/55 transition-colors hover:text-white/90"
                 >
                   {expanded ? t("Show less") : t("Read more")}
                 </button>
@@ -159,7 +159,7 @@ export function PersonPanel({
             </RailSection>
           )}
           {!loading && knownFor.length === 0 && movies.length === 0 && shows.length === 0 && !bio && (
-            <p className="px-1 text-[13.5px] text-white/55">
+            <p className="px-1 text-label text-white/55">
               {t("No details available for this person.")}
             </p>
           )}

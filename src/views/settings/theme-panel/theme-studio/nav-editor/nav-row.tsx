@@ -117,7 +117,7 @@ export function NavRow({
           type="button"
           onClick={() => onRename("")}
           title={t("Reset to default name")}
-          className="shrink-0 rounded-md bg-accent/15 px-2 py-0.5 text-label font-semibold text-accent transition-colors hover:bg-accent/25 min-h-10"
+          className="btn btn-sm btn-quiet shrink-0"
         >
           {t("Renamed")}
         </button>

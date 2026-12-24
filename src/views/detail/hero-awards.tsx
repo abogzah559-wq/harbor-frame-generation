@@ -75,12 +75,12 @@ export function HeroAwardsCorner({
       </span>
       <div className="flex min-w-0 flex-col gap-1">
         <span
-          className={`truncate font-semibold uppercase tracking-[0.18em] text-ink/55 ${compact ? "text-[9.5px]" : "text-[10.5px]"}`}
+          className={`truncate font-semibold text-ink/55 ${compact ? "text-micro" : "text-caption"}`}
         >
           {headline}
         </span>
         {!compact && (
-          <div className="flex flex-col gap-0.5 text-[13px] font-medium leading-snug text-ink/70">
+          <div className="flex flex-col gap-0.5 text-label font-medium leading-snug text-ink/70">
             {lines.map((l) => (
               <span key={l} className="truncate">
                 {uiText(l)}
@@ -94,7 +94,7 @@ export function HeroAwardsCorner({
 
   if (!interactive) {
     return (
-      <div className={`group flex items-center gap-3 rounded-2xl px-3 py-2 text-end ${positionCls}`}>
+      <div className={`group flex items-center gap-3 rounded-xl px-3 py-2 text-end ${positionCls}`}>
         {content}
       </div>
     );
@@ -109,7 +109,7 @@ export function HeroAwardsCorner({
         e.stopPropagation();
         document.getElementById("awards-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
       }}
-      className={`group flex items-center gap-3 rounded-2xl px-3 py-2 text-end transition-all duration-200 hover:-translate-y-0.5 hover:bg-canvas/45 ${positionCls}`}
+      className={`group flex items-center gap-3 rounded-xl px-3 py-2 text-end transition-all duration-200 hover:-translate-y-0.5 hover:bg-canvas/45 ${positionCls}`}
     >
       {content}
     </button>

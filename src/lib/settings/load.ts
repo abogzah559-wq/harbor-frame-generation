@@ -71,6 +71,7 @@ export function sanitizeTheme(t: Partial<ThemeSettings> | undefined): ThemeSetti
     backgroundDim: dimOk ? (t.backgroundDim as number) : DEFAULT_THEME.backgroundDim,
     backgroundImage: imgOk ? (t.backgroundImage ?? null) : null,
     customColors,
+    ...(t.fontPicked === true ? { fontPicked: true } : {}),
     customFontId: typeof t.customFontId === "string" ? t.customFontId : null,
   };
 }
@@ -102,6 +103,7 @@ type Flags = {
   _anilistSyncOnV1?: boolean;
   _rememberLastStreamOnV1?: boolean;
   _streamSortAddonV1?: boolean;
+  _uiScaleScreenV1?: boolean;
 };
 
 /** Nothing to change on a new install: without these, the second start would
@@ -119,6 +121,7 @@ const DONE: Required<Flags> = {
   _anilistSyncOnV1: true,
   _rememberLastStreamOnV1: true,
   _streamSortAddonV1: true,
+  _uiScaleScreenV1: true,
 };
 
 function freshSettings(): Settings {
@@ -150,6 +153,8 @@ function migrate(parsed: Partial<Settings> & Flags): void {
   // new home layout (built-in collections between rows, Arabic rows last):
   // a saved manual order would pin the old arrangement, so start fresh
   if (!parsed._nuvioLayoutV1 && parsed.homeRows) parsed.homeRows = { ...parsed.homeRows, order: [] };
+  // the size now follows the screen; one the viewer chose stays
+  if (!parsed._uiScaleScreenV1 && parsed.uiScale === 1) parsed.uiScale = DEFAULT.uiScale;
   // the home banner now runs edge to edge by default
   if (!parsed._heroFullV1) parsed.heroFull = true;
   if (!parsed._subStyleV2) {

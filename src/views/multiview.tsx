@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Grid2x2, Info, Square, StopCircle, X } from "lucide-react";
+import { ChevronDown, Info, Maximize2, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useMultiviewStore, type Layout } from "@/lib/multiview/store";
 import type { EpgIndex, IptvChannel, IptvPlaylist, IptvPlaylistSource } from "@/lib/iptv/types";
@@ -8,12 +8,23 @@ import { pushActivityHint } from "@/lib/discord/activity-hint";
 import { t } from "@/lib/i18n";
 import { useEscape } from "@/lib/use-escape";
 
-const LAYOUTS: { id: Layout; label: string }[] = [
-  { id: "1", label: "Single" },
-  { id: "2", label: "Side by side" },
-  { id: "3", label: "Triple" },
-  { id: "2x2", label: "Quad" },
+/** The tiles of each layout, drawn as they are on screen: [x, y, width, height] in a 20 × 14 box. */
+const LAYOUTS: { id: Layout; label: string; tiles: [number, number, number, number][] }[] = [
+  { id: "1", label: "Single", tiles: [[0, 0, 20, 14]] },
+  { id: "2", label: "Side by side", tiles: [[0, 0, 9, 14], [11, 0, 9, 14]] },
+  { id: "3", label: "Triple", tiles: [[0, 0, 5.4, 14], [7.3, 0, 5.4, 14], [14.6, 0, 5.4, 14]] },
+  { id: "2x2", label: "Quad", tiles: [[0, 0, 9, 6], [11, 0, 9, 6], [0, 8, 9, 6], [11, 8, 9, 6]] },
 ];
+
+function LayoutIcon({ tiles }: { tiles: [number, number, number, number][] }) {
+  return (
+    <svg width="20" height="14" viewBox="0 0 20 14" fill="currentColor" aria-hidden>
+      {tiles.map(([x, y, w, h]) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width={w} height={h} rx="1.6" />
+      ))}
+    </svg>
+  );
+}
 
 export function MultiviewView({
   channels,
@@ -84,10 +95,10 @@ export function MultiviewView({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className={`flex shrink-0 items-center gap-2 px-6 ${collapsed ? "py-1" : "pb-3 pt-1"}`}>
+      <div className={`flex shrink-0 items-center gap-2 px-gutter ${collapsed ? "py-2" : "py-4"}`}>
         {!collapsed && (
           <>
-            <div className="flex items-center gap-1 rounded-xl border border-edge-soft/55 bg-elevated p-1">
+            <div className="flex h-11 items-center gap-0.5 rounded-pill border border-edge-soft bg-elevated p-1">
               {LAYOUTS.map((l) => {
                 const isActive = store.layout === l.id;
                 return (
@@ -95,21 +106,23 @@ export function MultiviewView({
                     key={l.id}
                     onClick={() => store.setLayout(l.id)}
                     title={t(l.label)}
-                    className={`flex h-9 items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-semibold transition-colors ${
-                      isActive ? "bg-ink text-canvas" : "text-ink-muted hover:text-ink"
+                    aria-pressed={isActive}
+                    className={`flex h-full items-center gap-2 rounded-pill px-4 text-label font-semibold transition-colors ${
+                      isActive ? "bg-ink text-canvas" : "text-ink-muted hover:bg-raised hover:text-ink"
                     }`}
                   >
-                    {l.id === "2x2" ? <Grid2x2 size={13} /> : <Square size={12} />}
-                    {l.id === "2x2" ? "2x2" : l.id}
+                    <LayoutIcon tiles={l.tiles} />
+                    {l.tiles.length}
                   </button>
                 );
               })}
             </div>
             <button
               onClick={() => store.reset()}
-              className="flex h-9 items-center gap-2 rounded-xl border border-edge-soft/55 px-4 text-[12.5px] font-semibold text-ink-muted transition-colors hover:border-danger/40 hover:text-danger"
+              disabled={store.slots.every((c) => c == null)}
+              className="btn btn-quiet not-disabled:hover:text-danger!"
             >
-              <StopCircle size={15} />
+              <Trash2 size={18} />
               {t("Clear all")}
             </button>
           </>
@@ -118,30 +131,30 @@ export function MultiviewView({
           onClick={() => setCollapsed((c) => !c)}
           title={collapsed ? t("Show controls") : t("Hide controls, full grid")}
           aria-label={collapsed ? t("Show controls") : t("Hide controls")}
-          className="ms-auto flex h-8 w-8 items-center justify-center rounded-lg text-ink-subtle transition-colors hover:bg-elevated hover:text-ink"
+          className={`btn btn-icon ms-auto ${collapsed ? "btn-sm" : ""}`}
         >
-          {collapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+          {collapsed ? <ChevronDown size={18} /> : <Maximize2 size={18} />}
         </button>
       </div>
 
       {!collapsed && !bannerHidden && (
-        <div className="mx-6 mb-3 flex items-start gap-2.5 rounded-xl border border-edge-soft/60 bg-elevated/30 px-3.5 py-2.5">
-          <Info size={13} strokeWidth={2.2} className="mt-0.5 shrink-0 text-ink-subtle" />
-          <p className="flex-1 text-[11.5px] leading-relaxed text-ink-muted">
+        <div className="mx-gutter mb-4 flex items-center gap-3 rounded-lg border border-edge-soft bg-surface py-2 pe-2 ps-4">
+          <Info size={18} strokeWidth={2} className="shrink-0 text-ink-subtle" />
+          <p className="flex-1 text-body text-ink-muted">
             {t("Most IPTV providers cap simultaneous streams per account (commonly 1–2). If a tile drops to \"Stream offline\" while others play, your provider may be throttling. Try closing a stream and retrying.")}
           </p>
           <button
             type="button"
             onClick={dismissBanner}
             aria-label={t("Dismiss")}
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-elevated hover:text-ink"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
           >
-            <X size={12} strokeWidth={2.4} />
+            <X size={16} strokeWidth={2.2} />
           </button>
         </div>
       )}
 
-      <div className={`min-h-0 flex-1 px-6 ${collapsed ? "pb-3" : "pb-6"}`}>
+      <div className={`min-h-0 flex-1 px-gutter ${collapsed ? "pb-3" : "pb-6"}`}>
         <Grid
           layout={store.layout}
           slots={store.slots}

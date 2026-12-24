@@ -281,28 +281,26 @@ export function TransportStremio(p: TransportStremioProps) {
       <SongIdToast />
       <div
         data-tauri-drag-region={fullscreen ? undefined : ""}
-        className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex h-[88px] items-center justify-between bg-gradient-to-b from-black/35 via-black/15 to-transparent px-6 transition-opacity duration-200 ${
+        className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex h-20 items-center justify-between gap-6 bg-gradient-to-b from-black/35 via-black/15 to-transparent px-gutter transition-opacity duration-200 ${
           visible ? "opacity-100" : "opacity-0"
         }`}
       >
-        <div className="pointer-events-auto flex min-w-0 flex-1 items-center gap-3">
+        <div data-slot="top-left" className="pointer-events-auto flex shrink-0 has-[h1]:min-w-0 has-[h1]:shrink items-center gap-1">
           {renderSlot("top-left")}
         </div>
-        <div className="flex items-center gap-1">
-          <div className="pointer-events-auto flex items-center gap-1">
-            {renderSlot("top-right")}
-          </div>
+        <div data-slot="top-right" className="pointer-events-auto flex shrink-0 has-[h1]:min-w-0 has-[h1]:shrink items-center gap-1">
+          {renderSlot("top-right")}
         </div>
       </div>
 
       <div
         ref={controlsRef}
         dir="ltr"
-        className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col gap-1 bg-gradient-to-t from-black/35 to-transparent px-8 pb-3 pt-12 transition-opacity duration-200 ${
+        className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col gap-1 bg-gradient-to-t from-black/35 to-transparent px-gutter pb-3 pt-12 [--over-bar:calc(50%_+_70px)] transition-opacity duration-200 ${
           visible ? "opacity-100" : "opacity-0"
         }`}
       >
-        <div className="pointer-events-auto flex h-6 items-center">
+        <div className="pointer-events-auto flex h-6 items-center [--over-bar:initial]">
           {isLiveChannel ? (
             <>
               <LiveBadge />
@@ -318,7 +316,7 @@ export function TransportStremio(p: TransportStremioProps) {
           )}
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-1">
+        <div className="pointer-events-auto -mx-[13px] flex items-center gap-1 xl:gap-3">
           {renderSlot("bottom-left")}
           {renderSlot("bottom-center")}
           <div className="flex-1" />

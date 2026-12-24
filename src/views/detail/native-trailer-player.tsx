@@ -288,7 +288,7 @@ export function NativeTrailerPlayer({
           <Tooltip label={showRemaining ? t("Show elapsed time") : t("Show remaining time")}>
             <button
               onClick={() => setShowRemaining((s) => !s)}
-              className="ms-1 font-mono text-[15px] tabular-nums text-white/90 transition-colors hover:text-white"
+              className="ms-1 text-field tabular-nums text-white/90 transition-colors hover:text-white"
             >
               {timeText}
               <span className="mx-2 text-white/30">/</span>

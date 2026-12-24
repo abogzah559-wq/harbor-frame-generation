@@ -9,7 +9,7 @@ export function BirthdayLink({ birthday, age }: { birthday: string; age: number 
     return (
       <span>
         {t("Born {date}", { date: fmtDate(birthday) })}
-        {age != null && ` · ${age}`}
+        {age != null && ` · ${t("{n} years old", { n: age })}`}
       </span>
     );
   }
@@ -23,7 +23,7 @@ export function BirthdayLink({ birthday, age }: { birthday: string; age: number 
       title={t("See others born this day")}
     >
       {t("Born {date}", { date: fmtDate(birthday) })}
-      {age != null && ` · ${age}`}
+      {age != null && ` · ${t("{n} years old", { n: age })}`}
     </button>
   );
 }

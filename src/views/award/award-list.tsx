@@ -54,7 +54,7 @@ export function AwardList({ awardType, tint }: { awardType: AwardType; tint: str
 
   if (history.length === 0) {
     return (
-      <p className="rounded-2xl border border-edge-soft bg-elevated/30 p-6 text-[14px] leading-relaxed text-ink-muted">
+      <p className="empty-note">
         {t("No winners are catalogued for this award yet.")}
       </p>
     );
@@ -72,7 +72,7 @@ export function AwardList({ awardType, tint }: { awardType: AwardType; tint: str
       />
 
       {noResults && (
-        <p className="rounded-2xl border border-edge-soft bg-elevated/30 p-5 text-[13.5px] text-ink-muted">
+        <p className="empty-note">
           {t("No winners match these filters.")}{" "}
           <button
             type="button"
@@ -112,15 +112,15 @@ function FilterBar({
 }) {
   const t = useT();
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-edge-soft bg-elevated/40 p-5">
-      <div className="flex items-center gap-3">
-        <Search size={15} strokeWidth={2} className="shrink-0 text-ink-subtle" />
+    <section className="flex flex-col gap-4">
+      <div className="field flex max-w-[560px] items-center gap-3">
+        <Search size={16} className="shrink-0 text-ink-subtle" />
         <input
           type="text"
           value={query}
           onChange={(e) => onQuery(e.target.value)}
           placeholder={t("Search by recipient or title…")}
-          className="flex-1 bg-transparent text-[14.5px] text-ink placeholder:text-ink-subtle/65 outline-none"
+          className="field-bare"
         />
         {query && (
           <button
@@ -133,7 +133,7 @@ function FilterBar({
           </button>
         )}
       </div>
-      <div className="flex gap-1.5 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+      <div className="flex flex-wrap gap-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         <DecadePill active={decade === null} label={t("All years")} onClick={() => onDecade(null)} tint={tint} />
         {decades.map((d) => (
           <DecadePill key={d} active={decade === d} label={`${d}s`} onClick={() => onDecade(d)} tint={tint} />
@@ -158,8 +158,8 @@ function DecadePill({
     <button
       type="button"
       onClick={onClick}
-      className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold tabular-nums transition-colors ${
-        active ? "text-canvas" : "text-ink-muted hover:bg-canvas/60 hover:text-ink"
+      className={`h-9 shrink-0 rounded-full px-4 text-label font-medium transition-colors ${
+        active ? "text-canvas" : "bg-elevated text-ink-muted hover:bg-raised hover:text-ink"
       }`}
       style={active ? { backgroundColor: tint } : undefined}
     >
@@ -172,16 +172,14 @@ function CategorySection({ group, tint }: { group: CategoryHistory; tint: string
   const t = useT();
   const preferTv = TV_CATEGORY_RX.test(group.category.name);
   return (
-    <section className="flex flex-col gap-6">
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 className="font-display text-[28px] font-medium leading-tight tracking-tight text-ink">
-          {awardCategory(group.category.name)}
-        </h2>
-        <span className="text-[12px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
+    <section className="grid gap-x-12 gap-y-4 border-t border-edge-soft pt-8 lg:grid-cols-[clamp(200px,18vw,340px)_minmax(0,1fr)]">
+      <div className="flex flex-col gap-1 self-start lg:sticky lg:top-24">
+        <h2 className="section-title">{awardCategory(group.category.name)}</h2>
+        <span className="text-label text-ink-muted">
           {t("{n} years", { n: group.entries.length })}
         </span>
       </div>
-      <ol className="flex flex-col">
+      <ol className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,400px),1fr))] gap-x-12">
         {group.entries.map((e, i) => (
           <WinnerRow key={`${e.year}-${e.workTitle}-${i}`} entry={e} tint={tint} preferTv={preferTv} />
         ))}
@@ -231,8 +229,8 @@ function WinnerRow({
   const workClickable = !!settings.tmdbKey;
 
   return (
-    <li className="grid grid-cols-[80px_1fr_auto] items-baseline gap-x-6 border-b border-edge-soft/55 py-4">
-      <span className="font-mono text-[15px] font-semibold tabular-nums" style={{ color: tint }}>
+    <li className="grid grid-cols-[52px_1fr_auto] items-baseline gap-x-4 border-b border-edge-soft py-3.5">
+      <span className="text-field font-semibold tabular-nums" style={{ color: tint }}>
         {entry.year}
       </span>
       <div className="flex min-w-0 flex-col gap-1">
@@ -240,15 +238,15 @@ function WinnerRow({
           <button data-no-translate
             type="button"
             onClick={onWorkClick}
-            className="self-start text-start text-[16px] font-medium leading-tight text-ink transition-colors hover:text-accent"
+            className="self-start text-start text-field font-medium leading-snug text-ink transition-colors hover:text-accent"
           >
             {entry.workTitle}
           </button>
         ) : (
-          <span data-no-translate className="text-[16px] font-medium leading-tight text-ink">{entry.workTitle}</span>
+          <span data-no-translate className="text-field font-medium leading-snug text-ink">{entry.workTitle}</span>
         )}
         {entry.recipients.length > 0 && (
-          <span className="self-start text-[13px] leading-tight text-ink-muted">
+          <span className="self-start text-label leading-tight text-ink-muted">
             {entry.recipients.map((r, i) => (
               <span key={`${r}-${i}`}>
                 {i > 0 && <span className="text-ink-subtle">, </span>}

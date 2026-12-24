@@ -81,10 +81,10 @@ export function MinUIDock() {
         className={`pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex items-end justify-center pb-6 transition-opacity duration-300 ${chromeHidden ? "opacity-0" : "opacity-100"}`}
       >
         <div
-          className="harbor-minui-shell pointer-events-auto rounded-[28px] border border-edge p-1.5 shadow-[0_30px_60px_-22px_rgba(15,15,18,0.32),0_4px_18px_-6px_rgba(15,15,18,0.16)]"
+          className="harbor-minui-shell pointer-events-auto rounded-xl border border-edge p-1.5 shadow-[0_30px_60px_-22px_rgba(15,15,18,0.32),0_4px_18px_-6px_rgba(15,15,18,0.16)]"
           style={{
             background:
-              "linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,255,255,0.78))",
+              "linear-gradient(180deg, rgba(255,255,255,0.98), rgba(250,250,251,0.95))",
             transform: `translateY(${mounted ? 0 : 28}px)`,
             opacity: mounted ? 1 : 0,
             transition:
@@ -111,7 +111,7 @@ export function MinUIDock() {
                   onClick={() => navigate(it)}
                 >
                   <span
-                    className="block"
+                    className="grid place-items-center"
                     style={{
                       transform: `scale(${0.92 + scale * 0.08})`,
                       transition: "transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1)",

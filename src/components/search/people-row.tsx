@@ -81,8 +81,8 @@ export function PeopleRow({ people, onClose }: { people: SearchPerson[]; onClose
                 )}
               </div>
               <div className="flex w-full flex-col px-1">
-                <span data-no-translate className="truncate text-[14px] font-semibold text-ink">{p.name}</span>
-                <span className="truncate text-[12px] text-ink-subtle">{p.knownFor}</span>
+                <span data-no-translate className="truncate text-label font-semibold text-ink">{p.name}</span>
+                <span className="truncate text-body text-ink-subtle">{p.knownFor}</span>
               </div>
             </button>
           ))}
@@ -128,7 +128,7 @@ function ArrowButton({
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-[0.2em] text-ink-subtle">
+    <h3 className="mb-3 text-heading font-bold text-ink">
       {children}
     </h3>
   );

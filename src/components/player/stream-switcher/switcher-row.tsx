@@ -27,7 +27,7 @@ export function isCurrentStream(
 
 const FLAG_EMOJI_RX = /[\u{1F1E6}-\u{1F1FF}]{2}/gu;
 function stripFlagEmoji(s: string): string {
-  return s.replace(FLAG_EMOJI_RX, "").replace(/\s{2,}/g, " ").trim();
+  return s.replace(FLAG_EMOJI_RX, "").replace(/\s{2,}/g," ").trim();
 }
 
 export function SwitcherRow({
@@ -75,11 +75,11 @@ export function SwitcherRow({
           size="xl"
         />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <p className="whitespace-pre-line text-[14px] font-semibold leading-snug text-ink">
+          <p className="source-text whitespace-pre-line text-label font-semibold leading-snug text-ink">
             {t(headline)}
           </p>
           {description && (
-            <p className="whitespace-pre-line text-[12.5px] leading-snug text-ink-muted">
+            <p className="source-text whitespace-pre-line text-body leading-snug text-ink-muted">
               {description}
             </p>
           )}
@@ -88,14 +88,14 @@ export function SwitcherRow({
           {filterReason && (
             <span
               title={t("Hidden by filter: {reason}", { reason: rejectionLabel(filterReason) })}
-              className="rounded-md bg-danger/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-danger ring-1 ring-danger/30"
+              className="rounded-md bg-danger/15 px-2 py-0.5 text-micro font-bold text-danger ring-1 ring-danger/30"
             >
               {t("Filtered")}
             </span>
           )}
           {match && !isCurrent && (
             <span
-              className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] ring-1 ${
+              className={`rounded-md px-2 py-0.5 text-micro font-bold ring-1 ${
                 match === "same"
                   ? "bg-accent/15 text-accent ring-accent/30"
                   : "bg-raised text-ink-muted ring-edge-soft"
@@ -115,7 +115,7 @@ export function SwitcherRow({
             </span>
           )}
           {isCurrent && (
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-ink/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-ink ring-1 ring-edge">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-ink/10 px-2 py-0.5 text-micro font-bold text-ink ring-1 ring-edge">
               <Zap size={9} fill="currentColor" strokeWidth={0} />
               {t("Now Playing")}
             </span>

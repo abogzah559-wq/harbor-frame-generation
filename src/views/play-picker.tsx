@@ -1,3 +1,4 @@
+import { TopShade } from "@/chrome/top-shade";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUp, Loader2 } from "lucide-react";
 import { useT, t, t as uiText } from "@/lib/i18n";
@@ -5,7 +6,7 @@ import { resolveAddonLogo } from "@/components/addon-logo";
 import { torrentEngineStatus } from "@/lib/torrent/local-engine";
 import { useAuth } from "@/lib/auth";
 import type { Meta } from "@/lib/cinemeta";
-import { useDebridClients } from "@/lib/debrid/registry";
+import { useDebridClients, useStoppedSlugs } from "@/lib/debrid/registry";
 import { useTogether } from "@/lib/together/provider";
 import { buildMatchScores, matchBadge, MATCH_CLOSE } from "@/lib/together/source-match";
 import { HostSourceBanner } from "@/components/host-source-banner";
@@ -17,6 +18,7 @@ import type { ScoredStream, Tier } from "@/lib/streams/types";
 import { isAddonRanked } from "@/lib/streams/addon-detect";
 import { useView, type PlayEpisode, type PlayerSrc } from "@/lib/view";
 import { prefetchSegments } from "@/lib/skip-intro";
+import { activeLayout, layoutHasTopbar } from "@/lib/theme";
 import { exitWindowFullscreen } from "@/lib/fullscreen-state";
 import { useWindowFullscreen } from "@/lib/use-window-fullscreen";
 import { AutoExhaustedModal } from "./play-picker/auto-exhausted-modal";
@@ -24,6 +26,7 @@ import { AutoPlayTransition } from "./play-picker/auto-play-transition";
 import { BackdropLayer } from "./play-picker/backdrop-layer";
 import { CinematicLoader } from "./play-picker/cinematic-loader";
 import { DebridDownModal } from "./play-picker/debrid-down-modal";
+import { DebridNotice } from "./play-picker/debrid-notice";
 import { P2pConfirmModal } from "./play-picker/p2p-confirm-modal";
 import { CachedFilterPill, LanguageFilterPill } from "./play-picker/filter-pills";
 import { PickerEmptyLadder } from "./play-picker/picker-empty-ladder";
@@ -304,7 +307,10 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
   );
 
   const kidProfile = useActiveKid();
-  const p2pAutoConsent = settings.p2pAutoConsent || !!kidProfile;
+  // A child is not asked. But when a debrid subscription ended, torrents would start on their own
+  // where they went through that service before, so the question comes back.
+  const debridEnded = useStoppedSlugs().length > 0;
+  const p2pAutoConsent = settings.p2pAutoConsent || (!!kidProfile && !debridEnded);
   const autoCandidates = useAutoCandidates({
     filteredPicker,
     previousPlayback,
@@ -634,25 +640,37 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
     <main ref={mainRef} className="absolute inset-0 z-50 overflow-y-auto bg-canvas">
       <BackdropLayer src={backdropSrc} />
 
+      <div className="sticky top-0 z-[5] h-0">
+        <TopShade page="picker" />
+      </div>
       <div aria-hidden data-tauri-drag-region={fs ? "false" : "true"} className="absolute inset-x-0 top-0 z-10 h-20" />
 
-      <div className="relative mx-auto flex min-h-full w-full max-w-5xl flex-col gap-12 px-12 pb-32 pt-32">
-        <PickerHeader meta={meta} episode={episode} onBack={backToDetail} onRefresh={refresh} refreshing={loading} />
+      <div className="relative grid min-h-full w-full grid-cols-[minmax(0,1fr)] content-start gap-x-14 gap-y-10 px-gutter pb-24 pt-28 lg:grid-cols-[clamp(240px,20vw,460px)_minmax(0,1fr)]">
+        <PickerHeader
+          meta={meta}
+          episode={episode}
+          onBack={layoutHasTopbar(kidProfile ? "sidebar" : activeLayout(settings.theme)) ? undefined : backToDetail}
+          onRefresh={refresh}
+          refreshing={loading}
+        />
+        <div className="flex min-w-0 max-w-[1500px] flex-col gap-6">
 
         {!isDownload && localMatch && (
           <LocalStreamCard entry={localMatch} onPlay={() => openPlayerGated(localPlayerSrc(localMatch))} />
         )}
 
+        <DebridNotice />
+
         {hostSourceForMedia && <HostSourceBanner source={hostSourceForMedia} />}
 
         {isDownload && (
-          <div className="rounded-2xl border border-edge-soft bg-elevated/60 px-5 py-3.5 text-[13.5px] text-ink-muted">
+          <div className="rounded-lg border border-edge-soft bg-elevated px-5 py-4 text-label text-ink-muted">
             {t("Choose a source to save offline. You can track progress on the Downloads page.")}
           </div>
         )}
 
         {stubBanner && (
-          <div className="rounded-2xl border border-amber-300/30 bg-amber-400/10 px-5 py-4 text-[13.5px] text-amber-100">
+          <div className="rounded-lg border border-amber-300/30 bg-amber-400/10 px-5 py-4 text-label text-amber-100">
             {uiText(stubBanner)}
           </div>
         )}
@@ -698,7 +716,7 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
           />
         ) : (
           <>
-            {!loading && result && (
+            {!loading && result && rawCount > 0 && (
               <SourceDiagnostic result={result} debrids={debrids} />
             )}
 
@@ -729,7 +747,7 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
                 byTier={filteredPicker.byTier}
                 debrids={debrids}
                 langFilterSlot={
-                  <div className="ml-auto flex items-center gap-2">
+                  <div className="ms-auto flex items-center gap-2">
                     {uncachedHiddenCount > 0 && (
                       <CachedFilterPill
                         on={cachedOnly}
@@ -772,16 +790,17 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
         )}
 
         {resolveError && engineWarming && (
-          <div className="flex items-center gap-3 rounded-2xl border border-edge-soft/60 bg-elevated/40 px-5 py-4 text-[13.5px] text-ink-muted">
+          <div className="flex items-center gap-3 rounded-lg border border-edge-soft bg-elevated px-5 py-4 text-label text-ink-muted">
             <Loader2 size={16} className="shrink-0 animate-spin text-ink-subtle" />
             <span>{errorText(resolveError)}</span>
           </div>
         )}
         {resolveError && !engineWarming && (
-          <div className="rounded-2xl border border-danger/30 bg-danger/15 px-5 py-4 text-[13.5px] text-ink">
+          <div className="rounded-lg border border-danger/30 bg-danger/15 px-5 py-4 text-label text-ink">
             {errorText(resolveError)}
           </div>
         )}
+        </div>
       </div>
       {(settings.pickerLayout === "stremio" || isDownload) && filteredPicker && filteredPicker.all.length > 0 && (
         <PickerScrollTop scrollRef={mainRef} />
@@ -807,10 +826,10 @@ function PickerScrollTop({ scrollRef }: { scrollRef: React.RefObject<HTMLElement
       type="button"
       onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" })}
       aria-label={t("Scroll to top")}
-      className="animate-in fade-in slide-in-from-bottom-3 fixed bottom-7 end-7 z-[60] flex h-14 items-center gap-2.5 rounded-full bg-accent px-6 text-canvas shadow-[0_16px_40px_-10px_rgba(0,0,0,0.7)] transition-transform duration-200 hover:scale-105 active:scale-95"
+      className="btn btn-lg btn-primary animate-in fade-in slide-in-from-bottom-3 fixed bottom-7 end-gutter z-[60] shadow-[0_16px_40px_-10px_rgba(0,0,0,0.7)]"
     >
-      <ArrowUp size={24} strokeWidth={2.6} />
-      <span className="text-[16px] font-bold">{t("Top")}</span>
+      <ArrowUp size={18} />
+      {t("Top")}
     </button>
   );
 }

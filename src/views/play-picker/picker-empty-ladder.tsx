@@ -70,12 +70,14 @@ export function PickerEmptyLadder({
     <>
       {addonsSettled && (!streamIds || streamIds.length === 0) && (
         <EmptyState
+          title="This title has no usable ID"
           message="Harbor couldn't resolve a usable ID for this title. Add a TMDB key in Library settings or sign in to Stremio to broaden coverage."
           action={{ label: "Open Library settings", onClick: onOpenLibrarySettings }}
         />
       )}
       {addonsSettled && streamIds && streamIds.length > 0 && debridCount === 0 && allCount === 0 && (
         <EmptyState
+          title="No sources to play"
           message="No playable streams turned up, and no debrid is configured. Real-Debrid, TorBox, AllDebrid, Premiumize, or Debrid-Link will unlock raw torrent results. Some addons bake debrid in (Sootio, Comet/ElfHosted, MediaFusion/ElfHosted) and play without your own keys."
           action={{ label: "Set up a debrid", onClick: onOpenStreamingSettings }}
         />
@@ -104,12 +106,12 @@ export function PickerEmptyLadder({
       )}
 
       {pipelineDone && allCount > 0 && allCount <= 2 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300/30 bg-amber-300/[0.06] px-5 py-3.5 text-[13px] text-ink">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300/30 bg-amber-300/[0.06] px-5 py-4 text-label text-ink">
           <div className="flex min-w-0 flex-1 flex-col">
             <p className="font-semibold text-amber-200">
               {t(allCount === 1 ? "Only 1 source after filtering" : "Only 2 sources after filtering")}
             </p>
-            <p className="text-[12.5px] leading-snug text-ink-muted">
+            <p className="text-body leading-snug text-ink-muted">
               {t(allCount === 1
                 ? "Clean releases for this title haven't surfaced yet. The result below may not match the title you're looking for, so confirm the filename and size before playing."
                 : "Clean releases for this title are still scarce. Confirm the filename and size before playing.")}
@@ -121,7 +123,7 @@ export function PickerEmptyLadder({
           {rawCount - allCount > 0 && !forceShowAll && (
             <button
               onClick={onShowAll}
-              className="shrink-0 rounded-full border border-amber-300/40 bg-amber-300/10 px-4 py-2 text-[12.5px] font-semibold text-amber-100 transition-[transform,background-color] hover:scale-[1.02] hover:bg-amber-300/20 active:scale-[0.98]"
+              className="shrink-0 rounded-full border border-amber-300/40 bg-amber-300/10 px-4 py-2 text-body font-semibold text-amber-100 transition-[transform,background-color] hover:scale-[1.02] hover:bg-amber-300/20 active:scale-[0.98]"
             >
               {t("Show everything anyway")}
             </button>

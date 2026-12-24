@@ -20,7 +20,7 @@ export function SettingsScopeCard() {
   };
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-edge-soft/60 bg-canvas/30 p-3">
+    <div className="flex flex-col gap-2 rounded-xl bg-surface p-3">
       <span className="text-label font-medium text-ink">{t("Settings for this profile")}</span>
       <div className="flex flex-col gap-2">
         {OPTIONS.map(([key, label, desc]) => {
@@ -33,7 +33,7 @@ export function SettingsScopeCard() {
               className={`flex items-start gap-3 rounded-lg border p-3 text-start transition-colors ${
                 active
                   ? "border-ink bg-canvas/60"
-                  : "border-edge-soft bg-canvas/40 hover:border-ink-subtle"
+                  : "border-transparent bg-surface hover:bg-elevated"
               }`}
             >
               <span

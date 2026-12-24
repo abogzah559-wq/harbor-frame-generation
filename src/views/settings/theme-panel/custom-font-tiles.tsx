@@ -32,8 +32,8 @@ export function CustomFontTiles({
   };
 
   const pad = compact ? "p-4" : "p-5";
-  const radius = compact ? "rounded-xl" : "rounded-2xl";
-  const previewSize = compact ? "text-[22px]" : "text-[28px]";
+  const radius = compact ? "rounded-xl" : "rounded-xl";
+  const previewSize = compact ? "text-title" : "text-display";
   const activeCls = compact ? "border-accent bg-accent-soft" : "border-ink bg-elevated/40";
   const checkCls = compact ? "bg-accent" : "bg-ink";
 
@@ -46,7 +46,7 @@ export function CustomFontTiles({
           <div
             key={f.id}
             className={`group/font relative flex flex-col ${radius} border ${pad} transition-colors ${
-              active ? activeCls : "border-edge-soft bg-elevated/15 hover:border-edge"
+              active ? activeCls : "border-transparent bg-surface hover:bg-elevated"
             }`}
             style={{ animation: "harborFontIn 240ms ease both" }}
           >
@@ -57,12 +57,13 @@ export function CustomFontTiles({
             >
               <span
                 className={`${previewSize} font-medium leading-none tracking-tight text-ink`}
+                data-own-font
                 style={{ fontFamily: family }}
               >
                 {t("Harbor")}
               </span>
               {!compact && (
-                <span className="text-body text-ink-muted" style={{ fontFamily: family }}>
+                <span className="text-body text-ink-muted" data-own-font style={{ fontFamily: family }}>
                   {t("The quick brown fox jumps over the lazy dog")}
                 </span>
               )}

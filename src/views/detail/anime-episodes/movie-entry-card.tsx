@@ -39,7 +39,7 @@ export function MovieEntryCard({
           { autoPlay: settings.instantPlay },
         )
       }
-      className="group relative block h-[300px] w-full overflow-hidden rounded-2xl border border-edge-soft/50 text-start"
+      className="group relative block h-[300px] w-full overflow-hidden rounded-xl border border-edge-soft/50 text-start"
     >
       {banner ? (
         <img src={banner} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -52,11 +52,11 @@ export function MovieEntryCard({
           <Play size={24} fill="currentColor" />
         </div>
       </div>
-      <span className="absolute bottom-5 start-6 text-[15px] font-semibold text-ink drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
+      <span className="absolute bottom-5 start-6 text-field font-semibold text-ink drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
         {t("Play movie")}
       </span>
       {watched && (
-        <span className="absolute end-4 top-4 flex items-center gap-1.5 rounded-full bg-emerald-950/80 px-2.5 py-1 text-[12px] font-semibold text-emerald-200 ring-1 ring-emerald-400/40">
+        <span className="absolute end-4 top-4 flex items-center gap-1.5 rounded-full bg-emerald-950/80 px-2.5 py-1 text-body font-semibold text-emerald-200 ring-1 ring-emerald-400/40">
           <Check size={13} strokeWidth={3} />
           {t("Watched")}
         </span>

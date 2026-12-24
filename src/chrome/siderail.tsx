@@ -12,9 +12,7 @@ import { useT, t as uiText } from "@/lib/i18n";
 import { useParental } from "@/lib/parental";
 import { useView, type View } from "@/lib/view";
 import { ParentalPinModal } from "@/components/parental-pin-modal";
-import { close, minimize, toggleMaximize } from "@/lib/window";
-
-const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+import { WindowControls } from "@/chrome/window-controls";
 
 const PRIMARY_IDS = new Set(["home", "discover", "movies", "shows", "kids", "anime", "live", "vod"]);
 
@@ -75,7 +73,7 @@ export function SideRail() {
             <HarborMark className="h-[22px] w-[22px] shrink-0 drop-shadow-[0_0_10px_var(--color-accent-soft)]" />
             {!collapsed && (
               <span
-                className="text-[25px] font-medium leading-none tracking-tight"
+                className="text-display font-medium leading-none tracking-tight"
                 style={{ fontFamily: "var(--font-display)" }}
               >
                 {uiText("Harbor")}
@@ -84,7 +82,7 @@ export function SideRail() {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex-1 harbor-list-fade overflow-y-auto py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <nav className="flex flex-col gap-0.5">
             {primary.map((item) => (
               <RailItem key={item.id} label={item.label} active={view === item.view} collapsed={collapsed} onClick={() => navigate(item)} />
@@ -112,43 +110,37 @@ export function SideRail() {
           )}
         </div>
 
-        <div className={`relative flex flex-col gap-2 py-4 ${collapsed ? "px-2" : "px-4"}`}>
+        <div className={`relative flex flex-col gap-1 py-4 ${collapsed ? "px-2" : "px-4"}`}>
           <span
             aria-hidden
             className="absolute inset-x-0 top-0 h-px"
             style={{ background: "linear-gradient(90deg, transparent, var(--color-accent-soft), transparent)" }}
           />
-          <div className={`flex items-center gap-1 ${collapsed ? "justify-center" : "justify-between"}`}>
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              aria-label={t("common.search")}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-elevated/50 hover:text-ink"
-            >
-              <Search size={15} strokeWidth={1.8} />
-            </button>
-            {!collapsed && <RecordingPill />}
-            {!collapsed && view !== "live" && <TogetherButton variant="ghost" popoverPlacement="above-left" />}
-          </div>
+          {!collapsed && <RecordingPill />}
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label={t("common.search")}
+            title={t("common.search")}
+            className={`flex h-9 items-center gap-2.5 rounded-full text-ink-muted transition-colors hover:bg-elevated/50 hover:text-ink ${
+              collapsed ? "w-9 justify-center self-center" : "px-3"
+            }`}
+          >
+            <Search size={17} strokeWidth={1.8} />
+            {!collapsed && <span className="text-label font-medium">{t("common.search")}</span>}
+          </button>
+          {!collapsed && view !== "live" && <TogetherButton variant="ghost" popoverPlacement="above-left" labelled />}
           <div className={`flex ${collapsed ? "justify-center" : ""}`}>
             <CollapseToggle collapsed={collapsed} />
           </div>
           {!collapsed && <ProfileBlock onOpenSettings={() => setView("settings")} />}
-          {IS_TAURI && !settings.useNativeTitleBar && (
-            <div className="flex items-center justify-end gap-0.5 pt-1">
-              <WinBtn onClick={minimize} label={t("chrome.minimize")}>
-                <path d="M3 6.5h7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-              </WinBtn>
-              <WinBtn onClick={toggleMaximize} label={t("chrome.maximize")}>
-                <rect x="3" y="3" width="7" height="7" stroke="currentColor" strokeWidth="1.4" rx="1.2" />
-              </WinBtn>
-              <WinBtn onClick={close} label={t("common.close")}>
-                <path d="M3.5 3.5l6 6M9.5 3.5l-6 6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-              </WinBtn>
-            </div>
-          )}
         </div>
       </aside>
+      {!chromeHidden && (
+        <div className="fixed end-gutter top-3.5 z-[58]">
+          <WindowControls maximize />
+        </div>
+      )}
       {pinFor !== null && (
         <ParentalPinModal
           mode={{
@@ -186,7 +178,7 @@ function RailItem({
       onClick={onClick}
       aria-label={translated}
       title={collapsed ? translated : undefined}
-      className={`group relative flex h-10 items-center text-[16px] tracking-tight transition-colors ${
+      className={`group relative flex h-10 items-center text-subtitle tracking-tight transition-colors ${
         collapsed ? "justify-center px-2" : "ps-7 pe-3 text-start"
       } ${active ? "text-accent" : "text-ink-muted hover:text-ink"}`}
       style={{ fontFamily: "var(--font-display)" }}
@@ -201,7 +193,7 @@ function RailItem({
       {active && (
         <span
           aria-hidden
-          className="absolute start-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-e-full"
+          className={`absolute top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full ${collapsed ? "start-3" : "start-4"}`}
           style={{ background: "var(--color-accent)", boxShadow: "0 0 12px 0 var(--color-accent)" }}
         />
       )}
@@ -217,29 +209,5 @@ function GoldRule({ collapsed }: { collapsed: boolean }) {
       className={`my-4 h-px ${collapsed ? "mx-3" : "mx-7"}`}
       style={{ background: "linear-gradient(90deg, transparent, var(--color-accent-soft), transparent)" }}
     />
-  );
-}
-
-function WinBtn({
-  onClick,
-  label,
-  children,
-}: {
-  onClick: () => void;
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      title={label}
-      className="flex h-7 w-7 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-elevated/60 hover:text-ink"
-    >
-      <svg width="12" height="12" viewBox="0 0 13 13" fill="none">
-        {children}
-      </svg>
-    </button>
   );
 }

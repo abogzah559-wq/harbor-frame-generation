@@ -1,3 +1,4 @@
+import { useArabicEpisode } from "@/lib/arabic-text";
 import { ChevronsRight, FastForward, Play, X } from "lucide-react";
 import { AdSkipIcon } from "@/components/icons/adskip-icon";
 import { useEffect, useState } from "react";
@@ -92,7 +93,7 @@ export function SkipPill({
       <button
         type="button"
         onClick={action}
-        className={`pointer-events-auto inline-flex items-center gap-2 rounded-full border bg-black/75 px-5 py-2.5 text-[14px] font-semibold text-white shadow-[0_18px_50px_-15px_rgba(0,0,0,0.85)] transition-[background-color,transform] hover:bg-black/90 active:scale-[0.97] ${
+        className={`pointer-events-auto inline-flex items-center gap-2 rounded-full border bg-black/75 px-5 py-2.5 text-label font-semibold text-white shadow-[0_18px_50px_-15px_rgba(0,0,0,0.85)] transition-[background-color,transform] hover:bg-black/90 active:scale-[0.97] ${
           isAd ? "border-rose-400/50" : "border-white/20"
         }`}
       >
@@ -115,7 +116,7 @@ export function SkipPill({
 }
 
 function UpNextCard({
-  ep,
+  ep: given,
   mask,
   remainingSec,
   leadSec,
@@ -131,6 +132,7 @@ function UpNextCard({
   onPlay: () => void;
   onCancel?: () => void;
 }) {
+  const ep = useArabicEpisode(given);
   const t = useT();
   const seconds = Math.max(0, Math.ceil(remainingSec));
   const progress = Math.min(1, Math.max(0, 1 - seconds / leadSec));
@@ -149,7 +151,7 @@ function UpNextCard({
           : "bottom-40 opacity-0 translate-y-2"
       }`}
     >
-      <div className="pointer-events-auto relative flex w-[360px] overflow-hidden rounded-2xl border border-white/15 bg-black/80 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.9)]">
+      <div className="pointer-events-auto relative flex w-[360px] overflow-hidden rounded-xl border border-white/15 bg-black/80 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.9)]">
         <div className="relative aspect-[16/10] w-[148px] shrink-0 overflow-hidden bg-white/5">
           {ep.still && !hideStill ? (
             <img
@@ -160,23 +162,23 @@ function UpNextCard({
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="grid h-full place-items-center text-[11px] uppercase tracking-[0.18em] text-white/45">
+            <div className="grid h-full place-items-center text-caption text-white/45">
               {epLabel}
             </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-black/60" />
+          <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-transparent via-transparent to-black/60" />
         </div>
         <div className="flex flex-1 flex-col gap-1.5 px-4 py-3">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <div className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/55">
+              <div className="text-caption font-semibold text-white/55">
                 {t("Up next in {s}s", { s: seconds })}
               </div>
-              <div data-no-translate className="mt-0.5 truncate text-[13.5px] font-semibold text-white">
+              <div data-no-translate className="mt-0.5 truncate text-label font-semibold text-white">
                 {title}
               </div>
               {title !== epLabel && (
-                <div className="truncate text-[11.5px] text-white/55">{epLabel}</div>
+                <div className="truncate text-caption text-white/55">{epLabel}</div>
               )}
             </div>
             {onCancel && (
@@ -193,7 +195,7 @@ function UpNextCard({
           <button
             type="button"
             onClick={onPlay}
-            className="mt-auto inline-flex h-9 items-center justify-center gap-1.5 self-start rounded-full bg-white px-4 text-[12.5px] font-semibold text-black transition-opacity hover:opacity-90"
+            className="mt-auto inline-flex h-9 items-center justify-center gap-1.5 self-start rounded-full bg-white px-4 text-body font-semibold text-black transition-opacity hover:opacity-90"
           >
             <Play size={12} strokeWidth={2.4} className="fill-current" />
             {t("Play now")}

@@ -7,6 +7,7 @@ import { emptySnapshot, type PlayerSnapshot } from "@/lib/player/bridge";
 import { createForwardingMpvBridge } from "@/lib/player/mpv-forward";
 import { hdrOverlayEmitAction, onHdrStageProps } from "@/lib/hdr-overlay";
 import type { PlayerSrc } from "@/lib/view";
+import { secondLine } from "./player/player-utils";
 import { episodeLabel } from "@/lib/i18n/format";
 
 export type HdrStagePayload = {
@@ -161,7 +162,7 @@ function HdrOverlayChrome() {
         onPickAnother={() => act("hdr-stage://pick-another")}
         canPickAnother={false}
         title={src.title}
-        subtitle={src.subtitle}
+        subtitle={secondLine(src)}
         hoverTitle={src.meta.name}
         hoverSub={
           src.episode

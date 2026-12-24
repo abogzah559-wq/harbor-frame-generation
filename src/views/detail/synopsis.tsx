@@ -2,7 +2,7 @@ import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 
-export function Synopsis({ text }: { text: string }) {
+export function Synopsis({ text, clamp = "line-clamp-4" }: { text: string; clamp?: string }) {
   const t = useT();
   const [expanded, setExpanded] = useState(false);
   const [showToggle, setShowToggle] = useState(false);
@@ -30,7 +30,7 @@ export function Synopsis({ text }: { text: string }) {
     <div className="max-w-3xl">
       <p
         ref={ref}
-        className={`text-[16px] leading-relaxed text-ink-muted ${expanded ? "" : "line-clamp-4"}`}
+        className={`text-subtitle leading-[1.75] text-ink-muted ${expanded ? "" : clamp}`}
       >
         {text}
       </p>
@@ -38,7 +38,7 @@ export function Synopsis({ text }: { text: string }) {
         <button
           type="button"
           onClick={() => setExpanded((e) => !e)}
-          className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-ink-muted transition-colors hover:text-ink"
+          className="mt-1 inline-flex items-center gap-1 text-label font-medium text-ink-muted transition-colors hover:text-ink"
         >
           {expanded ? t("Show less") : t("Show more")}
           <ChevronDown

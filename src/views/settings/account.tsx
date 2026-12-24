@@ -68,6 +68,8 @@ export function AccountStub() {
     }
   };
 
+  const accountName = user?.fullname?.trim() || user?.email?.split("@")[0]?.trim();
+
   const maskedEmail = useMemo(() => {
     if (!user?.email) return "";
     const [local, domain] = user.email.split("@");
@@ -82,7 +84,7 @@ export function AccountStub() {
         title={t("Harbor identity")}
         subtitle={t("How you appear in Watch Together, sessions, and chat. Sits on top of your Stremio account.")}
       >
-        <div className="flex flex-col gap-4 rounded-2xl border border-edge-soft bg-canvas/40 p-5">
+        <div className="flex flex-col gap-4 rounded-xl bg-surface p-5">
           <div className="flex items-center gap-5">
             <AvatarRing
               src={effectiveAvatar}
@@ -120,7 +122,7 @@ export function AccountStub() {
                       pushDisplayName(nameDraft.trim() || displayName);
                       setEditingName(false);
                     }}
-                    className="h-10 rounded-xl bg-ink px-4 text-body font-semibold text-canvas"
+                    className="btn btn-sm btn-primary"
                   >
                     {t("Save")}
                   </button>
@@ -128,17 +130,15 @@ export function AccountStub() {
               ) : (
                 <button
                   onClick={() => setEditingName(true)}
-                  className="flex flex-wrap items-baseline gap-x-2 gap-y-0 self-start rounded-lg px-1 py-0.5 text-start transition-colors hover:bg-canvas/50 min-h-10"
+                  className="-mx-2 flex min-h-10 flex-wrap items-baseline gap-x-3 self-start rounded-md px-2 text-start transition-colors hover:bg-elevated"
                 >
                   <span className="font-display text-display font-medium text-ink">
                     {displayName}
                   </span>
-                  {user && (
-                    <span className="text-body text-ink-muted">
-                      ({user.fullname || user.email.split("@")[0]})
-                    </span>
+                  {user && accountName && (
+                    <span className="text-label text-ink-muted">{accountName}</span>
                   )}
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden className="text-ink-subtle">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden className="self-center text-ink-muted">
                     <path
                       d="M16.5 4.5l3 3-11 11H5.5v-3l11-11z"
                       stroke="currentColor"
@@ -152,9 +152,9 @@ export function AccountStub() {
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => fileRef.current?.click()}
-                  className="flex h-10 items-center gap-1.5 rounded-lg border border-edge-soft px-3 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                  className="btn btn-sm"
                 >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
                     <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                   </svg>
                   {t("Upload photo")}
@@ -162,7 +162,7 @@ export function AccountStub() {
                 {customAvatar && (
                   <button
                     onClick={() => pushIdentity({ harborAvatar: null })}
-                    className="flex h-10 items-center rounded-lg border border-edge-soft px-3 text-body font-medium text-ink-muted transition-colors hover:border-danger/40 hover:text-danger"
+                    className="btn btn-sm hover:border-danger/40 hover:text-danger"
                   >
                     {stremioAvatar ? t("Reset to Stremio avatar") : t("Reset to default")}
                   </button>
@@ -185,7 +185,7 @@ export function AccountStub() {
         title={t("Profiles")}
         subtitle={t("Everyone who uses this Harbor gets their own watch history, avatar, color, and optional PIN. Switch anytime.")}
       >
-        <div className="flex flex-col gap-5 rounded-2xl border border-edge-soft bg-canvas/40 p-5">
+        <div className="flex flex-col gap-5 rounded-xl bg-surface p-5">
           <ProfilesStrip />
           <StartupDefaults />
           <SettingsScopeCard />
@@ -197,7 +197,7 @@ export function AccountStub() {
         subtitle={t("Library, watch progress, and addon collection sync from this account.")}
       >
         {user ? (
-          <div className="relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-edge-soft bg-canvas/40 p-5">
+          <div className="relative flex flex-col gap-3 overflow-hidden rounded-xl bg-surface p-5">
             <img
               src={stremioWordmark}
               alt=""
@@ -217,7 +217,7 @@ export function AccountStub() {
               </div>
               <button
                 onClick={() => setReveal((v) => !v)}
-                className="flex h-10 shrink-0 items-center rounded-lg border border-edge-soft px-3 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                className="btn btn-sm shrink-0"
               >
                 {reveal ? t("Hide") : t("Reveal")}
               </button>
@@ -233,20 +233,20 @@ export function AccountStub() {
             <div className="mt-1 flex items-center gap-2 border-t border-edge-soft/60 pt-3">
               <button
                 onClick={() => setShowAuth(true)}
-                className="flex h-10 items-center gap-1.5 rounded-xl border border-edge-soft px-4 text-body font-medium text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                className="btn btn-sm"
               >
                 {t("Re-authenticate")}
               </button>
               <button
                 onClick={signOut}
-                className="flex h-10 items-center gap-1.5 rounded-xl border border-edge-soft px-4 text-body font-medium text-ink-muted transition-colors hover:border-danger/40 hover:bg-danger/10 hover:text-danger"
+                className="btn btn-sm hover:border-danger/40 hover:bg-danger/10 hover:text-danger"
               >
                 {t("Sign out")}
               </button>
             </div>
           </div>
         ) : (
-          <div className="flex items-center justify-between gap-4 rounded-2xl border border-edge-soft bg-canvas/40 p-5">
+          <div className="flex items-center justify-between gap-4 rounded-xl bg-surface p-5">
             <div className="flex flex-col">
               <span className="text-label font-medium text-ink">{t("Not signed in")}</span>
               <span className="text-body text-ink-muted">
@@ -255,7 +255,7 @@ export function AccountStub() {
             </div>
             <button
               onClick={() => setShowAuth(true)}
-              className="flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-body font-semibold text-canvas transition-transform hover:scale-[1.02]"
+              className="btn btn-primary"
             >
               {t("Sign in")}
             </button>

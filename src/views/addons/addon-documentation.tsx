@@ -48,16 +48,16 @@ export function AddonDocumentation({ slug }: { slug: string }) {
   return (
     <div className="border-b border-edge-soft pb-12 mb-12">
       <div className="mb-8 flex items-baseline justify-between gap-4">
-        <h2 className="font-display text-[22px] font-medium tracking-tight text-ink">
+        <h2 className="font-display text-title font-medium tracking-tight text-ink">
           {t("Documentation")}
         </h2>
-        <span className="text-[10.5px] uppercase tracking-[0.22em] text-ink-subtle">
+        <span className="text-caption text-ink-subtle">
           {t("From stremio-addons.net")}
         </span>
       </div>
       <div
         ref={bodyRef}
-        className={`prose-doc max-w-3xl text-[14px] leading-relaxed text-ink-muted ${
+        className={`prose-doc max-w-3xl text-label leading-relaxed text-ink-muted ${
           expanded ? "" : "max-h-[420px] overflow-hidden"
         }`}
       >
@@ -67,22 +67,22 @@ export function AddonDocumentation({ slug }: { slug: string }) {
             skipHtml={false}
             components={{
               h1: (p) => (
-                <h3 className="mt-6 mb-2 font-display text-[20px] font-medium tracking-tight text-ink first:mt-0">
+                <h3 className="mt-6 mb-2 font-display text-heading font-medium tracking-tight text-ink first:mt-0">
                   {p.children}
                 </h3>
               ),
               h2: (p) => (
-                <h4 className="mt-5 mb-2 font-display text-[17px] font-medium tracking-tight text-ink">
+                <h4 className="mt-5 mb-2 font-display text-subtitle font-medium tracking-tight text-ink">
                   {p.children}
                 </h4>
               ),
               h3: (p) => (
-                <h5 className="mt-4 mb-1.5 text-[14px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+                <h5 className="mt-4 mb-1.5 text-label font-semibold text-ink-subtle">
                   {p.children}
                 </h5>
               ),
               h4: (p) => (
-                <h6 className="mt-3 mb-1 text-[13px] font-semibold text-ink">{p.children}</h6>
+                <h6 className="mt-3 mb-1 text-label font-semibold text-ink">{p.children}</h6>
               ),
               p: (p) => <p className="mb-3">{p.children}</p>,
               a: (p) => (
@@ -103,7 +103,7 @@ export function AddonDocumentation({ slug }: { slug: string }) {
               code: (p) => {
                 const isInline = !String(p.className ?? "").includes("language-");
                 return isInline ? (
-                  <code className="rounded bg-canvas/60 px-1.5 py-0.5 font-mono text-[12.5px] text-ink">
+                  <code className="rounded bg-canvas/60 px-1.5 py-0.5 font-mono text-body text-ink">
                     {p.children}
                   </code>
                 ) : (
@@ -111,7 +111,7 @@ export function AddonDocumentation({ slug }: { slug: string }) {
                 );
               },
               pre: (p) => (
-                <pre className="mb-3 overflow-x-auto rounded-xl border border-edge-soft bg-canvas/60 p-4 font-mono text-[12.5px] leading-relaxed text-ink">
+                <pre className="mb-3 overflow-x-auto rounded-xl border border-edge-soft bg-canvas/60 p-4 font-mono text-body leading-relaxed text-ink">
                   {p.children}
                 </pre>
               ),
@@ -144,20 +144,20 @@ export function AddonDocumentation({ slug }: { slug: string }) {
                 </details>
               ),
               summary: (p) => (
-                <summary className="cursor-pointer text-[13.5px] font-semibold text-ink">
+                <summary className="cursor-pointer text-label font-semibold text-ink">
                   {p.children}
                 </summary>
               ),
               table: (p) => (
                 <div className="my-4 overflow-x-auto rounded-xl border border-edge-soft">
-                  <table className="w-full border-collapse text-[13px]">{p.children}</table>
+                  <table className="w-full border-collapse text-label">{p.children}</table>
                 </div>
               ),
               thead: (p) => <thead className="bg-elevated/60">{p.children}</thead>,
               tbody: (p) => <tbody>{p.children}</tbody>,
               tr: (p) => <tr className="border-b border-edge-soft/40 last:border-b-0">{p.children}</tr>,
               th: (p) => (
-                <th className="px-3 py-2 text-start text-[12px] font-semibold uppercase tracking-wider text-ink">
+                <th className="px-3 py-2 text-start text-body font-semibold text-ink">
                   {p.children}
                 </th>
               ),
@@ -171,7 +171,7 @@ export function AddonDocumentation({ slug }: { slug: string }) {
         <button
           type="button"
           onClick={() => setExpanded((e) => !e)}
-          className="mt-4 inline-flex items-center gap-1 text-[11.5px] font-bold uppercase tracking-[0.18em] text-accent transition-opacity hover:opacity-80"
+          className="mt-4 inline-flex items-center gap-1 text-caption font-bold text-accent transition-opacity hover:opacity-80"
         >
           {expanded ? t("Show less") : t("Show full documentation")}
           <ChevronDown

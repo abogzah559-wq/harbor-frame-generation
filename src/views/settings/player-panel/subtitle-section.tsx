@@ -8,7 +8,8 @@ import { ColorPopoverTrigger } from "../color-picker";
 import { ToggleRow } from "../shared";
 import { Slider } from "../slider";
 import { subtitleLineGap } from "@/lib/player/sub-style";
-import { Label, SubField, previewFamily } from "./internals";
+import { SUB_FONTS, subFontCss } from "@/lib/player/sub-font";
+import { Label, SubField } from "./internals";
 import { errorText } from "@/lib/i18n/errors";
 
 export function SubtitleStylePanel() {
@@ -79,7 +80,7 @@ export function SubtitleStylePanel() {
                 type="button"
                 onClick={() => update({ subStyle: s.id })}
                 className={`flex flex-col items-start gap-0.5 rounded-xl border px-3.5 py-2.5 text-start transition-colors ${
-                  sel ? "border-ink bg-elevated" : "border-edge-soft bg-canvas/40 hover:border-edge"
+                  sel ? "border-ink bg-elevated" : "border-transparent bg-surface hover:bg-elevated"
                 }`}
               >
                 <span className="text-label font-semibold text-ink">{s.label}</span>
@@ -101,7 +102,7 @@ export function SubtitleStylePanel() {
                 type="button"
                 onClick={() => update({ subAssOverride: m.id })}
                 className={`flex flex-col items-start gap-0.5 rounded-xl border px-3.5 py-2.5 text-start transition-colors ${
-                  sel ? "border-ink bg-elevated" : "border-edge-soft bg-canvas/40 hover:border-edge"
+                  sel ? "border-ink bg-elevated" : "border-transparent bg-surface hover:bg-elevated"
                 }`}
               >
                 <span className="text-label font-semibold text-ink">{m.label}</span>
@@ -198,7 +199,7 @@ export function SubtitleStylePanel() {
                 type="button"
                 onClick={() => update({ subAlignX: a.id })}
                 className={`flex h-10 items-center justify-center rounded-xl border text-body font-semibold transition-colors ${
-                  sel ? "border-ink bg-elevated text-ink" : "border-edge-soft bg-canvas/40 text-ink-muted hover:border-edge hover:text-ink"
+                  sel ? "border-ink bg-elevated text-ink" : "border-transparent bg-surface text-ink-muted hover:bg-elevated hover:text-ink"
                 }`}
               >
                 {a.label}
@@ -223,7 +224,7 @@ export function SubtitleStylePanel() {
               <button
                 type="button"
                 onClick={() => update({ subFontColor: "#FFFFFF" })}
-                className="ms-auto rounded-md px-2 py-1 text-label font-semibold text-ink-muted transition-colors hover:bg-raised hover:text-ink min-h-10"
+                className="btn btn-sm btn-quiet ms-auto"
               >
                 {t("Reset")}
               </button>
@@ -245,7 +246,7 @@ export function SubtitleStylePanel() {
               <button
                 type="button"
                 onClick={() => update({ subBorderColor: "#000000" })}
-                className="ms-auto rounded-md px-2 py-1 text-label font-semibold text-ink-muted transition-colors hover:bg-raised hover:text-ink min-h-10"
+                className="btn btn-sm btn-quiet ms-auto"
               >
                 {t("Reset")}
               </button>
@@ -269,7 +270,7 @@ export function SubtitleStylePanel() {
               <button
                 type="button"
                 onClick={() => update({ subBoxColor: "#000000" })}
-                className="ms-auto rounded-md px-2 py-1 text-label font-semibold text-ink-muted transition-colors hover:bg-raised hover:text-ink min-h-10"
+                className="btn btn-sm btn-quiet ms-auto"
               >
                 {t("Reset")}
               </button>
@@ -283,7 +284,7 @@ export function SubtitleStylePanel() {
           type="button"
           onClick={resetDefaults}
           disabled={isDefault}
-          className="flex h-10 items-center gap-2 rounded-full border border-edge-soft bg-canvas/40 px-4 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-edge-soft disabled:hover:text-ink-muted"
+          className="btn disabled:cursor-not-allowed"
         >
           {t("Reset to defaults")}
         </button>
@@ -296,7 +297,7 @@ function SubtitlePreview() {
   const { settings } = useSettings();
   const fontSize = Math.max(16, Math.min(120, settings.subFontSize));
   const previewSize = Math.round(fontSize * 0.55);
-  const family = previewFamily(settings.subFontFamily);
+  const family = subFontCss(settings.subFontFamily);
 
   let textShadow: string | undefined;
   if (settings.subStyle === "outline") {
@@ -338,7 +339,7 @@ function SubtitlePreview() {
 
   return (
     <div
-      className="relative h-56 overflow-hidden rounded-2xl bg-cover bg-center"
+      className="relative h-56 overflow-hidden rounded-xl bg-cover bg-center"
       style={{ backgroundImage: `url(${godfatherStill})` }}
     >
       <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
@@ -363,14 +364,6 @@ function SubtitlePreview() {
     </div>
   );
 }
-
-const PRESET_FONTS: Array<{ id: "inter" | "system" | "rounded" | "serif" | "arabic"; label: string }> = [
-  { id: "inter", label: "Inter" },
-  { id: "system", label: "System" },
-  { id: "rounded", label: "Rounded" },
-  { id: "serif", label: "Serif" },
-  { id: "arabic", label: "Arabic" },
-];
 
 const FONT_ACCEPT = ".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2,application/x-font-ttf,application/x-font-otf,application/font-woff,application/font-woff2";
 const MAX_FONT_BYTES = 4 * 1024 * 1024;
@@ -438,7 +431,7 @@ function FontPicker() {
   };
 
   const allFonts = [
-    ...PRESET_FONTS.map((f) => ({ id: f.id as string, label: f.label, custom: false })),
+    ...SUB_FONTS.map((f) => ({ id: f.id as string, label: f.label, custom: false })),
     ...customFonts.map((f) => ({ id: `custom:${f.id}`, label: f.name, custom: true })),
   ];
 
@@ -465,9 +458,10 @@ function FontPicker() {
                 className={`flex h-11 w-full items-center justify-center rounded-xl border px-2 text-body font-semibold transition-colors ${
                   sel
                     ? "border-ink bg-elevated text-ink"
-                    : "border-edge-soft bg-canvas/40 text-ink-muted hover:border-edge hover:text-ink"
+                    : "border-transparent bg-surface text-ink-muted hover:bg-elevated hover:text-ink"
                 }`}
-                style={{ fontFamily: previewFamily(f.id) }}
+                data-own-font
+                style={{ fontFamily: subFontCss(f.id) }}
               >
                 <span data-no-translate={f.custom || undefined} className="truncate">{f.custom ? f.label : t(f.label)}</span>
               </button>
@@ -479,7 +473,7 @@ function FontPicker() {
                     setConfirmId(f.id.slice("custom:".length));
                   }}
                   aria-label={t("Remove {name}", { name: f.label })}
-                  className="absolute -end-1.5 -top-1.5 flex h-10 w-10 items-center justify-center rounded-full bg-canvas text-ink-muted ring-1 ring-edge transition-colors hover:bg-danger hover:text-white"
+                  className="btn btn-icon absolute"
                 >
                   <X size={10} strokeWidth={2.6} />
                 </button>
@@ -552,7 +546,7 @@ function ConfirmDeleteFont({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-full bg-raised px-4 py-2 text-body font-semibold text-ink-muted transition-colors hover:bg-canvas/55 hover:text-ink min-h-10"
+            className="btn btn-sm"
           >
             {t("Cancel")}
           </button>

@@ -10,16 +10,20 @@ export function CategorySidebar({
   onSelect,
   counts,
   groupLogos,
-  favoritesCount = 0,
+  favoritesCount,
   sourceId,
+  onPage = false,
 }: {
   groups: string[];
   active: string | null;
   onSelect: (g: string | null) => void;
   counts: Map<string, number>;
   groupLogos: Map<string, string | null>;
+  /** Undefined: there are none, and no place to find them. */
   favoritesCount?: number;
   sourceId: string;
+  /** beside the channels of a page, in line with its margin; else a panel of its own */
+  onPage?: boolean;
 }) {
   const t = useT();
   const total = Array.from(counts.values()).reduce((a, b) => a + b, 0);
@@ -32,7 +36,7 @@ export function CategorySidebar({
     if (!q) return groups;
     return groups.filter((g) => g.toLowerCase().includes(q));
   }, [groups, filter]);
-  const showFavs = favoritesCount > 0 && !filter;
+  const showFavs = favoritesCount != null && !filter;
   const all: string[] = [
     ...(showFavs ? [FAVORITES_GROUP_KEY] : []),
     "__ALL__",
@@ -80,18 +84,20 @@ export function CategorySidebar({
     <aside
       role="listbox"
       aria-label={t("Channel categories")}
-      className="flex w-[220px] shrink-0 flex-col border-e border-s border-edge-soft/40 bg-surface/45"
+      className={`flex shrink-0 flex-col ${
+        onPage ? "ms-gutter w-[232px] gap-3 pt-5" : "w-[236px] border-e border-s border-edge-soft bg-surface/45"
+      }`}
       onKeyDown={handleKey}
     >
-      <div className="border-b border-edge-soft/40 px-3 py-2">
-        <div className="flex h-9 items-center gap-2 rounded-lg border border-edge-soft/55 bg-canvas px-2.5">
-          <Search size={13} strokeWidth={2} className="text-ink-subtle" />
+      <div className={onPage ? "" : "border-b border-edge-soft p-2"}>
+        <div className="field flex items-center gap-2.5 px-3!">
+          <Search size={16} strokeWidth={2} className="shrink-0 text-ink-subtle" />
           <input
             type="text"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             placeholder={t("Filter categories")}
-            className="flex-1 bg-transparent text-[12.5px] text-ink placeholder:text-ink-subtle focus:outline-none"
+            className="field-bare text-label!"
           />
           {filter && (
             <button
@@ -99,12 +105,12 @@ export function CategorySidebar({
               aria-label={t("Clear filter")}
               className="text-ink-subtle transition-colors hover:text-ink"
             >
-              <X size={13} strokeWidth={2} />
+              <X size={16} strokeWidth={2} />
             </button>
           )}
         </div>
       </div>
-      <div ref={listRef} className="flex-1 overflow-y-auto py-1.5">
+      <div ref={listRef} className={`flex flex-1 flex-col gap-1 overflow-y-auto ${onPage ? "pb-6" : "p-2"}`}>
         {showFavs && (
           <CategoryItem
             idx={favIdx}
@@ -140,11 +146,11 @@ export function CategorySidebar({
           />
         ))}
         {visibleGroups.length === 0 && (
-          <div className="flex flex-col items-center gap-1.5 px-4 py-8 text-center text-[12px] text-ink-subtle">
+          <div className="flex flex-col items-center gap-1.5 px-4 py-8 text-center text-body text-ink-subtle">
             <span>{t("No categories match")}</span>
             <button
               onClick={() => setFilter("")}
-              className="text-[11.5px] font-medium text-ink-muted underline-offset-2 hover:underline"
+              className="text-caption font-medium text-ink-muted underline-offset-2 hover:underline"
             >
               {t("Clear filter")}
             </button>
@@ -152,10 +158,10 @@ export function CategorySidebar({
         )}
       </div>
       {prefs.hidden.length > 0 && (
-        <div className="border-t border-edge-soft/40 px-2 py-1.5">
+        <div className="border-t border-edge-soft px-2 py-2">
           <button
             onClick={() => setShowHidden((v) => !v)}
-            className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[11.5px] font-medium text-ink-subtle transition-colors hover:bg-elevated/60 hover:text-ink"
+            className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-body font-medium text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
           >
             <span>{t("{n} hidden", { n: prefs.hidden.length })}</span>
             <span className="text-ink-muted">{showHidden ? t("Done") : t("Manage")}</span>
@@ -165,7 +171,7 @@ export function CategorySidebar({
               {prefs.hidden.map((g) => (
                 <div
                   key={g}
-                  className="flex items-center gap-2 rounded-md px-2 py-1 text-[12px] text-ink-subtle"
+                  className="flex items-center gap-2 rounded-md px-2 py-1 text-body text-ink-subtle"
                 >
                   <span className="flex-1 truncate">{t(g)}</span>
                   <button
@@ -220,13 +226,13 @@ function CategoryItem({
         aria-selected={active}
         tabIndex={active ? 0 : -1}
         onClick={onClick}
-        className={`flex w-full items-center gap-2.5 px-3 py-2 text-start transition-colors duration-150 ${
-          active ? "bg-elevated text-ink" : "text-ink-muted hover:bg-elevated/65 hover:text-ink"
+        className={`flex w-full items-center gap-3 rounded-lg p-2 pe-3 text-start transition-colors duration-150 ${
+          active ? "bg-ink/10 text-ink" : "text-ink-muted hover:bg-elevated hover:text-ink"
         }`}
       >
         <span
           className={`flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md ${
-            active ? "bg-canvas" : "bg-elevated/70"
+            active ? "bg-canvas" : "bg-elevated"
           }`}
         >
           {showLogo ? (
@@ -244,13 +250,13 @@ function CategoryItem({
             <Tv size={15} strokeWidth={1.9} className="text-ink-subtle" />
           )}
         </span>
-        <span className="flex flex-1 items-center gap-1.5 truncate text-[13px] font-medium">
+        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-label font-medium">
           {pinned && <Pin size={11} strokeWidth={2.4} className="shrink-0 fill-current text-accent" />}
           <span dir="auto" className="truncate">{label}</span>
         </span>
         <span
-          className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-semibold tabular-nums transition-opacity ${
-            active ? "bg-canvas text-ink-muted" : "bg-canvas/55 text-ink-subtle"
+          className={`shrink-0 text-body transition-opacity ${
+            active ? "text-ink-muted" : "text-ink-subtle"
           } ${hasActions ? "group-hover/cat:opacity-0" : ""}`}
         >
           {formatNumber(count)}
@@ -266,11 +272,11 @@ function CategoryItem({
             }}
             title={pinned ? t("Unpin from top") : t("Pin category to top")}
             aria-label={pinned ? t("Unpin category") : t("Pin category to top")}
-            className={`flex h-6 w-6 items-center justify-center rounded-md ${
+            className={`flex h-7 w-7 items-center justify-center rounded-md ${
               pinned ? "bg-accent text-canvas" : "bg-canvas/90 text-ink-muted hover:text-ink"
             }`}
           >
-            <Pin size={12} strokeWidth={2.2} className={pinned ? "fill-current" : ""} />
+            <Pin size={14} strokeWidth={2.2} className={pinned ? "fill-current" : ""} />
           </button>
           <button
             type="button"
@@ -280,9 +286,9 @@ function CategoryItem({
             }}
             title={t("Hide category")}
             aria-label={t("Hide category")}
-            className="flex h-6 w-6 items-center justify-center rounded-md bg-canvas/90 text-ink-muted hover:text-ink"
+            className="flex h-7 w-7 items-center justify-center rounded-md bg-canvas/90 text-ink-muted hover:text-ink"
           >
-            <EyeOff size={12} strokeWidth={2.2} />
+            <EyeOff size={14} strokeWidth={2.2} />
           </button>
         </div>
       )}

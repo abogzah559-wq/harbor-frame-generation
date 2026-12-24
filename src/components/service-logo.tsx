@@ -15,7 +15,7 @@ export function ServiceLogo({
   if (!meta) return null;
   if (failed) {
     return (
-      <span className="text-[14.5px] font-semibold tracking-tight" style={{ color: meta.tint }}>
+      <span className="text-field font-semibold tracking-tight" style={{ color: meta.tint }}>
         {t(meta.name)}
       </span>
     );

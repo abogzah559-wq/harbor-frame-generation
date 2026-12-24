@@ -79,11 +79,11 @@ export function CollectionCard({
     >
       {backdrop && <TilePicture owner={`collection:${id}:${name}`} url={backdrop} />}
       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/30 to-transparent" />
-      <span className="absolute start-3.5 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/85">
-        <Layers size={11} strokeWidth={2.4} />
+      <span className="absolute end-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-1 text-caption font-semibold text-white/85">
+        <Layers size={14} strokeWidth={2} />
         {count != null ? t("{count} films", { count }) : t("Collection")}
       </span>
-      <h3 className="harbor-tile-title absolute inset-x-4 bottom-3.5 font-display text-[21px] font-medium leading-[1.08] tracking-tight text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.7)]">
+      <h3 className="harbor-tile-title absolute inset-x-5 bottom-4 text-start font-display text-title font-bold leading-[1.35] text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.7)]">
         {localName ?? t(name)}
       </h3>
     </TileCard>

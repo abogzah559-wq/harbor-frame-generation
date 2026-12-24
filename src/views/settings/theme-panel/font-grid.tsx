@@ -16,14 +16,14 @@ export function FontGrid({
 }) {
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-      {Object.values(FONT_PAIRS).map((p) => {
+      {[FONT_PAIRS.thmanyah, ...Object.values(FONT_PAIRS).filter((p) => p.id !== "thmanyah")].map((p) => {
         const active = p.id === pairValue && !customValue;
         return (
           <button
             key={p.id}
             onClick={() => onPickPair(p.id)}
-            className={`flex flex-col gap-3 rounded-2xl border p-5 text-start transition-colors ${
-              active ? "border-ink bg-elevated/40" : "border-edge-soft bg-elevated/15 hover:border-edge"
+            className={`flex flex-col gap-3 rounded-xl border p-5 text-start transition-colors ${
+              active ? "border-ink bg-elevated/40" : "border-transparent bg-surface hover:bg-elevated"
             }`}
           >
             <div className="flex items-center justify-between">
@@ -37,11 +37,12 @@ export function FontGrid({
             <div className="flex flex-col gap-1">
               <span
                 className="text-display font-medium text-ink"
+                data-own-font
                 style={{ fontFamily: p.display }}
               >
                 {t("Harbor")}
               </span>
-              <span className="text-body text-ink-muted" style={{ fontFamily: p.sans }}>
+              <span className="text-body text-ink-muted" data-own-font style={{ fontFamily: p.sans }}>
                 {t("The quick brown fox jumps over the lazy dog")}
               </span>
             </div>

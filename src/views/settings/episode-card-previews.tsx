@@ -24,7 +24,7 @@ export function EpisodeCardPreview({ kind }: { kind: EpisodeCardKind }) {
 }
 
 function Caption({ children }: { children: ReactNode }) {
-  return <p className="mt-3 text-[12px] leading-relaxed text-ink-muted">{children}</p>;
+  return <p className="mt-3 text-body leading-relaxed text-ink-muted">{children}</p>;
 }
 
 function Still({ src, soft }: { src?: string; soft?: boolean }) {
@@ -56,7 +56,7 @@ function EpiCard({
       <div className="overflow-hidden rounded-lg bg-canvas/40 ring-1 ring-edge-soft/60">
         <div className="relative aspect-video">
           <Still src={still} />
-          <span className="absolute start-1.5 top-1.5 rounded bg-black/65 px-1.5 py-0.5 text-[10px] font-semibold text-ink">
+          <span className="absolute start-1.5 top-1.5 rounded bg-black/65 px-1.5 py-0.5 text-micro font-semibold text-ink">
             4
           </span>
           {showRating && (
@@ -66,15 +66,15 @@ function EpiCard({
               }`}
             >
               <ImdbIcon className="h-2.5 w-5" />
-              <span className="text-[10.5px] font-bold tabular-nums text-amber-300">8.7</span>
+              <span className="text-caption font-bold tabular-nums text-amber-300">8.7</span>
             </span>
           )}
         </div>
         <div className="flex flex-col gap-0.5 px-2.5 py-2">
-          <span className="text-[12px] font-semibold text-ink">{t(MOCK_TITLE)}</span>
-          <span className="text-[10px] text-ink-subtle">E4 · {t("{n} min", { n: 48 })}</span>
+          <span className="text-body font-semibold text-ink">{t(MOCK_TITLE)}</span>
+          <span className="text-micro text-ink-subtle">E4 · {t("{n} min", { n: 48 })}</span>
           {showDesc && (
-            <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-ink-muted">
+            <p className="mt-0.5 line-clamp-2 text-caption leading-relaxed text-ink-muted">
               {t(MOCK_SYNOPSIS)}
             </p>
           )}
@@ -113,7 +113,7 @@ function Tile({ label, src, soft, accent }: { label: string; src?: string; soft?
         </div>
       </div>
       <span
-        className={`text-[9px] font-bold uppercase tracking-[0.12em] ${
+        className={`text-micro font-bold ${
           accent ? "text-accent" : "text-ink-subtle"
         }`}
       >

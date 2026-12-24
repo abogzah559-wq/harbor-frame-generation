@@ -44,7 +44,7 @@ export function StylePicker({
             className={`relative flex flex-col gap-2 overflow-hidden rounded-lg border p-3 text-start transition-colors ${
               active
                 ? "border-accent/80 bg-accent-soft"
-                : "border-edge-soft bg-canvas/40 hover:border-edge hover:bg-white/[0.04]"
+                : "border-transparent bg-surface hover:bg-elevated"
             }`}
           >
             <Swatch kind={kind} variant={s.id} active={active} />

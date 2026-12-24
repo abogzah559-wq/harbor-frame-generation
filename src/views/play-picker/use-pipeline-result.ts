@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Addon } from "@/lib/addons";
 import type { Meta } from "@/lib/cinemeta";
-import { useDebridClients } from "@/lib/debrid/registry";
+import { useStoppedSlugs, type useDebridClients } from "@/lib/debrid/registry";
 import { buildPickerConfigHash, clearOnePickerCache, getPickerCache, setPickerCache } from "@/lib/picker-cache";
 import { useSettings } from "@/lib/settings";
 import { runPipeline, type PipelineResult } from "@/lib/streams/pipeline";
@@ -32,6 +32,7 @@ export function usePipelineResult({
   strictMode: boolean;
   filterDisabled: boolean;
 }) {
+  const stoppedDebrids = useStoppedSlugs();
   const [result, setResult] = useState<PipelineResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [pipelineDone, setPipelineDone] = useState(false);
@@ -44,11 +45,11 @@ export function usePipelineResult({
     () =>
       buildPickerConfigHash({
         addonTransportUrls: (addons ?? []).map((a) => a.transportUrl),
-        debridSlugs: debrids.map((d) => d.slug),
+        debridSlugs: [...debrids.map((d) => d.slug), ...stoppedDebrids.map((s) => `-${s}`)],
         scraperKeys: [],
         filterMode: filterDisabled ? "off" : strictMode ? "strict" : "balanced",
       }),
-    [addons, debrids, filterDisabled, strictMode],
+    [addons, debrids, stoppedDebrids, filterDisabled, strictMode],
   );
 
   useEffect(() => {
@@ -78,6 +79,7 @@ export function usePipelineResult({
         streamIds,
         addons,
         debrids,
+        stoppedDebrids,
         settings,
         strictMode,
         filterDisabled,
@@ -115,6 +117,7 @@ export function usePipelineResult({
     imdbId,
     addons,
     debrids,
+    stoppedDebrids,
     meta.id,
     meta.name,
     meta.type,

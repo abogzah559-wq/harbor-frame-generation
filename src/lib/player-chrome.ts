@@ -157,9 +157,9 @@ export function isIconReplaceable(id: PlayerControlId): boolean {
 }
 
 export type PlayerChromeConfig = {
-  /** Missing in layouts saved before "Seek back", "Seek forward" and "Time
-   *  remaining" were drawn in the Stremio layout: they start hidden there. */
-  rev?: 2;
+  /** 2: "Seek back", "Seek forward" and "Time remaining" are drawn in the Stremio
+   *  layout. 3: "Back" is at the top right, the window buttons at the top left. */
+  rev?: 2 | 3;
   controls: PlayerControlConfig[];
   customIcons?: CustomIconMap;
   panels?: Partial<Record<PanelId, PanelConfig>>;
@@ -170,10 +170,11 @@ export type PlayerChromeConfig = {
 };
 
 export const DEFAULT_DEFAULT_CONFIG: PlayerChromeConfig = {
+  rev: 3,
   controls: [
-    { id: "back", slot: "top-left", order: 0 },
-    { id: "title-info", slot: "top-left", order: 10 },
-    { id: "window-controls", slot: "top-right", order: 100 },
+    { id: "window-controls", slot: "top-left", order: 0 },
+    { id: "title-info", slot: "top-right", order: 90 },
+    { id: "back", slot: "top-right", order: 100 },
     { id: "time-start", slot: "seek-leading", order: 0 },
     { id: "time-end", slot: "seek-trailing", order: 0 },
     { id: "volume", slot: "bottom-left", order: 0 },
@@ -206,12 +207,12 @@ export const DEFAULT_DEFAULT_CONFIG: PlayerChromeConfig = {
 };
 
 export const DEFAULT_STREMIO_CONFIG: PlayerChromeConfig = {
-  rev: 2,
+  rev: 3,
   controls: [
-    { id: "back", slot: "top-left", order: 0 },
-    { id: "title-info", slot: "top-left", order: 10 },
-    { id: "fullscreen", slot: "top-right", order: 0 },
-    { id: "window-controls", slot: "top-right", order: 100 },
+    { id: "window-controls", slot: "top-left", order: 0 },
+    { id: "fullscreen", slot: "top-left", order: 100 },
+    { id: "title-info", slot: "top-right", order: 90 },
+    { id: "back", slot: "top-right", order: 100 },
     { id: "play-pause", slot: "bottom-left", order: 0 },
     { id: "volume", slot: "bottom-left", order: 10 },
     { id: "time-start", slot: "bottom-left", order: 20 },
@@ -245,8 +246,8 @@ export const CONTROL_META: Record<
   PlayerControlId,
   { label: string; group: "transport" | "menus" | "info" | "actions"; defaultSlot: PlayerSlot }
 > = {
-  back: { label: "Back", group: "actions", defaultSlot: "top-left" },
-  "title-info": { label: "Title & info", group: "info", defaultSlot: "top-left" },
+  back: { label: "Back", group: "actions", defaultSlot: "top-right" },
+  "title-info": { label: "Title & info", group: "info", defaultSlot: "top-right" },
   "time-start": { label: "Time elapsed", group: "info", defaultSlot: "seek-leading" },
   "time-end": { label: "Time remaining or duration", group: "info", defaultSlot: "seek-trailing" },
   volume: { label: "Volume", group: "transport", defaultSlot: "bottom-left" },
@@ -271,7 +272,7 @@ export const CONTROL_META: Record<
   pip: { label: "Picture-in-picture", group: "actions", defaultSlot: "bottom-right" },
   cast: { label: "Cast", group: "actions", defaultSlot: "bottom-right" },
   fullscreen: { label: "Fullscreen", group: "transport", defaultSlot: "bottom-right" },
-  "window-controls": { label: "Window buttons (minimize, maximize, close)", group: "actions", defaultSlot: "top-right" },
+  "window-controls": { label: "Window buttons (minimize, maximize, close)", group: "actions", defaultSlot: "top-left" },
 };
 
 export type ThemeId = "default" | "stremio";

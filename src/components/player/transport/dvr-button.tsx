@@ -20,7 +20,7 @@ export function DvrButton({
   if (!active) {
     return (
       <BigButton onClick={onClick} ariaLabel={t("Record from TV (DVR)")} tooltip={t("DVR")}>
-        <DvrIcon size={20} />
+        <DvrIcon size={22} />
       </BigButton>
     );
   }
@@ -46,7 +46,7 @@ export function DvrButton({
         className="relative flex h-12 w-12 items-center justify-center rounded-full text-white transition-[background-color] hover:bg-white/10"
       >
         <ProgressRing ratio={ratio} />
-        <DvrIcon recording size={18} />
+        <DvrIcon recording size={22} />
       </button>
     </Tooltip>
   );

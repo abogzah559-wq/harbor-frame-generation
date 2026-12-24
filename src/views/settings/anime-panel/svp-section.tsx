@@ -76,7 +76,7 @@ export function SvpSection() {
               type="button"
               onClick={openSvp}
               disabled={busy}
-              className="flex h-10 items-center gap-1.5 rounded-lg border border-edge px-3 text-body font-semibold text-ink transition-colors hover:bg-elevated disabled:opacity-60"
+              className="btn btn-sm"
             >
               {busy ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} strokeWidth={2.2} />}
               {t("Open SVP")}
@@ -139,7 +139,7 @@ function Step({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex gap-3.5 rounded-xl border border-edge-soft bg-canvas/40 p-4">
+    <div className="flex gap-3.5 rounded-xl bg-surface p-5">
       <span
         className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-caption font-bold ${
           ok ? "bg-emerald-500/15 text-emerald-400" : "bg-raised text-ink-muted"
@@ -160,7 +160,7 @@ function LinkButton({ label, url }: { label: string; url: string }) {
     <button
       type="button"
       onClick={() => openUrl(url)}
-      className="inline-flex items-center gap-1.5 self-start rounded-lg border border-edge bg-elevated/60 px-3 py-1.5 text-body font-semibold text-ink transition-colors hover:border-ink min-h-10"
+      className="btn btn-sm self-start"
     >
       {label}
       <ExternalLink size={11} strokeWidth={2.2} />

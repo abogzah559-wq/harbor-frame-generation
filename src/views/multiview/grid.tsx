@@ -1,12 +1,15 @@
 import { Cell } from "./cell";
 import { layoutSlotCount, type Layout, type SlotChannel } from "@/lib/multiview/store";
 
-const GRID: Record<Layout, string> = {
-  "1": "grid-cols-1 grid-rows-1",
-  "2": "grid-cols-2 grid-rows-1",
-  "3": "grid-cols-3 grid-rows-1",
-  "2x2": "grid-cols-2 grid-rows-2",
-};
+/** Columns and rows. */
+const SHAPE: Record<Layout, [number, number]> = { "1": [1, 1], "2": [2, 1], "3": [3, 1], "2x2": [2, 2] };
+const GAP = 16;
+
+/** The widest 16:9 cell that still fits the page. */
+function cellWidth([columns, rows]: [number, number]): string {
+  const share = (all: string, n: number) => `(${all} - ${(n - 1) * GAP}px) / ${n}`;
+  return `min(${share("100cqw", columns)}, (${share("100cqh", rows)}) * 16 / 9)`;
+}
 
 export function Grid({
   layout,
@@ -26,20 +29,30 @@ export function Grid({
   onMute: () => void;
 }) {
   const count = layoutSlotCount(layout);
+  const width = cellWidth(SHAPE[layout]);
   return (
-    <div className={`grid h-full w-full gap-2 ${GRID[layout]}`}>
-      {Array.from({ length: count }, (_, i) => (
-        <Cell
-          key={i}
-          slot={i}
-          channel={slots[i] ?? null}
-          focused={focusIndex === i}
-          onPick={() => onPick(i)}
-          onClose={() => onClose(i)}
-          onFocus={() => onFocus(i)}
-          onMute={onMute}
-        />
-      ))}
+    <div className="h-full w-full [container-type:size]">
+      <div
+        className="grid h-full content-center justify-center"
+        style={{
+          gap: GAP,
+          gridTemplateColumns: `repeat(${SHAPE[layout][0]}, ${width})`,
+          gridAutoRows: `calc(${width} * 9 / 16)`,
+        }}
+      >
+        {Array.from({ length: count }, (_, i) => (
+          <Cell
+            key={i}
+            slot={i}
+            channel={slots[i] ?? null}
+            focused={focusIndex === i}
+            onPick={() => onPick(i)}
+            onClose={() => onClose(i)}
+            onFocus={() => onFocus(i)}
+            onMute={onMute}
+          />
+        ))}
+      </div>
     </div>
   );
 }

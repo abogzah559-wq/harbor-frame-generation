@@ -83,7 +83,7 @@ function LocaleConfirm({
     >
       <div
         dir={rtl ? "rtl" : undefined}
-        className="flex w-full max-w-[440px] flex-col overflow-hidden rounded-3xl border border-edge bg-elevated shadow-[0_40px_120px_-30px_rgba(0,0,0,0.8)] animate-popover-in"
+        className="flex w-full max-w-[440px] flex-col overflow-hidden rounded-2xl border border-edge bg-elevated shadow-[0_40px_120px_-30px_rgba(0,0,0,0.8)] animate-popover-in"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-edge-soft px-6 py-5">

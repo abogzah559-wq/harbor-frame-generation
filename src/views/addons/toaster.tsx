@@ -18,7 +18,7 @@ export function Toaster({ toast }: { toast: ToastInfo | null }) {
         >
           {isOk ? <Check size={13} strokeWidth={2.6} /> : <X size={13} strokeWidth={2.6} />}
         </span>
-        <span className="text-[12.5px] font-medium text-ink">
+        <span className="text-body font-medium text-ink">
           {toast.text}
           {toast.addon && (
             <span className="text-ink-muted"> · {toast.addon.name}</span>

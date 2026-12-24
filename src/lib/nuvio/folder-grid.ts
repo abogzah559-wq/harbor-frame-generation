@@ -204,8 +204,8 @@ export async function buildFolderGrid(
     const base = onlySrc.anilist;
     const upcoming = base.status === "NOT_YET_RELEASED";
     const variants: [string, string][] = upcoming
-      ? [["الأكثر انتظاراً", "POPULARITY_DESC"], ["رائج الآن", "TRENDING_DESC"], ["الأقرب موعداً", "START_DATE"]]
-      : [["رائج الآن", "TRENDING_DESC"], ["الأشهر", "POPULARITY_DESC"], ["الأعلى تقييماً", "SCORE_DESC"], ["الأحدث", "START_DATE_DESC"]];
+      ? [["الأكثر انتظارًا", "POPULARITY_DESC"], ["رائج الآن", "TRENDING_DESC"], ["الأقرب موعدًا", "START_DATE"]]
+      : [["رائج الآن", "TRENDING_DESC"], ["الأشهر", "POPULARITY_DESC"], ["الأعلى تقييمًا", "SCORE_DESC"], ["الأحدث", "START_DATE_DESC"]];
     tabs.splice(0, 1, ...variants.map(([title, sort]) => ({ title, fetcher: (page: number) => anilistCatalog({ ...base, sort }, page) })));
   }
   if (!tabs.length) {

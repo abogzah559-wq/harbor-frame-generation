@@ -128,7 +128,7 @@ function MoreMenu({ entries, buttonClassName }: { entries: NavEntry[]; buttonCla
                 e.onSelect();
                 setOpen(false);
               }}
-              className={`flex h-9 items-center rounded-lg px-3 text-start text-[13px] font-medium transition-colors hover:bg-raised ${
+              className={`flex h-9 items-center rounded-lg px-3 text-start text-label font-medium transition-colors hover:bg-raised ${
                 e.active ? "text-ink" : "text-ink-muted hover:text-ink"
               }`}
             >

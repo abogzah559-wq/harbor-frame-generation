@@ -99,10 +99,10 @@ function CurfewLockdown({
       />
 
       <HarborMark className="curfew-sail relative h-24 w-24" />
-      <h1 className="relative mt-4 font-display text-[clamp(40px,7vw,72px)] font-bold leading-none tracking-tight drop-shadow-[0_3px_12px_rgba(0,0,0,0.35)]">
+      <h1 className="relative mt-4 font-display text-[clamp(40px,7vw,72px)] font-bold leading-[1.2] tracking-tight drop-shadow-[0_3px_12px_rgba(0,0,0,0.35)]">
         {t("Time's up!")}
       </h1>
-      <p className="relative mt-4 max-w-md text-[18px] font-medium leading-relaxed text-white/90">
+      <p className="relative mt-4 max-w-md text-heading font-medium leading-relaxed text-white/90">
         {t(
           "The ship is sailing away. Thanks for watching with Harbor, it's time to listen to your grown-ups.",
         )}
@@ -122,16 +122,16 @@ function CurfewLockdown({
               if (v.length === 4) void submit(v);
             }}
             placeholder="••••"
-            className={`h-14 w-44 rounded-2xl border-2 bg-white/15 text-center text-[28px] font-bold tracking-[0.4em] text-white placeholder-white/40 outline-none transition-colors ${
+            className={`h-14 w-44 rounded-xl border-2 bg-white/15 text-center text-display font-bold text-white placeholder-white/40 outline-none transition-colors ${
               error ? "curfew-shake border-red-300" : "border-white/40 focus:border-white"
             }`}
           />
-          <span className="text-[13px] text-white/75">
+          <span className="text-label text-white/75">
             {t("A grown-up can enter the parent PIN to keep watching.")}
           </span>
         </div>
       ) : (
-        <p className="relative mt-8 text-[14px] text-white/80">
+        <p className="relative mt-8 text-label text-white/80">
           {t("Ask a grown-up to switch profiles.")}
         </p>
       )}
@@ -139,7 +139,7 @@ function CurfewLockdown({
       <button
         type="button"
         onClick={onSwitch}
-        className="relative mt-7 h-11 rounded-full bg-white/15 px-6 text-[14px] font-bold text-white ring-1 ring-white/30 transition-colors hover:bg-white/25"
+        className="relative mt-7 h-11 rounded-full bg-white/15 px-6 text-label font-bold text-white ring-1 ring-white/30 transition-colors hover:bg-white/25"
       >
         {t("Switch profile")}
       </button>

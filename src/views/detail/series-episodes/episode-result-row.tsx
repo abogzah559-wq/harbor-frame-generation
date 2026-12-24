@@ -1,3 +1,4 @@
+import { useArabicEpisode } from "@/lib/arabic-text";
 import { Play } from "lucide-react";
 import type { Meta } from "@/lib/cinemeta";
 import { Poster } from "@/components/poster";
@@ -6,7 +7,7 @@ import { useT } from "@/lib/i18n";
 type Video = NonNullable<Meta["videos"]>[number];
 
 export function EpisodeResultRow({
-  video,
+  video: given,
   onPlay,
   index,
 }: {
@@ -14,6 +15,7 @@ export function EpisodeResultRow({
   onPlay: () => void;
   index?: number;
 }) {
+  const video = useArabicEpisode(given);
   const t = useT();
   const staggered = index != null;
   return (
@@ -34,10 +36,10 @@ export function EpisodeResultRow({
         </div>
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span data-no-translate className="truncate text-[14.5px] font-semibold text-ink">
+        <span data-no-translate className="truncate text-field font-semibold text-ink">
           {video.name || t("Episode {n}", { n: video.episode ?? 0 })}
         </span>
-        <span className="text-[12.5px] font-medium text-accent">
+        <span className="text-body font-medium text-accent">
           {t("Season {s}", { s: video.season ?? 0 })} · {t("Episode {n}", { n: video.episode ?? 0 })}
         </span>
       </div>

@@ -1,6 +1,7 @@
 import { ArrowUpRight, Search, Trophy, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BackToTop } from "@/components/back-to-top";
+import { Kashida } from "@/components/kashida";
 import {
   readAnimeAwardSource,
   type AnimeAwardCategory,
@@ -58,9 +59,9 @@ export function AnimeAwardView({ sourceId }: { sourceId: AwardSourceId }) {
     <main ref={scrollRef} className="relative h-full overflow-y-auto bg-canvas">
       <Banner data={data} tint={tint} totalWins={totalWins} />
 
-      <div className="relative mx-auto flex max-w-[1100px] flex-col gap-10 px-12 pb-32 pt-12">
+      <div className="relative flex flex-col gap-10 px-gutter pb-24 pt-8">
         {data.categories.length === 0 ? (
-          <p className="rounded-2xl border border-edge-soft bg-elevated/30 p-6 text-[14px] leading-relaxed text-ink-muted">
+          <p className="empty-note">
             {t("No data shipped for this award yet.")}
           </p>
         ) : (
@@ -75,7 +76,7 @@ export function AnimeAwardView({ sourceId }: { sourceId: AwardSourceId }) {
             />
 
             {noResults && (
-              <p className="rounded-2xl border border-edge-soft bg-elevated/30 p-5 text-[13.5px] text-ink-muted">
+              <p className="empty-note">
                 {t("No winners match these filters.")}{" "}
                 <button
                   type="button"
@@ -90,7 +91,7 @@ export function AnimeAwardView({ sourceId }: { sourceId: AwardSourceId }) {
               </p>
             )}
 
-            <div className="flex flex-col gap-12">
+            <div className="flex flex-col gap-10">
               {filteredCategories.map((c) => (
                 <CategoryBlock key={c.key} category={c} tint={tint} />
               ))}
@@ -121,7 +122,7 @@ function Banner({
         ? String(data.years[0])
         : `${data.years[data.years.length - 1]}–${data.years[0]}`;
   return (
-    <section className="harbor-bleed-stremio relative overflow-hidden border-b border-edge-soft">
+    <section className="harbor-bleed-stremio relative overflow-hidden">
       <div
         aria-hidden
         className="absolute inset-0 -z-10"
@@ -129,26 +130,20 @@ function Banner({
           background: `radial-gradient(ellipse 80% 60% at 20% 0%, ${tint}22 0%, transparent 60%), radial-gradient(ellipse 70% 50% at 80% 100%, ${tint}14 0%, transparent 65%), var(--color-canvas)`,
         }}
       />
-      <div className="relative mx-auto flex max-w-[1100px] flex-col gap-6 px-12 pb-12 pt-32 lg:flex-row lg:items-end lg:justify-between">
-        <div className="flex max-w-[640px] flex-col gap-3">
-          <span
-            className="flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.22em]"
-            style={{ borderColor: `${tint}55`, color: tint }}
-          >
-            <Trophy size={11} strokeWidth={2.6} />
+      <div className="relative flex items-center gap-10 px-gutter pb-10 pt-32">
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className="flex items-center gap-2 text-field font-medium" style={{ color: tint }}>
+            <Trophy size={16} />
             {t("Anime award")}
           </span>
-          <h1
-            className="font-display text-[52px] font-medium leading-[0.98] tracking-tight text-ink"
-            style={{ textWrap: "balance" }}
-          >
-            {animeAwardTitle(data.meta.id)}
+          <h1 className="font-display text-[clamp(38px,4.2vw,84px)] font-bold leading-[1.45] text-ink">
+            <Kashida>{animeAwardTitle(data.meta.id)}</Kashida>
           </h1>
-          <p className="text-[14px] font-semibold uppercase tracking-[0.18em]" style={{ color: tint }}>
+          <p className="text-field font-medium text-ink-muted">
             {t("{n} recorded winners", { n: formatNumber(totalWins) })} · {t("{n} categories", { n: data.categories.length })}
             {yearSpan && (
               <>
-                {" "}· <span className="text-ink">{yearSpan}</span>
+                {" "}· {yearSpan}
               </>
             )}
           </p>
@@ -157,7 +152,7 @@ function Banner({
           src={data.meta.icon}
           alt=""
           draggable={false}
-          className="anime-award-banner-logo h-20 w-auto max-w-[280px] shrink-0 object-contain opacity-90"
+          className="anime-award-banner-logo order-first h-[clamp(88px,8vw,150px)] w-auto max-w-[280px] shrink-0 object-contain object-left rtl:object-right"
         />
       </div>
     </section>
@@ -181,15 +176,15 @@ function FilterBar({
 }) {
   const t = useT();
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-edge-soft bg-elevated/15 p-3">
-      <div className="flex flex-1 items-center gap-2 rounded-xl bg-canvas/40 px-3.5 py-2.5">
-        <Search size={15} strokeWidth={2.2} className="text-ink-subtle" />
+    <div className="flex flex-wrap items-center gap-4">
+      <div className="field flex w-[min(100%,420px)] items-center gap-3 rounded-full px-5">
+        <Search size={16} className="shrink-0 text-ink-subtle" />
         <input
           type="text"
           value={query}
           onChange={(e) => onQuery(e.target.value)}
           placeholder={t("Search winners or categories…")}
-          className="min-w-0 flex-1 bg-transparent text-[13.5px] text-ink placeholder:text-ink-subtle focus:outline-none"
+          className="field-bare"
         />
         {query && (
           <button
@@ -202,7 +197,7 @@ function FilterBar({
           </button>
         )}
       </div>
-      <div className="flex max-w-full flex-wrap gap-1.5">
+      <div className="flex max-w-full flex-wrap gap-2">
         <YearChip active={year === null} onClick={() => onYear(null)} tint={tint}>
           {t("All years")}
         </YearChip>
@@ -231,13 +226,8 @@ function YearChip({
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-8 items-center rounded-full px-3 text-[12px] font-semibold transition-colors ${
-        active ? "text-canvas" : "text-ink-muted hover:text-ink"
-      }`}
-      style={{
-        background: active ? tint : "transparent",
-        border: active ? `1px solid ${tint}` : "1px solid var(--color-edge-soft)",
-      }}
+      className={`chip ${active ? "text-canvas" : ""}`}
+      style={active ? { background: tint, color: "var(--color-canvas)" } : undefined}
     >
       {children}
     </button>
@@ -247,24 +237,20 @@ function YearChip({
 function CategoryBlock({ category, tint }: { category: AnimeAwardCategory; tint: string }) {
   const t = useT();
   return (
-    <section className="flex flex-col gap-4">
-      <div className="flex items-baseline justify-between gap-3 border-b border-edge-soft pb-2">
-        <h2 className="font-display text-[24px] font-medium tracking-tight text-ink">
-          {category.isAOTY && (
-            <span
-              className="me-2 inline-flex items-center rounded-full px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.18em]"
-              style={{ background: `${tint}22`, color: tint }}
-            >
-              {t("Grand")}
-            </span>
-          )}
-          {awardCategory(category.name)}
-        </h2>
-        <span className="shrink-0 text-[12px] font-semibold uppercase tracking-[0.18em] text-ink-subtle">
+    <section className="grid gap-x-12 gap-y-4 border-t border-edge-soft pt-8 lg:grid-cols-[clamp(200px,18vw,340px)_minmax(0,1fr)]">
+      <div className="flex flex-col gap-1 self-start lg:sticky lg:top-24">
+        {category.isAOTY && (
+          <span className="flex items-center gap-1.5 text-label font-semibold" style={{ color: tint }}>
+            <Trophy size={14} />
+            {t("Grand")}
+          </span>
+        )}
+        <h2 className="section-title">{awardCategory(category.name)}</h2>
+        <span className="text-label text-ink-muted">
           {t("{n} winners", { n: category.winners.length })}
         </span>
       </div>
-      <ul className="grid grid-cols-1 gap-x-10 gap-y-0.5 md:grid-cols-2">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-x-12">
         {category.winners.map((w, i) => (
           <WinnerRow key={`${w.year}-${w.title}-${i}`} year={w.year} title={w.title} tint={tint} />
         ))}
@@ -298,8 +284,8 @@ function WinnerRow({ year, title, tint }: { year: number; title: string; tint: s
   };
 
   return (
-    <li className="flex items-baseline gap-4 border-b border-edge-soft/40 py-2.5 text-[14px]">
-      <span className="w-14 shrink-0 font-semibold tabular-nums" style={{ color: tint }}>
+    <li className="flex items-baseline gap-4 border-b border-edge-soft py-3 text-field">
+      <span className="w-11 shrink-0 font-semibold" style={{ color: tint }}>
         {year}
       </span>
       {clickable ? (
@@ -309,7 +295,7 @@ function WinnerRow({ year, title, tint }: { year: number; title: string; tint: s
           disabled={resolving}
           className="group flex flex-1 items-center gap-1.5 text-start text-ink transition-colors hover:text-accent disabled:cursor-default disabled:opacity-60"
         >
-          <span data-no-translate className="flex-1">{title}</span>
+          <span data-no-translate className="flex-1"><bdi>{title}</bdi></span>
           <ArrowUpRight
             size={13}
             className="dir-icon shrink-0 text-ink-subtle opacity-0 transition-opacity group-hover:opacity-100"
@@ -317,7 +303,7 @@ function WinnerRow({ year, title, tint }: { year: number; title: string; tint: s
           />
         </button>
       ) : (
-        <span data-no-translate className="flex-1 text-ink">{title}</span>
+        <span data-no-translate className="flex-1 text-ink"><bdi>{title}</bdi></span>
       )}
     </li>
   );

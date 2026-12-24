@@ -52,19 +52,19 @@ export function InstallOverlay({ phase, logo }: { phase: OverlayPhase; logo: str
         <InstallBoat logo={cargoLogo} />
         <div className="flex flex-col items-center gap-1.5">
           {installing ? (
-            <span className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-accent">
+            <span className="text-caption font-bold text-accent">
               {t("Installing")}
             </span>
           ) : (
-            <span className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.26em] text-emerald-400">
+            <span className="flex items-center gap-1.5 text-caption font-bold text-emerald-400">
               <span className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-white">
                 <Check size={11} strokeWidth={3} />
               </span>
               {t("Added to Harbor")}
             </span>
           )}
-          <span className="font-display text-[24px] leading-none tracking-tight text-ink">{name}</span>
-          {!installing && <span className="text-[12.5px] text-ink-muted">{t("Saved to your library.")}</span>}
+          <span className="font-display text-title leading-[1.2] tracking-tight text-ink">{name}</span>
+          {!installing && <span className="text-body text-ink-muted">{t("Saved to your library.")}</span>}
         </div>
       </div>
     </div>

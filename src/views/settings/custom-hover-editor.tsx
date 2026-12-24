@@ -149,7 +149,7 @@ export function CustomHoverEditor({
                   onDeleted();
                   onClose();
                 }}
-                className="flex h-10 items-center gap-1.5 rounded-lg px-3 text-body font-semibold text-danger transition-colors hover:bg-danger/10"
+                className="btn btn-sm btn-quiet text-danger hover:bg-danger/10"
               >
                 <Trash2 size={14} />
                 {t("Delete")}
@@ -158,10 +158,10 @@ export function CustomHoverEditor({
               <span />
             )}
             <div className="flex items-center gap-2">
-              <button onClick={onClose} className="h-10 rounded-lg px-3.5 text-body font-semibold text-ink-muted transition-colors hover:bg-raised hover:text-ink">
+              <button onClick={onClose} className="btn btn-sm btn-quiet">
                 {t("Cancel")}
               </button>
-              <button onClick={save} className="h-10 rounded-lg bg-accent px-4 text-body font-bold text-canvas transition-[filter] hover:brightness-110">
+              <button onClick={save} className="btn btn-sm btn-accent">
                 {t("Save")}
               </button>
             </div>

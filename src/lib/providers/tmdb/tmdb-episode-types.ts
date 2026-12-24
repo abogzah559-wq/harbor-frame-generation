@@ -115,4 +115,5 @@ export type TmdbEpisodeResponse = {
   external_ids: {
     imdb_id: string | null;
   };
+  translations?: { translations: Array<{ iso_639_1: string; data: { name?: string; overview?: string } }> };
 };

@@ -67,12 +67,12 @@ export function PipChrome({
       >
         <div className="pointer-events-none flex max-w-[55%] flex-col gap-0.5 truncate text-start text-white/85">
           {hoverTitle && (
-            <span data-no-translate className="truncate text-[12px] font-semibold leading-tight drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
+            <span data-no-translate className="truncate text-body font-semibold leading-tight drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
               {hoverTitle}
             </span>
           )}
           {hoverSub && (
-            <span className="truncate text-[10.5px] font-medium uppercase tracking-[0.16em] text-white/65 drop-shadow-[0_1px_4px_rgba(0,0,0,0.55)]">
+            <span className="truncate text-caption font-medium text-white/65 drop-shadow-[0_1px_4px_rgba(0,0,0,0.55)]">
               {hoverSub}
             </span>
           )}
@@ -80,7 +80,7 @@ export function PipChrome({
         <Tooltip label={t("Return to full window")} side="bottom">
           <button
             onClick={onExitPip}
-            className="pointer-events-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-black/70 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/95 transition-colors hover:bg-black/85"
+            className="pointer-events-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-black/70 px-3 py-1.5 text-caption font-semibold text-white/95 transition-colors hover:bg-black/85"
             aria-label={t("Exit Picture in Picture")}
           >
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">

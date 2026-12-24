@@ -31,7 +31,7 @@ function eyes() {
     /** The marks on the cards of a row: "IMDb 7.9 91%". */
     card: () => text(all("button:has([data-preview-anchor]) [data-preview-anchor]").find((e) => /\d/.test(text(e)))),
     /** The scores under the title on the page of a film. */
-    scores: () => all('[class*="px-2.5 py-1 text-[13px]"]').map(text).join(" "),
+    scores: () => all("[data-facts]").map(text).join(" "),
     says: (words) => text(document.body).includes(words),
   };
 }
@@ -52,31 +52,31 @@ group("home", home, {
   hidePosterTitles: [true, () => see.has("button:has([data-preview-anchor]) > p.line-clamp-2"), true, false],
   posterRadius: [4, () => see.style("[data-preview-anchor] .harbor-poster:not(.rounded-xl)", "borderRadius"), "12px", "4px"],
   posterEffect: ["fade", () => see.all("[data-preview-anchor] img").some((e) => e.style.transition.includes("opacity")), false, true],
-  rowTitleScale: [1.25, () => see.style("h3", "fontSize"), "17px", "21px"],
+  rowTitleScale: [1.25, () => see.style("h3", "fontSize"), "24px", "30px"],
   heroFull: [false, () => see.has(".harbor-hero-full"), true, false],
   useNativeTitleBar: [true, () => see.has(".harbor-win-control"), true, false],
 });
 // The places of the menu are told apart by the pages they open.
 const places = () => see.all("aside button, aside a").map((e) => see.text(e) || e.getAttribute("aria-label")).filter((w) => /^(الرئيسية|اكتشف|أفلام|سينما|مسلسلات|أنمي|البث المباشر|قوائم التشغيل|مكتبتي)$/.test(w)).join(" ");
 const menu = { act: (page) => page.locator("button:has(.lucide-menu)").first().click().then(() => page.waitForTimeout(600)) };
-const usual = "الرئيسية اكتشف أفلام مسلسلات أنمي مكتبتي";
+const usual = "الرئيسية اكتشف أفلام مسلسلات أنمي البث المباشر مكتبتي";
 group("the menu", menu, {
   hideContent: [{ anime: true, liveTv: true, sports: false, adult: true }, places, usual, "الرئيسية اكتشف أفلام مسلسلات مكتبتي"],
 });
 group("the menu with playlists", menu, {
-  showPlaylistsTab: [true, places, usual, "الرئيسية اكتشف أفلام مسلسلات أنمي قوائم التشغيل مكتبتي"],
+  showPlaylistsTab: [true, places, usual, "الرئيسية اكتشف أفلام مسلسلات أنمي البث المباشر قوائم التشغيل مكتبتي"],
 });
 group("the menu in its own order", menu, {
-  navCustomization: [{ order: ["shows"], hidden: ["discover"], renamed: { movies: "سينما" } }, places, usual, "مسلسلات الرئيسية سينما أنمي مكتبتي"],
+  navCustomization: [{ order: ["shows"], hidden: ["discover"], renamed: { movies: "سينما" } }, places, usual, "مسلسلات الرئيسية سينما أنمي البث المباشر مكتبتي"],
 });
 group("own code and colours", {}, {
   customCss: ["body{outline-offset:7px}", () => getComputedStyle(document.body).outlineOffset, "0px", "7px"],
   customHtml: ['<i id="mine"></i>', () => !!document.querySelector("#mine"), false, true],
   customJs: ["window.mine = 7", () => window.mine ?? 0, 0, 7],
-  theme: [{ preset: "nord" }, () => getComputedStyle(document.documentElement).getPropertyValue("--color-canvas").trim(), "oklch(0.18 0.004 260)", "#2e3440"],
+  theme: [{ preset: "nord" }, () => getComputedStyle(document.documentElement).getPropertyValue("--color-canvas").trim(), "oklch(0.135 0.004 270)", "#2e3440"],
 });
 group("size of the posters", home, {
-  posterScale: [1.25, () => see.style("[data-scroll-anchor] .harbor-row-track:has(.line-clamp-2)", "gridAutoColumns"), "148.333px", "196.429px"],
+  posterScale: [1.25, () => see.style("[data-scroll-anchor] .harbor-row-track:has(.line-clamp-2)", "gridAutoColumns"), "196.857px", "283.6px"],
 });
 group("shade of the banner", home, {
   heroShadow: [40, () => see.has('[style="opacity: 0.4;"]'), false, true],
@@ -129,7 +129,11 @@ group("page of a film", onPage({ kind: "meta", meta: film }), {
   showMdblistDetail: [false, () => see.scores().includes("77"), true, false],
   instantPlay: [false, () => see.has(".animate-nudge-in"), true, false],
 });
-group("menu of a film", { ...onPage({ kind: "meta", meta: film }), act: (page) => page.locator('button[aria-label="إجراءات أخرى"]:visible').click() }, {
+group("buttons of a film", onPage({ kind: "meta", meta: film }), {
+  showWatchedButton: [false, () => see.has('button[aria-label="علّم كمُشاهد"]'), true, false],
+});
+// 960 pixels, the narrowest window, at the interface size of 135 %
+group("menu of a film where its buttons do not fit", { ...onPage({ kind: "meta", meta: film }), width: 710, act: (page) => page.locator('button[aria-label="إجراءات أخرى"]:visible').click() }, {
   showWatchedButton: [false, () => see.says("علّم كمُشاهد"), true, false],
 });
 group("comments", { ...onPage({ kind: "meta", meta: film }), act: (page) => page.mouse.move(800, 500).then(() => page.mouse.wheel(0, 20_000)).then(() => page.waitForTimeout(1500)) }, {
@@ -205,7 +209,7 @@ const days = () => see.all(".grid-cols-7 > div").map(see.text).find((t) => /^[ء
 group("calendar", { ...calendar, with: { calendarSource: "all" } }, {
   weekStartsMonday: [true, days, "الأحد", "الاثنين"],
 });
-const chosen = () => see.text(see.all("button.bg-ink").find((e) => e.title));
+const chosen = () => see.text(see.all('button[aria-pressed="true"]').find((e) => e.title));
 for (const [source, name] of [["all", "كل القادم"], ["anticipated", "المنتظر على Trakt"], ["custom", "مخصص"]]) {
   group(`calendar of ${source}`, calendar, { calendarSource: [source, chosen, "مكتبتي", name] });
 }
@@ -249,7 +253,7 @@ async function look(g, settings, rows) {
   const net = fakeNetwork();
   net.extra = (url, req) => g.answer?.(url, req) ?? titles(url, req);
   const app = await open({
-    server, browser, width: 1600, height: 1000, steady: true, route: net.route, storage: net.signedIn,
+    server, browser, width: g.width ?? 1600, height: 1000, steady: true, route: net.route, storage: net.signedIn,
     settings: { ...CURRENT, tmdbKey: "test", omdbKey: "test", mdblistKey: "test", ...g.with, ...settings },
   });
   try {

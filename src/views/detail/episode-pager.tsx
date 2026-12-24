@@ -26,7 +26,7 @@ export function EpisodePager({
   const pages = windowPages(page, pageCount);
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-1">
-      <span className="text-[12px] tabular-nums text-ink-subtle">
+      <span className="text-body tabular-nums text-ink-subtle">
         {t("{start}-{end} of {total}", { start, end, total })}
       </span>
       <div className="flex items-center gap-1">
@@ -38,14 +38,14 @@ export function EpisodePager({
         </NavBtn>
         {pages.map((p, i) =>
           p === 0 ? (
-            <span key={`gap-${i}`} className="px-1 text-[12px] text-ink-subtle">
+            <span key={`gap-${i}`} className="px-1 text-body text-ink-subtle">
               …
             </span>
           ) : (
             <button
               key={p}
               onClick={() => onChange(p - 1)}
-              className={`h-8 min-w-8 rounded-lg px-2 text-[12.5px] font-medium tabular-nums transition-colors ${
+              className={`h-8 min-w-8 rounded-lg px-2 text-body font-medium tabular-nums transition-colors ${
                 p - 1 === page ? "bg-ink text-canvas" : "text-ink-muted hover:bg-elevated hover:text-ink"
               }`}
             >
@@ -125,7 +125,7 @@ function GoToEpisode({ max, onGo }: { max: number; onGo: (n: number) => void }) 
         onChange={(e) => setV(e.target.value)}
         placeholder={t("Go to ep")}
         aria-label={t("Go to episode")}
-        className="h-8 w-[104px] rounded-lg border border-edge-soft bg-canvas px-2.5 text-[12px] text-ink outline-none transition-colors focus:border-ink-subtle"
+        className="h-8 w-[104px] rounded-lg border border-edge-soft bg-canvas px-2.5 text-body text-ink outline-none transition-colors focus:border-ink-subtle"
       />
     </form>
   );

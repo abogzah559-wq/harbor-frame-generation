@@ -1,3 +1,4 @@
+import { Kashida } from "@/components/kashida";
 import {
   Children,
   createContext,
@@ -19,7 +20,8 @@ const GAP = 20;
 /** Cards past the visible ones that are drawn ahead, on both sides. */
 const AHEAD = 2;
 
-export type RowShape = "portrait" | "landscape" | "service" | "rank" | "tile";
+/** "wide" and "tall" are pictures with nothing written under them. */
+export type RowShape = "portrait" | "landscape" | "service" | "rank" | "tile" | "wide" | "tall";
 
 const RowTrackContext = createContext<HTMLDivElement | null>(null);
 export const ScrollRootContext = createContext<HTMLElement | null>(null);
@@ -93,27 +95,36 @@ function LazyChild({
 function Skeleton({ shape }: { shape: RowShape }) {
   const { settings } = useSettings();
   if (shape === "service") {
-    return <div className="h-20 w-full rounded-xl bg-elevated/40" />;
+    return <div className="harbor-loading h-20 w-full rounded-lg" />;
   }
   if (shape === "rank") {
-    return <div className="aspect-[228/268] w-full rounded-xl bg-elevated/30" />;
+    return <div className="harbor-loading ms-[40%] aspect-[2/3] w-[60%] rounded-[var(--poster-radius,12px)]" />;
   }
   if (shape === "tile") {
-    return <div className="aspect-[5/4] w-full rounded-2xl bg-elevated/30" />;
+    return <div className="harbor-loading aspect-[5/4] w-full rounded-xl" />;
+  }
+  if (shape === "wide" || shape === "tall") {
+    return <div className={`harbor-loading w-full rounded-xl ${shape === "wide" ? "aspect-[16/9]" : "aspect-[2/3]"}`} />;
   }
   const aspect = shape === "landscape" ? "aspect-[16/9]" : "aspect-[2/3]";
   const hideText = shape === "portrait" && settings.hidePosterTitles;
   return (
     <div className="flex w-full min-w-0 flex-col gap-2.5">
-      <div className={`${aspect} rounded-xl bg-elevated/40`} />
+      <div className={`harbor-loading ${aspect} rounded-[var(--poster-radius,12px)]`} />
       {!hideText && (
-        <div className={`flex flex-col gap-1.5 ${shape === "landscape" ? "" : "h-9"}`}>
-          <div className="h-3 w-3/5 rounded bg-elevated/35" />
-          <div className="h-3 w-2/5 rounded bg-elevated/25" />
+        <div className={`flex flex-col gap-1.5 ${shape === "landscape" ? "" : "h-7"}`}>
+          <div className="harbor-loading h-3 w-3/5 rounded-full" />
+          <div className="harbor-loading h-3 w-2/5 rounded-full" />
         </div>
       )}
     </div>
   );
+}
+
+/** Cards grow with the row: six posters in a small window, eight at 1920, ten at 2560. */
+function cardGrowth(rowWidth: number, shape: RowShape): number {
+  const grown = Math.min(1.6, 0.95 + rowWidth / 4000);
+  return shape === "portrait" || shape === "tall" ? grown : 1 + (grown - 1) * 0.8;
 }
 
 export function Row({
@@ -124,6 +135,7 @@ export function Row({
   shape = "portrait",
   scrollKey,
   arrowsAlways = false,
+  arrowsAt,
   children,
   onEndReached,
   onViewAll,
@@ -139,6 +151,8 @@ export function Row({
   shape?: RowShape;
   alwaysActive?: boolean;
   arrowsAlways?: boolean;
+  /** Height of the arrows' middle, for cards that have text at their own middle. */
+  arrowsAt?: number;
   scrollKey?: string;
   children: React.ReactNode;
   onEndReached?: () => void;
@@ -150,7 +164,8 @@ export function Row({
 }) {
   const { settings } = useSettings();
   const t = useT();
-  const effMin = Math.max(72, Math.round(min * settings.posterScale));
+  const base = Math.max(72, min * settings.posterScale);
+  const [effMin, setEffMin] = useState(() => Math.round(base * cardGrowth(window.innerWidth * 0.94, shape)));
   const containerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [trackEl, setTrackEl] = useState<HTMLDivElement | null>(null);
@@ -172,7 +187,9 @@ export function Row({
     if (!container) return;
     const available = container.clientWidth;
     if (available <= 0) return;
-    const count = Math.max(1, Math.floor((available + GAP) / (effMin + GAP)));
+    const min = Math.round(base * cardGrowth(available, shape));
+    setEffMin(min);
+    const count = Math.max(1, Math.floor((available + GAP) / (min + GAP)));
     setCellWidth((available - (count - 1) * GAP) / count);
     setFits(count);
   };
@@ -212,7 +229,7 @@ export function Row({
     if (!userInteractedRef.current && readPos(trackEl) !== 0) {
       writePos(trackEl, 0);
     }
-  }, [children, childCount, cellWidth, trackEl, scrollKey, recallRowScroll, effMin]);
+  }, [children, childCount, cellWidth, trackEl, scrollKey, recallRowScroll, effMin, base]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -312,8 +329,15 @@ export function Row({
     const el = trackRef.current;
     if (!el) return;
     userInteractedRef.current = true;
-    const delta = (isRtlTrack(el) ? -dir : dir) * el.clientWidth;
-    el.scrollBy({ left: delta, behavior: "smooth" });
+    // From where a running glide is going, so quick presses add up. Not scrollBy:
+    // cards that arrive meanwhile would push it past others.
+    const from = rafId.current != null ? goal.current : readPos(el);
+    const stride = strideRef.current;
+    const max = el.scrollWidth - el.clientWidth;
+    cancelGlide();
+    el.style.scrollSnapType = "none";
+    el.style.scrollBehavior = "auto";
+    glideTo(el, Math.max(0, Math.min(Math.round((from + dir * el.clientWidth) / stride) * stride, max)));
   };
 
   const drag = useRef({
@@ -327,6 +351,8 @@ export function Row({
     vel: 0,
   });
   const rafId = useRef<number | null>(null);
+  /** Where the running glide ends. */
+  const goal = useRef(0);
   const strideRef = useRef(effMin + GAP);
   strideRef.current = (cellWidth ?? effMin) + GAP;
 
@@ -338,6 +364,7 @@ export function Row({
   };
 
   const glideTo = (el: HTMLDivElement, target: number, snappy = false) => {
+    goal.current = target;
     const rtl = isRtlTrack(el);
     const start = rtl ? -el.scrollLeft : el.scrollLeft;
     const distance = target - start;
@@ -368,7 +395,7 @@ export function Row({
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || e.pointerType === "touch") return;
-    if (!(e.target as Element).closest("button")) return;
+    if (!(e.target as Element).closest("button, [role=button]")) return;
     const el = trackRef.current;
     if (!el) return;
     cancelGlide();
@@ -451,17 +478,17 @@ export function Row({
   };
 
   return (
-    <div className={`flex min-w-0 flex-col gap-5 ps-[9px] ${className}`}>
+    <div className={`flex min-w-0 flex-col gap-4 ${className}`}>
       {(title || onViewAll || headerRight) && (
         // above the row before it, whose cards reach a little past their place
-        <div className="relative z-[1] flex items-baseline justify-between gap-4 pe-1">
+        <div className="relative z-[1] flex items-baseline justify-between gap-4">
           {title && (
             <div className="flex min-w-0 items-center gap-2">
               <h3
-                className={`truncate font-medium tracking-tight ${titleClassName}`}
-                style={{ fontSize: `${Math.round(17 * settings.rowTitleScale * titleScale)}px` }}
+                className={`truncate font-medium leading-[1.4] tracking-tight ${titleClassName}`}
+                style={{ fontWeight: 700, fontSize: `${Math.round(24 * settings.rowTitleScale * titleScale)}px` }}
               >
-                {(typeof title === "string" ? uiText(title) : title)}
+                {typeof title === "string" ? <Kashida>{uiText(title)}</Kashida> : title}
               </h3>
               {titleExtra}
             </div>
@@ -473,7 +500,7 @@ export function Row({
                 <button
                   type="button"
                   onClick={onViewAll}
-                  className="group/va inline-flex shrink-0 items-center gap-1 text-[12.5px] font-medium text-ink-subtle transition-colors hover:text-ink"
+                  className="group/va -me-1 inline-flex h-9 shrink-0 items-center gap-1 text-label font-medium text-ink-muted transition-colors hover:text-ink"
                 >
                   {t(viewAllLabel)}
                   <ChevronRight
@@ -522,8 +549,8 @@ export function Row({
             })}
           </div>
         </RowTrackContext.Provider>
-        <EdgeArrow side="left" visible={canPrev} always={arrowsAlways} onClick={() => scroll(-1)} />
-        <EdgeArrow side="right" visible={canNext} always={arrowsAlways} onClick={() => scroll(1)} />
+        <EdgeArrow side="left" visible={canPrev} always={arrowsAlways} at={arrowsAt} onClick={() => scroll(-1)} />
+        <EdgeArrow side="right" visible={canNext} always={arrowsAlways} at={arrowsAt} onClick={() => scroll(1)} />
       </div>
     </div>
   );
@@ -533,11 +560,13 @@ function EdgeArrow({
   side,
   visible,
   always = false,
+  at,
   onClick,
 }: {
   side: "left" | "right";
   visible: boolean;
   always?: boolean;
+  at?: number;
   onClick: () => void;
 }) {
   const t = useT();
@@ -545,6 +574,7 @@ function EdgeArrow({
   if (always) {
     return (
       <div
+        style={at ? { bottom: "auto", height: at * 2 } : undefined}
         className={`pointer-events-none absolute inset-y-0 z-30 flex w-14 items-center transition-opacity duration-200 ${
           side === "left" ? "start-0 justify-start" : "end-0 justify-end"
         } ${visible ? "opacity-100" : "opacity-0"}`}
@@ -553,7 +583,7 @@ function EdgeArrow({
           onClick={onClick}
           aria-label={label}
           tabIndex={visible ? 0 : -1}
-          className={`harbor-row-arrow mx-1 flex h-12 w-12 items-center justify-center rounded-full border border-edge-soft/50 bg-canvas/90 text-ink shadow-[0_6px_20px_-6px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-110 active:scale-95 ${
+          className={`harbor-row-arrow mx-1 flex h-11 w-11 items-center justify-center rounded-full border border-edge bg-raised text-ink shadow-[0_6px_20px_-6px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-110 active:scale-95 ${
             visible ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >
@@ -573,7 +603,7 @@ function EdgeArrow({
         onClick={onClick}
         aria-label={label}
         tabIndex={visible ? 0 : -1}
-        className={`harbor-row-arrow pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full bg-canvas/85 text-ink transition-all duration-200 hover:scale-105 hover:bg-canvas ${
+        className={`harbor-row-arrow pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-edge bg-raised text-ink transition-all duration-200 hover:scale-105 ${
           visible ? "opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100" : "pointer-events-none opacity-0"
         }`}
       >

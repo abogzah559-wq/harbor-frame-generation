@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useView } from "@/lib/view";
 import type { SourceFolder } from "@/lib/custom-sources";
 import { useAuth } from "@/lib/auth";
 import { buildFolderGrid } from "@/lib/nuvio/folder-grid";
 import { useFolderBackdrop, useFolderLogo } from "@/lib/nuvio/logos";
-import { Pencil, X } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { createPortal } from "react-dom";
 import { EditFolderImagesModal } from "./edit-folder-images-modal";
 import { TileCard, TileHoverPicture, TilePicture } from "./tile-card";
@@ -88,9 +88,9 @@ export function SourceFolderCard({
         )}
 
         {showTitle && (
-          <div className="harbor-tile-title absolute bottom-4 start-5 end-5 flex flex-col gap-1 border-s-[3px] border-white/85 ps-3 text-start drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)]">
-            <h3 className="font-display text-[27px] font-extrabold leading-[1.1] text-white">{folder.title}</h3>
-            {folder.subtitle && <p className="text-[12.5px] font-medium leading-snug text-white/85">{folder.subtitle}</p>}
+          <div className="harbor-tile-title absolute inset-x-5 bottom-4 flex flex-col text-start drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)]">
+            <h3 className="font-display text-title font-bold leading-[1.35] text-white">{folder.title}</h3>
+            {folder.subtitle && <p className="mt-1.5 text-body font-medium leading-snug text-white/85">{folder.subtitle}</p>}
           </div>
         )}
         {loading && (
@@ -114,79 +114,24 @@ export function SourceFolderCard({
         )}
       </TileCard>
 
-    {errorAddon && createPortal(
-      <div
-        className="pointer-events-auto fixed inset-0 z-[120] flex items-center justify-center bg-black/72 backdrop-blur-md animate-in fade-in duration-200"
-        onClick={(e) => {
-          if (e.target === e.currentTarget) setErrorAddon(null);
-        }}
-      >
-        <div className="flex w-full max-w-[420px] flex-col gap-6 rounded-[24px] border border-edge-soft bg-elevated/95 px-8 py-8 shadow-[0_30px_80px_-25px_rgba(0,0,0,0.85)] animate-in zoom-in-95 fade-in duration-200">
-          <div className="flex items-start justify-between gap-4">
-            <h2 className="text-[19px] font-medium tracking-tight text-ink">{t("Addon not installed")}</h2>
-            <button
-              onClick={() => setErrorAddon(null)}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-canvas/40 text-ink-subtle transition-colors hover:bg-canvas/60 hover:text-ink"
-            >
-              <X size={16} />
-            </button>
-          </div>
-          <div className="text-center text-ink-muted">
-            <p className="mb-4 text-[15px]">
-              {t("This section depends on the addon")} <strong className="text-ink" dir="ltr">{errorAddon}</strong>.
-            </p>
-            <p className="mb-6 text-[15px] leading-relaxed">
-              {t("You must install this addon in your Stremio account first so Harbor can fetch its works.")}
-            </p>
-            <button
-              onClick={() => setErrorAddon(null)}
-              className="w-full rounded-full bg-accent px-6 py-2.5 font-medium text-white shadow-sm transition-opacity hover:opacity-90"
-            >
-              {t("OK")}
-            </button>
-          </div>
-        </div>
-      </div>,
-      document.body,
-    )}
-
-    {missingTmdbKey && createPortal(
-      <div
-        className="pointer-events-auto fixed inset-0 z-[120] flex items-center justify-center bg-black/72 backdrop-blur-md animate-in fade-in duration-200"
-        onClick={(e) => {
-          if (e.target === e.currentTarget) setMissingTmdbKey(false);
-        }}
-      >
-        <div className="flex w-full max-w-[420px] flex-col gap-6 rounded-[24px] border border-edge-soft bg-elevated/95 px-8 py-8 shadow-[0_30px_80px_-25px_rgba(0,0,0,0.85)] animate-in zoom-in-95 fade-in duration-200">
-          <div className="flex items-start justify-between gap-4">
-            <h2 className="text-[19px] font-medium tracking-tight text-ink">{missingTmdbKey === "mdblist" ? t("Missing MDBList key") : t("Missing TMDB Key")}</h2>
-            <button
-              onClick={() => setMissingTmdbKey(false)}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-canvas/40 text-ink-subtle transition-colors hover:bg-canvas/60 hover:text-ink"
-            >
-              <X size={16} />
-            </button>
-          </div>
-          <div className="text-center text-ink-muted">
-            <p className="mb-4 text-[15px]">
-              {missingTmdbKey === "mdblist" ? t("This section comes from an MDBList list.") : t("This section relies on TMDB discovery features.")}
-            </p>
-            <p className="mb-6 text-[15px] leading-relaxed">
-              {missingTmdbKey === "mdblist"
-                ? t("Add your free MDBList key in Settings › Library & Metadata (there's a Get key button next to it).")
-                : t("Please add your TMDB API key in the Library & Metadata settings to view this folder.")}
-            </p>
-            <button
-              onClick={() => setMissingTmdbKey(false)}
-              className="w-full rounded-full bg-accent px-6 py-2.5 font-medium text-white shadow-sm transition-opacity hover:opacity-90"
-            >
-              {t("OK")}
-            </button>
-          </div>
-        </div>
-      </div>,
-      document.body,
-    )}
+      {errorAddon && (
+        <Notice title={t("Addon not installed")} onClose={() => setErrorAddon(null)}>
+          <p>
+            {t("This section depends on the addon")} <strong className="text-ink" dir="ltr">{errorAddon}</strong>.
+          </p>
+          <p>{t("You must install this addon in your Stremio account first so Harbor can fetch its works.")}</p>
+        </Notice>
+      )}
+      {missingTmdbKey && (
+        <Notice title={missingTmdbKey === "mdblist" ? t("Missing MDBList key") : t("Missing TMDB Key")} onClose={() => setMissingTmdbKey(false)}>
+          <p>{missingTmdbKey === "mdblist" ? t("This section comes from an MDBList list.") : t("This section relies on TMDB discovery features.")}</p>
+          <p>
+            {missingTmdbKey === "mdblist"
+              ? t("Add your free MDBList key in Settings › Library & Metadata (there's a Get key button next to it).")
+              : t("Please add your TMDB API key in the Library & Metadata settings to view this folder.")}
+          </p>
+        </Notice>
+      )}
 
     {editMode && sourceId && onEditFolderImages && (
       <EditFolderImagesModal
@@ -200,6 +145,28 @@ export function SourceFolderCard({
       />
     )}
     </>
+  );
+}
+
+/** Why a folder cannot be opened, and what to do about it. */
+function Notice({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const t = useT();
+  return createPortal(
+    <div
+      className="pointer-events-auto fixed inset-0 z-[120] flex items-center justify-center bg-black/72 px-4 backdrop-blur-md animate-in fade-in duration-200"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div role="dialog" aria-modal aria-label={title} className="flex w-full max-w-[440px] flex-col gap-4 rounded-2xl border border-edge-soft bg-elevated p-8 text-start shadow-[0_30px_80px_-25px_rgba(0,0,0,0.85)] animate-in zoom-in-95 fade-in duration-200">
+        <h2 className="text-title font-bold text-ink">{title}</h2>
+        <div className="flex flex-col gap-3 text-field text-ink-muted">{children}</div>
+        <button type="button" onClick={onClose} className="btn btn-primary mt-2">
+          {t("OK")}
+        </button>
+      </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -259,7 +226,7 @@ function FolderLogoArt({ folder }: { folder: SourceFolder }) {
 
 function FolderName({ folder }: { folder: SourceFolder }) {
   return (
-    <span className="absolute inset-0 flex items-center justify-center p-4 text-center font-display text-[20px] font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+    <span className="absolute inset-0 flex items-center justify-center p-4 text-center font-display text-heading font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
       {folder.title}
     </span>
   );

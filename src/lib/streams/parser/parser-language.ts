@@ -81,6 +81,10 @@ const LANG_TOKENS: Record<string, string> = {
 const LANG_RX =
   /\b(ENG(?:LISH)?|ITA(?:LIAN)?|RUS(?:SIAN)?|HIN(?:DI)?|ESP|SPA(?:NISH)?|LAT(?:INO|AM)?|CASTELLANO|KOR(?:EAN)?|JPN|JAPANESE|JAP|CHN|CHI(?:NESE)?|ZHO|MAN(?:DARIN)?|CANTONESE|POR(?:TUGUESE)?|PTBR|DUBLADO|GER(?:MAN)?|DEU|FRA|FRENCH|FRE|VFF|VFQ|VOSTFR|TUR(?:KISH)?|ARA(?:BIC)?|TAM(?:IL)?|TEL(?:UGU)?|CES|CZECH|CZE|DAN(?:ISH)?|FIN(?:NISH)?|HEB(?:REW)?|HUN(?:GARIAN)?|NLD|DUTCH|DUT|NOR(?:WEGIAN)?|POL(?:ISH)?|RON|ROM|ROMANIAN|SWE(?:DISH)?|THA|THAI|UKR(?:AINIAN)?|VIE(?:TNAMESE)?|MULTI|DUAL)\b/gi;
 
+/** Written in full, or by a site that only carries Spanish dubs. "Sub español" is about the subtitles. */
+const SPANISH_RX =
+  /(?<!\b(?:subs?|subt[ií]tulos?|subtitulado)[\s._-]*(?:en\s)?)\bespa[ñn]ol(?![a-z])|\b(?:mejortorrent|dontorrent|elitetorrent|wolfmax4k|grantorrent|divxtotal|newpct|pctnew|pctmix|atomixhq)/i;
+
 const FLAG_TO_LANGUAGE: Record<string, string> = {
   US: "English", GB: "English", CA: "English", AU: "English", NZ: "English", IE: "English",
   ES: "Spanish", MX: "Spanish", AR: "Spanish", CO: "Spanish", PE: "Spanish", CL: "Spanish",
@@ -173,6 +177,7 @@ export function parseLanguages(source: string): string[] {
     if (mapped) out.add(mapped);
     else if (upper === "MULTI" || upper === "DUAL") out.add("Multi");
   }
+  if (SPANISH_RX.test(text)) out.add("Spanish");
   for (const flag of text.match(FLAG_RX) ?? []) {
     const a = flag.codePointAt(0);
     const b = flag.codePointAt(2);

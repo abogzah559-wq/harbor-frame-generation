@@ -258,9 +258,19 @@ export function SeriesEpisodes({
 
   return (
     <div data-episodes className="flex scroll-mt-24 flex-col gap-6">
-      <div className="flex items-end justify-between gap-6">
-        <h3 className="text-[22px] font-medium tracking-tight text-ink">{t("Episodes")}</h3>
-        <div className="flex items-center gap-2.5">
+      <div className="flex items-center justify-between gap-6">
+        <div className="flex flex-col gap-1">
+          <h3 className="section-title">{t("Episodes")}</h3>
+          {!altActive && !aiMode && !searching && activeSeason && (activeSeason.airDate || activeSeason.episodeCount > 0) && (
+            <p className="text-label text-ink-muted">
+              {activeSeason.episodeCount === 1
+                ? t("{n} episode", { n: activeSeason.episodeCount })
+                : t("{n} episodes", { n: activeSeason.episodeCount })}
+              {activeSeason.airDate && ` · ${activeSeason.airDate.slice(0, 4)}`}
+            </p>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
           <RandomEpisodeButton meta={meta} seasons={seasons} />
           <EpisodeLayoutToggle
             value={settings.episodeLayout}
@@ -333,15 +343,6 @@ export function SeriesEpisodes({
           seriesImdbId={imdbId}
           onContextMenu={openWatchedMenu}
         />
-      )}
-
-      {!altActive && activeSeason && (activeSeason.airDate || activeSeason.episodeCount > 0) && (
-        <p className="text-[13px] text-ink-subtle">
-          {activeSeason.episodeCount === 1
-            ? t("{n} episode", { n: activeSeason.episodeCount })
-            : t("{n} episodes", { n: activeSeason.episodeCount })}
-          {activeSeason.airDate && ` · ${activeSeason.airDate.slice(0, 4)}`}
-        </p>
       )}
 
       {!altActive && loading && <EpisodeGridSkeleton />}

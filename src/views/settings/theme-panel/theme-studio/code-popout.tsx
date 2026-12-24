@@ -81,7 +81,7 @@ export function CodePopout({
         <button
           type="button"
           onClick={requestClose}
-          className="ms-auto flex h-10 items-center rounded-lg px-5 text-body font-semibold transition-opacity hover:opacity-90"
+          className="btn btn-sm btn-quiet ms-auto"
           style={{ background: IDE.accent, color: IDE.overlay }}
         >
           {t("Done")}
@@ -164,7 +164,7 @@ export function CodePopout({
                   type="button"
                   onClick={onRunJs}
                   disabled={!value.trim()}
-                  className="flex h-10 items-center gap-1.5 rounded-lg px-3.5 text-body font-semibold transition-opacity hover:opacity-90 disabled:opacity-30"
+                  className="btn btn-sm btn-quiet"
                   style={{ background: "#98c379", color: IDE.overlay }}
                 >
                   <Play size={14} strokeWidth={2.6} fill="currentColor" />

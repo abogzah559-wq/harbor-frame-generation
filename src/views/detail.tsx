@@ -1025,7 +1025,7 @@ export function DetailView({
       <section className="relative">
         <div
           data-tauri-drag-region
-          className="harbor-bleed-stremio relative h-[78vh] min-h-[640px] overflow-hidden"
+          className="harbor-bleed-stremio relative h-[84vh] min-h-[640px] overflow-hidden"
         >
           {heroArt?.backdrop ? (
             <HeroBackdrop url={heroArt.backdrop} blurUp={false} />
@@ -1037,18 +1037,18 @@ export function DetailView({
           {settings.detailTrailerAutoplay && trailerCandidate && (
             <DetailHeroTrailer candidateId={trailerCandidate} paused={trailerOpen} />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/55 via-45% to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-canvas/85 via-canvas/35 to-transparent" />
+          <div className="harbor-scrim-side absolute inset-0" />
+          <div className="harbor-scrim-bottom absolute inset-x-0 bottom-0 h-3/4" />
 
-          <div className="absolute inset-x-0 bottom-0 px-12 pb-14">
+          <div className="absolute inset-x-0 bottom-0 px-gutter pb-16">
             <div className="max-w-3xl">
               {tagline && !loading && !detectingAnime && (
-                <p className="mb-4 text-[14px] font-medium uppercase tracking-[0.2em] text-ink-subtle">
+                <p className="mb-1 text-field font-medium text-ink-muted">
                   {tagline}
                 </p>
               )}
               <TitlePlate title={heroTitle} logo={logo} loading={!heroArt} />
-              <div className="mt-6 flex flex-wrap items-center gap-3 text-[13px] font-medium text-ink-muted">
+              <div data-facts className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-field font-medium text-ink">
                 {year && (
                   <Pill
                     onClick={() => {
@@ -1106,13 +1106,13 @@ export function DetailView({
                         .querySelector('[data-anime-episodes]')
                         ?.scrollIntoView({ behavior: "smooth", block: "start" });
                     }}
-                    className="flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/12 px-3 py-1 text-[12.5px] font-semibold text-accent transition-colors hover:bg-accent/20"
+                    className="flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/12 px-3 py-1 text-body font-semibold text-accent transition-colors hover:bg-accent/20"
                   >
                     {seasonPillLabel}
                   </button>
                 )}
                 {meta.addonOrigin ? (
-                  <span data-no-translate className="flex items-center gap-2 rounded-full border border-edge bg-canvas/80 py-1 ps-1.5 pe-3 text-[12.5px] font-medium text-ink-muted">
+                  <span data-no-translate className="flex items-center gap-2 rounded-full border border-edge bg-canvas/80 py-1 ps-1.5 pe-3 text-body font-medium text-ink-muted">
                     {meta.addonOrigin.logo ? (
                       <img
                         src={meta.addonOrigin.logo}
@@ -1121,14 +1121,14 @@ export function DetailView({
                         className="h-5 w-5 rounded-full object-cover"
                       />
                     ) : (
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-raised text-[10px] font-semibold text-ink">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-raised text-micro font-semibold text-ink">
                         {meta.addonOrigin.name.charAt(0).toUpperCase()}
                       </span>
                     )}
                     {meta.addonOrigin.name}
                   </span>
                 ) : (
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-4 text-ink-muted">
                     {genres.slice(0, 3).map(({ name, id }) => (
                       <Pill
                         key={name}
@@ -1144,7 +1144,12 @@ export function DetailView({
                   </div>
                 )}
               </div>
-              <div ref={actionRowRef} className="mt-9 flex items-center gap-3 [&>*]:shrink-0">
+              {overview && (
+                <div className="mt-4">
+                  <Synopsis text={overview} clamp="line-clamp-3" />
+                </div>
+              )}
+              <div ref={actionRowRef} className="mt-7 flex items-center gap-3 [&>*]:shrink-0">
                 {upcoming ? (
                   <UpcomingCta detail={detail} onTry={() => smartPlay()} />
                 ) : (
@@ -1155,7 +1160,7 @@ export function DetailView({
                       e.preventDefault();
                       void smartPlay(true);
                     }}
-                    className="flex h-12 items-center gap-2.5 rounded-full bg-ink px-7 text-[15px] font-semibold text-canvas shadow-[0_8px_24px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.65),inset_0_-1px_0_rgba(0,0,0,0.18)] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
+                    className="btn btn-lg btn-primary"
                   >
                     <Play size={18} fill="currentColor" />
                     {smartPlayLabel}
@@ -1175,11 +1180,7 @@ export function DetailView({
                       })
                     }
                     title={traktConnected ? t("Synced to Trakt") : t("Saved locally. Connect Trakt in Settings to sync.")}
-                    className={`flex h-12 items-center gap-2.5 whitespace-nowrap rounded-full border px-6 text-[15px] font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-[transform,background-color,border-color] duration-200 active:scale-[0.98] ${
-                      inWatchlist
-                        ? "border-ink bg-ink/10 text-ink hover:bg-ink/20"
-                        : "border-edge bg-canvas/80 text-ink hover:border-ink-subtle hover:bg-canvas/95"
-                    }`}
+                    className="btn btn-lg btn-glass"
                   >
                     {inWatchlist ? (
                       <>
@@ -1248,6 +1249,7 @@ export function DetailView({
                       type: meta.type === "movie" ? "movie" : "series",
                     }}
                     anilist={isAnime ? { harborId: animeCanonicalId ?? meta.id } : null}
+                    mal={isAnime ? { harborId: animeCanonicalId ?? meta.id } : null}
                   />
                 ) : (
                   <>
@@ -1263,11 +1265,7 @@ export function DetailView({
                       }
                       aria-label={isFav ? t("Remove from favorites") : t("Add to favorites")}
                       title={isFav ? t("Favorited") : t("Favorite")}
-                      className={`group flex h-12 w-12 items-center justify-center rounded-full border transition-[transform,background-color,border-color] duration-200 active:scale-[0.94] ${
-                        isFav
-                          ? "border-accent/55 bg-accent/15 text-accent hover:bg-accent/22"
-                          : "border-edge bg-canvas/80 text-ink hover:border-ink-subtle hover:bg-canvas/95"
-                      }`}
+                      className={`btn btn-lg btn-icon btn-glass ${isFav ? "text-accent" : ""}`}
                     >
                       <Star size={20} strokeWidth={isFav ? 0 : 1.9} fill={isFav ? "currentColor" : "none"} />
                     </button>
@@ -1277,7 +1275,7 @@ export function DetailView({
                       onClick={() => setAddToListOpen((v) => !v)}
                       aria-label={t("Add to list")}
                       title={t("Add to list")}
-                      className="group flex h-12 w-12 items-center justify-center rounded-full border border-edge bg-canvas/80 text-ink transition-[transform,background-color,border-color] duration-200 hover:border-ink-subtle hover:bg-canvas/95 active:scale-[0.94]"
+                      className="btn btn-lg btn-icon btn-glass group"
                     >
                       <Layers size={20} strokeWidth={1.9} />
                     </button>
@@ -1293,11 +1291,7 @@ export function DetailView({
                         onClick={markThisMovieWatched}
                         aria-label={t("Mark watched")}
                         title={watchedMark ? t("Marked watched") : t("Mark watched")}
-                        className={`group flex h-12 w-12 items-center justify-center rounded-full border transition-[transform,background-color,border-color] duration-200 active:scale-[0.94] ${
-                          watchedMark
-                            ? "border-accent/55 bg-accent/15 text-accent"
-                            : "border-edge bg-canvas/80 text-ink hover:border-ink-subtle hover:bg-canvas/95"
-                        }`}
+                        className={`btn btn-lg btn-icon btn-glass ${watchedMark ? "text-accent" : ""}`}
                       >
                         <Check size={20} strokeWidth={2.4} />
                       </button>
@@ -1308,7 +1302,7 @@ export function DetailView({
                         onClick={() => setTrailerOpen(true)}
                         aria-label={t("Watch trailer")}
                         title={t("Watch trailer")}
-                        className="group flex h-12 w-12 items-center justify-center rounded-full border border-edge bg-canvas/80 text-ink transition-[transform,background-color,border-color] duration-200 hover:border-ink-subtle hover:bg-canvas/95 active:scale-[0.94]"
+                        className="btn btn-lg btn-icon btn-glass group"
                       >
                         <PreviewIcon size={20} />
                       </button>
@@ -1328,7 +1322,7 @@ export function DetailView({
                   <button
                     type="button"
                     onClick={promoteMetaToRoot}
-                    className="flex h-12 items-center gap-2 rounded-full border border-edge bg-canvas/80 px-5 text-[14px] font-medium text-ink-muted transition-colors hover:border-ink-subtle hover:bg-canvas/95 hover:text-ink"
+                    className="btn btn-lg btn-glass"
                   >
                     {meta.type === "series" || meta.type === "tv"
                       ? t("Open in TV Shows")
@@ -1343,15 +1337,8 @@ export function DetailView({
         </div>
       </section>
 
-      <div data-tauri-drag-region className="flex flex-col gap-16 px-12 pb-24 pt-14">
-        {(overview || heroAwardsInline) && (
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
-            {overview && <Synopsis text={overview} />}
-            {heroAwardsInline && (
-              <div className="lg:ms-auto lg:shrink-0">{heroAwardsInline}</div>
-            )}
-          </div>
-        )}
+      <div data-tauri-drag-region className="flex flex-col gap-16 px-gutter pb-24 pt-8">
+        {heroAwardsInline}
         {loading && (meta.type === "series" || isAnime) && <EpisodeGridSkeleton />}
 
         {isAnime && streamers.length > 0 && <FadeInUp><StreamingLinks streamers={streamers} /></FadeInUp>}
@@ -1576,28 +1563,6 @@ export function DetailView({
           const hasChanges = layout.order.length > 0 || layout.hidden.length > 0;
           return (
             <>
-              <div className="flex items-center justify-end gap-2">
-                {layoutEdit && hasChanges && (
-                  <button
-                    onClick={() => persist(resetDetailCustomization())}
-                    className="flex h-8 items-center gap-1.5 rounded-md border border-edge-soft/40 bg-canvas/80 px-2.5 text-[12px] font-medium text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
-                  >
-                    <RotateCcw size={12} strokeWidth={2.2} />
-                    {t("Reset")}
-                  </button>
-                )}
-                <button
-                  onClick={() => setLayoutEdit((v) => !v)}
-                  className={`flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-[12px] font-medium transition-colors ${
-                    layoutEdit
-                      ? "border-ink bg-ink text-canvas hover:opacity-90"
-                      : "border-edge-soft/40 bg-canvas/80 text-ink-muted hover:bg-canvas hover:text-ink"
-                  }`}
-                >
-                  <Pencil size={12} strokeWidth={2.4} />
-                  {layoutEdit ? t("Done editing") : t("Customize layout")}
-                </button>
-              </div>
               <FadeInUp>
               <ContentRails
                 sections={railSections}
@@ -1607,12 +1572,27 @@ export function DetailView({
                 onToggleHidden={(k) => persist(toggleSectionHidden(layout, k))}
               />
               </FadeInUp>
+              {/* While arranging, the buttons stay in sight at the bottom of the window. */}
+              <div className={layoutEdit ? "float-bar" : "flex justify-end"}>
+                <div className={layoutEdit ? "" : "-me-4"}>
+                  {layoutEdit && hasChanges && (
+                    <button type="button" onClick={() => persist(resetDetailCustomization())} className="btn btn-sm btn-quiet">
+                      <RotateCcw size={16} strokeWidth={2} />
+                      {t("Reset")}
+                    </button>
+                  )}
+                  <button type="button" onClick={() => setLayoutEdit((v) => !v)} className={`btn btn-sm ${layoutEdit ? "btn-primary" : "btn-quiet"}`}>
+                    {layoutEdit ? <Check size={16} strokeWidth={2.4} /> : <Pencil size={16} strokeWidth={2} />}
+                    {layoutEdit ? t("Done editing") : t("Customize layout")}
+                  </button>
+                </div>
+              </div>
             </>
           );
         })()}
 
         {!loading && !detail && !isAnime && !addonNative && !settings.tmdbKey && (
-          <div className="rounded-2xl border border-dashed border-edge px-6 py-12 text-center text-[14px] text-ink-muted">
+          <div className="empty-note">
             {t("Add a TMDB key in Settings to see cast, related titles, and trailers here.")}
           </div>
         )}

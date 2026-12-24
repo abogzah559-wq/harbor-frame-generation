@@ -157,7 +157,7 @@ export function SeekBar({
             />
           ) : (
             <div
-              className="pointer-events-none absolute -top-9 -translate-x-1/2 rounded-md border border-white/10 bg-black/90 px-2 py-1 font-mono text-[12px] font-semibold tabular-nums text-white shadow-lg"
+              className="pointer-events-none absolute -top-9 -translate-x-1/2 rounded-md border border-white/10 bg-black/90 px-2 py-1 text-body font-semibold tabular-nums text-white shadow-lg"
               style={{ left: `${(hover / dur) * 100}%` }}
             >
               {fmtTime(hover)}

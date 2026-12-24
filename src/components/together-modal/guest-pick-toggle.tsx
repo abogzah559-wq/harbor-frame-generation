@@ -9,14 +9,14 @@ export function GuestPickToggle() {
   return (
     <button
       onClick={() => update({ togetherGuestsPick: !on })}
-      className="flex h-12 items-center justify-between gap-2 rounded-lg border border-edge px-3 text-[12.5px] text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+      className="flex h-12 items-center justify-between gap-2 rounded-lg border border-edge px-3 text-body text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
       aria-pressed={on}
     >
       <span className="flex min-w-0 items-center gap-2">
         <ListChecks size={13} strokeWidth={1.9} className="shrink-0" />
         <span className="flex min-w-0 flex-col text-start">
           <span className="truncate">{t("Guests pick their own source")}</span>
-          <span className="truncate text-[10.5px] text-ink-subtle">
+          <span className="truncate text-caption text-ink-subtle">
             {t("Prompts guests to choose instead of auto-matching")}
           </span>
         </span>

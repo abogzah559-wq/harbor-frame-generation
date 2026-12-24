@@ -66,12 +66,13 @@ async function rows(app, screen) {
   await app.show({ kind: "live" });
   await app.page.waitForTimeout(4000);
   const guide = await app.page.evaluate(() => {
-    const now = [...document.querySelectorAll("main div, #root div")].find((e) => e.classList.contains("bg-danger") && e.classList.contains("w-px"));
-    const scroller = now?.closest(".overflow-x-auto");
+    const now = document.querySelector("[data-now-line]");
+    let scroller = now?.parentElement;
+    while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowX)) scroller = scroller.parentElement;
     if (!now || !scroller) return null;
     const line = now.getBoundingClientRect(), box = scroller.getBoundingClientRect();
-    const under = [...scroller.querySelectorAll("button")].filter((b) => { const r = b.getBoundingClientRect(); return r.left <= line.left && r.right >= line.left && r.height > 20; });
-    return { line: line.left, left: box.left, right: box.right, at: scroller.scrollLeft, live: under.filter((b) => b.textContent.includes("مباشر")).length, under: under.length };
+    const under = [...scroller.querySelectorAll("[data-program]")].filter((b) => { const r = b.getBoundingClientRect(); return r.left <= line.left && r.right >= line.left && r.height > 20; });
+    return { line: line.left, left: box.left, right: box.right, at: scroller.scrollLeft, live: under.filter((b) => (b.getAttribute("aria-label") ?? "").includes("مباشر")).length, under: under.length };
   });
   check("the guide opens at the present hour", !!guide && guide.line > guide.left + 50 && guide.line < guide.right - 150, JSON.stringify(guide));
   check("the line of the present hour crosses the programmes that are on", !!guide && guide.live > 3 && guide.live === guide.under, JSON.stringify(guide));

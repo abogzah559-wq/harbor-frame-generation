@@ -95,20 +95,20 @@ export function TogetherInviteToast() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-0.5 pe-1">
-          <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-accent">
+          <span className="text-caption font-semibold text-accent">
             {guestPick ? t("Pick your source") : t("{name} started watching", { name })}
           </span>
-          <span className="flex items-center gap-2 truncate text-[13.5px] font-semibold text-ink">
+          <span className="flex items-center gap-2 truncate text-label font-semibold text-ink">
             <span data-no-translate className="max-w-[280px] truncate">{invite.mediaTitle}</span>
             {subtitle && (
-              <span className="font-mono text-[11px] tracking-[0.1em] text-ink-subtle">{subtitle}</span>
+              <span className="font-mono text-caption text-ink-subtle">{subtitle}</span>
             )}
           </span>
         </div>
 
         <button
           onClick={onJoin}
-          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-ink px-4 text-[12.5px] font-semibold text-canvas transition-transform hover:scale-[1.04]"
+          className="btn btn-sm btn-primary"
         >
           {guestPick ? t("Choose") : t("Join")} <ArrowRight size={13} strokeWidth={2.4} className="dir-icon" />
         </button>

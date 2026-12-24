@@ -20,12 +20,12 @@ export function CastChip({ member, onClick }: { member: CastMember; onClick: () 
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-[12px] font-medium text-ink-subtle">
+          <div className="flex h-full w-full items-center justify-center text-body font-medium text-ink-subtle">
             {member.name.slice(0, 1)}
           </div>
         )}
       </div>
-      <span className="line-clamp-1 w-full text-center text-[10.5px] text-ink transition-colors group-hover/chip:text-ink">
+      <span className="line-clamp-1 w-full text-center text-caption text-ink transition-colors group-hover/chip:text-ink">
         {member.name.split(" ")[0]}
       </span>
     </button>

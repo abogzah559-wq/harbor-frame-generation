@@ -111,7 +111,7 @@ export function P2PAdvancedSection() {
         title={t("Stream cache")}
         subtitle={t("Downloaded peer-to-peer stream files are kept on disk so reopening a title resumes instantly instead of starting over. Control how long they stay and where they live.")}
       >
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 rounded-xl bg-surface px-5 py-4">
           <span className="text-label font-semibold text-ink">{t("Keep cached files for")}</span>
           <p className="text-body text-ink-muted">
             {t("After you stop watching, a stream file stays cached for this long so reopening resumes instead of re-downloading. Older files are cleaned up automatically. Off deletes the file as soon as you leave the player.")}
@@ -134,7 +134,7 @@ export function P2PAdvancedSection() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 pt-1">
+        <div className="flex flex-col gap-2 rounded-xl bg-surface px-5 py-4">
           <span className="text-label font-semibold text-ink">{t("Keep at most")}</span>
           <p className="text-body text-ink-muted">
             {t("Cap how much disk the cache can use. When it goes over, Harbor deletes the oldest files first. Enforced on launch and as streams close.")}
@@ -151,7 +151,7 @@ export function P2PAdvancedSection() {
                     : "border border-edge-soft text-ink-muted hover:border-edge hover:text-ink"
                 }`}
               >
-                {t(c.label)}
+                <bdi>{t(c.label)}</bdi>
               </button>
             ))}
           </div>
@@ -167,17 +167,17 @@ export function P2PAdvancedSection() {
         />
 
         {isTauri && (
-          <div className="flex flex-col gap-2 pt-1">
+          <div className="flex flex-col gap-2 rounded-xl bg-surface px-5 py-4">
             <span className="text-label font-semibold text-ink">{t("Cache location")}</span>
             <p className="truncate text-body text-ink-muted" title={cachePath}>
               {cachePath || t("Default app cache folder")}
-              {!customDir && <span className="ms-1.5 text-ink-subtle/70">({t("Default")})</span>}
+              {!customDir && <span className="ms-1.5 text-ink-muted">({t("Default")})</span>}
             </p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => void pickDir()}
-                className="flex h-10 items-center gap-2 rounded-lg border border-edge-soft px-4 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                className="btn btn-sm"
               >
                 <FolderOpen size={14} strokeWidth={2.2} />
                 {t("Change…")}
@@ -186,7 +186,7 @@ export function P2PAdvancedSection() {
                 <button
                   type="button"
                   onClick={() => update({ streamCacheDir: "" })}
-                  className="flex h-10 items-center gap-2 rounded-lg border border-edge-soft px-4 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+                  className="btn btn-sm"
                 >
                   <RotateCcw size={14} strokeWidth={2.2} />
                   {t("Reset")}
@@ -242,7 +242,7 @@ export function P2PAdvancedSection() {
           <button
             type="button"
             onClick={() => void copyDiagnostics()}
-            className="flex h-10 items-center gap-2 rounded-lg border border-edge-soft px-4 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink"
+            className="btn btn-sm"
           >
             {copied ? (
               <Check size={14} strokeWidth={2.6} className="text-emerald-400" />
@@ -256,7 +256,7 @@ export function P2PAdvancedSection() {
               type="button"
               onClick={() => void revealEngineFolder()}
               disabled={opening}
-              className="flex h-10 items-center gap-2 rounded-lg border border-edge-soft px-4 text-body font-semibold text-ink-muted transition-colors hover:border-edge hover:text-ink disabled:opacity-60"
+              className="btn btn-sm"
             >
               {opening ? (
                 <Loader2 size={14} className="animate-spin" />
