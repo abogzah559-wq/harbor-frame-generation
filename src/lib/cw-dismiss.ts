@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { clearResume } from "./resume";
-import { episodeFromVideoId, libraryPut, type LibraryItem } from "./stremio";
+import { episodeFromVideoId, libraryGetOne, libraryPut, type LibraryItem } from "./stremio";
 
 const SIMKL_KEY = "harbor.cw.dismissed.simkl";
 const dismissed = new Set<string>();
@@ -56,11 +56,19 @@ export function dismissCw(item: LibraryItem, authKey: string | null): void {
     item.state.season ?? (kitsuThreeSeg ? 1 : se?.season),
     item.state.episode ?? (kitsuThreeSeg ? Number(vid.split(":")[2]) : se?.episode),
   );
-  void libraryPut(authKey, {
+  void clearCloudOffset(authKey, id).catch(() => {});
+}
+
+/** On the item as it is now: the one on the screen may be from before the title was
+ *  saved, un-saved or watched further. */
+async function clearCloudOffset(authKey: string, id: string): Promise<void> {
+  const item = await libraryGetOne(authKey, id);
+  if (!item?.state) return;
+  await libraryPut(authKey, {
     ...item,
     state: { ...item.state, timeOffset: 0 },
     _mtime: new Date().toISOString(),
-  }).catch(() => {});
+  });
 }
 
 function subscribe(cb: () => void): () => void {

@@ -1,6 +1,6 @@
 import type { Meta } from "@/lib/cinemeta";
 import { libraryGetOne, libraryPut, type LibraryItem } from "@/lib/stremio";
-import { encodeWatchedEpisodes } from "@/lib/stremio-watched";
+import { decodeWatchedEpisodes, encodeWatchedEpisodes } from "@/lib/stremio-watched";
 
 type CinemetaVideo = NonNullable<Meta["videos"]>[number];
 
@@ -39,16 +39,29 @@ function baseState(base: LibraryItem | null): FullState {
   };
 }
 
+type Change = { state: Partial<FullState>; inHistory?: boolean };
+
+/** Writes what was watched. Whether the title is saved is the user's own choice
+ *  and stays as it is; a title the library does not have yet goes in as watched,
+ *  not as saved. `change` gives null when there is nothing to write. */
 async function putWithState(
   authKey: string,
   meta: Meta,
   canonicalId: string,
-  patch: (base: LibraryItem | null, prev: FullState) => Partial<FullState>,
+  change: (prev: FullState) => Change | null | Promise<Change | null>,
 ): Promise<boolean> {
-  const base = await libraryGetOne(authKey, canonicalId).catch(() => null);
+  let base: LibraryItem | null;
+  try {
+    base = await libraryGetOne(authKey, canonicalId);
+  } catch {
+    return false;
+  }
   const prev = baseState(base);
+  const changed = await change(prev);
+  if (!changed) return true;
   const now = new Date().toISOString();
-  const state: FullState = { ...prev, ...patch(base, prev), lastWatched: now };
+  const state: FullState = { ...prev, ...changed.state, lastWatched: now };
+  const removed = base ? base.removed === true : true;
   const name = (base?.name?.trim() || meta.name || "").trim();
   if (!name) return false;
   const baseRecord = base as unknown as Record<string, unknown> | null;
@@ -70,8 +83,8 @@ async function putWithState(
       featuredVideoId: baseHints.featuredVideoId ?? null,
       hasScheduledVideos: baseHints.hasScheduledVideos ?? false,
     },
-    removed: false,
-    temp: false,
+    removed,
+    temp: base && !(removed && changed.inHistory) ? base.temp === true : true,
     _ctime: base?._ctime ?? now,
     _mtime: now,
   };
@@ -89,20 +102,35 @@ export function markMovieWatchedStremio(
   canonicalId: string,
   watched: boolean,
 ): Promise<boolean> {
-  return putWithState(authKey, meta, canonicalId, (_base, prev) => ({
-    flaggedWatched: watched ? 1 : 0,
-    timesWatched: watched ? Math.max(1, prev.timesWatched) : prev.timesWatched,
+  return putWithState(authKey, meta, canonicalId, (prev) => ({
+    state: {
+      flaggedWatched: watched ? 1 : 0,
+      timesWatched: watched ? Math.max(1, prev.timesWatched) : prev.timesWatched,
+    },
+    // A film taken out of the history and watched again is back in it.
+    inHistory: watched,
   }));
 }
 
-export async function setEpisodesWatchedStremio(
+/** `marks`: "season:episode" → watched or not, for the episodes marked here. They
+ *  go on top of the marks the item has at that moment, so the ones made on other
+ *  devices stay. */
+export function setEpisodesWatchedStremio(
   authKey: string,
   meta: Meta,
   canonicalId: string,
-  watchedKeys: Set<string>,
-  videos: CinemetaVideo[] | undefined,
+  marks: Map<string, boolean>,
+  videos: CinemetaVideo[],
 ): Promise<boolean> {
-  const field = await encodeWatchedEpisodes(watchedKeys, videos);
-  if (field == null) return false;
-  return putWithState(authKey, meta, canonicalId, () => ({ watched: field }));
+  return putWithState(authKey, meta, canonicalId, async (prev) => {
+    const before = await decodeWatchedEpisodes(prev.watched, videos);
+    const after = new Set(before);
+    for (const [episode, watched] of marks) {
+      if (watched) after.add(episode);
+      else after.delete(episode);
+    }
+    if (after.size === before.size && [...after].every((k) => before.has(k))) return null;
+    const watched = await encodeWatchedEpisodes(after, videos);
+    return watched ? { state: { watched } } : null;
+  });
 }

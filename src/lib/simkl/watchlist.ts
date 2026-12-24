@@ -11,7 +11,13 @@ export type RawIds = {
   anidb?: number;
 };
 type RawNode = { title?: string; year?: number | null; ids?: RawIds };
-type RawEntry = { added_to_watchlist_at?: string; movie?: RawNode; show?: RawNode };
+type RawEntry = {
+  added_to_watchlist_at?: string;
+  last_watched_at?: string | null;
+  watched_episodes_count?: number;
+  movie?: RawNode;
+  show?: RawNode;
+};
 type RawAllItems = { movies?: RawEntry[]; shows?: RawEntry[]; anime?: RawEntry[] };
 
 export function num(v: number | string | undefined): number | undefined {
@@ -34,13 +40,16 @@ export function mapIds(ids: RawIds | undefined): SimklIds {
   };
 }
 
-async function fetchByStatus(status: string, onError?: () => void): Promise<SimklItem[]> {
+async function requestStatus(status: string): Promise<RawAllItems> {
   // Simkl answers with null when there is nothing on the list.
-  const data =
-    (await simklRequest<RawAllItems | null>(`/sync/all-items/all/${status}`).catch(() => {
-      onError?.();
-      return null;
-    })) ?? {};
+  return (await simklRequest<RawAllItems | null>(`/sync/all-items/all/${status}`)) ?? {};
+}
+
+async function fetchByStatus(status: string, onError?: () => void): Promise<SimklItem[]> {
+  const data = await requestStatus(status).catch((): RawAllItems => {
+    onError?.();
+    return {};
+  });
   const out: SimklItem[] = [];
   for (const e of data.movies ?? []) {
     const m = e.movie;
@@ -96,20 +105,40 @@ export async function addToWatchlist(target: SimklTarget): Promise<boolean> {
   }
 }
 
-export async function removeFromWatchlist(target: SimklTarget): Promise<boolean> {
+function namesOf(kind: "movie" | "show", ids: RawIds | undefined): string[] {
+  const { imdb, tmdb, mal } = mapIds(ids);
+  return [imdb, tmdb && `tmdb:${kind === "movie" ? "movie" : "tv"}:${tmdb}`, mal && `mal:${mal}`].filter((v): v is string => !!v);
+}
+
+/** Off "plan to watch", by the ids Harbor has for the titles. Simkl has one call
+ *  to take a title off a list, and it deletes what was watched of it as well. So
+ *  that one is only for titles without a history. The others move to the list
+ *  where a title that was watched belongs, and those on another list stay there. */
+export async function removeFromWatchlist(harborIds: string[]): Promise<boolean> {
+  const wanted = new Set(harborIds);
+  const remove = { movies: [] as object[], shows: [] as object[] };
+  const move = { movies: [] as object[], shows: [] as object[] };
   try {
-    if (target.kind === "movie") {
-      await simklRequest("/sync/history/remove", {
-        method: "POST",
-        body: { movies: [{ ids: target.ids }] },
-      });
-      return true;
+    const planned = await requestStatus("plantowatch");
+    const sort = (entries: RawEntry[] | undefined, kind: "movie" | "show") => {
+      for (const e of entries ?? []) {
+        const ids = (kind === "movie" ? e.movie : e.show)?.ids;
+        if (!ids || !namesOf(kind, ids).some((id) => wanted.has(id))) continue;
+        const bucket = kind === "movie" ? "movies" : "shows";
+        const { last_watched_at: at } = e;
+        if (!at && !e.watched_episodes_count) remove[bucket].push({ ids });
+        else if (kind === "movie") move.movies.push({ to: "completed", ids, ...(at ? { watched_at: at } : {}) });
+        else move.shows.push({ to: "watching", ids });
+      }
+    };
+    sort(planned.movies, "movie");
+    sort([...(planned.shows ?? []), ...(planned.anime ?? [])], "show");
+    if (remove.movies.length + remove.shows.length > 0) {
+      await simklRequest("/sync/history/remove", { method: "POST", body: remove });
     }
-    const ids = simklTargetIds(target);
-    await simklRequest("/sync/history/remove", {
-      method: "POST",
-      body: { shows: [{ ids }] },
-    });
+    if (move.movies.length + move.shows.length > 0) {
+      await simklRequest("/sync/add-to-list", { method: "POST", body: move });
+    }
     return true;
   } catch {
     return false;

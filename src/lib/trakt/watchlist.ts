@@ -1,5 +1,5 @@
 import { traktRequest } from "./client";
-import type { TraktItem, TraktTarget } from "./types";
+import type { TraktIds, TraktItem, TraktTarget } from "./types";
 
 type RawWatchlistRow = {
   rank?: number;
@@ -63,25 +63,19 @@ export async function addToWatchlist(target: TraktTarget): Promise<boolean> {
   return false;
 }
 
-export async function removeFromWatchlist(target: TraktTarget): Promise<boolean> {
+/** Off the watchlist only: the history on Trakt is another list. */
+export async function removeFromWatchlist(targets: TraktTarget[]): Promise<boolean> {
+  if (targets.length === 0) return true;
+  const movies: Array<{ ids: TraktIds }> = [];
+  const shows: Array<{ ids: TraktIds }> = [];
+  for (const target of targets) {
+    if (target.kind === "movie") movies.push({ ids: target.ids });
+    else shows.push({ ids: target.kind === "show" ? target.ids : target.show.ids });
+  }
   try {
-    if (target.kind === "movie") {
-      await traktRequest("/sync/watchlist/remove", {
-        method: "POST",
-        body: { movies: [{ ids: target.ids }] },
-      });
-      return true;
-    }
-    if (target.kind === "show" || target.kind === "episode") {
-      const ids = target.kind === "show" ? target.ids : target.show.ids;
-      await traktRequest("/sync/watchlist/remove", {
-        method: "POST",
-        body: { shows: [{ ids }] },
-      });
-      return true;
-    }
+    await traktRequest("/sync/watchlist/remove", { method: "POST", body: { movies, shows } });
+    return true;
   } catch {
     return false;
   }
-  return false;
 }

@@ -2,6 +2,7 @@ import { Check, Heart, Play } from "lucide-react";
 import { useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { markMovieWatched } from "@/lib/mark-watched";
+import { useTmdbImdbId } from "@/lib/providers/tmdb";
 import { toggleWatchlist, useInWatchlist } from "@/lib/watchlist";
 import { useT } from "@/lib/i18n";
 
@@ -15,7 +16,8 @@ export function ElegantHoverActions({
   preview?: boolean;
 }) {
   const t = useT();
-  const inWatchlist = useInWatchlist(meta.id);
+  const imdbId = useTmdbImdbId(meta.id);
+  const inWatchlist = useInWatchlist(meta.id, [imdbId]);
   const [watched, setWatched] = useState(false);
   const movie = meta.type === "movie";
   const act = (e: React.MouseEvent, fn: () => void) => {
@@ -68,7 +70,7 @@ export function ElegantHoverActions({
           title={inWatchlist ? t("Remove from watchlist") : t("Add to watchlist")}
           onClick={(e) =>
             act(e, () => {
-              toggleWatchlist({ id: meta.id, type: meta.type, name: meta.name, poster: meta.poster });
+              toggleWatchlist({ id: meta.id, type: meta.type, name: meta.name, poster: meta.poster, imdbId });
             })
           }
           className={`${btn} flex h-9 w-9 items-center justify-center rounded-full text-white transition-transform hover:scale-110`}

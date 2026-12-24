@@ -14,7 +14,14 @@ export type Tab = "watchlist" | "history" | "local" | "lists" | "trakt" | "anili
 
 export type TypeKey = "all" | "movie" | "series";
 
-export type WatchlistMerged = { key: string; meta: Meta; date: number | null; stremioId?: string };
+/** `ids`: every id under which the lists hold the title. */
+export type WatchlistMerged = {
+  key: string;
+  meta: Meta;
+  date: number | null;
+  stremioId?: string;
+  ids?: string[];
+};
 
 export function TabBtn({
   active,
@@ -195,14 +202,15 @@ export function SortControl() {
   );
 }
 
-export function GroupedGrid<
-  T extends { meta: Meta; date: number | null; key: string; stremioId?: string },
->({
+/** `removable`: the entries `onRemove` is for; all of them when it is left out. */
+export function GroupedGrid<T extends WatchlistMerged>({
   groups,
   onRemove,
+  removable,
 }: {
   groups: Array<{ label: string; items: T[] }>;
-  onRemove?: (stremioId: string) => void;
+  onRemove?: (entry: T) => void;
+  removable?: (entry: T) => boolean;
 }) {
   const t = useT();
   return (
@@ -217,7 +225,8 @@ export function GroupedGrid<
               <WatchlistCard
                 key={it.key}
                 meta={it.meta}
-                onRemove={onRemove && it.stremioId ? () => onRemove(it.stremioId as string) : undefined}
+                ids={it.ids}
+                onRemove={onRemove && (!removable || removable(it)) ? () => onRemove(it) : undefined}
               />
             ))}
           </Grid>

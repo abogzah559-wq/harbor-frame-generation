@@ -12,6 +12,11 @@ export type TraktEpisodeRef = {
   imdbEpisode?: number;
 };
 
+/** An imdb id does not say whether it is a film or a series: the caller does. */
+export function traktTargetAs(target: TraktTarget, type: "movie" | "series"): TraktTarget {
+  return target.kind === "movie" && target.ids.imdb && type === "series" ? { kind: "show", ids: target.ids } : target;
+}
+
 export function stremioIdToTraktTarget(
   metaId: string,
   episode?: TraktEpisodeRef,

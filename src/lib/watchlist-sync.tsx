@@ -1,102 +1,74 @@
 import { useEffect } from "react";
 import { useAuth } from "@/lib/auth";
-import { library } from "@/lib/stremio";
+import { isBookmarked, library } from "@/lib/stremio";
 import { fetchWatchlist } from "@/lib/trakt/watchlist";
 import { useTrakt } from "@/lib/trakt/provider";
 import { fetchWatchlist as fetchSimklWatchlist } from "@/lib/simkl/watchlist";
 import { useSimkl } from "@/lib/simkl/provider";
-import { setWatchlistAggregate } from "@/lib/watchlist";
+import { listedIds, setLinkedWatchlist } from "@/lib/watchlist";
 
-const STORE: { stremio: string[]; trakt: string[]; simkl: string[] } = {
-  stremio: [],
-  trakt: [],
-  simkl: [],
-};
-
-function pushAggregate() {
-  setWatchlistAggregate([...STORE.stremio, ...STORE.trakt, ...STORE.simkl]);
-}
-
+/** Keeps the marks in step with the accounts. Those of one account go with it: the
+ *  next profile has a list of its own. */
 export function WatchlistSync() {
   const { authKey } = useAuth();
-  const { isConnected: traktConnected } = useTrakt();
-  const { isConnected: simklConnected } = useSimkl();
+  const { isConnected: traktConnected, username: traktUser } = useTrakt();
+  const { isConnected: simklConnected, username: simklUser } = useSimkl();
 
   useEffect(() => {
     if (!authKey) {
-      STORE.stremio = [];
-      pushAggregate();
+      setLinkedWatchlist("stremio", []);
       return;
     }
     let cancelled = false;
+    const asked = Date.now();
     library(authKey)
       .then((items) => {
-        if (cancelled) return;
-        const ids: string[] = [];
-        for (const it of items) {
-          if (it.removed) continue;
-          ids.push(it._id);
-        }
-        STORE.stremio = ids;
-        pushAggregate();
+        if (!cancelled) setLinkedWatchlist("stremio", items.filter(isBookmarked).map((it) => [it._id]), asked);
       })
       .catch(() => {});
     return () => {
       cancelled = true;
+      setLinkedWatchlist("stremio", []);
     };
   }, [authKey]);
 
   useEffect(() => {
     if (!traktConnected) {
-      STORE.trakt = [];
-      pushAggregate();
+      setLinkedWatchlist("trakt", []);
       return;
     }
     let cancelled = false;
-    fetchWatchlist()
+    const asked = Date.now();
+    let failed = false;
+    fetchWatchlist(() => (failed = true))
       .then((items) => {
-        if (cancelled) return;
-        const ids: string[] = [];
-        for (const t of items) {
-          if (t.ids.imdb) ids.push(t.ids.imdb);
-          if (t.ids.tmdb) {
-            ids.push(t.type === "movie" ? `tmdb:movie:${t.ids.tmdb}` : `tmdb:tv:${t.ids.tmdb}`);
-          }
-        }
-        STORE.trakt = ids;
-        pushAggregate();
+        if (!cancelled && !failed) setLinkedWatchlist("trakt", items.map(listedIds), asked);
       })
       .catch(() => {});
     return () => {
       cancelled = true;
+      setLinkedWatchlist("trakt", []);
     };
-  }, [traktConnected]);
+  }, [traktConnected, traktUser]);
 
   useEffect(() => {
     if (!simklConnected) {
-      STORE.simkl = [];
-      pushAggregate();
+      setLinkedWatchlist("simkl", []);
       return;
     }
     let cancelled = false;
-    fetchSimklWatchlist()
+    const asked = Date.now();
+    let failed = false;
+    fetchSimklWatchlist(() => (failed = true))
       .then((items) => {
-        if (cancelled) return;
-        const ids: string[] = [];
-        for (const it of items) {
-          if (it.ids.imdb) ids.push(it.ids.imdb);
-          if (it.ids.tmdb) {
-            ids.push(it.type === "movie" ? `tmdb:movie:${it.ids.tmdb}` : `tmdb:tv:${it.ids.tmdb}`);
-          }
-        }
-        STORE.simkl = ids;
-        pushAggregate();
+        if (!cancelled && !failed) setLinkedWatchlist("simkl", items.map(listedIds), asked);
       })
       .catch(() => {});
     return () => {
       cancelled = true;
+      setLinkedWatchlist("simkl", []);
     };
-  }, [simklConnected]);
+  }, [simklConnected, simklUser]);
 
   return null;
 }

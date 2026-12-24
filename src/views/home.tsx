@@ -37,6 +37,7 @@ import {
   cwSortKey,
   episodeFromVideoId,
   isCwMember,
+  lastWatchedAt,
   library,
   type LibraryItem,
 } from "@/lib/stremio";
@@ -335,7 +336,7 @@ export function Home({ active = true }: { active?: boolean }) {
           } catch {}
           const resumeEntries: { id: string; ms: number; season?: number; episode?: number; t?: number }[] = [];
           for (const i of libItems) {
-            const mt = Date.parse(i._mtime ?? "");
+            const mt = lastWatchedAt(i);
             if (i.state?.timeOffset && i.state.timeOffset > 0) {
               const vid = i.state.video_id ?? "";
               const kitsuThreeSeg =
