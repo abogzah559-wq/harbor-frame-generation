@@ -84,11 +84,10 @@ export async function fetchLetterboxdFriendsReviews(username: string, slug: stri
   return html === null ? [] : parseReviews(html, `${SITE}${path}`);
 }
 
-/** The user name in what was typed: a name, @name or the address of a profile. */
-export function letterboxdName(typed: string): string {
-  return typed
-    .trim()
-    .replace(/^(https?:\/\/)?(www\.)?letterboxd\.com\//i, "")
-    .replace(/^@/, "")
-    .replace(/[/?#].*$/, "");
+/** The user name in what was typed: a name, @name or the address of a profile.
+ *  Null while it is none of these, such as an address that is not finished. */
+export function letterboxdName(typed: string): string | null {
+  const text = typed.trim();
+  if (!text) return "";
+  return text.match(/^(?:@|(?:https?:\/\/)?(?:www\.)?letterboxd\.com\/)?(\w+)(?:[/?#].*)?$/i)?.[1] ?? null;
 }

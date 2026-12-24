@@ -6,4 +6,5 @@ it("finds the user name in what was typed", () => {
     expect(letterboxdName(typed)).toBe("viewer");
   }
   expect(letterboxdName("  ")).toBe("");
+  for (const typed of ["https:", "https://", "https://letterboxd.com/", "letterboxd.com", "two names"]) expect(letterboxdName(typed)).toBeNull();
 });

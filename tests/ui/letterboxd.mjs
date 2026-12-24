@@ -118,8 +118,18 @@ await name.fill("https://letterboxd.com/another/");
 await page.waitForTimeout(1000);
 check("the address of a profile is taken as its name", (await name.inputValue()) === "another" && (await stored()).username === "another", JSON.stringify(await stored()));
 check("and only the switch and the name are kept", Object.keys(await stored()).sort().join() === "enabled,username", JSON.stringify(await stored()));
+await name.fill("https://");
+await page.waitForTimeout(1000);
+await name.pressSequentially("letterboxd.com/third");
+await page.waitForTimeout(1000);
+check("a pause in the middle of the address does no harm", (await stored()).username === "third", JSON.stringify(await stored()));
+// Another section at once closes this one: what was typed is saved all the same.
+// Without the mouse, which would take the focus away and save it before.
 await name.fill("");
-await show({ ...film, id: "tt0000303" }); // at once: what was typed is saved all the same
+await page.evaluate(() => [...document.querySelectorAll("nav button")].find((b) => b.textContent.includes("Trakt")).click());
+await page.waitForTimeout(200);
+check("a name typed just before leaving is saved", (await name.count()) === 0 && (await stored()).username === "", JSON.stringify(await stored()));
+await show({ ...film, id: "tt0000303" });
 await strangers.waitFor({ state: "attached", timeout: 15_000 }).catch(() => {});
 await page.waitForTimeout(500);
 check("without a name there are reviews, and no friends", (await stored()).username === "" && (await strangers.count()) === 1 && (await friendsButton.count()) === 0 && !pages.slice(-1)[0].includes("friends"), `asked: ${pages.join(" ")}`);

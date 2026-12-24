@@ -17,6 +17,7 @@ export function LetterboxdPanel() {
   save.current = () => {
     if (draft === null) return;
     const username = letterboxdName(draft);
+    if (username === null) return;
     if (username !== lb.username) update({ letterboxd: { ...lb, username } });
     setDraft(null);
   };
