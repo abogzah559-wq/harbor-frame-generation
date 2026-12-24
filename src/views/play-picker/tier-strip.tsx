@@ -69,7 +69,7 @@ export function TierStrip({
                   ) : cachedHere ? (
                     <Zap size={10} strokeWidth={2} className="text-ink-muted/70" />
                   ) : null}
-                  {t(statusLabel)} · {sizeStr ?? t("size unknown")}
+                  {t(statusLabel)} · {sizeStr ? <bdi dir="ltr">{sizeStr}</bdi> : t("size unknown")}
                 </span>
               </div>
             </button>

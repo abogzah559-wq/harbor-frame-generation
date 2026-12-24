@@ -664,8 +664,11 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
         />
         <div className="flex min-w-0 flex-col gap-5 [&_.empty-state]:min-h-0">
         {((!asList && !explained) || (debrids.length > 0 && allCount > 0)) && (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            {debrids.length > 0 && allCount > 0 ? <CachedTip /> : <span />}
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 flex-col gap-3">
+              {debrids.length > 0 && allCount > 0 && <CachedTip />}
+              {!asList && !loading && result && rawCount > 0 && <SourceDiagnostic result={result} debrids={debrids} />}
+            </div>
             {!asList && !explained && again}
           </div>
         )}
@@ -729,10 +732,6 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
           />
         ) : (
           <>
-            {!loading && result && rawCount > 0 && (
-              <SourceDiagnostic result={result} debrids={debrids} />
-            )}
-
             {!loading && currentPick && (
               <PrimaryCard
                 meta={meta}

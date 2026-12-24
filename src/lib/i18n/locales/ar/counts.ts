@@ -103,7 +103,7 @@ const counts: Record<string, string> = {
   "Clear the search to see all {n} installed.": "امسح البحث لترى كل ما ثبّتّه ({n}).",
   "Searching {count} sources…": "جارٍ البحث في {count|مصدر واحد|مصدرين|# مصادر|# مصدرًا}…",
   "{n} cached": "{n|واحد جاهز فورًا|اثنان جاهزان فورًا|# جاهزة فورًا|# جاهزًا فورًا}",
-  "{n} streams from {addons}": "{n|رابط واحد|رابطان|# روابط|# رابطًا} من {addons}",
+  "{n} streams from {a} addons": "{n|رابط واحد|رابطان|# روابط|# رابطًا} من {a|إضافة واحدة|إضافتين|# إضافات|# إضافة}",
   "{n} left after removing duplicates": "بقي {n} بعد حذف المكرر",
   "{n} seeders": "{n|مشارك واحد|مشاركان|# مشاركين|# مشاركًا}",
   "{n} seeders or more": "{n|مشارك|مشاركان|# مشاركين|# مشاركًا} أو أكثر",

@@ -40,12 +40,13 @@ const addon = (id, name) => ({
 });
 const ADDONS = [addon("torrentio", "Torrentio"), addon("comet", "Comet")];
 const SERIES = { id: "tt0000101", type: "series", name: "السلسلة", releaseInfo: "2024–", poster: "https://pics.test/tall/1.png", background: "https://pics.test/wide/1.png", description: "قصة السلسلة كاملة بالعربي." };
+const SERIES_STORY = "قصة السلسلة كاملة بالعربي.";
 const EPISODE = {
   season: 1, episode: 1, name: "البداية", still: "https://pics.test/still/1.png",
   overview: "تصل عائلة صغيرة إلى مدينة ساحلية بعد سنوات من الغياب، وتكتشف في ليلتها الأولى سرًا قديمًا يقلب حياتها رأسًا على عقب.",
 };
 
-async function start({ answers, settings = {}, meta = SERIES, episode = EPISODE, size = [1920, 1080], intent = "play", slow = 0, picture = true }) {
+async function start({ answers, settings = {}, meta = SERIES, episode = EPISODE, size = [1920, 1080], intent = "play", slow = 0, picture = true, videos }) {
   const net = fakeNetwork();
   net.extra = (address) => {
     const u = new URL(address);
@@ -55,6 +56,7 @@ async function start({ answers, settings = {}, meta = SERIES, episode = EPISODE,
       if (u.pathname.startsWith("/small")) return image(400, 225, [30, 90, 140]);
       return image(1920, 1080, [40, 60, 90]);
     }
+    if (videos && u.hostname === "v3-cinemeta.strem.io") return json({ meta: { id: meta.id, type: "series", name: meta.name, videos } });
     const own = u.hostname.match(/^(torrentio|comet)\.test$/)?.[1];
     if (!own) return null;
     if (u.pathname.endsWith("manifest.json")) return json(ADDONS.find((a) => a.transportUrl.includes(own)).manifest);
@@ -192,6 +194,31 @@ await part("poster", async () => {
   check("a tall poster never takes the place of the wide picture", forms.every((f) => f > 1.5), forms.join() || "no picture");
   await shot(app, "picker-film");
   await app.close();
+});
+
+await part("story", async () => {
+  // An episode has its own story or none; a film has the film's.
+  const page = async (o) => {
+    const app = await start({ answers: GOOD, ...o });
+    await sources(app).first().waitFor({ timeout: 15_000 });
+    await app.page.waitForTimeout(1500);
+    const said = await app.page.locator("main header").last().innerText();
+    const waiting = await app.page.locator("[data-story-waiting]").count();
+    await shot(app, `picker-story-${o.name}`);
+    await app.close();
+    return { said, waiting };
+  };
+  const own = await page({ name: "own" });
+  check("an episode: its own story, not the one of the series", own.said.includes(EPISODE.overview) && !own.said.includes(SERIES_STORY));
+  const bare = await page({ name: "none", episode: { season: 1, episode: 1, name: "البداية" } });
+  check("an episode without a story: none at all", !bare.said.includes(SERIES_STORY) && bare.waiting === 0, bare.said.replaceAll("\n", " / "));
+  const copied = await page({ name: "copied", episode: { ...EPISODE, overview: SERIES_STORY } });
+  check("an episode that an addon gave the story of the series: none at all", !copied.said.includes(SERIES_STORY));
+  const videos = [{ id: "tt0000101:1:1", season: 1, episode: 1, title: "البداية", overview: EPISODE.overview, thumbnail: EPISODE.still }];
+  const late = await page({ name: "late", episode: { season: 1, episode: 1 }, videos });
+  check("an episode opened without its story: it is looked up", late.said.includes(EPISODE.overview) && late.said.includes("البداية"), late.said.replaceAll("\n", " / "));
+  const film = await page({ name: "film", meta: { ...SERIES, id: "tt0000103", type: "movie", releaseInfo: "2024" }, episode: EPISODE });
+  check("a film: its own story and no season, also one played as an episode", film.said.includes(SERIES_STORY) && !film.said.includes(EPISODE.overview) && !/الموسم|الحلقة/.test(film.said), film.said.replaceAll("\n", " / "));
 });
 
 await part("small", async () => {

@@ -40,7 +40,7 @@ export function SourceDiagnostic({
       >
         <span className="font-semibold text-ink-muted">{t("{n} cached", { n: cachedTotal })}</span>
         <span className="text-ink-subtle/40">·</span>
-        <span>{t("{n} streams from {addons}", { n: totalRaw, addons: t("{n} addons", { n: counts.length }) })}</span>
+        <span>{t("{n} streams from {a} addons", { n: totalRaw, a: counts.length })}</span>
         <ChevronDown
           size={13}
           strokeWidth={2}

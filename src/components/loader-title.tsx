@@ -5,12 +5,14 @@ import { useArabicMeta } from "@/lib/arabic-meta";
 import { useArabicEpisode } from "@/lib/arabic-text";
 import type { Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
+import { namedEpisode } from "@/lib/shown-episode";
 import { usePicture } from "@/lib/image-cache/use-picture";
 import type { PlayEpisode } from "@/lib/view";
 
 /** What a waiting screen is waiting for, in its middle: the title's Arabic logo
  *  or its name, and under it the episode. A channel has a logo of its own. */
-export function LoaderTitle({ meta, episode }: { meta: Meta; episode?: PlayEpisode }) {
+export function LoaderTitle({ meta, episode: given }: { meta: Meta; episode?: PlayEpisode }) {
+  const episode = namedEpisode(meta, given);
   const { name } = useArabicMeta(meta);
   const arabic = useArabicLogo(meta);
   const logo = meta.id.startsWith("iptv:") ? meta.logo : arabic;
