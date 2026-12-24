@@ -1,6 +1,6 @@
 import type { Meta } from "../../cinemeta";
 import { lruSet } from "../../cache";
-import { effectiveTmdbLanguage, get, IMG } from "./tmdb-client";
+import { ask, effectiveTmdbLanguage, get, IMG } from "./tmdb-client";
 
 const PERSON_NAME_CACHE_MAX = 3000;
 const PERSON_CACHE_MAX = 10;
@@ -60,13 +60,14 @@ export async function tmdbPersonIdByName(
   if (personNameCache.has(k)) return personNameCache.get(k) ?? null;
   if (personNameInflight.has(k)) return personNameInflight.get(k)!;
   const p = (async () => {
-    const data = await get<{
+    const data = await ask<{
       results?: Array<{
         id: number;
         popularity?: number;
         known_for_department?: string;
       }>;
     }>(key, "search/person", { query: name, include_adult: "false" });
+    if (data === undefined) return null;
     const all = data?.results ?? [];
     const ranked = [...all].sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0));
     let chosen = ranked[0];

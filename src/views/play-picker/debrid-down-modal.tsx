@@ -12,7 +12,7 @@ export function DebridDownModal({
 }) {
   const backdrop = meta.background || meta.poster;
   return (
-    <main className="fixed inset-0 z-[120] overflow-hidden bg-black">
+    <main role="dialog" aria-modal="true" className="fixed inset-0 z-[120] overflow-hidden bg-black">
       {backdrop && (
         <img
           src={backdrop}

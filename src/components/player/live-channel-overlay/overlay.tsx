@@ -198,7 +198,7 @@ export function LiveChannelOverlay({
 
   return (
     // The player itself reads left to right; the guide is a page like the others.
-    <div dir="rtl" className="pointer-events-auto absolute inset-0 z-[60] flex flex-col bg-canvas text-ink">
+    <div role="dialog" aria-modal="true" dir="rtl" className="pointer-events-auto absolute inset-0 z-[60] flex flex-col bg-canvas text-ink">
       <div className="flex shrink-0 items-start gap-4 px-gutter pt-6">
         <CurrentChannelInfo channel={currentChannel} current={currentProgram} now={nowMs} />
         <button type="button" onClick={onClose} aria-label={t("Close guide")} title={t("Close guide")} className="btn btn-icon btn-glass ms-auto">

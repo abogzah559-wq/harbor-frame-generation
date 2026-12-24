@@ -62,6 +62,8 @@ export function CodePopout({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
       className={`pointer-events-auto fixed inset-0 z-[230] flex flex-col ${
         closing ? "animate-[editorOut_150ms_ease-in_forwards]" : "animate-[editorIn_220ms_ease-out]"
       }`}

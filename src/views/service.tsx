@@ -45,6 +45,7 @@ const CATEGORIES: Category[] = [
 ];
 
 const MAX_PER_BUCKET = 200;
+const LOST_AGAIN_MS = 5000;
 
 type Bucket = { movies: Meta[]; series: Meta[] };
 
@@ -58,6 +59,9 @@ export function ServiceView({ service }: { service: StreamingService }) {
   const [batch, setBatch] = useState(0);
   const [fetching, setFetching] = useState(false);
   const [hasMore, setHasMore] = useState(true);
+  // A later page that did not come is asked for again, but not all the time.
+  const [tries, setTries] = useState(0);
+  const lostAt = useRef(0);
   const { failed, setFailed, again, retry } = useAskAgain();
   const scrollRef = useRef<HTMLElement>(null);
   useScrollMemory(`service:${service}`, scrollRef);
@@ -78,8 +82,13 @@ export function ServiceView({ service }: { service: StreamingService }) {
         if (cancelled) return;
         const b = got ?? { movies: [], series: [] };
         const none = b.movies.length === 0 && b.series.length === 0;
-        if (none) setHasMore(false);
-        if (batch === 0) setFailed(none && lost);
+        lostAt.current = none && lost && batch > 0 ? Date.now() : 0;
+        if (batch === 0) {
+          setHasMore(!none);
+          setFailed(none && lost);
+        } else if (none && !lost) {
+          setHasMore(false);
+        }
         setBucket((prev) => {
           if (batch === 0) return { movies: b.movies, series: b.series };
           const movies = dedupe([...prev.movies, ...b.movies]);
@@ -98,7 +107,7 @@ export function ServiceView({ service }: { service: StreamingService }) {
     return () => {
       cancelled = true;
     };
-  }, [batch, service, category.id, settings.tmdbKey, settings.region, meta, again, setFailed]);
+  }, [batch, service, category.id, settings.tmdbKey, settings.region, meta, again, tries, setFailed]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -106,7 +115,8 @@ export function ServiceView({ service }: { service: StreamingService }) {
     const onScroll = () => {
       if (fetching || loading || !hasMore) return;
       if (el.scrollTop + el.clientHeight >= el.scrollHeight - 1200) {
-        setBatch((b) => b + 1);
+        if (!lostAt.current) setBatch((b) => b + 1);
+        else if (Date.now() - lostAt.current > LOST_AGAIN_MS) setTries((n) => n + 1);
       }
     };
     el.addEventListener("scroll", onScroll, { passive: true });

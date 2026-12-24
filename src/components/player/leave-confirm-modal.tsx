@@ -44,6 +44,8 @@ export function LeaveConfirmModal() {
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
       className="absolute inset-0 z-[80] flex items-center justify-center bg-black/70 backdrop-blur-sm"
       onClick={closeLeaveConfirm}
     >

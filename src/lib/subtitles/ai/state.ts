@@ -83,7 +83,9 @@ export function holdSubs(): () => void {
   return () => sendSubsSignal({ type: "hold", id, on: false });
 }
 /** A window that closed in the middle never says that it is over. */
-export const forgetHolds = () => holds.clear();
+export function forgetHolds() {
+  for (const id of [...holds]) sendSubsSignal({ type: "hold", id, on: false });
+}
 export function onSubsSignal(cb: (s: Signal) => void): () => void {
   handlers.add(cb);
   return () => void handlers.delete(cb);

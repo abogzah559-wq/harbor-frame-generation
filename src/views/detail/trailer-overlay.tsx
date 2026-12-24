@@ -219,11 +219,9 @@ function TrailerLoader({ title, logo }: { title: string; logo?: string }) {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-7">
       {logo ? (
-        <PictureImg
-          src={logo}
-          alt={title}
-          className="max-h-32 w-auto max-w-[60%] animate-loader-pulse object-contain drop-shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
-        />
+        <div className="flex w-full animate-loader-pulse justify-center">
+          <PictureImg src={logo} alt={title} className="max-h-32 w-auto max-w-[60%] object-contain drop-shadow-[0_24px_60px_rgba(0,0,0,0.65)]" />
+        </div>
       ) : (
         <p data-no-translate className="animate-loader-pulse font-display text-[56px] font-medium leading-[1.2] tracking-tight text-white drop-shadow-[0_18px_45px_rgba(0,0,0,0.55)]">
           {title}

@@ -3,7 +3,7 @@ import type { Meta } from "@/lib/cinemeta";
 /** `position`: the title's place among this week's most watched, when it is near the top. */
 export type Slide = { meta: Meta; rank: { label: string; position?: number } };
 
-/** Everything a list of slides shows: one that says the same is not a new one. */
+/** What makes a list of slides a new one: its titles, and how each is shown large. */
 export const saysOf = (slides: Slide[]): string =>
   slides.map(({ meta: m, rank }) => [m.id, m.name, m.background, m.description, rank.position].join("\t")).join("\n");
 

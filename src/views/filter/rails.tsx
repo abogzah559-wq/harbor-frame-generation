@@ -46,14 +46,15 @@ function Sections({
   );
   const any = [...counts.values()].some((n) => n > 0);
   const none = !any && rails.length > 0 && counts.size >= rails.length;
+  const lost = none && unanswered() !== asked;
   useEffect(() => {
     if (any) onFailed(false);
-    else if (none) onFailed(unanswered() !== asked);
-  }, [any, none, asked, onFailed]);
+    else if (none) onFailed(lost);
+  }, [any, none, lost, onFailed]);
 
   return (
     <RowCountContext.Provider value={tell}>
-      {none && !failed && <p className="empty-note">{t("Nothing found here.")}</p>}
+      {none && !failed && !lost && <p className="empty-note">{t("Nothing found here.")}</p>}
       {/* Out of sight while an attempt after a failed one is under way. */}
       <div className={failed ? "hidden" : "contents"}>
         {rails.map((r) => {

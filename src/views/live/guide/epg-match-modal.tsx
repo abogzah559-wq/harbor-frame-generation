@@ -45,6 +45,8 @@ export function EpgMatchModal({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
       className="absolute inset-0 z-[80] flex items-center justify-center bg-canvas/70 backdrop-blur-sm"
       onClick={onClose}
     >

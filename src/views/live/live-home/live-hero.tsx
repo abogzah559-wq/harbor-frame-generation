@@ -10,6 +10,7 @@ import { fmtClock, fmtLeft } from "./now-format";
 import { hydrationKey, type NowItem } from "./use-live-home";
 import { FitText } from "@/components/fit-text";
 import { PictureImg } from "@/components/picture";
+import { PictureOr } from "@/components/picture-or";
 
 const NEXT_AFTER_MS = 9000;
 
@@ -176,8 +177,7 @@ function HeroBackdrop({
   visible: boolean;
   onArtError: (art: string) => void;
 }) {
-  const [logoErr, setLogoErr] = useState(false);
-  const logo = item.channel.logo && !logoErr ? item.channel.logo : null;
+  const { logo } = item.channel;
   return (
     <div className="absolute inset-0 transition-opacity duration-700" style={{ opacity: visible ? 1 : 0 }}>
       {art ? (
@@ -198,15 +198,11 @@ function HeroBackdrop({
           <div className="absolute inset-y-0 end-0 w-4/5 bg-gradient-to-r from-surface to-transparent to-60% rtl:bg-gradient-to-l" />
           {/* no picture of the programme: the channel's own mark on the free side */}
           <div className="absolute end-0 top-0 flex h-36 w-44 items-center justify-center lg:h-[88%] lg:w-1/2">
-            {logo ? (
-              <PictureImg
-                src={logo}
-                onFail={() => setLogoErr(true)}
-                className="h-1/2 max-w-[70%] object-contain"
-              />
-            ) : (
-              <Tv strokeWidth={1} className="h-1/2 max-h-36 w-auto text-ink-subtle/50" />
-            )}
+            <span className="relative h-1/2 w-[70%]">
+              <PictureOr src={logo} fit="contain">
+                <Tv strokeWidth={1} className="h-full max-h-36 w-auto text-ink-subtle/50" />
+              </PictureOr>
+            </span>
           </div>
         </>
       )}

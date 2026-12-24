@@ -57,6 +57,8 @@ export function Discover({ active = true }: { active?: boolean }) {
   const t = useT();
   const pageRows = usePageRows("discover");
   const [featured, setFeatured] = useState<Meta[]>([]);
+  const shownRef = useRef(false);
+  shownRef.current = featured.length > 0;
   const { failed, setFailed, again, retry } = useAskAgain();
   const [queue, setQueue] = useState<FeedItem[]>([]);
   const [criticsPickList, setCriticsPickList] = useState<Meta[]>([]);
@@ -79,8 +81,10 @@ export function Discover({ active = true }: { active?: boolean }) {
     let cancelled = false;
     heard(() => fetchFeatured(settings.tmdbKey, settings)).then(({ got, lost }) => {
       if (cancelled) return;
-      setFeatured(got ?? []);
-      setFailed(!got?.length && lost);
+      const none = !got?.length && lost;
+      // What is there stays when a later question gets no answer.
+      if (!none) setFeatured(got ?? []);
+      setFailed(none && !shownRef.current);
     });
     return () => {
       cancelled = true;
@@ -334,7 +338,10 @@ export function Discover({ active = true }: { active?: boolean }) {
               {hiddenFeatured && <div className="mt-3 flex justify-end">{customizeBar}</div>}
             </div>
           ) : (
-            <div className="flex justify-end">{customizeBar}</div>
+            <>
+              <div className="flex justify-end">{customizeBar}</div>
+              {failed && <NoAnswer onRetry={retry} />}
+            </>
           )}
 
           {pageRows.editMode ? (

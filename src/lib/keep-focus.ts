@@ -1,4 +1,4 @@
-const STOPS = "a[href], button, input, select, textarea, [tabindex]";
+const STOPS = "a[href], button, input, select, textarea, summary, iframe, [tabindex]";
 
 const shown = (el: HTMLElement) => !el.closest("[inert]") && el.checkVisibility({ visibilityProperty: true });
 

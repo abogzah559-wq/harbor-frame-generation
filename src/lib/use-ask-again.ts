@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { isPlaying } from "@/lib/image-cache";
 
 /** The first quiet attempt comes after this long, each next one after twice as long, up to the limit. */
 const FIRST_MS = 15_000;
@@ -22,19 +23,33 @@ export function useAskAgain() {
   }, []);
 
   useEffect(() => {
-    if (!failed) return;
-    const ask = () => setAgain((n) => n + 1);
-    const timer = window.setTimeout(
-      () => {
-        quiet.current += 1;
-        ask();
-      },
-      Math.min(FIRST_MS * 2 ** quiet.current, LAST_MS),
-    );
-    window.addEventListener("online", ask);
+    if (!failed) {
+      quiet.current = 0;
+      return;
+    }
+    let timer = 0;
+    const wait = () => {
+      timer = window.setTimeout(
+        () => {
+          // Nobody sees the page now.
+          if (document.hidden || isPlaying()) return wait();
+          quiet.current += 1;
+          setAgain((n) => n + 1);
+        },
+        Math.min(FIRST_MS * 2 ** quiet.current, LAST_MS),
+      );
+    };
+    // The first question can still be too early for the new connection: short
+    // pauses again from here on.
+    const online = () => {
+      quiet.current = 0;
+      setAgain((n) => n + 1);
+    };
+    wait();
+    window.addEventListener("online", online);
     return () => {
       window.clearTimeout(timer);
-      window.removeEventListener("online", ask);
+      window.removeEventListener("online", online);
     };
   }, [failed, again]);
 
