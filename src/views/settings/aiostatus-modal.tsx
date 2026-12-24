@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
 import type { AioService, AioStatusSnapshot } from "@/lib/streams/aiostatus";
 import { useEscape } from "@/lib/use-escape";
+import { FitText } from "@/components/fit-text";
 
 const PALETTE: Record<AioService["status"], { dot: string; text: string }> = {
   expired: { dot: "bg-rose-300", text: "text-rose-200" },
@@ -47,7 +48,7 @@ export function AioStatusModal({
               </span>
             )}
             <div className="flex min-w-0 flex-col">
-              <span className="truncate text-label font-semibold text-ink">{snapshot.addonName}</span>
+              <FitText className="text-label font-semibold text-ink">{snapshot.addonName}</FitText>
               <span className="text-body text-ink-muted">{t("Service status")}</span>
             </div>
           </div>
@@ -94,7 +95,7 @@ function ServiceRow({ service }: { service: AioService }) {
   return (
     <li className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-ink/5">
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-label font-medium text-ink">{service.name}</span>
+        <FitText className="text-label font-medium text-ink">{service.name}</FitText>
         <span className="truncate text-body text-ink-muted">{service.rawLine}</span>
       </div>
       <span className={`flex shrink-0 items-center gap-1.5 text-body font-semibold ${pal.text}`}>

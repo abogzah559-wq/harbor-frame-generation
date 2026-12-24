@@ -3,6 +3,8 @@ import { Play, Tv } from "lucide-react";
 import type { Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
 import type { IptvChannel } from "@/lib/iptv/types";
+import { PictureOr } from "@/components/picture-or";
+import { Picture, PictureImg } from "@/components/picture";
 import { OwnText } from "../own-text";
 import { ProgressLine } from "../progress-line";
 import { channelNumber, fmtLeft } from "./now-format";
@@ -40,28 +42,19 @@ export function NowCard({
       className="group/now relative flex aspect-[16/9] w-full flex-col justify-end overflow-hidden rounded-xl border border-edge-soft bg-elevated text-start transition-colors duration-200 hover:border-edge"
     >
       {art ? (
-        <img
-          src={art}
-          alt=""
-          draggable={false}
-          loading="lazy"
-          onError={() => setArtErr(true)}
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover/now:scale-[1.04]"
+        <Picture
+          owner={art}
+          sources={[art]}
+          onFail={() => setArtErr(true)}
+          className="transition-transform duration-300 group-hover/now:scale-[1.04]"
         />
       ) : (
         <span className="absolute inset-x-0 bottom-[38%] top-0 flex items-center justify-center p-4 text-ink-subtle">
-          {logo ? (
-            <img
-              src={logo}
-              alt=""
-              draggable={false}
-              loading="lazy"
-              onError={() => setLogoErr(true)}
-              className="h-[72%] max-w-[70%] object-contain transition-transform duration-300 group-hover/now:scale-[1.05]"
-            />
-          ) : (
-            <Tv size={40} strokeWidth={1.5} />
-          )}
+          <span className="relative h-[72%] w-[70%]">
+            <PictureOr src={channel.logo} fit="contain" className="transition-transform duration-300 group-hover/now:scale-[1.05]">
+              <Tv size={40} strokeWidth={1.5} />
+            </PictureOr>
+          </span>
         </span>
       )}
       {art && <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/45 to-transparent" />}
@@ -74,11 +67,9 @@ export function NowCard({
         <span className="flex min-w-0 items-center gap-2 text-body font-medium text-ink-muted">
           {chno && <span className="shrink-0">{chno}</span>}
           {art && logo && (
-            <img
+            <PictureImg
               src={logo}
-              alt=""
-              draggable={false}
-              onError={() => setLogoErr(true)}
+              onFail={() => setLogoErr(true)}
               className="h-5 w-auto max-w-[56px] object-contain"
             />
           )}

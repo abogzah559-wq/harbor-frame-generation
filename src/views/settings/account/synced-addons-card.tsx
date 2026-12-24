@@ -7,6 +7,7 @@ import { useView } from "@/lib/view";
 import { useT } from "@/lib/i18n";
 import { requestAddonsTab } from "@/views/addons";
 import { useEscape } from "@/lib/use-escape";
+import { FitText } from "@/components/fit-text";
 
 export function SyncedAddonsCard() {
   const t = useT();
@@ -171,7 +172,7 @@ function AddonListTooltip({ addons, onClose }: { addons: Addon[]; onClose: () =>
               manifestLogo={resolveAddonLogo(a.manifest.logo, a.transportUrl)}
               size="sm"
             />
-            <span className="truncate text-label font-medium text-ink">{a.manifest.name}</span>
+            <FitText className="text-label font-medium text-ink">{a.manifest.name}</FitText>
           </div>
         ))}
       </div>

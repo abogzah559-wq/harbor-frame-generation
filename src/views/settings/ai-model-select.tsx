@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { AiModel, PROVIDER_NAME } from "@/lib/ai-models";
 import { ProviderLogo } from "@/components/ai-provider-logo";
+import { FitText } from "@/components/fit-text";
 
 export function AiModelSelect({
   value,
@@ -41,7 +42,7 @@ export function AiModelSelect({
             <>
               <ProviderLogo provider={current.provider} />
               <span className="flex min-w-0 flex-1 items-baseline gap-2">
-                <span className="truncate text-label font-medium text-ink">{current.label}</span>
+                <FitText className="text-label font-medium text-ink">{current.label}</FitText>
                 <span className="shrink-0 text-body text-ink-muted">{PROVIDER_NAME[current.provider]}</span>
               </span>
             </>
@@ -72,9 +73,9 @@ export function AiModelSelect({
                 >
                   <ProviderLogo provider={m.provider} />
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className={`truncate text-label text-ink ${sel ? "font-semibold" : ""}`}>
+                    <FitText className={`text-label text-ink ${sel ? "font-semibold" : ""}`}>
                       {m.label}
-                    </span>
+                    </FitText>
                     <span className="flex flex-wrap items-center gap-1">
                       {m.recommended && (
                         <span className="shrink-0 rounded-[5px] bg-accent/15 px-1.5 py-px text-caption font-bold text-accent">

@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { WindowControls } from "@/chrome/window-controls";
 import { HarborMark } from "@/components/icons/harbor-mark";
-import { HarborWordmark } from "@/components/icons/harbor-wordmark";
+import { WordMark } from "@/components/word-mark";
 import { DoneStep } from "@/components/onboarding/done-step";
 import { Dots } from "@/components/onboarding/dots";
 import { LayoutStep } from "@/components/onboarding/layout-step";
@@ -60,7 +60,7 @@ export function OnboardingModal() {
           {!isSplash && step !== "welcome" && (
             <>
               <HarborMark className="h-8 w-8" />
-              <HarborWordmark className="text-display" />
+              <WordMark className="text-display" />
             </>
           )}
         </span>

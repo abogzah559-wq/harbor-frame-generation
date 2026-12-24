@@ -2,6 +2,7 @@ import { Crown } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import type { SourceDescriptor } from "@/lib/together/protocol";
 import { formatBytes, formatRuntime } from "@/lib/together/source-descriptor";
+import { FitText } from "@/components/fit-text";
 
 function Chip({ label }: { label: string }) {
   return (
@@ -32,9 +33,9 @@ export function HostSourceBanner({
         <span className="text-caption font-semibold text-accent">
           {t("Host is watching")}
         </span>
-        <span data-no-translate className="truncate text-body font-medium text-ink">
+        <FitText lines={2} data-no-translate className="text-body font-medium text-ink">
           {source.title ?? t("Unknown release")}
-        </span>
+        </FitText>
       </div>
       <div className="flex shrink-0 items-center gap-1.5">
         {source.resolution && <Chip label={source.resolution} />}

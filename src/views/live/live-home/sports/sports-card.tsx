@@ -6,6 +6,7 @@ import { OwnText } from "../../own-text";
 import { fmtClock } from "../now-format";
 import { SportsHoverPreview } from "./sports-hover-preview";
 import { TeamCrest } from "./team-crest";
+import { FitText } from "@/components/fit-text";
 
 function startLabel(
   ms: number,
@@ -29,7 +30,7 @@ export function SportsCard({ game, onSelect }: { game: SportsGame; onSelect: (g:
       >
         <span className="flex w-full items-center justify-between gap-3">
           <Status game={game} />
-          <span className="truncate text-body font-medium text-ink-muted">{leagueName(game.league)}</span>
+          <FitText className="text-body font-medium text-ink-muted">{leagueName(game.league)}</FitText>
         </span>
         <SideRow game={game} side={game.home} other={game.away} />
         <SideRow game={game} side={game.away} other={game.home} />
@@ -44,7 +45,7 @@ function SideRow({ game, side, other }: { game: SportsGame; side: SportsSide; ot
   return (
     <span className="flex w-full items-center gap-3">
       <TeamCrest side={side} className="h-7 w-7" letter="text-micro" />
-      <OwnText block="flex-1" className={`text-field font-semibold ${lost ? "text-ink-muted" : "text-ink"}`}>
+      <OwnText className={`flex-1 text-field font-semibold ${lost ? "text-ink-muted" : "text-ink"}`}>
         {side.name || side.abbr}
       </OwnText>
       {wonWithoutScore(game) ? (

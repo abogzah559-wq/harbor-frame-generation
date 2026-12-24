@@ -3,6 +3,7 @@ import { useTogether } from "@/lib/together/provider";
 import { useView, type View } from "@/lib/view";
 import type { Meta } from "@/lib/cinemeta";
 import { t } from "@/lib/i18n";
+import { FitText } from "@/components/fit-text";
 
 export function TogetherSummonToast() {
   const { incomingSummon, dismissSummon } = useTogether();
@@ -62,9 +63,9 @@ export function TogetherSummonToast() {
           <span className="text-caption font-semibold text-accent">
             {t("{name} wants you here", { name })}
           </span>
-          <span className="max-w-[280px] truncate text-label font-semibold text-ink">
+          <FitText className="max-w-[280px] text-label font-semibold text-ink">
             {headline}
-          </span>
+          </FitText>
         </div>
 
         <button

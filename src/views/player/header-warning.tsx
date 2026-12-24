@@ -3,7 +3,7 @@ import { useT } from "@/lib/i18n";
 export function NoAudioWarning(props: { onUseMpv: () => void; onDismiss: () => void }) {
   const t = useT();
   return (
-    <div className="pointer-events-auto absolute inset-x-0 bottom-32 z-30 mx-auto flex max-w-md flex-col items-center gap-3 rounded-xl border border-white/15 bg-black/75 px-6 py-5 text-center text-white">
+    <div dir="rtl" className="pointer-events-auto absolute inset-x-0 bottom-32 z-30 mx-auto flex max-w-md flex-col items-center gap-3 rounded-xl border border-white/15 bg-black/75 px-6 py-5 text-center text-white">
       <p className="text-label leading-snug">
         {t("No audio: this stream's audio format (likely Dolby or DTS) is not supported by the HTML5 engine.")}
       </p>
@@ -28,7 +28,7 @@ export function NoAudioWarning(props: { onUseMpv: () => void; onDismiss: () => v
 export function HeaderWarning(props: { onPickAnother: () => void }) {
   const t = useT();
   return (
-    <div className="pointer-events-auto absolute inset-x-0 bottom-32 z-30 mx-auto flex max-w-md flex-col items-center gap-3 rounded-xl border border-white/15 bg-black/75 px-6 py-5 text-center text-white">
+    <div dir="rtl" className="pointer-events-auto absolute inset-x-0 bottom-32 z-30 mx-auto flex max-w-md flex-col items-center gap-3 rounded-xl border border-white/15 bg-black/75 px-6 py-5 text-center text-white">
       <p className="text-label leading-snug">
         {t("This file is flagged as not web-playable. Try the mpv backend in Settings or pick another stream.")}
       </p>

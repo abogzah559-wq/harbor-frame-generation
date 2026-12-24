@@ -5,6 +5,8 @@ import { CommunityDetail } from "./community-detail";
 import { ThemeUploadFlow } from "./theme-upload-flow";
 import { errorText } from "@/lib/i18n/errors";
 import { t as tr, t as uiText } from "@/lib/i18n";
+import { FitText } from "@/components/fit-text";
+import { PictureOr } from "@/components/picture-or";
 
 const SORTS = [
   { id: "top", label: "Top rated" },
@@ -135,20 +137,11 @@ function CommunityCard({ theme, onOpen }: { theme: StoreTheme; onOpen: () => voi
       className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border border-edge-soft bg-surface text-start transition-all hover:border-edge hover:shadow-[0_18px_36px_-22px_rgba(0,0,0,0.3)] min-h-10"
     >
       <div className="relative h-36 w-full overflow-hidden bg-elevated">
-        {t.cover ? (
-          <img
-            src={t.cover}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full w-full">
-            {t.swatch.map((c, i) => (
-              <div key={i} className="flex-1" style={{ background: c }} />
-            ))}
-          </div>
-        )}
+        <PictureOr src={t.cover} className="transition-transform duration-300 group-hover:scale-105">
+          {t.swatch.map((c, i) => (
+            <span key={i} className="h-full flex-1" style={{ background: c }} />
+          ))}
+        </PictureOr>
         <div className="absolute bottom-2 end-2 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-caption font-semibold text-white transition-opacity group-hover:opacity-0">
           <Star size={10} className="fill-amber-300 text-amber-300" /> {t.ratingAvg || "-"}
         </div>
@@ -190,7 +183,7 @@ function CommunityCard({ theme, onOpen }: { theme: StoreTheme; onOpen: () => voi
         </div>
       </div>
       <div className="flex min-w-0 flex-col px-4 py-3">
-        <span className="truncate text-label font-semibold text-ink">{t.name}</span>
+        <FitText className="text-label font-semibold text-ink">{t.name}</FitText>
         <span className="truncate text-body text-ink-muted">
           {t.author} · {tr("{n} downloads", { n: t.downloads })}
         </span>

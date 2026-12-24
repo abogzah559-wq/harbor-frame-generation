@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HarborMark } from "@/components/icons/harbor-mark";
-import { HarborWordmark } from "@/components/icons/harbor-wordmark";
+import { WordMark } from "@/components/word-mark";
 import { Poster } from "@/components/poster";
 import { topMovies, topSeries, type Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
@@ -59,10 +59,10 @@ export function SplashStep({ onAdvance }: { onAdvance: () => void }) {
             "radial-gradient(ellipse at center, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.85) 55%, rgba(0,0,0,0.96) 100%)",
         }}
       />
-      <div className="relative flex h-full flex-col items-center justify-center gap-3 text-center">
+      <div className="relative flex h-full flex-col items-center justify-center gap-8 text-center">
         <h1 className="animate-splash-title flex items-center gap-3 font-display text-[clamp(88px,9vw,200px)] font-bold leading-[1.3] tracking-tight text-ink">
           <HarborMark className="h-[1em] w-[1em] shrink-0" />
-          <HarborWordmark />
+          <WordMark />
         </h1>
         <p
           className="animate-splash-title text-heading text-ink-muted"

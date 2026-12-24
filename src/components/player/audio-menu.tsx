@@ -10,6 +10,7 @@ import { useT, t as uiText } from "@/lib/i18n";
 import { useMenuSide } from "./menu-side";
 import { MenuHeader, MenuPanel, PickMark } from "./transport/menu-parts";
 import { Tooltip } from "./transport/tooltip";
+import { FitText } from "@/components/fit-text";
 
 type Props = {
   tracks: TrackInfo[];
@@ -200,9 +201,9 @@ function TrackSection({
               </span>
             )}
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="truncate text-label font-semibold text-ink">
+              <FitText lines={2} className="text-label font-semibold text-ink">
                 {uiText(trackTitle(t, tr))}
-              </span>
+              </FitText>
               <span className="truncate text-body text-ink-muted">
                 {trackSubtitle(t, tr)}
               </span>

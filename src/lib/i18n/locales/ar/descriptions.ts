@@ -33,14 +33,14 @@ const descriptions: Record<string, string> = {
   "Pulls lists from Trakt, MDBList, IMDb, Letterboxd into one merged catalog. Power-user list management.":
     "يجمع القوائم من Trakt وMDBList وIMDb وLetterboxd في مكان واحد. لمحبي القوائم.",
   "Pulls metadata from TMDB, TVDB, TVMaze, MAL, IMDb, Fanart.tv. Pick which source wins per type. Harbor's TMDB key gives you most of this natively.":
-    "يجلب البيانات من TMDB وTVDB وTVMaze وMAL وIMDb وFanart.tv، وتختار المصدر الأول لكل نوع. مفتاح TMDB في Harbor يعطيك أغلب هذا.",
+    "يجلب البيانات من TMDB وTVDB وTVMaze وMAL وIMDb وFanart.tv، وتختار المصدر الأول لكل نوع. مفتاح TMDB في هاربور يعطيك أغلب هذا.",
   "TMDB catalogs as a Stremio addon: Trending, In Theaters, by Genre. Useful if you don't want to hand Harbor your TMDB key.":
-    "قوائم TMDB كإضافة: الرائج، وفي السينما، وحسب التصنيف. مفيدة إذا كنت لا تريد وضع مفتاح TMDB في Harbor.",
+    "قوائم TMDB كإضافة: الرائج، وفي السينما، وحسب التصنيف. مفيدة إذا كنت لا تريد وضع مفتاح TMDB في هاربور.",
   "Deeper TMDB discover queries. Decade rolls, niche genres, country-specific feeds.": "اكتشاف أعمق من TMDB: حسب العقد، والتصنيفات النادرة، والدول.",
   "Movies grouped by franchise (Marvel, Bond, Star Wars, Pixar). Click into a collection, get the whole set as a catalog.":
     "الأفلام مجمّعة في سلاسل (مارفل وبوند وحرب النجوم وبيكسار). افتح أي سلسلة لتجد كل أفلامها.",
   "Per-service catalogs (Netflix, Disney+, HBO Max, Prime, Apple TV+). What's streaming where, by region. Harbor already does this with a TMDB key.":
-    "قوائم لكل خدمة (Netflix وDisney+\u200e وHBO Max وPrime وApple TV+\u200e) حسب دولتك. يفعل Harbor هذا أصلًا مع مفتاح TMDB.",
+    "قوائم لكل خدمة (Netflix وDisney+\u200e وHBO Max وPrime وApple TV+\u200e) حسب دولتك. يفعل هاربور هذا أصلًا مع مفتاح TMDB.",
   "FlixPatrol Top 10 across Netflix, Disney+, Max, Prime. The actual chart, not Netflix's marketing tile.":
     "أفضل 10 من FlixPatrol على Netflix وDisney+\u200e وMax وPrime. الترتيب الفعلي وليس الدعائي.",
   "Adds a 'More like this' row to any movie or show detail page. TMDB-backed recommendations.":
@@ -242,7 +242,7 @@ const descriptions: Record<string, string> = {
   "Imported theme": "مظهر مستورد",
   "Imported Base16 palette": "ألوان مستوردة من Base16",
   "Keep this file safe and offline. Cloudflare shows API tokens only once at creation. Without this token, Harbor cannot stop, redeploy, or update this relay through its UI.":
-    "احفظ هذا الملف في مكان آمن. يعرض Cloudflare الرمز مرة واحدة وقت إنشائه، وبدونه لا يستطيع Harbor إيقاف المُرحّل أو نشره من جديد أو تحديثه.",
+    "احفظ هذا الملف في مكان آمن. يعرض Cloudflare الرمز مرة واحدة وقت إنشائه، وبدونه لا يستطيع هاربور إيقاف المُرحّل أو نشره من جديد أو تحديثه.",
 
   // help inside the theme studio
   "In-cinema chip on hero + detail.": "شارة «في السينما» في الواجهة وصفحة العمل.",
@@ -277,7 +277,7 @@ const descriptions: Record<string, string> = {
     "اجعل التخطيط «مخصص»، فيصبح HTML الخاص بك هو الواجهة، مربوطًا بـ window.harbor.navigate().",
   "Builder-generated nav buttons get data-active on the current view automatically.": "تأخذ أزرار التنقل من المنشئ data-active في الصفحة الحالية تلقائيًا.",
   "Token references mean the watermark adapts to your palette.": "لأنها تستخدم متغيرات الألوان، العلامة تتغير مع ألوانك.",
-  "Harbor dispatches lifecycle events on window. Listen from your theme JS.": "يرسل Harbor أحداثه على window، ويمكنك الاستماع إليها من JS في ثيمك.",
+  "Harbor dispatches lifecycle events on window. Listen from your theme JS.": "يرسل هاربور أحداثه على window، ويمكنك الاستماع إليها من JS في ثيمك.",
 };
 
 export default descriptions;

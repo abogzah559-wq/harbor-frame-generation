@@ -19,6 +19,7 @@ import { SeasonPicker } from "./season-picker";
 import { StreamsView } from "./streams-view";
 import { useSeasonBrowser } from "./use-season-browser";
 import { episodeLabel } from "@/lib/i18n/format";
+import { FitText } from "@/components/fit-text";
 
 function sameEpisode(a: PlayEpisode, b: PlayEpisode): boolean {
   if (a.kitsuStreamId && b.kitsuStreamId) return a.kitsuStreamId === b.kitsuStreamId;
@@ -180,6 +181,7 @@ export function EpisodePanel({
       />
       <aside
         role="dialog"
+        dir="rtl"
         aria-label={t("Up next")}
         className={`absolute top-0 flex h-full w-full max-w-[440px] flex-col overflow-hidden bg-surface shadow-[0_30px_80px_-30px_rgba(0,0,0,0.85)] transition-transform duration-300 ease-out ${
           corner === "top-left" || corner === "bottom-left" ? "left-0 border-r border-edge-soft" : "right-0 border-l border-edge-soft"
@@ -202,13 +204,13 @@ export function EpisodePanel({
         ) : (
           <>
             <header className="flex items-center justify-between gap-3 px-6 pb-4 pt-7">
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-caption font-semibold text-ink-subtle">
                   {t("Up Next")}
                 </p>
-                <h2 data-no-translate className="mt-1 font-display text-title font-semibold leading-tight text-ink">
+                <FitText as="h2" lines={3} data-no-translate className="mt-1 font-display text-title font-semibold leading-tight text-ink">
                   {meta.name}
-                </h2>
+                </FitText>
               </div>
               <button
                 aria-label={t("Close")}
@@ -220,13 +222,13 @@ export function EpisodePanel({
             </header>
             <div className="flex items-center justify-between gap-3 px-6 pb-3">
               {currentEpisode ? (
-                <p className="min-w-0 truncate text-body text-ink-subtle">
+                <FitText as="p" lines={2} dir="rtl" className="min-w-0 text-body text-ink-subtle">
                   {t("Now playing: {label}", {
                     label: `${episodeLabel(currentEpisode.imdbSeason ?? currentEpisode.season, currentEpisode.imdbEpisode ?? currentEpisode.episode)}${
                       currentEpisode.name ? ` · ${currentEpisode.name}` : ""
                     }`,
                   })}
-                </p>
+                </FitText>
               ) : (
                 <span />
               )}
@@ -283,7 +285,7 @@ export function EpisodePanel({
                   className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-elevated px-4 py-3.5 text-label font-semibold text-ink ring-1 ring-edge-soft transition-colors hover:bg-raised"
                 >
                   {t("Season {n}", { n: nextSeason })}
-                  <ChevronRight size={16} strokeWidth={2.4} />
+                  <ChevronRight size={16} strokeWidth={2.4} className="dir-icon" />
                 </button>
               )}
             </div>

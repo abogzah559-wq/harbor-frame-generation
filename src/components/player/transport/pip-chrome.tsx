@@ -5,6 +5,7 @@ import { Tooltip } from "./tooltip";
 import { PipIconBtn, PipStepBtn } from "./pip-controls";
 import { PipSeekBar } from "./pip-seek-bar";
 import { PipVolume } from "./pip-volume";
+import { FitText } from "@/components/fit-text";
 
 export function PipChrome({
   snap,
@@ -65,16 +66,16 @@ export function PipChrome({
           visible ? "opacity-100" : "opacity-0"
         }`}
       >
-        <div className="pointer-events-none flex max-w-[55%] flex-col gap-0.5 truncate text-start text-white/85">
+        <div className="pointer-events-none flex min-w-0 max-w-[55%] flex-col gap-0.5 text-start text-white/85">
           {hoverTitle && (
-            <span data-no-translate className="truncate text-body font-semibold leading-tight drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
+            <FitText data-no-translate className="text-body font-semibold leading-tight drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
               {hoverTitle}
-            </span>
+            </FitText>
           )}
           {hoverSub && (
-            <span className="truncate text-caption font-medium text-white/65 drop-shadow-[0_1px_4px_rgba(0,0,0,0.55)]">
+            <FitText className="text-caption font-medium text-white/65 drop-shadow-[0_1px_4px_rgba(0,0,0,0.55)]">
               {hoverSub}
-            </span>
+            </FitText>
           )}
         </div>
         <Tooltip label={t("Return to full window")} side="bottom">

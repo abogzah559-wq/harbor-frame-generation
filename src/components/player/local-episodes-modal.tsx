@@ -13,6 +13,7 @@ import {
   type LocalEpisodesPayload,
 } from "@/lib/player/local-episodes-modal";
 import { useEscape } from "@/lib/use-escape";
+import { FitText } from "@/components/fit-text";
 
 export function LocalEpisodesModal() {
   const state = useSyncExternalStore(subscribeLocalEpisodes, getLocalEpisodes);
@@ -197,9 +198,9 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
             />
           )}
           <div className="flex min-w-0 flex-1 flex-col">
-            <h2 data-no-translate className="truncate font-display text-heading font-medium text-ink" title={payload.title}>
+            <FitText as="h2" lines={2} data-no-translate className="font-display text-heading font-medium text-ink">
               {payload.title}
-            </h2>
+            </FitText>
             <span className="text-body text-ink-subtle">
               {localEps.length === 1 ? t("1 episode on disk") : t("{n} episodes on disk", { n: localEps.length })}
             </span>
@@ -327,9 +328,9 @@ function GridModal({ payload }: { payload: LocalEpisodesPayload }) {
                   {`E${String(ep.episode ?? 0).padStart(2, "0")}`}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-label text-ink" title={ep.filename}>
+                  <FitText lines={2} className="text-label text-ink" title={ep.filename}>
                     {episodeNames.get(`${ep.season}x${ep.episode}`) ?? ep.filename}
-                  </span>
+                  </FitText>
                   {episodeNames.has(`${ep.season}x${ep.episode}`) && (
                     <span data-no-translate className="truncate text-caption text-ink-subtle" title={ep.filename}>
                       {ep.filename}

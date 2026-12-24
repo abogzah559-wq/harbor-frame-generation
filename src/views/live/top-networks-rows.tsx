@@ -9,6 +9,8 @@ import {
   resolveNetworks,
 } from "@/lib/iptv/top-networks";
 import { hiddenEnds, isRtl, scrolled, scrollRoom, setScrolled } from "@/lib/scroll-dir";
+import { FitText } from "@/components/fit-text";
+import { PictureOr } from "@/components/picture-or";
 
 const MIN_CARD_WIDTH = 150;
 const GAP = 14;
@@ -275,8 +277,6 @@ function NetworkCard({
   width: number;
   onClick: () => void;
 }) {
-  const [errored, setErrored] = useState(false);
-  const showLogo = resolved.logoUrl && !errored;
   return (
     <button
       onClick={onClick}
@@ -285,26 +285,17 @@ function NetworkCard({
       className="group flex flex-col overflow-hidden rounded-xl border border-edge-soft bg-elevated text-start transition-colors duration-150 hover:border-edge hover:bg-raised"
     >
       <div
-        className="flex shrink-0 items-center justify-center bg-surface/70 p-3"
+        className="relative shrink-0 bg-surface/70"
         style={{ height: LOGO_HEIGHT }}
       >
-        {showLogo ? (
-          <img
-            src={resolved.logoUrl!}
-            alt=""
-            draggable={false}
-            loading="lazy"
-            onError={() => setErrored(true)}
-            className="max-h-full max-w-full object-contain"
-          />
-        ) : (
+        <PictureOr src={resolved.logoUrl} fit="down" className="p-3">
           <Tv size={26} strokeWidth={1.6} className="text-ink-subtle" />
-        )}
+        </PictureOr>
       </div>
       <div className="flex flex-1 items-center px-3">
-        <span className="truncate text-label font-semibold leading-tight text-ink">
+        <FitText lines={2} className="text-label font-semibold leading-tight text-ink">
           {resolved.def.displayName}
-        </span>
+        </FitText>
       </div>
     </button>
   );

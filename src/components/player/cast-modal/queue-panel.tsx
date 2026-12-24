@@ -18,6 +18,7 @@ import {
 } from "@/lib/queue";
 import type { PlayEpisode } from "@/lib/view";
 import { episodeLabel as label } from "@/lib/i18n/format";
+import { FitText } from "@/components/fit-text";
 
 function runtimeMinutes(item: QueueItem): number {
   if (item.episode?.runtime) return item.episode.runtime;
@@ -78,7 +79,7 @@ function CwSuggestionRow({
         )}
       </button>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span data-no-translate className="line-clamp-1 text-field font-semibold text-white">{card.name}</span>
+        <FitText data-no-translate className="text-field font-semibold text-white">{card.name}</FitText>
         <span className="text-body text-white/45">
           {[epLabel, pct > 0 ? t("{pct}% watched", { pct }) : null].filter(Boolean).join(" · ")}
         </span>
@@ -165,9 +166,9 @@ export function QueuePanel({
                     {ep.episode}
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span data-no-translate className="line-clamp-1 text-label font-medium text-white/90">
+                    <FitText data-no-translate className="text-label font-medium text-white/90">
                       <EpisodeName name={ep.name} number={ep.episode} />
-                    </span>
+                    </FitText>
                     <span className="text-body text-white/45">{episodeLabel(ep)}</span>
                   </div>
                   <Play size={16} className="shrink-0 text-white/40 group-hover:text-white" fill="currentColor" />
@@ -246,7 +247,7 @@ export function QueuePanel({
                 )}
               </div>
               <div className="flex min-w-0 flex-1 flex-col">
-                <span data-no-translate className="line-clamp-1 text-field font-semibold text-white">{item.meta.name}</span>
+                <FitText data-no-translate className="text-field font-semibold text-white">{item.meta.name}</FitText>
                 <span className="text-body text-white/45">
                   {[epLabel, mins > 0 ? t("{n} min", { n: mins }) : null].filter(Boolean).join(" · ")}
                 </span>

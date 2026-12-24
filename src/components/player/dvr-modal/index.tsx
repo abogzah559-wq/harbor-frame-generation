@@ -2,11 +2,11 @@ import { X } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { EpgProgram } from "@/lib/iptv/types";
 import { useDvr } from "@/lib/dvr/provider";
-import { HoverTooltip } from "@/components/hover-tooltip";
 import { useT } from "@/lib/i18n";
 import { ActiveView } from "./active-view";
 import { NewRecordingView } from "./new-view";
 import { useEscape } from "@/lib/use-escape";
+import { FitText } from "@/components/fit-text";
 
 export function DvrModal({
   open,
@@ -40,6 +40,7 @@ export function DvrModal({
 
   return (
     <div
+      dir="rtl"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       className="fixed inset-0 z-[60] flex items-center justify-center bg-black/72 backdrop-blur-md animate-in fade-in duration-200"
     >
@@ -93,11 +94,9 @@ function Header({
           <span className="h-1.5 w-1.5 rounded-full bg-danger" />
           {t("Record from live TV")}
         </span>
-        <HoverTooltip label={channelName} className="min-w-0">
-          <span data-no-translate className="block truncate text-heading font-semibold leading-tight text-ink">
-            {channelName}
-          </span>
-        </HoverTooltip>
+        <FitText data-no-translate className="text-heading font-semibold leading-tight text-ink">
+          {channelName}
+        </FitText>
       </div>
       <button
         onClick={onClose}

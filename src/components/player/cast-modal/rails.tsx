@@ -8,6 +8,8 @@ import { hiddenEnds, scrollOn } from "@/lib/scroll-dir";
 import { ImdbIcon } from "@/components/icons/imdb-icon";
 import { useCardImdb } from "./use-card-imdb";
 import { useCardPoster } from "./use-card-poster";
+import { FitText } from "@/components/fit-text";
+import { PictureOr } from "@/components/picture-or";
 
 export function RailSection({
   label,
@@ -74,7 +76,7 @@ function RailArrow({ side, onClick }: { side: "start" | "end"; onClick: () => vo
       aria-label={side === "start" ? t("Previous") : t("Next")}
       className={`absolute top-[42%] z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/75 text-white opacity-0 ring-1 ring-white/15 transition-opacity duration-150 hover:bg-black/95 group-hover/rail:opacity-100 ${side === "start" ? "start-0" : "end-0"}`}
     >
-      <Icon size={20} strokeWidth={2.5} />
+      <Icon size={20} strokeWidth={2.5} className="dir-icon" />
     </button>
   );
 }
@@ -107,20 +109,16 @@ function PersonCard({ person, onOpen }: { person: Person; onOpen?: (p: Person) =
   const body = (
     <>
       <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-white/[0.06] ring-1 ring-white/10 transition duration-200 group-hover:ring-white/25 group-hover:brightness-110">
-        {src ? (
-          <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-title font-semibold text-white/40">
-            {initials(person.name)}
-          </div>
-        )}
+        <PictureOr src={src}>
+          <span className="text-title font-semibold text-white/40">{initials(person.name)}</span>
+        </PictureOr>
       </div>
       <div className="flex flex-col gap-0.5 px-0.5">
-        <span data-no-translate className="line-clamp-1 text-body font-semibold leading-tight text-white/90">
+        <FitText lines={2} data-no-translate className="text-body font-semibold leading-tight text-white/90">
           {person.name}
-        </span>
+        </FitText>
         {person.role && (
-          <span className="line-clamp-1 text-caption leading-tight text-white/45">{person.role}</span>
+          <FitText lines={2} className="text-caption leading-tight text-white/45">{person.role}</FitText>
         )}
       </div>
     </>
@@ -166,36 +164,28 @@ function PosterCard({
       className={`group flex flex-col gap-1.5 text-start ${grid ? "w-full" : "w-[116px] shrink-0 [scroll-snap-align:start]"}`}
     >
       <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl bg-white/[0.06] ring-1 ring-white/10 transition duration-200 group-hover:scale-[1.04] group-hover:ring-white/25">
-        {src ? (
-          <img
-            src={src}
-            alt=""
-            loading="lazy"
-            onError={onError}
-            className={`h-full w-full object-cover ${watched ? "brightness-[0.6]" : ""}`}
-          />
-        ) : (
-          <div data-no-translate className="flex h-full w-full items-center justify-center px-2 text-center text-body font-medium text-white/45">
+        <PictureOr src={src} owner={meta.id} onFail={onError} className={watched ? "brightness-[0.6]" : ""}>
+          <FitText lines={3} data-no-translate className="px-2 text-center text-body font-medium text-white/45">
             {meta.name}
-          </div>
-        )}
+          </FitText>
+        </PictureOr>
         {imdb ? (
-          <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-caption font-bold text-white">
+          <span className="absolute bottom-1.5 start-1.5 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-caption font-bold text-white">
             <ImdbIcon className="h-[11px] w-auto rounded-[2px]" />
             {imdb}
           </span>
         ) : meta.imdbRating ? (
-          <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/70 px-1.5 py-0.5 text-caption font-bold text-amber-300">
+          <span className="absolute bottom-1.5 start-1.5 rounded-md bg-black/70 px-1.5 py-0.5 text-caption font-bold text-amber-300">
             {meta.imdbRating}
           </span>
         ) : null}
         {watched && (
-          <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-400/90 text-black ring-1 ring-black/20">
+          <span className="absolute end-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-400/90 text-black ring-1 ring-black/20">
             <Check size={12} strokeWidth={3.2} />
           </span>
         )}
       </div>
-      <span data-no-translate className="line-clamp-1 text-body font-medium text-white/90">{meta.name}</span>
+      <FitText lines={2} data-no-translate className="text-body font-medium text-white/90">{meta.name}</FitText>
       {meta.releaseInfo && <span className="text-caption text-white/40">{meta.releaseInfo}</span>}
     </button>
   );

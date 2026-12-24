@@ -59,13 +59,13 @@ export function ContentAdvisoryToast({ categories, playKey }: { categories: Advi
         visible ? "translate-y-0 opacity-100" : "-translate-y-1.5 opacity-0"
       }`}
     >
-      <div className="mb-2.5 flex items-center gap-1.5 text-ink-subtle">
+      <div dir="rtl" className="mb-2.5 flex items-center gap-1.5 text-ink-subtle">
         <ShieldAlert size={12} strokeWidth={2.2} />
         <span className="text-micro font-semibold">
           {t("Content advisory")}
         </span>
       </div>
-      <ul className="flex flex-col gap-2">
+      <ul dir="rtl" className="flex flex-col gap-2">
         {rated.map((c) => {
           const { Icon, label } = metaFor(c.category);
           const style = SEV_STYLE[c.severity] ?? SEV_STYLE.Mild;

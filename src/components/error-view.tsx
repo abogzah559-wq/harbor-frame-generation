@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import snip404 from "@/assets/snip404.svg";
 import { HarborMark } from "@/components/icons/harbor-mark";
-import { HarborWordmark } from "@/components/icons/harbor-wordmark";
+import { WordMark } from "@/components/word-mark";
 import { submitErrorReport } from "@/lib/bug-report";
 import { t } from "@/lib/i18n";
 import { errorText } from "@/lib/i18n/errors";
@@ -147,7 +147,7 @@ export function ErrorView() {
         className="pointer-events-none absolute start-5 top-4 z-10 flex select-none items-center gap-1 text-ink sm:start-7 sm:top-5"
       >
         <HarborMark className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
-        <HarborWordmark className="text-title sm:text-display" />
+        <WordMark className="text-title sm:text-display" />
       </div>
 
       <img

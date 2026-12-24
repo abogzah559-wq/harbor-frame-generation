@@ -12,6 +12,7 @@ import { useSettings } from "@/lib/settings";
 import { getThemeById } from "@/lib/theme";
 import { useView } from "@/lib/view";
 import { close, minimize, toggleMaximize } from "@/lib/window";
+import { FitText } from "@/components/fit-text";
 
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -178,7 +179,7 @@ function ProfilePill({
             <CatAvatar className="h-full w-full" />
           )}
         </span>
-        <span data-no-translate className="hidden max-w-[9rem] truncate sm:inline">{name}</span>
+        <FitText data-no-translate className="hidden max-w-[9rem] sm:block">{name}</FitText>
       </button>
       {open && (
         <div className="absolute end-0 top-[calc(100%+10px)] z-50 w-64 overflow-hidden rounded-lg border border-edge bg-surface shadow-[0_24px_60px_-20px_rgba(15,15,18,0.35)]">
@@ -210,7 +211,7 @@ function ProfilePill({
                   >
                     {p.name.slice(0, 1).toUpperCase()}
                   </span>
-                  <span data-no-translate className="truncate text-body text-ink">{p.name}</span>
+                  <FitText data-no-translate className="flex-1 text-body text-ink">{p.name}</FitText>
                 </button>
               ))}
             </div>

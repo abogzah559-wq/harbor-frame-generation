@@ -5,6 +5,7 @@ import { useT } from "@/lib/i18n";
 import type { DvrSession } from "@/lib/dvr/types";
 import { errorText } from "@/lib/i18n/errors";
 import { useEscape } from "@/lib/use-escape";
+import { FitText } from "@/components/fit-text";
 
 export function RecordingPill() {
   const { sessions, stop, reveal, dismiss } = useDvr();
@@ -126,8 +127,8 @@ function SessionRow({
           }`}
         />
         <div className="flex min-w-0 flex-1 flex-col">
-          <span data-no-translate className="truncate text-label font-semibold text-ink">{title}</span>
-          <span data-no-translate className="truncate text-caption text-ink-muted">{session.channelName}</span>
+          <FitText data-no-translate className="text-label font-semibold text-ink">{title}</FitText>
+          <FitText data-no-translate className="text-caption text-ink-muted">{session.channelName}</FitText>
         </div>
         <span className="text-caption tabular-nums text-ink-subtle">
           {isActive ? formatRemaining(remaining) : formatBytes(session.bytesWritten)}

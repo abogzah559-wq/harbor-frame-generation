@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LogIn, LogOut, Pencil, Search, Settings as SettingsLucide, Users } from "lucide-react";
 import { HarborMark } from "@/components/icons/harbor-mark";
+import { WordMark } from "@/components/word-mark";
 import { CatAvatar } from "@/components/icons/cat-avatar";
 import { AuthModal } from "@/components/auth-modal";
 import { BarBack } from "@/chrome/floating-back";
 import { ParentalPinModal } from "@/components/parental-pin-modal";
 import { TogetherButton } from "@/chrome/topbar";
 import { useAuth } from "@/lib/auth";
-import { useT, t as uiText } from "@/lib/i18n";
+import { useT } from "@/lib/i18n";
 import { useProfiles } from "@/lib/profiles";
 import { useSearch } from "@/lib/search-context";
 import { effectiveBinding, eventToBinding, formatBindingForDisplay, isTypingTarget } from "@/lib/hotkeys";
@@ -18,6 +19,7 @@ import { useView, type View } from "@/lib/view";
 import { close, minimize, toggleMaximize, useMaximized } from "@/lib/window";
 import { OverflowNav, type NavEntry } from "@/chrome/nav-overflow";
 import { NAV_ITEMS, applyNavCustomization, type NavItem } from "@/chrome/nav-items";
+import { FitText } from "@/components/fit-text";
 
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -112,12 +114,7 @@ export function RoyalTopbar() {
               ) : (
                 <HarborMark className="h-7 w-7" />
               )}
-              <span
-                className="hidden text-heading font-medium leading-none text-ink lg:inline"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                {uiText("Harbor")}
-              </span>
+              <WordMark className="hidden text-heading text-ink lg:inline" />
             </button>
 
             <Filigree />
@@ -307,7 +304,7 @@ function RoyalProfileMenu({
             <CatAvatar className="h-full w-full" />
           )}
         </span>
-        <span data-no-translate className="hidden max-w-[8rem] truncate md:inline">{name}</span>
+        <FitText data-no-translate className="hidden max-w-[8rem] md:block">{name}</FitText>
       </button>
       {open && (
         <div className="harbor-royal-menu absolute end-0 top-[calc(100%+10px)] z-40 w-60 overflow-hidden rounded-[10px] border border-[color-mix(in_srgb,var(--color-accent)_24%,var(--color-edge))] bg-canvas shadow-[0_24px_60px_-18px_rgba(0,0,0,0.85)]">
@@ -340,7 +337,7 @@ function RoyalProfileMenu({
                   >
                     {p.name.slice(0, 1).toUpperCase()}
                   </span>
-                  <span data-no-translate className="truncate text-body text-ink">{p.name}</span>
+                  <FitText data-no-translate className="flex-1 text-body text-ink">{p.name}</FitText>
                 </button>
               ))}
             </div>

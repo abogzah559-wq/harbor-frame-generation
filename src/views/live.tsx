@@ -329,7 +329,7 @@ export function LiveView({ active }: { active: boolean }) {
       {epgError && !epg && (
         <div className="mx-gutter mt-4 flex items-center gap-2 rounded-lg border border-danger/40 bg-danger/10 px-4 py-2 text-body text-ink-muted">
           <span className="font-semibold text-danger">{t("EPG failed:")}</span>
-          <span className="min-w-0 flex-1 truncate">{errorText(epgError)}</span>
+          <span className="line-clamp-2 min-w-0 flex-1">{errorText(epgError)}</span>
         </div>
       )}
       <div className="flex min-h-0 flex-1">

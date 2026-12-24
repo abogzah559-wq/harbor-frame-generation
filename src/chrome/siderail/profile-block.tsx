@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import { useProfiles } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
+import { FitText } from "@/components/fit-text";
 
 export function ProfileBlock({ onOpenSettings }: { onOpenSettings: () => void }) {
   const { user, signOut } = useAuth();
@@ -51,7 +52,7 @@ export function ProfileBlock({ onOpenSettings }: { onOpenSettings: () => void })
             <CatAvatar className="h-full w-full" />
           )}
         </span>
-        <span data-no-translate className="truncate text-label text-ink">{name}</span>
+        <FitText data-no-translate className="text-label text-ink">{name}</FitText>
       </button>
       {open && (
         <div className="absolute bottom-full start-0 end-0 mb-2 overflow-hidden rounded-xl border border-edge bg-elevated shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8)]">
@@ -83,7 +84,7 @@ export function ProfileBlock({ onOpenSettings }: { onOpenSettings: () => void })
                   >
                     {p.name.slice(0, 1).toUpperCase()}
                   </span>
-                  <span data-no-translate className="truncate text-body text-ink">{p.name}</span>
+                  <FitText data-no-translate className="flex-1 text-body text-ink">{p.name}</FitText>
                 </button>
               ))}
             </div>

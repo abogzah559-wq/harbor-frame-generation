@@ -367,7 +367,7 @@ const player: Record<string, string> = {
   "default": "افتراضي",
   "loading more…": "جارٍ تحميل المزيد…",
   "min": "دقيقة",
-  "mpv is required for recording. Install mpv and restart Harbor.": "محرك mpv مطلوب للتسجيل. ثبّت mpv وأعد تشغيل Harbor.",
+  "mpv is required for recording. Install mpv and restart Harbor.": "محرك mpv مطلوب للتسجيل. ثبّت mpv وأعد تشغيل هاربور.",
   "to close": "للإغلاق",
   "unsaved changes": "تغييرات غير محفوظة",
   "{count} dl": "{count} تنزيل",
@@ -387,21 +387,21 @@ const player: Record<string, string> = {
   "{device} can't play this stream ({reasons}), and none of the other {n} sources suit it.":
     "⁨{device}⁩ لا يشغّل هذا المصدر ({reasons})، ولا يناسبه أي من المصادر الأخرى ({n}).",
   "{device} can't play this stream as it is ({reasons}). Harbor uses ffmpeg to convert it into a format your TV understands.":
-    "⁨{device}⁩ لا يشغّل هذا المصدر كما هو ({reasons}). Harbor يستخدم ffmpeg ليحوّله إلى صيغة يفهمها تلفزيونك.",
+    "⁨{device}⁩ لا يشغّل هذا المصدر كما هو ({reasons}). هاربور يستخدم ffmpeg ليحوّله إلى صيغة يفهمها تلفزيونك.",
   "Install ffmpeg": "ركّب ffmpeg",
   "Harbor uses ffmpeg to convert streams into formats TVs can play. It's a one-time install and Harbor will pick it up automatically.":
-    "Harbor يستخدم ffmpeg ليحوّل الفيديو إلى صيغ يشغّلها التلفزيون. تثبّته مرة واحدة ويجده Harbor تلقائيًا.",
+    "هاربور يستخدم ffmpeg ليحوّل الفيديو إلى صيغ يشغّلها التلفزيون. تثبّته مرة واحدة ويجده هاربور تلقائيًا.",
   "Open a terminal and run: {command}": "افتح موجّه الأوامر واكتب: {command}",
-  "Restart Harbor after the install completes.": "أعد تشغيل Harbor بعد انتهاء التثبيت.",
+  "Restart Harbor after the install completes.": "أعد تشغيل هاربور بعد انتهاء التثبيت.",
   "Open the cast menu and try this device again.": "افتح قائمة العرض وجرّب الجهاز مرة أخرى.",
   "Enable Roku Network Access": "اسمح لـ Roku بالتحكم من الشبكة",
   "Your Roku is set to block control requests from apps on your network, so Harbor can't reach it. This is a one-time setting on the Roku.":
-    "جهاز Roku مضبوط على رفض التحكم من برامج الشبكة، فلا يصل إليه Harbor. تغيّره مرة واحدة من الجهاز نفسه.",
+    "جهاز Roku مضبوط على رفض التحكم من برامج الشبكة، فلا يصل إليه هاربور. تغيّره مرة واحدة من الجهاز نفسه.",
   "On your Roku remote, press Home.": "اضغط زر البيت (Home) في ريموت Roku.",
   "Open Settings, then System, then Advanced system settings.": "افتح Settings، ثم System، ثم Advanced system settings.",
   "Select \"Control by mobile apps\" and set Network access to \"Default\".":
     "اختر Control by mobile apps، واجعل Network access على Default.",
-  "Come back to Harbor and try casting again.": "ارجع إلى Harbor وجرّب العرض مرة أخرى.",
+  "Come back to Harbor and try casting again.": "ارجع إلى هاربور وجرّب العرض مرة أخرى.",
   "Couldn't reach this Roku": "تعذّر الوصول إلى جهاز Roku هذا",
   "Harbor found something at this address that looked like a Roku, but it didn't respond like one. The device may be offline or another product picked up the same broadcast.":
     "وجدنا شيئًا يشبه Roku على هذا العنوان لكنه لم يرد مثله. ربما الجهاز مطفأ، أو جهاز آخر هو الذي رد.",

@@ -3,6 +3,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { firstEnabled, lastEnabled, moveActive, placeList, typeAhead, type Placement } from "./dropdown-keys";
+import { FitText } from "@/components/fit-text";
 
 export type DropdownOption = {
   value: string;
@@ -168,7 +169,7 @@ export function Dropdown({
       >
         <span className="flex min-w-0 items-center gap-2.5">
           {selected?.icon}
-          <span className={`truncate ${selected ? "text-ink" : "text-ink-subtle"}`}>{t(selected?.label) ?? placeholder ?? ""}</span>
+          <FitText className={`${selected ? "text-ink" : "text-ink-subtle"}`}>{t(selected?.label) ?? placeholder ?? ""}</FitText>
         </span>
         <ChevronDown
           size={18}

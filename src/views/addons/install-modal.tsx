@@ -13,6 +13,7 @@ import { useT, t as uiText } from "@/lib/i18n";
 import type { Addon } from "@/lib/addons";
 import { errorText } from "@/lib/i18n/errors";
 import { useEscape } from "@/lib/use-escape";
+import { FitText } from "@/components/fit-text";
 
 type Mode =
   | { kind: "install"; url: string }
@@ -155,9 +156,9 @@ export function AddonInstallModal({
               <span className="text-caption font-bold text-ink-subtle">
                 {mode.kind === "manage" ? t("Manage addon") : t("Install addon")}
               </span>
-              <span className="truncate text-field font-medium text-ink">
+              <FitText className="text-field font-medium text-ink">
                 {mode.kind === "manage" ? mode.existing.name : t("Add from URL")}
-              </span>
+              </FitText>
             </div>
           </div>
           <button
@@ -383,7 +384,7 @@ function ManifestPreview({
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex items-center gap-2">
-            <h3 data-no-translate className="truncate text-subtitle font-semibold text-ink">{manifest.name}</h3>
+            <FitText as="h3" data-no-translate className="text-subtitle font-semibold text-ink">{manifest.name}</FitText>
             {matchKind !== "fresh" && (
               <span className="rounded-full bg-amber-300/15 px-2 py-0.5 text-micro font-bold text-amber-300 ring-1 ring-amber-300/30">
                 {t("Update")}

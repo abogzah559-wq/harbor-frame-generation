@@ -83,7 +83,6 @@ export function TvdbGuideModal({ open, onClose }: { open: boolean; onClose: () =
                 <img
                   src={step.img}
                   alt=""
-                  loading="lazy"
                   className="mt-1.5 max-h-[128px] max-w-full rounded-lg border border-edge-soft/60"
                 />
               </div>

@@ -35,7 +35,7 @@ const chrome: Record<string, string> = {
   "chrome.parentalOn": "الرقابة الأبوية مفعّلة",
   "chrome.lockedRequiresPin": "{label} (مقفل، يتطلب رمز PIN)",
   "chrome.lockedShort": "{label} · مقفل",
-  "chrome.harborHome": "صفحة Harbor الرئيسية",
+  "chrome.harborHome": "صفحة هاربور الرئيسية",
   "chrome.sectionLibrary": "المكتبة",
 
   "profile.whoWatching": "من يشاهد",

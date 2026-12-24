@@ -126,6 +126,7 @@ export function CastModal({
 
   return (
     <div
+      dir="rtl"
       className="pointer-events-auto absolute inset-0 z-[60] flex items-center justify-center bg-black/70 p-6 backdrop-blur-md animate-in fade-in duration-200"
       onClick={(e) => {
         if (e.target === e.currentTarget && !confirmTarget) onClose();
@@ -159,13 +160,13 @@ export function CastModal({
             <button
               type="button"
               onClick={back}
-              className="flex items-center gap-1 rounded-full py-1.5 pl-2 pr-3.5 text-label font-semibold text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+              className="flex items-center gap-1 rounded-full py-1.5 ps-2 pe-3.5 text-label font-semibold text-white/80 transition-colors hover:bg-white/10 hover:text-white"
             >
-              <ChevronLeft size={18} strokeWidth={2.3} />
+              <ChevronLeft size={18} strokeWidth={2.3} className="dir-icon" />
               {t("Back")}
             </button>
           ) : (
-            <span className="pl-1 text-caption font-bold text-white/45">
+            <span className="ps-1 text-caption font-bold text-white/45">
               {t("About this title")}
             </span>
           )}
@@ -179,7 +180,7 @@ export function CastModal({
               >
                 <ListVideo size={19} strokeWidth={2.2} />
                 {queue.length > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white px-1 text-caption font-bold text-black">
+                  <span className="absolute -end-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white px-1 text-caption font-bold text-black">
                     {queue.length}
                   </span>
                 )}

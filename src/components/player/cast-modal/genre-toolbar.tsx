@@ -58,7 +58,7 @@ function GenreSelect({
         />
       </button>
       {open && (
-        <div className="absolute left-0 top-[calc(100%+6px)] z-40 max-h-64 w-max min-w-[132px] overflow-y-auto rounded-xl bg-neutral-900 p-1 ring-1 ring-white/12 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85)] [scrollbar-width:thin]">
+        <div className="absolute start-0 top-[calc(100%+6px)] z-40 max-h-64 w-max min-w-[132px] overflow-y-auto rounded-xl bg-neutral-900 p-1 ring-1 ring-white/12 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85)] [scrollbar-width:thin]">
           {options.map((o) => {
             const selected = o.value === value;
             return (
@@ -173,7 +173,7 @@ export function GenreToolbar({
       <GenreChips mediaType={mediaType} genreName={genreName} onGenre={onGenre} />
 
       <div className="flex flex-wrap items-center gap-2 border-t border-white/[0.07] pt-3.5">
-        <span className="mr-0.5 inline-flex items-center gap-1.5 text-caption font-bold text-white/35">
+        <span className="me-0.5 inline-flex items-center gap-1.5 text-caption font-bold text-white/35">
           <SlidersHorizontal size={13} strokeWidth={2.2} />
           {t("Refine")}
         </span>

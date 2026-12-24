@@ -15,6 +15,8 @@ import { useEpisodeOrder } from "@/views/detail/series-episodes/use-episode-orde
 import { useSeriesTvdbStills } from "@/views/detail/series-episodes/use-series-tvdb-stills";
 import { useWatchedSets } from "@/views/detail/series-episodes/use-watched-sets";
 import { formatAirDate } from "@/lib/dates";
+import { FitText } from "@/components/fit-text";
+import { PictureOr } from "@/components/picture-or";
 
 type DropOption = { key: string; label: string };
 
@@ -48,7 +50,7 @@ function SeasonDropdown({
         <ChevronDown size={16} strokeWidth={2.4} className={`transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="absolute left-0 top-full z-30 mt-1.5 max-h-72 w-56 overflow-y-auto rounded-xl bg-neutral-900/95 p-1.5 ring-1 ring-white/12 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.9)] [scrollbar-width:thin]">
+        <div className="absolute start-0 top-full z-30 mt-1.5 max-h-72 w-56 overflow-y-auto rounded-xl bg-neutral-900/95 p-1.5 ring-1 ring-white/12 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.9)] [scrollbar-width:thin]">
           {options.map((o) => (
             <button
               key={o.key}
@@ -239,28 +241,19 @@ export function EpisodePicker({
                 className="group flex flex-col gap-2 text-start"
               >
                 <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-white/[0.06] ring-1 ring-white/10 transition duration-200 group-hover:ring-white/25">
-                  {thumb ? (
-                    <img
-                      src={thumb}
-                      alt=""
-                      loading="lazy"
-                      className={`h-full w-full object-cover ${prog.watched ? "opacity-55" : ""}`}
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-label text-white/40">
-                      {t("Episode {n}", { n: ep.episode })}
-                    </div>
-                  )}
+                  <PictureOr src={thumb} className={prog.watched ? "opacity-55" : ""}>
+                    <span className="text-label text-white/40">{t("Episode {n}", { n: ep.episode })}</span>
+                  </PictureOr>
                   <div className="absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                     <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-black">
                       <Play size={20} fill="currentColor" className="ml-0.5" />
                     </span>
                   </div>
-                  <span className="absolute left-1.5 top-1.5 rounded-md bg-black/70 px-1.5 py-0.5 text-caption font-bold text-white">
+                  <span className="absolute start-1.5 top-1.5 rounded-md bg-black/70 px-1.5 py-0.5 text-caption font-bold text-white">
                     {ep.episode}
                   </span>
                   {prog.watched && (
-                    <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-400/90 text-black ring-1 ring-black/20">
+                    <span className="absolute end-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-400/90 text-black ring-1 ring-black/20">
                       <Check size={12} strokeWidth={3.2} />
                     </span>
                   )}
@@ -271,9 +264,9 @@ export function EpisodePicker({
                   )}
                 </div>
                 <div className="flex flex-col gap-0.5 px-0.5">
-                  <span data-no-translate className={`line-clamp-1 text-label font-semibold ${prog.watched ? "text-white/55" : "text-white/90"}`}>
+                  <FitText lines={2} data-no-translate className={`text-label font-semibold ${prog.watched ? "text-white/55" : "text-white/90"}`}>
                     <EpisodeName name={ep.name} number={ep.episode} />
-                  </span>
+                  </FitText>
                   {sub && <span className="text-caption text-white/45">{sub}</span>}
                 </div>
               </button>

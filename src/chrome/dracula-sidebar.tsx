@@ -1,6 +1,7 @@
 import { Lock } from "lucide-react";
 import { useState } from "react";
 import { HarborMark } from "@/components/icons/harbor-mark";
+import { WordMark } from "@/components/word-mark";
 import { NAV_ITEMS, applyNavCustomization, type NavItem } from "@/chrome/nav-items";
 import { ProfileChip } from "@/chrome/sidebar/profile-chip";
 import { CollapseToggle } from "@/chrome/sidebar/collapse-toggle";
@@ -75,16 +76,7 @@ export function DraculaSidebar() {
             >
               <HarborMark className="harbor-dracula-moon h-7 w-7 shrink-0 text-accent drop-shadow-[0_0_10px_var(--color-accent-soft)] lg:h-[26px] lg:w-[26px]" />
               {!collapsed && (
-                <span
-                  className="hidden text-display font-medium leading-none tracking-tight lg:inline"
-                  style={{ fontFamily: "var(--font-display)", transform: "translateY(1px)" }}
-                >
-                  Harb
-                  <span className="inline-block" style={{ transform: "rotate(8deg)", transformOrigin: "50% 65%" }}>
-                    o
-                  </span>
-                  r
-                </span>
+                <WordMark className="hidden text-display lg:inline" />
               )}
             </button>
           </div>

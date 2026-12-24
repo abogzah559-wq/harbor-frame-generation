@@ -8,6 +8,9 @@ import { HoverTooltip } from "@/components/hover-tooltip";
 import { FavoriteButton } from "../favorite-button";
 import { OwnText } from "../own-text";
 import { ROW_HEIGHT_PX } from "./guide-utils";
+import { FitText } from "@/components/fit-text";
+import { PictureOr } from "@/components/picture-or";
+import { Picture } from "@/components/picture";
 
 export function GuideChannelCell({
   channel,
@@ -29,12 +32,11 @@ export function GuideChannelCell({
   picked?: boolean;
   width: number | "100%";
 }) {
-  const [errored, setErrored] = useState(false);
+  const [noPoster, setNoPoster] = useState(false);
   const t = useT();
   const favorites = useFavorites();
   const isFav = favorites.has(channel.id);
-  const posterUrl = hydrated?.poster && !errored ? hydrated.poster : null;
-  const logoUrl = !posterUrl && channel.logo && !errored ? channel.logo : null;
+  const posterUrl = hydrated?.poster && !noPoster ? hydrated.poster : null;
   const displayName = hydrated?.name?.trim() || channel.name;
   return (
     <div
@@ -61,27 +63,13 @@ export function GuideChannelCell({
           >
             {String(index + 1).padStart(3, "0")}
           </span>
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-raised">
+          <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md bg-raised">
             {posterUrl ? (
-              <img
-                src={posterUrl}
-                alt=""
-                draggable={false}
-                loading="lazy"
-                onError={() => setErrored(true)}
-                className="h-full w-full object-cover"
-              />
-            ) : logoUrl ? (
-              <img
-                src={logoUrl}
-                alt=""
-                draggable={false}
-                loading="lazy"
-                onError={() => setErrored(true)}
-                className="h-full w-full object-contain p-1"
-              />
+              <Picture owner={posterUrl} sources={[posterUrl]} onFail={() => setNoPoster(true)} />
             ) : (
-              <Tv size={18} strokeWidth={1.7} className="text-ink-subtle" />
+              <PictureOr src={channel.logo} fit="contain" className="p-1">
+                <Tv size={18} strokeWidth={1.7} className="text-ink-subtle" />
+              </PictureOr>
             )}
           </div>
           <div className="flex min-w-0 flex-1 flex-col">
@@ -92,7 +80,7 @@ export function GuideChannelCell({
                 {t("On now")}
               </span>
             ) : channel.group ? (
-              <span className="truncate text-caption text-ink-subtle">{t(channel.group)}</span>
+              <FitText className="text-caption text-ink-subtle">{t(channel.group)}</FitText>
             ) : null}
           </div>
         </button>

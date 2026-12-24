@@ -7,6 +7,8 @@ import type { SpoilerMask } from "@/lib/spoilers";
 import type { PlayEpisode } from "@/lib/view";
 import { useT } from "@/lib/i18n";
 import { episodeLabel } from "@/lib/i18n/format";
+import { FitText } from "@/components/fit-text";
+import { PictureOr } from "@/components/picture-or";
 
 export function SkipPill({
   segment,
@@ -151,32 +153,22 @@ function UpNextCard({
           : "bottom-40 opacity-0 translate-y-2"
       }`}
     >
-      <div className="pointer-events-auto relative flex w-[360px] overflow-hidden rounded-xl border border-white/15 bg-black/80 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.9)]">
+      <div dir="rtl" className="pointer-events-auto relative flex w-[360px] overflow-hidden rounded-xl border border-white/15 bg-black/80 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.9)]">
         <div className="relative aspect-[16/10] w-[148px] shrink-0 overflow-hidden bg-white/5">
-          {ep.still && !hideStill ? (
-            <img
-              src={ep.still}
-              alt=""
-              draggable={false}
-              loading="lazy"
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <div className="grid h-full place-items-center text-caption text-white/45">
-              {epLabel}
-            </div>
-          )}
+          <PictureOr src={hideStill ? null : ep.still}>
+            <span className="text-caption text-white/45">{epLabel}</span>
+          </PictureOr>
           <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-transparent via-transparent to-black/60" />
         </div>
-        <div className="flex flex-1 flex-col gap-1.5 px-4 py-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-4 py-3">
           <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="text-caption font-semibold text-white/55">
                 {t("Up next in {s}s", { s: seconds })}
               </div>
-              <div data-no-translate className="mt-0.5 truncate text-label font-semibold text-white">
+              <FitText as="div" lines={2} data-no-translate className="mt-0.5 text-label font-semibold text-white">
                 {title}
-              </div>
+              </FitText>
               {title !== epLabel && (
                 <div className="truncate text-caption text-white/55">{epLabel}</div>
               )}

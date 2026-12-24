@@ -26,7 +26,8 @@ export function P2pStatusChip({
 
   return (
     <div
-      className="pointer-events-none absolute top-32 start-24 z-30 flex items-center gap-2.5 rounded-full border border-white/12 bg-black/80 py-1.5 ps-2.5 pe-3.5 shadow-[0_12px_32px_-14px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.05)] animate-in fade-in duration-300"
+      dir="rtl"
+      className="pointer-events-none absolute left-24 top-32 z-30 flex items-center gap-2.5 rounded-full border border-white/12 bg-black/80 py-1.5 ps-2.5 pe-3.5 shadow-[0_12px_32px_-14px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.05)] animate-in fade-in duration-300"
       role="status"
     >
       <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/8">
@@ -45,9 +46,9 @@ export function P2pStatusChip({
           <span>{stats.peerSearchRunning ? t("Finding peers") : t("Connecting")}</span>
         ) : (
           <>
-            <span>{peers} {peers === 1 ? t("peer") : t("peers")}</span>
+            <span>{t("{n} peers", { n: peers })}</span>
             <span className="text-white/25">|</span>
-            <span>{fmtSpeed(stats.downloadSpeed)}</span>
+            <bdi>{fmtSpeed(stats.downloadSpeed)}</bdi>
             {pct != null && (
               <>
                 <span className="text-white/25">|</span>

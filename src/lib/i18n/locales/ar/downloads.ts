@@ -47,7 +47,7 @@ const downloads: Record<string, string> = {
   "Same file": "الملف نفسه",
 
   "Point Harbor at a folder. We scan it for movies and shows, parse titles from filenames, and enrich them with TMDB so they look the same as everything else here. We just remember the path; nothing is copied or moved.":
-    "وجّه Harbor إلى مجلد. نفحصه بحثًا عن الأفلام والمسلسلات، ونستخرج العناوين من أسماء الملفات، ونُثريها بـ TMDB لتبدو مثل كل شيء آخر هنا. نتذكّر المسار فقط؛ لا يُنسخ أو يُنقل شيء.",
+    "وجّه هاربور إلى مجلد. نفحصه بحثًا عن الأفلام والمسلسلات، ونستخرج العناوين من أسماء الملفات، ونُثريها بـ TMDB لتبدو مثل كل شيء آخر هنا. نتذكّر المسار فقط؛ لا يُنسخ أو يُنقل شيء.",
   "No video files found in that folder.": "لم يُعثر على ملفات فيديو في ذلك المجلد.",
   "Couldn't scan that folder.": "تعذّر فحص ذلك المجلد.",
   "Couldn't open this file": "تعذّر فتح هذا الملف",

@@ -10,6 +10,7 @@ import { ProgressLine } from "../progress-line";
 import { GuideChannelCell } from "./guide-channel-cell";
 import { dayHint } from "./guide-time-ruler";
 import { formatTimeLabel } from "./guide-utils";
+import { FitText } from "@/components/fit-text";
 
 /** The pointer rests this long on a channel before its programmes are shown, so that
  *  crossing the list does not draw every one of them. */
@@ -112,7 +113,7 @@ function ChannelPrograms({
         </span>
         <div className="flex min-w-0 flex-col">
           <OwnText className="text-heading font-bold text-ink">{channel.name}</OwnText>
-          {channel.group && <span className="truncate text-body text-ink-muted">{t(channel.group)}</span>}
+          {channel.group && <FitText className="text-body text-ink-muted">{t(channel.group)}</FitText>}
         </div>
       </header>
 
@@ -137,7 +138,7 @@ function ChannelPrograms({
           <h3 dir="auto" data-no-translate className="text-heading font-bold text-ink">{current.title}</h3>
           <span className="text-label text-ink-muted">{`${formatTimeLabel(current.startMs)} – ${formatTimeLabel(current.endMs)}`}</span>
           {current.description && (
-            <p dir="auto" className="line-clamp-3 text-label text-ink-muted">{current.description}</p>
+            <p dir="auto" className="text-label text-ink-muted">{current.description}</p>
           )}
           <ProgressLine value={(nowMs - current.startMs) / (current.endMs - current.startMs)} className="mt-1" />
         </div>
@@ -157,8 +158,8 @@ function ChannelPrograms({
                     {newDay && <span className="text-caption font-medium text-ink-subtle">{day}</span>}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <OwnText className="text-label font-semibold text-ink">{p.title}</OwnText>
-                    {p.description && <OwnText className="text-body text-ink-muted">{p.description}</OwnText>}
+                    <FitText lines={2} data-no-translate className="text-label font-semibold text-ink">{p.title}</FitText>
+                    {p.description && <span dir="auto" className="line-clamp-2 text-body text-ink-muted">{p.description}</span>}
                   </span>
                   <span className="shrink-0 text-body text-ink-subtle">
                     {t("{n} min", { n: Math.round((p.endMs - p.startMs) / 60_000) })}

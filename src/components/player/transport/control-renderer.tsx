@@ -49,6 +49,7 @@ import { TimeStart, TimeEnd } from "./time-display";
 import { WindowControlButtons } from "./window-control-buttons";
 import { BoostControl } from "../boost/boost-button";
 import { IdentifySongButton } from "@/components/identify-song-button";
+import { FitText } from "@/components/fit-text";
 
 export type ControlContext = {
   t?: (key: string, vars?: Record<string, string | number>) => string;
@@ -169,12 +170,15 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
       const lines = (
         <>
           <div className="flex max-w-full items-center gap-2">
-            <h1
+            <FitText
+              as="h1"
+              min={0.72}
+              data-no-translate
               style={{ fontSize: `${Math.round(21 * scale)}px` }}
-              className="title-room min-w-0 truncate font-bold leading-[1.5] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
+              className="font-bold leading-[1.5] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
             >
               {primary}
-            </h1>
+            </FitText>
             {qual && (
               <span className="shrink-0 rounded-md bg-white/15 px-1.5 py-0.5 text-caption font-bold uppercase text-white/85">
                 {qual}
@@ -182,12 +186,14 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
             )}
           </div>
           {secondary && (
-            <p
+            <FitText
+              as="p"
+              data-no-translate
               style={{ fontSize: `${Math.round(15 * scale)}px` }}
-              className="title-room max-w-full truncate text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]"
+              className="max-w-full text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]"
             >
               {secondary}
-            </p>
+            </FitText>
           )}
           {ctx.quality && (
             <p

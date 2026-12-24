@@ -7,6 +7,7 @@ import { saveSubtitleToDisk } from "@/lib/subtitles/save-to-disk";
 import { useImportedSubs } from "@/lib/player/imported-subs";
 import { useT, t as uiText } from "@/lib/i18n";
 import { PickMark } from "../transport/menu-parts";
+import { FitText } from "@/components/fit-text";
 
 function subExt(track: TrackInfo): string {
   const fromName = track.externalFilename?.match(/\.([a-z0-9]+)$/i)?.[1];
@@ -71,7 +72,7 @@ export function VariantRow({
       <PickMark on={selected} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex min-w-0 items-center gap-1.5">
-          <p className="truncate text-label font-semibold text-ink">{titleText}</p>
+          <FitText as="p" lines={2} className="text-label font-semibold text-ink">{titleText}</FitText>
           {isImported && (
             <span className="flex shrink-0 items-center gap-1 rounded-full bg-accent/15 px-1.5 py-px text-micro font-bold text-accent ring-1 ring-accent/30">
               <Sparkles size={9} strokeWidth={2.6} />

@@ -3,6 +3,7 @@ import type { DvrSession } from "@/lib/dvr/types";
 import { useT } from "@/lib/i18n";
 import { Footer } from "./shared";
 import { formatBytes, formatRemaining } from "./utils";
+import { FitText } from "@/components/fit-text";
 
 export function ActiveView({
   session,
@@ -24,13 +25,13 @@ export function ActiveView({
       <div className="flex flex-col gap-4 px-5 py-5">
         <div className="flex items-center gap-3 rounded-xl border border-edge-soft bg-canvas/55 px-4 py-3">
           <span className={`h-2.5 w-2.5 rounded-full ${isDone ? "bg-emerald-400" : "bg-danger animate-pulse"}`} />
-          <div className="flex flex-1 flex-col">
+          <div className="flex min-w-0 flex-1 flex-col">
             <span className="text-caption font-semibold text-ink-subtle">
               {isDone ? t("Recording finished") : t("Recording now")}
             </span>
-            <span data-no-translate className="truncate text-field font-semibold text-ink">
+            <FitText data-no-translate className="text-field font-semibold text-ink">
               {session.programTitle ?? session.channelName}
-            </span>
+            </FitText>
           </div>
           {!isDone && (
             <span className="text-body tabular-nums text-ink-muted">

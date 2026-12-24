@@ -6,6 +6,7 @@ import { useT, formatNumber, timeAgo } from "@/lib/i18n";
 import type { IptvPlaylistSource } from "@/lib/iptv/types";
 import { EMPTY_FORM, PlaylistForm, type PlaylistFormValue } from "./source-picker/playlist-form";
 import { useEscape } from "@/lib/use-escape";
+import { FitText } from "@/components/fit-text";
 
 type ActionsState = { id: string; copied: boolean };
 
@@ -96,7 +97,7 @@ export function SourcePicker({
           className="flex h-11 items-center gap-3 rounded-full border border-edge-soft bg-elevated pe-3 ps-4 text-label font-semibold text-ink transition-colors hover:bg-raised"
         >
           <Tv size={18} strokeWidth={2} className="shrink-0 text-ink-muted" />
-          <span data-no-translate className="max-w-[200px] truncate">{active?.name ?? t("No playlist")}</span>
+          <FitText data-no-translate className="max-w-[200px]">{active?.name ?? t("No playlist")}</FitText>
           {channelCount != null && (
             <span className="text-body font-medium text-ink-subtle">
               {formatNumber(channelCount)}
@@ -268,7 +269,7 @@ function SourceRow({
               isActive ? "bg-ink" : "bg-ink-subtle/45"
             }`}
           />
-          <span data-no-translate className="truncate">{source.name}</span>
+          <FitText data-no-translate className="flex-1">{source.name}</FitText>
         </button>
         {onMove && total > 1 && (
           <div className="flex shrink-0 flex-col opacity-0 transition-opacity group-hover:opacity-100">

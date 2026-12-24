@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BackChip, BackChrome } from "@/chrome/back-chrome";
 import { HarborMark } from "@/components/icons/harbor-mark";
-import { HarborWordmark } from "@/components/icons/harbor-wordmark";
+import { WordMark } from "@/components/word-mark";
 import { TogetherPopover } from "@/components/together-modal";
 import { DownloadsButton } from "@/components/downloads-popover";
 import { RecordingPill } from "@/chrome/recording-pill";
@@ -77,7 +77,7 @@ export function Topbar({ connecting = false }: { connecting?: boolean } = {}) {
           {!onLiveRoot && !connecting && !canGoBack && !kid && layout === "sidebar" && !sidebarHidden && (
             <div className="harbor-on-picture pointer-events-none flex items-center gap-2 text-ink">
               <HarborMark className="h-8 w-8 shrink-0" />
-              <HarborWordmark className="text-display" />
+              <WordMark className="text-display" />
             </div>
           )}
         </div>

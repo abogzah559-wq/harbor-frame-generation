@@ -102,7 +102,7 @@ const sentences: Record<string, string> = {
     "هذا إعداد أمان عادي. افتحه في متصفحك من الزر أدناه.",
   "Copy to clipboard": "انسخ",
   "Setup · {name}": "إعداد {name}",
-  "{name} won't load inside Harbor.": "{name} لا يفتح داخل Harbor.",
+  "{name} won't load inside Harbor.": "{name} لا يفتح داخل هاربور.",
   "Open it in a regular browser, set it up there, then come back and paste the install link below.":
     "افتحها في متصفحك واضبطها هناك، بعدها ارجع والصق رابط التركيب تحت.",
   "Configure the addon above, then copy its manifest URL and paste it here. The web app can't catch the Install button automatically the way the desktop app does.":
@@ -173,7 +173,7 @@ const sentences: Record<string, string> = {
   "none made it through": "لم يمرّ أي منها",
   "no sources returned anything": "لم يصل شيء من أي مصدر",
   "Harbor blocks suspicious files and mismatched releases by default. For older shows and unusual titles this is sometimes too tight.":
-    "يستبعد Harbor الملفات المشبوهة والنسخ التي لا تطابق. مع الأعمال القديمة أو النادرة يكون هذا شديدًا قليلًا.",
+    "يستبعد هاربور الملفات المشبوهة والنسخ التي لا تطابق. مع الأعمال القديمة أو النادرة يكون هذا شديدًا قليلًا.",
   "No clean release has surfaced yet. This may be too new. Harbor's filters dropped everything that came back as wrong-movie noise.":
     "لم تظهر نسخة نظيفة حتى الآن، وربما العمل جديد. كل ما وصل كان لأفلام أخرى فاستبعدناه.",
   "Show all sources": "اعرض كل المصادر",
@@ -183,7 +183,7 @@ const sentences: Record<string, string> = {
   "Show {name} only": "اعرض {name} فقط",
   "Show {name}": "اعرض {name}",
   "Harbor needs at least one streaming source before it can play {name}. Pick one of the options below to get set up.":
-    "يحتاج Harbor إلى مصدر واحد على الأقل ليشغّل {name}. اختر واحدًا مما يلي لنجهّزه.",
+    "يحتاج هاربور إلى مصدر واحد على الأقل ليشغّل {name}. اختر واحدًا مما يلي لنجهّزه.",
   "Install a stream addon (Torrentio, Comet, MediaFusion).": "ركّب إضافة مصادر (Torrentio أو Comet أو MediaFusion).",
   "Add a debrid key (TorBox, Real-Debrid, AllDebrid, Premiumize, Debrid-Link).":
     "أضف مفتاح ديبريد (TorBox أو Real-Debrid أو AllDebrid أو Premiumize أو Debrid-Link).",
@@ -218,7 +218,7 @@ const sentences: Record<string, string> = {
   "Loading more sources": "جارٍ تحميل مصادر أخرى",
   "size unknown": "الحجم غير معروف",
   "Each row's resolution badge is whatever the addon claimed. Some addons mislabel files: a 1080p or 4K tag on a brand-new theatrical release is often a CAM or TS rebadged. Harbor pushes obvious mismatches down the ranking, but if a top result looks suspicious, scroll the source list or pick the Theater Capture tier instead.":
-    "الدقة المكتوبة على كل مصدر هي كلام الإضافة. بعض الإضافات تخطئ: إذا كان الفيلم ما زال في السينما ومكتوبًا عليه 1080p أو 4K فغالبًا هو مصوّر من السينما. يخفض Harbor ترتيب الواضح منها، لكن إذا شككت في أول نتيجة، فانظر في القائمة أو اختر «تصوير سينما».",
+    "الدقة المكتوبة على كل مصدر هي كلام الإضافة. بعض الإضافات تخطئ: إذا كان الفيلم ما زال في السينما ومكتوبًا عليه 1080p أو 4K فغالبًا هو مصوّر من السينما. يخفض هاربور ترتيب الواضح منها، لكن إذا شككت في أول نتيجة، فانظر في القائمة أو اختر «تصوير سينما».",
 
   // watching together
   "Bring friends to {place}": "ادعُ أصدقاءك إلى {place}",
@@ -290,9 +290,9 @@ const sentences: Record<string, string> = {
 
   // settings
   "Harbor is an independent, open-source desktop and web client. It is {no}, the maker of {stremio}, or with any company, addon author, or trademark holder referenced inside the app. Stremio, Cinemeta, OpenSubtitles, Real-Debrid, Premiumize, AllDebrid, TorBox, DebridLink, TMDB, Trakt, IMDb, Netflix, Disney+, and all other names, logos, and brand references are property of their respective owners and are used here only for compatibility and identification.":
-    "Harbor برنامج مستقل ومفتوح المصدر لسطح المكتب والويب. وهو {no}، الشركة المطوّرة لـ {stremio}، ولا من أي شركة أو مطوّر إضافة أو صاحب علامة تجارية مذكورة داخل التطبيق. Stremio وCinemeta وOpenSubtitles وReal-Debrid وPremiumize وAllDebrid وTorBox وDebridLink وTMDB وTrakt وIMDb وNetflix وDisney+، وجميع الأسماء والشعارات والعلامات الأخرى ملك لأصحابها، وتُذكر هنا للتوافق والتعريف فقط.",
+    "هاربور برنامج مستقل ومفتوح المصدر لسطح المكتب والويب. وهو {no}، الشركة المطوّرة لـ {stremio}، ولا من أي شركة أو مطوّر إضافة أو صاحب علامة تجارية مذكورة داخل التطبيق. Stremio وCinemeta وOpenSubtitles وReal-Debrid وPremiumize وAllDebrid وTorBox وDebridLink وTMDB وTrakt وIMDb وNetflix وDisney+، وجميع الأسماء والشعارات والعلامات الأخرى ملك لأصحابها، وتُذكر هنا للتوافق والتعريف فقط.",
   "Harbor test message ({name}). If you can read this, your alerts are set up right.":
-    "رسالة تجربة من Harbor ({name}). إذا تقرأ هذا، فالتنبيهات مضبوطة.",
+    "رسالة تجربة من هاربور ({name}). إذا تقرأ هذا، فالتنبيهات مضبوطة.",
   "This spot is getting crowded ({n} of {limit}). It may not fit on narrow screens.":
     "المكان مزدحم ({n} من {limit}). قد لا تكفي الشاشات الضيقة.",
   "Streams over {n} Mbps will rank lower, even when cached.": "المصادر التي فوق {n} Mbps ستنزل في الترتيب حتى لو كانت جاهزة.",
@@ -302,7 +302,7 @@ const sentences: Record<string, string> = {
   "Download {name}": "تنزيل {name}",
   "Rename {name}": "غيّر اسم {name}",
   "by {name}": "من {name}",
-  "{name} is empty. Start typing to restyle Harbor.": "{name} فارغ. ابدأ الكتابة لتغيّر شكل Harbor.",
+  "{name} is empty. Start typing to restyle Harbor.": "{name} فارغ. ابدأ الكتابة لتغيّر شكل هاربور.",
   "Line {line}, column {col}": "سطر {line}، عمود {col}",
   "Your relay is running an older version (v{version}). Redeploy to pick up the latest worker.":
     "إصدار المُرحّل لديك قديم (v{version}). انشره من جديد ليتحدّث.",

@@ -111,7 +111,7 @@ export function TitlePanel({
     <div className="flex flex-col gap-7 px-6 pb-8 pt-1 sm:px-8">
       <div className="relative flex gap-5">
         {awardSummaryItems.length > 0 && (
-          <div className="pointer-events-none absolute bottom-1 right-0 z-10 hidden max-w-[42%] justify-end md:flex">
+          <div className="pointer-events-none absolute bottom-1 end-0 z-10 hidden max-w-[42%] justify-end md:flex">
             <HeroAwardsCorner summary={awardSummaryItems} inline interactive={false} />
           </div>
         )}
@@ -123,7 +123,7 @@ export function TitlePanel({
               className={`h-full w-full rounded-xl object-cover ring-1 ring-white/12 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.8)] ${titleWatched ? "brightness-[0.65]" : ""}`}
             />
             {titleWatched && (
-              <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400/90 text-black ring-1 ring-black/20">
+              <span className="absolute end-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400/90 text-black ring-1 ring-black/20">
                 <Check size={13} strokeWidth={3.2} />
               </span>
             )}
@@ -196,7 +196,7 @@ export function TitlePanel({
               className="inline-flex w-fit items-center gap-2 rounded-full bg-white/[0.12] px-5 py-2.5 text-field font-semibold text-white ring-1 ring-white/15 transition-colors hover:bg-white/20"
             >
               {isSeries ? t("All episodes & details") : t("Full details")}
-              <ArrowRight size={17} strokeWidth={2.4} />
+              <ArrowRight size={17} strokeWidth={2.4} className="dir-icon" />
             </button>
             <button
               type="button"

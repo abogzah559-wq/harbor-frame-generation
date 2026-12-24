@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { t } from "@/lib/i18n";
 import { useEscape } from "@/lib/use-escape";
+import { FitText } from "@/components/fit-text";
 
 const EVENT = "harbor:open-embed-viewport";
 
@@ -79,9 +80,10 @@ function EmbedViewport({
           <span className="text-caption font-bold text-accent">
             {t("In-app browser")}
           </span>
-          <span data-no-translate className="hidden truncate text-body font-medium text-ink-muted sm:inline">
-            · {title}
-          </span>
+          <span aria-hidden className="hidden text-ink-subtle sm:block">·</span>
+          <FitText data-no-translate className="hidden text-body font-medium text-ink-muted sm:block">
+            {title}
+          </FitText>
         </div>
         <div className="flex items-center gap-2">
           <button

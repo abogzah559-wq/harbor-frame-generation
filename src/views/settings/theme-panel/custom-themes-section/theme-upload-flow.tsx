@@ -9,6 +9,7 @@ import { CoverCropper } from "./theme-upload/cover-cropper";
 import { ListingPreview } from "./theme-upload/listing-preview";
 import { scaleToBlob } from "./theme-upload/upload-utils";
 import { errorText } from "@/lib/i18n/errors";
+import { FitText } from "@/components/fit-text";
 
 const STEPS = ["Theme", "Cover", "Screenshots", "Details"];
 
@@ -232,7 +233,7 @@ function ThemeStep({ themes, selected, onSelect }: { themes: CustomTheme[]; sele
                   <div key={i} className="flex-1" style={{ background: c }} />
                 ))}
               </div>
-              <span className="truncate px-3.5 py-2.5 text-label font-semibold text-ink">{uiText(t.name)}</span>
+              <FitText className="px-3.5 py-2.5 text-label font-semibold text-ink">{uiText(t.name)}</FitText>
             </button>
           );
         })}

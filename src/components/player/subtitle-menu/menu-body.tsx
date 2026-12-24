@@ -15,6 +15,7 @@ import { SearchSection } from "./search-section";
 import { VariantRow } from "./variant-row";
 import type { SubtitleMenuProps } from "./types";
 import { groupByLang, isVeryNewRelease } from "./utils";
+import { FitText } from "@/components/fit-text";
 
 type SourceFilter = "all" | "embedded" | "external";
 const ALL_LANGS = "__all__";
@@ -199,7 +200,7 @@ export function MenuBody(props: SubtitleMenuProps & { onClose: () => void }) {
                 }`}
               >
                 <Flag language={g.langDisplay} size="sm" showLabel={false} />
-                <span className="flex-1 truncate font-medium">{uiText(g.langDisplay)}</span>
+                <FitText className="flex-1 font-medium">{uiText(g.langDisplay)}</FitText>
                 {hasSelected && (
                   <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent" />
                 )}
@@ -383,7 +384,7 @@ function ImportBanner({ name }: { name: string }) {
         <Check size={16} strokeWidth={3} />
       </span>
       <div className="flex min-w-0 flex-col">
-        <span className="truncate text-label font-semibold text-ink">{name}</span>
+        <FitText className="text-label font-semibold text-ink">{name}</FitText>
         <span className="text-caption font-medium text-accent">{tr("Imported and now playing")}</span>
       </div>
       <Sparkles size={15} className="ms-auto shrink-0 text-accent" />

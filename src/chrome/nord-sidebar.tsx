@@ -1,11 +1,12 @@
 import { Lock } from "lucide-react";
 import { useState } from "react";
 import { HarborMark } from "@/components/icons/harbor-mark";
+import { WordMark } from "@/components/word-mark";
 import { ProfileChip } from "@/chrome/sidebar/profile-chip";
 import { CollapseToggle } from "@/chrome/sidebar/collapse-toggle";
 import { ParentalPinModal } from "@/components/parental-pin-modal";
 import { NAV_ITEMS, applyNavCustomization, type NavItem } from "@/chrome/nav-items";
-import { useT, t as uiText } from "@/lib/i18n";
+import { useT } from "@/lib/i18n";
 import { useParental } from "@/lib/parental";
 import { useSettings } from "@/lib/settings";
 import { useView, type View } from "@/lib/view";
@@ -72,12 +73,7 @@ export function NordSidebar() {
             >
               <HarborMark className="h-[26px] w-[26px] shrink-0 drop-shadow-[0_0_10px_#88c0d05c]" />
               {!collapsed && (
-                <span
-                  className="hidden text-display font-medium leading-none lg:inline"
-                  style={{ fontFamily: "var(--font-display)", letterSpacing: "-0.4px" }}
-                >
-                  {uiText("Harbor")}
-                </span>
+                <WordMark className="hidden text-display lg:inline" />
               )}
             </button>
           </div>

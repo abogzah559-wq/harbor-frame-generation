@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { IptvPlaylistSource } from "@/lib/iptv/types";
 import { useT } from "@/lib/i18n";
 import { useEscape } from "@/lib/use-escape";
+import { FitText } from "@/components/fit-text";
 
 export function InlineSourceSwitcher({
   sources,
@@ -39,7 +40,7 @@ export function InlineSourceSwitcher({
         className="btn"
       >
         <span className="flex h-2 w-2 shrink-0 rounded-full bg-danger" />
-        <span data-no-translate className="max-w-[200px] truncate">{active?.name ?? t("Pick playlist")}</span>
+        <FitText data-no-translate className="max-w-[200px]">{active?.name ?? t("Pick playlist")}</FitText>
         <ChevronDown
           size={15}
           strokeWidth={2}
@@ -70,7 +71,7 @@ export function InlineSourceSwitcher({
                       isActive ? "bg-danger" : "bg-ink-subtle/45"
                     }`}
                   />
-                  <span data-no-translate className="truncate">{s.name}</span>
+                  <FitText data-no-translate className="flex-1">{s.name}</FitText>
                 </button>
               );
             })}

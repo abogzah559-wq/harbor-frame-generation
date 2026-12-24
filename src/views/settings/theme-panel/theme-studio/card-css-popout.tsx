@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { CodeEditor } from "@/components/code-editor";
 import { topMovies, type Meta } from "@/lib/cinemeta";
 import { useEscape } from "@/lib/use-escape";
+import { Picture } from "@/components/picture";
 
 const STARTER = `/* Custom cards: .your-card targets each poster. */
 .your-card {
@@ -145,13 +146,7 @@ export function CardCssPopout({
                   >
                     <div className="your-card relative aspect-[2/3] rounded-xl bg-elevated">
                       <div className="harbor-poster absolute inset-0 overflow-hidden rounded-[inherit]">
-                        <img
-                          src={p.poster}
-                          alt=""
-                          loading="lazy"
-                          draggable={false}
-                          className="h-full w-full object-cover"
-                        />
+                        <Picture owner={p.id} sources={[p.poster]} />
                       </div>
                     </div>
                     <p className="line-clamp-2 text-label font-medium text-ink">{p.name}</p>

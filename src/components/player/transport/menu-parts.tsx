@@ -1,6 +1,7 @@
 import { Check, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useT } from "@/lib/i18n";
+import { FitText } from "@/components/fit-text";
 
 /** A menu over the player's bottom row; `right` comes from useMenuSide(). */
 export function MenuPanel({ right, className, children }: { right: number; className: string; children: ReactNode }) {
@@ -80,7 +81,7 @@ export function PickRow({
       } ${className}`}
     >
       <PickMark on={on} />
-      <span dir="auto" className="min-w-0 truncate">{label}</span>
+      <FitText className="min-w-0">{label}</FitText>
       {hint && <span className="ms-auto shrink-0 text-body font-normal text-ink-muted">{hint}</span>}
     </button>
   );

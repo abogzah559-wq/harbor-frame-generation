@@ -43,6 +43,7 @@ export function AdReportModal({
 
   return (
     <div
+      dir="rtl"
       className="fixed inset-0 z-[200] grid place-items-center bg-black/60 p-4 backdrop-blur-sm"
       onClick={onClose}
     >

@@ -1,6 +1,7 @@
 import { t } from "@/lib/i18n";
 import { CastIcon } from "@/components/player/cast-icon";
 import type { CastDeviceInfo } from "@/lib/cast";
+import { FitText } from "@/components/fit-text";
 
 export function CastingOverlay({
   device,
@@ -57,9 +58,9 @@ export function CastingOverlay({
             {device.name}
           </span>
           {title && !connecting && (
-            <span data-no-translate className="mt-3 max-w-[28rem] truncate text-label font-medium text-ink-muted">
+            <FitText lines={2} data-no-translate className="mt-3 max-w-[28rem] text-label font-medium text-ink-muted">
               {title}
-            </span>
+            </FitText>
           )}
         </div>
       </div>

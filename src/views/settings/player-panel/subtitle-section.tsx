@@ -11,6 +11,7 @@ import { subtitleLineGap } from "@/lib/player/sub-style";
 import { SUB_FONTS, subFontCss } from "@/lib/player/sub-font";
 import { Label, SubField } from "./internals";
 import { errorText } from "@/lib/i18n/errors";
+import { FitText } from "@/components/fit-text";
 
 export function SubtitleStylePanel() {
   const { settings, update } = useSettings();
@@ -463,7 +464,7 @@ function FontPicker() {
                 data-own-font
                 style={{ fontFamily: subFontCss(f.id) }}
               >
-                <span data-no-translate={f.custom || undefined} className="truncate">{f.custom ? f.label : t(f.label)}</span>
+                <FitText data-no-translate={f.custom || undefined}>{f.custom ? f.label : t(f.label)}</FitText>
               </button>
               {f.custom && (
                 <button

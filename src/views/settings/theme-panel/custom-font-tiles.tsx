@@ -3,6 +3,7 @@ import { useRef, type ChangeEvent } from "react";
 import { useCustomFonts } from "@/lib/custom-fonts";
 import { errorText } from "@/lib/i18n/errors";
 import { t } from "@/lib/i18n";
+import { FitText } from "@/components/fit-text";
 
 export function CustomFontTiles({
   activeId,
@@ -60,22 +61,22 @@ export function CustomFontTiles({
                 data-own-font
                 style={{ fontFamily: family }}
               >
-                {t("Harbor")}
+                {t("Harbor")} Aa
               </span>
               {!compact && (
                 <span className="text-body text-ink-muted" data-own-font style={{ fontFamily: family }}>
                   {t("The quick brown fox jumps over the lazy dog")}
                 </span>
               )}
-              <span
-                className={`truncate ${
-                  compact
-                    ? "mt-1 text-label font-semibold text-ink-muted"
-                    : "text-label text-ink-muted"
-                }`}
+              <FitText
+                className={`${
+ compact
+ ? "mt-1 text-label font-semibold text-ink-muted"
+ : "text-label text-ink-muted"
+ }`}
               >
                 {f.name}
-              </span>
+              </FitText>
             </button>
             <div className="absolute end-3 top-3 flex items-center">
               {active && (

@@ -20,6 +20,7 @@ import { BackupsPanel } from "./backups-card";
 import { OrganizeList, SectionCard, SkeletonRows } from "./section-card";
 import { entriesOf, noticeFor, stepLabel as stepLabelFor, urlsOf, type Notice } from "./utils";
 import { useDragList } from "./use-drag-list";
+import { FitText } from "@/components/fit-text";
 
 type Phase =
   | { kind: "loading" }
@@ -222,10 +223,10 @@ export function OrganizeAddonsPage({
             <ArrowLeft size={18} strokeWidth={2.2} className="dir-icon" />
           </button>
           <div className="flex min-w-0 flex-1 flex-col">
-            <h1 className="truncate page-title text-ink">
+            <FitText as="h1" className="page-title text-ink">
               {t("Organize addons")}
-            </h1>
-            <p className="hidden truncate text-label text-ink-muted sm:block">
+            </FitText>
+            <p className="line-clamp-2 text-label text-ink-muted max-sm:hidden">
               {t("The order decides who answers first when you press Play. Drag, use the arrows, or jump anything straight to the top.")}
             </p>
           </div>

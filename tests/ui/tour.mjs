@@ -38,10 +38,11 @@ const SCREENS = {
   // The same page with a playlist: it needs an app of its own.
   tv: { kind: "live" }, "tv-grid": { kind: "live" }, "tv-guide": { kind: "live" }, "tv-multiview": { kind: "live" },
 };
-/** Names of products, units and formats stay as they are in Arabic text too.
- *  Names of films, people and addons are marked in the page. */
+/** Names of products, units and formats stay as they are in Arabic text too, but
+ *  not the program's own: in the interface it is هاربور. Names of films, people
+ *  and addons are marked in the page. */
 const NAMES =
-  /^(harbor|harb|boost|stremio|torrentio|cinemeta|tmdb|imdb|trakt|simkl|anilist|mal|myanimelist|letterboxd|mdblist|letterboxd|rpdb|omdb|fanart|tvdb|gemini|google|claude|netflix|disney|hulu|prime|video|apple|max|hbo|paramount|peacock|crunchyroll|discord|telegram|github|youtube|vulkan|nvidia|rtx|rife|mpv|ffmpeg|webview|windows|hdr|sdr|dolby|vision|atmos|dts|bluray|remux|web|dl|uhd|fps|hz|mb|gb|kb|ms|ctrl|shift|alt|esc|tab|enter|space|del|url|api|json|m3u|m3u8|epg|iptv|p2p|vpn|socks5|wireguard|dlna|chromecast|airplay|real|debrid|alldebrid|premiumize|torbox|link|pg|tv|ma|nc|ft|mkv|mp4|srt|ass|vtt|opensubtitles|subdl|jikan|kitsu|wikidata|metacritic|rotten|tomatoes|popcornmeter|tomatometer|rt|cam|ts|imax|sync|id|ip|oscar|emmy|bafta|sag|taaf|jmaf|vip|pro|plus|n|x|k|libmpv|hevc|truehd|pin)$/i;
+  /^(boost|stremio|torrentio|cinemeta|tmdb|imdb|trakt|simkl|anilist|mal|myanimelist|letterboxd|mdblist|letterboxd|rpdb|omdb|fanart|tvdb|gemini|google|claude|netflix|disney|hulu|prime|video|apple|max|hbo|paramount|peacock|crunchyroll|discord|telegram|github|youtube|vulkan|nvidia|rtx|rife|mpv|ffmpeg|webview|windows|hdr|sdr|dolby|vision|atmos|dts|bluray|remux|web|dl|uhd|fps|hz|mb|gb|kb|ms|ctrl|shift|alt|esc|tab|enter|space|del|url|api|json|m3u|m3u8|epg|iptv|p2p|vpn|socks5|wireguard|dlna|chromecast|airplay|real|debrid|alldebrid|premiumize|torbox|link|pg|tv|ma|nc|ft|mkv|mp4|srt|ass|vtt|opensubtitles|subdl|jikan|kitsu|wikidata|metacritic|rotten|tomatoes|popcornmeter|tomatometer|rt|cam|ts|imax|sync|id|ip|oscar|emmy|bafta|sag|taaf|jmaf|vip|pro|plus|n|x|k|libmpv|hevc|truehd|pin)$/i;
 const ADDRESS = /[A-Z]:\\[^()]*|\b[\w-]+(\.[\w-]+)+\b|#[0-9a-f]{6}\b/gi;
 
 function measure() {
@@ -54,6 +55,8 @@ function measure() {
   const hides = (v) => v === "hidden" || v === "clip";
   const scrolls = (v) => v === "auto" || v === "scroll";
   const css = (el) => getComputedStyle(el);
+  // Too long a text fades out at its edge (index.css); a field still has dots.
+  const shortened = (s) => s.webkitLineClamp !== "none" || s.textOverflow === "ellipsis" || s.animationName.includes("harbor-cut");
   const texts = [];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
@@ -67,13 +70,13 @@ function measure() {
     texts.push({ el, text, r });
     const s = css(el);
     const size = parseFloat(s.fontSize);
-    const clamp = s.webkitLineClamp !== "none" || s.textOverflow === "ellipsis";
+    const clamp = shortened(s);
     for (let p = el; p && p !== root; p = p.parentElement) {
       const ps = css(p);
       if (scrolls(ps.overflowX) || scrolls(ps.overflowY) || ps.position === "fixed") break;
       const b = p.getBoundingClientRect();
       // A shortened name is a choice; a text cut without a sign is a fault.
-      if (hides(ps.overflowX) && !clamp && ps.textOverflow !== "ellipsis" && Math.max(b.left - r.left, r.right - b.right) > 2 && b.width > 4) { say("cut", el, `${text} (${Math.round(Math.max(b.left - r.left, r.right - b.right))}px)`); break; }
+      if (hides(ps.overflowX) && !clamp && !shortened(ps) && Math.max(b.left - r.left, r.right - b.right) > 2 && b.width > 4) { say("cut", el, `${text} (${Math.round(Math.max(b.left - r.left, r.right - b.right))}px)`); break; }
       if (hides(ps.overflowY) && !clamp && Math.max(b.top - r.top, r.bottom - b.bottom) > size * 0.3 && b.height > 4) { say("cut", el, `${text} (height)`); break; }
     }
   }

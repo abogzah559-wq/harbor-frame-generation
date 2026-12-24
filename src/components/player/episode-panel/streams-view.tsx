@@ -18,6 +18,7 @@ import { useT } from "@/lib/i18n";
 import { streamMatchesLangs, wantedLangs } from "../stream-switcher/lang-utils";
 import { AddonGroup } from "./addon-group";
 import { episodeLabel } from "@/lib/i18n/format";
+import { FitText } from "@/components/fit-text";
 
 export function StreamsView({
   meta,
@@ -107,15 +108,15 @@ export function StreamsView({
           onClick={onBack}
           className="btn btn-icon"
         >
-          <ChevronLeft size={20} strokeWidth={2.2} />
+          <ChevronLeft size={20} strokeWidth={2.2} className="dir-icon" />
         </button>
         <div className="min-w-0 flex-1">
           <p className="text-caption font-semibold text-ink-subtle">
             {epLabel}
           </p>
-          <h2 data-no-translate className="mt-0.5 truncate font-display text-heading font-semibold leading-tight text-ink">
+          <FitText as="h2" lines={2} data-no-translate className="mt-0.5 font-display text-heading font-semibold leading-tight text-ink">
             <EpisodeName name={episode.name} number={episode.episode} />
-          </h2>
+          </FitText>
         </div>
         <button
           aria-label={t("Close")}

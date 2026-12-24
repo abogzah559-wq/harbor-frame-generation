@@ -13,6 +13,7 @@ import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import type { SubtitleMenuProps } from "./types";
 import { isVeryNewRelease } from "./utils";
+import { FitText } from "@/components/fit-text";
 
 export function SearchSection(props: SubtitleMenuProps) {
   const t = useT();
@@ -341,7 +342,7 @@ function ResultRow({
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-center gap-2">
-            <span className="truncate text-label text-ink">{result.title || lang}</span>
+            <FitText lines={2} className="text-label text-ink">{result.title || lang}</FitText>
             {added && (
               <span className="shrink-0 rounded bg-emerald-400/20 px-1.5 py-0.5 text-micro font-bold text-emerald-300 animate-in fade-in slide-in-from-left-1 duration-200">
                 {t("Added")}

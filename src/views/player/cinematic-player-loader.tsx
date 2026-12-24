@@ -14,10 +14,11 @@ import { StreamLoadingBar } from "./stream-loading-bar";
 
 const LOADER_BUBBLES = [8, 20, 33, 47, 60, 72, 85, 94];
 
-function fmtSpeed(bps: number): string {
+/** Null while nothing comes in yet. */
+function fmtSpeed(bps: number): string | null {
   if (bps >= 1024 ** 2) return `${(bps / 1024 ** 2).toFixed(1)} MB/s`;
   if (bps >= 1024) return `${(bps / 1024).toFixed(0)} KB/s`;
-  return "warming up";
+  return null;
 }
 
 export function CinematicPlayerLoader({
@@ -78,6 +79,7 @@ export function CinematicPlayerLoader({
   const backdrop = src.episode?.still || src.meta.background || src.meta.poster;
   return (
     <div
+      dir="rtl"
       data-tauri-drag-region
       className={`absolute inset-0 z-[80] overflow-hidden transition-opacity duration-300 ${
         kid ? "bg-[#0c4a6e]" : "bg-black"
@@ -147,10 +149,17 @@ export function CinematicPlayerLoader({
           fallbackText={src.meta.name ?? src.title}
         />
         {src.episode && (
-          <p className="text-body font-semibold uppercase text-white/70">
-            S{src.episode.imdbSeason ?? src.episode.season} · E
-            {String(src.episode.imdbEpisode ?? src.episode.episode).padStart(2, "0")}
-            {src.episode.name ?` · ${src.episode.name}` : ""}
+          <p className="text-body font-semibold text-white/70">
+            {t("S{s} E{e}", {
+              s: src.episode.imdbSeason ?? src.episode.season,
+              e: src.episode.imdbEpisode ?? src.episode.episode,
+            })}
+            {src.episode.name && (
+              <>
+                {" · "}
+                <bdi data-no-translate>{src.episode.name}</bdi>
+              </>
+            )}
           </p>
         )}
         {isInfoHash ? (
@@ -165,18 +174,18 @@ export function CinematicPlayerLoader({
         )}
         {!kid && showEngineActivity && (
           <p className="text-body font-medium text-white/50 tabular-nums">
-            {enginePeers} {enginePeers === 1 ? t("peer") : t("peers")} · {fmtSpeed(engineSpeed)}
+            {t("{n} peers", { n: enginePeers })} · <bdi>{fmtSpeed(engineSpeed) ?? t("Connecting")}</bdi>
           </p>
         )}
         {!kid && heavyForP2p && (
-          <p className="max-w-md text-body leading-relaxed text-amber-300/85">
+          <p className="max-w-md text-balance text-body leading-relaxed text-amber-300/85">
             {t("Heads up: this is a large file for peer-to-peer streaming, so it can take a while to start. A 1080p source or a debrid service will load faster.")}
           </p>
         )}
       </div>
       <button
         onClick={onCancel}
-        className="btn btn-glass absolute bottom-10 z-10 cursor-pointer"
+        className="btn btn-glass absolute inset-x-0 bottom-10 z-10 mx-auto w-fit cursor-pointer"
       >
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
           <path

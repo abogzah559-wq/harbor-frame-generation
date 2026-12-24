@@ -6,7 +6,7 @@ const settingsNotes: Record<string, string> = {
   "SVP picks its own decoding mode for the content it smooths. This choice applies to everything else.":
     "يختار SVP طريقة فك الفيديو بنفسه للمحتوى الذي ينعّمه. اختيارك هنا يسري على الباقي.",
   "While Boost generates frames, Harbor uses a copy mode it can read, then goes back to your choice.":
-    "أثناء توليد الفريمات يستخدم Harbor وضع النسخ لأنه يحتاج إليه، ثم يعود إلى اختيارك.",
+    "أثناء توليد الفريمات يستخدم هاربور وضع النسخ لأنه يحتاج إليه، ثم يعود إلى اختيارك.",
   "When you turn on frame generation from Boost in the player, it takes care of smoothness and this adds nothing.":
     "إذا شغّلت توليد الفريمات من المشغّل فهو يتولى سلاسة الحركة، ولا يضيف هذا الخيار شيئًا.",
   "Off while SVP is on: both work on the same picture. Turn off SVP in Anime to use it.":
@@ -55,7 +55,7 @@ const settingsNotes: Record<string, string> = {
   "Arabic is always first. The other languages are used when a title has no Arabic subtitle.":
     "العربية دائمًا أول لغة. تُستخدم اللغات الأخرى إذا لم توجد ترجمة عربية.",
   "Subtitles always start on in this Arabic edition. Turn them off in the player and Harbor remembers it for that title.":
-    "تبدأ الترجمة مفعّلة دائمًا في هذه النسخة العربية. أطفئها من المشغّل ويتذكر Harbor اختيارك لذلك العمل.",
+    "تبدأ الترجمة مفعّلة دائمًا في هذه النسخة العربية. أطفئها من المشغّل ويتذكر هاربور اختيارك لذلك العمل.",
   "Always on in this Arabic edition, so the Arabic subtitle shows as soon as it arrives.":
     "مفعّل دائمًا في هذه النسخة العربية، لتظهر الترجمة العربية فور وصولها.",
   "Language comes first: an Arabic subtitle still wins over an embedded one in another language.":
@@ -93,8 +93,8 @@ const settingsNotes: Record<string, string> = {
     "نفس زر «{other}»، فواحد منهما فقط يعمل. غيّر أحدهما.",
   "{n}s": "{n} ث",
   "Interface": "الواجهة",
-  "Make Harbor's interface larger.": "يكبّر واجهة Harbor.",
-  "Make Harbor's interface smaller.": "يصغّر واجهة Harbor.",
+  "Make Harbor's interface larger.": "يكبّر واجهة هاربور.",
+  "Make Harbor's interface smaller.": "يصغّر واجهة هاربور.",
   "Restore Harbor's interface scale to 100%.": "يرجّع حجم الواجهة إلى 100%.",
   "Pop the video into a small always-on-top window, or restore it.":
     "يعرض الفيديو في نافذة صغيرة فوق كل النوافذ، أو يعيده.",
@@ -118,7 +118,7 @@ const settingsNotes: Record<string, string> = {
   ". Groq runs open-source models on its LPU hardware with a generous free tier — every model listed below runs on the free tier.":
     ". Groq يشغّل نماذج مفتوحة المصدر على أجهزته بحد مجاني كريم، وكل النماذج أدناه تعمل على الحد المجاني.",
   "Highly recommended. This is what gives you the full Harbor experience: Popular, Trending, In Theaters, and per-service rails. Free at":
-    "ننصح به بشدة. هو الذي يعطيك Harbor كاملًا: الرائج والشائع والمعروض في السينما وصفوف كل خدمة. مجاني من",
+    "ننصح به بشدة. هو الذي يعطيك هاربور كاملًا: الرائج والشائع والمعروض في السينما وصفوف كل خدمة. مجاني من",
   "Powers the Identify-song button in the player. Get a token at":
     "يشغّل زر التعرّف على الأغنية في المشغّل. احصل على الرمز من",
   "Leave empty to use your RPDB key above. Or paste": "اتركه فارغًا ليستخدم مفتاح RPDB أعلاه. أو الصق",
@@ -132,23 +132,23 @@ const settingsNotes: Record<string, string> = {
   ". Choose the \"Less than $50k per year\" tier.": ". اختر فئة \"Less than $50k per year\".",
   "Installed via": "مثبّت عن طريق",
   "files, 100 MB each.": "ملفات، كل واحد 100 ميجا.",
-  "Harbor opens 4 parallel HTTP streams to": "Harbor يفتح 4 اتصالات مع بعض إلى",
+  "Harbor opens 4 parallel HTTP streams to": "هاربور يفتح 4 اتصالات مع بعض إلى",
   "Processing": "جارٍ التجهيز",
   "Re-test": "أعد الاختبار",
   "e.g. karsten_runquist": "مثال: karsten_runquist",
   "1. Open Movies 2. Click The Substance 3. Press Play 4. ...":
     "1. افتح الأفلام\n2. اضغط على الفيلم\n3. اضغط تشغيل\n4. ...",
   "Harbor is an independent, open-source desktop and web client. It is":
-    "Harbor تطبيق مستقل مفتوح المصدر لسطح المكتب والويب. وهو",
+    "هاربور تطبيق مستقل مفتوح المصدر لسطح المكتب والويب. وهو",
   "the maker of": "صاحبة",
   "Harbor's original team has since stopped working on it. This edition, Harbor Frame Generation, keeps it going with Boost (frame generation, upscaling and a GPU budget in the player), automatic updates and continued fixes. It is made and maintained by 3zT. All credit for Harbor itself goes to its original team.":
-    "توقّف فريق Harbor الأصلي عن العمل عليه. هذه النسخة، Harbor Frame Generation، تكمل المشوار مع Boost (توليد الفريمات ورفع الدقة وضبط حمل كرت الشاشة داخل المشغّل) والتحديثات التلقائية والإصلاحات المستمرة. يصنعها ويطوّرها 3zT. والفضل في Harbor نفسه يعود إلى فريقه الأصلي.",
+    "توقّف فريق هاربور الأصلي عن العمل عليه. هذه النسخة، Harbor Frame Generation، تكمل المشوار مع Boost (توليد الفريمات ورفع الدقة وضبط حمل كرت الشاشة داخل المشغّل) والتحديثات التلقائية والإصلاحات المستمرة. يصنعها ويطوّرها 3zT. والفضل في هاربور نفسه يعود إلى فريقه الأصلي.",
 
   // the sentence in the subtitle preview
 
   // region
   "Used for streaming availability and the Now Playing release window. Pick a country and Harbor can also add its audio and subtitle languages. The interface stays in Arabic.":
-    "يحدد المتوفر في بلدك ومتى تصدر أفلام السينما. وإذا اخترت دولة، يستطيع Harbor إضافة لغة الصوت والترجمة الخاصة بها. تبقى الواجهة بالعربية.",
+    "يحدد المتوفر في بلدك ومتى تصدر أفلام السينما. وإذا اخترت دولة، يستطيع هاربور إضافة لغة الصوت والترجمة الخاصة بها. تبقى الواجهة بالعربية.",
 
   // player layout
   "Elapsed and total": "المنقضي والمدة كاملة",
@@ -189,7 +189,7 @@ const settingsNotes: Record<string, string> = {
   "Slot is getting crowded (": "المكان بدأ يزدحم (",
 
   // themes and fonts
-  "Harbor default": "Harbor الأصلي",
+  "Harbor default": "هاربور الأصلي",
   "What ships out of the box.": "الشكل الذي يأتي مع التطبيق.",
   "Cool grey-blue. Arctic and crisp.": "رمادي مزرق بارد وواضح.",
   "Purple accent, Indigo gradient, Narrow icon rail.": "لمسة بنفسجية وتدرّج نيلي وشريط أيقونات ضيّق.",
@@ -214,12 +214,12 @@ const settingsNotes: Record<string, string> = {
   "Velvet": "مخملي",
   "Aurora": "شفق",
   "Humanist serif, warm sans.": "خط كلاسيكي مع خط بسيط دافئ.",
-  "Classic. Was Harbor's original pair.": "كلاسيكي. كان خط Harbor الأول.",
+  "Classic. Was Harbor's original pair.": "كلاسيكي. كان خط هاربور الأول.",
   "Clean modern. Sans across the board.": "حديث ومرتّب، بدون زوائد في كل النصوص.",
   "Editorial. Headline-strong display.": "أسلوب مجلات، عناوينه قوية.",
   "Technical. IBM's open family.": "تقني. عائلة IBM المفتوحة.",
   "Stremio's typeface. Geometric humanist sans.": "خط Stremio. هندسي وبسيط.",
-  "The font of Harbor. Arabic and Latin, for every text.": "خط Harbor الأساسي، للعربية والإنجليزية وفي كل النصوص.",
+  "The font of Harbor. Arabic and Latin, for every text.": "خط هاربور الأساسي، للعربية والإنجليزية وفي كل النصوص.",
   "Whatever your OS uses.": "الخط الذي يستخدمه جهازك.",
   "System UI": "خط النظام",
   "themes. Click Apply on any card to use it.": "ثيم. اضغط «تطبيق» على أي بطاقة لتستخدمه.",
@@ -227,7 +227,7 @@ const settingsNotes: Record<string, string> = {
   "downloads ·": "تنزيل ·",
   "· 0 downloads": "· 0 تنزيل",
   "new": "جديد",
-  "is empty. Start typing to restyle Harbor.": "فارغ. ابدأ الكتابة لتغيّر شكل Harbor.",
+  "is empty. Start typing to restyle Harbor.": "فارغ. ابدأ الكتابة لتغيّر شكل هاربور.",
   "No icon (text only)": "بدون أيقونة (نص فقط)",
   "macOS-style bottom dock.": "شريط تحت بأسلوب macOS.",
   "For Application URL, type any address at all, like https://harbor.app or http://localhost. TMDB never visits it. The only thing you actually need is the API key.":

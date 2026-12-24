@@ -2,7 +2,7 @@ import { Kashida } from "@/components/kashida";
 import { ChevronDown, Lock, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { HarborMark } from "@/components/icons/harbor-mark";
-import { HarborWordmark } from "@/components/icons/harbor-wordmark";
+import { WordMark } from "@/components/word-mark";
 import { ProfileChip } from "@/chrome/sidebar/profile-chip";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
@@ -106,25 +106,12 @@ export function Sidebar() {
                 className="h-8 w-auto object-contain"
               />
             ) : kid ? (
-              <span
-                className="inline-flex items-center whitespace-nowrap text-page font-bold leading-none tracking-tight"
-                style={{
-                  fontFamily: '"Fredoka", "Baloo 2", system-ui, sans-serif',
-                  transform: "translateY(1px)",
-                }}
-              >
-                Harb
-                <img
-                  src="/kids/wheel.png"
-                  alt="o"
-                  draggable={false}
-                  className="inline-block h-[0.92em] w-auto"
-                  style={{ transform: "translateY(0.08em)", marginLeft: "-5px", marginRight: "-5px" }}
-                />
-                r
+              <span className="ms-1 inline-flex items-center gap-2 text-page">
+                <WordMark />
+                <img src="/kids/wheel.png" alt="" draggable={false} className="h-[0.86em] w-auto" />
               </span>
             ) : (
-              <HarborWordmark className="ms-1 text-display" />
+              <WordMark className="ms-1 text-display" />
             ))}
         </div>
         <ScrollableNav

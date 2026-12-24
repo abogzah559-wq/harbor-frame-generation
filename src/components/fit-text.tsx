@@ -40,7 +40,7 @@ export function FitText({
     return watch(f);
   }, [lines, min]);
   useLayoutEffect(() => {
-    const now = `${className}\n${text.current!.textContent}`;
+    const now = `${className}\n${style?.fontSize}\n${text.current!.textContent}`;
     if (measured.current !== null && measured.current !== now) measure(fit.current!);
     measured.current = now;
   });

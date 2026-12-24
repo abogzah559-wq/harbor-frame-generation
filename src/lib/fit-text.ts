@@ -17,6 +17,8 @@ export type Fit = {
 };
 
 const STEP = 0.06;
+/** No name gets smaller than this, whatever its share: it could not be read. */
+const LEAST_PX = 12;
 const all = new Set<Fit>();
 const waiting = new Set<Fit>();
 const widths = new WeakMap<HTMLElement, number>();
@@ -26,6 +28,11 @@ let resizes: ResizeObserver | null = null;
 /** The size to try after `size` was `ratio` times too large. */
 export function nextSize(size: number, ratio: number, min: number): number {
   return Math.max(min, Math.floor(Math.min(size - 0.01, size / ratio) * 100) / 100);
+}
+
+/** The smallest share of `px` a name may take. */
+export function leastSize(px: number, min: number): number {
+  return Math.min(1, Math.max(min, LEAST_PX / px));
 }
 
 function tooLarge(f: Fit): { by: number } | null {
@@ -43,9 +50,12 @@ function tooLarge(f: Fit): { by: number } | null {
 
 function flush(): void {
   queued = false;
-  let turn = [...waiting].filter((f) => all.has(f) && f.box.clientWidth > 0);
+  // What the browser does not lay out yet (content-visibility) reports its size
+  // when it does.
+  let turn = [...waiting].filter((f) => all.has(f) && f.box.checkVisibility({ contentVisibilityAuto: true }) && f.box.clientWidth > 0);
   waiting.clear();
   const sizes = new Map(turn.map((f) => [f, 1]));
+  const least = new Map(turn.map((f) => [f, leastSize(parseFloat(getComputedStyle(f.box).fontSize), f.min)]));
   for (const f of turn) {
     f.text.style.fontSize = "";
     f.box.removeAttribute("data-cut");
@@ -56,11 +66,12 @@ function flush(): void {
     for (const [f, large] of found) {
       if (!large) continue;
       const size = sizes.get(f)!;
-      if (size <= f.min) {
+      const min = least.get(f)!;
+      if (size <= min) {
         f.box.setAttribute("data-cut", "");
         continue;
       }
-      const next = nextSize(size, large.by, f.min);
+      const next = nextSize(size, large.by, min);
       sizes.set(f, next);
       f.text.style.fontSize = `${next}em`;
       turn.push(f);
@@ -94,9 +105,13 @@ export function watch(f: Fit): () => void {
     });
   });
   resizes.observe(f.box);
+  // A box that is as wide as its text does not grow by itself after its text
+  // was made smaller.
+  if (all.size === 1) window.addEventListener("resize", measureAll);
   measure(f);
   return () => {
     all.delete(f);
+    if (all.size === 0) window.removeEventListener("resize", measureAll);
     waiting.delete(f);
     resizes?.unobserve(f.box);
   };

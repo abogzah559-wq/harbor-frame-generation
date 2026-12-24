@@ -3,6 +3,7 @@ import { Link2, Search, Unlink, X } from "lucide-react";
 import { useT, formatNumber } from "@/lib/i18n";
 import { getEpgOverride, setEpgOverride } from "@/lib/iptv/epg-map";
 import type { EpgIndex, IptvChannel } from "@/lib/iptv/types";
+import { FitText } from "@/components/fit-text";
 
 export function EpgMatchModal({
   channel,
@@ -54,7 +55,7 @@ export function EpgMatchModal({
         <div className="flex items-center gap-3 border-b border-edge-soft/55 px-5 py-4">
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="text-field font-semibold text-ink">{t("Match EPG channel")}</span>
-            <span data-no-translate className="truncate text-body text-ink-muted">{channel.name}</span>
+            <FitText data-no-translate className="text-body text-ink-muted">{channel.name}</FitText>
           </div>
           {current && (
             <button

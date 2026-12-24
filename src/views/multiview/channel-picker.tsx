@@ -8,6 +8,7 @@ import type { SlotChannel } from "@/lib/multiview/store";
 import { ChannelCard } from "@/views/live/channel-card";
 import { formatNumber, t } from "@/lib/i18n";
 import { useEscape } from "@/lib/use-escape";
+import { FitText } from "@/components/fit-text";
 
 const ALL = "__ALL__";
 const FAVS = "__FAVS__";
@@ -238,7 +239,7 @@ function RailItem({
         active ? "bg-ink/10 text-ink" : "text-ink-muted hover:bg-elevated hover:text-ink"
       }`}
     >
-      <span className="truncate">{t(label)}</span>
+      <FitText className="flex-1">{t(label)}</FitText>
       {count != null && (
         <span
           className={`ms-auto shrink-0 text-body ${active ? "text-ink-muted" : "text-ink-subtle"}`}
@@ -285,7 +286,7 @@ function PlaylistDropdown({
         onClick={() => setOpen((v) => !v)}
         className="btn"
       >
-        <span className="max-w-[160px] truncate">{t(activeLabel)}</span>
+        <FitText className="max-w-[160px]">{t(activeLabel)}</FitText>
         <ChevronDown
           size={14}
           strokeWidth={2}
@@ -344,7 +345,7 @@ function PlaylistOption({
         active ? "bg-ink/10 text-ink" : "text-ink-muted hover:bg-raised hover:text-ink"
       }`}
     >
-      <span className="truncate text-label font-medium">{t(label)}</span>
+      <FitText className="text-label font-medium">{t(label)}</FitText>
       <span className="text-caption text-ink-subtle">{sub}</span>
     </button>
   );

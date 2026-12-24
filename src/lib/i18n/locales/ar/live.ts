@@ -45,7 +45,7 @@ const live: Record<string, string> = {
   "Saved as .ts (works in mpv, VLC, ffmpeg)":
     "محفوظ بصيغة .ts (يعمل في mpv وVLC وffmpeg)",
   "mpv is required for recording. Install mpv and restart Harbor.":
-    "محرك mpv مطلوب للتسجيل. ثبّت mpv وأعد تشغيل Harbor.",
+    "محرك mpv مطلوب للتسجيل. ثبّت mpv وأعد تشغيل هاربور.",
   "Showing first {n1} of {n2} channels. Use search or a category to narrow down.": "عرض أول {n1} من أصل {n2} قناة. استخدم البحث أو الفئة لتضييق النطاق.",
   "Try again": "حاول مرة أخرى",
   "Copy error": "نسخ الخطأ",
@@ -86,7 +86,7 @@ const live: Record<string, string> = {
   "Playlist contained no channels": "لا تحتوي قائمة التشغيل على قنوات",
   "The URL is valid but the playlist is empty. The provider may be in maintenance, or the URL is misconfigured.": "الرابط صالح ولكن قائمة التشغيل فارغة. قد يكون المزود في وضع الصيانة، أو تم إعداد الرابط بشكل خاطئ.",
   "Playlist is too large": "قائمة التشغيل كبيرة جدًا",
-  "Harbor caps playlists at 80 MB to stay responsive. Most providers offer a filtered URL with fewer channels.": "يحدد Harbor سعة قوائم التشغيل بـ 80 ميجابايت للحفاظ على سرعة الاستجابة. يقدم معظم المزودين رابطًا مُصفى بعدد أقل من القنوات.",
+  "Harbor caps playlists at 80 MB to stay responsive. Most providers offer a filtered URL with fewer channels.": "يحدد هاربور سعة قوائم التشغيل بـ 80 ميجابايت للحفاظ على سرعة الاستجابة. يقدم معظم المزودين رابطًا مُصفى بعدد أقل من القنوات.",
   "Could not load this playlist": "تعذر تحميل قائمة التشغيل هذه",
 
   "No channels match": "لا توجد قنوات مطابقة",

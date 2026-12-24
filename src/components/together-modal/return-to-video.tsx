@@ -2,6 +2,7 @@ import { t } from "@/lib/i18n";
 import { Play } from "lucide-react";
 import type { SyncState } from "@/lib/together/protocol";
 import { episodeLabel } from "@/lib/i18n/format";
+import { FitText } from "@/components/fit-text";
 
 export function ReturnToVideo({ media, onReturn }: { media: SyncState; onReturn: () => void }) {
   return (
@@ -25,9 +26,9 @@ export function ReturnToVideo({ media, onReturn }: { media: SyncState; onReturn:
         <span className="text-micro font-semibold text-accent">
           {t("Now watching")}
         </span>
-        <span data-no-translate className="truncate text-label font-semibold text-ink">
+        <FitText data-no-translate className="text-label font-semibold text-ink">
           {media.mediaTitle ?? t("Untitled")}
-        </span>
+        </FitText>
         {media.episode && (
           <span className="text-caption text-ink-subtle">
             {episodeLabel(media.episode.imdbSeason ?? media.episode.season, media.episode.imdbEpisode ?? media.episode.episode)}

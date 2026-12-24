@@ -4,7 +4,7 @@ const boost: Record<string, string> = {
   "Frame Generation: Off": "توليد الفريمات: مطفأ",
   "Toggle frame generation": "تشغيل/إيقاف توليد الفريمات",
   "Frame generation settings": "إعدادات توليد الفريمات",
-  "Runs inside Harbor's player. No other program needed.": "يعمل داخل مشغّل Harbor نفسه، بدون أي برنامج آخر.",
+  "Runs inside Harbor's player. No other program needed.": "يعمل داخل مشغّل هاربور نفسه، بدون أي برنامج آخر.",
   "Reset to defaults": "استعادة الافتراضي",
   "Tip: X2 on a 24 fps episode gives 48 fps. Higher needs a strong GPU.":
     "ملاحظة: X2 على حلقة 24 فريم تعطيك 48 فريم. الأعلى يحتاج كرت شاشة قوي.",
@@ -26,7 +26,7 @@ const boost: Record<string, string> = {
   "A small download happens once, the first time you turn it on.": "تنزيل صغير مرة واحدة، عند أول تشغيل.",
   "Applying…": "جارٍ التطبيق…",
   // Boost settings panel
-  "Harbor Boost": "Harbor Boost",
+  "Harbor Boost": "هاربور Boost",
   "Frame generation": "توليد الفريمات",
   "AI (RIFE)": "ذكاء اصطناعي (RIFE)",
   Smooth: "سلس",
@@ -121,7 +121,7 @@ const boost: Record<string, string> = {
     "تعريف كرت الشاشة لا يدعم Vulkan جيدًا. حدّثه، أو اختر كرتًا آخر من الإعدادات المتقدمة.",
   "Some Boost files are missing or blocked by an antivirus. Turn Boost off and on to download them again.":
     "بعض ملفات Boost ناقصة أو يمنعها برنامج الحماية. أطفئ Boost وشغّله لتُنزَّل من جديد.",
-  "The VapourSynth runtime did not start. Restarting Harbor usually fixes it.": "لم تعمل بيئة VapourSynth. إعادة تشغيل Harbor تحل المشكلة غالبًا.",
+  "The VapourSynth runtime did not start. Restarting Harbor usually fixes it.": "لم تعمل بيئة VapourSynth. إعادة تشغيل هاربور تحل المشكلة غالبًا.",
   "This video skipped frames Boost still needed.": "هذا الفيديو فوّت فريمات كان Boost يحتاجها.",
   "This video's picture format isn't supported by frame generation.": "لا يدعم توليد الفريمات صيغة صورة هذا الفيديو.",
   "Something unexpected happened. The details are in the Boost log.": "حدث شيء غير متوقع. التفاصيل في سجل Boost.",
