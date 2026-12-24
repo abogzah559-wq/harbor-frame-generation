@@ -4,7 +4,7 @@ import { matchEventText, matchStatus, leagueName, bodySize } from "@/lib/sports/
 import { LEAGUES } from "@/lib/sports/espn";
 import { errorText } from "./errors";
 import { formatDate, formatDuration, runtimeText, timeAgo } from "./format";
-import { fillPlurals } from "./plural";
+import { fillAgreement, fillPlurals } from "./plural";
 import { characterText, roleText } from "./roles";
 import { t } from "./translate";
 
@@ -20,6 +20,16 @@ describe("counted nouns", () => {
     expect([1, 2, 3, 10, 11, 100, 103, 111].map(text)).toEqual([
       "حلقة وحدة", "حلقتين", "3 حلقات", "10 حلقات", "11 حلقة", "100 حلقة", "103 حلقات", "111 حلقة",
     ]);
+  });
+});
+
+describe("kinds beside a plural", () => {
+  it("describes films as a she, and leaves nouns and names alone", () => {
+    const films = (genre: string) => fillAgreement("أفلام {genre+ة} جديدة", { genre });
+    expect(["وثائقي", "عائلي", "رعب", "خيال علمي", "إيتشي"].map(films)).toEqual([
+      "أفلام وثائقية جديدة", "أفلام عائلية جديدة", "أفلام رعب جديدة", "أفلام خيال علمي جديدة", "أفلام إيتشي جديدة",
+    ]);
+    expect(t("New {genre} Series", { genre: t("Documentary") })).toBe("مسلسلات وثائقية جديدة");
   });
 });
 

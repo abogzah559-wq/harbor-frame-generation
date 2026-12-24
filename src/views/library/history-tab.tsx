@@ -162,9 +162,7 @@ export function HistoryTab() {
       )}
       {merged.length > 0 && (
         <p className="text-body text-ink-muted">
-          {merged.length === 1
-            ? t("{n} item", { n: merged.length })
-            : t("{n} items", { n: merged.length })}
+          {t("{n} titles", { n: merged.length })}
           {traktConnected && traktStatus === "loading" ? t(" · Syncing Trakt…") : ""}
         </p>
       )}

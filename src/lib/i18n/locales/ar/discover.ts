@@ -52,18 +52,17 @@ const discover: Record<string, string> = {
   "Featured": "مختارة",
   "Every saga in one place. Search anything: if it exists, it's here.":
     "كل سلسلة في مكان واحد. ابحث عن أي شيء: إن كان موجودًا، فهو هنا.",
-  "Search every collection on TMDB...": "ابحث في كل مجموعة على TMDB...",
-  "{label} · {n} collection": "{label} · مجموعة واحدة",
+  "Search every collection on TMDB...": "ابحث في كل السلاسل على TMDB...",
+  "{label} · {n} collection": "{label} · سلسلة واحدة",
   "More {category}": "المزيد من {category}",
   "That's every {category} collection we could find.":
-    "هذه كل مجموعات {category} التي تمكّنا من إيجادها.",
-  "No more found for this category.": "لا مزيد من النتائج لهذه الفئة.",
+    "هذه كل سلاسل {category} التي وجدناها.",
   "Nothing matched. Try the franchise's first film name.":
     "لا توجد نتائج مطابقة. جرّب اسم أول فيلم في السلسلة.",
-  "That's every collection TMDB knows about.": "هذه كل المجموعات التي يعرفها TMDB.",
+  "That's every collection TMDB knows about.": "هذه كل السلاسل التي يعرفها TMDB.",
   "Add a TMDB key in Settings to browse collections.":
-    "أضف مفتاح TMDB في الإعدادات لتصفّح المجموعات.",
-  "No films found in this collection.": "لا توجد أفلام في هذه المجموعة.",
+    "أضف مفتاح TMDB في الإعدادات لتصفّح السلاسل.",
+  "No films found in this collection.": "لا توجد أفلام في هذه السلسلة.",
 
   "Sagas": "الملاحم",
   "Superheroes": "الأبطال الخارقون",

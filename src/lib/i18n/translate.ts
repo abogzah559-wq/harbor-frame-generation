@@ -3,7 +3,7 @@ import ar from "./locales/ar";
 import arNames from "./locales/ar-names";
 import { getUiLanguage, useUiLanguage } from "./store";
 import { isRtl, type UiLanguage } from "./languages";
-import { fillPlurals } from "./plural";
+import { fillAgreement, fillPlurals } from "./plural";
 
 type Vars = Record<string, string | number>;
 
@@ -11,7 +11,7 @@ const catalogs: Record<UiLanguage, Record<string, string>> = { en, ar, pt: ar };
 
 function interpolate(template: string, vars?: Vars): string {
   if (!vars) return template;
-  let out = fillPlurals(template, vars);
+  let out = fillAgreement(fillPlurals(template, vars), vars);
   for (const [name, value] of Object.entries(vars)) {
     out = out.split(`{${name}}`).join(String(value));
   }

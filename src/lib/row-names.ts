@@ -115,6 +115,9 @@ function known(name: string): string | null {
   const own = t(name);
   if (getUiLanguage() === "en") return own;
   if (own !== name || hasArabic(name) || !/\p{L}{2}/u.test(name)) return own;
+  const parts = name.split(" · ");
+  const said = parts.length > 1 ? parts.map(known) : [];
+  if (said.length > 0 && said.every(Boolean)) return said.join(" · ");
   return composeRowName(name) ?? keptArabic(name) ?? null;
 }
 

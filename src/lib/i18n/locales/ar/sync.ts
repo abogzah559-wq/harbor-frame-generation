@@ -13,7 +13,7 @@ const sync: Record<string, string> = {
   "It updates automatically; nothing to do.": "يتحدّث تلقائيًا؛ لا حاجة لفعل شيء.",
   "Relay outdated. Your self-hosted relay is running an older version.": "المُرحِّل قديم. يعمل مُرحِّلك المستضاف ذاتيًا بإصدار أقدم.",
   "Redeploy it to get the latest Watch Together fixes. Harbor's public relay updates on its own.":
-    "أعد نشره للحصول على أحدث إصلاحات المشاهدة الجماعية. يتحدّث مُرحِّل هاربور العام من تلقاء نفسه.",
+    "أعد نشره للحصول على أحدث إصلاحات المشاهدة معًا. يتحدّث مُرحِّل هاربور العام من تلقاء نفسه.",
   "Open relay settings": "فتح إعدادات المُرحِّل",
   "Dismiss": "تجاهل",
   "Start a room first.": "ابدأ غرفة أولًا.",
@@ -86,7 +86,7 @@ const sync: Record<string, string> = {
   "Simkl lists no new shows or anime premiering this month. Try a different month.":
     "لا تُدرج Simkl أي مسلسلات أو أنمي جديدة تُعرض لأول مرة هذا الشهر. جرّب شهرًا مختلفًا.",
   "Your Simkl plan-to-watch list has no episodes airing this month. Switch to All upcoming to browse everything.":
-    "لا تحتوي قائمة \"أنوي مشاهدتها\" على Simkl على حلقات تُبثّ هذا الشهر. بدّل إلى \"كل القادم\" لتصفّح كل شيء.",
+    "لا تحتوي قائمة «أنوي مشاهدتها» على Simkl على حلقات تُبثّ هذا الشهر. بدّل إلى «كل القادم» لتصفّح كل شيء.",
 
   "IMDb": "IMDb",
   "Letterboxd": "Letterboxd",
@@ -121,10 +121,10 @@ const sync: Record<string, string> = {
   "1 month ago": "قبل شهر واحد",
 
   "Connect your Simkl account": "ربط حسابك على Simkl",
-  "Sync and track movies, shows, and anime across everything you use. Harbor marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.": "زامن وتتبع الأفلام والمسلسلات والأنمي عبر كل ما تستخدمه. يقوم هاربور بتعليم ما تكمله كمُشاهَد في Simkl ويُبقي قائمة \"أنوي مشاهدتها\" محدثة. مجانًا على simkl.com.",
+  "Sync and track movies, shows, and anime across everything you use. Harbor marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.": "زامن وتتبع الأفلام والمسلسلات والأنمي عبر كل ما تستخدمه. يقوم هاربور بتعليم ما تكمله كمُشاهَد في Simkl ويُبقي قائمة «أنوي مشاهدتها» محدثة. مجانًا على simkl.com.",
   "Connect Simkl": "ربط Simkl",
   "About Simkl": "حول Simkl",
-  "Harbor will mark what you finish as watched on Simkl and sync your plan-to-watch list.": "سيقوم هاربور بتعليم ما تكمله كمُشاهَد في Simkl ومزامنة قائمة \"أنوي مشاهدتها\" الخاصة بك.",
+  "Harbor will mark what you finish as watched on Simkl and sync your plan-to-watch list.": "سيقوم هاربور بتعليم ما تكمله كمُشاهَد في Simkl ومزامنة قائمة «أنوي مشاهدتها» الخاصة بك.",
   "Authorized on this device": "مُصرّح على هذا الجهاز",
   "Use my Simkl avatar as my Harbor avatar": "استخدام صورتي في Simkl كصورتي في هاربور",
   "Wear your Simkl profile picture across Harbor instead of the default.": "استخدم صورتك الشخصية على Simkl عبر هاربور بدلًا من الصورة الافتراضية.",

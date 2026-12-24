@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { composeRowName } from "./row-names";
+import { composeRowName, rowNameNow } from "./row-names";
 
 describe("composeRowName", () => {
   it("knows the names add-ons give their rows", () => {
@@ -16,5 +16,16 @@ describe("composeRowName", () => {
 
   it("leaves what it does not know to the translator", () => {
     for (const name of ["Shahid VIP", "Weird Westerns", "Fresh", "Popular with my friends", "Harbor: Popular Movies"]) expect(composeRowName(name)).toBeNull();
+  });
+});
+
+describe("rowNameNow", () => {
+  it("translates the halves of a name joined with a dot", () => {
+    expect(rowNameNow("Tonight · Date Night")).toMatch(/^الليلة · [\u0600-\u06ff ]+$/);
+    expect(rowNameNow("Tonight · Something unheard of")).toBe("Tonight · Something unheard of");
+  });
+
+  it("keeps the words of the user", () => {
+    expect(rowNameNow("Popular Movies", true)).toBe("Popular Movies");
   });
 });

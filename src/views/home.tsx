@@ -601,6 +601,7 @@ export function Home({ active = true }: { active?: boolean }) {
 
   const top10 = displayed.top10;
   const firstRowName = useRowName(rows[0]?.name ?? "");
+  const top10Name = /\btop\b/i.test(rows[0]?.name ?? "") ? firstRowName : t("Top 10 {name}", { name: firstRowName });
   const restRows = displayed.rest;
 
   const homeRowsCustom = settings.homeRows;
@@ -829,13 +830,13 @@ export function Home({ active = true }: { active?: boolean }) {
             <div data-scroll-anchor="top10">
               {editMode && (
                 <PinnedRowControls
-                  label={t("Top 10 Trending This Week")}
+                  label={top10Name}
                   hidden={false}
                   onToggleHidden={() => handleToggleHidden("top10")}
                 />
               )}
               <Row
-                title={/\btop\b/i.test(rows[0].name) ? firstRowName : t("Top 10 {name}", { name: firstRowName })}
+                title={top10Name}
                 min={240}
                 shape="rank"
               >
@@ -847,7 +848,7 @@ export function Home({ active = true }: { active?: boolean }) {
           )}
           {editMode && settings.homeMode !== "classic" && top10.length >= 10 && homeRowsCustom.hidden.includes("top10") && (
             <PinnedRowControls
-              label={t("Top 10 Trending This Week")}
+              label={top10Name}
               hidden
               onToggleHidden={() => handleToggleHidden("top10")}
             />

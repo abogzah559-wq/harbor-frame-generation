@@ -58,7 +58,7 @@ const together: Record<string, string> = {
   "Paste invite link": "الصق رابط الدعوة",
   "Open Settings": "فتح الإعدادات",
   "Your name": "اسمك",
-  "Starting…": "جاري البدء…",
+  "Starting…": "جارٍ البدء…",
   "Start a new room": "بدء غرفة جديدة",
   "or join": "أو انضمام",
   "or paste an invite link": "أو الصق رابط دعوة",

@@ -49,7 +49,7 @@ export function ListCard({
           {list.name}
         </FitText>
         <p className="text-body text-ink-subtle">
-          {count === 1 ? t("1 item") : t("{n} items", { n: count })}
+          {t("{n} titles", { n: count })}
           {list.updatedAt > 0 &&
             ` · ${t("Updated {when}", { when: timeAgo(list.updatedAt) })}`}
         </p>

@@ -18,18 +18,19 @@ import {
 import { useDownloadName } from "@/lib/download/use-download-name";
 import { t } from "@/lib/i18n";
 import { errorText } from "@/lib/i18n/errors";
+import { isolate } from "@/lib/isolate";
 
 function fmtBytes(n: number | null): string {
   if (n == null || n <= 0) return "";
-  if (n >= 1024 ** 3) return `${(n / 1024 ** 3).toFixed(2)} GB`;
-  if (n >= 1024 ** 2) return `${(n / 1024 ** 2).toFixed(0)} MB`;
-  return `${(n / 1024).toFixed(0)} KB`;
+  if (n >= 1024 ** 3) return isolate(`${(n / 1024 ** 3).toFixed(2)} GB`);
+  if (n >= 1024 ** 2) return isolate(`${(n / 1024 ** 2).toFixed(0)} MB`);
+  return isolate(`${(n / 1024).toFixed(0)} KB`);
 }
 
 function fmtSpeed(bps: number): string {
   if (bps <= 0) return "";
-  if (bps >= 1024 ** 2) return `${(bps / 1024 ** 2).toFixed(1)} MB/s`;
-  return `${(bps / 1024).toFixed(0)} KB/s`;
+  if (bps >= 1024 ** 2) return isolate(`${(bps / 1024 ** 2).toFixed(1)} MB/s`);
+  return isolate(`${(bps / 1024).toFixed(0)} KB/s`);
 }
 
 function fmtEta(d: DownloadItem): string {
@@ -256,7 +257,7 @@ function DownloadRow({ d, compact = false }: { d: DownloadItem; compact?: boolea
               <>
                 <Check size={13} className="text-accent" strokeWidth={2.6} />
                 <span className="text-ink-muted">
-                  {t("Saved")}{d.streamLabel ? ` · ${d.streamLabel}` : ""}
+                  {t("Saved")}{d.streamLabel ? ` · ${isolate(d.streamLabel)}` : ""}
                   {d.totalBytes ? ` · ${fmtBytes(d.totalBytes)}` : ""}
                 </span>
               </>

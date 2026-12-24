@@ -30,7 +30,6 @@ const catalog: Record<string, string> = {
   "Top 10 Airing on MAL": "أفضل 10 تُعرض الآن على MAL",
   "Top 10 Series on MAL": "أفضل 10 مسلسلات على MAL",
   "Top 10 Movies Today": "أفضل 10 أفلام اليوم",
-  "Top 10 Trending This Week": "أفضل 10 رائجة هذا الأسبوع",
 
   "Show as a normal row": "العرض كصف عادي",
   "Show as a Top 10 with big numerals": "العرض كأفضل 10 بأرقام كبيرة",

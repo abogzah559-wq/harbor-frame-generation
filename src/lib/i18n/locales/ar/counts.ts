@@ -62,7 +62,7 @@ const counts: Record<string, string> = {
   "{n} episodes on disk": "{n|حلقة واحدة|حلقتان|# حلقات|# حلقة} على الجهاز",
   "{n} new episodes since you last watched": "{n|حلقة جديدة|حلقتان جديدتان|# حلقات جديدة|# حلقة جديدة} منذ آخر مشاهدة",
   "{n} collections": "{n|مجموعة واحدة|مجموعتان|# مجموعات|# مجموعة}",
-  "{label} · {n} collections": "{label} · {n|مجموعة واحدة|مجموعتان|# مجموعات|# مجموعة}",
+  "{label} · {n} collections": "{label} · {n|سلسلة واحدة|سلسلتان|# سلاسل|# سلسلة}",
   "Showing {shown} of {total} movies. Search to find the rest.":
     "يظهر {shown} من {total|فيلم|فيلمين|# أفلام|# فيلمًا}. ابحث لتجد الباقي.",
   "Showing {shown} of {total} shows. Search to find the rest.":

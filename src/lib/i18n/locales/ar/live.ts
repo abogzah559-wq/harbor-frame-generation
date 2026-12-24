@@ -302,11 +302,11 @@ const live: Record<string, string> = {
 
   "Search movies": "ابحث عن أفلام",
   "Search shows": "ابحث عن مسلسلات",
-  'No movies match "{query}".': "لا توجد أفلام تطابق \"{query}\".",
+  'No movies match "{query}".': "لا توجد أفلام تطابق «{query}».",
   "This playlist has no movies. It may be live channels only, or an Xtream login that exposes movies separately.":
     "لا تحتوي قائمة التشغيل هذه على أفلام. قد تكون قنوات مباشرة فقط، أو تسجيل دخول Xtream يعرض الأفلام بشكل منفصل.",
   "No movies here.": "لا توجد أفلام هنا.",
-  'No shows match "{query}".': "لا توجد مسلسلات تطابق \"{query}\".",
+  'No shows match "{query}".': "لا توجد مسلسلات تطابق «{query}».",
   "This playlist has no shows. It may be live channels only, or an Xtream login that exposes shows separately.":
     "لا تحتوي قائمة التشغيل هذه على مسلسلات. قد تكون قنوات مباشرة فقط، أو تسجيل دخول Xtream يعرض المسلسلات بشكل منفصل.",
   "No shows here.": "لا توجد مسلسلات هنا.",

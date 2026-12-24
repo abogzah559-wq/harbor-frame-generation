@@ -235,11 +235,11 @@ const problems: Record<string, string> = {
 
   // watching together
   "The watch together relay is over its daily limit right now. Try again later, or point it at another relay in Settings.":
-    "وصل وسيط المشاهدة الجماعية إلى حده اليومي. حاول لاحقًا، أو ضع وسيطًا آخر من الإعدادات.",
+    "وصل وسيط المشاهدة معًا إلى حده اليومي. حاول لاحقًا، أو ضع وسيطًا آخر من الإعدادات.",
   "The relay is reachable but refused the room, most likely over its daily limit. Try again later, or switch relays in Settings.":
     "الوسيط يعمل لكنه رفض الغرفة، وغالبًا وصل إلى حده اليومي. حاول لاحقًا، أو غيّر الوسيط من الإعدادات.",
   "The watch together relay is unreachable. Check the relay URL in Settings or your connection.":
-    "تعذّر الوصول إلى وسيط المشاهدة الجماعية. تأكد من رابطه في الإعدادات ومن اتصالك.",
+    "تعذّر الوصول إلى وسيط المشاهدة معًا. تأكد من رابطه في الإعدادات ومن اتصالك.",
   "Relay deploy is only available in the Harbor desktop app. Open Harbor outside the browser to continue.":
     "نشر الوسيط متاح في برنامج سطح المكتب فقط. افتح هاربور خارج المتصفح للمتابعة.",
   "Could not reach the relay.": "تعذّر الوصول إلى الوسيط.",

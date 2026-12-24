@@ -8,18 +8,18 @@ const library: Record<string, string> = {
   "Watchlist shows only saved titles": "تعرض قائمة المشاهدة العناوين المحفوظة فقط",
   "In Watchlist": "في قائمة المشاهدة",
   "Add to Watchlist": "أضف لقائمة المشاهدة",
-  "Add to favorites": "إضافة إلى المفضّلة",
-  "Remove from favorites": "إزالة من المفضّلة",
+  "Add to favorites": "أضف للمفضّلة",
+  "Remove from favorites": "أزل من المفضّلة",
   "Back to library": "العودة إلى المكتبة",
-  "Remove from library": "إزالة من المكتبة",
+  "Remove from library": "أزل من المكتبة",
   "Confirm remove from library": "تأكيد الإزالة من المكتبة",
   "Couldn't take it off the watchlist. Check your connection and try again.":
     "تعذّرت إزالته من قائمة المشاهدة. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.",
   "Keep them": "أبقها",
-  "Take them all off": "أزلها كلها من القائمة",
+  "Take them all off": "أزلها كلها",
   "Yes, take them off": "نعم، أزلها",
   "All of them stay in your history, and each one goes on from where you stopped. What you haven't watched yet stays in the watchlist. Any of these you saved yourself are taken off it too.":
-    "تبقى كلها في السجل، ويُكمل كل عمل من حيث توقّفت. وما لم تشاهده بعد يبقى في قائمة المشاهدة. أما ما حفظته منها بنفسك فيُزال من القائمة أيضًا.",
+    "تبقى كلها في السجل، ويُكمل كل عمل من حيث توقّفت. وما لم تشاهده بعد يبقى في قائمة المشاهدة. أما ما حفظته منها بنفسك فيُزال من قائمة المشاهدة أيضًا.",
   "Taking them off the watchlist…": "جارٍ إزالتها من قائمة المشاهدة…",
   "Your history is no longer in the watchlist": "أُزيلت أعمال السجل من قائمة المشاهدة",
   "Confirm remove": "تأكيد الإزالة",
@@ -52,7 +52,7 @@ const library: Record<string, string> = {
   "Next month": "الشهر التالي",
   "Anticipated": "منتظَر",
   "Upcoming items from your watchlist": "العناصر القادمة من قائمة مشاهدتك",
-  "All upcoming needs a TMDB key": "يتطلب \"كل القادم\" مفتاح TMDB",
+  "All upcoming needs a TMDB key": "يتطلب «كل القادم» مفتاح TMDB",
 
   "What to include": "ما الذي تريد تضمينه",
   "Pick what you want in your calendar. Mix and match: tracked people, genres, streamers, countries, Trakt lists.":
@@ -69,10 +69,10 @@ const library: Record<string, string> = {
   "TMDB has no notable releases for this month and region.":
     "لا توجد لدى TMDB إصدارات بارزة لهذا الشهر والمنطقة.",
   "Your saved shows have no episodes scheduled for this month. Switch to All upcoming to browse the full release calendar.":
-    "ليس لمسلسلاتك المحفوظة حلقات مجدولة هذا الشهر. بدّل إلى \"كل القادم\" لتصفّح تقويم الإصدارات الكامل.",
+    "ليس لمسلسلاتك المحفوظة حلقات مجدولة هذا الشهر. بدّل إلى «كل القادم» لتصفّح تقويم الإصدارات الكامل.",
 
   "TMDB powers the firehose of every release this month. The free tier covers it. About 60 seconds to set up. Switch to My Library if you'd rather only see what you've saved.":
-    "تغذّي TMDB سيل كل إصدارات هذا الشهر. الباقة المجانية تكفي. الإعداد يستغرق نحو 60 ثانية. بدّل إلى \"مكتبتي\" إن كنت تفضّل رؤية ما حفظته فقط.",
+    "تغذّي TMDB سيل كل إصدارات هذا الشهر. الباقة المجانية تكفي. الإعداد يستغرق نحو 60 ثانية. بدّل إلى «مكتبتي» إن كنت تفضّل رؤية ما حفظته فقط.",
   "Failed to load": "تعذّر التحميل",
 
   Watching: "قيد المشاهدة",

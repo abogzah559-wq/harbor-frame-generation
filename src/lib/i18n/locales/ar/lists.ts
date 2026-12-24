@@ -2,11 +2,11 @@ const lists: Record<string, string> = {
   "Add a list": "إضافة قائمة",
   "Add list": "إضافة قائمة",
   "No lists yet": "لا توجد قوائم بعد",
-  "Remove from list": "إزالة من القائمة",
-  "Remove list \"{name}\"?": "إزالة القائمة \"{name}\"؟",
+  "Remove from list": "أزل من القائمة",
+  "Remove list \"{name}\"?": "إزالة القائمة «{name}»؟",
   "{source} list detected": "تم اكتشاف قائمة {source}",
 
-  "Every collection": "كل المجموعات",
+  "Every collection": "كل السلاسل",
 
   Title: "العنوان",
   Source: "المصدر",

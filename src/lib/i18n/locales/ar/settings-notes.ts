@@ -116,7 +116,7 @@ const settingsNotes: Record<string, string> = {
     "يكمّل ما لا يجده TMDB (الأنمي والأعمال القديمة). مجاني من",
   "Episode titles, alternate names, network info, and the arc/DVD/absolute orderings. Layered on TMDB so the better source wins per field. Free for personal use at":
     "عناوين الحلقات والأسماء البديلة ومعلومات القناة وترتيب الآركات وDVD والترقيم المتسلسل. يعمل مع TMDB ويأخذ الأفضل من كل منهما. مجاني للاستخدام الشخصي من",
-  ". Choose the \"Less than $50k per year\" tier.": ". اختر فئة \"Less than $50k per year\".",
+  ". Choose the \"Less than $50k per year\" tier.": ". اختر فئة «Less than $50k per year».",
   "Installed via": "مثبّت عن طريق",
   "files, 100 MB each.": "ملفات، كل واحد 100 ميجا.",
   "Harbor opens 4 parallel HTTP streams to": "هاربور يفتح 4 اتصالات مع بعض إلى",

@@ -20,7 +20,6 @@ const common: Record<string, string> = {
   Pinned: "مثبّت",
   Searching: "جارٍ البحث…",
 
-  "{n} item": "عنصر واحد",
   "{n} provider": "مزوّد واحد",
   "{n} genre": "نوع واحد",
   "{n} country": "دولة واحدة",

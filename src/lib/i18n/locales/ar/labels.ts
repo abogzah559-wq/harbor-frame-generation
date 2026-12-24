@@ -16,7 +16,7 @@ const labels: Record<string, string> = {
   "SAG-AFTRA": "نقابة ممثلي الشاشة",
   "The actors' awards: voted entirely by performers in the Screen Actors Guild union. Famous for the Outstanding Cast trophy, the closest thing in awards season to a 'Best Picture by performers' verdict.":
     "جوائز الممثلين: يصوّت لها الممثلون أنفسهم في نقابتهم. أشهرها جائزة أفضل طاقم تمثيل، وهي أقرب شيء إلى «أفضل فيلم» برأي الممثلين.",
-  "Critics Choice Association": "رابطة اختيار النقاد",
+  "Critics Choice Association": "رابطة اختيار النقّاد",
   "Voted by ~600 working film and television critics across the US and Canada. Typically tracks closely with eventual Oscar and Emmy outcomes, and announces a couple of weeks before either.":
     "يصوّت لها حوالي 600 ناقد سينما وتلفزيون في أمريكا وكندا. نتائجها غالبًا قريبة من الأوسكار وإيمي، وتظهر قبلهما بأسبوعين تقريبًا.",
   "Festival de Cannes": "مهرجان كان",

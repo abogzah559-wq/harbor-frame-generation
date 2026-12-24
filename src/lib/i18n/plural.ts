@@ -16,6 +16,24 @@ export function pluralShape(count: number): 0 | 1 | 2 | 3 {
   return Number.isInteger(n) && tail >= 3 && tail <= 10 ? 2 : 3;
 }
 
+/**
+ * Films and series are a "she" in Arabic, and so is a kind that describes them:
+ *
+ *   أفلام {genre+ة}   رعب → أفلام رعب, وثائقي → أفلام وثائقية
+ */
+const AGREES = /\{(\w+)\+ة\}/g;
+/** A single word that ends like an adjective; these two are names. */
+const DESCRIBES = /^(?!إيتشي$|جوسي$)[\u0600-\u06ff]{3,}ي$/;
+
+export function fillAgreement(template: string, vars: Record<string, string | number>): string {
+  if (!template.includes("+ة}")) return template;
+  return template.replace(AGREES, (whole, name: string) => {
+    const value = vars[name];
+    if (value === undefined) return whole;
+    return DESCRIBES.test(String(value)) ? `${value}ة` : String(value);
+  });
+}
+
 export function fillPlurals(template: string, vars: Record<string, string | number>): string {
   if (!template.includes("|")) return template;
   return template.replace(FORMS, (whole, name: string, ...shapes: string[]) => {
