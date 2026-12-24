@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { addToWatchlist as traktAdd, removeFromWatchlist as traktRemove } from "@/lib/trakt/watchlist";
-import { stremioIdToTraktTarget } from "@/lib/trakt/ids";
+import { stremioIdToTraktTarget, traktTargetAs } from "@/lib/trakt/ids";
+import { getSession as traktConnected } from "@/lib/trakt/session";
+import type { TraktTarget } from "@/lib/trakt/types";
 import { addToWatchlist as simklAdd, removeFromWatchlist as simklRemove } from "@/lib/simkl/watchlist";
-import { stremioIdToSimklTarget } from "@/lib/simkl/ids";
+import { simklTargetAs, stremioIdToSimklTarget } from "@/lib/simkl/ids";
 import { isAuthenticated as simklConnected } from "@/lib/simkl/session";
 import { setItemWithRecovery, freeStorageSpace } from "@/lib/storage-recovery";
-import { cloudWriteId, saveStremioBookmark, removeStremioBookmark } from "@/lib/stremio";
+import { CLOUD_OK, cloudWriteId, saveStremioBookmark, removeStremioBookmarks } from "@/lib/stremio";
+import { tmdbFromImdbCached, tmdbImdbCached, tmdbImdbId } from "@/lib/providers/tmdb";
 import { readActiveStremioAuthKey } from "@/lib/auth";
 
 const KEY = "harbor.watchlist.v1";
@@ -18,9 +21,19 @@ export type LocalEntry = {
   name: string;
   poster?: string;
   addedAt: number;
+  /** The same title in other lists, where it goes by this id. */
+  imdbId?: string;
 };
 
-export type WatchlistInput = { id: string; type?: string; name?: string; poster?: string; imdbId?: string | null };
+export type WatchlistInput = {
+  id: string;
+  type?: string;
+  name?: string;
+  poster?: string;
+  imdbId?: string | null;
+  /** Any other ids of the title. */
+  altIds?: Array<string | null | undefined>;
+};
 
 let memoryFallback: Map<string, LocalEntry> | null = null;
 
@@ -29,43 +42,59 @@ function inferType(id: string): "movie" | "series" {
 }
 
 function normalizeType(type: string | undefined, id: string): "movie" | "series" {
-  if (type === "series" || type === "tv") return "series";
+  if (type === "series" || type === "tv" || type === "channel" || type === "anime") return "series";
   if (type === "movie") return "movie";
   return inferType(id);
 }
 
-function toEntry(input: string | WatchlistInput): LocalEntry {
-  if (typeof input === "string") {
-    return { id: input, type: inferType(input), name: "", addedAt: Date.now() };
-  }
+function toEntry(input: WatchlistInput, imdbId?: string): LocalEntry {
   return {
     id: input.id,
     type: normalizeType(input.type, input.id),
     name: input.name ?? "",
     poster: input.poster,
     addedAt: Date.now(),
+    ...(imdbId && imdbId !== input.id ? { imdbId } : {}),
   };
 }
 
-function read(): Map<string, LocalEntry> {
-  if (memoryFallback) return new Map(memoryFallback);
-  const map = new Map<string, LocalEntry>();
+let parsed: { raw: string | null; map: Map<string, LocalEntry> } | null = null;
+
+/** Every card asks, so the text is read into entries once per change. */
+function entries(): ReadonlyMap<string, LocalEntry> {
+  if (memoryFallback) return memoryFallback;
+  let raw: string | null = null;
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return map;
+    raw = localStorage.getItem(KEY);
+  } catch {
+    /* no storage: an empty list */
+  }
+  if (parsed?.raw !== raw) parsed = { raw, map: parse(raw) };
+  return parsed!.map;
+}
+
+function read(): Map<string, LocalEntry> {
+  return new Map(entries());
+}
+
+function parse(raw: string | null): Map<string, LocalEntry> {
+  const map = new Map<string, LocalEntry>();
+  if (!raw) return map;
+  try {
     const arr = JSON.parse(raw) as unknown;
     if (!Array.isArray(arr)) return map;
     for (const el of arr) {
       if (typeof el === "string") {
         map.set(el, { id: el, type: inferType(el), name: "", addedAt: 0 });
       } else if (el && typeof el === "object" && typeof (el as { id?: unknown }).id === "string") {
-        const e = el as { id: string; type?: string; name?: string; poster?: string; addedAt?: number };
+        const e = el as { id: string; type?: string; name?: string; poster?: string; addedAt?: number; imdbId?: string };
         map.set(e.id, {
           id: e.id,
           type: e.type === "series" ? "series" : "movie",
           name: typeof e.name === "string" ? e.name : "",
           poster: typeof e.poster === "string" ? e.poster : undefined,
           addedAt: typeof e.addedAt === "number" ? e.addedAt : 0,
+          ...(typeof e.imdbId === "string" ? { imdbId: e.imdbId } : {}),
         });
       }
     }
@@ -90,11 +119,15 @@ function write(map: Map<string, LocalEntry>) {
   } else {
     memoryFallback = null;
   }
+  notify();
+}
+
+function notify(): void {
   for (const s of subs) s();
 }
 
 export function readLocalEntries(): LocalEntry[] {
-  return Array.from(read().values());
+  return Array.from(entries().values());
 }
 
 export function subscribeWatchlist(fn: () => void): () => void {
@@ -132,87 +165,265 @@ export function setWatchlistAggregate(ids: Iterable<string>): void {
   if (next.size === aggregateIds.size && [...next].every((id) => aggregateIds.has(id))) return;
   aggregateIds = next;
   writeAggregateCache(aggregateIds);
-  for (const s of subs) s();
+  notify();
 }
 
-export function watchlistHas(id: string): boolean {
-  return read().has(id) || aggregateIds.has(id);
+const SERVICES = ["stremio", "trakt", "simkl"] as const;
+type Service = (typeof SERVICES)[number];
+/** One list of ids per title; null until the service has answered. */
+const linked: Record<Service, string[][] | null> = { stremio: null, trakt: null, simkl: null };
+/** When a title was un-saved here, so that an older answer does not bring it back. */
+const unsavedAt = new Map<string, number>();
+
+function aggregate(): void {
+  const known = SERVICES.flatMap((service) => linked[service]?.flat() ?? []);
+  // Until every service has answered, the marks of the last start stay.
+  setWatchlistAggregate(SERVICES.every((service) => linked[service]) ? known : [...aggregateIds, ...known]);
+}
+
+/** The ids of a title on the lists of Trakt and Simkl. */
+export function listedIds({ type, ids }: { type: string; ids: { imdb?: string; tmdb?: number | string } }): string[] {
+  const out: string[] = [];
+  if (ids.imdb) out.push(ids.imdb);
+  if (ids.tmdb) out.push(`tmdb:${type === "movie" ? "movie" : "tv"}:${ids.tmdb}`);
+  return out;
+}
+
+/** What one service holds, as it was at the time `asked`. */
+export function setLinkedWatchlist(service: Service, titles: string[][], asked = Date.now()): void {
+  linked[service] = titles.filter((ids) => !unsavedSince(ids, asked));
+  aggregate();
+}
+
+/** Un-saved here after `asked`: a list from that time still has it. */
+export function unsavedSince(ids: string[], asked: number): boolean {
+  return ids.some((id) => (unsavedAt.get(id) ?? -Infinity) >= asked);
+}
+
+/** The Stremio library let go of it altogether. A copy saved elsewhere stays. */
+export function forgetStremioCopy(id: string): void {
+  linked.stremio = linked.stremio?.filter((ids) => !ids.includes(id)) ?? null;
+  if (SERVICES.some((service) => linked[service]?.some((ids) => ids.includes(id)))) return;
+  setWatchlistAggregate([...aggregateIds].filter((other) => other !== id));
+}
+
+export function watchlistHas(...ids: Array<string | null | undefined>): boolean {
+  const known = withKnownIds(ids);
+  if (known.size === 0) return false;
+  for (const id of known) if (aggregateIds.has(id)) return true;
+  for (const entry of entries().values()) if (isEntryOf(entry, known)) return true;
+  return false;
 }
 
 export function watchlistAllIds(): string[] {
-  const out = new Set<string>(read().keys());
+  const out = new Set<string>(entries().keys());
   for (const id of aggregateIds) out.add(id);
   return Array.from(out);
 }
 
-export function removeFromWatchlist(id: string): void {
-  const map = read();
-  map.delete(id);
-  if (aggregateIds.delete(id)) writeAggregateCache(aggregateIds);
-  write(map);
+type Title = { ids: Set<string>; type: "movie" | "series" };
+
+const ANIME_ID = /^(kitsu|mal|anilist|anidb):/;
+const IMDB_ID = /^tt\d+$/;
+
+/** With the ids that are known to belong to the same title. */
+function withKnownIds(ids: Array<string | null | undefined>): Set<string> {
+  const given = ids.filter((id): id is string => !!id);
+  const more = given.flatMap((id) => [tmdbImdbCached(id), tmdbFromImdbCached(id)]);
+  return new Set([...given, ...more.filter((id): id is string => !!id)]);
 }
 
-export function toggleWatchlist(input: string | WatchlistInput): boolean {
-  const map = read();
-  const id = typeof input === "string" ? input : input.id;
-  const imdb = typeof input === "string" ? null : input.imdbId ?? null;
-  const has = map.has(id) || aggregateIds.has(id) || (!!imdb && aggregateIds.has(imdb));
-  if (has) {
-    map.delete(id);
+/** A season of an anime is saved by itself, though all its seasons share one imdb id. */
+function isEntryOf(entry: LocalEntry, ids: Set<string>): boolean {
+  if (ids.has(entry.id)) return true;
+  const imdb = imdbOf(entry);
+  if (!imdb || !ids.has(imdb)) return false;
+  return !(ANIME_ID.test(entry.id) && [...ids].some((id) => ANIME_ID.test(id)));
+}
+
+function imdbOf(entry: LocalEntry): string | null | undefined {
+  return entry.imdbId ?? tmdbImdbCached(entry.id);
+}
+
+function titleOf(input: string | WatchlistInput): Title {
+  if (typeof input === "string") return titleOf({ id: input });
+  const { id, type, imdbId, altIds = [] } = input;
+  return { ids: withKnownIds([id, imdbId, ...altIds]), type: normalizeType(type, id) };
+}
+
+/** Takes the titles off this device's list and off what the services are known to
+ *  hold. A service knows more ids of a title than the card that was clicked: they
+ *  join the title's own. Gives back what the services held. */
+function forget(titles: Title[]): Record<Service, string[][]> {
+  const byId = new Map<string, Title>();
+  for (const title of titles) for (const id of title.ids) byId.set(id, title);
+  const learn = (title: Title, id: string) => {
+    title.ids.add(id);
+    byId.set(id, title);
+  };
+  const local = read();
+  const held: Record<Service, string[][]> = { stremio: [], trakt: [], simkl: [] };
+  for (let known = -1; known !== byId.size; ) {
+    known = byId.size;
+    const before = new Map(titles.map((title) => [title, new Set(title.ids)]));
+    for (const service of SERVICES) {
+      linked[service] =
+        linked[service]?.filter((ids) => {
+          const title = ids.map((id) => byId.get(id)).find(Boolean);
+          if (!title) return true;
+          held[service].push(ids);
+          for (const id of ids) learn(title, id);
+          return false;
+        }) ?? null;
+    }
+    for (const entry of [...local.values()]) {
+      const title = byId.get(entry.id) ?? byId.get(imdbOf(entry) ?? "");
+      if (!title || !isEntryOf(entry, before.get(title)!)) continue;
+      local.delete(entry.id);
+      learn(title, entry.id);
+      if (entry.imdbId) learn(title, entry.imdbId);
+    }
+  }
+  const now = Date.now();
+  for (const id of byId.keys()) {
+    unsavedAt.set(id, now);
     aggregateIds.delete(id);
-    if (imdb) aggregateIds.delete(imdb);
-    writeAggregateCache(aggregateIds);
-  } else {
-    map.set(id, toEntry(input));
   }
-  write(map);
-  void syncWithTrakt(id, !has);
-  void syncWithSimkl(id, !has);
-  void syncWithStremio(input, !has);
-  return !has;
+  writeAggregateCache(aggregateIds);
+  write(local);
+  return held;
 }
 
-async function syncWithTrakt(metaId: string, added: boolean): Promise<void> {
-  try {
-    const r = stremioIdToTraktTarget(metaId);
-    if (!r.ok) return;
-    if (added) await traktAdd(r.target);
-    else await traktRemove(r.target);
-  } catch {
-    /* swallow */
-  }
+let last: Promise<unknown> = Promise.resolve();
+
+/** The services are written to in the order of the clicks: a quick second click
+ *  must not overtake the first. One that hangs holds the next up for a while only. */
+function inTurn<T>(job: () => Promise<T>): Promise<T> {
+  const mine = last.then(job);
+  last = Promise.race([mine, new Promise((r) => setTimeout(r, 20_000))]).catch(() => {});
+  return mine;
 }
 
-async function syncWithSimkl(metaId: string, added: boolean): Promise<void> {
-  try {
-    if (!simklConnected()) return;
-    const r = stremioIdToSimklTarget(metaId);
-    if (!r.ok) return;
-    if (added) await simklAdd(r.target);
-    else await simklRemove(r.target);
-  } catch {
-    /* swallow */
-  }
+/** The mark goes at once, here and in the linked services, under every id of the
+ *  title. False when a service did not take it: there the title is still saved,
+ *  so its mark comes back and it can be tried again. */
+export function removeFromWatchlist(
+  input: string | WatchlistInput | WatchlistInput[],
+): Promise<boolean> {
+  const titles = (Array.isArray(input) ? input : [input]).map(titleOf);
+  const marked = new Set(aggregateIds);
+  const held = forget(titles);
+  return inTurn(() => removeFromServices(titles, held, marked));
 }
 
-async function syncWithStremio(input: string | WatchlistInput, added: boolean): Promise<void> {
+async function removeFromServices(
+  titles: Title[],
+  held: Record<Service, string[][]>,
+  marked: Set<string>,
+): Promise<boolean> {
   const authKey = readActiveStremioAuthKey();
-  if (!authKey) return;
-  const id = typeof input === "string" ? input : input.id;
-  const imdb = typeof input === "string" ? null : input.imdbId ?? null;
-  const writeId = cloudWriteId(id, imdb, !!imdb);
+  const inStremio = new Set(held.stremio.flat());
+  const unsure = titles.filter((t) => ![...t.ids].some((id) => IMDB_ID.test(id) || inStremio.has(id)));
+  if (unsure.length > 0 && (authKey || traktConnected() || simklConnected())) {
+    // Saved from a page that knew its imdb id, removed from a card that does not.
+    const key = savedTmdbKey();
+    const found = await Promise.all(unsure.map((title) => findImdbId(title, key)));
+    if (found.some(Boolean)) for (const service of SERVICES) held[service].push(...forget(titles)[service]);
+  }
+
+  const all = [...new Set(titles.flatMap((t) => [...t.ids]))];
+  const left: Record<Service, string[]> = { stremio: [], trakt: [], simkl: [] };
+  await Promise.all([
+    authKey && removeStremioBookmarks(authKey, all.filter((id) => CLOUD_OK.test(id))).then((ids) => void (left.stremio = ids)),
+    traktConnected() && traktRemove(titles.flatMap(traktTargets)).then((ok) => void (left.trakt = ok ? [] : all)),
+    simklConnected() && simklRemove(all).then((ok) => void (left.simkl = ok ? [] : all)),
+  ]);
+
+  let done = true;
+  for (const service of SERVICES) {
+    const still = new Set(left[service]);
+    if (still.size === 0) continue;
+    // What it holds is not known before it has answered: the marks there were count.
+    const there = linked[service] ? held[service] : all.filter((id) => marked.has(id)).map((id) => [id]);
+    const back = there.filter((ids) => ids.some((id) => still.has(id)));
+    if (linked[service] && back.length === 0) continue;
+    done = false;
+    for (const id of linked[service] ? back.flat() : all) unsavedAt.delete(id);
+    if (linked[service]) linked[service] = [...linked[service], ...back];
+    setWatchlistAggregate([...aggregateIds, ...back.flat()]);
+  }
+  return done;
+}
+
+async function findImdbId(title: Title, tmdbKey: string): Promise<boolean> {
+  const tmdb = [...title.ids].find((id) => id.startsWith("tmdb:"));
+  const imdb = tmdb && (await tmdbImdbId(tmdbKey, tmdb).catch(() => null));
+  if (imdb) title.ids.add(imdb);
+  return !!imdb;
+}
+
+function savedTmdbKey(): string {
+  try {
+    return String(JSON.parse(localStorage.getItem("harbor.settings") ?? "{}").tmdbKey ?? "");
+  } catch {
+    return "";
+  }
+}
+
+export function toggleWatchlist(input: WatchlistInput): boolean {
+  const title = titleOf(input);
+  if (watchlistHas(...title.ids)) {
+    void removeFromWatchlist(input);
+    return false;
+  }
+  const map = read();
+  map.set(input.id, toEntry(input, [...title.ids].find((id) => IMDB_ID.test(id))));
+  for (const id of title.ids) unsavedAt.delete(id);
+  write(map);
+  void inTurn(() => Promise.all([saveToTrakt(input.id, title), saveToSimkl(input.id, title), saveToStremio(input, title)]));
+  return true;
+}
+
+/** The service has it now, unless it was un-saved again in the meantime. */
+function keepLinked(service: Service, id: string, ids: string[]): void {
+  if (!entries().has(id)) return;
+  if (linked[service]) linked[service] = [...linked[service], ids];
+  setWatchlistAggregate([...aggregateIds, ...ids]);
+}
+
+/** The ids it has on the lists of Trakt and Simkl: see `listedIds`. */
+const idsThere = ({ ids }: Title) => [...ids].filter((id) => !ANIME_ID.test(id));
+
+async function saveToTrakt(id: string, title: Title): Promise<void> {
+  const r = stremioIdToTraktTarget(id);
+  if (!r.ok || !traktConnected()) return;
+  if (await traktAdd(traktTargetAs(r.target, title.type))) keepLinked("trakt", id, idsThere(title));
+}
+
+async function saveToSimkl(id: string, title: Title): Promise<void> {
+  const r = stremioIdToSimklTarget(id);
+  if (!r.ok || !simklConnected()) return;
+  if (await simklAdd(simklTargetAs(r.target, title.type))) keepLinked("simkl", id, idsThere(title));
+}
+
+async function saveToStremio({ id, imdbId, name, poster }: WatchlistInput, title: Title): Promise<void> {
+  const authKey = readActiveStremioAuthKey();
+  const writeId = authKey && cloudWriteId(id, imdbId ?? null, !!imdbId);
   if (!writeId) return;
   try {
-    if (added) {
-      const meta =
-        typeof input === "string" ? {} : { type: input.type, name: input.name, poster: input.poster };
-      await saveStremioBookmark(authKey, writeId, meta);
-    } else {
-      await removeStremioBookmark(authKey, writeId);
-    }
+    await saveStremioBookmark(authKey, writeId, { type: title.type, name, poster });
+    keepLinked("stremio", id, [writeId]);
   } catch (e) {
     console.warn("[watchlist] stremio sync failed", e);
   }
+}
+
+/** Trakt takes a title under any of its ids, and passes over the ones it does not know. */
+function traktTargets({ ids, type }: Title): TraktTarget[] {
+  return [...ids].flatMap((id) => {
+    const r = stremioIdToTraktTarget(id);
+    return r.ok ? [traktTargetAs(r.target, type)] : [];
+  });
 }
 
 export function useInWatchlist(
@@ -226,11 +437,7 @@ export function useInWatchlist(
     return arr;
   }, [id, altIds?.join("|")]);
 
-  const check = () => {
-    if (candidates.length === 0) return false;
-    const local = read();
-    return candidates.some((c) => local.has(c) || aggregateIds.has(c));
-  };
+  const check = () => watchlistHas(...candidates);
 
   const [has, setHas] = useState<boolean>(check);
   useEffect(() => {

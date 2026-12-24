@@ -65,9 +65,9 @@ export function ContextMenu() {
   const isWatched = useMetaWatched(targetMetaId, targetType);
   const isWatchlisted = useInWatchlist(targetMetaId, [targetImdb]);
   const { toggle: toggleFavorite } = useMediaFavorites();
-  const isFav = useIsFavorite(targetMetaId);
+  const isFav = useIsFavorite(targetMetaId, [targetImdb]);
   const { toggle: toggleLocalList } = useLocalWatchlist();
-  const isLocal = useInLocalWatchlist(targetMetaId);
+  const isLocal = useInLocalWatchlist(targetMetaId, [targetImdb]);
 
   const goToHost = () => {
     if (!hostLocation) return;
@@ -209,7 +209,7 @@ export function ContextMenu() {
         icon={<Star size={14} strokeWidth={2} fill={isFav ? "currentColor" : "none"} />}
         label={isFav ? "Favorited" : "Favorite"}
         onClick={() => {
-          toggleFavorite({ id: meta.id, type: meta.type, name: meta.name, poster: meta.poster });
+          toggleFavorite({ id: meta.id, type: meta.type, name: meta.name, poster: meta.poster, altIds: [targetImdb] });
           close();
         }}
         accent={isFav}
@@ -221,7 +221,7 @@ export function ContextMenu() {
         icon={isLocal ? <ListChecks size={14} strokeWidth={2} /> : <ListPlus size={14} strokeWidth={2} />}
         label={isLocal ? "In my list" : "Add to my list"}
         onClick={() => {
-          toggleLocalList({ id: meta.id, type: meta.type, name: meta.name, poster: meta.poster });
+          toggleLocalList({ id: meta.id, type: meta.type, name: meta.name, poster: meta.poster, altIds: [targetImdb] });
           close();
         }}
         accent={isLocal}

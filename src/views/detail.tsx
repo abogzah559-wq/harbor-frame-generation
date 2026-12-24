@@ -34,7 +34,7 @@ import {
 import { cinemetaDetails } from "@/lib/providers/cinemeta-details";
 import { useAuth } from "@/lib/auth";
 import { useSettings } from "@/lib/settings";
-import { CLOUD_OK, cloudWriteId, episodeFromVideoId, libraryGetOne, type LibraryItem } from "@/lib/stremio";
+import { CLOUD_OK, cloudWriteId, episodeFromVideoId, lastWatchedAt, libraryGetOne, type LibraryItem } from "@/lib/stremio";
 import { decodeWatchedEpisodes, stremioMovieWatched } from "@/lib/stremio-watched";
 import { setEpisodesWatchedStremio } from "@/lib/stremio-watched-sync";
 import { isDetectedAnime } from "@/lib/anime-detect";
@@ -201,10 +201,8 @@ export function DetailView({
   const { setNavStack, openPicker, openPlayer, openFilter, promoteMetaToRoot } = useView();
   const { snapshot: roomSnapshot, claimHost } = useTogether();
   const { isConnected: traktConnected } = useTrakt();
-  const inWatchlist = useInWatchlist(meta.id, [detail?.imdbId]);
   const inLocalLibrary = useInLocalLibrary(meta.id, [detail?.imdbId]);
   const { toggle: toggleFavorite } = useMediaFavorites();
-  const isFav = useIsFavorite(meta.id, [detail?.imdbId]);
   const inSession = roomSnapshot.state === "joined" && roomSnapshot.participants.length >= 2;
   useScrollMemory(`meta:${meta.id}`, scrollRef);
 
@@ -313,6 +311,14 @@ export function DetailView({
 
   const idAnime = /^(kitsu|mal|anilist|anidb):/.test(meta.id);
   const isAnime = idAnime || detectedKitsu != null;
+  // Everything the title may be saved under.
+  const altIds = [
+    detail?.imdbId,
+    detail?.id && !isAnime ? `tmdb:${detail.kind}:${detail.id}` : null,
+    animeCanonicalId,
+  ];
+  const inWatchlist = useInWatchlist(meta.id, altIds);
+  const isFav = useIsFavorite(meta.id, altIds);
   const stickyAwardName = useRef<string | null>(null);
   useEffect(() => {
     stickyAwardName.current = null;
@@ -498,14 +504,14 @@ export function DetailView({
     if (!libraryItem?.state) return;
     const st = libraryItem.state;
     if (!st.timeOffset || st.timeOffset <= 0) return;
-    const stremioT = Date.parse(libraryItem._mtime ?? "");
+    const stremioT = lastWatchedAt(libraryItem);
     if (!Number.isFinite(stremioT)) return;
     if (libraryItem.type === "movie") {
       const local = readResumeEntry(meta.id);
       if (!local || (stremioT > local.t && (st.timeOffset >= 30_000 || local.ms < st.timeOffset))) {
         saveResumeMs(meta.id, st.timeOffset);
         if (import.meta.env.DEV)
-          console.info(`[stremio-resume] movie ${meta.id}: synced ${st.timeOffset}ms from Stremio (mtime=${libraryItem._mtime})`);
+          console.info(`[stremio-resume] movie ${meta.id}: synced ${st.timeOffset}ms from Stremio (watched=${new Date(stremioT).toISOString()})`);
       }
       return;
     }
@@ -519,7 +525,7 @@ export function DetailView({
         console.warn("[resume] synced from Stremio", { season, episode, remote: st.timeOffset, local: local?.ms ?? null });
         saveResumeMs(meta.id, st.timeOffset, season, episode);
         if (import.meta.env.DEV)
-          console.info(`[stremio-resume] series ${meta.id} S${season}E${episode}: synced ${st.timeOffset}ms from Stremio (mtime=${libraryItem._mtime})`);
+          console.info(`[stremio-resume] series ${meta.id} S${season}E${episode}: synced ${st.timeOffset}ms from Stremio (watched=${new Date(stremioT).toISOString()})`);
       }
     }
   }, [libraryItem, meta.id, isAnime]);
@@ -774,6 +780,8 @@ export function DetailView({
   const stremioVideosRef = useRef<{ imdb: string; videos: NonNullable<Meta["videos"]> } | null>(null);
   useEffect(() => {
     if (seriesWatchedVer === prevSeriesWatchedVerRef.current) return;
+    // Its imdb id comes with the details; under the tmdb id it would be a second item.
+    if (loading) return;
     if (!authKey || !isSeries || isAnime || isDetectedAnime(meta.id)) return;
     const imdb =
       meta.id.startsWith("tt") ? meta.id : detail?.imdbId?.startsWith("tt") ? detail.imdbId : null;
@@ -795,28 +803,20 @@ export function DetailView({
         }
       }
       if (cancelled || !videos || videos.length === 0) return;
-      const prior = await decodeWatchedEpisodes(libraryItem?.state?.watched, videos).catch(
-        () => new Set<string>(),
-      );
-      const merged = new Set<string>(prior);
+      const marks = new Map<string, boolean>();
       for (const v of videos) {
         if (v.season == null || v.episode == null) continue;
-        const k = `${v.season}:${v.episode}`;
         const manual = manualWatchedState(meta.id, v.season, v.episode);
-        if (manual === true) merged.add(k);
-        else if (manual === false) merged.delete(k);
+        if (manual !== undefined) marks.set(`${v.season}:${v.episode}`, manual);
       }
-      if (cancelled) return;
       prevSeriesWatchedVerRef.current = seriesWatchedVer;
-      const unchanged = merged.size === prior.size && [...merged].every((k) => prior.has(k));
-      if (unchanged) return;
-      await setEpisodesWatchedStremio(authKey, playMeta, cid, merged, videos);
+      if (marks.size > 0) await setEpisodesWatchedStremio(authKey, playMeta, cid, marks, videos);
     })();
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [seriesWatchedVer, authKey, isSeries, isAnime, cinemetaFull?.videos, detail?.imdbId, meta.id]);
+  }, [seriesWatchedVer, loading, authKey, isSeries, isAnime, cinemetaFull?.videos, detail?.imdbId, meta.id]);
 
   const upcoming = !loading && isTitleUpcoming(detail, meta);
   const currentFranchiseId = animeCanonicalId ?? meta.id;
@@ -868,7 +868,7 @@ export function DetailView({
       const season = st.season ?? se?.season;
       const episode = st.episode ?? se?.episode;
       if (typeof season === "number" && typeof episode === "number" && season >= 1 && episode >= 1) {
-        const mt = Date.parse(libraryItem._mtime ?? st.lastWatched ?? "");
+        const mt = lastWatchedAt(libraryItem);
         candidates.push({ season, episode, t: Number.isFinite(mt) ? mt : 0 });
       }
     }
@@ -1171,6 +1171,7 @@ export function DetailView({
                         name: title || meta.name,
                         poster: meta.poster ?? detail?.poster,
                         imdbId: detail?.imdbId,
+                        altIds,
                       })
                     }
                     title={traktConnected ? t("Synced to Trakt") : t("Saved locally. Connect Trakt in Settings to sync.")}
@@ -1218,6 +1219,7 @@ export function DetailView({
                         type: meta.type,
                         name: title || meta.name,
                         poster: meta.poster ?? detail?.poster,
+                        altIds,
                       })
                     }
                     hasTrailer={!!trailerCandidate}
@@ -1236,6 +1238,7 @@ export function DetailView({
                         name: title || meta.name,
                         poster: meta.poster ?? detail?.poster,
                         imdbId: detail?.imdbId,
+                        altIds,
                       })
                     }
                     simkl={{
@@ -1255,6 +1258,7 @@ export function DetailView({
                           type: meta.type,
                           name: title || meta.name,
                           poster: meta.poster ?? detail?.poster,
+                          altIds,
                         })
                       }
                       aria-label={isFav ? t("Remove from favorites") : t("Add to favorites")}

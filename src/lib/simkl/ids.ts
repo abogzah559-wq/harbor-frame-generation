@@ -32,10 +32,14 @@ export async function resolveSimklTarget(
     const mal = await animeIdToMal(harborId);
     if (mal != null) tgt = { kind: "show", ids: { mal } };
   }
-  if (!tgt) return null;
-  if (type === "series" && tgt.kind === "movie") tgt = { kind: "show", ids: tgt.ids };
-  if (type === "movie" && tgt.kind === "show") tgt = { kind: "movie", ids: tgt.ids };
-  return tgt;
+  return tgt && simklTargetAs(tgt, type);
+}
+
+/** An imdb or an anime id does not say whether it is a film or a series: the caller does. */
+export function simklTargetAs(target: SimklTarget, type: "movie" | "series"): SimklTarget {
+  if (type === "series" && target.kind === "movie") return { kind: "show", ids: target.ids };
+  if (type === "movie" && target.kind === "show") return { kind: "movie", ids: target.ids };
+  return target;
 }
 
 export function stremioIdToSimklTarget(

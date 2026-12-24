@@ -74,10 +74,21 @@ function resumeForItem(i: LibraryItem): { ms: number; t: number } | null {
   return readResumeEntry(i._id, season, episode);
 }
 
+/** When it was last watched. `_mtime` alone does not say it: it also moves when
+ *  the bookmark is put on or taken off. NaN when there is no date at all. */
+export function lastWatchedAt(i: LibraryItem): number {
+  return Date.parse(i.state?.lastWatched ?? i._mtime ?? "");
+}
+
 export function cwSortKey(i: LibraryItem): number {
-  const fromState = Date.parse(i.state?.lastWatched ?? i._mtime ?? "");
+  const fromState = lastWatchedAt(i);
   if (Number.isFinite(fromState)) return fromState;
   return resumeForItem(i)?.t ?? 0;
+}
+
+/** Saved by the user. What Stremio keeps only because it was played is `temp`. */
+export function isBookmarked(i: { removed?: boolean; temp?: boolean }): boolean {
+  return !i.removed && !i.temp;
 }
 
 export function isCwMember(i: LibraryItem): boolean {
@@ -132,32 +143,33 @@ export async function library(authKey: string): Promise<LibraryItem[]> {
   });
 }
 
-export async function libraryGetOne(authKey: string, id: string): Promise<LibraryItem | null> {
-  const items = await call<LibraryItem[]>("datastoreGet", {
+async function libraryGet(authKey: string, ids: string[]): Promise<LibraryItem[]> {
+  const items = await call<unknown>("datastoreGet", {
     authKey,
     collection: "libraryItem",
-    ids: [id],
+    ids,
     all: false,
-  }).catch(() => [] as LibraryItem[]);
-  return items?.find((it) => it._id === id) ?? null;
+  });
+  if (!Array.isArray(items)) throw new Error("The library was not read");
+  return (items as LibraryItem[]).filter((it) => ids.includes(it._id));
 }
 
-export async function libraryPut(authKey: string, item: LibraryItem): Promise<void> {
-  await call<unknown>("datastorePut", {
-    authKey,
-    collection: "libraryItem",
-    changes: [item],
-  });
+/** Null when the library does not have it. Throws when that is not known: whoever
+ *  writes the item back must not take an answer that never came for an empty one. */
+export async function libraryGetOne(authKey: string, id: string): Promise<LibraryItem | null> {
+  return (await libraryGet(authKey, [id]))[0] ?? null;
+}
+
+async function libraryPutAll(authKey: string, changes: LibraryItem[]): Promise<void> {
+  await call<unknown>("datastorePut", { authKey, collection: "libraryItem", changes });
+}
+
+export function libraryPut(authKey: string, item: LibraryItem): Promise<void> {
+  return libraryPutAll(authKey, [item]);
 }
 
 export async function removeStremioLibraryItem(authKey: string, id: string): Promise<void> {
-  const items = await call<LibraryItem[]>("datastoreGet", {
-    authKey,
-    collection: "libraryItem",
-    ids: [id],
-    all: false,
-  });
-  const item = items?.find((it) => it._id === id);
+  const item = await libraryGetOne(authKey, id);
   if (!item) return;
   await libraryPut(authKey, {
     ...item,
@@ -181,7 +193,7 @@ export async function saveStremioBookmark(
   input: { type?: string; name?: string; poster?: string },
 ): Promise<void> {
   const now = new Date().toISOString();
-  const existing = await libraryGetOne(authKey, id).catch(() => null);
+  const existing = await libraryGetOne(authKey, id);
   if (existing) {
     await libraryPut(authKey, { ...existing, removed: false, temp: false, _mtime: now });
     return;
@@ -216,15 +228,30 @@ export async function saveStremioBookmark(
   await libraryPut(authKey, item as unknown as LibraryItem);
 }
 
-export async function removeStremioBookmark(authKey: string, id: string): Promise<void> {
-  const existing = await libraryGetOne(authKey, id).catch(() => null);
-  if (!existing) return;
-  const hasProgress =
-    (existing.state?.timeOffset ?? 0) > 0 || (existing.state?.flaggedWatched ?? 0) > 0;
-  await libraryPut(authKey, {
-    ...existing,
-    removed: true,
-    temp: hasProgress,
-    _mtime: new Date().toISOString(),
-  });
+const PUT_AT_ONCE = 100;
+
+/** Takes the bookmark off all of these. What was watched stays in the history,
+ *  with its marks and the place where it stopped. Gives back the ids that are
+ *  still bookmarked because the library could not be read or written. */
+export async function removeStremioBookmarks(authKey: string, ids: string[]): Promise<string[]> {
+  if (ids.length === 0) return [];
+  const items = await libraryGet(authKey, ids).catch(() => null);
+  if (!items) return ids;
+  const saved = items.filter((it) => !it.removed);
+  const now = new Date().toISOString();
+  for (let i = 0; i < saved.length; i += PUT_AT_ONCE) {
+    const changes = saved
+      .slice(i, i + PUT_AT_ONCE)
+      .map((it) => ({ ...it, removed: true, temp: hasHistory(it), _mtime: now }));
+    try {
+      await libraryPutAll(authKey, changes);
+    } catch {
+      return saved.slice(i).map((it) => it._id);
+    }
+  }
+  return [];
+}
+
+function hasHistory({ state }: LibraryItem): boolean {
+  return !!state && ((state.timeOffset ?? 0) > 0 || (state.flaggedWatched ?? 0) > 0 || !!state.watched);
 }

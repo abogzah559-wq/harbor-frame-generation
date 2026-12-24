@@ -37,6 +37,8 @@ export function useStremioSync(params: {
   const sessionStartRef = useRef<number>(Date.now());
   const lastSyncedRef = useRef(0);
   const baseItemRef = useRef<LibraryItem | null>(null);
+  /** The library was read and does not have this id. */
+  const absentRef = useRef<string | null>(null);
   const fetchedRef = useRef<string | null>(null);
   const lastWrittenMtimesRef = useRef<Set<string>>(new Set());
   const sessionCidRef = useRef<string | null>(null);
@@ -47,6 +49,18 @@ export function useStremioSync(params: {
   latestRef.current = { src, snap, authKey, canonicalId, resolutionSettled };
 
   const ourVideoId = videoIdFor(src, canonicalId);
+
+  const readBase = async (ak: string, cid: string): Promise<LibraryItem | null> => {
+    const item = await libraryGetOne(ak, cid);
+    absentRef.current = item ? null : cid;
+    return item;
+  };
+  /** The item to write on; undefined while the library has not been read. Written
+   *  as a new one it would lose its bookmark, its marks and its progress. */
+  const heldBase = (cid: string): LibraryItem | null | undefined => {
+    if (baseItemRef.current?._id === cid) return baseItemRef.current;
+    return absentRef.current === cid ? null : undefined;
+  };
 
   useEffect(() => {
     const vid = ourVideoId;
@@ -69,10 +83,12 @@ export function useStremioSync(params: {
       if (!ak || !cid || !vid) return;
       const pos = getPlaybackPosition() || lastGoodPosRef.current;
       if (pos < MIN_POSITION_SEC) return;
-      const base = baseItemRef.current?._id === cid ? baseItemRef.current : null;
-      void writeLibraryItem(ak, s, sn, base, cid, pos, false, vid).then((mt) => {
-        if (mt) lastWrittenMtimesRef.current.add(mt);
-      });
+      const write = (base: LibraryItem | null) =>
+        writeLibraryItem(ak, s, sn, base, cid, pos, false, vid).then((mt) => {
+          if (mt) lastWrittenMtimesRef.current.add(mt);
+        });
+      const base = heldBase(cid);
+      void (base === undefined ? readBase(ak, cid).then(write) : write(base)).catch(() => {});
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ourVideoId, src.url]);
@@ -110,10 +126,11 @@ export function useStremioSync(params: {
     if (fetchedRef.current === canonicalId) return;
     fetchedRef.current = canonicalId;
     let cancelled = false;
-    void libraryGetOne(authKey, canonicalId).then((item) => {
-      if (cancelled) return;
-      baseItemRef.current = item;
-    });
+    void readBase(authKey, canonicalId)
+      .then((item) => {
+        if (!cancelled) baseItemRef.current = item;
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -122,9 +139,11 @@ export function useStremioSync(params: {
   useEffect(() => {
     if (!authKey || !canonicalId) return;
     const id = window.setInterval(() => {
-      void libraryGetOne(authKey, canonicalId).then((item) => {
-        if (item && item._id === latestRef.current.canonicalId) baseItemRef.current = item;
-      });
+      void readBase(authKey, canonicalId)
+        .then((item) => {
+          if (item && item._id === latestRef.current.canonicalId) baseItemRef.current = item;
+        })
+        .catch(() => {});
     }, BASE_REFRESH_MS);
     return () => window.clearInterval(id);
   }, [authKey, canonicalId]);
@@ -138,9 +157,12 @@ export function useStremioSync(params: {
     if (pos < MIN_POSITION_SEC || sn.durationSec <= 0) return;
     const vid = videoIdFor(s, cid);
     const fresh =
-      withGet || !wroteOnceRef.current ? await libraryGetOne(ak, cid).catch(() => null) : null;
+      withGet || !wroteOnceRef.current || heldBase(cid) === undefined
+        ? await readBase(ak, cid).catch(() => null)
+        : null;
     if (fresh) baseItemRef.current = fresh;
-    const base = fresh ?? (baseItemRef.current?._id === cid ? baseItemRef.current : null);
+    const base = fresh ?? heldBase(cid);
+    if (base === undefined) return;
     const remoteMs = (base?.state?.timeOffset ?? 0) as number;
     const remoteMtimeStr = (base as { _mtime?: string } | null)?._mtime ?? "";
     const remoteMtime = Date.parse(remoteMtimeStr);
@@ -172,7 +194,8 @@ export function useStremioSync(params: {
     if (!cid) return Promise.resolve();
     const pos = getPlaybackPosition() || lastGoodPosRef.current;
     if (pos < MIN_POSITION_SEC || sn.durationSec <= 0) return Promise.resolve();
-    const base = baseItemRef.current?._id === cid ? baseItemRef.current : null;
+    const base = heldBase(cid);
+    if (base === undefined) return writeWithFreshBase(true, true);
     return writeLibraryItem(ak, s, sn, base, cid, pos, true).then((mt) => {
       if (mt) lastWrittenMtimesRef.current.add(mt);
     });

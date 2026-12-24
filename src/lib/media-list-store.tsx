@@ -9,7 +9,14 @@ export type MediaEntry = {
   addedAt: number;
 };
 
-export type MediaInput = { id: string; type?: string; name?: string; poster?: string };
+export type MediaInput = {
+  id: string;
+  type?: string;
+  name?: string;
+  poster?: string;
+  /** Other ids of the title: it may have been added from a page that had one of them. */
+  altIds?: Array<string | null | undefined>;
+};
 
 export type MediaListStore = {
   ids: Set<string>;
@@ -61,6 +68,21 @@ function writeMap(key: string, map: Map<string, MediaEntry>): void {
   }
 }
 
+/** The list with the title taken off, under whichever of its ids it is on it, or
+ *  else with the title added. */
+export function toggled(items: ReadonlyMap<string, MediaEntry>, input: MediaInput): Map<string, MediaEntry> {
+  const next = new Map(items);
+  const found = [input.id, ...(input.altIds ?? [])].filter((id) => !!id && next.delete(id));
+  if (found.length > 0) return next;
+  return next.set(input.id, {
+    id: input.id,
+    type: coerceType(input.type, input.id),
+    name: input.name ?? "",
+    poster: input.poster,
+    addedAt: Date.now(),
+  });
+}
+
 export function createMediaListStore(prefix: string) {
   const keyFor = (pid: string) => prefix + pid;
   const Ctx = createContext<MediaListStore | null>(null);
@@ -80,18 +102,7 @@ export function createMediaListStore(prefix: string) {
         items,
         has: (id) => items.has(id),
         toggle: (input) => {
-          const next = new Map(items);
-          if (next.has(input.id)) {
-            next.delete(input.id);
-          } else {
-            next.set(input.id, {
-              id: input.id,
-              type: coerceType(input.type, input.id),
-              name: input.name ?? "",
-              poster: input.poster,
-              addedAt: Date.now(),
-            });
-          }
+          const next = toggled(items, input);
           writeMap(keyFor(pid), next);
           setItems(next);
         },
