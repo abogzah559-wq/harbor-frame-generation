@@ -1,5 +1,6 @@
 import { safeFetch } from "@/lib/safe-fetch";
 import { getUiLanguage } from "@/lib/i18n/store";
+import { withArabicNames } from "./names";
 
 export type SportsSide = {
   name: string;
@@ -205,9 +206,7 @@ function toSide(c: Record<string, unknown> | undefined, group?: string): SportsS
   };
 }
 
-async function fetchLeagueRaw(league: string): Promise<SportsGame[]> {
-  const def = BY_KEY.get(league);
-  if (!def) return [];
+async function fetchLeagueRaw(def: LeagueDef): Promise<SportsGame[]> {
   const res = await safeFetch(`${BASE}/${def.path}/scoreboard`);
   if (!res.ok) return [];
   const data = (await res.json()) as {
@@ -383,7 +382,10 @@ function fetchLeague(league: string): Promise<SportsGame[]> {
   if (cached && Date.now() - cached.at < TTL) return Promise.resolve(cached.games);
   const existing = inflight.get(league);
   if (existing) return existing;
-  const p = fetchLeagueRaw(league)
+  const def = BY_KEY.get(league);
+  if (!def) return Promise.resolve([]);
+  const p = fetchLeagueRaw(def)
+    .then((games) => withArabicNames(games, def))
     .then((games) => {
       cache.set(league, { at: Date.now(), games });
       return games;
@@ -415,7 +417,11 @@ export async function fetchSports(leagues: string[]): Promise<SportsGame[]> {
 
 export async function fetchMatchSummary(leagueTag: string, eventId: string): Promise<SportsMatchDetail | null> {
   const def = Array.from(BY_KEY.values()).find(l => l.tag === leagueTag);
-  if (!def) return null;
+  const detail = def ? await fetchSummaryRaw(def, eventId) : null;
+  return def && detail ? (await withArabicNames([detail], def))[0] : null;
+}
+
+async function fetchSummaryRaw(def: LeagueDef, eventId: string): Promise<SportsMatchDetail | null> {
 
   let actualEventId = eventId;
   let compId = "";
@@ -533,7 +539,7 @@ export async function fetchMatchSummary(leagueTag: string, eventId: string): Pro
 
   const game: SportsGame = {
     id: eventId,
-    league: leagueTag,
+    league: def.tag,
     state,
     detail: header.status?.type?.shortDetail || header.status?.type?.detail || "",
     home: {
