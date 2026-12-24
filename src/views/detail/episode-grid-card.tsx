@@ -1,3 +1,5 @@
+import { useArabicMeta } from "@/lib/arabic-meta";
+import { FitText } from "@/components/fit-text";
 import { useArabicEpisode } from "@/lib/arabic-text";
 import { CalendarDays, Check, Info, Play, RotateCcw } from "lucide-react";
 import { EpisodeDownloadButton } from "./episode-download-button";
@@ -108,14 +110,14 @@ export function EpisodeGridCard({
         </div>
         <div className="flex flex-col gap-0.5 px-0.5">
           <span className="flex items-center gap-1.5">
-            <span data-no-translate className={`line-clamp-2 text-label font-semibold text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
+            <FitText lines={2} data-no-translate className={`text-label font-semibold text-ink ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
               {g.title || t("Episode {n}", { n: g.number })}
-            </span>
+            </FitText>
             {g.filler && <FillerBadge />}
           </span>
           <span className="text-caption text-ink-subtle">
-            E{g.number}
-            {g.runtime ?` · ${t("{n} min", { n: g.runtime })}` : ""}
+            {t("E{n}", { n: g.number })}
+            {g.runtime ? ` · ${t("{n} min", { n: g.runtime })}` : ""}
           </span>
           {settings.showEpisodeDescription && g.overview && (
             <p
@@ -195,6 +197,7 @@ function EpisodePreview({
   t: T;
 }) {
   const { openEpisodeDetail } = useView();
+  const show = useArabicMeta(meta).name;
   return (
     <div className="animate-popover-in absolute -inset-x-2 -top-2 z-30 overflow-hidden rounded-lg border border-edge bg-elevated shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)]">
       <button onClick={g.play} onContextMenu={onContext} className="block w-full text-start">
@@ -217,12 +220,12 @@ function EpisodePreview({
         </div>
       </button>
       <div className="flex flex-col gap-1.5 p-3.5">
-        <span data-no-translate className="truncate text-micro font-semibold uppercase text-ink-subtle">
-          {meta.name}
-        </span>
-        <h4 data-no-translate className="line-clamp-1 text-label font-semibold leading-snug text-ink">{g.title || t("Episode {n}", { n: g.number })}</h4>
+        <FitText data-no-translate className="text-micro font-semibold uppercase text-ink-subtle">{show}</FitText>
+        <FitText as="h4" lines={2} data-no-translate className="text-label font-semibold leading-snug text-ink">
+          {g.title || t("Episode {n}", { n: g.number })}
+        </FitText>
         <span className="flex items-center gap-1.5 text-caption text-ink-subtle">
-          <span className="font-semibold text-ink-muted">E{g.number}</span>
+          <span className="font-semibold text-ink-muted">{t("E{n}", { n: g.number })}</span>
           {g.airDate && (
             <>
               <span>·</span>

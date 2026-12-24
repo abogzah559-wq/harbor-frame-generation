@@ -1,3 +1,4 @@
+import { PictureImg } from "@/components/picture";
 import type { WatchProvider } from "@/lib/providers/tmdb";
 import { openUrl } from "@/lib/window";
 import { useT } from "@/lib/i18n";
@@ -17,12 +18,9 @@ export function WatchOn({ providers }: { providers: WatchProvider[] }) {
             title={p.name}
             className="group flex h-11 items-center gap-2.5 rounded-xl border border-edge-soft bg-elevated/70 ps-2 pe-3.5 transition-[transform,background-color,border-color] duration-150 hover:border-ink-subtle hover:bg-elevated active:scale-[0.97]"
           >
-            <img
+            <PictureImg
               src={p.logo}
               alt={p.name}
-              loading="lazy"
-              decoding="async"
-              draggable={false}
               className="h-7 w-7 select-none rounded-md object-contain"
             />
             <span className="text-label font-semibold tracking-tight text-ink">{p.name}</span>

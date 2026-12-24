@@ -1,5 +1,6 @@
 import { Check, ChevronDown, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { FitText } from "@/components/fit-text";
 import anilistLogo from "@/assets/anilist.png";
 import malLogo from "@/assets/mal.png";
 import simklLogo from "@/assets/simkl.png";
@@ -65,7 +66,7 @@ function GroupRow({
       className="flex h-9 items-center gap-2.5 rounded-lg px-3 text-start text-label text-ink transition-colors hover:bg-raised"
     >
       <img src={logo} alt="" className="h-[14px] w-[14px] rounded-[3px] object-contain" />
-      <span className="flex-1 truncate">{label}</span>
+      <FitText className="flex-1">{label}</FitText>
       <ChevronDown
         size={13}
         className={`text-ink-muted transition-transform ${open ? "rotate-180" : ""}`}
@@ -359,7 +360,7 @@ export function TraktMenuItems({
       className="flex h-9 items-center gap-2.5 rounded-lg px-3 text-start text-label text-ink transition-colors hover:bg-raised"
     >
       <img src={traktLogo} alt="" className="h-[14px] w-[14px] rounded-[3px] object-contain" />
-      <span className="flex-1 truncate">{t("Mark watched on Trakt")}</span>
+      <FitText className="flex-1">{t("Mark watched on Trakt")}</FitText>
     </button>
   );
 }

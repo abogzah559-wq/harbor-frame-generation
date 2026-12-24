@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PictureImg } from "@/components/picture";
 import { animeStreamerInfo } from "@/lib/providers/anime-streamer";
 import type { KitsuStreamer } from "@/lib/providers/kitsu";
 import { openUrl } from "@/lib/window";
@@ -39,13 +40,10 @@ function StreamingLinkChip({ streamer }: { streamer: KitsuStreamer }) {
       style={{ boxShadow: `inset 0 0 0 1px ${info.brandColor}22` }}
     >
       {info.logo && !logoFailed ? (
-        <img
+        <PictureImg
           src={info.logo}
           alt={streamer.service}
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-          onError={() => setLogoFailed(true)}
+          onFail={() => setLogoFailed(true)}
           className="h-[18px] w-auto select-none object-contain"
           style={{ maxWidth: 110 }}
         />

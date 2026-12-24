@@ -1,4 +1,6 @@
 import { Download, ImagePlus, Play } from "lucide-react";
+import { FitText } from "@/components/fit-text";
+import { PictureImg } from "@/components/picture";
 import { t } from "@/lib/i18n";
 
 export type GalleryVideo = { ytId: string; name: string; type: string };
@@ -42,11 +44,8 @@ export function VideoTile({ v, onPlay, onDownload }: { v: GalleryVideo; onPlay: 
           aria-label={v.name || t("Trailer")}
           className="relative block aspect-video w-full overflow-hidden rounded-lg bg-elevated text-start"
         >
-          <img
+          <PictureImg
             src={VIDEO_THUMB(v.ytId)}
-            alt=""
-            loading="lazy"
-            onError={(e) => (e.currentTarget.hidden = true)}
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
           <span className="absolute inset-0 flex items-center justify-center bg-canvas/30 opacity-0 transition-opacity group-hover:opacity-100">
@@ -60,7 +59,7 @@ export function VideoTile({ v, onPlay, onDownload }: { v: GalleryVideo; onPlay: 
         </span>
       </div>
       <div className="flex flex-col gap-0.5 px-0.5">
-        <span data-no-translate className="truncate text-field font-semibold text-ink">{v.name || t(v.type)}</span>
+        <FitText lines={2} data-no-translate className="text-field font-semibold text-ink">{v.name || t(v.type)}</FitText>
         {v.name && <span className="text-body text-ink-muted">{t(v.type)}</span>}
       </div>
     </div>
@@ -91,10 +90,8 @@ export function ImageTile({
         onClick={onOpen}
         className="block w-full cursor-zoom-in overflow-hidden rounded-lg bg-elevated"
       >
-        <img
+        <PictureImg
           src={src}
-          alt=""
-          loading="lazy"
           className={`${aspect} w-full object-cover transition-transform duration-300 group-hover:scale-105`}
         />
       </button>
@@ -120,10 +117,8 @@ export function LogoTile({ src, onOpen, onDownload }: { src: string; onOpen: () 
         onClick={onOpen}
         className="flex w-full cursor-zoom-in items-center justify-center rounded-lg border border-edge-soft bg-canvas/30 p-5"
       >
-        <img
+        <PictureImg
           src={src}
-          alt=""
-          loading="lazy"
           className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
         />
       </button>

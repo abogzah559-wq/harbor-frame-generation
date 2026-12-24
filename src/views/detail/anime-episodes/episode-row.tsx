@@ -1,3 +1,4 @@
+import { FitText } from "@/components/fit-text";
 import { useArabicEpisode } from "@/lib/arabic-text";
 import { Check, Play } from "lucide-react";
 import { Poster } from "@/components/poster";
@@ -93,10 +94,10 @@ export function AnimeEpisodeRow({
           )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <h4 className="flex items-center gap-2 truncate text-subtitle font-semibold text-ink">
-            <span data-no-translate className={`truncate ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
+          <h4 className="flex items-center gap-2 text-subtitle font-semibold text-ink">
+            <FitText lines={2} data-no-translate className={spoiler?.title ? SPOILER_TEXT_CLASS : ""}>
               {ep.title || t("Episode {n}", { n: ep.number })}
-            </span>
+            </FitText>
             {ep.filler && <FillerBadge />}
             {isUpcomingDate(ep.airdate) ? <UpcomingBadge /> : null}
           </h4>

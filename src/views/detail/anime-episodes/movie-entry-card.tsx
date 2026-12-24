@@ -1,4 +1,5 @@
 import { Check, Play } from "lucide-react";
+import { Picture } from "@/components/picture";
 import type { Meta } from "@/lib/cinemeta";
 import type { KitsuEpisode } from "@/lib/providers/kitsu";
 import { useSettings } from "@/lib/settings";
@@ -42,7 +43,7 @@ export function MovieEntryCard({
       className="group relative block h-[300px] w-full overflow-hidden rounded-xl border border-edge-soft/50 text-start"
     >
       {banner ? (
-        <img src={banner} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <Picture owner={banner} sources={[banner]} />
       ) : (
         <div className="absolute inset-0 bg-elevated" />
       )}

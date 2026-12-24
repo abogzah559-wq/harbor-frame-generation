@@ -1,3 +1,4 @@
+import { FitText } from "@/components/fit-text";
 import { useArabicEpisode } from "@/lib/arabic-text";
 import { Check, Eye, Play } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -134,10 +135,10 @@ export function EpisodeRow({
           )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <h4 className="flex items-center gap-2 truncate text-subtitle font-semibold text-ink">
-            <span data-no-translate className={`truncate ${spoiler?.title ? SPOILER_TEXT_CLASS : ""}`}>
+          <h4 className="flex items-center gap-2 text-subtitle font-semibold text-ink">
+            <FitText lines={2} data-no-translate className={spoiler?.title ? SPOILER_TEXT_CLASS : ""}>
               {ep.name || t("Episode {n}", { n: ep.episodeNumber })}
-            </span>
+            </FitText>
             {isUpcomingEpisode(ep) ? <UpcomingBadge /> : isNewEpisode(ep) && <NewBadge />}
           </h4>
           <p className="flex flex-wrap items-center gap-x-2 text-body text-ink-muted">

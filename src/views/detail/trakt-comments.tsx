@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useId } from "react";
 import { Heart, MessageCircle, ChevronDown, Settings, Loader2, Send, AlertCircle, Trash2 } from "lucide-react";
+import { PictureImg } from "@/components/picture";
 import { useT, timeAgo } from "@/lib/i18n";
 import {
   fetchComments,
@@ -33,13 +34,11 @@ function UserAvatar({ username, size = "sm" }: { username?: string | null; size?
           {initial}
         </div>
       ) : (
-        <img
+        <PictureImg
           src={`https://walter.trakt.tv/users/${username}/avatars/medium`}
           alt={username}
           className={`${dim} rounded-full object-cover`}
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          onError={() => setError(true)}
+          onFail={() => setError(true)}
         />
       )}
     </div>
@@ -165,13 +164,11 @@ function CommentCard({
     <div className="flex gap-3 rounded-xl bg-elevated p-4 ring-1 ring-edge">
       <div className="shrink-0">
         {showImg ? (
-          <img
-            src={avatar!}
+          <PictureImg
+            src={avatar}
             alt={comment.user.username}
             className="h-9 w-9 rounded-full object-cover"
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            onError={() => setImgError(true)}
+            onFail={() => setImgError(true)}
           />
         ) : (
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-ink-muted/20 text-label font-semibold text-ink-muted">
@@ -277,7 +274,7 @@ function CommentCard({
               <div key={r.id} className="flex gap-2 rounded-lg bg-raised/50 p-3">
                 <div className="shrink-0">
                   {r.user.avatar ? (
-                    <img src={r.user.avatar} alt="" className="h-6 w-6 rounded-full object-cover" referrerPolicy="no-referrer" />
+                    <PictureImg src={r.user.avatar} className="h-6 w-6 rounded-full object-cover" />
                   ) : (
                     <div className="flex h-6 w-6 items-center justify-center rounded-full bg-ink-muted/20 text-micro font-semibold text-ink-muted">
                       {(r.user.name ?? r.user.username).charAt(0).toUpperCase()}
@@ -626,12 +623,7 @@ export function TraktComments({ resolution }: { resolution: IdResolution | null 
         <div className="mb-5">
           <div className="flex items-start gap-3">
             {userAvatar ? (
-              <img
-                src={userAvatar}
-                alt={username ?? ""}
-                className="h-8 w-8 shrink-0 rounded-full object-cover"
-                referrerPolicy="no-referrer"
-              />
+              <PictureImg src={userAvatar} alt={username ?? ""} className="h-8 w-8 shrink-0 rounded-full object-cover" />
             ) : (
               <UserAvatar username={username} size="sm" />
             )}

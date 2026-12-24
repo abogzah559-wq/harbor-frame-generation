@@ -1,6 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { FitText } from "@/components/fit-text";
 import { useT } from "@/lib/i18n";
 import { NewBadge } from "../badges";
 import { useEscape } from "@/lib/use-escape";
@@ -69,7 +70,7 @@ export function SeasonArcPicker({
     const above = r.top - margin;
     const up = below < 240 && above > below;
     const maxH = Math.min(0.6 * window.innerHeight, up ? above : below);
-    const right = menuRight(r, 288, margin);
+    const right = menuRight(r, 360, margin);
     setMenu(
       up
         ? { right, bottom: window.innerHeight - r.top + 8, maxH }
@@ -92,7 +93,7 @@ export function SeasonArcPicker({
       >
         <div className="flex min-w-0 flex-col">
           <span className="flex items-center gap-2 text-label font-medium">
-            <span className="truncate">{item.name}</span>
+            <FitText lines={2}>{item.name}</FitText>
             {item.isNew && <NewBadge />}
           </span>
           <span className="text-caption text-ink-subtle">
@@ -114,7 +115,7 @@ export function SeasonArcPicker({
         onClick={() => (menu ? setMenu(null) : openMenu())}
         className="relative flex h-10 items-center gap-2 rounded-full border border-edge-soft bg-canvas/90 ps-4 pe-3 text-label font-medium text-ink transition-colors hover:bg-canvas/100"
       >
-        <span className="max-w-[220px] truncate">{current?.name ?? t("Seasons")}</span>
+        <FitText className="max-w-[min(340px,30vw)]">{current?.name ?? t("Seasons")}</FitText>
         {current?.isNew && <NewBadge />}
         <ChevronDown
           size={15}
@@ -133,7 +134,7 @@ export function SeasonArcPicker({
             ref={menuRef}
             onMouseDown={(e) => e.stopPropagation()}
             style={{ right: menu.right, top: menu.top, bottom: menu.bottom }}
-            className="animate-fade-in fixed z-[200] w-72 overflow-hidden rounded-xl border border-edge-soft bg-canvas py-1.5 shadow-2xl"
+            className="animate-fade-in fixed z-[200] w-[360px] overflow-hidden rounded-xl border border-edge-soft bg-canvas py-1.5 shadow-2xl"
           >
             {mode && onModeChange && (
               <div className="flex items-center gap-1 border-b border-edge-soft/60 px-2 pb-2 pt-1">

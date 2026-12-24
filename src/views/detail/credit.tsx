@@ -17,14 +17,14 @@ export function Credit({ label, people }: { label: string; people: PersonRef[] }
                 <button data-no-translate
                   data-person-card
                   onClick={() => openPerson(p.id)}
-                  className="cursor-pointer rounded text-ink underline-offset-4 transition-colors hover:text-accent hover:underline"
+                  className="cursor-pointer rounded text-start text-ink underline-offset-4 transition-colors hover:text-accent hover:underline"
                 >
                   {p.name}
                 </button>
               ) : (
                 <span data-no-translate className="text-ink">{p.name}</span>
               )}
-              {i < people.length - 1 && ", "}
+              {i < people.length - 1 && "، "}
             </span>
           );
         })}
