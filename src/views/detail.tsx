@@ -1,5 +1,7 @@
 import { useArabicLogo } from "@/lib/arabic-logo";
-import { hasArabic, useArabicMeta } from "@/lib/arabic-meta";
+import { hasArabic, useArabicMeta, useArabicStory } from "@/lib/arabic-meta";
+import { useElapsed } from "@/lib/use-elapsed";
+import { useGlideAbove } from "@/lib/use-glide-above";
 import { TitlePlate } from "@/components/title-plate";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Bookmark, BookmarkCheck, Check, HardDrive, Layers, Pencil, Play, RotateCcw, Star } from "lucide-react";
@@ -682,9 +684,15 @@ export function DetailView({
   };
   const baseOverview = detail?.overview ?? (meta.id.startsWith("tmdb:") ? "" : meta.description) ?? "";
   // Arabic name and story whatever the source (TMDB in Arabic, then free translation).
-  const arabic = useArabicMeta({ ...meta, name: title || meta.name, description: baseOverview || meta.description }, true);
-  const overview = hasArabic(arabic.description) ? arabic.description! : baseOverview;
-  const storyComing = (loading || detectingAnime) && !meta.description;
+  const told = { ...meta, name: title || meta.name, description: baseOverview || meta.description };
+  const arabic = useArabicMeta(told, true);
+  const { story, pending } = useArabicStory(told);
+  const settling = loading || detectingAnime;
+  const storyComing = pending ? settling || !!told.description : !story && settling;
+  // An anime from a list of films and shows has other facts than it had there.
+  const factsLate = useElapsed(settling, 2500);
+  const factsReady = factsLate || !settling;
+  const glide = useGlideAbove();
   const tagline = detail?.tagline ?? "";
   const art = useTitleArt({ ...meta, id: idAnime ? meta.id : (animeCanonicalId ?? meta.id) });
   // Chosen once per title and kept: no swapping as later sources answer. An anime
@@ -1048,7 +1056,7 @@ export function DetailView({
                 </p>
               )}
               <TitlePlate meta={meta} name={heroTitle} as="h1" lines={3} />
-              <div data-facts className="mt-2 flex min-h-[1.5em] flex-wrap items-center gap-x-4 gap-y-2 text-field font-medium text-ink">
+              <div data-facts className={`${factsReady ? "transition-opacity duration-200" : "opacity-0"} mt-2 flex min-h-[1.5em] flex-wrap items-center gap-x-4 gap-y-2 text-field font-medium text-ink`}>
                 {year && (
                   <Pill
                     onClick={() => {
@@ -1140,11 +1148,15 @@ export function DetailView({
                   </button>
                 )}
               </div>
-              {(overview || storyComing) && (
-                <div className="mt-4 grid *:[grid-area:1/1]">
-                  {overview && <MoreText text={overview} className="text-subtitle leading-[1.75] text-ink-muted" />}
-                  {/* kept under the first story too: that of an anime can take its place */}
-                  {storyComing && <TextRoom className="text-subtitle leading-[1.75]" />}
+              {(story || storyComing) && (
+                <div ref={glide} className="mt-4">
+                  {story ? (
+                    <div className="animate-fade-in">
+                      <MoreText text={story} className="text-subtitle leading-[1.75] text-ink-muted" />
+                    </div>
+                  ) : (
+                    <TextRoom className="text-subtitle leading-[1.75]" />
+                  )}
                 </div>
               )}
               <div ref={actionRowRef} className="mt-7 flex items-center gap-3 [&>*]:shrink-0">

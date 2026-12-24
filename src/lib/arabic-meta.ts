@@ -341,21 +341,28 @@ export function useArabicMeta<T extends Meta | null | undefined>(meta: T, withSt
   return arabicMetaNow(meta) as T;
 }
 
+/** How long a page waits for a story in Arabic. */
+const STORY_WAIT_MS = 5000;
+
 /** The title's story in Arabic. `pending`: it is being looked up, and there is
  *  nothing to show yet. The text it came with stands in only when nobody could
  *  be reached. */
 export function useArabicStory(meta: Meta): { story: string | undefined; pending: boolean } {
-  const id = cacheId(meta);
+  // A text that comes after the title is a new question.
+  const id = `${cacheId(meta)}\n${meta.description ?? ""}`;
   const [asked, setAsked] = useState("");
   const { description } = useArabicMeta(meta, true);
   useEffect(() => {
     let alive = true;
-    void arabicStory(meta).then(() => alive && setAsked(id));
+    const over = () => alive && setAsked(id);
+    const enough = window.setTimeout(over, STORY_WAIT_MS);
+    void arabicStory(meta).then(over);
     return () => {
       alive = false;
+      window.clearTimeout(enough);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, meta.description]);
+  }, [id]);
   if (hasArabic(description)) return { story: description, pending: false };
   const over = asked === id || storySettled(meta);
   return { story: over ? cleanStory(description) || undefined : undefined, pending: !over };
