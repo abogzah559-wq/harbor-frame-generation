@@ -156,7 +156,7 @@ function RailScroller({
   onOpen?: (manifestId: string) => void;
 }) {
   return (
-    <Row min={280} shape="wide" arrowsAlways arrowsAt={62}>
+    <Row min={280} shape="wide" arrowsAlways arrowsAt={67}>
       {items.map((a) => (
         <CommunityCard
           key={a.uuid}

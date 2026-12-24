@@ -90,7 +90,7 @@ function KidsHeroCard({
       type="button"
       onClick={onOpen}
       style={{ animationDelay: `${index * 70}ms` }}
-      className="kids-card group relative aspect-[16/9] min-w-0 max-w-[clamp(212px,11.6vw,300px)] flex-1 overflow-hidden rounded-xl bg-surface shadow-[0_16px_40px_-14px_rgba(20,40,60,0.45)] ring-2 ring-white transition duration-300 ease-out hover:-translate-y-1.5 hover:shadow-[0_24px_50px_-14px_rgba(20,40,60,0.55)] active:scale-[0.98]"
+      className="kids-card group relative aspect-[16/9] min-w-0 max-w-[clamp(212px,10.8vw,300px)] flex-1 overflow-hidden rounded-xl bg-surface shadow-[0_16px_40px_-14px_rgba(20,40,60,0.45)] ring-2 ring-white transition duration-300 ease-out hover:-translate-y-1.5 hover:shadow-[0_24px_50px_-14px_rgba(20,40,60,0.55)] active:scale-[0.98]"
     >
       {art && (
         <img
@@ -119,7 +119,7 @@ function KidsHeroCard({
 
 function KidsHeroSkeleton() {
   return (
-    <div className="aspect-[16/9] min-w-0 max-w-[clamp(212px,11.6vw,300px)] flex-1 animate-pulse rounded-xl bg-white/40 ring-2 ring-white/60" />
+    <div className="aspect-[16/9] min-w-0 max-w-[clamp(212px,10.8vw,300px)] flex-1 animate-pulse rounded-xl bg-white/40 ring-2 ring-white/60" />
   );
 }
 

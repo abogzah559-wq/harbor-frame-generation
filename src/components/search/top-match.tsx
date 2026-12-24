@@ -46,7 +46,7 @@ export function TopMatch({
         onClick={handleOpen}
         className="group flex w-full items-stretch gap-7 p-7 text-start transition-transform duration-200 hover:scale-[1.005] active:scale-[0.995]"
       >
-        <div className="relative w-[180px] shrink-0 [@media(max-height:800px)]:w-[128px] overflow-hidden rounded-[12px] shadow-[0_20px_60px_-20px_rgba(0,0,0,0.7)] ring-1 ring-edge-soft">
+        <div className="relative aspect-[2/3] w-[180px] shrink-0 self-start [@media(max-height:800px)]:w-[128px] overflow-hidden rounded-[12px] shadow-[0_20px_60px_-20px_rgba(0,0,0,0.7)] ring-1 ring-edge-soft">
           <ResultPoster
             id={match.meta.id}
             poster={match.meta.poster}

@@ -1,6 +1,6 @@
 import { Kashida } from "@/components/kashida";
 import { ChevronDown, Lock, Menu, X } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { HarborMark } from "@/components/icons/harbor-mark";
 import { HarborWordmark } from "@/components/icons/harbor-wordmark";
 import { ProfileChip } from "@/chrome/sidebar/profile-chip";
@@ -250,9 +250,10 @@ function ScrollableNav({
     <div className="relative flex min-h-0 flex-1 flex-col">
       <div
         ref={ref}
-        className="flex flex-1 flex-col overflow-y-auto px-4 pt-3 pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        style={{ "--entries": primary.length + collections.length } as CSSProperties}
+        className="flex flex-1 flex-col overflow-y-auto px-4 pt-[clamp(4px,calc((100dvh-700px)/8),12px)] pb-[clamp(4px,calc((100dvh-700px)/5),24px)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        <div className="flex flex-col gap-1.5">
+        <div className={LIST}>
           {primary.map((item) => (
             <NavItem
               key={item.id}
@@ -264,10 +265,10 @@ function ScrollableNav({
             />
           ))}
         </div>
-        <div data-tauri-drag-region className="py-2.5">
+        <div data-tauri-drag-region className="py-[clamp(4px,calc((100dvh-700px)/8),10px)]">
           <div className="mx-3 h-px bg-gradient-to-r from-transparent via-edge-soft/55 to-transparent" />
         </div>
-        <div className="flex flex-col gap-1.5">
+        <div className={LIST}>
           {collections.map((item) => {
             const gated = !!item.pinGated && locked;
             return (
@@ -282,7 +283,7 @@ function ScrollableNav({
             );
           })}
         </div>
-        <div data-tauri-drag-region className="flex-1 min-h-2" />
+        <div data-tauri-drag-region className="flex-1" />
       </div>
       {overflow.top && (
         <div className="pointer-events-none absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-surface to-transparent" />
@@ -303,6 +304,9 @@ function ScrollableNav({
     </div>
   );
 }
+
+/** In a low window the rows close up, so that all of them are in sight. */
+const LIST = "flex flex-col gap-[clamp(0px,calc((100dvh-720px)/20),6px)]";
 
 function NavItem({
   render,
@@ -336,7 +340,7 @@ function NavItem({
       aria-label={gated ? t("chrome.lockedRequiresPin", { label: text }) : text}
       title={gated ? t("chrome.lockedShort", { label: text }) : text}
       className={`relative flex items-center justify-center gap-4 transition-colors duration-150 ${
-        big ? "h-[68px] rounded-xl text-heading font-bold" : "h-[52px] rounded-xl text-subtitle [@media(max-height:840px)]:h-11"
+        big ? "h-[68px] rounded-xl text-heading font-bold" : "h-[clamp(40px,calc((100dvh-323px)/var(--entries)),52px)] rounded-xl text-subtitle"
       } ${collapsed ? "" : big ? "justify-start px-5" : "justify-start px-4"} ${
         collapsed
           ? active

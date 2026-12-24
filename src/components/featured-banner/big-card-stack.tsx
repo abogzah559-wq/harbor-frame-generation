@@ -172,7 +172,7 @@ export function BigCardStack({
       {/* The picture's own edge: a hairline, so a dark picture still ends somewhere. */}
       <div aria-hidden className="absolute inset-0 rounded-xl bg-gradient-to-t from-canvas via-canvas/35 via-35% to-transparent to-70% shadow-[inset_0_0_0_1px_var(--color-edge-soft)]" />
       <div className="absolute start-8 end-44 bottom-7 flex flex-col">
-        <span className="text-field font-medium text-ink-muted">{t("Featured")}</span>
+        <span className="text-field font-medium text-ink">{t("Featured")}</span>
         <TitlePlate title={current.name} logo={logo} />
         <div className="mt-2 flex items-center gap-3 text-field font-medium text-ink">
           {current.releaseInfo && <span>{current.releaseInfo}</span>}

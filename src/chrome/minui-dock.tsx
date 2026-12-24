@@ -76,6 +76,16 @@ export function MinUIDock() {
   return (
     <>
       <FloatingTop />
+      {/* The page fades out around the dock instead of being cut by its edge. The
+          buttons that float over a page lie above this, and a picture of the
+          viewer's own behind the page stays whole. */}
+      {!settings.theme?.backgroundImage && (
+        <div
+          aria-hidden
+          className={`pointer-events-none fixed bottom-0 left-1/2 z-30 h-[9.5rem] max-w-full -translate-x-1/2 bg-gradient-to-t from-canvas from-65% to-transparent [mask-image:linear-gradient(to_right,transparent,#000_3.5rem,#000_calc(100%-3.5rem),transparent)] transition-opacity duration-300 ${chromeHidden ? "opacity-0" : "opacity-100"}`}
+          style={{ width: visible.length * (ICON_BASE + ICON_GAP) + 120 }}
+        />
+      )}
       <div
         aria-hidden={chromeHidden}
         className={`pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex items-end justify-center pb-6 transition-opacity duration-300 ${chromeHidden ? "opacity-0" : "opacity-100"}`}

@@ -1475,6 +1475,9 @@ main:has(~ .harbor-unsaved-bar) {
   padding-bottom: 176px;
   scroll-padding-bottom: 164px;
 }
+html[data-theme-layout="minui"] .harbor-settings-list {
+  padding-bottom: 8rem;
+}
 /* The dock has the foot of the window, so the names of the sections stand at the top,
    between the back button and the search, and the note about changes above the dock. */
 html[data-theme-layout="minui"] .harbor-jump-bar {

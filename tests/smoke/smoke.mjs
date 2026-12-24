@@ -111,7 +111,11 @@ try {
   // The font comes packed since boost-16. This computer does not have it, so what
   // loads here is Harbor's own.
   const packed = fs.existsSync(path.join(dir, "fonts", "thmanyah.pak"));
-  if (packed) {
+  if (!packed) {
+    const release = /^boost-(\d+)$/.exec(process.env.TAG ?? "");
+    if (release && Number(release[1]) >= 16) check("the Thmanyah font comes with the installer", false);
+    else console.log("     no Thmanyah font in this installer: its checks are skipped");
+  } else {
     const font = await app.page.evaluate(async () => {
       const faces = [...document.fonts].filter((f) => f.family.replace(/["']/g, "") === "Thmanyah");
       const loaded = await Promise.all(faces.map((f) => f.load().then(() => f.weight, () => null)));
@@ -144,7 +148,8 @@ try {
   if (packed) {
     const from = String(await mpv(app.page, "sub-fonts-dir"));
     const there = fs.existsSync(from) ? fs.readdirSync(from).filter((f) => f.startsWith("thmanyah-")) : [];
-    check("subtitles have the Thmanyah font", there.length === 2, `${there.join(" ")} font ${await mpv(app.page, "sub-font")}`);
+    const font = String(await mpv(app.page, "sub-font"));
+    check("subtitles have the Thmanyah font", there.length === 2 && /thmanyah/i.test(font), `${there.join(" ")} font ${font}`);
   }
   await sleep(1500);
   screenshot("2-playing");

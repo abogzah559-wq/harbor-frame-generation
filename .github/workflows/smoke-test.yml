@@ -70,6 +70,8 @@ jobs:
           powershell -NoProfile -Command "New-Item -Force HKLM:\SOFTWARE\Khronos\Vulkan\Drivers | Out-Null; New-ItemProperty -Force HKLM:\SOFTWARE\Khronos\Vulkan\Drivers -Name '$icd' -Value 0 -PropertyType DWord"
       - name: Use it
         shell: bash
+        env:
+          TAG: ${{ inputs.release_tag }}
         run: |
           app="$(dirname "$(find "$LOCALAPPDATA" -maxdepth 3 -iname 'harbor.exe' | head -1)")"
           export NODE_PATH="$(cygpath -w "$PWD/../pw/node_modules")"

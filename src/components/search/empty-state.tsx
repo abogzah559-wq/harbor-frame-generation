@@ -390,7 +390,7 @@ export function EmptyState({ onClose, onOpenGuide }: { onClose: () => void; onOp
               }}
               className={JUMP}
             >
-              <span className="flex h-6 w-6 items-center justify-center text-ink-muted [&_svg]:h-[1.5em] [&_svg]:w-[1.5em]">{j.icon}</span>
+              <span className="flex h-[1.5em] w-[1.5em] shrink-0 items-center justify-center text-ink-muted [&_svg]:h-[1.5em] [&_svg]:w-[1.5em]">{j.icon}</span>
               {t(j.label)}
             </button>
           ))}
@@ -399,7 +399,7 @@ export function EmptyState({ onClose, onOpenGuide }: { onClose: () => void; onOp
               onClick={() => onOpenGuide()}
               className={JUMP}
             >
-              <span className="flex h-6 w-6 items-center justify-center text-ink-muted [&_svg]:h-[1.5em] [&_svg]:w-[1.5em]">
+              <span className="flex h-[1.5em] w-[1.5em] shrink-0 items-center justify-center text-ink-muted [&_svg]:h-[1.5em] [&_svg]:w-[1.5em]">
                 <ListTree strokeWidth={1.8} />
               </span>
               {t("TV Guide")}

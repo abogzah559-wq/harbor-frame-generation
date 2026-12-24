@@ -59,7 +59,7 @@ function Intro({ films, onContinue }: { films: boolean; onContinue: () => void }
         </button>
       </header>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 min-[144rem]:gap-6">
+      <div className={`grid gap-4 sm:grid-cols-2 min-[144rem]:gap-6 ${films ? "max-w-[60rem] min-[144rem]:max-w-[80rem]" : "xl:grid-cols-4"}`}>
         {!films && (
           <>
             <Feature
