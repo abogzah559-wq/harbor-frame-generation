@@ -148,9 +148,19 @@ function comesBack(): void {
   requestAnimationFrame(flush);
 }
 
+const others = new Set<() => void>();
+
+/** For who measures letters in a way of their own (title-plate.tsx). */
+export function onLetters(changed: () => void): () => void {
+  void document.fonts?.ready.then(() => others.has(changed) && changed());
+  others.add(changed);
+  return () => void others.delete(changed);
+}
+
 /** The letters themselves changed: another font, or titles drawn out. */
 export function measureAll(): void {
   all.forEach(measure);
+  others.forEach((changed) => changed());
 }
 
 export function watch(f: Fit): () => void {

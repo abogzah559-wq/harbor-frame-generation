@@ -69,7 +69,7 @@ export function KidsDetailView({
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-black/30 via-transparent to-transparent" />
 
         <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-5 px-gutter pb-9">
-          <TitlePlate meta={meta} as="h1" size="card" lines={3} white className="w-full max-w-4xl" />
+          <TitlePlate meta={meta} as="h1" size="card" white className="w-full max-w-4xl" />
           <div className="flex flex-wrap items-center gap-2">
             {year && <Chip>{year}</Chip>}
             {runtime && <Chip>{runtimeText(runtime)}</Chip>}

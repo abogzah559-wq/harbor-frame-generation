@@ -2705,6 +2705,22 @@ i[data-kashida] {
 html[data-title-kashida] i[data-kashida]::before {
   content: attr(data-kashida) / "";
 }
+/* A name where it is shown large: components/title-plate.tsx. */
+@layer components {
+  .title-plate {
+    width: 100%;
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+  }
+  .title-plate[data-lines="2"] > span {
+    line-height: 1.2;
+  }
+  .title-plate-sub {
+    margin-top: 0.12em;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+}
 /* Subtitles are read in a glance: plain letters, whatever is around them. */
 [data-subtitle],
 [data-subtitle] * {
