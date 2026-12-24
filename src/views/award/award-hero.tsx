@@ -30,7 +30,7 @@ export function AwardHero({ type, tint, films }: { type: AwardType; tint: string
   return (
     <header
       data-tauri-drag-region
-      className="harbor-bleed-stremio relative flex h-[clamp(440px,54vh,760px)] items-end overflow-hidden pb-12"
+      className="harbor-bleed-stremio relative flex h-[clamp(400px,42vh,620px)] items-end overflow-hidden pb-12"
       style={{ backgroundImage: baseGradient }}
     >
       {tiles.length > 0 && (
@@ -64,10 +64,10 @@ export function AwardHero({ type, tint, films }: { type: AwardType; tint: string
             </p>
           )}
           <p className="mt-4 text-subtitle leading-[1.75] text-ink-muted">{t(meta.description)}</p>
-          {meta.tagline && <p className="mt-1 text-label text-ink-muted">{t(meta.tagline)}</p>}
+          {meta.tagline && <p className="mt-4 text-label text-ink-subtle">{t(meta.tagline)}</p>}
         </div>
         <div
-          className="hidden items-center justify-center drop-shadow-[0_6px_28px_rgba(0,0,0,0.55)] lg:flex"
+          className="hidden origin-bottom-left items-center justify-center drop-shadow-[0_6px_28px_rgba(0,0,0,0.55)] ltr:origin-bottom-right lg:flex min-[2200px]:scale-[1.35]"
           style={{ color: tint }}
         >
           <Laurel size={210}>

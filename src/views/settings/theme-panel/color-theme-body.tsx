@@ -67,7 +67,7 @@ export function ColorThemeBody({
           <button
             key={p.id}
             onClick={() => onSelect(p.id)}
-            className={`group relative flex h-[150px] flex-col justify-end overflow-hidden rounded-xl border p-4 text-start transition-all ${
+            className={`group relative flex min-h-[168px] flex-col overflow-hidden rounded-xl border p-4 pt-20 text-start transition-all ${
               active ? "border-ink" : "border-edge-soft hover:border-edge"
             }`}
             style={{ background: p.swatch[0] }}
@@ -124,7 +124,7 @@ function CustomTile({
     return (
       <button
         onClick={onApply}
-        className="group flex h-[150px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-edge bg-elevated/20 p-4 text-ink-muted transition-all hover:border-edge hover:bg-elevated/40 hover:text-ink"
+        className="group flex min-h-[168px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-edge bg-elevated/20 p-4 text-ink-muted transition-all hover:border-edge hover:bg-elevated/40 hover:text-ink"
       >
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-elevated/60">
           <Plus size={18} strokeWidth={2.2} />
@@ -136,7 +136,7 @@ function CustomTile({
   }
   return (
     <div
-      className={`group relative flex h-[150px] flex-col justify-end overflow-hidden rounded-xl border p-4 text-start transition-all ${
+      className={`group relative flex min-h-[168px] flex-col overflow-hidden rounded-xl border p-4 pt-20 text-start transition-all ${
         active ? "border-ink" : "border-edge-soft hover:border-edge"
       }`}
       style={{ background: custom.canvas }}

@@ -118,22 +118,24 @@ export function ChannelCard({
           )}
         </div>
         <div className="flex w-full flex-1 flex-col px-4 pb-3.5 pt-3">
-          <HoverTooltip label={displayName} sublabel={channel.group} side="top" className="min-w-0">
+          <HoverTooltip label={displayName} sublabel={current ? channel.group : null} repeats side="top" className="min-w-0">
             <OwnText className="text-field font-semibold text-ink">{displayName}</OwnText>
           </HoverTooltip>
           {current ? (
             <>
               <OwnText className="text-body text-ink-muted">{current.title}</OwnText>
-              {progress != null && <ProgressLine value={progress} className="mt-1.5 w-full" />}
-              <div className="mt-2 flex items-baseline gap-2 text-caption text-ink-subtle">
-                {timeLeft && <span className="shrink-0 font-medium text-ink-muted">{timeLeft}</span>}
-                {next && (
-                  <span className="flex min-w-0 flex-1 justify-end gap-1">
-                    <span className="shrink-0">{t("Next:")}</span>
-                    <OwnText>{next.title}</OwnText>
-                  </span>
-                )}
-              </div>
+              {progress != null && (
+                <div className="mt-1 flex items-center gap-3">
+                  <ProgressLine value={progress} className="flex-1" />
+                  {timeLeft && <span className="shrink-0 text-caption font-medium text-ink-muted">{timeLeft}</span>}
+                </div>
+              )}
+              {next && (
+                <div className="mt-1 flex min-w-0 gap-1 text-caption text-ink-subtle">
+                  <span className="shrink-0">{t("Next:")}</span>
+                  <OwnText>{next.title}</OwnText>
+                </div>
+              )}
             </>
           ) : (
             <>
@@ -145,21 +147,24 @@ export function ChannelCard({
           )}
         </div>
       </button>
-      <div className="absolute end-2 top-2 z-10 flex items-center gap-1.5">
-        {onInfo && (
-          <button
-            type="button"
-            onClick={() => onInfo(hydrated ?? channelMeta(channel))}
-            aria-label={t("Open details")}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-canvas/85 text-ink opacity-0 transition-opacity duration-150 hover:bg-canvas focus-visible:opacity-100 group-hover:opacity-100"
-          >
-            <Info size={16} strokeWidth={2.2} />
-          </button>
-        )}
+      {/* in the two corners, so that the logo between them stays free */}
+      {onInfo && (
+        <button
+          type="button"
+          onClick={() => onInfo(hydrated ?? channelMeta(channel))}
+          aria-label={t("Open details")}
+          title={t("Open details")}
+          className="absolute start-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-canvas/85 text-ink opacity-0 transition-opacity duration-150 hover:bg-canvas focus-visible:opacity-100 group-hover:opacity-100"
+        >
+          <Info size={16} strokeWidth={2.2} />
+        </button>
+      )}
+      <div className="absolute end-2 top-2 z-10 flex flex-col-reverse gap-1">
         <button
           type="button"
           onClick={() => togglePin(channel.id)}
           aria-label={isChannelPinned ? t("Unpin channel") : t("Pin to top")}
+          title={isChannelPinned ? t("Unpin channel") : t("Pin to top")}
           className={`flex h-8 w-8 items-center justify-center rounded-full transition-opacity duration-150 ${
             isChannelPinned
               ? "bg-accent text-canvas opacity-100"

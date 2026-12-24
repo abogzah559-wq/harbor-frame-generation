@@ -21,7 +21,7 @@ import { useAllPlaylists } from "@/views/live/hooks/use-all-playlists";
 import { useChannelFilter } from "@/views/live/hooks/use-channel-filter";
 import { useEpg, useNowTick } from "@/views/live/hooks/use-epg";
 import { useIptvPlaylist } from "@/views/live/hooks/use-iptv-playlist";
-import { useScrollMemory } from "@/lib/view";
+import { useScrollMemory, useView } from "@/lib/view";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { CurrentChannelInfo } from "./current-channel-info";
@@ -119,11 +119,11 @@ export function LiveChannelOverlay({
     }));
   }, [inFavorites, favorites.items, sources]);
 
-  const { visible: standardVisible, counts } = useChannelFilter(
+  const { visible: standardVisible, counts, favoritesCount } = useChannelFilter(
     orderedChannels,
     inFavorites ? null : group,
     query,
-    favorites.ids,
+    favorites.items,
   );
 
   const visible = useMemo(() => {
@@ -190,8 +190,11 @@ export function LiveChannelOverlay({
 
   useEscape(true, onClose);
 
+  // The list opens where it was left; for another channel than then, at that channel.
+  const { recallScroll } = useView();
   const scrollRef = useRef<HTMLDivElement>(null);
-  useScrollMemory(`live-overlay:${source.id}`, scrollRef, true);
+  const listKey = `live-overlay:${source.id}:${currentChannelId}:${group ?? ""}:${guideStyle}`;
+  useScrollMemory(listKey, scrollRef, visible.length > 0);
 
   return (
     // The player itself reads left to right; the guide is a page like the others.
@@ -240,7 +243,7 @@ export function LiveChannelOverlay({
             onSelect={setGroup}
             counts={counts}
             groupLogos={groupLogos}
-            favoritesCount={favorites.count}
+            favoritesCount={favoritesCount}
             sourceId={playlist?.id ?? ""}
             onPage
           />
@@ -254,6 +257,8 @@ export function LiveChannelOverlay({
           )}
           {visible.length > 0 && (
             <GuideView
+              key={listKey}
+              openAtCurrent={!recallScroll(listKey)}
               channels={visible}
               epg={epg}
               nowMs={nowMs}

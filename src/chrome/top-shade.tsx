@@ -35,7 +35,8 @@ export function TopShade({ page, plain }: { page: string; plain?: boolean }) {
 
   return (
     <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-30 h-20">
-      <div className="harbor-scrim-top h-40" />
+      {/* gone once the bar is solid: it would dim what stays in place under the bar */}
+      <div className={`harbor-scrim-top h-40 transition-opacity duration-200 ${moved && !plain ? "opacity-0" : ""}`} />
       {!plain && (
         <div className={`absolute inset-0 border-b border-edge-soft bg-canvas transition-opacity duration-200 ${moved ? "opacity-100" : "opacity-0"}`} />
       )}

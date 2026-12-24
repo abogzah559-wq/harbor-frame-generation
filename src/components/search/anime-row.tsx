@@ -69,7 +69,7 @@ function AnimeRowItem({ hit, onOpen }: { hit: AnimeHit; onOpen: (hit: AnimeHit) 
           {hit.year && <span>{hit.year}</span>}
           {hit.score > 0 && (
             <span className="flex items-center gap-1 text-ink">
-              <Star size={13} className="fill-accent text-accent" />
+              <Star size={13} className="text-amber-400" fill="currentColor" strokeWidth={0} />
               {hit.score.toFixed(1)}
             </span>
           )}

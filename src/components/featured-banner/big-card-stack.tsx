@@ -135,7 +135,7 @@ export function BigCardStack({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
-      className={`group relative block h-full min-h-[clamp(420px,54vh,760px)] w-full min-w-0 overflow-hidden rounded-xl bg-canvas text-start ${
+      className={`group relative block h-full min-h-[clamp(420px,54vh,660px)] w-full min-w-0 overflow-hidden rounded-xl bg-canvas text-start ${
         dragging ? "cursor-grabbing select-none" : "cursor-pointer"
       }`}
       style={{ isolation: "isolate", touchAction: "pan-y" }}
@@ -245,7 +245,7 @@ function TitlePlate({ title, logo }: { title: string; logo?: string }) {
           }}
         />
       ) : (
-        <h3 data-no-translate className="line-clamp-2 font-display text-[clamp(34px,3.4vw,72px)] font-bold leading-[1.4] text-ink">
+        <h3 data-no-translate className="title-room line-clamp-2 font-display text-[clamp(34px,3.4vw,72px)] font-bold leading-[1.4] text-ink">
           <Kashida>{title}</Kashida>
         </h3>
       )}

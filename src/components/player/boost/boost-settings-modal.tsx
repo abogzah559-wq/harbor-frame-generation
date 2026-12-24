@@ -367,7 +367,7 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
         [dir="rtl"] .hb-range{--hb-dir:left}
         .hb-scroll::-webkit-scrollbar{width:8px}.hb-scroll::-webkit-scrollbar-thumb{background:var(--color-edge);border-radius:8px}
       `}</style>
-      <div className="flex max-h-[92vh] w-[620px] max-w-full flex-col overflow-hidden rounded-2xl border border-edge bg-elevated text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)]">
+      <div className="flex max-h-[92vh] w-[620px] max-w-full flex-col overflow-hidden rounded-2xl border border-edge bg-elevated text-ink lg:w-[1080px] min-[90rem]:w-[1380px] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)]">
         <header className="flex items-center gap-3 px-6 pb-4 pt-5">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
             <Sparkles size={20} />
@@ -395,53 +395,60 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
           </button>
         </header>
 
-        <div className="hb-scroll flex flex-1 flex-col gap-3 overflow-y-auto px-6 pb-8">
-          <Section title={t("Frame generation")}>
-            <Field label={t("Type")} hint={fgHint}>
-              <Pills value={p.frameGeneration} options={fgOptions} onChange={(v) => set({ frameGeneration: v })} />
-            </Field>
+        <div className="hb-scroll grid flex-1 gap-3 overflow-y-auto px-6 pb-6 lg:grid-cols-2 lg:items-start min-[90rem]:grid-cols-3">
+          <div className="flex min-w-0 flex-col gap-3">
+            <Section title={t("Frame generation")}>
+              <Field label={t("Type")} hint={fgHint}>
+                <Pills value={p.frameGeneration} options={fgOptions} onChange={(v) => set({ frameGeneration: v })} />
+              </Field>
 
-            {p.frameGeneration === "RIFE" && (calibrating || plan || fallback) && (
-              <NowPlaying calibrating={calibrating} plan={plan} fallback={fallback} gpuNow={gpuNow} limit={saved.profile.maxGpu} t={t} />
-            )}
+              {p.frameGeneration === "RIFE" && (calibrating || plan || fallback) && (
+                <NowPlaying calibrating={calibrating} plan={plan} fallback={fallback} gpuNow={gpuNow} limit={saved.profile.maxGpu} t={t} />
+              )}
 
-            {p.frameGeneration === "RIFE" && (
-              <>
-                <Field label={t("Model")}>
-                  <ModelList value={p.model} onChange={(v) => set({ model: v })} t={t} />
-                </Field>
+              {p.frameGeneration === "RIFE" && (
+                <>
+                  <Field label={t("Model")}>
+                    <ModelList value={p.model} onChange={(v) => set({ model: v })} t={t} />
+                  </Field>
 
-                <Field label={t("Output")} hint={outHint}>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Pills
-                      value={p.fgMode}
-                      options={[
-                        { value: "auto", label: t("Auto") },
-                        { value: "fixed", label: t("Multiplier") },
-                        { value: "target", label: t("Target FPS") },
-                      ]}
-                      onChange={(v) => set({ fgMode: v })}
-                    />
-                    {p.fgMode === "auto" ? null : p.fgMode === "fixed" ? (
+                  <Field label={t("Output")} hint={outHint}>
+                    <div className="flex flex-wrap items-center gap-2">
                       <Pills
-                        value={p.multiplier}
+                        value={p.fgMode}
                         options={[
-                          { value: 2, label: "2x" },
-                          { value: 3, label: "3x" },
-                          { value: 4, label: "4x" },
+                          { value: "auto", label: t("Auto") },
+                          { value: "fixed", label: t("Multiplier") },
+                          { value: "target", label: t("Target FPS") },
                         ]}
-                        onChange={(v) => set({ multiplier: v })}
+                        onChange={(v) => set({ fgMode: v })}
                       />
-                    ) : (
-                      <Stepper value={Math.max(30, p.target)} min={30} max={240} step={6} suffix=" fps" onChange={(v) => set({ target: v })} />
-                    )}
-                  </div>
-                </Field>
+                      {p.fgMode === "auto" ? null : p.fgMode === "fixed" ? (
+                        <Pills
+                          value={p.multiplier}
+                          options={[
+                            { value: 2, label: "2x" },
+                            { value: 3, label: "3x" },
+                            { value: 4, label: "4x" },
+                          ]}
+                          onChange={(v) => set({ multiplier: v })}
+                        />
+                      ) : (
+                        <Stepper value={Math.max(30, p.target)} min={30} max={240} step={6} suffix=" fps" onChange={(v) => set({ target: v })} />
+                      )}
+                    </div>
+                  </Field>
 
-                <Field label={t("Processing resolution")} hint={resHint}>
-                  <Pills value={p.procRes} options={resOptions} onChange={(v) => set({ procRes: v })} />
-                </Field>
-
+                  <Field label={t("Processing resolution")} hint={resHint}>
+                    <Pills value={p.procRes} options={resOptions} onChange={(v) => set({ procRes: v })} />
+                  </Field>
+                </>
+              )}
+            </Section>
+          </div>
+          <div className="flex min-w-0 flex-col gap-3">
+            {p.frameGeneration === "RIFE" && (
+              <Section title={t("Performance")}>
                 <Field
                   label={t("Head start")}
                   hint={t("RIFE works this far ahead of the picture, so heavy scenes never stutter. Uses more memory and takes a moment longer after a seek.")}
@@ -481,159 +488,160 @@ export function BoostSettingsModal({ onClose }: { onClose: () => void }) {
                     onChange={(v) => set({ flowScale: v ? 50 : 100 })}
                   />
                 </div>
-              </>
+              </Section>
             )}
-          </Section>
 
-          <Section title={t("Upscaling")}>
-            <Field label={t("Type")} hint={t("Sharpens the picture when it is scaled up to your screen.")}>
-              <Pills value={p.scalingType} options={scaleOptions} onChange={(v) => set({ scalingType: v })} />
-            </Field>
-            {p.scalingType !== "Off" && (
-              <Field label={t("Sharpness")}>
-                <Range value={p.sharpness} min={0} max={10} onChange={(v) => set({ sharpness: v })} />
-              </Field>
-            )}
-          </Section>
+            <Section title={t("General")}>
+              <Switch
+                label={t("Stay on for the next episodes")}
+                on={cfg.remember}
+                onChange={(v) => setCfg((c) => ({ ...c, remember: v }))}
+              />
+            </Section>
 
-          <Section title={t("General")}>
-            <Switch
-              label={t("Stay on for the next episodes")}
-              on={cfg.remember}
-              onChange={(v) => setCfg((c) => ({ ...c, remember: v }))}
-            />
-          </Section>
-
-          {p.frameGeneration === "RIFE" && (
-            <Section
-              title={t("Advanced")}
-              aside={
-                <button
-                  type="button"
-                  onClick={() => setAdvanced((v) => !v)}
-                  className="flex items-center gap-1 rounded-full px-2 py-1 text-body font-semibold text-ink-muted hover:bg-raised hover:text-ink"
-                >
-                  {advanced ? t("Hide") : t("Show")}
-                  <ChevronDown size={14} className={`transition-transform ${advanced ? "rotate-180" : ""}`} />
-                </button>
-              }
-            >
-              {advanced && (
-                <>
-                  <Field label={t("Graphics card")} hint={t("Auto picks the dedicated GPU. Change it only if frame generation runs on the wrong one.")}>
-                    <Pills
-                      value={p.gpuId}
-                      options={[
-                        { value: -1, label: t("Auto") },
-                        { value: 0, label: "GPU 0" },
-                        { value: 1, label: "GPU 1" },
-                        { value: 2, label: "GPU 2" },
-                      ]}
-                      onChange={(v) => set({ gpuId: v })}
-                    />
-                  </Field>
-                  <Field
-                    label={t("Measure GPU again")}
-                    hint={t("Use after changing the graphics card or driver. Takes a few seconds.")}
+            {p.frameGeneration === "RIFE" && (
+              <Section
+                title={t("Advanced")}
+                aside={
+                  <button
+                    type="button"
+                    onClick={() => setAdvanced((v) => !v)}
+                    className="flex items-center gap-1 rounded-full px-2 py-1 text-body font-semibold text-ink-muted hover:bg-raised hover:text-ink"
                   >
-                    <button
-                      type="button"
-                      disabled={calibrating}
-                      onClick={() => void boostRecalibrate()}
-                      className="flex h-9 w-fit items-center gap-2 rounded-full bg-elevated/50 px-4 text-body font-semibold text-ink ring-1 ring-edge-soft/60 hover:bg-raised disabled:opacity-60"
+                    {advanced ? t("Hide") : t("Show")}
+                    <ChevronDown size={14} className={`transition-transform ${advanced ? "rotate-180" : ""}`} />
+                  </button>
+                }
+              >
+                {advanced && (
+                  <>
+                    <Field label={t("Graphics card")} hint={t("Auto picks the dedicated GPU. Change it only if frame generation runs on the wrong one.")}>
+                      <Pills
+                        value={p.gpuId}
+                        options={[
+                          { value: -1, label: t("Auto") },
+                          { value: 0, label: "GPU 0" },
+                          { value: 1, label: "GPU 1" },
+                          { value: 2, label: "GPU 2" },
+                        ]}
+                        onChange={(v) => set({ gpuId: v })}
+                      />
+                    </Field>
+                    <Field
+                      label={t("Measure GPU again")}
+                      hint={t("Use after changing the graphics card or driver. Takes a few seconds.")}
                     >
-                      {calibrating ? <Loader2 size={14} className="animate-spin" /> : <Gauge size={14} />}
-                      {t("Measure now")}
-                    </button>
-                  </Field>
-                  <Field label={t("GPU threads")} hint={t("Auto uses the fewest that reach your card's full speed.")}>
-                    <Pills
-                      value={p.gpuThreads}
-                      options={[{ value: 0, label: t("Auto") }, ...[1, 2, 3, 4].map((n) => ({ value: n, label: String(n) }))]}
-                      onChange={(v) => set({ gpuThreads: v })}
-                    />
-                  </Field>
-                  <Field
-                    label={t("Sync mode")}
-                    hint={t("Auto locks frames to the screen, and follows the sound instead on G-Sync and FreeSync screens.")}
-                  >
-                    <Pills
-                      value={p.sync}
-                      options={[
-                        { value: "auto", label: t("Auto") },
-                        { value: "display", label: t("Screen") },
-                        { value: "audio", label: t("Sound") },
-                      ]}
-                      onChange={(v) => set({ sync: v })}
-                    />
-                  </Field>
-                </>
+                      <button
+                        type="button"
+                        disabled={calibrating}
+                        onClick={() => void boostRecalibrate()}
+                        className="flex h-9 w-fit items-center gap-2 rounded-full bg-elevated/50 px-4 text-body font-semibold text-ink ring-1 ring-edge-soft/60 hover:bg-raised disabled:opacity-60"
+                      >
+                        {calibrating ? <Loader2 size={14} className="animate-spin" /> : <Gauge size={14} />}
+                        {t("Measure now")}
+                      </button>
+                    </Field>
+                    <Field label={t("GPU threads")} hint={t("Auto uses the fewest that reach your card's full speed.")}>
+                      <Pills
+                        value={p.gpuThreads}
+                        options={[{ value: 0, label: t("Auto") }, ...[1, 2, 3, 4].map((n) => ({ value: n, label: String(n) }))]}
+                        onChange={(v) => set({ gpuThreads: v })}
+                      />
+                    </Field>
+                    <Field
+                      label={t("Sync mode")}
+                      hint={t("Auto locks frames to the screen, and follows the sound instead on G-Sync and FreeSync screens.")}
+                    >
+                      <Pills
+                        value={p.sync}
+                        options={[
+                          { value: "auto", label: t("Auto") },
+                          { value: "display", label: t("Screen") },
+                          { value: "audio", label: t("Sound") },
+                        ]}
+                        onChange={(v) => set({ sync: v })}
+                      />
+                    </Field>
+                  </>
+                )}
+              </Section>
+            )}
+          </div>
+          <div className="flex min-w-0 flex-col gap-3 lg:col-span-2 lg:grid lg:grid-cols-3 min-[90rem]:col-span-1 min-[90rem]:flex">
+            <Section title={t("Upscaling")}>
+              <Field label={t("Type")} hint={t("Sharpens the picture when it is scaled up to your screen.")}>
+                <Pills value={p.scalingType} options={scaleOptions} onChange={(v) => set({ scalingType: v })} />
+              </Field>
+              {p.scalingType !== "Off" && (
+                <Field label={t("Sharpness")}>
+                  <Range value={p.sharpness} min={0} max={10} onChange={(v) => set({ sharpness: v })} />
+                </Field>
               )}
             </Section>
-          )}
 
-          <Section title={t("Boost log")}>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="min-w-0 flex-1 text-body leading-snug text-ink-muted">
-                {t("A text file about how Boost runs on this PC. It stays here and is never sent; share it yourself if you need help.")}
-              </p>
-              <button
-                type="button"
-                onClick={() => void openBoostLog().catch(() => {})}
-                className="flex h-9 shrink-0 items-center gap-2 rounded-full bg-elevated/50 px-4 text-body font-semibold text-ink ring-1 ring-edge-soft/60 hover:bg-raised"
-              >
-                <FolderOpen size={14} />
-                {t("Open the log file")}
-              </button>
-            </div>
-          </Section>
+            <Section title={t("Boost log")}>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="min-w-0 flex-1 text-body leading-snug text-ink-muted">
+                  {t("A text file about how Boost runs on this PC. It stays here and is never sent; share it yourself if you need help.")}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void openBoostLog().catch(() => {})}
+                  className="flex h-9 shrink-0 items-center gap-2 rounded-full bg-elevated/50 px-4 text-body font-semibold text-ink ring-1 ring-edge-soft/60 hover:bg-raised"
+                >
+                  <FolderOpen size={14} />
+                  {t("Open the log file")}
+                </button>
+              </div>
+            </Section>
 
-          <Section title={t("Components")}>
-            <div className="flex flex-wrap gap-1.5">
-              {components
-                .filter((c) => c.show)
-                .map((c) => (
-                  <span
-                    key={c.label}
-                    className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-body font-medium ring-1 ${
-                      c.ok ? "text-success ring-success/35" : "text-ink-muted ring-edge-soft"
-                    }`}
-                  >
-                    <span className={`h-1.5 w-1.5 rounded-full ${c.ok ? "bg-success" : "bg-ink-subtle"}`} />
-                    {c.label}
-                    <span className="text-ink-subtle">· {c.ok ? t("Ready") : t("Not downloaded")}</span>
-                  </span>
-                ))}
-            </div>
-            {progress ? (
-              <div className="flex flex-col gap-1.5">
-                <div className="flex justify-between text-body text-ink-muted">
-                  <span>
-                    {stepLabel(progress.step)}…
-                  </span>
-                  <span className="tabular-nums">
-                    {progress.total ? `${mb(progress.done)} / ${mb(progress.total)}` : mb(progress.done)}
-                  </span>
-                </div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-edge-soft">
-                  <div
-                    className="h-full rounded-full bg-accent transition-[width]"
-                    style={{ width: progress.total ? `${Math.min(100, (progress.done / progress.total) * 100)}%` : "30%" }}
-                  />
-                </div>
+            <Section title={t("Components")}>
+              <div className="flex flex-wrap gap-1.5">
+                {components
+                  .filter((c) => c.show)
+                  .map((c) => (
+                    <span
+                      key={c.label}
+                      className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-body font-medium ring-1 ${
+                        c.ok ? "text-success ring-success/35" : "text-ink-muted ring-edge-soft"
+                      }`}
+                    >
+                      <span className={`h-1.5 w-1.5 rounded-full ${c.ok ? "bg-success" : "bg-ink-subtle"}`} />
+                      {c.label}
+                      <span className="text-ink-subtle">· {c.ok ? t("Ready") : t("Not downloaded")}</span>
+                    </span>
+                  ))}
               </div>
-            ) : needsDownload ? (
-              <div className="flex items-center gap-2 text-body text-ink-muted">
-                <Download size={14} />
-                {p.frameGeneration === "RIFE"
-                  ? t("About 60 MB downloads once, the first time you turn it on.")
-                  : t("A small download happens once, the first time you turn it on.")}
-              </div>
-            ) : null}
-          </Section>
+              {progress ? (
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex justify-between text-body text-ink-muted">
+                    <span>
+                      {stepLabel(progress.step)}…
+                    </span>
+                    <span className="tabular-nums">
+                      {progress.total ? `${mb(progress.done)} / ${mb(progress.total)}` : mb(progress.done)}
+                    </span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-edge-soft">
+                    <div
+                      className="h-full rounded-full bg-accent transition-[width]"
+                      style={{ width: progress.total ? `${Math.min(100, (progress.done / progress.total) * 100)}%` : "30%" }}
+                    />
+                  </div>
+                </div>
+              ) : needsDownload ? (
+                <div className="flex items-center gap-2 text-body text-ink-muted">
+                  <Download size={14} />
+                  {p.frameGeneration === "RIFE"
+                    ? t("About 60 MB downloads once, the first time you turn it on.")
+                    : t("A small download happens once, the first time you turn it on.")}
+                </div>
+              ) : null}
+            </Section>
+          </div>
         </div>
 
-        <footer className="relative flex items-center gap-2 border-t border-edge-soft px-6 py-3 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-10 before:bg-gradient-to-t before:from-elevated before:to-transparent">
+        <footer className="relative flex items-center gap-2 border-t border-edge-soft px-6 py-3 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-gradient-to-t before:from-elevated before:to-transparent">
           <div
             className={`min-w-0 flex-1 truncate text-body ${error ? "text-danger" : "text-ink-muted"}`}
             title={error ?? notice ?? ""}

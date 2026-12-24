@@ -1,7 +1,8 @@
 import { formatDate } from "@/lib/i18n";
 export const PX_PER_MIN = 5;
 export const PX_PER_MS = PX_PER_MIN / 60_000;
-export const CHANNEL_COL_PX = 300;
+/** The width of the channel column until the user drags it: a wide window has room for long names. */
+export const channelColPx = () => Math.round(Math.min(440, Math.max(300, window.innerWidth * 0.17)));
 export const ROW_HEIGHT_PX = 76;
 export const RULER_HEIGHT_PX = 56;
 export const SLOT_MIN = 30;

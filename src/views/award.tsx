@@ -174,11 +174,11 @@ function ModeToggle({
 }) {
   const t = useT();
   return (
-    <div className="flex w-fit items-center gap-1 self-start rounded-full border border-edge-soft bg-elevated p-1">
+    <div className="flex w-fit items-center gap-1 self-start rounded-pill border border-edge-soft bg-elevated p-1">
       <button
         type="button"
         onClick={() => onSelect("gallery")}
-        className={`flex h-9 items-center gap-2 rounded-full px-4 text-label font-semibold transition-colors ${
+        className={`flex h-9 items-center gap-2 rounded-pill px-4 text-label font-semibold transition-colors ${
           mode === "gallery" ? "text-canvas" : "text-ink-muted hover:text-ink"
         }`}
         style={mode === "gallery" ? { backgroundColor: tint } : undefined}
@@ -189,7 +189,7 @@ function ModeToggle({
       <button
         type="button"
         onClick={() => onSelect("list")}
-        className={`flex h-9 items-center gap-2 rounded-full px-4 text-label font-semibold transition-colors ${
+        className={`flex h-9 items-center gap-2 rounded-pill px-4 text-label font-semibold transition-colors ${
           mode === "list" ? "text-canvas" : "text-ink-muted hover:text-ink"
         }`}
         style={mode === "list" ? { backgroundColor: tint } : undefined}

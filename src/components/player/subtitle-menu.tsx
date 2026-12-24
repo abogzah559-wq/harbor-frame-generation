@@ -8,6 +8,7 @@ import { MenuBody } from "./subtitle-menu/menu-body";
 import type { SubtitleMenuProps } from "./subtitle-menu/types";
 import { buildOverlayState } from "./subtitle-menu/utils";
 import { useMenuSide } from "./menu-side";
+import { MenuPanel } from "./transport/menu-parts";
 import { Tooltip } from "./transport/tooltip";
 
 export type { SubtitleMenuProps } from "./subtitle-menu/types";
@@ -19,7 +20,7 @@ export function SubtitleMenu(props: Props) {
   const [open, setOpen] = useState(false);
   const [forceInline, setForceInline] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
-  const { side, measure } = useMenuSide(wrap, 500);
+  const { right, measure } = useMenuSide(wrap, 640);
   const useOverlay = props.useOverlayPopup === true;
   const propsRef = useRef(props);
   propsRef.current = props;
@@ -130,9 +131,9 @@ export function SubtitleMenu(props: Props) {
         </button>
       </Tooltip>
       {open && (forceInline || !useOverlay) && (
-        <div dir="rtl" className={`absolute bottom-[calc(100%+14px)] ${side === "start" ? "left-0" : "right-0"} flex h-[440px] max-h-[72vh] w-[600px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-lg border border-edge bg-elevated shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)]`}>
+        <MenuPanel right={right} className="h-[440px] max-h-[70vh] w-[640px]">
           <MenuBody {...props} onClose={() => setOpen(false)} onOpenStyleBar={openStyleBar} />
-        </div>
+        </MenuPanel>
       )}
     </div>
   );

@@ -137,8 +137,8 @@ export function PersonView({ personId }: { personId: number }) {
           </div>
         )}
 
-        <div className="relative flex flex-col gap-12 px-gutter pb-12 pt-28 lg:flex-row lg:items-center lg:gap-14">
-          <div className="w-64 shrink-0 lg:w-72">
+        <div className="relative flex flex-col gap-8 px-gutter pb-12 pt-28 lg:flex-row lg:items-center lg:gap-14">
+          <div className="w-44 shrink-0 lg:w-72">
             <div className="overflow-hidden rounded-xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)]">
               <Poster src={photo} seed={String(personId)} ratio="portrait" />
             </div>
@@ -162,7 +162,7 @@ export function PersonView({ personId }: { personId: number }) {
                 </button>
               )}
             </div>
-            <h1 data-no-translate className="font-display text-[88px] font-medium leading-[1.2] tracking-tight text-ink">
+            <h1 data-no-translate className="title-room font-display text-[clamp(44px,5vw,104px)] font-bold leading-[1.35] text-ink">
               {person?.name ?? (loading ? "" : t("Unknown"))}
             </h1>
 

@@ -439,7 +439,7 @@ function CinemaTitlePlate({
         />
       ) : resolved ? (
         <h2 data-no-translate
-          className="line-clamp-2 font-display text-[clamp(44px,5vw,104px)] font-bold leading-[1.45] text-ink"
+          className="title-room line-clamp-2 font-display text-[clamp(44px,5vw,104px)] font-bold leading-[1.45] text-ink"
           style={{ animation: "harbor-fade-in 420ms cubic-bezier(0.32, 0.72, 0.24, 1) both" }}
         >
           <Kashida>{name}</Kashida>

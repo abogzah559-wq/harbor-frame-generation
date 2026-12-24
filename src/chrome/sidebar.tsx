@@ -347,7 +347,7 @@ function NavItem({
             : "text-ink-muted hover:bg-white/6 hover:text-ink"
       }`}
     >
-      <span className={`relative ${big ? "scale-110" : ""} ${gated ? "opacity-70" : ""}`}>
+      <span className={`relative grid w-6.5 shrink-0 place-items-center ${big ? "scale-110" : ""} ${gated ? "opacity-70" : ""}`}>
         {render(hovered)}
         {gated && (
           <span className="absolute -bottom-1 -end-1 flex h-4 w-4 items-center justify-center rounded-full bg-canvas text-ink-subtle ring-1 ring-edge">

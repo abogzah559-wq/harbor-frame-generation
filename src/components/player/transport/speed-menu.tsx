@@ -1,9 +1,10 @@
 import { Clock, Gauge, Plus, Settings2, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import { SLEEP_PRESETS, type SleepMode, type SleepTimerState } from "@/views/player/hooks/use-sleep-timer";
 import { useSettings } from "@/lib/settings";
 import { useT, t as uiText } from "@/lib/i18n";
 import { useMenuSide } from "../menu-side";
+import { MenuHeader, MenuPanel, PickRow } from "./menu-parts";
 import { Tooltip } from "./tooltip";
 
 const CURATED_SPEEDS = [0.75, 1, 1.25, 1.5, 2];
@@ -37,7 +38,7 @@ export function SpeedMenu({
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
-  const { side, measure } = useMenuSide(wrap, 400);
+  const { right, measure } = useMenuSide(wrap, 400);
   useEffect(() => {
     onOpenChange?.(open);
   }, [open, onOpenChange]);
@@ -122,7 +123,7 @@ export function SpeedMenu({
           }}
           aria-expanded={open}
           aria-label={t("Speed and sleep timer")}
-          className={`flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 transition-[background-color,color] ${
+          className={`flex h-12 min-w-12 items-center justify-center gap-1 rounded-full px-2 transition-[background-color,color] ${
             accent ? "bg-white/22 text-white hover:bg-white/30" : "text-white/85 hover:bg-white/10 hover:text-white"
           }`}
         >
@@ -138,15 +139,14 @@ export function SpeedMenu({
         </button>
       </Tooltip>
       {open && (
-        <div dir="rtl"
-          className={`absolute bottom-[calc(100%+14px)] ${side === "start" ? "left-0" : "right-0"} w-[400px] max-w-[calc(100vw-32px)] overflow-hidden rounded-lg border border-edge bg-elevated shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)]`}
-        >
-          <div className={`grid ${sleep ? "grid-cols-2" : "grid-cols-1"}`}>
-            <Section title={t("Playback speed")}>
+        <MenuPanel right={right} className="max-h-[70vh] w-[400px]">
+          <MenuHeader title={sleep ? t("Speed & sleep") : t("Playback speed")} onClose={() => setOpen(false)} />
+          <div className={`grid min-h-0 overflow-y-auto ${sleep ? "grid-cols-2" : "grid-cols-1"}`}>
+            <Section title={sleep ? t("Playback speed") : undefined}>
               {speedList.map((s) => (
                 <Row
                   key={s.value}
-                  selected={Math.abs(s.value - rate) < 0.01}
+                  on={Math.abs(s.value - rate) < 0.01}
                   label={s.value === 1 ? t("Normal") : `${s.value}x`}
                   hint={s.value === 1 ? t("default") : undefined}
                   onRemove={editing && s.custom ? () => removeSpeed(s.value) : undefined}
@@ -174,7 +174,7 @@ export function SpeedMenu({
                   return (
                     <Row
                       key={p.id}
-                      selected={isSel}
+                      on={isSel}
                       label={p.label}
                       hint={hint}
                       onRemove={editing && p.custom && total != null ? () => removeSleep(total) : undefined}
@@ -206,7 +206,7 @@ export function SpeedMenu({
               </Section>
             )}
           </div>
-          <div className="flex items-center border-t border-edge-soft p-2">
+          <div className="flex shrink-0 items-center border-t border-edge-soft p-2">
             <button
               onClick={() => setEditing((e) => !e)}
               className={`btn btn-sm ${editing ? "btn-primary" : "btn-quiet"}`}
@@ -215,7 +215,7 @@ export function SpeedMenu({
               {editing ? t("Done") : t("Customize")}
             </button>
           </div>
-        </div>
+        </MenuPanel>
       )}
     </div>
   );
@@ -226,52 +226,25 @@ function Section({
   leftBorder,
   children,
 }: {
-  title: string;
+  title?: string;
   leftBorder?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <div className={`p-2 ${leftBorder ? "border-s border-edge-soft" : ""}`}>
-      <div className="px-3 pb-2 pt-2 text-body font-semibold text-ink-muted">
-        {title}
-      </div>
+      {title && <h3 className="px-3 py-2 text-body font-semibold text-ink-muted">{title}</h3>}
       <div className="flex flex-col gap-0.5">{children}</div>
     </div>
   );
 }
 
-function Row({
-  selected,
-  label,
-  hint,
-  onClick,
-  onRemove,
-}: {
-  selected: boolean;
-  label: string;
-  hint?: string;
-  onClick: () => void;
-  onRemove?: () => void;
-}) {
+function Row({ onRemove, ...row }: Omit<ComponentProps<typeof PickRow>, "className"> & { onRemove?: () => void }) {
   return (
     <div className="relative flex items-center">
-      <button
-        onClick={onClick}
-        className={`flex h-11 w-full items-center justify-between rounded-lg px-3 text-start text-label transition-colors ${
-          selected ? "bg-raised text-ink" : "text-ink-muted hover:bg-raised/60 hover:text-ink"
-        } ${onRemove ? "pe-10" : ""}`}
-      >
-        <span dir="auto" className={selected ? "font-semibold" : ""}>{label}</span>
-        {hint && !onRemove && (
-          <span className="text-body text-ink-muted">{hint}</span>
-        )}
-      </button>
+      <PickRow {...row} hint={onRemove ? undefined : row.hint} className={onRemove ? "pe-10" : ""} />
       {onRemove && (
         <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onRemove();
-          }}
+          onClick={onRemove}
           aria-label={uiText("Remove preset")}
           className="absolute end-2 flex h-6 w-6 items-center justify-center rounded-md text-ink-subtle transition-colors hover:bg-danger/15 hover:text-danger"
         >

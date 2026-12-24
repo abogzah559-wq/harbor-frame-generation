@@ -1,11 +1,11 @@
 import { downloadDir as systemDownloadDir } from "@tauri-apps/api/path";
 import { open } from "@tauri-apps/plugin-dialog";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
-import { FolderOpen, RotateCcw } from "lucide-react";
+import { FolderOpen, FolderTree, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
-import { ToggleRow } from "@/views/settings/shared";
+import { RowIcon, ToggleRow } from "@/views/settings/shared";
 
 export function DownloadDirBar() {
   const t = useT();
@@ -38,10 +38,12 @@ export function DownloadDirBar() {
 
   return (
     <div className="mb-6 grid gap-4 lg:grid-cols-2">
-      <div className="flex items-center gap-4 rounded-xl border border-edge-soft bg-elevated px-5 py-4">
-        <FolderOpen size={20} className="shrink-0 text-ink-muted" />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="text-field font-medium text-ink">
+      <div className="flex items-center gap-3.5 rounded-xl bg-surface px-5 py-4">
+        <RowIcon>
+          <FolderOpen size={20} strokeWidth={2} />
+        </RowIcon>
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="text-label font-medium text-ink">
             {isCustom ? t("Saving to") : t("Saving to system default")}
           </span>
           <button
@@ -75,6 +77,11 @@ export function DownloadDirBar() {
       <ToggleRow
         label={t("Organize downloads into folders")}
         sub={t("Create a folder by movie or series name")}
+        leading={
+          <RowIcon on={settings.downloadCreateFolders}>
+            <FolderTree size={20} strokeWidth={2} />
+          </RowIcon>
+        }
         value={settings.downloadCreateFolders}
         onChange={(v) => update({ downloadCreateFolders: v })}
       />

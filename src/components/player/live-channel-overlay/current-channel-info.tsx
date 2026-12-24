@@ -6,6 +6,9 @@ import { useFavorites } from "@/lib/iptv/favorites";
 import { useChannelHydration } from "@/views/live/hooks/use-channel-hydration";
 import { formatTimeLabel } from "@/views/live/guide/guide-utils";
 import { FavoriteButton } from "@/views/live/favorite-button";
+import { LiveBadge } from "@/views/live/live-badge";
+import { ProgressLine } from "@/views/live/progress-line";
+import { fmtLeft } from "@/views/live/live-home/now-format";
 import { HoverTooltip } from "@/components/hover-tooltip";
 import type { EpgProgram, IptvChannel } from "@/lib/iptv/types";
 import { useT } from "@/lib/i18n";
@@ -118,17 +121,13 @@ function Body({
     current && now && current.endMs > current.startMs
       ? Math.max(0, Math.min(1, (now - current.startMs) / (current.endMs - current.startMs)))
       : null;
-  const remainingMin =
-    current && now ? Math.max(0, Math.round((current.endMs - now) / 60_000)) : null;
+  const left = current ? fmtLeft(current.endMs, now, t) : null;
   const favorites = useFavorites();
   const isFav = favorites.has(channel.id);
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1">
       <div className="flex items-center gap-2">
-        <span className="flex h-6 items-center gap-1.5 rounded-full bg-[#c8332d] px-2.5 text-caption font-semibold text-white">
-          <span className="h-1.5 w-1.5 rounded-full bg-white" />
-          {t("Live")}
-        </span>
+        <LiveBadge />
         {channel.group && (
           <span className="truncate text-body text-ink-muted">
             {t(channel.group)}
@@ -136,7 +135,7 @@ function Body({
         )}
       </div>
       <div className="flex min-w-0 items-center gap-2">
-        <HoverTooltip label={title} sublabel={channel.group} className="min-w-0">
+        <HoverTooltip label={title} repeats className="min-w-0">
           <h2 data-no-translate className="truncate text-title font-bold text-ink">{title}</h2>
         </HoverTooltip>
         <FavoriteButton
@@ -154,10 +153,10 @@ function Body({
             <span className="tabular-nums">
               {formatTimeLabel(current.startMs)} – {formatTimeLabel(current.endMs)}
             </span>
-            {remainingMin != null && (
+            {left && (
               <>
                 <span className="text-ink-subtle">·</span>
-                <span className="tabular-nums">{t("{m}m left", { m: remainingMin })}</span>
+                <span>{left}</span>
               </>
             )}
           </div>
@@ -165,12 +164,7 @@ function Body({
             <p className="truncate text-label text-ink-muted">{description}</p>
           )}
           {progress != null && (
-            <div className="mt-1.5 h-1 w-full max-w-[320px] overflow-hidden rounded-full bg-ink/15">
-              <div
-                className="h-full rounded-full bg-danger"
-                style={{ width: `${progress * 100}%` }}
-              />
-            </div>
+            <ProgressLine value={progress} className="mt-1.5 w-full max-w-[320px]" />
           )}
         </>
       ) : description ? (

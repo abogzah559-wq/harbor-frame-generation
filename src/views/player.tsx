@@ -14,7 +14,7 @@ import { useSkipSegments, useAdSegments } from "@/lib/skip-intro";
 import { withinAdWindow } from "@/lib/ad-report/window";
 import { isLocalUrl } from "@/lib/player/local-url";
 import { useAuth } from "@/lib/auth";
-import { embedFlags } from "./player/player-utils";
+import { stageBackground } from "./player/player-utils";
 import { useFullscreen } from "./player/hooks/use-fullscreen";
 import { useSvpGuard } from "./player/hooks/use-svp-guard";
 import { usePlayerCast } from "./player/hooks/use-player-cast";
@@ -752,7 +752,7 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
       ),
   });
 
-  const { mpvEmbedWindowsActive, stageBg } = embedFlags(
+  const stageBg = stageBackground(
     engine,
     embedActive,
     snap.videoWidth,
@@ -919,7 +919,6 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     foreignNotice,
     onDismissForeign: () => setForeignNotice(null),
     streamPillVariant,
-    mpvEmbedWindowsActive,
     setStreamCheckOpen,
     dvrOpen,
     setSwitcherOpen,

@@ -95,7 +95,7 @@ export function PlaylistVodView({ active }: { active: boolean }) {
 
   if (sources.length === 0) {
     return (
-      <main data-rail-flush className="relative flex min-h-0 flex-1 flex-col overflow-y-auto pt-20">
+      <main data-rail-flush className="relative flex min-h-0 flex-1 flex-col pt-20">
         <PlaylistEmpty onSave={addPlaylist} />
       </main>
     );
@@ -107,7 +107,7 @@ export function PlaylistVodView({ active }: { active: boolean }) {
 
   return (
     <main data-rail-flush className="relative flex min-h-0 flex-1 flex-col pt-20">
-      <header className="relative z-[40] flex shrink-0 flex-wrap items-center gap-2.5 border-b border-edge-soft/40 bg-surface px-6 py-2.5">
+      <header className="relative z-[40] flex shrink-0 flex-wrap items-center gap-2 border-b border-edge-soft px-gutter pb-4 pt-2">
         <SourcePicker
           sources={sources}
           activeId={activeId}
@@ -122,28 +122,28 @@ export function PlaylistVodView({ active }: { active: boolean }) {
           channelCount={null}
           loading={state.kind === "loading"}
         />
-        <div className="flex h-11 items-center gap-0.5 rounded-xl border border-edge-soft/55 bg-elevated p-1">
-          <TabButton active={tab === "movies"} onClick={() => chooseTab("movies")} icon={<Film size={14} strokeWidth={2} />} label={t("Movies")} count={library.movies.length} />
-          <TabButton active={tab === "series"} onClick={() => chooseTab("series")} icon={<Tv size={14} strokeWidth={2} />} label={t("Shows")} count={library.series.length} />
+        <div className="flex h-11 items-center gap-0.5 rounded-full border border-edge-soft bg-elevated p-1">
+          <TabButton active={tab === "movies"} onClick={() => chooseTab("movies")} icon={<Film size={16} strokeWidth={2} />} label={t("nav.movies")} count={library.movies.length} />
+          <TabButton active={tab === "series"} onClick={() => chooseTab("series")} icon={<Tv size={16} strokeWidth={2} />} label={t("nav.shows")} count={library.series.length} />
         </div>
-        <div className="flex h-11 flex-1 min-w-[220px] items-center gap-2.5 rounded-xl border border-edge-soft/55 bg-elevated px-3.5">
-          <Search size={15} strokeWidth={2} className="text-ink-subtle" />
+        <div className="field flex min-w-[220px] max-w-[560px] flex-1 items-center gap-3 rounded-full!">
+          <Search size={18} strokeWidth={2} className="shrink-0 text-ink-subtle" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={tab === "movies" ? t("Search movies") : t("Search shows")}
-            className="flex-1 bg-transparent text-label text-ink placeholder:text-ink-subtle focus:outline-none"
+            className="field-bare"
           />
           {query && (
-            <button onClick={() => setQuery("")} className="text-body font-medium text-ink-subtle transition-colors hover:text-ink">
+            <button onClick={() => setQuery("")} className="text-body font-medium text-ink-muted transition-colors hover:text-ink">
               {t("Clear")}
             </button>
           )}
         </div>
       </header>
 
-      <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 pt-6 pb-16">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto px-gutter pt-6 pb-16">
         {state.kind === "error" ? (
           <Notice text={errorText(state.message)} onRetry={refresh} />
         ) : state.kind === "loading" && !playlist ? (
@@ -228,14 +228,14 @@ function TabButton({ active, onClick, icon, label, count }: { active: boolean; o
   return (
     <button
       onClick={onClick}
-      className={`flex h-full items-center gap-1.5 rounded-lg px-3 text-label font-semibold transition-colors ${
+      className={`flex h-full items-center gap-2 rounded-full px-4 text-label font-semibold transition-colors ${
         active ? "bg-ink text-canvas" : "text-ink-muted hover:bg-raised hover:text-ink"
       }`}
     >
       {icon}
       {label}
       {count > 0 && (
-        <span className={`rounded-full px-1.5 text-caption tabular-nums ${active ? "bg-canvas/25" : "bg-canvas/70 text-ink-subtle"}`}>
+        <span className={`text-caption tabular-nums ${active ? "" : "text-ink-subtle"}`}>
           {formatNumber(count)}
         </span>
       )}
@@ -265,7 +265,7 @@ function Notice({ text, onRetry }: { text: string; onRetry?: () => void }) {
     <div className="empty-state">
       <p className="max-w-[520px] text-field leading-relaxed text-ink-muted">{text}</p>
       {onRetry && (
-        <button onClick={onRetry} className="btn btn-sm">
+        <button onClick={onRetry} className="btn">
           {t("Try again")}
         </button>
       )}

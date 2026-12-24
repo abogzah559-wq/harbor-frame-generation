@@ -5,6 +5,9 @@ import { useT } from "@/lib/i18n";
 import { CastIcon } from "./cast-icon";
 import { useEscape } from "@/lib/use-escape";
 
+/** From the top of the cast button to above the seek bar. */
+const ABOVE_SEEK_BAR = 64;
+
 export function CastMenu({
   open,
   anchor,
@@ -63,11 +66,12 @@ export function CastMenu({
   return (
     <div
       ref={wrapRef}
+      dir="rtl"
       onMouseDown={(e) => e.stopPropagation()}
       className="animate-popover-in fixed z-[140] w-[320px] rounded-xl border border-edge bg-elevated p-4 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.7)]"
       style={{
         right: anchor ? window.innerWidth - anchor.right : 24,
-        bottom: anchor ? window.innerHeight - anchor.bottom + 12 : 80,
+        bottom: anchor ? window.innerHeight - anchor.bottom + ABOVE_SEEK_BAR : 80,
       }}
     >
       <div className="mb-2 flex items-center justify-between">

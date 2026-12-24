@@ -1,4 +1,4 @@
-import { Check, Languages, RotateCcw, X } from "lucide-react";
+import { Languages, RotateCcw } from "lucide-react";
 import { signedSeconds } from "@/lib/i18n/format";
 import { useEffect, useRef, useState } from "react";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
@@ -8,6 +8,7 @@ import { modalOverlayClose, modalOverlayEmitState, modalOverlayOpen } from "@/li
 import { languageName } from "@/lib/subtitles/language";
 import { useT, t as uiText } from "@/lib/i18n";
 import { useMenuSide } from "./menu-side";
+import { MenuHeader, MenuPanel, PickMark } from "./transport/menu-parts";
 import { Tooltip } from "./transport/tooltip";
 
 type Props = {
@@ -35,7 +36,7 @@ export function AudioMenu(props: Props) {
   const [open, setOpen] = useState(false);
   const [forceInline, setForceInline] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
-  const { side, measure } = useMenuSide(wrap, 360);
+  const { right, measure } = useMenuSide(wrap, 360);
   const useOverlay = props.useOverlayPopup === true;
   const propsRef = useRef(props);
   propsRef.current = props;
@@ -121,9 +122,9 @@ export function AudioMenu(props: Props) {
         </button>
       </Tooltip>
       {open && (forceInline || !useOverlay) && (
-        <div dir="rtl" className={`absolute bottom-[calc(100%+14px)] ${side === "start" ? "left-0" : "right-0"} flex max-h-[400px] w-[360px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-lg border border-edge bg-elevated shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)]`}>
+        <MenuPanel right={right} className="max-h-[400px] w-[360px]">
           <AudioMenuBody {...props} onClose={() => setOpen(false)} />
-        </div>
+        </MenuPanel>
       )}
     </div>
   );
@@ -138,21 +139,7 @@ function MenuBody(props: Props & { onClose: () => void }) {
   const { tracks, selectedId, onSelect, onClose, delaySec, onDelay, engine } = props;
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <header className="flex items-center justify-between border-b border-edge-soft py-2 pe-2 ps-4">
-        <div className="flex items-center gap-2.5">
-          <span className="text-field font-bold text-ink">{t("Audio")}</span>
-          {tracks.length > 0 && (
-            <span className="text-body text-ink-muted">{tracks.length}</span>
-          )}
-        </div>
-        <button
-          onClick={onClose}
-          aria-label={t("Close")}
-          className="btn btn-sm btn-icon btn-quiet"
-        >
-          <X size={18} strokeWidth={2} />
-        </button>
-      </header>
+      <MenuHeader title={t("Audio")} count={tracks.length} onClose={onClose} />
 
       <div className="flex-1 overflow-y-auto p-2">
         <TrackSection
@@ -206,14 +193,7 @@ function TrackSection({
               isSel ? "bg-raised" : "hover:bg-raised/60"
             }`}
           >
-            <span
-              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                isSel ? "bg-accent text-canvas" : "border-2 border-edge"
-              }`}
-              aria-hidden
-            >
-              {isSel ? <Check size={12} strokeWidth={3} /> : null}
-            </span>
+            <PickMark on={isSel} />
             {t.lang && (
               <span className="flex shrink-0">
                 <Flag language={languageName(t.lang)} size="sm" showLabel={false} />

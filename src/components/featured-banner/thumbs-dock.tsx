@@ -96,7 +96,7 @@ function ThumbsHint({ onDismiss }: { onDismiss: () => void }) {
         >
           <X size={16} />
         </button>
-        <div className="absolute bottom-0 end-6 -mb-1.5 h-3 w-3 rotate-45 border-b border-s border-edge bg-elevated" />
+        <div className="absolute bottom-0 end-4 -mb-1.5 h-3 w-3 rotate-45 border-b border-s border-edge bg-elevated" />
       </div>
     </div>
   );

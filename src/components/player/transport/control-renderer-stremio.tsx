@@ -165,7 +165,7 @@ export function RenderedStremioControl({
       return (
         <Tooltip label={tr("Back")} side="bottom">
           <StremioBtn onClick={ctx.onBack} ariaLabel={tr("Back")}>
-            <ChevronLeft size={30} strokeWidth={2} />
+            <ChevronLeft size={30} strokeWidth={2} className="in-data-[slot$=right]:rotate-180" />
           </StremioBtn>
         </Tooltip>
       );
@@ -184,11 +184,11 @@ export function RenderedStremioControl({
           <button
             type="button"
             onClick={ctx.onTitleClick}
-            className="pointer-events-auto group flex min-w-0 items-center gap-2 rounded-lg px-2 py-1 text-start text-white/90 transition-colors hover:bg-white/[0.05]"
+            className="pointer-events-auto group flex min-w-0 items-center gap-2 rounded-lg px-2 py-1 text-start in-data-[slot$=right]:[direction:rtl] text-white/90 transition-colors hover:bg-white/[0.05]"
           >
             <span className="flex min-w-0 flex-col">
               <span className="flex min-w-0 items-center gap-2 truncate">
-                <h1 data-no-translate style={big} className="truncate font-medium leading-tight">{primary}</h1>
+                <h1 data-no-translate style={big} className="title-room truncate font-medium leading-normal">{primary}</h1>
                 {secondary && (
                   <span style={small} className="shrink-0 font-normal text-white/55">{secondary}</span>
                 )}
@@ -207,17 +207,17 @@ export function RenderedStremioControl({
         );
       }
       return (
-        <div className="pointer-events-none min-w-0 truncate text-white/90">
-          <h1 data-no-translate style={big} className="truncate font-medium leading-tight">{primary}</h1>
+        <div className="pointer-events-none min-w-0 truncate text-white/90 in-data-[slot$=right]:[direction:rtl]">
+          <h1 data-no-translate style={big} className="title-room truncate font-medium leading-normal">{primary}</h1>
           {showQuality ? (
             <>
-              {secondary && <p style={small} className="truncate text-white/55">{secondary}</p>}
+              {secondary && <p style={small} className="title-room truncate text-white/55">{secondary}</p>}
               <p className="truncate text-body tabular-nums text-white/50">{ctx.quality}</p>
             </>
           ) : (
             (secondary || res) && (
               <p style={small} className="flex items-center gap-1.5 text-white/55">
-                {secondary && <span className="truncate">{secondary}</span>}
+                {secondary && <span className="title-room truncate">{secondary}</span>}
                 {res && (
                   <span className="shrink-0 rounded-md bg-white/15 px-1.5 py-0.5 text-micro font-bold uppercase text-white/80">
                     {res}
@@ -305,7 +305,7 @@ export function RenderedStremioControl({
             onClick={ctx.onPickAnother}
             ariaLabel={ctx.isLiveChannel ? tr("TV Guide") : tr("Switch stream")}
           >
-            {ctx.isLiveChannel ? <Tv size={26} strokeWidth={1.9} /> : <Replace size={26} strokeWidth={1.9} />}
+            {ctx.isLiveChannel ? <Tv size={22} strokeWidth={1.9} /> : <Replace size={22} strokeWidth={1.9} />}
           </StremioBtn>
         </Tooltip>
       );
@@ -409,7 +409,7 @@ export function RenderedStremioControl({
       return (
         <Tooltip label={tr("Screenshot")}>
           <StremioBtn onClick={ctx.onScreenshot} ariaLabel={tr("Screenshot")}>
-            <Camera size={26} strokeWidth={1.9} />
+            <Camera size={22} strokeWidth={1.9} />
           </StremioBtn>
         </Tooltip>
       );
@@ -420,7 +420,7 @@ export function RenderedStremioControl({
       return (
         <Tooltip label={tr("Picture in Picture")}>
           <StremioBtn onClick={ctx.onPiP} ariaLabel={tr("Picture in Picture")}>
-            <PictureInPicture2 size={26} strokeWidth={1.9} />
+            <PictureInPicture2 size={22} strokeWidth={1.9} />
           </StremioBtn>
         </Tooltip>
       );

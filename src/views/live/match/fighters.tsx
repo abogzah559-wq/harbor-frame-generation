@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useT } from "@/lib/i18n";
 import { bodySize } from "@/lib/sports/arabic";
 import type { MMAFighterProfile, SportsMatchDetail } from "@/lib/sports/espn";
@@ -30,10 +31,11 @@ export function FightersTab({ detail, home, away }: { detail: SportsMatchDetail;
 }
 
 function Fighter({ name, image }: { name: string; image: string }) {
+  const [failed, setFailed] = useState(false);
   return (
     <figure className="flex min-w-0 flex-col items-center gap-4">
       <div className="flex h-72 w-full items-end justify-center lg:h-[clamp(240px,34vh,440px)]">
-        {image && <img src={image} alt={name} draggable={false} onError={(e) => e.currentTarget.remove()} className="h-full w-full object-contain object-bottom" />}
+        {image && !failed && <img src={image} alt={name} draggable={false} onError={() => setFailed(true)} className="h-full w-full object-contain object-bottom" />}
       </div>
       <figcaption data-no-translate className="text-title font-bold text-ink">{name}</figcaption>
     </figure>

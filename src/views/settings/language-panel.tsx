@@ -129,7 +129,7 @@ export function LanguagePanel() {
         value={settings.requirePreferredLanguage}
         onChange={(v) => update({ requirePreferredLanguage: v })}
       />
-      <div className="mt-2 flex flex-col gap-3 rounded-xl bg-surface p-4 min-[1100px]:flex-row min-[1100px]:items-center min-[1100px]:justify-between">
+      <div className="mt-2 flex flex-col gap-3 rounded-xl bg-surface p-5 min-[1100px]:flex-row min-[1100px]:items-center min-[1100px]:justify-between">
         <p className="text-body text-ink-muted min-[1100px]:max-w-[480px]">
           {t("Heads up: Harbor was built in English. Multi-language support is partial, so your addons usually catch what Harbor's own filters miss. If you speak another language and want to help fill the gaps, the source is open.")}
         </p>

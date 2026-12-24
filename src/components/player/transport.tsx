@@ -412,32 +412,30 @@ export function Transport({
       <SongIdToast />
       <div
         data-tauri-drag-region={fullscreen ? undefined : ""}
-        className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between bg-gradient-to-b from-black/60 via-black/20 to-transparent px-7 pb-10 pt-5 transition-opacity duration-300 ${
+        className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-6 bg-gradient-to-b from-black/60 via-black/20 to-transparent px-gutter pb-10 pt-[18px] transition-opacity duration-300 ${
           visible ? "opacity-100" : "opacity-0"
         }`}
       >
-        <div className="pointer-events-auto flex items-start gap-2">
+        <div data-slot="top-left" className="pointer-events-auto flex shrink-0 has-[h1]:min-w-0 has-[h1]:shrink items-start gap-2">
           {controlsInSlot(chromeConfig, "top-left").map((c) => (
             <Fragment key={c.id}>{renderControl(c.id, ctx)}</Fragment>
           ))}
         </div>
-        <div className="flex items-start gap-2">
-          <div className="pointer-events-auto flex items-start gap-2">
-            {controlsInSlot(chromeConfig, "top-right").map((c) => (
-              <Fragment key={c.id}>{renderControl(c.id, ctx)}</Fragment>
-            ))}
-          </div>
+        <div data-slot="top-right" className="pointer-events-auto flex shrink-0 has-[h1]:min-w-0 has-[h1]:shrink items-start gap-2">
+          {controlsInSlot(chromeConfig, "top-right").map((c) => (
+            <Fragment key={c.id}>{renderControl(c.id, ctx)}</Fragment>
+          ))}
         </div>
       </div>
 
       <div
         ref={controlsRef}
         dir="ltr"
-        className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2.5 bg-gradient-to-t from-black/70 via-black/25 to-transparent ${
-          tight ? "px-3 pt-6 pb-3" : "px-7 pt-10 pb-5"
+        className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2.5 bg-gradient-to-t from-black/70 via-black/25 to-transparent [--over-bar:calc(50%_+_88px)] ${
+          tight ? "px-3 pt-6 pb-3" : "px-gutter pt-10 pb-5"
         } transition-opacity duration-300 ${visible ? "opacity-100" : "opacity-0"}`}
       >
-        <div dir="ltr" className="pointer-events-auto flex items-center gap-3">
+        <div className="pointer-events-auto flex items-center gap-3 [--over-bar:initial]">
           {isLiveChannel ? (
             <>
               <LiveBadge />
@@ -462,10 +460,8 @@ export function Transport({
         </div>
         {/* The icons sit in 48px buttons: pulled out by the empty rim, the first and
             the last one end exactly under the times above them. */}
-        <div className={`pointer-events-auto -mx-[13px] grid items-center ${
-          compact ? "grid-cols-[auto_1fr_auto] gap-2" : "grid-cols-[1fr_auto_1fr] gap-4"
-        }`}>
-          <div className="flex min-w-0 items-center gap-2 justify-self-start">
+        <div className={`pointer-events-auto -mx-[13px] grid grid-cols-[minmax(0,1fr)_auto_1fr] items-center ${mid ? "gap-2" : "gap-4"}`}>
+          <div className="flex min-w-0 max-w-full items-center gap-2 justify-self-start">
             {controlsInSlot(chromeConfig, "bottom-left").map((c) => (
               <Fragment key={c.id}>{renderControl(c.id, ctx)}</Fragment>
             ))}
@@ -475,7 +471,7 @@ export function Transport({
               <Fragment key={c.id}>{renderControl(c.id, ctx)}</Fragment>
             ))}
           </div>
-          <div className="flex items-center gap-1.5 justify-self-end">
+          <div className={`flex items-center justify-self-end ${mid ? "gap-0.5" : "gap-1.5"}`}>
             {controlsInSlot(chromeConfig, "bottom-right").map((c) => (
               <Fragment key={c.id}>{renderControl(c.id, ctx)}</Fragment>
             ))}

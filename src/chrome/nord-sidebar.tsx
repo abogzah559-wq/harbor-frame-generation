@@ -82,7 +82,7 @@ export function NordSidebar() {
             </button>
           </div>
 
-          <nav className="min-h-0 flex-1 overflow-y-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <nav className="min-h-0 flex-1 harbor-list-fade overflow-y-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <div className="relative flex flex-col">
               <span
                 aria-hidden

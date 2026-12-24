@@ -23,7 +23,7 @@ export function KidsDetailView({
   const { openPicker } = useView();
   const [base, setBase] = useState<Meta | null>(null);
   const [detail, setDetail] = useState<TmdbDetail | null>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -59,7 +59,7 @@ export function KidsDetailView({
   };
 
   return (
-    <div ref={scrollRef} className="relative h-full overflow-y-auto bg-canvas">
+    <main ref={scrollRef} className="relative h-full overflow-y-auto bg-canvas">
       <section className="relative h-[66vh] min-h-[460px] w-full overflow-hidden">
         {backdrop && (
           <img
@@ -132,7 +132,7 @@ export function KidsDetailView({
           </Row>
         )}
       </div>
-    </div>
+    </main>
   );
 }
 

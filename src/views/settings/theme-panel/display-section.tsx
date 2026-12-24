@@ -396,7 +396,7 @@ function QualityPreview() {
     "repack",
   ];
   return (
-    <div className="flex flex-wrap items-center gap-0 rounded-xl bg-surface px-4 py-3.5">
+    <div className="flex flex-wrap items-center gap-0 rounded-xl bg-surface px-5 py-3.5">
       {samples.map((k) => (
         <FormatBadge key={k} kind={k} />
       ))}

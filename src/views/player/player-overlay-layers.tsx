@@ -153,7 +153,6 @@ export type PlayerOverlayLayersProps = {
   foreignNotice: Room["foreignNotice"];
   onDismissForeign: () => void;
   streamPillVariant: Pill["variant"] | null;
-  mpvEmbedWindowsActive: boolean;
   setStreamCheckOpen: (v: boolean) => void;
   dvrOpen: boolean;
   setSwitcherOpen: (fn: (v: boolean) => boolean) => void;
@@ -395,7 +394,6 @@ export function PlayerOverlayLayers(p: PlayerOverlayLayersProps) {
         <StreamCheckPill
           variant={p.streamPillVariant}
           visible
-          compact={p.mpvEmbedWindowsActive}
           live={p.liveOverlay.isLive}
           onLooksGood={p.streamPillVariant === "check" ? () => p.setStreamCheckOpen(false) : undefined}
           onPickAnother={p.pickAnotherOrGuide}

@@ -36,7 +36,7 @@ export function HomeLanguagePicker() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2.5 rounded-xl bg-surface px-3.5 py-2.5">
+      <div className="flex items-center gap-2.5 rounded-xl bg-surface px-5 py-2.5">
         <Globe size={16} className={count ? "text-accent" : "text-ink-subtle"} />
         <span className="text-body text-ink-muted">
           {count === 0 ? (

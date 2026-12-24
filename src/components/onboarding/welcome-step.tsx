@@ -18,9 +18,9 @@ export function WelcomeStep() {
         </p>
       </div>
       <div className="grid gap-x-10 gap-y-6 border-t border-edge-soft pt-8 sm:grid-cols-3">
-        <Point title={t("Current")}>{t("Trending, in theaters, what's on every streamer.")}</Point>
-        <Point title={t("Yours")}>{t("Your Stremio library + addons sync in untouched.")}</Point>
-        <Point title={t("Quiet")}>{t("No telemetry, no servers, no bundled keys.")}</Point>
+        <Point title={t("What everyone is watching")}>{t("Trending, in theaters, what's on every streamer.")}</Point>
+        <Point title={t("Your library as it is")}>{t("Your Stremio library + addons sync in untouched.")}</Point>
+        <Point title={t("Nothing is collected")}>{t("No telemetry, no servers, no bundled keys.")}</Point>
       </div>
     </div>
   );

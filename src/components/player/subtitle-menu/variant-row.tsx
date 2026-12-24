@@ -1,4 +1,4 @@
-import { Check, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import type { TrackInfo } from "@/lib/player/bridge";
 import { useContextMenu } from "@/lib/context-menu";
 import { isImageSubTrack } from "@/lib/player/sub-format";
@@ -6,6 +6,7 @@ import { languageName } from "@/lib/subtitles/language";
 import { saveSubtitleToDisk } from "@/lib/subtitles/save-to-disk";
 import { useImportedSubs } from "@/lib/player/imported-subs";
 import { useT, t as uiText } from "@/lib/i18n";
+import { PickMark } from "../transport/menu-parts";
 
 function subExt(track: TrackInfo): string {
   const fromName = track.externalFilename?.match(/\.([a-z0-9]+)$/i)?.[1];
@@ -67,14 +68,7 @@ export function VariantRow({
             : "hover:bg-raised/60"
       }`}
     >
-      <span
-        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-          selected ? "bg-accent text-canvas" : "border-2 border-edge"
-        }`}
-        aria-hidden
-      >
-        {selected ? <Check size={12} strokeWidth={3} /> : null}
-      </span>
+      <PickMark on={selected} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex min-w-0 items-center gap-1.5">
           <p className="truncate text-label font-semibold text-ink">{titleText}</p>

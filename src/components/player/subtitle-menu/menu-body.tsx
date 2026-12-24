@@ -1,4 +1,4 @@
-import { Check, FolderOpen, Languages, Loader2, Search as SearchIcon, SlidersHorizontal, Sparkles, Timer, X } from "lucide-react";
+import { Check, FolderOpen, Languages, Loader2, Search as SearchIcon, SlidersHorizontal, Sparkles, Timer } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Flag } from "@/components/flag";
 import { markImportedSub } from "@/lib/player/imported-subs";
@@ -7,6 +7,7 @@ import { openSyncBar } from "@/lib/player/sub-sync";
 import { subsStateText } from "@/components/player/arabic-subs-badge";
 import { hasArabicLetters } from "@/lib/subtitles/ai/lines";
 import { sendSubsSignal, useSubsState } from "@/lib/subtitles/ai/state";
+import { MenuHeader, PickMark } from "../transport/menu-parts";
 import { Tooltip } from "../transport/tooltip";
 import { SearchSection } from "./search-section";
 import { VariantRow } from "./variant-row";
@@ -97,62 +98,43 @@ export function MenuBody(props: SubtitleMenuProps & { onClose: () => void }) {
   };
 
   return (
-    <div className="flex h-full flex-col overflow-hidden">
+    <div className="flex h-full flex-col overflow-hidden [--over-bar:initial]">
       {/* ── Header ── */}
-      <header className="flex items-center justify-between border-b border-edge-soft px-4 py-2.5">
-        <div className="flex items-center gap-2.5">
-          <span className="text-label font-semibold text-ink">{tr("Subtitles")}</span>
-          {tracks.length > 0 && (
-            <span className="text-body text-ink-muted">
-              {tracks.length}
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1">
-          {/* ── Sync button → opens the floating player-level bar ── */}
-          <Tooltip label={tr("Subtitle sync")} side="bottom" align="end">
-            <button
-              type="button"
-              onClick={() => {
-                openSyncBar();
-                onClose();
-              }}
-              aria-label={tr("Subtitle sync")}
-              className="btn btn-sm btn-icon btn-quiet relative"
-            >
-              <Timer size={18} strokeWidth={2} />
-              {/* badge when delay is active */}
-              {delayNonZero && (
-                <span className="absolute end-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-accent" />
-              )}
-            </button>
-          </Tooltip>
-
-          {/* ── Style bar button ── */}
-          {onOpenStyleBar && (
-            <button
-              type="button"
-              onClick={() => {
-                onOpenStyleBar();
-                onClose();
-              }}
-              aria-label={tr("Subtitle appearance")}
-              className="btn btn-sm btn-icon btn-quiet"
-            >
-              <SlidersHorizontal size={18} strokeWidth={2} />
-            </button>
-          )}
-
+      <MenuHeader title={tr("Subtitles")} count={tracks.length} onClose={onClose}>
+        {/* ── Sync button → opens the floating player-level bar ── */}
+        <Tooltip label={tr("Subtitle sync")} side="bottom" align="end">
           <button
-            onClick={onClose}
-            aria-label={tr("Close")}
+            type="button"
+            onClick={() => {
+              openSyncBar();
+              onClose();
+            }}
+            aria-label={tr("Subtitle sync")}
+            className="btn btn-sm btn-icon btn-quiet relative"
+          >
+            <Timer size={18} strokeWidth={2} />
+            {/* badge when delay is active */}
+            {delayNonZero && (
+              <span className="absolute end-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-accent" />
+            )}
+          </button>
+        </Tooltip>
+
+        {/* ── Style bar button ── */}
+        {onOpenStyleBar && (
+          <button
+            type="button"
+            onClick={() => {
+              onOpenStyleBar();
+              onClose();
+            }}
+            aria-label={tr("Subtitle appearance")}
             className="btn btn-sm btn-icon btn-quiet"
           >
-            <X size={18} strokeWidth={2} />
+            <SlidersHorizontal size={18} strokeWidth={2} />
           </button>
-        </div>
-      </header>
+        )}
+      </MenuHeader>
 
       {/* ── Body ── */}
       <div className="flex min-h-0 flex-1">
@@ -171,13 +153,7 @@ export function MenuBody(props: SubtitleMenuProps & { onClose: () => void }) {
                 : "bg-raised text-ink"
             }`}
           >
-            <span
-              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                offSelected ? "border-2 border-edge" : "bg-accent text-canvas"
-              }`}
-            >
-              {offSelected ? null : <Check size={12} strokeWidth={3} />}
-            </span>
+            <PickMark on={!offSelected} />
             {offSelected ? tr("Off") : tr("On")}
           </button>
 
@@ -345,9 +321,7 @@ function Tab({
       onClick={onClick}
       disabled={disabled}
       className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-body font-semibold transition-colors disabled:text-ink-subtle ${
-        active
-          ? "bg-raised text-ink"
-          : "text-ink-muted hover:bg-raised/60 hover:text-ink"
+        active ? "bg-ink text-canvas" : "text-ink-muted hover:bg-raised/60 hover:text-ink"
       }`}
     >
       {children}
@@ -356,7 +330,7 @@ function Tab({
 }
 
 function Count({ value }: { value: number }) {
-  return <span className="text-body text-ink-muted">{value}</span>;
+  return <span className="font-normal tabular-nums">{value}</span>;
 }
 
 function ToggleChip({

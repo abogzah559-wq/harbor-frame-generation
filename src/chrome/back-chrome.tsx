@@ -4,6 +4,20 @@ import { useActiveKid } from "@/lib/profiles";
 import { useView } from "@/lib/view";
 import { exitWindowFullscreen } from "@/lib/fullscreen-state";
 
+/** The back button at the start of the bar over a page. */
+export function BackChip({ onClick }: { onClick: () => void }) {
+  const t = useT();
+  return (
+    <button
+      onClick={onClick}
+      className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-ink/15 bg-canvas/85 ps-4 pe-5 text-label font-medium text-ink-muted transition-colors hover:border-ink/25 hover:bg-canvas hover:text-ink"
+    >
+      <ArrowLeft size={16} className="dir-icon" />
+      {t("common.back")}
+    </button>
+  );
+}
+
 export function BackChrome() {
   const { canGoBack, goBack, exitPickerToDetail, picker, chromeHidden } = useView();
   const kid = useActiveKid();
@@ -27,13 +41,5 @@ export function BackChrome() {
       </button>
     );
   }
-  return (
-    <button
-      onClick={back}
-      className="flex h-10 shrink-0 items-center gap-2 rounded-full border border-edge-soft/60 bg-canvas/85 ps-3 pe-5 text-label font-medium text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
-    >
-      <ArrowLeft size={15} className="dir-icon" />
-      {t("common.back")}
-    </button>
-  );
+  return <BackChip onClick={back} />;
 }

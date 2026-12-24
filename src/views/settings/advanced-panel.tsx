@@ -18,6 +18,7 @@ import type { LibraryItem } from "@/lib/stremio";
 import { openUrl } from "@/lib/window";
 import {
   HARBOR_BUILD,
+  buildOfTag,
   RELEASES_URL,
   checkSelfUpdate,
   installSelfUpdateNow,
@@ -258,7 +259,7 @@ function UpdatesRow() {
     u.status === "checking"
       ? t("Checking for a newer version.")
       : u.status === "downloading"
-        ? t("Downloading {tag}: {pct}%", { tag: u.tag ?? "", pct: Math.round(u.progress * 100) })
+        ? t("Downloading version {n}: {pct}%", { n: buildOfTag(u.tag ?? ""), pct: Math.round(u.progress * 100) })
         : ready
           ? t("Downloaded. Restart Harbor to install it.")
           : u.status === "uptodate"
@@ -267,7 +268,7 @@ function UpdatesRow() {
               ? t("Couldn't reach the update server. Try again in a moment.")
               : t("Harbor checks automatically every 30 minutes.");
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-surface px-4 py-3.5">
+    <div className="flex items-center gap-3 rounded-xl bg-surface px-5 py-3.5">
       <div
         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
           ready ? "bg-accent/15 text-accent" : "bg-raised text-ink-muted"
@@ -277,7 +278,7 @@ function UpdatesRow() {
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="text-label font-medium text-ink">
-          {ready && u.tag ? t("{tag} available", { tag: u.tag }) : `boost-${HARBOR_BUILD}`}
+          {ready && u.tag ? t("Version {n} is available", { n: buildOfTag(u.tag) }) : t("Version {n}", { n: HARBOR_BUILD })}
         </span>
         <span className="text-body text-ink-muted">{status}</span>
       </div>
@@ -453,8 +454,8 @@ function OnboardingRow() {
 function AboutRow() {
   const t = useT();
   return (
-    <div className="flex flex-col gap-2 rounded-xl bg-surface px-4 py-3.5 text-body text-ink-muted">
-      <InfoLine label={t("Version")} value={`boost-${HARBOR_BUILD} (Harbor ${__APP_VERSION__})`} />
+    <div className="flex flex-col gap-2 rounded-xl bg-surface px-5 py-3.5 text-body text-ink-muted">
+      <InfoLine label={t("Version")} value={<bdi>{`${HARBOR_BUILD} (Harbor ${__APP_VERSION__})`}</bdi>} />
       <InfoLine label={t("Build")} value={isTauri ? t("Desktop (Tauri 2 / WebView2)") : t("Web")} />
       <InfoLine label={t("Maintained by")} value="3zT" />
       <InfoLine
@@ -499,7 +500,7 @@ function ActionRow({
 }) {
   return (
     <div
-      className={`flex items-center justify-between gap-4 rounded-xl bg-surface px-4 py-3 ${
+      className={`flex items-center justify-between gap-4 rounded-xl bg-surface px-5 py-3 ${
         disabled ? "opacity-60" : ""
       }`}
     >

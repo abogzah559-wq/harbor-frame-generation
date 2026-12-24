@@ -296,7 +296,7 @@ export function LibraryPanel({
               }
             />
             {settings.cardHoverStyle === "default" && (
-              <div className="flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3">
+              <div className="flex items-center justify-between gap-3 rounded-xl bg-surface px-5 py-3">
             <span className="text-body text-ink-muted">{t("Open preview")}</span>
             <div className="flex gap-1.5">
               {(
@@ -1305,7 +1305,7 @@ function ClearSnapshotsButton() {
     void cleared;
   };
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl bg-surface px-3.5 py-2.5">
+    <div className="flex items-center justify-between gap-3 rounded-xl bg-surface px-5 py-2.5">
       <div className="flex flex-col gap-0.5">
         <p className="text-label font-medium text-ink">{uiText("Clear all saved frames")}</p>
         <p className="text-body text-ink-muted">

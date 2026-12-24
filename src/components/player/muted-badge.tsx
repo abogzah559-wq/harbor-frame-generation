@@ -13,7 +13,7 @@ export function MutedBadge({ snap, hidden }: { snap: PlayerSnapshot; hidden: boo
     <div
       dir="rtl"
       role="status"
-      className="pointer-events-none absolute right-6 top-8 z-30 flex items-center gap-2 rounded-full bg-canvas/85 px-3.5 py-2 text-field font-semibold text-ink"
+      className="pointer-events-none absolute right-gutter top-6 z-30 flex items-center gap-2 rounded-full bg-canvas/85 px-3.5 py-2 text-field font-semibold text-ink"
     >
       <VolumeX size={20} strokeWidth={2.1} className="text-danger" />
       {t("Sound is muted")}

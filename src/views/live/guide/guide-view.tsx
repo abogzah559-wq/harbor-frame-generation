@@ -5,20 +5,21 @@ import { computeTvgIdCounts, epgProgramsForChannel } from "@/lib/iptv/epg-resolv
 import { useEpgMapVersion } from "@/lib/iptv/epg-map";
 import { channelHasCatchup } from "@/lib/iptv/catchup";
 import type { EpgIndex, EpgProgram, IptvChannel } from "@/lib/iptv/types";
-import { isRtl, setScrolled } from "@/lib/scroll-dir";
+import { isRtl, scrolled, setScrolled } from "@/lib/scroll-dir";
 import { useLazyVisible } from "../hooks/use-lazy-visible";
 import { EpgMatchModal } from "./epg-match-modal";
 import { GuideChannelCell } from "./guide-channel-cell";
+import { GuideChannelList } from "./guide-channel-list";
 import { GuideProgramBlock } from "./guide-program-block";
 import { GuideTimeRuler } from "./guide-time-ruler";
 import {
-  CHANNEL_COL_PX,
   PX_PER_MS,
   SLOT_PX,
   ROW_HEIGHT_PX,
   RULER_HEIGHT_PX,
   WINDOW_HOURS,
   WINDOW_PX,
+  channelColPx,
   clampDuration,
   startOfWindow,
 } from "./guide-utils";
@@ -30,9 +31,16 @@ const COL_KEY = "harbor.guide.channel-col-px";
 function loadColPx(): number {
   try {
     const v = parseInt(localStorage.getItem(COL_KEY) ?? "", 10);
-    if (Number.isFinite(v) && v >= COL_MIN && v <= COL_MAX) return v;
+    // 300 used to be stored for everyone who opened the guide, without a choice.
+    if (v !== 300 && v >= COL_MIN && v <= COL_MAX) return v;
   } catch {}
-  return CHANNEL_COL_PX;
+  return channelColPx();
+}
+
+/** Tells the programmes where the guide stands (`shownWidth`): once it stands, not while it moves. */
+function markFrom(el: HTMLElement) {
+  const from = `${Math.round(scrolled(el))}px`;
+  if (el.style.getPropertyValue("--from") !== from) el.style.setProperty("--from", from);
 }
 
 export function GuideView({
@@ -44,6 +52,7 @@ export function GuideView({
   resetKey,
   showPrograms = true,
   currentChannelId,
+  openAtCurrent = false,
   scrollerRef,
 }: {
   channels: IptvChannel[];
@@ -54,6 +63,8 @@ export function GuideView({
   resetKey: string;
   showPrograms?: boolean;
   currentChannelId?: string | null;
+  /** The current channel is in the middle when the guide opens. */
+  openAtCurrent?: boolean;
   /** For a page that remembers how far down the guide was. */
   scrollerRef?: RefObject<HTMLDivElement | null>;
 }) {
@@ -75,11 +86,6 @@ export function GuideView({
 
   const [colPx, setColPx] = useState<number>(loadColPx);
   const dragRef = useRef<{ startX: number; startW: number } | null>(null);
-  useEffect(() => {
-    try {
-      localStorage.setItem(COL_KEY, String(colPx));
-    } catch {}
-  }, [colPx]);
   const onResizeDown = (e: React.PointerEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -95,6 +101,7 @@ export function GuideView({
     if (!dragRef.current) return;
     dragRef.current = null;
     try {
+      localStorage.setItem(COL_KEY, String(colPx));
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {}
   };
@@ -106,15 +113,24 @@ export function GuideView({
   }, [Math.floor(nowMs / (15 * 60_000))]);
 
   useEffect(() => {
-    if (scrolledRef.current) return;
+    if (scrolledRef.current || !showPrograms) return;
     if (channels.length === 0) return;
     const el = scrollRef.current;
     if (!el) return;
     const nowLeftInGrid = (nowMs - windowStart) * PX_PER_MS;
     const viewport = el.clientWidth - colPx;
     setScrolled(el, Math.max(0, Math.floor((nowLeftInGrid - viewport / 3) / SLOT_PX) * SLOT_PX));
+    markFrom(el);
     scrolledRef.current = true;
   }, [channels.length, windowStart, nowMs]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    const at = channels.findIndex((c) => c.id === currentChannelId);
+    if (!openAtCurrent || !el || at < 0) return;
+    const head = showPrograms ? RULER_HEIGHT_PX : 0;
+    el.scrollTop = at * ROW_HEIGHT_PX - (el.clientHeight - head - ROW_HEIGHT_PX) / 2;
+  }, []);
 
   const nowOffsetPx = (nowMs - windowStart) * PX_PER_MS;
   const showNowLine = nowMs >= windowStart && nowMs < windowEnd;
@@ -129,26 +145,31 @@ export function GuideView({
     </div>
   );
 
+  const sentinel = hasMore && (
+    <div ref={sentinelRef} className="sticky start-0 flex h-12 w-fit items-center px-4">
+      {loadingMore}
+    </div>
+  );
+  const matchModal = matchTarget && epg && (
+    <EpgMatchModal channel={matchTarget} epg={epg} onClose={() => setMatchTarget(null)} />
+  );
+  const canMatch = !!epg && epg.byChannel.size > 0;
+
   if (!showPrograms) {
     return (
-      <div ref={scrollRef} className="min-h-0 w-[460px] max-w-full overflow-y-auto rounded-xl border border-edge-soft bg-surface">
-        {channels.map((ch, i) => (
-          <div key={ch.id} className="flex">
-            <GuideChannelCell
-              channel={ch}
-              onPlay={onPlay}
-              index={i}
-              width={460}
-              current={ch.id === currentChannelId}
-            />
-          </div>
-        ))}
-        {hasMore && (
-          <div ref={sentinelRef} className="flex h-12 items-center justify-center">
-            {loadingMore}
-          </div>
-        )}
-      </div>
+      <>
+        <GuideChannelList
+          channels={channels}
+          programsOf={(ch) => programsByChannel.get(ch.id) ?? []}
+          nowMs={nowMs}
+          currentChannelId={currentChannelId}
+          scrollRef={scrollRef}
+          onPlay={onPlay}
+          onMatch={canMatch ? setMatchTarget : undefined}
+          end={sentinel}
+        />
+        {matchModal}
+      </>
     );
   }
 
@@ -162,6 +183,7 @@ export function GuideView({
       )}
       <div
         ref={scrollRef}
+        onScrollEnd={(e) => markFrom(e.currentTarget)}
         className="relative min-h-0 overflow-auto rounded-xl border border-edge-soft bg-surface"
       >
         <div
@@ -238,7 +260,7 @@ export function GuideView({
                       style={{ insetInlineStart: colPx }}
                     >
                       <span className="bg-surface">{t("No program info")}</span>
-                      {epg && epg.byChannel.size > 0 && (
+                      {canMatch && (
                         <button
                           onClick={() => setMatchTarget(ch)}
                           className="btn btn-sm h-8! gap-1.5! bg-raised! px-3! text-body! hover:text-ink"
@@ -274,11 +296,7 @@ export function GuideView({
               </div>
             );
           })}
-          {hasMore && (
-            <div ref={sentinelRef} className="sticky start-0 flex h-12 w-fit items-center px-4">
-              {loadingMore}
-            </div>
-          )}
+          {sentinel}
         </div>
       </div>
       {!hasMore && allChannels.length > channels.length && (
@@ -289,9 +307,7 @@ export function GuideView({
           })}
         </div>
       )}
-      {matchTarget && epg && (
-        <EpgMatchModal channel={matchTarget} epg={epg} onClose={() => setMatchTarget(null)} />
-      )}
+      {matchModal}
     </div>
   );
 }

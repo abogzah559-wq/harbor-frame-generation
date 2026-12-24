@@ -11,10 +11,13 @@ import type { NowItem } from "./use-live-home";
 export function NowCard({
   item,
   hydrated,
+  inGuide,
   onPlay,
 }: {
   item: NowItem;
   hydrated?: Meta | null;
+  /** The other channels have a programme guide: say when this one is not in it. */
+  inGuide: boolean;
   onPlay: (ch: IptvChannel) => void;
 }) {
   const t = useT();
@@ -82,11 +85,13 @@ export function NowCard({
           {title === channel.name ? (channel.group ? t(channel.group) : t("Live channel")) : <OwnText>{channel.name}</OwnText>}
         </span>
         <OwnText className="text-field font-semibold text-ink">{title}</OwnText>
-        {progress != null && (
+        {progress != null ? (
           <span className="mt-1 flex items-center gap-3">
             <ProgressLine value={progress} className="flex-1" />
             {left && <span className="shrink-0 text-caption font-medium text-ink-muted">{left}</span>}
           </span>
+        ) : (
+          inGuide && <span className="mt-1 truncate text-caption text-ink-subtle">{t("No program info")}</span>
         )}
       </span>
     </button>

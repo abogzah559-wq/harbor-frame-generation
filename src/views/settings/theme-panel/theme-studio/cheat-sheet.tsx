@@ -103,8 +103,7 @@ export function CheatSheet({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           onClick={onClose}
-          className="btn btn-quiet ms-auto"
-          style={{ background: "var(--color-accent)" }}
+          className="btn btn-sm btn-accent ms-auto"
         >
           {t("Done")}
         </button>

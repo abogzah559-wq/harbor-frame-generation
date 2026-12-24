@@ -121,7 +121,7 @@ export function CollectionsView() {
       <div className="flex w-full flex-col px-gutter pb-24">
         <div className="pt-24 lg:pt-28">
           <PageHeader
-            title={t("Collections")}
+            title={t("Film series")}
             text={t("Every saga in one place. Search anything: if it exists, it's here.")}
             before={
               !layoutHasGlobalBack() && (

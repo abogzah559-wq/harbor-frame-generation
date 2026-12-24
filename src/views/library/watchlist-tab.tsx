@@ -154,9 +154,7 @@ export function WatchlistTab() {
           }
         />
       )}
-      <div className="flex items-center justify-between">
-        <span className="text-body text-ink-muted">{subtitle}</span>
-      </div>
+      {merged.length > 0 && <p className="text-body text-ink-muted">{subtitle}</p>}
       {merged.length === 0 ? (
         <EmptyWatchlist connected={traktConnected} />
       ) : visible.length === 0 ? (

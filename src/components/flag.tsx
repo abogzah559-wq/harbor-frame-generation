@@ -4,12 +4,14 @@ import flagBra from "@/assets/flags/flag-bra.svg";
 import flagCes from "@/assets/flags/flag-ces.svg";
 import flagDan from "@/assets/flags/flag-dan.svg";
 import flagDeu from "@/assets/flags/flag-deu.svg";
+import flagEll from "@/assets/flags/flag-ell.svg";
 import flagEng from "@/assets/flags/flag-eng.svg";
 import flagFin from "@/assets/flags/flag-fin.svg";
 import flagFra from "@/assets/flags/flag-fra.svg";
 import flagHeb from "@/assets/flags/flag-heb.svg";
 import flagHin from "@/assets/flags/flag-hin.svg";
 import flagHun from "@/assets/flags/flag-hun.svg";
+import flagInd from "@/assets/flags/flag-ind.svg";
 import flagIta from "@/assets/flags/flag-ita.svg";
 import flagJpn from "@/assets/flags/flag-jpn.svg";
 import flagKor from "@/assets/flags/flag-kor.svg";
@@ -47,7 +49,9 @@ const FLAG: Record<string, string> = {
   Danish: flagDan,
   Finnish: flagFin,
   Hebrew: flagHeb,
+  Greek: flagEll,
   Hungarian: flagHun,
+  Indonesian: flagInd,
   Dutch: flagNld,
   Norwegian: flagNor,
   Polish: flagPol,

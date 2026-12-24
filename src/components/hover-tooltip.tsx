@@ -7,6 +7,7 @@ export function HoverTooltip({
   side = "bottom",
   align = "start",
   delayMs = 260,
+  repeats = false,
   className,
   children,
 }: {
@@ -15,10 +16,14 @@ export function HoverTooltip({
   side?: "top" | "bottom";
   align?: "start" | "center";
   delayMs?: number;
+  /** `children` show the label themselves: say it only when it is cut there. */
+  repeats?: boolean;
   className?: string;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [named, setNamed] = useState(true);
+  const hostRef = useRef<HTMLDivElement>(null);
   const timer = useRef<number | null>(null);
 
   const cancel = () => {
@@ -29,7 +34,11 @@ export function HoverTooltip({
   };
   const enter = () => {
     cancel();
-    timer.current = window.setTimeout(() => setOpen(true), delayMs);
+    timer.current = window.setTimeout(() => {
+      const cut = [...(hostRef.current?.querySelectorAll(".truncate") ?? [])].some((el) => el.scrollWidth > el.clientWidth);
+      setNamed(!repeats || cut);
+      setOpen(!repeats || cut || !!sublabel);
+    }, delayMs);
   };
   const leave = () => {
     cancel();
@@ -43,6 +52,7 @@ export function HoverTooltip({
 
   return (
     <div
+      ref={hostRef}
       className={`relative ${className ?? ""}`}
       onMouseEnter={enter}
       onMouseLeave={leave}
@@ -55,7 +65,7 @@ export function HoverTooltip({
           role="tooltip"
           className={`pointer-events-none absolute z-50 w-max max-w-[260px] rounded-lg border border-edge-soft/70 bg-elevated/95 px-2.5 py-1.5 text-body leading-snug font-medium text-ink shadow-[0_10px_28px_-12px_rgba(0,0,0,0.7)] animate-popover-in ${vCls} ${hCls}`}
         >
-          <span className="block whitespace-normal break-words">{label}</span>
+          {named && <span className="block whitespace-normal break-words">{label}</span>}
           {sublabel && (
             <span className="mt-0.5 block text-caption font-normal text-ink-subtle">
               {t(sublabel)}

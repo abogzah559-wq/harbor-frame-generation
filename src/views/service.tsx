@@ -158,7 +158,7 @@ export function ServiceView({ service }: { service: StreamingService }) {
 
       <div className="px-gutter pt-10">
         {loading && (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-x-4 gap-y-8">
+          <div className="poster-grid">
             {Array.from({ length: 18 }).map((_, i) => (
               <div key={i} className="harbor-loading aspect-[2/3] rounded-[var(--poster-radius,12px)]" />
             ))}
@@ -173,7 +173,7 @@ export function ServiceView({ service }: { service: StreamingService }) {
               <>
                 {bucket.movies.length >= 10 ? (
                   <>
-                    <Row title={t("Top 10 Movies on {name}", { name: meta.name })} min={180} shape="rank">
+                    <Row title={t("Top 10 Movies on {name}", { name: meta.name })} min={216} shape="rank">
                       {bucket.movies.slice(0, 10).map((m, i) => (
                         <TopRankCard key={m.id} meta={m} rank={i + 1} />
                       ))}
@@ -195,7 +195,7 @@ export function ServiceView({ service }: { service: StreamingService }) {
                 ) : null}
                 {bucket.series.length >= 10 ? (
                   <>
-                    <Row title={t("Top 10 Series on {name}", { name: meta.name })} min={180} shape="rank">
+                    <Row title={t("Top 10 Series on {name}", { name: meta.name })} min={216} shape="rank">
                       {bucket.series.slice(0, 10).map((m, i) => (
                         <TopRankCard key={m.id} meta={m} rank={i + 1} />
                       ))}
@@ -223,7 +223,7 @@ export function ServiceView({ service }: { service: StreamingService }) {
         {!loading && category.id !== "all" && (
           <>
             {merged.length > 0 ? (
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-x-4 gap-y-8">
+              <div className="poster-grid">
                 {merged.map((m) => (
                   <PickCard key={m.id} meta={m} />
                 ))}
@@ -379,7 +379,7 @@ function CategoryFab({
   }, [open]);
 
   return (
-    <div data-filter-fab className="fixed bottom-10 start-1/2 z-40 -translate-x-1/2 rtl:translate-x-1/2">
+    <div data-filter-fab className="fixed bottom-[var(--float-bottom,2.5rem)] start-1/2 z-40 -translate-x-1/2 rtl:translate-x-1/2">
       {open && (
         <div className="absolute bottom-full start-1/2 mb-2 max-h-[60vh] w-52 -translate-x-1/2 overflow-y-auto rounded-xl border border-edge bg-elevated p-1.5 shadow-2xl rtl:translate-x-1/2">
           {CATEGORIES.map((c) => (

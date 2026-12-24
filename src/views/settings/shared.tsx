@@ -87,7 +87,7 @@ export function Section({
     >
       {!untitled && (
         <div className="flex flex-col gap-1 pb-2">
-          <h2 className="section-title"><Kashida>{title}</Kashida></h2>
+          <h2 className="section-title"><Kashida max={1}>{title}</Kashida></h2>
           {subtitle && <p className="text-label text-ink-muted">{uiText(subtitle)}</p>}
         </div>
       )}
@@ -150,7 +150,7 @@ export function KeyField({
   }, []);
 
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <label className="text-label font-semibold text-ink-muted">
@@ -388,8 +388,13 @@ export function ToggleRow({
           {lockReason ? <Why icon="lock">{lockReason}</Why> : note ? <Why>{note}</Why> : null}
         </span>
       </span>
-      <span className={`flex shrink-0 items-center gap-2.5 ${locked ? "opacity-45" : ""}`}>
-        {preview && <Eye size={15} className={`transition-colors ${hover ? "text-accent" : "text-ink-subtle"}`} />}
+      <span className={`flex shrink-0 items-center gap-4 ${locked ? "opacity-45" : ""}`}>
+        {preview && (
+          <span className={`flex items-center gap-1.5 text-caption font-medium transition-colors ${hover ? "text-accent" : "text-ink-subtle"}`}>
+            <Eye size={16} />
+            {uiText("Preview")}
+          </span>
+        )}
         <Switch on={effective} />
       </span>
     </button>

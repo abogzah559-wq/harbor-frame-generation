@@ -97,7 +97,7 @@ export function ChannelPicker({
             onChange={setPlaylistId}
           />
         )}
-        <div className="field flex min-w-[260px] max-w-[560px] flex-1 items-center gap-3 rounded-full!">
+        <div className="field flex min-w-[260px] max-w-[560px] flex-1 items-center gap-3 rounded-pill!">
           <Search size={18} strokeWidth={2} className="shrink-0 text-ink-subtle" />
           <input
             autoFocus
@@ -195,16 +195,18 @@ export function ChannelPicker({
         </div>
       </div>
 
-      <footer className="flex shrink-0 items-center gap-2 border-t border-edge-soft px-gutter py-4">
-        <Link2 size={18} className="shrink-0 text-ink-subtle" />
-        <input
-          value={manual}
-          onChange={(e) => setManual(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && submitManual()}
-          placeholder={t("Or paste a stream URL")}
-          spellCheck={false}
-          className="field-bare"
-        />
+      <footer className="flex shrink-0 items-center gap-3 border-t border-edge-soft px-gutter py-4">
+        <div className="field flex flex-1 items-center gap-3 rounded-full!">
+          <Link2 size={18} className="shrink-0 text-ink-subtle" />
+          <input
+            value={manual}
+            onChange={(e) => setManual(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && submitManual()}
+            placeholder={t("Or paste a stream URL")}
+            spellCheck={false}
+            className="field-bare"
+          />
+        </div>
         <button
           onClick={submitManual}
           disabled={!/^https?:\/\//i.test(manual.trim())}

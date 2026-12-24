@@ -57,7 +57,7 @@ export function MalPanel() {
   return (
     <>
       {!isConnected ? (
-        <section className="flex flex-col gap-5 rounded-xl bg-surface p-7">
+        <section className="flex flex-col gap-5 rounded-xl bg-surface p-5">
           <div className="flex flex-col gap-2">
             <h2 className="text-heading font-medium text-ink">
               {t("Connect your MyAnimeList account")}
@@ -111,7 +111,7 @@ export function MalPanel() {
               }
             />
           )}
-          <div className="flex items-center justify-between gap-4 rounded-xl bg-surface px-4 py-3">
+          <div className="flex items-center justify-between gap-4 rounded-xl bg-surface px-5 py-3">
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-400/12 ring-1 ring-emerald-400/30 text-emerald-300">
                 <Check size={16} strokeWidth={2.4} />

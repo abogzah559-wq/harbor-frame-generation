@@ -163,7 +163,7 @@ export function Kids({ active = true }: { active?: boolean }) {
           <KidsDoodles />
           <div className="relative">
             <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-10 bottom-0">
-              <img src="/kids/doodles/lilleaflitter.png" alt="" draggable={false} className="absolute left-[2%] top-6 h-11 w-auto -rotate-12 opacity-90" />
+              <img src="/kids/doodles/lilleaflitter.png" alt="" draggable={false} className="absolute top-6 h-11 w-auto -rotate-12 ltr:left-[2%] rtl:right-[2%] opacity-90" />
               <img src="/kids/doodles/lilpurpocto.png" alt="" draggable={false} className="absolute left-[26%] top-9 h-12 w-auto opacity-90" />
               <img src="/kids/doodles/lilwhitestar.png" alt="" draggable={false} className="absolute left-[46%] top-3 h-6 w-auto opacity-80" />
               <img src="/kids/doodles/lilorangestar2.png" alt="" draggable={false} className="absolute left-[56%] top-11 h-9 w-auto opacity-90" />

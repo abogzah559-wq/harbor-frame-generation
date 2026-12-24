@@ -7,7 +7,8 @@ export function WindowControlButtons({ t }: { t: (key: string) => string }) {
   const maxed = useMaximized();
   if (!IS_TAURI) return null;
   return (
-    <div className="pointer-events-auto flex items-center gap-1">
+    // The button that closes stands in the corner.
+    <div className="pointer-events-auto flex shrink-0 items-center gap-1 in-data-[slot$=left]:flex-row-reverse">
       <button
         onClick={minimize}
         aria-label={t("chrome.minimize")}

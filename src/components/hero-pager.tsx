@@ -34,7 +34,7 @@ export function HeroPager({
               onClick={() => onJump(i)}
               aria-label={t("Slide {n}", { n: i + 1 })}
               aria-current={i === active || undefined}
-              className="group/line flex h-10 items-center pe-2.5"
+              className={`group/line flex h-10 items-center ${centred ? "px-[5px]" : "pe-2.5"}`}
             >
               <span
                 className={`relative h-1 overflow-hidden rounded-full transition-[width,background-color] duration-500 ease-out ${

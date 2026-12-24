@@ -10,6 +10,7 @@ function keepInside(e: React.PointerEvent<HTMLElement>) {
   if (over) tip.style.marginLeft = `${over}px`;
 }
 
+/** In the player's bottom row `--over-bar` lifts tips and menus above the seek bar. */
 export function Tooltip({
   label,
   children,
@@ -27,7 +28,7 @@ export function Tooltip({
       <div
         role="tooltip"
         className={`pointer-events-none absolute z-30 whitespace-nowrap rounded-lg border border-white/10 bg-black/90 px-2.5 py-1 text-body font-medium text-white opacity-0 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.7)] transition-opacity duration-150 group-hover/tip:opacity-100 group-has-[[aria-expanded=true]]/tip:opacity-0 ${
-          side === "top" ? "bottom-[calc(100%+8px)]" : "top-[calc(100%+8px)]"
+          side === "top" ? "bottom-[var(--over-bar,calc(100%+8px))]" : "top-[calc(100%+8px)]"
         } ${align === "end" ? "end-0" : "left-1/2 -translate-x-1/2"}`}
       >
         {t(label)}

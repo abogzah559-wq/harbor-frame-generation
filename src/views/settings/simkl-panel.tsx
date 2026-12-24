@@ -64,7 +64,7 @@ export function SimklPanel() {
   return (
     <>
       {!isConnected ? (
-        <section className="flex flex-col gap-5 rounded-xl bg-surface p-7">
+        <section className="flex flex-col gap-5 rounded-xl bg-surface p-5">
           <div className="flex flex-col gap-2">
             <h2 className="text-heading font-medium text-ink">
               {t("Connect your Simkl account")}
@@ -96,7 +96,7 @@ export function SimklPanel() {
             title={t("Connected")}
             subtitle={t("Harbor will mark what you finish as watched on Simkl and sync your plan-to-watch list.")}
           >
-            <div className="flex items-center justify-between gap-4 rounded-xl bg-surface px-4 py-3">
+            <div className="flex items-center justify-between gap-4 rounded-xl bg-surface px-5 py-3">
               <div className="flex items-center gap-3">
                 {simklAvatar ? (
                   <img
@@ -259,7 +259,7 @@ export function SimklPanel() {
             subtitle={t("Choose which Simkl rails appear on your home screen.")}
           >
             <div className="flex flex-col gap-6">
-              <div className="flex flex-col gap-2 rounded-xl bg-surface p-4">
+              <div className="flex flex-col gap-2 rounded-xl bg-surface p-5">
                 <h3 className="text-label font-bold text-ink">{t("Movies")}</h3>
                 <ToggleRow
                   label={t("Plan to Watch")}
@@ -275,7 +275,7 @@ export function SimklPanel() {
                 />
               </div>
 
-              <div className="flex flex-col gap-2 rounded-xl bg-surface p-4">
+              <div className="flex flex-col gap-2 rounded-xl bg-surface p-5">
                 <h3 className="text-label font-bold text-ink">{t("TV Shows")}</h3>
                 <ToggleRow
                   label={t("Watching")}
@@ -303,7 +303,7 @@ export function SimklPanel() {
                 />
               </div>
 
-              <div className="flex flex-col gap-2 rounded-xl bg-surface p-4">
+              <div className="flex flex-col gap-2 rounded-xl bg-surface p-5">
                 <h3 className="text-label font-bold text-ink">{t("Anime")}</h3>
                 <ToggleRow
                   label={t("Watching")}

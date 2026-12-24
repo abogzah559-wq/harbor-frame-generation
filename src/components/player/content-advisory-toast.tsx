@@ -55,7 +55,7 @@ export function ContentAdvisoryToast({ categories, playKey }: { categories: Advi
         window.clearTimeout(timerRef.current);
         timerRef.current = window.setTimeout(() => setVisible(false), HOVER_TAIL_MS);
       }}
-      className={`pointer-events-auto absolute start-6 top-20 z-30 w-[266px] rounded-lg border border-edge-soft/70 bg-canvas/85 px-4 py-3.5 shadow-[0_18px_50px_-16px_rgba(0,0,0,0.72)] transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`pointer-events-auto absolute start-6 top-20 z-30 w-[250px] lg:w-[266px] rounded-lg border border-edge-soft/70 bg-canvas/85 px-4 py-3.5 shadow-[0_18px_50px_-16px_rgba(0,0,0,0.72)] transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         visible ? "translate-y-0 opacity-100" : "-translate-y-1.5 opacity-0"
       }`}
     >

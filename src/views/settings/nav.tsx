@@ -1253,7 +1253,7 @@ export function SettingsNav({
           )}
         </div>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-3 pb-8 pt-4 [mask-image:linear-gradient(to_bottom,transparent_6px,black_28px,black_calc(100%-28px),transparent)]">
+      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto scroll-py-10 px-3 pb-8 pt-4 [mask-image:linear-gradient(to_bottom,transparent_6px,black_28px,black_calc(100%-28px),transparent)]">
         {matches && (
           <div className="flex flex-col gap-1">
             {matches.length === 0 && (!optionMatches || optionMatches.length === 0) && (

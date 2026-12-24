@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
+import { Kashida } from "@/components/kashida";
 import { Row } from "@/components/row";
 import { useT, t } from "@/lib/i18n";
 import { computeTvgIdCounts } from "@/lib/iptv/epg-resolver";
@@ -207,7 +208,7 @@ function RailRow({
       className="group/see inline-flex items-center gap-2 text-ink transition-colors hover:text-ink-muted"
     >
       {rail.flagCode && <RailFlag code={rail.flagCode} />}
-      <span dir="auto">{t(rail.title)}</span>
+      <span dir="auto"><Kashida>{t(rail.title)}</Kashida></span>
       <ChevronRight
         size={18}
         strokeWidth={2.4}
@@ -218,12 +219,13 @@ function RailRow({
     rail.title
   );
   return (
-    <Row title={title} shape="landscape" min={300} scrollKey={`live-home:${sourceId}:${rail.key}`}>
+    <Row title={title} shape="wide" min={300} scrollKey={`live-home:${sourceId}:${rail.key}`}>
       {items.map((it) => (
         <NowCard
           key={it.channel.id}
           item={it}
           hydrated={hydrations.get(hydrationKey(it)) ?? null}
+          inGuide={!!epg && epg.byChannel.size > 0}
           onPlay={onPlay}
         />
       ))}

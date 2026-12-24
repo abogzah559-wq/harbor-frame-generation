@@ -1361,7 +1361,6 @@ Section Install
   ; taken away since the last install
   ${If} $DesktopShortcut = 1
   ${OrIf} $NoShortcutMode = 1 ; only looks after a shortcut that is there
-  ${OrIf} $WixMode = 1
     Call CreateOrUpdateDesktopShortcut
   ${EndIf}
 

@@ -33,7 +33,7 @@ function MetaRow({ m, onClose, index }: { m: Meta; onClose: () => void; index?: 
           )}
           {m.imdbRating && (
             <span className="flex items-center gap-1 text-ink">
-              <Star size={13} className="fill-accent text-accent" />
+              <Star size={13} className="text-amber-400" fill="currentColor" strokeWidth={0} />
               {m.imdbRating}
             </span>
           )}

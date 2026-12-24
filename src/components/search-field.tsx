@@ -26,7 +26,7 @@ export function SearchField({
         placeholder={placeholder}
         spellCheck={false}
         autoFocus={autoFocus}
-        className="field w-full rounded-full! ps-11! pe-11!"
+        className="field w-full rounded-pill! ps-11! pe-11!"
       />
       {value && (
         <button

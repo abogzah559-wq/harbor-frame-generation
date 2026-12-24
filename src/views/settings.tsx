@@ -106,7 +106,7 @@ const SECTION_META: Record<SectionId, { label: string; sub: string }> = {
   },
   hotkeys: {
     label: "Hotkeys",
-    sub: "Every shortcut Harbor responds to. Click a binding to rebind it.",
+    sub: "Every shortcut Harbor responds to.",
   },
   theme: {
     label: "Theme & appearance",
@@ -245,8 +245,8 @@ export function Settings({ active: activeView = true }: { active?: boolean }) {
     <div ref={rootRef} className="flex h-full bg-canvas">
       <SettingsNav active={active} onChange={handleNav} />
       <div className="relative min-w-0 flex-1">
-      <main ref={scrollRef} className="settings-axis h-full overflow-y-auto pt-28 pb-28">
-        <div data-tauri-drag-region className="mx-auto flex max-w-[900px] flex-col gap-8 px-12 max-[1000px]:px-6">
+      <main ref={scrollRef} className="h-full overflow-y-auto px-12 pb-28 pt-28 [scrollbar-gutter:stable_both-edges] max-[1000px]:px-6">
+        <div data-tauri-drag-region className="settings-column flex flex-col gap-8">
           {!(active === "relay" && relayMode !== "panel") && (
             <header className="flex flex-col gap-2">
               <h1 className="page-title text-ink">

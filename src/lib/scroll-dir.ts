@@ -1,3 +1,5 @@
+import type { WheelEvent } from "react";
+
 // A row that reads from the right begins at the right, and the browser then counts its scrollLeft
 // from 0 down. These count from where the row begins, whichever side that is.
 
@@ -24,4 +26,9 @@ export function scrollOn(el: Element, px: number) {
 export function hiddenEnds(el: Element, slack = 4) {
   const at = scrolled(el);
   return { before: at > slack, after: at < scrollRoom(el) - slack };
+}
+
+/** For a row's `onWheel`: the wheel moves it sideways. */
+export function wheelSideways(e: WheelEvent<HTMLElement>): void {
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) setScrolled(e.currentTarget, scrolled(e.currentTarget) + e.deltaY);
 }

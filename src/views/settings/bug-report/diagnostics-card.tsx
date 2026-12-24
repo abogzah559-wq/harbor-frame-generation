@@ -7,7 +7,7 @@ export function DiagnosticsCard({ diag }: { diag: Diagnostics | null }) {
   const [open, setOpen] = useState(false);
   if (!diag) {
     return (
-      <div className="flex items-center gap-2 rounded-xl bg-surface px-4 py-3 text-body text-ink-muted">
+      <div className="flex items-center gap-2 rounded-xl bg-surface px-5 py-3 text-body text-ink-muted">
         {uiText("Loading environment details…")}
       </div>
     );

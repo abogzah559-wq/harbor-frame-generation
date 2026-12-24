@@ -799,8 +799,8 @@ export function Home({ active = true }: { active?: boolean }) {
             </div>
           </div>
           {editMode && (
-            <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
-              <div className="pointer-events-auto rounded-xl border border-edge-soft bg-canvas/95 px-3 py-2 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.75)]">
+            <div className="float-bar">
+              <div>
                 <CustomizeBar
                   editMode={editMode}
                   customization={homeRowsCustom}

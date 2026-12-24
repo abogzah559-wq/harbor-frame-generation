@@ -20,7 +20,7 @@ export function ExportBlock({
     }
   };
   return (
-    <div className="flex flex-col gap-2 rounded-xl bg-surface p-4">
+    <div className="flex flex-col gap-2 rounded-xl bg-surface p-5">
       <div className="flex items-center justify-between gap-2">
         <span className="text-label font-bold text-ink-muted">
           {t("Theme code")}

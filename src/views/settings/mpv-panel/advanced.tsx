@@ -50,7 +50,7 @@ export function AdvancedMpvSection() {
         </div>
       )}
       {compiled && (
-        <details className="group rounded-xl bg-surface px-3.5 py-2.5">
+        <details className="group rounded-xl bg-surface px-5 py-2.5">
           <summary className="cursor-pointer list-none text-body font-semibold text-ink-muted transition-colors hover:text-ink min-h-10">
             {t("See the mpv.conf your dials above generate")}
           </summary>

@@ -1,4 +1,4 @@
-import { Check, ChevronLeft, ExternalLink, Loader2 } from "lucide-react";
+import { Check, ChevronLeft, ExternalLink, Loader2, User } from "lucide-react";
 import { useState } from "react";
 import stremioLogo from "@/assets/stremio-wordmark.png";
 import { useAuth } from "@/lib/auth";
@@ -55,16 +55,16 @@ export function StremioStep() {
         <StepHeading about="Stremio" title={t("You're in")}>
           {t("Library and addons will sync in once you're past setup.")}
         </StepHeading>
-        <div className="flex max-w-[560px] items-center gap-4 rounded-lg border border-edge-soft bg-elevated px-5 py-4">
+        <div className="flex items-center gap-4 rounded-xl border border-edge-soft bg-elevated px-5 py-4">
           <StremioAvatar
             src={user.avatar}
-            initial={(user.fullname || user.email || "?").trim()[0]?.toUpperCase() ?? "?"}
+            initial={(user.fullname || user.email).trim()[0]?.toUpperCase()}
           />
           <div className="min-w-0 flex-1">
             <div className="truncate text-field font-medium text-ink">
-              {user.fullname || user.email.split("@")[0]}
+              {user.fullname || user.email.split("@")[0] || t("Your account")}
             </div>
-            <div className="truncate text-label text-ink-muted">{user.email}</div>
+            {user.email && <div className="truncate text-label text-ink-muted">{user.email}</div>}
           </div>
           <Check size={20} className="text-accent" />
         </div>
@@ -203,7 +203,7 @@ function FormField({
   );
 }
 
-function StremioAvatar({ src, initial }: { src?: string; initial: string }) {
+function StremioAvatar({ src, initial }: { src?: string; initial?: string }) {
   const [failed, setFailed] = useState(false);
   const url = !failed ? src || "https://web.stremio.com/images/default_avatar.png" : null;
   if (url) {
@@ -218,7 +218,7 @@ function StremioAvatar({ src, initial }: { src?: string; initial: string }) {
   }
   return (
     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-field font-medium text-canvas">
-      {initial}
+      {initial ?? <User size={20} />}
     </div>
   );
 }

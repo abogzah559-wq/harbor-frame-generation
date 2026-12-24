@@ -19,7 +19,7 @@ export function PageHeader({
         {before}
         <div className="min-w-0">
           <h1 className="page-title text-ink">{title}</h1>
-          {text && <p className="mt-1 max-w-[80ch] text-pretty text-field text-ink-muted">{text}</p>}
+          {text && <p className="mt-2.5 max-w-[80ch] text-pretty text-field text-ink-muted">{text}</p>}
         </div>
       </div>
       {end && <div className="flex shrink-0 flex-wrap items-center gap-2">{end}</div>}

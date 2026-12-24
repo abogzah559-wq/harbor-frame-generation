@@ -80,7 +80,7 @@ export function RemoteServerSection() {
   const pill = !saved ? PILL.off : reach === null ? PILL.checking : reach ? PILL.connected : PILL.unreachable;
 
   return (
-    <section id={settingsAnchor("Remote streaming server")} className="scroll-mt-28 flex flex-col gap-4 rounded-xl bg-surface p-7">
+    <section id={settingsAnchor("Remote streaming server")} className="scroll-mt-28 flex flex-col gap-4 rounded-xl bg-surface p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h2 className="text-heading font-medium text-ink">{t("Remote streaming server")}</h2>
@@ -120,14 +120,14 @@ export function RemoteServerSection() {
       </div>
 
       {saved && (
-        <>
+        <div className="-mx-5 flex flex-col">
           <ToggleRow
             label={t("Use exclusively (never fall back to local)")}
             sub={t("If the server is unreachable, playback fails instead of streaming locally. Use this when your VPN runs on the server machine and torrent traffic must never leave this one.")}
             value={settings.remoteStreamServerStrict}
             onChange={(v) => update({ remoteStreamServerStrict: v })}
           />
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3">
+          <div className="flex items-center justify-between gap-3 px-5 py-4">
             <div className="flex min-w-0 flex-col">
               <span className="text-label font-medium text-ink">{t("Test connection")}</span>
               <span className="text-body text-ink-muted">
@@ -157,7 +157,7 @@ export function RemoteServerSection() {
               </div>
             </div>
           )}
-        </>
+        </div>
       )}
     </section>
   );

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Tv } from "lucide-react";
+import { Kashida } from "@/components/kashida";
 import { useT } from "@/lib/i18n";
 import type { IptvChannel } from "@/lib/iptv/types";
 import {
@@ -217,9 +218,7 @@ function Row({
       className="group/row relative flex w-full min-w-0 flex-col gap-2.5"
       onKeyDown={onKey}
     >
-      <h2 className="text-caption font-semibold text-ink-subtle">
-        {t(title)}
-      </h2>
+      <h2 className="section-title"><Kashida>{t(title)}</Kashida></h2>
       <div className="relative w-full">
         <div
           ref={trackRef}

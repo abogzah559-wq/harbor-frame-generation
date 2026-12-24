@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { close, minimize } from "@/lib/window";
+import { close, minimize, toggleMaximize, useMaximized } from "@/lib/window";
 import { toggleWindowFullscreen } from "@/lib/fullscreen-state";
 import { useWindowFullscreen } from "@/lib/use-window-fullscreen";
 import { useSettings } from "@/lib/settings";
@@ -7,10 +7,13 @@ import { useT } from "@/lib/i18n";
 
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
-/** `bare` leaves out the round frames, like the buttons of the main top bar. */
-export function WindowControls({ bare = false }: { bare?: boolean }) {
+/** `bare` leaves out the round frames, like the buttons of the main top bar. The middle button
+ *  fills the whole screen, or with `maximize` only what the taskbar leaves. */
+export function WindowControls({ bare = false, maximize = false }: { bare?: boolean; maximize?: boolean }) {
   const { settings } = useSettings();
   const fullscreen = useWindowFullscreen();
+  const maximized = useMaximized();
+  const large = maximize ? maximized : fullscreen;
   const t = useT();
   if (!IS_TAURI || settings.useNativeTitleBar) return null;
   return (
@@ -18,8 +21,8 @@ export function WindowControls({ bare = false }: { bare?: boolean }) {
       <Ctl bare={bare} label={t("chrome.minimize")} onClick={minimize}>
         <path d="M3 6.5h7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
       </Ctl>
-      <Ctl bare={bare} label={fullscreen ? t("chrome.restore") : t("chrome.maximize")} onClick={() => void toggleWindowFullscreen()}>
-        {fullscreen ? (
+      <Ctl bare={bare} label={large ? t("chrome.restore") : t("chrome.maximize")} onClick={() => void (maximize ? toggleMaximize() : toggleWindowFullscreen())}>
+        {large ? (
           <>
             <rect x="2.5" y="4.5" width="6" height="6" stroke="currentColor" strokeWidth="1.4" rx="1" />
             <path d="M5 4.5V3a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-.5.5H9" stroke="currentColor" strokeWidth="1.4" fill="none" />

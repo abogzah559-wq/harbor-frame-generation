@@ -229,13 +229,13 @@ function GridPane({ grid, scrollKey, tabBar }: { grid: GridSpec; scrollKey?: str
 
   const body = (
     <>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(185px,1fr))] gap-x-6 gap-y-10">
+      <div className="poster-grid">
         {metas.map((m, i) => (
           <PickCard key={`${m.id}-${i}`} meta={m} kids={!!hero} />
         ))}
       </div>
       {!done && metas.length === 0 && (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(185px,1fr))] gap-x-6 gap-y-10">
+        <div className="poster-grid">
           {Array.from({ length: 12 }).map((_, i) => (
             <div key={i} className="harbor-loading aspect-[2/3] rounded-[var(--poster-radius,12px)]" />
           ))}

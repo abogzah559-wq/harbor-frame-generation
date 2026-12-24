@@ -91,7 +91,7 @@ function BannerSkeleton({ tools }: { tools?: ReactNode }) {
     <section className="flex flex-col gap-3">
       <Heading />
       <div className={GRID}>
-        <div className="harbor-loading min-h-[clamp(420px,54vh,760px)] rounded-xl" />
+        <div className="harbor-loading min-h-[clamp(420px,54vh,660px)] rounded-xl" />
         <div className="harbor-loading rounded-xl" />
       </div>
       <HeroPager count={0} active={0} onJump={() => {}} end={tools} />

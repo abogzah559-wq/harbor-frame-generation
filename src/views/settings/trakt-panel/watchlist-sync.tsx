@@ -158,7 +158,7 @@ export function WatchlistSync() {
 
   if (phase.kind === "running") {
     return (
-      <div className="flex items-center gap-2.5 rounded-xl bg-surface px-4 py-3 text-body text-ink-muted">
+      <div className="flex items-center gap-2.5 rounded-xl bg-surface px-5 py-3 text-body text-ink-muted">
         <Loader2 size={15} className="animate-spin" />
         {phase.label}
       </div>

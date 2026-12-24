@@ -1048,7 +1048,7 @@ export function DetailView({
                 </p>
               )}
               <TitlePlate title={heroTitle} logo={logo} loading={!heroArt} />
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-field font-medium text-ink">
+              <div data-facts className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-field font-medium text-ink">
                 {year && (
                   <Pill
                     onClick={() => {
@@ -1573,8 +1573,8 @@ export function DetailView({
               />
               </FadeInUp>
               {/* While arranging, the buttons stay in sight at the bottom of the window. */}
-              <div className={layoutEdit ? "pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4" : "flex justify-end"}>
-                <div className={layoutEdit ? "pointer-events-auto flex items-center gap-2 rounded-xl border border-edge bg-elevated p-2 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.75)]" : "-me-4"}>
+              <div className={layoutEdit ? "float-bar" : "flex justify-end"}>
+                <div className={layoutEdit ? "" : "-me-4"}>
                   {layoutEdit && hasChanges && (
                     <button type="button" onClick={() => persist(resetDetailCustomization())} className="btn btn-sm btn-quiet">
                       <RotateCcw size={16} strokeWidth={2} />

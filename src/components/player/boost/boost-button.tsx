@@ -74,7 +74,6 @@ export function BoostControl({
   if (live && !boostSupported()) return null;
 
   const big = variant === "stremio";
-  const iconSize = big ? 26 : 22;
   const pct = progress && progress.total ? Math.round((progress.done / progress.total) * 100) : null;
   const label = calibrating
     ? t("Measuring your GPU…")
@@ -100,7 +99,7 @@ export function BoostControl({
       aria-label={t("Toggle frame generation")}
       aria-pressed={on}
       className={`pointer-events-auto relative flex items-center justify-center transition-[background-color,color] ${
-        big ? "h-16 w-14 rounded-s-xl" : "h-12 w-11 rounded-s-full ps-1"
+        big ? "h-16 w-12 rounded-xl" : "h-12 w-12 rounded-full"
       } ${
         on
           ? big
@@ -111,7 +110,7 @@ export function BoostControl({
             : "text-white/85 hover:bg-white/10 hover:text-white"
       }`}
     >
-      {busy || calibrating ? <Loader2 size={iconSize} strokeWidth={1.9} className="animate-spin" /> : <Sparkles size={iconSize} strokeWidth={1.9} />}
+      {busy || calibrating ? <Loader2 size={22} strokeWidth={1.9} className="animate-spin" /> : <Sparkles size={22} strokeWidth={1.9} />}
       {busy && pct != null && (
         <span className="absolute bottom-1 text-micro font-bold tabular-nums text-white/90">{pct}%</span>
       )}
@@ -126,23 +125,23 @@ export function BoostControl({
       type="button"
       onClick={() => setSettingsOpen(true)}
       aria-label={t("Frame generation settings")}
-      className={`pointer-events-auto flex items-center justify-center text-white/75 transition-colors hover:text-white ${
-        big ? "h-16 w-7 rounded-e-xl hover:bg-white/[0.05]" : "h-12 w-7 rounded-e-full pe-1.5 hover:bg-white/10"
-      } ${on ? (big ? "bg-white/[0.08]" : "bg-white/22") : ""}`}
+      className={`pointer-events-auto flex items-center justify-center transition-colors ${
+        big ? "h-16 w-12 rounded-xl text-white/90 hover:bg-white/[0.05]" : "h-12 w-12 rounded-full text-white/85 hover:bg-white/10 hover:text-white"
+      }`}
     >
-      <Settings2 size={16} strokeWidth={1.9} />
+      <Settings2 size={22} strokeWidth={1.9} />
     </button>
   );
 
   return (
-    <div className="relative flex items-center">
+    <div className="relative flex items-center gap-[inherit]">
       <Tooltip label={label}>{main}</Tooltip>
       <Tooltip label={t("Frame generation settings")}>{gear}</Tooltip>
       {error && (
         <div
           role="alert"
           onClick={() => boostClearError()}
-          className="pointer-events-auto absolute bottom-[calc(100%+10px)] end-0 w-[320px] cursor-pointer rounded-xl border border-red-400/30 bg-black/85 px-3 py-2 text-body leading-snug text-red-200 shadow-xl"
+          className="pointer-events-auto absolute bottom-[var(--over-bar,calc(100%+10px))] end-0 w-[320px] cursor-pointer rounded-xl border border-red-400/30 bg-black/85 px-3 py-2 text-body leading-snug text-red-200 shadow-xl"
         >
           {errorText(error)}
         </div>
@@ -151,7 +150,7 @@ export function BoostControl({
         <div
           role="status"
           onClick={() => boostClearNotice()}
-          className="pointer-events-auto absolute bottom-[calc(100%+10px)] end-0 w-[320px] cursor-pointer rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-body leading-snug text-white/90 shadow-xl"
+          className="pointer-events-auto absolute bottom-[var(--over-bar,calc(100%+10px))] end-0 w-[320px] cursor-pointer rounded-xl border border-white/15 bg-black/85 px-3 py-2 text-body leading-snug text-white/90 shadow-xl"
         >
           {notice}
         </div>

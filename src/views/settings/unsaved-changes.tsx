@@ -78,7 +78,7 @@ export function SettingsUnsavedChanges({ active }: { active: boolean }) {
       {/* On the content's centre line, clear of SettingsJumpBar under it. */}
       {dirty && !pendingLeave && (
         <div className="harbor-unsaved-bar pointer-events-none absolute inset-x-0 bottom-[88px] z-[190]">
-          <div className="settings-axis flex justify-center">
+          <div className="flex justify-center">
           <div className="animate-modal-in pointer-events-auto mx-4 flex w-full max-w-2xl items-center gap-3 rounded-xl border border-edge bg-elevated py-3 pe-3 ps-5 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)]">
             <AlertTriangle size={17} className="shrink-0 text-amber-300" strokeWidth={2.2} />
             <span className="flex-1 truncate text-label text-ink">

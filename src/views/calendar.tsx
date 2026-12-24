@@ -144,7 +144,7 @@ export function CalendarView() {
   } else if (loading && filtered.length === 0) {
     body = <CalendarSkeleton />;
   } else if (filtered.length === 0) {
-    body = <EmptyState source={source} filter={filter} watchlistOnly={watchlistOnly} />;
+    body = <EmptyState source={source} filter={filter} watchlistOnly={watchlistOnly} onAll={() => update({ calendarSource: "all" })} />;
   } else {
     body = (
       <MonthGrid
@@ -160,24 +160,10 @@ export function CalendarView() {
 
   return (
     <main className="flex h-full flex-col overflow-hidden">
-      <header className="shrink-0 border-b border-edge-soft px-gutter pb-4 pt-24 lg:pt-28">
+      <header className="mx-gutter shrink-0 border-b border-edge-soft pb-4 pt-24 lg:pt-28">
         <PageHeader
           title={t("Calendar")}
           text={t("Upcoming movies and episodes, day by day.")}
-          end={
-            <>
-              <button type="button" onClick={goPrev} className="btn btn-sm btn-icon" aria-label={t("Previous month")}>
-                <ChevronLeft size={20} strokeWidth={2} className="dir-icon" />
-              </button>
-              <h2 className="min-w-[11rem] text-center text-subtitle font-bold text-ink">{monthTitle(year, month)}</h2>
-              <button type="button" onClick={goNext} className="btn btn-sm btn-icon" aria-label={t("Next month")}>
-                <ChevronRight size={20} strokeWidth={2} className="dir-icon" />
-              </button>
-              <button type="button" onClick={goToday} className="btn btn-sm">
-                {t("Today")}
-              </button>
-            </>
-          }
         />
         <nav className="mt-4 flex flex-wrap items-center gap-3">
           <SourceSwitcher
@@ -271,6 +257,18 @@ export function CalendarView() {
               </div>
             </>
           )}
+          <div className="ms-auto flex shrink-0 items-center gap-2">
+            <button type="button" onClick={goPrev} className="btn btn-sm btn-icon" aria-label={t("Previous month")}>
+              <ChevronLeft size={20} strokeWidth={2} className="dir-icon" />
+            </button>
+            <h2 className="min-w-[11rem] text-center text-subtitle font-bold text-ink">{monthTitle(year, month)}</h2>
+            <button type="button" onClick={goNext} className="btn btn-sm btn-icon" aria-label={t("Next month")}>
+              <ChevronRight size={20} strokeWidth={2} className="dir-icon" />
+            </button>
+            <button type="button" onClick={goToday} className="btn btn-sm">
+              {t("Today")}
+            </button>
+          </div>
         </nav>
       </header>
 

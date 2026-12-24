@@ -209,6 +209,7 @@ export function LiveView({ active }: { active: boolean }) {
     mvChannels,
     visible,
     counts,
+    favoritesCount,
     groupLogos,
   } = useChannelPipeline({
     playlist,
@@ -257,7 +258,7 @@ export function LiveView({ active }: { active: boolean }) {
 
   if (sources.length === 0) {
     return (
-      <main data-rail-flush className="relative flex min-h-0 flex-1 flex-col overflow-y-auto pt-20">
+      <main data-rail-flush className="relative flex min-h-0 flex-1 flex-col pt-20">
         <PlaylistEmpty onSave={(entry) => addPlaylist(entry)} />
       </main>
     );
@@ -298,7 +299,7 @@ export function LiveView({ active }: { active: boolean }) {
               {t("Pick channels into the grid below. Audio follows the highlighted tile.")}
             </p>
           ) : (
-            <div className="field flex min-w-[220px] max-w-[560px] flex-1 items-center gap-3 rounded-full!">
+            <div className="field flex min-w-[220px] max-w-[560px] flex-1 items-center gap-3 rounded-pill!">
               <Search size={18} strokeWidth={2} className="shrink-0 text-ink-subtle" />
               <input
                 type="text"
@@ -339,7 +340,7 @@ export function LiveView({ active }: { active: boolean }) {
             onSelect={setGroup}
             counts={counts}
             groupLogos={groupLogos}
-            favoritesCount={favorites.count}
+            favoritesCount={favoritesCount}
             sourceId={activeId ?? ""}
             onPage
           />

@@ -10,7 +10,7 @@ export function CategorySidebar({
   onSelect,
   counts,
   groupLogos,
-  favoritesCount = 0,
+  favoritesCount,
   sourceId,
   onPage = false,
 }: {
@@ -19,6 +19,7 @@ export function CategorySidebar({
   onSelect: (g: string | null) => void;
   counts: Map<string, number>;
   groupLogos: Map<string, string | null>;
+  /** Undefined: there are none, and no place to find them. */
   favoritesCount?: number;
   sourceId: string;
   /** beside the channels of a page, in line with its margin; else a panel of its own */
@@ -35,7 +36,7 @@ export function CategorySidebar({
     if (!q) return groups;
     return groups.filter((g) => g.toLowerCase().includes(q));
   }, [groups, filter]);
-  const showFavs = favoritesCount > 0 && !filter;
+  const showFavs = favoritesCount != null && !filter;
   const all: string[] = [
     ...(showFavs ? [FAVORITES_GROUP_KEY] : []),
     "__ALL__",

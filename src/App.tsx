@@ -712,9 +712,9 @@ function Shell() {
       {!settingsTop && !playerActive && !liveTop && !pickerTop && layout === "nord" && <NordSidebar />}
       {!settingsTop && !playerActive && !liveTop && !pickerTop && layout === "forest" && <ForestSidebar />}
       {!settingsTop && !playerActive && !liveTop && !pickerTop && layout === "stremio" && <StremioRail />}
-      {!settingsTop && !playerActive && !pickerTop && layout === "topdock" && <TopDock />}
+      {!playerActive && !pickerTop && layout === "topdock" && <TopDock />}
       {!settingsTop && !playerActive && !pickerTop && layout === "cinematic" && <CinematicOverlay />}
-      {!settingsTop && !playerActive && !pickerTop && layout === "royal" && <RoyalTopbar />}
+      {!playerActive && !pickerTop && layout === "royal" && <RoyalTopbar />}
       {!settingsTop && !playerActive && !pickerTop && layout === "rail" && <SideRail />}
       {!playerActive && !pickerTop && layout === "minui" && <MinUIDock />}
       {!playerActive && !pickerTop && layout === "cinematic" && <FloatingBack offsetTop={92} />}
@@ -948,7 +948,7 @@ function Shell() {
             plain={settingsTop || !(themeHasTopbar || layout === "minui" || layout === "rail")}
           />
         </div>
-        {!immersive && (themeHasTopbar || (settingsTop && layout !== "minui" && layout !== "custom")) && <Topbar />}
+        {!immersive && (themeHasTopbar || (settingsTop && (layout === "rail" || layout === "cinematic"))) && <Topbar />}
       </div>
       {player && (
         <Suspense fallback={null}>

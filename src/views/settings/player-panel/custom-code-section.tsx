@@ -45,7 +45,7 @@ export function CustomCodeCard() {
   return (
     <section
       id={settingsAnchor("Custom code")}
-      className="scroll-mt-28 flex flex-col gap-4 rounded-xl bg-surface p-7"
+      className="scroll-mt-28 flex flex-col gap-4 rounded-xl bg-surface p-5"
     >
       <button
         type="button"

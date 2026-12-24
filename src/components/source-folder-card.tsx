@@ -90,7 +90,7 @@ export function SourceFolderCard({
         {showTitle && (
           <div className="harbor-tile-title absolute inset-x-5 bottom-4 flex flex-col text-start drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)]">
             <h3 className="font-display text-title font-bold leading-[1.35] text-white">{folder.title}</h3>
-            {folder.subtitle && <p className="text-body font-medium leading-snug text-white/85">{folder.subtitle}</p>}
+            {folder.subtitle && <p className="mt-1.5 text-body font-medium leading-snug text-white/85">{folder.subtitle}</p>}
           </div>
         )}
         {loading && (

@@ -156,7 +156,7 @@ export function TogetherPopover({
             <p className="text-label text-ink">{t("Watch Together needs a relay.")}</p>
             <p className="mt-1 text-pretty text-body leading-relaxed text-ink-muted">
               {t(
-                "A relay is a tiny Cloudflare Worker that passes play/pause/seek messages between you and your friends. No video data ever touches it. Deploy your own in one click (free tier is plenty), or paste a friend's invite link to use theirs.",
+                "The relay keeps everyone's playback in step. Paste a friend's invite link to join them, or set up your own for free in Settings.",
               )}
             </p>
           </div>

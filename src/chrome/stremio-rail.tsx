@@ -57,7 +57,7 @@ export function StremioRail() {
             <HarborMark className="h-10 w-10" />
           )}
         </div>
-        <nav className="flex flex-1 flex-col items-center gap-3 overflow-y-auto px-2 pb-3 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <nav className="flex flex-1 flex-col items-center gap-1 harbor-list-fade overflow-y-auto px-2 pb-3 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {visible.map((item) => {
             const active = view === item.view;
             const gated = !!item.pinGated && locked;
@@ -171,9 +171,9 @@ function RailTab({
       onMouseLeave={() => setHovered(false)}
       aria-label={gated ? t("chrome.lockedRequiresPin", { label: translated }) : translated}
       title={gated ? t("chrome.lockedShort", { label: translated }) : translated}
-      className={`group flex h-[4.5rem] w-full flex-col items-center justify-center gap-1.5 rounded-xl transition-colors duration-150 ${
+      className={`group flex h-[4.5rem] min-h-[3.25rem] w-full flex-col items-center justify-center gap-0.5 rounded-xl transition-colors duration-150 ${
         active
-          ? "text-accent"
+          ? "bg-accent-soft text-accent"
           : "text-ink-subtle hover:bg-white/[0.06] hover:text-ink"
       }`}
     >

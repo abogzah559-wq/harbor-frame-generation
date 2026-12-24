@@ -99,7 +99,7 @@ export function LocalEngineSection() {
   const udpBlocked = !!udpStep && !udpStep.ok && !!httpsStep && httpsStep.ok;
 
   return (
-    <section id={settingsAnchor("Local engine")} className="scroll-mt-28 flex flex-col gap-4 rounded-xl bg-surface p-7">
+    <section id={settingsAnchor("Local engine")} className="scroll-mt-28 flex flex-col gap-4 rounded-xl bg-surface p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h2 className="text-heading font-medium text-ink">{t("Local engine")}</h2>
@@ -141,26 +141,27 @@ export function LocalEngineSection() {
         </div>
       )}
 
+      <div className="-mx-5 flex flex-col">
       <ToggleRow
         label={t("Show P2P status overlay")}
         sub={t("Peers, speed and progress chip on the player during torrent playback. Turn off to keep the player clean.")}
         value={settings.playerP2pChip}
         onChange={(v) => update({ playerP2pChip: v })}
       />
-
       <ToggleRow
         label={t("Download the whole file while streaming")}
         sub={t("Keeps fetching the full torrent in the background, even when paused, so you can pre-buffer big remuxes and scrub a finished file with no re-downloading. Uses more bandwidth and disk; cleaned up when you switch or close like normal.")}
         value={settings.torrentFullDownload}
         onChange={(v) => update({ torrentFullDownload: v })}
       />
+      </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => void runTest()}
           disabled={busy || strictRemote}
-          className="btn btn-primary"
+          className="btn btn-sm btn-primary"
         >
           {running ? (
             <Loader2 size={15} className="animate-spin" />

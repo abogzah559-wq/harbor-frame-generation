@@ -152,7 +152,7 @@ function Banner({
           src={data.meta.icon}
           alt=""
           draggable={false}
-          className="anime-award-banner-logo order-first h-[clamp(88px,8vw,150px)] w-auto max-w-[280px] shrink-0 object-contain"
+          className="anime-award-banner-logo order-first h-[clamp(88px,8vw,150px)] w-auto max-w-[280px] shrink-0 object-contain object-left rtl:object-right"
         />
       </div>
     </section>
@@ -177,7 +177,7 @@ function FilterBar({
   const t = useT();
   return (
     <div className="flex flex-wrap items-center gap-4">
-      <div className="field flex w-[min(100%,420px)] items-center gap-3">
+      <div className="field flex w-[min(100%,420px)] items-center gap-3 rounded-full px-5">
         <Search size={16} className="shrink-0 text-ink-subtle" />
         <input
           type="text"
@@ -226,10 +226,8 @@ function YearChip({
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-9 items-center rounded-full px-4 text-label font-medium transition-colors ${
-        active ? "text-canvas" : "bg-elevated text-ink-muted hover:bg-raised hover:text-ink"
-      }`}
-      style={active ? { background: tint } : undefined}
+      className={`chip ${active ? "text-canvas" : ""}`}
+      style={active ? { background: tint, color: "var(--color-canvas)" } : undefined}
     >
       {children}
     </button>
@@ -297,7 +295,7 @@ function WinnerRow({ year, title, tint }: { year: number; title: string; tint: s
           disabled={resolving}
           className="group flex flex-1 items-center gap-1.5 text-start text-ink transition-colors hover:text-accent disabled:cursor-default disabled:opacity-60"
         >
-          <span data-no-translate className="flex-1">{title}</span>
+          <span data-no-translate className="flex-1"><bdi>{title}</bdi></span>
           <ArrowUpRight
             size={13}
             className="dir-icon shrink-0 text-ink-subtle opacity-0 transition-opacity group-hover:opacity-100"
@@ -305,7 +303,7 @@ function WinnerRow({ year, title, tint }: { year: number; title: string; tint: s
           />
         </button>
       ) : (
-        <span data-no-translate className="flex-1 text-ink">{title}</span>
+        <span data-no-translate className="flex-1 text-ink"><bdi>{title}</bdi></span>
       )}
     </li>
   );

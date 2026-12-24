@@ -152,9 +152,9 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
           <button
             onClick={ctx.onBack}
             aria-label={t("Back")}
-            className="btn btn-icon btn-glass pointer-events-auto"
+            className="btn btn-icon btn-glass pointer-events-auto shrink-0"
           >
-            <ChevronLeft size={26} strokeWidth={2.2} />
+            <ChevronLeft size={26} strokeWidth={2.2} className="in-data-[slot$=right]:rotate-180" />
           </button>
         </Tooltip>
       );
@@ -168,10 +168,10 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
       const qual = realQualityLabel(ctx.snap.videoWidth, ctx.snap.videoHeight);
       const lines = (
         <>
-          <div className="flex items-center gap-2">
+          <div className="flex max-w-full items-center gap-2">
             <h1
               style={{ fontSize: `${Math.round(21 * scale)}px` }}
-              className="font-bold leading-[1.5] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
+              className="title-room min-w-0 truncate font-bold leading-[1.5] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
             >
               {primary}
             </h1>
@@ -184,7 +184,7 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
           {secondary && (
             <p
               style={{ fontSize: `${Math.round(15 * scale)}px` }}
-              className="text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]"
+              className="title-room max-w-full truncate text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]"
             >
               {secondary}
             </p>
@@ -192,7 +192,7 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
           {ctx.quality && (
             <p
               style={{ fontSize: `${Math.round(12 * scale)}px` }}
-              className="tabular-nums text-white/60 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]"
+              className="max-w-full truncate tabular-nums text-white/60 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]"
             >
               {ctx.quality}
             </p>
@@ -204,20 +204,20 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
           <button
             type="button"
             onClick={ctx.onTitleClick}
-            className="pointer-events-auto group inline-flex items-center gap-2 min-h-11 rounded-lg px-2 text-start transition-colors hover:bg-white/10"
+            className="pointer-events-auto group inline-flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-2 text-start in-data-[slot$=right]:[direction:rtl] transition-colors hover:bg-white/10"
             aria-label={t("Title info")}
           >
-            <div className="flex flex-col items-start justify-center">{lines}</div>
+            <div className="flex min-w-0 flex-col items-start justify-center">{lines}</div>
             <Info
               size={18}
               strokeWidth={2}
-              className="opacity-60 transition-opacity group-hover:opacity-95"
+              className="shrink-0 opacity-60 transition-opacity group-hover:opacity-95"
             />
           </button>
         );
       }
       return (
-        <div className="pointer-events-none flex min-h-11 flex-col items-start justify-center text-start">{lines}</div>
+        <div className="pointer-events-none flex min-h-11 min-w-0 flex-col items-start justify-center px-2 text-start in-data-[slot$=right]:[direction:rtl]">{lines}</div>
       );
     }
     case "time-start": {

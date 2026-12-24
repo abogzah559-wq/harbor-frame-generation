@@ -11,9 +11,9 @@ export function LineupsTab({ detail }: { detail: SportsMatchDetail }) {
   const football = isFootball(detail.league);
   const drawn = football && [detail.homeRoster, detail.awayRoster].some((r) => r.some((p) => p.starter));
   return (
-    <div className={`grid items-start gap-6 lg:grid-cols-2 ${drawn ? "xl:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)_minmax(0,1fr)]" : ""}`}>
+    <div className={`grid gap-6 lg:grid-cols-2 ${drawn ? "xl:grid-cols-[minmax(0,1fr)_minmax(480px,30%)_minmax(0,1fr)]" : ""}`}>
       {drawn && (
-        <div className="lg:col-span-2 xl:sticky xl:-top-2 xl:order-2 xl:col-span-1">
+        <div className="lg:col-span-2 xl:order-2 xl:col-span-1">
           <Pitch detail={detail} />
         </div>
       )}
@@ -59,7 +59,7 @@ function Players({ title, players, football }: { title: string; players: MatchPl
       <h4 className="text-body font-semibold text-ink-subtle">{title}</h4>
       <ul className="flex flex-col">
         {players.map((p, i) => (
-          <li key={p.id || i} className="flex min-h-9 items-center gap-2 text-label 2xl:gap-3">
+          <li key={p.id || i} className="flex min-h-9 items-center gap-2 text-label 2xl:gap-3 min-[144rem]:min-h-11 min-[144rem]:text-field">
             <span className="w-6 shrink-0 text-center font-semibold text-ink-subtle">{p.jersey || "–"}</span>
             <span data-no-translate dir="auto" className={`min-w-0 truncate ${p.starter ? "font-semibold text-ink" : "text-ink-muted"}`}>{p.name}</span>
             <span className="flex shrink-0 items-center gap-1.5 text-ink-muted">
@@ -101,36 +101,36 @@ function linesOf(roster: MatchPlayer[], formation?: string): MatchPlayer[][] {
   return lines.filter((line) => line.length > 0);
 }
 
-/** One whole field: the home team from its goal to the middle, the guests facing it. */
+/** One whole field, as high as the lists beside it: the home team from its goal at the
+ *  top to the middle, the guests facing it. */
 function Pitch({ detail }: { detail: SportsMatchDetail }) {
-  const home = linesOf(detail.homeRoster, detail.homeFormation);
-  const away = linesOf(detail.awayRoster, detail.awayFormation).reverse();
   return (
-    <div className="relative aspect-[105/72] w-full overflow-hidden rounded-xl border border-edge-soft bg-[color-mix(in_oklab,var(--color-success)_24%,var(--color-canvas))]">
-      <svg viewBox="0 0 1050 720" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="3" className="absolute inset-0 h-full w-full text-ink/20" aria-hidden>
-        <rect x="24" y="24" width="1002" height="672" rx="4" />
-        <path d="M525 24v672M24 190h150v340H24M1026 190H876v340h150M24 280h56v160H24M1026 280h-56v160h56" />
-        <circle cx="525" cy="360" r="88" />
+    <div
+      dir="ltr"
+      className="relative mx-auto flex aspect-[72/105] w-full max-w-[560px] flex-col overflow-hidden rounded-xl border border-edge-soft bg-[color-mix(in_oklab,var(--color-success)_24%,var(--color-canvas))] px-[3%] py-[2%] xl:sticky xl:top-20 xl:aspect-auto xl:h-full xl:max-h-[920px] xl:max-w-none"
+    >
+      <svg viewBox="0 0 720 1050" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="3" className="absolute inset-0 h-full w-full text-ink/20" aria-hidden>
+        <rect x="24" y="24" width="672" height="1002" rx="4" vectorEffect="non-scaling-stroke" />
+        <path d="M24 525h672M190 24v150h340V24M190 1026V876h340v150M280 24v56h160V24M280 1026v-56h160v56" vectorEffect="non-scaling-stroke" />
       </svg>
-      <div className="absolute inset-0 grid grid-cols-2 px-[3%] py-[3%]">
-        <Half lines={home} tone="bg-ink text-canvas" />
-        <Half lines={away} tone="bg-accent text-canvas" />
-      </div>
+      <span aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-1/4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-ink/20" />
+      <Half lines={linesOf(detail.homeRoster, detail.homeFormation)} tone="bg-ink text-canvas" />
+      <Half lines={linesOf(detail.awayRoster, detail.awayFormation)} tone="bg-accent text-canvas" facingUp />
     </div>
   );
 }
 
-function Half({ lines, tone }: { lines: MatchPlayer[][]; tone: string }) {
+function Half({ lines, tone, facingUp = false }: { lines: MatchPlayer[][]; tone: string; facingUp?: boolean }) {
   return (
-    <div className="flex h-full min-w-0">
+    <div className={`relative flex min-h-0 flex-1 ${facingUp ? "flex-col-reverse" : "flex-col"}`}>
       {lines.map((line, i) => (
-        <div key={i} className="flex h-full min-w-0 flex-1 flex-col items-center justify-around">
+        <div key={i} className={`flex min-h-0 flex-1 items-center ${facingUp ? "flex-row-reverse" : ""}`}>
           {line.map((p, j) => (
-            <div key={p.id || j} className="flex w-full min-w-0 flex-col items-center gap-1">
-              <span className={`flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-label font-bold 2xl:h-12 2xl:w-12 2xl:text-subtitle ${tone}`}>
+            <div key={p.id || j} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+              <span className={`flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-label font-bold min-[144rem]:h-12 min-[144rem]:w-12 min-[144rem]:text-subtitle ${tone}`}>
                 {p.image ? <img src={p.image} alt="" draggable={false} className="h-full w-full object-cover" /> : p.jersey || "–"}
               </span>
-              <span data-no-translate dir="auto" className="max-w-[120%] truncate rounded-sm bg-canvas/70 px-1 text-micro font-semibold text-ink 2xl:text-caption">
+              <span data-no-translate dir="auto" className="max-w-full truncate rounded-sm bg-canvas/70 px-1 text-micro font-semibold text-ink 2xl:text-caption">
                 {p.name.split(" ").pop()}
               </span>
             </div>

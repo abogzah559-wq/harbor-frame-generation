@@ -58,7 +58,7 @@ export function TraktPanel() {
   return (
     <>
       {!isConnected ? (
-        <section className="flex flex-col gap-5 rounded-xl bg-surface p-7">
+        <section className="flex flex-col gap-5 rounded-xl bg-surface p-5">
           <div className="flex flex-col gap-2">
             <h2 className="text-heading font-medium text-ink">
               {t("Connect your Trakt account")}
@@ -89,7 +89,7 @@ export function TraktPanel() {
           title={t("Connected")}
           subtitle={t("Harbor will scrobble your playback to Trakt and sync your watchlist.")}
         >
-          <div className="flex items-center justify-between gap-4 rounded-xl bg-surface px-4 py-3">
+          <div className="flex items-center justify-between gap-4 rounded-xl bg-surface px-5 py-3">
             <div className="flex items-center gap-3">
               {traktAvatar ? (
                 <img

@@ -80,7 +80,7 @@ export function VolumeControl({
     <Tooltip label={label}>
       <button
         onClick={onMute}
-        className="flex h-12 w-12 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/10 hover:text-white"
+        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/10 hover:text-white"
         aria-label={label}
       >
         {muted ? <VolumeX size={22} strokeWidth={1.9} /> : <Volume2 size={22} strokeWidth={1.9} />}
@@ -130,7 +130,7 @@ export function VolumeControl({
   }
 
   return (
-    <div className="flex items-center gap-2" onWheel={onWheel}>
+    <div className="flex min-w-0 items-center gap-2" onWheel={onWheel}>
       {muteBtn}
       <div
         ref={trackRef}
@@ -138,7 +138,7 @@ export function VolumeControl({
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className="relative h-2 shrink-0 cursor-pointer rounded-full bg-white/15"
+        className="relative h-2 min-w-0 cursor-pointer rounded-full bg-white/15"
         style={{ width: TRACK_WIDTH }}
       >
         <div

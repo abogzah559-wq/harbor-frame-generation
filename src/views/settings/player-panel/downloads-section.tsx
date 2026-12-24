@@ -61,7 +61,7 @@ export function DownloadsSection() {
         value={settings.downloadCreateFolders}
         onChange={(v) => update({ downloadCreateFolders: v })}
       />
-      <div className="flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3">
+      <div className="flex items-center justify-between gap-3 rounded-xl bg-surface px-5 py-3">
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="text-label font-semibold text-ink-muted">
             {isCustom ? t("Custom location") : t("System default")}

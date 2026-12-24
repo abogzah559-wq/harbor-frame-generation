@@ -1,5 +1,5 @@
 import { Loader2, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Meta } from "@/lib/cinemeta";
 import { getCachedPlaylist } from "@/lib/iptv/store";
@@ -44,7 +44,6 @@ export function GuideModal({ onClose }: { onClose: () => void }) {
   const playlist = state.kind === "ready" ? state.playlist : getCachedPlaylist(source?.id ?? "");
   const { index: epg } = useEpg(source);
   const nowMs = useNowTick(30_000);
-  const guideRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -113,7 +112,6 @@ export function GuideModal({ onClose }: { onClose: () => void }) {
             nowMs={nowMs}
             onPlay={onPlay}
             resetKey={source.id}
-            scrollerRef={guideRef}
           />
         )}
       </div>

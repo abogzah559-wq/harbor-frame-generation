@@ -24,7 +24,7 @@ export function AddByUrlBar({
     }
   };
   const heightClass = compact ? "h-11" : "h-14";
-  const radius = compact ? "rounded-full" : "rounded-xl";
+  const radius = compact ? "rounded-pill" : "rounded-xl";
   const placeholder = compact
     ? t("Paste manifest URL or stremio:// link")
     : t("Install from URL: paste any manifest or stremio:// link");

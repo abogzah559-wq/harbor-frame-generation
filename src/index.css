@@ -92,6 +92,7 @@
   --radius-lg: 14px;
   --radius-xl: 20px;
   --radius-2xl: 28px;
+  --radius-pill: 9999px;
 
   --font-display: "Sentient", "Iowan Old Style", "Georgia", serif;
   --font-sans: "Switzer", "Inter", system-ui, sans-serif;
@@ -148,7 +149,7 @@
   gap: 10px;
   height: 44px;
   padding-inline: 20px;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   font-size: var(--text-field);
   font-weight: 500;
   line-height: 1.4;
@@ -167,7 +168,7 @@
     transform: scale(0.97);
   }
   &:disabled {
-    opacity: 0.45;
+    opacity: 0.6;
   }
 }
 @utility btn-primary {
@@ -228,7 +229,7 @@
   gap: 8px;
   height: 40px;
   padding-inline: 16px;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   font-size: var(--text-label);
   font-weight: 600;
   white-space: nowrap;
@@ -257,17 +258,35 @@
   font-weight: 700;
   line-height: 1.35;
 }
+/* A big title cut after its last line: the dots under that line need room of
+   their own, which takes none from what follows. */
+@utility title-room {
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
+}
 /* The heading of a row or a part of a page. */
+/* Posters that fill a page, as wide as the ones in a row. */
+@utility poster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(140px, 10.6vw, 240px), 1fr));
+  gap: 32px 20px;
+}
 @utility section-title {
   font-size: var(--text-title);
   font-weight: 600;
   line-height: 1.35;
   color: var(--color-ink);
 }
-/* The settings stand on the window's own centre line, not on that of what the
-   side list leaves: the list's width is given back on the other side. */
-@utility settings-axis {
-  padding-inline-end: clamp(0px, 100% - 900px, 300px);
+/* The settings: one column in the middle of what the side list leaves. Its texts
+   are no wider than the eye can follow, about 80 to 90 letters. */
+@utility settings-column {
+  width: clamp(804px, 62vw, 1180px);
+  max-width: 100%;
+  margin-inline: auto;
+  & :is(p, span).text-ink-muted:is(.text-body, .text-label, .text-field) {
+    max-width: 36rem;
+    text-wrap: pretty;
+  }
 }
 /* Nothing here yet: an icon, a line of text and what to do next, without a box. */
 @utility empty-state {
@@ -301,6 +320,32 @@
     line-height: 1.75;
     text-wrap: balance;
   }
+  & > button {
+    margin-top: 16px;
+  }
+}
+/* The buttons that end the arranging of a page: in sight at the bottom of the window,
+   above the dock where a theme has one. */
+@utility float-bar {
+  pointer-events: none;
+  position: fixed;
+  inset-inline: 0;
+  bottom: var(--float-bottom, 24px);
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding-inline: 16px;
+  & > div {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--color-edge);
+    border-radius: 14px;
+    background-color: var(--color-elevated);
+    padding: 8px;
+    box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.75);
+  }
 }
 @utility empty-note {
   border-radius: 16px;
@@ -315,7 +360,7 @@
 @utility field {
   min-height: var(--height-field);
   border: 1px solid var(--color-edge);
-  border-radius: 12px;
+  border-radius: min(12px, var(--radius-pill));
   background-color: color-mix(in oklab, var(--color-canvas) 60%, transparent);
   padding-inline: 16px;
   font-size: var(--text-field);
@@ -530,8 +575,8 @@ main[data-kids="on"]::-webkit-scrollbar-thumb:hover {
 }
 
 [data-kids="on"] .harbor-row-track {
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
 }
 
 [data-kids="on"] .harbor-mark-sail {
@@ -1209,6 +1254,7 @@ html[data-theme-layout="rail"]:not([data-chrome-hidden]) main.pt-20:not([data-ra
 html[data-theme-layout="rail"]:not([data-chrome-hidden]) main.pt-24:not([data-rail-flush]),
 html[data-theme-layout="rail"]:not([data-chrome-hidden]) main.pt-28:not([data-rail-flush]),
 html[data-theme-layout="rail"]:not([data-chrome-hidden]) main.pt-32:not([data-rail-flush]),
+html[data-theme-layout="rail"]:not([data-chrome-hidden]) main :is(header, div).lg\:pt-28,
 html[data-theme-layout="rail"] main[data-rail-flush].pt-20 {
   padding-top: 4rem;
 }
@@ -1216,6 +1262,13 @@ html[data-theme-layout="rail"] main[data-rail-flush].pt-20 {
 /* The solid bar under the window buttons is as low as they are. */
 html[data-theme-layout="rail"] .harbor-top-shade:not([data-kids] *) > div {
   height: 4rem;
+}
+/* The titles stand higher in these two: the shade ends above them. */
+html[data-theme-layout="rail"] .harbor-scrim-top {
+  height: 4.75rem;
+}
+html[data-theme-layout="minui"] .harbor-scrim-top {
+  height: 5.5rem;
 }
 
 html[data-theme-layout="rail"] main[data-rail-flush]:not(.pt-20) {
@@ -1237,11 +1290,6 @@ html[data-theme-card="glass"] .glass-card {
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--color-ink) 16%, transparent),
     0 18px 50px -22px color-mix(in srgb, var(--color-canvas) 60%, transparent);
-}
-
-html[data-theme-button="glossy"] button,
-html[data-theme-button="glossy"] .glossy {
-  position: relative;
 }
 
 html[data-theme-button="glossy"] .bg-ink,
@@ -1285,10 +1333,13 @@ html:where([data-theme-layout]:not([data-theme-layout="sidebar"])) header .harbo
 html:where([data-theme-layout]:not([data-theme-layout="sidebar"])) header .harbor-search-pill.harbor-search-solid:hover {
   background-color: var(--color-raised) !important;
 }
+html[data-theme-layout="minui"] {
+  --float-bottom: 7.5rem;
+}
 /* A row at rest ends where its last card ends: no sliver of the next one. A card
    under the pointer or in focus grows past that edge. */
 .harbor-row-track:not(:hover, :focus-within) {
-  clip-path: inset(0 0 0 15px);
+  clip-path: inset(0 0 0 10px);
 }
 
 /* An accent word on a picture needs a ground of its own. */
@@ -1416,7 +1467,6 @@ html[data-theme-layout="minui"] main {
   padding-bottom: 7.5rem !important;
 }
 
-/* Above the dock, on a ground that also covers what passes behind the dock. */
 /* What gets the focus at the foot of the settings comes to rest above the bars there. */
 main:has(~ .harbor-jump-bar) {
   scroll-padding-bottom: 96px;
@@ -1425,31 +1475,54 @@ main:has(~ .harbor-unsaved-bar) {
   padding-bottom: 176px;
   scroll-padding-bottom: 164px;
 }
+/* The dock has the foot of the window, so the names of the sections stand at the top,
+   between the back button and the search, and the note about changes above the dock. */
 html[data-theme-layout="minui"] .harbor-jump-bar {
-  --tw-gradient-from-position: 68%;
-  padding-bottom: 8rem;
+  inset-block: 0 auto;
+  z-index: 56;
+  padding-block: 14px 0;
+  background: none;
+  & > * {
+    justify-content: flex-start;
+    padding-inline: 0 20rem;
+  }
 }
-html[data-theme-layout="minui"] main:has(~ .harbor-jump-bar) {
-  padding-bottom: 12.5rem !important;
+@media (max-width: 1400px) {
+  html[data-theme-layout="minui"] .harbor-jump-bar .shrink-0:is(span) {
+    display: none;
+  }
+}
+@media (max-width: 1200px) {
+  html[data-theme-layout="minui"] .harbor-jump-bar > * {
+    padding-inline-end: 25.5rem;
+  }
+}
+html[data-theme-layout="minui"] .harbor-unsaved-bar {
+  bottom: 7.75rem;
+}
+html[data-theme-layout="minui"] main:has(~ .harbor-unsaved-bar) {
+  padding-bottom: 13rem !important;
+  scroll-padding-bottom: 12.5rem;
 }
 /* Live TV scrolls inside itself and ends above the dock: a soft edge there. */
-html[data-theme-layout="minui"] main[data-rail-flush].pt-20:not(.flex-col)::after {
+html[data-theme-layout="minui"] main[data-rail-flush].pt-20:not(.overflow-y-auto)::after {
   content: "";
   position: absolute;
   inset: auto 0 7.5rem;
   height: 2.5rem;
-  background: linear-gradient(to top, #ebebed, transparent);
+  background: linear-gradient(to top, var(--color-canvas), transparent);
   pointer-events: none;
 }
 html[data-theme-layout="minui"] .harbor-settings-top {
-  height: 4rem;
+  height: 5.5rem;
 }
 
 html[data-theme-layout="minui"] main.pt-20:not([data-rail-flush]),
 html[data-theme-layout="minui"] main.pt-24:not([data-rail-flush]),
 html[data-theme-layout="minui"] main.pt-28:not([data-rail-flush]),
 html[data-theme-layout="minui"] main.pt-32:not([data-rail-flush]),
-html[data-theme-layout="minui"] main.lg\:pt-28:not([data-rail-flush]) {
+html[data-theme-layout="minui"] main.lg\:pt-28:not([data-rail-flush]),
+html[data-theme-layout="minui"] main :is(header, div).lg\:pt-28 {
   padding-top: 5.5rem;
 }
 
@@ -1560,6 +1633,10 @@ html[data-theme-card="crunch"] header.fixed.top-0.z-\[60\].h-20::after {
   pointer-events: none;
 }
 
+/* No frame around the bar here: it begins on the page's own edge. */
+:is(html[data-theme-card="crunch"], html[data-theme-card="noir"]) .harbor-bar-back {
+  margin-inline-start: 0;
+}
 html[data-theme-card="crunch"] .harbor-dock-home {
   color: var(--color-accent);
   padding-inline-end: 0.75rem;
@@ -1632,16 +1709,19 @@ html[data-theme-card="crunch"] .glass-card {
   box-shadow: 0 8px 24px -10px color-mix(in srgb, var(--color-canvas) 55%, transparent) !important;
 }
 
-/* One family of corners: posters, buttons and fields. */
+/* One family of small corners: posters, cards, buttons, tabs and fields. */
 html[data-theme-card="crunch"] {
   --poster-radius: 8px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+  --radius-2xl: 12px;
 }
 html[data-theme-card="crunch"] .harbor-poster {
   border-radius: 8px;
 }
-html[data-theme-button="crunch"] .btn,
-html[data-theme-button="crunch"] .field {
-  border-radius: 8px;
+html[data-theme-button="crunch"] {
+  --radius-pill: 8px;
 }
 
 html[data-theme-card="crunch"] .harbor-chat-toast,
@@ -2166,7 +2246,12 @@ html[data-theme-card="crunch"][dir="rtl"] .harbor-profile-dropdown {
 /* Pictures behind text melt into the page in many small steps, so there is no
    visible edge where a gradient begins. */
 .harbor-scrim-side {
+  --from: left;
   --to: right;
+  /* The text over the picture is as wide in a small window as in a large one. */
+  background-size: max(100%, 1700px) 100%;
+  background-position: var(--from);
+  background-repeat: no-repeat;
   background-image: linear-gradient(
     to var(--to),
     color-mix(in oklab, var(--color-canvas) 90%, transparent) 0%,
@@ -2178,6 +2263,7 @@ html[data-theme-card="crunch"][dir="rtl"] .harbor-profile-dropdown {
   );
 }
 [dir="rtl"] .harbor-scrim-side {
+  --from: right;
   --to: left;
 }
 .harbor-scrim-bottom {
@@ -2190,6 +2276,25 @@ html[data-theme-card="crunch"][dir="rtl"] .harbor-profile-dropdown {
     color-mix(in oklab, var(--color-canvas) 17%, transparent) 68%,
     transparent 100%
   );
+}
+
+/* A list that is longer than its place fades out at its foot until its end is in sight. */
+@property --list-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.harbor-list-fade {
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 var(--list-fade));
+  mask-image: linear-gradient(to top, transparent, #000 var(--list-fade));
+  animation: harbor-list-fade linear both;
+  animation-timeline: scroll(self);
+}
+@keyframes harbor-list-fade {
+  from,
+  80% {
+    --list-fade: 48px;
+  }
 }
 
 /* A tool bar that stays under the window's top bar. The page's colour comes

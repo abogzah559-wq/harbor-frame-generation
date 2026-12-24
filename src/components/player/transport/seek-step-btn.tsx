@@ -105,7 +105,7 @@ export function SeekStepBtn({
         </button>
       </Tooltip>
       {pickerOpen && (
-        <div className="absolute bottom-[calc(100%+12px)] left-1/2 z-30 -translate-x-1/2 overflow-hidden rounded-lg border border-edge bg-elevated p-1.5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)] animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute bottom-[var(--over-bar,calc(100%+12px))] left-1/2 z-30 -translate-x-1/2 overflow-hidden rounded-lg border border-edge bg-elevated p-1.5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)] animate-in fade-in zoom-in-95 duration-150">
           <div className="border-b border-edge-soft px-2.5 pb-2 pt-1.5 text-center text-caption font-semibold text-ink-subtle">
             {word}
           </div>
@@ -119,8 +119,8 @@ export function SeekStepBtn({
                   onClick={() => commitChoice(s)}
                   className={`flex h-10 w-12 items-center justify-center rounded-full text-body font-bold tabular-nums transition-colors ${
                     isSel
-                      ? "bg-elevated text-ink ring-1 ring-edge"
-                      : "text-ink-muted hover:bg-canvas/55 hover:text-ink"
+                      ? "bg-raised text-ink"
+                      : "text-ink-muted hover:bg-raised/60 hover:text-ink"
                   }`}
                   aria-label={t("{word} {n} seconds", { word, n: s })}
                 >

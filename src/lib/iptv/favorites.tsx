@@ -16,7 +16,6 @@ export type StoredFavorite = {
 };
 
 type FavoritesContextValue = {
-  ids: ReadonlySet<string>;
   items: ReadonlyMap<string, StoredFavorite>;
   toggle: (channel: IptvChannel) => void;
   has: (channelId: string) => boolean;
@@ -138,12 +137,11 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const ids = useMemo(() => new Set(items.keys()), [items]);
   const has = useCallback((id: string) => items.has(id), [items]);
 
   const value = useMemo<FavoritesContextValue>(
-    () => ({ ids, items, toggle, has, hydrate, removeForSource, count: items.size }),
-    [ids, items, toggle, has, hydrate, removeForSource],
+    () => ({ items, toggle, has, hydrate, removeForSource, count: items.size }),
+    [items, toggle, has, hydrate, removeForSource],
   );
 
   return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;

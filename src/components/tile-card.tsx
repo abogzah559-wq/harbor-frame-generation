@@ -32,7 +32,7 @@ export function TileCard({
     >
       <span className="harbor-tile-body absolute inset-0 block rounded-xl">
         <span
-          className={`harbor-tile-face no-glass absolute inset-0 block rounded-xl border border-edge-soft ${faceClassName}`}
+          className={`harbor-tile-face no-glass absolute inset-0 block rounded-xl border border-edge-soft bg-clip-padding ${faceClassName}`}
           style={faceStyle}
         >
           {children}

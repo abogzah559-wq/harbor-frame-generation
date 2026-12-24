@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, Clapperboard } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FeedHero } from "@/components/feed-hero";
+import { FeedHero, type Leaving } from "@/components/feed-hero";
 import { Poster } from "@/components/poster";
 import { extendPool, getPool, type FeedItem } from "@/lib/feed";
 import { rankByAffinity } from "@/lib/feed/rank";
@@ -15,14 +15,13 @@ const LOW_WATER_MARK = 6;
 
 let savedActiveId: string | null = null;
 
-type LeaveAnim = "skip" | "block" | "back" | null;
 
 export function QueueView() {
   const { settings } = useSettings();
   const [pool, setPool] = useState<FeedItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeId, setActiveId] = useState<string | null>(() => savedActiveId);
-  const [leaveAnim, setLeaveAnim] = useState<LeaveAnim>(null);
+  const [leaveAnim, setLeaveAnim] = useState<Leaving>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -60,7 +59,7 @@ export function QueueView() {
   const item = pool[activeIndex];
 
   const jump = useCallback(
-    (i: number, direction: LeaveAnim = null) => {
+    (i: number, direction: Leaving = null) => {
       const next = pool[i];
       if (!next || leaveAnim) return;
       if (direction) {
@@ -161,28 +160,18 @@ export function QueueView() {
     if (activeIndex < pool.length - 1) jump(activeIndex + 1, "skip");
   }, [activeIndex, pool.length, jump]);
 
-  const leaveClass =
-    leaveAnim === "skip"
-      ? "translate-x-8 opacity-0 transition-[transform,opacity] duration-200 ease-out"
-      : leaveAnim === "back"
-        ? "-translate-x-8 opacity-0 transition-[transform,opacity] duration-200 ease-out"
-        : leaveAnim === "block"
-          ? "scale-[0.98] opacity-0 blur-sm transition-[transform,opacity,filter] duration-[240ms] ease-out"
-          : "transition-[transform,opacity] duration-200 ease-out";
-
   return (
     <main className="relative min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-canvas">
       {item ? (
         <div className="relative flex min-h-full flex-col">
-          <div className={`${leaveClass} flex flex-1 flex-col`}>
-            <FeedHero
-              item={item}
-              position={activeIndex}
-              total={pool.length}
-              onSkip={onSkip}
-              onNotInterested={onNotInterested}
-            />
-          </div>
+          <FeedHero
+            item={item}
+            position={activeIndex}
+            total={pool.length}
+            leaving={leaveAnim}
+            onSkip={onSkip}
+            onNotInterested={onNotInterested}
+          />
           <NavArrow side="start" disabled={activeIndex === 0 || leaveAnim != null} onClick={onPrev} />
           <NavArrow side="end" disabled={activeIndex >= pool.length - 1 || leaveAnim != null} onClick={onNext} />
           <Strip pool={pool} active={activeIndex} onJump={(i) => jump(i)} />
@@ -203,7 +192,7 @@ function NavArrow({ side, disabled, onClick }: { side: "start" | "end"; disabled
       onClick={onClick}
       disabled={disabled}
       aria-label={back ? t("Previous") : t("Next")}
-      className={`btn btn-icon btn-glass absolute top-[38%] z-20 disabled:pointer-events-none disabled:opacity-0 ${back ? "start-3" : "end-3"}`}
+      className={`btn btn-icon btn-glass absolute top-[38%] z-20 disabled:pointer-events-none disabled:opacity-0 ${back ? "start-gutter" : "end-gutter"}`}
     >
       {back ? <ChevronLeft size={22} strokeWidth={2.2} className="dir-icon" /> : <ChevronRight size={22} strokeWidth={2.2} className="dir-icon" />}
     </button>
@@ -237,7 +226,7 @@ function Strip({
   useEdgeFade(stripRef, true, pool, 64);
 
   return (
-    <div className="relative px-gutter pb-8">
+    <div className="relative mx-gutter pb-8">
       <div
         ref={stripRef}
         role="group"
@@ -252,6 +241,7 @@ function Strip({
               type="button"
               data-active={isActive}
               aria-label={item.meta.name}
+              title={item.meta.name}
               aria-current={isActive || undefined}
               onClick={() => onJump(i)}
               className={`relative aspect-video w-[clamp(148px,10.5vw,240px)] shrink-0 overflow-hidden rounded-md transition-[transform,opacity] duration-200 hover:scale-[1.03] hover:opacity-100 ${

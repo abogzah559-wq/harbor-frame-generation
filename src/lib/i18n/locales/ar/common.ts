@@ -77,8 +77,8 @@ const common: Record<string, string> = {
   "{count} dl": "{count} تنزيل",
   "{shown} of {total}": "{shown} من {total}",
   "Nothing to suggest yet": "لا اقتراحات بعد",
-  "This title has no usable ID": "ما لقينا معرّف لهذا العمل",
-  "No sources to play": "ما فيه مصادر تشتغل",
+  "This title has no usable ID": "لا يوجد معرّف لهذا العمل",
+  "No sources to play": "لا توجد مصادر للتشغيل",
   "{label} · {n} collection": "{label} · مجموعة واحدة",
 
   tomorrow: "غدًا",

@@ -130,7 +130,7 @@ export function TopicSection({
 
   const title = (
     <span className="flex flex-col">
-      <span className="text-heading font-medium tracking-tight text-ink">{t(topic.title)}</span>
+      <span className="text-ink">{t(topic.title)}</span>
       <span className="text-body font-medium text-ink-subtle">
         {t(topic.kicker)}
       </span>

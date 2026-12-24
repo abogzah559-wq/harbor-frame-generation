@@ -1,4 +1,4 @@
-import { ArrowLeft, ListTree, Loader2, Shuffle, X } from "lucide-react";
+import { ArrowLeft, Dices, ListTree, Loader2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AddonsIcon } from "@/components/icons/addons-icon";
 import { AnimeIcon } from "@/components/icons/anime-icon";
@@ -46,15 +46,15 @@ type Jump = {
 };
 
 const JUMP_TARGETS: Jump[] = [
-  { view: "home", label: "Home", parentalKey: "discover", icon: <HomeIcon /> },
-  { view: "discover", label: "Discover", parentalKey: "discover", icon: <DiscoverIcon /> },
-  { view: "movies", label: "Movies", parentalKey: "movies", icon: <MoviesIcon /> },
-  { view: "shows", label: "Shows", parentalKey: "shows", icon: <TvIcon /> },
-  { view: "anime", label: "Anime", parentalKey: "anime", icon: <AnimeIcon /> },
-  { view: "live", label: "Live TV", parentalKey: "liveTv", icon: <LiveTvIcon /> },
-  { view: "calendar", label: "Calendar", parentalKey: "calendar", icon: <CalendarIcon /> },
-  { view: "library", label: "My Library", parentalKey: "library", icon: <LibraryIcon /> },
-  { view: "addons", label: "Addons", parentalKey: "addons", icon: <AddonsIcon /> },
+  { view: "home", label: "nav.home", parentalKey: "discover", icon: <HomeIcon /> },
+  { view: "discover", label: "nav.discover", parentalKey: "discover", icon: <DiscoverIcon /> },
+  { view: "movies", label: "nav.movies", parentalKey: "movies", icon: <MoviesIcon /> },
+  { view: "shows", label: "nav.shows", parentalKey: "shows", icon: <TvIcon /> },
+  { view: "anime", label: "nav.anime", parentalKey: "anime", icon: <AnimeIcon /> },
+  { view: "live", label: "nav.live", parentalKey: "liveTv", icon: <LiveTvIcon /> },
+  { view: "calendar", label: "nav.calendar", parentalKey: "calendar", icon: <CalendarIcon /> },
+  { view: "library", label: "nav.library", parentalKey: "library", icon: <LibraryIcon /> },
+  { view: "addons", label: "nav.addons", parentalKey: "addons", icon: <AddonsIcon /> },
 ];
 
 type FilterTab = "all" | "movies" | "shows" | StreamingService;
@@ -387,7 +387,7 @@ export function EmptyState({ onClose, onOpenGuide }: { onClose: () => void; onOp
 
       <section>
         <Title>{t("Jump to")}</Title>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-3 gap-3 md:grid-cols-5">
           {visibleJumps.map((j) => (
             <button
               key={j.view}
@@ -395,19 +395,19 @@ export function EmptyState({ onClose, onOpenGuide }: { onClose: () => void; onOp
                 setView(j.view);
                 onClose();
               }}
-              className="btn btn-lg"
+              className={JUMP}
             >
-              <span className="flex h-5 w-5 items-center justify-center text-ink-muted [&_svg]:h-5 [&_svg]:w-5">{j.icon}</span>
+              <span className="flex h-6 w-6 items-center justify-center text-ink-muted [&_svg]:h-6 [&_svg]:w-6">{j.icon}</span>
               {t(j.label)}
             </button>
           ))}
           {!hiddenTabs.liveTv && (
             <button
               onClick={() => onOpenGuide()}
-              className="btn btn-lg"
+              className={JUMP}
             >
-              <span className="flex h-5 w-5 items-center justify-center text-ink-muted [&_svg]:h-5 [&_svg]:w-5">
-                <ListTree size={16} strokeWidth={2} />
+              <span className="flex h-6 w-6 items-center justify-center text-ink-muted [&_svg]:h-6 [&_svg]:w-6">
+                <ListTree strokeWidth={1.8} />
               </span>
               {t("TV Guide")}
             </button>
@@ -416,8 +416,18 @@ export function EmptyState({ onClose, onOpenGuide }: { onClose: () => void; onOp
       </section>
 
       <section>
-        <Title>{t("Try a genre")}</Title>
-        <div className="flex flex-wrap gap-2">
+        <div className="mb-4 flex items-end justify-between gap-4">
+          <Title className="">{t("Try a genre")}</Title>
+          <button type="button" onClick={onSurprise} disabled={surpriseBusy} className="btn group">
+            <Dices
+              size={20}
+              strokeWidth={1.9}
+              className={`transition-transform duration-300 ${surpriseBusy ? "animate-spin" : "group-hover:rotate-[18deg]"}`}
+            />
+            {surpriseBusy ? t("Picking…") : t("Surprise me")}
+          </button>
+        </div>
+        <div className="flex flex-wrap gap-2.5">
           {visibleGenres.map((name) => (
             <button
               key={t(name)}
@@ -428,24 +438,6 @@ export function EmptyState({ onClose, onOpenGuide }: { onClose: () => void; onOp
             </button>
           ))}
         </div>
-      </section>
-
-      <section className="flex pt-1">
-        <button
-          type="button"
-          onClick={onSurprise}
-          disabled={surpriseBusy}
-          className="btn btn-lg group"
-        >
-          <Shuffle
-            size={20}
-            strokeWidth={1.9}
-            className={`transition-transform duration-300 ${surpriseBusy ? "animate-spin" : "group-hover:rotate-[18deg]"}`}
-          />
-          <span>
-            {surpriseBusy ? t("Picking…") : t("Surprise me")}
-          </span>
-        </button>
       </section>
     </div>
   );
@@ -474,6 +466,9 @@ function FilterPill({
   );
 }
 
-function Title({ children }: { children: React.ReactNode }) {
-  return <h3 className="mb-4 text-heading font-bold text-ink">{children}</h3>;
+const JUMP =
+  "flex h-[clamp(64px,8vh,104px)] items-center gap-3.5 rounded-xl bg-elevated px-6 text-field font-semibold text-ink transition-colors duration-150 hover:bg-raised";
+
+function Title({ className = "mb-4", children }: { className?: string; children: React.ReactNode }) {
+  return <h3 className={`section-title ${className}`}>{children}</h3>;
 }

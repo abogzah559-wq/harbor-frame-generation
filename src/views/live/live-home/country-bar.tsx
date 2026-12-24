@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Globe } from "lucide-react";
+import { Kashida } from "@/components/kashida";
 import { useT, formatNumber } from "@/lib/i18n";
 import { countryName } from "@/lib/i18n/format";
 import { flagUrl, type Country } from "@/lib/iptv/country-detect";
@@ -25,7 +26,7 @@ export function CountryBar({
   const sel = new Set(selected);
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="section-title">{t("Browse by country")}</h2>
+      <h2 className="section-title"><Kashida>{t("Browse by country")}</Kashida></h2>
       <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <Chip active={sel.size === 0} onClick={onClear} label={t("All")} />
         {countries.map((c) => (

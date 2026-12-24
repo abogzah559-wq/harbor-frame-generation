@@ -261,7 +261,7 @@ function PeekSlide({
               }}
             />
           ) : (
-            <h3 data-no-translate className="line-clamp-2 font-display text-[clamp(34px,3.4vw,72px)] font-bold leading-[1.4] text-ink">
+            <h3 data-no-translate className="title-room line-clamp-2 font-display text-[clamp(34px,3.4vw,72px)] font-bold leading-[1.4] text-ink">
               <Kashida>{meta.name}</Kashida>
             </h3>
           )}

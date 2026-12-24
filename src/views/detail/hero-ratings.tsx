@@ -34,7 +34,7 @@ function ScoreItem({
         <button
           type="button"
           onClick={onClick}
-          className="flex items-center underline-offset-4 transition-colors hover:text-white hover:underline"
+          className="flex items-center underline-offset-4 hover:underline"
         >
           {inner}
         </button>

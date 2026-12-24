@@ -4,7 +4,6 @@ import { PickCard } from "@/components/pick-card";
 import type { Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
 
-const GRID = "grid grid-cols-[repeat(auto-fill,minmax(clamp(144px,10.6vw,260px),1fr))] gap-x-5 gap-y-8";
 const PREVIEW = 24;
 
 export function FilmGrid({
@@ -41,7 +40,7 @@ export function FilmGrid({
         title={t("Winning films & shows")}
         count={skeleton ? null : total}
       />
-      <div className={GRID}>
+      <div className="poster-grid">
         {skeleton
           ? Array.from({ length: PREVIEW }).map((_, i) => <PosterSkeleton key={i} />)
           : shown.map((m) => <PickCard key={m.id} meta={m} />)}

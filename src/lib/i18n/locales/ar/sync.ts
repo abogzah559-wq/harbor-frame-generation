@@ -6,8 +6,8 @@ const sync: Record<string, string> = {
   "Close invite link panel": "إغلاق لوحة رابط الدعوة",
   "Invite": "دعوة",
   "Watch Together needs a relay.": "المشاهدة الجماعية تحتاج مُرحّلًا.",
-  "A relay is a tiny Cloudflare Worker that passes play/pause/seek messages between you and your friends. No video data ever touches it. Deploy your own in one click (free tier is plenty), or paste a friend's invite link to use theirs.":
-    "المُرحِّل عبارة عن Cloudflare Worker صغير يمرّر رسائل التشغيل/الإيقاف/التقديم بينك وبين أصدقائك. لا تمرّ به أي بيانات فيديو إطلاقًا. انشر مُرحِّلك الخاص بنقرة واحدة (الباقة المجانية تكفي)، أو ألصق رابط دعوة صديق لاستخدام مُرحِّله.",
+  "The relay keeps everyone's playback in step. Paste a friend's invite link to join them, or set up your own for free in Settings.":
+    "الخادم الوسيط يجعل الفيديو يعمل عند الجميع في اللحظة نفسها. الصق رابط دعوة من صديقك للانضمام إليه، أو أنشئ خادمك مجانًا من الإعدادات.",
   "Paste invite link": "ألصق رابط الدعوة",
   "Join": "انضمام",
   "Your name": "اسمك",
@@ -29,7 +29,7 @@ const sync: Record<string, string> = {
   "It updates automatically; nothing to do.": "يتحدّث تلقائيًا؛ لا حاجة لفعل شيء.",
   "Relay outdated. Your self-hosted relay is running an older version.": "المُرحِّل قديم. يعمل مُرحِّلك المستضاف ذاتيًا بإصدار أقدم.",
   "Redeploy it to get the latest Watch Together fixes. Harbor's public relay updates on its own.":
-    "أعد نشره للحصول على أحدث إصلاحات المشاهدة معًا. يتحدّث مُرحِّل Harbor العام من تلقاء نفسه.",
+    "أعد نشره للحصول على أحدث إصلاحات المشاهدة الجماعية. يتحدّث مُرحِّل Harbor العام من تلقاء نفسه.",
   "Open relay settings": "فتح إعدادات المُرحِّل",
   "Dismiss": "تجاهل",
   "Start a room first.": "ابدأ غرفة أولًا.",

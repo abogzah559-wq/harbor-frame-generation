@@ -89,7 +89,7 @@ export function DraculaSidebar() {
             </button>
           </div>
 
-          <nav className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-3 pb-4 pt-1 [scrollbar-width:none] lg:px-4 [&::-webkit-scrollbar]:hidden">
+          <nav className="flex min-h-0 flex-1 flex-col gap-1.5 harbor-list-fade overflow-y-auto px-3 pb-4 pt-1 [scrollbar-width:none] lg:px-4 [&::-webkit-scrollbar]:hidden">
             {primary.filter(isVisible).map((item) => (
               <NavPill
                 key={item.id}

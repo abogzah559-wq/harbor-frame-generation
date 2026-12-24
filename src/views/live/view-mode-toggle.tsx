@@ -14,13 +14,13 @@ const MODES = [
 export function ViewModeToggle({ mode, onChange }: { mode: ViewMode; onChange: (m: ViewMode) => void }) {
   const t = useT();
   return (
-    <div className="flex h-11 shrink-0 items-center gap-0.5 rounded-full border border-edge-soft bg-elevated p-1">
+    <div className="flex h-11 shrink-0 items-center gap-0.5 rounded-pill border border-edge-soft bg-elevated p-1">
       {MODES.filter((m) => m.id !== "multiview" || isWindowsDesktop()).map(({ id, label, Icon }) => (
         <button
           key={id}
           onClick={() => onChange(id)}
           aria-pressed={mode === id}
-          className={`flex h-full items-center gap-2 rounded-full px-4 text-label font-semibold transition-colors ${
+          className={`flex h-full items-center gap-2 rounded-pill px-4 text-label font-semibold transition-colors ${
             mode === id ? "bg-ink text-canvas" : "text-ink-muted hover:bg-raised hover:text-ink"
           }`}
         >

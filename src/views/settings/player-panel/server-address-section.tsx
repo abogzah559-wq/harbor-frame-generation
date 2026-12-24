@@ -181,7 +181,7 @@ export function ServerAddressSection() {
   };
 
   return (
-    <section id={settingsAnchor("Your streaming server address")} className="scroll-mt-28 flex flex-col gap-4 rounded-xl bg-surface p-7">
+    <section id={settingsAnchor("Your streaming server address")} className="scroll-mt-28 flex flex-col gap-4 rounded-xl bg-surface p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h2 className="text-heading font-medium text-ink">{t("Your streaming server address")}</h2>

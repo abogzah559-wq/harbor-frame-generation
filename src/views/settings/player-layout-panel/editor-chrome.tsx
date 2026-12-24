@@ -24,22 +24,22 @@ export function TopRow({
 }) {
   if (theme === "stremio") {
     return (
-      <div className="absolute inset-x-0 top-0 z-30 flex h-[88px] items-center justify-between bg-gradient-to-b from-black/35 via-black/15 to-transparent px-6">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
+      <div dir="ltr" className="absolute inset-x-0 top-0 z-30 flex h-20 items-center justify-between gap-6 bg-gradient-to-b from-black/35 via-black/15 to-transparent px-gutter">
+        <div data-slot="top-left" className="flex shrink-0 has-[h1]:min-w-0 has-[h1]:shrink items-center gap-1">
           <SlotZone slot="top-left" config={config} selectedId={selectedId} onSelect={onSelect} renderOne={renderOne} />
         </div>
-        <div className="flex items-center gap-1">
+        <div data-slot="top-right" className="flex shrink-0 has-[h1]:min-w-0 has-[h1]:shrink items-center gap-1">
           <SlotZone slot="top-right" config={config} selectedId={selectedId} onSelect={onSelect} renderOne={renderOne} />
         </div>
       </div>
     );
   }
   return (
-    <div className="absolute inset-x-0 top-0 z-30 flex items-start justify-between bg-gradient-to-b from-black/55 via-black/15 to-transparent px-7 pt-4 pb-8">
-      <div className="flex items-start gap-2">
+    <div dir="ltr" className="absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-6 bg-gradient-to-b from-black/55 via-black/15 to-transparent px-gutter pt-[14px] pb-8">
+      <div data-slot="top-left" className="flex shrink-0 has-[h1]:min-w-0 has-[h1]:shrink items-start gap-2">
         <SlotZone slot="top-left" config={config} selectedId={selectedId} onSelect={onSelect} renderOne={renderOne} />
       </div>
-      <div className="flex items-start gap-2">
+      <div data-slot="top-right" className="flex shrink-0 has-[h1]:min-w-0 has-[h1]:shrink items-start gap-2">
         <SlotZone slot="top-right" config={config} selectedId={selectedId} onSelect={onSelect} renderOne={renderOne} />
       </div>
     </div>
@@ -131,8 +131,8 @@ export function DefaultLayout({
   onSelect,
   renderOne,
   isLive,
-  compact,
-}: LayoutProps & { compact: boolean }) {
+  mid,
+}: LayoutProps & { mid: boolean }) {
   return (
     <>
       <div className="flex items-center gap-3">
@@ -148,18 +148,14 @@ export function DefaultLayout({
           </>
         )}
       </div>
-      <div
-        className={`grid items-center ${
-          compact ? "grid-cols-[auto_1fr_auto] gap-2" : "grid-cols-[1fr_auto_1fr] gap-4"
-        }`}
-      >
+      <div className={`grid grid-cols-[minmax(0,1fr)_auto_1fr] items-center ${mid ? "gap-2" : "gap-4"}`}>
         <div className="flex min-w-0 items-center gap-2 justify-self-start">
           <SlotZone slot="bottom-left" config={config} selectedId={selectedId} onSelect={onSelect} renderOne={renderOne} />
         </div>
         <div className="flex items-center gap-1.5">
           <SlotZone slot="bottom-center" config={config} selectedId={selectedId} onSelect={onSelect} renderOne={renderOne} />
         </div>
-        <div className="flex items-center gap-1.5 justify-self-end">
+        <div className={`flex items-center justify-self-end ${mid ? "gap-0.5" : "gap-1.5"}`}>
           <SlotZone slot="bottom-right" config={config} selectedId={selectedId} onSelect={onSelect} renderOne={renderOne} />
         </div>
       </div>
@@ -179,7 +175,7 @@ export function StremioLayout({ config, selectedId, onSelect, renderOne, isLive 
           </div>
         )}
       </div>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1 xl:gap-3">
         <SlotZone slot="bottom-left" config={config} selectedId={selectedId} onSelect={onSelect} renderOne={renderOne} />
         <SlotZone slot="bottom-center" config={config} selectedId={selectedId} onSelect={onSelect} renderOne={renderOne} />
         <div className="flex-1" />

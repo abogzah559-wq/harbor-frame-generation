@@ -17,7 +17,7 @@ export function HdrToggleStremioBtn() {
   return (
     <Tooltip label={on ? t("HDR to SDR: On") : t("HDR to SDR: Off")} side="bottom">
       <StremioBtn onClick={toggle} ariaLabel={t("Toggle HDR to SDR")} active={on}>
-        <Contrast size={26} strokeWidth={2} />
+        <Contrast size={22} strokeWidth={2} />
       </StremioBtn>
     </Tooltip>
   );

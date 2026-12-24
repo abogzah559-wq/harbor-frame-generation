@@ -56,7 +56,7 @@ export function MatchDetailView({ game }: { game: SportsGame }) {
   }, [game, attempt]);
 
   return (
-    <main className="relative min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-canvas px-gutter pb-16 pt-24 lg:pt-28">
+    <main className="relative min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-canvas px-gutter pb-16 pt-24 lg:pt-[clamp(96px,10.4vh,128px)]">
       {!layoutHasGlobalBack() && (
         <button onClick={goBack} aria-label={t("Back")} className="btn btn-icon mb-4">
           <ArrowLeft size={20} className="dir-icon" />
@@ -64,7 +64,7 @@ export function MatchDetailView({ game }: { game: SportsGame }) {
       )}
       <Scoreboard game={newest(game, detail)} detail={detail} />
 
-      <div role="tablist" className="mt-8 flex gap-8 border-b border-edge-soft">
+      <div role="tablist" className="mt-[clamp(16px,3vh,32px)] flex gap-8 border-b border-edge-soft">
         {tabs.map((id) => (
           <button
             key={id}
@@ -87,7 +87,7 @@ export function MatchDetailView({ game }: { game: SportsGame }) {
             ))}
           </div>
         ) : !detail ? (
-          <div className="empty-state min-h-0! pt-14!">
+          <div className="empty-state min-h-0! pt-[4vh]!">
             <WifiOff />
             <h2>{t("Couldn't load the match details")}</h2>
             <p>{t("The sports service did not answer. Check your connection, then try again.")}</p>
@@ -122,11 +122,13 @@ function MatchTab({ tab, detail, onAllStats }: { tab: Tab; detail: SportsMatchDe
     );
   if (!detail.events.length) return <Nothing icon={<ListOrdered />} title={t("No events available yet.")} />;
   if (!detail.allStats.length) return <div className="mx-auto max-w-[1200px]"><Timeline detail={detail} /></div>;
+  // As many figures as fill the height of the events beside them.
+  const shown = Math.max(6, Math.round(detail.events.length * 1.1) - 2);
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <Timeline detail={detail} />
-      <StatsPanel detail={detail} rows={detail.allStats.slice(0, 6)}>
-        {detail.allStats.length > 6 && (
+      <StatsPanel detail={detail} rows={detail.allStats.slice(0, shown)}>
+        {detail.allStats.length > shown && (
           <button onClick={onAllStats} className="btn mt-1 self-center">
             {t("All statistics")}
           </button>
@@ -139,7 +141,7 @@ function MatchTab({ tab, detail, onAllStats }: { tab: Tab; detail: SportsMatchDe
 function Nothing({ icon, title }: { icon: ReactNode; title: string }) {
   const t = useT();
   return (
-    <div className="empty-state min-h-0! pt-14!">
+    <div className="empty-state min-h-0! pt-[4vh]!">
       {icon}
       <h2>{title}</h2>
       <p>{t("The match details show up here once the feed has them.")}</p>

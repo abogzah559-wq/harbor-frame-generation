@@ -139,7 +139,7 @@ function Step({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex gap-3.5 rounded-xl bg-surface p-4">
+    <div className="flex gap-3.5 rounded-xl bg-surface p-5">
       <span
         className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-caption font-bold ${
           ok ? "bg-emerald-500/15 text-emerald-400" : "bg-raised text-ink-muted"

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Kashida } from "@/components/kashida";
 import { PickCard } from "@/components/pick-card";
 import type { Meta } from "@/lib/cinemeta";
 import { tmdbCollection, type TmdbCollection } from "@/lib/providers/tmdb";
@@ -36,32 +37,31 @@ export function CollectionView({ collectionId }: { collectionId: number }) {
     };
   }, [settings.tmdbKey, collectionId]);
 
-  const grid = "grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7";
   const years = data ? yearRange(data.parts) : null;
 
   return (
     <main ref={scrollRef} data-rail-flush className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
       <div className="relative">
         {data?.backdrop && (
-          <div className="harbor-bleed-stremio pointer-events-none absolute inset-x-0 top-0 h-[max(560px,62vh)] overflow-hidden">
+          <div className="harbor-bleed-stremio pointer-events-none absolute inset-x-0 top-0 h-[max(560px,58vh)] overflow-hidden">
             <img src={data.backdrop} alt="" className="h-full w-full object-cover" />
             <div className="harbor-scrim-side absolute inset-0" />
             <div className="harbor-scrim-bottom absolute inset-0" />
           </div>
         )}
         <div className="relative px-gutter pt-28">
-          <div className="mt-16 flex items-end gap-8 pb-2">
+          <div className="mt-[clamp(24px,7vh,96px)] flex items-end gap-8 pb-2">
             {data?.poster && (
               <img
                 src={data.poster}
                 alt=""
                 draggable={false}
-                className="hidden w-44 shrink-0 rounded-xl shadow-[0_28px_64px_-22px_rgba(0,0,0,0.75)] ring-1 ring-edge-soft sm:block"
+                className="hidden w-[clamp(168px,13vw,280px)] shrink-0 rounded-xl shadow-[0_28px_64px_-22px_rgba(0,0,0,0.75)] ring-1 ring-edge-soft sm:block"
               />
             )}
             <div className="min-w-0 max-w-3xl">
-              <p className="text-field font-medium text-ink-muted">{t("Collection")}</p>
-              <h1 data-no-translate className="mt-2 font-display text-[clamp(38px,4.2vw,84px)] font-bold leading-[1.45] text-ink">
+              <p className="text-field font-medium text-ink-muted">{t("A film series")}</p>
+              <h1 data-no-translate className="title-room mt-1 font-display text-[clamp(38px,4.2vw,84px)] font-bold leading-[1.35] text-ink">
                 {data?.name ?? t("Collection")}
               </h1>
               {data && data.parts.length > 0 && (
@@ -89,10 +89,10 @@ export function CollectionView({ collectionId }: { collectionId: number }) {
 
       <div className="px-gutter pb-16 pt-10">
         {data && data.parts.length > 0 && (
-          <h2 className="mb-4 text-title font-bold text-ink">{t("Films")}</h2>
+          <h2 className="mb-5 text-title font-bold text-ink"><Kashida>{t("Films of the series")}</Kashida></h2>
         )}
         {loading ? (
-          <div className={grid}>
+          <div className="poster-grid">
             {Array.from({ length: 7 }).map((_, i) => (
               <div key={i} className="harbor-loading aspect-[2/3] rounded-[var(--poster-radius,12px)]" />
             ))}
@@ -102,7 +102,7 @@ export function CollectionView({ collectionId }: { collectionId: number }) {
         ) : !data || data.parts.length === 0 ? (
           <Notice>{t("No films found in this collection.")}</Notice>
         ) : (
-          <div className={grid}>
+          <div className="poster-grid">
             {data.parts.map((m) => (
               <PickCard key={m.id} meta={m} />
             ))}

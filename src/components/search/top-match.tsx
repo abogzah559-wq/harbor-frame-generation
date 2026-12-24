@@ -1,5 +1,5 @@
 import { t } from "@/lib/i18n";
-import { Play, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import type { SearchResults } from "@/lib/search";
 import { ResultPoster } from "./result-poster";
 import { useLocalizedOverview } from "@/lib/use-localized-overview";
@@ -73,7 +73,7 @@ export function TopMatch({
               <>
                 <Dot />
                 <span className="flex items-center gap-1.5 text-ink">
-                  <Star size={13} className="fill-accent text-accent" />
+                  <Star size={14} className="text-amber-400" fill="currentColor" strokeWidth={0} />
                   {rating}
                 </span>
               </>
@@ -85,7 +85,6 @@ export function TopMatch({
             </p>
           )}
           <div className="btn btn-primary mt-6 self-start">
-            <Play size={16} className="fill-current" strokeWidth={0} />
             {t("Open")}
           </div>
         </div>

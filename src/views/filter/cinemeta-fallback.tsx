@@ -92,7 +92,7 @@ export function CinemetaFallback({ filter }: { filter: MetaFilter }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
+      <div className="poster-grid">
         {items.map((m) => (
           <PickCard key={m.id} meta={m} />
         ))}

@@ -6,6 +6,8 @@ import { HarborLoader } from "@/components/harbor-loader";
 import { useScrollMemory, useView } from "@/lib/view";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
+import { wheelSideways } from "@/lib/scroll-dir";
+import { useEdgeFade } from "@/lib/use-edge-fade";
 import { SearchField } from "@/components/search-field";
 import { AddonsMosaicBackdrop } from "@/components/addons-mosaic-backdrop";
 import { CURATED_RAILS, heroEntry } from "@/lib/addons-store/curated";
@@ -61,6 +63,8 @@ export function AddonsView() {
   const [browseMode, setBrowseMode] = useState<BrowseModeId>("top");
   const saCategories = useCategories();
   const [filtersOpen, setFiltersOpen] = useState(true);
+  const categoriesRef = useRef<HTMLDivElement>(null);
+  useEdgeFade(categoriesRef, tab === "browse" && filtersOpen, saCategories);
   const scrollRef = useRef<HTMLElement>(null);
   useScrollMemory("addons", scrollRef);
 
@@ -281,7 +285,7 @@ export function AddonsView() {
                 else setAgeGateOpen(true);
               }}
               title={settings.showAdultAddons ? t("Hide adult addons") : t("Show adult addons")}
-              className="btn btn-sm btn-quiet"
+              className="btn btn-sm btn-quiet -me-4"
             >
               <span
                 className={`flex h-4 w-4 items-center justify-center rounded-sm border ${
@@ -311,7 +315,7 @@ export function AddonsView() {
                 className={`chip chip-quiet ${tab === id ? "chip-on" : ""}`}
               >
                 {id === "discover" ? t("Discover") : id === "browse" ? t("Browse") : t("Installed")}
-                {id === "installed" && <span className="font-normal opacity-70">{installedIds.size}</span>}
+                {id === "installed" && <span className="font-normal opacity-80">{installedIds.size}</span>}
               </button>
             ))}
           </nav>
@@ -348,7 +352,7 @@ export function AddonsView() {
               ))}
             </div>
             <span aria-hidden className="h-6 w-px shrink-0 bg-edge" />
-            <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
+            <div ref={categoriesRef} onWheel={wheelSideways} className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <button type="button" aria-pressed={categoryFilter == null} onClick={() => setCategoryFilter(null)} className={`chip ${categoryFilter == null ? "chip-on" : ""}`}>
                 {t("All")}
               </button>

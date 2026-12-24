@@ -27,7 +27,7 @@ export function OptionsSection({ config, onTimeFormat, onVolumeStyle }: Props) {
   const { TIME_OPTIONS, VOLUME_OPTIONS } = getOptions(t);
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
       <OptionCard
         title={t("Time format")}
         sub={t("What the clock labels show on the seek bar.")}

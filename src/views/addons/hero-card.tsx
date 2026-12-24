@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import { AddonLogo, resolveAddonLogo } from "@/components/addon-logo";
 import { AddonStarBadge } from "@/components/addon-star-badge";
 import type { ResolvedAddon } from "@/lib/addons-store/store";
@@ -74,6 +74,7 @@ export function HeroCard({
             }}
             className={installed ? "btn hover:bg-danger/15 hover:text-danger" : "btn btn-primary"}
           >
+            {!installed && <Plus size={18} strokeWidth={2} />}
             {installed ? t("Installed") : t("Get")}
           </button>
           <span className="btn btn-quiet group-hover:text-ink">

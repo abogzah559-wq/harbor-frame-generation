@@ -20,7 +20,8 @@ const GAP = 20;
 /** Cards past the visible ones that are drawn ahead, on both sides. */
 const AHEAD = 2;
 
-export type RowShape = "portrait" | "landscape" | "service" | "rank" | "tile";
+/** "wide" and "tall" are pictures with nothing written under them. */
+export type RowShape = "portrait" | "landscape" | "service" | "rank" | "tile" | "wide" | "tall";
 
 const RowTrackContext = createContext<HTMLDivElement | null>(null);
 export const ScrollRootContext = createContext<HTMLElement | null>(null);
@@ -102,6 +103,9 @@ function Skeleton({ shape }: { shape: RowShape }) {
   if (shape === "tile") {
     return <div className="harbor-loading aspect-[5/4] w-full rounded-xl" />;
   }
+  if (shape === "wide" || shape === "tall") {
+    return <div className={`harbor-loading w-full rounded-xl ${shape === "wide" ? "aspect-[16/9]" : "aspect-[2/3]"}`} />;
+  }
   const aspect = shape === "landscape" ? "aspect-[16/9]" : "aspect-[2/3]";
   const hideText = shape === "portrait" && settings.hidePosterTitles;
   return (
@@ -120,7 +124,7 @@ function Skeleton({ shape }: { shape: RowShape }) {
 /** Cards grow with the row: six posters in a small window, eight at 1920, ten at 2560. */
 function cardGrowth(rowWidth: number, shape: RowShape): number {
   const grown = Math.min(1.6, 0.95 + rowWidth / 4000);
-  return shape === "portrait" ? grown : 1 + (grown - 1) * 0.8;
+  return shape === "portrait" || shape === "tall" ? grown : 1 + (grown - 1) * 0.8;
 }
 
 export function Row({
@@ -378,7 +382,7 @@ export function Row({
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || e.pointerType === "touch") return;
-    if (!(e.target as Element).closest("button")) return;
+    if (!(e.target as Element).closest("button, [role=button]")) return;
     const el = trackRef.current;
     if (!el) return;
     cancelGlide();
@@ -563,7 +567,7 @@ function EdgeArrow({
           onClick={onClick}
           aria-label={label}
           tabIndex={visible ? 0 : -1}
-          className={`harbor-row-arrow mx-1 flex h-12 w-12 items-center justify-center rounded-full border border-edge-soft/50 bg-canvas/90 text-ink shadow-[0_6px_20px_-6px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-110 active:scale-95 ${
+          className={`harbor-row-arrow mx-1 flex h-11 w-11 items-center justify-center rounded-full border border-edge-soft/50 bg-canvas/90 text-ink shadow-[0_6px_20px_-6px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-110 active:scale-95 ${
             visible ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >

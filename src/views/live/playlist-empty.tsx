@@ -6,7 +6,7 @@ import {
   Clock,
   Globe2,
   Grid2x2,
-  Radio,
+  MonitorPlay,
   ShieldCheck,
   Tv,
 } from "lucide-react";
@@ -24,93 +24,68 @@ export function PlaylistEmpty({
   onSave: (entry: PlaylistFormValue) => void;
 }) {
   const [stage, setStage] = useState<"intro" | "form">("intro");
-  return stage === "intro" ? (
-    <Intro onContinue={() => setStage("form")} />
-  ) : (
-    <Form onBack={() => setStage("intro")} onSave={onSave} />
+  return (
+    <div className="min-h-0 flex-1 overflow-y-auto">
+      {stage === "intro" ? (
+        <Intro onContinue={() => setStage("form")} />
+      ) : (
+        <Form onBack={() => setStage("intro")} onSave={onSave} />
+      )}
+    </div>
   );
 }
 
 function Intro({ onContinue }: { onContinue: () => void }) {
   const t = useT();
   return (
-    <div className="relative flex min-h-full flex-col px-gutter py-20">
-      <div className="mx-auto flex w-full max-w-[820px] flex-1 flex-col justify-center gap-14">
-        <header className="flex flex-col gap-6">
-          <span className="text-caption font-bold text-ink-subtle">
-            {t("Live TV")}
-          </span>
-          <h1
-            className="font-display text-[60px] font-medium leading-[1.2] tracking-tight text-ink"
-            style={{ fontFamily: '"Fraunces", "Iowan Old Style", "Georgia", serif' }}
-          >
-            {t("Connect a playlist to get started.")}
-          </h1>
-          <p className="max-w-[560px] text-subtitle leading-relaxed text-ink-muted">
-            {t(
-              "Connect any IPTV provider. Channels are sorted by category, EPG is pulled automatically when your provider supplies it, and playback runs through native libmpv.",
-            )}
-          </p>
-          <div className="pt-2">
-            <button
-              onClick={onContinue}
-              className="btn btn-lg btn-primary group"
-            >
-              {t("Connect a provider")}
-              <ArrowRight
-                size={16}
-                strokeWidth={2.4}
-                className="dir-icon transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
-              />
-            </button>
-          </div>
-        </header>
+    <div className="flex min-h-full flex-col justify-center gap-[clamp(32px,4vw,96px)] px-gutter py-8">
+      <header className="flex flex-col items-start gap-5">
+        <h1 className="page-title text-ink">{t("Connect a playlist to get started.")}</h1>
+        <p className="max-w-[60ch] text-subtitle leading-relaxed text-ink-muted min-[144rem]:text-heading">
+          {t("Connect any IPTV provider. Its channels are sorted by category, and the TV guide loads by itself when the provider has one.")}
+        </p>
+        <button onClick={onContinue} className="btn btn-lg btn-primary group mt-3">
+          {t("Connect a provider")}
+          <ArrowRight
+            size={18}
+            strokeWidth={2.4}
+            className="dir-icon transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
+          />
+        </button>
+      </header>
 
-        <div className="grid grid-cols-1 gap-x-12 gap-y-7 border-t border-edge-soft/40 pt-10 md:grid-cols-2">
-          <Feature
-            icon={<Grid2x2 size={17} strokeWidth={1.9} />}
-            title={t("Multi-view")}
-            body={t("Four channels at once, pre-spawned and swap-ready.")}
-          />
-          <Feature
-            icon={<Clock size={17} strokeWidth={1.9} />}
-            title={t("Live EPG")}
-            body={t("Now-playing and a seven-day guide when your provider supplies it.")}
-          />
-          <Feature
-            icon={<Radio size={17} strokeWidth={1.9} />}
-            title={t("Native libmpv")}
-            body={t("HEVC, HDR, TrueHD, plus real subtitle and audio menus.")}
-          />
-          <Feature
-            icon={<ShieldCheck size={17} strokeWidth={1.9} />}
-            title={t("Local only")}
-            body={t("Credentials stored on this device. Nothing leaves your machine.")}
-          />
-        </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 min-[144rem]:gap-6">
+        <Feature
+          icon={<Grid2x2 strokeWidth={1.8} />}
+          title={t("Multi-view")}
+          body={t("Watch up to four channels at once.")}
+        />
+        <Feature
+          icon={<Clock strokeWidth={1.8} />}
+          title={t("Live EPG")}
+          body={t("Now-playing and a seven-day guide when your provider supplies it.")}
+        />
+        <Feature
+          icon={<MonitorPlay strokeWidth={1.8} />}
+          title={t("Built-in player")}
+          body={t("Plays every format in its original quality, with menus for audio and subtitles.")}
+        />
+        <Feature
+          icon={<ShieldCheck strokeWidth={1.8} />}
+          title={t("Local only")}
+          body={t("Credentials stored on this device. Nothing leaves your machine.")}
+        />
       </div>
     </div>
   );
 }
 
-function Feature({
-  icon,
-  title,
-  body,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  body: string;
-}) {
+function Feature({ icon, title, body }: { icon: React.ReactNode; title: string; body: string }) {
   return (
-    <div className="flex gap-4">
-      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink-muted">
-        {icon}
-      </span>
-      <div className="flex flex-col gap-1.5">
-        <h3 className="text-field font-semibold text-ink">{title}</h3>
-        <p className="text-label leading-relaxed text-ink-muted">{body}</p>
-      </div>
+    <div className="flex flex-col gap-2 rounded-xl border border-edge-soft bg-surface p-6 min-[144rem]:gap-3 min-[144rem]:p-8">
+      <span className="mb-2 text-ink-muted [&_svg]:h-7 [&_svg]:w-7 min-[144rem]:[&_svg]:h-9 min-[144rem]:[&_svg]:w-9">{icon}</span>
+      <h2 className="text-subtitle font-semibold text-ink min-[144rem]:text-heading">{title}</h2>
+      <p className="text-pretty text-label leading-relaxed text-ink-muted min-[144rem]:text-subtitle">{body}</p>
     </div>
   );
 }
@@ -127,19 +102,19 @@ const KIND_META: KindMeta[] = [
     id: "m3u",
     label: "M3U playlist",
     blurb: "Direct .m3u or get.php URL with credentials baked in.",
-    icon: <Tv size={16} strokeWidth={1.9} />,
+    icon: <Tv size={18} strokeWidth={1.9} />,
   },
   {
     id: "xtream",
     label: "Xtream codes",
     blurb: "Server URL plus username and password.",
-    icon: <Globe2 size={16} strokeWidth={1.9} />,
+    icon: <Globe2 size={18} strokeWidth={1.9} />,
   },
   {
     id: "epg",
     label: "EPG / XMLTV only",
     blurb: "Standalone guide source to attach to existing playlists.",
-    icon: <CalendarRange size={16} strokeWidth={1.9} />,
+    icon: <CalendarRange size={18} strokeWidth={1.9} />,
   },
 ];
 
@@ -196,13 +171,15 @@ function Form({
     onSave(value);
   };
 
+  const enter = (e: React.KeyboardEvent) => e.key === "Enter" && submit();
+
   return (
-    <div ref={pageRef} className="relative flex min-h-full flex-col px-gutter py-20">
-      <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col justify-center gap-8">
-        <button
-          onClick={onBack}
-          className="btn group self-start"
-        >
+    <div
+      ref={pageRef}
+      className="grid min-h-full content-center items-start gap-x-[clamp(32px,5vw,120px)] gap-y-8 px-gutter py-8 md:grid-cols-2"
+    >
+      <div className="flex flex-col gap-6">
+        <button onClick={onBack} className="btn group self-start">
           <ArrowLeft
             size={16}
             strokeWidth={2.4}
@@ -211,174 +188,136 @@ function Form({
           {t("Back")}
         </button>
         <header className="flex flex-col gap-3">
-          <h2
-            className="font-display text-page font-medium leading-[1.2] tracking-tight text-ink"
-            style={{ fontFamily: '"Fraunces", "Iowan Old Style", "Georgia", serif' }}
-          >
-            {t("Connect your provider.")}
-          </h2>
+          <h1 className="page-title text-ink">{t("Connect your provider.")}</h1>
           <p className="text-field leading-relaxed text-ink-muted">
             {t("Pick how you authenticate. Everything is stored locally.")}
           </p>
         </header>
 
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-3">
           {KIND_META.map((k) => {
             const selected = kind === k.id;
             return (
               <button
                 key={k.id}
                 type="button"
+                aria-pressed={selected}
                 onClick={() => setKind(k.id)}
-                className={`group flex items-center gap-4 rounded-xl border px-5 py-4 text-start transition-all duration-150 ${
-                  selected
-                    ? "border-ink/40 bg-elevated"
-                    : "border-edge-soft/60 bg-elevated/30 hover:border-edge hover:bg-elevated/55"
+                className={`flex items-center gap-4 rounded-xl border px-5 py-4 text-start transition-colors ${
+                  selected ? "border-ink/40 bg-elevated" : "border-edge-soft bg-surface hover:border-edge hover:bg-elevated"
                 }`}
               >
                 <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
-                    selected ? "bg-ink text-canvas" : "bg-canvas/60 text-ink-muted"
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                    selected ? "bg-ink text-canvas" : "bg-raised text-ink-muted"
                   }`}
                 >
                   {k.icon}
                 </span>
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="text-field font-semibold text-ink">{t(k.label)}</span>
                   <span className="text-body text-ink-muted">{t(k.blurb)}</span>
-                </div>
-                <span
-                  className={`h-4 w-4 shrink-0 rounded-full border transition-colors ${
-                    selected ? "border-ink bg-ink" : "border-edge"
-                  }`}
-                  aria-hidden
-                >
-                  {selected && (
-                    <span className="block h-full w-full rounded-full border-2 border-canvas" />
-                  )}
                 </span>
+                <span
+                  className={`h-4 w-4 shrink-0 rounded-full border ${selected ? "border-[5px] border-ink" : "border-edge"}`}
+                  aria-hidden
+                />
               </button>
             );
           })}
         </div>
+      </div>
 
-        <div className="flex flex-col gap-5 border-t border-edge-soft/40 pt-7">
-          <Field label={t("Display name")} hint={t("Optional")}>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={t(defaultName(kind))}
-              onKeyDown={(e) => e.key === "Enter" && submit()}
-              className="h-12 w-full rounded-xl border border-edge-soft/70 bg-canvas/70 px-4 text-field text-ink placeholder:text-ink-subtle/70 transition-colors focus:border-edge focus:outline-none"
+      <div className="flex flex-col gap-5 rounded-xl border border-edge-soft bg-surface p-6 lg:p-8">
+        <Field
+          label={t("Display name")}
+          hint={t("Optional")}
+          value={name}
+          onChange={setName}
+          placeholder={t(defaultName(kind))}
+          onKeyDown={enter}
+        />
+
+        {kind === "m3u" && (
+          <>
+            <Field
+              ref={firstFieldRef}
+              label={t("Playlist URL")}
+              type="url"
+              value={url}
+              onChange={setUrl}
+              placeholder="https://example.com/get.php?username=…&password=…&type=m3u_plus"
+              onKeyDown={enter}
             />
-          </Field>
+            <Field
+              label={t("EPG URL")}
+              hint={t("Optional")}
+              type="url"
+              value={epgUrl}
+              onChange={setEpgUrl}
+              placeholder="https://example.com/xmltv.php?username=…&password=…"
+              onKeyDown={enter}
+            />
+          </>
+        )}
 
-          {kind === "m3u" && (
-            <>
-              <Field label={t("Playlist URL")}>
-                <input
-                  ref={firstFieldRef}
-                  type="url"
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
-                  placeholder="https://example.com/get.php?username=…&password=…&type=m3u_plus"
-                  spellCheck={false}
-                  onKeyDown={(e) => e.key === "Enter" && submit()}
-                  className="h-12 w-full rounded-xl border border-edge-soft/70 bg-canvas/70 px-4 font-mono text-label text-ink placeholder:text-ink-subtle/70 transition-colors focus:border-edge focus:outline-none"
-                />
-              </Field>
-              <Field label={t("EPG URL")} hint={t("Optional")}>
-                <input
-                  type="url"
-                  value={epgUrl}
-                  onChange={(e) => setEpgUrl(e.target.value)}
-                  placeholder="https://example.com/xmltv.php?username=…&password=…"
-                  spellCheck={false}
-                  onKeyDown={(e) => e.key === "Enter" && submit()}
-                  className="h-12 w-full rounded-xl border border-edge-soft/70 bg-canvas/70 px-4 font-mono text-label text-ink placeholder:text-ink-subtle/70 transition-colors focus:border-edge focus:outline-none"
-                />
-              </Field>
-            </>
-          )}
-
-          {kind === "xtream" && (
-            <>
-              <Field label={t("Server URL")}>
-                <input
-                  ref={firstFieldRef}
-                  type="url"
-                  value={server}
-                  onChange={(e) => setServer(e.target.value)}
-                  placeholder="https://example-iptv.com:8080"
-                  spellCheck={false}
-                  onKeyDown={(e) => e.key === "Enter" && submit()}
-                  className="h-12 w-full rounded-xl border border-edge-soft/70 bg-canvas/70 px-4 font-mono text-label text-ink placeholder:text-ink-subtle/70 transition-colors focus:border-edge focus:outline-none"
-                />
-              </Field>
-              <div className="grid grid-cols-2 gap-4">
-                <Field label={t("Username")}>
-                  <input
-                    type="text"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="user12345"
-                    autoComplete="off"
-                    spellCheck={false}
-                    onKeyDown={(e) => e.key === "Enter" && submit()}
-                    className="h-12 w-full rounded-xl border border-edge-soft/70 bg-canvas/70 px-4 font-mono text-label text-ink placeholder:text-ink-subtle/70 transition-colors focus:border-edge focus:outline-none"
-                  />
-                </Field>
-                <Field label={t("Password")}>
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    autoComplete="new-password"
-                    spellCheck={false}
-                    onKeyDown={(e) => e.key === "Enter" && submit()}
-                    className="h-12 w-full rounded-xl border border-edge-soft/70 bg-canvas/70 px-4 font-mono text-label text-ink placeholder:text-ink-subtle/70 transition-colors focus:border-edge focus:outline-none"
-                  />
-                </Field>
-              </div>
-            </>
-          )}
-
-          {kind === "epg" && (
-            <Field label={t("EPG / XMLTV URL")}>
-              <input
-                ref={firstFieldRef}
-                type="url"
-                value={epgUrl}
-                onChange={(e) => setEpgUrl(e.target.value)}
-                placeholder="https://example.com/epg.xml"
-                spellCheck={false}
-                onKeyDown={(e) => e.key === "Enter" && submit()}
-                className="h-12 w-full rounded-xl border border-edge-soft/70 bg-canvas/70 px-4 font-mono text-label text-ink placeholder:text-ink-subtle/70 transition-colors focus:border-edge focus:outline-none"
+        {kind === "xtream" && (
+          <>
+            <Field
+              ref={firstFieldRef}
+              label={t("Server URL")}
+              type="url"
+              value={server}
+              onChange={setServer}
+              placeholder="https://example-iptv.com:8080"
+              onKeyDown={enter}
+            />
+            <div className="grid grid-cols-2 gap-4">
+              <Field
+                label={t("Username")}
+                type="login"
+                value={username}
+                onChange={setUsername}
+                placeholder="user12345"
+                autoComplete="off"
+                onKeyDown={enter}
               />
-            </Field>
-          )}
+              <Field
+                label={t("Password")}
+                type="password"
+                value={password}
+                onChange={setPassword}
+                placeholder="••••••••"
+                autoComplete="new-password"
+                onKeyDown={enter}
+              />
+            </div>
+          </>
+        )}
 
-          <div className="flex items-center justify-end gap-3 pt-2">
-            <button
-              onClick={onBack}
-              className="h-12 rounded-full px-5 text-label font-medium text-ink-muted transition-colors hover:text-ink"
-            >
-              {t("Cancel")}
-            </button>
-            <button
-              disabled={!canSave}
-              onClick={submit}
-              className="btn btn-lg btn-primary disabled:cursor-not-allowed"
-            >
-              {t("Save and continue")}
-              <ArrowRight size={15} strokeWidth={2.4} className="dir-icon" />
-            </button>
-          </div>
+        {kind === "epg" && (
+          <Field
+            ref={firstFieldRef}
+            label={t("EPG / XMLTV URL")}
+            type="url"
+            value={epgUrl}
+            onChange={setEpgUrl}
+            placeholder="https://example.com/epg.xml"
+            onKeyDown={enter}
+          />
+        )}
+
+        <div className="flex items-center justify-end gap-3 pt-2">
+          <button onClick={onBack} className="btn btn-lg btn-quiet">
+            {t("Cancel")}
+          </button>
+          <button disabled={!canSave} onClick={submit} className="btn btn-lg btn-primary disabled:cursor-not-allowed">
+            {t("Save and continue")}
+            <ArrowRight size={16} strokeWidth={2.4} className="dir-icon" />
+          </button>
         </div>
 
-        <p className="text-caption leading-relaxed text-ink-subtle">
+        <p className="border-t border-edge-soft pt-5 text-caption leading-relaxed text-ink-subtle">
           {t(
             "Stored locally on this device. Credentials never leave your machine. If a channel fails to play, your provider may rate-limit shared accounts: refresh the playlist or check with them.",
           )}
@@ -397,21 +336,28 @@ function defaultName(kind: PlaylistKind): string {
 function Field({
   label,
   hint,
-  children,
+  type = "text",
+  onChange,
+  ...input
 }: {
   label: string;
   hint?: string;
-  children: React.ReactNode;
-}) {
+  type?: "text" | "login" | "password" | "url";
+  onChange: (value: string) => void;
+} & Omit<React.ComponentProps<"input">, "type" | "onChange">) {
   return (
     <label className="flex flex-col gap-2">
-      <span className="flex items-baseline gap-2 text-caption font-bold text-ink-subtle">
+      <span className="flex items-baseline gap-2 text-label font-semibold text-ink-muted">
         {label}
-        {hint && (
-          <span className="font-normal normal-case tracking-normal text-ink-subtle/60">{hint}</span>
-        )}
+        {hint && <span className="text-caption font-normal text-ink-subtle">{hint}</span>}
       </span>
-      {children}
+      <input
+        {...input}
+        type={type === "login" ? "text" : type}
+        onChange={(e) => onChange(e.target.value)}
+        className="field w-full"
+        {...(type !== "text" && { dir: "ltr", spellCheck: false })}
+      />
     </label>
   );
 }

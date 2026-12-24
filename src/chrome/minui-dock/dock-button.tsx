@@ -24,7 +24,7 @@ export function DockButton({
   const lift = scale > 1 ? (scale - 1) * 14 : 0;
   return (
     <div
-      className="relative flex shrink-0 flex-col items-center justify-end"
+      className="group relative flex shrink-0 flex-col items-center justify-end"
       style={{
         width: baseSize * scale,
         height: baseSize,
@@ -32,6 +32,12 @@ export function DockButton({
         transition: "width 140ms cubic-bezier(0.34, 1.56, 0.64, 1)",
       }}
     >
+      <span
+        aria-hidden
+        className="pointer-events-none absolute bottom-[calc(100%+38px)] whitespace-nowrap rounded-full bg-ink px-3 py-1 text-caption font-semibold text-canvas opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100"
+      >
+        {label}
+      </span>
       <button
         type="button"
         onClick={handleClick}

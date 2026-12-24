@@ -54,7 +54,7 @@ export function GuideTimeRuler({
 
 const sameDay = (a: number, b: number) => new Date(a).toDateString() === new Date(b).toDateString();
 
-function dayHint(ms: number, todayMs: number): string {
+export function dayHint(ms: number, todayMs: number): string {
   if (sameDay(ms, todayMs)) return t("Today");
   const d = new Date(ms);
   const today = new Date(todayMs);

@@ -2,6 +2,7 @@ import { ChevronRight, Eye, EyeOff, Languages, LogIn, MonitorPlay, Palette, Zap 
 import { useState, type ReactNode } from "react";
 import { useAuth } from "@/lib/auth";
 import { useSettings } from "@/lib/settings";
+import { getThemeById } from "@/lib/theme";
 import { useT } from "@/lib/i18n";
 import { PlayModePanel } from "./player-panel";
 import { Section, useSettingsActiveContext } from "./shared";
@@ -27,7 +28,7 @@ export function BasicsPanel() {
 
   return (
     <>
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-3">
         <SignInRow email={user?.email ?? null} signedIn={!!user} onManage={() => setActive("account")} />
 
         <LaunchRow
@@ -51,7 +52,7 @@ export function BasicsPanel() {
         <PlayModePanel />
       </Section>
 
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-3">
         <LaunchRow
           icon={<MonitorPlay size={19} strokeWidth={2} />}
           title={t("Player engine")}
@@ -70,7 +71,7 @@ export function BasicsPanel() {
           icon={<Palette size={19} strokeWidth={2} />}
           title={t("Theme & appearance")}
           sub={t("Recolor everything, swap fonts, resize posters, set a wallpaper.")}
-          status={prettyPreset(settings.theme.preset)}
+          status={t(getThemeById(settings.theme.preset)?.name ?? "Custom")}
           onClick={() => setActive("theme")}
         />
       </div>
@@ -78,8 +79,14 @@ export function BasicsPanel() {
   );
 }
 
-function prettyPreset(id: string): string {
-  return id.replace(/-/g," ").replace(/\b\w/g, (c) => c.toUpperCase());
+/** How every row ends: what it is set to, or what a click does, and the way in. */
+function RowEnd({ highlight = false, children }: { highlight?: boolean; children: ReactNode }) {
+  return (
+    <span className={`btn btn-sm ${highlight ? "bg-accent/15 text-accent" : ""}`}>
+      {children}
+      <ChevronRight size={16} className="dir-icon" />
+    </span>
+  );
 }
 
 function maskEmail(email: string): string {
@@ -105,7 +112,7 @@ function SignInRow({
       <button
         type="button"
         onClick={onManage}
-        className="group flex items-center gap-4 rounded-xl bg-surface px-5 py-4 text-start transition-colors hover:border-edge hover:bg-elevated/60"
+        className="flex items-center gap-4 rounded-xl bg-surface px-5 py-4 text-start transition-colors hover:bg-elevated"
       >
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
           <LogIn size={19} strokeWidth={2} />
@@ -116,13 +123,7 @@ function SignInRow({
             {t("Sync your library, watch progress, and installed addons across every device.")}
           </span>
         </div>
-        <span className="shrink-0 rounded-full bg-accent/15 px-2.5 py-1 text-caption font-semibold text-accent">
-          {t("Recommended")}
-        </span>
-        <ChevronRight
-          size={18}
-          className="shrink-0 text-ink-subtle transition-transform group-hover:translate-x-0.5"
-        />
+        <RowEnd highlight>{t("Recommended")}</RowEnd>
       </button>
     );
   }
@@ -150,13 +151,8 @@ function SignInRow({
           )}
         </span>
       </div>
-      <button
-        type="button"
-        onClick={onManage}
-        className="btn btn-sm group shrink-0"
-      >
-        {t("Manage")}
-        <ChevronRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+      <button type="button" onClick={onManage}>
+        <RowEnd>{t("Manage")}</RowEnd>
       </button>
     </div>
   );
@@ -173,7 +169,7 @@ function LaunchRow({
   icon: ReactNode;
   title: string;
   sub: string;
-  status?: string;
+  status: string;
   highlight?: boolean;
   onClick: () => void;
 }) {
@@ -181,7 +177,7 @@ function LaunchRow({
     <button
       type="button"
       onClick={onClick}
-      className="group flex items-center gap-4 rounded-xl bg-surface px-5 py-4 text-start transition-colors hover:border-edge hover:bg-elevated/60"
+      className="flex items-center gap-4 rounded-xl bg-surface px-5 py-4 text-start transition-colors hover:bg-elevated"
     >
       <span
         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors ${
@@ -194,19 +190,7 @@ function LaunchRow({
         <span className="text-label font-semibold text-ink">{title}</span>
         <span className="text-body text-ink-muted">{sub}</span>
       </div>
-      {status && (
-        <span
-          className={`shrink-0 rounded-full px-2.5 py-1 text-caption font-semibold ${
-            highlight ? "bg-accent/15 text-accent" : "bg-canvas/70 text-ink-muted"
-          }`}
-        >
-          {status}
-        </span>
-      )}
-      <ChevronRight
-        size={18}
-        className="shrink-0 text-ink-subtle transition-transform group-hover:translate-x-0.5"
-      />
+      <RowEnd highlight={highlight}>{status}</RowEnd>
     </button>
   );
 }

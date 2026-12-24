@@ -30,24 +30,18 @@ export function round2(v: number): number {
   return Math.round(v * 100) / 100;
 }
 
-export function embedFlags(
+export function stageBackground(
   engine: "html5" | "mpv",
   mpvEmbed: boolean,
   videoWidth: number,
   videoHeight: number,
-): { mpvEmbedWindowsActive: boolean; stageBg: string } {
+): string {
   const embedOn = engine === "mpv" && mpvEmbed;
-  const mpvEmbedWindowsActive =
-    embedOn &&
-    typeof navigator !== "undefined" &&
-    navigator.userAgent.toLowerCase().includes("windows");
+  const windows = embedOn && typeof navigator !== "undefined" && navigator.userAgent.toLowerCase().includes("windows");
   const hasFrame = videoWidth > 0 && videoHeight > 0;
   const macShowing = embedOn && isMacDesktop() && hasFrame;
   const linuxShowing = embedOn && isLinuxDesktop() && hasFrame;
-  return {
-    mpvEmbedWindowsActive,
-    stageBg: mpvEmbedWindowsActive || macShowing || linuxShowing ? "" : "bg-black",
-  };
+  return windows || macShowing || linuxShowing ? "" : "bg-black";
 }
 
 export function formatNames(names: string[]): string {

@@ -1,11 +1,11 @@
 import { useT } from "@/lib/i18n";
 import {
-  CHANNEL_COL_PX,
   PX_PER_MIN,
   ROW_HEIGHT_PX,
   RULER_HEIGHT_PX,
   WINDOW_HOURS,
   WINDOW_PX,
+  channelColPx,
 } from "./guide/guide-utils";
 
 export function GridSkeleton() {
@@ -24,6 +24,7 @@ export function GridSkeleton() {
 
 export function GuideSkeleton() {
   const t = useT();
+  const colPx = channelColPx();
   const rows = 10;
   const slotMin = 30;
   const slots = Math.ceil((WINDOW_HOURS * 60) / slotMin);
@@ -33,14 +34,14 @@ export function GuideSkeleton() {
         <div
           className="relative"
           style={{
-            width: CHANNEL_COL_PX + WINDOW_PX,
+            width: colPx + WINDOW_PX,
             minHeight: RULER_HEIGHT_PX + rows * ROW_HEIGHT_PX,
           }}
         >
           <div className="flex bg-canvas">
             <div
               className="flex shrink-0 items-center gap-2 border-b border-e border-edge-soft/60 px-3"
-              style={{ width: CHANNEL_COL_PX, height: RULER_HEIGHT_PX }}
+              style={{ width: colPx, height: RULER_HEIGHT_PX }}
             >
               <span className="text-caption font-semibold text-ink-subtle">
                 {t("Channel")}
@@ -72,7 +73,7 @@ export function GuideSkeleton() {
             >
               <div
                 className="flex shrink-0 items-center gap-3 border-e border-edge-soft/40 px-3"
-                style={{ width: CHANNEL_COL_PX }}
+                style={{ width: colPx }}
               >
                 <div
                   className="h-8 w-8 shrink-0 animate-pulse rounded-md bg-elevated"

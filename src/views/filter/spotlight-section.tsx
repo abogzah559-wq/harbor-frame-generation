@@ -181,7 +181,7 @@ export function SpotlightSection({
 
   const title = (
     <span className="flex flex-col">
-      <span className="text-heading font-medium tracking-tight text-ink">
+      <span className="text-ink">
         {t("{name}'s {sub}", { name: spotlight.name, sub: t(spotlight.sub) })}
       </span>
       <span className="text-body font-medium text-ink-subtle">

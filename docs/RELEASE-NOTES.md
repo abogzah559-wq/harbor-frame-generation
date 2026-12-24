@@ -10,6 +10,8 @@ Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harbor
 - **Every screen was drawn again**: home, title pages, player, search, sources, settings, library, live TV, first setup, windows, menus and messages. One scale of text sizes, one spacing grid, solid dark surfaces and clear contrast.
 - **Made for the screen you have.** Text and posters are larger on a 1080p screen, fewer and bigger in a row, and the size follows the window. Your own "interface size" stays as you set it.
 - **A real front page.** The banner fills the width with a sharp picture, the story and two clear buttons, and a thin bar shows when the next title comes.
+- **Back is in the same corner everywhere**, the player included, and every player menu opens above the time bar in one shape. A player bar you arranged yourself stays as you left it.
+- **Live TV reads better.** The guide keeps the titles of programmes in sight while you scroll, and its list view shows what comes next on the channel you point at.
 - All themes still work. The menu of the ElegantFin and Feishin themes opens on the right side, and the light MinUI theme has readable buttons on the banner.
 
 ### The Thmanyah font
@@ -17,6 +19,7 @@ Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harbor
 - Titles are stretched the way Arabic is set by hand. A switch in **Settings → Theme and appearance** (تمطيط العناوين) turns it off. Copied text, search and screen readers keep the plain word.
 
 ### Arabic
+- **One voice.** All texts of Harbor and of its installer were read again and written in the same simple Arabic.
 - **Names and stories of episodes in Arabic**, everywhere they are shown: lists, player, continue watching, history and the calendar.
 - An Arabic search shows titles that answer it, no longer unrelated ones.
 

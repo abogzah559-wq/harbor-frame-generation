@@ -68,16 +68,15 @@ const catalog: Record<string, string> = {
     "شبكة أنظف عندما تطبع خدمة الملصقات لديك العنوان على الصورة بالفعل.",
   "Hide titles under posters": "إخفاء العناوين أسفل الملصقات",
 
-  "No matches for these filters.": "لا توجد نتائج لهذه المرشّحات.",
+  "No matches for these filters.": "لا توجد نتائج لهذه الفلاتر.",
   "No more found for this category.": "لم يُعثر على المزيد لهذه الفئة.",
   "Cinemeta didn't return anything for {genre}. Try a different genre or add a TMDB key.":
     "لم تُرجع Cinemeta أي شيء لـ {genre}. جرّب نوعًا مختلفًا أو أضف مفتاح TMDB.",
   "That's everything Cinemeta has for {genre}. Add a TMDB key for deeper rails.":
     "هذا كل ما لدى Cinemeta لـ {genre}. أضف مفتاح TMDB لصفوف أعمق.",
   "Year, runtime, language, and country filters need TMDB. Genre browsing falls back to Cinemeta automatically.":
-    "تحتاج مرشّحات السنة والمدة واللغة والدولة إلى TMDB. يعود تصفّح الأنواع إلى Cinemeta تلقائيًا.",
-  "The best {genre} {media}, layered by mood. Browse trending, dive into a director's run, sort by decade, find quiet gems.":
-    "أفضل {media} من نوع {genre}، مرتّبة حسب المزاج. تصفّح الرائج، وتعمّق في أعمال مخرج، ورتّب حسب العقد، واكتشف الجواهر الهادئة.",
+    "تحتاج فلاتر السنة والمدة واللغة والدولة إلى TMDB. يعود تصفّح الأنواع إلى Cinemeta تلقائيًا.",
+  "The best {genre} {media}, new and old.": "أفضل {media} من نوع {genre}، الجديدة والقديمة.",
 };
 
 export default catalog;

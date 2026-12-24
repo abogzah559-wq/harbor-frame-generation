@@ -301,14 +301,14 @@ export function TogetherRelayPanel({
             title={isTauri ? t("Deploy a relay") : t("Deploy a relay (desktop only)")}
             sub={
               isTauri
-                ? undefined
+                ? t("A relay carries play, pause and seek between everyone in the room. Yours runs free on your own Cloudflare account.")
                 : t("Relay deployment requires the Cloudflare API, which is unavailable to browser clients. Use the desktop build to deploy a Worker, then enter the resulting URL below.")
             }
           >
             {isTauri && (
               <button onClick={() => setShowDeploy(true)} className="btn btn-primary">
                 <Power size={16} />
-                {t("Deploy a relay")}
+                {t("Deploy")}
               </button>
             )}
           </Choice>
@@ -357,9 +357,9 @@ export function TogetherRelayPanel({
 /** One way to get a relay: what it is, with its button beside it or its field under it. */
 function Choice({ title, sub, below = false, children }: { title: string; sub?: string; below?: boolean; children?: ReactNode }) {
   return (
-    <div className={`flex gap-4 rounded-lg bg-surface p-5 ${below ? "flex-col" : "items-center justify-between"}`}>
-      <div className="flex min-w-0 flex-col gap-1">
-        <span className="text-field font-medium text-ink">{title.replace(/[:：]$/, "")}</span>
+    <div className={`flex gap-4 rounded-xl bg-surface px-5 py-4 ${below ? "flex-col" : "items-center justify-between"}`}>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <span className="text-label font-medium text-ink">{title.replace(/[:：]$/, "")}</span>
         {sub && <span className="text-body text-ink-muted">{sub}</span>}
       </div>
       {children && <div className="flex shrink-0 items-center gap-3">{children}</div>}

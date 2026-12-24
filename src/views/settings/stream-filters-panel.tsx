@@ -40,7 +40,7 @@ export function StreamFiltersPanel() {
       <div className="flex flex-col gap-3 rounded-xl bg-surface p-5">
         <div className="flex items-center justify-between gap-3">
           <span className="flex items-center gap-1.5 text-label font-bold text-ink-muted">
-            <Filter size={11} strokeWidth={2.3} />
+            <Filter size={15} strokeWidth={2.2} />
             {t("YOUR FILTERS")}
           </span>
           <button
@@ -49,12 +49,15 @@ export function StreamFiltersPanel() {
               setEditing(null);
               setBuilding(true);
             }}
-            className="btn btn-primary"
+            className="btn btn-sm btn-primary"
           >
-            <Plus size={13} strokeWidth={2.4} />
+            <Plus size={16} strokeWidth={2.2} />
             {t("New filter")}
           </button>
         </div>
+        <p className="text-body text-ink-muted">
+          {t("A filter hides every source that doesn't match all of its conditions. The ones you leave blank are ignored.")}
+        </p>
 
         {filters.length === 0 ? (
           <div className="rounded-lg border border-dashed border-edge-soft/60 bg-canvas/20 px-3 py-6 text-center text-body text-ink-muted">

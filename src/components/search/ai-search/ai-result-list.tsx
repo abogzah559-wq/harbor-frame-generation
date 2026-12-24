@@ -42,7 +42,7 @@ function AiResultRow({ result, onClose, index }: { result: AiResult; onClose: ()
             <>
               <span aria-hidden className="h-1 w-1 rounded-full bg-ink-subtle" />
               <span className="flex items-center gap-1 text-ink">
-                <Star size={13} className="fill-accent text-accent" />
+                <Star size={13} className="text-amber-400" fill="currentColor" strokeWidth={0} />
                 {meta.imdbRating}
               </span>
             </>

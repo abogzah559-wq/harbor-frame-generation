@@ -86,13 +86,14 @@ export function SourceSwitcher({
       (o.id !== "simkl-anticipated" || simklConnected),
   );
   return (
-    <div className="flex items-center gap-1 rounded-full border border-edge-soft bg-elevated/30 p-1">
+    <div className="flex items-center gap-1 rounded-pill border border-edge-soft bg-elevated/30 p-1">
       {visible.map((opt) => {
         const active = value === opt.id;
         return (
           <button
             key={opt.id}
             onClick={() => onChange(opt.id)}
+            aria-pressed={active}
             title={t(opt.hint)}
             className={`chip chip-quiet ${active ? "chip-on" : ""}`}
           >

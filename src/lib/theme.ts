@@ -735,6 +735,10 @@ textarea {
   gap: 0.35rem;
   transition: opacity 150ms ease;
 }
+/* The menu stands in the same place on every page; what a page adds comes after it. */
+#ef-menu {
+  order: -1;
+}
 #ef-topleft button {
   display: flex;
   align-items: center;
@@ -833,6 +837,17 @@ html:not(:has(aside[data-harbor-sidebar])) #ef-profile {
   inset-inline: 0 !important;
   margin-inline: auto !important;
   object-position: center bottom !important;
+}
+/* The note under the buttons stands under the middle of the row, not under the first button. */
+.harbor-bleed-stremio div:has(> * > .animate-nudge-in) {
+  position: relative;
+}
+.harbor-bleed-stremio :has(> .animate-nudge-in) {
+  position: static;
+}
+.harbor-bleed-stremio .animate-nudge-in {
+  inset-inline: 0;
+  margin-inline: auto;
 }
 .harbor-bleed-stremio > div.absolute.inset-0.bg-gradient-to-r {
   background-image: linear-gradient(
@@ -1222,6 +1237,9 @@ html[data-theme-layout="custom"] .harbor-row-arrow {
 /* Continue-watching progress + cinema chip retint to blue */
 html[data-theme-layout="custom"] .harbor-cinema-badge { background: #101a33 !important; color: var(--color-accent) !important; }
 
+/* The side list has a back button of its own. */
+html[data-theme-layout="custom"] .harbor-floating-back { display: none; }
+
 /* ===== DETAIL HERO: flat scrims, blue play disc already white in Feishin ===== */
 html[data-theme-layout="custom"] .harbor-bleed-stremio { border-radius: 0 !important; }
 /* Detail action Play button: Feishin white circular disc */
@@ -1479,7 +1497,7 @@ export const TEMPLATE_THEMES: ThemePreset[] = [
     },
     background: {
       image:
-        "radial-gradient(ellipse 100% 70% at 50% 0%, #3a1f44 0%, #1f1226 40%, #0c0610 100%)",
+        "radial-gradient(ellipse 100% 70% at 50% 0%, #3a1f44 0%, #1f1226 40%, #160c1b 100%)",
       dim: 0,
     },
     layout: "rail",

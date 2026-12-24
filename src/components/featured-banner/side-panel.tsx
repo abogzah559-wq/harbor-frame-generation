@@ -77,7 +77,7 @@ export function SidePanel({
           {t("{n} of {total}", { n: activeIndex + 1, total })}
         </span>
       </div>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-3 gap-2 *:first:col-span-3">
         {tiles.map((src, i) => (
           <Still
             key={`${meta.id}-${i}`}
@@ -88,7 +88,7 @@ export function SidePanel({
         ))}
       </div>
       {description && (
-        <p className="line-clamp-5 text-field text-ink-muted">
+        <p className="line-clamp-5 text-field leading-relaxed text-ink-muted [@media(min-height:1000px)]:line-clamp-[8]">
           {description}
         </p>
       )}

@@ -61,7 +61,7 @@ export function TitlePlate({ title, logo, loading }: { title: string; logo?: str
   return (
     <div className="relative flex min-h-[clamp(58px,6.5vw,135px)] flex-col justify-end">
       <h1 data-no-translate
-        className={`font-display text-[clamp(44px,5vw,104px)] font-bold leading-[1.45] text-ink line-clamp-2 transition-opacity duration-500 ${hasLogo ? "opacity-0" : "opacity-100"}`}
+        className={`font-display text-[clamp(44px,5vw,104px)] font-bold leading-[1.45] text-ink title-room line-clamp-2 transition-opacity duration-500 ${hasLogo ? "opacity-0" : "opacity-100"}`}
       >
         <Kashida>{title}</Kashida>
       </h1>

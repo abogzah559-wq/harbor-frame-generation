@@ -18,9 +18,9 @@ export function EditLayoutCard({
   const t = useT();
   const themeName = theme === "stremio" ? t("Stremio") : t("Default");
   return (
-    <div className="flex flex-col gap-4 rounded-xl bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-col gap-1.5">
-        <h3 className="text-label font-semibold text-ink">{t("Player layout")}</h3>
+    <div className="flex flex-col gap-4 rounded-xl bg-surface px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-0.5">
+        <h3 className="text-label font-medium text-ink">{t("Player layout")}</h3>
         <p className="text-body text-ink-muted">
           {t("Click any control in the live preview to move, hide, or reorder it.")}
         </p>
@@ -40,9 +40,9 @@ export function EditLayoutCard({
       <button
         type="button"
         onClick={onOpen}
-        className="flex shrink-0 items-center gap-2 self-start rounded-xl bg-ink px-5 py-3 text-label font-semibold text-canvas transition-all duration-150 hover:scale-[1.02] active:scale-[0.97] sm:self-auto"
+        className="btn btn-sm btn-primary self-start sm:self-auto"
       >
-        <Pencil size={14} strokeWidth={2.4} />
+        <Pencil size={15} strokeWidth={2.2} />
         {t("Edit player layout")}
       </button>
     </div>
@@ -71,9 +71,7 @@ export function ThemeTabs({ value, onChange }: { value: ThemeId; onChange: (v: T
             }`}
           >
             <span className="text-label font-semibold">{t.label}</span>
-            <span className={`text-body ${selected ? "text-ink-muted" : "text-ink-muted"}`}>
-              {t.sub}
-            </span>
+            <span className="text-body text-ink-muted">{t.sub}</span>
           </button>
         );
       })}
@@ -102,13 +100,9 @@ export function FooterBar({
       <button
         type="button"
         onClick={onResetAll}
-        className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-body font-semibold transition-colors min-h-10 ${
-          confirmingReset
-            ? "bg-danger text-white"
-            : "text-ink-muted hover:bg-raised hover:text-ink"
-        }`}
+        className={`btn btn-sm ${confirmingReset ? "bg-danger text-white hover:bg-danger!" : "btn-quiet"}`}
       >
-        <RotateCcw size={12.5} strokeWidth={2.4} />
+        <RotateCcw size={15} strokeWidth={2.4} />
         {confirmingReset ? t("Confirm full reset") : t("Reset all to default")}
       </button>
 
@@ -119,22 +113,16 @@ export function FooterBar({
           disabled={!dirty}
           className="btn btn-sm btn-quiet"
         >
-          <Undo2 size={12.5} strokeWidth={2.4} />
+          <Undo2 size={15} strokeWidth={2.4} />
           {t("Discard changes")}
         </button>
         <button
           type="button"
           onClick={onSave}
           disabled={!dirty}
-          className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-body font-semibold transition-all duration-150 active:scale-[0.97] min-h-10 ${
-            justSaved
-              ? "bg-accent/15 text-accent"
-              : dirty
-                ? "bg-ink text-canvas hover:scale-[1.02]"
-                : "cursor-not-allowed bg-raised text-ink-muted opacity-60"
-          }`}
+          className={`btn btn-sm ${justSaved ? "bg-accent/15 text-accent" : "btn-primary"}`}
         >
-          <Save size={12.5} strokeWidth={2.4} />
+          <Save size={15} strokeWidth={2.4} />
           {justSaved ? t("Saved") : t("Save changes")}
         </button>
       </div>

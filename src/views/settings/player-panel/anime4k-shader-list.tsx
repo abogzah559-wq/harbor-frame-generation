@@ -63,7 +63,7 @@ export function Anime4kShaderList() {
   const tierNote = anime4kTierNote(settings);
 
   return (
-    <div id="set-anime4k-presets" className="scroll-mt-28 flex flex-col gap-3.5 rounded-xl bg-surface px-4 py-4">
+    <div id="set-anime4k-presets" className="scroll-mt-28 flex flex-col gap-3.5 rounded-xl bg-surface px-5 py-4">
       <div className="flex flex-col gap-0.5">
         <span className="text-label font-semibold text-ink">{t("Anime4K presets")}</span>
         <span className="text-body text-ink-muted">
@@ -72,7 +72,7 @@ export function Anime4kShaderList() {
       </div>
 
       {!folder ? (
-        <div className="flex flex-col gap-3 rounded-xl bg-surface px-4 py-4">
+        <div className="flex flex-col gap-3">
           <span className="text-body text-ink-muted">
             {t("One-time setup downloads the shader pack (about 1 MB) into Harbor. No files to hunt down.")}
           </span>
@@ -93,7 +93,7 @@ export function Anime4kShaderList() {
         </div>
       ) : (
         <>
-          <div className="flex items-center gap-1 self-start rounded-full bg-elevated/50 p-1 ring-1 ring-edge-soft/60">
+          <div className="flex items-center gap-1 self-start rounded-pill bg-elevated/50 p-1 ring-1 ring-edge-soft/60">
             <TierBtn active={tier === "hq"} onClick={() => pickTier("hq")} label={t("Quality")} />
             <TierBtn active={tier === "fast"} onClick={() => pickTier("fast")} label={t("Performance")} />
           </div>

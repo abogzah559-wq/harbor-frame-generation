@@ -132,7 +132,7 @@ async function tour([width, height], names, playlist) {
     if (TV_BUTTONS[name]) await app.page.locator("button", { hasText: TV_BUTTONS[name] }).first().click();
     // An empty screen would pass every check below: wait for its content.
     const drawn = await app.page
-      .waitForFunction(() => [...document.querySelectorAll("#root *, [role=dialog] *")].filter((e) => e.childElementCount === 0 && e.getBoundingClientRect().top > 70 && e.textContent.trim().length > 1 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).length > 2, null, { timeout: 12_000 })
+      .waitForFunction(() => [...document.querySelectorAll("#root *, [role=dialog] *")].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim().length > 1) && e.getBoundingClientRect().top > 70 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).length > 3, null, { timeout: 12_000 })
       .catch(() => null);
     if (!drawn) add("empty screen", at);
     await app.page.waitForTimeout(name === "home" ? 2500 : 900);

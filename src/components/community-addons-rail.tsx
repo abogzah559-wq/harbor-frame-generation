@@ -1,7 +1,7 @@
 import { ArrowUpRight, Check, Loader2, Plus, Star } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import stremioAddonsLogo from "@/assets/stremio-addons-net.png";
-import { ArrowedScrollRow } from "@/components/arrowed-scroll-row";
+import { Row } from "@/components/row";
 import { addonSiteUrl, listAddons, type SAAddon } from "@/lib/providers/stremio-addons";
 import { fetchManifestAt, installAddon, manifestToConfigureUrl } from "@/lib/addon-store";
 import { openInstallerViewport } from "@/components/installer-viewport";
@@ -97,7 +97,7 @@ export function CommunityAddonsRail({
           <button
             type="button"
             onClick={() => openUrl(SITE_URL)}
-            className="btn btn-sm btn-quiet"
+            className="btn btn-sm btn-quiet -me-4"
           >
             <ArrowUpRight size={16} strokeWidth={2} className="dir-icon" />
             {uiText("Browse all")}
@@ -156,7 +156,7 @@ function RailScroller({
   onOpen?: (manifestId: string) => void;
 }) {
   return (
-    <ArrowedScrollRow className="-mx-1">
+    <Row min={280} shape="wide" arrowsAlways>
       {items.map((a) => (
         <CommunityCard
           key={a.uuid}
@@ -166,7 +166,7 @@ function RailScroller({
           onOpen={onOpen}
         />
       ))}
-    </ArrowedScrollRow>
+    </Row>
   );
 }
 
@@ -232,8 +232,7 @@ function CommunityCard({
       tabIndex={0}
       onClick={openDetail}
       onKeyDown={(e) => (e.key === "Enter" || e.key ===" ") && openDetail()}
-      style={{ contentVisibility: "auto", containIntrinsicSize: "280px 244px" }}
-      className="group relative flex w-[280px] shrink-0 cursor-pointer flex-col overflow-hidden rounded-xl border border-edge-soft bg-surface transition-all hover:-translate-y-0.5 hover:border-edge hover:shadow-[0_18px_40px_-22px_rgba(0,0,0,0.35)]"
+      className="group relative flex h-[252px] w-full cursor-pointer flex-col overflow-hidden rounded-xl border border-edge-soft bg-surface transition-all hover:-translate-y-0.5 hover:border-edge hover:shadow-[0_18px_40px_-22px_rgba(0,0,0,0.35)]"
     >
       <div
         className="relative h-24 w-full"
@@ -273,7 +272,7 @@ function CommunityCard({
             {name}
           </button>
           {description && (
-            <span className="mt-0.5 line-clamp-2 text-caption leading-snug text-ink-subtle">
+            <span className="mt-0.5 line-clamp-2 text-caption leading-[22px] text-ink-subtle">
               {description}
             </span>
           )}
@@ -302,9 +301,9 @@ function CommunityCard({
               className="btn btn-sm btn-primary"
             >
               {busy ? (
-                <Loader2 size={11} strokeWidth={2.6} className="animate-spin" />
+                <Loader2 size={14} strokeWidth={2.4} className="animate-spin" />
               ) : (
-                <Plus size={11} strokeWidth={2.6} />
+                <Plus size={14} strokeWidth={2.4} />
               )}
               {uiText("Install")}
             </button>
@@ -317,11 +316,11 @@ function CommunityCard({
 
 function SkeletonRow() {
   return (
-    <div className="-mx-1 flex gap-3 overflow-hidden px-1">
+    <div className="flex gap-5 overflow-hidden">
       {Array.from({ length: 6 }).map((_, i) => (
         <div
           key={i}
-          className="harbor-loading h-[244px] w-[280px] shrink-0 rounded-xl"
+          className="harbor-loading h-[252px] w-[300px] shrink-0 rounded-xl"
         />
       ))}
     </div>

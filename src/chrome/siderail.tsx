@@ -82,7 +82,7 @@ export function SideRail() {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex-1 harbor-list-fade overflow-y-auto py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <nav className="flex flex-col gap-0.5">
             {primary.map((item) => (
               <RailItem key={item.id} label={item.label} active={view === item.view} collapsed={collapsed} onClick={() => navigate(item)} />
@@ -110,24 +110,26 @@ export function SideRail() {
           )}
         </div>
 
-        <div className={`relative flex flex-col gap-2 py-4 ${collapsed ? "px-2" : "px-4"}`}>
+        <div className={`relative flex flex-col gap-1 py-4 ${collapsed ? "px-2" : "px-4"}`}>
           <span
             aria-hidden
             className="absolute inset-x-0 top-0 h-px"
             style={{ background: "linear-gradient(90deg, transparent, var(--color-accent-soft), transparent)" }}
           />
-          <div className={`flex items-center gap-1 ${collapsed ? "justify-center" : "justify-between"}`}>
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              aria-label={t("common.search")}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-elevated/50 hover:text-ink"
-            >
-              <Search size={15} strokeWidth={1.8} />
-            </button>
-            {!collapsed && <RecordingPill />}
-            {!collapsed && view !== "live" && <TogetherButton variant="ghost" popoverPlacement="above-left" />}
-          </div>
+          {!collapsed && <RecordingPill />}
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label={t("common.search")}
+            title={t("common.search")}
+            className={`flex h-9 items-center gap-2.5 rounded-full text-ink-muted transition-colors hover:bg-elevated/50 hover:text-ink ${
+              collapsed ? "w-9 justify-center self-center" : "px-3"
+            }`}
+          >
+            <Search size={17} strokeWidth={1.8} />
+            {!collapsed && <span className="text-label font-medium">{t("common.search")}</span>}
+          </button>
+          {!collapsed && view !== "live" && <TogetherButton variant="ghost" popoverPlacement="above-left" labelled />}
           <div className={`flex ${collapsed ? "justify-center" : ""}`}>
             <CollapseToggle collapsed={collapsed} />
           </div>
@@ -136,7 +138,7 @@ export function SideRail() {
       </aside>
       {!chromeHidden && (
         <div className="fixed end-gutter top-3.5 z-[58]">
-          <WindowControls />
+          <WindowControls maximize />
         </div>
       )}
       {pinFor !== null && (

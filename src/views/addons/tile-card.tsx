@@ -1,4 +1,4 @@
-import { Check, Loader2, Settings2 } from "lucide-react";
+import { Check, Loader2, Plus, Settings2 } from "lucide-react";
 import { useState } from "react";
 import { AddonLogo, resolveAddonLogo } from "@/components/addon-logo";
 import { AddonStarBadge } from "@/components/addon-star-badge";
@@ -88,7 +88,10 @@ export function TileCard({
             {t("Set up")}
           </>
         ) : (
-          t("Install")
+          <>
+            <Plus size={14} strokeWidth={2.4} />
+            {t("Install")}
+          </>
         )}
       </button>
     </div>

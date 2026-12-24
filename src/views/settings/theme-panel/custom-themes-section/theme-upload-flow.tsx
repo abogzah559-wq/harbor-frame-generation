@@ -322,7 +322,7 @@ function SuccessView({ share, copied, onCopy, onDone }: { share: string; copied:
         <h2 className="font-display text-display font-medium text-ink">{uiText("Submitted for review")}</h2>
         <p className="max-w-[42ch] text-body text-ink-muted">{uiText("Thanks for sharing. It'll appear in the library once it's approved. You can manage it any time from your uploads.")}</p>
       </div>
-      <div className="flex items-center gap-2 rounded-xl bg-surface px-3 py-2">
+      <div className="flex items-center gap-2 rounded-xl bg-surface px-5 py-2">
         <span className="max-w-[280px] truncate text-body text-ink-muted">{share}</span>
         <button onClick={onCopy} className="btn btn-primary">
           {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? uiText("Copied") : uiText("Copy link")}

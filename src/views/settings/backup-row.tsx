@@ -63,7 +63,7 @@ export function BackupRow() {
         className="hidden"
       />
 
-      <div className="flex flex-col gap-3 rounded-xl bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl bg-surface px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-label font-medium text-ink">{t("Export everything")}</span>
           <span className="text-body text-ink-muted">
@@ -73,18 +73,14 @@ export function BackupRow() {
         <button
           type="button"
           onClick={doExport}
-          className={`flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-body font-semibold transition-all ${
-            exported
-              ? "bg-accent/15 text-accent"
-              : "bg-ink text-canvas hover:scale-[1.02] active:scale-[0.97]"
-          }`}
+          className={`btn btn-sm ${exported ? "bg-accent/15 text-accent" : "btn-primary"}`}
         >
-          {exported ? <Check size={14} strokeWidth={2.6} /> : <Download size={14} strokeWidth={2.4} />}
+          {exported ? <Check size={15} strokeWidth={2.4} /> : <Download size={15} strokeWidth={2.2} />}
           {exported ? t("Saved") : t("Export")}
         </button>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-xl bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl bg-surface px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-label font-medium text-ink">{t("Restore from a backup")}</span>
           <span className="text-body text-ink-muted">
@@ -96,7 +92,7 @@ export function BackupRow() {
           onClick={() => fileRef.current?.click()}
           className="btn btn-sm shrink-0"
         >
-          <Upload size={14} strokeWidth={2.4} />
+          <Upload size={15} strokeWidth={2.2} />
           {t("Restore")}
         </button>
       </div>

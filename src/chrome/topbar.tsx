@@ -1,12 +1,13 @@
-import { ArrowLeft, Search, Users } from "lucide-react";
+import { Search, Users } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BackChrome } from "@/chrome/back-chrome";
+import { BackChip, BackChrome } from "@/chrome/back-chrome";
 import { HarborMark } from "@/components/icons/harbor-mark";
 import { HarborWordmark } from "@/components/icons/harbor-wordmark";
 import { TogetherPopover } from "@/components/together-modal";
 import { DownloadsButton } from "@/components/downloads-popover";
 import { RecordingPill } from "@/chrome/recording-pill";
+import { WindowControls } from "@/chrome/window-controls";
 import {
   effectiveBinding,
   eventToBinding,
@@ -42,18 +43,13 @@ export function Topbar({ connecting = false }: { connecting?: boolean } = {}) {
   const onLiveRoot = topKind === "live";
   const sidebarHidden = connecting || view === "settings" || onLiveRoot || topKind === "picker";
   const hideSearch = view === "addons" || connecting || topKind === "picker";
+  // As wide as the list beside it, so that the bar begins where the page's text does.
+  const wideList = { dracula: "lg:ps-64", nord: "lg:ps-56", forest: "lg:ps-60" }[layout as string];
   const sidebarOffset =
-    layout === "stremio"
-      ? "ps-[80px]"
-      : layout === "sidebar" || settings.sidebarCollapsed
-        ? "ps-[60px]"
-        : "ps-[60px] lg:ps-[236px]";
-  const searchWidth = canGoBack
-    ? "w-[14rem] sm:w-[18rem] lg:w-[24rem] xl:w-[30rem]"
-    : "w-[14rem] sm:w-[20rem] lg:w-[26rem] xl:w-[34rem]";
+    layout === "stremio" ? "ps-20" : !wideList ? "ps-[60px]" : settings.sidebarCollapsed ? "ps-[78px]" : `ps-[78px] ${wideList}`;
   const dragProps = IS_TAURI && !fullscreen ? { "data-tauri-drag-region": true } : {};
   return (
-    <header className={`fixed inset-x-0 top-0 ${topKind === "picker" || connecting ? "z-[130]" : "z-[55]"} h-20`}>
+    <header className={`fixed inset-x-0 top-0 ${topKind === "picker" || connecting ? "z-[130]" : "z-[55]"} ${layout === "rail" ? "h-16" : "h-20"}`}>
       <div
         {...dragProps}
         className="relative z-10 grid h-full grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-4 px-gutter"
@@ -67,14 +63,7 @@ export function Topbar({ connecting = false }: { connecting?: boolean } = {}) {
           }
         >
           {onLiveRoot && (
-            <button
-              onClick={() => setView("home")}
-              aria-label={t("common.back")}
-              className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-edge-soft/60 bg-canvas/85 ps-3 pe-4 text-label font-medium text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
-            >
-              <ArrowLeft size={15} strokeWidth={2.2} className="dir-icon" />
-              {t("common.back")}
-            </button>
+            <BackChip onClick={() => setView("home")} />
           )}
           {onLiveRoot && (
             <div className="flex items-center gap-1.5 text-ink">
@@ -94,7 +83,7 @@ export function Topbar({ connecting = false }: { connecting?: boolean } = {}) {
         </div>
         <div
           {...dragProps}
-          className={`min-w-0 max-w-full transition-[width] duration-200 ease-out ${searchWidth}`}
+          className="w-[14rem] min-w-0 max-w-full sm:w-[19rem] lg:w-[26rem] xl:w-[32rem]"
         >
           {!hideSearch && !kid && <SearchPill />}
         </div>
@@ -105,7 +94,8 @@ export function Topbar({ connecting = false }: { connecting?: boolean } = {}) {
           <RecordingPill />
           <DownloadsButton />
           {!onLiveRoot && !kid && <TogetherButton />}
-          {IS_TAURI && !settings.useNativeTitleBar && (
+          {layout === "rail" && <WindowControls maximize />}
+          {layout !== "rail" && IS_TAURI && !settings.useNativeTitleBar && (
             <div className="ms-1 flex items-center gap-1">
               <Control label={t("chrome.minimize")} onClick={minimize}>
                 <svg width="18" height="18" viewBox="0 0 13 13" fill="none">
@@ -188,10 +178,13 @@ export function TogetherButton({
   variant = "chip",
   popoverPlacement = "below-right",
   connectStyle = "popover",
+  labelled = false,
 }: {
   variant?: "chip" | "ghost";
   popoverPlacement?: "below-right" | "above-left";
   connectStyle?: "tab" | "popover";
+  /** As wide as its place, with its name beside the icon. */
+  labelled?: boolean;
 } = {}) {
   const { snapshot, modalOpen, openModal, closeModal, clientId } = useTogether();
   const { avatar: selfAvatar, color: selfColor } = useSelfIdentity();
@@ -219,9 +212,11 @@ export function TogetherButton({
     ? variant === "ghost"
       ? "h-9 gap-2 ps-3 pe-2"
       : "h-11 gap-2.5 ps-3 pe-2"
-    : variant === "ghost"
-      ? "h-9 w-9 justify-center"
-      : "h-10 w-11 justify-center";
+    : labelled
+      ? "h-9 w-full gap-2.5 px-3"
+      : variant === "ghost"
+        ? "h-9 w-9 justify-center"
+        : "h-10 w-11 justify-center";
   const sizing =
     modalOpen && !above ? (live ? "h-14 gap-2 px-3" : "h-14 w-11 justify-center") : idleSize;
   const idleChrome = `border border-transparent ${"rounded-full"} ${
@@ -293,7 +288,10 @@ export function TogetherButton({
             </div>
           </>
         ) : (
-          <Users size={20} strokeWidth={1.9} />
+          <>
+            <Users size={labelled ? 17 : 20} strokeWidth={1.9} />
+            {labelled && <span className="text-label font-medium">{t("chrome.watchTogether")}</span>}
+          </>
         )}
       </button>
       {modalOpen && (

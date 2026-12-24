@@ -14,7 +14,8 @@ export function Scoreboard({ game, detail }: { game: SportsGame; detail: SportsM
       <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-raised/60 to-transparent" />
       <Watermark logo={game.home.logo} className="-start-[6%]" />
       <Watermark logo={game.away.logo} className="-end-[6%]" />
-      <div className="relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 px-6 py-10 lg:gap-[clamp(32px,4vw,112px)] lg:px-12 lg:py-12">
+      {/* Two rows of the teams' own: the names stand on one line, whatever hangs below them. */}
+      <div className="relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-x-6 px-6 py-8 lg:grid-rows-[auto_auto] lg:content-center lg:items-center lg:gap-x-[clamp(32px,4vw,112px)] lg:px-12 lg:py-[clamp(28px,4.4vh,64px)]">
         <Team side="home" game={game} detail={detail} />
         <Middle game={game} />
         <Team side="away" game={game} detail={detail} />
@@ -25,14 +26,15 @@ export function Scoreboard({ game, detail }: { game: SportsGame; detail: SportsM
 
 /** The team's own mark, very large and faint, running off the edge of the board. */
 function Watermark({ logo, className }: { logo: string; className: string }) {
-  if (!logo) return null;
+  const [failed, setFailed] = useState<string | null>(null);
+  if (!logo || failed === logo) return null;
   return (
     <img
       src={logo}
       alt=""
       aria-hidden
       draggable={false}
-      onError={(e) => e.currentTarget.remove()}
+      onError={() => setFailed(logo)}
       className={`pointer-events-none absolute top-1/2 h-[190%] w-[34%] -translate-y-1/2 object-contain opacity-[0.07] ${className}`}
     />
   );
@@ -45,13 +47,25 @@ function Team({ side, game, detail }: { side: Side; game: SportsGame; detail: Sp
   const yellow = parseInt(stats?.yellowCards || "0", 10) || 0;
   const red = parseInt(stats?.redCards || "0", 10) || 0;
   const scorers = detail ? scorersOf(detail, side) : [];
+  const text = home ? "lg:col-start-1" : "lg:col-start-2";
   return (
-    <div className={`flex min-w-0 flex-col items-center gap-5 text-center lg:gap-8 ${home ? "lg:flex-row-reverse lg:text-end" : "lg:flex-row lg:text-start"}`}>
-      <TeamCrest side={team} className="h-24 w-24 lg:h-[clamp(112px,8.4vw,184px)] lg:w-[clamp(112px,8.4vw,184px)]" letter="text-[clamp(32px,2.6vw,60px)]" />
-      <div className={`flex min-w-0 flex-col items-center gap-3 ${home ? "lg:items-end" : "lg:items-start"}`}>
-        <h2 data-no-translate className="line-clamp-2 text-balance text-[clamp(24px,2.1vw,48px)] font-bold leading-[1.35] text-ink">
-          {team.name || team.abbr}
-        </h2>
+    <div
+      className={`flex min-w-0 flex-col items-center gap-5 text-center lg:row-span-2 lg:grid lg:grid-rows-subgrid lg:items-start lg:gap-x-8 lg:gap-y-0 ${
+        home ? "lg:grid-cols-[minmax(0,1fr)_auto] lg:text-end" : "lg:grid-cols-[auto_minmax(0,1fr)] lg:text-start"
+      }`}
+    >
+      <TeamCrest
+        side={team}
+        className={`h-24 w-24 lg:row-span-2 lg:row-start-1 lg:h-[clamp(112px,8.4vw,184px)] lg:w-[clamp(112px,8.4vw,184px)] lg:self-center ${home ? "lg:col-start-2" : "lg:col-start-1"}`}
+        letter="text-[clamp(32px,2.6vw,60px)]"
+      />
+      <h2
+        data-no-translate
+        className={`title-room line-clamp-2 text-balance text-[clamp(24px,2.1vw,48px)] font-bold leading-[1.35] text-ink lg:self-end ${text}`}
+      >
+        {team.name || team.abbr}
+      </h2>
+      <div className={`flex min-w-0 flex-col items-center gap-3 lg:pt-3 ${text} ${home ? "lg:items-end" : "lg:items-start"}`}>
         {(yellow > 0 || red > 0) && (
           <div className="flex items-center gap-4 text-field font-semibold text-ink-muted">
             {yellow > 0 && <span className="flex items-center gap-2"><CardMark type="yellow_card" />{yellow}</span>}
@@ -94,7 +108,7 @@ function Middle({ game }: { game: SportsGame }) {
   const big = "text-[clamp(56px,6vw,132px)] font-bold leading-none";
   const day = hasTime ? formatDate(game.startMs, { weekday: "long", day: "numeric", month: "long" }) : "";
   return (
-    <div className="flex flex-col items-center gap-5 text-center">
+    <div className="flex flex-col items-center gap-5 text-center lg:row-span-2">
       <League tag={game.league} />
       {wonWithoutScore(game) ? (
         <span className="text-[clamp(32px,3vw,64px)] font-bold leading-none text-ink-subtle">{t("VS")}</span>

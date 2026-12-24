@@ -53,7 +53,7 @@ export function SurpriseMe({ pool }: { pool: Meta[] }) {
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink text-canvas shadow-[0_6px_18px_-6px_rgba(0,0,0,0.6)] transition-transform duration-300 group-hover:rotate-[18deg] group-active:scale-90">
             <Dices size={24} strokeWidth={2.2} />
           </span>
-          <span className="flex flex-col text-start leading-tight">
+          <span className="flex flex-col gap-1.5 text-start leading-tight">
             <span className="text-subtitle font-bold text-ink">{t("Surprise me")}</span>
             <span className="text-body text-ink-muted">{t("Pick a random title")}</span>
           </span>

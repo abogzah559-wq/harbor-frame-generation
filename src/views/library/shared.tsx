@@ -2,6 +2,7 @@ import { Bookmark } from "lucide-react";
 import { type Meta } from "@/lib/cinemeta";
 import { useSettings } from "@/lib/settings";
 import { useT, t } from "@/lib/i18n";
+import { useView } from "@/lib/view";
 import { WatchlistCard } from "./watchlist-card";
 
 export { WatchlistCard } from "./watchlist-card";
@@ -26,16 +27,10 @@ export function TabBtn({
     <button
       type="button"
       onClick={onClick}
-      className={`relative -mb-px flex shrink-0 items-center gap-2 whitespace-nowrap pb-3 pt-2 text-field font-semibold transition-colors ${
-        active ? "text-ink" : "text-ink-muted hover:text-ink"
-      }`}
+      aria-pressed={active}
+      className={`chip chip-quiet ${active ? "chip-on" : ""}`}
     >
       {children}
-      <span
-        className={`absolute inset-x-0 -bottom-px h-0.5 rounded-full transition-colors ${
-          active ? "bg-ink" : "bg-transparent"
-        }`}
-      />
     </button>
   );
 }
@@ -78,7 +73,7 @@ export function FilterBar({
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={t("Search title…")}
-        className="field min-w-[220px] max-w-md flex-1 rounded-full!"
+        className="field min-w-[220px] max-w-md flex-1 rounded-pill!"
       />
       {trailing}
     </div>
@@ -232,6 +227,7 @@ export function GroupedGrid<
 
 export function EmptyWatchlist({ connected }: { connected: boolean }) {
   const t = useT();
+  const { setView } = useView();
   return (
     <div className="empty-state">
       <Bookmark size={28} strokeWidth={1.6} className="text-ink-subtle" />
@@ -242,6 +238,9 @@ export function EmptyWatchlist({ connected }: { connected: boolean }) {
           ? t(" Anything you save also syncs to your Trakt account.")
           : t(" Connect Trakt in Settings to sync this list across devices.")}
       </p>
+      <button type="button" onClick={() => setView("movies")} className="btn btn-primary">
+        {t("Browse movies")}
+      </button>
     </div>
   );
 }

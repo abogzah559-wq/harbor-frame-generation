@@ -645,7 +645,7 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
       </div>
       <div aria-hidden data-tauri-drag-region={fs ? "false" : "true"} className="absolute inset-x-0 top-0 z-10 h-20" />
 
-      <div className="relative mx-auto grid min-h-full w-full max-w-[1920px] grid-cols-[minmax(0,1fr)] content-start gap-x-14 gap-y-10 px-gutter pb-24 pt-28 lg:grid-cols-[clamp(240px,20vw,380px)_minmax(0,1fr)]">
+      <div className="relative grid min-h-full w-full grid-cols-[minmax(0,1fr)] content-start gap-x-14 gap-y-10 px-gutter pb-24 pt-28 lg:grid-cols-[clamp(240px,20vw,460px)_minmax(0,1fr)]">
         <PickerHeader
           meta={meta}
           episode={episode}

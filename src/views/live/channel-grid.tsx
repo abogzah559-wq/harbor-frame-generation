@@ -287,12 +287,12 @@ function classifyError(raw: string): { title: string; hint: string; raw: string 
 export function EmptyResult({ onClear }: { onClear: () => void }) {
   const t = useT();
   return (
-    <div className="empty-state">
+    <div className="empty-state h-full">
       <SearchX />
       <h2>{t("No channels match")}</h2>
-      <p>{t("Try a different category or clear your filters.")}</p>
+      <p>{t("Try another word or another category.")}</p>
       <button onClick={onClear} className="btn btn-primary mt-2">
-        {t("Reset filters")}
+        {t("Show all channels")}
       </button>
     </div>
   );

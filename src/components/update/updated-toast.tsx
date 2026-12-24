@@ -1,7 +1,7 @@
 import { CheckCircle2, Download, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { RELEASES_URL, installSelfUpdateNow, startSelfUpdate, takeJustUpdated, useSelfUpdate } from "@/lib/selfupdate";
+import { RELEASES_URL, buildOfTag, installSelfUpdateNow, startSelfUpdate, takeJustUpdated, useSelfUpdate } from "@/lib/selfupdate";
 import { useT } from "@/lib/i18n";
 import { useView } from "@/lib/view";
 import { openUrl } from "@/lib/window";
@@ -66,7 +66,7 @@ function UpdateReadyNote() {
   return createPortal(
     <div className="fixed bottom-6 left-1/2 z-[130] flex -translate-x-1/2 items-center gap-3 rounded-full border border-edge bg-raised/95 py-2 ps-3 pe-2 text-ink shadow-[0_14px_40px_rgba(0,0,0,0.45)]">
       <Download size={17} strokeWidth={2.4} className="text-accent" />
-      <span className="text-label font-semibold">{t("{tag} is ready to install", { tag: u.tag })}</span>
+      <span className="text-label font-semibold">{t("Version {n} is ready to install", { n: buildOfTag(u.tag) })}</span>
       <button
         type="button"
         onClick={installSelfUpdateNow}

@@ -34,7 +34,8 @@ export function PickerHeader({
         </button>
       )}
       {(meta.poster || meta.background) && (
-        <div className="hidden w-[min(100%,31vh)] lg:block">
+        // what stands under the picture stays in the window: the header does not scroll
+        <div className="hidden w-[min(100%,31vh,calc((100vh-30rem)*2/3))] lg:block">
           <Poster
             src={meta.poster ?? meta.background}
             seed={meta.id}
@@ -52,7 +53,7 @@ export function PickerHeader({
             {t("Season {s} · Episode {e}", { s: episode.imdbSeason ?? episode.season, e: episode.imdbEpisode ?? episode.episode })}
           </p>
         )}
-        <h1 data-no-translate className="line-clamp-3 font-display text-[clamp(32px,2.6vw,52px)] font-bold leading-[1.4] text-ink">
+        <h1 data-no-translate className="title-room line-clamp-3 font-display text-[clamp(32px,2.6vw,52px)] font-bold leading-[1.4] text-ink">
           <Kashida>{episode ? episode.name || t("Episode {n}", { n: episode.episode }) : name}</Kashida>
         </h1>
         {!episode && facts && <p className="text-label font-medium text-ink-muted">{facts}</p>}

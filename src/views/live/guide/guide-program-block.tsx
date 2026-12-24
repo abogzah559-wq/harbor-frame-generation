@@ -10,6 +10,14 @@ import type { EpgProgram } from "@/lib/iptv/types";
 const HIDE_DELAY_MS = 150;
 const SHOW_DELAY_MS = 280;
 
+/** What is left to see of a programme that ends `end` pixels into the hours, when the
+ *  guide stands at `--from`: nothing is written in the last 48 pixels. A programme
+ *  scrolled past keeps its full width, so that its title is there on the way back. */
+const shownWidth = (end: number) => {
+  const left = `(${end}px - var(--from, 0px))`;
+  return `min(100%, max(min(${left}, (${left} - 48px) * 999), ${left} * -999))`;
+};
+
 export function GuideProgramBlock({
   program,
   windowStart,
@@ -98,7 +106,7 @@ export function GuideProgramBlock({
 
   const canReplay = isPast && !isLive && replayable;
   const stateClass = isLive
-    ? "border-danger/50 bg-elevated"
+    ? "border-danger/50 bg-[color-mix(in_oklab,var(--color-danger)_16%,var(--color-elevated))] hover:border-danger"
     : canReplay
       ? "border-accent/35 bg-elevated hover:border-accent hover:bg-raised"
       : isPast
@@ -123,10 +131,10 @@ export function GuideProgramBlock({
         }}
       >
         {isLive && (
-          // what has gone by, up to the line of the present
+          // what has gone by, under the words, up to the line of the present
           <span
             aria-hidden
-            className="absolute inset-y-0 start-0 border-e-2 border-danger/60 bg-danger/20"
+            className="absolute bottom-0 start-0 h-[3px] bg-danger"
             style={{ width: Math.max(0, (nowMs - program.startMs) * PX_PER_MS - 2) }}
           />
         )}
@@ -136,11 +144,11 @@ export function GuideProgramBlock({
           onFocus={onEnter}
           onBlur={onLeave}
           aria-label={[program.title, `${start} – ${end}`, state].filter(Boolean).join(", ")}
-          className="absolute! inset-0 rounded-md"
+          className="absolute! inset-0 rounded-md focus-visible:-outline-offset-2!"
         />
         <div
-          className={`pointer-events-none sticky flex h-full w-fit max-w-full flex-col justify-between whitespace-nowrap py-2 ${compact ? "px-2" : "px-3"}`}
-          style={{ insetInlineStart: edge }}
+          className={`pointer-events-none sticky flex h-full w-fit flex-col justify-center whitespace-nowrap ${compact ? "px-2" : "px-3"}`}
+          style={{ insetInlineStart: edge, maxWidth: shownWidth(at + width - 6) }}
         >
           <OwnText
             className={`font-semibold ${isPast ? "text-ink-subtle" : "text-ink"} ${veryCompact ? "text-caption" : "text-label"}`}
@@ -148,18 +156,21 @@ export function GuideProgramBlock({
             {program.title}
           </OwnText>
           {!compact && (
-            <div className={`flex items-center gap-2 text-caption ${isLive ? "text-ink-muted" : "text-ink-subtle"}`}>
-              <span dir="auto">
-                {start}
-                {width >= 160 && ` – ${end}`}
-              </span>
+            // What does not fit wraps to a second line, which is out of sight. The
+            // button's label says all of it.
+            <div
+              aria-hidden
+              className={`flex h-[26px] flex-wrap gap-x-1.5 overflow-clip text-caption/[26px] ${isLive ? "text-ink-muted" : "text-ink-subtle"}`}
+            >
+              <span className="min-w-0 truncate">{start}</span>
+              <span>{`– ${end}`}</span>
               {canReplay ? (
                 <span className="flex items-center gap-1 font-semibold text-accent">
                   <RotateCcw size={12} strokeWidth={2.4} />
                   {t("Replay")}
                 </span>
               ) : (
-                isPast && width >= 220 && <span>· {t("Ended")}</span>
+                isPast && <span>· {t("Ended")}</span>
               )}
             </div>
           )}

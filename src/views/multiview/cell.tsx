@@ -7,6 +7,7 @@ import { t } from "@/lib/i18n";
 
 export type SlotStatus = "loading" | "playing" | "retrying" | "offline";
 
+export const CELL_BAR_PX = 44;
 const MAX_AUTO_RETRIES = 2;
 const BACKOFF_MS = [2500, 6000];
 
@@ -107,7 +108,7 @@ export function Cell({
         focused ? "ring-2 ring-accent" : "ring-edge hover:ring-ink/30"
       }`}
     >
-      <div className="flex h-11 shrink-0 items-center gap-2 pe-2 ps-4">
+      <div className="flex shrink-0 items-center gap-2 pe-2 ps-4" style={{ height: CELL_BAR_PX }}>
         <OwnText className="text-label font-semibold text-ink">{channel.name}</OwnText>
         <div className="ms-auto flex items-center gap-1">
           <button

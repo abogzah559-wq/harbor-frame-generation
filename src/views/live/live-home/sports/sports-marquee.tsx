@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { CalendarX2, Settings2 } from "lucide-react";
+import { Kashida } from "@/components/kashida";
 import { useT, useUiLanguage } from "@/lib/i18n";
 import { liveCount, getLeagueLabel, type LeagueDef, type SportsGame } from "@/lib/sports/espn";
 import { hiddenEnds, scrollOn } from "@/lib/scroll-dir";
@@ -57,7 +58,7 @@ export function SportsMarquee({
       <section className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <h2 className="section-title">{t("Live & Upcoming")}</h2>
+            <h2 className="section-title"><Kashida>{t("Live & Upcoming")}</Kashida></h2>
             {live > 0 && <LiveBadge text={t("{n} LIVE", { n: live })} />}
           </div>
           <button onClick={() => setShowCustomize(true)} className="btn btn-sm">

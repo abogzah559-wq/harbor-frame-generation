@@ -85,7 +85,7 @@ export function ForestSidebar() {
             </button>
           </div>
 
-          <nav className="relative z-10 flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-2.5 pb-4 pt-2 [scrollbar-width:none] lg:px-3 [&::-webkit-scrollbar]:hidden">
+          <nav className="relative z-10 flex min-h-0 flex-1 flex-col gap-1.5 harbor-list-fade overflow-y-auto px-2.5 pb-4 pt-2 [scrollbar-width:none] lg:px-3 [&::-webkit-scrollbar]:hidden">
             {primary.map((item) => (
               <NavRow key={item.id} item={item} active={view === item.view} collapsed={collapsed} onClick={() => go(item)} />
             ))}

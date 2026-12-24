@@ -354,7 +354,7 @@ export function ThemeStudio({ seed, onClose }: { seed?: ThemePreset; onClose: ()
             type="button"
             onClick={onExport}
             disabled={!canSave}
-            className="flex h-12 flex-1 items-center justify-center rounded-lg border border-edge-soft text-label font-semibold text-ink-muted transition-colors hover:border-edge hover:bg-white/[0.03] hover:text-ink disabled:opacity-40"
+            className="btn flex-1"
           >
             {uiText("Export")}
           </button>
@@ -362,8 +362,7 @@ export function ThemeStudio({ seed, onClose }: { seed?: ThemePreset; onClose: ()
             type="button"
             onClick={onSave}
             disabled={!canSave}
-            className="btn btn-quiet flex-[1.6]"
-            style={{ background: "var(--color-accent)" }}
+            className="btn btn-accent flex-[1.6]"
           >
             {uiText("Save theme")}
           </button>
@@ -375,7 +374,7 @@ export function ThemeStudio({ seed, onClose }: { seed?: ThemePreset; onClose: ()
           type="button"
           onClick={() => setInspectorHidden(false)}
           style={STABLE_CHROME}
-          className="btn bottom-6 end-6 z-[211]"
+          className="btn pointer-events-auto fixed! bottom-6 end-6 z-[211] shadow-[0_10px_34px_rgba(0,0,0,0.4)]"
         >
           <SlidersHorizontal size={15} strokeWidth={2.2} />
           {uiText("Edit theme")}
@@ -431,8 +430,7 @@ export function ThemeStudio({ seed, onClose }: { seed?: ThemePreset; onClose: ()
                   type="button"
                   autoFocus
                   onClick={() => setConfirmClose(false)}
-                  className="btn btn-sm btn-quiet"
-                  style={{ background: "var(--color-accent)" }}
+                  className="btn btn-sm btn-accent"
                 >
                   {uiText("Keep editing")}
                 </button>

@@ -157,7 +157,7 @@ function Header({
         title={t("My library")}
         text={t("Watchlist is what you've saved for later. History is everything you've watched. Local is files on your computer.")}
       />
-      <div className="flex flex-wrap items-center gap-x-8 border-b border-edge-soft">
+      <div className="flex flex-wrap items-center gap-2 border-b border-edge-soft pb-4">
         <TabBtn active={tab === "watchlist"} onClick={() => onTab("watchlist")}>
           <Bookmark size={18} strokeWidth={2} />
           {t("Watchlist")}

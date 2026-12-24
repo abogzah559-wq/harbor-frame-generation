@@ -30,7 +30,7 @@ export function PlayModeHint({ children }: { children: React.ReactNode }) {
           className="animate-nudge-in absolute start-0 top-full z-30 mt-4 flex h-8 w-max max-w-[calc(100vw-6rem)] items-center gap-2 text-body text-ink-muted"
         >
           <p className="min-w-0 truncate">
-            <span className="font-medium text-ink">{t("Auto-loading the best stream")}</span>{" "}
+            <span className="font-medium text-ink">{t("Auto-loading the best stream")}.</span>{" "}
             {t("Switch to Manual in settings if you'd rather pick the source yourself.")}
           </p>
           <button

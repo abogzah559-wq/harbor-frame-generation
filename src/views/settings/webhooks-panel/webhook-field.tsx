@@ -27,7 +27,7 @@ export function WebhookField({
 }) {
   const t = useT();
   return (
-    <div className="flex flex-col gap-3 rounded-xl bg-surface p-4">
+    <div className="flex flex-col gap-3 rounded-xl bg-surface p-5">
       <div className="flex items-center justify-between gap-3">
         <span className="flex items-center gap-2 text-label font-semibold text-ink">
           {logo}
@@ -38,12 +38,13 @@ export function WebhookField({
       <div className="flex flex-wrap items-center gap-2">
         <input
           type="text"
+          dir="ltr"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           spellCheck={false}
           autoComplete="off"
-          className="field min-w-0 flex-[1_1_20rem] text-start placeholder:text-start"
+          className="field min-w-0 flex-[1_1_20rem]"
         />
         <button
           onClick={onTest}
@@ -54,7 +55,7 @@ export function WebhookField({
           {t("Send test")}
         </button>
       </div>
-      <div className="rounded-lg bg-canvas/60 p-3 text-caption text-ink-muted">
+      <div className="rounded-lg bg-canvas/60 p-4 text-caption text-ink-muted">
         {help}
       </div>
     </div>

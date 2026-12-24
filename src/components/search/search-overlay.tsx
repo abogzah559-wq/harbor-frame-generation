@@ -115,7 +115,7 @@ export function SearchOverlay() {
         onClick={(e) => {
           if (e.target === e.currentTarget) close();
         }}
-        className="relative mx-auto flex h-full w-full max-w-[1080px] flex-col px-6 py-6 sm:px-10 sm:py-10"
+        className="relative mx-auto flex h-full w-full max-w-[clamp(1080px,58vw,1500px)] flex-col px-6 pb-6 pt-6 sm:px-10 sm:pb-10 sm:pt-[clamp(40px,7vh,110px)]"
       >
         <div
           className={`modal-panel relative flex shrink-0 items-center gap-3 rounded-xl border bg-elevated/70 px-5 shadow-[0_24px_80px_-30px_rgba(0,0,0,0.7)] transition-colors ${
@@ -205,7 +205,7 @@ export function SearchOverlay() {
           </button>
         </div>
 
-        <div className="relative -mx-3 mt-4 flex-1 overflow-x-hidden overflow-y-auto px-3 pb-10 pt-3 [mask-image:linear-gradient(to_bottom,transparent,#000_16px,#000_calc(100%-40px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="relative -mx-3 mt-6 flex-1 overflow-x-hidden overflow-y-auto px-3 pb-10 pt-3 [mask-image:linear-gradient(to_bottom,transparent,#000_16px,#000_calc(100%-40px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {!trimmed && <EmptyState onClose={close} onOpenGuide={() => setGuideOpen(true)} />}
 
           {magnetInput && (

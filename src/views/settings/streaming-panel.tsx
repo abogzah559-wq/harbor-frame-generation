@@ -63,7 +63,7 @@ export function ManualAddonCard({
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl bg-surface px-4 py-3.5">
+    <div className="flex flex-col gap-3 rounded-xl bg-surface px-5 py-3.5">
       <div className="flex items-start gap-4">
         <AddonLogo addonId={localId} addonName={title} size="lg" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -169,7 +169,7 @@ export function LanguagesPicker({
   return (
     <div className="flex flex-col gap-3">
       {value.length > 0 && (
-        <div className="flex flex-col gap-1 rounded-xl bg-surface px-3 py-3">
+        <div className="flex flex-col gap-1 rounded-xl bg-surface px-5 py-3">
           <div className="flex flex-wrap gap-2">
             {value.map((lang) =>
               lang === pinned ? (

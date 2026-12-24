@@ -255,7 +255,7 @@ function HeroLogo({ title, logo }: { title: string; logo?: string }) {
     );
   }
   return (
-    <h1 data-no-translate className="line-clamp-2 font-display text-[clamp(44px,5vw,104px)] font-bold leading-[1.45] text-ink">
+    <h1 data-no-translate className="title-room line-clamp-2 font-display text-[clamp(44px,5vw,104px)] font-bold leading-[1.45] text-ink">
       <Kashida>{title}</Kashida>
     </h1>
   );

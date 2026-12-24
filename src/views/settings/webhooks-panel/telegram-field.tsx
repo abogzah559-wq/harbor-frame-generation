@@ -62,7 +62,7 @@ export function TelegramComposedField({
   const ready = token.length > 0 && chatId.length > 0;
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl bg-surface p-4">
+    <div className="flex flex-col gap-3 rounded-xl bg-surface p-5">
       <div className="flex items-center justify-between gap-3">
         <span className="flex items-center gap-2 text-label font-semibold text-ink">
           <TelegramMark />
@@ -94,7 +94,7 @@ export function TelegramComposedField({
         {status.state === "busy" && <Loader2 size={12} strokeWidth={2.4} className="animate-spin" />}
         {t("Send test")}
       </button>
-      <div className="rounded-lg bg-canvas/60 p-3 text-caption text-ink-muted">
+      <div className="rounded-lg bg-canvas/60 p-4 text-caption text-ink-muted">
         <TelegramTutorial />
       </div>
     </div>
@@ -121,6 +121,7 @@ function SubField({
       </span>
       <input
         type="text"
+        dir="ltr"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}

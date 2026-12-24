@@ -125,11 +125,11 @@ export function useChannelPipeline(params: {
     }));
   }, [inFavorites, favorites.items, allSources]);
 
-  const { visible: standardVisible, counts } = useChannelFilter(
+  const { visible: standardVisible, counts, favoritesCount } = useChannelFilter(
     orderedChannels,
     inFavorites ? null : group,
     query,
-    favorites.ids,
+    favorites.items,
   );
 
   const visible = useMemo(() => {
@@ -148,5 +148,5 @@ export function useChannelPipeline(params: {
     return m;
   }, [shownChannels]);
 
-  return { sortedGroups: userGroups, topRows, showTopRows, regionChannels, shownChannels, mvChannels, visible, counts, groupLogos };
+  return { sortedGroups: userGroups, topRows, showTopRows, regionChannels, shownChannels, mvChannels, visible, counts, favoritesCount, groupLogos };
 }

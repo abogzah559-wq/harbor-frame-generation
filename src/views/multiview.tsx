@@ -98,7 +98,7 @@ export function MultiviewView({
       <div className={`flex shrink-0 items-center gap-2 px-gutter ${collapsed ? "py-2" : "py-4"}`}>
         {!collapsed && (
           <>
-            <div className="flex h-11 items-center gap-0.5 rounded-full border border-edge-soft bg-elevated p-1">
+            <div className="flex h-11 items-center gap-0.5 rounded-pill border border-edge-soft bg-elevated p-1">
               {LAYOUTS.map((l) => {
                 const isActive = store.layout === l.id;
                 return (
@@ -107,7 +107,7 @@ export function MultiviewView({
                     onClick={() => store.setLayout(l.id)}
                     title={t(l.label)}
                     aria-pressed={isActive}
-                    className={`flex h-full items-center gap-2 rounded-full px-4 text-label font-semibold transition-colors ${
+                    className={`flex h-full items-center gap-2 rounded-pill px-4 text-label font-semibold transition-colors ${
                       isActive ? "bg-ink text-canvas" : "text-ink-muted hover:bg-raised hover:text-ink"
                     }`}
                   >
@@ -117,7 +117,11 @@ export function MultiviewView({
                 );
               })}
             </div>
-            <button onClick={() => store.reset()} className="btn btn-quiet hover:text-danger!">
+            <button
+              onClick={() => store.reset()}
+              disabled={store.slots.every((c) => c == null)}
+              className="btn btn-quiet not-disabled:hover:text-danger!"
+            >
               <Trash2 size={18} />
               {t("Clear all")}
             </button>

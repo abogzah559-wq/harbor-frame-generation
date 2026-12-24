@@ -361,8 +361,9 @@ export function Discover({ active = true }: { active?: boolean }) {
                 />
               )}
               <div className={hiddenFeatured ? "pointer-events-none opacity-40" : ""}>
-                <FeaturedBanner items={featured} tools={customizeBar} />
+                <FeaturedBanner items={featured} tools={hiddenFeatured ? undefined : customizeBar} />
               </div>
+              {hiddenFeatured && <div className="mt-3 flex justify-end">{customizeBar}</div>}
             </div>
           ) : (
             <div className="flex justify-end">{customizeBar}</div>

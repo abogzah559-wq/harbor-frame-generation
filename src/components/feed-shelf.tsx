@@ -53,7 +53,7 @@ export function FeedShelf({
 function ShelfTitle({ shelf }: { shelf: ShelfMeta }) {
   return (
     <span className="flex flex-col gap-0.5">
-      <span className="text-subtitle font-medium tracking-tight text-ink">{t(shelf.title)}</span>
+      <span className="text-ink">{t(shelf.title)}</span>
       {shelf.kicker && (
         <span className="text-body font-medium text-ink-subtle">{t(shelf.kicker)}</span>
       )}

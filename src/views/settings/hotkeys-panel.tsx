@@ -160,7 +160,7 @@ function SeekStepRow({
 }) {
   const t = useT();
   return (
-    <div className="grid gap-4 rounded-xl bg-surface px-4 py-3 xl:grid-cols-[minmax(220px,1fr)_minmax(0,640px)] xl:items-center">
+    <div className="grid gap-4 rounded-xl bg-surface px-5 py-3 xl:grid-cols-[minmax(220px,1fr)_minmax(0,640px)] xl:items-center">
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="text-label font-medium text-ink">{t("Seek step")}</span>
         <span className="text-body text-ink-muted">
@@ -190,7 +190,7 @@ function SeekStepPicker({
       <span className="text-label text-ink-muted">
         {label}
       </span>
-      <div className="grid min-w-0 grid-cols-6 gap-1 rounded-full border border-edge-soft bg-canvas p-1">
+      <div className="grid min-w-0 grid-cols-6 gap-1 rounded-pill border border-edge-soft bg-canvas p-1">
         {SEEK_STEP_OPTIONS.map((seconds) => {
           const selected = seconds === value;
           return (
@@ -225,7 +225,7 @@ function ReadOnlyHotkeyRow({
 }) {
   const t = useT();
   return (
-    <div className="flex items-center gap-4 rounded-xl bg-surface px-4 py-3">
+    <div className="flex items-center gap-4 rounded-xl bg-surface px-5 py-3">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-label font-medium text-ink">{label}</span>
         <span className="text-body text-ink-muted">{description}</span>

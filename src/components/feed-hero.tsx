@@ -14,16 +14,21 @@ import { ImdbIcon } from "./icons/imdb-icon";
 import { MetaAwardsCorner } from "./meta-awards-corner";
 import { Poster } from "./poster";
 
+/** Which way the title is on its way out. */
+export type Leaving = "skip" | "block" | "back" | null;
+
 export function FeedHero({
   item,
   position,
   total,
+  leaving,
   onSkip,
   onNotInterested,
 }: {
   item: FeedItem;
   position: number;
   total: number;
+  leaving: Leaving;
   onSkip: () => void;
   onNotInterested?: () => void;
 }) {
@@ -41,7 +46,7 @@ export function FeedHero({
   const name = useArabicMeta(meta).name;
 
   return (
-    <article className="flex flex-1 flex-col justify-end px-gutter pb-5 pt-28">
+    <article className={`flex flex-1 flex-col justify-end px-gutter pb-5 pt-28 transition-opacity duration-200 ease-out ${leaving ? "opacity-0" : ""}`}>
       <div className="absolute inset-0 overflow-hidden" aria-hidden>
         <Poster src={backdrop} fallbacks={[meta.poster]} seed={meta.id} ratio="wide" className="h-full w-full rounded-none" />
         <div className="harbor-scrim-side absolute inset-0" />
@@ -49,12 +54,16 @@ export function FeedHero({
       </div>
       <MetaAwardsCorner meta={meta} imdbId={resolvedImdb} at="end-gutter bottom-[clamp(190px,24vh,280px)]" />
 
-      <div className="relative flex max-w-[min(760px,60vw)] flex-col items-start">
+      <div
+        className={`relative flex max-w-[min(760px,60vw)] flex-col items-start transition-transform duration-200 ease-out ${
+          leaving === "skip" ? "translate-x-8" : leaving === "back" ? "-translate-x-8" : leaving === "block" ? "scale-[0.98]" : ""
+        }`}
+      >
         <h1 className="flex items-baseline gap-3 text-field font-medium text-accent">
           {t("Discovery Queue")}
           <span className="text-body text-ink-muted">{t("{shown} of {total}", { shown: position + 1, total })}</span>
         </h1>
-        <h2 data-no-translate className="line-clamp-2 font-display text-[clamp(44px,5vw,104px)] font-bold leading-[1.45] text-ink">
+        <h2 data-no-translate className="title-room line-clamp-2 font-display text-[clamp(44px,5vw,104px)] font-bold leading-[1.45] text-ink">
           <Kashida>{name}</Kashida>
         </h2>
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-field font-medium text-ink">
@@ -92,7 +101,7 @@ export function FeedHero({
             {saved ? t("Saved") : t("Save")}
           </button>
           <button type="button" onClick={onSkip} className="btn btn-lg btn-glass">
-            <SkipForward size={18} className="dir-icon" />
+            <SkipForward size={18} />
             {t("Skip")}
           </button>
           {onNotInterested && (

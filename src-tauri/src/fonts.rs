@@ -93,6 +93,9 @@ pub fn subtitle_fonts_dir(app: &tauri::AppHandle) -> Option<PathBuf> {
 }
 
 fn gather(shipped: &Path, dir: &Path) -> std::io::Result<()> {
+    // two players that start together would write the same file
+    static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
     std::fs::create_dir_all(dir)?;
     let size = |p: &Path| std::fs::metadata(p).map(|m| m.len()).ok();
     for font in std::fs::read_dir(shipped)?.flatten().map(|e| e.path()).filter(|p| is_font(p)) {

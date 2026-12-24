@@ -271,7 +271,7 @@ export function LetterboxdPanel() {
             )}
 
             {isFullConnected && session && (
-              <div className="flex items-center justify-between gap-4 rounded-xl bg-surface px-4 py-3">
+              <div className="flex items-center justify-between gap-4 rounded-xl bg-surface px-5 py-3">
                 <div className="flex items-center gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-400/12 ring-1 ring-emerald-400/30 text-emerald-300">
                     <Check size={16} strokeWidth={2.4} />
@@ -340,7 +340,7 @@ export function LetterboxdPanel() {
                   {lb.listRefs.map((ref) => (
                     <div
                       key={ref.id}
-                      className="flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-2.5"
+                      className="flex items-center justify-between gap-3 rounded-xl bg-surface px-5 py-2.5"
                     >
                       <div className="flex min-w-0 flex-col gap-0.5">
                         <span className="truncate text-label font-medium text-ink">{ref.name}</span>
