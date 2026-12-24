@@ -11,11 +11,6 @@ import { isRomaji, romajiInArabic } from "./romaji";
 import { FAMILIES, PIECES, SHOWS, WORKS } from "./table";
 import { foreignWord } from "./words";
 
-const ANIME_ID = /^(kitsu|mal|anilist|anidb):\d/;
-
-/** The ids of the anime sites: what they stand for is always an anime. */
-export const isAnimeId = (id: string): boolean => ANIME_ID.test(id);
-
 let table: Map<string, string> | null = null;
 
 function load(): Map<string, string> {
@@ -23,7 +18,10 @@ function load(): Map<string, string> {
   table = new Map();
   const families = FAMILIES.split("|");
   const pieces = PIECES.split("|");
-  const name = (family: string, piece?: string) => families[Number(family)] + (piece ? ` · ${pieces[Number(piece)]}` : "");
+  const name = (family: string, piece = "0") => {
+    const more = pieces[Number(piece)];
+    return families[Number(family)] + (more && (more.startsWith("(") ? ` ${more}` : ` · ${more}`));
+  };
   for (const row of WORKS.split(";")) {
     const [anilist, mal, kitsu, family, piece] = row.split(",");
     const whole = name(family, piece);

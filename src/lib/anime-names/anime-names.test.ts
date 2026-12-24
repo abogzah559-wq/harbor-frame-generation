@@ -9,7 +9,7 @@ vi.mock("@/lib/safe-fetch", () => ({
     return { ok: true, json: async () => answer };
   },
 }));
-const { animeNameById, animeNameBySound, isAnimeId, tmdbName } = await import("./index");
+const { animeNameById, animeNameBySound, tmdbName } = await import("./index");
 
 beforeEach(() => {
   asked.length = 0;
@@ -26,11 +26,6 @@ it("a title that is not in the table keeps its name", () => {
   expect(animeNameById("tt0340855")).toBeUndefined(); // the film "Monster" of 2003
   expect(tmdbName("tv", 30981, "وحش")).toBe("مونستر");
   expect(tmdbName("movie", 30981, "فيلم")).toBe("فيلم");
-});
-
-it("knows the ids of the anime sites", () => {
-  expect(["kitsu:1", "mal:1", "anilist:1", "anidb:1"].every(isAnimeId)).toBe(true);
-  expect(["tt1", "tmdb:tv:1", "kitsune:1"].some(isAnimeId)).toBe(false);
 });
 
 it.each([

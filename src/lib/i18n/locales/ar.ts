@@ -27,6 +27,7 @@ import labels from "./ar/labels";
 import descriptions from "./ar/descriptions";
 import problems from "./ar/problems";
 import counts from "./ar/counts";
+import genres from "./ar/genres";
 
 const ar: Record<string, string> = {
   ...chrome,
@@ -58,6 +59,7 @@ const ar: Record<string, string> = {
   ...descriptions,
   ...problems,
   ...counts,
+  ...genres,
 };
 
 export default ar;

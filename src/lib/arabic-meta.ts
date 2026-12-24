@@ -20,8 +20,9 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
 import { ask } from "@/lib/providers/tmdb/tmdb-client";
-import { animeNameById, animeNameBySound, isAnimeId } from "@/lib/anime-names";
+import { animeNameById, animeNameBySound } from "@/lib/anime-names";
 import { aniZipById } from "@/lib/providers/anizip";
+import { isAnimeId } from "@/lib/providers/anime-links";
 import { externalToKitsu, kitsuToImdb } from "@/lib/providers/anime-mapping";
 import { cleanStory } from "@/lib/clean-story";
 import { animeKitsuMeta } from "@/lib/providers/anime-kitsu-addon";

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTitleArt } from "@/lib/anime-art";
+import { pictureFocus } from "@/lib/anime-art/focus";
 import type { Meta } from "@/lib/cinemeta";
 import { bannerSize, isTmdbPicture, tmdbSized, windowPixels } from "@/lib/image-cache/tmdb-size";
 import { usePicture } from "@/lib/image-cache/use-picture";
@@ -61,7 +62,7 @@ export function HeroPicture({ meta, first, ...props }: Props & { meta: Meta; fir
   return (
     <>
       {none && <PosterBackdrop owner={meta.id} poster={card} className={props.className} />}
-      {url && <WidePicture key={url} url={url} onFail={() => setFailed((all) => [...all, url])} {...props} />}
+      {url && <WidePicture key={url} url={url} focus={pictureFocus(meta.id)} onFail={() => setFailed((all) => [...all, url])} {...props} />}
     </>
   );
 }
@@ -70,7 +71,7 @@ export function HeroPicture({ meta, first, ...props }: Props & { meta: Meta; fir
  * At once when it is on disk; otherwise a small version first, and the sharp one,
  * at the size this window can show, over it.
  */
-function WidePicture({ url, fullQuality, pixels, className = "absolute inset-0", hidden = false, onReady, onFail }: Props & { url: string; onFail: () => void }) {
+function WidePicture({ url, focus, fullQuality, pixels, className = "absolute inset-0", hidden = false, onReady, onFail }: Props & { url: string; focus?: string; onFail: () => void }) {
   // Decided once per picture: resizing the window does not download it again.
   const [size] = useState(() => bannerSize(pixels ?? windowPixels(), fullQuality));
   const sharp = usePicture([tmdbSized(url, size)], { owner: url, urgent: true, onFail });
@@ -102,7 +103,7 @@ function WidePicture({ url, fullQuality, pixels, className = "absolute inset-0",
     return () => window.clearTimeout(timer);
   }, [whole, smallDrawn]);
   return (
-    <div className={`${className} overflow-hidden transition-opacity duration-500`} style={{ opacity: hidden ? 0 : 1 }}>
+    <div className={`${className} overflow-hidden transition-opacity duration-500`} style={{ opacity: hidden ? 0 : 1, objectPosition: focus }}>
       {small.shown && !whole && (
         <Drawable
           src={small.shown.src}

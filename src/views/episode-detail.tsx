@@ -3,6 +3,7 @@ import { useArabicEpisode } from "@/lib/arabic-text";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Eye, Play } from "lucide-react";
 import { useTitleArt } from "@/lib/anime-art";
+import { pictureFocus } from "@/lib/anime-art/focus";
 import type { Meta } from "@/lib/cinemeta";
 import type { EpisodeDetail } from "@/lib/providers/tmdb/tmdb-episode-types";
 import type { CastEntry } from "@/lib/providers/tmdb";
@@ -231,6 +232,7 @@ export function EpisodeDetailView({
             owner={episodeKey}
             sources={[getImageUrl(episodeData.stillPath), backdrop]}
             className={veiled ? "scale-110 blur-[48px]" : ""}
+            style={{ objectPosition: seriesMeta ? pictureFocus(seriesMeta.id) : undefined }}
           />
           <div className="harbor-scrim-side absolute inset-0" />
           <div className="harbor-scrim-bottom absolute inset-x-0 bottom-0 h-3/4" />

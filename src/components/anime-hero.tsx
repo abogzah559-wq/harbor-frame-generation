@@ -54,7 +54,7 @@ export function AnimeHero({
             <HeroPicture
               meta={s.meta}
               fullQuality={settings.heroFullQuality}
-              className="absolute inset-0 object-[75%_center]"
+              className="absolute inset-0"
               onReady={() => banner.onReady(s.meta.id)}
             />
           </div>
