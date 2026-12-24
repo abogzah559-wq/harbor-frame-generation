@@ -9,6 +9,7 @@ import {
 } from "@/lib/letterboxd/reviews";
 import { openUrl } from "@/lib/window";
 import { useT, formatDate } from "@/lib/i18n";
+import { trackLanguage } from "@/lib/i18n/format";
 import { useSettings } from "@/lib/settings";
 
 class ReviewsBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -270,8 +271,8 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
                     <span className="text-label leading-none text-amber-300">{review.rating}</span>
                   )}
                   {review.lang && review.lang !== "en" && (
-                    <span className="rounded-full bg-edge-soft/40 px-1.5 py-0.5 text-micro font-semibold uppercase text-ink-subtle">
-                      {review.lang}
+                    <span className="rounded-full bg-edge-soft/40 px-1.5 py-0.5 text-micro font-semibold text-ink-subtle">
+                      {trackLanguage(review.lang)}
                     </span>
                   )}
                   {review.date && (

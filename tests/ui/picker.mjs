@@ -6,7 +6,7 @@
 //   pnpm build && node tests/ui/picker.mjs [part]   (SHOTS=dir keeps pictures)
 import { writeFileSync } from "node:fs";
 import { fakeNetwork, png } from "./fake-network.mjs";
-import { open } from "./harness.mjs";
+import { CURRENT, open } from "./harness.mjs";
 
 let failed = 0;
 function check(name, ok, detail = "") {
@@ -46,7 +46,7 @@ const EPISODE = {
   overview: "تصل عائلة صغيرة إلى مدينة ساحلية بعد سنوات من الغياب، وتكتشف في ليلتها الأولى سرًا قديمًا يقلب حياتها رأسًا على عقب.",
 };
 
-async function start({ answers, settings = {}, meta = SERIES, episode = EPISODE, size = [1920, 1080], intent = "play", slow = 0, picture = true, videos }) {
+async function start({ answers, settings = {}, meta = SERIES, episode = EPISODE, size = [1920, 1080], intent = "play", slow = 0, picture = true, videos, subtitles }) {
   const net = fakeNetwork();
   net.extra = (address) => {
     const u = new URL(address);
@@ -56,6 +56,7 @@ async function start({ answers, settings = {}, meta = SERIES, episode = EPISODE,
       if (u.pathname.startsWith("/small")) return image(400, 225, [30, 90, 140]);
       return image(1920, 1080, [40, 60, 90]);
     }
+    if (subtitles && u.hostname.startsWith("opensubtitles")) return json({ subtitles });
     if (videos && u.hostname === "v3-cinemeta.strem.io") return json({ meta: { id: meta.id, type: "series", name: meta.name, videos } });
     const own = u.hostname.match(/^(torrentio|comet)\.test$/)?.[1];
     if (!own) return null;
@@ -143,6 +144,30 @@ await part("words", async () => {
   const cut = await app.page.evaluate(() => [...document.querySelectorAll("[data-source] *")].filter((e) => !e.matches("[data-file], [data-file] *") && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow === "ellipsis").length);
   check("nothing but the name of the file is ever shortened", cut === 0, `${cut}`);
   await app.close();
+});
+
+await part("languages", async () => {
+  const LATIN = /[A-Za-z]{2,}/;
+  // One of the sources speaks another language, so the page offers to leave it out.
+  const answers = { ...GOOD, torrentio: [GOOD.torrentio[0], from("[RD+] Torrentio\n720p", "The.Series.S01E01.ITALIAN.720p.WEBRip.x264.AAC-GRP.mkv", { url: "https://torrentio.test/9.mkv" })] };
+  for (const size of [[960, 600], [1280, 800]]) {
+    const app = await start({ answers, size, settings: { ...CURRENT, pickerLayout: "condensed", preferredLanguages: ["Arabic", "English", "Japanese", "French"], preferredAudioLangs: ["Korean"], subtitlePreselect: true }, subtitles: ["eng", "ara", "pob", "scc", "mon"].map((lang, i) => ({ id: String(i), lang, url: `https://subs.test/${i}.srt` })) });
+    const label = size.join("×");
+    const pill = app.page.locator("button[aria-pressed]", { hasText: "فقط" }).first();
+    await pill.waitFor({ timeout: 15_000 });
+    await app.page.waitForTimeout(1000);
+    const said = await pill.innerText();
+    check(`${label}: the languages of the list are named in Arabic`, said.includes("العربية، الإنجليزية") && !LATIN.test(said), said);
+    await pill.scrollIntoViewIfNeeded();
+    await shot(app, `picker-languages-${size[0]}`);
+    await app.page.getByRole("button", { name: "تشغيل", exact: true }).first().click();
+    const side = app.page.locator("aside:visible button").filter({ hasText: /\d/ });
+    await side.nth(4).waitFor({ timeout: 15_000 });
+    const names = (await side.allInnerTexts()).join(" ");
+    check(`${label}: so are those of the subtitles before the start`, ["الإنجليزية", "العربية", "البرتغالية (البرازيل)", "المنغولية"].every((n) => names.includes(n)) && !LATIN.test(names), names.replaceAll("\n", " "));
+    await shot(app, `picker-subtitles-${size[0]}`);
+    await app.close();
+  }
 });
 
 await part("notice", async () => {

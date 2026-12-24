@@ -1,6 +1,7 @@
 import { Languages, Zap } from "lucide-react";
-import { abbreviateLanguages, normalizeLangCode } from "./picker-utils";
+import { normalizeLangCode } from "./picker-utils";
 import { t } from "@/lib/i18n";
+import { trackLanguages } from "@/lib/i18n/format";
 
 export function CachedFilterPill({
   on,
@@ -43,7 +44,7 @@ export function LanguageFilterPill({
   const display = isAnime
     ? languages
     : languages.filter((l) => normalizeLangCode(l) !== "ja");
-  const label = abbreviateLanguages(display);
+  const label = trackLanguages(display);
   return (
     <button
       onClick={onToggle}

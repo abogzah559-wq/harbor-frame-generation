@@ -3,6 +3,7 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { errorText } from "@/lib/i18n/errors";
 import { t as tr, t as uiText } from "@/lib/i18n";
+import { trackLanguage } from "@/lib/i18n/format";
 import { FitText } from "@/components/fit-text";
 
 type PipSubtitle = {
@@ -114,7 +115,7 @@ export function PipApp() {
         t.src = s.url;
         t.kind = "subtitles";
         t.srclang = s.lang ?? "und";
-        t.label = s.label ?? s.lang ?? tr("Subtitle {n}", { n: i + 1 });
+        t.label = s.label ?? (s.lang ? trackLanguage(s.lang) : tr("Subtitle {n}", { n: i + 1 }));
         if (session.subtitle === s.url) t.default = true;
         v.appendChild(t);
       });

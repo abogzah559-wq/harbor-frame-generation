@@ -11,7 +11,7 @@ import { useWindowFullscreen } from "@/lib/use-window-fullscreen";
 import { BackdropLayer } from "./backdrop-layer";
 import { useSubtitleChoices } from "./hooks/use-subtitle-choices";
 import { useEscape } from "@/lib/use-escape";
-import { episodeLabel } from "@/lib/i18n/format";
+import { episodeLabel, trackLanguage } from "@/lib/i18n/format";
 
 type Selection = string | "off" | "auto" | null;
 
@@ -125,7 +125,7 @@ export function SubtitleSelectStep({
                     active={activeLang === g.langKey}
                     onClick={() => setActiveLang(g.langKey)}
                     icon={<Flag language={g.langDisplay} size="sm" showLabel={false} />}
-                    label={g.langDisplay}
+                    label={trackLanguage(g.langDisplay)}
                     count={g.items.length}
                     dot={g.items.some((it) => it.id === selected)}
                   />
@@ -255,7 +255,7 @@ function TrackRow({
   onPick: () => void;
 }) {
   const t = useT();
-  const title = result.title || t(languageName(result.lang));
+  const title = result.title || trackLanguage(result.lang);
   return (
     <button
       onClick={onPick}

@@ -85,6 +85,19 @@ await test("the list of sources", {}, { src: show }, async (page) => {
   await open(page, "تبديل البث");
   assert.deepEqual(await page.evaluate(leftToRight, "[data-harbor-player]"), []);
 });
+// Files name their languages by a code or in English.
+const SPOKEN = {
+  audio: [{ id: 1, lang: "jpn", codec: "flac" }, { id: 2, lang: "mon", codec: "ac3" }, { id: 3, lang: "eng", title: "English" }],
+  subs: [{ id: 1, lang: "ara", title: "Arabic", codec: "subrip" }, { id: 2, lang: "pt-BR", codec: "subrip" }, { id: 3, lang: "mon", codec: "subrip" }],
+};
+for (const [button, names] of [["الصوت", ["اليابانية", "المنغولية", "الإنجليزية"]], ["الترجمات", ["العربية", "البرتغالية (البرازيل)", "المنغولية"]]])
+  await test(`the languages behind "${button}"`, {}, { src: movie, world: SPOKEN }, async (page) => {
+    await open(page, button);
+    const said = await page.locator("[data-harbor-player]").innerText();
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/menu-${button}.png` });
+    for (const name of names) assert.ok(said.includes(name), `${name} is not in the menu: ${said.replaceAll("\n", " ")}`);
+    assert.doesNotMatch(said, /\b(Japanese|mon|English|Arabic|Portuguese)\b/i);
+  });
 await test("the page about the title", {}, { src: show }, async (page) => {
   await open(page, "معلومات العنوان");
   assert.deepEqual(await page.evaluate(leftToRight, "[data-harbor-player]"), []);

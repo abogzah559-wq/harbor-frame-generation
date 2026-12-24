@@ -16,11 +16,12 @@ import { addonInstanceKey, buildAddonOptions } from "@/views/play-picker/picker-
 import type { Meta } from "@/lib/cinemeta";
 import type { PlayEpisode, PlayerStreamRef } from "@/lib/view";
 import { useT } from "@/lib/i18n";
+import { trackLanguages } from "@/lib/i18n/format";
 import { useActiveKid } from "@/lib/profiles";
 import { AddonFilterMenu, QualityFilterMenu, SourceFilterMenu } from "./stream-switcher/filter-dropdowns";
 import { sourceGroup } from "@/views/play-picker/quality-filter";
 import { KidsStreamSwitcher } from "./stream-switcher/kids-switcher";
-import { abbreviateLanguages, streamMatchesLangs, wantedLangs } from "./stream-switcher/lang-utils";
+import { streamMatchesLangs, wantedLangs } from "./stream-switcher/lang-utils";
 import { QUALITY_BADGE, QUALITY_LABEL, QUALITY_ORDER, qualityKey, type QualityKey } from "./stream-switcher/quality";
 import { isCurrentStream, streamKey, SwitcherRow } from "./stream-switcher/switcher-row";
 import { useSwitcherRefresh } from "./stream-switcher/use-switcher-refresh";
@@ -366,8 +367,8 @@ export function StreamSwitcher({
               >
                 <Languages size={13} strokeWidth={2.2} />
                 {filterToPreferred
-                  ? t("{langs} only · {n} hidden", { langs: abbreviateLanguages(preferredLangs), n: hiddenCount })
-                  : t("{langs} only", { langs: abbreviateLanguages(preferredLangs) })}
+                  ? t("{langs} only · {n} hidden", { langs: trackLanguages(preferredLangs), n: hiddenCount })
+                  : t("{langs} only", { langs: trackLanguages(preferredLangs) })}
               </button>
             )}
             <button

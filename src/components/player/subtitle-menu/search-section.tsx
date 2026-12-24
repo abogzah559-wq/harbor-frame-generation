@@ -11,6 +11,7 @@ import { searchSubtitles } from "@/lib/subtitles/search";
 import type { SubResult } from "@/lib/subtitles/types";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
+import { trackLanguage } from "@/lib/i18n/format";
 import type { SubtitleMenuProps } from "./types";
 import { isVeryNewRelease } from "./utils";
 import { FitText } from "@/components/fit-text";
@@ -225,7 +226,7 @@ function LangGroup({
       >
         <Flag language={lang} size="sm" showLabel={false} />
         <span className="text-caption font-bold uppercase text-ink-muted">
-          {lang}
+          {trackLanguage(lang)}
         </span>
         <span className="text-caption tabular-nums text-ink-subtle">{items.length}</span>
         <ChevronDown
@@ -316,7 +317,7 @@ function ResultRow({
   return (
     <div
       onContextMenu={(e) =>
-        open(e, { kind: "subtitle", label: result.title || lang, download })
+        open(e, { kind: "subtitle", label: result.title || trackLanguage(lang), download })
       }
       className={`group flex w-full items-start gap-3 px-4 py-2.5 transition-colors duration-300 ${
         added ? "bg-emerald-400/12" : "hover:bg-canvas/60"
@@ -342,7 +343,7 @@ function ResultRow({
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-center gap-2">
-            <FitText lines={2} className="text-label text-ink">{result.title || lang}</FitText>
+            <FitText lines={2} className="text-label text-ink">{result.title || trackLanguage(lang)}</FitText>
             {added && (
               <span className="shrink-0 rounded bg-emerald-400/20 px-1.5 py-0.5 text-micro font-bold text-emerald-300 animate-in fade-in slide-in-from-left-1 duration-200">
                 {t("Added")}

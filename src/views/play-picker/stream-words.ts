@@ -1,5 +1,6 @@
 /** The facts of a source in the words the picker uses for all addons. */
 import { t } from "@/lib/i18n";
+import { trackLanguage } from "@/lib/i18n/format";
 import type { AudioCodec, ScoredStream } from "@/lib/streams/types";
 import { formatSize } from "./picker-utils";
 
@@ -41,7 +42,7 @@ export function audioText(s: ScoredStream): string | null {
 
 const MOST_LANGUAGES = 4;
 export function languagesText(s: ScoredStream): string | null {
-  const names = [...new Set(s.audioLanguages.filter((l) => l && l.toLowerCase() !== "unknown").map((l) => t(l)))];
+  const names = [...new Set(s.audioLanguages.filter((l) => l && l.toLowerCase() !== "unknown").map(trackLanguage))];
   if (names.length === 0) return null;
   const more = names.length - MOST_LANGUAGES;
   return more > 0 ? `${names.slice(0, MOST_LANGUAGES).join("، ")} ${t("+{n} more", { n: more })}` : names.join("، ");

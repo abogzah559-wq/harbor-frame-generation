@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Flag } from "@/components/flag";
 import type { TrackInfo } from "@/lib/player/bridge";
 import { markImportedSub } from "@/lib/player/imported-subs";
-import { useT, t as uiText } from "@/lib/i18n";
+import { useT } from "@/lib/i18n";
+import { trackLanguage } from "@/lib/i18n/format";
 import { openSyncBar } from "@/lib/player/sub-sync";
 import { subsStateText } from "@/components/player/arabic-subs-badge";
 import { hasArabicLetters } from "@/lib/subtitles/ai/lines";
@@ -200,7 +201,7 @@ export function MenuBody(props: SubtitleMenuProps & { onClose: () => void }) {
                 }`}
               >
                 <Flag language={g.langDisplay} size="sm" showLabel={false} />
-                <FitText className="flex-1 font-medium">{uiText(g.langDisplay)}</FitText>
+                <FitText className="flex-1 font-medium">{trackLanguage(g.langDisplay)}</FitText>
                 {hasSelected && (
                   <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent" />
                 )}
