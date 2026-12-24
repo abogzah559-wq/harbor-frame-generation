@@ -109,7 +109,7 @@ const ar: Record<string, string> = {
   "{count} selected": "{count} محدد",
   "Undo All": "تراجع عن الكل",
   "All Done": "تم",
-  "Customize page": "خصّص الصفحة",
+  "Customize page": "تخصيص الصفحة",
   "{title} image viewer": "عارض صور {title}",
   "Close image viewer": "أغلق عارض الصور",
   "Previous image": "الصورة السابقة",

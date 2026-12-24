@@ -6,7 +6,6 @@ const downloads: Record<string, string> = {
   "No downloads yet": "لا توجد تنزيلات بعد",
   "Open any movie or show, hover an episode, and click the download icon. Pick the exact source you want and it saves here for offline watching.": "افتح أي فيلم أو مسلسل، مرر المؤشر فوق حلقة، وانقر على أيقونة التنزيل. اختر المصدر الذي تريده بدقة وسيتم حفظه هنا للمشاهدة بدون اتصال.",
   "Failed: {error}": "فشل: {error}",
-  Canceled: "أُلغي",
   "Interrupted: re-download to finish": "قوطع: أعد التنزيل للإكمال",
   "Cancel download": "إلغاء التنزيل",
   "Delete download and file": "حذف التنزيل والملف",
@@ -65,7 +64,6 @@ const downloads: Record<string, string> = {
   Completed: "اكتمل",
   Failed: "فشل",
   Interrupted: "توقّف",
-  Remove: "إزالة",
 };
 
 export default downloads;

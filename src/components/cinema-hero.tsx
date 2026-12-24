@@ -1,5 +1,5 @@
 import { Kashida } from "@/components/kashida";
-import { ChevronRight, Info, Play } from "lucide-react";
+import { Info, Play } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HeroPager } from "@/components/hero-pager";
 import { HeroPicture } from "@/components/hero-picture";
@@ -235,7 +235,6 @@ function CinemaSlide({
             >
               <Info size={16} strokeWidth={2} />
               {t("More info")}
-              <ChevronRight size={15} strokeWidth={2} className="dir-icon opacity-65" />
             </button>
           </div>
         </div>

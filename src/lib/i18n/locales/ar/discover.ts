@@ -35,7 +35,6 @@ const discover: Record<string, string> = {
   "Behind the sound": "خلف الصوت",
   "WWII on Film": "الحرب العالمية الثانية على الشاشة",
   "The real footage": "اللقطات الحقيقية",
-  "Modern Warfare": "الحروب الحديثة",
   "Wars of our time": "حروب زماننا",
   "Ancient Civilizations": "الحضارات القديمة",
   "Lost worlds rediscovered": "عوالم مفقودة يُعاد اكتشافها",
@@ -46,15 +45,11 @@ const discover: Record<string, string> = {
   "An actor you keep watching": "ممثّل تواصل مشاهدته",
   "More stories like these": "المزيد من القصص المشابهة",
   "Themes you keep returning to": "ثيمات تعود إليها دائمًا",
-
-  "Collections": "المجموعات",
   "Film series": "سلاسل الأفلام",
   "Films of the series": "أفلام السلسلة",
   "A film series": "سلسلة أفلام",
-  "Collection": "مجموعة",
   "Films": "الأفلام",
   "Featured": "مختارة",
-  "All": "الكل",
   "Every saga in one place. Search anything: if it exists, it's here.":
     "كل سلسلة في مكان واحد. ابحث عن أي شيء: إن كان موجودًا، فهو هنا.",
   "Search every collection on TMDB...": "ابحث في كل مجموعة على TMDB...",
@@ -65,7 +60,6 @@ const discover: Record<string, string> = {
   "No more found for this category.": "لا مزيد من النتائج لهذه الفئة.",
   "Nothing matched. Try the franchise's first film name.":
     "لا توجد نتائج مطابقة. جرّب اسم أول فيلم في السلسلة.",
-  'Results for "{query}"': 'نتائج البحث عن "{query}"',
   "That's every collection TMDB knows about.": "هذه كل المجموعات التي يعرفها TMDB.",
   "Add a TMDB key in Settings to browse collections.":
     "أضف مفتاح TMDB في الإعدادات لتصفّح المجموعات.",
@@ -73,13 +67,6 @@ const discover: Record<string, string> = {
 
   "Sagas": "الملاحم",
   "Superheroes": "الأبطال الخارقون",
-  "Action": "أكشن",
-  "Adventure": "مغامرة",
-  "Fantasy": "خيال",
-  "Animation": "رسوم متحركة",
-  "Horror": "رعب",
-  "Comedy": "كوميديا",
-  "Crime": "جريمة",
   "Can't decide?": "محتار؟",
   "Surprise me": "فاجئني",
   "Pick a random title": "اختر عنوانًا عشوائيًا",

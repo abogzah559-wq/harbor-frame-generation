@@ -76,7 +76,6 @@ const library: Record<string, string> = {
 
   Watching: "قيد المشاهدة",
   "Plan to Watch": "خطة للمشاهدة",
-  Completed: "مكتمل",
   Rewatching: "إعادة مشاهدة",
   "On Hold": "متوقّف مؤقتًا",
   Dropped: "مهجور",
@@ -102,14 +101,6 @@ const library: Record<string, string> = {
   "Simkl plan to watch": "خطة المشاهدة على Simkl",
   "Simkl history": "سجلّ Simkl",
   "Couldn't reach Simkl. Try refreshing.": "تعذّر الوصول إلى Simkl. حاول التحديث.",
-
-  Sun: "أحد",
-  Mon: "إثنين",
-  Tue: "ثلاثاء",
-  Wed: "أربعاء",
-  Thu: "خميس",
-  Fri: "جمعة",
-  Sat: "سبت",
 
   "All upcoming": "كل القادم",
   "My Trakt": "Trakt الخاص بي",

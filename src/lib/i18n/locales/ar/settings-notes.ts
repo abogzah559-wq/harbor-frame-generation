@@ -22,19 +22,6 @@ const settingsNotes: Record<string, string> = {
   // Anime4K
   "Films and series that aren't anime keep their own look. Off runs it on everything you watch.":
     "الأفلام والمسلسلات العادية تبقى على شكلها. إذا أطفأته يعمل على كل ما تشاهده.",
-  "Mode A": "الوضع A",
-  "Mode B": "الوضع B",
-  "Mode C": "الوضع C",
-  "Mode A+A": "الوضع A+A",
-  "Mode B+B": "الوضع B+B",
-  "Mode C+A": "الوضع C+A",
-  "Restore + upscale. The best all-rounder for most anime.": "ترميم مع رفع الدقة. الأنسب لأغلب الأنمي.",
-  "Softer restore. Kinder to compressed or noisy sources.": "ترميم أنعم. ألطف مع المصادر المضغوطة أو المشوّشة.",
-  "Denoise + upscale. Lightest, cleanest on already-sharp video.":
-    "إزالة تشويش مع رفع الدقة. الأخف والأنظف إذا كان الفيديو واضحًا من الأساس.",
-  "Double restore. Sharpest detail, for high-quality sources.": "ترميم مرتين. أوضح تفاصيل، للمصادر العالية الجودة.",
-  "Double soft restore. For heavy compression artifacts.": "ترميم ناعم مرتين. للفيديو المضغوط بقوة.",
-  "Denoise then restore. Balanced cleanup and detail.": "إزالة تشويش ثم ترميم. توازن بين النظافة والتفاصيل.",
 
   // torrents and rows that wait for another switch
   "Your streaming server still plays torrents. This only stops this PC from doing it.":
@@ -290,10 +277,8 @@ const settingsNotes: Record<string, string> = {
 
   // Filters of the source list
   "Filter": "فلتر",
-  "Create a custom filter": "إنشاء فلتر خاص",
   "Reset": "إعادة ضبط",
   "{n}+ seeds": "{n}+ مشاركين",
-  "up to {n} GB": "إلى {n} جيجا",
 
   // Days, months and how long ago
   "January": "يناير", "February": "فبراير", "March": "مارس", "April": "أبريل", "May": "مايو", "June": "يونيو",
@@ -302,18 +287,11 @@ const settingsNotes: Record<string, string> = {
   "{w}w ago": "قبل {w} أسبوع",
   "{mo}mo ago": "قبل {mo} شهر",
   "{y}y ago": "قبل {y} سنة",
-
-  // Lists of the linked services, and the awards of a person
-  "No items found in this section.": "لا يوجد شيء في هذا القسم.",
-  "{label} details": "تفاصيل {label}",
   "{n} win": "{n} فوز",
   "{n} nom": "{n} ترشيح",
   "{n} noms": "{n} ترشيح",
   "· {n} nom": "· {n} ترشيح",
   "· {n} noms": "· {n} ترشيح",
-  "Create a folder by movie or series name": "كل فيلم أو مسلسل في مجلد باسمه",
-  "Show time left": "أظهر الوقت المتبقي",
-  "Show total length": "أظهر المدة الكاملة",
 };
 
 export default settingsNotes;

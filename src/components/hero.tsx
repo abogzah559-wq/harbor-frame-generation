@@ -125,9 +125,7 @@ export const Hero = memo(function Hero({
             )}
             {meta.releaseInfo && <span aria-label={`${t("Year")} ${meta.releaseInfo}`}>{meta.releaseInfo}</span>}
             {meta.runtime && <span aria-label={`${t("Runtime")} ${runtimeText(meta.runtime)}`}>{runtimeText(meta.runtime)}</span>}
-            {meta.genres?.slice(0, 3).map((g) => (
-              <span key={g} className="text-ink-muted">{t(g)}</span>
-            ))}
+            {!!meta.genres?.length && <span className="text-ink-muted">{meta.genres.slice(0, 3).map((g) => t(g)).join(" · ")}</span>}
           </div>
           {(story || storyPending) && (
             <p

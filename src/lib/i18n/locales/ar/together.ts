@@ -1,5 +1,4 @@
 const together: Record<string, string> = {
-  "Play Together": "المشاهدة معًا",
   Host: "المضيف",
   " · host": " · المضيف",
   " · you": " · أنت",
@@ -30,15 +29,12 @@ const together: Record<string, string> = {
   "Does this stream look right?": "هل يبدو هذا البث صحيحًا؟",
 
   "Resume from {time}": "المتابعة من {time}",
-  "Resume S{s}:E{e}": "متابعة الموسم {s}: الحلقة {e}",
   "Start Over": "البدء من جديد",
 
   "Find closer match": "البحث عن مطابقة أقرب",
   "Close match": "مطابقة قريبة",
   "Pick another": "اختر غيره",
   "Something else": "شيء آخر",
-  "Nothing matched. Try the franchise's first film name.":
-    "لا شيء طابَق. جرّب اسم أول فيلم في السلسلة.",
   "Not officially released yet. Click to search anyway in case of an early release.":
     "لم يُصدَر رسميًا بعد. انقر للبحث على أي حال تحسّبًا لإصدار مبكّر.",
 
@@ -56,13 +52,10 @@ const together: Record<string, string> = {
   "Cast to a device": "البثّ إلى جهاز",
   "Dismiss episode panel": "إخفاء لوحة الحلقات",
   "Advance Continue Watching to the next episode": "تقديم متابعة المشاهدة إلى الحلقة التالية",
-
-  "Invite via link": "دعوة عبر رابط",
   "Watch together": "المشاهدة معًا",
   "Back": "رجوع",
   "Invite": "دعوة",
   "Paste invite link": "الصق رابط الدعوة",
-  "Join": "انضمام",
   "Open Settings": "فتح الإعدادات",
   "Your name": "اسمك",
   "Starting…": "جاري البدء…",
@@ -72,7 +65,6 @@ const together: Record<string, string> = {
   "Room code": "رمز الغرفة",
   "Show cursors": "إظهار المؤشرات",
   "Leave room": "مغادرة الغرفة",
-  "Watch Together needs a relay.": "المشاهدة الجماعية تحتاج وسيطًا.",
   "A relay is a tiny Cloudflare Worker that passes play/pause/seek messages between you and your friends. No video data ever touches it. Deploy your own in one click (free tier is plenty), or paste a friend's invite link to use theirs.": "الوسيط برنامج Cloudflare Worker صغير ينقل أوامر التشغيل والإيقاف والتقديم بينك وبين أصدقائك، والفيديو نفسه لا يمر منه أبدًا. انشر وسيطك بضغطة واحدة (الخطة المجانية تكفي)، أو الصق رابط دعوة من صديقك لتستخدم وسيطه.",
   "Watch Together": "المشاهدة معًا",
 };

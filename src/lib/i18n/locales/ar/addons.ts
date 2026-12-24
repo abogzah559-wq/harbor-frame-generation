@@ -197,8 +197,6 @@ const addons: Record<string, string> = {
   "{n} addon": "إضافة واحدة",
   "Drag to reorder": "اسحب لإعادة الترتيب",
   "Move to top": "نقل إلى الأعلى",
-
-  Checking: "جارٍ التحقّق",
   Saving: "جارٍ الحفظ",
   Verifying: "جارٍ التأكّد",
   "Couldn't save: the reordered list failed safety validation. Nothing was written.":
@@ -226,7 +224,6 @@ const addons: Record<string, string> = {
   Done: "تم",
   Copied: "تم النسخ",
   "Copy URL": "نسخ الرابط",
-  Hide: "إخفاء",
   Manage: "إدارة",
   Retry: "إعادة المحاولة",
   Remove: "إزالة",
