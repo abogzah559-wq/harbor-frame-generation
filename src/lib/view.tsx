@@ -35,7 +35,8 @@ export type PlayerSrc = {
   subtitle?: string;
   notWebReady?: boolean;
   subtitles?: Array<{ url: string; lang?: string; id?: string }>;
-  subtitlePreselect?: { off: boolean; url?: string; lang?: string; title?: string };
+  /** `byHand`: the viewer pressed it, it was not only the suggestion. */
+  subtitlePreselect?: { off: boolean; url?: string; lang?: string; title?: string; byHand?: boolean };
   attempt?: number;
   autoFired?: boolean;
   resume?: boolean;

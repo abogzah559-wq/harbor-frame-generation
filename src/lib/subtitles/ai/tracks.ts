@@ -3,11 +3,12 @@ import type { TrackInfo } from "@/lib/player/bridge";
 import { isImageSubTrack } from "@/lib/player/sub-format";
 import { normalizeLang } from "../language";
 
-const nameOf = (t: TrackInfo) => `${t.title ?? ""} ${t.label ?? ""}`;
+const nameOf = (t: Partial<TrackInfo>) => `${t.title ?? ""} ${t.label ?? ""}`;
 
-/** Our own translation, a file in the "ai-subs" cache folder. */
+/** Our own translation, a file in the "ai-subs" cache folder. The built-in
+ *  player knows it by an address with the slashes escaped. */
 export function isOurTrack(t: Pick<TrackInfo, "url" | "externalFilename"> | null | undefined): boolean {
-  return !!t && /[\\/]ai-subs[\\/]/.test(t.url ?? t.externalFilename ?? "");
+  return !!t && /(?:[\\/]|%5C|%2F)ai-subs(?:[\\/]|%5C|%2F)/i.test(t.url ?? t.externalFilename ?? "");
 }
 
 /**
@@ -18,9 +19,12 @@ export function pickedTrack(tracks: TrackInfo[], id: string | null): TrackInfo |
   return id === null ? null : (tracks.find((t) => t.id === id) ?? { id });
 }
 
-export function isArabicTrack(t: TrackInfo): boolean {
-  if (/arabic|عربي|العربية/i.test(nameOf(t))) return true;
-  return normalizeLang(t.lang) === "ar";
+export function isArabicTrack(t: Partial<TrackInfo>): boolean {
+  const lang = normalizeLang(t.lang);
+  if (lang === "ar" || /arabic|عربي/i.test(lang)) return true;
+  // With another language given, "Arabic" further on is part of a release name.
+  const name = lang && lang !== "und" ? /^\s*(arabic|عربي|العربية)/i : /arabic|عربي|العربية/i;
+  return name.test(nameOf(t));
 }
 
 /** Forced, signs or commentary tracks: they do not carry the dialogue. */

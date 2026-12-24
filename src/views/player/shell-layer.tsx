@@ -6,6 +6,7 @@ import { getPlayerShell, type PlayerShellProps } from "@/lib/player-shells/regis
 import { writePlayerPrefs } from "@/lib/player-prefs";
 import { writePlayerVolume } from "@/lib/player-volume";
 import type { useVideoDownload } from "./hooks/use-video-download";
+import { addOwnSubtitle } from "./viewer-subtitle";
 import { t } from "@/lib/i18n";
 
 export function ShellLayer({
@@ -164,13 +165,7 @@ export function ShellLayer({
       }}
       onEnterSync={onEnterSync}
       onAudioDelay={(s) => bridgeRef.current?.setAudioDelay(s)}
-      onAddSubtitle={(url, lang, title2) => {
-        const p = bridgeRef.current?.addSubtitle(url, lang, title2) ?? Promise.resolve(false);
-        void p.then((ok) => {
-          if (ok) rememberSubChoice({ lang });
-        });
-        return p;
-      }}
+      onAddSubtitle={(url, lang, title2) => addOwnSubtitle(bridgeRef.current, { url, lang, title: title2 }, rememberSubChoice)}
       onRate={(r) => {
         bridgeRef.current?.setRate(r);
         writePlayerPrefs(metaId, { rate: r });

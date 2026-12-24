@@ -3,16 +3,17 @@ import { invoke } from "@tauri-apps/api/core";
 import type { PlayerBridge, PlayerSnapshot, PlayerSource } from "@/lib/player/bridge";
 import { langScore, normalizeLang, pickBestTrack } from "@/lib/subtitles/language";
 import { arabicOwnsScreen } from "@/lib/subtitles/ai/live";
-import { sendSubsSignal } from "@/lib/subtitles/ai/state";
+import { sendSubsSignal, subsHeld } from "@/lib/subtitles/ai/state";
 import { isArabicTrack } from "@/lib/subtitles/ai/tracks";
 import type { SubResult } from "@/lib/subtitles/types";
 import { searchSubtitles } from "@/lib/subtitles/search";
-import { readPlayerPrefs, type PerShowPrefs } from "@/lib/player-prefs";
+import { readPlayerPrefs } from "@/lib/player-prefs";
 import { tmdbImdbId } from "@/lib/providers/tmdb";
 import type { Addon } from "@/lib/addons";
 import { gatherSubtitleAddons } from "@/lib/subtitles/addon-source";
 import type { PlayerSrc } from "@/lib/view";
 import type { Settings } from "@/lib/settings";
+import { startChoice } from "../viewer-subtitle";
 import { useViewerPick } from "./use-viewer-pick";
 
 export function useTrackAutoload(params: {
@@ -84,7 +85,20 @@ export function useTrackAutoload(params: {
     };
   }, [authKey]);
 
-  const pick = useViewerPick({ bridgeRef, title, loaded, snap });
+  const autoTrackKeyRef = useRef<string | null>(null);
+  const prefsAppliedRef = useRef<string | null>(null);
+  const autoSubIdRef = useRef<string | null>(null);
+  const [round, setRound] = useState(0);
+  const pick = useViewerPick({
+    bridgeRef,
+    title,
+    loaded,
+    snap,
+    onAutomatic: () => {
+      autoSubIdRef.current = autoTrackKeyRef.current = null;
+      setRound((n) => n + 1);
+    },
+  });
 
   /** A file that is opened again gets the subtitles found the first time. */
   const searchRef = useRef<{ key: string; results: Promise<SubResult[]> } | null>(null);
@@ -202,17 +216,19 @@ export function useTrackAutoload(params: {
     settings,
   ]);
 
-  const autoTrackKeyRef = useRef<string | null>(null);
-  const prefsAppliedRef = useRef<string | null>(null);
-  const autoSubIdRef = useRef<string | null>(null);
   useEffect(() => {
     autoSubIdRef.current = autoTrackKeyRef.current = null;
   }, [loaded]);
 
+  const subsOff = () => {
+    const choice = readPlayerPrefs(src.meta.id)?.subChoice;
+    return choice ? choice === "off" : settings.subtitlesOffByDefault && !pick.pressed();
+  };
+
   const preselectAppliedRef = useRef<PlayerSource | null>(null);
   useEffect(() => {
-    const choice = src.subtitlePreselect;
-    if (!choice || !loaded || pick.made()) return;
+    const choice = startChoice(src, settings.aiAutoTranslate);
+    if (!choice || !loaded || pick.pressed()) return;
     if (snap.audioTracks.length === 0 && snap.subtitleTracks.length === 0 && snap.durationSec === 0) return;
     if (preselectAppliedRef.current === loaded) return;
     preselectAppliedRef.current = loaded;
@@ -223,7 +239,7 @@ export function useTrackAutoload(params: {
     if (choice.url) {
       void bridgeRef.current?.addSubtitle(choice.url, choice.lang, choice.title, true);
     }
-  }, [loaded, src.subtitlePreselect, snap.audioTracks.length, snap.subtitleTracks, snap.durationSec, bridgeRef]);
+  }, [loaded, src.subtitlePreselect, settings.aiAutoTranslate, snap.audioTracks.length, snap.subtitleTracks, snap.durationSec, bridgeRef]);
   useEffect(() => {
     if (!loaded) return;
     const subIdSig = snap.subtitleTracks.map((t) => t.id).join(",");
@@ -231,7 +247,7 @@ export function useTrackAutoload(params: {
     const key = `${audioIdSig}|${subIdSig}`;
     if (autoTrackKeyRef.current === key) return;
     if (snap.audioTracks.length === 0 && snap.subtitleTracks.length === 0) return;
-    autoTrackKeyRef.current = key;
+    autoTrackKeyRef.current = subsHeld() ? null : key; // looked at again after that
     bridgeRef.current?.setAudioNormalize(settings.audioNormalize);
     bridgeRef.current?.setAudioProfile?.(settings.audioProfile);
     bridgeRef.current?.setAudioDevice?.(settings);
@@ -252,7 +268,7 @@ export function useTrackAutoload(params: {
     const audioLangs = prefs?.audioLang
       ? [prefs.audioLang, ...baseAudio.filter((l) => l !== prefs.audioLang)]
       : baseAudio;
-    const subLangs = prefs?.subLang
+    const subLangs = prefs?.subLang && prefs.subChoice === "own"
       ? [prefs.subLang, ...baseSub.filter((l) => l !== prefs.subLang)]
       : baseSub;
 
@@ -270,11 +286,11 @@ export function useTrackAutoload(params: {
       effAudio = want ?? cur;
       if (want && (!cur || cur.id !== want.id)) bridgeRef.current?.setAudioTrack(want.id);
     }
-    if (pick.track()) {
+    if (pick.track() || subsHeld()) {
       // The viewer's own choice stays.
-    } else if (subsOffFor(prefs, settings)) {
+    } else if (subsOff()) {
       if (snap.subtitleTracks.some((t) => t.selected)) bridgeRef.current?.setSubtitleTrack(null);
-    } else if (!pick.made() && !src.subtitlePreselect && snap.subtitleTracks.length > 0 && subLangs.length > 0) {
+    } else if (!pick.made() && (pick.pressed() || !startChoice(src, settings.aiAutoTranslate)) && snap.subtitleTracks.length > 0 && subLangs.length > 0) {
       const current = snap.subtitleTracks.find((t) => t.selected) ?? null;
       const userPicked =
         current != null && autoSubIdRef.current != null && current.id !== autoSubIdRef.current;
@@ -310,10 +326,10 @@ export function useTrackAutoload(params: {
         bridgeRef.current?.setSubDelay(prefs.subDelaySec);
       }
     }
-  }, [engine, loaded, src.meta.id, snap.audioTracks, snap.subtitleTracks, snap.rate, snap.subDelaySec, settings]);
+  }, [engine, loaded, src.meta.id, snap.audioTracks, snap.subtitleTracks, snap.rate, snap.subDelaySec, settings, round]);
 
   useEffect(() => {
-    if (pick.track() || !subsOffFor(readPlayerPrefs(src.meta.id), settings)) return;
+    if (pick.track() || subsHeld() || !subsOff()) return;
     const selected = snap.subtitleTracks.find((t) => t.selected);
     if (selected) bridgeRef.current?.setSubtitleTrack(null);
   }, [src.meta.id, snap.subtitleTracks, settings]);
@@ -332,13 +348,6 @@ export function trackMatchesWords(t: { title?: string; label?: string }, words: 
 
 function isForcedTrack(t: { title?: string; label?: string }): boolean {
   return /\bforced\b/i.test(`${t.title ?? ""} ${t.label ?? ""}`);
-}
-
-function subsOffFor(prefs: PerShowPrefs | null, s: Settings): boolean {
-  if (prefs?.subsOff != null) return prefs.subsOff;
-  if (s.subtitlesOffByDefault) return true;
-  if (prefs?.subLang) return false;
-  return false;
 }
 
 function sourceRank(t: { external?: boolean; title?: string; label?: string }, preferEmbedded: boolean): number {

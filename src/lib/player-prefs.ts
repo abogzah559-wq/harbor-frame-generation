@@ -6,13 +6,19 @@ export type PerShowPrefs = {
   subDelaySec?: number;
   audioLang?: string;
   subLang?: string;
-  subsOff?: boolean;
-  /** `subLang` was chosen instead of Arabic: no automatic translation. */
-  ownSubLang?: boolean;
+  /**
+   * What the viewer pressed in the subtitle menu for this title: no subtitles,
+   * or `subLang` instead of Arabic. Without it Arabic starts by itself.
+   */
+  subChoice?: "off" | "own";
   updatedAt: number;
 };
 
 type Store = Record<string, PerShowPrefs>;
+
+/** Where versions before boost-20 kept such a choice. Those do not count any
+ *  more: some kept Arabic away from titles where nobody had asked for that. */
+const OLD_CHOICES = ["subsOff", "ownSubLang"];
 
 let cache: Store | null = null;
 
@@ -21,6 +27,8 @@ function loadStore(): Store {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     cache = raw ? (JSON.parse(raw) as Store) : {};
+    // Each time, not once: a restored backup brings them back.
+    for (const prefs of Object.values(cache)) for (const old of OLD_CHOICES) Reflect.deleteProperty(Object(prefs), old);
   } catch {
     cache = {};
   }
