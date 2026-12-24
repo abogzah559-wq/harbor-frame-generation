@@ -16,7 +16,7 @@ import { MalLogo } from "./icons/mal-logo";
 import { PickCard } from "./pick-card";
 import { Row } from "./row";
 import { TitlePlate } from "./title-plate";
-import { animeAwardTitle, awardCategory } from "@/lib/i18n/awards";
+import { animeAwardTitle, awardCategory, awardWinner } from "@/lib/i18n/awards";
 
 const ROTATE_MS = 14000;
 const FADE = { transition: `opacity ${SLIDE_MS}ms ${SLIDE_EASE}` };
@@ -188,7 +188,7 @@ function CrunchyrollBadge({ name, year }: { name: string; year?: number }) {
           {category}
         </div>
         <div data-no-translate className="mt-0.5 text-caption text-ink-muted">
-          {t("{year} ceremony", { year: win.year })} · {win.title}
+          {t("{year} ceremony", { year: win.year })} · {awardWinner(win.title)}
         </div>
       </div>
     </div>

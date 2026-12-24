@@ -231,7 +231,7 @@ export const AWARD_CATEGORIES: Record<string, string> = {
   "animation of the year": "أنيميشن السنة",
   "animation of the year (tv)": "أنيميشن السنة (تلفزيون)",
   "animation of the year (film)": "أنيميشن السنة (أفلام)",
-  "animation of the year (ova)": "أنيميشن السنة (OVA)",
+  "animation of the year (ova)": "أنيميشن السنة (أوفا)",
   "must protect character": "شخصية يجب أن نحميها",
   "global impact": "التأثير العالمي",
   "most heartwarming scene": "أدفأ مشهد",
