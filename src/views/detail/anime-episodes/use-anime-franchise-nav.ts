@@ -24,16 +24,18 @@ export function franchiseItem({ meta, place, episodeCount, startDate, isUpcoming
 
 /** The seasons of an anime are pages of their own. An order that splits the page's
  *  own episodes takes the place of its season. */
-export function useAnimeFranchiseNav(order: AnimeOrder, franchise: FranchiseEntry[], currentId: string) {
+export function useAnimeFranchiseNav(order: AnimeOrder, franchise: FranchiseEntry[], currentId: string, episodes: number) {
   const language = useT();
   const { openMeta } = useView();
   const items = useMemo(() => {
     const entries = franchise.length > 1 ? franchise.map((f) => ({ ...franchiseItem(f), current: f.meta.id === currentId })) : [];
+    // The sites give no number for a series that still runs, the page has its episodes.
+    for (const i of entries) if (i.current) i.count ||= episodes;
     if (!order) return entries;
     if (!entries.some((i) => i.current)) return [...order.items, ...entries];
     return entries.flatMap(({ current, ...item }): PickerItem[] => (current ? order.items : [item]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [order, franchise, currentId, language]);
+  }, [order, franchise, currentId, episodes, language]);
 
   return {
     pickerItems: items,

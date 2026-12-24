@@ -124,7 +124,7 @@ export function AnimeEpisodes({
       return img ? { ...ep, thumbnail: img } : ep;
     });
   }, [baseDisplay, proxyImages]);
-  const picker = useAnimeFranchiseNav(order, franchise, currentId);
+  const picker = useAnimeFranchiseNav(order, franchise, currentId, episodes.length);
   const mwVersion = useSyncExternalStore(subscribeManualWatched, manualWatchedVersion);
   const [watchedMenu, setWatchedMenu] = useState<WatchedMenuTarget | null>(null);
   const openWatchedMenu = (
