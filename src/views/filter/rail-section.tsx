@@ -8,7 +8,7 @@ import { tmdbDiscover } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 import type { MetaFilter } from "@/lib/view";
 import type { StandardRail } from "./rails-config";
-import { MAX_PAGES, MIN_INITIAL_FILL, SpotlightGateContext } from "./spotlight-gate";
+import { MAX_PAGES, MIN_INITIAL_FILL, SpotlightGateContext, useTellCount } from "./spotlight-gate";
 
 export function RailSection({ filter, rail }: { filter: MetaFilter; rail: StandardRail }) {
   const t = useT();
@@ -23,6 +23,7 @@ export function RailSection({ filter, rail }: { filter: MetaFilter; rail: Standa
   const [page, setPage] = useState(1);
   const [exhausted, setExhausted] = useState(false);
   const loadingRef = useRef(false);
+  useTellCount(rail.id, items);
 
   useEffect(() => {
     let cancelled = false;

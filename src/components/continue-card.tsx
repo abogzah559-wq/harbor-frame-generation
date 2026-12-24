@@ -335,7 +335,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
                   {isExternal ? (
                     <img src={simklLogo} alt="" className="h-4 w-4 shrink-0 rounded-sm" title={t("Paused on Simkl")} />
                   ) : (
-                    <Play size={12} fill="currentColor" className="shrink-0 rtl:-scale-x-100" />
+                    <Play size={12} fill="currentColor" className="shrink-0" />
                   )}
                   <FitText data-no-translate min={0.85} className="min-w-0 flex-1 font-medium">
                     {detail}

@@ -14,6 +14,7 @@ import { tmdbImdbId, tmdbMovieImages, useTmdbImdbId } from "@/lib/providers/tmdb
 import { useSettings } from "@/lib/settings";
 import { useStory } from "@/lib/use-localized-overview";
 import { useView } from "@/lib/view";
+import type { Slide } from "@/views/home/hero-slides";
 import { toggleWatchlist, useInWatchlist } from "@/lib/watchlist";
 
 export const Hero = memo(function Hero({
@@ -25,7 +26,7 @@ export const Hero = memo(function Hero({
   onReady,
 }: {
   meta: Meta;
-  rank?: { label: string; position: number };
+  rank?: Slide["rank"];
   active?: boolean;
   full?: boolean;
   fullQuality?: boolean;
@@ -105,7 +106,9 @@ export const Hero = memo(function Hero({
             <div className="inline-flex items-center gap-2 text-field font-medium text-accent">
               <TrendingUp size={18} strokeWidth={2.2} />
               <span>
-                {t("#{position} in {label} Today", { position: rank.position, label: t(rank.label) })}
+                {rank.position
+                  ? t("#{position} in {label} This Week", { position: rank.position, label: t(rank.label) })
+                  : t(rank.label)}
               </span>
             </div>
           )}

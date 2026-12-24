@@ -31,7 +31,7 @@ const addons: Record<string, string> = {
   "Search addons": "ابحث عن الإضافات",
   "No addons installed yet": "لا توجد إضافات مثبّتة بعد",
   "Head to Discover. Cinemeta and OpenSubtitles cover the basics; Torrentio + a debrid key cover almost everything else.":
-    "توجّه إلى صفحة الاكتشاف. تغطي Cinemeta وOpenSubtitles الأساسيات، ويغطي Torrentio مع مفتاح ديبريد الباقي تقريبًا.",
+    "توجّه إلى صفحة «اكتشف». تغطي Cinemeta وOpenSubtitles الأساسيات، ويغطي Torrentio مع مفتاح ديبريد الباقي تقريبًا.",
   "No installed addon matches that.": "لا توجد إضافة مثبّتة تطابق ذلك.",
   Reorder: "إعادة ترتيب",
   "Change the order addons are tried in": "غيّر الترتيب الذي تُجرّب به الإضافات",
@@ -99,7 +99,7 @@ const addons: Record<string, string> = {
   "Hang tight, won't be a sec.": "تمهّل، لن يطول الأمر.",
   "is now using your new configuration.": "يستخدم الآن تهيئتك الجديدة.",
   "is ready. Open Discover or hit Play on a title to use it.":
-    "جاهزة. افتح الاكتشاف أو اضغط تشغيل على عنوان لاستخدامها.",
+    "جاهزة. افتح صفحة «اكتشف» أو اضغط تشغيل على عنوان لاستخدامها.",
 
   "Rate on stremio-addons.net": "قيّم على stremio-addons.net",
   "Opening stremio-addons.net in your browser to sign in and rate":

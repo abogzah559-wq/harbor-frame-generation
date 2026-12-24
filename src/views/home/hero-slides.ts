@@ -1,10 +1,11 @@
 import type { Meta } from "@/lib/cinemeta";
 
-export type Slide = { meta: Meta; rank: { label: string; position: number } };
+/** `position`: the title's place among this week's most watched, when it is near the top. */
+export type Slide = { meta: Meta; rank: { label: string; position?: number } };
 
 /** Everything a list of slides shows: one that says the same is not a new one. */
 export const saysOf = (slides: Slide[]): string =>
-  slides.map(({ meta: m }) => [m.id, m.name, m.background, m.description].join("\t")).join("\n");
+  slides.map(({ meta: m, rank }) => [m.id, m.name, m.background, m.description, rank.position].join("\t")).join("\n");
 
 /**
  * The new slides without moving the one on screen: it keeps its place, its
@@ -17,7 +18,7 @@ export function keepShown(prev: Slide[], active: number, next: Slide[]): { slide
   const same = next.find((s) => s.meta.id === shown.meta.id);
   const kept: Slide = same
     ? {
-        ...shown,
+        rank: same.rank,
         meta: {
           ...same.meta,
           name: shown.meta.name,
@@ -28,8 +29,5 @@ export function keepShown(prev: Slide[], active: number, next: Slide[]): { slide
     : shown;
   const others = next.filter((s) => s.meta.id !== shown.meta.id).slice(0, Math.max(1, next.length - 1));
   const at = Math.min(active, others.length);
-  const slides = [...others.slice(0, at), kept, ...others.slice(at)].map((s, i) =>
-    s.rank.position === i + 1 ? s : { ...s, rank: { ...s.rank, position: i + 1 } },
-  );
-  return { slides, active: at };
+  return { slides: [...others.slice(0, at), kept, ...others.slice(at)], active: at };
 }

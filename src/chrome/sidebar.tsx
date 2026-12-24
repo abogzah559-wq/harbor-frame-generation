@@ -62,7 +62,7 @@ export function Sidebar() {
         }`}
       />
       <aside
-        aria-hidden={chromeHidden}
+        inert={!open || chromeHidden}
         data-harbor-sidebar
         className={`fixed inset-y-0 start-0 z-[60] flex flex-col overflow-hidden border-e border-edge-soft bg-surface transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           open && !chromeHidden

@@ -26,7 +26,7 @@ export function ColorTile({
   const { settings } = useSettings();
   const shown = titles.filter((m) => m.background).slice(0, 3);
   return (
-    <TileCard shape="low" onClick={onClick} faceClassName="" faceStyle={{ background: `linear-gradient(150deg, ${from}, ${to})` }}>
+    <TileCard shape="low" onClick={onClick} faceClassName="" faceStyle={{ backgroundImage: `linear-gradient(150deg, ${from}, ${to})` }}>
       <span aria-hidden className="absolute inset-0 grid grid-cols-3">
         {shown.map((m, i) => (
           <span key={m.id} className="relative block overflow-hidden" style={{ transform: `skewX(-8deg) translateX(${(i - 1) * 6}px)` }}>

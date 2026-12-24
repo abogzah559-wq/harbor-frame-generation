@@ -2,6 +2,7 @@ import { t } from "@/lib/i18n";
 import type { Meta } from "@/lib/cinemeta";
 import { PickCard } from "./pick-card";
 import { Row } from "./row";
+import { RowSkeleton } from "./row-skeleton";
 
 export type ShelfMeta = {
   id: string;
@@ -26,11 +27,7 @@ export function FeedShelf({
 }) {
   if (items === null) {
     return (
-      <Row title={<ShelfTitle shelf={shelf} />} scrollKey={scrollKey} alwaysActive>
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="aspect-[2/3] rounded-xl bg-elevated/35" />
-        ))}
-      </Row>
+      <RowSkeleton title={<ShelfTitle shelf={shelf} />} />
     );
   }
 

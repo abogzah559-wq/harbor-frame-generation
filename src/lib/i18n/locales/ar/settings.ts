@@ -749,7 +749,7 @@ const settings: Record<string, string> = {
   "Want to fix it yourself?": "تريد إصلاحه بنفسك؟",
   "Harbor is open source. PRs that reference a bug get reviewed within 48h and ship with credit in the release notes.": "هاربور مفتوح المصدر. تُراجع طلبات السحب (PRs) التي تشير لخطأ خلال 48 ساعة ويُضاف لك الاعتماد في ملاحظات الإصدار.",
   "Open repo on GitHub": "افتح المستودع على GitHub",
-  "Browse pull requests": "تصفح طلبات السحب",
+  "Browse pull requests": "تصفّح طلبات السحب",
   "What gets sent": "ما الذي يتم إرساله",
   "Could not send:": "تعذر الإرسال:",
   "Ready to send": "جاهز للإرسال",

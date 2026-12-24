@@ -1,14 +1,17 @@
 import { ChevronLeft, ChevronRight, SlidersHorizontal, SearchX } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { BackToTop } from "@/components/back-to-top";
+import { NoAnswer } from "@/components/no-answer";
 import { PickCard } from "@/components/pick-card";
 import { Row } from "@/components/row";
 import { ServiceLogo } from "@/components/service-logo";
 import { TopRankCard } from "@/components/top-rank-card";
 import type { Meta } from "@/lib/cinemeta";
+import { heard, noteUnanswered } from "@/lib/feed/unanswered";
 import { SERVICES, providerIdsFor } from "@/lib/providers/streaming";
 import { safeFetch } from "@/lib/safe-fetch";
 import { useSettings, type StreamingService } from "@/lib/settings";
+import { useAskAgain } from "@/lib/use-ask-again";
 import { useScrollMemory } from "@/lib/view";
 import { useT } from "@/lib/i18n";
 import { REGIONS } from "@/views/settings/region-picker";
@@ -55,6 +58,7 @@ export function ServiceView({ service }: { service: StreamingService }) {
   const [batch, setBatch] = useState(0);
   const [fetching, setFetching] = useState(false);
   const [hasMore, setHasMore] = useState(true);
+  const { failed, setFailed, again, retry } = useAskAgain();
   const scrollRef = useRef<HTMLElement>(null);
   useScrollMemory(`service:${service}`, scrollRef);
 
@@ -63,15 +67,19 @@ export function ServiceView({ service }: { service: StreamingService }) {
     setBatch(0);
     setLoading(true);
     setHasMore(true);
-  }, [service, category.id, settings.tmdbKey, settings.region]);
+    setFailed(false);
+  }, [service, category.id, settings.tmdbKey, settings.region, setFailed]);
 
   useEffect(() => {
     let cancelled = false;
     setFetching(true);
-    fetchCategoryBatch(settings.tmdbKey, providerIdsFor(meta), settings.region, category, batch)
-      .then((b) => {
+    heard(() => fetchCategoryBatch(settings.tmdbKey, providerIdsFor(meta), settings.region, category, batch))
+      .then(({ got, lost }) => {
         if (cancelled) return;
-        if (b.movies.length === 0 && b.series.length === 0) setHasMore(false);
+        const b = got ?? { movies: [], series: [] };
+        const none = b.movies.length === 0 && b.series.length === 0;
+        if (none) setHasMore(false);
+        if (batch === 0) setFailed(none && lost);
         setBucket((prev) => {
           if (batch === 0) return { movies: b.movies, series: b.series };
           const movies = dedupe([...prev.movies, ...b.movies]);
@@ -86,16 +94,11 @@ export function ServiceView({ service }: { service: StreamingService }) {
         });
         setLoading(false);
         setFetching(false);
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setLoading(false);
-        setFetching(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [batch, service, category.id, settings.tmdbKey, settings.region, meta]);
+  }, [batch, service, category.id, settings.tmdbKey, settings.region, meta, again, setFailed]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -165,7 +168,17 @@ export function ServiceView({ service }: { service: StreamingService }) {
           </div>
         )}
 
-        {!loading && category.id === "all" && (
+        {!loading && failed && (
+          <NoAnswer
+            onRetry={() => {
+              setLoading(true);
+              setHasMore(true);
+              retry();
+            }}
+          />
+        )}
+
+        {!loading && !failed && category.id === "all" && (
           <div className="flex flex-col gap-14">
             {bucket.movies.length === 0 && bucket.series.length === 0 ? (
               <EmptyState hasKey={!!settings.tmdbKey} />
@@ -220,7 +233,7 @@ export function ServiceView({ service }: { service: StreamingService }) {
           </div>
         )}
 
-        {!loading && category.id !== "all" && (
+        {!loading && !failed && category.id !== "all" && (
           <>
             {merged.length > 0 ? (
               <div className="poster-grid">
@@ -450,10 +463,14 @@ async function fetchPage(
   const url = `${TMDB}/discover/${kind}?${params.toString()}`;
   try {
     const res = await safeFetch(url);
-    if (!res.ok) return [];
+    if (!res.ok) {
+      if (res.status === 429 || res.status >= 500) noteUnanswered();
+      return [];
+    }
     const json = await res.json();
     return json.results ?? [];
   } catch (e) {
+    noteUnanswered();
     console.warn("[service] fetchPage failed", { kind, providerIds, region, page, error: e });
     return [];
   }

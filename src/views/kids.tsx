@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BackToTop } from "@/components/back-to-top";
 import { CatalogRows } from "@/components/catalog/catalog-rows";
 import { CatalogCustomizeBar } from "@/components/catalog/customize-bar";
+import { NoAnswer } from "@/components/no-answer";
 import { ScrollRootContext } from "@/components/row";
+import { RowSkeleton } from "@/components/row-skeleton";
 import { TmdbNudge } from "@/components/nudge";
 import { useMoreTitles, withRow } from "@/lib/feed/more-titles";
 import { topMovies, type Meta } from "@/lib/cinemeta";
@@ -10,6 +12,7 @@ import { recentlyPlayed } from "@/lib/playback-history";
 import { listPager } from "@/lib/list-pager";
 import { hasPageRowChanges, resetPageRows, usePageRows } from "@/lib/page-rows";
 import { useSettings } from "@/lib/settings";
+import { useAskAgain } from "@/lib/use-ask-again";
 import { useScrollMemory } from "@/lib/view";
 import { KidsDoodles } from "./kids/kids-doodles";
 import { dropUnreleased } from "./kids/kids-filter";
@@ -18,6 +21,7 @@ import { KidsHero } from "./kids/kids-hero";
 import { buildKidsHero, kidsSpecs } from "./kids/kids-specs";
 
 const MAX_PER_ROW = 120;
+const LOADING = [0, 1, 2].map((i) => <RowSkeleton key={i} />);
 
 type KidsRow = {
   key: string;
@@ -33,6 +37,7 @@ export function Kids({ active = true }: { active?: boolean }) {
   const pageRows = usePageRows("kids");
   const [hero, setHero] = useState<Meta[]>([]);
   const [rows, setRows] = useState<KidsRow[]>([]);
+  const { failed, setFailed, again, retry } = useAskAgain();
   const scrollRef = useRef<HTMLElement>(null);
   const [scrollEl, setScrollEl] = useState<HTMLElement | null>(null);
 
@@ -67,6 +72,7 @@ export function Kids({ active = true }: { active?: boolean }) {
           }))
           .filter((r) => r.metas.length > 0);
         setRows(built);
+        setFailed(built.length === 0);
       } else {
         const [anim, family] = await Promise.all([
           topMovies("Animation").catch(() => [] as Meta[]),
@@ -96,12 +102,13 @@ export function Kids({ active = true }: { active?: boolean }) {
           });
         }
         setRows(built);
+        setFailed(built.length === 0);
       }
     })().catch(console.error);
     return () => {
       cancelled = true;
     };
-  }, [settings.tmdbKey]);
+  }, [settings.tmdbKey, again, setFailed]);
 
   const loadMore = useMoreTitles(rows, (key, make) => setRows((rs) => withRow(rs, key, make)), MAX_PER_ROW);
 
@@ -123,8 +130,8 @@ export function Kids({ active = true }: { active?: boolean }) {
   return (
     <main ref={scrollCb} data-kids="on" className="relative h-full overflow-y-auto bg-canvas">
       <ScrollRootContext.Provider value={scrollEl}>
-        <KidsHero featured={hero} />
-        <div className="relative z-10 -mt-[14vh] flex w-full flex-col gap-6 px-gutter pb-32 pt-3">
+        <KidsHero featured={hero} notice={failed && <NoAnswer onRetry={retry} className="min-h-0! py-0!" />} />
+        <div className="relative z-10 -mt-[14vh] flex min-h-[46vh] w-full flex-col gap-6 px-gutter pb-32 pt-3">
           <div aria-hidden className="kids-page-glow pointer-events-none absolute inset-0 -z-10" />
           <KidsDoodles />
           <div className="relative">
@@ -144,6 +151,7 @@ export function Kids({ active = true }: { active?: boolean }) {
             />
           </div>
           {!settings.tmdbKey && <TmdbNudge />}
+          {rows.length === 0 && !failed && LOADING}
           <CatalogRows
             rows={restRows}
             editMode={pageRows.editMode}

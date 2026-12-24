@@ -3,7 +3,9 @@ import { BackToTop } from "@/components/back-to-top";
 import { CatalogRows } from "@/components/catalog/catalog-rows";
 import { CatalogCustomizeBar } from "@/components/catalog/customize-bar";
 import { CinemaHero } from "@/components/cinema-hero";
+import { NoAnswer } from "@/components/no-answer";
 import { Row, ScrollRootContext } from "@/components/row";
+import { RowSkeleton } from "@/components/row-skeleton";
 import { TopRankCard } from "@/components/top-rank-card";
 import { TmdbNudge } from "@/components/nudge";
 import { useMoreTitles, withRow } from "@/lib/feed/more-titles";
@@ -13,10 +15,12 @@ import { useT } from "@/lib/i18n";
 import { listPager } from "@/lib/list-pager";
 import { hasPageRowChanges, resetPageRows, usePageRows } from "@/lib/page-rows";
 import { useSettings } from "@/lib/settings";
+import { useAskAgain } from "@/lib/use-ask-again";
 import { useScrollMemory, useView } from "@/lib/view";
 import { buildMovieHero, HERO_POOL_TARGET, movieSpecs, rotateDaily } from "./movies/movie-specs";
 
 const MAX_PER_ROW = 30;
+const LOADING = [0, 1, 2].map((i) => <RowSkeleton key={i} />);
 
 type MovieRow = {
   key: string;
@@ -34,6 +38,7 @@ export function Movies({ active = true }: { active?: boolean }) {
   const pageRows = usePageRows("movies");
   const [hero, setHero] = useState<Meta[]>([]);
   const [rows, setRows] = useState<MovieRow[]>([]);
+  const { failed, setFailed, again, retry } = useAskAgain();
   const scrollRef = useRef<HTMLElement>(null);
   const [scrollEl, setScrollEl] = useState<HTMLElement | null>(null);
 
@@ -68,6 +73,7 @@ export function Movies({ active = true }: { active?: boolean }) {
         if (built.length > 0) {
           setHero(heroPool);
           setRows(built);
+          setFailed(false);
           return;
         }
       }
@@ -91,6 +97,10 @@ export function Movies({ active = true }: { active?: boolean }) {
         ...genreList.map((g) => topMovies(g).catch(() => [] as Meta[])),
       ]);
       if (cancelled) return;
+      if (top.length === 0 && byGenre.every((list) => list.length === 0)) {
+        setFailed(true);
+        return;
+      }
       setHero(rotateDaily(top.filter((m) => m.background), HERO_POOL_TARGET, seen));
       const built: MovieRow[] = [
         {
@@ -115,11 +125,12 @@ export function Movies({ active = true }: { active?: boolean }) {
         });
       }
       setRows(built);
+      setFailed(false);
     })().catch(console.error);
     return () => {
       cancelled = true;
     };
-  }, [settings.tmdbKey, settings.region]);
+  }, [settings.tmdbKey, settings.region, again, setFailed]);
 
   const loadMore = useMoreTitles(rows, (key, make) => setRows((rs) => withRow(rs, key, make)), MAX_PER_ROW);
 
@@ -151,20 +162,25 @@ export function Movies({ active = true }: { active?: boolean }) {
   return (
     <main ref={scrollCb} className="relative h-full overflow-y-auto bg-canvas">
       <ScrollRootContext.Provider value={scrollEl}>
-        <CinemaHero
-          slides={hero}
-          eyebrow={t("Featured tonight")}
-          tools={
-            <CatalogCustomizeBar
-              editMode={pageRows.editMode}
-              hasChanges={hasPageRowChanges(pageRows.custom)}
-              onToggleEdit={() => pageRows.setEditMode((v) => !v)}
-              onReset={() => pageRows.persist(resetPageRows())}
-            />
-          }
-        />
+        {failed ? (
+          <NoAnswer onRetry={retry} className="min-h-[70vh]! pt-28!" />
+        ) : (
+          <CinemaHero
+            slides={hero}
+            eyebrow={t("Featured tonight")}
+            tools={
+              <CatalogCustomizeBar
+                editMode={pageRows.editMode}
+                hasChanges={hasPageRowChanges(pageRows.custom)}
+                onToggleEdit={() => pageRows.setEditMode((v) => !v)}
+                onReset={() => pageRows.persist(resetPageRows())}
+              />
+            }
+          />
+        )}
         <div className="relative flex w-full flex-col gap-14 px-gutter pb-32 pt-4">
           {!settings.tmdbKey && <TmdbNudge />}
+          {rows.length === 0 && !failed && LOADING}
           {top10.length >= 10 && (
             <Row
               title={t("Top 10 Movies Today")}

@@ -6,7 +6,7 @@ import { Kashida } from "./kashida";
 export function RowTitle({ name, typed, onOpen }: { name: string; typed?: boolean; onOpen?: (name: string) => void }) {
   const shown = useRowName(name, typed);
   // The height stays while the name is on its way.
-  const text = shown ? <Kashida>{shown}</Kashida> : "\u00a0";
+  const text = shown ? <bdi><Kashida>{shown}</Kashida></bdi> : "\u00a0";
   if (!onOpen) return text;
   return (
     <button

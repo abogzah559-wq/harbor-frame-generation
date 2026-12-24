@@ -1,4 +1,5 @@
 import type { Meta } from "@/lib/cinemeta";
+import { unanswered } from "@/lib/feed/unanswered";
 import { AWARD_CATALOG } from "@/lib/awards-catalog";
 import { readAwardHistory } from "@/lib/awards-history";
 import { get, IMG } from "@/lib/providers/tmdb/tmdb-client";
@@ -341,14 +342,17 @@ export async function loadAwardPeople(tmdbKey: string, awardType: AwardType): Pr
   if (existing) return existing;
   const p = (async () => {
     const seeds = getSeeds(awardType);
+    const before = unanswered();
     const [actors, directors] = await Promise.all([
       resolvePeople(tmdbKey, seeds.actors),
       resolvePeople(tmdbKey, seeds.directors),
     ]);
     const writers = await resolvePeople(tmdbKey, seeds.writers);
     const data: AwardPeople = { actors, directors, writers };
-    peopleMemo.set(awardType, data);
-    writePeopleCache(awardType, data);
+    if (unanswered() === before) {
+      peopleMemo.set(awardType, data);
+      writePeopleCache(awardType, data);
+    }
     return data;
   })();
   peopleInflight.set(awardType, p);
@@ -385,7 +389,13 @@ export async function loadAwardFilms(
   while (s.resolved.length < targetCount && s.next < s.seeds.length) {
     const batch = s.seeds.slice(s.next, s.next + 12);
     s.next += batch.length;
+    const before = unanswered();
     const metas = await resolveFilms(tmdbKey, batch);
+    if (metas.length === 0 && unanswered() !== before) {
+      // Not asked at all: the same titles are the next ones again.
+      s.next = Math.min(s.next, s.seeds.indexOf(batch[0]));
+      break;
+    }
     for (const m of metas) {
       if (s.ids.has(m.id)) continue;
       s.ids.add(m.id);

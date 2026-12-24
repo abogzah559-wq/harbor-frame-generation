@@ -42,7 +42,7 @@ function PersonCard({ person, tint }: { person: AwardPerson; tint: string }) {
           src={person.photo ?? undefined}
           seed={String(person.id)}
           ratio="portrait"
-          className="harbor-card-ring"
+          className="focus-frame harbor-card-ring"
         />
         {person.wins > 1 && (
           <span

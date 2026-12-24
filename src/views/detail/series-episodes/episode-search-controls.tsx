@@ -2,6 +2,7 @@ import { Search, X } from "lucide-react";
 import type { AiProvider } from "@/lib/ai-models";
 import { ProviderLogo } from "@/components/ai-provider-logo";
 import { useT } from "@/lib/i18n";
+import { useEscape } from "@/lib/use-escape";
 
 export function EpisodeSearchToggle({
   searchActive,
@@ -57,11 +58,14 @@ export function EpisodeSearchToggle({
 export function EpisodeSearchBar({
   value,
   onChange,
+  onClose,
 }: {
   value: string;
   onChange: (v: string) => void;
+  onClose: () => void;
 }) {
   const t = useT();
+  useEscape(true, () => (value ? onChange("") : onClose()));
   return (
     <div className="flex items-center gap-2.5 rounded-xl bg-elevated px-3.5 ring-1 ring-edge-soft">
       <Search size={16} className="shrink-0 text-ink-subtle" />

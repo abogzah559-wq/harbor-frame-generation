@@ -264,13 +264,13 @@
   padding-bottom: 0.2em;
   margin-bottom: -0.2em;
 }
-/* The heading of a row or a part of a page. */
 /* Posters that fill a page, as wide as the ones in a row. */
 @utility poster-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(clamp(126px, 9.54vw, 216px), 1fr));
   gap: 36px 16px;
 }
+/* The heading of a row or a part of a page. */
 @utility section-title {
   font-size: var(--text-title);
   font-weight: 600;
@@ -723,6 +723,17 @@ main[data-kids="on"]::-webkit-scrollbar-thumb:hover {
     display: block;
     user-drag: none;
     -webkit-user-drag: none;
+  }
+
+  /* The box of a hint is lower than the line it stands on: the dots under its
+     last letters were cut away. */
+  ::placeholder {
+    overflow: visible;
+  }
+
+  /* No word alone on the last line. */
+  p {
+    text-wrap: pretty;
   }
 }
 
@@ -2035,6 +2046,14 @@ summary:focus-visible,
   outline: 2px solid var(--color-accent) !important;
   outline-offset: 2px;
 }
+/* A card with its name written under it: the ring goes around the picture. */
+button:focus-visible:has(.focus-frame) {
+  outline: none !important;
+}
+button:focus-visible .focus-frame {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
 
 /* Opaque-surface overrides for translucent "glass" facet (aurora + any user glass theme).
    Derived from each theme's own --color-canvas via color-mix so they adapt per theme.
@@ -2305,13 +2324,15 @@ html[data-theme-card="crunch"][dir="rtl"] .harbor-profile-dropdown {
   z-index: -1;
   border-bottom: 1px solid var(--color-edge-soft);
   background-color: var(--color-canvas);
+  /* A page with nothing to scroll has no timeline: the colour stays away. */
+  opacity: 0;
   animation: harbor-stuck linear both;
   animation-timeline: scroll(nearest);
   animation-range: 70px 130px;
 }
 @keyframes harbor-stuck {
-  from {
-    opacity: 0;
+  to {
+    opacity: 1;
   }
 }
 

@@ -28,7 +28,7 @@ export async function getPool(tmdbKey: string): Promise<FeedItem[]> {
     return poolInflight.promise;
   }
   const promise = buildPool(tmdbKey).then((items) => {
-    poolCache = { date: today, key: tmdbKey, items };
+    if (items.length > 0) poolCache = { date: today, key: tmdbKey, items };
     poolInflight = null;
     return items;
   });

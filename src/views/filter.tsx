@@ -37,7 +37,7 @@ export function FilterView({ filter }: { filter: MetaFilter }) {
         <main ref={scrollRef} className="absolute inset-0 z-30 overflow-y-auto bg-canvas">
           <Header filter={filter} />
           <div className="flex flex-col gap-12 px-gutter pb-24">
-            <Rails filter={filter} />
+            <Rails key={filterKey(filter)} filter={filter} />
           </div>
           <BackToTop scrollRef={scrollRef} />
         </main>

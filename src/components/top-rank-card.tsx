@@ -110,7 +110,7 @@ export const TopRankCard = memo(function TopRankCard({ meta: rawMeta, rank, anim
         onPointerLeave={(e) => hoverPreviewLeave(e.currentTarget)}
         className="harbor-rank-poster relative z-10 w-[54%]"
       >
-        <Poster src={poster.src} onError={poster.onError} seed={meta.id} ratio="portrait" className="harbor-card-ring" />
+        <Poster src={poster.src} onError={poster.onError} seed={meta.id} ratio="portrait" className="focus-frame harbor-card-ring" />
         {inWatchlist && <WatchlistDot />}
         <AwardDot name={meta.name} year={parseAwardYear(meta.releaseInfo)} />
       </div>
