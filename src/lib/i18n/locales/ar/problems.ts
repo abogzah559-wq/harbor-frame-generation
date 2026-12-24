@@ -8,10 +8,10 @@ const problems: Record<string, string> = {
   // known causes
   "That address did not answer with a channel list. Check the link.": "لم يُرجع هذا العنوان قائمة قنوات. تأكد من الرابط.",
   "The channel list stopped loading half way. Try again.": "انقطع تحميل قائمة القنوات في منتصفه. حاول مرة أخرى.",
-  "The profile is too large ({n} MB). Remove icons you don't use or delete an old profile, then try again.": "الملف كبير ({n} MB). احذف أيقونات لا تستخدمها أو ملفًا قديمًا، ثم حاول مرة أخرى.",
+  "The profile is too large ({n} MB). Remove icons you don't use or delete an old profile, then try again.": "الملف كبير ({n} ميجابايت). احذف أيقونات لا تستخدمها أو ملفًا قديمًا، ثم حاول مرة أخرى.",
   "This profile comes from another version of Harbor. Update Harbor or pick an older profile.": "هذا الملف من إصدار آخر من هاربور. حدّث هاربور أو اختر ملفًا أقدم.",
-  "The playlist is too large ({n} MB). The limit is 80 MB.": "قائمة القنوات كبيرة ({n} MB)، والحد 80 MB.",
-  "The guide file is larger than 200 MB.": "ملف دليل البرامج أكبر من 200 MB.",
+  "The playlist is too large ({n} MB). The limit is 80 MB.": "قائمة القنوات كبيرة ({n} ميجابايت)، والحد 80 ميجابايت.",
+  "The guide file is larger than 200 MB.": "ملف دليل البرامج أكبر من 200 ميجابايت.",
   "Trakt answered with an error ({n}). Try again shortly.": "رد Trakt بخطأ ({n}). حاول بعد قليل.",
   "GitHub answered with an error ({n}). Try again shortly.": "رد GitHub بخطأ ({n}). حاول بعد قليل.",
   "Too many requests. Wait a minute and try again.": "الطلبات كثيرة. انتظر دقيقة وحاول مرة أخرى.",
@@ -47,7 +47,7 @@ const problems: Record<string, string> = {
   "Paste a stremio:// link or an https://…/manifest.json URL.": "الصق رابط stremio://\u200e أو رابط https://…/manifest.json.",
   "Clipboard access was blocked. Paste the link manually.": "لم يُسمح لنا بقراءة الحافظة. الصق الرابط بنفسك.",
   "Paste a manifest URL or stremio:// link.": "الصق رابط الإضافة أو رابط stremio://\u200e.",
-  "URL must start with https:// or stremio://": "يجب أن يبدأ الرابط بـ https://\u200e أو stremio://\u200e",
+  "URL must start with https:// or stremio://": "يجب أن يبدأ الرابط بـ\u00a0https://\u200e أو stremio://\u200e",
   "That doesn't look like a valid URL.": "هذا الرابط لا يبدو صحيحًا.",
   "Manifest is not a JSON object.": "ملف تعريف الإضافة غير صالح.",
   "Manifest is missing an `id`.": "ملف تعريف الإضافة ناقص: لا يوجد فيه معرّف.",
@@ -82,7 +82,7 @@ const problems: Record<string, string> = {
   "This backup has no data in it.": "النسخة الاحتياطية فارغة.",
   "This backup contained nothing restorable.": "لا يوجد ما يُستعاد من هذه النسخة.",
   "Use a TTF, OTF, WOFF or WOFF2 file.": "استخدم ملف TTF أو OTF أو WOFF أو WOFF2.",
-  "That font is over 8 MB. Try a lighter file.": "الخط أكبر من 8 MB. جرّب ملف أخف.",
+  "That font is over 8 MB. Try a lighter file.": "الخط أكبر من 8 ميجابايت. جرّب ملف أخف.",
   "That file is not a valid font.": "هذا الملف ليس خطًا صالحًا.",
   "This file isn't a readable theme.": "تعذّرت قراءة ملف الثيم.",
   "This file isn't a Harbor theme.": "هذا الملف ليس ثيمًا لهاربور.",
@@ -151,7 +151,7 @@ const problems: Record<string, string> = {
   "Xtream login did not return account info. Check the server URL.": "لم يُرجع خادم Xtream بيانات الحساب. تأكد من الرابط.",
   "Xtream rejected these credentials (auth failed). Check the server URL, username, and password.":
     "رفض خادم Xtream البيانات. تأكد من رابط الخادم واسم المستخدم وكلمة المرور.",
-  "This Xtream account is expired.": "حساب Xtream هذا منتهي.",
+  "This Xtream account is expired.": "اشتراك Xtream هذا منتهٍ.",
   "This Xtream account is banned by the provider.": "حظر المزوّد حساب Xtream هذا.",
   "This Xtream account is disabled by the provider.": "المزوّد موقف حساب Xtream هذا.",
 
@@ -209,13 +209,13 @@ const problems: Record<string, string> = {
   "None of your debrid services could resolve this stream. Try a different one.": "لم تتمكن أي خدمة ديبريد لديك من تجهيز هذا المصدر. جرّب غيره.",
   "Add a debrid provider in Settings first.": "أضف خدمة ديبريد من الإعدادات أول.",
   "Remote streaming server unreachable. Strict mode is on, so local fallback is disabled.":
-    "تعذّر الوصول إلى خادم التشغيل البعيد. الوضع الصارم مفعّل، فلا نعود إلى المحرك المحلي.",
+    "لا يستجيب خادم التشغيل البعيد، ولن يعمل المصدر من هذا الجهاز لأن «الخادم البعيد فقط» مفعّل.",
   "Remote streaming server unreachable. Check the address in Settings > P2P & servers and that the server machine is online.":
-    "تعذّر الوصول إلى خادم التشغيل البعيد. راجع عنوانه في إعدادات التورنت والخوادم، وتأكد من أن جهازه يعمل.",
+    "لا يستجيب خادم التشغيل البعيد. تأكد من عنوانه في الإعدادات ← التورنت والخوادم، ومن أن جهاز الخادم يعمل.",
   "Couldn't reach any peers for this torrent. If this keeps happening, your network or ISP is likely blocking torrents (the local port doesn't matter) - use a debrid service or a VPN.":
     "لم نجد أي مشارك لهذا التورنت. إذا تكرر ذلك، فغالبًا شبكتك أو مزوّد الإنترنت يحجب التورنت. استخدم خدمة ديبريد أو VPN.",
   "Direct torrent streaming is turned off. Turn it on in Settings > P2P & servers to stream torrents without a debrid.":
-    "تشغيل التورنت المباشر مطفأ. شغّله من إعدادات التورنت والخوادم ليعمل بدون ديبريد.",
+    "تشغيل التورنت المباشر مطفأ. شغّله من الإعدادات ← التورنت والخوادم لتشغيل التورنت بدون ديبريد.",
   "This stream has no playable source.": "لا يوجد في هذا المصدر ما يعمل.",
   "This addon isn't fully configured. Open its setup page and finish the wizard.": "لم يكتمل إعداد هذه الإضافة. افتح صفحة الإعداد وأكمل الخطوات.",
   "This source only opens in an external browser, not in Harbor's player.": "هذا المصدر يفتح في المتصفح فقط، وليس في مشغّل هاربور.",

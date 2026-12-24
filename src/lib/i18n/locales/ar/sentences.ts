@@ -86,7 +86,7 @@ const sentences: Record<string, string> = {
   // people and awards
   "Film & TV awards": "جوائز الأفلام والمسلسلات",
   "Anime Awards & Recognition": "جوائز الأنمي",
-  "Winners of {award}": "الفائزون بـ {award}",
+  "Winners of {award}": "الفائزون بـ\u00a0{award}",
   "{year} ceremony": "حفل {year}",
   "Recognized at {award}.": "له تكريم من {award}.",
   "Guest {n}": "ضيف {n}",
@@ -96,7 +96,7 @@ const sentences: Record<string, string> = {
   "Ranked by the community of {site}.": "الترتيب حسب مجتمع {site}.",
   "Open {name} on {site}": "افتح {name} في {site}",
   "{site} is not answering right now. Try again in a moment.": "{site} لا يرد الآن. حاول بعد قليل.",
-  "Loading {name}…": "جارٍ تحميل {name}…",
+  "Loading {name}…": "جارٍ تحميل {name}",
   "{name} does not open inside other apps.": "{name} لا يفتح داخل البرامج الأخرى.",
   "That's a normal security setting. Use the button below to open it in your browser instead.":
     "هذا إعداد أمان عادي. افتحه في متصفحك من الزر أدناه.",
@@ -134,7 +134,7 @@ const sentences: Record<string, string> = {
     "أضف قائمة M3U أو Xtream من الإعدادات ← البث المباشر لتستخدم الدليل.",
   "This playlist hasn't been loaded yet, or it has no channels.": "لم تُحمَّل القائمة بعد، أو ليس فيها قنوات.",
   "Remove playlist \"{name}\"?": "تحذف القائمة «{name}»؟",
-  "Loading channels…": "جارٍ تحميل القنوات…",
+  "Loading channels…": "جارٍ تحميل القنوات",
   "Showing {shown} of {total}. Refine the search to see more.": "يظهر {shown} من {total}. ضيّق البحث لتجد الباقي.",
   "Add to tile {n}": "أضف للشاشة {n}",
   "Unmute this cell": "شغّل صوت هذه الشاشة",
@@ -158,10 +158,10 @@ const sentences: Record<string, string> = {
   "{n} kg": "{n} كجم",
 
   // the list of sources
-  "up to {n} GB": "لحد {n} GB",
+  "up to {n} GB": "حتى {n} جيجابايت",
   "Harbor checked every available source for {name} and none of them played. The most common reasons:":
-    "جرّبنا كل المصادر المتاحة لـ {name} ولم يعمل أي منها. أشهر الأسباب:",
-  "A debrid key (TorBox, Real-Debrid, etc.) is missing or expired.": "مفتاح الديبريد (TorBox أو Real-Debrid أو غيرها) ناقص أو منتهي.",
+    "لم يعمل أي مصدر من المصادر المتاحة لـ\u00a0{name}. أشهر الأسباب:",
+  "A debrid key (TorBox, Real-Debrid, etc.) is missing or expired.": "مفتاح الديبريد (TorBox أو Real-Debrid أو غيرها) ناقص أو منتهٍ.",
   "No stream addon is installed yet (Torrentio, MediaFusion, Comet).": "لم تثبّت إضافة مصادر بعد (Torrentio أو MediaFusion أو Comet).",
   "This title is too new and no source has it cached yet.": "العمل جديد جدًا ولم يجهز في أي مصدر بعد.",
   "Last source wasn't actually cached on your debrid yet. Trying another.": "تبيّن أن المصدر الأخير غير جاهز في الديبريد. نجرّب غيره.",
@@ -265,32 +265,32 @@ const sentences: Record<string, string> = {
 
   // files you add
   "Failed: {reason}": "فشل: {reason}",
-  "{name} is over 100 MB.": "{name} أكبر من 100 MB.",
+  "{name} is over 100 MB.": "{name} أكبر من 100 ميجابايت.",
   "{name} is not an image or video.": "{name} ليس صورة ولا فيديو.",
-  "Icon must be under {max} KB. Yours is {size} KB.": "يجب أن تكون الأيقونة أقل من {max} KB، وأيقونتك {size} KB.",
-  "large file ({n} KB)": "ملف كبير ({n} KB)",
+  "Icon must be under {max} KB. Yours is {size} KB.": "يجب أن تكون الأيقونة أقل من {max} كيلوبايت، وأيقونتك {size} كيلوبايت.",
+  "large file ({n} KB)": "ملف كبير ({n} كيلوبايت)",
   "very small ({w}×{h} px)": "صغيرة مرة ({w} x {h})",
   "very big ({w}×{h} px)": "كبيرة مرة ({w} x {h})",
   "That SVG is {size} (max 512 KB). Optimize it at svgomg or save it smaller and try again.":
-    "حجم ملف SVG هو {size} والحد 512 KB. صغّره في svgomg وحاول مرة أخرى.",
+    "حجم ملف SVG هو {size} والحد 512 كيلوبايت. صغّره في svgomg وحاول مرة أخرى.",
   "Animated GIFs are kept as-is to preserve animation, but this one is {size} and the cap is 2 MB. Try a shorter or lower-frame-rate version.":
-    "نُبقي صور GIF المتحركة كما هي، لكن حجم هذه {size} والحد 2 MB. جرّب نسخة أقصر.",
-  "That file is {size}. Source images need to be under 16 MB before resizing.": "حجم الملف {size}. يجب أن تكون الصورة أقل من 16 MB قبل التصغير.",
-  "That font is {size} MB. Max is 4 MB.": "حجم الخط {size} MB، والحد 4 MB.",
+    "نُبقي صور GIF المتحركة كما هي، لكن حجم هذه {size} والحد 2 ميجابايت. جرّب نسخة أقصر.",
+  "That file is {size}. Source images need to be under 16 MB before resizing.": "حجم الملف {size}. يجب أن تكون الصورة أقل من 16 ميجابايت قبل التصغير.",
+  "That font is {size} MB. Max is 4 MB.": "حجم الخط {size} ميجابايت، والحد 4 ميجابايت.",
   "Unsupported font type {ext}. Use TTF, OTF, WOFF, or WOFF2.": "نوع الخط {ext} غير مدعوم. استخدم TTF أو OTF أو WOFF أو WOFF2.",
-  "Compressing…": "جارٍ تصغير الحجم…",
-  "warming up…": "جارٍ تجهيز القياس…",
-  "Downloading…": "جارٍ التنزيل…",
-  "Submitting…": "جارٍ الإرسال…",
+  "Compressing…": "جارٍ تصغير الحجم",
+  "warming up…": "جارٍ تجهيز القياس",
+  "Downloading…": "جارٍ التنزيل",
+  "Submitting…": "جارٍ الإرسال",
 
   // settings
   "Harbor is an independent, open-source desktop and web client. It is {no}, the maker of {stremio}, or with any company, addon author, or trademark holder referenced inside the app. Stremio, Cinemeta, OpenSubtitles, Real-Debrid, Premiumize, AllDebrid, TorBox, DebridLink, TMDB, Trakt, IMDb, Netflix, Disney+, and all other names, logos, and brand references are property of their respective owners and are used here only for compatibility and identification.":
-    "هاربور برنامج مستقل ومفتوح المصدر لسطح المكتب والويب. وهو {no}، الشركة المطوّرة لـ {stremio}، ولا من أي شركة أو مطوّر إضافة أو صاحب علامة تجارية مذكورة داخل التطبيق. Stremio وCinemeta وOpenSubtitles وReal-Debrid وPremiumize وAllDebrid وTorBox وDebridLink وTMDB وTrakt وIMDb وNetflix وDisney+، وجميع الأسماء والشعارات والعلامات الأخرى ملك لأصحابها، وتُذكر هنا للتوافق والتعريف فقط.",
+    "هاربور برنامج مستقل ومفتوح المصدر لسطح المكتب والويب. وهو {no}، الشركة المطوّرة لـ\u00a0{stremio}، ولا من أي شركة أو مطوّر إضافة أو صاحب علامة تجارية مذكورة داخل التطبيق. Stremio وCinemeta وOpenSubtitles وReal-Debrid وPremiumize وAllDebrid وTorBox وDebridLink وTMDB وTrakt وIMDb وNetflix وDisney+\u200e، وجميع الأسماء والشعارات والعلامات الأخرى ملك لأصحابها، وتُذكر هنا للتوافق والتعريف فقط.",
   "Harbor test message ({name}). If you can read this, your alerts are set up right.":
     "رسالة تجربة من هاربور ({name}). إذا تقرأ هذا، فالتنبيهات مضبوطة.",
   "This spot is getting crowded ({n} of {limit}). It may not fit on narrow screens.":
     "المكان مزدحم ({n} من {limit}). قد لا تكفي الشاشات الضيقة.",
-  "Streams over {n} Mbps will rank lower, even when cached.": "المصادر التي فوق {n} Mbps ستنزل في الترتيب حتى لو كانت جاهزة.",
+  "Streams over {n} Mbps will rank lower, even when cached.": "المصادر التي فوق {n} ميجابت في الثانية ستنزل في الترتيب حتى لو كانت جاهزة.",
   "Custom {n}": "خاص {n}",
   "{name} copy": "نسخة من {name}",
   "Copy {name}": "انسخ {name}",

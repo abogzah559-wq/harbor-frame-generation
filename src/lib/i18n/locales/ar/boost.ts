@@ -21,10 +21,10 @@ const boost: Record<string, string> = {
   "There isn't enough free space on the disk for Boost's files.": "لا توجد مساحة كافية على القرص لملفات Boost.",
   "Boost's files could not be downloaded. Check your internet connection, then turn Boost on again.":
     "تعذّر تنزيل ملفات Boost. تأكد من اتصال الإنترنت، ثم شغّل Boost من جديد.",
-  "Working…": "جارٍ التجهيز…",
-  "About 60 MB downloads once, the first time you turn it on.": "يُنزَّل حوالي 60 ميجا مرة واحدة، عند أول تشغيل.",
+  "Working…": "جارٍ التجهيز",
+  "About 60 MB downloads once, the first time you turn it on.": "يُنزَّل حوالي 60 ميجابايت مرة واحدة، عند أول تشغيل.",
   "A small download happens once, the first time you turn it on.": "تنزيل صغير مرة واحدة، عند أول تشغيل.",
-  "Applying…": "جارٍ التطبيق…",
+  "Applying…": "جارٍ التطبيق",
   // Boost settings panel
   "Harbor Boost": "هاربور Boost",
   "Frame generation": "توليد الفريمات",
@@ -84,14 +84,14 @@ const boost: Record<string, string> = {
   "RIFE engine": "محرّك RIFE",
   "Model {m}": "النموذج {m}",
   Ready: "جاهز",
-  "Not downloaded": "غير محمّل",
+  "Not downloaded": "غير منزَّل",
   "Picks the highest frame rate that fits your GPU limit: a whole multiple of the video's, spread evenly over your screen's refresh rate.":
     "يختار أعلى عدد فريمات يناسب حد كرتك: من مضاعفات فريمات الفيديو، وموزّع بالتساوي على تردّد شاشتك.",
   "Your own frame rate, capped at the screen's refresh rate.": "عدد فريمات تختاره أنت، ولا يتعدى تردّد الشاشة.",
   "GPU limit": "حد استهلاك الكرت",
   "Boost keeps total GPU use under this by lowering the frame rate when needed.":
     "يُبقي Boost استهلاك الكرت كله تحت هذا الحد، ويخفض عدد الفريمات عند الحاجة.",
-  "Measuring your GPU…": "جارٍ قياس قوة كرتك…",
+  "Measuring your GPU…": "جارٍ قياس قوة كرتك",
   "Screen {hz} Hz. Your GPU makes {f} new frames a second at 1080p with this model.":
     "شاشتك {hz} هرتز، وكرتك يصنع {f} فريم جديد في الثانية على 1080p بهذا النموذج.",
   "Once only, about 10 seconds.": "مرة واحدة فقط، حوالي 10 ثوانٍ.",

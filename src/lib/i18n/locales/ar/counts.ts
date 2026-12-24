@@ -36,7 +36,7 @@ const counts: Record<string, string> = {
   "{n} years": "{n|سنة|سنتان|# سنوات|# سنة}",
   "{n} years old": "{n|سنة|سنتين|# سنوات|# سنة}",
   "{length} before": "قبلها بمدة {length}",
-  "{n} min lead": "تنبيه قبلها بـ {n|دقيقة|دقيقتين|# دقائق|# دقيقة}",
+  "{n} min lead": "تنبيه قبلها بـ\u00a0{n|دقيقة|دقيقتين|# دقائق|# دقيقة}",
   "Last synced {n}s ago.": "آخر مزامنة قبل {n|ثانية|ثانيتين|# ثوانٍ|# ثانية}.",
 
   "{n} peers": "{n|مشارك واحد|مشاركان|# مشاركين|# مشاركًا}",
@@ -77,8 +77,8 @@ const counts: Record<string, string> = {
   "{n} / {max} lists": "{n} من {max|قائمة|قائمتين|# قوائم|# قائمة}",
   "{count} picks ready": "{count|اختيار جاهز|اختياران جاهزان|# اختيارات جاهزة|# اختيارًا جاهزًا}",
   "Show {n} more reviews": "اعرض {n|مراجعة أخرى|مراجعتين أخريين|# مراجعات أخرى|# مراجعة أخرى}",
-  "Fetching {n} items…": "جارٍ جلب {n|عنصر واحد|عنصرين|# عناصر|# عنصرًا}…",
-  "Checking {n} items…": "جارٍ فحص {n|عنصر واحد|عنصرين|# عناصر|# عنصرًا}…",
+  "Fetching {n} items…": "جارٍ جلب {n|عنصر واحد|عنصرين|# عناصر|# عنصرًا}",
+  "Checking {n} items…": "جارٍ فحص {n|عنصر واحد|عنصرين|# عناصر|# عنصرًا}",
   "{n} items need repair.": "{n|عنصر واحد يحتاج إلى إصلاح|عنصران يحتاجان إلى إصلاح|# عناصر تحتاج إلى إصلاح|# عنصرًا يحتاج إلى إصلاح}.",
   "Found {n} .nfo file in this folder.": "في هذا المجلد {n|ملف .nfo واحد|ملفان .nfo|# ملفات .nfo|# ملفًا .nfo}.",
   "{shown} of {total} file from your computer": "{shown} من {total|ملف|ملفين|# ملفات|# ملفًا} على جهازك",
@@ -106,7 +106,7 @@ const counts: Record<string, string> = {
   "Show {n} more addons": "اعرض {n|إضافة أخرى|إضافتين أخريين|# إضافات أخرى|# إضافة أخرى}",
   "You've reached the end · {n} addons": "وصلت إلى النهاية · {n|إضافة واحدة|إضافتان|# إضافات|# إضافة}",
   "Clear the search to see all {n} installed.": "امسح البحث لترى كل ما ثبّتّه ({n}).",
-  "Searching {count} sources…": "جارٍ البحث في {count|مصدر واحد|مصدرين|# مصادر|# مصدرًا}…",
+  "Searching {count} sources…": "جارٍ البحث في {count|مصدر واحد|مصدرين|# مصادر|# مصدرًا}",
   "{n} cached": "{n|واحد جاهز فورًا|اثنان جاهزان فورًا|# جاهزة فورًا|# جاهزًا فورًا}",
   "{n} streams from {a} addons": "{n|رابط واحد|رابطان|# روابط|# رابطًا} من {a|إضافة واحدة|إضافتين|# إضافات|# إضافة}",
   "{n} left after removing duplicates": "بقي {n} بعد حذف المكرر",
@@ -154,7 +154,7 @@ const counts: Record<string, string> = {
   "{n} categories": "{n|فئة واحدة|فئتان|# فئات|# فئة}",
   "View all {n} winners": "عرض كل الفائزين ({n})",
   "Any of the {n} people you follow": "أي واحد ممن تتابعهم ({n})",
-  "Rate {n} stars": "قيّم بـ {n|نجمة واحدة|نجمتين|# نجوم|# نجمة}",
+  "Rate {n} stars": "قيّم بـ\u00a0{n|نجمة واحدة|نجمتين|# نجوم|# نجمة}",
 
   // settings and tools
   "{n} tabs locked": "{n|تبويب واحد مقفل|تبويبان مقفلان|# تبويبات مقفلة|# تبويبًا مقفلًا}",
@@ -180,10 +180,10 @@ const counts: Record<string, string> = {
   "{used} / {limit} requests today.": "{used} من {limit|طلب|طلبين|# طلبات|# طلبًا} اليوم.",
   "At most {n} files.": "الحد الأعلى {n|ملف واحد|ملفان|# ملفات|# ملفًا}.",
   "PNG, JPG, WebP, GIF, MP4, WebM or MOV. Up to {n} files, 100 MB each.":
-    "PNG أو JPG أو WebP أو GIF أو MP4 أو WebM أو MOV. حتى {n|ملف واحد|ملفين|# ملفات|# ملفًا}، وكل ملف 100 MB.",
+    "PNG أو JPG أو WebP أو GIF أو MP4 أو WebM أو MOV. حتى {n|ملف واحد|ملفين|# ملفات|# ملفًا}، وكل ملف 100 ميجابايت.",
   "{n} downloads": "{n|تنزيل واحد|تنزيلان|# تنزيلات|# تنزيلًا}",
   "{count} downloading": "{count|تنزيل ملف واحد|تنزيل ملفين|تنزيل # ملفات|تنزيل # ملفًا}",
-  "Browse all {n} themes. Apply with one click.": "تصفّح {n|الثيم|الثيمين|الـ # ثيمات|الـ # ثيمًا}، وطبّق بضغطة.",
+  "Browse all {n} themes. Apply with one click.": "تصفّح {n|الثيم|الثيمين|الـ\u00a0# ثيمات|الـ\u00a0# ثيمًا}، وطبّق بضغطة.",
   "{n} themes. Click Apply on any card to use it.":
     "{n|ثيم واحد|ثيمان|# ثيمات|# ثيمًا}. اضغط «تطبيق» على أي بطاقة لتستخدمه.",
   "{n} experimental themes copied from other apps. Click to explore.":

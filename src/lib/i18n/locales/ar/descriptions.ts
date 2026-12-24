@@ -155,7 +155,7 @@ const descriptions: Record<string, string> = {
   "Golden Years": "السنوات الذهبية",
   "Classic Hollywood": "هوليوود الكلاسيكية",
   "The originals": "البدايات",
-  "Quiet favorites": "مفضلات بهدوء",
+  "Quiet favorites": "محبوبة بلا ضجة",
   "Beyond Hollywood": "خارج هوليوود",
   "From Japan": "من اليابان",
   "From Korea": "من كوريا",
@@ -274,7 +274,7 @@ const descriptions: Record<string, string> = {
   "Recolor an accent-flavored badge without touching the global accent.": "غيّر لون شارة واحدة بدون لمس اللون الأساسي.",
   "Fires only when the theme picks the Custom card style.": "يعمل فقط إذا كان الثيم يستخدم شكل البطاقة الخاص.",
   "Set layout to Custom. Your HTML becomes the chrome, wired with window.harbor.navigate().":
-    "اجعل التخطيط «مخصص»، فيصبح HTML الخاص بك هو الواجهة، مربوطًا بـ window.harbor.navigate().",
+    "اجعل التخطيط «مخصص»، فيصبح HTML الخاص بك هو الواجهة، مربوطًا بـ\u00a0window.harbor.navigate().",
   "Builder-generated nav buttons get data-active on the current view automatically.": "تأخذ أزرار التنقل من المنشئ data-active في الصفحة الحالية تلقائيًا.",
   "Token references mean the watermark adapts to your palette.": "لأنها تستخدم متغيرات الألوان، العلامة تتغير مع ألوانك.",
   "Harbor dispatches lifecycle events on window. Listen from your theme JS.": "يرسل هاربور أحداثه على window، ويمكنك الاستماع إليها من JS في ثيمك.",

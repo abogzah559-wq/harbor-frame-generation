@@ -20,7 +20,7 @@ const library: Record<string, string> = {
   "Yes, take them off": "نعم، أزلها",
   "All of them stay in your history, and each one goes on from where you stopped. What you haven't watched yet stays in the watchlist. Any of these you saved yourself are taken off it too.":
     "تبقى كلها في السجل، ويُكمل كل عمل من حيث توقّفت. وما لم تشاهده بعد يبقى في قائمة المشاهدة. أما ما حفظته منها بنفسك فيُزال من قائمة المشاهدة أيضًا.",
-  "Taking them off the watchlist…": "جارٍ إزالتها من قائمة المشاهدة…",
+  "Taking them off the watchlist…": "جارٍ إزالتها من قائمة المشاهدة",
   "Your history is no longer in the watchlist": "أُزيلت أعمال السجل من قائمة المشاهدة",
   "Confirm remove": "تأكيد الإزالة",
   Watched: "تمت المشاهدة",
@@ -34,9 +34,9 @@ const library: Record<string, string> = {
     "اضغط تشغيل على شيء ما. سيظهر هنا بمجرد أن تبدأ المشاهدة.",
   "Your watchlist is empty": "قائمة مشاهدتك فارغة",
   "Right-click any title in Harbor or hit \"Add to Watchlist\" on its detail page to save it here.":
-    "انقر بزرّ الفأرة الأيمن على أي عنوان في هاربور أو اضغط «أضف لقائمة المشاهدة» في صفحة تفاصيله لحفظه هنا.",
-  "Loading favorites…": "جارٍ تحميل المفضّلة…",
-  "Loading favorites from other providers…": "جارٍ تحميل المفضّلة من مزوّدين آخرين…",
+    "اضغط بزر الماوس الأيمن على أي عنوان في هاربور، أو اضغط «أضف لقائمة المشاهدة» في صفحته، ليُحفظ هنا.",
+  "Loading favorites…": "جارٍ تحميل المفضّلة",
+  "Loading favorites from other providers…": "جارٍ تحميل المفضّلة من مزوّدين آخرين",
 
   "My Library shows upcoming episodes from the shows you've saved on Stremio. Sign in to wire it up.":
     "تعرض مكتبتي الحلقات القادمة من المسلسلات التي حفظتها على Stremio. سجّل الدخول لربطها.",
@@ -86,7 +86,7 @@ const library: Record<string, string> = {
   "This month": "هذا الشهر",
   Everything: "كل شيء",
 
-  "Syncing Trakt…": "جارٍ المزامنة مع Trakt…",
+  "Syncing Trakt…": "جارٍ المزامنة مع Trakt",
   "{n} on Trakt": "{n} على Trakt",
   "Browse movies": "تصفّح الأفلام",
   "Connect Trakt in Settings to sync": "اربط Trakt في الإعدادات للمزامنة",
@@ -120,7 +120,7 @@ const library: Record<string, string> = {
 
   "Discovery Queue": "قائمة الاستكشاف",
   Queue: "القائمة",
-  "Building tonight's queue…": "جارٍ بناء قائمة الليلة…",
+  "Building tonight's queue…": "جارٍ بناء قائمة الليلة",
   "Add a TMDB key in Settings to unlock the full discovery feed.":
     "أضف مفتاح TMDB في الإعدادات لفتح موجز الاكتشاف الكامل.",
   "You have been through all of today's picks. New ones come tomorrow.": "مررت على كل اختيارات اليوم. تأتي غيرها غدًا.",

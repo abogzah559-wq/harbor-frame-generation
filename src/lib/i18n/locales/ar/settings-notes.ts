@@ -25,9 +25,9 @@ const settingsNotes: Record<string, string> = {
 
   // torrents and rows that wait for another switch
   "Your streaming server still plays torrents. This only stops this PC from doing it.":
-    "خادم البث لديك يظل يشغّل التورنت. هذا يمنع جهازك هذا فقط.",
+    "خادم التشغيل لديك يظل يشغّل التورنت. هذا يمنع جهازك هذا فقط.",
   "Direct torrent streaming is off, so there is nothing to confirm. Turn it on above to use this.":
-    "بث التورنت المباشر مطفأ، فلا يوجد ما نؤكّده. شغّله من الأعلى لتستخدم هذا.",
+    "تشغيل التورنت المباشر مطفأ، فلا يوجد ما نؤكّده. شغّله من الأعلى لتستخدم هذا.",
   "“Keep cached files for” is off, so every file already goes when you leave the player.":
     "«احتفظ بالملفات المؤقتة لمدة» مطفأ، فكل ملف يُحذف أصلًا فور خروجك من المشغّل.",
   "Turn on “Show Simkl rails on Home” above first.": "شغّل «اعرض صفوف Simkl في الرئيسية» من فوق أول.",
@@ -54,7 +54,7 @@ const settingsNotes: Record<string, string> = {
   "What you pick there replaces the automatic options above. Episodes that start on their own still use them.":
     "اختيارك هناك يحل محل الخيارات التلقائية أعلاه. والحلقات التي تبدأ وحدها تظل تتبعها.",
   "When a title has no Arabic subtitle, one is translated as soon as playback starts: with Gemini when there is a key, else with Google.":
-    "إذا لم تكن للعمل ترجمة عربية، نترجمها فور بدء التشغيل: بـ Gemini إذا وُجد مفتاح، وبدونه بـ Google.",
+    "إذا لم تكن للعمل ترجمة عربية، نترجمها فور بدء التشغيل: بـ\u00a0Gemini إذا وُجد مفتاح، وبدونه بـ\u00a0Google.",
 
   "+{n} more, search to find yours": "و{n} غيرها، ابحث عن لغتك",
 
@@ -73,7 +73,7 @@ const settingsNotes: Record<string, string> = {
   // region
   "Put {language} first?": "هل نجعل {language} أول لغة؟",
   "Sets it as the first language for streams and audio. The interface, titles and first subtitle language stay Arabic.":
-    "تصبح أول لغة لمصادر البث والصوت. الواجهة والعناوين وأول لغة للترجمة تبقى عربية.",
+    "تصبح أول لغة للمصادر والصوت. الواجهة والعناوين وأول لغة للترجمة تبقى عربية.",
 
   // shortcuts
   "Same key as “{other}”, so only one of them works. Change one.":
@@ -118,7 +118,7 @@ const settingsNotes: Record<string, string> = {
     "عناوين الحلقات والأسماء البديلة ومعلومات القناة وترتيب الآركات وDVD والترقيم المتسلسل. يعمل مع TMDB ويأخذ الأفضل من كل منهما. مجاني للاستخدام الشخصي من",
   ". Choose the \"Less than $50k per year\" tier.": ". اختر فئة «Less than $50k per year».",
   "Installed via": "مثبّت عن طريق",
-  "files, 100 MB each.": "ملفات، كل واحد 100 ميجا.",
+  "files, 100 MB each.": "ملفات، كل واحد 100 ميجابايت.",
   "Harbor opens 4 parallel HTTP streams to": "هاربور يفتح 4 اتصالات مع بعض إلى",
   "Processing": "جارٍ التجهيز",
   "Re-test": "أعد الاختبار",
@@ -135,7 +135,7 @@ const settingsNotes: Record<string, string> = {
 
   // region
   "Used for streaming availability and the Now Playing release window. Pick a country and Harbor can also add its audio and subtitle languages. The interface stays in Arabic.":
-    "يحدد المتوفر في بلدك ومتى تصدر أفلام السينما. وإذا اخترت دولة، يستطيع هاربور إضافة لغة الصوت والترجمة الخاصة بها. تبقى الواجهة بالعربية.",
+    "تُستخدم لمعرفة أين يُعرض العمل، ولمواعيد السينما. اختر دولة ويستطيع هاربور إضافة لغات الصوت والترجمة فيها أيضًا. الواجهة تبقى عربية.",
 
   // player layout
   "Elapsed and total": "المنقضي والمدة كاملة",
@@ -186,7 +186,7 @@ const settingsNotes: Record<string, string> = {
   "Greens, low saturation.": "درجات خضراء هادئة.",
   "Pure black. Clean.": "أسود صافٍ ومرتّب.",
   "Dark navy glass with one purple accent, rounded cards, and a soft shine sweep. Ported from Jellyfin's ElegantFin.":
-    "زجاج كحلي غامق مع لمسة بنفسجية وبطاقات مدوّرة ولمعة خفيفة. منقول من ElegantFin الخاص بـ Jellyfin.",
+    "زجاج كحلي غامق مع لمسة بنفسجية وبطاقات مدوّرة ولمعة خفيفة. منقول من ElegantFin الخاص بـ\u00a0Jellyfin.",
   "Layered near-black with one electric-blue accent, tight 5px corners, and heavy Inter. Ported from the Feishin player.":
     "طبقات قريبة من الأسود مع لمسة زرقاء قوية وزوايا حادة وخط Inter ثقيل. منقول من مشغّل Feishin.",
   "Liquid glass / Frutiger Aero. Top dock, glossy cards, bokeh sky.":
@@ -289,7 +289,7 @@ const settingsNotes: Record<string, string> = {
   "Put my languages first in Discover": "قدّم لغاتي في «اكتشف»",
   "Titles in your preferred languages move up in the rows of Discover. Off treats every language the same.":
     "تتقدم الأعمال بلغاتك المفضلة في صفوف «اكتشف». إذا أطفأته تتساوى كل اللغات.",
-  "TheTVDB · subscriber PIN": "THETVDB · رمز المشترك",
+  "TheTVDB · subscriber PIN": "TheTVDB · رمز المشترك",
   "Only if your key asks for it": "فقط إذا كان مفتاحك يطلبه",
   "Needed only with a user-supported key: TheTVDB shows the PIN of your subscription on your account page.":
     "تحتاج إليه مع المفاتيح التي يموّلها المشتركون فقط، وتجده في صفحة حسابك على TheTVDB.",
@@ -303,6 +303,12 @@ const settingsNotes: Record<string, string> = {
   "Move the times of the guide": "حرّك مواعيد الدليل",
   "When programs show at the wrong hour, move the guide until it matches the channel.":
     "إذا ظهرت البرامج في غير وقتها، حرّك الدليل حتى يطابق القناة.",
+
+  // The size of the window in the layout editor
+  "Very narrow window": "نافذة ضيقة جدًا",
+  "Narrow window": "نافذة ضيقة",
+  "Medium window": "نافذة متوسطة",
+  "Wide window": "نافذة عريضة",
 
   // Filters of the source list
   "Filter": "فلتر",

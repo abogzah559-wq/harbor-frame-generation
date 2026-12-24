@@ -24,7 +24,7 @@ const chrome: Record<string, string> = {
   "common.remove": "إزالة",
   "common.more": "المزيد",
 
-  "search.placeholder": "أفلام، مسلسلات، أشخاص…",
+  "search.placeholder": "أفلام، مسلسلات، أشخاص",
 
   "chrome.minimize": "تصغير",
   "chrome.maximize": "تكبير",
@@ -45,7 +45,7 @@ const chrome: Record<string, string> = {
   "profile.signIn": "تسجيل الدخول إلى Stremio",
   "profile.switch": "تبديل الملف الشخصي",
   "profile.primary": "أساسي",
-  "profile.signedIn": "متصل بـ Stremio",
+  "profile.signedIn": "متصل بـ\u00a0Stremio",
   "profile.fallback": "ملف شخصي",
   "arabic.row.ramadan": "مسلسلات رمضان 2026",
   "arabic.row.drama": "دراما عربية",
@@ -63,7 +63,7 @@ const chrome: Record<string, string> = {
   "Menu": "القائمة",
   "Switch to {name}": "التبديل إلى {name}",
 
-  "Enter {name}'s PIN": "أدخل رمز PIN الخاص بـ {name}",
+  "Enter {name}'s PIN": "أدخل رمز PIN الخاص بـ\u00a0{name}",
   "Profile is locked. Enter the 4-digit PIN to continue.":
     "الملف الشخصي مقفل. أدخل رمز PIN المكوّن من 4 أرقام للمتابعة.",
   "Type the same 4-digit PIN again.": "اكتب رمز PIN نفسه المكوّن من 4 أرقام مرة أخرى.",
@@ -79,7 +79,7 @@ const chrome: Record<string, string> = {
     "تعذّر العثور على صورة رمزية من Simkl في حسابك.",
   "Couldn't reach Simkl.": "تعذّر الوصول إلى Simkl.",
 
-  "Set a PIN for {name}": "تعيين رمز PIN لـ {name}",
+  "Set a PIN for {name}": "تعيين رمز PIN لـ\u00a0{name}",
   "Set a PIN": "تعيين رمز PIN",
   "Pick a 4-digit PIN. You'll be asked for it before this profile opens.":
     "اختر رمز PIN مكوّنًا من 4 أرقام. سيُطلب منك إدخاله قبل فتح هذا الملف الشخصي.",
@@ -87,7 +87,7 @@ const chrome: Record<string, string> = {
   "Confirm your current PIN, then pick a new one.":
     "أكّد رمز PIN الحالي، ثم اختر رمزًا جديدًا.",
   "Confirm your current PIN to remove the lock.": "أكّد رمز PIN الحالي لإزالة القفل.",
-  "No tabs selected": "لم يتم تحديد أي تبويبات",
+  "No tabs selected": "لا توجد تبويبات محددة",
 };
 
 export default chrome;

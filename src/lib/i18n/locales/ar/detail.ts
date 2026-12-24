@@ -60,7 +60,7 @@ const detail: Record<string, string> = {
   "Stills": "لقطات من الحلقة",
   "Guest Stars": "ضيوف الحلقة",
   "Guest Stars · {n}": "ضيوف الحلقة · {n}",
-  "Loading episode details...": "جارٍ تحميل تفاصيل الحلقة...",
+  "Loading episode details...": "جارٍ تحميل تفاصيل الحلقة",
   "View Series": "عرض المسلسل",
   "Play Episode": "تشغيل الحلقة",
   "An unexpected error occurred": "حدث خطأ غير متوقع",

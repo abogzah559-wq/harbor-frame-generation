@@ -15,7 +15,7 @@ const audio: Record<string, string> = {
   "Stay on system default": "إبقاء الافتراضي",
   "Playing through: {name}": "الصوت يصدر من: ⁨{name}⁩",
   "Test sound": "اختبار الصوت",
-  "Playing the tone…": "جارٍ تشغيل النغمة…",
+  "Playing the tone…": "جارٍ تشغيل النغمة",
   "The tone played. If you didn't hear it, turn up the speaker or pick another device from the list.": "شُغّلت النغمة. إذا لم تسمعها، فارفع صوت السماعة أو اختر جهازًا آخر من القائمة.",
   "Harbor is muted in the Windows volume mixer, so nothing can be heard.": "هاربور مكتوم في خالط الصوت في ويندوز، لذلك لا تسمع شيئًا.",
   "Unmute and test again": "إلغاء الكتم وإعادة الاختبار",

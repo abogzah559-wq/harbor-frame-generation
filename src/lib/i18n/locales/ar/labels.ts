@@ -97,7 +97,7 @@ const labels: Record<string, string> = {
   // the player
   "Missing AudD key": "ينقصك مفتاح AudD",
   "Add it in Settings → Library & metadata": "أضفه من الإعدادات ← المكتبة والبيانات",
-  "Listening…": "جارٍ الاستماع…",
+  "Listening…": "جارٍ الاستماع",
   "Couldn't identify the song": "تعذّر التعرف على الأغنية",
   "Song identification failed": "تعذّر التعرف على الأغنية",
   "Mode A": "الوضع A",

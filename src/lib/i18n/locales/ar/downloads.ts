@@ -3,7 +3,7 @@ const downloads: Record<string, string> = {
   "Saved movies and episodes for offline watching": "الأفلام والمسلسلات المحفوظة للمشاهدة دون اتصال.",
   "{size} saved": "تم حفظ {size}",
   "No downloads yet": "لا توجد تنزيلات بعد",
-  "Open any movie or show, hover an episode, and click the download icon. Pick the exact source you want and it saves here for offline watching.": "افتح أي فيلم أو مسلسل، مرر المؤشر فوق حلقة، وانقر على أيقونة التنزيل. اختر المصدر الذي تريده بدقة وسيتم حفظه هنا للمشاهدة بدون اتصال.",
+  "Open any movie or show, hover an episode, and click the download icon. Pick the exact source you want and it saves here for offline watching.": "افتح أي فيلم أو مسلسل، ومرّر الماوس فوق حلقة، واضغط على أيقونة التنزيل. اختر المصدر الذي تريده ويُحفظ هنا للمشاهدة بدون إنترنت.",
   "Failed: {error}": "فشل: {error}",
   "Interrupted: re-download to finish": "قوطع: أعد التنزيل للإكمال",
   "Cancel download": "إلغاء التنزيل",
@@ -14,11 +14,11 @@ const downloads: Record<string, string> = {
   "Download for offline": "التنزيل للاستخدام دون اتصال",
   "Retry download": "إعادة محاولة التنزيل",
   "Download failed": "فشل التنزيل",
-  "Download failed, click to retry": "فشل التنزيل، انقر لإعادة المحاولة",
-  "Download failed  ·  click to retry": "فشل التنزيل  ·  انقر لإعادة المحاولة",
-  "Downloading...": "جارٍ التنزيل...",
-  "Downloading {pct}%, click to cancel": "جارٍ التنزيل {pct}%، انقر للإلغاء",
-  "click to cancel": "انقر للإلغاء",
+  "Download failed, click to retry": "فشل التنزيل، اضغط لإعادة المحاولة",
+  "Download failed  ·  click to retry": "فشل التنزيل  ·  اضغط لإعادة المحاولة",
+  "Downloading...": "جارٍ التنزيل",
+  "Downloading {pct}%, click to cancel": "جارٍ التنزيل {pct}%، اضغط للإلغاء",
+  "click to cancel": "اضغط للإلغاء",
   "Cancel autoplay": "إلغاء التشغيل التلقائي",
 
   "All complete": "اكتمل الكل",
@@ -34,7 +34,7 @@ const downloads: Record<string, string> = {
   "Add folder": "إضافة مجلد",
   "Add files from your computer": "إضافة ملفات من جهازك",
   "Choose folder": "اختيار مجلد",
-  "Choose a folder...": "اختر مجلدًا...",
+  "Choose a folder...": "اختر مجلدًا",
   "Save to": "الحفظ في",
   "Saving to": "مجلد الحفظ:",
   "Saving to system default": "مجلد الحفظ: الافتراضي في النظام",
@@ -45,18 +45,18 @@ const downloads: Record<string, string> = {
   "Same file": "الملف نفسه",
 
   "Point Harbor at a folder. We scan it for movies and shows, parse titles from filenames, and enrich them with TMDB so they look the same as everything else here. We just remember the path; nothing is copied or moved.":
-    "وجّه هاربور إلى مجلد. نفحصه بحثًا عن الأفلام والمسلسلات، ونستخرج العناوين من أسماء الملفات، ونُثريها بـ TMDB لتبدو مثل كل شيء آخر هنا. نتذكّر المسار فقط؛ لا يُنسخ أو يُنقل شيء.",
+    "وجّه هاربور إلى مجلد. نفحصه بحثًا عن الأفلام والمسلسلات، ونستخرج العناوين من أسماء الملفات، ونُثريها بـ\u00a0TMDB لتبدو مثل كل شيء آخر هنا. نتذكّر المسار فقط؛ لا يُنسخ أو يُنقل شيء.",
   "No video files found in that folder.": "لم يُعثر على ملفات فيديو في ذلك المجلد.",
   "Couldn't scan that folder.": "تعذّر فحص ذلك المجلد.",
   "Couldn't open this file": "تعذّر فتح هذا الملف",
   "This file is in OneDrive. If \"Files On-Demand\" is on, the file is a cloud placeholder until it's downloaded. Right-click it in Explorer and pick":
-    "هذا الملف في OneDrive. إذا كانت ميزة «الملفات عند الطلب» مفعّلة، فالملف عنصر نائب سحابي حتى يُنزَّل. انقر عليه بزرّ الفأرة الأيمن في مستكشف الملفات واختر",
+    "هذا الملف في OneDrive. إذا كانت ميزة «الملفات عند الطلب» مفعّلة، فالملف غير موجود على جهازك حتى يُنزَّل. اضغط عليه بزر الماوس الأيمن في مستكشف الملفات واختر",
   ", then try again.": "، ثم حاول مرة أخرى.",
 
   "You're offline": "أنت غير متصل",
   "You're offline. Your downloads still play.": "أنت غير متصل. ما زالت تنزيلاتك تعمل.",
 
-  "Saving GIF…": "جارٍ حفظ الـ GIF…",
+  "Saving GIF…": "جارٍ حفظ الـ\u00a0GIF",
   "Continue Watching screenshots": "لقطات متابعة المشاهدة",
 
   "Go to show": "الذهاب إلى العمل",

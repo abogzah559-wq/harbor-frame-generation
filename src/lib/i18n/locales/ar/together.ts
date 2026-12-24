@@ -12,10 +12,10 @@ const together: Record<string, string> = {
   "Everyone is loaded in. Press play to start watching.":
     "الجميع جاهزون. اضغط تشغيل لبدء المشاهدة.",
   "Ready when you are": "جاهز متى كنت مستعدًا",
-  "Sharing {name}'s Stremio": "مشاركة Stremio الخاص بـ {name}",
+  "Sharing {name}'s Stremio": "مشاركة Stremio الخاص بـ\u00a0{name}",
   "Your copy runs {guest}, host's runs {host}. Sync may drift.":
     "نسختك تعمل عند {guest}، ونسخة المضيف عند {host}. قد تنحرف المزامنة.",
-  "Say something…": "قل شيئًا…",
+  "Say something…": "قل شيئًا",
 
   "Start anyway ({n} still loading)": "ابدأ على أي حال ({n} ما زال يحمّل)",
   " · {n} instant": " · {n} فوري",
@@ -25,8 +25,8 @@ const together: Record<string, string> = {
   "Sources are not cached for this title. Open the picker page to refresh.":
     "المصادر غير مخزّنة مؤقتًا لهذا العنوان. افتح صفحة الاختيار للتحديث.",
   "Probably not cached. Pick another?": "غالبًا غير مخزّن مؤقتًا. تختار غيره؟",
-  "Click any source to swap in place": "انقر أي مصدر للاستبدال في المكان",
-  "Does this stream look right?": "هل يبدو هذا البث صحيحًا؟",
+  "Click any source to swap in place": "اضغط على أي مصدر ليشتغل مكان الحالي",
+  "Does this stream look right?": "هل هذا هو المصدر الصحيح؟",
 
   "Resume from {time}": "المتابعة من {time}",
   "Start Over": "البدء من جديد",
@@ -36,10 +36,10 @@ const together: Record<string, string> = {
   "Pick another": "اختر غيره",
   "Something else": "شيء آخر",
   "Not officially released yet. Click to search anyway in case of an early release.":
-    "لم يُصدَر رسميًا بعد. انقر للبحث على أي حال تحسّبًا لإصدار مبكّر.",
+    "لم يُصدَر رسميًا بعد. اضغط للبحث على أي حال تحسّبًا لإصدار مبكّر.",
 
-  "Hide streams": "إخفاء البثوث",
-  "Show streams": "إظهار البثوث",
+  "Hide streams": "إخفاء المصادر",
+  "Show streams": "إظهار المصادر",
   "Flagged shown": "المُعلَّم ظاهر",
   "Show flagged ({n})": "إظهار المُعلَّم ({n})",
   "Hidden by filter: {reason}": "مخفي بواسطة الفلتر: {reason}",
@@ -49,7 +49,7 @@ const together: Record<string, string> = {
   "Increase progress": "زيادة التقدّم",
   "Show elapsed time": "إظهار الوقت المنقضي",
   "Show remaining time": "إظهار الوقت المتبقي",
-  "Cast to a device": "البثّ إلى جهاز",
+  "Cast to a device": "البث إلى جهاز",
   "Dismiss episode panel": "إخفاء لوحة الحلقات",
   "Advance Continue Watching to the next episode": "تقديم متابعة المشاهدة إلى الحلقة التالية",
   "Watch together": "المشاهدة معًا",
@@ -58,7 +58,7 @@ const together: Record<string, string> = {
   "Paste invite link": "الصق رابط الدعوة",
   "Open Settings": "فتح الإعدادات",
   "Your name": "اسمك",
-  "Starting…": "جارٍ البدء…",
+  "Starting…": "جارٍ البدء",
   "Start a new room": "بدء غرفة جديدة",
   "or join": "أو انضمام",
   "or paste an invite link": "أو الصق رابط دعوة",

@@ -7,8 +7,8 @@ const FILES = import.meta.glob<string>(["../../**/*.{ts,tsx}", "!**/locales/**",
 
 /** Written in Latin letters in Arabic too: names of services, formats and things to type or run. */
 const LATIN = new Set([
-  "AIOStatus", "Anime4K", "Cloudflare", "DHT", "DVD", "Esc", "HDR", "Jina Reader", "MAL", "REMUX", "RTX Video HDR",
-  "SIMKL", "TMDB", "TVDB", "WEB-DL", "UTF-8", "HTML · CSS · JS", "Workers Scripts: Edit", "Account: Read", "GET /health", "GET /r/<code>", "wrangler deploy", "src-tauri/relay/worker.js",
+  "AIOStatus", "Anime4K", "CAS", "Cloudflare", "DHT", "DVD", "ElegantFin", "Esc", "FSR", "GPU 0", "GPU 1", "GPU 2", "Groq", "HDR", "HLS",
+  "Jina Reader", "LCD", "MAL", "NIS", "OLED", "OpenRouter", "REMUX", "RTX Video HDR", "TMDB", "TVDB", "WEB-DL", "UTF-8", "HTML · CSS · JS", "Workers Scripts: Edit", "Account: Read", "GET /health", "GET /r/<code>", "wrangler deploy", "src-tauri/relay/worker.js",
 ]);
 
 /** Shown to nobody watching: the memory meter for developers. */
@@ -52,13 +52,13 @@ function scan(): Found {
     const walk = (n: ts.Node): void => {
       if (ts.isCallExpression(n) && /^(?:t|tr|uiText|translate)$/.test(n.expression.getText().split(".").pop() ?? "") && n.arguments[0]) key(n.arguments[0]);
       else if (ts.isCallExpression(n) && n.expression.getText() === "titled") n.arguments.forEach(key);
-      else if (ts.isPropertyAssignment(n) && /^(?:kicker|blurb)$/.test(n.name.getText())) key(n.initializer);
+      else if (ts.isPropertyAssignment(n) && (file.endsWith("x") ? /^(?:kicker|blurb|message|subtitle|hint|tooltip|sub|desc|description|label|title)$/ : /^(?:kicker|blurb)$/).test(n.name.getText())) key(n.initializer);
       else if (ts.isJsxText(n)) {
         const inside = ts.isJsxElement(n.parent) ? n.parent.openingElement : null;
         // data-no-translate: a button of another website, named as it is written there
         const asIs = !!inside && (/^(?:code|pre|style)$/.test(inside.tagName.getText()) || /\bdata-no-translate\b/.test(inside.attributes.getText()));
         if (!asIs) markup(n, n.text);
-      } else if (ts.isJsxAttribute(n) && /^(?:placeholder|title|aria-label|label|alt|subtitle|description|hint|tooltip|eyebrow|blurb)$/.test(n.name.getText())) {
+      } else if (ts.isJsxAttribute(n) && /^(?:placeholder|title|aria-label|label|alt|subtitle|description|hint|tooltip|eyebrow|blurb|message|sub|body|text|note|caption|heading)$/.test(n.name.getText())) {
         if (n.initializer && ts.isStringLiteral(n.initializer)) markup(n, n.initializer.text, /^[A-Z]/.test(n.parent.parent.tagName.getText()));
       }
       ts.forEachChild(n, walk);

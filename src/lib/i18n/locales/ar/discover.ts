@@ -52,7 +52,7 @@ const discover: Record<string, string> = {
   "Featured": "مختارة",
   "Every saga in one place. Search anything: if it exists, it's here.":
     "كل سلسلة في مكان واحد. ابحث عن أي شيء: إن كان موجودًا، فهو هنا.",
-  "Search every collection on TMDB...": "ابحث في كل السلاسل على TMDB...",
+  "Search every collection on TMDB...": "ابحث في كل السلاسل على TMDB",
   "{label} · {n} collection": "{label} · سلسلة واحدة",
   "More {category}": "المزيد من {category}",
   "That's every {category} collection we could find.":

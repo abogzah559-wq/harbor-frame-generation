@@ -3,7 +3,7 @@ const awards: Record<string, string> = {
   "No data shipped for this award yet.": "لم تُشحن بيانات لهذه الجائزة بعد.",
   "No winners match these filters.": "لا فائزين يطابقون هذه الفلاتر.",
   "Clear filters": "مسح الفلاتر",
-  "Search by recipient or title…": "ابحث حسب المُكرَّم أو العنوان…",
+  "Search by recipient or title…": "ابحث حسب المُكرَّم أو العنوان",
   "All years": "كل السنوات",
   "Founded {year}": "تأسّست {year}",
   "{n} year": "سنة واحدة",
@@ -20,7 +20,7 @@ const awards: Record<string, string> = {
   "recorded winners": "فائزون مسجّلون",
   category: "فئة",
   categories: "فئات",
-  "Search winners or categories…": "ابحث عن الفائزين أو الفئات…",
+  "Search winners or categories…": "ابحث عن الفائزين أو الفئات",
   Grand: "كبرى",
   "{n} winner": "فائز واحد",
 };

@@ -9,21 +9,21 @@ const sync: Record<string, string> = {
   "Send": "إرسال",
   "Guests pick their own source": "يختار الضيوف مصدرهم الخاص",
   "Prompts guests to choose instead of auto-matching": "يطلب من الضيوف الاختيار بدلًا من المطابقة التلقائية",
-  "Harbor's public relay has not rolled out the latest protocol yet.": "لم يطرح مُرحِّل هاربور العام أحدث بروتوكول بعد.",
+  "Harbor's public relay has not rolled out the latest protocol yet.": "لم يصل آخر تحديث إلى وسيط هاربور العام بعد.",
   "It updates automatically; nothing to do.": "يتحدّث تلقائيًا؛ لا حاجة لفعل شيء.",
-  "Relay outdated. Your self-hosted relay is running an older version.": "المُرحِّل قديم. يعمل مُرحِّلك المستضاف ذاتيًا بإصدار أقدم.",
+  "Relay outdated. Your self-hosted relay is running an older version.": "الوسيط قديم. وسيطك الخاص يعمل بإصدار أقدم.",
   "Redeploy it to get the latest Watch Together fixes. Harbor's public relay updates on its own.":
-    "أعد نشره للحصول على أحدث إصلاحات المشاهدة معًا. يتحدّث مُرحِّل هاربور العام من تلقاء نفسه.",
-  "Open relay settings": "فتح إعدادات المُرحِّل",
+    "أعد نشره لتحصل على آخر إصلاحات المشاهدة معًا. وسيط هاربور العام يتحدّث من نفسه.",
+  "Open relay settings": "افتح إعدادات الوسيط",
   "Dismiss": "تجاهل",
   "Start a room first.": "ابدأ غرفة أولًا.",
   "Once you're in a room you can copy a link that joins anyone instantly: it sets the relay URL and the room code in one click.":
-    "بمجرد أن تكون في غرفة يمكنك نسخ رابط ينضمّ به أي شخص فورًا: فهو يضبط عنوان المُرحِّل ورمز الغرفة بنقرة واحدة.",
+    "بعد دخولك غرفة يمكنك نسخ رابط ينضمّ به أي شخص فورًا: يضبط عنوان الوسيط ورمز الغرفة بضغطة واحدة.",
   "Invite link": "رابط الدعوة",
   "Link copied": "تم نسخ الرابط",
   "Copy invite link": "نسخ رابط الدعوة",
   "Anyone who opens this link gets the relay URL and room code set automatically. Works in the browser too: no install required for the joiner.":
-    "أي شخص يفتح هذا الرابط يحصل على عنوان المُرحِّل ورمز الغرفة تلقائيًا. يعمل في المتصفح أيضًا: لا حاجة إلى تثبيت بالنسبة للمنضمّ.",
+    "كل من يفتح هذا الرابط يُضبط عنده عنوان الوسيط ورمز الغرفة تلقائيًا. يعمل في المتصفح أيضًا، بدون تثبيت.",
 
   Trakt: "Trakt",
   "Trakt sources": "مصادر Trakt",
@@ -33,7 +33,7 @@ const sync: Record<string, string> = {
   "Sync subtitles via text": "مزامنة الترجمة عبر النص",
   "Text-based sync": "مزامنة نصية",
   "Sync via text": "مزامنة عبر النص",
-  "Player not ready": "المشغل غير جاهز",
+  "Player not ready": "المشغّل غير جاهز",
   "Sync unavailable": "المزامنة غير متاحة",
   "Ready to save": "جاهز للحفظ",
   "First anchor": "النقطة الأولى",
@@ -55,7 +55,7 @@ const sync: Record<string, string> = {
     " أي شيء تحفظه تتم مزامنته أيضًا مع حساب Trakt الخاص بك.",
   " Connect Trakt in Settings to sync this list across devices.":
     " اربط Trakt في الإعدادات لمزامنة هذه القائمة عبر الأجهزة.",
-  " · Syncing Trakt…": " · جارٍ مزامنة Trakt…",
+  " · Syncing Trakt…": " · جارٍ مزامنة Trakt",
   "Trakt has no upcoming releases for your watchlist this month. Past months and dates more than six months out aren't covered by Trakt's calendar feed.":
     "لا توجد لدى Trakt إصدارات قادمة لقائمة مشاهدتك هذا الشهر. الأشهر الماضية والتواريخ التي تتجاوز ستة أشهر غير مشمولة في موجز تقويم Trakt.",
   "None of Trakt's most-anticipated upcoming releases land in this month. Try a different month.":
@@ -71,7 +71,7 @@ const sync: Record<string, string> = {
   "Trending on AniList": "الرائج على AniList",
   "Your AniList: {name}": "AniList الخاص بك: {name}",
   "Your AniList is empty": "AniList الخاص بك فارغ",
-  "Loading your AniList…": "جارٍ تحميل AniList الخاص بك…",
+  "Loading your AniList…": "جارٍ تحميل AniList الخاص بك",
   "Couldn't reach AniList. Try refreshing.": "تعذّر الوصول إلى AniList. حاول التحديث.",
   "Add anime to your AniList and they show up here, grouped by status and ready to edit.":
     "أضف أنمي إلى AniList الخاص بك ليظهر هنا، مجمّعًا حسب الحالة وجاهزًا للتعديل.",
@@ -86,7 +86,7 @@ const sync: Record<string, string> = {
   "Simkl lists no new shows or anime premiering this month. Try a different month.":
     "لا تُدرج Simkl أي مسلسلات أو أنمي جديدة تُعرض لأول مرة هذا الشهر. جرّب شهرًا مختلفًا.",
   "Your Simkl plan-to-watch list has no episodes airing this month. Switch to All upcoming to browse everything.":
-    "لا تحتوي قائمة «أنوي مشاهدتها» على Simkl على حلقات تُبثّ هذا الشهر. بدّل إلى «كل القادم» لتصفّح كل شيء.",
+    "لا تحتوي قائمة «أنوي المشاهدة» على Simkl على حلقات تُبث هذا الشهر. بدّل إلى «كل القادم» لتصفّح كل شيء.",
 
   "IMDb": "IMDb",
   "Letterboxd": "Letterboxd",
@@ -96,7 +96,7 @@ const sync: Record<string, string> = {
   "One list": "قائمة واحدة",
 
   "Sign in to": "سجّل الدخول إلى",
-  "Sign in to filter by your library": "سجّل الدخول للتصفية حسب مكتبتك",
+  "Sign in to filter by your library": "سجّل الدخول لتظهر أعمال مكتبتك فقط",
   "Sign in to see your library calendar": "سجّل الدخول لرؤية تقويم مكتبتك",
   "Sign in to Stremio or connect Trakt to see what you've been watching here.":
     "سجّل الدخول إلى Stremio أو اربط Trakt لرؤية ما كنت تشاهده هنا.",
@@ -113,23 +113,23 @@ const sync: Record<string, string> = {
   "Finishing an anime episode updates your AniList progress. Forward only: it never lowers a count you already have.": "إكمال حلقة أنمي يحدّث تقدمك على AniList. للتقدم فقط: لا يُنقص أبدًا عددًا لديك بالفعل.",
   "Use my AniList avatar as my Harbor avatar": "استخدام صورتي في AniList كصورتي في هاربور",
   "Show your AniList profile picture as your Harbor avatar.": "عرض صورتك الشخصية على AniList كصورتك في هاربور.",
-  "Disconnect from AniList": "إلغاء الارتباط بـ AniList",
-  "Disconnect AniList? Your lists will stop showing on the Anime page until you reconnect.": "هل تريد إلغاء ربط AniList؟ ستتوقف قوائمك عن الظهور في صفحة الأنمي حتى تقوم بإعادة الربط.",
+  "Disconnect from AniList": "إلغاء الارتباط بـ\u00a0AniList",
+  "Disconnect AniList? Your lists will stop showing on the Anime page until you reconnect.": "تفصل AniList؟ ستختفي قوائمك من صفحة الأنمي حتى تربطه من جديد.",
   "Disconnect": "إلغاء الارتباط",
   "today": "اليوم",
   "1 day ago": "قبل يوم واحد",
   "1 month ago": "قبل شهر واحد",
 
   "Connect your Simkl account": "ربط حسابك على Simkl",
-  "Sync and track movies, shows, and anime across everything you use. Harbor marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.": "زامن وتتبع الأفلام والمسلسلات والأنمي عبر كل ما تستخدمه. يقوم هاربور بتعليم ما تكمله كمُشاهَد في Simkl ويُبقي قائمة «أنوي مشاهدتها» محدثة. مجانًا على simkl.com.",
+  "Sync and track movies, shows, and anime across everything you use. Harbor marks what you finish as watched on Simkl and keeps your plan-to-watch list in step. Free at simkl.com.": "زامن وتتبّع الأفلام والمسلسلات والأنمي في كل ما تستخدمه. يعلّم هاربور ما تكمله في Simkl كمُشاهَد ويُبقي قائمة «أنوي المشاهدة» محدّثة. مجانًا على simkl.com.",
   "Connect Simkl": "ربط Simkl",
   "About Simkl": "حول Simkl",
-  "Harbor will mark what you finish as watched on Simkl and sync your plan-to-watch list.": "سيقوم هاربور بتعليم ما تكمله كمُشاهَد في Simkl ومزامنة قائمة «أنوي مشاهدتها» الخاصة بك.",
+  "Harbor will mark what you finish as watched on Simkl and sync your plan-to-watch list.": "يعلّم هاربور ما تكمله في Simkl كمُشاهَد ويزامن قائمة «أنوي المشاهدة».",
   "Authorized on this device": "مُصرّح على هذا الجهاز",
   "Use my Simkl avatar as my Harbor avatar": "استخدام صورتي في Simkl كصورتي في هاربور",
   "Wear your Simkl profile picture across Harbor instead of the default.": "استخدم صورتك الشخصية على Simkl عبر هاربور بدلًا من الصورة الافتراضية.",
-  "Disconnect from Simkl": "إلغاء الارتباط بـ Simkl",
-  "Disconnect Simkl? Syncing will stop until you reconnect.": "هل تريد إلغاء ربط Simkl؟ ستتوقف المزامنة حتى تقوم بإعادة الربط.",
+  "Disconnect from Simkl": "إلغاء الارتباط بـ\u00a0Simkl",
+  "Disconnect Simkl? Syncing will stop until you reconnect.": "تفصل Simkl؟ ستتوقف المزامنة حتى تربطه من جديد.",
 };
 
 export default sync;

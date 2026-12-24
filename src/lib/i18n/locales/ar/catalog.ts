@@ -17,12 +17,14 @@ const catalog: Record<string, string> = {
   "Series · {n}": "مسلسلات · {n}",
   "TV Shows · {n}": "مسلسلات تلفزيونية · {n}",
   "Cast · {n}": "طاقم العمل · {n}",
+  "Characters · {n}": "الشخصيات · {n}",
+  "Voiced by {name}": "بصوت {name}",
   "{name} (TV)": "{name} (تلفزيون)",
 
   Genre: "النوع",
   "TV Genre": "نوع تلفزيوني",
   Country: "الدولة",
-  "More for {name}": "المزيد لـ {name}",
+  "More for {name}": "المزيد لـ\u00a0{name}",
   "More Like This": "أعمال مشابهة",
   "You Might Also Like": "قد يعجبك أيضًا",
   "Top {n}": "أفضل {n}",
@@ -47,9 +49,9 @@ const catalog: Record<string, string> = {
 
   "No matches for these filters.": "لا توجد نتائج لهذه الفلاتر.",
   "Cinemeta didn't return anything for {genre}. Try a different genre or add a TMDB key.":
-    "لم تُرجع Cinemeta أي شيء لـ {genre}. جرّب نوعًا مختلفًا أو أضف مفتاح TMDB.",
+    "لم تُرجع Cinemeta أي شيء لـ\u00a0{genre}. جرّب نوعًا مختلفًا أو أضف مفتاح TMDB.",
   "That's everything Cinemeta has for {genre}. Add a TMDB key for deeper rails.":
-    "هذا كل ما لدى Cinemeta لـ {genre}. أضف مفتاح TMDB لصفوف أعمق.",
+    "هذا كل ما لدى Cinemeta لـ\u00a0{genre}. أضف مفتاح TMDB لصفوف أعمق.",
   "Year, runtime, language, and country filters need TMDB. Genre browsing falls back to Cinemeta automatically.":
     "تحتاج فلاتر السنة والمدة واللغة والدولة إلى TMDB. يعود تصفّح الأنواع إلى Cinemeta تلقائيًا.",
   "The best {genre} {media}, new and old.": "أفضل {media} من نوع {genre}، الجديدة والقديمة.",

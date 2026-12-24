@@ -41,7 +41,7 @@ const live: Record<string, string> = {
   "Discard recording": "تجاهل التسجيل",
   "What to record": "ما الذي تريد تسجيله",
   "Recording · {pct}% · {remaining} · click to manage":
-    "التسجيل · {pct}% · {remaining} · انقر للإدارة",
+    "التسجيل · {pct}% · {remaining} · اضغط للإدارة",
   "Saved as .ts (works in mpv, VLC, ffmpeg)":
     "محفوظ بصيغة .ts (يعمل في mpv وVLC وffmpeg)",
   "mpv is required for recording. Install mpv and restart Harbor.":
@@ -53,7 +53,7 @@ const live: Record<string, string> = {
   "Provider returned a webpage, not a playlist": "أعاد المزود صفحة ويب، وليس قائمة تشغيل",
   "Credentials are likely expired or the subscription is inactive. Edit the playlist URL above, or contact your provider.": "من المحتمل أن بيانات الاعتماد منتهية الصلاحية أو الاشتراك غير نشط. قم بتعديل رابط قائمة التشغيل أعلاه، أو تواصل مع المزود الخاص بك.",
   "Account is not active": "الحساب غير نشط",
-  "This Xtream account is expired, banned, or disabled on the provider side. Renew or confirm with your provider.": "حساب Xtream هذا منتهي الصلاحية أو محظور أو معطل من جانب المزود. قم بالتجديد أو التأكد مع المزود الخاص بك.",
+  "This Xtream account is expired, banned, or disabled on the provider side. Renew or confirm with your provider.": "حساب Xtream هذا منتهٍ أو محظور أو معطّل عند المزود. جدّد الاشتراك أو تواصل معهم.",
   "Xtream login was rejected": "تم رفض تسجيل الدخول إلى Xtream",
   "The server URL, username, or password is wrong. Edit the playlist and re-check the credentials your provider sent.": "رابط الخادم أو اسم المستخدم أو كلمة المرور خاطئة. قم بتعديل قائمة التشغيل وتأكد من بيانات الاعتماد التي أرسلها المزود.",
   "Provider did not return valid data": "لم يقم المزود بإرجاع بيانات صالحة",
@@ -61,7 +61,7 @@ const live: Record<string, string> = {
   "Bad username or password": "اسم المستخدم أو كلمة المرور غير صحيحة",
   "The credentials in the URL are wrong. Edit the playlist and double check the username and password against what your provider sent.": "بيانات الاعتماد في الرابط خاطئة. قم بتعديل قائمة التشغيل وتحقق من اسم المستخدم وكلمة المرور مقابل ما أرسله المزود.",
   "Provider blocked the request": "منع المزود الطلب",
-  "Your IP or device is blocked. Some providers geo restrict or limit how many devices can connect at once.": "تم حظر عنوان IP أو جهازك. يقوم بعض المزودين بتقييد الموقع الجغرافي أو الحد من عدد الأجهزة التي يمكنها الاتصال في نفس الوقت.",
+  "Your IP or device is blocked. Some providers geo restrict or limit how many devices can connect at once.": "عنوانك أو جهازك محظور. بعض المزودين يقيّدون الدولة أو عدد الأجهزة المتصلة في الوقت نفسه.",
   "Playlist URL not found": "رابط قائمة التشغيل غير موجود",
   "The server responded but the playlist is not at that URL. Check for typos and verify with your provider.": "استجاب الخادم ولكن قائمة التشغيل غير موجودة في هذا الرابط. تحقق من وجود أخطاء إملائية وتأكد مع المزود.",
   "Provider is rate limiting": "يفرض المزود حدًا على عدد الطلبات",
@@ -71,19 +71,19 @@ const live: Record<string, string> = {
   "Server did not respond": "الخادم لم يستجب",
   "The playlist server is down or your network is blocking it. Try again in a few minutes.": "خادم قائمة التشغيل معطل أو شبكتك تحظره. حاول مرة أخرى بعد بضع دقائق.",
   "Could not resolve hostname": "تعذر حل اسم المضيف",
-  "The URL hostname is wrong or no longer exists. Many providers rotate domains; ask your provider for an updated playlist URL.": "اسم المضيف للرابط خاطئ أو لم يعد موجودًا. يقوم العديد من المزودين بتغيير النطاقات بشكل دوري؛ اطلب من مزودك رابط قائمة تشغيل مُحدث.",
+  "The URL hostname is wrong or no longer exists. Many providers rotate domains; ask your provider for an updated playlist URL.": "عنوان الخادم في الرابط خاطئ أو لم يعد موجودًا. كثير من المزودين يغيّرون عناوينهم؛ اطلب من مزودك رابطًا جديدًا.",
   "Connection refused": "تم رفض الاتصال",
   "The playlist server actively refused the connection.": "رفض خادم قائمة التشغيل الاتصال بفعالية.",
-  "Connection reset by server": "تم إعادة تعيين الاتصال بواسطة الخادم",
+  "Connection reset by server": "قطع الخادم الاتصال",
   "The server rejected the request. Some providers block generic clients; verify the credentials work in their official app first.": "رفض الخادم الطلب. يحظر بعض المزودين التطبيقات العامة؛ تحقق من عمل بيانات الاعتماد في تطبيقهم الرسمي أولًا.",
   "Could not reach playlist server": "تعذر الوصول إلى خادم قائمة التشغيل",
-  "The host did not respond. The URL may have expired (many providers rotate domains), the server is down, or your network is blocking it. Contact your provider for an updated URL.": "لم يستجب المضيف. قد يكون الرابط منتهي الصلاحية (العديد من المزودين يغيرون النطاقات)، أو الخادم معطل، أو شبكتك تحظره. تواصل مع مزودك للحصول على رابط مُحدث.",
+  "The host did not respond. The URL may have expired (many providers rotate domains), the server is down, or your network is blocking it. Contact your provider for an updated URL.": "لم يستجب الخادم. قد يكون الرابط قديمًا (كثير من المزودين يغيّرون عناوينهم)، أو الخادم متوقفًا، أو شبكتك تحجبه. اطلب من مزودك رابطًا جديدًا.",
   "Server returned an empty response": "أرجع الخادم استجابة فارغة",
   "The server is reachable but is not sending any data. Check the URL or contact your provider.": "يمكن الوصول إلى الخادم ولكنه لا يرسل أي بيانات. تحقق من الرابط أو تواصل مع مزودك.",
   "Playlist contained no channels": "لا تحتوي قائمة التشغيل على قنوات",
-  "The URL is valid but the playlist is empty. The provider may be in maintenance, or the URL is misconfigured.": "الرابط صالح ولكن قائمة التشغيل فارغة. قد يكون المزود في وضع الصيانة، أو تم إعداد الرابط بشكل خاطئ.",
+  "The URL is valid but the playlist is empty. The provider may be in maintenance, or the URL is misconfigured.": "الرابط صحيح لكن القائمة فارغة. قد يكون المزود في صيانة، أو في الرابط خطأ.",
   "Playlist is too large": "قائمة التشغيل كبيرة جدًا",
-  "Harbor caps playlists at 80 MB to stay responsive. Most providers offer a filtered URL with fewer channels.": "يحدد هاربور سعة قوائم التشغيل بـ 80 ميجابايت للحفاظ على سرعة الاستجابة. يقدم معظم المزودين رابطًا مُصفى بعدد أقل من القنوات.",
+  "Harbor caps playlists at 80 MB to stay responsive. Most providers offer a filtered URL with fewer channels.": "يحدد هاربور سعة قوائم التشغيل بـ\u00a080 ميجابايت للحفاظ على سرعة الاستجابة. يقدم معظم المزودين رابطًا مُصفى بعدد أقل من القنوات.",
   "Could not load this playlist": "تعذر تحميل قائمة التشغيل هذه",
 
   "No channels match": "لا توجد قنوات مطابقة",
@@ -91,15 +91,15 @@ const live: Record<string, string> = {
 
   "Loading more channels ({shown} of {total})":
     "تحميل المزيد من القنوات ({shown} من {total})",
-  "All {total} channels loaded": "تم تحميل كل القنوات البالغة {total}",
+  "All {total} channels loaded": "ظهرت كل القنوات ({total})",
   "Loading program listings… channels are ready to play in the meantime.":
     "جارٍ تحميل قوائم البرامج… القنوات جاهزة للتشغيل في هذه الأثناء.",
-  "Loading playlist...": "جارٍ تحميل قائمة التشغيل...",
+  "Loading playlist...": "جارٍ تحميل قائمة التشغيل",
   "Try another word or another category.": "جرّب كلمة أخرى أو فئة أخرى.",
 
   "Channel categories": "فئات القنوات",
-  "Filter categories": "تصفية الفئات",
-  "Clear filter": "مسح التصفية",
+  "Filter categories": "فلتر الفئات",
+  "Clear filter": "امسح الفلتر",
   "No categories match": "لا توجد فئات مطابقة",
   "Hide category": "إخفاء الفئة",
   "Unhide {name}": "إظهار {name}",
@@ -165,7 +165,7 @@ const live: Record<string, string> = {
   "Plays every format in its original quality, with menus for audio and subtitles.":
     "يشغّل كل الصيغ بجودتها الأصلية، مع قوائم للصوت والترجمة.",
   "Local only": "محلي فقط",
-  "Credentials stored on this device. Nothing leaves your machine.": "يتم تخزين بيانات الاعتماد على هذا الجهاز. لا يوجد شيء يغادر جهازك.",
+  "Credentials stored on this device. Nothing leaves your machine.": "تُحفظ بيانات الدخول على هذا الجهاز ولا يخرج منها شيء.",
   "M3U playlist": "قائمة M3U",
   "Direct .m3u or get.php URL with credentials baked in.": "رابط مباشر لملف m3u، أو رابط get.php يتضمّن بيانات الدخول.",
   "Xtream codes": "أكواد Xtream",
@@ -173,7 +173,7 @@ const live: Record<string, string> = {
   "EPG / XMLTV only": "EPG / XMLTV فقط",
   "Standalone guide source to attach to existing playlists.": "مصدر دليل مستقل لربطه بقوائم التشغيل الحالية.",
   "Connect your provider.": "اربط المزود الخاص بك.",
-  "Pick how you authenticate. Everything is stored locally.": "اختر طريقة تسجيل الدخول. يتم تخزين كل شيء محليًا.",
+  "Pick how you authenticate. Everything is stored locally.": "اختر طريقة تسجيل الدخول. كل شيء يُحفظ على جهازك.",
   "Optional": "اختياري",
   "Playlist URL": "رابط قائمة التشغيل",
   "EPG URL": "رابط EPG",
@@ -196,7 +196,7 @@ const live: Record<string, string> = {
   "No playlist": "لا توجد قائمة تشغيل",
   "Add another playlist": "إضافة قائمة تشغيل أخرى",
   "Export as .m3u": "صدّر كملف m3u",
-  "URL + EPG saved": "تم حفظ الرابط و EPG",
+  "URL + EPG saved": "تم حفظ الرابط وEPG",
   "URL saved": "تم حفظ الرابط",
   "Switch to this playlist first": "قم بالتبديل إلى هذه القائمة أولًا",
 
@@ -212,7 +212,7 @@ const live: Record<string, string> = {
   "Home": "الرئيسية",
   "Grid": "شبكة",
   "Multiview": "متعدد",
-  "Stored as a standalone EPG source. No channels are loaded for EPG-only entries; they're kept here for future attachment to existing playlists.": "يتم حفظه كمصدر EPG مستقل. لا يتم تحميل أي قنوات لإدخالات EPG فقط؛ بل يتم الاحتفاظ بها هنا لربطها مستقبلًا بقوائم التشغيل الحالية.",
+  "Stored as a standalone EPG source. No channels are loaded for EPG-only entries; they're kept here for future attachment to existing playlists.": "يُحفظ كدليل برامج مستقل بدون قنوات، ليرتبط لاحقًا بقوائمك.",
 
   // Sports customization
   "sports.customize": "تخصيص",

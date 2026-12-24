@@ -3,7 +3,7 @@ const addons: Record<string, string> = {
   Installed: "مثبّتة",
   Install: "تثبيت",
   Installing: "جارٍ التثبيت",
-  "Installing…": "جارٍ التثبيت…",
+  "Installing…": "جارٍ التثبيت",
   Uninstalling: "جارٍ إلغاء التثبيت",
   "Installed locally": "مثبّتة محليًا",
   Updated: "تم التحديث",
@@ -35,11 +35,11 @@ const addons: Record<string, string> = {
   "No installed addon matches that.": "لا توجد إضافة مثبّتة تطابق ذلك.",
   Reorder: "إعادة ترتيب",
   "Change the order addons are tried in": "غيّر الترتيب الذي تُجرّب به الإضافات",
-  "Off · catalogs and streams hidden": "متوقّفة · الكتالوجات والبثوث مخفية",
+  "Off · catalogs and streams hidden": "متوقّفة · الكتالوجات والمصادر مخفية",
   Enabled: "مُفعّلة",
   Disabled: "مُعطّلة",
-  "Click to turn off": "انقر للإيقاف",
-  "Click to turn on": "انقر للتشغيل",
+  "Click to turn off": "اضغط للإيقاف",
+  "Click to turn on": "اضغط للتشغيل",
   "Turn {name} off": "إيقاف {name}",
   "Turn {name} on": "تشغيل {name}",
   "Re-configure this addon and apply the updated link": "أعد تهيئة هذه الإضافة وطبّق الرابط المحدّث",
@@ -58,7 +58,7 @@ const addons: Record<string, string> = {
   "Posters, ratings, lists": "الملصقات والتقييمات والقوائم",
   Subtitles: "الترجمات",
   "Captions in your language": "ترجمات بلغتك",
-  "Kitsu, MAL, season-aware": "Kitsu وMAL، مدركة للمواسم",
+  "Kitsu, MAL, season-aware": "Kitsu وMAL، تعرف مواسم الأنمي",
   Torrents: "التورنت",
   "Live TV": "البث المباشر",
   "OTA channels + IPTV": "قنوات البث الهوائي + IPTV",
@@ -92,7 +92,7 @@ const addons: Record<string, string> = {
   "Swapping configuration": "تبديل التهيئة",
   "Syncing to Stremio": "المزامنة مع Stremio",
   "Looks like a re-configure of {name}. We'll replace the existing entry so you don't end up with two copies.":
-    "يبدو أنها إعادة تهيئة لـ {name}. سنستبدل الإدخال الحالي حتى لا تنتهي بنسختين.",
+    "يبدو أنها إعادة تهيئة لـ\u00a0{name}. سنستبدل الإدخال الحالي حتى لا تنتهي بنسختين.",
   "Updating {name}": "جارٍ تحديث {name}",
   "Installing {name}": "جارٍ تثبيت {name}",
   addon: "إضافة",
@@ -122,7 +122,7 @@ const addons: Record<string, string> = {
   Resources: "الموارد",
   Types: "الأنواع",
   "ID prefixes": "بادئات المعرّف",
-  P2P: "مشاركين (P2P)",
+  P2P: "المشاركون (P2P)",
   Yes: "نعم",
   No: "لا",
   "Manifest URL": "رابط الإضافة",
@@ -142,7 +142,7 @@ const addons: Record<string, string> = {
   "Recommended for you": "موصى به لك",
 
   "Catalogs & metadata": "الكتالوجات والبيانات الوصفية",
-  Streams: "البثوث",
+  Streams: "المصادر",
   Sports: "الرياضة",
   Tools: "الأدوات",
 
@@ -184,15 +184,15 @@ const addons: Record<string, string> = {
     "سجّل الدخول إلى Stremio لتنظيم الإضافات المتزامنة مع حسابك.",
   "Good to know": "جدير بالمعرفة",
   "Number 1 gets asked first for streams when you press Play.":
-    "يُسأل رقم 1 أولًا عن البثوث عند الضغط على تشغيل.",
+    "تُطلب المصادر من رقم 1 أولًا عند الضغط على تشغيل.",
   "The order also decides which addon's rows win on your Home screen.":
-    "يحدّد الترتيب أيضًا صفوف أي إضافة تفوز في شاشتك الرئيسية.",
+    "والترتيب يحدد أيضًا أي إضافة تظهر صفوفها أولًا في الرئيسية.",
   "Nothing changes until you press Save. Leaving this page discards edits.":
     "لا يتغيّر شيء حتى تضغط حفظ. مغادرة هذه الصفحة تتجاهل التعديلات.",
   "The Backups button at the top keeps your last five orders. One click restores any of them.":
     "يحتفظ زرّ النسخ الاحتياطية في الأعلى بآخر خمسة ترتيبات. نقرة واحدة تستعيد أيًّا منها.",
   "Harbor double-checks with Stremio after saving, so a half-written order can't slip through.":
-    "يتحقّق هاربور مرتين مع Stremio بعد الحفظ، حتى لا يتسلّل ترتيب مكتوب جزئيًا.",
+    "يتأكد هاربور من الحفظ مع Stremio، فلا يضيع جزء من الترتيب.",
 
   "{n} addon": "إضافة واحدة",
   "Drag to reorder": "اسحب لإعادة الترتيب",
@@ -232,15 +232,15 @@ const addons: Record<string, string> = {
   "Move down": "نقل لأسفل",
   "See all ({n})": "عرض الكل ({n})",
   Anime: "أنمي",
-  "Loading…": "جارٍ التحميل…",
+  "Loading…": "جارٍ التحميل",
   "Untitled addon": "إضافة بلا عنوان",
   "Paste manifest URL or stremio:// link": "الصق رابط الإضافة أو رابط stremio://\u200e",
   "Install from URL: paste any manifest or stremio:// link":
     "ركّب من رابط: الصق رابط أي إضافة أو رابط stremio://\u200e",
   "Click below to open {name}'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
-    "انقر أدناه لفتح صفحة إعداد {name}. اختر خياراتك، ثم انسخ رابط التثبيت الذي تمنحك إياه والصقه أدناه لتحديث الإضافة.",
+    "اضغط أدناه لفتح صفحة إعداد {name}. اختر خياراتك، ثم انسخ رابط التثبيت الذي تمنحك إياه والصقه أدناه لتحديث الإضافة.",
   "Click below to open {name}'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.":
-    "انقر أدناه لفتح صفحة إعداد {name} في متصفّح هاربور المدمج. اختر خياراتك. عند النقر على تثبيت في صفحتها، يلتقط هاربور الرابط تلقائيًا ويحدّث الإضافة.",
+    "اضغط أدناه لفتح صفحة إعداد {name} في متصفّح هاربور المدمج. اختر خياراتك. عند الضغط على تثبيت في صفحتها، يلتقط هاربور الرابط تلقائيًا ويحدّث الإضافة.",
 
   "Essential addons": "إضافات أساسية",
   "Start here. The ones almost everyone has.": "ابدأ من هنا. الإضافات التي لدى الجميع تقريبًا.",
@@ -250,12 +250,12 @@ const addons: Record<string, string> = {
   "Free torrent + usenet": "تورنت ويوزنت مجاني",
   "No subscription needed. Quality varies.": "لا يتطلب اشتراكًا. تتفاوت الجودة.",
   "Anime done right": "أفضل إضافات الأنمي",
-  "Kitsu IDs, fansub-friendly, season-aware.": "معرّفات Kitsu، متوافقة مع ترجمات المعجبين، مدركة للمواسم.",
+  "Kitsu IDs, fansub-friendly, season-aware.": "معرّفات Kitsu، تناسب ترجمات المعجبين وتعرف المواسم.",
   "Proper search across providers, foreign-language coverage.":
     "بحث دقيق عبر المزوّدين، وتغطية للّغات الأجنبية.",
   "Better posters, ratings, episode info.": "ملصقات وتقييمات ومعلومات حلقات أفضل.",
   "Sports & live TV": "الرياضة والبث المباشر",
-  "Live streams that actually work.": "بثوث مباشرة تعمل فعلًا.",
+  "Live streams that actually work.": "قنوات مباشرة تعمل فعلًا.",
   "Power tools": "أدوات احترافية",
   "Quality-of-life upgrades. Sync, ratings, trailers.": "تحسينات لجودة الاستخدام. مزامنة وتقييمات ومقاطع دعائية.",
   "NSFW. Hidden until enabled.": "محتوى للبالغين. مخفي حتى يُفعّل.",
