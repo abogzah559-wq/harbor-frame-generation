@@ -1,10 +1,20 @@
-# Harbor Frame Generation boost-16
+# Harbor Frame Generation boost-17
 
 Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harborstremio/harbor), a desktop app for watching films and series through Stremio addons, with **Boost** added to its built-in mpv player: AI frame generation, GPU upscaling and a GPU budget that keeps playback smooth. Everything runs inside Harbor; no other program is needed.
 
 > If you are on boost-11 or older, install this release once by hand; from boost-12 on, updates install by themselves.
 
-## New in boost-16
+## New in boost-17
+
+### Frame generation on new NVIDIA drivers
+- **The frame generation plugin now comes inside the installer, built by this project.** The engine inside the published plugin has a known fault that can make it hang with NVIDIA drivers newer than 565. Ours carries the engine's own fix for it, and runs through a test on Windows before every release. If you have such a card, your report is welcome.
+- **Nothing else to install.** The parts of Microsoft's C++ runtime that Boost needs come with Harbor. On a computer without them Boost could not start.
+- The plugin from earlier versions is replaced by itself the next time Boost starts.
+
+### Fixed
+- When the very first start of Harbor is a double click on a video, the setup no longer covers it: it waits until the video is closed.
+
+## boost-16
 
 ### A new look
 - **Every screen was drawn again**: home, title pages, player, search, sources, settings, library, live TV, first setup, windows, menus and messages. One scale of text sizes, one spacing grid, solid dark surfaces and clear contrast.
