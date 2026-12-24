@@ -214,6 +214,7 @@ function CommunityCard({
         return;
       }
       await installAddon(m.id, addon.manifestUrl);
+      window.dispatchEvent(new CustomEvent("harbor:addons-changed", { detail: { id: m.id, installed: true } }));
       onChange?.();
     } catch (err) {
       console.warn("[community-rail] install failed", err);

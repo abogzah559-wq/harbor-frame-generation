@@ -352,7 +352,6 @@ const ar: Record<string, string> = {
   "No videos right now. Ask a grown-up!": "لا توجد فيديوهات الآن. اسأل أحد الكبار!",
   "Playing now": "يعمل الآن",
   "Video {n}": "فيديو {n}",
-  "Edit row": "عدّل الصف",
   "Mark watched": "علّم كمُشاهد",
   "Remove from watchlist": "احذف من قائمة المشاهدة",
   "Add to watchlist": "أضف لقائمة المشاهدة",

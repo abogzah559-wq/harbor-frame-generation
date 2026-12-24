@@ -4,7 +4,6 @@ import { PageHeader } from "@/components/page-header";
 import traktLogo from "@/assets/trakt.svg";
 import anilistLogo from "@/assets/anilist.png";
 import simklLogo from "@/assets/simkl.png";
-import letterboxdLogo from "@/assets/addon-logos/letterboxd.png";
 import malLogo from "@/assets/mal.png";
 import { useAnilist } from "@/lib/anilist/provider";
 import { useMal } from "@/lib/mal/provider";
@@ -13,7 +12,6 @@ import { useTrakt } from "@/lib/trakt/provider";
 import { useScrollMemory } from "@/lib/view";
 import { useT } from "@/lib/i18n";
 import { watchlistHas } from "@/lib/watchlist";
-import { useLetterboxd } from "@/lib/stremboxd/provider";
 import { AnilistTab } from "./library/anilist-tab";
 import { HistoryTab } from "./library/history-tab";
 import { LocalTab } from "./library/local-tab";
@@ -23,7 +21,6 @@ import { TabBtn, type Tab } from "./library/shared";
 import { SimklTab } from "./library/simkl-tab";
 import { TraktTab } from "./library/trakt-tab";
 import { WatchlistTab } from "./library/watchlist-tab";
-import { LetterboxdTab } from "./library/letterboxd-tab";
 import { pushActivityHint } from "@/lib/discord/activity-hint";
 
 const LIBRARY_TAB_KEY = "harbor.library.tab";
@@ -39,7 +36,6 @@ function readSavedTab(): Tab {
       v === "trakt" ||
       v === "anilist" ||
       v === "simkl" ||
-      v === "letterboxd" ||
       v === "mal"
     )
       return v;
@@ -53,7 +49,6 @@ export function LibraryView({ active }: { active: boolean }) {
   const { isConnected: anilistConnected } = useAnilist();
   const { isConnected: malConnected } = useMal();
   const { isConnected: simklConnected } = useSimkl();
-  const lb = useLetterboxd();
   const scrollRef = useRef<HTMLElement>(null);
   useScrollMemory("library", scrollRef, active);
 
@@ -76,10 +71,6 @@ export function LibraryView({ active }: { active: boolean }) {
   }, [tab, simklConnected]);
 
   useEffect(() => {
-    if (tab === "letterboxd" && !lb.isActive) setTab("watchlist");
-  }, [tab, lb.isActive]);
-
-  useEffect(() => {
     if (tab === "mal" && !malConnected) setTab("watchlist");
   }, [tab, malConnected]);
 
@@ -96,8 +87,6 @@ export function LibraryView({ active }: { active: boolean }) {
             ? "Browsing their Trakt library"
             : tab === "simkl"
               ? "Browsing their Simkl library"
-              : tab === "letterboxd"
-                ? "Browsing their Letterboxd library"
               : tab === "mal"
                 ? "Browsing their MyAnimeList library"
                 : "Browsing their Stremio library";
@@ -117,7 +106,6 @@ export function LibraryView({ active }: { active: boolean }) {
           anilistConnected={anilistConnected}
           malConnected={malConnected}
           simklConnected={simklConnected}
-          lbConnected={lb.isActive}
         />
         {tab === "watchlist" && <WatchlistTab />}
         {tab === "history" && <HistoryTab />}
@@ -126,7 +114,6 @@ export function LibraryView({ active }: { active: boolean }) {
         {tab === "trakt" && traktConnected && <TraktTab />}
         {tab === "anilist" && anilistConnected && <AnilistTab />}
         {tab === "simkl" && simklConnected && <SimklTab />}
-        {tab === "letterboxd" && lb.isActive && <LetterboxdTab />}
         {tab === "mal" && malConnected && <MalTab />}
       </div>
     </main>
@@ -140,7 +127,6 @@ function Header({
   anilistConnected,
   malConnected,
   simklConnected,
-  lbConnected,
 }: {
   tab: Tab;
   onTab: (t: Tab) => void;
@@ -148,7 +134,6 @@ function Header({
   anilistConnected: boolean;
   malConnected: boolean;
   simklConnected: boolean;
-  lbConnected: boolean;
 }) {
   const t = useT();
   return (
@@ -196,12 +181,6 @@ function Header({
           <TabBtn active={tab === "simkl"} onClick={() => onTab("simkl")}>
             <img src={simklLogo} alt="" className="h-4.5 w-4.5 object-contain" />
             Simkl
-          </TabBtn>
-        )}
-        {lbConnected && (
-          <TabBtn active={tab === "letterboxd"} onClick={() => onTab("letterboxd")}>
-            <img src={letterboxdLogo} alt="" className="h-4.5 w-4.5 rounded-[3px] object-contain" />
-            Letterboxd
           </TabBtn>
         )}
       </div>

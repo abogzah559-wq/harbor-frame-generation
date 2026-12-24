@@ -129,6 +129,14 @@ export function freeStorageSpace(): { freedBytes: number; pruned: string[] } {
 const PROACTIVE_PER_KEY_THRESHOLD = 256 * 1024;
 const PROACTIVE_TOTAL_THRESHOLD = 3.5 * 1024 * 1024;
 
+/** What lists and, up to boost-17, a sign-in through Stremboxd left behind:
+ *  the token, the member's number, and the rows of the home screen. */
+export const LETTERBOXD_LEFTOVERS = [
+  "harbor.letterboxd.session.v1",
+  "harbor.home.rows.v1:letterboxd",
+  "harbor.home.rows.v1:letterboxd-public",
+];
+
 const DEAD_CACHE_PREFIXES = ["harbor.picker-cache."];
 const VERSIONED_CACHE_PREFIXES = ["harbor.awards.wikidata"];
 
@@ -159,6 +167,7 @@ function purgeOldCacheVersions(): void {
 
 export function proactiveStorageCleanup(): void {
   if (typeof localStorage === "undefined") return;
+  LETTERBOXD_LEFTOVERS.forEach(pruneOne);
   purgeDeadCaches();
   purgeOldCacheVersions();
   const entries = prunableEntries();

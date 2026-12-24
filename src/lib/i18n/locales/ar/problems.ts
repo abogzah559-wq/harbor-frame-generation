@@ -117,14 +117,6 @@ const problems: Record<string, string> = {
   "Unknown webhook kind": "نوع التنبيه غير معروف",
   "Sending failed. Check the link and try again.": "فشل الإرسال. تأكد من الرابط وحاول مرة أخرى.",
 
-  // Letterboxd
-  "Unexpected manifest from Stremboxd.": "وصلنا رد غير متوقع من Stremboxd.",
-  "No catalogs returned for this configuration.": "لم تصل أي كتالوجات بهذه الإعدادات.",
-  "No watchlist came back for this username. Check that it is correct and public. Stremboxd may also be refusing links made by apps.":
-    "لم تصل قائمة مشاهدة لهذا الاسم. تأكد من أن الاسم صحيح والحساب عام. وقد يكون السبب أن Stremboxd يرفض الروابط التي تصنعها التطبيقات.",
-  "Invalid configuration.": "الإعدادات غير صحيحة.",
-  "Could not reach Stremboxd. Check your connection.": "تعذّر الوصول إلى Stremboxd. تأكد من اتصالك.",
-
   // live TV
   "HTTP 401: bad username or password. Check the URL credentials with your provider.":
     "اسم المستخدم أو كلمة المرور خطأ (401). راجع البيانات مع مزوّدك.",

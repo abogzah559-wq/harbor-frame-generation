@@ -1,12 +1,11 @@
 import { Component, useCallback, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from "react";
 import { ExternalLink, Heart, Loader2, MessageCircle, RefreshCw, Users } from "lucide-react";
 import type { Meta } from "@/lib/cinemeta";
-import { useLetterboxd } from "@/lib/stremboxd/provider";
 import {
   fetchLetterboxdFriendsReviews,
-  fetchLetterboxdReviewsDirect,
+  fetchLetterboxdReviews,
   type LetterboxdReview,
-} from "@/lib/stremboxd/client";
+} from "@/lib/letterboxd/reviews";
 import { openUrl } from "@/lib/window";
 import { useT, formatDate } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
@@ -37,7 +36,6 @@ export function LetterboxdReviews({ meta, imdbId }: { meta: Meta; imdbId: string
 
 function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string | null }) {
   const t = useT();
-  const lb = useLetterboxd();
   const [reviews, setReviews] = useState<LetterboxdReview[]>([]);
   const [friendsReviews, setFriendsReviews] = useState<LetterboxdReview[]>([]);
   const [loading, setLoading] = useState(false);
@@ -47,11 +45,12 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
   const [tried, setTried] = useState(false);
   const [showAll, setShowAll] = useState(false); // "Load more" toggle
   const { settings } = useSettings();
+  const { enabled, username } = settings.letterboxd;
   const [blurred, setBlurred] = useState(true);
 
   const effectiveImdbId = imdbId ?? (meta.id.startsWith("tt") ? meta.id : null);
 
-  const shown = lb.isActive && meta.type !== "series";
+  const shown = enabled && meta.type !== "series";
 
   const run = useRef(0); // answers to an earlier question are not shown
 
@@ -69,10 +68,10 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
     setShowAll(false);
     let slug: string | null = null;
     try {
-      const result = await fetchLetterboxdReviewsDirect(effectiveImdbId);
+      const result = await fetchLetterboxdReviews(effectiveImdbId);
       if (mine !== run.current) return;
       setReviews(result.reviews);
-      slug = result.reviews[0]?.url.match(/letterboxd\.com\/film\/([^/]+)/)?.[1] ?? null;
+      slug = result.reviews.length > 0 ? result.slug : null;
       if (slug) setFilmSlug(slug);
     } catch (e) {
       console.error("[Letterboxd Reviews] fetch error:", e);
@@ -84,10 +83,10 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
     }
 
     // Those of friends are public too: the name is enough
-    if (slug) {
+    if (slug && username) {
       setLoadingFriends(true);
       try {
-        const friends = await fetchLetterboxdFriendsReviews(lb.username, slug);
+        const friends = await fetchLetterboxdFriendsReviews(username, slug);
         if (mine === run.current) setFriendsReviews(friends);
       } catch (e) {
         console.error("[Letterboxd Reviews] friends fetch error:", e);
@@ -95,7 +94,7 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
         if (mine === run.current) setLoadingFriends(false);
       }
     }
-  }, [shown, effectiveImdbId, lb.username]);
+  }, [shown, effectiveImdbId, username]);
 
   useEffect(() => {
     fetchReviews();
@@ -155,7 +154,8 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
   }
 
   // Friends = use friends reviews (from /{username}/friends/film/{slug}/reviews/)
-  const filtered = filter === "friends" ? friendsReviews : reviews;
+  const friendsOnly = filter === "friends" && !!username;
+  const filtered = friendsOnly ? friendsReviews : reviews;
 
   // Show first 5 by default, "Load more" reveals the rest
   const VISIBLE_COUNT = 5;
@@ -178,19 +178,21 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
           {/* Filters */}
           <div className="flex items-center gap-1 rounded-lg bg-elevated/40 p-0.5 ring-1 ring-edge-soft/60">
             <FilterBtn
-              active={filter === "all"}
+              active={!friendsOnly}
               onClick={() => { setFilter("all"); setShowAll(false); }}
               icon={<MessageCircle size={12} />}
               label={t("All")}
               count={reviews.length}
             />
-            <FilterBtn
-              active={filter === "friends"}
-              onClick={() => { setFilter("friends"); setShowAll(false); }}
-              icon={<Users size={12} />}
-              label={t("Friends")}
-              count={loadingFriends ? undefined : friendsReviews.length}
-            />
+            {username && (
+              <FilterBtn
+                active={friendsOnly}
+                onClick={() => { setFilter("friends"); setShowAll(false); }}
+                icon={<Users size={12} />}
+                label={t("Friends")}
+                count={loadingFriends ? undefined : friendsReviews.length}
+              />
+            )}
           </div>
 
           {/* Refresh */}
@@ -217,7 +219,7 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
 
       {filtered.length === 0 && !loading && (
         <p className="text-label text-ink-muted py-4">
-          {filter === "friends"
+          {friendsOnly
             ? loadingFriends
               ? t("Loading friends' reviews…")
               : t("No reviews from your friends for this film.")

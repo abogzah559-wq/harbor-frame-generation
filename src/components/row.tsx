@@ -129,7 +129,6 @@ function cardGrowth(rowWidth: number, shape: RowShape): number {
 
 export function Row({
   title,
-  titleExtra,
   className = "",
   min = 144,
   shape = "portrait",
@@ -145,7 +144,6 @@ export function Row({
   titleScale = 1,
 }: {
   title?: React.ReactNode;
-  titleExtra?: React.ReactNode;
   className?: string;
   min?: number;
   shape?: RowShape;
@@ -490,7 +488,6 @@ export function Row({
               >
                 {typeof title === "string" ? <Kashida>{uiText(title)}</Kashida> : title}
               </h3>
-              {titleExtra}
             </div>
           )}
           {(onViewAll || headerRight) && (

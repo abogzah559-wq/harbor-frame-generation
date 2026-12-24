@@ -75,12 +75,10 @@ describe("damaged settings", () => {
     expect(s).toMatchObject({ episodeLayout: DEFAULT.episodeLayout, mpvHwdec: DEFAULT.mpvHwdec });
   });
 
-  it("a Letterboxd sign-in of an older version becomes the public profile", () => {
-    const before = { ...DEFAULT.letterboxd, enabled: true, username: "a" };
-    const ids = ["letterboxd-diary", "letterboxd-watchlist", "letterboxd-friends", "letterboxd-recommended", "letterboxd-list-7"];
-    const kept = ["letterboxd-watchlist", "letterboxd-list-7"];
-    const s = load({ ...saved(), letterboxd: { ...before, mode: "full", encodedConfig: "old", selectedCatalogs: ids, hiddenCatalogs: ids, catalogOrder: ids } });
-    expect(s.letterboxd).toEqual({ ...before, selectedCatalogs: kept, hiddenCatalogs: kept, catalogOrder: kept });
+  it("of Letterboxd only the switch and the name stay", () => {
+    const old = { mode: "full", encodedConfig: "old", selectedCatalogs: ["letterboxd-diary"], hiddenCatalogs: [], catalogOrder: [], showRatingsOnPosters: true, listRefs: [{ id: "7", name: "L" }] };
+    const kept = { enabled: true, username: "a" };
+    expect(load({ ...saved(), letterboxd: { ...old, ...kept } }).letterboxd).toEqual(kept);
   });
 
   it("numbers come back as numbers, inside what a screen can show", () => {

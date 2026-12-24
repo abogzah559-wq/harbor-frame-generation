@@ -1,10 +1,20 @@
-# Harbor Frame Generation boost-18
+# Harbor Frame Generation boost-19
 
 Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harborstremio/harbor), a desktop app for watching films and series through Stremio addons, with **Boost** added to its built-in mpv player: AI frame generation, GPU upscaling and a GPU budget that keeps playback smooth. Everything runs inside Harbor; no other program is needed.
 
 > If you are on boost-11 or older, install this release once by hand; from boost-12 on, updates install by themselves.
 
-## New in boost-18
+## New in boost-19
+
+### Letterboxd lists come from your own address
+- **Harbor no longer makes addresses of Stremboxd by itself.** Its developer asked for this along with the sign-in. The Letterboxd rows on the home, films and discover pages, the Letterboxd tab of the library and their settings are gone, and Harbor sends nothing to Stremboxd on its own any more.
+- **To have your lists again**, get your own address at [stremboxd.com](https://stremboxd.com) and paste it in **Addons**. It then works like any other addon. The way there is also in **Settings → Letterboxd**.
+- **Reviews stay.** Film pages still show the reviews of letterboxd.com, now also without a user name. With yours, they show those of your friends too.
+
+### Fixed
+- The rows of an addon you add by its address, or from the community list, come to the home screen at once. Until now they came after a restart.
+
+## boost-18
 
 ### Letterboxd: no more signing in
 - **Harbor no longer asks for your Letterboxd password.** Signing in sent the password to Stremboxd, the service that connects Harbor to Letterboxd, and its developer asked for the sign-in to be removed. If you had signed in, the update deletes what was saved of it from your computer.

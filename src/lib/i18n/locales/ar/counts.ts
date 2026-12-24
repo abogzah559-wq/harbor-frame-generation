@@ -117,7 +117,6 @@ const counts: Record<string, string> = {
   "Rising · +{n} stars in 24h": "في صعود · +{n|نجمة|نجمتان|# نجوم|# نجمة} خلال 24 ساعة",
   "{count} community ratings on stremio-addons.net":
     "{count|تقييم واحد|تقييمان|# تقييمات|# تقييمًا} من الناس في stremio-addons.net",
-  "Connected — {n} catalogs available": "متصل، ولديك {n|كتالوج واحد|كتالوجان|# كتالوجات|# كتالوجًا}",
 
   // channels
   "{n} channels": "{n|قناة واحدة|قناتان|# قنوات|# قناة}",

@@ -9,7 +9,7 @@ import { WatchlistCard } from "./watchlist-card";
 export { WatchlistCard } from "./watchlist-card";
 export { hydrateLibraryMeta } from "./hydrate-meta";
 
-export type Tab = "watchlist" | "history" | "local" | "lists" | "trakt" | "anilist" | "simkl" | "letterboxd" | "mal";
+export type Tab = "watchlist" | "history" | "local" | "lists" | "trakt" | "anilist" | "simkl" | "mal";
 
 export type TypeKey = "all" | "movie" | "series";
 

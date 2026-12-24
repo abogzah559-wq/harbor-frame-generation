@@ -96,9 +96,6 @@ const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v ===
 const texts = (v: unknown, ...keys: string[]) => record(v) && keys.every((k) => typeof v[k] === "string");
 const number = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const named = (v: unknown) => record(v) && number(v.id) && typeof v.name === "string";
-/** Letterboxd shows these to a signed-in member only, and Harbor does not sign in. */
-const MEMBERS_ONLY = ["letterboxd-diary", "letterboxd-friends", "letterboxd-recommended"];
-const publicCatalog = (v: unknown) => typeof v === "string" && !MEMBERS_ONLY.includes(v);
 const listOrNone = (v: unknown) => v == null || Array.isArray(v);
 
 /** What an entry of a list must look like; lists not named here hold text. */
@@ -118,10 +115,6 @@ const ENTRY: Record<string, (v: unknown) => boolean> = {
     record((v as Record<string, unknown>).channels),
   "homeRows.customSources": (v) =>
     texts(v, "id", "title") && Array.isArray((v as { folders?: unknown }).folders) && (v as { folders: unknown[] }).folders.every(record),
-  "letterboxd.selectedCatalogs": publicCatalog,
-  "letterboxd.hiddenCatalogs": publicCatalog,
-  "letterboxd.catalogOrder": publicCatalog,
-  "letterboxd.listRefs": (v) => texts(v, "id", "name"),
   "customCalendar.trackedPeople": named,
   "customCalendar.genres": named,
   "customCalendar.watchProviders": named,

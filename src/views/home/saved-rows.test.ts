@@ -75,12 +75,6 @@ describe("rows that are missing", () => {
     const settings = { simklHomeRailsEnabled: true, simklUpNextRailEnabled: true, simklTrendingRailEnabled: true, tmdbKey: "", simklGranularFilters: { shows: on, anime: on, movies: on } };
     return run((onLost) => buildSimklHomeRows(settings as unknown as Settings, onLost));
   };
-  const letterboxd = async () => {
-    const { buildLetterboxdHomeRows } = await import("@/lib/stremboxd/home-rails");
-    return run((onLost) =>
-      buildLetterboxdHomeRows({ configSegment: "c", selectedCatalogs: ["letterboxd-watchlist", "letterboxd-popular"] }, onLost),
-    );
-  };
 
   it("Trakt: an emptied list is not a lost one", async () => {
     net.answers = { "/sync/watchlist": [], "/recommendations/movies": films(5), "/recommendations/shows": [] };
@@ -97,9 +91,5 @@ describe("rows that are missing", () => {
     const { rows, lost } = await simkl();
     expect(rows).toEqual(["simkl-trending"]);
     expect(lost).toEqual(["simkl-upcoming", "simkl-watching-anime", "simkl-watching-shows"]);
-  });
-  it("Letterboxd: an emptied list is not a lost one", async () => {
-    net.answers = { "letterboxd-watchlist": { metas: [] } };
-    expect(await letterboxd()).toEqual({ rows: [], lost: ["letterboxd-letterboxd-popular"] });
   });
 });

@@ -304,8 +304,6 @@ const settingsNotes: Record<string, string> = {
   "{y}y ago": "قبل {y} سنة",
 
   // Lists of the linked services, and the awards of a person
-  "Couldn't reach Letterboxd. Try refreshing.": "تعذّر الوصول إلى Letterboxd. جرّب التحديث.",
-  "Your Letterboxd watchlist is empty.": "قائمة مشاهدتك في Letterboxd فارغة.",
   "No items found in this section.": "لا يوجد شيء في هذا القسم.",
   "{label} details": "تفاصيل {label}",
   "{n} win": "{n} فوز",

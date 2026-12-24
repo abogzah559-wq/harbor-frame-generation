@@ -122,8 +122,6 @@ const sentences: Record<string, string> = {
   "Deleted \"{name}\"": "حذفنا «{name}»",
   "\"{name}\" and everything in it will be removed. This cannot be undone.": "سيُحذف «{name}» وكل ما فيه، ولا يمكنك استعادته.",
   "Delete \"{name}\"? This can't be undone.": "حذف «{name}»؟ لا يمكنك استعادته.",
-  "Couldn't reach Letterboxd. Try refreshing.": "تعذّر الوصول إلى Letterboxd. جرّب التحديث.",
-  "Your Letterboxd watchlist is empty.": "قائمة مشاهدتك في Letterboxd فارغة.",
 
   // search
   "Looking for \"{q}\"": "جارٍ البحث عن «{q}»",

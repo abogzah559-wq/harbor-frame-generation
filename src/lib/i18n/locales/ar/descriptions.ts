@@ -108,16 +108,11 @@ const descriptions: Record<string, string> = {
   "Double soft restore. For heavy compression artifacts.": "ترميم ناعم مضاعف. للفيديو المضغوط كثير.",
   "Denoise then restore. Balanced cleanup and detail.": "إزالة تشويش ثم ترميم. توازن بين النظافة والتفاصيل.",
 
-  // Letterboxd rows
+  // lists of the Stremboxd addon
   "Letterboxd Watchlist": "قائمة المشاهدة في Letterboxd",
   "Recent Diary": "آخر اليوميات",
   "Friends' Activity": "نشاط الأصدقاء",
   "Top 250 Narrative Features": "أفضل 250 فيلمًا روائيًا",
-  "{name}'s Watchlist": "قائمة مشاهدة {name}",
-  "{name}'s Recent Diary": "آخر يوميات {name}",
-  "{name}'s Liked Films": "أفلام أعجبت {name}",
-  "{name}'s Friends Activity": "نشاط أصدقاء {name}",
-  "Recommended for {name}": "ترشيحات لـ {name}",
 
   // daily rows
   "Award Winning": "أعمال فازت بجوائز",

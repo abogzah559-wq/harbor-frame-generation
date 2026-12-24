@@ -432,6 +432,11 @@ export function AddonsView() {
           onInstall={async (rawUrl, opts) => {
             try {
               const result = await installFromUrl(rawUrl, opts);
+              window.dispatchEvent(
+                new CustomEvent("harbor:addons-changed", {
+                  detail: { id: result.addon.manifest.id, installed: true },
+                }),
+              );
               refetch();
               showToast(
                 "ok",

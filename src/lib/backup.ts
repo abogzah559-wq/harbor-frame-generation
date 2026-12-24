@@ -1,6 +1,7 @@
 import { downloadText } from "@/lib/download-text";
 import { loadBgImage, loadOwnBgImages, saveBgImage } from "@/lib/theme-storage";
 import { t } from "@/lib/i18n";
+import { LETTERBOXD_LEFTOVERS } from "@/lib/storage-recovery";
 
 declare const __APP_VERSION__: string;
 
@@ -22,8 +23,7 @@ function isPortable(key: string): boolean {
   if (!key.startsWith("harbor.")) return false;
   if (key === "harbor.auth" || key.startsWith("harbor.auth.")) return false;
   if (key === "harbor.together.clientId") return false;
-  // a sign-in to Letterboxd, in files saved up to boost-17
-  if (key === "harbor.letterboxd.session.v1" || key === "harbor.home.rows.v1:letterboxd") return false;
+  if (LETTERBOXD_LEFTOVERS.includes(key)) return false;
   return true;
 }
 

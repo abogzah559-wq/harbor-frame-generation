@@ -48,8 +48,6 @@ import { fetchSimklPlaybackItems } from "@/lib/simkl/playback";
 import { useSimkl } from "@/lib/simkl/provider";
 import { useAnilist } from "@/lib/anilist/provider";
 import { loadAnilistWatchedMap } from "@/lib/anilist/watched-map";
-import { useLetterboxd } from "@/lib/stremboxd/provider";
-import { buildLetterboxdHomeRows } from "@/lib/stremboxd/home-rails";
 import { useProfiles } from "@/lib/profiles";
 import { useMediaFavorites, type MediaEntry } from "@/lib/media-favorites";
 import { useLocalWatchlist } from "@/lib/local-watchlist";
@@ -105,7 +103,6 @@ export function Home({ active = true }: { active?: boolean }) {
   const { isConnected: traktConnected, username: traktName } = useTrakt();
   const { isConnected: simklConnected, username: simklName } = useSimkl();
   const { isConnected: anilistConnected, userName: anilistName } = useAnilist();
-  const letterboxd = useLetterboxd();
   const profileId = useProfiles().activeId ?? "";
   // Every profile has its own accounts: what one of them answered is kept with
   // the account it is about.
@@ -337,32 +334,6 @@ export function Home({ active = true }: { active?: boolean }) {
     };
   }, [simklOwner, setSimklCw, markAnswered]);
 
-  const letterboxdRows = useSavedRows(
-    "letterboxd-public",
-    letterboxd.isActive
-      ? JSON.stringify([
-          profileId,
-          letterboxd.username,
-          letterboxd.configSegment,
-          letterboxd.selectedCatalogs,
-          letterboxd.hiddenCatalogs,
-          letterboxd.catalogOrder,
-          letterboxd.listRefs?.map((l) => [l.id, l.name]),
-        ])
-      : null,
-    (onLost) =>
-      buildLetterboxdHomeRows(
-        {
-          configSegment: letterboxd.configSegment,
-          selectedCatalogs: letterboxd.selectedCatalogs,
-          hiddenCatalogs: letterboxd.hiddenCatalogs,
-          catalogOrder: letterboxd.catalogOrder,
-          listRefs: letterboxd.listRefs,
-        },
-        onLost,
-      ),
-  );
-
   const trackedRef = useRef<Set<string>>(new Set());
   useEffect(() => {
     if (!authKey) return;
@@ -592,10 +563,10 @@ export function Home({ active = true }: { active?: boolean }) {
   const heroSourceRow = useMemo<HomeRow | null>(() => {
     const key = settings.homeRows.heroSource;
     if (!key) return null;
-    const all = [...personalRows, ...traktRows, ...simklRows, ...letterboxdRows, ...rows, ...animeRows];
+    const all = [...personalRows, ...traktRows, ...simklRows, ...rows, ...animeRows];
     const hit = all.find((r) => r.key === key);
     return hit && hit.metas.some((m) => m.background || m.poster) ? hit : null;
-  }, [settings.homeRows.heroSource, personalRows, traktRows, simklRows, letterboxdRows, rows, animeRows]);
+  }, [settings.homeRows.heroSource, personalRows, traktRows, simklRows, rows, animeRows]);
 
   const hero = useHomeHero(settings, { pool: heroPool, rows, animeRows, sourceRow: heroSourceRow });
   const heroSlidesRef = useRef(hero.slides);
@@ -686,9 +657,9 @@ export function Home({ active = true }: { active?: boolean }) {
 
   const animeKeys = useMemo(() => new Set(animeRows.map((r) => r.key)), [animeRows]);
   const allCustomizableRows = useMemo(() => {
-    const filmRows = mergeSameNameRows([...personalRows, ...traktRows, ...simklRows, ...letterboxdRows, ...restRows]);
+    const filmRows = mergeSameNameRows([...personalRows, ...traktRows, ...simklRows, ...restRows]);
     return [...sourceRows, ...pinnedRows, ...filmRows, ...mergeSameNameRows(animeRows), ...mergeSameNameRows(arabicRows)];
-  }, [sourceRows, pinnedRows, arabicRows, personalRows, traktRows, simklRows, letterboxdRows, restRows, animeRows]);
+  }, [sourceRows, pinnedRows, arabicRows, personalRows, traktRows, simklRows, restRows, animeRows]);
   const visibleRows = useMemo(
     () => applyHomeRowCustomization(allCustomizableRows, homeRowsCustom, false),
     [allCustomizableRows, homeRowsCustom],

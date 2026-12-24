@@ -316,7 +316,6 @@ const settingsExtra: Record<string, string> = {
   "Large centered cover on a dark card with the disc behind it.": "غلاف كبير في المنتصف على بطاقة داكنة والأسطوانة خلفه.",
   "Layout": "التخطيط",
   "Leave without saving?": "الخروج بدون حفظ؟",
-  "Letterboxd connection": "الاتصال بـ Letterboxd",
   "Letterboxd on details page": "Letterboxd في صفحة التفاصيل",
   "Lines, dividers.": "الخطوط والفواصل.",
   "Live preview": "معاينة مباشرة",

@@ -21,9 +21,19 @@ const REPLACED: Record<string, string> = {
 /** Defaults that were changed on purpose. */
 const CHANGED = ["uiScale"]; // follows the size of the screen
 
-/** Parts of a setting that went on purpose: Harbor no longer signs in to
- *  Letterboxd, and makes the address of the public lists when it needs it. */
-const GONE = { letterboxd: ['mode: "public", ', 'encodedConfig: "", '] };
+/** Parts of a setting that went on purpose: Harbor uses letterboxd.com for
+ *  reviews alone, and lists come from an address of one's own. */
+const GONE = {
+  letterboxd: [
+    'mode: "public", ',
+    'encodedConfig: "", ',
+    ', selectedCatalogs: ["letterboxd-watchlist", "letterboxd-liked", "letterboxd-popular", "letterboxd-top250"]',
+    ", hiddenCatalogs: []",
+    ", catalogOrder: []",
+    ", showRatingsOnPosters: true",
+    ", listRefs: []",
+  ],
+};
 for (const part of GONE.letterboxd) before.settings.letterboxd = before.settings.letterboxd.replace(part, "");
 
 const missing = (a: string[], b: string[]) => a.filter((x) => !b.includes(x));

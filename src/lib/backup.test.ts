@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/theme-storage", () => ({ loadBgImage: async () => null, loadOwnBgImages: async () => ({}), saveBgImage: async () => true }));
 
 describe("a backup file", () => {
-  const SIGN_IN = { "harbor.letterboxd.session.v1": "token", "harbor.home.rows.v1:letterboxd": "number" };
+  const SIGN_IN = { "harbor.letterboxd.session.v1": "token", "harbor.home.rows.v1:letterboxd": "number", "harbor.home.rows.v1:letterboxd-public": "rows" };
 
   function storage(entries: Record<string, string>): Map<string, string> {
     const map = new Map(Object.entries(entries));

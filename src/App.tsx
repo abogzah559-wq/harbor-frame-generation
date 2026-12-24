@@ -91,7 +91,6 @@ import { TraktProvider } from "@/lib/trakt/provider";
 import { AnilistProvider } from "@/lib/anilist/provider";
 import { MalProvider } from "@/lib/mal/provider";
 import { SimklProvider } from "@/lib/simkl/provider";
-import { LetterboxdProvider } from "@/lib/stremboxd/provider";
 import { useKeyboardNavigation } from "@/lib/use-keyboard-navigation";
 
 const AnimeView = lazyView(() => import("@/views/anime").then((m) => m.AnimeView));
@@ -182,7 +181,6 @@ export function App() {
       <AnilistProvider>
       <MalProvider>
       <SimklProvider>
-      <LetterboxdProvider>
       <RankingsProvider>
         <AuthProvider>
           <OnboardingProvider>
@@ -249,7 +247,6 @@ export function App() {
           </OnboardingProvider>
         </AuthProvider>
       </RankingsProvider>
-      </LetterboxdProvider>
       </SimklProvider>
       </MalProvider>
       </AnilistProvider>
