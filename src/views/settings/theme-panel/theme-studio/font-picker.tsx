@@ -35,7 +35,7 @@ export function FontPicker({
                 data-own-font
                 style={{ fontFamily: p.display, fontWeight: 600 }}
               >
-                {t("Harbor")}
+                {t("Harbor")} Aa
               </span>
               {active && (
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-canvas">

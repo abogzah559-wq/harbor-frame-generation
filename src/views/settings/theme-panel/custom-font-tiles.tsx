@@ -61,7 +61,7 @@ export function CustomFontTiles({
                 data-own-font
                 style={{ fontFamily: family }}
               >
-                {t("Harbor")}
+                {t("Harbor")} Aa
               </span>
               {!compact && (
                 <span className="text-body text-ink-muted" data-own-font style={{ fontFamily: family }}>

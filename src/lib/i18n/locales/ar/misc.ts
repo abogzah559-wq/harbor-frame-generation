@@ -37,25 +37,25 @@ const misc: Record<string, string> = {
   "You're modding your own client. Custom JS has full access to your Harbor session. Only paste code you wrote or fully trust.": "أنت تقوم بتعديل نسختك الخاصة. الكود يمتلك وصولًا كاملًا لجلستك. لا تلصق إلا أكوادًا تثق بها تمامًا.",
   
   "Close to the system tray": "التصغير إلى علبة النظام (System tray)",
-  "Closing the window tucks Harbor into the tray instead of quitting, so it reopens instantly. Right-click the tray icon for quick controls, or pick Quit to exit fully.": "إغلاق النافذة يُخفي Harbor في العلبة بدلًا من إنهائه تمامًا، ليُفتح لاحقًا بلمح البصر. انقر بالزر الأيمن على الأيقونة للتحكم السريع، أو اختر 'إنهاء' لإغلاقه بالكامل.",
+  "Closing the window tucks Harbor into the tray instead of quitting, so it reopens instantly. Right-click the tray icon for quick controls, or pick Quit to exit fully.": "إغلاق النافذة يُخفي هاربور في العلبة بدلًا من إنهائه تمامًا، ليُفتح لاحقًا بلمح البصر. انقر بالزر الأيمن على الأيقونة للتحكم السريع، أو اختر 'إنهاء' لإغلاقه بالكامل.",
   "Always on top": "دائمًا في المقدمة",
-  "Keep the Harbor window above other windows.": "إبقاء نافذة Harbor فوق النوافذ الأخرى.",
+  "Keep the Harbor window above other windows.": "إبقاء نافذة هاربور فوق النوافذ الأخرى.",
   "Pause when minimized": "إيقاف مؤقت عند التصغير",
-  "Stop playback when you minimize Harbor or send it to the tray.": "إيقاف التشغيل مؤقتًا عند تصغير Harbor أو إخفائه في العلبة.",
+  "Stop playback when you minimize Harbor or send it to the tray.": "إيقاف التشغيل مؤقتًا عند تصغير هاربور أو إخفائه في العلبة.",
   "Pause when unfocused": "إيقاف مؤقت عند فقدان التركيز",
   "Stop playback whenever another window takes focus.": "إيقاف التشغيل مؤقتًا عندما تنتقل للعمل على نافذة أخرى.",
   "Block ads & trackers": "حظر الإعلانات والمتتبعات",
-  "Watching for ad, analytics, and tracking requests. Harbor itself sends zero telemetry.": "مراقبة طلبات الإعلانات والتحليلات والتتبع وحظرها. Harbor نفسه لا يرسل أي بيانات تتبع.",
+  "Watching for ad, analytics, and tracking requests. Harbor itself sends zero telemetry.": "مراقبة طلبات الإعلانات والتحليلات والتتبع وحظرها. هاربور نفسه لا يرسل أي بيانات تتبع.",
   "Export everything": "تصدير كل شيء",
-  "Saves your whole Harbor setup to one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.": "حفظ إعدادات Harbor بالكامل في ملف واحد: المظهر، واجهة الرئيسية، الإعدادات، الإضافات، الملفات الشخصية، قائمة المشاهدة، واجهة المشغل، سجل المشاهدة، والمزيد. (يتم استثناء تسجيل الدخول لـ Stremio عمدًا).",
+  "Saves your whole Harbor setup to one file: theme, home layout, settings, addons, profiles, watchlist, player layouts, watch progress, and more. Your Stremio sign-in is left out on purpose.": "حفظ إعدادات هاربور بالكامل في ملف واحد: المظهر، واجهة الرئيسية، الإعدادات، الإضافات، الملفات الشخصية، قائمة المشاهدة، واجهة المشغل، سجل المشاهدة، والمزيد. (يتم استثناء تسجيل الدخول لـ Stremio عمدًا).",
   "Export": "تصدير",
   "Restore from a backup": "استعادة من نسخة احتياطية",
   "Loads a backup file and replaces your current setup with it. Perfect for a new computer. Your Stremio sign-in on this device stays as is.": "تحميل ملف النسخة الاحتياطية واستبدال إعداداتك الحالية به. مثالي عند الانتقال لجهاز جديد. تسجيل الدخول لـ Stremio على هذا الجهاز لن يتأثر.",
   Restore: "استعادة",
   "Restore this backup?": "استعادة هذه النسخة؟",
-  "This replaces your current Harbor setup (theme, home layout, settings, addons, profiles, and more) with the {n} saved entries in this file. Your Stremio sign-in stays as is. Harbor reloads when it finishes.": "سيستبدل هذا إعدادات Harbor الحالية (الثيم، الرئيسية، الإعدادات، الإضافات، الملفات الشخصية...) بـ {n} من المدخلات المحفوظة في هذا الملف. لن يتأثر حساب Stremio. سيعاد تشغيل Harbor عند الانتهاء.",
+  "This replaces your current Harbor setup (theme, home layout, settings, addons, profiles, and more) with the {n} saved entries in this file. Your Stremio sign-in stays as is. Harbor reloads when it finishes.": "سيستبدل هذا إعدادات هاربور الحالية (الثيم، الرئيسية، الإعدادات، الإضافات، الملفات الشخصية...) بـ {n} من المدخلات المحفوظة في هذا الملف. لن يتأثر حساب Stremio. سيعاد تشغيل هاربور عند الانتهاء.",
   "an unknown date": "تاريخ غير معروف",
-  "Saved {when} from Harbor {app}.": "تم الحفظ في {when} من Harbor {app}.",
+  "Saved {when} from Harbor {app}.": "تم الحفظ في {when} من هاربور {app}.",
   "Restoring...": "جاري الاستعادة...",
   "Restore and reload": "استعادة وإعادة تشغيل",
 
@@ -317,7 +317,7 @@ const misc: Record<string, string> = {
   "Browse by Genre": "تصفح حسب التصنيف",
   "Choose a source to save offline. You can track progress on the Downloads page.": "اختر مصدرًا للحفظ دون اتصال. يمكنك متابعة التقدم في صفحة التنزيلات.",
   "Last source wasn't actually cached on your debrid yet. Pick another from the list.": "تبيّن أن المصدر الأخير غير جاهز في الديبريد. اختر غيره من القائمة.",
-  "Harbor couldn't resolve a usable ID for this title. Add a TMDB key in Library settings or sign in to Stremio to broaden coverage.": "لم يتمكن Harbor من حل معرّف صالح لهذا العمل. أضف مفتاح TMDB في إعدادات المكتبة أو سجّل الدخول إلى Stremio لتوسيع التغطية.",
+  "Harbor couldn't resolve a usable ID for this title. Add a TMDB key in Library settings or sign in to Stremio to broaden coverage.": "لم يتمكن هاربور من حل معرّف صالح لهذا العمل. أضف مفتاح TMDB في إعدادات المكتبة أو سجّل الدخول إلى Stremio لتوسيع التغطية.",
   "No playable streams turned up, and no debrid is configured. Real-Debrid, TorBox, AllDebrid, Premiumize, or Debrid-Link will unlock raw torrent results. Some addons bake debrid in (Sootio, Comet/ElfHosted, MediaFusion/ElfHosted) and play without your own keys.": "لم نجد شيئًا يعمل، وليست لديك خدمة ديبريد. Real-Debrid أو TorBox أو AllDebrid أو Premiumize أو Debrid-Link تفتح لك نتائج التورنت. وبعض الإضافات (Sootio وComet وMediaFusion على ElfHosted) فيها ديبريد جاهز وتعمل بدون مفاتيح منك.",
   "Set up a debrid": "اربط خدمة ديبريد",
   "Only 1 source after filtering": "مصدر واحد فقط بعد التصفية",
@@ -327,8 +327,8 @@ const misc: Record<string, string> = {
   "Show everything anyway": "إظهار كل شيء على أي حال",
   "No source returned a stream": "لم يرجع أي مصدر نتائج",
   "Anime sources are usually richer through Torrentio's anime config or AIOStreams. Make sure one is installed in Stremio.": "غالبًا ما تكون مصادر الأنمي أغنى من خلال تكوين أنمي Torrentio أو AIOStreams. تأكد من تثبيت أحدهما في Stremio.",
-  "On the web, Harbor can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.": "على الويب، لا يمكن لـ Harbor الوصول إلا إلى الإضافات التي تسمح بوصول المتصفح. بالنسبة للأعمال غير الصادرة، لا يوجد مصدر عادةً.",
-  "Try signing in to Stremio so Harbor can use your addon collection. Older or foreign titles often need Torrentio + a debrid addon to find anything.": "سجّل دخولك في Stremio ليستخدم Harbor إضافاتك. الأعمال القديمة أو الأجنبية تحتاج غالبًا إلى Torrentio مع إضافة ديبريد.",
+  "On the web, Harbor can only reach addons that allow browser access (Torrentio, TorBox, Cinemeta). For unreleased titles, no source typically exists yet.": "على الويب، لا يمكن لهاربور الوصول إلا إلى الإضافات التي تسمح بوصول المتصفح. بالنسبة للأعمال غير الصادرة، لا يوجد مصدر عادةً.",
+  "Try signing in to Stremio so Harbor can use your addon collection. Older or foreign titles often need Torrentio + a debrid addon to find anything.": "سجّل دخولك في Stremio ليستخدم هاربور إضافاتك. الأعمال القديمة أو الأجنبية تحتاج غالبًا إلى Torrentio مع إضافة ديبريد.",
   "Tried IDs: ": "المعرفات المجربة: ",
   "Strict filters dropped everything": "الفلاتر الصارمة تجاهلت كل شيء",
   "Search wider": "بحث أوسع",
@@ -378,13 +378,13 @@ const misc: Record<string, string> = {
   "Back to relay": "العودة إلى المرحل",
   "Documentation": "التوثيق",
   "Self-host": "استضافة ذاتية",
-  "Run your own Harbor Relay": "قم بتشغيل Harbor Relay الخاص بك",
-  "Two paths: Harbor handles the deploy for you, or you do it yourself with wrangler.": "مساران: يتولى Harbor عملية النشر نيابةً عنك، أو تقوم بها بنفسك باستخدام wrangler.",
+  "Run your own Harbor Relay": "قم بتشغيل مُرحّل هاربور الخاص بك",
+  "Two paths: Harbor handles the deploy for you, or you do it yourself with wrangler.": "مساران: يتولى هاربور عملية النشر نيابةً عنك، أو تقوم بها بنفسك باستخدام wrangler.",
   "Requirements": "المتطلبات",
   "A free Cloudflare account.": "حساب Cloudflare مجاني.",
   "About two minutes for the auto-deploy path.": "حوالي دقيقتين لمسار النشر التلقائي.",
-  "Auto-deploy from Harbor": "النشر التلقائي من Harbor",
-  "Open Settings, then Harbor Relay.": "افتح الإعدادات، وبعدها مُرحّل Harbor.",
+  "Auto-deploy from Harbor": "النشر التلقائي من هاربور",
+  "Open Settings, then Harbor Relay.": "افتح الإعدادات، وبعدها مُرحّل هاربور.",
   "Pick the Cloudflare account to deploy under.": "اختر حساب Cloudflare للنشر ضمنه.",
   "Manual deploy with wrangler": "النشر اليدوي باستخدام wrangler",
   "For users who want to deploy themselves or already have a wrangler workflow.": "للمستخدمين الذين يفضلون النشر بأنفسهم أو لديهم سير عمل باستخدام wrangler مسبقًا.",
@@ -644,7 +644,7 @@ const misc: Record<string, string> = {
   "Addon order saved on this device": "رُتِّبت الإضافات وحُفظت على هذا الجهاز",
   "Curated for popularity and reliability. No paid placements. Install anything else by URL on the Browse tab.": "محتوى منتقى للشعبية والموثوقية. لا توجد مواضع مدفوعة. ثبّت أي شيء آخر عبر URL في تبويب التصفّح.",
   "Sign in to sync your addons across devices": "سجّل الدخول لمزامنة إضافاتك عبر الأجهزة",
-  "Anything you install in Harbor pushes back to your Stremio account so it shows up on mobile too. Sign in via the avatar in the bottom-left of the sidebar.": "كل ما تثبّته في Harbor يُرسَل إلى حساب Stremio الخاص بك ليظهر على الجوال أيضًا. سجّل الدخول عبر الصورة الرمزية في أسفل يسار الشريط الجانبي.",
+  "Anything you install in Harbor pushes back to your Stremio account so it shows up on mobile too. Sign in via the avatar in the bottom-left of the sidebar.": "كل ما تثبّته في هاربور يُرسَل إلى حساب Stremio الخاص بك ليظهر على الجوال أيضًا. سجّل الدخول عبر الصورة الرمزية في أسفل يسار الشريط الجانبي.",
   "Upcoming movies and episodes, day by day.": "مواعيد الأفلام والحلقات القادمة، يومًا بيوم.",
   "{n} of {total}": "{n} من {total}",
   "Try a different filter.": "جرّب فلترًا آخر.",
@@ -662,7 +662,7 @@ const misc: Record<string, string> = {
   "Live TV": "البث المباشر",
   "OTA channels + IPTV": "قنوات OTA + IPTV",
   "New": "جديد",
-  "Trending tracks star growth across your Harbor visits. Open the addons page again tomorrow and the top risers will appear here.": "يتتبّع قسم الرائج نمو النجوم عبر زيارات Harbor. افتح صفحة الإضافات غدًا وستظهر هنا أكثر الإضافات صعودًا.",
+  "Trending tracks star growth across your Harbor visits. Open the addons page again tomorrow and the top risers will appear here.": "يتتبّع قسم الرائج نمو النجوم عبر زيارات هاربور. افتح صفحة الإضافات غدًا وستظهر هنا أكثر الإضافات صعودًا.",
   "Head to Discover. Cinemeta and OpenSubtitles cover the basics; Torrentio + a debrid key cover almost everything else.": "توجّه إلى صفحة الاكتشاف. تغطي Cinemeta وOpenSubtitles الأساسيات، ويغطي Torrentio مع مفتاح ديبريد الباقي تقريبًا.",
   "No installed addon matches that.": "لا توجد إضافة مثبّتة تطابق ذلك.",
   "Reorder": "إعادة الترتيب",
@@ -702,7 +702,7 @@ const misc: Record<string, string> = {
   "Cancel": "إلغاء",
   "Click below to open": "انقر أدناه لفتح",
   "'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.": " صفحة الإعداد. اختر خياراتك، ثم انسخ رابط التثبيت الذي يمنحك إياه والصقه أدناه لتحديث الإضافة.",
-  "'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.": " صفحة الإعداد في متصفّح Harbor المدمج. اختر خياراتك. عند النقر على تثبيت في صفحتهم، يلتقط Harbor الرابط تلقائيًا ويحدّث الإضافة.",
+  "'s setup page in Harbor's built-in browser. Pick your options. When you click Install on their page, Harbor catches the link automatically and updates the addon.": " صفحة الإعداد في متصفّح هاربور المدمج. اختر خياراتك. عند النقر على تثبيت في صفحتهم، يلتقط هاربور الرابط تلقائيًا ويحدّث الإضافة.",
   "Saving to library": "الحفظ في المكتبة",
   "Syncing to Stremio": "المزامنة مع Stremio",
   "Done": "تم",
@@ -710,9 +710,9 @@ const misc: Record<string, string> = {
 
   "Built for desktop resolutions": "مصمَّم لدقّات شاشات سطح المكتب",
   "This instance of Harbor is made for desktop. Our standalone iOS and Android apps are coming soon, each with a bespoke, mobile-first experience built for its native platform.":
-    "هذه النسخة من Harbor مصمَّمة لسطح المكتب. تطبيقاتنا المستقلّة لنظامي iOS و Android قادمة قريبًا، لكلٍّ منها تجربة مخصّصة تركّز على الهاتف أولًا ومبنيّة لمنصّته الأصلية.",
+    "هذه النسخة من هاربور مصمَّمة لسطح المكتب. تطبيقاتنا المستقلّة لنظامي iOS و Android قادمة قريبًا، لكلٍّ منها تجربة مخصّصة تركّز على الهاتف أولًا ومبنيّة لمنصّته الأصلية.",
   "For now, please open this site on a desktop, or build Harbor from source.":
-    "في الوقت الحالي، يُرجى فتح هذا الموقع على سطح المكتب، أو بناء Harbor من المصدر.",
+    "في الوقت الحالي، يُرجى فتح هذا الموقع على سطح المكتب، أو بناء هاربور من المصدر.",
   "Build from source": "البناء من المصدر",
 
   "Wrong PIN": "رمز PIN خاطئ",
@@ -752,7 +752,7 @@ const misc: Record<string, string> = {
   "Skip setup": "تخطّي الإعداد",
   "Skip for now": "تخطّي الآن",
   "Get Started": "ابدأ الآن",
-  "Enter Harbor": "ادخل إلى Harbor",
+  "Enter Harbor": "ادخل إلى هاربور",
 
   "A client for the Stremio protocol. Two minutes to set up; most of it optional. You stay in control of every key.":
     "عميل لبروتوكول Stremio. دقيقتان للإعداد، ومعظمه اختياري. تبقى أنت المتحكّم في كل مفتاح.",
@@ -770,7 +770,7 @@ const misc: Record<string, string> = {
 
   "For watching things": "لمشاهدة الأشياء",
 
-  "Harbor curated": "اختيار Harbor",
+  "Harbor curated": "اختيار هاربور",
   "Classic Stremio": "Stremio الكلاسيكي",
   "Pick a home layout": "اختر تخطيط الصفحة الرئيسية",
   "You can switch later in Settings under Library & metadata.":
@@ -778,12 +778,12 @@ const misc: Record<string, string> = {
 
   "Metadata": "البيانات الوصفية",
   "Free, two-minute signup. Unlocks Trending, In Theaters Now, Top Rated, and per-streaming catalogs (Netflix, Disney+, Hulu, …). Your key stays on this machine.":
-    "تسجيل مجاني في دقيقتين. يفتح الرائج، وفي دور السينما الآن، والأعلى تقييمًا، وكتالوجات كل خدمة بث (Netflix وDisney+\u200e وHulu، …). يبقى مفتاحك على هذا الجهاز.",
+    "تسجيل مجاني في دقيقتين. يفتح الرائج، وفي دور السينما الآن، والأعلى تقييمًا، وكتالوجات كل خدمة بث (Netflix وDisney+\u200e وHulu وغيرها). يبقى مفتاحك على هذا الجهاز.",
   "Get a free key at themoviedb.org": "احصل على مفتاح مجاني من themoviedb.org",
   "v3 API key": "مفتاح API الإصدار 3",
   Verify: "تحقّق",
   "Skip if you'd rather just use Cinemeta. Harbor still works, you'll just see fewer rails.":
-    "تخطَّ إن كنت تفضّل استخدام Cinemeta فقط. سيظل Harbor يعمل، لكنك سترى صفوفًا أقل.",
+    "تخطَّ إن كنت تفضّل استخدام Cinemeta فقط. سيظل هاربور يعمل، لكنك سترى صفوفًا أقل.",
 
   "Sign-in failed": "فشل تسجيل الدخول",
   "Your account": "حسابك",
@@ -796,19 +796,19 @@ const misc: Record<string, string> = {
   "Create one": "أنشئ واحدًا",
   "Bring in your library": "أحضِر مكتبتك",
   "Sign in to mirror your Continue Watching, watchlist, and any addons you've already curated. Optional; Harbor works fully signed-out.":
-    "سجّل الدخول لتعكس متابعة المشاهدة وقائمة مشاهدتك وأي إضافات نظّمتها مسبقًا. اختياري؛ يعمل Harbor بالكامل دون تسجيل الدخول.",
+    "سجّل الدخول لتعكس متابعة المشاهدة وقائمة مشاهدتك وأي إضافات نظّمتها مسبقًا. اختياري؛ يعمل هاربور بالكامل دون تسجيل الدخول.",
   "Sign in with": "تسجيل الدخول عبر",
   "Don't have an account? Create one →": "ليس لديك حساب؟ أنشئ واحدًا ←",
 
   "Pick what you actually use": "اختر ما تستخدمه فعلًا",
   "Harbor pulls the most popular titles each service has right now. Toggle off anything you don't subscribe to.":
-    "يجلب Harbor أكثر العناوين شهرة لدى كل خدمة الآن. عطّل أي خدمة لست مشتركًا بها.",
+    "يجلب هاربور أكثر العناوين شهرة لدى كل خدمة الآن. عطّل أي خدمة لست مشتركًا بها.",
   "These rails activate once a TMDB key is set. You can come back to this anytime in Settings.":
     "تُفعَّل هذه الصفوف بمجرد تعيين مفتاح TMDB. يمكنك العودة إلى هذا في أي وقت من الإعدادات.",
 
   "Pick your subtitle languages": "اختر لغات الترجمة",
   "When playback starts, Harbor finds and loads a subtitle in one of these languages automatically. The first available match wins, so put your main language first.":
-    "عند بدء التشغيل، يبحث Harbor تلقائيًا عن ترجمة بإحدى هذه اللغات ويحمّلها. تُعتمد أول مطابقة متاحة، لذا ضع لغتك الأساسية أولًا.",
+    "عند بدء التشغيل، يبحث هاربور تلقائيًا عن ترجمة بإحدى هذه اللغات ويحمّلها. تُعتمد أول مطابقة متاحة، لذا ضع لغتك الأساسية أولًا.",
 
   "You're set.": "أنت جاهز.",
   "TMDB is connected, and {n} of your streaming services are on. Welcome aboard.": "تم ربط TMDB، وتم تفعيل {n|خدمة بث واحدة|خدمتي بث|# خدمات بث|# خدمة بث}. مرحبًا بك.",

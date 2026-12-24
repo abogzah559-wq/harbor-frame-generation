@@ -123,7 +123,7 @@ await run(
     await test.click();
     await sees(app, "جارٍ تشغيل النغمة…");
     await app.page.evaluate(() => window.__endTone());
-    await sees(app, /Harbor مكتوم في خالط الصوت/);
+    await sees(app, /هاربور مكتوم في خالط الصوت/);
     await row.scrollIntoViewIfNeeded();
     await shot(app, "row-mixer-muted");
     await app.page.getByRole("button", { name: "إلغاء الكتم وإعادة الاختبار" }).click();

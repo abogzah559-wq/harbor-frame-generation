@@ -40,7 +40,7 @@ export function FontGrid({
                 data-own-font
                 style={{ fontFamily: p.display }}
               >
-                {t("Harbor")}
+                {t("Harbor")} Aa
               </span>
               <span className="text-body text-ink-muted" data-own-font style={{ fontFamily: p.sans }}>
                 {t("The quick brown fox jumps over the lazy dog")}

@@ -226,7 +226,7 @@ export function OrganizeAddonsPage({
             <FitText as="h1" className="page-title text-ink">
               {t("Organize addons")}
             </FitText>
-            <p className="hidden truncate text-label text-ink-muted sm:block">
+            <p className="line-clamp-2 text-label text-ink-muted max-sm:hidden">
               {t("The order decides who answers first when you press Play. Drag, use the arrows, or jump anything straight to the top.")}
             </p>
           </div>

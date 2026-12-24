@@ -77,9 +77,9 @@ const counts: Record<string, string> = {
   "{shown} of {total} file from your computer": "{shown} من {total|ملف|ملفين|# ملفات|# ملفًا} على جهازك",
   "{shown} of {total} files from your computer": "{shown} من {total|ملف|ملفين|# ملفات|# ملفًا} على جهازك",
   "Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.":
-    "إضافة {n|عمل واحد|عملين|# أعمال|# عملًا} من قائمة مشاهدتك في Harbor إلى Trakt؟ يتخطى Trakt ما هو موجود لديه.",
+    "إضافة {n|عمل واحد|عملين|# أعمال|# عملًا} من قائمة مشاهدتك في هاربور إلى Trakt؟ يتخطى Trakt ما هو موجود لديه.",
   "Add {n} titles from your Trakt watchlist to Harbor?":
-    "إضافة {n|عمل واحد|عملين|# أعمال|# عملًا} من قائمة مشاهدتك في Trakt إلى Harbor؟",
+    "إضافة {n|عمل واحد|عملين|# أعمال|# عملًا} من قائمة مشاهدتك في Trakt إلى هاربور؟",
   "Nothing to send. All {n} watchlist items are anime, which Trakt can't track.":
     "لا يوجد ما يُرسل. كل ما في قائمة المشاهدة ({n}) أنمي، وTrakt لا يتابع الأنمي.",
   "{n} anime titles will be left out (Trakt has no IDs for them).":
@@ -111,7 +111,7 @@ const counts: Record<string, string> = {
   "Health for {n} service": "حالة {n|خدمة واحدة|خدمتين|# خدمات|# خدمة}",
   "Health for {n} services": "حالة {n|خدمة واحدة|خدمتين|# خدمات|# خدمة}",
   "Harbor dropped {n} suspicious or mismatched results.":
-    "استبعد Harbor {n|نتيجة واحدة مشبوهة أو غير مطابقة|نتيجتين مشبوهتين أو غير مطابقتين|# نتائج مشبوهة أو غير مطابقة|# نتيجة مشبوهة أو غير مطابقة}.",
+    "استبعد هاربور {n|نتيجة واحدة مشبوهة أو غير مطابقة|نتيجتين مشبوهتين أو غير مطابقتين|# نتائج مشبوهة أو غير مطابقة|# نتيجة مشبوهة أو غير مطابقة}.",
   "{n} playable files": "{n|ملف واحد يعمل|ملفان يعملان|# ملفات تعمل|# ملفًا يعمل}",
   "Rising · +{n} star in 24h": "في صعود · +{n|نجمة|نجمتان|# نجوم|# نجمة} خلال 24 ساعة",
   "Rising · +{n} stars in 24h": "في صعود · +{n|نجمة|نجمتان|# نجوم|# نجمة} خلال 24 ساعة",
@@ -169,7 +169,7 @@ const counts: Record<string, string> = {
     "{n|سيعود إعداد واحد إلى ما كان عليه|سيعود إعدادان إلى ما كانا عليه|ستعود # إعدادات إلى ما كانت عليه|سيعود # إعدادًا إلى ما كان عليه} عند فتح الإعدادات.",
   "{n} section fixes. Reset all": "{n|تصحيح واحد|تصحيحان|# تصحيحات|# تصحيحًا}. صفّر الكل",
   "{count} tracker request blocked this session. Harbor itself sends zero telemetry.":
-    "حُجب {count|طلب تتبع واحد|طلبا تتبع|# طلبات تتبع|# طلب تتبع} في هذه الجلسة. Harbor نفسه لا يرسل أي بيانات عنك.",
+    "حُجب {count|طلب تتبع واحد|طلبا تتبع|# طلبات تتبع|# طلب تتبع} في هذه الجلسة. هاربور نفسه لا يرسل أي بيانات عنك.",
   "{used} / {limit} requests today.": "{used} من {limit|طلب|طلبين|# طلبات|# طلبًا} اليوم.",
   "At most {n} files.": "الحد الأعلى {n|ملف واحد|ملفان|# ملفات|# ملفًا}.",
   "PNG, JPG, WebP, GIF, MP4, WebM or MOV. Up to {n} files, 100 MB each.":

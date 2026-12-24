@@ -455,7 +455,7 @@ function AboutRow() {
   const t = useT();
   return (
     <div className="flex flex-col gap-2 rounded-xl bg-surface px-5 py-3.5 text-body text-ink-muted">
-      <InfoLine label={t("Version")} value={<bdi>{`${HARBOR_BUILD} (Harbor ${__APP_VERSION__})`}</bdi>} />
+      <InfoLine label={t("Version")} value={<bdi>{`${HARBOR_BUILD} (${t("Harbor")} ${__APP_VERSION__})`}</bdi>} />
       <InfoLine label={t("Build")} value={isTauri ? t("Desktop (Tauri 2 / WebView2)") : t("Web")} />
       <InfoLine label={t("Maintained by")} value="3zT" />
       <InfoLine
@@ -643,8 +643,8 @@ function AnimeRepairRow() {
     );
   }
 
-  const names =
-    found.slice(0, 4).map((i) => i.name || i._id).join(", ") + (found.length > 4 ? "…" : "");
+  const first = found.slice(0, 4).map((i) => i.name || i._id).join("، ");
+  const names = found.length > 4 ? t("{names} +{n} more", { names: first, n: found.length - 4 }) : first;
   const showRemove = phase === "scanned" && found.length > 0;
   const busy = phase === "scanning" || phase === "removing";
   const sub = (() => {

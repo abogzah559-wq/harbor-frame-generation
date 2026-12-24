@@ -108,7 +108,7 @@ const words: Record<string, string> = {
   "Unknown Title": "عمل بدون اسم",
   "Recap": "ملخص",
   "Main": "أساسي",
-  "Harbor backup": "نسخة Harbor الاحتياطية",
+  "Harbor backup": "نسخة هاربور الاحتياطية",
 };
 
 export default words;
