@@ -68,7 +68,7 @@ export function AnimeHero({
           <div
             key={s.meta.id}
             inert={!s.active}
-            className={`flex max-w-[var(--banner-text)] flex-col items-start ${s.active ? "relative" : "absolute bottom-8 start-gutter"}`}
+            className={`flex w-[var(--banner-text)] flex-col items-start ${s.active ? "relative" : "absolute bottom-8 start-gutter"}`}
             style={{ ...FADE, opacity: s.active ? 1 : 0 }}
           >
             <SlideText meta={s.meta} active={s.active} />

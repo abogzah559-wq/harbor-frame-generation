@@ -7,7 +7,7 @@ import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { isUnreleased } from "@/lib/unreleased";
 import { useView } from "@/lib/view";
-import { useWatchedAmong } from "@/lib/watched-flag";
+import { useWatchedFilms } from "@/lib/watched-films";
 
 /** Where the viewer is in a series of films: a button for the first one they
  *  have not watched, and a line for each film, filled when it was. */
@@ -15,9 +15,10 @@ export function SeriesProgress({ films }: { films: Meta[] }) {
   const t = useT();
   const { settings } = useSettings();
   const { openPicker } = useView();
-  const marks = useWatchedAmong(films);
+  const marks = useWatchedFilms(films);
   const watched = marks.filter(Boolean).length;
-  const next = films.find((f, i) => !marks[i] && !isUnreleased(f));
+  // One that has no date yet is not out either.
+  const next = films.find((f, i) => !marks[i] && (f.releaseDate || f.releaseInfo) && !isUnreleased(f));
   const first = next ?? films[0];
   const { name } = useArabicMeta(first);
   return (
@@ -39,6 +40,15 @@ export function SeriesProgress({ films }: { films: Meta[] }) {
           {watched > 0 && <span className="text-label font-medium text-ink-muted">{t("{n} of {total} watched", { n: watched, total: films.length })}</span>}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Its room while the films are on their way. */
+export function SeriesProgressRoom() {
+  return (
+    <div aria-hidden className="invisible mt-7">
+      <span className="btn btn-lg btn-primary">&nbsp;</span>
     </div>
   );
 }

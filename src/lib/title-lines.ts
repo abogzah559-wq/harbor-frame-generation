@@ -36,6 +36,8 @@ const ONE_LINE = 0.82;
 /** The smaller line against the larger one. Closer together they are set alike. */
 const BEST = 0.72;
 const ALIKE = 0.92;
+/** Further apart they are no longer read as one name. */
+const UNEVEN = 0.5;
 
 export type Line = { text: string; /** share of the full size */ size: number };
 
@@ -62,13 +64,20 @@ export function breakAt(words: string[], widths: number[], space: number): numbe
  * that is drawn out included.
  */
 export function linesOf(words: string[], widths: number[], space: number, whole: number, room: number): Line[] {
-  const text = words.join(" ");
-  if (words.length < 2 || room / whole >= ONE_LINE) return [{ text, size: Math.min(1, room / whole) }];
+  const one = [{ text: words.join(" "), size: Math.min(1, room / whole) }];
+  if (words.length < 2 || one[0].size >= ONE_LINE) return one;
   const k = breakAt(words, widths, space);
   const [a, b] = [sum(widths.slice(0, k)) + space * (k - 1), sum(widths.slice(k)) + space * (words.length - k - 1)];
   const width = Math.min(room, a, b);
   const sizes = [width / a, width / b];
-  if (Math.min(...sizes) / Math.max(...sizes) > ALIKE) sizes.fill(Math.min(...sizes));
+  const ratio = Math.min(...sizes) / Math.max(...sizes);
+  if (ratio > ALIKE) sizes.fill(Math.min(...sizes));
+  // One very long word beside a short one: as wide as that, it would be tiny.
+  if (ratio < UNEVEN) {
+    const same = Math.min(1, room / Math.max(a, b));
+    if (same < one[0].size * 1.1) return one;
+    sizes.fill(same);
+  }
   return [
     { text: words.slice(0, k).join(" "), size: sizes[0] },
     { text: words.slice(k).join(" "), size: sizes[1] },

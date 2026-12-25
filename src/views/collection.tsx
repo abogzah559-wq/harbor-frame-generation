@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useArabicText } from "@/lib/arabic-text";
 import { Kashida } from "@/components/kashida";
-import { MoreText } from "@/components/more-text";
+import { MoreText, TextRoom } from "@/components/more-text";
 import { NoAnswer } from "@/components/no-answer";
 import { PageBanner, UNDER_BANNER } from "@/components/page-banner";
 import { PickCard } from "@/components/pick-card";
-import { SeriesProgress } from "@/components/series-progress";
+import { SeriesProgress, SeriesProgressRoom } from "@/components/series-progress";
 import { PlateName } from "@/components/title-plate";
 import type { Meta } from "@/lib/cinemeta";
 import { catalogCollection, catalogPicture } from "@/lib/collections-catalog";
@@ -16,6 +16,8 @@ import { useSettings } from "@/lib/settings";
 import { useAskAgain } from "@/lib/use-ask-again";
 import { useScrollMemory } from "@/lib/view";
 import { useT } from "@/lib/i18n";
+
+const STORY = "text-subtitle leading-[1.75] text-ink-muted";
 
 export function CollectionView({ collectionId }: { collectionId: number }) {
   const t = useT();
@@ -71,12 +73,12 @@ export function CollectionView({ collectionId }: { collectionId: number }) {
           {data && data.parts.length > 0 && <span>{t("{n} films", { n: data.parts.length })}</span>}
           {years && <span className="tabular-nums text-ink-muted">{years}</span>}
         </p>
-        {story && (
+        {(story || (loading && !data)) && (
           <div className="mt-4 max-w-[620px]">
-            <MoreText text={story} className="text-subtitle leading-[1.75] text-ink-muted" />
+            {story ? <MoreText text={story} className={`min-h-[3lh] ${STORY}`} /> : <TextRoom className={STORY} />}
           </div>
         )}
-        {data && data.parts.length > 0 && <SeriesProgress films={data.parts} />}
+        {data ? data.parts.length > 0 && <SeriesProgress films={data.parts} /> : loading && <SeriesProgressRoom />}
       </PageBanner>
 
       <div className={`${UNDER_BANNER} px-gutter pb-16`}>

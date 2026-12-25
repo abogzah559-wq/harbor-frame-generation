@@ -32,7 +32,7 @@ export function KidsEpisodes({
     if (!settings.tmdbKey) return;
     let cancelled = false;
     setLoading(true);
-    tmdbSeasonEpisodes(settings.tmdbKey, tvId, season)
+    tmdbSeasonEpisodes(settings.tmdbKey, tvId, season, true)
       .then((e) => {
         if (cancelled) return;
         setEps(e);

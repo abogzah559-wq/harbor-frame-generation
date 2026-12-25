@@ -29,6 +29,7 @@ import { useArcGroups } from "./series-episodes/use-arc-groups";
 import { OrderedEpisodes } from "./series-episodes/ordered-episodes";
 import { useEpisodeOrder } from "./series-episodes/use-episode-order";
 import { useEpisodeEnrich } from "./series-episodes/use-episode-enrich";
+import { useNewAnswers } from "@/lib/kept-answers";
 import { useWatchedSets } from "./series-episodes/use-watched-sets";
 import { useEpisodeProgressMap } from "./series-episodes/use-episode-progress-map";
 import { useTvdbSeasonTypes } from "./series-episodes/use-tvdb-season-types";
@@ -106,6 +107,8 @@ export function SeriesEpisodes({
     return s;
   }, [stremioWatched, simklWatched, traktWatched]);
   const cache = useRef<Map<number, Episode[]>>(new Map());
+  const newAnswers = useNewAnswers();
+  const madeOf = useRef(newAnswers);
 
   const traktKey = imdbId ?? meta.id;
 
@@ -138,15 +141,20 @@ export function SeriesEpisodes({
 
   useEffect(() => {
     let cancelled = false;
+    // A kept list was shown and a newer one is there: it stays until that is read.
+    const quiet = madeOf.current !== newAnswers;
+    madeOf.current = newAnswers;
+    if (quiet) cache.current.clear();
     const cached = cache.current.get(active);
     if (cached) {
       setEpisodes(cached);
       setLoading(false);
       return;
     }
-    setLoading(true);
+    if (!quiet) setLoading(true);
     tmdbSeasonEpisodes(settings.tmdbKey, tvId, active).then((eps) => {
       if (cancelled) return;
+      if (quiet && eps.length === 0) return setLoading(false);
       if (eps.length > 0) {
         const m = cache.current;
         m.delete(active);
@@ -163,7 +171,7 @@ export function SeriesEpisodes({
     return () => {
       cancelled = true;
     };
-  }, [tvId, active, settings.tmdbKey]);
+  }, [tvId, active, settings.tmdbKey, newAnswers]);
 
   const enrichedBase = useEpisodeEnrich({
     episodes,

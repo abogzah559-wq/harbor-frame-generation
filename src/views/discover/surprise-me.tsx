@@ -1,5 +1,5 @@
 import { Dices } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PictureImg } from "@/components/picture";
 import { usePosterChain } from "@/components/poster";
 import { useCardPoster } from "@/lib/anime-art";
@@ -49,6 +49,7 @@ export function SurpriseMe({ pool }: { pool: Meta[] }) {
   const [tiles, setTiles] = useState<Meta[]>([]);
   const [most, setMost] = useState(0);
   const [asking, setAsking] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (tiles.length === 0 && pool.length > 0) setTiles(shuffle(pool).slice(0, 18));
@@ -59,7 +60,8 @@ export function SurpriseMe({ pool }: { pool: Meta[] }) {
     setAsking(true);
     const pick = await randomTitle([most ? filmsWithin(most, settings.tmdbKey) : async () => pool]).catch(() => null);
     setAsking(false);
-    if (!pick) return;
+    // The viewer may have gone on by themselves meanwhile.
+    if (!pick || !button.current?.checkVisibility()) return;
     if (pool.length > 0) setTiles(shuffle(pool).slice(0, 18));
     openMeta(pick);
   };
@@ -78,6 +80,7 @@ export function SurpriseMe({ pool }: { pool: Meta[] }) {
         </div>
       </div>
       <button
+        ref={button}
         type="button"
         onClick={surprise}
         aria-busy={asking}

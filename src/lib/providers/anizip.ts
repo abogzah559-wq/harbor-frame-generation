@@ -37,8 +37,8 @@ export type AniZipMapping = {
   };
 };
 
-export async function aniZipByKitsu(kitsuId: number): Promise<AniZipMapping | null> {
-  return get(`kitsu_id=${kitsuId}`);
+export async function aniZipByKitsu(kitsuId: number, latest = false): Promise<AniZipMapping | null> {
+  return get(`kitsu_id=${kitsuId}`, latest);
 }
 
 export async function aniZipByAnilist(anilistId: number): Promise<AniZipMapping | null> {
@@ -53,23 +53,23 @@ export async function aniZipByAnidb(anidbId: number): Promise<AniZipMapping | nu
   return get(`anidb_id=${anidbId}`);
 }
 
-export async function aniZipByImdb(imdbId: string): Promise<AniZipMapping | null> {
-  return get(`imdb_id=${imdbId}`);
+export async function aniZipByImdb(imdbId: string, latest = false): Promise<AniZipMapping | null> {
+  return get(`imdb_id=${imdbId}`, latest);
 }
 
-export async function aniZipByTmdbTv(tmdbId: number): Promise<AniZipMapping | null> {
-  return get(`themoviedb_id=${tmdbId}`);
+export async function aniZipByTmdbTv(tmdbId: number, latest = false): Promise<AniZipMapping | null> {
+  return get(`themoviedb_id=${tmdbId}`, latest);
 }
 
 /** By an id as the titles of the app carry it: "kitsu:7442", "tt0434706",
  *  "tmdb:tv:30981". */
-export async function aniZipById(id: string): Promise<AniZipMapping | null> {
+export async function aniZipById(id: string, latest = false): Promise<AniZipMapping | null> {
   const [, site, number] = id.match(/^(kitsu|mal|anilist|anidb):(\d+)/) ?? [];
-  if (site) return get(`${site}_id=${number}`);
+  if (site) return get(`${site}_id=${number}`, latest);
   const imdb = id.match(/^tt\d+/)?.[0];
-  if (imdb) return aniZipByImdb(imdb);
+  if (imdb) return aniZipByImdb(imdb, latest);
   const tv = id.match(/^tmdb:tv:(\d+)/)?.[1];
-  return tv ? aniZipByTmdbTv(Number(tv)) : null;
+  return tv ? aniZipByTmdbTv(Number(tv), latest) : null;
 }
 
 const TIMEOUT_MS = 4000;
@@ -77,19 +77,21 @@ const TIMEOUT_MS = 4000;
 const AWAY_MS = 60 * 1000;
 
 /** Rejects when the service cannot be asked: null is its answer that it does not know the anime. */
-async function get(query: string): Promise<AniZipMapping | null> {
-  const existing = inflight.get(query);
+async function get(query: string, latest = false): Promise<AniZipMapping | null> {
+  const same = `${query} ${latest}`;
+  const existing = inflight.get(same);
   if (existing) return existing;
   // That it does not know an anime is kept as well.
   const p = kept(`ani.zip ${query}`, async () => {
     const res = await fetch(`${ENDPOINT}?${query}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-    if (res.status >= 500 || res.status === 429) throw new Error(`ani.zip HTTP ${res.status}`);
+    // Anything but "there is no such anime" is a service that did not answer.
+    if (!res.ok && res.status !== 404) throw new Error(`ani.zip HTTP ${res.status}`);
     return { mapping: res.ok ? ((await res.json()) as AniZipMapping) : null };
-  }).then((answer) => answer?.mapping ?? null);
-  inflight.set(query, p);
+  }, latest).then((answer) => answer?.mapping ?? null);
+  inflight.set(same, p);
   p.then(
-    () => inflight.delete(query),
-    () => setTimeout(() => inflight.delete(query), AWAY_MS),
+    () => inflight.delete(same),
+    () => setTimeout(() => inflight.delete(same), AWAY_MS),
   );
   return p;
 }

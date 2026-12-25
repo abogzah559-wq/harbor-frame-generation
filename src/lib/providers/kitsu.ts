@@ -54,20 +54,20 @@ type KitsuCharacterAttrs = {
 type Resource<T> = { id: string; type: string; attributes: T; relationships?: Record<string, { data?: { id: string; type: string } | Array<{ id: string; type: string }> }> };
 type Doc<D, I = unknown> = { data: D; included?: Resource<I>[] };
 
-async function get<T>(path: string): Promise<T | null> {
+async function get<T>(path: string, latest = false): Promise<T | null> {
   const url = `${KITSU}${path}`;
   const ask = async () => {
     const r = await fetch(url, { headers: { Accept: "application/vnd.api+json" } });
     return r.ok ? ((await r.json()) as T) : null;
   };
-  return kept(url, ask).catch(() => null);
+  return kept(url, ask, latest).catch(() => null);
 }
 
 /** A list that is longer than Kitsu gives at a time. */
-async function getList<T, I = unknown>(path: string, limit: number): Promise<{ data: Resource<T>[]; included: Resource<I>[] }> {
+async function getList<T, I = unknown>(path: string, limit: number, latest = false): Promise<{ data: Resource<T>[]; included: Resource<I>[] }> {
   const page = async (offset: number) => {
     const part = `${path}&page[limit]=${Math.min(KITSU_PAGE, limit - offset)}${offset ? `&page[offset]=${offset}` : ""}`;
-    const ask = () => get<Doc<Resource<T>[], I> & { meta?: { count?: number } }>(part);
+    const ask = () => get<Doc<Resource<T>[], I> & { meta?: { count?: number } }>(part, latest);
     // Without one page the list would have a gap in the middle.
     return (await ask()) ?? ask();
   };
@@ -231,9 +231,10 @@ const GENRE_CATEGORIES = new Set([
 type GenreAttrs = { name?: string; slug?: string; description?: string };
 type CategoryAttrs = { title?: string; slug?: string; description?: string };
 
-export async function kitsuAnime(id: number): Promise<KitsuAnimeDetail | null> {
+export async function kitsuAnime(id: number, latest = false): Promise<KitsuAnimeDetail | null> {
   const j = await get<Doc<Resource<KitsuAnimeAttrs>, GenreAttrs | CategoryAttrs>>(
     `/anime/${id}?include=genres,categories`,
+    latest,
   );
   if (!j?.data) return null;
   const a = j.data.attributes;
@@ -366,8 +367,8 @@ export async function kitsuStreamingLinks(id: number): Promise<KitsuStreamer[]> 
   return out;
 }
 
-export async function kitsuEpisodes(id: number, limit = 60): Promise<KitsuEpisode[]> {
-  const j = await getList<KitsuEpisodeAttrs>(`/anime/${id}/episodes?sort=number`, limit);
+export async function kitsuEpisodes(id: number, limit = 60, latest = false): Promise<KitsuEpisode[]> {
+  const j = await getList<KitsuEpisodeAttrs>(`/anime/${id}/episodes?sort=number`, limit, latest);
   return j.data.map((ep) => {
     const a = ep.attributes;
     return {

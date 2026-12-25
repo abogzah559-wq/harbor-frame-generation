@@ -169,7 +169,8 @@ const uniqByName = (entries: Array<{ id: number; name: string }>): PersonRef[] =
   return out;
 };
 
-export async function tmdbDetails(key: string, meta: Meta): Promise<TmdbDetail | null> {
+/** `latest`: see `kept`. */
+export async function tmdbDetails(key: string, meta: Meta, latest = false): Promise<TmdbDetail | null> {
   if (!key) return null;
   let kind: "movie" | "tv";
   let id: string;
@@ -201,7 +202,7 @@ export async function tmdbDetails(key: string, meta: Meta): Promise<TmdbDetail |
     append_to_response: "credits,aggregate_credits,recommendations,similar,videos,external_ids,images,keywords,translations",
     language: metaLang,
     include_image_language: imageLangParam(),
-  });
+  }, latest);
   if (!raw) return null;
 
   const origLang = typeof raw.original_language === "string" ? raw.original_language : "";
@@ -404,13 +405,14 @@ export async function tmdbSeasonEpisodes(
   key: string,
   tvId: number,
   seasonNumber: number,
+  latest = false,
 ): Promise<Episode[]> {
   if (!key) return [];
   const path = `tv/${tvId}/season/${seasonNumber}`;
   const language = effectiveTmdbLanguage() || "en";
   const [data, english] = await Promise.all([
-    getKept<any>(key, path, { language }),
-    language.startsWith("en") ? null : getKept<any>(key, path, { language: "en" }).catch(() => null),
+    getKept<any>(key, path, { language }, latest),
+    language.startsWith("en") ? null : getKept<any>(key, path, { language: "en" }, latest).catch(() => null),
   ]);
   if (!data?.episodes) return [];
   // Few episodes have a name or a story in Arabic there: the English ones are

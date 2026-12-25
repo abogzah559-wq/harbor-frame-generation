@@ -15,6 +15,7 @@ export function FitText({
   className = "",
   style,
   dir = "auto",
+  onCut,
   children,
   ...rest
 }: {
@@ -28,14 +29,18 @@ export function FitText({
   /** "auto": by the name's own letters */
   dir?: "auto" | "ltr" | "rtl";
   title?: string;
+  /** the text has no room, for who can write it another way */
+  onCut?: () => void;
   "data-no-translate"?: boolean;
 }) {
   const box = useRef<HTMLElement>(null);
   const text = useRef<HTMLSpanElement>(null);
   const fit = useRef<Fit | null>(null);
   const measured = useRef<string | null>(null);
+  const told = useRef(onCut);
+  told.current = onCut;
   useLayoutEffect(() => {
-    const f: Fit = { box: box.current!, text: text.current!, lines, min };
+    const f: Fit = { box: box.current!, text: text.current!, lines, min, cut: () => told.current?.() };
     fit.current = f;
     return watch(f);
   }, [lines, min]);

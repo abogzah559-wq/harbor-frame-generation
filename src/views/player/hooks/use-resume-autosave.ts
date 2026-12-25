@@ -8,6 +8,7 @@ import { isExternalPlaylistId } from "@/lib/iptv/vod";
 import { saveLocalCw } from "@/lib/local-cw";
 import { isLocalUrl } from "@/lib/player/local-url";
 import { isManuallyWatched, recordManualWatchedMeta, setManualWatched } from "@/lib/manual-watched";
+import { setMovieWatchedLocal } from "@/lib/movie-watched";
 import { savePlayback } from "@/lib/playback-history";
 import { saveResumeMs } from "@/lib/resume";
 import type { PlayerSnapshot } from "@/lib/player/bridge";
@@ -91,6 +92,10 @@ export function useResumeAutosave(params: {
         background: s.meta.background,
       });
       setManualWatched(id, se, ep, true);
+    }
+    if (s.meta.type === "movie" && finished) {
+      setMovieWatchedLocal(id, true);
+      if (s.imdbId && s.imdbIdVerified) setMovieWatchedLocal(s.imdbId, true);
     }
     if (
       (s.meta.type === "series" || s.meta.type === "movie") &&

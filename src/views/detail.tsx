@@ -198,6 +198,8 @@ export function DetailView({
   const pinnedBackdropHi = pinnedBackdrop
     ? pinnedBackdrop.replace(/\/t\/p\/w\d+\//, "/t/p/original/")
     : undefined;
+  /** the IMDb id under which Cinemeta gave `cinemetaFull` */
+  const fullOf = useRef<string | null>(null);
   const [cinemetaFull, setCinemetaFull] = useState<Meta | null>(
     meta.videos && meta.videos.length > 0 ? meta : null,
   );
@@ -377,10 +379,12 @@ export function DetailView({
     failedKitsu.current = null;
     setStreamers([]);
     setCinemetaFull(meta.videos && meta.videos.length > 0 ? meta : null);
+    fullOf.current = null;
     if (meta.id.startsWith("tt") && !addonNative) {
       titleMeta(narrowMediaType(meta.type), meta.id)
         .then((full) => {
           if (cancelled || !full) return;
+          fullOf.current = meta.id;
           setCinemetaFull(full);
         })
         .catch(() => {});
@@ -443,6 +447,7 @@ export function DetailView({
     titleMeta(narrowMediaType(meta.type), imdb)
       .then((full) => {
         if (cancelled || !full) return;
+        fullOf.current = imdb;
         setCinemetaFull(full);
       })
       .catch(() => {});
@@ -450,6 +455,19 @@ export function DetailView({
       cancelled = true;
     };
   }, [meta.id, detail?.imdbId, meta.type, cinemetaFull?.videos?.length]);
+
+  // The list was a kept one: what has come out since is added when it is known.
+  useEffect(() => {
+    const imdb = fullOf.current;
+    if (!imdb || newAnswers === 0) return;
+    let cancelled = false;
+    titleMeta(narrowMediaType(meta.type), imdb)
+      .then((full) => !cancelled && full && setCinemetaFull(full))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [newAnswers, meta.type]);
 
   useEffect(() => {
     if (meta.type !== "series" && !addonNative) return;
@@ -612,7 +630,13 @@ export function DetailView({
         : cinemetaDetails(meta);
     work
       .then((page) => {
-        if (cancelled || (quiet && !page)) return;
+        if (cancelled) return;
+        if (quiet && !page) {
+          // What there is stays; the first answer may have been waited for still.
+          setLoading(false);
+          setEpisodesComing(false);
+          return;
+        }
         setDetail((prev) => (quiet && prev && page ? { ...prev, ...said(page.detail) } : (page?.detail ?? null)));
         setLoading(false);
         if (!page) return setEpisodesComing(false);
@@ -885,10 +909,10 @@ export function DetailView({
   const franchisePlace = isAnime && franchise.length > 1 ? franchise.find((f) => f.meta.id === currentFranchiseId)?.place : undefined;
   const seasonPillLabel = franchisePlace && placeLabel(franchisePlace, lastSeason(franchise));
 
-  const lastPlay = useMemo((): { season: number; episode: number; t?: number } | null => {
+  const lastPlay = useMemo((): { season: number; episode: number; t?: number; ms?: number } | null => {
     if (episodeHint) return episodeHint;
     if (isAnime) return lastPlayedEpisode(meta.id);
-    const candidates: Array<{ season: number; episode: number; t: number }> = [];
+    const candidates: Array<{ season: number; episode: number; t: number; ms: number }> = [];
     const ids = Array.from(
       new Set(
         [meta.id, detail?.imdbId ?? null, detail?.id != null ? `tmdb:tv:${detail.id}` : null].filter(
@@ -905,11 +929,11 @@ export function DetailView({
         lc.season >= 1 &&
         lc.episode >= 1
       ) {
-        candidates.push({ season: lc.season, episode: lc.episode, t: lc.t });
+        candidates.push({ season: lc.season, episode: lc.episode, t: lc.t, ms: lc.positionMs });
       }
       const lp = lastPlayedEpisode(id);
       if (lp && lp.season >= 1 && lp.episode >= 1) {
-        candidates.push({ season: lp.season, episode: lp.episode, t: lp.t });
+        candidates.push({ season: lp.season, episode: lp.episode, t: lp.t, ms: lp.ms });
       }
     }
     const st = libraryItem?.state;
@@ -919,7 +943,7 @@ export function DetailView({
       const episode = st.episode ?? se?.episode;
       if (typeof season === "number" && typeof episode === "number" && season >= 1 && episode >= 1) {
         const mt = lastWatchedAt(libraryItem);
-        candidates.push({ season, episode, t: Number.isFinite(mt) ? mt : 0 });
+        candidates.push({ season, episode, t: Number.isFinite(mt) ? mt : 0, ms: st.timeOffset ?? 0 });
       }
     }
     if (candidates.length === 0) return null;

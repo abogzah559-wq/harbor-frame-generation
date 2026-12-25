@@ -53,6 +53,12 @@ describe("the lines of a name", () => {
   it("leaves no small word at the end of a line that belongs to the next", () => {
     expect(set("aaaaaa aaa in bbbbbb bbbb", 160)[0].text.endsWith(" in")).toBe(false);
   });
+  it("does not make a very long word tiny because the other one is short", () => {
+    const word = "Donaudampfschifffahrtsgesellschaft";
+    expect(set(`${word} 97`, 200)).toEqual([{ text: `${word} 97`, size: 200 / 370 }]);
+    const [a, b] = set("aaaaaaaaaaaaaaa bbbb cc", 150);
+    expect(Math.min(a.size, b.size)).toBeGreaterThan(0.65);
+  });
   it("makes one word smaller", () => {
     expect(set("aaaaaaaaaaaaaaaaaaaa", 100)).toEqual([{ text: "aaaaaaaaaaaaaaaaaaaa", size: 0.5 }]);
   });

@@ -14,6 +14,8 @@ export type Fit = {
   lines: number;
   /** the smallest size, as a share of the box's font size */
   min: number;
+  /** told when even the smallest size is not enough */
+  cut?: () => void;
 };
 
 const STEP = 0.06;
@@ -118,6 +120,7 @@ function flush(): void {
       const min = least.get(f)!;
       if (size <= min) {
         f.box.setAttribute("data-cut", "");
+        f.cut?.();
         continue;
       }
       const next = nextSize(size, large.by, min);

@@ -42,7 +42,7 @@ async function getAnimeEpisodes(id: string): Promise<PlayEpisode[] | null> {
   if (kitsuId == null) return null;
   const [list, aniZip] = await Promise.all([
     fetchEntryEpisodes(kitsuId),
-    aniZipByKitsu(kitsuId).catch(() => null),
+    aniZipByKitsu(kitsuId, true).catch(() => null),
   ]);
   if (list.length === 0) return null;
   // One day for all of them is the day they were listed, not the day they were aired.
@@ -294,7 +294,7 @@ export async function fetchSeasonList(meta: Meta, opts: { tmdbKey: string }): Pr
     return uniqueSeasons(await loadCinemetaEpisodes(meta.id));
   }
   if (meta.id.startsWith("tmdb:tv:") && opts.tmdbKey) {
-    const detail = await tmdbDetails(opts.tmdbKey, meta).catch(() => null);
+    const detail = await tmdbDetails(opts.tmdbKey, meta, true).catch(() => null);
     const nums = (detail?.seasons ?? []).map((s) => s.seasonNumber).filter((n) => n >= 1);
     return [...new Set(nums)].sort((a, b) => a - b);
   }
@@ -365,7 +365,7 @@ async function tmdbSeason(key: string, tvId: number, season: number): Promise<Pl
   const cacheKey = `${key}:${tvId}:${season}`;
   if (tmdbSeasonCache.has(cacheKey)) return tmdbSeasonCache.get(cacheKey)!;
   if (season < 1) return [];
-  const raw = await tmdbSeasonEpisodes(key, tvId, season);
+  const raw = await tmdbSeasonEpisodes(key, tvId, season, true);
   const eps: PlayEpisode[] = raw
     .map((e) => ({
       season: e.seasonNumber,

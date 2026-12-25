@@ -36,6 +36,7 @@ function setup(tracks: TrackInfo[], start: Partial<SessionStart> = {}, opts: { g
     googleDown: opts.googleDown ?? false,
     audioLang: "en" as string | undefined,
     open: true,
+    position: 0,
     /** What each written file holds. */
     written: new Map<string, string[]>(),
     /** How long writing a file takes. */
@@ -49,7 +50,7 @@ function setup(tracks: TrackInfo[], start: Partial<SessionStart> = {}, opts: { g
   const session = new ArabicSession(
     {
       now: Date.now,
-      position: () => 0,
+      position: () => w.position,
       gemini: opts.gemini ?? null,
       google: createGoogle(async (_u, form) => {
         const texts = new URLSearchParams(form).getAll("q");
@@ -210,6 +211,30 @@ describe("session", () => {
       g.down = false;
       await run(90);
       expect([selected(), w.mode]).toEqual(["n1", "on"]);
+    });
+
+    it("stays with the ready one when Gemini is used up in the middle, also where the player draws the file", async () => {
+      const g = gemini();
+      const { w, run, selected } = setup([track("1", "eng"), track("2", "ara", { external: true, url: "ar", selected: true })], { searched: true }, { gemini: g as never, native: true });
+      await run(1);
+      const part = (from: number) => Array.from({ length: 60 }, (_, i) => ({ ...lines[0], start: from + i * 4, end: from + i * 4 + 3, text: `Line ${from + i}.` }));
+      w.embedded!.events.add(part(0), 0, 240);
+      await run(30);
+      expect(selected()).toMatch(/^n/);
+      g.down = true;
+      const seen: (string | null)[] = [];
+      for (let i = 1; i < 8; i++) {
+        w.embedded!.events.add(part(i * 240), i * 240, (i + 1) * 240);
+        w.position = i * 240 + 5;
+        for (let k = 0; k < 14; k++) {
+          await run(0.5);
+          if (selected() !== seen.at(-1)) seen.push(selected());
+        }
+      }
+      expect(seen.slice(seen.indexOf("2")), seen.join()).toEqual(["2"]);
+      g.down = false;
+      await run(90);
+      expect(selected()).toMatch(/^n/);
     });
 
     it("leaves the ready one when there is nothing to translate, and says nothing", async () => {

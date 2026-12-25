@@ -24,14 +24,21 @@ export function useTitleDetail(meta: Meta, tmdbKey: string | null, active: boole
     let cancelled = false;
     setLoading(true);
     setDetail(null);
+    // The cast of an anime and its ids on the other sites come after the rest.
+    let later: Array<Promise<Partial<TmdbDetail>>> = [];
     const req: Promise<TmdbDetail | null> = anime
-      ? animeDetails(settings, meta).then((r) => r?.detail ?? null)
+      ? animeDetails(settings, meta).then((r) => {
+          later = r?.later ?? [];
+          return r?.detail ?? null;
+        })
       : tmdbKey
         ? tmdbDetails(tmdbKey, meta)
         : imdbapiDetails(meta.id);
     req
       .then((d) => {
-        if (!cancelled) setDetail(d);
+        if (cancelled) return;
+        setDetail(d);
+        for (const part of later) void part.then((more) => !cancelled && setDetail((now) => now && { ...now, ...more }), () => {});
       })
       .catch(() => {
         if (!cancelled) setDetail(null);

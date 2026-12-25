@@ -125,8 +125,8 @@ export async function ask<T>(
 }
 
 /** Like `get`, for what a title's page shows: what was kept of it is there at once. */
-export function getKept<T>(key: string, path: string, params: Record<string, string> = {}): Promise<T | null> {
+export function getKept<T>(key: string, path: string, params: Record<string, string> = {}, latest = false): Promise<T | null> {
   if (!key) return Promise.resolve(null);
   const language = params.language ?? (effectiveTmdbLanguage() || imageRequestLang());
-  return kept(`tmdb ${path} ${JSON.stringify({ ...params, language })}`, () => get<T>(key, path, params));
+  return kept(`tmdb ${path} ${JSON.stringify({ ...params, language })}`, () => get<T>(key, path, params), latest);
 }

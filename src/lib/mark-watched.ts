@@ -4,6 +4,7 @@ import { savePlayback } from "@/lib/playback-history";
 import { pushWatched } from "@/lib/trakt/history";
 import { addToHistory as simklAddToHistory } from "@/lib/simkl/history";
 import { setMovieWatchedLocal } from "@/lib/movie-watched";
+import { tmdbImdbCached } from "@/lib/providers/tmdb/tmdb-imdb-resolve";
 import { recordManualWatchedMeta, setManualWatchedMany } from "@/lib/manual-watched";
 import { setWatchedFlag } from "@/lib/watched-flag";
 import { readActiveStremioAuthKey } from "@/lib/auth";
@@ -83,6 +84,8 @@ export async function unmarkMetaWatched(meta: Meta): Promise<void> {
   setWatchedFlag(meta.id, false);
   if (narrowMediaType(meta.type) === "movie") {
     setMovieWatchedLocal(meta.id, false);
+    const imdb = tmdbImdbCached(meta.id);
+    if (imdb) setMovieWatchedLocal(imdb, false);
     return;
   }
   const eps = await releasedEpisodes(meta);

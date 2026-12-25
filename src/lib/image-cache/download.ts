@@ -64,18 +64,33 @@ async function viaWebview(url: string, urgent: boolean, signal: AbortSignal): Pr
   return asPicture(await res.blob());
 }
 
-/** Where the Rust side hands out the picture at `url`; the first `most` bytes of it
- *  when only those are wanted. It keeps its connections to the hosts open. */
-function fromRust(url: string, most?: number): string {
-  const asked = new URLSearchParams({ u: url, ...(most ? { n: String(most) } : {}) });
-  return `${convertFileSrc("", "harborpic")}?${asked}`;
+let asked = 0;
+
+/** Has the Rust side fetch the picture at `url`, the first `most` bytes of it when
+ *  only those are wanted. It keeps its connections to the hosts open. */
+async function fromRust<T>(url: string, read: (res: Response) => Promise<T>, signal?: AbortSignal, most?: number): Promise<T> {
+  const number = String(++asked);
+  const rust = (question: Record<string, string>) => `${convertFileSrc("", "harborpic")}?${new URLSearchParams(question)}`;
+  // Rust does not hear that a fetch was given up: it is told.
+  const stop = () => void fetch(rust({ stop: number })).catch(() => {});
+  signal?.addEventListener("abort", stop, { once: true });
+  try {
+    return await read(await fetch(rust({ u: url, t: number, ...(most ? { n: String(most) } : {}) }), { signal, cache: "no-store" }));
+  } finally {
+    signal?.removeEventListener("abort", stop);
+  }
 }
 
 export async function viaRust(url: string, signal?: AbortSignal): Promise<Blob> {
   if (!isTauri || !isRemote(url)) throw new Error("not available");
-  const res = await fetch(fromRust(url), { signal, cache: "no-store" });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return asPicture(await res.blob());
+  return fromRust(
+    url,
+    async (res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return asPicture(await res.blob());
+    },
+    signal,
+  );
 }
 
 function viaImg(url: string, urgent: boolean, signal: AbortSignal): Promise<HTMLImageElement> {
@@ -108,13 +123,7 @@ export function download(url: string, urgent = false): Promise<Blob | HTMLImageE
 /** Reads a picture's first bytes, `most` of them, until `read` finds in them what
  *  it wants (null: it is not in them). "none": there is no picture at this address. */
 export async function readStart<T>(url: string, most: number, read: (bytes: Uint8Array) => T | null): Promise<T | "none" | null> {
-  const stop = new AbortController();
-  const timer = setTimeout(() => stop.abort(), START_MS);
-  try {
-    // Most hosts only let the Rust side see a picture's bytes.
-    const res = isTauri
-      ? await fetch(fromRust(url, most), { signal: stop.signal, cache: "no-store" })
-      : await fetch(url, { headers: { Range: `bytes=0-${most - 1}` }, signal: stop.signal });
+  const start = async (res: Response) => {
     if (res.status >= 500 || res.status === 429) throw new Error(`HTTP ${res.status}`);
     if (!res.ok || !res.body) return "none";
     const reader = res.body.getReader();
@@ -132,6 +141,13 @@ export async function readStart<T>(url: string, most: number, read: (bytes: Uint
     }
     void reader.cancel().catch(() => {});
     return found;
+  };
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), START_MS);
+  try {
+    // Most hosts only let the Rust side see a picture's bytes.
+    if (isTauri) return await fromRust(url, start, stop.signal, most);
+    return await start(await fetch(url, { headers: { Range: `bytes=0-${most - 1}` }, signal: stop.signal }));
   } finally {
     clearTimeout(timer);
   }

@@ -79,7 +79,7 @@ function KidsHeroCard({
         <Picture owner={meta.id} sources={[art, meta.poster]} />
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-      <TitlePlate meta={meta} size="tile" as="h3" white className="absolute! inset-x-2.5 bottom-2.5" />
+      <TitlePlate meta={meta} size="tile" as="h3" white className="absolute! inset-x-2.5 bottom-2.5 w-auto!" />
     </button>
   );
 }

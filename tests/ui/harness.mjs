@@ -245,6 +245,7 @@ export async function open(o = {}) {
     // question of the Rust side, they are none of the webview's own resources.
     const at = new URL(r.url());
     if (at.hostname === "harborpic.localhost") {
+      if (at.searchParams.has("stop")) return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*" } });
       const most = at.searchParams.get("n");
       Object.assign(asked, { url: at.searchParams.get("u"), headers: most ? { range: `bytes=0-${most - 1}` } : {}, resource: undefined });
     }

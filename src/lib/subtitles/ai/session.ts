@@ -382,7 +382,10 @@ export class ArabicSession {
           const { fine, ...told } = s;
           this.stuck = s.phase === "waiting";
           // Given back only when Gemini cannot go on, not after every jump.
-          if (fine) this.better = true;
+          if (fine) {
+            if (!this.better && this.listed && this.shown && this.view.native) this.nativeFile.call(this.shown);
+            this.better = true;
+          }
           else if (s.problem) this.better = false;
           this.deps.setState(told);
         },
@@ -461,7 +464,9 @@ export class ArabicSession {
     const first = !this.shown;
     this.shown = cues;
     if (first) this.gaveUp = false;
-    if (this.standIn() && !this.listed) return; // loaded when it is its turn
+    // Loaded when it is its turn. Where the player draws the file, new lines are a new
+    // track that comes up selected: not while the ready Arabic one is on screen.
+    if (this.standIn() && (!this.listed || this.view.native)) return;
     if (first && !this.listed) this.addTrack();
     else if (this.view.native) this.nativeFile.call(cues);
     else this.file.call(cues);
@@ -496,7 +501,7 @@ export class ArabicSession {
 
   /** Players that draw the file themselves only see new lines in a new file. */
   private async replaceTrack(): Promise<void> {
-    if (this.closed || this.choice !== null || this.deps.held()) return;
+    if (this.standIn() || this.closed || this.choice !== null || this.deps.held()) return;
     const old = this.view.tracks.filter(isOurTrack);
     this.variant = 1 - this.variant;
     this.adding = true;

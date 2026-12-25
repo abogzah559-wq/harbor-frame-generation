@@ -18,11 +18,11 @@ export function fetchEntryEpisodes(kitsuId: number): Promise<KitsuEpisode[]> {
   if (cached) return cached;
   const p = (async () => {
     const [addonMeta, aniZip, anime] = await Promise.all([
-      animeKitsuMeta(`kitsu:${kitsuId}`).catch(() => null),
-      aniZipByKitsu(kitsuId).catch(() => null),
-      kitsuAnime(kitsuId),
+      animeKitsuMeta(`kitsu:${kitsuId}`, true).catch(() => null),
+      aniZipByKitsu(kitsuId, true).catch(() => null),
+      kitsuAnime(kitsuId, true),
     ]);
-    const raw = addonMeta?.videos?.length ? [] : await kitsuEpisodes(kitsuId, 100).catch(() => [] as KitsuEpisode[]);
+    const raw = addonMeta?.videos?.length ? [] : await kitsuEpisodes(kitsuId, 100, true).catch(() => [] as KitsuEpisode[]);
     const eps = buildKitsuEpisodes(addonMeta, raw);
     mergeAniZipEpisodes(eps, aniZip);
     const sourceMetaId = `kitsu:${kitsuId}`;

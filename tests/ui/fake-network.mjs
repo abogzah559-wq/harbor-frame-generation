@@ -140,7 +140,7 @@ function tmdb(url) {
     return json({ results: kind === "multi" ? found : found.filter((x) => x.media_type === kind), total_results: 14 });
   }
   const set = path.match(/^collection\/(\d+)$/);
-  if (set) return json({ poster_path: "/p77.png", id: Number(set[1]), name: `سلسلة ${set[1]}`, backdrop_path: `/b${set[1]}.png`, parts: [movie(1), movie(2), movie(3)] });
+  if (set) return json({ poster_path: "/p77.png", id: Number(set[1]), name: `سلسلة ${set[1]}`, overview: "ثلاثة أفلام عن مدينة ساحلية يعود إليها أهلها بعد سنوات من الغياب، وفي كل فيلم منها يحكي واحد منهم ما جرى له بعيدًا عنها وما الذي أعاده.", backdrop_path: `/b${set[1]}.png`, parts: [movie(1), movie(2), movie(3)] });
   const person = path.match(/^person\/(\d+)/);
   if (person) return json({ ...actor(Number(person[1])), birthday: "1980-05-04", place_of_birth: "الرياض", biography: "ممثل بدأ مسيرته على المسرح قبل أن ينتقل إلى السينما.", external_ids: {}, combined_credits: { cast: [1, 2, 3, 4, 5].map((i) => ({ ...movie(i), media_type: "movie", character: `شخصية ${i}` })), crew: [] } });
   const season = path.match(/^tv\/(\d+)\/season\/(\d+)(\/episode\/(\d+))?/);

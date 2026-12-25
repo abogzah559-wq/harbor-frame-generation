@@ -93,7 +93,8 @@ for (const [width, height] of [[1920, 1080], [1280, 720]]) {
   check(at("so is a series of films"), films.height === front.height && filmsOff <= 3, `${films.width}x${films.height}, off by ${filmsOff}`);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/films-${width}.png` });
   check(at("which knows how far the viewer is"), (await page.locator("[data-series-progress]").getAttribute("data-series-progress")) === "2/3");
-  await page.getByRole("button", { name: "كمّل السلسلة" }).or(page.locator("[data-series-progress] button")).first().click();
+  check(at("and says so on its button"), /كمّل السلسلة/.test((await page.locator("[data-series-progress] button").textContent()).replace(/ـ/g, "")));
+  await page.locator("[data-series-progress] button").click();
   const goesOn = await page.waitForFunction(() => [...document.querySelectorAll("h1, p")].some((h) => h.checkVisibility() && h.textContent.includes("فيلم رقم 2") && !h.closest("[data-series-progress], button")), null, { timeout: 12_000 }).then(() => true, () => false);
   check(at("and goes on with the first one they have not"), goesOn);
 

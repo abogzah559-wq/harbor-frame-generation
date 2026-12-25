@@ -1,5 +1,6 @@
-import { useMemo, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { isMovieWatchedLocal, subscribeMovieWatched } from "./movie-watched";
+import { tmdbImdbCached } from "./providers/tmdb/tmdb-imdb-resolve";
 
 const KEY = "harbor.watchedFlag.v1";
 
@@ -38,7 +39,7 @@ export function setWatchedFlag(metaId: string, watched: boolean): void {
   persist(next);
 }
 
-function subscribe(fn: () => void): () => void {
+export function subscribeWatched(fn: () => void): () => void {
   subs.add(fn);
   const offMovie = subscribeMovieWatched(fn);
   return () => {
@@ -49,15 +50,14 @@ function subscribe(fn: () => void): () => void {
 
 export function isMetaWatched(metaId: string | undefined, type: string | undefined): boolean {
   if (!metaId) return false;
-  return load().has(metaId) || (type === "movie" && isMovieWatchedLocal(metaId));
+  if (load().has(metaId)) return true;
+  if (type !== "movie") return false;
+  // Lists name a film by its number on TMDB, and it may have been played by the one on IMDb.
+  const imdb = tmdbImdbCached(metaId);
+  return isMovieWatchedLocal(metaId) || (!!imdb && isMovieWatchedLocal(imdb));
 }
 
 export function useMetaWatched(metaId: string | undefined, type: string | undefined): boolean {
-  return useSyncExternalStore(subscribe, () => isMetaWatched(metaId, type), () => false);
+  return useSyncExternalStore(subscribeWatched, () => isMetaWatched(metaId, type), () => false);
 }
 
-/** Which of these were watched, in their order. */
-export function useWatchedAmong(metas: Array<{ id: string; type: string }>): boolean[] {
-  const marks = useSyncExternalStore(subscribe, () => metas.map((m) => (isMetaWatched(m.id, m.type) ? "1" : "0")).join(""), () => "");
-  return useMemo(() => [...marks].map((m) => m === "1"), [marks]);
-}

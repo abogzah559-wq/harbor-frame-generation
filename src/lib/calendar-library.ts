@@ -88,7 +88,7 @@ async function animeUpcoming(
   id: string,
   inWindow: (date: string) => boolean,
 ): Promise<ResolvedSeries | null> {
-  const mapping = await aniZipById(id).catch(() => null);
+  const mapping = await aniZipById(id, true).catch(() => null);
   if (!mapping?.episodes) return null;
   const episodes: ResolvedEpisode[] = [];
   for (const [k, ep] of Object.entries(mapping.episodes)) {

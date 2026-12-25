@@ -69,18 +69,22 @@ function askNow<T>(key: string, ask: () => Promise<T | null>, before?: Answer): 
  * The answer that is kept under `key`, else that of `ask`. Null and a rejection
  * are passed on and not kept, unless there is an old answer to give instead.
  * What comes back is shared: it is not to be changed.
+ *
+ * `latest`: for what is reckoned from an answer and not shown again when a newer
+ * one comes, such as which episode is next. Asked first, and the kept one only
+ * stands in when nothing comes.
  */
-export async function kept<T>(key: string, ask: () => Promise<T | null>): Promise<T | null> {
+export async function kept<T>(key: string, ask: () => Promise<T | null>, latest = false): Promise<T | null> {
   const known = memory.get(key) ?? (await disk.read(key));
   if (!known) return askNow(key, ask);
   if (!memory.has(key)) remember(key, known);
   const age = Date.now() - known.at;
   if (age < NEW_MS) return known.value as T;
-  if (age < OLD_MS) {
+  if (age < OLD_MS && !latest) {
     askNow(key, ask, known).catch(() => {});
     return known.value as T;
   }
-  return (await askNow(key, ask).catch(() => null)) ?? (known.value as T);
+  return (await askNow(key, ask, known).catch(() => null)) ?? (known.value as T);
 }
 
 /** Calls back when an answer that was given has been replaced by another one. */

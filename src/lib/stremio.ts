@@ -146,7 +146,7 @@ export async function library(authKey: string): Promise<LibraryItem[]> {
   });
 }
 
-async function libraryGet(authKey: string, ids: string[]): Promise<LibraryItem[]> {
+export async function libraryGet(authKey: string, ids: string[]): Promise<LibraryItem[]> {
   const items = await call<unknown>("datastoreGet", {
     authKey,
     collection: "libraryItem",

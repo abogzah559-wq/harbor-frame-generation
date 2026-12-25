@@ -46,7 +46,7 @@ type AddonMetaResponse = {
 };
 
 /** Rejects when the addon cannot be asked: null is its answer that it does not know the anime. */
-export async function animeKitsuMeta(metaId: string): Promise<AnimeKitsuMeta | null> {
+export async function animeKitsuMeta(metaId: string, latest = false): Promise<AnimeKitsuMeta | null> {
   if (!metaId.startsWith("kitsu:") && !metaId.startsWith("mal:") && !metaId.startsWith("anilist:") && !metaId.startsWith("anidb:")) {
     return null;
   }
@@ -77,5 +77,5 @@ export async function animeKitsuMeta(metaId: string): Promise<AnimeKitsuMeta | n
       imdb_id: m.imdb_id,
       videos: m.videos ?? [],
     };
-  });
+  }, latest);
 }

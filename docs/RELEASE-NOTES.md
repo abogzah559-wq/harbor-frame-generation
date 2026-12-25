@@ -1,10 +1,35 @@
-# Harbor Frame Generation boost-21
+# Harbor Frame Generation boost-22
 
 Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harborstremio/harbor), a desktop app for watching films and series through Stremio addons, with **Boost** added to its built-in mpv player: AI frame generation, GPU upscaling and a GPU budget that keeps playback smooth. Everything runs inside Harbor; no other program is needed.
 
 > If you are on boost-11 or older, install this release once by hand; from boost-12 on, updates install by themselves.
 
-## New in boost-21
+## New in boost-22
+
+### Pages that are there at once
+- **A title opens with what is known.** Its picture, name and story stand on the page the moment you open it, and the cast and the episodes follow as they arrive. What Harbor has read once it keeps, so a second visit does not ask again; when you point at a poster it starts to get the page ready.
+- **Pictures over open lines.** On Windows, pictures travel over connections that stay open to their hosts, instead of a new one for each. Rows fill sooner, and scrolling no longer stops while they do.
+
+### Long names
+- **At most two lines, never cut.** A long name is split where it is said in two breaths, at its colon if it has one, and the lines are set to the same width: the first one large, the second below it. Under posters, "Name: Subtitle" is two lines too.
+
+### Collections
+- **A collection opens like the front page**: its own picture, as large, fading into black.
+- **A film series knows how far you are**: how many of its films you have watched, and one button for the next.
+- **Surprise me** picks a title from the collection you are in, not one it gave you a moment ago.
+- The rows of Arabic titles at the end of the front page are gone.
+
+### New
+- **How much time do you have?** Discover finds a film that is over within an hour and a half or two hours.
+- **When it would end.** The page of a film says at what time it is over if you start now, less what you have seen of it.
+- **Where were we?** After more than four days away from a series, its page shows the last episode you watched, with its story, above the episodes.
+- Pages with a large picture come to rest when they open, unless Windows is set to show no animations.
+
+### Subtitles and Boost
+- **Gemini starts by itself, always.** With a Gemini key its Arabic subtitles come up on their own, also when the file or an addon has Arabic ones; those stay in the list, and what you choose yourself stays chosen.
+- **The note about a video too heavy for the card** is there for three seconds and gone, and no longer part of the player bar. The choice it offered is in the Boost panel. A 1080p video that the card can do no longer brings it up by mistake.
+
+## boost-21
 
 ### Anime, from the name to the last episode
 - **Names as they are said.** An anime is called «مونستر» in Arabic letters, not «وحش»: Harbor knows the names of 4000 anime and writes the rest by their sounds. Type a name that way in the search and the anime comes first.

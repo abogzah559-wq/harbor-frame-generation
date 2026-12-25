@@ -47,3 +47,10 @@ it("does not keep a failure or an empty answer", async () => {
   expect(await answers.kept("k", async () => null)).toBeNull();
   expect(await answers.kept("k", async () => "a")).toBe("a");
 });
+
+it("asks first for what is reckoned from the latest answer, and has the old one when the service is away", async () => {
+  await answers.kept("k", async () => "a");
+  await vi.advanceTimersByTimeAsync(DAY);
+  expect(await answers.kept("k", () => Promise.reject(new Error("offline")), true)).toBe("a");
+  expect(await answers.kept("k", async () => "b", true)).toBe("b");
+});
