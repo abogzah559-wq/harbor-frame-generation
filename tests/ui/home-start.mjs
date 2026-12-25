@@ -38,9 +38,12 @@ function recorder() {
     if (rec.mounted == null && document.getElementById("root")?.childElementCount) rec.mounted = now;
     const hero = document.querySelector('[data-scroll-anchor="hero"]');
     if (hero) {
-      const big = [...hero.querySelectorAll("img")].filter((i) => i.getBoundingClientRect().width > innerWidth * 0.6 && drawn(i));
-      if (big.length && rec.picture == null) rec.picture = now;
-      rec.tallNow = big.filter(tall).length;
+      const wide = (e) => e.getBoundingClientRect().width > innerWidth * 0.6;
+      const big = [...hero.querySelectorAll("img")].filter((i) => wide(i) && drawn(i));
+      // A poster that stands in: its colours, on a canvas (components/poster-backdrop.tsx).
+      const colours = [...hero.querySelectorAll("canvas")].filter((c) => wide(c) && shown(c));
+      if (big.length + colours.length && rec.picture == null) rec.picture = now;
+      rec.tallNow = big.filter(tall).length + colours.length;
       rec.tallHero += rec.tallNow;
       const h2 = [...hero.querySelectorAll("h2")].find((h) => h.textContent.trim() && shown(h));
       if (h2 && rec.titles.at(-1) !== h2.textContent) rec.titles.push(h2.textContent);

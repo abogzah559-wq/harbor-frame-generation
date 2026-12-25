@@ -179,7 +179,7 @@ group("page of an episode", { ...onPage({ kind: "episode-detail", seriesId: show
 const picker = { frame: { kind: "picker", meta: film, intent: "play" }, wait: 3000 };
 group("list of sources", picker, {
   showQualityBadge: [false, () => see.has('img[src*="4k_uhd"]'), true, false],
-  streamBackdropBlur: [false, () => see.has(".blur-2xl img"), true, false],
+  streamBackdropBlur: [false, () => see.has(".-z-10 canvas"), true, false],
   fullStreamDescription: [false, () => see.has("[data-source] [data-file].truncate"), false, true],
 });
 group("list of sources in short", picker, {
