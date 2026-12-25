@@ -242,6 +242,27 @@ try {
     check("the Thmanyah font loads in every weight", font.loaded.length === 5 && font.loaded.every(Boolean) && /thmanyah/i.test(font.used), JSON.stringify(font));
   }
   screenshot("1-first-start");
+  if (build && Number(build) < 22) console.log("     pictures through the Rust side since boost-22: not tested here");
+  else {
+    // From a host that lets no web page read its pictures: all of it, its start
+    // alone, one that is stopped, and something that is no picture.
+    const pictures = await app.page.evaluate(async () => {
+      const ask = (q, how) => fetch(`http://harborpic.localhost/?${new URLSearchParams(q)}`, how);
+      const u = "https://images.metahub.space/poster/medium/tt0111161/img";
+      const out = {};
+      const whole = await (await ask({ u, t: "whole" })).blob();
+      out.whole = [whole.size, whole.type, (await createImageBitmap(whole)).width];
+      out.start = (await (await ask({ u, t: "start", n: 4096 })).arrayBuffer()).byteLength;
+      const given = ask({ u: "https://images.metahub.space/background/big/tt0111161/img", t: "stopped" }).then((r) => r.status);
+      await ask({ stop: "stopped" }).then((r) => (out.stop = r.status));
+      out.stopped = await given;
+      out.other = (await ask({ u: "https://github.com/", t: "page" })).status;
+      out.app = performance.getEntriesByType("resource").filter((e) => e.name.startsWith("http://harborpic.localhost/?u=")).length;
+      return out;
+    }).catch((e) => ({ error: String(e) }));
+    check("pictures come through the Rust side", pictures.whole?.[0] > 5000 && pictures.whole[2] > 100 && pictures.start > 0 && pictures.start <= 4096, JSON.stringify(pictures));
+    check("one that is no longer wanted is stopped, and nothing but pictures is handed out", pictures.stop === 204 && [200, 499].includes(pictures.stopped) && pictures.other >= 400, JSON.stringify(pictures));
+  }
   if (build && Number(build) < 20) console.log("     Arabic starts by itself since boost-20: not tested here");
   else await arabicByItself(app.page).catch((e) => check("the Arabic subtitles were tested to the end", false, e.stack));
   await app.page.evaluate(() => {
