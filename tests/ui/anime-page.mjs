@@ -60,7 +60,11 @@ function watch() {
   const seen = (window.__seen = { names: [], stories: new Set(), empty: 0, moved: [], from: performance.now() });
   new PerformanceObserver((list) => {
     for (const e of list.getEntries()) {
-      const what = (e.sources ?? []).slice(0, 3).map((s) => `${(s.node?.textContent ?? "").trim().slice(0, 30) || s.node?.className || s.node?.nodeName} ${Math.round(s.previousRect.y)}→${Math.round(s.currentRect.y)}`);
+      // The gleam that runs over a place still waiting for its poster: a pseudo
+      // element (no node), which is there to move.
+      const gleam = (r) => document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.classList.contains("harbor-loading");
+      if (e.sources.length && e.sources.every((s) => !s.node && gleam(s.currentRect))) continue;
+      const what = (e.sources ?? []).slice(0, 3).map((s) => `${(s.node?.textContent ?? "").trim().slice(0, 30) || s.node?.className || s.node?.nodeName} ${[s.previousRect, s.currentRect].map((r) => `${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)}`).join(" → ")}`);
       if (!e.hadRecentInput) seen.moved.push({ value: e.value, at: Math.round(e.startTime - seen.from), what: what.join("; ") });
     }
   }).observe({ type: "layout-shift", buffered: false });

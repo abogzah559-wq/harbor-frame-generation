@@ -33,9 +33,9 @@ import { arabicAwareMatch } from "@/lib/iptv/rtl";
 export { googleTranslate, hasArabic };
 
 /** n: Arabic name, said: an anime's was looked for by its sounds, d: Arabic
- *  story, s: there is no story, kept: its translation came back as it was, at:
+ *  story, s: there is no story, kept: the start of one whose translation came back as it was, at:
  *  when it was looked up. */
-type Entry = { n?: string; said?: boolean; d?: string; s?: boolean; kept?: boolean; at: number };
+type Entry = { n?: string; said?: boolean; d?: string; s?: boolean; kept?: string; at: number };
 
 const STORE_KEY = "harbor.ar-meta.v1";
 const MAX_ENTRIES = 4000;
@@ -182,10 +182,13 @@ async function inArabic(story: string, title: string): Promise<string | null> {
   return googleTranslate(story, "ar");
 }
 
+/** Enough of a story to tell it from another one of the same title. */
+const startOf = (meta: Meta): string => cleanStory(meta.description).slice(0, 40);
+
 /** A story is known, or known not to exist. One that comes along later counts
  *  more than an answer from before. */
 function storyKnown(e: Entry | undefined, meta: Meta): boolean {
-  return hasArabic(meta.description) || !!e?.d || !!e?.kept || (!!e?.s && !cleanStory(meta.description));
+  return hasArabic(meta.description) || !!e?.d || (e?.kept !== undefined && e.kept === startOf(meta)) || (!!e?.s && !cleanStory(meta.description));
 }
 
 function resolve(meta: Meta, wantStory: boolean): Promise<void> {
@@ -222,7 +225,7 @@ function resolve(meta: Meta, wantStory: boolean): Promise<void> {
           const d = story && (hasArabic(story) ? story : await inArabic(story, meta.name));
           if (hasArabic(d)) entry.d = d!;
           else if (story === undefined || (story && d === null)) unreachable = true;
-          else if (story) entry.kept = true;
+          else if (story) entry.kept = startOf(meta);
           else if (story === "") entry.s = true;
         }
         // TMDB or the translation service busy or offline: try again in ten

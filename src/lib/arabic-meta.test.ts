@@ -212,3 +212,12 @@ it("a rare anime with an id of another site is found by its Japanese name", asyn
   await quiet();
   expect(hook.result.current.name).toBe("كوروي هانا");
 });
+
+it("a story that came back untranslated says nothing about a longer one", async () => {
+  translate = async (url) => ({ ok: true, json: async () => [[[/long/i.test(decodeURIComponent(url)) ? "قصة طويلة." : "TBA"]]] });
+  const m = await import("./arabic-meta");
+  m.setArabicMetaKeys({ tmdb: "", gemini: "" });
+  const title = { id: "tt1", type: "movie" as const, name: "فيلم" };
+  expect(await m.arabicStory({ ...title, description: "TBA" })).toBeNull();
+  expect(await m.arabicStory({ ...title, description: "A long story." })).toBe("قصة طويلة.");
+});

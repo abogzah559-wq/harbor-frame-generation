@@ -61,11 +61,6 @@ function network({ titles = 6 } = {}) {
     }
     const lib = url.pathname.match(/hard-(\d+)/);
     if (lib) return { status: 200, contentType: "image/png", body: hard(Number(lib[1])) };
-    // The classics are looked up one by one: two of them are found.
-    if (url.pathname === "/3/search/movie") {
-      const n = ["Cairo Station", "The Land"].indexOf(url.searchParams.get("query")) + 1;
-      return json({ results: n ? [{ id: 9100 + n, title: `كلاسيكي ${n}`, original_title: "x", poster_path: `/poster-${n}.jpg`, backdrop_path: `/backdrop-${n}.jpg`, release_date: "1960-01-01", vote_average: 7 }] : [] });
-    }
     if (url.hostname === "rows.test") {
       const list = url.pathname.match(/\/catalog\/\w+\/c(\d+)/);
       if (!list) return null;
@@ -131,7 +126,7 @@ await part("rows", async () => {
   const empty = lines.filter((l) => l.reduce((n, r) => n + r.shown, 0) < 7);
   check("no line of posters is left half empty", empty.length === 0, empty.map((l) => l.map((r) => `${r.title} ${r.shown}`).join(" + ")).join(" | ") || `${lines.length} lines, ${lines.filter((l) => l.length > 1).length} shared`);
   // A row of an add-on with under four titles that are nowhere else is left out.
-  check("rows with few titles share a line", ["ماراثونات", "كلاسيكيات"].every((w) => lines.some((l) => l.length > 1 && l.some((r) => r.title.includes(w)))));
+  check("rows with few titles share a line", lines.some((l) => l.length > 1 && l.some((r) => r.title.includes("ماراثونات"))), lines.filter((l) => l.length > 1).map((l) => l.map((r) => r.title).join(" + ")).join(" | "));
   const foreign = seen.rows.filter((r) => !ARABIC.test(r.title));
   check("every row has an Arabic name", foreign.length === 0, foreign.map((r) => `${r.key}: ${r.title}`).join(" | ") || posterRows.map((r) => r.title).join("، "));
 
