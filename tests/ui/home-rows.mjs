@@ -286,7 +286,9 @@ await part("wheel", async () => {
   check("it never goes back", between.every((d) => d >= -0.5));
   check("it moves in every frame until it rests", between.filter((d) => d === 0).length < between.length * 0.02, `${between.filter((d) => d === 0).length} of ${between.length} stood still`);
   const main = tasks.find((e) => e.name === "thread_name" && e.args?.name === "CrRendererMain" && tasks.some((t) => t.tid === e.tid && t.pid === e.pid && t.name === "FunctionCall"));
-  const run = tasks.filter((e) => e.name === "RunTask" && e.tid === main?.tid && e.pid === main?.pid && e.dur).map((e) => ({ ms: (e.tdur ?? e.dur) / 1000, wall: e.dur / 1000, ts: e.ts }));
+  // Processor time, without the waits. On a virtual machine that clock jumps at times
+  // and gives a task of 0.1 ms 17 of them: none can have used more than it lasted.
+  const run = tasks.filter((e) => e.name === "RunTask" && e.tid === main?.tid && e.pid === main?.pid && e.dur).map((e) => ({ ms: Math.min(e.tdur ?? e.dur, e.dur) / 1000, wall: e.dur / 1000, ts: e.ts }));
   const long = run.filter((t) => t.ms > 16).sort((a, b) => b.ms - a.ms);
   if (process.env.WHY)
     for (const t of long.slice(0, 8)) {
