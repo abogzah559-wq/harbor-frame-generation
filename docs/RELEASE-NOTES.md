@@ -10,12 +10,14 @@ Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harbor
 - **A title opens with what is known.** Its picture, name and story stand on the page the moment you open it, and the cast and the episodes follow as they arrive. What Harbor has read once it keeps, so a second visit does not ask again; when you point at a poster it starts to get the page ready.
 - **Pictures over open lines.** On Windows, pictures travel over connections that stay open to their hosts, instead of a new one for each. Rows fill sooner, and scrolling no longer stops while they do.
 
+- **No stutter while a page opens.** The soft colours behind a page are drawn once instead of being blurred again for every frame, and the work that kept a page busy as it filled is spread out.
+
 ### Long names
 - **At most two lines, never cut.** A long name is split where it is said in two breaths, at its colon if it has one, and the lines are set to the same width: the first one large, the second below it. Under posters, "Name: Subtitle" is two lines too.
 
 ### Collections
 - **A collection opens like the front page**: its own picture, as large, fading into black.
-- **A film series knows how far you are**: how many of its films you have watched, and one button for the next.
+- **A film series knows how far you are**: how many of its films you have watched, in Harbor or in Stremio, and one button for the next.
 - **Surprise me** picks a title from the collection you are in, not one it gave you a moment ago.
 - The rows of Arabic titles at the end of the front page are gone.
 
