@@ -241,11 +241,12 @@ export async function open(o = {}) {
       return route.fulfill(font ? { contentType: "font/otf", body: font, headers: { "access-control-allow-origin": "*" } } : { status: 404 });
     }
     const asked = { url: r.url(), method: r.method(), headers: r.headers(), body: r.postData() ?? undefined, resource: r.resourceType() };
-    // Pictures that src-tauri/src/http_fetch.rs fetches for the page.
+    // Pictures that src-tauri/src/http_fetch.rs fetches for the page: like every
+    // question of the Rust side, they are none of the webview's own resources.
     const at = new URL(r.url());
     if (at.hostname === "harborpic.localhost") {
       const most = at.searchParams.get("n");
-      Object.assign(asked, { url: at.searchParams.get("u"), headers: most ? { range: `bytes=0-${most - 1}` } : {}, resource: "rust" });
+      Object.assign(asked, { url: at.searchParams.get("u"), headers: most ? { range: `bytes=0-${most - 1}` } : {}, resource: undefined });
     }
     const res = await answer(asked);
     if (res.status === 599) return route.abort().catch(() => {});

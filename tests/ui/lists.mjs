@@ -22,7 +22,10 @@ await page.evaluate(() => {
   const look = () => {
     const main = [...document.querySelectorAll("main.z-30")].at(-1);
     const title = main?.querySelector("h1");
-    if (title) window.__tops.add(Math.round(title.getBoundingClientRect().top));
+    // Its place in the page: it comes to rest there when the page opens.
+    let top = 0;
+    for (let el = title; el && el !== main; el = el.offsetParent) top += el.offsetTop;
+    if (title) window.__tops.add(top);
     requestAnimationFrame(look);
   };
   look();
