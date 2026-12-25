@@ -20,10 +20,9 @@ import { TopRankCard } from "@/components/top-rank-card";
 import { useMoreTitles, withRow } from "@/lib/feed/more-titles";
 import { hasTmdbProviderAddon, loadAddonRows, userAddons, type AddonRow } from "@/lib/addons";
 import { isAnimeRow } from "@/views/anime";
-import { buildArabicHomeRows } from "@/lib/arabic/home-rows";
 import { useAuth } from "@/lib/auth";
 import { type Meta } from "@/lib/cinemeta";
-import { t, useT, useUiLanguage } from "@/lib/i18n";
+import { t, useT } from "@/lib/i18n";
 import { useRowName } from "@/lib/row-names";
 import { useSettings } from "@/lib/settings";
 import { trackEvent } from "@/lib/discover";
@@ -96,7 +95,6 @@ export function Home({ active = true }: { active?: boolean }) {
   const { authKey, user } = useAuth();
   const { settings, update } = useSettings();
   const t = useT();
-  const uiLang = useUiLanguage();
   const [editMode, setEditMode] = useState(false);
   const [isAddSourceModalOpen, setAddSourceModalOpen] = useState(false);
   const [rows, setRows] = useState<HomeRow[]>([]);
@@ -241,12 +239,6 @@ export function Home({ active = true }: { active?: boolean }) {
   }, [settings.hideContent.anime, settings.homeMode, again]);
 
   const lang = settings.tmdbLanguage || "ar";
-  const [arabicRows, setArabicRows] = useSavedRows(
-    "arabic",
-    uiLang !== "ar" || settings.homeMode === "classic" || !settings.tmdbKey ? null : lang,
-    (onLost) => buildArabicHomeRows(settings.tmdbKey, onLost),
-    again,
-  );
   const [traktRows] = useSavedRows(
     "trakt",
     traktConnected ? `${profileId}|${traktName ?? ""}|${lang}|${settings.tmdbKey ? "t" : "-"}` : null,
@@ -271,9 +263,9 @@ export function Home({ active = true }: { active?: boolean }) {
     again,
   );
   const loadMore = useMoreTitles(
-    [...rows, ...arabicRows, ...simklRows, ...animeRows],
+    [...rows, ...simklRows, ...animeRows],
     (key, make) => {
-      for (const set of [setRows, setArabicRows, setSimklRows, setAnimeRows]) set((rs) => withRow(rs, key, make));
+      for (const set of [setRows, setSimklRows, setAnimeRows]) set((rs) => withRow(rs, key, make));
     },
     MAX_PER_ROW,
   );
@@ -560,7 +552,7 @@ export function Home({ active = true }: { active?: boolean }) {
 
   const scrollRef = useRef<HTMLElement>(null);
   const [scrollEl, setScrollEl] = useState<HTMLElement | null>(null);
-  const noRows = [rows, traktRows, simklRows, animeRows, arabicRows].every((group) => group.length === 0);
+  const noRows = [rows, traktRows, simklRows, animeRows].every((group) => group.length === 0);
   const scrollCb = useCallback((el: HTMLElement | null) => {
     (scrollRef as { current: HTMLElement | null }).current = el;
     setScrollEl(el);
@@ -648,8 +640,8 @@ export function Home({ active = true }: { active?: boolean }) {
   const animeKeys = useMemo(() => new Set(animeRows.map((r) => r.key)), [animeRows]);
   const allCustomizableRows = useMemo(() => {
     const filmRows = mergeSameNameRows([...personalRows, ...traktRows, ...simklRows, ...restRows]);
-    return [...sourceRows, ...pinnedRows, ...filmRows, ...mergeSameNameRows(animeRows), ...mergeSameNameRows(arabicRows)];
-  }, [sourceRows, pinnedRows, arabicRows, personalRows, traktRows, simklRows, restRows, animeRows]);
+    return [...sourceRows, ...pinnedRows, ...filmRows, ...mergeSameNameRows(animeRows)];
+  }, [sourceRows, pinnedRows, personalRows, traktRows, simklRows, restRows, animeRows]);
   const visibleRows = useMemo(
     () => applyHomeRowCustomization(allCustomizableRows, homeRowsCustom, false),
     [allCustomizableRows, homeRowsCustom],
@@ -668,7 +660,6 @@ export function Home({ active = true }: { active?: boolean }) {
     [homePreset, settings.hideContent.anime],
   );
   const builtInRows = [...filmCollections, ...animeCollections];
-  const arabicKeys = useMemo(() => new Set(arabicRows.map((r) => r.key)), [arabicRows]);
   const editRows = useMemo(
     () => applyHomeRowCustomization(allCustomizableRows, homeRowsCustom, true),
     [allCustomizableRows, homeRowsCustom],
@@ -872,7 +863,6 @@ export function Home({ active = true }: { active?: boolean }) {
               filmCollections={filmCollections}
               animeCollections={animeCollections}
               animeKeys={animeKeys}
-              arabicKeys={arabicKeys}
               editMode={editMode}
               customization={homeRowsCustom}
               orderKeys={orderKeys}

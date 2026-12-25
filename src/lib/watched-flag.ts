@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { isMovieWatchedLocal, subscribeMovieWatched } from "./movie-watched";
 
 const KEY = "harbor.watchedFlag.v1";
@@ -47,14 +47,17 @@ function subscribe(fn: () => void): () => void {
   };
 }
 
+export function isMetaWatched(metaId: string | undefined, type: string | undefined): boolean {
+  if (!metaId) return false;
+  return load().has(metaId) || (type === "movie" && isMovieWatchedLocal(metaId));
+}
+
 export function useMetaWatched(metaId: string | undefined, type: string | undefined): boolean {
-  return useSyncExternalStore(
-    subscribe,
-    () => {
-      if (!metaId) return false;
-      if (load().has(metaId)) return true;
-      return type === "movie" && isMovieWatchedLocal(metaId);
-    },
-    () => false,
-  );
+  return useSyncExternalStore(subscribe, () => isMetaWatched(metaId, type), () => false);
+}
+
+/** Which of these were watched, in their order. */
+export function useWatchedAmong(metas: Array<{ id: string; type: string }>): boolean[] {
+  const marks = useSyncExternalStore(subscribe, () => metas.map((m) => (isMetaWatched(m.id, m.type) ? "1" : "0")).join(""), () => "");
+  return useMemo(() => [...marks].map((m) => m === "1"), [marks]);
 }

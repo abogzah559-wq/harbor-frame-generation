@@ -47,13 +47,6 @@ const chrome: Record<string, string> = {
   "profile.primary": "أساسي",
   "profile.signedIn": "متصل بـ\u00a0Stremio",
   "profile.fallback": "ملف شخصي",
-  "arabic.row.ramadan": "مسلسلات رمضان 2026",
-  "arabic.row.drama": "دراما عربية",
-  "arabic.row.movies": "أفلام عربية",
-  "arabic.row.classics": "كلاسيكيات السينما المصرية",
-  "arabic.row.khaleeji": "خليجي",
-  "arabic.row.comedy": "كوميديا عربية",
-  "arabic.row.trending": "الرائج بالعربية",
 
   "Board": "اللوحة",
   "Playlists": "قوائم التشغيل",

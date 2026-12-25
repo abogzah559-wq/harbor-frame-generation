@@ -138,7 +138,7 @@ export const LETTERBOXD_LEFTOVERS = [
   "harbor.home.rows.v1:letterboxd-public",
 ];
 
-const DEAD_CACHE_PREFIXES = ["harbor.picker-cache."];
+const DEAD_CACHE_PREFIXES = ["harbor.picker-cache.", "harbor.home.rows.v1:arabic"];
 const VERSIONED_CACHE_PREFIXES = ["harbor.awards.wikidata"];
 
 function purgeDeadCaches(): void {

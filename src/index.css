@@ -140,6 +140,11 @@
   --spacing-gutter: clamp(20px, 3.2vw, 72px);
 }
 
+/* The room of the name and the text over a banner. */
+:root {
+  --banner-text: max(min(640px, 90vw), min(clamp(760px, 46vw, 1100px), 56vw));
+}
+
 /* Buttons. One is loud per screen, the rest are quiet. */
 @utility btn {
   display: inline-flex;
@@ -1344,7 +1349,8 @@ html[data-theme-button="glossy"] .bg-accent {
 
 /* A picture or a gradient shows behind the page: the banner melts into it
    instead of ending in a band of the plain page colour. */
-html[data-theme-ground="picture"] .harbor-hero-full > .relative > .overflow-hidden {
+html[data-theme-ground="picture"] .harbor-hero-full > .relative > .overflow-hidden,
+html[data-theme-ground="picture"] .harbor-banner-melts {
   -webkit-mask-image: linear-gradient(to top, transparent, rgb(0 0 0 / 0.3) 44px, rgb(0 0 0 / 0.8) 104px, #000 160px);
   mask-image: linear-gradient(to top, transparent, rgb(0 0 0 / 0.3) 44px, rgb(0 0 0 / 0.8) 104px, #000 160px);
 }
@@ -2714,6 +2720,9 @@ html[data-title-kashida] i[data-kashida]::before {
   }
   .title-plate[data-lines="2"] > span {
     line-height: 1.2;
+  }
+  .title-plate[data-lines="2"]:dir(rtl) > span {
+    line-height: 1.28;
   }
   .title-plate-sub {
     margin-top: 0.12em;

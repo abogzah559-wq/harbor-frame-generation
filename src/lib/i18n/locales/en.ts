@@ -48,13 +48,6 @@ const en: Record<string, string> = {
   "profile.primary": "Primary",
   "profile.signedIn": "Signed in to Stremio",
   "profile.fallback": "Profile",
-  "arabic.row.ramadan": "Ramadan 2026 Series",
-  "arabic.row.drama": "Arabic Drama",
-  "arabic.row.movies": "Arabic Movies",
-  "arabic.row.classics": "Egyptian Cinema Classics",
-  "arabic.row.khaleeji": "Gulf / Khaleeji",
-  "arabic.row.comedy": "Arabic Comedy",
-  "arabic.row.trending": "Trending in Arabic",
 
   // Sports customization
 

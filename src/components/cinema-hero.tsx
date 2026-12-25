@@ -203,7 +203,7 @@ function CinemaSlide({
       <MetaAwardsCorner meta={meta} imdbId={resolvedImdb} at="bottom-[88px] end-gutter" />
 
       <div className="relative flex h-full items-end px-gutter pb-[88px]">
-        <div className="flex w-[min(760px,62vw)] flex-col">
+        <div className="flex w-[var(--banner-text)] flex-col">
           <span className="text-field font-medium text-ink-muted">
             {t(eyebrow)}
           </span>
@@ -221,7 +221,7 @@ function CinemaSlide({
               <span className="text-ink-muted">{meta.genres.slice(0, 3).map((g) => uiText(g)).join(" · ")}</span>
             )}
           </div>
-          <BannerStory meta={meta} />
+          <BannerStory meta={meta} className="max-w-[760px]" />
           <div className="mt-7 flex items-center gap-3">
             <button
               onClick={() => openPicker(meta, smartPlayEpisode(meta), { autoPlay: settings.instantPlay })}

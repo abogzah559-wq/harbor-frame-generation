@@ -2,12 +2,13 @@ import { ArrowLeft } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { BackToTop } from "@/components/back-to-top";
 import { FitText } from "@/components/fit-text";
-import { Kashida } from "@/components/kashida";
+import { PageBanner, UNDER_BANNER } from "@/components/page-banner";
 import { PickCard } from "@/components/pick-card";
 import { Picture, PictureImg } from "@/components/picture";
-import { PosterBackdrop } from "@/components/poster-backdrop";
 import { Row } from "@/components/row";
 import { RowSkeleton } from "@/components/row-skeleton";
+import { SurpriseButton } from "@/components/surprise-button";
+import { PlateName } from "@/components/title-plate";
 import { hasBackdrop, useTitleArt } from "@/lib/anime-art";
 import { usePages } from "@/lib/feed/pages";
 import { useT } from "@/lib/i18n";
@@ -31,7 +32,7 @@ function FolderRowsView({ grid, tabs }: { grid: GridSpec; tabs: GridTab[] }) {
   return (
     <GridPage scrollRef={scrollRef}>
       <PictureHeader grid={grid} picture={grid.backdrop} />
-      <div className="flex w-full flex-col gap-10 px-gutter pb-24 pt-2">
+      <div className={`flex w-full flex-col gap-10 px-gutter pb-24 ${UNDER_BANNER}`}>
         {tabs.map((tab, i) => (
           <FolderRow
             key={tab.title}
@@ -65,40 +66,39 @@ function BackButton({ className = "" }: { className?: string }) {
   );
 }
 
-/** The same height on every page, so nothing moves when its list comes.
- *  `poster`: stands in, out of focus, where there is no wide picture. */
+/** A page with a picture of its own has it as large as the front page. A plain
+ *  list has the picture of its first title, lower, so that the list is in sight. */
 function PictureHeader({ grid, picture, poster, note }: { grid: GridSpec; picture?: string; poster?: string; note?: string }) {
   const { settings } = useSettings();
   const ref = useRef<HTMLElement>(null);
   const logo = useFolderLogo(settings.tmdbKey, { titleLogoUrl: grid.logo, logo: grid.folderLogo }, ref);
   const [noLogo, setNoLogo] = useState(false);
-  const [failed, setFailed] = useState<string | null>(null);
+  const back = <BackButton className="btn-glass absolute start-12 top-24" />;
+  const name =
+    logo?.url && !noLogo ? (
+      <PictureImg
+        src={logo.url}
+        alt={grid.title}
+        onFail={() => setNoLogo(true)}
+        className="max-h-[clamp(96px,10vw,190px)] max-w-[min(560px,46vw)] object-contain object-left drop-shadow-[0_6px_24px_rgba(0,0,0,0.65)] rtl:object-right"
+        style={logo.dark ? { filter: "brightness(0) invert(1)" } : undefined}
+      />
+    ) : (
+      <PlateName>{grid.title}</PlateName>
+    );
+  const lists = grid.tabs?.map((tab) => tab.fetcher) ?? [grid.fetcher];
+  if (!grid.backdrop && !grid.tabs) return (
+    <PageBanner ref={ref} low owner={grid.title} sources={[picture]} poster={poster} corner={back}>
+      {name}
+      {note && <p className="mt-2 text-field text-ink-muted">{note}</p>}
+    </PageBanner>
+  );
   return (
-    <section ref={ref} className="relative h-[round(46vh,4px)] min-h-[340px] w-full overflow-hidden">
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-white/[0.06] via-transparent to-transparent" />
-      {poster && (!picture || failed === picture) && <PosterBackdrop owner={grid.title} poster={poster} />}
-      {/* A strip of the picture, from its upper part: that is where the faces are. */}
-      {picture && <Picture owner={picture} sources={[picture, grid.spareBackdrop]} onFail={() => setFailed(picture)} className="object-[50%_15%]" />}
-      <div aria-hidden className="harbor-scrim-side absolute inset-0" />
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/40 to-transparent" />
-      <BackButton className="btn-glass absolute start-12 top-24" />
-      <div className="absolute inset-x-0 bottom-0 px-gutter pb-6">
-        {logo?.url && !noLogo ? (
-          <PictureImg
-            src={logo.url}
-            alt={grid.title}
-            onFail={() => setNoLogo(true)}
-            className="max-h-[110px] max-w-[min(480px,55%)] object-contain drop-shadow-[0_6px_24px_rgba(0,0,0,0.65)]"
-            style={logo.dark ? { filter: "brightness(0) invert(1)" } : undefined}
-          />
-        ) : (
-          <FitText as="h1" lines={2} min={0.55} className="title-room font-display text-[clamp(34px,4.6vw,60px)] font-bold leading-[1.35] text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.7)]">
-            <Kashida>{grid.title}</Kashida>
-          </FitText>
-        )}
-        {note && <p className="mt-2 text-field text-ink-muted">{note}</p>}
-      </div>
-    </section>
+    <PageBanner ref={ref} owner={grid.title} sources={[picture, grid.spareBackdrop]} preview={grid.spareBackdrop} poster={poster} corner={back}>
+      {name}
+      <p className="mt-2 min-h-[1.6em] text-field font-medium text-ink-muted">{note ?? grid.tabs?.map((tab) => tab.title).slice(0, 4).join(" · ")}</p>
+      <SurpriseButton lists={lists} className="mt-6" />
+    </PageBanner>
   );
 }
 

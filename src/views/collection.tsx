@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useArabicText } from "@/lib/arabic-text";
-import { FitText } from "@/components/fit-text";
 import { Kashida } from "@/components/kashida";
 import { MoreText } from "@/components/more-text";
 import { NoAnswer } from "@/components/no-answer";
+import { PageBanner, UNDER_BANNER } from "@/components/page-banner";
 import { PickCard } from "@/components/pick-card";
-import { Picture, PictureImg } from "@/components/picture";
+import { SeriesProgress } from "@/components/series-progress";
+import { PlateName } from "@/components/title-plate";
 import type { Meta } from "@/lib/cinemeta";
 import { catalogCollection, catalogPicture } from "@/lib/collections-catalog";
 import { heard } from "@/lib/feed/unanswered";
+import { bannerSize, isTmdbPicture, tileSized, tmdbSized, windowPixels } from "@/lib/image-cache/tmdb-size";
 import { keptCollection, tmdbCollection } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 import { useAskAgain } from "@/lib/use-ask-again";
@@ -53,65 +55,31 @@ export function CollectionView({ collectionId }: { collectionId: number }) {
 
   return (
     <main ref={scrollRef} data-rail-flush className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <div className="relative">
-        {backdrop && (
-          <div className="harbor-bleed-stremio pointer-events-none absolute inset-x-0 top-0 h-[max(560px,58vh)] overflow-hidden">
-            <Picture owner={backdrop} sources={[backdrop]} />
-            <div className="harbor-scrim-side absolute inset-0" />
-            <div className="harbor-scrim-bottom absolute inset-0" />
+      <PageBanner
+        owner={`collection:${collectionId}`}
+        sources={[backdrop && isTmdbPicture(backdrop) ? tmdbSized(backdrop, bannerSize(windowPixels(), settings.heroFullQuality)) : backdrop]}
+        preview={ours ? catalogPicture(ours) : data?.backdrop && tileSized(data.backdrop)}
+        poster={data?.poster}
+      >
+        <p className="text-field font-medium text-ink-muted">{t("A film series")}</p>
+        {loading && !data && !name ? (
+          <div className="harbor-loading my-4 h-[clamp(44px,5vw,104px)] w-[min(9em,46vw)] rounded-lg" />
+        ) : (
+          <PlateName>{name || t("Collection")}</PlateName>
+        )}
+        <p className="mt-2 flex min-h-[1.6em] flex-wrap items-center gap-x-4 text-field font-medium text-ink">
+          {data && data.parts.length > 0 && <span>{t("{n} films", { n: data.parts.length })}</span>}
+          {years && <span className="tabular-nums text-ink-muted">{years}</span>}
+        </p>
+        {story && (
+          <div className="mt-4 max-w-[620px]">
+            <MoreText text={story} className="text-subtitle leading-[1.75] text-ink-muted" />
           </div>
         )}
-        <div className="relative px-gutter pt-28">
-          <div className="mt-[clamp(24px,7vh,96px)] flex items-end gap-8 pb-2">
-            {loading && !data && (
-              <div className="harbor-loading hidden aspect-[2/3] w-[clamp(168px,13vw,280px)] shrink-0 rounded-xl sm:block" />
-            )}
-            {data?.poster && (
-              <PictureImg
-                src={data.poster}
-                className="hidden aspect-[2/3] object-cover w-[clamp(168px,13vw,280px)] shrink-0 rounded-xl shadow-[0_28px_64px_-22px_rgba(0,0,0,0.75)] ring-1 ring-edge-soft sm:block"
-              />
-            )}
-            <div className="min-w-0 max-w-3xl">
-              <p className="text-field font-medium text-ink-muted">{t("A film series")}</p>
-              {loading && !data ? (
-                <div className="mt-1 text-[clamp(38px,4.2vw,84px)]">
-                  <div className="flex h-[1.35em] items-center">
-                    <div className="harbor-loading h-[0.8em] w-[min(9em,46vw)] rounded-lg" />
-                  </div>
-                  <div className="harbor-loading mt-3.5 h-6 w-40 rounded-md" />
-                </div>
-              ) : (
-                <FitText as="h1" lines={3} min={0.55} data-no-translate className="mt-1 font-display text-[clamp(38px,4.2vw,84px)] font-bold leading-[1.35] text-ink">
-                  {name || t("Collection")}
-                </FitText>
-              )}
-              {data && data.parts.length > 0 && (
-                <div className="mt-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-field font-medium text-ink">
-                  <span>
-                    {data.parts.length === 1
-                      ? t("{n} film", { n: data.parts.length })
-                      : t("{n} films", { n: data.parts.length })}
-                  </span>
-                  {years && (
-                    <>
-                      <span aria-hidden className="h-1 w-1 rounded-full bg-ink-subtle/60" />
-                      <span className="tabular-nums">{years}</span>
-                    </>
-                  )}
-                </div>
-              )}
-              {story && (
-                <div className="mt-4">
-                  <MoreText text={story} className="text-field leading-relaxed text-ink-muted" />
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+        {data && data.parts.length > 0 && <SeriesProgress films={data.parts} />}
+      </PageBanner>
 
-      <div className="relative px-gutter pb-16 pt-10">
+      <div className={`${UNDER_BANNER} px-gutter pb-16`}>
         {(loading || (data && data.parts.length > 0)) && (
           <h2 className="mb-5 text-title font-bold text-ink"><Kashida>{t("Films of the series")}</Kashida></h2>
         )}

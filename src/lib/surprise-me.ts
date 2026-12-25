@@ -35,7 +35,7 @@ function readRecent(): RecentEntry[] {
   }
 }
 
-function pushRecent(id: string): void {
+export function rememberPick(id: string): void {
   try {
     const next: RecentEntry[] = [{ id, at: Date.now() }, ...readRecent().filter((e) => e.id !== id)];
     if (next.length > RECENT_CAP) next.length = RECENT_CAP;
@@ -45,7 +45,8 @@ function pushRecent(id: string): void {
   }
 }
 
-function recentIdSet(): Set<string> {
+/** What was picked in the last two weeks. */
+export function recentPicks(): Set<string> {
   return new Set(readRecent().map((e) => e.id));
 }
 
@@ -110,7 +111,7 @@ export async function surpriseMe(
   opts: { excludeGenres?: number[] } = {},
 ): Promise<Meta | null> {
   const excludeGenreSet = new Set(opts.excludeGenres ?? []);
-  const recent = recentIdSet();
+  const recent = recentPicks();
   const owned = new Set(watchlistAllIds());
 
   if (tmdbKey) {
@@ -172,7 +173,7 @@ export async function surpriseMe(
       shuffleInPlace(pool);
       const pick = pool[0];
       const meta = pick.media_type === "tv" ? seriesMeta(pick) : movieMeta(pick as RawMovie);
-      if (meta?.id) pushRecent(meta.id);
+      if (meta?.id) rememberPick(meta.id);
       return meta;
     }
   }
@@ -183,6 +184,6 @@ export async function surpriseMe(
   ]).filter((m) => m && !recent.has(m.id) && !owned.has(m.id));
   if (!fallback.length) return null;
   const meta = fallback[0];
-  if (meta.id) pushRecent(meta.id);
+  if (meta.id) rememberPick(meta.id);
   return meta;
 }

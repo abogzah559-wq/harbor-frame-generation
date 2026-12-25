@@ -8,6 +8,7 @@ import { TopRankCard } from "@/components/top-rank-card";
 import { rowNameNow } from "@/lib/row-names";
 import type { HomeRowCustomization } from "@/lib/home-customization";
 import { pageWidth, POSTER_BASE, rowLayout } from "@/lib/row-layout";
+import { isUnreleased } from "@/lib/unreleased";
 import { useView } from "@/lib/view";
 import type { HomeRow } from "./home-types";
 import { RowControls } from "./row-controls";
@@ -24,16 +25,6 @@ function metaTitleKey(meta: { id?: string }): string | null {
     if (Number.isFinite(num)) return `tmdb:${num}`;
   }
   return null;
-}
-
-function isUnreleased(m: { releaseDate?: string; releaseInfo?: string }): boolean {
-  if (m.releaseDate) {
-    const t = Date.parse(m.releaseDate);
-    if (!Number.isNaN(t)) return t > Date.now();
-  }
-  const yr = m.releaseInfo ? Number.parseInt(m.releaseInfo.slice(0, 4), 10) : NaN;
-  if (!Number.isNaN(yr)) return yr > new Date().getFullYear();
-  return false;
 }
 
 /** The columns of a full row of posters, which every row on the page shares. */
@@ -69,7 +60,6 @@ export function CustomizableRows({
   filmCollections,
   animeCollections,
   animeKeys,
-  arabicKeys,
 }: {
   rows: HomeRow[];
   editMode: boolean;
@@ -92,7 +82,6 @@ export function CustomizableRows({
   filmCollections?: HomeRow[];
   animeCollections?: HomeRow[];
   animeKeys?: Set<string>;
-  arabicKeys?: Set<string>;
 }) {
   const { openGrid } = useView();
   const { settings } = useSettings();
@@ -135,7 +124,7 @@ export function CustomizableRows({
   if (!editMode && (filmCollections?.length || animeCollections?.length)) {
     const film = filmCollections ?? [];
     const isShown = (r: HomeRow) => !customization.hidden.includes(r.key) && metasOf(r).length > 0;
-    const isFilm = (r: HomeRow) => !r.sourceRow && !animeKeys?.has(r.key) && !arabicKeys?.has(r.key) && isShown(r);
+    const isFilm = (r: HomeRow) => !r.sourceRow && !animeKeys?.has(r.key) && isShown(r);
     const filmCount = rows.filter(isFilm).length;
     const gap = film.length ? Math.max(2, Math.floor((filmCount - 1) / film.length)) : 0;
     const out: HomeRow[] = [];

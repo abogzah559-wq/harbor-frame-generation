@@ -99,7 +99,7 @@ export const Hero = memo(function Hero({
       <MetaAwardsCorner meta={meta} imdbId={resolvedImdb} at={full ? "end-gutter bottom-[clamp(104px,13vh,150px)]" : undefined} />
 
       <div className={`relative flex h-full flex-col justify-end ${full ? "px-gutter pb-[clamp(104px,13vh,150px)] pt-28" : "p-14"}`}>
-        <div className="flex max-w-[min(760px,56vw)] flex-col items-start max-lg:max-w-[640px]">
+        <div className="flex max-w-[var(--banner-text)] flex-col items-start">
           {rank && (
             <div className="inline-flex items-center gap-2 text-field font-medium text-accent">
               <TrendingUp size={18} strokeWidth={2.2} />

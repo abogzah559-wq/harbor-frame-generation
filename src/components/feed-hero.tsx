@@ -51,7 +51,7 @@ export function FeedHero({
       <MetaAwardsCorner meta={meta} imdbId={resolvedImdb} at="end-gutter bottom-[clamp(190px,24vh,280px)]" />
 
       <div
-        className={`relative flex max-w-[min(760px,60vw)] flex-col items-start transition-transform duration-200 ease-out ${
+        className={`relative flex max-w-[var(--banner-text)] flex-col items-start transition-transform duration-200 ease-out ${
           leaving === "skip" ? "translate-x-8" : leaving === "back" ? "-translate-x-8" : leaving === "block" ? "scale-[0.98]" : ""
         }`}
       >

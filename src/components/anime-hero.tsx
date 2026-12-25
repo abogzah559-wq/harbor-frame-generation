@@ -68,7 +68,7 @@ export function AnimeHero({
           <div
             key={s.meta.id}
             inert={!s.active}
-            className={`flex max-w-[min(760px,60vw)] flex-col items-start ${s.active ? "relative" : "absolute bottom-8 start-gutter"}`}
+            className={`flex max-w-[var(--banner-text)] flex-col items-start ${s.active ? "relative" : "absolute bottom-8 start-gutter"}`}
             style={{ ...FADE, opacity: s.active ? 1 : 0 }}
           >
             <SlideText meta={s.meta} active={s.active} />
@@ -122,7 +122,7 @@ function SlideText({ meta, active }: { meta: Meta; active: boolean }) {
       <CrunchyrollBadge name={meta.name} year={parseAwardYear(meta.releaseInfo)} />
       <TitlePlate meta={meta} as="h1" active={active} />
       <HeroTags meta={meta} rating={rating} />
-      <BannerStory meta={meta} lines={2} />
+      <BannerStory meta={meta} lines={2} className="max-w-[760px]" />
       <div className="mt-7 flex items-center gap-3">
         <button type="button" onClick={() => openMeta(meta)} className="btn btn-lg btn-primary">
           <Play size={18} fill="currentColor" />

@@ -1,3 +1,4 @@
+import { FULL_BANNER } from "@/components/page-banner";
 import type { ReactNode } from "react";
 import { useInSight } from "@/lib/visibility";
 import type { Slide } from "@/views/home/hero-slides";
@@ -8,7 +9,7 @@ import { useSteadyBanner } from "./use-steady-banner";
 
 /** How long each slide stays; the active dot fills up over this time. */
 const STAY_MS = 13000;
-const FULL_HEIGHT = "h-[clamp(620px,88vh,1070px)] rounded-none";
+const FULL_HEIGHT = `${FULL_BANNER} rounded-none`;
 const CARD_HEIGHT = "h-[clamp(660px,74vh,930px)] rounded-xl";
 /** Room between two slides that are cards; two full pictures touch. */
 const CARD_GAP = 22;
