@@ -1,4 +1,4 @@
-import { Picture } from "@/components/picture";
+import { SoftPicture } from "@/components/soft-picture";
 import { useTitleArt } from "@/lib/anime-art";
 import type { Meta } from "@/lib/cinemeta";
 import { tileSized } from "@/lib/image-cache/tmdb-size";
@@ -14,8 +14,8 @@ export function WaitingBackdrop({ meta, still }: { meta: Meta; still?: string })
   const { backdrop, card } = useTitleArt(meta);
   return (
     <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${kid ? "bg-[#0c4a6e]" : "bg-black"}`}>
-      <div className={`absolute inset-0 saturate-150 ${kid ? "opacity-20 blur-[36px]" : "opacity-40 blur-[28px]"}`}>
-        <Picture owner={meta.id} sources={[still, backdrop && tileSized(backdrop), card]} />
+      <div className={`absolute inset-0 ${kid ? "opacity-20" : "opacity-40"}`}>
+        <SoftPicture owner={meta.id} sources={[still, backdrop && tileSized(backdrop), card]} blur={kid ? 36 : 28} zoom={1.08} saturate={1.5} />
       </div>
       <div
         className={`absolute inset-0 ${

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BackToTop } from "@/components/back-to-top";
 import { NoAnswer } from "@/components/no-answer";
 import { Poster } from "@/components/poster";
+import { SoftPicture } from "@/components/soft-picture";
 import {
   creditToMeta,
   tmdbPerson,
@@ -137,16 +138,9 @@ export function PersonView({ personId }: { personId: number }) {
       <div className="relative isolate">
         {backdrop && (
           <div aria-hidden className="harbor-bleed-stremio pointer-events-none absolute inset-x-0 top-0 -z-10 h-[round(70vh,4px)] overflow-hidden">
-            <div
-              className="absolute inset-0 scale-110"
-              style={{
-                backgroundImage: `url(${backdrop})`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-                filter: "blur(80px) saturate(1.3)",
-                opacity: 0.45,
-              }}
-            />
+            <div className="absolute inset-0 opacity-45">
+              <SoftPicture owner={backdrop} sources={[backdrop]} blur={80} saturate={1.3} />
+            </div>
             <div className="absolute inset-0 -bottom-px bg-gradient-to-b from-canvas/40 via-canvas/70 to-canvas" />
           </div>
         )}
