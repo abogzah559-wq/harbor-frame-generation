@@ -288,7 +288,8 @@ await part("dialogs", async () => {
   const dialog = (app) => app.page.locator("main[role=dialog]");
   const looks = async (app, name) => {
     const seen = await dialog(app).evaluate((el) => ({
-      drawn: [...el.querySelectorAll("img")].some((i) => i.naturalWidth > 0),
+      // The colours of a picture, not an empty canvas.
+      drawn: [...el.querySelectorAll("canvas")].some((c) => [...c.getContext("2d").getImageData(c.width >> 1, c.height >> 1, 1, 1).data].at(-1) > 200),
       named: document.getElementById(el.getAttribute("aria-labelledby"))?.textContent,
       out: [...el.querySelectorAll("h1, p, li, button")].filter((x) => { const r = x.getBoundingClientRect(); return r.left < 16 || r.right > innerWidth - 16 || r.top < 0; }).length,
     }));
