@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
@@ -32,14 +33,26 @@ fn through_proxy() -> &'static Mutex<Option<reqwest::Client>> {
     &PROXIED
 }
 
+/// How many could not be reached one after the other.
+static UNREACHED: AtomicUsize = AtomicUsize::new(0);
+const NOBODY: usize = 3;
+
 /// A client knows the proxy that was set up when it was made. When nobody can be
 /// reached, a proxy may have been switched on or off since: the next one looks again.
-fn look_for_proxy_again(why: &reqwest::Error) {
-    if why.is_connect() || why.is_timeout() {
-        if let Ok(mut made) = through_proxy().lock() {
-            *made = None;
+/// One host that is away is no reason to: the connections to the others stay open.
+fn heard(answer: Result<reqwest::Response, reqwest::Error>) -> Result<reqwest::Response, reqwest::Error> {
+    match &answer {
+        Err(why) if why.is_connect() || why.is_timeout() => {
+            if UNREACHED.fetch_add(1, Ordering::Relaxed) + 1 >= NOBODY {
+                UNREACHED.store(0, Ordering::Relaxed);
+                if let Ok(mut made) = through_proxy().lock() {
+                    *made = None;
+                }
+            }
         }
+        _ => UNREACHED.store(0, Ordering::Relaxed),
     }
+    answer
 }
 
 #[derive(Debug, Deserialize)]
@@ -95,12 +108,9 @@ pub async fn harbor_fetch(args: HarborFetchArgs) -> Result<HarborFetchResponse, 
         req = req.body(body);
     }
 
-    let res = req.send().await.map_err(|e| {
-        if args.proxied {
-            look_for_proxy_again(&e);
-        }
-        format!("send: {}", e)
-    })?;
+    let answer = req.send().await;
+    let answer = if args.proxied { heard(answer) } else { answer };
+    let res = answer.map_err(|e| format!("send: {}", e))?;
     let status = res.status().as_u16();
     let ok = res.status().is_success();
     let content_type = res
@@ -120,7 +130,7 @@ pub async fn harbor_fetch(args: HarborFetchArgs) -> Result<HarborFetchResponse, 
 
 const PICTURE_TIMEOUT: Duration = Duration::from_secs(120);
 
-/// The pictures on their way, by the number the interface gave them.
+/// The pictures on their way, by the tag the interface gave them.
 fn underway() -> &'static Mutex<HashMap<String, Arc<Notify>>> {
     static ALL: OnceLock<Mutex<HashMap<String, Arc<Notify>>>> = OnceLock::new();
     ALL.get_or_init(Default::default)
@@ -132,7 +142,7 @@ const PICTURE_MOST: usize = 40 * 1024 * 1024;
 /// Hands the interface the bytes of a picture from a host that does not let web
 /// pages read them: `harborpic://localhost/?u=<address>`. `n` asks for the first
 /// bytes only. Pictures and https alone: it is no way around the browser's rules
-/// for anything else. `t` gives it a number and `stop` with that number ends it:
+/// for anything else. `t` gives it a tag and `stop` with that tag ends it:
 /// the webview does not say when a page no longer wants an answer.
 pub async fn picture(request: Request<Vec<u8>>) -> Response<Vec<u8>> {
     let origin = request.headers().get("origin").and_then(|o| o.to_str().ok()).filter(|o| is_own(o));
@@ -164,22 +174,22 @@ fn part(asked: &str, name: &str) -> Option<String> {
 
 async fn read_or_stop(asked: &str) -> Result<(u16, String, Vec<u8>), u16> {
     let all = || underway().lock().map_err(|_| 500u16);
-    if let Some(number) = part(asked, "stop") {
-        if let Some(it) = all()?.remove(&number) {
+    if let Some(tag) = part(asked, "stop") {
+        if let Some(it) = all()?.remove(&tag) {
             it.notify_one();
         }
         return Err(204);
     }
-    let Some(number) = part(asked, "t") else {
+    let Some(tag) = part(asked, "t") else {
         return read_picture(asked).await;
     };
     let stopped = Arc::new(Notify::new());
-    all()?.insert(number.clone(), stopped.clone());
+    all()?.insert(tag.clone(), stopped.clone());
     let read = tokio::select! {
         read = read_picture(asked) => read,
         _ = stopped.notified() => Err(499),
     };
-    all()?.remove(&number);
+    all()?.remove(&tag);
     read
 }
 
@@ -199,10 +209,7 @@ async fn read_picture(asked: &str) -> Result<(u16, String, Vec<u8>), u16> {
     if first.is_some() {
         req = req.header("Range", format!("bytes=0-{}", most.saturating_sub(1))).header("Accept-Encoding", "identity");
     }
-    let res = req.send().await.map_err(|e| {
-        look_for_proxy_again(&e);
-        502u16
-    })?;
+    let res = heard(req.send().await).map_err(|_| 502u16)?;
     if !res.status().is_success() {
         return Err(res.status().as_u16());
     }
@@ -258,6 +265,18 @@ mod tests {
         for kind in ["text/html", "application/json; charset=utf-8", "text/plain"] {
             assert!(!is_picture(kind), "{kind}");
         }
+    }
+
+    #[tokio::test]
+    async fn the_proxy_is_looked_for_again_when_nobody_can_be_reached() {
+        let ask = || async { heard(reqwest::Client::builder().no_proxy().build().unwrap().get("https://127.0.0.1:1/").send().await) };
+        client(true).unwrap();
+        for _ in 1..NOBODY {
+            assert!(ask().await.is_err());
+        }
+        assert!(through_proxy().lock().unwrap().is_some(), "one host that is away changes nothing");
+        assert!(ask().await.is_err());
+        assert!(through_proxy().lock().unwrap().is_none());
     }
 
     #[tokio::test]

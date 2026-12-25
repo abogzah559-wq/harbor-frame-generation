@@ -64,18 +64,16 @@ async function viaWebview(url: string, urgent: boolean, signal: AbortSignal): Pr
   return asPicture(await res.blob());
 }
 
-let asked = 0;
-
 /** Has the Rust side fetch the picture at `url`, the first `most` bytes of it when
  *  only those are wanted. It keeps its connections to the hosts open. */
 async function fromRust<T>(url: string, read: (res: Response) => Promise<T>, signal?: AbortSignal, most?: number): Promise<T> {
-  const number = String(++asked);
+  const tag = crypto.randomUUID();
   const rust = (question: Record<string, string>) => `${convertFileSrc("", "harborpic")}?${new URLSearchParams(question)}`;
   // Rust does not hear that a fetch was given up: it is told.
-  const stop = () => void fetch(rust({ stop: number })).catch(() => {});
+  const stop = () => void fetch(rust({ stop: tag })).catch(() => {});
   signal?.addEventListener("abort", stop, { once: true });
   try {
-    return await read(await fetch(rust({ u: url, t: number, ...(most ? { n: String(most) } : {}) }), { signal, cache: "no-store" }));
+    return await read(await fetch(rust({ u: url, t: tag, ...(most ? { n: String(most) } : {}) }), { signal, cache: "no-store" }));
   } finally {
     signal?.removeEventListener("abort", stop);
   }
