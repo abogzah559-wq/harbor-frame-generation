@@ -74,8 +74,10 @@ export function CollectionView({ collectionId }: { collectionId: number }) {
           {years && <span className="tabular-nums text-ink-muted">{years}</span>}
         </p>
         {(story || (loading && !data)) && (
-          <div className="mt-4 max-w-[620px]">
-            {story ? <MoreText text={story} className={`min-h-[3lh] ${STORY}`} /> : <TextRoom className={STORY} />}
+          // The room stays when the story comes: the name above it does not move.
+          <div className="mt-4 grid max-w-[620px] *:[grid-area:1/1]">
+            <TextRoom className={STORY} />
+            {story && <MoreText text={story} className={STORY} />}
           </div>
         )}
         {data ? data.parts.length > 0 && <SeriesProgress films={data.parts} /> : loading && <SeriesProgressRoom />}
