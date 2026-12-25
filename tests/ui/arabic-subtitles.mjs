@@ -146,6 +146,16 @@ async function play({ tracks, settings = {}, route, storage, src, pushy = false,
   return { ...app, shown, shot };
 }
 
+/** Gemini, which answers every line with its number. */
+async function gemini(req) {
+  if (!req.url.includes("generativelanguage")) return null;
+  const json = (o) => ({ status: 200, contentType: "application/json", body: JSON.stringify(o) });
+  if (req.method === "GET") return json({ models: [{ name: "models/gemini-9-flash-lite", supportedGenerationMethods: ["generateContent"] }] });
+  const lines = JSON.parse(req.body).contents[0].parts[0].text.split("\n").filter((l) => /^\d+\|/.test(l));
+  const l = lines.map((x) => `${x.split("|")[0]}|جمناي ${x.split("|")[0]}`);
+  return json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ l }) }] } }], usageMetadata: { promptTokenCount: 1200, candidatesTokenCount: 800, totalTokenCount: 2000 } });
+}
+
 const builtIn = (more) => [{ id: 1, lang: "eng", codec: "subrip", default: true, ...more }];
 const badge = (page) => page.evaluate(() => document.querySelector('[role="status"]')?.innerText.trim() ?? null);
 
@@ -238,14 +248,7 @@ async function openMenu(page) {
   const app = await play({
     tracks: builtIn(),
     settings: { geminiKey: "test-key" },
-    route: async (req) => {
-      if (!req.url.includes("generativelanguage")) return null;
-      const json = (o) => ({ status: 200, contentType: "application/json", body: JSON.stringify(o) });
-      if (req.method === "GET") return json({ models: [{ name: "models/gemini-9-flash-lite", supportedGenerationMethods: ["generateContent"] }] });
-      const lines = JSON.parse(req.body).contents[0].parts[0].text.split("\n").filter((l) => /^\d+\|/.test(l));
-      const l = lines.map((x) => `${x.split("|")[0]}|جمناي ${x.split("|")[0]}`);
-      return json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ l }) }] } }], usageMetadata: { promptTokenCount: 1200, candidatesTokenCount: 800, totalTokenCount: 2000 } });
-    },
+    route: gemini,
   });
   await app.page.waitForFunction(() => /جمناي/.test(window.__shown.at(-1)?.text ?? ""), null, { timeout: 25_000 });
   await app.page.mouse.move(900, 500);
@@ -267,7 +270,7 @@ async function openMenu(page) {
   await app.close();
 }
 
-// 5. An Arabic subtitle in the file: used as it is, nothing is sent.
+// 5. An Arabic subtitle in the file and no key: used as it is, nothing is sent.
 {
   const asked = [];
   const app = await play({
@@ -281,10 +284,29 @@ async function openMenu(page) {
   await app.close();
 }
 
+// 5b. The same with a Gemini key, the Arabic one in the file or from an addon:
+// Gemini takes over by itself, and the other one stays in the list. Picked by
+// hand, that one is kept.
+await Promise.all([{ id: 2, lang: "ara", codec: "subrip" }, { id: 2, lang: "ara", title: "Extended", codec: "webvtt", external: true, "external-filename": "C:\\Temp\\harbor-subs\\extended.vtt" }].map(async (own) => {
+  const app = await play({ tracks: [...builtIn(), own], settings: { geminiKey: "test-key" }, route: gemini });
+  await app.page.waitForFunction(ours, null, { timeout: 25_000 });
+  await app.page.waitForFunction(() => /جمناي/.test(window.__shown.at(-1)?.text ?? ""), null, { timeout: 10_000 });
+  assert.ok(!(await app.shown()).some((s) => s.text === "ENGLISH LINE"), "no English until then");
+  const menu = await openMenu(app.page);
+  await app.shot(`7-gemini-over-${own.external ? "addon" : "file"}`);
+  await app.page.waitForTimeout(3000);
+  assert.ok(await app.page.evaluate(ours), "it stays");
+  await menu.locator("button", { hasText: own.external ? "Extended" : "مسار مدمج" }).last().click();
+  await app.page.waitForFunction(() => window.__mpv.sid === 2, null, { timeout: 4000 });
+  await app.page.waitForTimeout(3000);
+  assert.equal(await app.page.evaluate(() => window.__mpv.sid), 2, "the viewer's own choice stays");
+  await app.close();
+}));
+
 // 6. An addon's English subtitle comes up selected, with and without one in the
 // file: nobody pressed anything, so Arabic starts all the same. An older version
 // kept "off" for the title and in the settings, and that counts no more.
-for (const tracks of [builtIn(), []]) {
+await Promise.all([builtIn(), []].map(async (tracks) => {
   const addon = "https://addon.example";
   const manifest = { id: "test.subs", name: "Test subtitles", version: "1.0.0", types: ["movie"], idPrefixes: ["tt"], resources: ["subtitles"], catalogs: [] };
   const srt = ENGLISH.map((text, i) => `${i + 1}\n00:0${Math.floor((1 + i * 4) / 60)}:${String((1 + i * 4) % 60).padStart(2, "0")},000 --> 00:0${Math.floor((4 + i * 4) / 60)}:${String((4 + i * 4) % 60).padStart(2, "0")},000\n${text.replace("\\N", "\n")}\n`);
@@ -316,9 +338,9 @@ for (const tracks of [builtIn(), []]) {
   assert.ok(texts.length > 0 && !texts.some((t) => /[a-z]/i.test(t)), `no English at any moment: ${texts}`);
   assert.ok(asked.some((u) => u.includes("/subtitles/")));
   await app.close();
-}
+}));
 // 7. Subtitles are turned off while Arabic is still being prepared: it never comes.
-for (const [width, height] of [[960, 600], [1280, 800], [1920, 1080]]) {
+await Promise.all([[960, 600], [1280, 800], [1920, 1080]].map(async ([width, height]) => {
   let asked = 0;
   const app = await play({
     tracks: builtIn(),
@@ -351,5 +373,5 @@ for (const [width, height] of [[960, 600], [1280, 800], [1920, 1080]]) {
   await menu.getByText("أوقفت الترجمة لهذا العمل").waitFor({ timeout: 2000 });
   await app.shot(`9-off-after-${width}`);
   await app.close();
-}
+}));
 console.log("arabic-subtitles: ok");
