@@ -55,6 +55,15 @@ export function formatDuration(minutes: number): string {
   return m === 0 ? t("{h} hours", { h }) : t("{h} hours {m} min", { h, m });
 }
 
+const LENGTH = /^(?:(\d+)\s*h(?:ours?|rs?)?\.?)?\s*(?:(\d+)\s*(?:m(?:in(?:ute)?s?)?\.?)?)?(\s+episodes?)?$/i;
+
+/** A length in minutes, 0 when it does not say one. */
+export function runtimeMinutes(raw: string | number | null | undefined): number {
+  if (typeof raw === "number") return raw;
+  const time = LENGTH.exec(raw?.trim() ?? "");
+  return Number(time?.[1] ?? 0) * 60 + Number(time?.[2] ?? 0);
+}
+
 /** A length as the catalogs write it ("124 min", "1h 30m", "48 min episodes", "3 seasons"). */
 export function runtimeText(raw: string | number | null | undefined): string {
   if (raw == null || raw === "") return "";
@@ -62,7 +71,7 @@ export function runtimeText(raw: string | number | null | undefined): string {
   const text = raw.trim();
   const seasons = /^(\d+)\s*seasons?$/i.exec(text);
   if (seasons) return t("{n} seasons", { n: Number(seasons[1]) });
-  const time = /^(?:(\d+)\s*h(?:ours?|rs?)?\.?)?\s*(?:(\d+)\s*(?:m(?:in(?:ute)?s?)?\.?)?)?(\s+episodes?)?$/i.exec(text);
+  const time = LENGTH.exec(text);
   if (!time || (!time[1] && !time[2])) return raw;
   const length = formatDuration(Number(time[1] ?? 0) * 60 + Number(time[2] ?? 0));
   return time[3] ? t("Episode: {length}", { length }) : length;

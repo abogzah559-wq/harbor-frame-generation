@@ -36,7 +36,7 @@ import { useInWatchlist } from "@/lib/watchlist";
 import { useMetaWatched } from "@/lib/watched-flag";
 import { useInLocalLibrary } from "@/lib/local-library";
 import { LocalDot } from "@/components/local-badge";
-import { FitText } from "./fit-text";
+import { CardName } from "./card-name";
 import { ClapperMini } from "./icons/clapper-mini";
 import { ImdbIcon } from "./icons/imdb-icon";
 import { MalLogo } from "./icons/mal-logo";
@@ -532,14 +532,12 @@ export const PickCard = memo(function PickCard({
         </div>
       </div>
       {!settings.hidePosterTitles && (
-        <FitText
-          as="p"
-          data-no-translate
-          lines={2}
+        <CardName
+          quiet={kids ? "text-[#0e3a43]/75" : undefined}
           className={`min-h-[2.9em] text-field leading-[1.45] ${kids ? "font-bold text-[#0e3a43]" : "font-medium text-ink"}`}
         >
           {translatedTitle || meta.name}
-        </FitText>
+        </CardName>
       )}
     </button>
   );

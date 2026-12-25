@@ -15,7 +15,7 @@ import { useTmdbImdbId } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { useInWatchlist } from "@/lib/watchlist";
-import { FitText } from "./fit-text";
+import { CardName } from "./card-name";
 import { Poster, usePosterChain } from "./poster";
 import { animeAwardTitle, awardCategory } from "@/lib/i18n/awards";
 
@@ -114,9 +114,7 @@ export const TopRankCard = memo(function TopRankCard({ meta: rawMeta, rank, anim
         {inWatchlist && <WatchlistDot />}
         <AwardDot name={meta.name} year={parseAwardYear(meta.releaseInfo)} />
       </div>
-      <FitText as="p" data-no-translate lines={2} className="mt-2.5 w-[54%] text-start text-field font-medium text-ink">
-        {meta.name}
-      </FitText>
+      <CardName className="mt-2.5 w-[54%] text-start text-field font-medium text-ink">{meta.name}</CardName>
     </button>
   );
 });

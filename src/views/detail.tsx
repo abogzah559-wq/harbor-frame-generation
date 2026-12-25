@@ -84,6 +84,8 @@ import {
   type DetailCustomization,
 } from "@/lib/detail-customization";
 import { EpisodeDownloadButton } from "./detail/episode-download-button";
+import { EndsAt } from "@/views/detail/ends-at";
+import { LastTime, wasAway } from "@/views/detail/last-time";
 import { HeroBackdrop } from "./detail/hero-backdrop";
 import { useSettledHeroArt } from "@/lib/hero-art";
 import { isTitleUpcoming } from "./detail/helpers";
@@ -883,7 +885,7 @@ export function DetailView({
   const franchisePlace = isAnime && franchise.length > 1 ? franchise.find((f) => f.meta.id === currentFranchiseId)?.place : undefined;
   const seasonPillLabel = franchisePlace && placeLabel(franchisePlace, lastSeason(franchise));
 
-  const lastPlay = useMemo(() => {
+  const lastPlay = useMemo((): { season: number; episode: number; t?: number } | null => {
     if (episodeHint) return episodeHint;
     if (isAnime) return lastPlayedEpisode(meta.id);
     const candidates: Array<{ season: number; episode: number; t: number }> = [];
@@ -922,7 +924,7 @@ export function DetailView({
     }
     if (candidates.length === 0) return null;
     candidates.sort((a, b) => b.t - a.t);
-    return { season: candidates[0].season, episode: candidates[0].episode };
+    return candidates[0];
   }, [meta.id, detail?.imdbId, detail?.id, libraryItem, isAnime, episodeHint]);
   useEffect(() => {
     if (loading || episodesComing) return;
@@ -1077,7 +1079,9 @@ export function DetailView({
           data-tauri-drag-region
           className="harbor-bleed-stremio relative h-[round(84vh,4px)] min-h-[640px] overflow-hidden"
         >
-          <HeroBackdrop owner={meta.id} url={(idAnime || heroArt) && backdropSettled ? backdrop : undefined} poster={meta.poster ?? art.card} />
+          <div className="settle-in absolute inset-0">
+            <HeroBackdrop owner={meta.id} url={(idAnime || heroArt) && backdropSettled ? backdrop : undefined} poster={meta.poster ?? art.card} />
+          </div>
           {settings.detailTrailerAutoplay && trailerCandidate && (
             <DetailHeroTrailer candidateId={trailerCandidate} paused={trailerOpen} />
           )}
@@ -1085,7 +1089,7 @@ export function DetailView({
           <div className="harbor-scrim-bottom absolute inset-x-0 bottom-0 h-3/4" />
 
           <div className="absolute inset-x-0 bottom-0 px-gutter pb-16">
-            <div className="max-w-3xl">
+            <div className="rise-in max-w-[var(--banner-text)]">
               {tagline && factsReady && (
                 <p className="mb-1 text-field font-medium text-ink-muted">
                   {tagline}
@@ -1143,6 +1147,7 @@ export function DetailView({
                     {runtimeText(runtime)}
                   </Pill>
                 )}
+                {meta.type === "movie" && !upcoming && <EndsAt runtime={runtime} metaId={meta.id} />}
                 {meta.addonOrigin ? (
                   <span data-no-translate className="flex items-center gap-2 rounded-full border border-edge bg-canvas/80 py-1 ps-1.5 pe-3 text-body font-medium text-ink-muted">
                     {meta.addonOrigin.logo ? (
@@ -1188,10 +1193,10 @@ export function DetailView({
                 <div ref={glide} className="mt-4">
                   {story ? (
                     <div className="animate-fade-in">
-                      <MoreText text={story} className="text-subtitle leading-[1.75] text-ink-muted" />
+                      <MoreText text={story} className="max-w-[760px] text-subtitle leading-[1.75] text-ink-muted" />
                     </div>
                   ) : (
-                    <TextRoom className="text-subtitle leading-[1.75]" />
+                    <TextRoom className="max-w-[760px] text-subtitle leading-[1.75]" />
                   )}
                 </div>
               )}
@@ -1395,6 +1400,8 @@ export function DetailView({
       <div data-tauri-drag-region className="flex flex-col gap-16 px-gutter pb-24 pt-8">
         {heroAwardsInline}
         {(loading || (episodesComing && detail?.kind !== "movie")) && (meta.type === "series" || isAnime) && <EpisodeGridSkeleton />}
+
+        {!liveContext && isSeries && lastPlay && wasAway(lastPlay) && <LastTime meta={playMeta} last={lastPlay} />}
 
         {isAnime && streamers.length > 0 && <FadeInUp><StreamingLinks streamers={streamers} /></FadeInUp>}
 

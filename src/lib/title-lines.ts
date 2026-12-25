@@ -10,13 +10,17 @@
 /** Between a name and what it says more: "Name: More", "Name · الموسم 2". */
 const BETWEEN = /\s*[:：]\s+|\s+[-–—|·•]\s+/;
 
+/** Names that have such a sign inside: "Mission: Impossible". */
+const WHOLE = /^(?:mission\s*[:：]\s+impossible|(?:ال)?مهمة\s*[:：]\s+(?:ال)?مستحيلة)/i;
+
 export type Parts = { main: string; sep: string; sub: string };
 
 export function partsOf(name: string): Parts {
   const whole = name.trim();
-  const at = whole.match(BETWEEN);
-  const main = at ? whole.slice(0, at.index).trim() : whole;
-  const sub = at ? whole.slice(at.index! + at[0].length).trim() : "";
+  const from = whole.match(WHOLE)?.[0].length ?? 0;
+  const at = whole.slice(from).match(BETWEEN);
+  const main = at ? whole.slice(0, from + at.index!).trim() : whole;
+  const sub = at ? whole.slice(from + at.index! + at[0].length).trim() : "";
   return main.length > 1 && sub.length > 1 ? { main, sep: at![0], sub } : { main: whole, sep: "", sub: "" };
 }
 

@@ -44,21 +44,25 @@ export function PageBanner({
   const [failed, setFailed] = useState<string | null>(null);
   const none = wide.length === 0 || failed === wide[0];
   return (
-    <section ref={ref} data-page-banner className={`harbor-banner-melts relative w-full overflow-hidden ${low ? "h-[round(46vh,4px)] min-h-[340px]" : FULL_BANNER}`}>
+    <section ref={ref} data-page-banner className={`harbor-banner-melts relative w-full shrink-0 overflow-hidden ${low ? "h-[round(46vh,4px)] min-h-[340px]" : FULL_BANNER}`}>
       <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-white/[0.06] via-transparent to-transparent" />
-      {none && poster && <PosterBackdrop owner={owner} poster={poster} />}
-      {wide.length > 0 && <Picture
-          owner={wide[0]}
-          sources={wide}
-          onFail={() => setFailed(wide[0])}
-          className={PART}
-          behind={preview && preview !== wide[0] && <Picture owner={preview} sources={[preview]} entrance="off" className={PART} />}
-        />}
+      <div className="settle-in absolute inset-0">
+        {none && poster && <PosterBackdrop owner={owner} poster={poster} />}
+        {wide.length > 0 && (
+          <Picture
+            owner={wide[0]}
+            sources={wide}
+            onFail={() => setFailed(wide[0])}
+            className={PART}
+            behind={preview && preview !== wide[0] && <Picture owner={preview} sources={[preview]} entrance="off" className={PART} />}
+          />
+        )}
+      </div>
       <div aria-hidden className="harbor-scrim-side absolute inset-0" style={{ opacity: settings.heroShadow / 100 }} />
       <div aria-hidden className="harbor-scrim-bottom absolute inset-x-0 bottom-0 h-[62%]" />
       {corner}
       <div className={`absolute inset-x-0 bottom-0 px-gutter ${low ? "pb-6" : "pb-[clamp(72px,10vh,120px)]"}`}>
-        <div className="flex max-w-[var(--banner-text)] flex-col items-start">{children}</div>
+        <div className="rise-in flex max-w-[var(--banner-text)] flex-col items-start">{children}</div>
       </div>
     </section>
   );

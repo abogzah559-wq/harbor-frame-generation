@@ -2711,6 +2711,26 @@ i[data-kashida] {
 html[data-title-kashida] i[data-kashida]::before {
   content: attr(data-kashida) / "";
 }
+/* A page with a large picture opens: the picture comes to rest and the text
+   rises into place. Only moved, never hidden: what is there can be read at once. */
+@keyframes settle-in {
+  from { transform: scale(1.045); }
+}
+@keyframes rise-in {
+  from { transform: translateY(18px); }
+}
+.settle-in {
+  animation: settle-in 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.rise-in {
+  animation: rise-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .settle-in,
+  .rise-in {
+    animation: none;
+  }
+}
 /* A name where it is shown large: components/title-plate.tsx. */
 @layer components {
   .title-plate {
@@ -2785,6 +2805,8 @@ html[data-title-kashida] i[data-kashida]::before {
     max-width: 100%;
     text-align: -webkit-match-parent;
     text-align: match-parent;
+    /* Two lines of about the same length, not a word left over in the second. */
+    text-wrap: balance;
   }
   /* A name that got smaller keeps its line: what is below it stays level with
      the cards or rows beside it. */
