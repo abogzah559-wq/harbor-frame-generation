@@ -6,6 +6,7 @@
  * every picture would have to be downloaded a second time to keep it. Each way
  * is the other's second one when a connection fails or hangs.
  */
+import { randomUuid } from "@/lib/uuid";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { firstOf } from "./first-of";
 import { takeTurns } from "./take-turns";
@@ -67,7 +68,7 @@ async function viaWebview(url: string, urgent: boolean, signal: AbortSignal): Pr
 /** Has the Rust side fetch the picture at `url`, the first `most` bytes of it when
  *  only those are wanted. It keeps its connections to the hosts open. */
 async function fromRust<T>(url: string, read: (res: Response) => Promise<T>, signal?: AbortSignal, most?: number): Promise<T> {
-  const tag = crypto.randomUUID();
+  const tag = randomUuid();
   const rust = (question: Record<string, string>) => `${convertFileSrc("", "harborpic")}?${new URLSearchParams(question)}`;
   // Rust does not hear that a fetch was given up: it is told.
   const stop = () => void fetch(rust({ stop: tag })).catch(() => {});
