@@ -43,6 +43,9 @@ describe("a title with a number in it is not a second episode", () => {
     ["Show 1x05-1x06.mkv", "S1E5-6"],
     ["Show S01E05 (S02E06).mkv", "S1E5"],
     ["Friends 1x2.avi", "S1E2"],
+    ["[Grp] 2x2 Shinobuden - 05 [DVD].mkv", "#5"],
+    ["Show - 05 (2x8).mkv", "#5"],
+    ["Show 第05-06話.mkv", "E5-6"],
     ["BlackMirrorS01E02.mkv", "S1E2"],
     ["Show.S01xE05.mkv", "S1E5"],
     ["[Sub] Show 第2季 - 05 [1080p].mkv", "S2E5"],
@@ -127,6 +130,60 @@ describe("numbers of the whole show", () => {
   });
 });
 
+describe("a season beside another one", () => {
+  const fifth: EpisodeHint = { season: 2, episode: 5, absolute: 29, entryEpisode: 5 };
+  it.each([
+    ["Show S1/[Grp] Show", "Show S2/[Grp] Show"],
+    ["[Grp] Show", "[Grp] Show S2"],
+    ["[Grp] Show", "Season 2/[Grp] Show"],
+  ])("%s, %s", (one, two) => {
+    const names = [...each(1, 24, (n) => `${one} - ${pad(n)} [1080p].mkv`), ...each(1, 23, (n) => `${two} - ${pad(n)} [1080p].mkv`)];
+    for (const big of [4, 28]) {
+      expect(got(names, fifth, { big })).toBe(names[28]);
+      expect(got(names, { season: 1, episode: 5, absolute: 5, entryEpisode: 5 }, { big })).toBe(names[4]);
+      expect(got(names, { season: 3, episode: 5, absolute: 52, entryEpisode: 5 }, { big })).toBeNull();
+    }
+  });
+  it("is not in a pack of the first, whatever its entry counts", () => {
+    expect(got(each(1, 24, (n) => `Jujutsu.Kaisen.S01E${pad(n)}.mkv`), fifth)).toBeNull();
+    expect(got(each(1, 13, (n) => `Bleach.TYBW.S01E${pad(n)}.mkv`), { season: 17, episode: 14, absolute: 380, entryEpisode: 1 })).toBeNull();
+    expect(got(each(1, 12, (n) => `Show.S01E${pad(n)}.mkv`), { season: 2, episode: 13, absolute: 25, entryEpisode: 1 })).toBeNull();
+    expect(judgeStream(link("Show.S01E05.mkv"), fifth).verdict).toBe("other");
+    expect(judgeStream(link("Show.S03E05.mkv"), fifth).verdict).toBe("other");
+    const both = [...each(1, 24, (n) => `Show.S01E${pad(n)}.mkv`), ...each(1, 23, (n) => `Show.S02E${pad(n)}.mkv`)];
+    expect(got(both, { ...fifth, filename: both[4] }, { fileIdx: 4 })).toBe(both[28]);
+    // The pack that the last of the first season was played from.
+    const first = each(1, 24, (n) => `[Grp] Show - ${pad(n)} [1080p].mkv`);
+    const over: EpisodeHint = { season: 2, episode: 1, absolute: 25, entryEpisode: 1 };
+    expect(got(first, { ...over, after: { name: first[23], by: 0, season: 1 } })).toBeNull();
+    expect(got([...first, "[Grp] Show - 25 [1080p].mkv"], { ...over, after: { name: first[23], by: 0, season: 1 } })).toBe("[Grp] Show - 25 [1080p].mkv");
+  });
+  it("counts from 1 in its folder although the show has the number too", () => {
+    const names = each(1, 24, (n) => `Mob Psycho 100 S2/[Grp] Mob Psycho 100 - ${pad(n)}.mkv`);
+    for (let e = 1; e <= 24; e++) {
+      for (const entryEpisode of [null, e]) {
+        const hint: EpisodeHint = { season: 2, episode: e, absolute: 12 + e, entryEpisode };
+        expect(got(names, hint, { big: Math.min(23, e + 11) })).toBe(names[e - 1]);
+        expect(got(each(1, 24, (n) => `[Grp] Mob Psycho 100 - ${pad(n)}.mkv`), hint, { pack: "[Grp] Mob Psycho 100 S2", big: Math.min(23, e + 11) })).toBe(`[Grp] Mob Psycho 100 - ${pad(e)}.mkv`);
+        // It has to be known of a season that it does not start at 1.
+        const goesOn = got(each(13, 36, (n) => `Show S02E${n}.mkv`), hint, { big: 0 });
+        expect(goesOn).toBe(entryEpisode != null ? `Show S02E${e + 12}.mkv` : e < 13 ? null : `Show S02E${e}.mkv`);
+      }
+    }
+    // As long as the season is, with no word of a season: it is the season.
+    const titles = each(1, 24, (n) => `Name ${n}`).map((title, i) => ({ episode: i + 1, title }));
+    const alone = each(1, 24, (n) => `[Grp] Show Kai - ${pad(n)}.mkv`);
+    expect(got(alone, { season: 2, episode: 1, absolute: 13, entryEpisode: 1, titles }, { big: 12 })).toBe(alone[0]);
+  });
+  it("is known by its number where the site has it as a show of its own", () => {
+    const names = each(1, 12, (n) => `[Grp] Show 2nd Season - ${pad(n)} [1080p].mkv`);
+    expect(got(names, { season: 1, episode: 5, entryEpisode: 5, unsure: true })).toBe(names[4]);
+    expect(got(names, { season: 1, episode: 17, absolute: 17, entryEpisode: 5 })).toBe(names[4]);
+    const folder = each(1, 12, (n) => `Show 2nd Season/[Grp] Show - ${pad(n)}.mkv`);
+    expect(got(folder, { season: 1, episode: 5, entryEpisode: 5, unsure: true })).toBe(folder[4]);
+  });
+});
+
 describe("an entry of an anime", () => {
   const all = each(1, 59, (n) => `[Grp] Attack on Titan - ${pad(n)} [1080p].mkv`);
   const seasons = [
@@ -175,6 +232,22 @@ describe("the specials", () => {
     expect(got(pack, { season: 0, episode: 1, filename: "The Christmas Special.mkv" }, { fileIdx: 10 })).toBe(pack[10]);
     expect(got(pack, { season: 0, episode: 2, titles: [{ episode: 1, title: "The Christmas Special" }, { episode: 2, title: "Making Waves" }] })).toBe(pack[11]);
     expect(got(pack, { season: 0, episode: 7 })).toBeNull();
+  });
+  it("are in a folder of their own, and what is told about an episode is not it", () => {
+    const sp = [...each(1, 12, (n) => `Show/[Grp] Show [${pad(n)}].mkv`), "Show/SP/[Grp] Show [01].mkv", "Show/SP/[Grp] Show [02].mkv"];
+    expect(got(sp, { season: 0, episode: 2 })).toBe(sp[13]);
+    expect(got(sp, { season: 1, episode: 2 }, { big: 13 })).toBe(sp[1]);
+    const about = [...each(1, 2, (n) => `Show.S01E${pad(n)}.mkv`), ...each(1, 4, (n) => `Featurettes/Inside Episode ${n}.mkv`)];
+    expect(got(about, { season: 1, episode: 2 }, { big: 3 })).toBe(about[1]);
+    expect(got(about, { season: 1, episode: 3 })).toBeNull();
+    expect(got([...about, "Show.S01E03.The.Interview.mkv"], { season: 1, episode: 3 })).toBe("Show.S01E03.The.Interview.mkv");
+  });
+  it("are not the first episodes of the show", () => {
+    expect(got(each(1, 12, (n) => `[Grp] Show - ${pad(n)} [1080p].mkv`), { season: 0, episode: 1, entryEpisode: 1 })).toBeNull();
+  });
+  it("do not hide the episodes when there are more of them", () => {
+    const names = [...each(1, 6, (n) => `Show/${pad(n)} - Name.mkv`), ...each(1, 8, (n) => `Show/Extras/${pad(n)} - Clip.mkv`)];
+    expect(got(names, { season: 1, episode: 3 }, { big: 8 })).toBe(names[2]);
   });
   it("are not what a folder says that holds everything", () => {
     const root = "[Grp] Show (TV + OVA + Specials) [BD 1080p]";
@@ -225,7 +298,8 @@ describe("the file that played before", () => {
     const pack = { infoHash } as ScoredStream;
     expect(fileBefore(pack, "tt1", { season: 2, episode: 6 }, before)).toEqual({ name: "Show 056.avi", by: 1 });
     expect(fileBefore(pack, "tt1", { season: 2, episode: 3 }, before)).toEqual({ name: "Show 056.avi", by: -1 });
-    expect(fileBefore(pack, "tt1", { season: 3, episode: 1 }, before)).toBeNull();
+    expect(fileBefore(pack, "tt1", { season: 3, episode: 1 }, before)).toEqual({ name: "Show 056.avi", by: 0, season: 2 });
+    expect(fileBefore(pack, "tt2", { season: 2, episode: 6 }, before)).toBeNull();
     expect(fileBefore({ infoHash: "c".repeat(40) } as ScoredStream, "tt1", { season: 2, episode: 6 }, before)).toBeNull();
   });
 });

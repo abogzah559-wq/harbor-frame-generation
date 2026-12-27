@@ -119,6 +119,21 @@ describe("the file of the episode before", () => {
     expect(lastPlayedEpisode()).toMatchObject({ episode: 2 });
   });
 
+  it("counts the wrong ones when the size comes after the length", async () => {
+    const h = await renderHook(guard, { src: src(1), snap: loaded(1000) });
+    for (let i = 0; i < 3; i++) {
+      const wrong = src(2, { url: `https://d.example/${i}`, streamRef: { infoHash: null }, attempt: i });
+      await h.rerender({ src: wrong, snap: snapshot({}) });
+      await h.rerender({ src: wrong, snap: snapshot({ durationSec: 1320, fileBytes: null }) });
+      await h.rerender({ src: wrong, snap: loaded(1000) });
+    }
+    expect(openPicker.mock.calls.map((c) => (c as unknown[])[2])).toEqual([
+      { autoPlay: true, goesOn: true, attempt: 1 },
+      { autoPlay: true, goesOn: true, attempt: 2 },
+      { autoPlay: false },
+    ]);
+  });
+
   it("goes on after the ones that did not open before it", async () => {
     const h = await renderHook(guard, { src: src(1), snap: loaded(1000) });
     const wrong = src(2, { url: "https://c.example/1", streamRef: { infoHash: null }, passedOver: 2 });
@@ -164,6 +179,15 @@ describe("the second half of a double", () => {
     expect(seek).not.toHaveBeenCalled();
     await h.rerender({ src: double, snap: snapshot({ status: "loading" }) });
     await h.rerender({ src: double, snap: snapshot({ durationSec: 2600, chapters, source: { url: "https://a.example/double" } } as Partial<PlayerSnapshot>) });
+    expect(seek.mock.calls).toEqual([[1310]]);
+  });
+  it("waits for the file to open again when both halves are asked for in turn", async () => {
+    const at = (episode: number) => src(episode, { url: "/films/double.mkv", covers: [1, 2] });
+    const playing = snapshot({ durationSec: 2600, chapters, source: { url: "/films/double.mkv" } } as Partial<PlayerSnapshot>);
+    const h = await renderHook(half, { src: at(1), snap: playing });
+    await h.rerender({ src: at(2), snap: playing });
+    expect(seek).not.toHaveBeenCalled();
+    await h.rerender({ src: at(2), snap: snapshot({ durationSec: 2600, chapters, source: { url: "/films/double.mkv" } } as Partial<PlayerSnapshot>) });
     expect(seek.mock.calls).toEqual([[1310]]);
   });
   it("leaves the first half, a file without chapters, and a place that is gone on from", async () => {

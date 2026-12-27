@@ -27,12 +27,14 @@ export function useSecondHalf({
   const key = episode && (covers?.length ?? 0) > 1 ? `${src.url}|${episode.season}|${episode.episode}` : null;
   const doneRef = useRef<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const firstRef = useRef(key);
   const opened = useLoadedSource(`${src.url}|${episode?.season}|${episode?.episode}`, snap.source);
 
   useEffect(() => {
     if (!key || !episode || guest || doneRef.current === key) return;
-    // When another source takes over, the player still has the file before for a moment.
-    if (snap.source && !opened && snap.source.url !== src.url) return;
+    // When another episode takes over, the player still has the file before for a moment, and
+    // opens it again where it is the same one.
+    if (snap.source && !opened && (snap.source.url !== src.url || firstRef.current !== key)) return;
     if (snap.status !== "playing" && snap.status !== "paused") return;
     if (snap.durationSec <= 0 || snap.chapters.length === 0) return;
     doneRef.current = key;

@@ -59,8 +59,10 @@ export function fileBefore(
   before: PlayedEpisode | null = lastPlayedEpisode(),
 ): EpisodeHint["after"] {
   const name = before?.ref?.fileName;
-  if (!before || !name || before.metaId !== metaId || before.season !== at.season) return null;
+  if (!before || !name || before.metaId !== metaId) return null;
   if (hashOf(pack) == null || hashOf(pack) !== (hashOf(before.ref ?? {}) ?? before.hash)) return null;
+  // From another season: how the pack counts is known, and not how far it is.
+  if (before.season !== at.season) return { name, by: 0, season: before.season };
   // From the last of a double on, from the first of it back.
   const from = at.episode > before.episode ? Math.max(...before.covers) : Math.min(...before.covers);
   return at.episode === from ? null : { name, by: at.episode - from };
