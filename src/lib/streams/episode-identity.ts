@@ -83,11 +83,6 @@ export function rememberPlayedEpisode(played: PlayedEpisode | null): void {
   last = played;
 }
 
-/** What the player learns of the file that is remembered. */
-export function learnPlayedFile(metaId: string, season: number, episode: number, file: Pick<FileIdentity, "bytes" | "durationSec">): void {
-  if (last?.metaId === metaId && last.season === season && last.episode === episode) last = { ...last, file: { ...last.file, ...file } };
-}
-
 /**
  * The file that is about to play for this episode is the one that played for another:
  * whatever it is, it is not both, unless it says that it holds both.

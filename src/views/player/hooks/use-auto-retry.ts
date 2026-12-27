@@ -3,6 +3,7 @@ import type { PlayerBridge, PlayerSnapshot } from "@/lib/player/bridge";
 import { getPlaybackBuffered, getPlaybackPosition, usePlaybackFlag } from "@/lib/player/playback-clock";
 import { isLocalUrl } from "@/lib/player/local-url";
 import { clearOnePickerCache } from "@/lib/picker-cache";
+import { episodeHint } from "@/lib/streams/episode-hint";
 import { resolveViaDebrids } from "@/lib/streams/resolve";
 import { registerStreamProxy } from "@/lib/stream-proxy";
 import { buildTranscodedUrl, canTranscode } from "@/lib/stremio-server";
@@ -26,13 +27,14 @@ export function useAutoRetry(params: {
   instantPlay: boolean;
   inRoom: boolean;
   debrids: DebridStore[];
+  tmdbKey?: string;
   selfFrameReadyRef: RefObject<boolean>;
   openPicker: OpenPicker;
   engineFailure: boolean;
   isP2pEngine: boolean;
   engineStats: EngineStats | null;
 }) {
-  const { bridgeRef, src, snap, stremioServerTranscode, instantPlay, inRoom, debrids, selfFrameReadyRef, openPicker, engineFailure, isP2pEngine, engineStats } = params;
+  const { bridgeRef, src, snap, stremioServerTranscode, instantPlay, inRoom, debrids, tmdbKey, selfFrameReadyRef, openPicker, engineFailure, isP2pEngine, engineStats } = params;
   const isLocal = isLocalUrl(src.url);
   const isLive = src.meta.id.startsWith("iptv:");
   const ENGINE_FIRST_FRAME_GRACE_MS = 20_000;
@@ -178,11 +180,15 @@ export function useAutoRetry(params: {
       debridFailoverTriedRef.current = true;
       const cached = Object.fromEntries((src.streamRef?.cachedSlugs ?? []).map((s) => [s, true]));
       const ac = new AbortController();
-      const hint = src.episode
-        ? { season: src.episode.season ?? null, episode: src.episode.episode ?? null }
-        : undefined;
-      void resolveViaDebrids(failoverHash, src.streamRef?.fileIdx ?? undefined, cached, debrids, ac.signal, false, {}, hint).then(
-        async (r) => {
+      const file = { filename: src.streamRef?.fileName ?? undefined, filesize: src.streamRef?.fileSize ?? undefined };
+      void episodeHint(src.meta, src.episode, src.imdbId, tmdbKey)
+        .then((known) =>
+          resolveViaDebrids(failoverHash, src.streamRef?.fileIdx ?? undefined, cached, debrids, ac.signal, false, {}, {
+            ...(known ?? { season: null, episode: null }),
+            ...file,
+          }),
+        )
+        .then(async (r) => {
           const b = bridgeRef.current;
           if (tooLate(r.ok)) return;
           if (r.ok && b) {
@@ -200,8 +206,7 @@ export function useAutoRetry(params: {
           } else {
             triggerAutoRetry(`playback error "${snap.errorCode}"`);
           }
-        },
-      );
+        });
       return;
     }
     if (!sameUrlRetriedRef.current) {

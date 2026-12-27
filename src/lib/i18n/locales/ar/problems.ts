@@ -216,6 +216,7 @@ const problems: Record<string, string> = {
     "لم نجد أي مشارك لهذا التورنت. إذا تكرر ذلك، فغالبًا شبكتك أو مزوّد الإنترنت يحجب التورنت. استخدم خدمة ديبريد أو VPN.",
   "Direct torrent streaming is turned off. Turn it on in Settings > P2P & servers to stream torrents without a debrid.":
     "تشغيل التورنت المباشر مطفأ. شغّله من الإعدادات ← التورنت والخوادم لتشغيل التورنت بدون ديبريد.",
+  "This episode isn't in this source. Pick another one.": "هذه الحلقة غير موجودة في هذا المصدر. اختر غيره.",
   "This stream has no playable source.": "لا يوجد في هذا المصدر ما يعمل.",
   "This addon isn't fully configured. Open its setup page and finish the wizard.": "لم يكتمل إعداد هذه الإضافة. افتح صفحة الإعداد وأكمل الخطوات.",
   "This source only opens in an external browser, not in Harbor's player.": "هذا المصدر يفتح في المتصفح فقط، وليس في مشغّل هاربور.",

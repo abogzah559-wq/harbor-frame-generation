@@ -1,10 +1,11 @@
 import { isAnimeId } from "@/lib/anime-id";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { cloudWriteId, libraryGetOne, libraryPut, type LibraryItem } from "@/lib/stremio";
 import type { PlayerSnapshot } from "@/lib/player/bridge";
 import { getPlaybackPosition, subscribePlaybackClock } from "@/lib/player/playback-clock";
 import { useProfiles } from "@/lib/profiles";
 import { recordWatchedBy } from "@/lib/watched-by";
+import { episodeAt } from "@/lib/streams/double-episode";
 import type { PlayerSrc } from "@/lib/view";
 
 const TICK_MS = 30000;
@@ -21,6 +22,8 @@ export async function flushCloudSync(): Promise<void> {
 
 export function useStremioSync(params: {
   src: PlayerSrc;
+  /** The episodes in the file that plays. */
+  covers?: number[];
   snap: PlayerSnapshot;
   authKey: string | null;
   resolvedImdbId: string | null;
@@ -28,7 +31,8 @@ export function useStremioSync(params: {
   resolutionSettled: boolean;
   castActiveRef?: { current: boolean };
 }) {
-  const { src, snap, authKey, resolvedImdbId, resolvedImdbVerified, resolutionSettled, castActiveRef } = params;
+  const { covers, snap, authKey, resolvedImdbId, resolvedImdbVerified, resolutionSettled, castActiveRef } = params;
+  const src = useMemo<PlayerSrc>(() => ({ ...params.src, covers }), [params.src, covers]);
   const canonicalId = cloudWriteId(src.meta.id, resolvedImdbId, resolvedImdbVerified);
   const watcherProfileId = useProfiles().activeProfile?.id ?? null;
   useEffect(() => {
@@ -65,6 +69,7 @@ export function useStremioSync(params: {
 
   useEffect(() => {
     const vid = ourVideoId;
+    const played = src;
     if (vid && baseItemRef.current) {
       const { src: s, snap: sn, authKey: ak } = latestRef.current;
       const cid = sessionCidRef.current ?? latestRef.current.canonicalId;
@@ -85,7 +90,7 @@ export function useStremioSync(params: {
       const pos = getPlaybackPosition() || lastGoodPosRef.current;
       if (pos < MIN_POSITION_SEC) return;
       const write = (base: LibraryItem | null) =>
-        writeLibraryItem(ak, s, sn, base, cid, pos, false, vid).then((mt) => {
+        writeLibraryItem(ak, s, sn, base, cid, pos, false, videoIdAt(played, cid, pos, sn.durationSec) ?? vid).then((mt) => {
           if (mt) lastWrittenMtimesRef.current.add(mt);
         });
       const base = heldBase(cid);
@@ -156,7 +161,7 @@ export function useStremioSync(params: {
     if (!cid) return;
     const pos = getPlaybackPosition() || lastGoodPosRef.current;
     if (pos < MIN_POSITION_SEC || sn.durationSec <= 0) return;
-    const vid = videoIdFor(s, cid);
+    const vid = videoIdAt(s, cid, pos, sn.durationSec);
     const fresh =
       withGet || !wroteOnceRef.current || heldBase(cid) === undefined
         ? await readBase(ak, cid).catch(() => null)
@@ -269,6 +274,10 @@ export function videoIdFor(s: PlayerSrc, cid: string | null): string | null {
   return `${cid}:${s.episode.season}:${s.episode.episode}`;
 }
 
+/** Of two episodes in one file, the one that plays at this position. */
+const videoIdAt = (s: PlayerSrc, cid: string | null, positionSec: number, durationSec: number): string | null =>
+  videoIdFor({ ...s, episode: episodeAt(s, positionSec, durationSec) }, cid);
+
 type StremioBehaviorHints = {
   defaultVideoId: string | null;
   featuredVideoId: string | null;
@@ -333,7 +342,7 @@ async function writeLibraryItem(
   const durationMs = Math.max(0, Math.floor(snap.durationSec * 1000));
   const watchedRatio = positionSec / Math.max(1, snap.durationSec);
   const isSeries = src.meta.type === "series" || !!src.episode;
-  const videoId = vidOverride ?? videoIdFor(src, canonicalId) ?? canonicalId;
+  const videoId = vidOverride ?? videoIdAt(src, canonicalId, positionSec, snap.durationSec) ?? canonicalId;
   const prevVideoId = typeof baseState.video_id === "string" ? baseState.video_id : null;
   const videoChanged = prevVideoId !== null && prevVideoId !== videoId;
   const prevTimesWatched = typeof baseState.timesWatched === "number" ? baseState.timesWatched : 0;

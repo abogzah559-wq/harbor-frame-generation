@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useDebridClients, useStoppedSlugs } from "@/lib/debrid/registry";
 import { useSettings } from "@/lib/settings";
+import { episodeHint, releaseEpisode } from "@/lib/streams/episode-hint";
 import { buildStreamIds } from "@/lib/streams/stream-ids";
 import { buildEpisodePipelineInput } from "@/lib/streams/episode-pipeline-input";
 import { runPipeline } from "@/lib/streams/pipeline";
@@ -30,7 +31,12 @@ export function useSwitcherRefresh(params: {
 
   const refresh = useCallback(async () => {
     if (!addons) return;
-    const streamIds = buildStreamIds(meta.id, episode, imdbId, meta.behaviorHints?.defaultVideoId);
+    acRef.current?.abort();
+    const ac = new AbortController();
+    acRef.current = ac;
+    const searched = releaseEpisode(episode, await episodeHint(meta, episode, imdbId, settings.tmdbKey));
+    if (ac.signal.aborted) return;
+    const streamIds = buildStreamIds(meta.id, searched, imdbId, meta.behaviorHints?.defaultVideoId);
     if (streamIds.length === 0) return;
     const strictMode = settings.streamFilterLevel === "strict";
     const filterDisabled = settings.streamFilterLevel === "off";
@@ -40,14 +46,11 @@ export function useSwitcherRefresh(params: {
       scraperKeys: [],
       filterMode: filterDisabled ? "off" : strictMode ? "strict" : "balanced",
     });
-    acRef.current?.abort();
-    const ac = new AbortController();
-    acRef.current = ac;
     setRefreshing(true);
     try {
       const input = buildEpisodePipelineInput({
         meta,
-        episode,
+        episode: searched,
         imdbId,
         streamIds,
         addons,

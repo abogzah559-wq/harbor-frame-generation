@@ -108,7 +108,7 @@ export function useCastPick(params: {
       closeCastMenu();
       setCastPreparing(device);
       const { videoWidth: width, videoHeight: height } = snapRef.current;
-      const resolved = await resolveCompatibleCastUrl(src, device, debrids, { width, height }, settings.castAlwaysTranscode).catch((e) => {
+      const resolved = await resolveCompatibleCastUrl(src, device, debrids, { width, height }, settings.castAlwaysTranscode, settings.tmdbKey).catch((e) => {
         console.warn("[cast] preparing failed", e);
         return null;
       });

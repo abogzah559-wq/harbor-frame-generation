@@ -14,6 +14,8 @@ import { useAddons } from "@/views/play-picker/use-addons";
 import { useImdbId } from "@/views/play-picker/use-imdb-id";
 import { usePipelineResult } from "@/views/play-picker/use-pipeline-result";
 import { useStreamIds } from "@/views/play-picker/use-stream-ids";
+import { useEpisodeHint } from "@/views/play-picker/use-episode-hint";
+import { releaseEpisode } from "@/lib/streams/episode-hint";
 import { useT } from "@/lib/i18n";
 import { streamMatchesLangs, wantedLangs } from "../stream-switcher/lang-utils";
 import { AddonGroup } from "./addon-group";
@@ -39,10 +41,13 @@ export function StreamsView({
   const debrids = useDebridClients();
   const { addons } = useAddons(authKey, settings);
   const imdbId = useImdbId(meta, settings.tmdbKey).id;
-  const streamIds = useStreamIds(meta, episode, imdbId);
+  const numbers = useEpisodeHint(meta, episode, imdbId, settings.tmdbKey);
+  const searched = useMemo(() => releaseEpisode(episode, numbers.hint), [episode, numbers.hint]);
+  const streamIds = useStreamIds(meta, searched, imdbId, false, !numbers.ready);
   const { result, loading, pipelineDone } = usePipelineResult({
     meta,
     episode,
+    searched,
     imdbId,
     streamIds,
     addons,

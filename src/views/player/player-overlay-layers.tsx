@@ -23,7 +23,7 @@ import { Toaster } from "@/views/addons/toaster";
 import type { ToastInfo } from "@/views/addons/addons-types";
 import type { usePlayerCast } from "./hooks/use-player-cast";
 import type { useTextSync } from "./hooks/use-text-sync";
-import { episodeLabel } from "@/lib/i18n/format";
+import { playedEpisodeLabel } from "@/lib/i18n/format";
 
 type Room = ComponentProps<typeof RoomLayer>;
 type Shell = ComponentProps<typeof ShellLayer>;
@@ -325,7 +325,7 @@ export function PlayerOverlayLayers(p: PlayerOverlayLayersProps) {
           hoverTitle={p.src.meta.name}
           hoverSub={
             p.src.episode
-              ? episodeLabel(p.src.episode.imdbSeason ?? p.src.episode.season, p.src.episode.imdbEpisode ?? p.src.episode.episode)
+              ? playedEpisodeLabel(p.src.episode, p.src.covers)
               : undefined
           }
           hasPrevEp={p.canChangeEpisode && !!p.adjacentPrev}

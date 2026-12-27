@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { PlayInvite } from "@/lib/together/protocol";
 import type { PlayerSrc, PlayEpisode } from "@/lib/view";
 import type { Meta } from "@/lib/cinemeta";
@@ -12,11 +12,24 @@ import { localPlayerSrc } from "@/views/library/local-tab/show-group";
 type OpenPicker = (
   meta: Meta,
   episode?: PlayEpisode,
-  opts?: { autoPlay?: boolean; attempt?: number },
+  opts?: { autoPlay?: boolean; goesOn?: boolean; attempt?: number },
 ) => void;
+
+type Adjacent = { prev: PlayEpisode | null; next: PlayEpisode | null };
+const NONE: Adjacent = { prev: null, next: null };
+/** A second press on "next" is not a wish for the one after it. */
+const ONE_PRESS_MS = 1500;
+
+const holds = (
+  cur: { season: number; episode: number; covers?: number[] },
+  season: number | null | undefined,
+  episode: number | null | undefined,
+) => season === cur.season && episode != null && (episode === cur.episode || !!cur.covers?.includes(episode));
 
 export function useEpisodeNavigation(params: {
   src: PlayerSrc;
+  /** The episodes in the file that plays: the next one comes after all of them. */
+  covers?: number[];
   settings: Settings;
   debrids: DebridStore[];
   authKey: string | null;
@@ -27,12 +40,13 @@ export function useEpisodeNavigation(params: {
   replacePlayerSrc: (src: PlayerSrc) => void;
   openPicker: OpenPicker;
 }) {
-  const { src, settings, inRoom, isHost, openPicker, replacePlayerSrc } = params;
+  const { src, covers, settings, inRoom, isHost, openPicker, replacePlayerSrc } = params;
 
-  const [adjacent, setAdjacent] = useState<{ prev: PlayEpisode | null; next: PlayEpisode | null }>({
-    prev: null,
-    next: null,
-  });
+  const covered = covers?.join() ?? "";
+  const at = `${src.meta.id}|${src.episode?.season ?? ""}|${src.episode?.episode ?? ""}|${covered}`;
+  // Under the episode they belong to: those of the one before are not shown for a moment.
+  const [found, setFound] = useState<{ at: string; adjacent: Adjacent }>({ at: "", adjacent: NONE });
+  const adjacent = found.at === at ? found.adjacent : NONE;
 
   const localShowKey = isLocalUrl(src.url)
     ? {
@@ -43,11 +57,12 @@ export function useEpisodeNavigation(params: {
 
   useEffect(() => {
     if (src.meta.type !== "series" || !src.episode) {
-      setAdjacent({ prev: null, next: null });
       return;
     }
+    const setAdjacent = (adjacent: Adjacent) => setFound({ at, adjacent });
     let cancelled = false;
-    const cur = { season: src.episode.season, episode: src.episode.episode };
+    const { season, episode, name, releaseName } = src.episode;
+    const cur = { season, episode, name, releaseName, covers };
     fetchAdjacentEpisodes(src.meta, cur, {
       tmdbKey: settings.tmdbKey,
       kitsuStreamId: src.episode.kitsuStreamId,
@@ -57,7 +72,7 @@ export function useEpisodeNavigation(params: {
         const eps = localShowEpisodes(localShowKey);
         const i = eps.findIndex((e) => e.season === cur.season && e.episode === cur.episode);
         const localPrev = i > 0 ? eps[i - 1] : null;
-        const localNext = i >= 0 && i < eps.length - 1 ? eps[i + 1] : null;
+        const localNext = i >= 0 ? (eps.slice(i + 1).find((e) => !holds(cur, e.season, e.episode)) ?? null) : null;
         setAdjacent({
           prev:
             r.prev ??
@@ -74,12 +89,19 @@ export function useEpisodeNavigation(params: {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [src.meta.id, src.meta.type, src.episode, src.url, settings.tmdbKey]);
+  }, [at, src.meta.type, src.episode, src.url, settings.tmdbKey]);
+
+  const pressedRef = useRef<{ src: PlayerSrc; at: number } | null>(null);
 
   const goToEpisode = useCallback(
     (ep: PlayEpisode | null) => {
       if (!ep) return;
       if (inRoom && !isHost) return;
+      // The one that plays is never its own next.
+      if (src.episode && (ep.meta?.id ?? src.meta.id) === src.meta.id && holds({ ...src.episode, covers }, ep.season, ep.episode)) return;
+      const now = Date.now();
+      if (pressedRef.current?.src === src && now - pressedRef.current.at < ONE_PRESS_MS) return;
+      pressedRef.current = { src, at: now };
       if (localShowKey && !ep.meta) {
         const local = findLocalEpisode(localShowKey, ep.season, ep.episode);
         if (local) {
@@ -88,9 +110,9 @@ export function useEpisodeNavigation(params: {
         }
       }
       const { meta = src.meta, ...episode } = ep;
-      openPicker(meta, episode, { autoPlay: true });
+      openPicker(meta, episode, { autoPlay: true, goesOn: true });
     },
-    [openPicker, replacePlayerSrc, src.meta, src.imdbId, src.url, inRoom, isHost],
+    [openPicker, replacePlayerSrc, src, covers, inRoom, isHost],
   );
 
   return { adjacent, swappingEp: false, goToEpisode };

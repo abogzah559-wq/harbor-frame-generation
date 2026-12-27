@@ -12,7 +12,7 @@ import { onSubsSignal, setSubsState, type SubsState } from "@/lib/subtitles/ai/s
 import type { PlayerSrc } from "@/lib/view";
 import { randomUuid } from "@/lib/uuid";
 import { secondLine } from "./player/player-utils";
-import { episodeLabel } from "@/lib/i18n/format";
+import { playedEpisodeLabel } from "@/lib/i18n/format";
 
 export type HdrStagePayload = {
   snap: PlayerSnapshot;
@@ -206,7 +206,7 @@ function HdrOverlayChrome() {
         hoverTitle={src.meta.name}
         hoverSub={
           src.episode
-            ? episodeLabel(src.episode.imdbSeason ?? src.episode.season, src.episode.imdbEpisode ?? src.episode.episode)
+            ? playedEpisodeLabel(src.episode, src.covers)
             : undefined
         }
         hasPrevEp={payload.hasPrevEp}

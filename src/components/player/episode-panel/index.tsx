@@ -8,6 +8,8 @@ import { useSettings } from "@/lib/settings";
 import { spoilerMaskFor } from "@/lib/spoilers";
 import { registerStreamProxy } from "@/lib/stream-proxy";
 import { preflightCheck } from "@/lib/streams/preflight";
+import { episodeHint, shownEpisodes } from "@/lib/streams/episode-hint";
+import { rememberSource } from "@/lib/streams/played-source";
 import { resolveStream } from "@/lib/streams/resolve";
 import type { ScoredStream } from "@/lib/streams/types";
 import { useView, type PlayEpisode } from "@/lib/view";
@@ -18,6 +20,7 @@ import { EpisodeRow } from "./episode-row";
 import { SeasonPicker } from "./season-picker";
 import { StreamsView } from "./streams-view";
 import { useSeasonBrowser } from "./use-season-browser";
+import { streamRefOf } from "@/views/play-picker/picker-utils";
 import { episodeLabel } from "@/lib/i18n/format";
 import { FitText } from "@/components/fit-text";
 import { useEscape } from "@/lib/use-escape";
@@ -108,7 +111,8 @@ export function EpisodePanel({
     const ep = pickingFor;
     setResolvingFor(ep);
     try {
-      const hint = { season: ep.season ?? null, episode: ep.episode ?? null };
+      const known = await episodeHint(meta, ep, ep.imdbId, settings.tmdbKey);
+      const hint = known && { ...known, byHand: true };
       const r = await resolveStream(stream, debrids, new AbortController().signal, true, false, hint);
       if (!r.ok) {
         setResolvingFor(null);
@@ -133,23 +137,17 @@ export function EpisodePanel({
         return;
       }
       onHostAdvance?.(ep);
+      const streamRef = streamRefOf(stream, r.data);
+      rememberSource(streamRef, { stream, url: r.data.url, packFiles: r.data.chosen?.videos });
       replacePlayerSrc({
         meta,
         episode: ep,
+        covers: r.data.episodes ? shownEpisodes(r.data.episodes, hint, ep.episode) : undefined,
         url: playUrl,
         title: stream.parsedTitle ?? stream.title ?? stream.name ?? meta.name,
         notWebReady: !stream.url && !!stream.infoHash,
         subtitles: [],
-        streamRef: {
-          infoHash: stream.infoHash ?? null,
-          fileIdx: r.data.fileIdx ?? stream.fileIdx ?? null,
-          addonId: stream.addonId ?? null,
-          title: stream.title ?? null,
-          parsedTitle: stream.parsedTitle ?? null,
-          resolution: stream.resolution ?? null,
-          source: stream.source ?? null,
-          size: stream.size ?? null,
-        },
+        streamRef,
       });
       onClose();
     } catch {

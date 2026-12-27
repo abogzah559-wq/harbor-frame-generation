@@ -184,6 +184,7 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
       const data = raw.data;
       if (name === "time-pos" && typeof data === "number") snap.positionSec = data;
       if (name === "duration" && typeof data === "number") snap.durationSec = data;
+      if (name === "file-size") snap.fileBytes = typeof data === "number" && data > 0 ? data : null;
       if (name === "pause" && typeof data === "boolean") {
         snap.status = data ? "paused" : "playing";
       }
@@ -329,6 +330,7 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
       snap.subStartSec = 0;
       snap.positionSec = 0;
       snap.durationSec = 0;
+      snap.fileBytes = null;
       snap.bufferedSec = 0;
       snap.hdrGamma = "";
       pendingTracks = {};

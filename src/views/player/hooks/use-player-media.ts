@@ -28,7 +28,7 @@ import { useAutoSync } from "./use-auto-sync";
 import { useAudioOutput } from "./use-audio-output";
 import { useVideoDownload } from "./use-video-download";
 import { useWebviewMemory } from "./use-webview-memory";
-import { episodeLabel } from "@/lib/i18n/format";
+import { playedEpisodeLabel } from "@/lib/i18n/format";
 
 const HDR_NATIVE_GAMMAS = new Set(["pq", "hlg"]);
 
@@ -181,7 +181,7 @@ export function usePlayerMedia(params: {
     seekPreviewEnabled: settings.seekPreviewEnabled,
   });
 
-  useTraktScrobble({ src, snap });
+  useTraktScrobble({ src, covers: current.covers, snap });
   useSimklScrobble({ src, snap });
   const { url: playingUrl, headers: playingHeaders } = loaded ?? src;
   const download = useVideoDownload({ url: playingUrl, meta: src.meta, episode: src.episode });
@@ -212,21 +212,21 @@ export function usePlayerMedia(params: {
   }, [download.start, toggleFullscreen, src.url, doDownloadSubtitle, canDownloadSub]);
 
   useResumeAutosave({ src: current, snap, season, episode });
-  useStremioSync({ src, snap, authKey, resolvedImdbId, resolvedImdbVerified, resolutionSettled, castActiveRef });
+  useStremioSync({ src, covers: current.covers, snap, authKey, resolvedImdbId, resolvedImdbVerified, resolutionSettled, castActiveRef });
   usePowerInhibit(snap);
   const subDropToast = useSubDrop(bridgeRef, src.meta.id);
 
   useEffect(() => {
     const name = src.meta.name ?? "";
     const mediaTitle = src.episode
-      ? `${name} · ${episodeLabel(src.episode.imdbSeason ?? src.episode.season, src.episode.imdbEpisode ?? src.episode.episode)}${src.episode.name ? ` · ${src.episode.name}` : ""}`
+      ? `${name} · ${playedEpisodeLabel(src.episode, current.covers)}${src.episode.name ? ` · ${src.episode.name}` : ""}`
       : name;
     if (!mediaTitle) return;
     bridgeRef.current?.setMediaInfo?.({
       title: mediaTitle,
       artwork: src.meta.poster ?? undefined,
     });
-  }, [engine, src.url, src.meta.name, src.meta.poster, src.episode, snap.durationSec]);
+  }, [engine, src.url, src.meta.name, src.meta.poster, src.episode, current.covers, snap.durationSec]);
 
   /** mpv shows subtitle files itself, not through the interface. */
   const subsDrawnByMpv = hdrNativeSurface || (engine === "mpv" && !subEmbed);

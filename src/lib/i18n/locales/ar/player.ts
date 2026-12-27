@@ -136,6 +136,7 @@ const player: Record<string, string> = {
   "Embedded track": "مسار مدمج",
   "Engine": "المحرك",
   "Episode {n}": "الحلقة {n}",
+  "Episode {n} starts here": "من هنا تبدأ الحلقة {n}",
   "External": "خارجي",
   "External subtitle": "ترجمة خارجية",
   "Filtered": "مُرشَّح",

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { setPlaybackPresence } from "@/lib/discord/presence";
 import { getPlaybackPosition } from "@/lib/player/playback-clock";
+import { episodeNumber } from "@/lib/i18n/format";
 import type { PlayerSnapshot } from "@/lib/player/bridge";
 import type { PlayerSrc } from "@/lib/view";
 
@@ -23,7 +24,7 @@ export function usePlaybackPresence(params: {
       typeof src.meta.releaseInfo === "string" ? src.meta.releaseInfo.slice(0, 4) : undefined;
     const epLabel =
       season != null && episode != null
-        ? `S${src.episode?.imdbSeason ?? season} E${src.episode?.imdbEpisode ?? episode}`
+        ? `S${src.episode?.imdbSeason ?? season} E${src.episode ? episodeNumber(src.episode, src.covers) : episode}`
         : undefined;
     const epTitle = src.episode?.name?.trim();
     const epLine = epLabel && epTitle ? `${epLabel} · ${epTitle}` : epLabel;
@@ -46,6 +47,7 @@ export function usePlaybackPresence(params: {
     src.meta.releaseInfo,
     src.episode?.name,
     src.episode?.still,
+    src.covers,
     src.liveProgram,
     season,
     episode,

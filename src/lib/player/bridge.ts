@@ -30,6 +30,8 @@ export type PlayerSnapshot = {
   status: PlayerStatus;
   positionSec: number;
   durationSec: number;
+  /** Of the file that is open, where the player can tell. */
+  fileBytes?: number | null;
   bufferedSec: number;
   buffering: boolean;
   volume: number;

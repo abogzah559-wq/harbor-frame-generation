@@ -11,6 +11,7 @@ import { isManuallyWatched, recordManualWatchedMeta, setManualWatched } from "@/
 import { setMovieWatchedLocal } from "@/lib/movie-watched";
 import { savePlayback } from "@/lib/playback-history";
 import { saveResumeMs } from "@/lib/resume";
+import { reachedEpisodes } from "@/lib/streams/double-episode";
 import type { PlayerSnapshot } from "@/lib/player/bridge";
 import { getPlaybackPosition, subscribePlaybackClock } from "@/lib/player/playback-clock";
 import { useSettings } from "@/lib/settings";
@@ -71,7 +72,8 @@ export function useResumeAutosave(params: {
     const finished =
       (sn.durationSec > 0 && pos / sn.durationSec >= WATCHED_RATIO) || sn.status === "ended";
     lastSavedRef.current = pos * 1000;
-    saveResumeMs(id, pos * 1000, se, ep);
+    const parts = ep == null ? [ep] : reachedEpisodes(ep, s.covers, pos, sn.durationSec);
+    for (const n of parts) saveResumeMs(id, pos * 1000, se, n);
     if (isExternalPlaylistId(id)) return;
     if (s.streamRef) {
       savePlayback(id, { ...s.streamRef, url: s.url, title: s.meta.name }, se, ep);
@@ -82,16 +84,18 @@ export function useResumeAutosave(params: {
       s.meta.type === "series" &&
       typeof se === "number" &&
       typeof ep === "number" &&
-      finished &&
-      !isManuallyWatched(id, se, ep)
+      finished
     ) {
-      recordManualWatchedMeta(id, {
-        type: "series",
-        name: s.meta.name,
-        poster: s.meta.poster,
-        background: s.meta.background,
-      });
-      setManualWatched(id, se, ep, true);
+      const fresh = (s.covers ?? [ep]).filter((n) => !isManuallyWatched(id, se, n));
+      if (fresh.length > 0) {
+        recordManualWatchedMeta(id, {
+          type: "series",
+          name: s.meta.name,
+          poster: s.meta.poster,
+          background: s.meta.background,
+        });
+      }
+      for (const n of fresh) setManualWatched(id, se, n, true);
     }
     if (s.meta.type === "movie" && finished) {
       setMovieWatchedLocal(id, true);
@@ -117,6 +121,7 @@ export function useResumeAutosave(params: {
     }
     if (pos < TASTE_MIN_SEC) return;
     const trackId = animeTrackId(s);
+    const last = ep == null ? ep : Math.max(ep, ...(s.covers ?? []));
     if (anilistAutoSyncRef.current && trackId) {
       void markAnimeWatching(trackId, s.meta.name);
     }
@@ -124,10 +129,10 @@ export function useResumeAutosave(params: {
       void markMalWatching(trackId, s.meta.name);
     }
     if (finished && anilistAutoSyncRef.current && trackId) {
-      void syncAnimeProgress(trackId, ep, s.meta.name);
+      void syncAnimeProgress(trackId, last, s.meta.name);
     }
     if (finished && malAutoSyncRef.current && trackId) {
-      void syncMalProgress(trackId, ep, s.meta.name);
+      void syncMalProgress(trackId, last, s.meta.name);
     }
     const kind = finished ? "watched" : "play";
     const key = `${id}|${kind}`;

@@ -46,6 +46,8 @@ import { useArabicSubtitles } from "./player/hooks/use-arabic-subtitles";
 import { useLoadedSource } from "./player/hooks/use-loaded-source";
 import { parseEngineStreamUrl, torrentEnginePlayhead } from "@/lib/torrent/local-engine";
 import { useT } from "@/lib/i18n";
+import { useEpisodeGuard } from "./player/hooks/use-episode-guard";
+import { useSecondHalf } from "./player/hooks/use-second-half";
 import { useEpisodeNavigation } from "./player/hooks/use-episode-navigation";
 import { useAbLoop } from "./player/hooks/use-ab-loop";
 import { useAutoNextEpisode } from "./player/hooks/use-auto-next-episode";
@@ -155,6 +157,7 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     src,
     snap,
     debrids,
+    tmdbKey: settings.tmdbKey,
     openedRef,
   });
   const isP2pEngine =
@@ -196,6 +199,7 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     instantPlay: settings.instantPlay,
     inRoom: roomSnapshot.state === "joined",
     debrids,
+    tmdbKey: settings.tmdbKey,
     selfFrameReadyRef,
     openPicker,
     engineFailure: genuineFailure,
@@ -260,6 +264,7 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
 
   const { adjacent, swappingEp, goToEpisode } = useEpisodeNavigation({
     src,
+    covers: current.covers,
     settings,
     debrids,
     authKey,
@@ -273,6 +278,8 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
 
   const canChangeEpisode = src.meta.type === "series" && (!inRoom || isHost);
   const roomGuest = inRoom && !isHost;
+  useEpisodeGuard({ bridgeRef, src: current, snap, guest: roomGuest, openPicker });
+  const secondHalfNote = useSecondHalf({ bridgeRef, src: current, snap, guest: roomGuest });
   const broadcastEpisode = useCallback(
     (ep: PlayEpisode) => {
       if (!inRoom || !isHost) return;
@@ -370,7 +377,7 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     replacePlayerSrc,
   });
 
-  usePlaybackPresence({ src, snap, season, episode, liveGuideOpen: liveOverlay.open });
+  usePlaybackPresence({ src: current, snap, season, episode, liveGuideOpen: liveOverlay.open });
   useCastReturnPublish({
     casting: !!cast.castDevice,
     inRoom,
@@ -804,7 +811,7 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
     anime4kMode: anime4k.mode,
     onAnime4kMode: anime4k.setMode,
     anime4kAvailable: anime4k.available,
-    subDropToast: svpToast ?? subDropToast,
+    subDropToast: svpToast ?? secondHalfNote ?? subDropToast,
     pipMode,
     drawMode,
     cast,

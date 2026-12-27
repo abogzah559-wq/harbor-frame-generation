@@ -8,7 +8,7 @@ import { redact } from "@/lib/redact";
 let buf: string[] = [];
 let timer: number | null = null;
 
-const TAGS = /^\[(player|mpv|boost|resume|selfupdate|ai-sub|audio)/;
+const TAGS = /^\[(player|mpv|boost|resume|episode|selfupdate|ai-sub|audio)/;
 
 function flush() {
   timer = null;

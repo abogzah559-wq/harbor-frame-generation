@@ -9,6 +9,7 @@ import { isFfmpegPresent, type CastDeviceInfo, type TranscodeProfile } from "@/l
 import { useDebridClients } from "@/lib/debrid/registry";
 import { peekPickerCache } from "@/lib/picker-cache";
 import { registerStreamProxy } from "@/lib/stream-proxy";
+import { episodeHint } from "@/lib/streams/episode-hint";
 import { resolveStream } from "@/lib/streams/resolve";
 import type { ScoredStream } from "@/lib/streams/types";
 import type { PlayerSrc } from "@/lib/view";
@@ -44,6 +45,7 @@ export async function resolveCompatibleCastUrl(
   debrids: ReturnType<typeof useDebridClients>,
   liveDims: { width: number; height: number },
   mayConvert: boolean,
+  tmdbKey?: string,
 ): Promise<CastResolution> {
   const caps = getDeviceCaps(device);
   // The viewer knows their receiver takes everything: send the file as it is.
@@ -73,7 +75,8 @@ export async function resolveCompatibleCastUrl(
   const alt = pickBestCompatStream(candidates, caps);
   if (alt) {
     const ac = new AbortController();
-    const r = await resolveStream(alt, debrids, ac.signal, false);
+    const hint = await episodeHint(src.meta, src.episode, src.imdbId, tmdbKey);
+    const r = await resolveStream(alt, debrids, ac.signal, false, false, hint);
     if (r.ok) {
       let url = r.data.url;
       if (r.data.headers && Object.keys(r.data.headers).length > 0) {
