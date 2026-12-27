@@ -124,6 +124,12 @@ export const SOURCES: Record<Kind, Array<{ least: number; ask: Source[] }>> = {
     // A season's own cover is worth more than the show's, unless a card would enlarge it.
     { least: CARD_PIXELS, ask: [showPoster] },
   ],
+  // A row of cards asks at the same moment: the links and what Kitsu and AniList have
+  // are one question for all of them.
+  card: [
+    { least: CARD_PIXELS, ask: [kitsuPoster] },
+    { least: CARD_PIXELS, ask: [anilistCover, metahubPoster] },
+  ],
   backdrop: [
     { least: SLOTS.backdrop.least, ask: SHOW_BACKDROPS },
     { least: SLOTS.backdrop.least, ask: [tmdbByName, addonBackdrop, tvdbBackdrop, anilistBanner] },

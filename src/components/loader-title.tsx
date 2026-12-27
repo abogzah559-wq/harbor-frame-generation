@@ -16,7 +16,7 @@ export function LoaderTitle({ meta, episode: given }: { meta: Meta; episode?: Pl
   const { name } = useArabicMeta(meta);
   const arabic = useArabicLogo(meta);
   const logo = meta.id.startsWith("iptv:") ? meta.logo : arabic;
-  const { shown, onBroken } = usePicture([logo], { owner: logo ?? "", urgent: true });
+  const { shown, onBroken } = usePicture([logo], { owner: logo ?? "", urgent: "first" });
   return (
     <>
       {shown ? (

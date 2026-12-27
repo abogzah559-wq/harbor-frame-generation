@@ -11,8 +11,9 @@ export type Answer = {
   complete: boolean;
 };
 
-/** Looks for the poster or the backdrop of an anime. Never rejects. */
-export async function search(kind: Kind, id: string, keys: Keys): Promise<Answer> {
+/** Looks for the poster or the backdrop of an anime. `pixels`: how many a card needs.
+ *  Never rejects. */
+export async function search(kind: Kind, id: string, keys: Keys, pixels?: number): Promise<Answer> {
   let complete = true;
   const missed = () => {
     complete = false;
@@ -22,7 +23,7 @@ export async function search(kind: Kind, id: string, keys: Keys): Promise<Answer
   const slot = SLOTS[kind];
   const found: Found[] = [];
   for (const { least, ask } of SOURCES[kind]) {
-    if (found.some((p) => isSharp(p, { ...slot, least }))) continue;
+    if (found.some((p) => isSharp(p, { ...slot, least: pixels ?? least }))) continue;
     const answers = await Promise.all(ask.map((source) => source(links, keys).catch(missed)));
     for (const pictures of answers) found.push(...(pictures ?? []));
   }

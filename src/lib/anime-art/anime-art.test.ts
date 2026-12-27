@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { best, isSharp, sizeFromBytes, SLOTS, type Found } from "./choose";
+import { sizeFromBytes } from "@/lib/image-cache/picture-size";
+import { best, isSharp, SLOTS, type Found } from "./choose";
 
 const u16 = (n: number) => [n >> 8, n & 255];
 /** The start of a JPEG of this size, after a colour profile of `before` bytes. */
@@ -231,6 +232,46 @@ describe("what is kept", () => {
     (await import("@/lib/title-backdrop")).setTitleBackdrop("kitsu:10", "https://mine/pinned.jpg");
     expect(await titleBackdrop({ id: "kitsu:10", type: "series", name: "" })).toBe("https://mine/pinned.jpg");
     expect(asked).toEqual([]);
+  });
+});
+
+describe("a card that its list's picture is too small for", () => {
+  const art = () => import("./index");
+  const kitsu = (n: number, original: string) => ({ id: String(n), attributes: { posterImage: { original, large: `https://k/large${n}.jpg` } } });
+  const link = (n: number) => ({ kitsu: n, anilist: n + 100, media: "TV" });
+
+  it("asks with the whole row, once for the links and once for the pictures", async () => {
+    network({
+      [LINKS]: [link(1), link(2), link(3)],
+      "kitsu.io": { data: [1, 2, 3].map((n) => kitsu(n, `https://k/whole${n}.jpg`)) },
+      "k/whole": size(1400, 2000),
+    });
+    const { findArt, ownPoster } = await art();
+    await Promise.all([101, 102, 103].map((n) => findArt("card", `anilist:${n}`, 504)));
+    expect(asked.filter((u) => !u.includes("k/whole"))).toHaveLength(2);
+    expect(asked).toHaveLength(5);
+    // The copy for cards where it fills the card, the whole picture where it does not.
+    expect(ownPoster("anilist:102", 504, 460)).toBe("https://k/large2.jpg");
+    expect(ownPoster("anilist:102", 700, 460)).toBe("https://k/whole2.jpg");
+    await findArt("card", "anilist:102", 504);
+    expect(asked).toHaveLength(5);
+  });
+  it("keeps what it has when there is nothing that is really larger", async () => {
+    network({ [LINKS]: [link(1)], "kitsu.io": { data: [kitsu(1, "https://k/whole1.jpg")] }, "k/whole": size(470, 660), "anilist.co": EMPTY["anilist.co"] });
+    const { findArt, ownPoster } = await art();
+    await findArt("card", "anilist:101", 504);
+    expect(ownPoster("anilist:101", 504, 460)).toBeUndefined();
+    expect(ownPoster("anilist:101", 504, 230)).toBe("https://k/whole1.jpg");
+  });
+  it("asks again when it is on a larger screen", async () => {
+    network({ [LINKS]: [link(1)], "kitsu.io": { data: [kitsu(1, "https://k/whole1.jpg")] }, "k/whole": size(480, 680), "anilist.co": EMPTY["anilist.co"] });
+    const { findArt } = await art();
+    await findArt("card", "anilist:101", 450);
+    const before = asked.length;
+    await findArt("card", "anilist:101", 440);
+    expect(asked).toHaveLength(before);
+    await findArt("card", "anilist:101", 520);
+    expect(asked.length).toBeGreaterThan(before);
   });
 });
 

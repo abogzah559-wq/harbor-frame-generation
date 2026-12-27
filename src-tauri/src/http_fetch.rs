@@ -18,14 +18,19 @@ const BROWSER_UA: &str =
 fn client(proxied: bool) -> Result<reqwest::Client, String> {
     static DIRECT: OnceLock<Option<reqwest::Client>> = OnceLock::new();
     if !proxied {
-        let made = DIRECT.get_or_init(|| reqwest::Client::builder().no_proxy().build().ok());
+        let made = DIRECT.get_or_init(|| builder().no_proxy().build().ok());
         return made.clone().ok_or_else(|| "client".to_string());
     }
     let mut made = through_proxy().lock().map_err(|_| "client".to_string())?;
     if made.is_none() {
-        *made = reqwest::Client::builder().build().ok();
+        *made = builder().build().ok();
     }
     made.clone().ok_or_else(|| "client".to_string())
+}
+
+/// A host that is there takes the connection long before that.
+fn builder() -> reqwest::ClientBuilder {
+    reqwest::Client::builder().connect_timeout(Duration::from_secs(8))
 }
 
 fn through_proxy() -> &'static Mutex<Option<reqwest::Client>> {
@@ -129,6 +134,13 @@ pub async fn harbor_fetch(args: HarborFetchArgs) -> Result<HarborFetchResponse, 
 }
 
 const PICTURE_TIMEOUT: Duration = Duration::from_secs(120);
+/// A picture may take its time on a slow line, but not without a single byte for this
+/// long: its place is needed, and asking again is quicker than waiting for this one.
+const SILENT: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 12 });
+
+async fn in_time<T>(it: impl std::future::Future<Output = T>) -> Result<T, u16> {
+    tokio::time::timeout(SILENT, it).await.map_err(|_| 504)
+}
 
 /// The pictures on their way, by the tag the interface gave them.
 fn underway() -> &'static Mutex<HashMap<String, Arc<Notify>>> {
@@ -209,7 +221,7 @@ async fn read_picture(asked: &str) -> Result<(u16, String, Vec<u8>), u16> {
     if first.is_some() {
         req = req.header("Range", format!("bytes=0-{}", most.saturating_sub(1))).header("Accept-Encoding", "identity");
     }
-    let res = heard(req.send().await).map_err(|_| 502u16)?;
+    let res = heard(in_time(req.send()).await?).map_err(|_| 502u16)?;
     if !res.status().is_success() {
         return Err(res.status().as_u16());
     }
@@ -224,7 +236,7 @@ async fn read_picture(asked: &str) -> Result<(u16, String, Vec<u8>), u16> {
     }
     let mut bytes = Vec::with_capacity(res.content_length().unwrap_or(0).min(most as u64) as usize);
     let mut body = res.bytes_stream();
-    while let Some(chunk) = body.next().await {
+    while let Some(chunk) = in_time(body.next()).await? {
         bytes.extend_from_slice(&chunk.map_err(|_| 502u16)?);
         if bytes.len() >= most {
             // A host that does not know ranges sends the whole file.
@@ -292,6 +304,13 @@ mod tests {
         let ended = tokio::time::timeout(Duration::from_secs(5), read).await.unwrap().unwrap();
         assert_eq!(ended.unwrap_err(), 499);
         assert!(underway().lock().unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_host_that_says_nothing_is_not_waited_for() {
+        let silent = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let asked = format!("harborpic://localhost/?u=https%3A%2F%2F{}%2Fa.png", silent.local_addr().unwrap());
+        assert_eq!(read_picture(&asked).await.unwrap_err(), 504);
     }
 
     #[tokio::test]

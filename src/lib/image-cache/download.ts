@@ -9,7 +9,8 @@
 import { randomUuid } from "@/lib/uuid";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { firstOf } from "./first-of";
-import { takeTurns } from "./take-turns";
+import { line, NEXT, NOW, SOON, type Rank } from "./line";
+import { arrives, slowLine } from "./line-speed";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -21,15 +22,27 @@ export function neverChanges(url: string): boolean {
   return OPEN_HOSTS.has(hostOf(url));
 }
 
-/** No answer in this time: ask a second way as well, whichever comes first wins. */
-const HEDGE_MS = 3000;
+/** No sign of an answer in this time: ask a second way as well, whichever comes
+ *  first wins. */
+const SILENT_MS = 3000;
+/** The Rust side gives its answer in one piece, and gives up by itself when a host
+ *  is silent (SILENT in http_fetch.rs). */
+const SILENT_RUST_MS = 20_000;
 const GIVE_UP_MS = 30_000;
+const GIVE_UP_RUST_MS = 60_000;
+/** All at once, a page's pictures would be done at the same time: the last one's.
+ *  A few at a time, those on the screen first, there is something to see early. On a
+ *  slow line one that nobody waits for any more is given up on its way as well. */
+const pictures = line(8, 3, slowLine);
+
+/** Another picture may have come on the screen. */
+export const lookAtLine = pictures.look;
 /** The covers of the collections: 1 to 4 MB each, and a page shows dozens. On a
  *  slow line all of them at once, some of them twice, would take so long that
  *  every one is given up. They come a few at a time, once, and have longer. */
 const isHeavy = (url: string) => hostOf(url) === "art.joryuzero.com" && !url.includes("/title-logo/");
 const HEAVY_GIVE_UP_MS = 120_000;
-const heavy = takeTurns(3);
+const heavy = line(3);
 /** For the first bytes of a picture only. */
 const START_MS = 10_000;
 
@@ -52,7 +65,7 @@ function asPicture(blob: Blob): Blob {
   return blob;
 }
 
-async function viaWebview(url: string, urgent: boolean, signal: AbortSignal): Promise<Blob> {
+async function viaWebview(url: string, urgent: boolean, signal: AbortSignal, alive: () => void): Promise<Blob> {
   const init: RequestInit & { priority?: string } = {
     credentials: "omit",
     // Kept in our own store; the webview's small cache is left to other things.
@@ -62,7 +75,23 @@ async function viaWebview(url: string, urgent: boolean, signal: AbortSignal): Pr
   };
   const res = await fetch(url, init);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return asPicture(await res.blob());
+  if (!res.body) return asPicture(await res.blob());
+  const parts: Uint8Array<ArrayBuffer>[] = [];
+  const reader = res.body.getReader();
+  let streams: ReturnType<typeof arrives> | null = null;
+  try {
+    for (;;) {
+      alive();
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value);
+      if (streams) streams.got(value.length);
+      else streams = arrives();
+    }
+  } finally {
+    streams?.over();
+  }
+  return asPicture(new Blob(parts, { type: res.headers.get("content-type") ?? "" }));
 }
 
 /** Has the Rust side fetch the picture at `url`, the first `most` bytes of it when
@@ -80,7 +109,7 @@ async function fromRust<T>(url: string, read: (res: Response) => Promise<T>, sig
   }
 }
 
-export async function viaRust(url: string, signal?: AbortSignal): Promise<Blob> {
+async function viaRust(url: string, signal?: AbortSignal): Promise<Blob> {
   if (!isTauri || !isRemote(url)) throw new Error("not available");
   return fromRust(
     url,
@@ -108,16 +137,54 @@ function viaImg(url: string, urgent: boolean, signal: AbortSignal): Promise<HTML
 }
 
 /** The picture's bytes, or the loaded <img> when the host only allows that.
- *  Rejects when no way works. */
-export function download(url: string, urgent = false): Promise<Blob | HTMLImageElement> {
-  type Way = (signal: AbortSignal) => Promise<Blob | HTMLImageElement>;
+ *  Rejects when no way works, and when nobody wants it before its turn. */
+export function download(url: string, rank: Rank): Promise<Blob | HTMLImageElement> {
+  type Way = (signal: AbortSignal, alive: () => void) => Promise<Blob | HTMLImageElement>;
   const open = OPEN_HOSTS.has(hostOf(url));
-  const webview: Way = (signal) => (open ? viaWebview(url, urgent, signal) : viaImg(url, urgent, signal));
+  const urgent = () => rank() === NOW;
+  const webview: Way = (signal, alive) => (open ? viaWebview(url, urgent(), signal, alive) : viaImg(url, urgent(), signal));
   const rust: Way = (signal) => viaRust(url, signal);
   const ways = !isTauri || !isRemote(url) ? [webview] : open ? [webview, rust] : [rust, webview];
-  if (isHeavy(url)) return heavy(() => firstOf(ways, HEAVY_GIVE_UP_MS, HEAVY_GIVE_UP_MS), urgent);
-  return firstOf(ways, HEDGE_MS, GIVE_UP_MS);
+  if (isHeavy(url)) return heavy.run((stop) => firstOf(ways, HEAVY_GIVE_UP_MS, HEAVY_GIVE_UP_MS, stop), rank);
+  // Files that came with the app are here already.
+  if (!/^https?:/.test(url)) return firstOf(ways, SILENT_MS, GIVE_UP_MS);
+  const [silent, giveUp] = ways[0] === rust ? [SILENT_RUST_MS, GIVE_UP_RUST_MS] : [SILENT_MS, GIVE_UP_MS];
+  return pictures.run((stop) => firstOf(ways, silent, giveUp, stop), rank);
 }
+
+/** The cards of the same page have asked for their pictures by then. */
+const ASK_MS = 100;
+
+/** Resolves when everything on the screen has something to show: a banner is searched
+ *  after that where the line is slow. Not later than `most` ms from now. */
+export async function afterFirstLook(most = 2000): Promise<void> {
+  if (!slowLine()) return;
+  const pause = (ms: number) => new Promise<void>((go) => setTimeout(go, ms));
+  await pause(ASK_MS);
+  await Promise.race([pictures.quiet(NEXT), pause(most)]);
+}
+
+/** Runs `job` when no picture is waited for on the screen: what cards look up beside
+ *  their picture does not take the line from it. Not later than `most` ms from now. */
+export function afterPictures(job: () => void, most = 8000): () => void {
+  let left = false;
+  const go = () => {
+    if (left) return;
+    left = true;
+    clearTimeout(timer);
+    job();
+  };
+  const timer = setTimeout(go, most);
+  const asked = setTimeout(() => void pictures.quiet(SOON).then(go), ASK_MS);
+  return () => {
+    left = true;
+    clearTimeout(timer);
+    clearTimeout(asked);
+  };
+}
+
+/** A second copy of a picture that was drawn without its bytes, to keep it. */
+export const downloadToKeep = (url: string, rank: Rank): Promise<Blob> => pictures.run((stop) => viaRust(url, stop), rank);
 
 /** Reads a picture's first bytes, `most` of them, until `read` finds in them what
  *  it wants (null: it is not in them). "none": there is no picture at this address. */

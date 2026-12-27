@@ -169,7 +169,7 @@ export function TitlePlate({
   const name = withoutYear(given && hasArabic(given) ? given : hasArabic(own) ? own : given || own);
   const logo = useArabicLogo(meta);
   const [failed, setFailed] = useState(false);
-  const { shown, onBroken } = usePicture([logo], { owner: logo ?? "", urgent: true, onFail: () => setFailed(true) });
+  const { shown, onBroken } = usePicture([logo], { owner: logo ?? "", urgent: "first", onFail: () => setFailed(true) });
   const known = logo === null || failed ? hasArabic(name) : !!shown;
   // A slide that waits beside the banner has done its waiting when it comes.
   const late = useElapsed(!known, WAIT_MS);

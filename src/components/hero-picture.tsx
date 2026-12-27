@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTitleArt } from "@/lib/anime-art";
 import { pictureFocus } from "@/lib/anime-art/focus";
 import type { Meta } from "@/lib/cinemeta";
-import { bannerSize, isTmdbPicture, tmdbSized, windowPixels } from "@/lib/image-cache/tmdb-size";
+import { bannerSize, earlyCopy, tmdbSized, windowPixels } from "@/lib/image-cache/tmdb-size";
 import { usePicture } from "@/lib/image-cache/use-picture";
 import { PosterBackdrop } from "./poster-backdrop";
 
@@ -103,11 +103,14 @@ export function HeroPicture({ meta, first, ...props }: Props & { meta: Meta; fir
 function WidePicture({ url, focus, fullQuality, pixels, className = "absolute inset-0", hidden = false, onReady, onFail }: Props & { url: string; focus?: string; onFail: () => void }) {
   // Decided once per picture: resizing the window does not download it again.
   const [size] = useState(() => bannerSize(pixels ?? windowPixels(), fullQuality));
-  const sharp = usePicture([tmdbSized(url, size)], { owner: url, urgent: true, onFail });
-  const small = usePicture([tmdbSized(url, "w300")], {
+  const box = useRef<HTMLDivElement>(null);
+  const copy = earlyCopy(url);
+  const sharp = usePicture([tmdbSized(url, size)], { owner: url, urgent: copy ? "over" : "whole", el: box, onFail });
+  const small = usePicture([copy], {
     owner: url,
-    hold: !isTmdbPicture(url) || !!sharp.shown,
-    urgent: true,
+    hold: !!sharp.shown,
+    urgent: "first",
+    el: box,
   });
   const [drawn, setDrawn] = useState<string | null>(null);
   const [smallDrawn, setSmallDrawn] = useState(false);
@@ -132,7 +135,7 @@ function WidePicture({ url, focus, fullQuality, pixels, className = "absolute in
     return () => window.clearTimeout(timer);
   }, [whole, smallDrawn]);
   return (
-    <div className={`${className} overflow-hidden transition-opacity duration-500`} style={{ opacity: hidden ? 0 : 1, objectPosition: focus }}>
+    <div ref={box} className={`${className} overflow-hidden transition-opacity duration-500`} style={{ opacity: hidden ? 0 : 1, objectPosition: focus }}>
       {small.shown && !whole && (
         <Drawable
           src={small.shown.src}

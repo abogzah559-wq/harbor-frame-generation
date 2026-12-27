@@ -14,7 +14,8 @@ import { useSettings } from "@/lib/settings";
 import { externalToKitsu, kitsuToImdb, kitsuToTvdb } from "@/lib/providers/anime-mapping";
 import { tmdbLocalizedPoster } from "@/lib/providers/tmdb/tmdb-images";
 import { shouldLocalizePosters } from "@/lib/providers/tmdb/tmdb-image-lang";
-import { useNear } from "@/lib/visibility";
+import { cardSized } from "@/lib/image-cache/tmdb-size";
+import { useNear, widthSeen } from "@/lib/visibility";
 
 type Ratio = "portrait" | "landscape" | "wide";
 
@@ -190,7 +191,9 @@ export function Poster({
   const { settings } = useSettings();
   const box = useRef<HTMLDivElement>(null);
   const near = useNear(box);
-  const { src: own, narrow } = useCardPoster(ratio === "portrait" ? seed : "", src, near);
+  const { src: own, anime, steady, tooSmall } = useCardPoster(ratio === "portrait" ? seed : "", src);
+  // Known once it is near.
+  const pixels = (widthSeen(box.current) ?? 0) * window.devicePixelRatio;
   const standIn =
     src && lowResImdb?.startsWith("tt") && ratio === "portrait"
       ? `https://images.metahub.space/poster/small/${lowResImdb}/img`
@@ -203,19 +206,14 @@ export function Poster({
       <div aria-hidden style={{ paddingTop: ASPECT_PAD[ratio] }} />
       <Picture
         owner={seed}
-        sources={own === null ? [] : [own, src, ...(fallbacks ?? []), standIn]}
+        sources={[anime && own && pixels ? cardSized(own, pixels) : own, own, src, ...(fallbacks ?? []), standIn]}
+        steady={steady}
+        onSmall={anime ? tooSmall : undefined}
         entrance={settings.posterEffect}
-        className={narrow ? "scale-125 blur-xl" : ""}
         behind={<span className="absolute inset-0" style={{ background: posterPlate(seed) }} />}
         near={near}
         onFail={onError}
       />
-      {narrow && (
-        // At its own size over itself out of focus: enlarged it would be soft.
-        <span className="absolute inset-0 m-auto h-full" style={{ width: `min(100%, ${narrow / window.devicePixelRatio}px)` }}>
-          <Picture owner={seed} sources={[own]} entrance={settings.posterEffect} style={{ objectFit: "contain" }} near={near} />
-        </span>
-      )}
       {children}
     </div>
   );

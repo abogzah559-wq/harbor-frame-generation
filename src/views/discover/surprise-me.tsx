@@ -113,7 +113,7 @@ function SurpriseTile({ meta }: { meta: Meta }) {
   return (
     <PictureImg
       src={own}
-      spare={own === null ? null : poster.src}
+      spare={poster.src}
       onFail={poster.onError}
       className="h-full min-w-0 flex-1 object-cover transition-transform duration-700 group-hover:scale-[1.04]"
     />

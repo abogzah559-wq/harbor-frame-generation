@@ -1,12 +1,12 @@
-import { lookUpInTurn } from "@/lib/turns";
+import { lookUpInTurn } from "@/lib/card-lookups";
 import { useEffect, useState } from "react";
+import { line, NOW } from "@/lib/image-cache/line";
+import { kept } from "@/lib/kept-answers";
 import { simklRequest } from "./client";
 import type { SimklIds, SimklTarget } from "./types";
 import { updateCachedRatingByTarget, getCachedRatingByTarget } from "./activities";
 
 export { getCachedRatingByTarget };
-
-const communityRatingCache = new Map<string, number | null>();
 
 interface SimklSearchIdItem {
   type?: string;
@@ -26,257 +26,60 @@ function detailPathFor(type: string | undefined, simklId: number): string {
       : `/tv/${simklId}`;
 }
 
-async function resolveScoreByImdb(imdbId: string): Promise<number | null> {
-  const results = await simklRequest<SimklSearchIdItem[]>(
-    `/search/id?imdb=${encodeURIComponent(imdbId)}`,
-    { method: "GET", authed: false },
-  );
-  if (!Array.isArray(results) || results.length === 0) return null;
-
-  const item = results[0];
-  const directRating = item.ratings?.simkl?.rating;
-  if (directRating != null) return directRating;
-
-  const simklId = item.ids?.simkl;
-  if (simklId == null) return null;
-
-  const detail = await simklRequest<SimklDetailResponse>(detailPathFor(item.type, simklId), {
-    method: "GET",
-    authed: false,
-  });
-  return detail.ratings?.simkl?.rating ?? null;
+/** What the site's viewers give a title. `question`: `imdb=tt0903747`, `mal=21`, or
+ *  `simkl=…`, its own number of an anime. Rejects when it could not be asked. */
+async function askScore(question: string): Promise<number | null> {
+  const get = <T,>(path: string) => simklRequest<T>(path, { method: "GET", authed: false });
+  let path = `/anime/${question.replace("simkl=", "")}`;
+  if (!question.startsWith("simkl=")) {
+    const [item] = (await get<SimklSearchIdItem[] | null>(`/search/id?${question}`)) ?? [];
+    const direct = item?.ratings?.simkl?.rating;
+    if (direct != null || item?.ids?.simkl == null) return direct ?? null;
+    path = detailPathFor(item.type, item.ids.simkl);
+  }
+  return (await get<SimklDetailResponse>(path)).ratings?.simkl?.rating ?? null;
 }
 
-export function useSimklCommunityRating(
-  imdbId: string | null,
-): { rating: number | null; loading: boolean } {
-  const [rating, setRating] = useState<number | null>(null);
-  const [loading, setLoading] = useState(false);
+/** Those of the titles seen since the start. */
+const scores = new Map<string, number | null>();
+const asking = line(4);
 
+/** Kept on this machine. The cards ask a few at a time. */
+async function scoreOf(question: string, forCard: boolean): Promise<number | null> {
+  const ask = async () => ({ score: await askScore(question) });
+  const answer = await kept(`simkl-score/${question}`, forCard ? () => asking.run(ask, () => NOW) : ask).catch(() => null);
+  scores.set(question, answer?.score ?? null);
+  return answer?.score ?? null;
+}
+
+function useScore(question: string | null, forCard: boolean): { score: number | null; loading: boolean } {
+  const [, setCount] = useState(0);
+  const known = !question || scores.has(question);
   useEffect(() => {
-    if (!imdbId) {
-      setRating(null);
-      setLoading(false);
-      return;
-    }
-    if (communityRatingCache.has(imdbId)) {
-      setRating(communityRatingCache.get(imdbId) ?? null);
-      setLoading(false);
-      return;
-    }
-
-    let cancelled = false;
-    setLoading(true);
-
-    (async () => {
-      try {
-        const result = await resolveScoreByImdb(imdbId);
-        if (!cancelled) {
-          communityRatingCache.set(imdbId, result);
-          setRating(result);
-          setLoading(false);
-        }
-      } catch {
-        if (!cancelled) {
-          communityRatingCache.set(imdbId, null);
-          setRating(null);
-          setLoading(false);
-        }
-      }
-    })();
-
+    if (!question || known) return;
+    let alive = true;
+    const ask = () => void scoreOf(question, forCard).then(() => alive && setCount((n) => n + 1));
+    const forget = forCard ? lookUpInTurn(ask) : void ask();
     return () => {
-      cancelled = true;
+      alive = false;
+      forget?.();
     };
-  }, [imdbId]);
-
-  return { rating, loading };
+  }, [question, known, forCard]);
+  return { score: question ? (scores.get(question) ?? null) : null, loading: !known };
 }
 
-const cardScoreCache = new Map<string, number | null>();
-const cardScoreInFlight = new Map<string, Promise<number | null>>();
-
-async function resolveSimklCardScore(imdbId: string): Promise<number | null> {
-  if (cardScoreCache.has(imdbId)) {
-    return cardScoreCache.get(imdbId) ?? null;
-  }
-  if (cardScoreInFlight.has(imdbId)) {
-    return cardScoreInFlight.get(imdbId)!;
-  }
-
-  const promise = (async () => {
-    try {
-      const rating = await resolveScoreByImdb(imdbId);
-      cardScoreCache.set(imdbId, rating);
-      return rating;
-    } catch {
-      cardScoreCache.set(imdbId, null);
-      return null;
-    } finally {
-      cardScoreInFlight.delete(imdbId);
-    }
-  })();
-
-  cardScoreInFlight.set(imdbId, promise);
-  return promise;
+export function useSimklCommunityRating(imdbId: string | null): { rating: number | null; loading: boolean } {
+  const { score, loading } = useScore(imdbId && `imdb=${encodeURIComponent(imdbId)}`, false);
+  return { rating: score, loading };
 }
 
-export function useSimklCardScores(imdbId: string | undefined): {
-  score: number | null;
-  loading: boolean;
-} {
-  const [score, setScore] = useState<number | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (!imdbId) {
-      setScore(null);
-      setLoading(false);
-      return;
-    }
-    if (cardScoreCache.has(imdbId)) {
-      setScore(cardScoreCache.get(imdbId) ?? null);
-      setLoading(false);
-      return;
-    }
-    let cancelled = false;
-    setLoading(true);
-    const forget = lookUpInTurn(() => {
-      void resolveSimklCardScore(imdbId).then((result) => {
-        if (cancelled) return;
-        setScore(result);
-        setLoading(false);
-      });
-    });
-    return () => {
-      cancelled = true;
-      forget();
-    };
-  }, [imdbId]);
-
-  return { score, loading };
+export function useSimklCardScores(imdbId: string | undefined): { score: number | null; loading: boolean } {
+  return useScore(imdbId ? `imdb=${encodeURIComponent(imdbId)}` : null, true);
 }
 
-const animeScoreCache = new Map<string, number | null>();
-const animeScoreInFlight = new Map<string, Promise<number | null>>();
-
-const ANIME_ID_PARAM: Record<string, string> = {
-  mal: "mal",
-  kitsu: "kitsu",
-  anidb: "anidb",
-  anilist: "anilist",
-};
-
-async function resolveSimklCardScoreByAnimeId(animeId: string): Promise<number | null> {
-  const cacheKey = `anime:${animeId}`;
-  if (animeScoreCache.has(cacheKey)) {
-    return animeScoreCache.get(cacheKey) ?? null;
-  }
-  if (animeScoreInFlight.has(cacheKey)) {
-    return animeScoreInFlight.get(cacheKey)!;
-  }
-
-  const simklMatch = animeId.match(/^simkl:(\d+)$/);
-  const externalMatch = animeId.match(/^(mal|kitsu|anidb|anilist):(\d+)$/);
-
-  if (!simklMatch && !externalMatch) {
-    animeScoreCache.set(cacheKey, null);
-    return null;
-  }
-
-  const resolvedSimklId = simklMatch ? Number(simklMatch[1]) : null;
-  const resolvedParam = externalMatch ? ANIME_ID_PARAM[externalMatch[1]] : null;
-  const resolvedIdValue = externalMatch ? externalMatch[2] : null;
-
-  const promise = (async () => {
-    try {
-      if (resolvedSimklId != null) {
-        const detail = await simklRequest<SimklDetailResponse>(`/anime/${resolvedSimklId}`, {
-          method: "GET",
-          authed: false,
-        });
-        const rating = detail.ratings?.simkl?.rating ?? null;
-        animeScoreCache.set(cacheKey, rating);
-        return rating;
-      }
-
-      if (resolvedParam == null || resolvedIdValue == null) {
-        animeScoreCache.set(cacheKey, null);
-        return null;
-      }
-      const results = await simklRequest<SimklSearchIdItem[]>(
-        `/search/id?${resolvedParam}=${encodeURIComponent(resolvedIdValue)}`,
-        { method: "GET", authed: false },
-      );
-      if (!Array.isArray(results) || results.length === 0) {
-        animeScoreCache.set(cacheKey, null);
-        return null;
-      }
-      const item = results[0];
-      const directRating = item.ratings?.simkl?.rating;
-      if (directRating != null) {
-        animeScoreCache.set(cacheKey, directRating);
-        return directRating;
-      }
-      const simklId = item.ids?.simkl;
-      if (simklId == null) {
-        animeScoreCache.set(cacheKey, null);
-        return null;
-      }
-      const detail = await simklRequest<SimklDetailResponse>(detailPathFor(item.type, simklId), {
-        method: "GET",
-        authed: false,
-      });
-      const rating = detail.ratings?.simkl?.rating ?? null;
-      animeScoreCache.set(cacheKey, rating);
-      return rating;
-    } catch {
-      animeScoreCache.set(cacheKey, null);
-      return null;
-    } finally {
-      animeScoreInFlight.delete(cacheKey);
-    }
-  })();
-
-  animeScoreInFlight.set(cacheKey, promise);
-  return promise;
-}
-
-export function useSimklCardScoresByAnimeId(animeId: string | undefined): {
-  score: number | null;
-  loading: boolean;
-} {
-  const [score, setScore] = useState<number | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (!animeId) {
-      setScore(null);
-      setLoading(false);
-      return;
-    }
-    const cacheKey = `anime:${animeId}`;
-    if (animeScoreCache.has(cacheKey)) {
-      setScore(animeScoreCache.get(cacheKey) ?? null);
-      setLoading(false);
-      return;
-    }
-    let cancelled = false;
-    setLoading(true);
-    const forget = lookUpInTurn(() => {
-      void resolveSimklCardScoreByAnimeId(animeId).then((result) => {
-        if (cancelled) return;
-        setScore(result);
-        setLoading(false);
-      });
-    });
-    return () => {
-      cancelled = true;
-      forget();
-    };
-  }, [animeId]);
-
-  return { score, loading };
+export function useSimklCardScoresByAnimeId(animeId: string | undefined): { score: number | null; loading: boolean } {
+  const [, site, id] = animeId?.match(/^(simkl|mal|kitsu|anidb|anilist):(\d+)$/) ?? [];
+  return useScore(site ? `${site}=${id}` : null, true);
 }
 
 function getRatingPayload(target: SimklTarget): { key: string; ids: SimklIds } {

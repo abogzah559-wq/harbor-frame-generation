@@ -16,6 +16,7 @@ import { tmdbDetails, tmdbSeasonEpisodes } from "@/lib/providers/tmdb";
 import { getLastSeason } from "@/lib/last-season";
 import { storedSettings } from "@/lib/settings/load";
 import { chooseHeroArt } from "@/lib/hero-art";
+import { useView } from "@/lib/view";
 
 /** A mouse that only passes over a card does not rest this long on it. */
 const REST_MS = 110;
@@ -90,11 +91,14 @@ export function cardLeave(): void {
   resting = null;
 }
 
-/** The title that a banner shows: it is what is opened from there. */
+/** The title that a banner shows: it is what is opened from there. Not while another
+ *  page is over the banner's: the line is that page's then. */
 export function useReady(meta: Meta | null | undefined, shown = true): void {
   const latest = useRef(meta);
   latest.current = meta;
-  const id = shown ? meta?.id : undefined;
+  const { topKind } = useView();
+  const own = useRef(topKind);
+  const id = shown && topKind === own.current ? meta?.id : undefined;
   useEffect(() => {
     if (!id) return;
     const wait = window.setTimeout(() => latest.current && makeReady(latest.current), BANNER_MS);

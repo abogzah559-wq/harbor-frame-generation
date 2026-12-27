@@ -45,6 +45,3 @@ export function turns(perFrame: number): (run: () => void) => () => void {
     };
   };
 }
-
-/** For what the cards look up about their title (ratings). */
-export const lookUpInTurn = turns(3);

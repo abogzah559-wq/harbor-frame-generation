@@ -11,7 +11,7 @@ const FADE_MS = { here: 260, late: 520 };
 /** `onCovering`: it hides what is behind it. */
 function Layer({ url, focus, onCovering, onFail }: { url: string; focus?: string; onCovering: () => void; onFail: () => void }) {
   const [size] = useState(() => bannerSize(windowPixels(), true));
-  const { shown, onBroken } = usePicture([tmdbSized(url, size)], { owner: url, urgent: true, onFail });
+  const { shown, onBroken } = usePicture([tmdbSized(url, size)], { owner: url, urgent: "whole", onFail });
   const [ready, setReady] = useState(false);
   const covers = useRef(onCovering);
   covers.current = onCovering;

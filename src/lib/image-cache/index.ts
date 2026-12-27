@@ -5,7 +5,10 @@
  */
 import { registerCache } from "@/lib/memory-profiler";
 import { whenIdle } from "@/lib/when-idle";
-import { download, isRemote, neverChanges, viaRust } from "./download";
+import { download, downloadToKeep, isRemote, neverChanges } from "./download";
+import { LATER, NEVER, NEXT, NotWanted, NOW, type Rank } from "./line";
+import { slowLine } from "./line-speed";
+import { sizeFromBytes } from "./picture-size";
 import { widthOfCopy } from "./tmdb-size";
 import { ageOnDisk, dropPictures, onDisk, readPicture, storeReady, writePicture } from "./store";
 
@@ -14,12 +17,17 @@ export { onDisk, storeReady } from "./store";
 export type OpenOptions = {
   /** wanted before anything else (the banner, whatever is on screen) */
   urgent?: boolean;
+  /** how much it is wanted, where that can change while it waits for its turn */
+  rank?: Rank;
+  /** shown for a moment only: not kept on disk */
+  fleeting?: boolean;
 };
-export type Picture = { src: string; from: "memory" | "disk" | "network"; release: () => void };
+/** `width`: how many pixels it is wide, as far as its bytes say so. */
+export type Picture = { src: string; width?: number; from: "memory" | "disk" | "network"; release: () => void };
 
 /** Open pictures: the ones in use, and the most recent ones that are not.
  *  `img` keeps a picture that has no bytes of its own in the webview's memory. */
-type Live = { src: string; refs: number; size: number; img?: HTMLImageElement };
+type Live = { src: string; width?: number; refs: number; size: number; img?: HTMLImageElement };
 const live = new Map<string, Live>();
 /** Limits for the ones not in use. */
 const IDLE_MAX = 240;
@@ -28,6 +36,9 @@ const IDLE_BYTES = 48 * 1024 * 1024;
  *  them) are downloaded again, for the next start, when they are this old. */
 const STALE_MS = 7 * 24 * 60 * 60 * 1000;
 const inflight = new Map<string, Promise<"disk" | "network">>();
+/** Everybody who waits for a picture. */
+const wanted = new Map<string, Set<{ rank: Rank }>>();
+const rankOf = (url: string) => Math.min(NEVER, ...[...(wanted.get(url) ?? [])].map((w) => w.rank()));
 /** The disk's list is not waited for longer than this. */
 const DISK_WAIT_MS = 600;
 
@@ -61,6 +72,7 @@ function hold(url: string, from: Picture["from"]): Picture {
   let held = true;
   return {
     src: l.src,
+    width: l.width,
     from,
     release: () => {
       if (!held) return;
@@ -80,41 +92,60 @@ export function peekPicture(url: string | undefined): string | undefined {
   return url ? live.get(url)?.src : undefined;
 }
 
+export const peekWidth = (url: string): number | undefined => live.get(url)?.width;
+
 const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-async function load(url: string, o: OpenOptions): Promise<"disk" | "network"> {
+/** A picture says its size at its start, after a colour profile at most. */
+const widthOf = async (blob: Blob) => sizeFromBytes(new Uint8Array(await blob.slice(0, 64 * 1024).arrayBuffer()))?.width;
+
+async function load(url: string, fleeting?: boolean): Promise<"disk" | "network"> {
   if (isRemote(url)) {
     if (onDisk(url) === undefined) await Promise.race([storeReady, pause(DISK_WAIT_MS)]);
     const kept = onDisk(url) ? await readPicture(url) : null;
     if (kept) {
-      live.set(url, { src: URL.createObjectURL(kept), refs: 0, size: kept.size });
+      const width = await widthOf(kept);
+      live.set(url, { src: URL.createObjectURL(kept), width, refs: 0, size: kept.size });
       if (!neverChanges(url) && ageOnDisk(url) > STALE_MS) keep(url, null);
       return "disk";
     }
   }
-  const got = await download(url, o.urgent);
+  const got = await download(url, () => rankOf(url));
   const blob = got instanceof Blob ? got : null;
   if (blob) {
-    live.set(url, { src: URL.createObjectURL(blob), refs: 0, size: blob.size });
+    const width = await widthOf(blob);
+    live.set(url, { src: URL.createObjectURL(blob), width, refs: 0, size: blob.size });
   } else {
     // the number of bytes is not known: about one per pixel for a PNG
     const img = got as HTMLImageElement;
-    live.set(url, { src: url, refs: 0, size: img.naturalWidth * img.naturalHeight, img });
+    live.set(url, { src: url, width: img.naturalWidth || undefined, refs: 0, size: img.naturalWidth * img.naturalHeight, img });
   }
-  if (isRemote(url)) keep(url, blob);
+  if (isRemote(url) && !fleeting) keep(url, blob);
   return "network";
 }
 
 /** Opens a picture for drawing. Rejects when it cannot be had now. */
 export async function openPicture(url: string, o: OpenOptions = {}): Promise<Picture> {
   if (live.has(url)) return hold(url, "memory");
-  let p = inflight.get(url);
-  if (!p) {
-    p = load(url, o).finally(() => inflight.delete(url));
-    inflight.set(url, p);
+  const me = { rank: o.rank ?? (() => (!o.urgent ? LATER : slowLine() ? NEXT : NOW)) };
+  const all = wanted.get(url) ?? new Set();
+  wanted.set(url, all.add(me));
+  try {
+    let p = inflight.get(url);
+    if (!p) {
+      p = load(url, o.fleeting).finally(() => inflight.delete(url));
+      inflight.set(url, p);
+    }
+    const from = await p;
+    if (live.has(url)) return hold(url, from);
+  } catch (e) {
+    // It left the line in the moment before somebody wanted it again.
+    if (!(e instanceof NotWanted) || me.rank() === NEVER) throw e;
+  } finally {
+    all.delete(me);
+    if (all.size === 0) wanted.delete(url);
   }
-  const from = await p;
-  return live.has(url) ? hold(url, from) : openPicture(url, o);
+  return openPicture(url, o);
 }
 
 /** Forgets a picture that turned out not to be one (damaged on disk, say). */
@@ -166,7 +197,7 @@ function keep(url: string, blob: Blob | null): void {
   const job = new Promise<void>((finished) => {
     waiting.push(async () => {
       try {
-        const bytes = blob ?? (await viaRust(url));
+        const bytes = blob ?? (await downloadToKeep(url, () => LATER));
         await writePicture(url, width ? await narrow(bytes, width) : bytes);
       } catch {
         /* drawn from the network again next time */

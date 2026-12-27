@@ -1,21 +1,30 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { openInOrder } from "./in-order";
-import { isNear } from "@/lib/visibility";
-import { discardPicture, isPlaying, onDisk, openPicture, peekPicture, storeReady, type OpenOptions, type Picture } from "./index";
+import { isNear, watchSight } from "@/lib/visibility";
+import { lookAtLine } from "./download";
+import { LATER, NEVER, NEXT, NOW, SHARP, SOON, WIDE } from "./line";
+import { slowLine } from "./line-speed";
+import { earlyCopy, isWide } from "./tmdb-size";
+import { discardPicture, isPlaying, onDisk, openPicture, peekPicture, peekWidth, storeReady, type Picture } from "./index";
 
-export type Shown = { url: string; src: string; /** no need to fade it in */ instant: boolean };
+export type Shown = { url: string; src: string; width?: number; /** no need to fade it in */ instant: boolean; /** a small copy, until the picture itself is here */ early?: boolean };
 
-type Options = OpenOptions & {
+type Options = {
   /** what the picture belongs to: another owner starts from nothing, a new
    *  address for the same owner replaces the old picture once it is ready */
   owner: string;
   /** the element it is drawn in: failed pictures are only retried near the screen */
   el?: RefObject<Element | null>;
+  /** before the cards of the page. Where the line is slow only a first look is, and the
+   *  whole picture comes after theirs, or with a small copy of it up, last */
+  urgent?: "first" | "whole" | "over";
   /** do not load yet */
   hold?: boolean;
   /** a picture that is already here is not replaced by a better one that has to
    *  be downloaded first */
   steady?: boolean;
+  /** on a slow line a small copy of it goes up first */
+  early?: boolean;
   /** none of the addresses worked (they keep being retried) */
   onFail?: () => void;
 };
@@ -23,6 +32,9 @@ type Options = OpenOptions & {
 /** Seconds between rounds of retries; the last one repeats for as long as the
  *  picture is on screen. */
 const RETRY_S = [1.2, 2.5, 5, 10, 15];
+
+/** What the list of a page takes on a slow line. */
+const LIST_MS = 1200;
 
 function nearScreen(el: Element | null | undefined): boolean {
   if (document.visibilityState !== "visible") return false;
@@ -41,10 +53,10 @@ export function usePicture(
 ): { shown: Shown | null; onBroken: () => void } {
   const list = candidates.filter((u): u is string => !!u);
   const sig = list.join("\n");
-  const { owner, el, hold = false, steady = false, urgent } = o;
+  const { owner, el, hold = false, steady = false, urgent, early = false } = o;
   const [state, setState] = useState<(Shown & { owner: string }) | null>(() => {
     const src = peekPicture(list[0]);
-    return src ? { owner, url: list[0], src, instant: true } : null;
+    return src ? { owner, url: list[0], src, width: peekWidth(list[0]), instant: true } : null;
   });
   const [again, setAgain] = useState(0);
   const held = useRef<Picture | null>(null);
@@ -73,20 +85,50 @@ export function usePicture(
     if (urls.length === 0) return;
 
     let alive = true;
+    // Looked at only while something has to be downloaded.
+    let place: ReturnType<typeof watchSight> | null = null;
+    /** A small copy is on its way, or up. */
+    let small = false;
+    const heavy = isWide(urls[0]);
+    const nearness = () => {
+      if (!el?.current) return SOON;
+      place ??= watchSight(el.current, lookAtLine);
+      return place.inSight() ? NOW : SOON;
+    };
+    const rank = () => {
+      if (!alive) return NEVER;
+      // A page that is not shown has a banner too.
+      if (urgent && el?.current && !el.current.checkVisibility()) return LATER;
+      if (urgent) return slowLine() ? { first: NOW, whole: NEXT, over: WIDE }[urgent] : NOW;
+      return nearness() + (small ? (heavy ? WIDE : SHARP) : 0);
+    };
     let timer = 0;
     let round = 0;
-    const show = (url: string, pic: Picture) => {
+    let full = false;
+    const show = (url: string, pic: Picture, early = false) => {
+      full ||= !early;
       held.current?.release();
       held.current = pic;
       setState((s) =>
-        s && s.owner === owner && s.src === pic.src ? s : { owner, url, src: pic.src, instant: pic.from !== "network" },
+        s && s.owner === owner && s.src === pic.src
+          ? s
+          : { owner, url, src: pic.src, width: pic.width, instant: early || pic.from !== "network", early },
+      );
+    };
+    const showEarly = (url: string) => {
+      small = true;
+      openPicture(url, { rank: () => (alive && !full ? nearness() : NEVER), fleeting: true }).then(
+        (pic) => (alive && !full && !held.current ? show(url, pic, true) : pic.release()),
+        () => {
+          small = false;
+          lookAtLine();
+        },
       );
     };
     const open = async (url: string): Promise<boolean> => {
       if (broken.current.has(url)) return false;
       try {
-        const seen = !!el?.current && isNear(el.current, 0);
-        const pic = await openPicture(url, { urgent: urgent || seen });
+        const pic = await openPicture(url, { rank });
         if (!alive) pic.release();
         else show(url, pic);
         return true;
@@ -100,8 +142,14 @@ export function usePicture(
       // address comes before it in the list and still has to be downloaded.
       if (urls.length > 1 && onDisk(urls[0]) === undefined) await Promise.race([storeReady, new Promise((r) => setTimeout(r, 600))]);
       const here = urls.findIndex((u) => peekPicture(u) || onDisk(u));
-      if (await openInOrder(urls.length, here, steady, async (i) => !alive || open(urls[i]))) return;
-      if (!alive) return;
+      const copy = early && here < 0 && round === 0 && alive && !held.current && slowLine() ? earlyCopy(urls[0]) : undefined;
+      if (copy) showEarly(copy);
+      // The list of the page has not come yet, and its first look goes before these bytes.
+      if ((urgent === "over" || (copy && heavy)) && here < 0 && slowLine()) await new Promise((r) => setTimeout(r, LIST_MS));
+      const drawn = await openInOrder(urls.length, here, steady, async (i) => !alive || open(urls[i]));
+      place?.stop();
+      place = null;
+      if (drawn || !alive) return;
       if (round === 0) onFail.current?.();
       later();
     };
@@ -123,10 +171,11 @@ export function usePicture(
     void run();
     return () => {
       alive = false;
+      place?.stop();
       window.clearTimeout(timer);
       window.removeEventListener("online", online);
     };
-  }, [sig, owner, hold, steady, urgent, el, again]);
+  }, [sig, owner, hold, steady, urgent, early, el, again]);
 
   const shown = state && state.owner === owner ? state : null;
   const shownUrl = shown?.url;

@@ -10,8 +10,10 @@ export type Choice = {
   /** null: there is none that is large enough */
   url: string | null;
   card?: string;
-  /** the poster's width, when it is too small to fill a card */
+  /** the poster's width, when it is too small to fill a card; a card's always */
   narrow?: number;
+  /** how many pixels the card needed that it was searched for */
+  need?: number;
   /** large enough for where it is drawn */
   sharp: boolean;
   at: number;

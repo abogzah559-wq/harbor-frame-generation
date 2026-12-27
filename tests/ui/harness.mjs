@@ -211,6 +211,8 @@ function shippedFont(weight) {
  *   settings               saved settings (merged over a finished onboarding)
  *   storage                extra localStorage entries { key: string }
  *   invoke                 Tauri commands: value, or a function run in the page
+ *   context                more for the browser's context
+ *   through                (request) => true: it goes to the network (see slow-line.mjs)
  *   route                  async (request) => ({ status, contentType, body } | null): answers before cache and network
  *   offline                never use the network, only the cache
  *   query                  URL query, e.g. "?pip=1"
@@ -227,6 +229,7 @@ export async function open(o = {}) {
     userAgent: WINDOWS_UA,
     locale: "ar-SA",
     reducedMotion: o.reducedMotion ? "reduce" : "no-preference",
+    ...o.context,
   });
   const answer = async (req) => (await o.route?.(req)) ?? cachedFetch(req, { offline: o.offline });
   await context.exposeFunction("__uiFetch", async (req) => {
@@ -249,6 +252,7 @@ export async function open(o = {}) {
       const most = at.searchParams.get("n");
       Object.assign(asked, { url: at.searchParams.get("u"), headers: most ? { range: `bytes=0-${most - 1}` } : {}, resource: undefined });
     }
+    else if (o.through?.(asked)) return route.continue().catch(() => {});
     const res = await answer(asked);
     if (res.status === 599) return route.abort().catch(() => {});
     await route

@@ -46,6 +46,7 @@ export function isFar(el: Element): boolean {
 export function isNear(el: Element, margin = AHEAD_PX): boolean {
   if (isFar(el)) return false;
   const r = el.getBoundingClientRect();
+  if (r.width > 0) widths.set(el, r.width);
   return (
     r.width + r.height > 0 &&
     r.bottom > -margin &&
@@ -53,6 +54,41 @@ export function isNear(el: Element, margin = AHEAD_PX): boolean {
     r.right > -margin &&
     r.left < window.innerWidth + margin
   );
+}
+
+/** How wide an element was when it was last measured here: whoever wants to know
+ *  later does not have it laid out again. */
+const widths = new WeakMap<Element, number>();
+export const widthSeen = (el: Element | null | undefined): number | undefined => (el ? widths.get(el) : undefined);
+
+const watched = new Map<Element, Set<{ on: boolean; tell: () => void }>>();
+let sight: IntersectionObserver | null = null;
+
+/** Follows whether an element is on the screen, without measuring it again.
+ *  `came`: called when it has come into sight. */
+export function watchSight(el: Element, came: () => void): { inSight: () => boolean; stop: () => void } {
+  const it = { on: isNear(el, 0), tell: came };
+  sight ??= new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      for (const w of watched.get(e.target) ?? []) {
+        const came = e.isIntersecting && !w.on;
+        w.on = e.isIntersecting;
+        if (came) w.tell();
+      }
+    }
+  });
+  const all = watched.get(el) ?? new Set();
+  watched.set(el, all.add(it));
+  sight.observe(el);
+  return {
+    inSight: () => it.on,
+    stop: () => {
+      all.delete(it);
+      if (all.size > 0 || watched.get(el) !== all) return;
+      watched.delete(el);
+      sight?.unobserve(el);
+    },
+  };
 }
 
 /** Told a few per frame: a whole row that comes near would otherwise start
@@ -76,6 +112,7 @@ function nearObserver(margin: number): Near {
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
+      if (e.boundingClientRect.width > 0) widths.set(e.target, e.boundingClientRect.width);
       const calls = waiting.get(e.target);
       waiting.delete(e.target);
       io.unobserve(e.target);
