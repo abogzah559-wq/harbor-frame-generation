@@ -84,6 +84,7 @@ import { effectiveBinding, eventToBinding } from "@/lib/hotkeys";
 import { ViewProvider, useView, type Frame, type MetaFilter, type View } from "@/lib/view";
 import type { MetaType } from "@/lib/cinemeta";
 import { useSavedDebrids } from "@/lib/debrid/registry";
+import { useCollectionsAhead } from "@/lib/collections-ahead";
 import { useDebridChecks } from "@/lib/debrid/status";
 import { useDiscordPresence } from "@/lib/discord/use-discord-presence";
 import { Home } from "@/views/home";
@@ -408,6 +409,7 @@ function Shell() {
   });
   
   useEffect(() => startMaintenance(), []);
+  useCollectionsAhead();
 
   useEffect(() => {
     const onMouseDown = (e: MouseEvent) => {

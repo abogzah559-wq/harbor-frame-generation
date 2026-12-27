@@ -96,6 +96,9 @@ describe("the picture store", () => {
     expect(store.onDisk("u0")).toBe(true);
     expect(store.onDisk("new")).toBe(false);
   });
+  it("tells how much of its room is taken", async () => {
+    expect(store.picturesFilled()).toBeCloseTo(10 / 6000, 5);
+  });
   it("opens again after another window made it close", async () => {
     idb.last!.onversionchange!();
     await store.writePicture("new", picture());

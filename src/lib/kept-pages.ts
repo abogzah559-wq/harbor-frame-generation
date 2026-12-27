@@ -7,7 +7,7 @@ import type { Meta } from "@/lib/cinemeta";
 import { whenIdle } from "@/lib/when-idle";
 
 const STORE_KEY = "harbor.pages.v1";
-const MOST_PAGES = 60;
+const MOST_PAGES = 200;
 const MOST_TITLES = 24;
 
 type Kept = [id: string, value: unknown][];
@@ -30,17 +30,28 @@ export function keptPage<T>(id: string | undefined): T | null {
   return id ? ((all().get(own(id)) as T | undefined) ?? null) : null;
 }
 
-export function keepPage(id: string | undefined, value: unknown): void {
+/** `ahead`: nobody has opened it yet. It goes before all that somebody did. */
+export function keepPage(id: string | undefined, value: unknown, ahead = false): void {
   if (!id) return;
   const pages = all();
   // The ones used last are at the end.
   pages.delete(own(id));
-  pages.set(own(id), value);
+  if (ahead) kept = new Map([[own(id), value], ...pages]);
+  else pages.set(own(id), value);
+  trim(all());
+  // Many are made ready one after another: they are written together.
+  if (ahead) setTimeout(save, 20_000);
+  else save();
+}
+
+/** Whether one more can be made ready without taking the place of another. */
+export const roomAhead = (): boolean => all().size < MOST_PAGES;
+
+function trim(pages: Map<string, unknown>): void {
   for (const first of pages.keys()) {
     if (pages.size <= MOST_PAGES) break;
     pages.delete(first);
   }
-  save();
 }
 
 /** What the page showed is not there any more. */
@@ -64,8 +75,8 @@ function save(): void {
 }
 
 /** What a card needs of a title. */
-export function briefly(metas: Meta[]): Meta[] {
-  return metas.slice(0, MOST_TITLES).map((m) => ({
+export function briefly(metas: Meta[], most = MOST_TITLES): Meta[] {
+  return metas.slice(0, most).map((m) => ({
     id: m.id,
     type: m.type,
     name: m.name,

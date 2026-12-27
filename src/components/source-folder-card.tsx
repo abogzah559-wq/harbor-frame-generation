@@ -3,6 +3,7 @@ import { useView } from "@/lib/view";
 import { hasBackdrop } from "@/lib/anime-art";
 import type { SourceFolder } from "@/lib/custom-sources";
 import { useAuth } from "@/lib/auth";
+import { prepareCollection } from "@/lib/collections-ahead";
 import { buildFolderGrid } from "@/lib/nuvio/folder-grid";
 import { useFolderBackdrop, useFolderLogo } from "@/lib/nuvio/logos";
 import { Pencil } from "lucide-react";
@@ -38,11 +39,16 @@ export function SourceFolderCard({
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [noCover, setNoCover] = useState<string | null>(null);
 
+  const keys = { tmdbKey: settings.tmdbKey, mdblistKey: settings.mdblistKey, authKey };
+  const point = () => {
+    setHover(true);
+    prepareCollection(folder, keys);
+  };
   const handleClick = async () => {
     if (loading) return;
     setLoading(true);
     try {
-      const res = await buildFolderGrid(folder, { tmdbKey: settings.tmdbKey, mdblistKey: settings.mdblistKey, authKey });
+      const res = await buildFolderGrid(folder, keys);
       if ("error" in res) {
         if (res.error === "tmdb-key") setMissingTmdbKey("tmdb");
         else if (res.error === "mdblist-key") setMissingTmdbKey("mdblist");
@@ -67,9 +73,9 @@ export function SourceFolderCard({
       <TileCard
         shape={isPoster ? "tall" : "wide"}
         onClick={handleClick}
-        onMouseEnter={() => setHover(true)}
+        onMouseEnter={point}
         onMouseLeave={() => setHover(false)}
-        onFocus={() => setHover(true)}
+        onFocus={point}
         onBlur={() => setHover(false)}
         disabled={loading}
         title={isLogo ? folder.title : undefined}
@@ -156,7 +162,7 @@ export function SourceFolderCard({
 
 function TileTitle({ folder }: { folder: SourceFolder }) {
   return (
-    <div className="harbor-tile-title absolute inset-x-5 bottom-4 flex flex-col text-start drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)]">
+    <div className="harbor-tile-title absolute inset-x-5 bottom-4 flex flex-col text-start [text-shadow:0_2px_28px_rgba(0,0,0,0.85)]">
       <FitText as="h3" lines={2} className="font-display text-title font-bold leading-[1.35] text-white">
         {folder.title}
       </FitText>

@@ -11,6 +11,7 @@ const pictures = diskStore<Blob>("harbor-images", {
 
 export const storeReady = pictures.ready;
 export const onDisk = pictures.has;
+export const picturesFilled = pictures.filled;
 export const ageOnDisk = pictures.age;
 export const readPicture = pictures.read;
 export const writePicture = pictures.write;

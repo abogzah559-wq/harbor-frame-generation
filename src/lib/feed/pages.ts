@@ -35,6 +35,20 @@ export function withPage(now: Pages, got: Meta[], page: number): Pages {
   return { metas: [...before, ...fresh], page, more: got.length > 0 && page < MOST_PAGES, error: null, failures: 0 };
 }
 
+const asking = new Map<string, Promise<Meta[]>>();
+
+/** The first page of a list. Asked for twice at the same time (made ready, and opened
+ *  meanwhile) it is asked for once. */
+export function firstPage(id: string | undefined, fetcher: Fetcher): Promise<Meta[]> {
+  if (!id) return fetcher(1);
+  let answer = asking.get(id);
+  if (!answer) {
+    answer = fetcher(1).finally(() => asking.delete(id));
+    asking.set(id, answer);
+  }
+  return answer;
+}
+
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 /** A list that comes in pages. With an `id` its first page is kept: it is there
@@ -64,7 +78,7 @@ export function usePages({ id, fetcher, initial, active = true }: { id?: string;
       try {
         error = null;
         const before = unanswered();
-        got = await ask(page);
+        got = await (page === 1 ? firstPage(keepAs, ask) : ask(page));
         if (got.length === 0 && unanswered() !== before) error = NO_ANSWER;
       } catch (e) {
         got = [];

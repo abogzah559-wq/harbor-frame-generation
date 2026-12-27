@@ -1,6 +1,6 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import type { Meta } from "@/lib/cinemeta";
-import { withPage } from "./pages";
+import { firstPage, withPage } from "./pages";
 
 const titles = (...ids: string[]) => ids.map((id) => ({ id, type: "movie", name: id }) as Meta);
 const ids = (p: { metas: Meta[] | null }) => p.metas?.map((m) => m.id).join("");
@@ -17,4 +17,15 @@ it("a list that does not answer keeps what it had", () => {
   expect(withPage({ ...none, metas: titles("a") }, [], 1)).toMatchObject({ metas: titles("a"), more: false });
   expect(withPage(none, [], 1)).toMatchObject({ metas: [], more: false });
   expect(withPage(withPage(none, titles("a"), 1), [], 2)).toMatchObject({ metas: titles("a"), more: false });
+});
+
+it("a first page that is on its way is not asked for twice", async () => {
+  const ask = vi.fn(async () => titles("a"));
+  const [one, two] = await Promise.all([firstPage("list", ask), firstPage("list", ask)]);
+  expect(ask).toHaveBeenCalledOnce();
+  expect(two).toBe(one);
+  await firstPage("list", ask);
+  expect(ask).toHaveBeenCalledTimes(2);
+  await Promise.all([firstPage(undefined, ask), firstPage(undefined, ask)]);
+  expect(ask).toHaveBeenCalledTimes(4);
 });

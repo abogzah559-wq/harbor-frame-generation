@@ -110,6 +110,14 @@ export function diskStore<T>(name: string, limits: Limits<T>) {
   /** Whether it is on disk; undefined until that is known. */
   const has = (key: string): boolean | undefined => (index ? index.has(key) : undefined);
 
+  /** How much of its room is taken, 0 to 1; full until that is known. */
+  function filled(): number {
+    if (!index) return 1;
+    let bytes = 0;
+    for (const e of index.values()) bytes += e.size;
+    return Math.max(bytes / limits.bytes, index.size / limits.entries);
+  }
+
   /** How long ago it was downloaded, in milliseconds. */
   function age(key: string): number {
     const e = index?.get(key);
@@ -201,5 +209,5 @@ export function diskStore<T>(name: string, limits: Limits<T>) {
     }, 5000);
   }
 
-  return { ready, has, age, read, write, drop };
+  return { ready, has, filled, age, read, write, drop };
 }
