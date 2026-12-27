@@ -14,6 +14,8 @@ function dice(seed: number) {
   };
 }
 type Dice = ReturnType<typeof dice>;
+/** For a change of the rules more of them are worth the wait: 700 take a minute. */
+const SEEDS = 40;
 
 const pad = (n: number, width = 2) => String(n).padStart(width, "0");
 const SHOWS = ["The Office US", "24", "The 100", "9-1-1", "1883", "Room 104", "Mr Robot", "Babylon 5", "Dark", "Law & Order Special Victims Unit", "Mob Psycho 100", "86", "The 4400", "Space 1999", "S.W.A.T", "Kaiju No 8"];
@@ -36,11 +38,11 @@ const STYLES: Array<[string, (m: Make) => string]> = [
   ["folder, dash", (m) => `${m.show} S${m.season}/[Grp] ${m.show} - ${pad(m.episode)} [1080p][${(m.episode * 7919 + 268435456).toString(16).slice(0, 8)}]`],
 ];
 
-function pack(d: Dice, style: (m: Make) => string, seasons: number[], count: number) {
+function pack(d: Dice, style: (m: Make) => string, seasons: Array<{ season: number; count: number }>) {
   const show = d.one(SHOWS);
   const [tag, dots, root] = [d.one(TAGS), d.chance(0.4), d.chance(0.5)];
   const year = d.chance(0.3) ? `${1990 + d.upTo(36)} ` : "";
-  const made = seasons.flatMap((season) =>
+  const made = seasons.flatMap(({ season, count }) =>
     Array.from({ length: count }, (_, i) => {
       const title = `${d.one(WORDS)} ${d.one(WORDS)}`;
       const path = style({ show, season, episode: i + 1, title, tag, year }).trim();
@@ -58,17 +60,23 @@ function pack(d: Dice, style: (m: Make) => string, seasons: number[], count: num
 }
 
 it.each(STYLES)("%s: every episode gets its own file, and one that is not there gets none", (_, style) => {
-  for (let seed = 1; seed <= 60; seed++) {
+  for (let seed = 1; seed <= SEEDS; seed++) {
     const d = dice(seed * 7919);
     const first = 1 + d.upTo(8);
-    const seasons = d.chance(0.5) ? [first] : [first, first + 1];
-    const count = 2 + d.upTo(28);
-    const { all } = pack(d, style, seasons, count);
+    const seasons = (d.chance(0.5) ? [first] : [first, first + 1]).map((season) => ({ season, count: 2 + d.upTo(28) }));
+    const { all } = pack(d, style, seasons);
     const shown = all.map((f) => f.name).join("\n");
-    const before = d.upTo(60);
-    for (const season of seasons) {
+    let before = first === 1 ? 0 : 5 + d.upTo(60);
+    // The sites of anime have an entry for every season, or for all of them together.
+    const anime = d.chance(0.5);
+    for (const { season, count } of seasons) {
       const chosen = Array.from({ length: count + 2 }, (_, i) => {
-        const hint: EpisodeHint = { season, episode: i + 1, absolute: d.chance(0.5) ? before + (season - 1) * count + i + 1 : null };
+        const hint: EpisodeHint = {
+          season,
+          episode: i + 1,
+          absolute: anime || d.chance(0.5) ? before + i + 1 : null,
+          entryEpisode: anime ? i + 1 : null,
+        };
         // The index of another list is not believed over a name.
         const pick = pickEpisodeFile(all, hint, { fileIdx: d.chance(0.3) ? d.upTo(all.length) : null });
         return pick ? all[pick.index] : null;
@@ -76,6 +84,7 @@ it.each(STYLES)("%s: every episode gets its own file, and one that is not there 
       chosen.slice(0, count).forEach((f, i) => expect(f && [f.season, f.episode], `S${season}E${i + 1} of\n${shown}`).toEqual([season, i + 1]));
       expect(chosen.slice(count), shown).toEqual([null, null]);
       expect(packEpisodes(all, season)).toEqual(all.map((f) => (f.season === season ? f.episode : null)));
+      before += count;
     }
     expect(pickEpisodeFile(all, { season: first + 4, episode: 1 }), shown).toBeNull();
   }
@@ -90,7 +99,7 @@ const BARE: Array<[string, (show: string, n: number) => string]> = [
 ];
 
 it.each(BARE)("%s: never the file of another episode, and the one after it once one has played", (_, name) => {
-  for (let seed = 1; seed <= 60; seed++) {
+  for (let seed = 1; seed <= SEEDS; seed++) {
     const d = dice(seed * 104729);
     // A number of its own in the name of the show is one more thing to mistake.
     const show = d.one(SHOWS);

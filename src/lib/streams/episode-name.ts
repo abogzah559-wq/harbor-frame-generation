@@ -21,7 +21,8 @@ export type EpisodeName = {
   extra: boolean;
   /** Never an episode: a sample, a trailer, an opening without credits. */
   junk: boolean;
-  /** The word that says so, where it is not one of those: it can be part of the show's name. */
+  /** The word in the name of the file that says so, where it is not one of those: it can be
+   *  part of the show's name. */
   special?: string;
   /** What stands after the number: the title, when the name has one. */
   rest: string;
@@ -95,7 +96,7 @@ const HAN = "一二三四五六七八九十";
 const said = (text: string) =>
   text
     .replace(/第\s*(?:0*(\d{1,2})|([一二三四五六七八九十]))\s*[季期]/g, (_, n?: string, han?: string) => ` S${n ?? HAN.indexOf(han!) + 1} `)
-    .replace(/第\s*0*(\d{1,4})\s*[話话集回]/g, " Ep$1 ")
+    .replace(/第\s*0*(\d{1,4}(?:-\d{1,4})?)\s*[話话集回]/g, " Ep$1 ")
     .replace(/(?<![a-z\d])(\d{1,2})(?:st|nd|rd|th) season(?![a-z])/gi, "S$1");
 
 /** Dots and underscores stand for spaces; the numbers that need them are read first. */
@@ -169,7 +170,7 @@ const FOLDER_SEASON = new RegExp(`${START}(?:${SEASON_WORD})[s\\s:-]{0,3}0*(\\d{
 export function folderSeason(folder: string): number | null {
   const text = spaced(folder);
   const said = [...text.matchAll(FOLDER_SEASON)];
-  if (said.length === 0) return /(?<![a-z])specials?(?![a-z])/i.test(text) && text.length < 20 ? 0 : null;
+  if (said.length === 0) return /(?<![a-z])specials?(?![a-z])|^sps?$/i.test(text) && text.length < 20 ? 0 : null;
   const seasons = unique(said.map((m) => Number(m[1])));
   if (seasons.length > 1) return null;
   const last = said[said.length - 1];
@@ -205,8 +206,8 @@ export function parseEpisodeName(path: string, pack?: string | null, shared = 0,
   const text = spaced(file);
   const own = [...parts.slice(shared), text].map(spaced);
   const junk = own.some((p) => JUNK.test(p));
-  const special = own.map((p) => SPECIAL.exec(p)?.[0].toLowerCase()).find(Boolean);
-  const extra = junk || special != null;
+  const special = SPECIAL.exec(text)?.[0].toLowerCase();
+  const extra = junk || own.some((p) => SPECIAL.test(p));
 
   let folder: number | null = null;
   for (const name of [...parts.reverse(), pack ?? ""]) {
@@ -265,9 +266,6 @@ export function parseEpisodeName(path: string, pack?: string | null, shared = 0,
     return named(null, episodes, after.slice(read));
   }
 
-  const one = CROSS_ONE.exec(text);
-  if (one) return named(Number(one[1]), [Number(one[2])], text.slice(one.index + one[0].length));
-
   const counted = DASH.exec(text) ?? BRACKET_NUMBER.exec(text);
   if (counted && !YEAR.test(counted[1])) {
     const from = Number(counted[1]);
@@ -278,6 +276,8 @@ export function parseEpisodeName(path: string, pack?: string | null, shared = 0,
       loose: looseNumbers(text),
     };
   }
+  const one = CROSS_ONE.exec(text);
+  if (one) return named(Number(one[1]), [Number(one[2])], text.slice(one.index + one[0].length));
   const loose = looseNumbers(text);
   return { ...named(null, [], afterNumber(text, loose[0])), loose };
 }

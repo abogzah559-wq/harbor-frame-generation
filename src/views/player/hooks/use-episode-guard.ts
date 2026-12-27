@@ -16,7 +16,7 @@ import type { PlayEpisode, PlayerSrc } from "@/lib/view";
 
 /** Sources that are tried on their own before the viewer is asked. */
 const MAX_TRIES = 3;
-/** How many were the wrong file for this episode. */
+/** How many were the wrong file for this episode, since it was asked for. */
 let turnedDown = { at: "", times: 0 };
 
 type OpenPicker = (
@@ -61,7 +61,7 @@ export function useEpisodeGuard({
     if (src.autoFired && !guest && !streamRef?.sure && isFileOfAnother(here, file, before)) {
       if (turnedDownRef.current === src.url) return;
       turnedDownRef.current = src.url;
-      turnedDown = { at, times: turnedDown.at === at ? turnedDown.times + 1 : 1 };
+      turnedDown = { at, times: turnedDown.at === at && src.attempt ? turnedDown.times + 1 : 1 };
       // The next in line: those before this one did not open.
       const attempt = (src.attempt ?? 0) + (src.passedOver ?? 0) + 1;
       logEpisode(
@@ -76,7 +76,6 @@ export function useEpisodeGuard({
       openPicker(src.meta, episode, turnedDown.times < MAX_TRIES ? { autoPlay: true, goesOn: true, attempt } : { autoPlay: false });
       return;
     }
-    turnedDown = { at: "", times: 0 };
     rememberPlayedEpisode({
       ...here,
       covers: src.covers ?? [here.episode],

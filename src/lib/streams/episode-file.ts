@@ -24,7 +24,7 @@ export type EpisodeHint = {
   shared?: boolean;
   /** The file of the same pack that played before, and how many episodes ago: a pack
    *  counts in one way from its first file to its last. */
-  after?: { name: string; by: number } | null;
+  after?: { name: string; by: number; season?: number } | null;
   /** The file the addon means. */
   filename?: string | null;
   filesize?: number | null;
@@ -92,8 +92,13 @@ export function judgeEpisodeName(name: EpisodeName, hint: EpisodeHint): Verdict 
     if (name.season === season) {
       const said = single(name.absolute, episode);
       if (said) return said;
+      const goesOn = absolute != null && beyondSeason(hint, absolute) ? single(name.absolute, absolute) : null;
+      if (goesOn) return goesOn;
+      if (isGlued(name, season, episode)) return "same";
+      return entryEpisode != null && name.absolute.includes(entryEpisode) ? "unknown" : other;
     }
-    if (name.season != null && name.season !== season && !(name.season === 1 && absolute != null)) return other;
+    // `Season 1/Show - 57`: only the count of the whole show leads out of its folder.
+    if (name.season != null) return (name.season === 1 && absolute != null && single(name.absolute, absolute)) || other;
     if (absolute != null) {
       const said = single(name.absolute, absolute);
       if (said) return said;
@@ -105,18 +110,24 @@ export function judgeEpisodeName(name: EpisodeName, hint: EpisodeHint): Verdict 
   }
 
   if (isGlued(name, season, episode)) return "same";
+  if (name.season == null || name.season === season || name.loose.length === 0) return "unknown";
   // `Season 3/07.mkv`
-  return name.season != null && name.season !== season && name.loose.length > 0 && entryEpisode == null ? other : "unknown";
+  const maybe = entryEpisode != null && entryEpisode !== episode && [episode, entryEpisode].some((n) => name.loose.includes(n));
+  return maybe ? "unknown" : other;
 }
 
+const says = (name: EpisodeName, n: number | null | undefined) =>
+  n != null && (name.episodes.includes(n) || !!name.absolute?.includes(n));
+
+/** The number is right for a season that another site counts otherwise. */
+const ofOtherSeason = (name: EpisodeName, { season, episode, entryEpisode }: EpisodeHint): boolean =>
+  entryEpisode != null && name.season != null && name.season !== season && !name.extra && (says(name, episode) || says(name, entryEpisode));
+
 /** An anime site has an entry of its own for what is a part of a season elsewhere, and a
- *  release may follow either: `S01E14` and `S02E01` can both be episode 14 of season 17. */
-export const maybeOtherSeason = (name: EpisodeName, { season, episode, entryEpisode }: EpisodeHint): boolean =>
-  entryEpisode != null &&
-  name.season != null &&
-  name.season !== season &&
-  !name.extra &&
-  [episode, entryEpisode].some((n) => n != null && (name.episodes.includes(n) || !!name.absolute?.includes(n)));
+ *  release may follow either: `S01E14` and `S02E01` can both be episode 14 of season 17.
+ *  Where the entry is the season, `S01E05` is episode 5 of the first and no other. */
+export const maybeOtherSeason = (name: EpisodeName, hint: EpisodeHint): boolean =>
+  hint.entryEpisode !== hint.episode && ofOtherSeason(name, hint);
 
 /** What could be a season and an episode in one number: the last one there is, `104` in
  *  "Room 104 - 07" is the name of the show. */
@@ -157,6 +168,8 @@ const follow = (numbers: number[]) => {
  */
 function bareNumbers(reads: EpisodeName[], hint: EpisodeHint & { season: number }): number[] | null {
   const { season, episode, absolute } = hint;
+  // `- 01` to `- 12` with no special among them are not the specials.
+  if (season === 0 && !reads.some((r) => r.extra)) return null;
   // One file proves no order: its number has to be the one, in the folder of the season.
   if (reads.length < 2) return reads[0]?.season === season && reads[0].loose.length > 0 ? [reads[0].loose[0]] : null;
   /** The pack or the folder says that they are of this season. */
@@ -193,7 +206,8 @@ function oneFurther(reads: EpisodeName[], { name, by }: { name: string; by: numb
   const next = last(before.episodes);
   if (next != null) return reads.flatMap((r, i) => (alike(r) && r.episodes.includes(next) ? [i] : []));
   const counted = last(before.absolute);
-  const main = reads.flatMap((r, i) => (alike(r) && r.special === before.special ? [i] : []));
+  const kind = (r: EpisodeName) => r.special ?? (before.special || r.extra === before.extra ? "" : "other");
+  const main = reads.flatMap((r, i) => (alike(r) && kind(r) === (before.special ?? "") ? [i] : []));
   if (counted != null) return main.filter((i) => reads[i].absolute?.includes(counted));
   return main.filter((i) => {
     const { loose, episodes } = reads[i];
@@ -258,7 +272,7 @@ export function pickEpisodeFile(
   const named = findNamedFile(files, hint.filename, hint.filesize);
   const given = named >= 0 ? named : fileIdx != null && fileIdx >= 0 && fileIdx < files.length ? fileIdx : -1;
   const meant = reads.has(given) ? given : -1;
-  const further = hint.after ? oneFurther(list, hint.after, pack).map((k) => pool[k]) : [];
+  const further = hint.after && (hint.after.season ?? season) === season ? oneFurther(list, hint.after, pack).map((k) => pool[k]) : [];
   const next = further.length === 1 ? further[0] : -1;
 
   /** What the season asked for is made of: the specials are season 0. */
@@ -277,15 +291,52 @@ export function pickEpisodeFile(
           (files[b].size ?? 0) - (files[a].size ?? 0),
       )[0];
 
-  const verdicts = new Map(pool.map((i) => [i, judgeEpisodeName(read(i), hint)]));
+  // `Show - 05` beside `Show S2 - 05`, or in the pack that the season before was played
+  // from, is of the first season: only a number of the whole show leads further.
+  const noSeason = (i: number) => read(i).season == null;
+  const marked = pool.some((i) => isMain(i) && (read(i).season ?? 0) > 1);
+  const earlier = hint.after?.season != null && hint.after.season < season && parseEpisodeName(hint.after.name, pack).season == null;
+  const plain = { ...hint, entryEpisode: null };
+
+  const { absolute } = hint;
+  const before = absolute != null && absolute > episode ? absolute - episode : 0;
+  const numbersOf = (i: number) => [...read(i).episodes, ...(read(i).absolute ?? [])];
+  const ofSeason = pool.filter((i) => isMain(i) && read(i).season === season && numbersOf(i).length > 0);
+  const [least, most] = [Math.min(...ofSeason.flatMap(numbersOf)), Math.max(...ofSeason.flatMap(numbersOf))];
+  // `S02E13` to `S02E36` go on from the season before; where there is an `S02E01` as well,
+  // 13 is the thirteenth.
+  const goesOn =
+    before > 0 && ofSeason.length > 0 && least > before && beyondSeason(hint, most) && (!!hint.titles?.length || least === before + 1);
+
+  const verdicts = new Map(
+    pool.map((i): [number, Verdict] => {
+      if (ofSeason.includes(i)) {
+        if (goesOn) return [i, single(numbersOf(i), absolute!) ?? "other"];
+        return [i, judgeEpisodeName(read(i), least <= 1 ? { ...hint, absolute: null } : hint)];
+      }
+      return [i, judgeEpisodeName(read(i), season > 1 && noSeason(i) && (marked || earlier) ? plain : hint)];
+    }),
+  );
   const heldIn = (i: number) => (verdicts.get(i) === "within" ? episodesHeld(read(i), hint) : [episode]);
+
+  // Bare numbers, that only the files together explain.
+  const main = pool.filter(isMain);
+  const here = main.filter((i) => read(i).season === season);
+  const bare = (here.length > 0 ? here : main.every(noSeason) ? main : []).filter((i) => read(i).episodes.length === 0);
+  const numbers = bareNumbers(bare.map(read), hint);
+  const at = numbers?.indexOf(episode) ?? -1;
+  const byOrder: EpisodePick | null = at < 0 ? null : { index: bare[at], episodes: [episode], how: "order" };
+  // In the folder of their season they need nobody to explain them, and say no as well as yes.
+  const sure = here.length > 0 && numbers != null;
+  const taken = (i: number) => sure && bare.includes(i) && i !== byOrder?.index;
 
   // An entry of an anime, that no two sites number alike: what is known of this very pack
   // comes before what its names could mean.
   const entry = hint.entryEpisode;
-  const seasonal = (i: number) => verdicts.get(i) === "other" && maybeOtherSeason(read(i), hint);
+  const right = pool.some((i) => isMain(i) && ["same", "within"].includes(verdicts.get(i)!));
   if (entry != null) {
-    const fits = (i: number) => i >= 0 && !read(i).junk && (verdicts.get(i) !== "other" || seasonal(i));
+    const fits = (i: number) =>
+      i >= 0 && !read(i).junk && !taken(i) && (verdicts.get(i) !== "other" || (!right && here.length === 0 && ofOtherSeason(read(i), hint)));
     if (fits(meant)) return { index: meant, episodes: heldIn(meant), how: verdicts.get(meant) === "same" ? "name" : "addon" };
     if (fits(next)) return { index: next, episodes: heldIn(next), how: verdicts.get(next) === "same" ? "name" : "order" };
   }
@@ -295,10 +346,21 @@ export function pickEpisodeFile(
   const glued = bareMain.every((i) => maybeGlued(read(i)));
   const counted = pool.filter((i) => verdicts.get(i) === "same" && !isGlued(read(i), season, episode));
   let byName = counted.length > 0 ? counted : glued ? pool.filter((i) => verdicts.get(i) === "same") : [];
-  // `- 30` and `- 05`, the fifth of its entry: where the pack has the first, it counts the show.
-  if (entry != null && hint.absolute != null && entry !== hint.absolute) {
-    const whole = byName.filter((i) => isMain(i) && [read(i).absolute, read(i).episodes].some((l) => l?.includes(hint.absolute!)));
-    if (whole.length > 0) byName = whole;
+  // `Featurettes/Inside Episode 3` is about it.
+  byName = byName.filter((i) => isMain(i) || read(i).ownSeason || i === meant);
+  // Files that say the season come first.
+  const placed = byName.filter((i) => ofSeason.includes(i));
+  if (placed.length > 0) {
+    const own = placed.filter((i) => says(read(i), episode));
+    byName = own.length > 0 && !goesOn ? own : placed;
+  } else if (entry != null && absolute != null && entry !== absolute && byName.every(noSeason)) {
+    // `- 30` and `- 05`, the fifth of its entry: a pack that has both counts the show, unless
+    // it ends with the season.
+    const whole = byName.filter((i) => isMain(i) && says(read(i), absolute));
+    const last = Math.max(...main.flatMap(numbersOf));
+    if (whole.length > 0 && whole.length < byName.length) {
+      byName = last === hint.titles?.length ? byName.filter((i) => !whole.includes(i)) : whole;
+    }
   }
   // `Episode 1` once for every season, with no season in sight.
   if (byName.filter(isMain).length > 1 && byName.every((i) => read(i).season == null && read(i).episodes.length > 0)) {
@@ -309,11 +371,10 @@ export function pickEpisodeFile(
   const byRange = ranges.filter((i) => length(i) === Math.min(...ranges.map(length)));
 
   // A name that every file carries is that of the show: the first episode has it too.
-  const mostly = pool.filter(isMain);
   const titles = hint.titles?.filter((t) => {
     const title = bareTitle(t.title);
-    if (!tells(title) || mostly.length < 4) return true;
-    return mostly.filter((i) => ` ${bareTitle(read(i).rest)} `.includes(` ${title} `)).length < mostly.length / 2;
+    if (!tells(title) || main.length < 4) return true;
+    return main.filter((i) => ` ${bareTitle(read(i).rest)} `.includes(` ${title} `)).length < main.length / 2;
   });
   const titled = (i: number) => {
     const r = read(i);
@@ -356,24 +417,16 @@ export function pickEpisodeFile(
   }
 
   // The other way round for one entry of an anime: only its season is another one.
-  if (entry != null) {
-    const others = pool.filter((i) => isMain(i) && seasonal(i));
-    if (others.length === 1) return { index: others[0], episodes: [episode], how: "order" };
+  if (entry != null && (entry !== episode || hint.unsure)) {
+    const others = main.filter((i) => ofOtherSeason(read(i), hint) && says(read(i), entry));
+    const seasons = new Set(main.map((i) => read(i).season));
+    if (others.length === 1 && seasons.size === 1 && (hint.unsure || read(others[0]).season === season + 1)) {
+      return { index: others[0], episodes: [episode], how: "order" };
+    }
   }
 
-  // Bare numbers, that only the files together explain.
-  const main = pool.filter(isMain);
-  const here = main.filter((i) => read(i).season === season);
-  const bare = (here.length > 0 ? here : main.every((i) => read(i).season == null) ? main : []).filter(
-    (i) => read(i).episodes.length === 0,
-  );
-  const numbers = bareNumbers(bare.map(read), hint);
-  const at = numbers?.indexOf(episode) ?? -1;
-  const byOrder: EpisodePick | null = at < 0 ? null : { index: bare[at], episodes: [episode], how: "order" };
-  // In the folder of their season they need nobody to explain them, and say no as well as yes.
-  const sure = here.length > 0 && numbers != null;
   if (sure && byOrder) return byOrder;
-  const open = (i: number) => i >= 0 && verdicts.get(i) === "unknown" && isMain(i) && !(sure && bare.includes(i));
+  const open = (i: number) => i >= 0 && verdicts.get(i) === "unknown" && isMain(i) && !taken(i);
   if (open(meant)) return { index: meant, episodes: [episode], how: "addon" };
   if (open(next)) return { index: next, episodes: [episode], how: "order" };
   if (byOrder) return byOrder;
