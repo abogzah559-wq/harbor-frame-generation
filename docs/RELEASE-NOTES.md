@@ -1,10 +1,21 @@
-# Harbor Frame Generation boost-22
+# Harbor Frame Generation boost-23
 
 Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harborstremio/harbor), a desktop app for watching films and series through Stremio addons, with **Boost** added to its built-in mpv player: AI frame generation, GPU upscaling and a GPU budget that keeps playback smooth. Everything runs inside Harbor; no other program is needed.
 
 > If you are on boost-11 or older, install this release once by hand; from boost-12 on, updates install by themselves.
 
-## New in boost-22
+## New in boost-23
+
+### The next episode is the next episode
+- **"Next" opens another episode, always.** In seasons that come as one pack, Harbor now reads what the name of every file says: `S01E05`, `1x05`, `[05]`, "Part 2", a title without a number, the absolute numbers of anime, seasons that discs and broadcasts count differently. It used to take the largest file when a name was not clear, which is how the same episode could play again.
+- **Two episodes in one file** are known as such. The player says "1–2", both are marked as watched, "next" goes to the third, and if you open the second one it starts at its own chapter.
+- **When a pack does not have the episode, nothing else plays instead.** Harbor goes on to the next source, and if none has it, it says so.
+- **Checked again once it plays.** If a link turns out to be the file you have just watched, Harbor leaves it for the next source by itself.
+- **The same release goes on.** The next episode comes first from the pack that is playing, then from the same release, then from the rest: the same picture, sound and subtitles through a season, and it starts sooner.
+- "Next" and "previous" wait until the episode they lead to is known, and two quick presses count as one.
+- `player-log.txt` has one line for each episode: what was asked for, which file was taken and why. It holds no links and no keys.
+
+## boost-22
 
 ### Pages that are there at once
 - **A title opens with what is known.** Its picture, name and story stand on the page the moment you open it, and the cast and the episodes follow as they arrive. What Harbor has read once it keeps, so a second visit does not ask again; when you point at a poster it starts to get the page ready.

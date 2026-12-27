@@ -80,7 +80,7 @@ async function start({ streams, episode = 1, bytes }) {
     invoke: {
       mpv_probe: { available: true, binary: "libmpv", version: "0.40", error: null },
       mpv_start: startMpv,
-      mpv_command: `(a) => { if (a.cmd[0] === "loadfile") (${startMpv})(); }`,
+      mpv_command: { __fn: `(a) => { if (a.cmd[0] === "loadfile") (${startMpv})(); }` },
     },
     settings: { ...CURRENT, rdKey: "RD-KEY", streamFilterLevel: "off", pickerLayout: "stremio", contentAdvisoryToast: false, resumePrompt: false },
     storage: { "harbor.addons.seeded.v1": "1", "harbor.installed-addons": JSON.stringify([{ id: "test.addon", transportUrl: "https://addon.test/manifest.json", manifest }]) },

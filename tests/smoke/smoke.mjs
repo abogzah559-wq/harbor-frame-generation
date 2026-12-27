@@ -7,9 +7,10 @@
  *   node tests/smoke/smoke.mjs <folder with harbor.exe> <output folder>
  *
  * Opens the app, lets a film with English subtitles get Arabic ones by itself,
- * saves an audio device that no longer exists, plays a short clip (picture,
- * sound, embedded subtitles) the way a double-clicked file does, then switches
- * Boost on. Writes result.json, both logs and screenshots.
+ * goes from episode to episode of a season with two in one file, saves an audio
+ * device that no longer exists, plays a short clip (picture, sound, embedded
+ * subtitles) the way a double-clicked file does, then switches Boost on. Writes
+ * result.json, both logs and screenshots.
  */
 import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
@@ -17,6 +18,7 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { showFrame } from "../ui/show-frame.mjs";
+import { nextEpisode } from "./next-episode.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright-core");
 const [dir, out] = process.argv.slice(2).map((p) => path.resolve(p));
@@ -265,6 +267,11 @@ try {
   }
   if (build && Number(build) < 20) console.log("     Arabic starts by itself since boost-20: not tested here");
   else await arabicByItself(app.page).catch((e) => check("the Arabic subtitles were tested to the end", false, e.stack));
+  if (build && Number(build) < 23) console.log("     episodes are told by their names since boost-23: not tested here");
+  else {
+    const tools = { ffmpeg: path.join(dir, "ffmpeg.exe"), out, check, until, mpv, screenshot, log: () => read("player-log.txt") };
+    await nextEpisode(app.page, tools).catch((e) => check("the next episodes were tested to the end", false, e.stack));
+  }
   await app.page.evaluate(() => {
     // The first profile's settings live under "shared"; "harbor.settings" is only a copy.
     const gone = "wasapi/{00000000-dead-beef-0000-000000000000}";
