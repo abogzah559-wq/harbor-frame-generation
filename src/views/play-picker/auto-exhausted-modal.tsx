@@ -9,11 +9,14 @@ export function AutoExhaustedModal({
   meta,
   episode,
   triedCount,
+  notInSources,
   onBrowseManually,
 }: {
   meta: Meta;
   episode?: PlayEpisode;
   triedCount: number;
+  /** The sources work, but have other episodes. */
+  notInSources: boolean;
   onBrowseManually: () => void;
 }) {
   const { goBack } = useView();
@@ -21,6 +24,7 @@ export function AutoExhaustedModal({
   const epSuffix = episode
     ? ` ${episodeLabel(episode.imdbSeason ?? episode.season, episode.imdbEpisode ?? episode.episode)}`
     : "";
+  const name = `${meta.name ?? t("this title")}${epSuffix}`;
   const subject = `Harbor: no working stream for ${title}${epSuffix}`;
   const body =
     `Title: ${title}${epSuffix}\n` +
@@ -34,12 +38,20 @@ export function AutoExhaustedModal({
       meta={meta}
       episode={episode}
       title={t("We could not find a working stream")}
-      text={t("Harbor checked every available source for {name} and none of them played. The most common reasons:", { name: `${meta.name ?? t("this title")}${epSuffix}` })}
-      points={[
-        t("A debrid key (TorBox, Real-Debrid, etc.) is missing or expired."),
-        t("No stream addon is installed yet (Torrentio, MediaFusion, Comet)."),
-        t("This title is too new and no source has it cached yet."),
-      ]}
+      text={
+        notInSources
+          ? t("The sources found for {name} do not have this episode. Browse them and pick another one.", { name })
+          : t("Harbor checked every available source for {name} and none of them played. The most common reasons:", { name })
+      }
+      points={
+        notInSources
+          ? undefined
+          : [
+              t("A debrid key (TorBox, Real-Debrid, etc.) is missing or expired."),
+              t("No stream addon is installed yet (Torrentio, MediaFusion, Comet)."),
+              t("This title is too new and no source has it cached yet."),
+            ]
+      }
       onClose={goBack}
       actions={
         <>

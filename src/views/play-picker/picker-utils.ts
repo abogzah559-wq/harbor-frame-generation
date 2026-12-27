@@ -453,6 +453,8 @@ export function orderByAddonNative(
 /** How the player and the history know a source again. */
 export function streamRefOf(stream: ScoredStream, link: DirectLink): PlayerStreamRef {
   const { chosen } = link;
+  // The pack that goes on still has the name of the episode before: subtitles are looked for by it.
+  const name = stream.goesOn ? (chosen?.name.split(/[\\/]/).pop()?.replace(/\.[a-z\d]{2,4}$/i, "") ?? null) : null;
   return {
     infoHash: stream.infoHash ?? null,
     fileIdx: link.fileIdx ?? stream.fileIdx ?? null,
@@ -460,7 +462,7 @@ export function streamRefOf(stream: ScoredStream, link: DirectLink): PlayerStrea
     fileSize: chosen?.size ?? link.filesize ?? null,
     sure: chosen?.how === "name" || chosen?.how === "title" || chosen?.how === "order" || undefined,
     addonId: stream.addonId ?? null,
-    title: stream.title ?? null,
+    title: name ?? stream.title ?? null,
     parsedTitle: stream.parsedTitle ?? null,
     resolution: stream.resolution ?? null,
     quality: formatStreamQuality(stream),

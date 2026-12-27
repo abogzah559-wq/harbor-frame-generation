@@ -44,6 +44,8 @@ export function useAutoFire(args: {
     expectHostSource, hostSource, hint, before = null, setAutoExhausted,
     autoFiredRef, setAutoSettleReady, setAutoCancelled, onPlay,
   } = args;
+  /** The place among the candidates: after those that were tried before the picker opened again. */
+  const wanted = (attempt ?? 0) + autoAttemptIdx;
   const exactEpisode = (s: ScoredStream) => {
     if (!hint) return true;
     const { verdict } = judgeStream(s, hint);
@@ -67,7 +69,7 @@ export function useAutoFire(args: {
   useEffect(() => {
     if (waitingForHostSource) return;
     if (!autoActive || autoFiredRef.current || pipelineDone || autoSettleReady) return;
-    const top = autoCandidates[autoAttemptIdx === 1 && autoCandidates[0]?.goesOn ? 1 : 0];
+    const top = autoCandidates[wanted === 1 && autoCandidates[0]?.goesOn ? 1 : 0];
     const langOk = preferredLangs.length === 0 || (top != null && streamMatchesLangs(top, preferredLangs));
     if (!top || !hasInstantMarker(top) || !isCached(top) || !langOk || !exactEpisode(top) || (hasStrongAddon && isTorrentioStream(top))) {
       highConfidenceSinceRef.current = null;
@@ -92,15 +94,15 @@ export function useAutoFire(args: {
     if (!autoActive || autoFiredRef.current) return;
     if (rememberedHandledFirst) return;
     if (waitingForHostSource) return;
-    const packFailed = autoAttemptIdx === 1 && !!autoCandidates[0]?.goesOn;
-    const top = autoCandidates[packFailed ? 1 : 0];
+    const packTried = wanted > 0 && !!autoCandidates[0]?.goesOn;
+    const top = autoCandidates[packTried ? 1 : 0];
     // After a pack that did not have it, the others are waited for as if it had not been asked.
-    const isFirstAttempt = (attempt ?? 0) === 0 && (autoAttemptIdx === 0 || packFailed);
+    const isFirstAttempt = wanted === 0 || (packTried && wanted === 1);
     const langOk = preferredLangs.length === 0 || (top != null && streamMatchesLangs(top, preferredLangs));
     const highConfidenceTop =
       top != null && hasInstantMarker(top) && isCached(top) && langOk && exactEpisode(top) &&
       (!hasStrongAddon || !isTorrentioStream(top));
-    if (isFirstAttempt && !pipelineDone && !(autoAttemptIdx === 0 && goesOn(top))) {
+    if (isFirstAttempt && !pipelineDone && !(wanted === 0 && goesOn(top))) {
       if (highConfidenceTop) {
         const now = performance.now();
         if (highConfidenceSinceRef.current == null) highConfidenceSinceRef.current = now;
@@ -112,11 +114,11 @@ export function useAutoFire(args: {
     }
     if (autoCandidates.length === 0) return;
     if (resolving) return;
-    if (packFailed && autoCandidates.length === 1) {
+    if (packTried && wanted >= autoCandidates.length) {
       if (pipelineDone) setAutoExhausted(true);
       return;
     }
-    const idx = Math.min((attempt ?? 0) + autoAttemptIdx, autoCandidates.length - 1);
+    const idx = Math.min(wanted, autoCandidates.length - 1);
     const pick = autoCandidates[idx];
     if (!pick) return;
     const pickInstant = pick.goesOn || isCached(pick) || !!pick.url || (p2pAutoConsent && engineP2pEligible(pick));
@@ -128,5 +130,5 @@ export function useAutoFire(args: {
     const p2pConsentPick =
       !isCached(pick) && !pick.url && (pick.goesOn || (p2pAutoConsent && engineP2pEligible(pick)));
     onPlay(pick, p2pConsentPick, p2pConsentPick, true);
-  }, [autoActive, rememberedHandledFirst, attempt, autoCandidates, resolving, autoAttemptIdx, autoSettleReady, pipelineDone, isCached, preferredLangs, hasStrongAddon, isTorrentioStream, autoFiredRef, setAutoCancelled, onPlay, highConfidenceTick, waitingForHostSource]);
+  }, [autoActive, rememberedHandledFirst, wanted, autoCandidates, resolving, autoSettleReady, pipelineDone, isCached, preferredLangs, hasStrongAddon, isTorrentioStream, autoFiredRef, setAutoCancelled, onPlay, highConfidenceTick, waitingForHostSource]);
 }

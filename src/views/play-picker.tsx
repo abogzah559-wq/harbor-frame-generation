@@ -346,6 +346,7 @@ export function PlayPicker({
   const mainRef = useRef<HTMLElement>(null);
   const [autoAttemptIdx, setAutoAttemptIdx] = useState(0);
   const [autoExhausted, setAutoExhausted] = useState(false);
+  const [notInSources, setNotInSources] = useState(false);
   const [autoCancelled, setAutoCancelled] = useState(false);
   const isLiveLikeContent =
     !!meta.type && !["movie", "series", "anime"].includes(String(meta.type).toLowerCase());
@@ -432,6 +433,7 @@ export function PlayPicker({
     setAutoExhausted,
     setFailedStreams,
     setResolveError,
+    setNotInSources,
     setResolving,
   });
 
@@ -640,6 +642,7 @@ export function PlayPicker({
         meta={meta}
         episode={episode}
         triedCount={autoCandidates.length}
+        notInSources={notInSources}
         onBrowseManually={() => {
           setAutoCancelled(true);
           setAutoExhausted(false);

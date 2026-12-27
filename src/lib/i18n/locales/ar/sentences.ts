@@ -161,6 +161,7 @@ const sentences: Record<string, string> = {
   "up to {n} GB": "حتى {n} جيجابايت",
   "Harbor checked every available source for {name} and none of them played. The most common reasons:":
     "لم يعمل أي مصدر من المصادر المتاحة لـ\u00a0{name}. أشهر الأسباب:",
+  "The sources found for {name} do not have this episode. Browse them and pick another one.": "المصادر التي وجدناها لـ\u00a0{name} ليست فيها هذه الحلقة. تصفّحها واختر غيرها.",
   "A debrid key (TorBox, Real-Debrid, etc.) is missing or expired.": "مفتاح الديبريد (TorBox أو Real-Debrid أو غيرها) ناقص أو منتهٍ.",
   "No stream addon is installed yet (Torrentio, MediaFusion, Comet).": "لم تثبّت إضافة مصادر بعد (Torrentio أو MediaFusion أو Comet).",
   "This title is too new and no source has it cached yet.": "العمل جديد جدًا ولم يجهز في أي مصدر بعد.",

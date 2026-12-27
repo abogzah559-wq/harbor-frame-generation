@@ -59,6 +59,7 @@ export function usePickHandler({
   setAutoExhausted,
   setFailedStreams,
   setResolveError,
+  setNotInSources,
   setResolving,
 }: {
   meta: Meta;
@@ -89,6 +90,7 @@ export function usePickHandler({
   setAutoExhausted: Dispatch<SetStateAction<boolean>>;
   setFailedStreams: Dispatch<SetStateAction<Set<ScoredStream>>>;
   setResolveError: (msg: string | null) => void;
+  setNotInSources: (missing: boolean) => void;
   setResolving: Dispatch<SetStateAction<{ stream: ScoredStream } | null>>;
 }) {
   const [queuedHash, setQueuedHash] = useState<string | null>(null);
@@ -211,6 +213,7 @@ export function usePickHandler({
         } else {
           debridFailStreakRef.current = 0;
         }
+        setNotInSources(r.code === EPISODE_NOT_FOUND);
         if (!hasNext(stream)) setResolveError(humanError(r.code));
         advanceAuto(stream);
         return;
@@ -229,6 +232,7 @@ export function usePickHandler({
           );
           setFailedStreams((prev) => new Set(prev).add(stream));
           sameFileRef.current += 1;
+          setNotInSources(true);
           if (sameFileRef.current >= MAX_SAME_FILE) setAutoExhausted(true);
           else advanceAuto(stream);
           if (sameFileRef.current >= MAX_SAME_FILE || !hasNext(stream)) setResolveError(humanError(EPISODE_NOT_FOUND));
