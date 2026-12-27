@@ -19,6 +19,10 @@ export type EpisodeName = {
   loose: number[];
   /** A trailer, a special, an opening without credits and so on. */
   extra: boolean;
+  /** Never an episode: a sample, a trailer, an opening without credits. */
+  junk: boolean;
+  /** The word that says so, where it is not one of those: it can be part of the show's name. */
+  special?: string;
   /** What stands after the number: the title, when the name has one. */
   rest: string;
 };
@@ -28,8 +32,10 @@ const VIDEO = /\.(?:mkv|mp4|avi|mov|m4v|webm|ts|flv|wmv|m2ts|mpg|mpeg|ogv|3gp|di
 
 export const isVideoName = (name: string): boolean => VIDEO.test(name.trim());
 
-const EXTRA =
-  /(?<![a-z\d])(?:sample|trailers?|teasers?|featurettes?|extras?|bonus|deleted scenes?|bloopers?|gag reels?|interviews?|behind the scenes|making of|nc ?(?:op|ed)\d*|creditless|clean (?:op|ed)|textless|menus?|promos?|previews?|pv ?\d*|cm ?\d+|commentary|webisodes?|oads?|ovas?|specials?|sp ?\d+)(?![a-z\d])/i;
+const JUNK =
+  /(?<![a-z\d])(?:sample|trailers?|teasers?|bloopers?|gag reels?|nc ?(?:op|ed)\d*|creditless|clean (?:op|ed)|textless|menus?|promos?|previews?|pv ?\d*|cm ?\d+|commentary)(?![a-z\d])/i;
+const SPECIAL =
+  /(?<![a-z\d])(?:featurettes?|extras?|bonus|deleted scenes?|interviews?|behind the scenes|making of|webisodes?|oads?|ovas?|specials?|sp ?\d+)(?![a-z\d])/i;
 
 /** A word for "season" or "episode" in the languages packs are named in. */
 const SEASON_WORD = "s|season|series|saison|temporada|temp|stagione|staffel|sezon|сезон";
@@ -38,23 +44,27 @@ const EPISODE_WORD = "e|ep|eps|episode|episodes|episodio|épisode|cap|capitulo|c
 const START = "(?<![a-z\\d])";
 /** `S05E07`, `S05 - E07`, `Season 5, Episode 07`, `Temp.5 Cap.7` */
 const SEASON_EPISODE = new RegExp(
-  `${START}(?:${SEASON_WORD})[ :]{0,2}0*(\\d{1,4})[ ,-]{0,3}(?:${EPISODE_WORD})[ :]?0*(\\d{1,4})(?!\\d)`,
+  `${START}(?:${SEASON_WORD})[ :]{0,2}0*(\\d{1,4})(?:[ ,-]{0,3}|x)(?:${EPISODE_WORD})[ :]?0*(\\d{1,4})(?!\\d)`,
   "iu",
 );
 /** `5x07`; `1920x1080` and `5.1x264` are not one. */
 const CROSS = /(?<![a-z\d])0*(\d{1,2})x(?!26[3-6](?!\d))0*(\d{2,3})(?![\dpi])/i;
+/** `Friends 1x2` */
+const CROSS_ONE = /(?<![a-z\d])0*(\d{1,2})x(\d)(?![\da-z])/i;
+/** `BlackMirrorS01E02` */
+const STUCK = /(?<=[a-z])s(\d{2})e(\d{2,3})(?!\d)/i;
 /** `S2 - 05` */
 const SEASON_DASH = new RegExp(
   `${START}(?:${SEASON_WORD})[ :]?0*(\\d{1,2}) - 0*(\\d{1,4})(?:v\\d)?(?=$|[ \\[(])`,
   "iu",
 );
 /** `[5.07]`, `[5.01.02]` */
-const BRACKET_DOTS = /\[0*(\d{1,2})\.(\d{2})(?:\.(\d{1,2}))?\]/;
+const BRACKET_DOTS = /\[(?!1\.(?:78|85)\]|2\.(?:35|39|40)\])0*(\d{1,2})\.(\d{2})(?:\.(\d{1,2}))?\]/;
 /** `Cap.507`: season 5, episode 7 */
 const CAP = /(?<![a-z\d])cap(?:itulo|ítulo)?[ .]?(\d{1,2})(\d{2})(?!\d)/iu;
-/** `Episode 7`, `Ep07`, `E07`, `#07`, `第07話` */
+/** `Episode 7`, `Ep07`, `E07`, `#07` */
 const EPISODE_ONLY = new RegExp(
-  `(?:${START}(?:${EPISODE_WORD})[ :.]?|#|第)0*(\\d{1,4})(?!\\d)`,
+  `(?:${START}(?:${EPISODE_WORD})[ :.]?|#)0*(\\d{1,4})(?!\\d)`,
   "iu",
 );
 /** `Title - 11 [1080p]`, `Title - 11v2`, `Title - 0060 - The name` */
@@ -66,6 +76,7 @@ const YEAR = /^(?:19|20)\d{2}$/;
 
 /** What is a number and not an episode. */
 const NOISE = [
+  /\[[12] \d{2}\]/g,
   /[[(][0-9a-f]{8}[\])]/gi,
   /(?<!\d)\d{3,4}\s?x\s?\d{3,4}(?!\d)/gi,
   /(?<!\d)\d{3,4}[pi](?![a-z\d])/gi,
@@ -79,19 +90,40 @@ const NOISE = [
   /(?<!\d)(?:19|20)\d{2}(?!\d)/g,
 ];
 
+const HAN = "一二三四五六七八九十";
+/** `第2季`, `第二期`, `2nd Season`: the season; `第05話`: the episode. */
+const said = (text: string) =>
+  text
+    .replace(/第\s*(?:0*(\d{1,2})|([一二三四五六七八九十]))\s*[季期]/g, (_, n?: string, han?: string) => ` S${n ?? HAN.indexOf(han!) + 1} `)
+    .replace(/第\s*0*(\d{1,4})\s*[話话集回]/g, " Ep$1 ")
+    .replace(/(?<![a-z\d])(\d{1,2})(?:st|nd|rd|th) season(?![a-z])/gi, "S$1");
+
 /** Dots and underscores stand for spaces; the numbers that need them are read first. */
-const spaced = (text: string) => text.replace(/[._]+/g, " ").replace(/[‐‑‒–—]/g, "-").replace(/\s+/g, " ").trim();
+const spaced = (text: string) =>
+  said(text.replace(/[._]+/g, " ").replace(/[‐‑‒–—]/g, "-")).replace(/\s+/g, " ").trim();
 
 const unique = (list: number[]) => [...new Set(list)];
 
 const span = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
-const PREFIXED = new RegExp(`^ ?(-|~|&|\\+|,|and)? ?(?:${EPISODE_WORD}) ?0*(\\d{1,4})(?![\\dpi])`, "iu");
+/** `E01E02`, `E01-E02`, `E01 & E02`, `S05E07-S05E08`. A word in full is the start of a
+ *  title: `S02E01 - Episode 14`, `S03E02 eps3 1`, unless a sign joins the two. */
+const LETTERED = /^(?:( - )| ?([-~&+,]|and )? ?)(?:s0*(\d{1,4}) ?)?ep?0*(\d{1,4})(?![\dpi])/i;
+const WORDED = new RegExp(`^ ?(?:&|\\+|and ) ?(?:${EPISODE_WORD}) ?0*(\\d{1,4})(?![\\dpi])`, "iu");
 const BARE = /^(?:([-~])0*(\d{1,3})| ?([&+]) ?0*(\d{1,3}))(?![a-z\d])/i;
 const CROSSED = /^(?:x|-(?:\d{1,2}x)?)0*(\d{2,3})(?![a-z\d])/i;
 
-/** The other episodes of the file, from what stands right after its first number. */
-function more(first: number, after: string, cross = false): { episodes: number[]; read: number } {
+/** Without a letter in front, a number further on than this is something else: `S05E01-24`. */
+const NEAR = 3;
+const MOST = 60;
+
+/** The other episodes of the file, from what stands right after its first number.
+ *  `pack`: it is the name of many files, a far number is the last one's. */
+function more(
+  first: number,
+  after: string,
+  { season, cross = false, pack = false }: { season?: number; cross?: boolean; pack?: boolean } = {},
+): { episodes: number[]; read: number } {
   const episodes = [first];
   let rest = after;
   for (;;) {
@@ -99,32 +131,34 @@ function more(first: number, after: string, cross = false): { episodes: number[]
     let next: number | null = null;
     let whole = "";
     let dash = false;
-    const p = PREFIXED.exec(rest);
-    const b = p ? null : BARE.exec(rest);
-    const c = p || b || !cross ? null : CROSSED.exec(rest);
+    const l = LETTERED.exec(rest);
+    const p = l && (l[3] == null || Number(l[3]) === season) ? l : null;
+    const w = p ? null : WORDED.exec(rest);
+    const b = p || w ? null : BARE.exec(rest);
     const x = cross && !p ? CROSSED.exec(rest) : null;
     if (p) {
-      next = Number(p[2]);
+      next = Number(p[4]);
       whole = p[0];
-      dash = p[1] === "-" || p[1] === "~";
-    } else if (x ?? c) {
-      const m = (x ?? c)!;
-      next = Number(m[1]);
-      whole = m[0];
-      dash = m[0].startsWith("-");
+      dash = p[2] === "-" || p[2] === "~";
+    } else if (w) {
+      next = Number(w[1]);
+      whole = w[0];
+    } else if (x) {
+      next = Number(x[1]);
+      whole = x[0];
+      dash = x[0].startsWith("-");
     } else if (b) {
       next = Number(b[2] ?? b[4]);
       whole = b[0];
       dash = b[1] != null;
     }
     if (next == null || next <= last) break;
-    // Without a letter in front, a far number is something else: `S05E01-24`.
-    if (!p && next - last > 3) break;
+    if (next - last > (p || pack ? MOST : NEAR)) break;
     if (dash) episodes.push(...span(last + 1, next));
     else if (next === last + 1) episodes.push(next);
     else break;
     rest = rest.slice(whole.length);
-    if (episodes.length > 60) break;
+    if (episodes.length > MOST) break;
   }
   return { episodes: unique(episodes), read: after.length - rest.length };
 }
@@ -141,8 +175,14 @@ export function folderSeason(folder: string): number | null {
   const last = said[said.length - 1];
   const after = text.slice(last.index! + last[0].length);
   // "Season 1-9", "Seasons 1 to 7", "Season 1 2 3 4", "S01-S09"
-  if (/^\s*(?:-|~|&|\+|,|to|and|through|\s)\s*(?:s|season)?\s*0*\d{1,2}(?![\dpi])/i.test(after)) return null;
+  if (/^\s*(?:-|~|&|\+|,|to|and|through|\s)\s*(?:s|season)?\s*0*\d{1,2}(?![\dpi]| ?(?:bits?|ch|k|fps)(?![a-z]))/i.test(after)) return null;
   return seasons[0];
+}
+
+/** What stands after the first of the numbers: the name of the show may be before it. */
+function afterNumber(text: string, first: number | undefined): string {
+  const at = first == null ? null : new RegExp(`(?<![a-z\\d])0*${first}(?:v\\d)?(?![a-z\\d])`, "i").exec(text);
+  return at ? text.slice(at.index + at[0].length).replace(/^[ -]+/, "") : text;
 }
 
 /** The numbers left once everything that is not an episode is gone. */
@@ -155,12 +195,18 @@ function looseNumbers(text: string): number[] {
 /**
  * @param path the file, with its folders where they are known
  * @param pack the name of the pack: it says the season when the files do not
+ * @param shared how many folders all the files of the pack are in: "TV + OVA + Specials"
+ *   at the top says nothing of one of them
+ * @param many it is the name of a release, not of a file: `S01E01-10` is ten files
  */
-export function parseEpisodeName(path: string, pack?: string | null): EpisodeName {
+export function parseEpisodeName(path: string, pack?: string | null, shared = 0, many = false): EpisodeName {
   const parts = path.split(/[\\/]+/).filter(Boolean);
   const file = (parts.pop() ?? "").replace(EXTENSION, "");
   const text = spaced(file);
-  const extra = [...parts, text].some((p) => EXTRA.test(spaced(p)));
+  const own = [...parts.slice(shared), text].map(spaced);
+  const junk = own.some((p) => JUNK.test(p));
+  const special = own.map((p) => SPECIAL.exec(p)?.[0].toLowerCase()).find(Boolean);
+  const extra = junk || special != null;
 
   let folder: number | null = null;
   for (const name of [...parts.reverse(), pack ?? ""]) {
@@ -174,6 +220,8 @@ export function parseEpisodeName(path: string, pack?: string | null): EpisodeNam
     episodes,
     loose: [],
     extra: extra || season === 0,
+    junk,
+    special,
     rest: rest.trim(),
   });
 
@@ -184,14 +232,20 @@ export function parseEpisodeName(path: string, pack?: string | null): EpisodeNam
     full && glued && glued.index > full.index && glued.index < full.index + full[0].length && glued[1] === full[1];
   if (full && !twice) {
     const after = text.slice(full.index + full[0].length);
-    const { episodes, read } = more(Number(full[2]), after);
+    const { episodes, read } = more(Number(full[2]), after, { season: Number(full[1]), pack: many });
     return named(Number(full[1]), episodes, after.slice(read));
   }
   const cross = CROSS.exec(text);
   if (cross) {
     const after = text.slice(cross.index + cross[0].length);
-    const { episodes, read } = more(Number(cross[2]), after, true);
+    const { episodes, read } = more(Number(cross[2]), after, { cross: true, pack: many });
     return named(Number(cross[1]), episodes, after.slice(read));
+  }
+  const stuck = STUCK.exec(text);
+  if (stuck) {
+    const after = text.slice(stuck.index + stuck[0].length);
+    const { episodes, read } = more(Number(stuck[2]), after, { season: Number(stuck[1]) });
+    return named(Number(stuck[1]), episodes, after.slice(read));
   }
   const dots = BRACKET_DOTS.exec(file);
   if (dots) {
@@ -211,6 +265,9 @@ export function parseEpisodeName(path: string, pack?: string | null): EpisodeNam
     return named(null, episodes, after.slice(read));
   }
 
+  const one = CROSS_ONE.exec(text);
+  if (one) return named(Number(one[1]), [Number(one[2])], text.slice(one.index + one[0].length));
+
   const counted = DASH.exec(text) ?? BRACKET_NUMBER.exec(text);
   if (counted && !YEAR.test(counted[1])) {
     const from = Number(counted[1]);
@@ -222,7 +279,7 @@ export function parseEpisodeName(path: string, pack?: string | null): EpisodeNam
     };
   }
   const loose = looseNumbers(text);
-  return { ...named(null, [], text.replace(/^\d+[ -]*/, "")), loose };
+  return { ...named(null, [], afterNumber(text, loose[0])), loose };
 }
 
 /** For the log and the tests: `S5E1-2`, `#26`, `?`. */

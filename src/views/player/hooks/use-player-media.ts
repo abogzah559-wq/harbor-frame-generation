@@ -182,7 +182,7 @@ export function usePlayerMedia(params: {
   });
 
   useTraktScrobble({ src, covers: current.covers, snap });
-  useSimklScrobble({ src, snap });
+  useSimklScrobble({ src, covers: current.covers, snap });
   const { url: playingUrl, headers: playingHeaders } = loaded ?? src;
   const download = useVideoDownload({ url: playingUrl, meta: src.meta, episode: src.episode });
   const doDownloadSubtitle = useCallback(async () => {

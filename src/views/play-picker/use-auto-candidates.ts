@@ -123,8 +123,9 @@ export function useAutoCandidates(args: {
       sourceEntry ? filteredPicker.all.find((s) => streamMatchesSource(s, sourceEntry)) ?? null : null;
     const instantPlayable = (s: ScoredStream | null) => !!s && (isCached(s) || !!s.url);
     if (!matchScores) {
-      if (sourceLocked && instantPlayable(sourceMatch)) push(sourceMatch);
+      // It was tried before the addons answered: it keeps its place, or the one after it is missed.
       if (pack) push(pack);
+      if (sourceLocked && instantPlayable(sourceMatch)) push(sourceMatch);
       // Another release may count its episodes another way: the one that plays comes first.
       const near = before ? sorted.filter((s) => instantPlayable(s) && releaseDistance(s, before) < 3) : [];
       near.sort((a, b) => releaseDistance(a, before) - releaseDistance(b, before));

@@ -9,16 +9,18 @@ import { bareTitle, tells, type EpisodeTitle } from "./episode-titles";
 /** An episode of the list that releases are numbered by. */
 export type Listed = EpisodeTitle & { season: number };
 
-/** The numbers alone, when nothing more is known in time. */
-export function plainHint(episode: PlayEpisode | undefined): EpisodeHint | undefined {
+/** The numbers alone, when nothing more is known in time. `metaId`: the title it is of. */
+export function plainHint(episode: PlayEpisode | undefined, metaId = ""): EpisodeHint | undefined {
   if (!episode) return undefined;
   const mapped = episode.imdbSeason != null && episode.imdbEpisode != null;
-  const ownList = episode.kitsuStreamId != null && !mapped;
+  // An anime site counts every entry from 1.
+  const ofEntry = episode.kitsuStreamId != null || isAnimeId(metaId);
+  const ownList = ofEntry && !mapped;
   const shift = mapped ? episode.episode - episode.imdbEpisode! : 0;
   return {
     season: mapped ? episode.imdbSeason! : (episode.season ?? null),
     episode: mapped ? episode.imdbEpisode! : (episode.episode ?? null),
-    entryEpisode: episode.kitsuStreamId != null || mapped ? episode.episode : null,
+    entryEpisode: ofEntry || mapped ? episode.episode : null,
     unsure: ownList,
     own: (n) => (n + shift > 0 ? [n + shift] : []),
   };
@@ -31,13 +33,23 @@ const absoluteOf = (listed: Listed[], season: number, episode: number): number |
 
 const titleAt = (list: EpisodeTitle[], episode: number) => bareTitle(list.find((e) => e.episode === episode)?.title ?? "");
 
+/** "Home Coming" is "Homecoming". */
+const squeezed = (title: string) => title.replace(/ /g, "");
+
 /** The same episode in the other list, by its name. */
 function placeOf(shown: EpisodeTitle[], listed: Listed[], season: number, episode: number): Listed | null {
   const here = listed.filter((e) => e.season === season);
   const title = titleAt(shown, episode);
   if (here.length === 0 || !tells(title)) return null;
-  const same = (e: Listed) => bareTitle(e.title) === title;
-  const hits = here.some(same) ? here.filter(same) : title.length >= 8 ? listed.filter(same) : [];
+  const same = (e: Listed) => squeezed(bareTitle(e.title)) === squeezed(title);
+  // In another season only where the episode beside it is there as well: many a show has
+  // a "Homecoming" in more than one.
+  const beside = (e: Listed) =>
+    [-1, 1].some((by) => {
+      const next = titleAt(shown, episode + by);
+      return tells(next) && next !== title && listed.some((o) => o.season === e.season && o.episode === e.episode + by && bareTitle(o.title) === next);
+    });
+  const hits = here.some(same) ? here.filter(same) : title.length >= 8 ? listed.filter((e) => same(e) && beside(e)) : [];
   if (hits.length === 0 || hits.some((e) => e.season !== hits[0].season)) return null;
   // The first half for the first, the second for the second.
   const part = shown.filter((e) => e.episode < episode && bareTitle(e.title) === title).length;
@@ -101,7 +113,7 @@ async function build(
   imdbId: string | null | undefined,
   tmdbKey: string | undefined,
 ): Promise<EpisodeHint | undefined> {
-  const plain = plainHint(episode)!;
+  const plain = plainHint(episode, meta.id)!;
   const { season, episode: number } = plain;
   if (season == null || number == null) return plain;
   const show = episode.imdbId ?? (meta.id.startsWith("tt") ? meta.id : imdbId);
@@ -120,6 +132,12 @@ async function build(
   return { ...plain, ...inReleaseNumbers(shown, listed, season, number) };
 }
 
+/** An episode with the name of the show cannot be told by it: every file carries that. */
+function withoutShowName(hint: EpisodeHint, meta: Meta): EpisodeHint {
+  const names = new Set([meta.name, meta.releaseTitle].flatMap((n) => (n ? [bareTitle(n)] : [])));
+  return { ...hint, titles: hint.titles?.map((t) => (names.has(bareTitle(t.title)) ? { ...t, title: "" } : t)) };
+}
+
 /** What names the episode that is asked for: never throws, and never takes long. */
 export function episodeHint(
   meta: Meta,
@@ -131,14 +149,16 @@ export function episodeHint(
   const key = [meta.id, imdbId ?? "", tmdbKey ? 1 : 0, episode.season, episode.episode, episode.imdbSeason, episode.imdbEpisode, episode.kitsuStreamId, episode.releaseName ?? episode.name].join("|");
   let work = known.get(key);
   if (!work) {
-    work = build(meta, episode, imdbId, tmdbKey).catch(() => {
-      known.delete(key);
-      return plainHint(episode);
-    });
+    work = build(meta, episode, imdbId, tmdbKey)
+      .then((hint) => hint && withoutShowName(hint, meta))
+      .catch(() => {
+        known.delete(key);
+        return plainHint(episode, meta.id);
+      });
     known.set(key, work);
     if (known.size > KEEP) known.delete(known.keys().next().value!);
   }
-  return within(work, WAIT_MS, plainHint(episode));
+  return within(work, WAIT_MS, plainHint(episode, meta.id));
 }
 
 /** The episode with the numbers that addons and releases know it by. */

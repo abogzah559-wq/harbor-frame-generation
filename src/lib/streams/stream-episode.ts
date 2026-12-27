@@ -3,6 +3,7 @@ import {
   isEpisodeHint,
   isVideoName,
   judgeEpisodeName,
+  maybeOtherSeason,
   parseEpisodeName,
   sayEpisodeName,
   type EpisodeHint,
@@ -41,13 +42,14 @@ export function judgeStream(s: Named, hint: EpisodeHint | null | undefined): Str
   let read = file ? parseEpisodeName(file, lines.find((l) => l !== file && !isVideoName(l))) : null;
   if (!read) {
     // The name of a release, or any words of the addon: only a season with an episode counts.
-    read = lines.map((l) => parseEpisodeName(l)).find((r) => r.ownSeason && r.episodes.length > 0) ?? null;
+    read = lines.map((l) => parseEpisodeName(l, null, 0, true)).find((r) => r.ownSeason && r.episodes.length > 0) ?? null;
     if (!read) return { verdict: "unknown", read: null };
   }
   const { episode, season } = hint;
   let verdict = judgeEpisodeName(read, hint);
   // An addon that was asked for an entry of an anime knows better than a count over its seasons.
   if (verdict === "other" && hint.entryEpisode != null && read.absolute?.length && read.episodes.length === 0) verdict = "unknown";
+  if (verdict === "other" && maybeOtherSeason(read, hint)) verdict = "unknown";
   const said = read.season == null || read.season === season ? saidEpisodes(read.rest, hint.titles) : [];
   if (said.length > 0 && !said.includes(episode)) {
     // The number is of another list: a pack that is opened here has the right file as well.
@@ -55,7 +57,8 @@ export function judgeStream(s: Named, hint: EpisodeHint | null | undefined): Str
     return { verdict: wrong, read };
   }
   if (said.includes(episode) && verdict !== "within") return { verdict: "same", episodes: said, read };
-  if (verdict === "within") return { verdict, episodes: episodesHeld(read, hint), read };
+  // `S01E01-E10` is one file only where it is the name of one: else it is a pack, and this is a part of it.
+  if (verdict === "within") return { verdict, episodes: file && isVideoName(file) ? episodesHeld(read, hint) : undefined, read };
   return { verdict, episodes: verdict === "same" ? [episode] : undefined, read };
 }
 

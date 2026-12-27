@@ -47,6 +47,8 @@ export type PlayerSrc = {
   /** `byHand`: the viewer pressed it, it was not only the suggestion. */
   subtitlePreselect?: { off: boolean; url?: string; lang?: string; title?: string; byHand?: boolean };
   attempt?: number;
+  /** Sources that were passed over before this one was opened. */
+  passedOver?: number;
   autoFired?: boolean;
   resume?: boolean;
   startFromZero?: boolean;

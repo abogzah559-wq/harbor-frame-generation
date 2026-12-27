@@ -19,7 +19,7 @@ export function useEpisodeHint(
   useEffect(() => {
     if (!episode) return;
     let alive = true;
-    const late = window.setTimeout(() => alive && setState((s) => (s?.key === key ? s : { key, hint: plainHint(episode) })), HOLD_MS);
+    const late = window.setTimeout(() => alive && setState((s) => (s?.key === key ? s : { key, hint: plainHint(episode, meta.id) })), HOLD_MS);
     void episodeHint(meta, episode, imdbId, tmdbKey).then((hint) => {
       window.clearTimeout(late);
       if (alive) setState({ key, hint });
@@ -31,5 +31,5 @@ export function useEpisodeHint(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, tmdbKey]);
   if (!episode) return { hint: undefined, ready: true };
-  return state?.key === key ? { hint: state.hint, ready: true } : { hint: plainHint(episode), ready: false };
+  return state?.key === key ? { hint: state.hint, ready: true } : { hint: plainHint(episode, meta.id), ready: false };
 }

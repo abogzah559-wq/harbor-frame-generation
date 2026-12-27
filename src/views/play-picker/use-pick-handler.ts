@@ -19,9 +19,10 @@ import { episodeHint, shownEpisodes } from "@/lib/streams/episode-hint";
 import { identityOf, isFileOfAnother } from "@/lib/streams/episode-identity";
 import { judgeStream, logEpisode } from "@/lib/streams/stream-episode";
 import { rememberSource } from "@/lib/streams/played-source";
+import { fileBefore } from "@/lib/streams/same-release";
 import { registerStreamProxy } from "@/lib/stream-proxy";
 import type { ScoredStream } from "@/lib/streams/types";
-import type { PlayInvite } from "@/lib/together/protocol";
+import type { PlayInvite, SourceDescriptor } from "@/lib/together/protocol";
 import { buildPlayInvite } from "@/lib/together/build-invite";
 import { type PlayEpisode, type PlayerSrc } from "@/lib/view";
 import { openInAppBrowser, openUrl } from "@/lib/window";
@@ -43,6 +44,7 @@ export function usePickHandler({
   p2pAutoConsent,
   inSession,
   canInvite,
+  hostSource,
   inviteSentRef,
   sendInvite,
   claimHost,
@@ -74,6 +76,8 @@ export function usePickHandler({
   p2pAutoConsent: boolean;
   inSession: boolean;
   canInvite: boolean;
+  /** What the one who leads the room plays. */
+  hostSource?: SourceDescriptor | null;
   inviteSentRef: React.MutableRefObject<string | null>;
   sendInvite: (invite: PlayInvite) => void;
   claimHost: (fresh: boolean) => void;
@@ -162,7 +166,8 @@ export function usePickHandler({
           );
           if (videoFiles.length === 0) continue;
           const seaNum = episode?.season ?? 1;
-          const numbers = packEpisodes(videoFiles, seaNum);
+          const of = await episodeHint(meta, episode, imdbId, tmdbKey);
+          const numbers = packEpisodes(videoFiles, seaNum, null, of?.season === seaNum ? of : undefined);
           // Names that say nothing at all: the order of the files is all there is.
           const inOrder = numbers.every((n) => n == null);
           for (let i = 0; i < videoFiles.length; i++) {
@@ -190,7 +195,13 @@ export function usePickHandler({
 
       const known = await episodeHint(meta, episode, imdbId, tmdbKey);
       if (ac.signal.aborted) return;
-      const hint = known && { ...known, byHand: !autoPickRef.current };
+      const theirs = !!hostSource?.infoHash && stream.infoHash?.toLowerCase() === hostSource.infoHash.toLowerCase();
+      const hint = known && {
+        ...known,
+        byHand: !autoPickRef.current,
+        after: stream.goesOn && episode ? fileBefore(stream, meta.id, episode) : null,
+        shared: theirs && stream.fileIdx === hostSource.fileIdx,
+      };
       const r = await resolveStream(stream, debrids, ac.signal, userCommitted, forceP2p, hint);
       if (ac.signal.aborted) return;
       if (!r.ok) {
@@ -224,7 +235,7 @@ export function usePickHandler({
       if (episode && intent !== "download" && intent !== "download-season") {
         const at = { metaId: meta.id, season: episode.season, episode: episode.episode };
         const said = streamRef.sure || judgeStream(stream, hint).verdict === "same";
-        if (autoPickRef.current && !said && isFileOfAnother(at, identityOf(streamRef, r.data.url))) {
+        if (autoPickRef.current && !said && !hostSource && isFileOfAnother(at, identityOf(streamRef, r.data.url))) {
           logEpisode(
             hint,
             { addon: stream.addonName, infoHash: stream.infoHash, fileIdx: streamRef.fileIdx, name: streamRef.fileName },
@@ -308,6 +319,7 @@ export function usePickHandler({
         notWebReady: r.data.notWebReady,
         subtitles: r.data.subtitles,
         attempt: attempt ?? 0,
+        passedOver: autoPickRef.current ? autoRef.current.idx : undefined,
         autoFired: autoPickRef.current,
         resume: !!resume,
         streamRef,

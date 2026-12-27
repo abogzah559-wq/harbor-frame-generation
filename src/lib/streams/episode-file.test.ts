@@ -86,8 +86,9 @@ const NAMES: Array<[string, number, number, string, "same" | "within" | "other" 
   ["The Office/Season 4/Episode 7 - Survivor Man-syn.mkv", 5, 7, "S4E7", "other"],
   ["The.Office.US.S05.1080p/E07 Customer Survey.mp4", 5, 7, "S5E7", "same"],
   ["The Office (Season 05)/Ep07.mkv", 5, 7, "S5E7", "same"],
-  ["Show S01-S09/Ep07.mkv", 5, 7, "E7", "same"],
-  ["Show Seasons 1 to 7/Ep07.mkv", 5, 7, "E7", "same"],
+  // Of which season, it does not say.
+  ["Show S01-S09/Ep07.mkv", 5, 7, "E7", "unknown"],
+  ["Show Seasons 1 to 7/Ep07.mkv", 5, 7, "E7", "unknown"],
   // Anime.
   ["[SubsPlease] One Piece - 1122 (1080p) [5262249D].mkv", 1, 1122, "#1122", "same"],
   ["[SubsPlease] One Piece - 1122 (1080p) [5262249D].mkv", 22, 37, "#1122", "same", { absolute: 1122 }],

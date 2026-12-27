@@ -417,6 +417,7 @@ export function PlayPicker({
     p2pAutoConsent,
     inSession,
     canInvite,
+    hostSource: hostSourceForMedia,
     inviteSentRef,
     sendInvite,
     claimHost,

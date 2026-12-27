@@ -3,6 +3,7 @@ import { useSimkl } from "./provider";
 import { simklScrobble, buildBody } from "./scrobble";
 import { getPlaybackPosition } from "@/lib/player/playback-clock";
 import { useSettings } from "@/lib/settings";
+import { playedEpisodes } from "@/lib/streams/double-episode";
 import type { PlayerSrc } from "@/lib/view";
 import {
   SIMKL_API_BASE,
@@ -23,7 +24,13 @@ type LastAction = "start" | "pause" | "stop" | null;
 
 const STUB_MAX_SEC = 150;
 
-export function useSimklScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }): void {
+/** Two episodes in one file are watched together. */
+function send(action: "start" | "pause" | "stop", metaId: string, episode: PlayerSrc["episode"], progress: number, covers?: number[]): void {
+  const of = action === "stop" && episode ? playedEpisodes({ episode, covers }) : [episode];
+  for (const one of of) void simklScrobble(action, metaId, one, progress);
+}
+
+export function useSimklScrobble({ src, covers = src.covers, snap }: { src: PlayerSrc; covers?: number[]; snap: Snap }): void {
   const { isConnected } = useSimkl();
   const { settings } = useSettings();
   const enabled = isConnected && settings.simklScrobbleEnabled;
@@ -38,8 +45,8 @@ export function useSimklScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }):
   const episode = src.episode?.episode;
   const key = `${metaId}|${season ?? ""}|${episode ?? ""}`;
 
-  const stopArgsRef = useRef({ metaId, episode: src.episode, snap });
-  stopArgsRef.current = { metaId, episode: src.episode, snap };
+  const stopArgsRef = useRef({ metaId, episode: src.episode, covers, snap });
+  stopArgsRef.current = { metaId, episode: src.episode, covers, snap };
 
   useEffect(() => {
     if (!enabled) return;
@@ -50,7 +57,8 @@ export function useSimklScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }):
       const progress = Math.min(100, Math.max(0, (getPlaybackPosition() / a.snap.durationSec) * 100));
       if (progress < SIMKL_WATCHED_RATIO * 100 && !pauseOnPauseRef.current) return;
       const action = progress >= SIMKL_WATCHED_RATIO * 100 ? "stop" : "pause";
-      sendBeacon(a.metaId, a.episode, progress, action);
+      const of = action === "stop" && a.episode ? playedEpisodes({ episode: a.episode, covers: a.covers }) : [a.episode];
+      for (const one of of) sendBeacon(a.metaId, one, progress, action);
       lastActionRef.current = action;
     };
     window.addEventListener("pagehide", onPageHide);
@@ -80,7 +88,7 @@ export function useSimklScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }):
 
     if (snap.status === "ended") {
       if (lastActionRef.current === "start" || lastActionRef.current === "pause") {
-        void simklScrobble("stop", metaId, src.episode, 100);
+        send("stop", metaId, src.episode, 100, stopArgsRef.current.covers);
         lastActionRef.current = "stop";
       }
       return;
@@ -134,7 +142,7 @@ export function useSimklScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }):
         const progress = Math.min(100, (getPlaybackPosition() / a.snap.durationSec) * 100);
         const action = progress >= SIMKL_WATCHED_RATIO * 100 ? "stop" : "pause";
         if (action === "stop" || pauseOnPauseRef.current) {
-          void simklScrobble(action, a.metaId, a.episode, progress);
+          send(action, a.metaId, a.episode, progress, a.covers);
         }
         lastActionRef.current = action;
       } else {

@@ -1,4 +1,5 @@
 import type { PlayerStreamRef } from "@/lib/view";
+import { isVideoName } from "./episode-name";
 import type { ScoredStream } from "./types";
 
 /** What tells one file from another, as much of it as is known. */
@@ -55,7 +56,9 @@ export function sameFile(a: FileIdentity, b: FileIdentity): boolean | null {
     if (a.durationSec && b.durationSec) return Math.abs(a.durationSec - b.durationSec) < 0.1;
   }
   if (a.url && b.url && a.url === b.url) return true;
-  if (a.name && b.name && a.size && b.size) return base(a.name) === base(b.name) && a.size === b.size;
+  // Some addons give every episode the name and the size of its pack.
+  const files = !!a.name && !!b.name && isVideoName(a.name) && isVideoName(b.name);
+  if (files && a.size && b.size) return base(a.name!) === base(b.name!) && a.size === b.size;
   return null;
 }
 

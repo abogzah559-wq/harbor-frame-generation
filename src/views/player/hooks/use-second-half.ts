@@ -5,6 +5,7 @@ import type { PlayerBridge, PlayerSnapshot } from "@/lib/player/bridge";
 import { getPlaybackPosition } from "@/lib/player/playback-clock";
 import { startInDouble } from "@/lib/streams/double-episode";
 import type { PlayerSrc } from "@/lib/view";
+import { useLoadedSource } from "./use-loaded-source";
 
 const NOTE_MS = 4000;
 
@@ -26,9 +27,12 @@ export function useSecondHalf({
   const key = episode && (covers?.length ?? 0) > 1 ? `${src.url}|${episode.season}|${episode.episode}` : null;
   const doneRef = useRef<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const opened = useLoadedSource(`${src.url}|${episode?.season}|${episode?.episode}`, snap.source);
 
   useEffect(() => {
     if (!key || !episode || guest || doneRef.current === key) return;
+    // When another source takes over, the player still has the file before for a moment.
+    if (snap.source && !opened && snap.source.url !== src.url) return;
     if (snap.status !== "playing" && snap.status !== "paused") return;
     if (snap.durationSec <= 0 || snap.chapters.length === 0) return;
     doneRef.current = key;
@@ -37,7 +41,7 @@ export function useSecondHalf({
     if (start == null || Math.max(getPlaybackPosition(), snap.source?.startAtSec ?? 0) >= start - 60) return;
     bridgeRef.current?.seek(start);
     setNote(t("Episode {n} starts here", { n: episodeNumber(episode) }));
-  }, [key, episode, covers, guest, snap.status, snap.durationSec, snap.chapters, snap.source, bridgeRef, t]);
+  }, [key, src.url, episode, covers, guest, snap.status, snap.durationSec, snap.chapters, snap.source, opened, bridgeRef, t]);
 
   useEffect(() => {
     if (!note) return;

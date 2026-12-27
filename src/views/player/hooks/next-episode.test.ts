@@ -119,6 +119,14 @@ describe("the file of the episode before", () => {
     expect(lastPlayedEpisode()).toMatchObject({ episode: 2 });
   });
 
+  it("goes on after the ones that did not open before it", async () => {
+    const h = await renderHook(guard, { src: src(1), snap: loaded(1000) });
+    const wrong = src(2, { url: "https://c.example/1", streamRef: { infoHash: null }, passedOver: 2 });
+    await h.rerender({ src: wrong, snap: loaded(1000) });
+    // One wrong file is not three, whatever its place in the list.
+    expect(openPicker).toHaveBeenLastCalledWith(meta, wrong.episode, { autoPlay: true, goesOn: true, attempt: 3 });
+  });
+
   it.each([
     ["a double that says so", { covers: [1, 2] } as Partial<PlayerSrc>, src(2, { covers: [1, 2] })],
     ["picked by hand", {}, src(2, { autoFired: false, streamRef: { infoHash: HASH, fileIdx: 1, fileName: "f1.mkv" } })],
@@ -147,6 +155,16 @@ describe("the second half of a double", () => {
     expect(h.result.current).toBe("Episode 2 starts here");
     await h.rerender({ src: src(2, { covers: [1, 2] }), snap: snapshot({ durationSec: 2600, chapters: [...chapters] }) });
     expect(seek).toHaveBeenCalledTimes(1);
+  });
+  it("waits for its own file when another one still plays", async () => {
+    const before = { source: { url: "https://a.example/3" }, durationSec: 1300, chapters: [0, 60, 640, 1200].map((startSec) => ({ title: "", startSec })) } as Partial<PlayerSnapshot>;
+    const h = await renderHook(half, { src: src(3, { url: "https://a.example/3" }), snap: snapshot(before) });
+    const double = src(2, { url: "https://a.example/double", covers: [1, 2] });
+    await h.rerender({ src: double, snap: snapshot(before) });
+    expect(seek).not.toHaveBeenCalled();
+    await h.rerender({ src: double, snap: snapshot({ status: "loading" }) });
+    await h.rerender({ src: double, snap: snapshot({ durationSec: 2600, chapters, source: { url: "https://a.example/double" } } as Partial<PlayerSnapshot>) });
+    expect(seek.mock.calls).toEqual([[1310]]);
   });
   it("leaves the first half, a file without chapters, and a place that is gone on from", async () => {
     await renderHook(half, { src: src(1, { covers: [1, 2] }), snap: snapshot({ durationSec: 2600, chapters }) });

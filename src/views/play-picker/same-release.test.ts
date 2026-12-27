@@ -65,6 +65,8 @@ describe("the order of the sources", () => {
   it("a source kept for the season stays first, and a room goes by its host", async () => {
     const kept = { infoHash: OTHER, addonId: "comet", savedAt: 1, resolution: "4K" };
     expect((await order(all, { before: before(), sourceEntry: kept, sourceLocked: true }))[0]).toBe("best");
+    // The pack that plays was asked before the addons answered: it keeps its place, and the kept source is next.
+    expect((await order(all, { before: before({ packFiles: 12 }), sourceEntry: kept, sourceLocked: true })).slice(0, 2)).toEqual(["the pack", "best"]);
     expect((await order(all, { before: before({ packFiles: 12 }), hostSource: { infoHash: OTHER } as never }))[0]).toBe("best");
   });
 
@@ -87,6 +89,7 @@ describe("the start on its own", () => {
     const autoFiredRef = useRef(false);
     const [settled, setAutoSettleReady] = useState(false);
     useAutoFire({ autoActive: true, attempt, autoCandidates: candidates, resolving: null, autoAttemptIdx: idx, autoSettleReady: settled, pipelineDone: done, firstResultAt, isCached, p2pAutoConsent: false, preferredLangs: [], hasStrongAddon: false, isTorrentioStream: () => false, hint, before, setAutoExhausted, autoFiredRef, setAutoSettleReady, setAutoCancelled: () => {}, onPlay });
+    return autoFiredRef;
   };
   const pack = packGoesOn(before({ packFiles: 12 }))!;
   beforeEach(() => {
@@ -108,6 +111,17 @@ describe("the start on its own", () => {
     expect(onPlay).not.toHaveBeenCalled();
     await h.act(() => vi.advanceTimersByTimeAsync(1600));
     expect(onPlay.mock.calls.map((c) => c[0])).toEqual([best]);
+  });
+
+  it("takes one that is surely right soon after a pack that does not have it", async () => {
+    const p: P = { candidates: [pack, { ...best, name: "⚡ Comet" } as ScoredStream], before: before({ packFiles: 12 }), firstResultAt: performance.now() };
+    const h = await renderHook(fire, p);
+    expect(onPlay).toHaveBeenCalledTimes(1);
+    h.result.current.current = false;
+    await h.rerender({ ...p, idx: 1 });
+    await h.act(() => vi.advanceTimersByTimeAsync(450));
+    expect(onPlay).toHaveBeenCalledTimes(2);
+    expect(onPlay.mock.calls[1][0].name).toBe("⚡ Comet");
   });
 
   it("waits for the others after a pack that does not have it, and gives up with none", async () => {

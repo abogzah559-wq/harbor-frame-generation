@@ -16,6 +16,8 @@ import type { PlayEpisode, PlayerSrc } from "@/lib/view";
 
 /** Sources that are tried on their own before the viewer is asked. */
 const MAX_TRIES = 3;
+/** How many were the wrong file for this episode. */
+let turnedDown = { at: "", times: 0 };
 
 type OpenPicker = (
   meta: Meta,
@@ -59,19 +61,22 @@ export function useEpisodeGuard({
     if (src.autoFired && !guest && !streamRef?.sure && isFileOfAnother(here, file, before)) {
       if (turnedDownRef.current === src.url) return;
       turnedDownRef.current = src.url;
-      const attempt = (src.attempt ?? 0) + 1;
+      turnedDown = { at, times: turnedDown.at === at ? turnedDown.times + 1 : 1 };
+      // The next in line: those before this one did not open.
+      const attempt = (src.attempt ?? 0) + (src.passedOver ?? 0) + 1;
       logEpisode(
         { season: here.season, episode: here.episode },
         { addon: behind?.stream.addonName, infoHash: streamRef?.infoHash, fileIdx: streamRef?.fileIdx, name: streamRef?.fileName },
-        `the file of S${before!.season}E${before!.episode}, turned down (${attempt} of ${MAX_TRIES})`,
+        `the file of S${before!.season}E${before!.episode}, turned down (${turnedDown.times} of ${MAX_TRIES})`,
       );
       clearPlayback(metaId, here.season, here.episode);
       rememberPlayedEpisode(before);
       bridgeRef.current?.destroy();
       bridgeRef.current = null;
-      openPicker(src.meta, episode, attempt < MAX_TRIES ? { autoPlay: true, goesOn: true, attempt } : { autoPlay: false });
+      openPicker(src.meta, episode, turnedDown.times < MAX_TRIES ? { autoPlay: true, goesOn: true, attempt } : { autoPlay: false });
       return;
     }
+    turnedDown = { at: "", times: 0 };
     rememberPlayedEpisode({
       ...here,
       covers: src.covers ?? [here.episode],

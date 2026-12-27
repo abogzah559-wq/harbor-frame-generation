@@ -1,4 +1,5 @@
-import type { PlayedEpisode } from "./episode-identity";
+import { lastPlayedEpisode, type PlayedEpisode } from "./episode-identity";
+import type { EpisodeHint } from "./episode-file";
 import type { ScoredStream } from "./types";
 
 const hashOf = (s: { infoHash?: string | null; url?: string | null }): string | null =>
@@ -48,6 +49,21 @@ export function packGoesOn(before: PlayedEpisode | null): ScoredStream | null {
     behaviorHints: hints,
     goesOn: true,
   };
+}
+
+/** The file of this very pack that played, and how many episodes before this one. */
+export function fileBefore(
+  pack: ScoredStream,
+  metaId: string,
+  at: { season: number; episode: number },
+  before: PlayedEpisode | null = lastPlayedEpisode(),
+): EpisodeHint["after"] {
+  const name = before?.ref?.fileName;
+  if (!before || !name || before.metaId !== metaId || before.season !== at.season) return null;
+  if (hashOf(pack) == null || hashOf(pack) !== (hashOf(before.ref ?? {}) ?? before.hash)) return null;
+  // From the last of a double on, from the first of it back.
+  const from = at.episode > before.episode ? Math.max(...before.covers) : Math.min(...before.covers);
+  return at.episode === from ? null : { name, by: at.episode - from };
 }
 
 export { hashOf };
