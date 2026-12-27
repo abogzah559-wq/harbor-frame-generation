@@ -2560,7 +2560,6 @@ header .harbor-win-control.harbor-win-solid.harbor-win-close:hover {
   --rank-slide: 6%;
   transform: translate3d(0, 0, 0) scale(1);
   transition: transform var(--card-time) var(--card-ease);
-  will-change: transform;
 }
 [dir="rtl"] .harbor-rank-poster {
   --rank-slide: -6%;
@@ -2579,12 +2578,20 @@ header .harbor-win-control.harbor-win-solid.harbor-win-close:hover {
   background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.16) 44%, transparent 68%);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
   opacity: 0;
-  transition: opacity var(--card-time) var(--card-ease);
+  visibility: hidden;
+  transition:
+    opacity var(--card-time) var(--card-ease),
+    visibility var(--card-time);
 }
 .group:hover > .harbor-rank-poster::after,
 .group:focus-visible > .harbor-rank-poster::after {
   opacity: 1;
+  visibility: visible;
 }
+
+/* What a card has only under the mouse is hidden until then, not just seen through:
+   the browser keeps what is see-through as a piece of its own, and a page of cards
+   would be three times as many pieces to put together. */
 
 /* Cards under the mouse. Every card in a row speaks the same way: it comes
    forward (a little larger and higher), its shadow deepens and light falls on
@@ -2607,7 +2614,15 @@ header .harbor-win-control.harbor-win-solid.harbor-win-close:hover {
     transform var(--card-time) var(--card-ease),
     opacity var(--card-time) var(--card-ease);
 }
-.harbor-lift {
+/* A layer of its own for what the mouse moves: for the cards of the row it is on, not
+   for the hundred cards of a page, which would all have to be put together again
+   whenever anything is drawn while the page scrolls. */
+.group\/row:hover .harbor-lift,
+.group\/row:hover .harbor-rank-poster,
+.group\/row:hover .harbor-tile-body,
+.group:hover > .harbor-lift,
+.group:hover > button > .harbor-lift,
+.harbor-tile:hover > .harbor-tile-body {
   will-change: transform;
 }
 .harbor-lift::before,
@@ -2618,8 +2633,11 @@ header .harbor-win-control.harbor-win-solid.harbor-win-close:hover {
   border-radius: var(--card-radius, var(--poster-radius, 12px));
   box-shadow: var(--card-shadow);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity var(--card-time) var(--card-ease);
+  transition:
+    opacity var(--card-time) var(--card-ease),
+    visibility var(--card-time);
 }
 .group:hover > .harbor-lift,
 .group:focus-visible > .harbor-lift,
@@ -2637,6 +2655,7 @@ header .harbor-win-control.harbor-win-solid.harbor-win-close:hover {
 .group:hover > .harbor-rank-poster::before,
 .group:focus-visible > .harbor-rank-poster::before {
   opacity: 1;
+  visibility: visible;
 }
 html[data-theme-card="stremio"] button.group:not([data-no-card-ring]):hover > .harbor-lift::before {
   opacity: 0;
@@ -2648,9 +2667,6 @@ html[data-theme-card="stremio"] button.group:not([data-no-card-ring]):hover > .h
   z-index: 2;
 }
 .harbor-tile-body {
-  /* On the GPU before the first hover: making the layer at hover time showed a
-     black card for a frame in WebView2. */
-  will-change: transform;
   transition: transform var(--card-time) var(--card-ease);
 }
 .harbor-tile-body::before {
@@ -2660,7 +2676,10 @@ html[data-theme-card="stremio"] button.group:not([data-no-card-ring]):hover > .h
   border-radius: inherit;
   box-shadow: var(--card-shadow);
   opacity: 0;
-  transition: opacity var(--card-time) var(--card-ease);
+  visibility: hidden;
+  transition:
+    opacity var(--card-time) var(--card-ease),
+    visibility var(--card-time);
 }
 .harbor-tile-face {
   overflow: hidden;
@@ -2677,7 +2696,10 @@ html[data-theme-card="stremio"] button.group:not([data-no-card-ring]):hover > .h
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 42%, transparent 62%);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
   opacity: 0;
-  transition: opacity var(--card-time) var(--card-ease);
+  visibility: hidden;
+  transition:
+    opacity var(--card-time) var(--card-ease),
+    visibility var(--card-time);
 }
 .harbor-tile-title {
   transition: transform var(--card-time) var(--card-ease);
@@ -2694,6 +2716,7 @@ html[data-theme-card="stremio"] button.group:not([data-no-card-ring]):hover > .h
 .harbor-tile:hover .harbor-tile-face::after,
 .harbor-tile:focus-visible .harbor-tile-face::after {
   opacity: 1;
+  visibility: visible;
 }
 .harbor-tile:hover .harbor-tile-title,
 .harbor-tile:focus-visible .harbor-tile-title {

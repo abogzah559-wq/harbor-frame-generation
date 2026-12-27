@@ -1,4 +1,5 @@
-import { useEffect, useState, type RefObject } from "react";
+import { createContext, useContext, useEffect, useState, type RefObject } from "react";
+import { isRushing } from "./calm";
 import { turns } from "./turns";
 
 type Callback = (visible: boolean) => void;
@@ -30,9 +31,11 @@ export function observe(el: Element, cb: Callback): () => void {
   };
 }
 
-/** What is loaded before it is on screen: a whole row below the last visible
- *  one (rows are at most 560 px high, with their title). */
-export const AHEAD_PX = 900;
+/** What is loaded before it is on screen: two screens of the page, so that a turn of
+ *  the wheel comes to pictures that are there. What is on the screen goes first
+ *  (lib/image-cache/line.ts). In hundreds, for the observers to be shared. */
+const aheadPx = () => Math.max(900, 2 * screenPx());
+const screenPx = () => Math.ceil(window.innerHeight / 100) * 100;
 
 /** Whether an element is in a part of the page that is far from the screen and
  *  not drawn (.harbor-far). Nothing in there is to be measured: it would be laid
@@ -43,7 +46,7 @@ export function isFar(el: Element): boolean {
   return !!part && !isNear(part);
 }
 
-export function isNear(el: Element, margin = AHEAD_PX): boolean {
+export function isNear(el: Element, margin = aheadPx()): boolean {
   if (isFar(el)) return false;
   const r = el.getBoundingClientRect();
   if (r.width > 0) widths.set(el, r.width);
@@ -61,39 +64,44 @@ export function isNear(el: Element, margin = AHEAD_PX): boolean {
 const widths = new WeakMap<Element, number>();
 export const widthSeen = (el: Element | null | undefined): number | undefined => (el ? widths.get(el) : undefined);
 
-const watched = new Map<Element, Set<{ on: boolean; tell: () => void }>>();
-let sight: IntersectionObserver | null = null;
+/** 0: on the screen. 1: within a screen of it. 2: farther. */
+export type Distance = 0 | 1 | 2;
+const watched = new Map<Element, Set<{ at: Distance; tell: () => void }>>();
+let sight: IntersectionObserver[] | null = null;
 
-/** Follows whether an element is on the screen, without measuring it again.
- *  `came`: called when it has come into sight. */
-export function watchSight(el: Element, came: () => void): { inSight: () => boolean; stop: () => void } {
-  const it = { on: isNear(el, 0), tell: came };
-  sight ??= new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      for (const w of watched.get(e.target) ?? []) {
-        const came = e.isIntersecting && !w.on;
-        w.on = e.isIntersecting;
-        if (came) w.tell();
-      }
-    }
-  });
+/** Follows how far an element is from the screen, without measuring it again.
+ *  `came`: called when it has come closer. */
+export function watchSight(el: Element, came: () => void): { distance: () => Distance; stop: () => void } {
+  const it = { at: (isNear(el, 0) ? 0 : isNear(el, screenPx()) ? 1 : 2) as Distance, tell: came };
+  sight ??= ([0, 1] as const).map(
+    (ring) =>
+      new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          for (const w of watched.get(e.target) ?? []) {
+            const was = w.at;
+            w.at = e.isIntersecting ? (Math.min(w.at, ring) as Distance) : (Math.max(w.at, ring + 1) as Distance);
+            if (w.at < was) w.tell();
+          }
+        }
+      }, ahead(ring * screenPx())),
+  );
   const all = watched.get(el) ?? new Set();
   watched.set(el, all.add(it));
-  sight.observe(el);
+  for (const io of sight) io.observe(el);
   return {
-    inSight: () => it.on,
+    distance: () => it.at,
     stop: () => {
       all.delete(it);
       if (all.size > 0 || watched.get(el) !== all) return;
       watched.delete(el);
-      sight?.unobserve(el);
+      for (const io of sight ?? []) io.unobserve(el);
     },
   };
 }
 
 /** Told a few per frame: a whole row that comes near would otherwise start
  *  everything its cards do in one go, and the page would stand still for it. */
-const tell = turns(4);
+const tell = turns(() => (isRushing() ? 1 : 4));
 
 /** For an observer that is to say so `margin` pixels before something is in
  *  sight. `scrollMargin` makes that count inside scrolling areas too; without
@@ -126,7 +134,7 @@ function nearObserver(margin: number): Near {
 
 /** Calls back once, when the element comes within `margin` pixels of the
  *  screen: at once when it is there already. */
-export function whenNear(el: Element, cb: () => void, margin = AHEAD_PX): () => void {
+export function whenNear(el: Element, cb: () => void, margin = aheadPx()): () => void {
   if (typeof IntersectionObserver === "undefined" || isNear(el, margin)) {
     cb();
     return () => {};
@@ -144,12 +152,23 @@ export function whenNear(el: Element, cb: () => void, margin = AHEAD_PX): () => 
   };
 }
 
+/** The row that the cards in it are near with: it is watched for all of them. */
+export const NearWith = createContext<RefObject<Element | null> | null>(null);
+
 /** True from the moment the element is near the screen. `known`: its parent has
  *  found that out already, and it is not watched a second time. */
 export function useNear(el: RefObject<Element | null>, known?: boolean): boolean {
   const [is, setIs] = useState(false);
+  const row = useContext(NearWith);
   const watch = !is && known === undefined;
-  useEffect(() => (watch && el.current ? whenNear(el.current, () => setIs(true)) : undefined), [watch, el]);
+  useEffect(() => {
+    if (!watch || !el.current) return;
+    return whenNear(row?.current ?? el.current, () => {
+      const width = row && el.current?.getBoundingClientRect().width;
+      if (width) widths.set(el.current!, width);
+      setIs(true);
+    });
+  }, [watch, el, row]);
   return known ?? is;
 }
 

@@ -10,7 +10,7 @@ import { randomUuid } from "@/lib/uuid";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { firstOf } from "./first-of";
 import { line, NEXT, NOW, SOON, type Rank } from "./line";
-import { arrives, slowLine } from "./line-speed";
+import { arrives, asks, resting, slowLine } from "./line-speed";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -33,7 +33,7 @@ const GIVE_UP_RUST_MS = 60_000;
 /** All at once, a page's pictures would be done at the same time: the last one's.
  *  A few at a time, those on the screen first, there is something to see early. On a
  *  slow line one that nobody waits for any more is given up on its way as well. */
-const pictures = line(8, 3, slowLine);
+const pictures = line(8, 3, slowLine, resting);
 
 /** Another picture may have come on the screen. */
 export const lookAtLine = pictures.look;
@@ -136,6 +136,12 @@ function viaImg(url: string, urgent: boolean, signal: AbortSignal): Promise<HTML
   });
 }
 
+const onLine = <T>(seen: boolean, job: (stop: AbortSignal) => Promise<T>, rank: Rank): Promise<T> =>
+  pictures.run((stop) => {
+    const over = asks(seen);
+    return job(stop).finally(() => over());
+  }, rank);
+
 /** The picture's bytes, or the loaded <img> when the host only allows that.
  *  Rejects when no way works, and when nobody wants it before its turn. */
 export function download(url: string, rank: Rank): Promise<Blob | HTMLImageElement> {
@@ -149,7 +155,7 @@ export function download(url: string, rank: Rank): Promise<Blob | HTMLImageEleme
   // Files that came with the app are here already.
   if (!/^https?:/.test(url)) return firstOf(ways, SILENT_MS, GIVE_UP_MS);
   const [silent, giveUp] = ways[0] === rust ? [SILENT_RUST_MS, GIVE_UP_RUST_MS] : [SILENT_MS, GIVE_UP_MS];
-  return pictures.run((stop) => firstOf(ways, silent, giveUp, stop), rank);
+  return onLine(open, (stop) => firstOf(ways, silent, giveUp, stop), rank);
 }
 
 /** The cards of the same page have asked for their pictures by then. */
@@ -184,7 +190,7 @@ export function afterPictures(job: () => void, most = 8000): () => void {
 }
 
 /** A second copy of a picture that was drawn without its bytes, to keep it. */
-export const downloadToKeep = (url: string, rank: Rank): Promise<Blob> => pictures.run((stop) => viaRust(url, stop), rank);
+export const downloadToKeep = (url: string, rank: Rank): Promise<Blob> => onLine(false, (stop) => viaRust(url, stop), rank);
 
 /** Reads a picture's first bytes, `most` of them, until `read` finds in them what
  *  it wants (null: it is not in them). "none": there is no picture at this address. */

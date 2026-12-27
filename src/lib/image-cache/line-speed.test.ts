@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { arrives, forgetLine, slowLine } from "./line-speed";
+import { arrives, asks, forgetLine, resting, slowLine } from "./line-speed";
 
 const kept = new Map<string, string>();
 vi.stubGlobal("localStorage", { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) });
@@ -37,4 +37,34 @@ it("does not count one that was given up twice", () => {
   one.over(100);
   one.over(9000);
   expect(slowLine()).toBe(false);
+});
+
+it("takes three small pictures that were whole as soon as they began for a line that is not slow", () => {
+  pictures(1, 2, 0.2);
+  pictures(1, 2, 0.2);
+  expect(slowLine()).toBe(true);
+  pictures(1, 2, 0.2);
+  expect(slowLine()).toBe(false);
+  pictures(1, 8, 32); // but the next one took its time
+  expect(slowLine()).toBe(true);
+});
+
+it("rests when nothing has come for a while, and not while there is nothing to come", () => {
+  expect(resting(9000)).toBe(false);
+  const over = asks(true, 1000);
+  asks(true, 1300);
+  expect(resting(1350)).toBe(false);
+  expect(resting(1450)).toBe(true);
+  over(1500);
+  expect(resting(1800)).toBe(false);
+  expect(resting(1950)).toBe(true);
+});
+
+it("does not take a picture it cannot see coming for one that keeps us waiting, on a slow line", () => {
+  pictures(8, 100, 3200);
+  const over = asks(false, 5000);
+  expect(resting(9000)).toBe(false);
+  over(9000);
+  asks(true, 9000);
+  expect(resting(9500)).toBe(true);
 });

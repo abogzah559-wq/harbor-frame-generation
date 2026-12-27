@@ -51,10 +51,30 @@ group("home", home, {
   showCardBadges: [false, () => see.has("[data-preview-anchor] .lucide-refresh-ccw"), true, false],
   hidePosterTitles: [true, () => see.has("[data-scroll-anchor^='row:'] button:has([data-preview-anchor]) > .fit-text"), true, false],
   posterRadius: [4, () => see.style("[data-preview-anchor] .harbor-poster:not(.rounded-xl)", "borderRadius"), "12px", "4px"],
-  posterEffect: ["fade", () => see.has("[data-preview-anchor] img.picture-fade"), false, true],
   rowTitleScale: [1.25, () => see.style("h3", "fontSize"), "24px", "30px"],
   heroFull: [false, () => see.has(".harbor-hero-full"), true, false],
   useNativeTitleBar: [true, () => see.has(".harbor-win-control"), true, false],
+});
+// How a poster comes is for those that come before somebody's eyes: straight to the end of
+// the page, where none are ready yet. The rows move on as others arrive, so each is looked
+// at in the moment it comes.
+const toTheEnd = async (page) => {
+  await page.evaluate(() => {
+    window.came = new Set();
+    new MutationObserver((changes) => {
+      for (const added of changes.flatMap((c) => [...c.addedNodes]))
+        for (const img of added.parentElement?.querySelectorAll("[data-preview-anchor] img") ?? []) {
+          const place = img.getBoundingClientRect();
+          if (place.top < innerHeight && place.bottom > 0) for (const name of img.classList) window.came.add(name);
+        }
+    }).observe(document.body, { childList: true, subtree: true });
+    const main = [...document.querySelectorAll("main")].at(-1);
+    main.scrollTop = main.scrollHeight;
+  });
+  await page.waitForTimeout(5000);
+};
+group("posters that come", { act: toTheEnd, slowly: true }, {
+  posterEffect: ["fade", () => [...window.came].filter((c) => /^picture-/.test(c)).join(" "), "", "picture-fade"],
 });
 // The places of the menu are told apart by the pages they open.
 const places = () => see.all("aside button, aside a").map((e) => see.text(e) || e.getAttribute("aria-label")).filter((w) => /^(الرئيسية|اكتشف|أفلام|سينما|مسلسلات|أنمي|البث المباشر|قوائم التشغيل|مكتبتي)$/.test(w)).join(" ");
@@ -252,6 +272,7 @@ const browser = await chromium.launch();
 async function look(g, settings, rows) {
   const net = fakeNetwork();
   net.extra = (url, req) => g.answer?.(url, req) ?? titles(url, req);
+  if (g.slowly) net.delay = (url) => (/\.(png|jpg|webp)\b/.test(url) ? 500 : 0);
   const app = await open({
     server, browser, width: g.width ?? 1600, height: 1000, steady: true, route: net.route, storage: net.signedIn,
     settings: { ...CURRENT, tmdbKey: "test", omdbKey: "test", mdblistKey: "test", ...g.with, ...settings },

@@ -20,6 +20,10 @@ on:
         description: "Leave Microsoft's C++ runtime in Windows"
         type: boolean
         default: false
+      only_look:
+        description: "Only the pictures and the scrolling"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -27,6 +31,7 @@ permissions:
 
 jobs:
   smoke:
+    if: ${{ !inputs.only_look }}
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
@@ -100,4 +105,38 @@ jobs:
         with:
           name: smoke
           path: smoke-out
+          retention-days: 14
+
+  # How it looks and moves: the pages of 30 anime, the front page while it is scrolled.
+  look:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+          BUILD_RUN: ${{ inputs.build_run }}
+        run: |
+          if [ -n "$BUILD_RUN" ]; then
+            gh run download "$BUILD_RUN" -R "${{ github.repository }}" -n harbor-frame-generation-windows -D build
+            mv "$(find build -name '*.exe' | head -1)" setup.exe
+          else
+            gh release download "$TAG" -R "${{ github.repository }}" -p "*.exe" -O setup.exe
+          fi
+          powershell -NoProfile -Command "Start-Process -Wait -FilePath ./setup.exe -ArgumentList '/S'"
+          npm i --prefix ../pw playwright-core@1.63.0 > /dev/null
+      - name: Look at it
+        shell: bash
+        run: |
+          app="$(dirname "$(find "$LOCALAPPDATA" -maxdepth 3 -iname 'harbor.exe' | head -1)")"
+          export NODE_PATH="$(cygpath -w "$PWD/../pw/node_modules")"
+          node tests/smoke/look.mjs "$(cygpath -w "$app")" look-out
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: look
+          path: look-out
           retention-days: 14

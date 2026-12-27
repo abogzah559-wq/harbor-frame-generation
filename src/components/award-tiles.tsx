@@ -62,7 +62,7 @@ function AwardTile({ type, name, sub }: { type: AwardType; name: string; sub: st
       </div>
       <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-2">
         <div className="flex min-w-0 flex-col">
-          <FitText as="h3" className="font-display text-title font-medium leading-tight tracking-tight text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.5)]">
+          <FitText as="h3" className="font-display text-title font-medium leading-tight tracking-tight text-white [text-shadow:0_2px_28px_rgba(0,0,0,0.5)]">
             {t(name)}
           </FitText>
           <FitText className="text-caption font-medium text-white/65">{t(sub)}</FitText>

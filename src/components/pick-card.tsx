@@ -412,8 +412,8 @@ export const PickCard = memo(function PickCard({
     const el = ref.current;
     if (!el) return;
     let off: (() => void) | null = null;
-    off = observe(el, async (visible) => {
-      if (!visible) return;
+    let forget: (() => void) | undefined;
+    const lookUp = async () => {
       off?.();
       off = null;
       if (wantTmdbPoster) {
@@ -430,8 +430,18 @@ export const PickCard = memo(function PickCard({
         mdblistCardPrefetch(id, meta.type === "series" ? "show" : "movie");
       }
       if (wantCinemetaRating) cinemetaRatingPrefetch(id, meta.type === "series" ? "series" : "movie");
+    };
+    // The picture may depend on it: then it does not wait for the pictures.
+    const forPicture = wantTmdbPoster || needsImdbForPoster(settings.rpdbKey, meta.id);
+    off = observe(el, (visible) => {
+      forget?.();
+      forget = undefined;
+      if (visible) forget = forPicture ? void lookUp() : lookUpInTurn(() => void lookUp());
     });
-    return () => off?.();
+    return () => {
+      off?.();
+      forget?.();
+    };
   }, [meta.id, meta.type, settings.tmdbKey, settings.omdbKey, settings.mdblistKey, wantMdblist, settings.rpdbKey, wantCinemetaRating]);
 
   return (

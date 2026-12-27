@@ -92,6 +92,7 @@ if (import.meta.env.DEV) void import("@/lib/i18n/dom-translate").then((m) => m.k
 
 if (!isPip && !isModal && !isHdrOverlay) {
   void import("@/lib/smooth-wheel").then((m) => m.installSmoothWheel());
+  void import("@/lib/scroll-log").then((m) => m.installScrollLog());
 }
 
 // The main window always opens full screen (covers the taskbar).

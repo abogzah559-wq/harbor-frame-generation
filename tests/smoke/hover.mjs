@@ -1,0 +1,44 @@
+/**
+ * What is on the screen while the mouse comes to a card: every frame the webview hands to
+ * the screen, not one that is drawn for a screenshot. A card that has no layer of its own
+ * until then gets one in that moment, and none of these frames may be without its picture.
+ */
+import { decode } from "../ui/pixels.mjs";
+
+const light = (img, box) => {
+  let sum = 0;
+  let n = 0;
+  for (let y = Math.ceil(box.y) + 4; y < box.y + box.height - 4; y += 4)
+    for (let x = Math.ceil(box.x) + 4; x < box.x + box.width - 4; x += 4) {
+      const [r, g, b] = img.at(x, y);
+      sum += 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      n++;
+    }
+  return sum / n;
+};
+
+/** The darkest frame of the card, as a part of how it is at rest, and how many there were. */
+export async function hoverCard(page, card) {
+  await page.mouse.move(4, 4);
+  await card.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(1200);
+  const box = await card.boundingBox();
+  const cdp = await page.context().newCDPSession(page);
+  const shots = [];
+  cdp.on("Page.screencastFrame", ({ data, sessionId }) => {
+    shots.push(data);
+    void cdp.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
+  });
+  await cdp.send("Page.startScreencast", { format: "png", everyNthFrame: 1 });
+  await page.waitForTimeout(300);
+  const before = shots.length;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.45);
+  await page.waitForTimeout(900);
+  await page.mouse.move(4, 4);
+  await page.waitForTimeout(500);
+  await cdp.send("Page.stopScreencast");
+  await cdp.detach();
+  const all = shots.map((s) => light(decode(Buffer.from(s, "base64")), box));
+  const rest = all[Math.max(0, before - 1)];
+  return { frames: all.length - before, darkest: Number((Math.min(...all.slice(before)) / rest).toFixed(3)) };
+}

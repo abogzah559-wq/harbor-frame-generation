@@ -222,6 +222,8 @@ const settingsExtra: Record<string, string> = {
   "Experimental 1:1 ports of other apps. Rough edges expected.": "نسخ تجريبية مطابقة لبرامج أخرى. قد تكون فيها عيوب.",
   "Expiring": "ينتهي قريبًا",
   "Export player log": "صدّر سجل المشغّل",
+  "Measure how smooth scrolling is": "قِس نعومة التمرير",
+  "Writes one line to player-log.txt each time you scroll a page. Turn it on, scroll the front page, then send the file.": "يكتب سطرًا في ملف player-log.txt كل مرة تمرّر فيها صفحة. شغّله ومرّر الرئيسية، ثم أرسل الملف.",
   "Export to Trakt": "صدّر إلى Trakt",
   "Exported": "تم التصدير",
   "Exporting": "جارٍ التصدير",

@@ -62,7 +62,7 @@ export function TilePicture({
  *  a picture that comes from disk is never announced. */
 export function TileName({ children }: { children: string }) {
   return (
-    <span className="picture-name absolute inset-0 flex items-center justify-center p-4 text-center font-display text-heading font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+    <span className="picture-name absolute inset-0 flex items-center justify-center p-4 text-center font-display text-heading font-bold text-white [text-shadow:0_2px_20px_rgba(0,0,0,0.8)]">
       <FitText lines={2}>{children}</FitText>
     </span>
   );

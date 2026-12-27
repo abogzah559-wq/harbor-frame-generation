@@ -11,6 +11,7 @@ import {
 } from "@/lib/bug-report";
 import { useSettings } from "@/lib/settings";
 import { useT, t as uiText } from "@/lib/i18n";
+import { isScrollLogOn, setScrollLog } from "@/lib/scroll-log";
 import { Section, ToggleRow } from "./shared";
 import { ContributorCard } from "./bug-report/contributor-card";
 import { DiagnosticsCard } from "./bug-report/diagnostics-card";
@@ -23,6 +24,7 @@ export function BugReportPanel() {
   const t = useT();
   const { settings } = useSettings();
   const auth = useAuth();
+  const [measures, setMeasures] = useState(isScrollLogOn);
   const [summary, setSummary] = useState("");
   const [severity, setSeverity] = useState<Severity>("normal");
   const [steps, setSteps] = useState("");
@@ -179,6 +181,17 @@ export function BugReportPanel() {
         subtitle={t("If a stream or the video player misbehaves, export the player log and attach it above. It saves to your Downloads folder.")}
       >
         <ExportLogButton />
+        <div className="mt-4">
+          <ToggleRow
+            label={t("Measure how smooth scrolling is")}
+            sub={t("Writes one line to player-log.txt each time you scroll a page. Turn it on, scroll the front page, then send the file.")}
+            value={measures}
+            onChange={(on) => {
+              setScrollLog(on);
+              setMeasures(on);
+            }}
+          />
+        </div>
       </Section>
 
       <Section

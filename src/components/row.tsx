@@ -5,7 +5,6 @@ import {
   createContext,
   isValidElement,
   useCallback,
-  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -15,81 +14,48 @@ import {
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useT, t as uiText } from "@/lib/i18n";
 import { pageWidth, POSTER_BASE, rowLayout, type RowLayout, type RowShape } from "@/lib/row-layout";
+import { AHEAD, RowReach, WIDTHS_AHEAD } from "@/components/row-reach";
+import { setRushing } from "@/lib/calm";
+import { lookAtLine } from "@/lib/image-cache/download";
 import { useSettings } from "@/lib/settings";
-import { isFar } from "@/lib/visibility";
+import { isFar, NearWith } from "@/lib/visibility";
 import { useView } from "@/lib/view";
 
-/** Cards past the visible ones that are drawn ahead, on both sides. */
-const AHEAD = 3;
+/** A row that goes this many pixels per second rushes past, until it stands for so long. */
+const RUSH = 1100;
+const STILL_MS = 160;
 
-const RowTrackContext = createContext<HTMLDivElement | null>(null);
 export const ScrollRootContext = createContext<HTMLElement | null>(null);
+
+/** A wheel of a mouse (with Shift, or one that tilts) turns in whole notches. */
+const isNotch = (e: WheelEvent): boolean => {
+  const { wheelDeltaX = 0 } = e as WheelEvent & { wheelDeltaX?: number };
+  return e.deltaMode !== 0 || (wheelDeltaX !== 0 && wheelDeltaX % 120 === 0);
+};
 
 function LazyChild({
   children,
   eager,
-  ahead,
+  reach,
+  column,
   shape,
   span,
 }: {
   children: ReactNode;
   /** in the part of the row that is on screen at first: drawn with the row */
   eager: boolean;
-  /** pixels past the row's edges that count as on screen */
-  ahead: number;
+  reach: RowReach;
+  column: number;
   shape: RowShape;
   span?: string;
 }) {
-  const root = useContext(RowTrackContext);
   const [reached, setReached] = useState(eager);
   const visible = reached || eager;
-  const ref = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
     if (eager) setReached(true);
   }, [eager]);
-  useEffect(() => {
-    if (visible) return;
-    if (!root) return;
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) setReached(true);
-      },
-      { root, rootMargin: `${ahead}px` },
-    );
-    io.observe(el);
-    const recheck = window.setTimeout(() => {
-      if (isFar(el)) return;
-      const rect = el.getBoundingClientRect();
-      const rr = root.getBoundingClientRect();
-      const near = ahead;
-      const within =
-        rect.right > rr.left - near &&
-        rect.left < rr.right + near &&
-        rect.bottom > rr.top - near &&
-        rect.top < rr.bottom + near;
-      if (within) setReached(true);
-    }, 400);
-    return () => {
-      io.disconnect();
-      window.clearTimeout(recheck);
-    };
-  }, [root, visible, ahead]);
-
-  return (
-    <div
-      ref={ref}
-      style={{
-        ...(span ? { gridColumn: span } : undefined),
-        contentVisibility: visible ? "visible" : "auto",
-        containIntrinsicSize: visible ? undefined : "auto 200px",
-      }}
-    >
-      {visible ? children : <Skeleton shape={shape} />}
-    </div>
-  );
+  useEffect(() => (visible ? undefined : reach.when(column, () => setReached(true))), [visible, reach, column]);
+  return <div style={span ? { gridColumn: span } : undefined}>{visible ? children : <Skeleton shape={shape} />}</div>;
 }
 
 /** The place of a card that is still out of sight: nothing moves in it, there
@@ -181,14 +147,43 @@ export function Row({
     el.scrollLeft = isRtlTrack(el) ? -pos : pos;
   };
 
+  const [reach] = useState(() => new RowReach());
+  /** Where the row stood when it was last looked at, and when that was. */
+  const stood = useRef({ pos: 0, at: 0, still: 0 });
+  const rushed = (moved: number) => {
+    const s = stood.current;
+    const now = performance.now();
+    if (Math.abs(moved) > (RUSH * Math.min(100, now - s.at)) / 1000) {
+      setRushing(s, true);
+      window.clearTimeout(s.still);
+      s.still = window.setTimeout(() => {
+        setRushing(s, false);
+        lookAtLine();
+      }, STILL_MS);
+    }
+    s.at = now;
+  };
+  useEffect(() => {
+    const s = stood.current;
+    return () => {
+      window.clearTimeout(s.still);
+      setRushing(s, false);
+    };
+  }, []);
   const measureScroll = () => {
     const el = trackRef.current;
     if (!el) return;
     const pos = readPos(el);
+    const moved = userInteractedRef.current ? pos - stood.current.pos : 0;
+    stood.current.pos = pos;
+    rushed(moved);
+    if (el.clientWidth > 0) reach.move(pos / strideRef.current, el.clientWidth / strideRef.current, moved > 1 ? 1 : moved < -1 ? -1 : 0);
     setCanPrev(pos > 1);
     const remaining = el.scrollWidth - el.clientWidth - pos;
     setCanNext(remaining > 1);
-    if (el.clientWidth > 0 && remaining < 800) onEndRef.current?.();
+    // Somebody who moves along it is there soon: the next page is asked for two widths before.
+    const soon = userInteractedRef.current ? WIDTHS_AHEAD * el.clientWidth : 0;
+    if (el.clientWidth > 0 && remaining < Math.max(800, soon)) onEndRef.current?.();
   };
 
   const childCount = Children.count(children);
@@ -206,7 +201,10 @@ export function Row({
       const n = recallRowScroll(scrollKey);
       const max = trackEl.scrollWidth - trackEl.clientWidth;
       const target = n != null && n > 0 && max > 0 ? Math.min(n, max) : 0;
-      if (readPos(trackEl) !== target) writePos(trackEl, target);
+      if (readPos(trackEl) !== target) {
+        writePos(trackEl, target);
+        measureScroll();
+      }
       restoredRef.current = true;
       // The place somebody left the row at is theirs: new cards do not reset it.
       if (target > 0) userInteractedRef.current = true;
@@ -261,13 +259,25 @@ export function Row({
       userInteractedRef.current = true;
     };
     let wheelSettle: number | null = null;
+    // Sideways the row is moved here and not by the browser: it would push a row that
+    // runs from right to left on by as many cards as arrive in the meantime.
     const onWheel = (e: WheelEvent) => {
       userInteractedRef.current = true;
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
       if (rafId.current != null && Math.abs(e.deltaX) < 4) return;
+      const by = isRtlTrack(track) ? -e.deltaX : e.deltaX;
+      const from = rafId.current != null ? goal.current : readPos(track);
+      const end = track.scrollWidth - track.clientWidth;
       cancelGlide();
       track.style.scrollSnapType = "none";
       track.style.scrollBehavior = "auto";
+      if (isNotch(e)) {
+        const stride = strideRef.current;
+        glideTo(track, Math.max(0, Math.min((Math.round(from / stride) + Math.sign(by)) * stride, end)), true);
+        return;
+      }
+      writePos(track, Math.max(0, Math.min(readPos(track) + by, end)));
       if (wheelSettle != null) window.clearTimeout(wheelSettle);
       wheelSettle = window.setTimeout(() => {
         wheelSettle = null;
@@ -284,7 +294,7 @@ export function Row({
         glideTo(track, target, true);
       }, 200);
     };
-    track.addEventListener("wheel", onWheel, { passive: true });
+    track.addEventListener("wheel", onWheel, { passive: false });
     track.addEventListener("pointerdown", markInteracted);
     track.addEventListener("keydown", markInteracted);
     const onReset = (e: Event) => {
@@ -319,6 +329,15 @@ export function Row({
     };
   }, [scrollKey, rememberRowScroll]);
 
+  /** The mouse is on an arrow: what it leads to is made ready. */
+  const point = (dir: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el || el.clientWidth <= 0) return;
+    const at = readPos(el);
+    reach.move(at / strideRef.current, el.clientWidth / strideRef.current, dir);
+    if (dir > 0 && el.scrollWidth - el.clientWidth - at < WIDTHS_AHEAD * el.clientWidth) onEndRef.current?.();
+  };
+
   const scroll = (dir: -1 | 1) => {
     const el = trackRef.current;
     if (!el) return;
@@ -331,7 +350,10 @@ export function Row({
     cancelGlide();
     el.style.scrollSnapType = "none";
     el.style.scrollBehavior = "auto";
-    glideTo(el, Math.max(0, Math.min(Math.round((from + dir * el.clientWidth) / stride) * stride, max)));
+    const to = Math.max(0, Math.min(Math.round((from + dir * el.clientWidth) / stride) * stride, max));
+    // The cards it is going to are there before they come in.
+    reach.move(to / stride, el.clientWidth / stride, dir);
+    glideTo(el, to);
   };
 
   const drag = useRef({
@@ -471,6 +493,7 @@ export function Row({
     }
   };
 
+  let column = 0;
   return (
     <div className={`flex min-w-0 flex-col gap-4 ${className}`}>
       {(title || onViewAll || headerRight) && (
@@ -513,7 +536,6 @@ export function Row({
         </div>
       )}
       <div ref={containerRef} className="group/row relative min-w-0">
-        <RowTrackContext.Provider value={trackEl}>
           <div
             ref={trackCb}
             onPointerDown={onPointerDown}
@@ -533,25 +555,29 @@ export function Row({
               contain: "layout style",
             }}
           >
-            {Children.map(children, (child, i) => {
-              const span = isValidElement(child)
-                ? (child.props as { style?: { gridColumn?: string } }).style?.gridColumn
-                : undefined;
-              return (
-                <LazyChild
-                  eager={i < fits + AHEAD}
-                  ahead={AHEAD * (cell + gap)}
-                  shape={shape}
-                  span={span}
-                >
-                  {child}
-                </LazyChild>
-              );
-            })}
+            <NearWith value={containerRef}>
+              {Children.map(children, (child) => {
+                const span = isValidElement(child)
+                  ? (child.props as { style?: { gridColumn?: string } }).style?.gridColumn
+                  : undefined;
+                const at = column;
+                column += Number(span?.match(/span (\d+)/)?.[1] ?? 1);
+                return (
+                  <LazyChild
+                    eager={at < fits + AHEAD}
+                    reach={reach}
+                    column={at}
+                    shape={shape}
+                    span={span}
+                  >
+                    {child}
+                  </LazyChild>
+                );
+              })}
+            </NearWith>
           </div>
-        </RowTrackContext.Provider>
-        <EdgeArrow side="left" visible={canPrev} always={arrowsAlways} at={arrowsAt} onClick={() => scroll(-1)} />
-        <EdgeArrow side="right" visible={canNext} always={arrowsAlways} at={arrowsAt} onClick={() => scroll(1)} />
+        <EdgeArrow side="left" visible={canPrev} always={arrowsAlways} at={arrowsAt} onPoint={() => point(-1)} onClick={() => scroll(-1)} />
+        <EdgeArrow side="right" visible={canNext} always={arrowsAlways} at={arrowsAt} onPoint={() => point(1)} onClick={() => scroll(1)} />
       </div>
     </div>
   );
@@ -562,12 +588,14 @@ function EdgeArrow({
   visible,
   always = false,
   at,
+  onPoint,
   onClick,
 }: {
   side: "left" | "right";
   visible: boolean;
   always?: boolean;
   at?: number;
+  onPoint: () => void;
   onClick: () => void;
 }) {
   const t = useT();
@@ -576,12 +604,13 @@ function EdgeArrow({
     return (
       <div
         style={at ? { bottom: "auto", height: at * 2 } : undefined}
-        className={`pointer-events-none absolute inset-y-0 z-30 flex w-14 items-center transition-opacity duration-200 ${
+        className={`pointer-events-none absolute inset-y-0 z-30 flex w-14 items-center transition-[opacity,visibility] duration-200 ${
           side === "left" ? "start-0 justify-start" : "end-0 justify-end"
-        } ${visible ? "opacity-100" : "opacity-0"}`}
+        } ${visible ? "opacity-100" : "invisible opacity-0"}`}
       >
         <button
           onClick={onClick}
+          onPointerEnter={onPoint}
           aria-label={label}
           tabIndex={visible ? 0 : -1}
           className={`harbor-row-arrow mx-1 ${at ? "h-10 w-10" : "h-11 w-11"} flex items-center justify-center rounded-full border border-edge bg-raised text-ink shadow-[0_6px_20px_-6px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-110 active:scale-95 ${
@@ -599,9 +628,10 @@ function EdgeArrow({
   }
   const sideClass = side === "left" ? "start-0 justify-start" : "end-0 justify-end";
   return (
-    <div className={`pointer-events-none absolute inset-y-0 z-30 flex w-14 items-center ${sideClass}`}>
+    <div className={`pointer-events-none invisible absolute inset-y-0 z-30 flex w-14 items-center transition-[visibility] duration-200 group-focus-within/row:visible group-hover/row:visible ${sideClass}`}>
       <button
         onClick={onClick}
+        onPointerEnter={onPoint}
         aria-label={label}
         tabIndex={visible ? 0 : -1}
         className={`harbor-row-arrow pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-edge bg-raised text-ink transition-all duration-200 hover:scale-105 ${

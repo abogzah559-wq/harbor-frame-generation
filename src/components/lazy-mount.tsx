@@ -1,9 +1,13 @@
 import { startTransition, useEffect, useRef, useState, type ReactNode } from "react";
+import { whenCalm } from "@/lib/calm";
+import { turns } from "@/lib/turns";
 import { useNear } from "@/lib/visibility";
 
 /** After this long everything is mounted, near the screen or not: scrolling
- *  down later finds the rows in place. Their pictures still wait until near. */
+ *  down later finds the rows in place. Their pictures still wait until near.
+ *  One part after another, and not while the page is moving fast. */
 const ALL_MS = 800;
+const inTurn = turns(1);
 
 export function LazyMount({
   children,
@@ -18,8 +22,13 @@ export function LazyMount({
   const near = useNear(ref);
   const [late, setLate] = useState(false);
   useEffect(() => {
-    const timer = window.setTimeout(() => startTransition(() => setLate(true)), ALL_MS);
-    return () => window.clearTimeout(timer);
+    let leave = () => {};
+    const mount = () => startTransition(() => setLate(true));
+    const timer = window.setTimeout(() => (leave = whenCalm(() => (leave = inTurn(mount)))), ALL_MS);
+    return () => {
+      window.clearTimeout(timer);
+      leave();
+    };
   }, []);
 
   const here = near || late;

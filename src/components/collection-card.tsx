@@ -81,7 +81,7 @@ export function CollectionCard({
         {count != null ? t("{count} films", { count }) : t("Collection")}
       </span>
       <span className="harbor-tile-title absolute inset-x-5 bottom-4 block">
-        <FitText as="h3" lines={2} className="font-display text-title font-bold leading-[1.35] text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.7)]">
+        <FitText as="h3" lines={2} className="font-display text-title font-bold leading-[1.35] text-white [text-shadow:0_2px_28px_rgba(0,0,0,0.7)]">
           {named ? written : (found?.arabic ?? written)}
         </FitText>
       </span>

@@ -53,6 +53,20 @@ describe("a few jobs per frame", () => {
     expect(done).toEqual([1, 2, 3, 4]);
   });
 
+  it("asks before every frame how many there are to be", () => {
+    let some = 3;
+    const inTurn = turns(() => some);
+    const done: number[] = [];
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) inTurn(() => done.push(n));
+    expect(done).toHaveLength(3);
+    some = 1;
+    frame();
+    expect(done).toHaveLength(4);
+    some = 4;
+    frame();
+    expect(done).toHaveLength(8);
+  });
+
   it("forgets a job that was taken back", () => {
     const inTurn = turns(1);
     const done: number[] = [];

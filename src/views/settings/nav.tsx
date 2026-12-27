@@ -1024,6 +1024,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
   { label: "Screenshots and recordings", section: "bug", anchorTitle: "Screenshots and recordings", keywords: ["attach screenshot", "screen recording", "upload clip", "drag and drop files", "evidence", "mp4 gif"] },
   { label: "Player log", section: "bug", anchorTitle: "Player log", keywords: ["mpv log", "player log export", "playback log", "stream misbehaves"] },
   { label: "Export player log", section: "bug", anchorTitle: "Player log", keywords: ["export log", "save log to downloads", "harbor-mpv-log", "diagnostics file", "attach log"] },
+  { label: "Measure how smooth scrolling is", section: "bug", anchorTitle: "Player log", keywords: ["scroll", "smooth", "stutter", "frames", "fps", "تمرير", "تقطيع", "نعومة"] },
   { label: "Credit (optional)", section: "bug", anchorTitle: "Credit (optional)", keywords: ["reporter name", "github username", "contact", "anonymous report", "display name"] },
   { label: "Credit me in the release notes if this report leads to a fix.", section: "bug", anchorTitle: "Credit (optional)", keywords: ["release notes credit", "attribution consent", "credit reporter", "name in notes"] },
   { label: "Want to fix it yourself?", section: "bug", keywords: ["contribute fix", "pull request", "open repo", "github pr", "browse pull requests"] },

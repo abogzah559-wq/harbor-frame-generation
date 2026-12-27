@@ -5,6 +5,7 @@
  */
 import { registerCache } from "@/lib/memory-profiler";
 import { whenIdle } from "@/lib/when-idle";
+import { addressOf, dropAddress } from "./address";
 import { download, downloadToKeep, isRemote, neverChanges } from "./download";
 import { LATER, NEVER, NEXT, NotWanted, NOW, type Rank } from "./line";
 import { slowLine } from "./line-speed";
@@ -12,7 +13,7 @@ import { sizeFromBytes } from "./picture-size";
 import { widthOfCopy } from "./tmdb-size";
 import { ageOnDisk, dropPictures, onDisk, readPicture, storeReady, writePicture } from "./store";
 
-export { onDisk, storeReady } from "./store";
+export { onDisk, picturesFilled, storeReady } from "./store";
 
 export type OpenOptions = {
   /** wanted before anything else (the banner, whatever is on screen) */
@@ -63,7 +64,7 @@ function trim(): void {
 }
 
 function close(url: string, l: Live): void {
-  if (l.src !== url) URL.revokeObjectURL(l.src);
+  if (l.src !== url) dropAddress(l.src);
 }
 
 function hold(url: string, from: Picture["from"]): Picture {
@@ -104,8 +105,8 @@ async function load(url: string, fleeting?: boolean): Promise<"disk" | "network"
     if (onDisk(url) === undefined) await Promise.race([storeReady, pause(DISK_WAIT_MS)]);
     const kept = onDisk(url) ? await readPicture(url) : null;
     if (kept) {
-      const width = await widthOf(kept);
-      live.set(url, { src: URL.createObjectURL(kept), width, refs: 0, size: kept.size });
+      const [width, src] = await Promise.all([widthOf(kept), addressOf(kept)]);
+      live.set(url, { src, width, refs: 0, size: kept.size });
       if (!neverChanges(url) && ageOnDisk(url) > STALE_MS) keep(url, null);
       return "disk";
     }
@@ -113,8 +114,8 @@ async function load(url: string, fleeting?: boolean): Promise<"disk" | "network"
   const got = await download(url, () => rankOf(url));
   const blob = got instanceof Blob ? got : null;
   if (blob) {
-    const width = await widthOf(blob);
-    live.set(url, { src: URL.createObjectURL(blob), width, refs: 0, size: blob.size });
+    const [width, src] = await Promise.all([widthOf(blob), addressOf(blob)]);
+    live.set(url, { src, width, refs: 0, size: blob.size });
   } else {
     // the number of bytes is not known: about one per pixel for a PNG
     const img = got as HTMLImageElement;

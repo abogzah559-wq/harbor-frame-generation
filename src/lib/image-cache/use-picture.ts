@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { openInOrder } from "./in-order";
+import { isRushing, whenCalm } from "@/lib/calm";
 import { isNear, watchSight } from "@/lib/visibility";
 import { lookAtLine } from "./download";
-import { LATER, NEVER, NEXT, NOW, SHARP, SOON, WIDE } from "./line";
+import { LATER, NEVER, NEXT, NOW, SHARP, SOON, SOON_AFTER, WIDE } from "./line";
 import { slowLine } from "./line-speed";
 import { earlyCopy, isWide } from "./tmdb-size";
 import { discardPicture, isPlaying, onDisk, openPicture, peekPicture, peekWidth, storeReady, type Picture } from "./index";
@@ -93,27 +94,31 @@ export function usePicture(
     const nearness = () => {
       if (!el?.current) return SOON;
       place ??= watchSight(el.current, lookAtLine);
-      return place.inSight() ? NOW : SOON;
+      return [NOW, SOON, SOON_AFTER][place.distance()];
     };
     const rank = () => {
       if (!alive) return NEVER;
       // A page that is not shown has a banner too.
       if (urgent && el?.current && !el.current.checkVisibility()) return LATER;
       if (urgent) return slowLine() ? { first: NOW, whole: NEXT, over: WIDE }[urgent] : NOW;
-      return nearness() + (small ? (heavy ? WIDE : SHARP) : 0);
+      // While they rush past, what comes next needs a picture more than these a sharper one.
+      return nearness() + (small ? (heavy ? WIDE : SHARP) + (isRushing() ? SOON : 0) : 0);
     };
     let timer = 0;
     let round = 0;
     let full = false;
     const show = (url: string, pic: Picture, early = false) => {
       full ||= !early;
-      held.current?.release();
-      held.current = pic;
-      setState((s) =>
-        s && s.owner === owner && s.src === pic.src
-          ? s
-          : { owner, url, src: pic.src, width: pic.width, instant: early || pic.from !== "network", early },
-      );
+      // Nobody sees it come where it is not in sight yet.
+      const instant = (early && isRushing()) || pic.from !== "network" || (place?.distance() ?? 0) > 0;
+      const put = () => {
+        if (!alive) return pic.release();
+        held.current?.release();
+        held.current = pic;
+        setState((s) => (s && s.owner === owner && s.src === pic.src ? s : { owner, url, src: pic.src, width: pic.width, instant, early }));
+      };
+      if (held.current) whenCalm(put);
+      else put();
     };
     const showEarly = (url: string) => {
       small = true;

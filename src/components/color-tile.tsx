@@ -55,7 +55,7 @@ export function ColorTile({
         </span>
       )}
       <span className="harbor-tile-title absolute inset-x-5 bottom-4 block" style={{ color: ink }}>
-        <FitText as="h3" className="font-display text-display font-medium leading-[1.35] tracking-tight drop-shadow-[0_2px_18px_rgba(0,0,0,0.4)]">
+        <FitText as="h3" className="font-display text-display font-medium leading-[1.35] tracking-tight [text-shadow:0_2px_36px_rgba(0,0,0,0.4)]">
           {name}
         </FitText>
       </span>

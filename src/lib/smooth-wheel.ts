@@ -8,7 +8,11 @@
  * time that has passed, so it is the same at 60, 144 and 240 Hz. Touchpads
  * already send small, continuous steps and are left alone, as are text fields,
  * zoom (Ctrl + wheel) and sideways scrolling.
+ *
+ * On a screen of 240 Hz a frame has 4 ms. A frame of the movement therefore only
+ * writes where the page is: nothing in it asks the page anything, which would lay it out.
  */
+import { setRushing } from "./calm";
 
 /** Stiffness of the spring, per second: 99% of the way takes 0.55 s. */
 const PULL = 11;
@@ -34,13 +38,61 @@ export function push(m: Motion, dy: number): Motion {
   return { at: m.at, target: m.target + dy, speed: m.speed + dy * PULL * KICK };
 }
 
+/** Pixels per second from which on a page counts as rushing past, and below which it no
+ *  longer does. */
+const RUSH = 1100;
+const CALM = 450;
+/** The same for the mouse to leave the cards alone. */
+const COVER = 200;
+const UNCOVER = 110;
+
 const atRest = (m: Motion) => Math.abs(m.target - m.at) < 0.5 && Math.abs(m.speed) < 20;
 
-/** `limit` is measured when the wheel turns and not in every frame: reading it
- *  would make the browser lay the page out in the middle of the movement. */
-type Glide = { motion: Motion; shown: number; limit: number; raf: number; time: number; behavior: string };
+/** `limit` is measured when the wheel turns and not in every frame. */
+type Glide = { motion: Motion; limit: number; raf: number; time: number; behavior: string };
 
 const glides = new WeakMap<HTMLElement, Glide>();
+const PAGE = {};
+/** The page that moved last. */
+let latest: HTMLElement | null = null;
+
+/** Lies over everything while a page glides: otherwise every card that passes under the
+ *  mouse comes forward and goes back again, and each time the page is drawn anew. */
+let shield: HTMLElement | null = null;
+const shielded = (): boolean => !!shield && shield.style.display !== "none";
+
+function cover(on: boolean): void {
+  if (on === shielded()) return;
+  if (!shield) {
+    shield = document.createElement("div");
+    shield.style.cssText = "position:fixed;inset:0;z-index:2147483647";
+    shield.addEventListener("pointerdown", takeHold);
+    document.body.append(shield);
+  }
+  shield.style.display = on ? "" : "none";
+}
+
+const swallow = (e: MouseEvent): void => {
+  if (e.isTrusted && e.target === document.body) e.stopImmediatePropagation();
+};
+
+/** Who presses on a page that is still gliding stops it, and means what is there. */
+function takeHold(e: PointerEvent): void {
+  if (latest) rest(latest, glides.get(latest)!);
+  if (e.button !== 0) return;
+  const meant = document.elementFromPoint(e.clientX, e.clientY);
+  window.addEventListener(
+    "pointerup",
+    (up) => {
+      // Pressed on the shield and let go on the page, it is a click on neither.
+      window.addEventListener("click", swallow, true);
+      setTimeout(() => window.removeEventListener("click", swallow, true));
+      const on = document.elementFromPoint(up.clientX, up.clientY);
+      if (meant && on && (meant.contains(on) || on.contains(meant))) (on as HTMLElement).click?.();
+    },
+    { once: true },
+  );
+}
 
 function scrollableY(el: HTMLElement, dy: number): boolean {
   const style = getComputedStyle(el);
@@ -65,26 +117,38 @@ function rest(el: HTMLElement, g: Glide): void {
   cancelAnimationFrame(g.raf);
   g.raf = 0;
   el.style.scrollBehavior = g.behavior;
+  if (el !== latest) return;
+  setRushing(PAGE, false);
+  cover(false);
+}
+
+/** The page has moved. By more than it was told to: by someone else. */
+function onScroll(e: Event): void {
+  const el = e.target as HTMLElement;
+  const g = glides.get(el);
+  if (!g?.raf) return;
+  const moved = el.scrollTop - g.motion.at;
+  if (Math.abs(moved) <= 2) return;
+  const limit = el.scrollHeight - el.clientHeight;
+  // The scrollbar, a key, the app: it is theirs.
+  if (limit === g.limit) return rest(el, g);
+  // Something above came or went and the browser kept the view in place.
+  g.limit = limit;
+  g.motion = { at: g.motion.at + moved, speed: g.motion.speed, target: Math.max(0, Math.min(limit, g.motion.target + moved)) };
 }
 
 function step(el: HTMLElement, g: Glide): void {
   g.raf = requestAnimationFrame((now) => {
-    const moved = el.scrollTop - g.shown;
-    if (Math.abs(moved) > 2) {
-      const limit = el.scrollHeight - el.clientHeight;
-      // Someone else moved the page (the scrollbar, a key, the app): it is theirs.
-      if (limit === g.limit) return rest(el, g);
-      // Something above came or went and the browser kept the view in place.
-      g.limit = limit;
-      g.motion = { at: g.motion.at + moved, speed: g.motion.speed, target: Math.max(0, Math.min(limit, g.motion.target + moved)) };
-    }
     const passed = Math.min(LONGEST_FRAME_MS, Math.max(0, now - g.time));
     g.time = now;
     g.motion = follow(g.motion, passed);
     const done = atRest(g.motion);
-    el.scrollTop = done ? g.motion.target : g.motion.at;
-    g.shown = el.scrollTop;
+    if (done) g.motion.at = g.motion.target;
+    el.scrollTop = g.motion.at;
     if (done) return rest(el, g);
+    const speed = Math.abs(g.motion.speed);
+    if (speed > RUSH || speed < CALM) setRushing(PAGE, speed > RUSH);
+    if (speed > COVER || speed < UNCOVER) cover(speed > COVER);
     step(el, g);
   });
 }
@@ -95,14 +159,15 @@ function onWheel(e: WheelEvent) {
   // lines (some mice) to pixels; touchpads send small pixel steps: leave them
   const dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * 600 : e.deltaY;
   if (e.deltaMode === 0 && Math.abs(dy) < 40) return;
-  const el = findScroller(e.target, dy);
+  const el = findScroller(e.target === shield ? latest : e.target, dy);
   if (!el) return;
   e.preventDefault();
+  latest = el;
   let g = glides.get(el);
   if (!g?.raf) {
     // CSS smooth scrolling would fight the per-frame steps: off while gliding
     const at = el.scrollTop;
-    g = { motion: { at, speed: 0, target: at }, shown: at, limit: 0, raf: 0, time: performance.now(), behavior: el.style.scrollBehavior };
+    g = { motion: { at, speed: 0, target: at }, limit: 0, raf: 0, time: performance.now(), behavior: el.style.scrollBehavior };
     el.style.scrollBehavior = "auto";
     glides.set(el, g);
   }
@@ -121,4 +186,5 @@ export function installSmoothWheel(): void {
   // wheel jumping in raw steps. Gliding is what the user asked for.
   installed = true;
   window.addEventListener("wheel", onWheel, { passive: false, capture: true });
+  document.addEventListener("scroll", onScroll, { capture: true, passive: true });
 }

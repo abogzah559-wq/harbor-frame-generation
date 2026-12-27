@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { LATER, line, NEVER, NotWanted, NOW, SHARP, SOON } from "./line";
 
 const settle = () => new Promise((r) => setTimeout(r));
@@ -119,6 +119,42 @@ it("gives a slow line to the first look alone, and the sharp ones after it", asy
   ends[1]();
   await settle();
   expect(log).toEqual(["small 1", "small 2", "sharp 1"]);
+});
+
+it("asks for more while everything keeps us waiting, and nobody has the line alone then", async () => {
+  let rests = false;
+  const { run, look } = line(4, 1, () => true, () => rests);
+  const log: string[] = [];
+  const job = (name: string, rank: number) =>
+    void run(() => {
+      log.push(name);
+      return new Promise<void>(() => {});
+    }, () => rank);
+  job("shown", NOW);
+  for (let i = 0; i < 12; i++) job(`near ${i}`, SOON);
+  await settle();
+  expect(log).toEqual(["shown"]);
+  rests = true;
+  look();
+  await settle();
+  expect(log).toHaveLength(11); // three times four, one of them kept
+});
+
+it("looks again by itself while something waits", async () => {
+  vi.useFakeTimers();
+  let rests = false;
+  const { run } = line(1, 0, () => true, () => rests);
+  const log: string[] = [];
+  const job = (name: string) => void run(() => (log.push(name), new Promise<void>(() => {})), () => NOW);
+  job("a");
+  job("b");
+  await vi.advanceTimersByTimeAsync(300);
+  expect(log).toEqual(["a"]);
+  rests = true;
+  await vi.advanceTimersByTimeAsync(300);
+  expect(log).toEqual(["a", "b"]);
+  expect(vi.getTimerCount()).toBe(0);
+  vi.useRealTimers();
 });
 
 it("has the page that is not shown wait for the one that is, and goes on with it after", async () => {
