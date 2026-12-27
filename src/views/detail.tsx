@@ -1104,7 +1104,7 @@ export function DetailView({
           className="harbor-bleed-stremio relative h-[round(84vh,4px)] min-h-[640px] overflow-hidden"
         >
           <div className="settle-in absolute inset-0">
-            <HeroBackdrop owner={meta.id} url={(idAnime || heroArt) && backdropSettled ? backdrop : undefined} poster={meta.poster ?? art.card} />
+            <HeroBackdrop owner={meta.id} url={(idAnime || heroArt) && backdropSettled ? backdrop : undefined} part={!backdrop && backdropSettled ? art.part : undefined} poster={art.poster ?? meta.poster} />
           </div>
           {settings.detailTrailerAutoplay && trailerCandidate && (
             <DetailHeroTrailer candidateId={trailerCandidate} paused={trailerOpen} />

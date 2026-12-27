@@ -104,7 +104,8 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
   const anime = isAnimeId(item._id);
   // An anime's picture is the one on its page, whatever the library says.
   const own = useTitleArt({ id: item._id, poster: item.poster, background: art?.background });
-  const wide = [own.backdrop, anime ? undefined : item.background].map((u) => u && tileSized(u));
+  // One that is too small for a page is large enough here.
+  const wide = [own.backdrop ?? own.part?.url, anime ? undefined : item.background].map((u) => u && tileSized(u));
   const ready = anime ? own.settled : !!art;
   const thumb = upNext ? undefined : (snapshot ?? undefined);
   const [badThumb, setBadThumb] = useState<string | null>(null);
@@ -144,7 +145,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
     const start = () => {
       timer = window.setTimeout(unknown, ART_WAIT_MS);
       if (anime) {
-        const wide = titleBackdrop(meta);
+        const wide = titleBackdrop(meta, true);
         animeKitsuMeta(item._id)
           .then(async (m) => {
             if (cancelled || !m) return unknown();
@@ -302,7 +303,7 @@ export const ContinueCard = memo(function ContinueCard({ item, watched = false, 
       >
         <div className="harbor-lift relative w-full [--card-radius:var(--radius-xl)]">
           <div className="harbor-poster relative aspect-[16/9] overflow-hidden rounded-xl bg-elevated shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)]">
-            {anime && ready && !src && (!own.backdrop || pictureLate) && <PosterBackdrop owner={item._id} poster={own.card} />}
+            {anime && ready && !src && (!wide[0] || pictureLate) && <PosterBackdrop owner={item._id} poster={own.card} />}
             {src && (
               <img
                 key={src}

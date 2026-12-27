@@ -22,6 +22,7 @@ import { exitWindowFullscreenOnPlayerClose, toggleWindowFullscreen } from "@/lib
 import { flushCloudSync } from "@/views/player/hooks/use-stremio-sync";
 import { setNativeMemoryActive } from "@/lib/native-memory";
 import { picturesWhilePlaying } from "@/lib/image-cache";
+import { Layer } from "@/lib/layer";
 import { useOverlayPinned } from "@/lib/overlay-pin";
 import { isMobileDevice, isWeb } from "@/lib/platform";
 import { activeLayout, layoutHasTopbar } from "@/lib/theme";
@@ -667,8 +668,6 @@ function Shell() {
     });
   }, [topKind]);
 
-  const layer = (top: boolean) => (top ? "contents" : "hidden");
-
   const overlayPinned = useOverlayPinned();
   const settingsAlive = useIdleEvict(settingsTop, overlayPinned);
   const animeAlive = useIdleEvict(animeTop);
@@ -728,123 +727,123 @@ function Shell() {
       )}
       {!playerActive && <WindowResizeEdges />}
       <div className={`relative flex min-h-0 min-w-0 flex-1 flex-col ${playerActive ? "invisible" : ""}`}>
-        <div className={layer(homeTop)}>
+        <Layer top={homeTop}>
           <Home active={homeTop} />
-        </div>
+        </Layer>
         {settingsAlive && (
-          <div className={layer(settingsTop)}>
+          <Layer top={settingsTop}>
             <Suspense fallback={null}>
               <Settings active={settingsTop} />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {animeAlive && (
-          <div className={layer(animeTop)}>
+          <Layer top={animeTop}>
             <Suspense fallback={null}>
               <AnimeView active={animeTop} />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {discoverAlive && (
-          <div className={layer(discoverTop)}>
+          <Layer top={discoverTop}>
             <Suspense fallback={null}>
               <Discover active={discoverTop} />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {catalogsAlive && (
-          <div className={layer(catalogsTop)}>
+          <Layer top={catalogsTop}>
             <Suspense fallback={null}>
               <Catalogs active={catalogsTop} />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {hubAlive && (
-          <div className={layer(hubTop)}>
+          <Layer top={hubTop}>
             <Suspense fallback={null}>
               <CollectionsHub />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {addonsAlive && (
-          <div className={layer(addonsTop)}>
+          <Layer top={addonsTop}>
             <Suspense fallback={null}>
               <AddonsView />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {calendarAlive && (
-          <div className={layer(calendarTop)}>
+          <Layer top={calendarTop}>
             <Suspense fallback={null}>
               <CalendarView />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {moviesAlive && (
-          <div className={layer(moviesTop)}>
+          <Layer top={moviesTop}>
             <Suspense fallback={null}>
               <Movies active={moviesTop} />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {kidsAlive && (
-          <div className={layer(kidsTop)}>
+          <Layer top={kidsTop}>
             <Suspense fallback={null}>
               <Kids active={kidsTop} />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {showsAlive && (
-          <div className={layer(showsTop)}>
+          <Layer top={showsTop}>
             <Suspense fallback={null}>
               <Shows active={showsTop} />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {libraryAlive && (
-          <div className={layer(libraryTop)}>
+          <Layer top={libraryTop}>
             <Suspense fallback={null}>
               <LibraryView active={libraryTop} />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {liveAlive && (
-          <div className={layer(liveTop)}>
+          <Layer top={liveTop}>
             <Suspense fallback={null}>
               <LiveView active={liveTop} />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {vodAlive && (
-          <div className={layer(vodTop)}>
+          <Layer top={vodTop}>
             <Suspense fallback={null}>
               <PlaylistVodView active={vodTop} />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {downloadsAlive && (
-          <div className={layer(downloadsTop)}>
+          <Layer top={downloadsTop}>
             <Suspense fallback={null}>
               <DownloadsView />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {queueAlive && (
-          <div className={layer(queueTop)}>
+          <Layer top={queueTop}>
             <Suspense fallback={null}>
               <QueueView />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {serviceAlive && service && (
-          <div className={layer(serviceTop)}>
+          <Layer top={serviceTop}>
             <Suspense fallback={null}>
               <ServiceView key={service} service={service} />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {detailAlive && meta && (
-          <div className={layer(detailTop)}>
+          <Layer top={detailTop}>
             <Suspense fallback={null}>
               {kid ? (
                 <KidsDetailView key={`kid-meta-${meta.id}`} meta={meta} episodeHint={metaEpisodeHint ?? undefined} />
@@ -852,24 +851,24 @@ function Shell() {
                 <DetailView key={`meta-${meta.id}`} meta={meta} liveContext={metaLiveContext} episodeHint={metaEpisodeHint ?? undefined} />
               )}
             </Suspense>
-          </div>
+          </Layer>
         )}
         {personAlive && personId !== null && (
-          <div className={layer(personTop)}>
+          <Layer top={personTop}>
             <Suspense fallback={null}>
               <PersonView key={`person-${personId}`} personId={personId} />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {collectionAlive && collectionId !== null && (
-          <div className={layer(collectionTop)}>
+          <Layer top={collectionTop}>
             <Suspense fallback={null}>
               <CollectionView key={`collection-${collectionId}`} collectionId={collectionId} />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {episodeDetailAlive && episodeDetail && (
-          <div className={layer(episodeDetailTop)}>
+          <Layer top={episodeDetailTop}>
             <Suspense fallback={null}>
               <EpisodeDetailView
                 key={`episode-${episodeDetail.seriesId}-${episodeDetail.season}-${episodeDetail.episode}`}
@@ -879,52 +878,52 @@ function Shell() {
                 seriesMeta={episodeDetail.seriesMeta}
               />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {matchDetailAlive && matchDetailGame && (
-          <div className={layer(matchDetailTop)}>
+          <Layer top={matchDetailTop}>
             <Suspense fallback={null}>
               <MatchDetailView key={`match-${matchDetailGame.id}`} game={matchDetailGame} />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {filterAlive && filter && (
-          <div className={layer(filterTop)}>
+          <Layer top={filterTop}>
             <Suspense fallback={null}>
               <FilterView key={filterReactKey(filter)} filter={filter} />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {gridAlive && grid && (
-          <div className={layer(gridTop)}>
+          <Layer top={gridTop}>
             <Suspense fallback={null}>
               <GridView key={`grid-${grid.title}`} grid={grid} />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {collectionsIndexAlive && (
-          <div className={layer(collectionsIndexTop)}>
+          <Layer top={collectionsIndexTop}>
             <Suspense fallback={null}>
               <CollectionsView />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {awardAlive && awardType && (
-          <div className={layer(awardTop)}>
+          <Layer top={awardTop}>
             <Suspense fallback={null}>
               <AwardView key={`award-${awardType}`} awardType={awardType} />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {animeAwardAlive && animeAwardSource && (
-          <div className={layer(animeAwardTop)}>
+          <Layer top={animeAwardTop}>
             <Suspense fallback={null}>
               <AnimeAwardView key={`anime-award-${animeAwardSource}`} sourceId={animeAwardSource} />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {pickerAlive && picker && (
-          <div className={layer(pickerTop)}>
+          <Layer top={pickerTop}>
             <Suspense fallback={null}>
               <PlayPicker
                 key={`picker-${picker.meta.id}-${picker.episode?.season ?? ""}-${picker.episode?.episode ?? ""}-${picker.attempt ?? 0}-${picker.intent ?? "play"}`}
@@ -937,7 +936,7 @@ function Shell() {
                 resume={picker.resume}
               />
             </Suspense>
-          </div>
+          </Layer>
         )}
         {pickerTop && !themeHasTopbar && (
           <div className="fixed end-3 top-3 z-[120]">

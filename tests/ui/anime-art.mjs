@@ -60,7 +60,7 @@ function enlarged() {
     const factor = fits(w / img.naturalWidth, h / img.naturalHeight);
     seen.soft.push({ factor: Number(factor.toFixed(2)), width: img.naturalWidth, natural: `${img.naturalWidth}x${img.naturalHeight}`, drawn: `${Math.round(w)}x${Math.round(h)}`, src: (img.dataset.src ?? img.currentSrc).slice(0, 90), alt: img.alt.slice(0, 40) });
   }
-  seen.soft = seen.soft.filter((s) => s.factor > 1.02 && s.width < 1920);
+  seen.soft = seen.soft.filter((s) => s.factor > 1.02 && s.width < 1910);
   return seen;
 }
 
@@ -89,13 +89,16 @@ const TITLES = {
   "title-popular": { id: "kitsu:7442", type: "series", name: "Attack on Titan" },
   "title-later-season": { id: "anilist:21459", type: "series", name: "My Hero Academia" },
   "title-old": { id: "kitsu:1", type: "series", name: "Cowboy Bebop" },
-  // No backdrop anywhere is large enough: the poster out of focus stands in.
+  // 1680 and 1280 pixels: drawn at their own size, on one side.
+  "title-part": { id: "mal:12115", type: "movie", name: "Berserk: Ougon Jidai-hen III - Kourin" },
+  "title-part-small": { id: "mal:63431", type: "series", name: "Tsuihou Sareta Cheat Fuyo Majutsushi" },
+  // No backdrop anywhere is large enough: the poster stands in, sharp.
   "title-without-backdrop": { id: "anilist:138416", type: "series", name: "Blue Archive" },
 };
 for (const [name, meta] of Object.entries(TITLES)) {
   await app.goto("home");
   assert.ok(await app.show({ kind: "meta", meta }));
-  await look(name, name === "title-without-backdrop" ? 0 : 1);
+  await look(name);
 }
 await app.goto("home");
 assert.ok(await app.show({ kind: "hub" }));

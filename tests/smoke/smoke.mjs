@@ -1,8 +1,5 @@
 /**
- * Smoke test of the installed Windows app, driven from outside through
- * WebView2's debugging port: the app itself holds no test code. The port is
- * opened by a machine policy, the only way an app that sets its own browser
- * arguments leaves (the workflow runs as administrator).
+ * Smoke test of the installed Windows app.
  *
  *   node tests/smoke/smoke.mjs <folder with harbor.exe> <output folder>
  *
@@ -12,42 +9,23 @@
  * subtitles) the way a double-clicked file does, then switches Boost on. Writes
  * result.json, both logs and screenshots.
  */
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { createServer } from "node:http";
-import { createRequire } from "node:module";
 import path from "node:path";
 import { showFrame } from "../ui/show-frame.mjs";
+import { closePort, launch, openPort, program, sleep, until } from "./app.mjs";
 import { nextEpisode } from "./next-episode.mjs";
 
-const { chromium } = createRequire(import.meta.url)("playwright-core");
 const [dir, out] = process.argv.slice(2).map((p) => path.resolve(p));
 fs.mkdirSync(out, { recursive: true });
-const exe = path.join(dir, fs.readdirSync(dir).find((f) => /^harbor\.exe$/i.test(f)) ?? "harbor.exe");
+const exe = program(dir);
 const data = path.join(process.env.LOCALAPPDATA, "app.harbor", "boost");
-const PORT = 9333;
 const results = [];
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function check(name, ok, detail = "") {
   results.push({ name, ok: !!ok, detail: String(detail).slice(0, 400) });
   console.log(`${ok ? "ok  " : "FAIL"} ${name}${detail === "" ? "" : `: ${String(detail).slice(0, 400)}`}`);
-}
-
-async function until(what, f, seconds, every = 500) {
-  const end = Date.now() + seconds * 1000;
-  let last;
-  while (Date.now() < end) {
-    try {
-      last = await f();
-      if (last) return last;
-    } catch (e) {
-      last = e.message;
-    }
-    await sleep(every);
-  }
-  console.log(`     (waited ${seconds} s for ${what}; last: ${String(last).slice(0, 200)})`);
-  return null;
 }
 
 function screenshot(name) {
@@ -58,37 +36,6 @@ function screenshot(name) {
   } catch (e) {
     console.log("     screenshot failed", e.message);
   }
-}
-
-async function launch(...args) {
-  const app = spawn(exe, args, { stdio: "ignore" });
-  let exit = null;
-  app.on("exit", (code, signal) => (exit = code ?? signal));
-  const browser = await until("the debugging port", () => chromium.connectOverCDP(`http://127.0.0.1:${PORT}`), 60);
-  if (!browser) throw new Error(`the app did not open (exit code ${exit})`);
-  const page = await until(
-    "the main window",
-    async () => {
-      for (const p of browser.contexts().flatMap((c) => c.pages())) {
-        if (await p.evaluate(() => window.__TAURI_INTERNALS__?.metadata?.currentWindow?.label === "main").catch(() => false)) return p;
-      }
-    },
-    40,
-  );
-  if (!page) throw new Error("no main window");
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  return {
-    page,
-    errors,
-    running: () => exit == null,
-    close: async () => {
-      await browser.close().catch(() => {});
-      app.kill();
-      await until("the app to close", () => exit != null, 15);
-      await sleep(2500);
-    },
-  };
 }
 
 const invoke = (page, cmd, args = {}) => page.evaluate(([c, a]) => window.__TAURI_INTERNALS__.invoke(c, a), [cmd, args]);
@@ -211,10 +158,8 @@ async function arabicByItself(page) {
   }
 }
 
-const POLICY = "HKLM\\Software\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments";
-
 try {
-  execFileSync("reg", ["add", POLICY, "/v", "harbor.exe", "/d", `--remote-debugging-port=${PORT} --remote-allow-origins=*`, "/f"]);
+  openPort();
   // Picture, sound and a subtitle track, made with the app's own ffmpeg.
   const clip = path.join(out, "clip.mkv");
   const srt = path.join(out, "clip.srt");
@@ -225,7 +170,7 @@ try {
   ]);
   check("bundled ffmpeg works", fs.statSync(clip).size > 10_000);
 
-  let app = await launch();
+  let app = await launch(exe);
   const drawn = await until("the interface", () => app.page.evaluate(() => (document.getElementById("root")?.innerText ?? "").length > 40), 40);
   check("the interface draws", drawn, await app.page.evaluate(() => document.getElementById("root")?.innerText.slice(0, 120)));
   check("the interface is right to left", (await app.page.evaluate(() => document.documentElement.dir)) === "rtl");
@@ -283,7 +228,7 @@ try {
   await sleep(8000); // the browser part writes to disk a few seconds later
   await app.close();
 
-  app = await launch(clip);
+  app = await launch(exe, clip);
   const playing = await until("playback", async () => (await mpv(app.page, "time-pos")) > 3, 60);
   check("a local file plays for 3 seconds", playing, `time-pos ${await mpv(app.page, "time-pos")}`);
   check("picture", (await mpv(app.page, "width")) === 128, `${await mpv(app.page, "current-vo")} ${await mpv(app.page, "hwdec-current")}`);
@@ -361,7 +306,7 @@ try {
     fs.writeFileSync(path.join(data, "rife", "librife.dll"), "an earlier plugin");
     fs.writeFileSync(runtime[0], "an earlier runtime");
     for (const f of runtime.slice(1)) fs.rmSync(f, { force: true });
-    app = await launch(clip);
+    app = await launch(exe, clip);
     await until("playback", async () => (await mpv(app.page, "time-pos")) > 3, 60);
     check("the runtime is put back before it is needed", runtime.every((f) => fs.readFileSync(f).equals(fs.readFileSync(path.join(dir, "boost", path.basename(f))))));
     // Boost was on: it comes back by itself, and a click here would switch it off.
@@ -381,11 +326,7 @@ try {
 }
 for (const f of ["boost-log.txt", "player-log.txt", "calib.json"]) if (read(f)) fs.writeFileSync(path.join(out, f), read(f));
 fs.rmSync(path.join(out, "clip.mkv"), { force: true });
-try {
-  execFileSync("reg", ["delete", POLICY, "/v", "harbor.exe", "/f"]);
-} catch {
-  /* never set */
-}
+closePort();
 fs.writeFileSync(path.join(out, "result.json"), JSON.stringify(results, null, 2));
 const bad = results.filter((r) => !r.ok);
 const text = results.map((r) => `${r.ok ? "ok" : "FAIL"} ${r.name}${r.detail ? `: ${r.detail}` : ""}`).join("\n");

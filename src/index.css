@@ -2373,6 +2373,35 @@ html[data-theme-card="crunch"][dir="rtl"] .harbor-profile-dropdown {
   );
 }
 
+/* What a title without a large enough backdrop has in its place, at its own size. */
+.harbor-calm {
+  container-type: size;
+}
+.harbor-calm-part {
+  --in: to right;
+  --half: calc((100% + var(--whole)) / 2);
+  --melts: #000 var(--whole), rgb(0 0 0 / 0.55) var(--half), transparent;
+  width: min(100cqw, var(--own-width));
+  height: min(100cqh, var(--own-height));
+  mask-image: linear-gradient(var(--in), var(--melts)), linear-gradient(to bottom, var(--melts));
+  mask-composite: intersect;
+}
+[dir="ltr"] .harbor-calm-part {
+  --in: to left;
+}
+.harbor-calm-poster {
+  inset-inline-end: max(var(--spacing-gutter), 9cqw);
+}
+.harbor-calm-poster img {
+  height: min(62cqh, var(--own-height));
+}
+/* No room beside the text. */
+@container (max-height: 380px) or (max-width: 900px) {
+  .harbor-calm-poster {
+    display: none;
+  }
+}
+
 /* A list that is longer than its place fades out at its foot until its end is in sight. */
 @property --list-fade {
   syntax: "<length>";

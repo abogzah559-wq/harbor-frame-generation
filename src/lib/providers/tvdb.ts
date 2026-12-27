@@ -181,6 +181,21 @@ export async function tvdbSeriesByRemote(apiKey: string, remoteId: string): Prom
   return seriesIdFromRemote(data);
 }
 
+const SERIES_BACKGROUND = 3;
+
+/** The backgrounds of a show with their size, best liked first. */
+export async function tvdbBackgrounds(
+  apiKey: string,
+  seriesId: number,
+): Promise<Array<{ url: string; width: number; height: number; plain: boolean }>> {
+  type Artwork = { image?: string; type?: number; width?: number; height?: number; language?: string | null; score?: number };
+  const answer = await getJson<{ artworks?: Artwork[] | null }>(apiKey, `/series/${seriesId}/artworks?type=${SERIES_BACKGROUND}`);
+  return (answer?.artworks ?? [])
+    .filter((a) => a.image?.startsWith("https://") && a.type === SERIES_BACKGROUND && a.width && a.height)
+    .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+    .map((a) => ({ url: a.image!, width: a.width!, height: a.height!, plain: !a.language }));
+}
+
 export type TvdbOrderType = "aired" | "dvd" | "absolute" | "alternate" | "regional";
 export type TvdbSeasonTypeOption = { value: TvdbOrderType; label: string };
 

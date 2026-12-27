@@ -213,7 +213,7 @@ export function assemblePreviewData(meta: Meta): PreviewAssembly {
     backdropPending = true;
     // The first time a title is seen its picture has to be searched.
     tryPoster();
-    void titleBackdrop(meta).then(tryBackdrop);
+    void titleBackdrop(meta, true).then(tryBackdrop);
   } else if (meta.background) {
     tryBackdrop(meta.background);
   } else if (isTmdb) {

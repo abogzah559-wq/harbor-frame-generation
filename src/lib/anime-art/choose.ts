@@ -25,6 +25,10 @@ export type Slot = {
  *  small 4K screen, it is up to 540. */
 export const CARD_PIXELS = 435;
 
+/** A backdrop that is narrower than a sharp one but has this many pixels across is
+ *  drawn at its own size, on one side of its place. */
+export const PART_PIXELS = 1280;
+
 /** "card" is the poster of a card that is too small for it in the copy of its list. */
 export type Kind = "poster" | "backdrop" | "card";
 
@@ -37,7 +41,8 @@ export const SLOTS: Record<Kind, Slot> = {
   card: { least: CARD_PIXELS, enough: 2000, across: upright },
   // A strip is cropped to its height: 400 of AniList's banner's 1900 × 400
   // pixels would have to fill the height of the whole screen.
-  backdrop: { least: 1920, enough: 3840, across: (p) => Math.round(Math.min(p.width, (p.height * 16) / 9)) },
+  // 1919 × 1080 is one of 1920 that lost a line at its edge.
+  backdrop: { least: 1910, enough: 3840, across: (p) => Math.round(Math.min(p.width, (p.height * 16) / 9)) },
 };
 
 export const isSharp = (p: Size, slot: Slot): boolean => slot.across(p) >= slot.least;

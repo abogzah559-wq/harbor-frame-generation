@@ -11,7 +11,8 @@ const BUBBLES = [8, 20, 33, 47, 60, 72, 85, 94];
  *  the title's colours, or for a child the sea. */
 export function WaitingBackdrop({ meta, still }: { meta: Meta; still?: string }) {
   const kid = useActiveKid();
-  const { backdrop, card } = useTitleArt(meta);
+  const { backdrop: whole, part, card } = useTitleArt(meta);
+  const backdrop = whole ?? part?.url;
   return (
     <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${kid ? "bg-[#0c4a6e]" : "bg-black"}`}>
       <div className={`absolute inset-0 ${kid ? "opacity-20" : "opacity-40"}`}>

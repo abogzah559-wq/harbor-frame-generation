@@ -4,7 +4,7 @@ import { pictureFocus } from "@/lib/anime-art/focus";
 import type { Meta } from "@/lib/cinemeta";
 import { bannerSize, earlyCopy, tmdbSized, windowPixels } from "@/lib/image-cache/tmdb-size";
 import { usePicture } from "@/lib/image-cache/use-picture";
-import { PosterBackdrop } from "./poster-backdrop";
+import { CalmBackdrop } from "./calm-backdrop";
 
 /** A slow network: the small version is good enough to show after this long. */
 const SMALL_WILL_DO_MS = 3000;
@@ -49,10 +49,10 @@ type Props = {
 };
 
 /** The picture of a title in a banner: its backdrop, the same one as on its page.
- *  Where there is none that would be sharp, the poster stands in, out of focus.
+ *  Where there is none that would be sharp, `CalmBackdrop` stands in.
  *  `first` comes before it: the picture of the episode. */
 export function HeroPicture({ meta, first, ...props }: Props & { meta: Meta; first?: string }) {
-  const { backdrop, card, settled } = useTitleArt(meta);
+  const { backdrop, part, poster, card, settled } = useTitleArt(meta);
   const [failed, setFailed] = useState<string[]>([]);
   const wide = [...new Set([first, backdrop])].filter((u): u is string => !!u);
   const url = wide.find((u) => !failed.includes(u));
@@ -75,7 +75,7 @@ export function HeroPicture({ meta, first, ...props }: Props & { meta: Meta; fir
   }, [none, standIn, covered]);
   return (
     <>
-      {(none || standIn) && <PosterBackdrop owner={meta.id} poster={card} className={props.className} />}
+      {(none || standIn) && <CalmBackdrop owner={meta.id} poster={poster ?? card} part={part} className={props.className} />}
       {/* When all of them failed, all of them go on being tried. */}
       {(url ? [url] : wide).map((u) => (
         <WidePicture

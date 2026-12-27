@@ -9,11 +9,11 @@ import { useSettings } from "@/lib/settings";
  *  backdrop is ever drawn sharp, where the user has turned the blur off. */
 export function BackdropLayer({ meta, still }: { meta: Meta; still?: string }) {
   const { settings } = useSettings();
-  const { backdrop, card } = useTitleArt(meta);
+  const { backdrop, part, card } = useTitleArt(meta);
   const sharp = !settings.streamBackdropBlur && !!backdrop;
   const sources = sharp
     ? [tmdbSized(backdrop, bannerSize(windowPixels(), true))]
-    : [still, backdrop && tileSized(backdrop), card];
+    : [still, backdrop ? tileSized(backdrop) : part?.url, card];
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       <div className="absolute inset-0 scale-105 opacity-50">

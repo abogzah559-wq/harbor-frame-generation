@@ -6,16 +6,22 @@ import { registerCache } from "@/lib/memory-profiler";
 import { whenIdle } from "@/lib/when-idle";
 import type { Kind } from "./choose";
 
+export type Sized = { url: string; width: number; height: number };
+
 export type Choice = {
   /** null: there is none that is large enough */
   url: string | null;
   card?: string;
+  /** of a backdrop that is not large enough: the one to draw at its own size, null
+   *  when there is none; not there in what was kept before there were such */
+  part?: Sized | null;
   /** the poster's width, when it is too small to fill a card; a card's always */
   narrow?: number;
   /** how many pixels the card needed that it was searched for */
   need?: number;
   /** large enough for where it is drawn */
   sharp: boolean;
+  /** 0: not every source has answered, another search will follow */
   at: number;
   /** the user's keys it was searched with: another one can open better sources */
   keys: string;

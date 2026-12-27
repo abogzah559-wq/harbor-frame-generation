@@ -7,17 +7,18 @@ import { anilistFranchise } from "@/lib/anilist/relations";
 import { tmdbSized } from "@/lib/image-cache/tmdb-size";
 import { animeKitsuMeta } from "@/lib/providers/anime-kitsu-addon";
 import { animeLinks, type AnimeLinks } from "@/lib/providers/anime-links";
-import { aniZipByKitsu } from "@/lib/providers/anizip";
+import { aniZipById } from "@/lib/providers/anizip";
 import { fanartMovie, fanartTv } from "@/lib/providers/fanart";
 import { stripFranchiseSuffix } from "@/lib/providers/jikan";
 import { kitsuPictures } from "@/lib/providers/kitsu";
 import { tmdbAnimeMatch } from "@/lib/providers/tmdb/tmdb-anime";
 import { imageLangRank } from "@/lib/providers/tmdb/tmdb-image-lang";
 import { tmdbPictures } from "@/lib/providers/tmdb/tmdb-images";
+import { tvdbBackgrounds } from "@/lib/providers/tvdb";
 import { CARD_PIXELS, isSharp, SLOTS, type Found, type Kind } from "./choose";
 import { measured } from "./measure";
 
-export type Keys = { tmdb: string; fanart: string };
+export type Keys = { tmdb: string; fanart: string; tvdb?: string };
 export type Source = (links: AnimeLinks, keys: Keys) => Promise<Found[]>;
 
 const ORIGINAL_LANG = "ja";
@@ -84,8 +85,12 @@ const addonBackdrop: Source = async ({ ids }) => {
   return measured((await animeKitsuMeta(ids[0]))?.background);
 };
 
-const tvdbBackdrop: Source = async ({ kitsu }) => {
-  const images = kitsu ? (await aniZipByKitsu(kitsu))?.images : null;
+/** All that TheTVDB has where the user gave a key, or else the one AniZip passes on. */
+const tvdbBackdrop: Source = async ({ ids, tvdb, tmdb }, keys) => {
+  // The number of a film can be the one of another title there.
+  const all = keys.tvdb && tvdb && tmdb?.kind !== "movie" ? await tvdbBackgrounds(keys.tvdb, tvdb) : [];
+  if (all.length > 0) return all;
+  const images = (await aniZipById(ids.find((id) => id.startsWith("kitsu:")) ?? ids[0]))?.images;
   return measured(images?.find((i) => i.coverType === "Fanart")?.url);
 };
 
@@ -93,14 +98,19 @@ const anilistBanner: Source = async ({ anilist }) => {
   return measured(anilist ? (await anilistPictures(anilist))?.banner : null);
 };
 
-/** TMDB's by name, for what the links do not know. */
-const tmdbByName: Source = async ({ ids, tmdb }, keys) => {
-  if (!keys.tmdb || tmdb) return [];
+/** TMDB's by name: for what the links do not know, and for an entry whose link has too
+ *  little. A film among a show's specials has a page of its own there, and so has a
+ *  show that was listed twice. */
+const tmdbByName: Source = async ({ ids, tmdb, isShow }, keys) => {
+  if (!keys.tmdb) return [];
   const meta = await animeKitsuMeta(ids[0]);
   if (!meta) return [];
   const kind = meta.type === "movie" ? "movie" : "tv";
-  const match = await tmdbAnimeMatch(keys.tmdb, stripFranchiseSuffix(meta.name), meta.releaseInfo?.slice(0, 4), kind);
-  return match ? tmdbBackdrops({ ids, isShow: true, tmdb: { kind, id: match.id } }, keys) : [];
+  // A later season is on the page of its show, which began in another year.
+  const year = isShow || kind === "movie" ? meta.releaseInfo?.slice(0, 4) : undefined;
+  const match = await tmdbAnimeMatch(keys.tmdb, stripFranchiseSuffix(meta.name), year, kind);
+  if (!match || (tmdb && (!match.same || (tmdb.kind === kind && tmdb.id === match.id)))) return [];
+  return tmdbBackdrops({ ids, isShow: true, tmdb: { kind, id: match.id } }, keys);
 };
 
 /** The first of the series it belongs to. */

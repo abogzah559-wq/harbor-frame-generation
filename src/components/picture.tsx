@@ -13,7 +13,7 @@ import { useNear, widthSeen } from "@/lib/visibility";
 
 type Entrance = "fade" | "blur" | "off";
 /** `small`: as wide as it is drawn, where it does not fill its place. `early`: a small
- *  copy that stands in for a moment. */
+ *  copy that stands in for a moment, larger by as much as its soft edge takes. */
 type Layer = { src: string; small?: number; early?: boolean };
 
 /** Fills its (positioned) parent. The picture before stays under the new one
@@ -76,7 +76,7 @@ export function Picture({
               onAnimationEnd={(e) => (entrance === "blur" && e.animationName === "picture-in") || old || done()}
               data-early={early || undefined}
               onError={old ? undefined : onBroken}
-              className={`absolute inset-0 h-full w-full object-cover ${comes} ${small ? "scale-125 blur-xl" : early ? `scale-105 blur-[3px] ${className}` : className}`}
+              className={`absolute object-cover ${early && !small ? "-inset-1 h-[calc(100%+8px)] w-[calc(100%+8px)] max-w-none blur-[3px]" : "inset-0 h-full w-full"} ${comes} ${small ? "scale-125 blur-xl" : className}`}
               style={style}
             />
             {small && <img src={src} alt="" draggable={false} decoding="sync" className={`absolute inset-0 m-auto h-full object-contain ${comes}`} style={{ width: `min(100%, ${small}px)` }} />}

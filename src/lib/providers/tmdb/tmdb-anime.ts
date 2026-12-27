@@ -44,12 +44,22 @@ function scoreHit(
   return s;
 }
 
+const plain = (name: string | undefined) => (name ?? "").normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+
+function isSame(name: string, names: Array<string | undefined>, genres: number[] | undefined): boolean {
+  return !!plain(name) && !!genres?.includes(ANIMATION_GENRE) && names.some((n) => plain(n) === plain(name));
+}
+
+function first<T extends { id: number; originalLang?: string; same: boolean }>([top]: T[]) {
+  return top ? { id: top.id, originalLang: top.originalLang, same: top.same } : null;
+}
+
 export async function tmdbAnimeMatch(
   key: string,
   name: string,
   year: string | undefined,
   kind: "movie" | "tv",
-): Promise<{ id: number; originalLang?: string } | null> {
+): Promise<{ id: number; originalLang?: string; /** a drawn one of this very name */ same: boolean } | null> {
   if (!key || !name) return null;
   const params: Record<string, string> = { query: name, include_adult: "false" };
   if (year) params[kind === "tv" ? "first_air_date_year" : "year"] = year;
@@ -60,6 +70,7 @@ export async function tmdbAnimeMatch(
     const ranked = hits
       .map((h) => ({
         id: h.id,
+        same: isSame(name, [h.name, h.original_name], h.genre_ids),
         originalLang: h.original_language,
         score: scoreHit(
           name,
@@ -74,7 +85,7 @@ export async function tmdbAnimeMatch(
         ),
       }))
       .sort((a, b) => b.score - a.score);
-    return ranked[0] ? { id: ranked[0].id, originalLang: ranked[0].originalLang } : null;
+    return first(ranked);
   }
   const data = await get<{ results?: SearchMovieHit[] }>(key, "search/movie", params);
   const hits = data?.results ?? [];
@@ -82,6 +93,7 @@ export async function tmdbAnimeMatch(
   const ranked = hits
     .map((h) => ({
       id: h.id,
+      same: isSame(name, [h.title, h.original_title], h.genre_ids),
       originalLang: h.original_language,
       score: scoreHit(
         name,
@@ -96,7 +108,7 @@ export async function tmdbAnimeMatch(
       ),
     }))
     .sort((a, b) => b.score - a.score);
-  return ranked[0] ? { id: ranked[0].id, originalLang: ranked[0].originalLang } : null;
+  return first(ranked);
 }
 
 export async function tmdbAnimeLogo(

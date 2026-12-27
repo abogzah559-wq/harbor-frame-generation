@@ -48,7 +48,8 @@ describe("the choice", () => {
     expect(isSharp({ width: 1900, height: 400 }, SLOTS.backdrop)).toBe(false);
     expect(isSharp({ width: 3360, height: 800 }, SLOTS.backdrop)).toBe(false);
     expect(isSharp({ width: 1920, height: 1080 }, SLOTS.backdrop)).toBe(true);
-    expect(isSharp({ width: 1919, height: 1080 }, SLOTS.backdrop)).toBe(false);
+    expect(isSharp({ width: 1919, height: 1080 }, SLOTS.backdrop)).toBe(true);
+    expect(isSharp({ width: 1900, height: 1080 }, SLOTS.backdrop)).toBe(false);
     expect(isSharp({ width: 999, height: 1500 }, SLOTS.poster)).toBe(false);
   });
 });
@@ -183,6 +184,31 @@ describe("the search with keys", () => {
   });
 });
 
+describe("a title whose entry at TMDB has too little", () => {
+  const keys = { tmdb: "k", fanart: "" };
+  const wide = (file_path: string) => ({ file_path, width: 3840, height: 2160, iso_639_1: null });
+  const listed = (type: string, name: string) => ({ meta: { id: "kitsu:10", type, name, releaseInfo: "2019-2020" } });
+  const net = (type: string, name: string, results: unknown[]) => ({
+    [LINKS]: [SHOW], ...EMPTY, "strem.fun": listed(type, name),
+    "tv/50/images": { backdrops: [] }, "tv/77/images": { backdrops: [wide("/its.jpg")] }, "movie/77/images": { backdrops: [wide("/film.jpg")] },
+    "search/tv": { results }, "search/movie": { results },
+  });
+  it("is looked for by its name", async () => {
+    network(net("series", "One Show", [{ id: 77, name: "One Show!", genre_ids: [16] }]));
+    expect((await search("backdrop", "kitsu:10", keys)).picture?.url).toBe(`${TMDB}/original/its.jpg`);
+    vi.resetModules();
+    network(net("movie", "One Film", [{ id: 77, title: "One Film", genre_ids: [16] }]));
+    expect((await search("backdrop", "kitsu:10", keys)).picture?.url).toBe(`${TMDB}/original/film.jpg`);
+  });
+  it("does not get the picture of another one with a name like it", async () => {
+    network(net("series", "One Show", [{ id: 77, name: "One Show and the Rest", genre_ids: [16] }]));
+    expect((await search("backdrop", "kitsu:10", keys)).picture).toBeNull();
+    vi.resetModules();
+    network(net("series", "One Show", [{ id: 77, name: "One Show", genre_ids: [18] }]));
+    expect((await search("backdrop", "kitsu:10", keys)).picture).toBeNull();
+  });
+});
+
 describe("what is kept", () => {
   const wait = () => new Promise((r) => setTimeout(r, 300));
   const art = () => import("./index");
@@ -203,9 +229,50 @@ describe("what is kept", () => {
   });
   it("is never a backdrop that would have to be enlarged", async () => {
     network({ [LINKS]: [SHOW], "/background/big/tt1": size(1280, 720), ...EMPTY });
-    const { titleBackdrop } = await art();
-    expect(await titleBackdrop({ id: "kitsu:10", type: "series", name: "", background: "https://k/strip.jpg" })).toBeUndefined();
-    expect(await kept("backdrop", "kitsu:10")).toMatchObject({ url: null, sharp: false });
+    const { titleBackdrop, hasBackdrop } = await art();
+    const show = { id: "kitsu:10", type: "series" as const, name: "", background: "https://k/strip.jpg" };
+    expect(await titleBackdrop(show)).toBeUndefined();
+    const url = `${HUB}/background/big/tt1/img`;
+    expect(await kept("backdrop", "kitsu:10")).toMatchObject({ url: null, sharp: false, part: { url, width: 1280, height: 720 } });
+    // It is drawn at its own size, and is large enough for a tile, not for a banner.
+    expect(await titleBackdrop(show, true)).toBe(url);
+    expect(hasBackdrop(show)).toBe(false);
+  });
+  it("takes no strip and nothing under 1280 for a part of the page", async () => {
+    network({ [LINKS]: [SHOW], "/background/big/tt1": size(1200, 675), "kitsu.io": { data: [{ id: "10", attributes: { coverImage: { original: "https://k/strip.jpg" } } }] }, "k/strip.jpg": size(1900, 400), "anilist.co": EMPTY["anilist.co"] });
+    await (await art()).findArt("backdrop", "kitsu:10");
+    expect(await kept("backdrop", "kitsu:10")).toMatchObject({ url: null, part: null });
+  });
+  it("takes one that lost a line at its edge for a whole one", async () => {
+    network({ [LINKS]: [SHOW], "/background/big/tt1": size(1919, 1080) });
+    await (await art()).findArt("backdrop", "kitsu:10");
+    expect(await kept("backdrop", "kitsu:10")).toMatchObject({ sharp: true });
+  });
+  it("searches again what was kept before there were parts of a page", async () => {
+    network({ [LINKS]: [SHOW], "/background/big/tt1": size(1280, 720), ...EMPTY });
+    const { keepChoice } = await import("./kept");
+    keepChoice("backdrop", ["kitsu:10"], { url: null, sharp: false, at: Date.now(), keys: "" });
+    const { findArt } = await art();
+    await findArt("backdrop", "kitsu:10");
+    expect((await kept("backdrop", "kitsu:10"))?.part?.width).toBe(1280);
+    const before = asked.length;
+    await findArt("backdrop", "kitsu:10");
+    expect(asked).toHaveLength(before);
+  });
+  it("shows what there is when a service was away, and asks again", async () => {
+    const services = { [LINKS]: [SHOW], "/background/big/tt1": size(1280, 720), ...EMPTY };
+    network({ ...services, "anilist.co": undefined });
+    const { findArt, backdropKnown, hasBackdrop } = await art();
+    const show = { id: "kitsu:10", type: "series" as const, name: "" };
+    await findArt("backdrop", "kitsu:10");
+    expect(await kept("backdrop", "kitsu:10")).toMatchObject({ url: null, part: { width: 1280 }, at: 0 });
+    // That says nothing about whether it can stand in a banner.
+    expect([backdropKnown(show), hasBackdrop(show)]).toEqual([false, true]);
+    vi.useFakeTimers({ now: Date.now() + 4000, toFake: ["Date"] });
+    network(services);
+    await findArt("backdrop", "kitsu:10");
+    vi.useRealTimers();
+    expect((await kept("backdrop", "kitsu:10"))?.at).toBeGreaterThan(0);
   });
   it("is nothing when the network was away: the title is searched again later", async () => {
     network({ [LINKS]: undefined, "kitsu.io": undefined, "strem.fun": undefined, "ani.zip": undefined, "anilist.co": undefined });
@@ -216,6 +283,17 @@ describe("what is kept", () => {
     network({ [LINKS]: [SHOW], ...EMPTY, [host]: undefined });
     await (await art()).findArt("backdrop", "kitsu:10");
     expect(await kept("backdrop", "kitsu:10")).toBeNull();
+  });
+  it("does not wait for a service that lets one wait", async () => {
+    network({ [LINKS]: [SHOW], ...EMPTY, "/poster/big/tt1": size(460, 690), "kitsu.io": { data: [] } });
+    const answer = fetch;
+    vi.stubGlobal("fetch", (url: string) => (String(url).includes("anilist.co") ? new Promise(() => {}) : answer(url)));
+    vi.useFakeTimers();
+    const found = (await art()).findArt("poster", "kitsu:10");
+    await vi.advanceTimersByTimeAsync(4500);
+    await found;
+    vi.useRealTimers();
+    expect(await kept("poster", "kitsu:10")).toMatchObject({ url: `${HUB}/poster/big/tt1/img`, at: 0 });
   });
   it("goes when there are too many, those first that were not looked at since the start", async () => {
     const choice = { url: "a.jpg", sharp: true, at: Date.now(), keys: "" };

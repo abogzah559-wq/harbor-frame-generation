@@ -8,16 +8,18 @@ import type { Meta } from "@/lib/cinemeta";
 import { gathered } from "@/lib/gather";
 import { afterPictures } from "@/lib/image-cache/download";
 import { fills } from "@/lib/image-cache/tmdb-size";
+import { useOnTop } from "@/lib/layer";
 import { hasAnimeLinks } from "@/lib/providers/anime-links";
 import { imageLangPriority } from "@/lib/providers/tmdb/tmdb-image-lang";
 import { useSettings } from "@/lib/settings";
 import { storedSettings } from "@/lib/settings/load";
 import { getTitleBackdrop, useTitleBackdrop } from "@/lib/title-backdrop";
 import { useElapsed } from "@/lib/use-elapsed";
-import { CARD_PIXELS, isSharp, SLOTS, type Kind } from "./choose";
-import { keepChoice, onChoice, readChoice, type Choice } from "./kept";
+import { CARD_PIXELS, isSharp, PART_PIXELS, SLOTS, type Kind } from "./choose";
+import { keepChoice, onChoice, readChoice, type Choice, type Sized } from "./kept";
 import { COPY_PIXELS, measured } from "./measure";
 import { search } from "./search";
+import type { Keys } from "./sources";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** A picture that is large enough stays; it is only looked at again in case its
@@ -33,44 +35,50 @@ const PAGE_WAIT_MS = 3000;
 const running = new Map<string, Promise<void>>();
 const failed = new Map<string, { times: number; until: number }>();
 
-/** Which sources the user's settings open. Holds no key. */
-function access(): { tmdb: string; fanart: string; name: string } {
-  const { tmdbKey, fanartKey } = storedSettings();
+/** Which sources the user's settings open. `name` holds no key; TheTVDB is only asked
+ *  where the others have too little, and is in the name of that alone. */
+function access(): Keys & { name: string; more: string } {
+  const { tmdbKey, fanartKey, tvdbKey } = storedSettings();
   const name = [tmdbKey && `tmdb ${imageLangPriority().join()}`, fanartKey && "fanart"].filter(Boolean).join(" ");
-  return { tmdb: tmdbKey, fanart: fanartKey, name };
+  return { tmdb: tmdbKey, fanart: fanartKey, tvdb: tvdbKey, name, more: tvdbKey ? `${name} tvdb` : name };
 }
 
-function isFresh(kept: Choice, keys: string): boolean {
-  return kept.keys === keys && Date.now() - kept.at < (kept.sharp ? SHARP_MS : WEAK_MS);
+function isFresh(kind: Kind, kept: Choice, { name, more }: ReturnType<typeof access>): boolean {
+  const age = Date.now() - kept.at;
+  if (kept.sharp) return kept.keys === name && age < SHARP_MS;
+  return (kind === "backdrop" ? kept.keys === more && kept.part !== undefined : kept.keys === name) && age < WEAK_MS;
 }
 
 /** Searches the picture, unless it is known. Settles when there is nothing more
  *  to wait for; never rejects. */
 export function findArt(kind: Kind, id: string, pixels?: number): Promise<void> {
-  const { name: keys, tmdb, fanart } = access();
+  const keys = access();
   const kept = readChoice(kind, id);
   const name = `${kind} ${id}`;
   // A larger screen asks again.
-  if ((kept && isFresh(kept, keys) && !((pixels ?? 0) > (kept.need ?? Infinity))) || Date.now() < (failed.get(name)?.until ?? 0)) return Promise.resolve();
+  if ((kept && isFresh(kind, kept, keys) && !((pixels ?? 0) > (kept.need ?? Infinity))) || Date.now() < (failed.get(name)?.until ?? 0)) return Promise.resolve();
   const same = running.get(name);
   if (same) return same;
   const run = (async () => {
-    if (kept?.url && kept.sharp && kept.keys === keys && kind !== "card") {
+    if (kept?.url && kept.sharp && kept.keys === keys.name && kind !== "card") {
       const still = await measured(kept.url).catch(() => null);
       if (!still || still.length > 0) return keepChoice(kind, [id], { ...kept, at: Date.now() });
     }
-    const { ids, picture, complete } = await search(kind, id, { tmdb, fanart }, pixels);
+    const { ids, picture, complete } = await search(kind, id, keys, pixels);
     const slot = pixels ? { ...SLOTS[kind], least: pixels } : SLOTS[kind];
     const sharp = !!picture && isSharp(picture, slot);
-    if (!sharp && !complete) {
+    const cutShort = !sharp && !complete;
+    if (cutShort) {
       const times = failed.get(name)?.times ?? 0;
-      return void failed.set(name, { times: times + 1, until: Date.now() + RETRY_MS[Math.min(times, RETRY_MS.length - 1)] });
-    }
-    failed.delete(name);
-    // A weak poster is still sharp on a card. A weak backdrop is never drawn.
-    const drawn = sharp || kind !== "backdrop" ? picture : null;
+      failed.set(name, { times: times + 1, until: Date.now() + RETRY_MS[Math.min(times, RETRY_MS.length - 1)] });
+    } else failed.delete(name);
+    // A weak poster is still sharp on a card. A weak backdrop never fills a page.
+    const weak = kind === "backdrop" && !sharp;
+    const drawn = weak ? null : picture;
+    const part = weak ? (picture && slot.across(picture) >= PART_PIXELS ? { url: picture.url, width: picture.width, height: picture.height } : null) : undefined;
+    if (cutShort && !drawn && !part) return;
     const narrow = drawn && (kind === "card" || slot.across(drawn) < CARD_PIXELS) ? slot.across(drawn) : undefined;
-    keepChoice(kind, ids, { url: drawn?.url ?? null, card: drawn?.card, narrow, need: pixels, sharp, at: Date.now(), keys });
+    keepChoice(kind, ids, { url: drawn?.url ?? null, card: drawn?.card, narrow, part, need: pixels, sharp, at: cutShort ? 0 : Date.now(), keys: weak ? keys.more : keys.name });
   })().finally(() => running.delete(name));
   running.set(name, run);
   return run;
@@ -81,7 +89,7 @@ export function findArt(kind: Kind, id: string, pixels?: number): Promise<void> 
 export function hasBackdrop(meta: Meta): boolean {
   if (!hasAnimeLinks(meta.id)) return !!meta.background;
   const kept = readChoice("backdrop", meta.id);
-  return !kept || !!kept.url || !!getTitleBackdrop(meta.id);
+  return !kept?.at || !!kept.url || !!getTitleBackdrop(meta.id);
 }
 
 /**
@@ -122,17 +130,19 @@ export function useBannerTitles(metas: Meta[], most: number): Meta[] {
   return titles;
 }
 
-/** The backdrop `useTitleArt` gives, for work that no component waits for. */
-export async function titleBackdrop(meta: Meta): Promise<string | undefined> {
+/** The backdrop `useTitleArt` gives, for work that no component waits for. `tile`: one
+ *  that is too small for a page will do. */
+export async function titleBackdrop(meta: Meta, tile = false): Promise<string | undefined> {
   const pinned = getTitleBackdrop(meta.id);
   if (pinned || !hasAnimeLinks(meta.id)) return pinned ?? meta.background;
   await findArt("backdrop", meta.id);
-  return readChoice("backdrop", meta.id)?.url ?? undefined;
+  const found = readChoice("backdrop", meta.id);
+  return found?.url ?? (tile ? found?.part?.url : undefined);
 }
 
 /** Whether a title without a backdrop has none: a search that the network cut
  *  short says nothing. */
-export const backdropKnown = (meta: Meta): boolean => !hasAnimeLinks(meta.id) || !!readChoice("backdrop", meta.id);
+export const backdropKnown = (meta: Meta): boolean => !hasAnimeLinks(meta.id) || !!readChoice("backdrop", meta.id)?.at;
 
 /** What this machine has for a card of `pixels` across: the smallest copy that fills
  *  it, or else the widest one, unless that is no wider than what the card has. */
@@ -158,18 +168,34 @@ export function cardPoster(meta: Meta): string | undefined {
 const ROW_MS = 700;
 const withTheRow = gathered<string, void>(() => new Promise((go) => void afterPictures(() => go(new Map()))), 200, ROW_MS);
 
+/** Searches for as long as it is wanted: what the network cut short is repeated, unless
+ *  the page is behind another one (`top`). `onAnswer`: a search has ended. Returns the way to stop. */
+function keepFinding(kind: Kind, id: string, top: boolean, { pixels, onAnswer }: { pixels?: number; onAnswer?: () => void } = {}): () => void {
+  let alive = true;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const ask = async () => {
+    await findArt(kind, id, pixels);
+    if (!alive) return;
+    onAnswer?.();
+    const again = failed.get(`${kind} ${id}`)?.until;
+    if (again && top) timer = setTimeout(() => void ask(), Math.max(again - Date.now(), 0) + 50);
+  };
+  void ask();
+  return () => {
+    alive = false;
+    clearTimeout(timer);
+  };
+}
+
 /** The title's picture, and whether there is still something to wait for. */
 function useArt(kind: Kind, id: string | null): { choice: Choice | null; settled: boolean } {
   const choice = useSyncExternalStore(onChoice, () => (id ? readChoice(kind, id) : null));
   const [asked, setAsked] = useState<string | null>(null);
+  const top = useOnTop();
   useEffect(() => {
     if (!id) return;
-    let alive = true;
-    void findArt(kind, id).then(() => alive && setAsked(id));
-    return () => {
-      alive = false;
-    };
-  }, [kind, id]);
+    return keepFinding(kind, id, top, { onAnswer: () => setAsked(id) });
+  }, [kind, id, top]);
   return { choice, settled: !!choice || asked === id };
 }
 
@@ -182,6 +208,7 @@ function useArt(kind: Kind, id: string | null): { choice: Choice | null; settled
 export function useCardPoster(id: string, given: string | undefined): { src: string | undefined; anime: boolean; steady: boolean; tooSmall: (width: number, pixels: number) => void } {
   const { rpdbKey, posterBaseUrl } = useSettings().settings;
   const anime = hasAnimeLinks(id) && !rpdbKey && !posterBaseUrl;
+  const top = useOnTop();
   const [small, setSmall] = useState<{ id: string; width: number; pixels: number } | null>(null);
   const { width, pixels } = small?.id === id ? small : { width: 0, pixels: 0 };
   // What a card has begun with it keeps: a picture that is found later is for the
@@ -191,12 +218,16 @@ export function useCardPoster(id: string, given: string | undefined): { src: str
   const better = useSyncExternalStore(onChoice, () => (anime && width ? ownPoster(id, pixels, width) : undefined));
   useEffect(() => {
     if (!width) return;
+    let stop: (() => void) | undefined;
     let alive = true;
-    void withTheRow(id).then(() => (alive ? findArt("card", id, pixels) : undefined));
+    void withTheRow(id).then(() => {
+      if (alive) stop = keepFinding("card", id, top, { pixels });
+    });
     return () => {
       alive = false;
+      stop?.();
     };
-  }, [id, width, pixels]);
+  }, [id, width, pixels, top]);
   const tooSmall = useCallback((w: number, p: number) => setSmall((s) => (s?.id === id ? s : { id, width: w, pixels: p })), [id]);
   return { src: better ?? begun.current.url ?? given, anime, steady: anime && !better, tooSmall };
 }
@@ -205,9 +236,11 @@ export type TitleArt = {
   poster?: string;
   /** the poster about 500 pixels wide, where there is such a copy */
   card?: string;
-  /** Undefined once `settled`: there is none that would be sharp, `PosterBackdrop`
+  /** Undefined once `settled`: there is none that would be sharp, `CalmBackdrop`
    *  is drawn in its place. A small one is never drawn large. */
   backdrop?: string;
+  /** what there is instead, to be drawn at its own size */
+  part?: Sized;
   settled: boolean;
 };
 
@@ -224,6 +257,7 @@ export function useTitleArt(meta: Pick<Meta, "id" | "poster" | "background">): T
     poster: poster.choice?.url ?? meta.poster,
     card: poster.choice?.card ?? poster.choice?.url ?? meta.poster,
     backdrop: pinned ?? backdrop.choice?.url ?? undefined,
+    part: pinned ? undefined : (backdrop.choice?.part ?? undefined),
     settled: !!pinned || backdrop.settled || late,
   };
 }
