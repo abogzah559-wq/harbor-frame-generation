@@ -20,7 +20,7 @@ export function plainHint(episode: PlayEpisode | undefined): EpisodeHint | undef
     episode: mapped ? episode.imdbEpisode! : (episode.episode ?? null),
     entryEpisode: episode.kitsuStreamId != null || mapped ? episode.episode : null,
     unsure: ownList,
-    own: (n) => (n + shift > 0 ? n + shift : null),
+    own: (n) => (n + shift > 0 ? [n + shift] : []),
   };
 }
 
@@ -30,6 +30,19 @@ const absoluteOf = (listed: Listed[], season: number, episode: number): number |
 };
 
 const titleAt = (list: EpisodeTitle[], episode: number) => bareTitle(list.find((e) => e.episode === episode)?.title ?? "");
+
+/** The same episode in the other list, by its name. */
+function placeOf(shown: EpisodeTitle[], listed: Listed[], season: number, episode: number): Listed | null {
+  const here = listed.filter((e) => e.season === season);
+  const title = titleAt(shown, episode);
+  if (here.length === 0 || !tells(title)) return null;
+  const same = (e: Listed) => bareTitle(e.title) === title;
+  const hits = here.some(same) ? here.filter(same) : title.length >= 8 ? listed.filter(same) : [];
+  if (hits.length === 0 || hits.some((e) => e.season !== hits[0].season)) return null;
+  // The first half for the first, the second for the second.
+  const part = shown.filter((e) => e.episode < episode && bareTitle(e.title) === title).length;
+  return hits[Math.min(part, hits.length - 1)];
+}
 
 /**
  * Lists do not all count a long episode the same: one says it is one, another two, and
@@ -44,44 +57,34 @@ export function inReleaseNumbers(
   listed: Listed[],
   season: number,
   episode: number,
-): Pick<EpisodeHint, "season" | "episode" | "absolute" | "titles" | "own"> {
-  const asShown = {
-    season,
-    episode,
-    absolute: absoluteOf(listed, season, episode),
-    titles: shown,
-    own: (n: number) => (shown.some((e) => e.episode === n) ? n : null),
-  };
-  const here = listed.filter((e) => e.season === season);
-  const title = titleAt(shown, episode);
-  if (here.length === 0 || !tells(title)) return asShown;
-
-  let at: Listed | undefined;
-  if (titleAt(here, episode) === title) at = here.find((e) => e.episode === episode);
-  else {
-    const same = (e: Listed) => bareTitle(e.title) === title;
-    const hits = here.some(same) ? here.filter(same) : title.length >= 8 ? listed.filter(same) : [];
-    if (hits.length === 0 || hits.some((e) => e.season !== hits[0].season)) return asShown;
-    // The first half for the first, the second for the second.
-    const part = shown.filter((e) => e.episode < episode && bareTitle(e.title) === title).length;
-    at = hits[Math.min(part, hits.length - 1)];
+): Pick<EpisodeHint, "season" | "episode" | "absolute" | "titles" | "own" | "part"> {
+  const at = placeOf(shown, listed, season, episode);
+  if (!at) {
+    return {
+      season,
+      episode,
+      absolute: absoluteOf(listed, season, episode),
+      titles: shown,
+      own: (n) => (shown.some((e) => e.episode === n) ? [n] : []),
+    };
   }
-  if (!at) return asShown;
-  const its = listed.filter((e) => e.season === at.season);
+  const title = titleAt(shown, episode);
+  const halves = shown.filter((e) => bareTitle(e.title) === title);
+  const there = listed.filter((e) => e.season === at.season && bareTitle(e.title) === title);
   return {
     season: at.season,
     episode: at.episode,
+    part: halves.length > 1 && there.length === 1 ? halves.findIndex((e) => e.episode === episode) + 1 : undefined,
     absolute: absoluteOf(listed, at.season, at.episode),
-    titles: its,
-    own: (n) => {
-      if (n === at.episode) return episode;
-      const name = titleAt(its, n);
-      if (at.season === season && titleAt(shown, n) === name && shown.some((e) => e.episode === n)) return n;
-      if (!name) return null;
-      const same = shown.filter((e) => bareTitle(e.title) === name);
-      const part = its.filter((e) => e.episode < n && bareTitle(e.title) === name).length;
-      return same[Math.min(part, same.length - 1)]?.episode ?? null;
-    },
+    titles: listed.filter((e) => e.season === at.season),
+    // Two of the page may be one there.
+    own: (n) =>
+      shown
+        .filter((e) => {
+          const place = e.episode === episode ? at : placeOf(shown, listed, season, e.episode);
+          return place?.season === at.season && place.episode === n;
+        })
+        .map((e) => e.episode),
   };
 }
 
@@ -148,7 +151,7 @@ export function releaseEpisode(episode: PlayEpisode | undefined, hint: EpisodeHi
 
 /** The episodes of a file, by the numbers the app shows: always the one that was asked for. */
 export function shownEpisodes(episodes: number[] | undefined, hint: EpisodeHint | undefined, asked: number): number[] {
-  const own = (episodes ?? []).map((n) => (hint?.own ? hint.own(n) : n)).filter((n): n is number => n != null);
+  const own = (episodes ?? []).flatMap((n) => (hint?.own ? hint.own(n) : [n]));
   const all = [...new Set([...own, asked])].sort((a, b) => a - b);
   // Only a run that holds it: a number that jumps is of another list.
   const at = all.indexOf(asked);

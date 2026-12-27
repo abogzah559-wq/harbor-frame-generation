@@ -23,7 +23,7 @@ export const bareTitle = (text: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-const partsOf = (text: string): number[] =>
+export const partsOf = (text: string): number[] =>
   [...plain(text).matchAll(PART)].map((m) => Number(m[1] ?? m[2]) || WORDS[(m[1] ?? "").toLowerCase()] || 0).filter(Boolean);
 
 /** With the part, however it is written: "Fun Run (1)" is "Fun Run: Part 1". */

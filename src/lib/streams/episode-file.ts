@@ -1,5 +1,5 @@
 import { isVideoName, parseEpisodeName, sayEpisodeName, type EpisodeName } from "./episode-name";
-import { saidEpisodes, type EpisodeTitle } from "./episode-titles";
+import { partsOf, saidEpisodes, type EpisodeTitle } from "./episode-titles";
 
 export { parseEpisodeName, sayEpisodeName, isVideoName, type EpisodeName };
 
@@ -16,13 +16,15 @@ export type EpisodeHint = {
   /** The names of the episodes of the season. Packs do not all count the same: one that
    *  splits a long episode in two is a number ahead of the list from there on. */
   titles?: EpisodeTitle[];
+  /** Which half of it is asked for, where the app shows two and the numbers above are of one. */
+  part?: number;
   /** Picked by the viewer: a name that says another episode does not turn it down. */
   byHand?: boolean;
   /** The file the addon means. */
   filename?: string | null;
   filesize?: number | null;
-  /** From the numbers above to the one the app shows the episode under; null: not listed there. */
-  own?: (episode: number) => number | null;
+  /** From the numbers above to the one the app shows: two where it counts one episode as two. */
+  own?: (episode: number) => number[];
 };
 
 export type PackFile = { name: string; size?: number | null };
@@ -30,7 +32,7 @@ export type PackFile = { name: string; size?: number | null };
 export type EpisodePick = {
   /** In the list that was given. */
   index: number;
-  /** The episodes the file holds, as the show counts them. */
+  /** The episodes the file holds, as the show counts them; none for half of one. */
   episodes: number[];
   how: "name" | "range" | "title" | "order" | "only" | "addon";
 };
@@ -213,6 +215,17 @@ export function pickEpisodeFile(
   };
   const byTitle = hint.titles ? pool.filter((i) => isMain(i) && titled(i).includes(episode)) : [];
 
+  // One episode of the list in two files, and the app shows two.
+  if (hint.part && byTitle.length > 1) {
+    const halves = new Map<number, number[]>();
+    for (const i of byTitle) {
+      const at = partsOf(read(i).rest)[0] ?? (read(i).episodes.length === 1 ? read(i).episodes[0] : null);
+      if (at != null) halves.set(at, [...(halves.get(at) ?? []), i]);
+    }
+    const half = [...halves].sort((a, b) => a[0] - b[0])[hint.part - 1];
+    if (half && halves.size > 1) return { index: best(half[1]), episodes: [], how: "title" };
+  }
+
   const numbered = byName.length > 0 ? best(byName) : byRange.length > 0 ? best(byRange) : -1;
   if (numbered >= 0) {
     const said = titled(numbered);
@@ -224,7 +237,11 @@ export function pickEpisodeFile(
       }
       if (byName.length > 0) return null;
     }
-    if (byName.length > 0) return { index: numbered, episodes: [episode], how: "name" };
+    if (byName.length > 0) {
+      // `[401] Fun Run` is both halves where the list has two and the pack no other file for them.
+      const alone = said.filter((e) => e === episode || !pool.some((i) => i !== numbered && isMain(i) && titled(i).includes(e)));
+      return { index: numbered, episodes: alone.length > 1 ? heldBy(alone, episode) : [episode], how: "name" };
+    }
     return { index: numbered, episodes: episodesHeld(read(numbered), hint), how: "range" };
   }
   if (byTitle.length > 0) {
