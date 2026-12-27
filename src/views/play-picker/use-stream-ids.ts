@@ -8,9 +8,12 @@ export function useStreamIds(
   episode: PlayEpisode | undefined,
   imdbId: string | null,
   omitEpisode?: boolean,
+  /** Until the episode has the numbers that addons know it by. */
+  wait = false,
 ): string[] | null {
   const [streamIds, setStreamIds] = useState<string[] | null>(null);
   useEffect(() => {
+    if (wait) return;
     const out = buildStreamIds(meta.id, episode, imdbId, meta.behaviorHints?.defaultVideoId, omitEpisode);
     setStreamIds(out.length > 0 ? out : null);
   }, [
@@ -25,6 +28,7 @@ export function useStreamIds(
     episode?.season,
     episode?.episode,
     omitEpisode,
+    wait,
   ]);
   return streamIds;
 }

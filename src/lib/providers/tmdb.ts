@@ -54,6 +54,7 @@ export {
 export {
   tmdbDetails,
   tmdbSeasonEpisodes,
+  tmdbSeasonTitles,
   type CastEntry,
   type CrewEntry,
   type Season,

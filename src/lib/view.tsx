@@ -13,6 +13,8 @@ export type PlayEpisode = {
   season: number;
   episode: number;
   name?: string;
+  /** The name before it was put into Arabic: files and lists are told apart by it. */
+  releaseName?: string;
   imdbId?: string;
   imdbSeason?: number;
   imdbEpisode?: number;
@@ -27,11 +29,16 @@ export type PlayEpisode = {
   meta?: Meta;
 };
 
+const inArabic = (ep: PlayEpisode | undefined): PlayEpisode | undefined =>
+  ep && { ...arabicEpisodeNow(ep), releaseName: ep.releaseName ?? ep.name };
+
 export type PlayerSrc = {
   meta: Meta;
   imdbId?: string;
   imdbIdVerified?: boolean;
   episode?: PlayEpisode;
+  /** Every episode in the file, by the numbers of `episode`: two for a double. */
+  covers?: number[];
   url: string;
   title: string;
   subtitle?: string;
@@ -64,6 +71,11 @@ export type PlayerStreamRef = {
   size?: number | null;
   bingeGroup?: string | null;
   cachedSlugs?: string[];
+  /** The file itself: its name in the pack, and its size there. */
+  fileName?: string | null;
+  fileSize?: number | null;
+  /** The name of the file says that it is the episode that was asked for. */
+  sure?: boolean;
 };
 
 /** `id`: the same list every time; its first page is kept under it. */
@@ -123,7 +135,7 @@ export type Frame =
   | { kind: "grid"; grid: GridSpec }
   | { kind: "award"; awardType: import("./providers/wikidata").AwardType }
   | { kind: "anime-award"; sourceId: import("./anime-awards").AwardSourceId }
-  | { kind: "picker"; meta: Meta; episode?: PlayEpisode; autoPlay?: boolean; attempt?: number; intent?: "play" | "download" | "download-season"; resume?: boolean }
+  | { kind: "picker"; meta: Meta; episode?: PlayEpisode; autoPlay?: boolean; goesOn?: boolean; attempt?: number; intent?: "play" | "download" | "download-season"; resume?: boolean }
   | { kind: "player"; src: PlayerSrc }
   | { kind: "match-detail"; game: SportsGame };
 
@@ -180,11 +192,12 @@ type ViewValue = {
   animeAwardSource: import("./anime-awards").AwardSourceId | null;
   openAnimeAward: (s: import("./anime-awards").AwardSourceId) => void;
   homeResetTick: number;
-  picker: { meta: Meta; episode?: PlayEpisode; autoPlay?: boolean; attempt?: number; intent?: "play" | "download" | "download-season"; resume?: boolean } | null;
+  picker: { meta: Meta; episode?: PlayEpisode; autoPlay?: boolean; goesOn?: boolean; attempt?: number; intent?: "play" | "download" | "download-season"; resume?: boolean } | null;
   openPicker: (
     meta: Meta,
     episode?: PlayEpisode,
-    opts?: { autoPlay?: boolean; attempt?: number; intent?: "play" | "download" | "download-season"; resume?: boolean },
+    /** `goesOn`: from the episode before it, which is still in the player. */
+    opts?: { autoPlay?: boolean; goesOn?: boolean; attempt?: number; intent?: "play" | "download" | "download-season"; resume?: boolean },
   ) => void;
   player: PlayerSrc | null;
   openPlayer: (src: PlayerSrc) => void;
@@ -407,7 +420,7 @@ export function ViewProvider({ children }: { children: ReactNode }) {
   const matchDetailGame = top.kind === "match-detail" ? top.game : null;
   const picker =
     top.kind === "picker"
-      ? { meta: top.meta, episode: top.episode, autoPlay: top.autoPlay, attempt: top.attempt, intent: top.intent, resume: top.resume }
+      ? { meta: top.meta, episode: top.episode, autoPlay: top.autoPlay, goesOn: top.goesOn, attempt: top.attempt, intent: top.intent, resume: top.resume }
       : null;
   const player = top.kind === "player" ? top.src : null;
   const canGoBack = stack.length > 1;
@@ -755,7 +768,7 @@ export function ViewProvider({ children }: { children: ReactNode }) {
   }, [setNavStack]);
 
   const openPicker = useCallback(
-    (m: Meta, ep?: PlayEpisode, opts?: { autoPlay?: boolean; attempt?: number; intent?: "play" | "download" | "download-season"; resume?: boolean }) => {
+    (m: Meta, ep?: PlayEpisode, opts?: { autoPlay?: boolean; goesOn?: boolean; attempt?: number; intent?: "play" | "download" | "download-season"; resume?: boolean }) => {
       if (opts?.autoPlay) beginMarathonAdvance();
       setNavStack((cur) => {
         const t = cur[cur.length - 1];
@@ -770,8 +783,9 @@ export function ViewProvider({ children }: { children: ReactNode }) {
         return pushFrame(cur, {
           kind: "picker",
           meta: m,
-          episode: arabicEpisodeNow(ep),
+          episode: inArabic(ep),
           autoPlay: opts?.autoPlay,
+          goesOn: opts?.goesOn,
           attempt: opts?.attempt,
           intent: opts?.intent,
           resume: opts?.resume,
@@ -793,7 +807,7 @@ export function ViewProvider({ children }: { children: ReactNode }) {
       setPendingLiveSrc(src);
       return;
     }
-    setNavStack((cur) => pushFrame(cur, { kind: "player", src: { ...src, episode: arabicEpisodeNow(src.episode) } }));
+    setNavStack((cur) => pushFrame(cur, { kind: "player", src: { ...src, episode: inArabic(src.episode) } }));
   }, [setNavStack]);
 
   const confirmLeavePartyForLive = useCallback(() => {

@@ -1,3 +1,4 @@
+import { judgeStream } from "./stream-episode";
 import type { ParsedStream, Resolution } from "./types";
 export type { Resolution };
 
@@ -236,11 +237,18 @@ function checkOne(
   }
 
   const hasFileIdx = s.fileIdx != null;
+  // "S05E01E02" is read as episode 1, and is the right one for 2 as well.
+  const holds =
+    opts.kind === "series" &&
+    ["same", "within"].includes(
+      judgeStream(s, { season: opts.expectedSeason ?? null, episode: opts.expectedEpisode ?? null }).verdict,
+    );
 
   if (
     strict &&
     !opts.isAnime &&
     !hasFileIdx &&
+    !holds &&
     opts.expectedSeason != null &&
     s.season != null &&
     s.season !== opts.expectedSeason &&
@@ -253,6 +261,7 @@ function checkOne(
     strict &&
     !opts.isAnime &&
     !hasFileIdx &&
+    !holds &&
     !s.seasonPack &&
     opts.expectedEpisode != null &&
     s.episode != null &&

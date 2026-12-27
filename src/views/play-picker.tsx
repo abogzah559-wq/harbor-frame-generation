@@ -50,6 +50,10 @@ import { usePickHandler } from "./play-picker/use-pick-handler";
 import { useActiveKid } from "@/lib/profiles";
 import { useAutoCandidates } from "./play-picker/use-auto-candidates";
 import { useAutoFire } from "./play-picker/use-auto-fire";
+import { useEpisodeHint } from "./play-picker/use-episode-hint";
+import { releaseEpisode } from "@/lib/streams/episode-hint";
+import { judgeStream } from "@/lib/streams/stream-episode";
+import { lastPlayedEpisode } from "@/lib/streams/episode-identity";
 import { useRoomInvite } from "./play-picker/use-room-invite";
 import { useAddons } from "./play-picker/use-addons";
 import { useImdbId } from "./play-picker/use-imdb-id";
@@ -67,6 +71,7 @@ export function PlayPicker({
   meta,
   episode,
   autoPlay,
+  goesOn,
   attempt,
   intent,
   resume,
@@ -74,6 +79,7 @@ export function PlayPicker({
   meta: Meta;
   episode?: PlayEpisode;
   autoPlay?: boolean;
+  goesOn?: boolean;
   attempt?: number;
   intent?: "play" | "download" | "download-season";
   resume?: boolean;
@@ -95,7 +101,9 @@ export function PlayPicker({
     prefetchSegments(meta, episode);
   }, [meta, episode]);
   const imdbId = resolvedImdb.id;
-const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-season");
+  const numbers = useEpisodeHint(meta, episode, imdbId, settings.tmdbKey);
+  const searched = useMemo(() => releaseEpisode(episode, numbers.hint), [episode, numbers.hint]);
+  const streamIds = useStreamIds(meta, searched, imdbId, intent === "download-season", !numbers.ready);
   const localMatch = useMemo(() => {
     const m = meta.id.match(/^tmdb:(?:movie|tv):(\d+)$/);
     const tmdbId = m ? parseInt(m[1], 10) : null;
@@ -126,6 +134,7 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
   } = usePipelineResult({
     meta,
     episode,
+    searched,
     imdbId,
     streamIds,
     addons,
@@ -312,6 +321,10 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
   // where they went through that service before, so the question comes back.
   const debridEnded = useStoppedDebrids().length > 0;
   const p2pAutoConsent = settings.p2pAutoConsent || (!!kidProfile && !debridEnded);
+  const [before] = useState(() => {
+    const played = goesOn ? lastPlayedEpisode() : null;
+    return played?.metaId === meta.id ? played : null;
+  });
   const autoCandidates = useAutoCandidates({
     filteredPicker,
     previousPlayback,
@@ -324,8 +337,9 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
     hostSource: hostSourceForMedia,
     prefer1080: !!kidProfile,
     preferPacks: seasonLock,
-    season: !isAnimeMetaId ? episode?.season ?? null : null,
-    episode: !isAnimeMetaId ? episode?.episode ?? null : null,
+    hint: numbers.hint,
+    before,
+    sourceLocked: !!seasonLockEntry,
   });
 
   const autoFiredRef = useRef(false);
@@ -350,11 +364,8 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
   const previousMatch: ScoredStream | null = useMemo(() => {
     if (!filteredPicker || !previousPlayback) return null;
     const m = filteredPicker.all.find((s) => streamMatchesEntry(s, previousPlayback)) ?? null;
-    if (!m || isAnimeMetaId || !episode) return m;
-    if (m.episode != null && m.episode !== episode.episode) return null;
-    if (m.episode != null && m.season != null && episode.season != null && m.season !== episode.season) return null;
-    return m;
-  }, [filteredPicker, previousPlayback, episode, isAnimeMetaId]);
+    return m && judgeStream(m, numbers.hint).verdict !== "other" ? m : null;
+  }, [filteredPicker, previousPlayback, numbers.hint]);
 
   const sameSourceMatch: ScoredStream | null = useMemo(() => {
     if (!filteredPicker || !lastSeriesSource || previousMatch) return null;
@@ -414,6 +425,8 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
     autoActive,
     autoAttemptIdx,
     autoCandidatesLength: autoCandidates.length,
+    pipelineDone,
+    tmdbKey: settings.tmdbKey,
     autoFiredRef,
     setAutoAttemptIdx,
     setAutoExhausted,
@@ -466,8 +479,9 @@ const streamIds = useStreamIds(meta, episode, imdbId, intent === "download-seaso
     isTorrentioStream,
     expectHostSource,
     hostSource: hostSourceForMedia,
-    season: !isAnimeMetaId ? episode?.season ?? null : null,
-    episode: !isAnimeMetaId ? episode?.episode ?? null : null,
+    hint: numbers.hint,
+    before,
+    setAutoExhausted,
     autoFiredRef,
     setAutoSettleReady,
     setAutoCancelled,

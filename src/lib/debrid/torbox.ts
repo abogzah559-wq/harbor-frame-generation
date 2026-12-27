@@ -1,6 +1,6 @@
 import { safeFetch as fetch } from "@/lib/safe-fetch";
 import { dlog, dwarn } from "@/lib/debug";
-import { matchEpisodeFileIndex, type EpisodeHint } from "@/lib/streams/episode-file";
+import { EPISODE_NOT_FOUND, isEpisodeHint, pickPackFile, type EpisodeHint } from "@/lib/streams/episode-file";
 import {
   hashFromMagnet,
   magnetFromHash,
@@ -14,7 +14,6 @@ import {
 } from "./types";
 
 const BASE = "https://api.torbox.app/v1/api";
-const VIDEO_EXTS = [".mkv", ".mp4", ".avi", ".m4v", ".webm", ".ts", ".mov", ".wmv"];
 const POLL_DELAY_MS = 1000;
 const POLL_MAX_ATTEMPTS = 30;
 const LIBRARY_TTL_MS = 5 * 60_000;
@@ -175,8 +174,9 @@ export function createTorbox(apiKey: string): DebridStore {
       return { ok: false, code: "still-downloading", status: 0, raw: { hash, progress: info?.progress } };
     }
 
-    const file = pickTbFile(info.files ?? [], fileIdx, hint);
-    if (!file) return { ok: false, code: "no-video-file", status: 0 };
+    const pick = pickTbFile(info, fileIdx, hint);
+    if (!pick) return { ok: false, code: isEpisodeHint(hint) ? EPISODE_NOT_FOUND : "no-video-file", status: 0 };
+    const { file } = pick;
 
     const dl = await get<TbEnvelope<string>>(
       `/torrents/requestdl?token=${encodeURIComponent(apiKey)}&torrent_id=${id}&file_id=${file.id}&zip_link=false`,
@@ -191,6 +191,8 @@ export function createTorbox(apiKey: string): DebridStore {
         url,
         filename: file.name,
         filesize: file.size,
+        episodes: pick.episodes,
+        chosen: pick.chosen,
       },
     };
   }
@@ -325,16 +327,19 @@ async function wrap<T>(call: () => Promise<Response>): Promise<DebridResult<T>> 
   }
 }
 
-function pickTbFile(files: TbFile[], fileIdx: number | undefined, hint?: EpisodeHint): TbFile | null {
-  if (files.length === 0) return null;
-  if (fileIdx != null && files[fileIdx]) return files[fileIdx];
-  const videos = files.filter((f) =>
-    VIDEO_EXTS.some((ext) => (f.short_name ?? f.name ?? "").toLowerCase().endsWith(ext)),
-  );
-  const pool = videos.length > 0 ? videos : files;
-  const mi = matchEpisodeFileIndex(pool.map((f) => f.short_name ?? f.name ?? ""), hint);
-  if (mi >= 0) return pool[mi];
-  return pool.slice().sort((a, b) => (b.size ?? 0) - (a.size ?? 0))[0] ?? null;
+/** The files with what names them best: the path, which holds the folder of the season. */
+const tbFiles = (files: TbFile[]) => files.map((f) => ({ name: f.name || f.short_name || "", size: f.size }));
+
+function pickTbFile(torrent: TbTorrent, fileIdx: number | undefined, hint?: EpisodeHint) {
+  const files = torrent.files ?? [];
+  // The place in this list is not the place in the torrent; the id is, as far as it is said.
+  const at = fileIdx == null ? -1 : files.findIndex((f) => f.id === fileIdx);
+  const pick = pickPackFile(tbFiles(files), hint, {
+    fileIdx: at >= 0 ? at : isEpisodeHint(hint) ? null : fileIdx,
+    inOrder: true,
+    pack: torrent.name,
+  });
+  return pick && { ...pick, file: files[pick.index] };
 }
 
 function sleep(ms: number, signal: AbortSignal): Promise<void> {

@@ -144,6 +144,8 @@ export type ScoredStream = ParsedStream & {
   last?: boolean;
   /** of the season that is downloaded, in this one torrent */
   episodesInPack?: number;
+  /** The pack of the episode before, that no addon had to name again. */
+  goesOn?: boolean;
 };
 
 export type RankedPicker = {

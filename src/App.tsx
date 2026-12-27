@@ -932,6 +932,7 @@ function Shell() {
                 episode={picker.episode}
                 autoPlay={picker.intent === "download" || picker.intent === "download-season" ? false : picker.autoPlay}
                 attempt={picker.attempt}
+                goesOn={picker.goesOn}
                 intent={picker.intent}
                 resume={picker.resume}
               />

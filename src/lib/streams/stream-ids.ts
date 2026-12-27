@@ -33,11 +33,12 @@ export function buildStreamIds(
   } else if ((metaId.startsWith("kitsu:") || metaId.startsWith("mal:")) && !episode) {
     push(metaId);
   } else if (metaId.startsWith("tt") && episode) {
-    if (!animeMeta) push(omitEpisode ? `${metaId}:${episode.season}` : `${metaId}:${episode.season}:${episode.episode}`);
+    if (!animeMeta && !mappedImdb) push(omitEpisode ? `${metaId}:${episode.season}` : `${metaId}:${episode.season}:${episode.episode}`);
   } else if (metaId.startsWith("tt") && !episode) {
     push(metaId);
   } else if (metaId.startsWith("tmdb:")) {
     if (episode) {
+      // In the numbers of its own list.
       if (!animeMeta) push(omitEpisode ? `${metaId}:${episode.season}` : `${metaId}:${episode.season}:${episode.episode}`);
     } else {
       push(metaId);
@@ -49,7 +50,7 @@ export function buildStreamIds(
 
   if (imdbId && imdbId.startsWith("tt")) {
     if (!episode) push(imdbId);
-    else if (!animeMeta) push(omitEpisode ? `${imdbId}:${episode.season}` : `${imdbId}:${episode.season}:${episode.episode}`);
+    else if (!animeMeta && !mappedImdb) push(omitEpisode ? `${imdbId}:${episode.season}` : `${imdbId}:${episode.season}:${episode.episode}`);
   }
 
   return out;

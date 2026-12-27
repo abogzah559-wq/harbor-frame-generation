@@ -11,6 +11,8 @@ import type { Rejection } from "@/lib/streams/trust";
 import type { Addon } from "@/lib/addons";
 import type { ScoredStream, Stream, Tier } from "@/lib/streams/types";
 import { hasCachedMarker } from "@/lib/streams/cached";
+import { EPISODE_NOT_FOUND } from "@/lib/streams/episode-file";
+import type { DirectLink } from "@/lib/debrid/types";
 import type { PlayerStreamRef } from "@/lib/view";
 import { t } from "@/lib/i18n";
 
@@ -329,6 +331,8 @@ export function isEngineWarmingError(msg: string | null): boolean {
 
 export function humanError(code: string): string {
   switch (code) {
+    case EPISODE_NOT_FOUND:
+      return "This episode isn't in this source. Pick another one.";
     case "not-cached":
       return "This stream isn't cached on your debrid yet. Try a different one from the list.";
     case "still-downloading":
@@ -447,10 +451,14 @@ export function orderByAddonNative(
 }
 
 /** How the player and the history know a source again. */
-export function streamRefOf(stream: ScoredStream, fileIdx: number | null | undefined): PlayerStreamRef {
+export function streamRefOf(stream: ScoredStream, link: DirectLink): PlayerStreamRef {
+  const { chosen } = link;
   return {
     infoHash: stream.infoHash ?? null,
-    fileIdx: fileIdx ?? stream.fileIdx ?? null,
+    fileIdx: link.fileIdx ?? stream.fileIdx ?? null,
+    fileName: chosen?.name ?? link.filename ?? null,
+    fileSize: chosen?.size ?? link.filesize ?? null,
+    sure: chosen?.how === "name" || chosen?.how === "title" || chosen?.how === "order" || undefined,
     addonId: stream.addonId ?? null,
     title: stream.title ?? null,
     parsedTitle: stream.parsedTitle ?? null,

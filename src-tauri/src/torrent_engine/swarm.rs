@@ -177,10 +177,6 @@ fn magnet_with_trackers(magnet: &str, trackers: &[String]) -> String {
     out
 }
 
-fn file_name(path: &str) -> String {
-    path.rsplit('/').next().unwrap_or(path).to_string()
-}
-
 fn is_video(path: &str) -> bool {
     let lower = path.to_ascii_lowercase();
     [".mkv", ".mp4", ".m4v", ".avi", ".mov", ".webm", ".ts", ".m2ts", ".wmv", ".flv"]
@@ -201,7 +197,7 @@ impl Swarm {
         let files = info
             .files
             .iter()
-            .map(|f| EngineFile { idx: f.index, name: file_name(&f.path), length: f.len })
+            .map(|f| EngineFile::new(f.index, Some(&info.name), &f.path, f.len))
             .collect();
         self.infos.lock().unwrap_or_else(|e| e.into_inner()).insert(hash.clone(), info);
         Ok((hash, files))

@@ -7,13 +7,12 @@ import { fullDownloadEnabled, startFullDownload } from "@/lib/torrent/full-downl
 import {
   directTorrentEnabled,
   engineP2pEligible,
-  isVideoFile,
   localTorrentAllowed,
   trackersFromSources,
-  type TorrentFile,
 } from "@/lib/torrent/stremio-stream";
 import type { ParsedStream, ScoredStream } from "./types";
-import { matchEpisodeFileIndex, type EpisodeHint } from "./episode-file";
+import { EPISODE_NOT_FOUND, isEpisodeHint, pickPackFile, type EpisodeHint } from "./episode-file";
+import { judgeStream, logEpisode, streamFileName } from "./stream-episode";
 
 export type ResolveResult =
   | { ok: true; data: DirectLink; via: string }
@@ -50,21 +49,45 @@ export async function resolveStream(
   signal: AbortSignal,
   userCommitted = false,
   forceP2p = false,
-  hint?: EpisodeHint,
+  asked?: EpisodeHint,
 ): Promise<ResolveResult> {
   const expectedSize = stream.size ?? null;
   const tried: Array<{ slug: string; code: string }> = [];
+  const filename = streamFileName(stream);
+  // Of a film as well: its name is a better guide in a pack than the place in the list.
+  const hint: EpisodeHint = {
+    ...(asked ?? { season: null, episode: null }),
+    filename,
+    filesize: stream.behaviorHints?.videoSize ?? null,
+  };
+  const log = (decision: string, data?: DirectLink) =>
+    logEpisode(
+      hint,
+      {
+        addon: stream.addonName,
+        infoHash: stream.infoHash,
+        fileIdx: data?.fileIdx ?? stream.fileIdx,
+        name: data?.chosen?.name ?? filename,
+      },
+      decision,
+    );
+  const engine = async (): Promise<ResolveResult> => {
+    const direct = await tryLocalEngine(stream, hint);
+    if (direct && direct !== EPISODE_NOT_FOUND) {
+      log(sayChoice(direct, "engine"), direct);
+      return { ok: true, data: direct, via: "p2p" };
+    }
+    if (direct === EPISODE_NOT_FOUND) log("not in the pack, turned down");
+    return { ok: false, code: direct ?? engineFailureCode(), tried };
+  };
 
-  if (forceP2p && stream.infoHash && engineP2pEligible(stream)) {
-    const direct = await tryTorrentEngine(stream, hint);
-    if (direct) return { ok: true, data: direct, via: "p2p" };
-    return { ok: false, code: engineFailureCode(), tried };
-  }
+  if (forceP2p && stream.infoHash && engineP2pEligible(stream)) return engine();
 
   if (stream.url && stream.url !== "#") {
     const headers = stream.behaviorHints?.proxyHeaders?.request ?? stream.behaviorHints?.headers;
-    const filename = stream.behaviorHints?.filename ?? stream.behaviorHints?.fileName;
-    if (!stream.infoHash && !VIDEO_EXT_RE.test(stream.url)) {
+    const said = judgeStream(stream, hint);
+    const wrong = said.verdict === "other" && !hint.byHand;
+    if (!wrong && !stream.infoHash && !VIDEO_EXT_RE.test(stream.url)) {
       if (await probeIsWebPage(stream.url, headers, signal)) {
         return { ok: false, code: "web-page", tried: [], webUrl: stream.url };
       }
@@ -72,17 +95,23 @@ export async function resolveStream(
     }
     const data: DirectLink = {
       url: stream.url,
-      filename,
+      filename: filename ?? undefined,
+      episodes: said.episodes,
       filesize: stream.behaviorHints?.videoSize,
       headers,
       notWebReady: stream.behaviorHints?.notWebReady,
       subtitles: stream.subtitles?.map((s) => ({ url: s.url, lang: s.lang, id: s.id })),
     };
-    const ok = await validateLink(data, expectedSize, headers, signal, false);
-    if (ok) return { ok: true, data, via: "direct" };
-    tried.push({ slug: "direct", code: "stub-or-error-video" });
+    const ok = !wrong && (await validateLink(data, expectedSize, headers, signal, false));
+    if (ok) {
+      log(said.verdict === "unknown" ? "the name does not say, taken" : said.verdict === "other" ? "by hand" : `taken${sayEpisodes(data)}`);
+      return { ok: true, data, via: "direct" };
+    }
+    const code = wrong ? EPISODE_NOT_FOUND : "stub-or-error-video";
+    log(wrong ? "another episode, turned down" : "not a real file, turned down");
+    tried.push({ slug: "direct", code });
     if (debrids.length === 0 || !stream.infoHash) {
-      return { ok: false, code: "stub-or-error-video", tried };
+      return { ok: false, code, tried };
     }
   }
   if (stream.url === "#") {
@@ -100,11 +129,7 @@ export async function resolveStream(
   if (!stream.infoHash) {
     return { ok: false, code: "no-source", tried };
   }
-  if (debrids.length === 0) {
-    const direct = await tryTorrentEngine(stream, hint);
-    if (direct) return { ok: true, data: direct, via: "p2p" };
-    return { ok: false, code: engineFailureCode(), tried };
-  }
+  if (debrids.length === 0) return engine();
   const sorted = sortDebridsForStream(stream, debrids);
   if (!userCommitted) {
     const cachedMap = stream.cached ?? {};
@@ -118,8 +143,8 @@ export async function resolveStream(
   const libMap = (stream as { inLibrary?: Record<string, boolean> }).inLibrary ?? {};
   const anyCached = sorted.some((d) => cachedMap[d.slug] === true || libMap[d.slug] === true);
   if (userCommitted && !anyCached && hasUncachedMarker(stream) && engineP2pEligible(stream)) {
-    const direct = await tryTorrentEngine(stream, hint);
-    if (direct) return { ok: true, data: direct, via: "p2p" };
+    const direct = await engine();
+    if (direct.ok || direct.code === EPISODE_NOT_FOUND) return direct;
   }
   const magnet = magnetFromHash(stream.infoHash);
   for (const d of sorted) {
@@ -130,21 +155,36 @@ export async function resolveStream(
     if (!r.ok) {
       tried.push({ slug: d.slug, code: r.code });
       if (r.code === "aborted") return { ok: false, code: "aborted", tried };
+      if (r.code === EPISODE_NOT_FOUND) {
+        // The same files everywhere.
+        log(`not in the pack on ${d.slug}, turned down`);
+        return { ok: false, code: r.code, tried };
+      }
       continue;
     }
-    const ok = await validateLink(r.data, expectedSize, r.data.headers, signal);
+    const ok = await validateLink(r.data, sizeOf(r.data, filename) ?? expectedSize, r.data.headers, signal);
     if (ok) {
+      log(sayChoice(r.data, d.slug), r.data);
       if (fullDownloadEnabled()) startFullDownload(stream.infoHash.toLowerCase(), r.data.url);
       return { ok: true, data: r.data, via: d.slug };
     }
     dwarn(`[resolve] ${d.slug} returned suspicious link (likely error/downloading video), trying next debrid`);
     tried.push({ slug: d.slug, code: "stub-or-error-video" });
   }
-  const direct = await tryTorrentEngine(stream, hint);
-  if (direct) return { ok: true, data: direct, via: "p2p" };
-  if (directTorrentEnabled()) return { ok: false, code: engineFailureCode(), tried };
+  const direct = await engine();
+  if (direct.ok || direct.code === EPISODE_NOT_FOUND || directTorrentEnabled()) return direct;
   return { ok: false, code: tried[tried.length - 1]?.code ?? "all-debrids-failed", tried };
 }
+
+const sayEpisodes = (link: DirectLink) => ((link.episodes?.length ?? 0) > 1 ? `, holds ${link.episodes!.join(" and ")}` : "");
+const sayChoice = (link: DirectLink, via: string) => `by ${link.chosen?.how ?? "the addon"} on ${via}${sayEpisodes(link)}`;
+
+/** The size to expect of a file that is not the one the addon meant: as its own list has it. */
+const sizeOf = (link: DirectLink, filename: string | null): number | null => {
+  const base = (n: string) => n.split(/[\\/]/).pop()!.toLowerCase();
+  if (!link.chosen?.size || (filename && base(filename) === base(link.chosen.name))) return null;
+  return link.chosen.size;
+};
 
 async function validateLink(
   link: DirectLink,
@@ -229,8 +269,9 @@ export async function resolveViaDebrids(
       if (r.code === "aborted") return { ok: false, code: "aborted", tried };
       continue;
     }
-    const ok = await validateLink(r.data, null, r.data.headers, signal);
+    const ok = await validateLink(r.data, r.data.chosen?.size ?? null, r.data.headers, signal);
     if (ok) {
+      logEpisode(hint, { infoHash: hash, fileIdx: r.data.fileIdx ?? fileIdx, name: r.data.chosen?.name }, sayChoice(r.data, d.slug));
       if (fullDownloadEnabled()) startFullDownload(hash.toLowerCase(), r.data.url);
       return { ok: true, data: r.data, via: d.slug };
     }
@@ -242,8 +283,8 @@ export async function resolveViaDebrids(
 
 async function tryLocalEngine(
   stream: ParsedStream | ScoredStream,
-  hint?: EpisodeHint,
-): Promise<DirectLink | null> {
+  hint: EpisodeHint,
+): Promise<DirectLink | typeof EPISODE_NOT_FOUND | null> {
   if (!stream.infoHash || !localTorrentAllowed()) return null;
   const addIdx = typeof stream.fileIdx === "number" && stream.fileIdx >= 0 ? stream.fileIdx : undefined;
   const added = await torrentEngineAdd(
@@ -252,30 +293,28 @@ async function tryLocalEngine(
     addIdx,
   );
   if (!added || added.files.length === 0) return null;
-  const filename = stream.behaviorHints?.filename ?? stream.behaviorHints?.fileName ?? null;
-  let chosenIdx = stream.fileIdx;
-  if (chosenIdx == null || chosenIdx < 0) {
-    const season = hint?.season ?? stream.season;
-    const episode = hint?.episode ?? stream.episode;
-    chosenIdx = selectEngineFileIdx(added.files, season, episode);
-  }
+  const asked: EpisodeHint = isEpisodeHint(hint) ? hint : { ...hint, season: stream.season, episode: stream.episode };
+  const at = added.files.findIndex((f) => f.idx === stream.fileIdx);
+  const files = added.files.map((f) => ({ name: f.path ?? f.name, size: f.length }));
+  const from = { fileIdx: at < 0 ? null : at, inOrder: true };
+  let pick = isEpisodeHint(hint) || at < 0 ? pickPackFile(files, asked, from) : null;
+  // A film is not looked for by numbers its own name may have.
+  if (!pick && !isEpisodeHint(hint)) pick = pickPackFile(files, hint, from);
+  if (!pick) return EPISODE_NOT_FOUND;
+  const chosenIdx = added.files[pick.index].idx;
   await torrentEngineSelect(added.info_hash, chosenIdx);
   const engineUrl = `${added.stream_base}/${added.info_hash.toLowerCase()}/${chosenIdx}`;
   if (fullDownloadEnabled()) startFullDownload(added.info_hash.toLowerCase(), engineUrl);
   return {
     url: engineUrl,
     fileIdx: chosenIdx,
-    filename: filename ?? undefined,
+    filename: added.files[pick.index].name,
+    filesize: added.files[pick.index].length,
+    episodes: pick.episodes,
+    chosen: pick.chosen,
     notWebReady: stream.behaviorHints?.notWebReady,
     subtitles: stream.subtitles?.map((s) => ({ url: s.url, lang: s.lang, id: s.id })),
   };
-}
-
-async function tryTorrentEngine(
-  stream: ParsedStream | ScoredStream,
-  hint?: EpisodeHint,
-): Promise<DirectLink | null> {
-  return tryLocalEngine(stream, hint);
 }
 
 function engineFailureCode(): string {
@@ -283,13 +322,4 @@ function engineFailureCode(): string {
   const err = lastEngineAddError();
   if (err && /timed out|no peers/i.test(err)) return "engine-no-peers";
   return "engine-not-ready";
-}
-
-function selectEngineFileIdx(files: TorrentFile[], season?: number | null, episode?: number | null): number {
-  const vids = files.filter(isVideoFile);
-  const pool = vids.length > 0 ? vids : files;
-  const mi = matchEpisodeFileIndex(pool.map((f) => f.name), { season: season ?? null, episode: episode ?? null });
-  if (mi >= 0) return pool[mi].idx;
-  const largest = pool.reduce((a, b) => (b.length > a.length ? b : a));
-  return largest.idx;
 }

@@ -26,6 +26,10 @@ export type DirectLink = {
   fileIdx?: number | null;
   filename?: string;
   filesize?: number;
+  /** The episodes in the file: more than one for a double. */
+  episodes?: number[];
+  /** The file that was picked from the list of a pack: how, and as the list has it. */
+  chosen?: { how: string; name: string; size?: number | null; videos: number };
   headers?: Record<string, string>;
   notWebReady?: boolean;
   subtitles?: Array<{ url: string; lang?: string; id?: string }>;

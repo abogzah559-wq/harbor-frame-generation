@@ -120,7 +120,24 @@ pub struct EngineStatusDto {
 pub struct EngineFile {
     idx: usize,
     name: String,
+    /// With the torrent's name and its folders: "Show S05/Season 5/07.mkv".
+    path: String,
     length: u64,
+}
+
+impl EngineFile {
+    fn new(idx: usize, torrent: Option<&str>, relative: &str, length: u64) -> Self {
+        let relative = relative.replace('\\', "/");
+        let name = relative.rsplit('/').next().unwrap_or(&relative).to_string();
+        // A torrent of one file has the name of that file.
+        let path = match torrent {
+            Some(t) if !t.is_empty() && t != relative && !relative.starts_with(&format!("{t}/")) => {
+                format!("{t}/{relative}")
+            }
+            _ => relative,
+        };
+        Self { idx, name, path, length }
+    }
 }
 
 #[derive(Serialize)]
@@ -432,19 +449,14 @@ pub async fn torrent_engine_add(
         .into_handle()
         .ok_or_else(|| "torrent added as list-only".to_string())?;
     let info_hash = format!("{:?}", handle.info_hash());
+    let torrent = handle.name();
     let files = handle
         .with_metadata(|m| {
             m.file_infos
                 .iter()
                 .enumerate()
-                .map(|(idx, fi)| EngineFile {
-                    idx,
-                    name: fi
-                        .relative_filename
-                        .file_name()
-                        .map(|s| s.to_string_lossy().to_string())
-                        .unwrap_or_else(|| fi.relative_filename.to_string_lossy().to_string()),
-                    length: fi.len,
+                .map(|(idx, fi)| {
+                    EngineFile::new(idx, torrent.as_deref(), &fi.relative_filename.to_string_lossy(), fi.len)
                 })
                 .collect::<Vec<_>>()
         })
@@ -528,19 +540,14 @@ pub(crate) async fn ensure_added(
         }
     };
     let info_hash = format!("{:?}", handle.info_hash());
+    let torrent = handle.name();
     let files = handle
         .with_metadata(|m| {
             m.file_infos
                 .iter()
                 .enumerate()
-                .map(|(idx, fi)| EngineFile {
-                    idx,
-                    name: fi
-                        .relative_filename
-                        .file_name()
-                        .map(|s| s.to_string_lossy().to_string())
-                        .unwrap_or_else(|| fi.relative_filename.to_string_lossy().to_string()),
-                    length: fi.len,
+                .map(|(idx, fi)| {
+                    EngineFile::new(idx, torrent.as_deref(), &fi.relative_filename.to_string_lossy(), fi.len)
                 })
                 .collect::<Vec<_>>()
         })
@@ -807,4 +814,21 @@ pub async fn torrent_engine_fast_set(
         init(app.clone()).await?;
     }
     Ok(fast_state(&app))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::EngineFile;
+
+    #[test]
+    fn a_file_keeps_its_folders_and_the_name_of_the_torrent() {
+        let f = EngineFile::new(3, Some("Show S05"), "Season 5/07.mkv", 9);
+        assert_eq!((f.name.as_str(), f.path.as_str()), ("07.mkv", "Show S05/Season 5/07.mkv"));
+        let f = EngineFile::new(0, Some("Show S05"), "Show S05\\07.mkv", 9);
+        assert_eq!((f.name.as_str(), f.path.as_str()), ("07.mkv", "Show S05/07.mkv"));
+        let f = EngineFile::new(0, Some("Film.mkv"), "Film.mkv", 9);
+        assert_eq!((f.name.as_str(), f.path.as_str()), ("Film.mkv", "Film.mkv"));
+        let f = EngineFile::new(0, None, "a/b.mkv", 9);
+        assert_eq!((f.name.as_str(), f.path.as_str()), ("b.mkv", "a/b.mkv"));
+    }
 }

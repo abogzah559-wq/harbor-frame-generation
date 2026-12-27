@@ -105,6 +105,19 @@ export function episodeLabel(season: number, episode: number): string {
   return t("S{s} E{e}", { s: season, e: episode });
 }
 
+type Numbered = { season: number; episode: number; imdbSeason?: number; imdbEpisode?: number };
+
+/** "4", and "1–2" for a file with two episodes in it. */
+export function episodeNumber(e: Numbered, covers?: number[]): string {
+  const shift = (e.imdbEpisode ?? e.episode) - e.episode;
+  const [first, last] = covers && covers.length > 1 ? [covers[0], covers[covers.length - 1]] : [e.episode, e.episode];
+  return first === last ? String(first + shift) : `${first + shift}–${last + shift}`;
+}
+
+/** The place of the episode that plays, or of both. */
+export const playedEpisodeLabel = (e: Numbered, covers?: number[]): string =>
+  t("S{s} E{e}", { s: e.imdbSeason ?? e.season, e: episodeNumber(e, covers) });
+
 /** A shift in seconds with its sign before the number, also in the middle of
  *  Arabic text: "+0.5 ث". */
 export function signedSeconds(seconds: number, digits = 1): string {

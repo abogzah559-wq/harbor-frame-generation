@@ -1,6 +1,6 @@
 import { safeFetch as fetch } from "@/lib/safe-fetch";
 import { dlog, dwarn } from "@/lib/debug";
-import { matchEpisodeFileIndex, type EpisodeHint } from "@/lib/streams/episode-file";
+import { EPISODE_NOT_FOUND, isEpisodeHint, pickPackFile, type EpisodeHint } from "@/lib/streams/episode-file";
 import {
   hashFromMagnet,
   magnetFromHash,
@@ -15,7 +15,6 @@ import {
 
 const BASE = "https://api.alldebrid.com/v4";
 const AGENT = "Harbor";
-const VIDEO_EXTS = [".mkv", ".mp4", ".avi", ".m4v", ".webm", ".ts", ".mov", ".wmv"];
 const POLL_DELAY_MS = 1500;
 const POLL_MAX_ATTEMPTS = 12;
 const LIBRARY_TTL_MS = 5 * 60_000;
@@ -139,7 +138,8 @@ export function createAllDebrid(apiKey: string): DebridStore {
     let entry: AdMagnetStatus | null = first.ready
       ? null
       : null;
-    let chosenLink: AdMagnetLink | null = null;
+    let pick: ReturnType<typeof pickAdLink> = null;
+    let ready = false;
 
     for (let attempt = 0; attempt < POLL_MAX_ATTEMPTS; attempt++) {
       if (signal.aborted) return { ok: false, code: "aborted", status: 0 };
@@ -151,7 +151,8 @@ export function createAllDebrid(apiKey: string): DebridStore {
         continue;
       }
       if (entry.statusCode === READY_STATUS_CODE) {
-        chosenLink = pickAdLink(entry.links ?? [], fileIdx, hint);
+        pick = pickAdLink(entry, fileIdx, hint);
+        ready = !!entry.links?.length;
         break;
       }
       if (TERMINAL_FAIL_STATUS.has(entry.statusCode)) {
@@ -163,21 +164,22 @@ export function createAllDebrid(apiKey: string): DebridStore {
       await sleep(POLL_DELAY_MS, signal);
     }
 
-    if (!chosenLink) return { ok: false, code: "no-link", status: 0 };
+    if (!pick) return { ok: false, code: ready && isEpisodeHint(hint) ? EPISODE_NOT_FOUND : "no-link", status: 0 };
+    const said = { episodes: pick.episodes, chosen: pick.chosen };
 
-    const u = await get<AdUnlock>(`/link/unlock?link=${encodeURIComponent(chosenLink.link)}`, signal);
+    const u = await get<AdUnlock>(`/link/unlock?link=${encodeURIComponent(pick.link.link)}`, signal);
     if (!u.ok) return u;
     if (u.data.delayed && u.data.delayed > 0) {
       const settled = await pollDelayed(u.data.delayed, signal);
       if (!settled.ok) return settled;
       return {
         ok: true,
-        data: { url: settled.data.link, filename: settled.data.filename, filesize: settled.data.filesize },
+        data: { url: settled.data.link, filename: settled.data.filename, filesize: settled.data.filesize, ...said },
       };
     }
     return {
       ok: true,
-      data: { url: u.data.link, filename: u.data.filename, filesize: u.data.filesize },
+      data: { url: u.data.link, filename: u.data.filename, filesize: u.data.filesize, ...said },
     };
   }
 
@@ -300,16 +302,25 @@ async function wrap<T>(call: () => Promise<Response>): Promise<DebridResult<T>> 
   return { ok: true, data: body.data as T };
 }
 
-function pickAdLink(links: AdMagnetLink[], fileIdx: number | undefined, hint?: EpisodeHint): AdMagnetLink | null {
-  if (links.length === 0) return null;
-  if (fileIdx != null && links[fileIdx]) return links[fileIdx];
-  const videos = links.filter((l) =>
-    VIDEO_EXTS.some((ext) => l.filename.toLowerCase().endsWith(ext)),
-  );
-  const pool = videos.length > 0 ? videos : links;
-  const mi = matchEpisodeFileIndex(pool.map((l) => l.filename), hint);
-  if (mi >= 0) return pool[mi];
-  return pool.slice().sort((a, b) => (b.size ?? 0) - (a.size ?? 0))[0];
+/** The path of the file inside the pack, where the answer has the folders. */
+function adPath(link: AdMagnetLink): string {
+  const walk = (list: AdFile[] | undefined): string | null => {
+    for (const f of list ?? []) {
+      if (!f.e?.length) return f.n ?? null;
+      const inside = walk(f.e);
+      if (inside) return `${f.n ?? ""}/${inside}`;
+    }
+    return null;
+  };
+  const path = walk(link.files);
+  return path?.endsWith(link.filename) ? path : link.filename;
+}
+
+function pickAdLink(entry: AdMagnetStatus, fileIdx: number | undefined, hint?: EpisodeHint) {
+  const links = entry.links ?? [];
+  const files = links.map((l) => ({ name: adPath(l), size: l.size }));
+  const pick = pickPackFile(files, hint, { fileIdx, inOrder: false, pack: entry.filename });
+  return pick && { ...pick, link: links[pick.index] };
 }
 
 function sleep(ms: number, signal: AbortSignal): Promise<void> {
@@ -355,10 +366,14 @@ type AdAddResult = {
   error?: { code?: string; message?: string };
 };
 
+/** `n`: the name, `e`: what is in it when it is a folder. */
+type AdFile = { n?: string; e?: AdFile[] };
+
 type AdMagnetLink = {
   link: string;
   filename: string;
   size?: number;
+  files?: AdFile[];
 };
 
 type AdMagnetStatus = {

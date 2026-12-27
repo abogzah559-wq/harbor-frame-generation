@@ -4,7 +4,8 @@ import { registerCache } from "@/lib/memory-profiler";
 import { safeFetch as fetch } from "@/lib/safe-fetch";
 import type { Meta } from "./cinemeta";
 import type { PlayEpisode } from "./view";
-import { tmdbDetails, tmdbSeasonEpisodes } from "./providers/tmdb";
+import { tmdbDetails, tmdbSeasonEpisodes, tmdbSeasonTitles } from "./providers/tmdb";
+import { bareTitle, fullTitle, tells } from "./streams/episode-titles";
 import { resolveMeta } from "./meta-resource";
 import { fetchEntryEpisodes } from "./providers/anime-franchise-episodes";
 import { externalToKitsu } from "./providers/anime-mapping";
@@ -76,7 +77,7 @@ export async function followingSeasons(id: string): Promise<Meta[]> {
 async function animeAdjacent(
   id: string,
   eps: PlayEpisode[],
-  current: { season: number; episode: number },
+  current: At,
 ): Promise<Adjacent> {
   const within = computeAdjacent(eps, current);
   if ((within.prev && within.next) || !eps.some((e) => isAt(e, current))) return within;
@@ -103,14 +104,14 @@ async function getNonStandardEpisodes(meta: Meta): Promise<PlayEpisode[] | null>
 
 type Adjacent = { prev: PlayEpisode | null; next: PlayEpisode | null };
 
-const TT_CACHE_MAX = 800;
+/** `name` tells which list the number is of; `covers`: the episodes in the file that plays. */
+type At = { season: number; episode: number; name?: string; releaseName?: string; covers?: number[] };
+
 const SEASON_CACHE_MAX = 400;
-const ttCache = new Map<string, Adjacent>();
 const tmdbSeasonCache = new Map<string, PlayEpisode[]>();
 const addonEpsCache = new Map<string, PlayEpisode[]>();
 const cinemetaListCache = new Map<string, PlayEpisode[]>();
 
-registerCache("episodes:tt", () => ttCache.size);
 registerCache("episodes:tmdbSeason", () => tmdbSeasonCache.size);
 registerCache("episodes:addon", () => addonEpsCache.size);
 registerCache("episodes:cinemetaList", () => cinemetaListCache.size);
@@ -154,7 +155,7 @@ async function getAddonEpisodes(id: string): Promise<PlayEpisode[] | null> {
 
 export async function fetchAdjacentEpisodes(
   meta: Meta,
-  current: { season: number; episode: number },
+  current: At,
   opts: { tmdbKey: string; kitsuStreamId?: string },
 ): Promise<Adjacent> {
   const animeSeries = animeSeriesFromStreamId(opts.kitsuStreamId);
@@ -166,13 +167,10 @@ export async function fetchAdjacentEpisodes(
   if (meta.type !== "series" && !isAnimeId(meta.id)) return { prev: null, next: null };
 
   if (meta.id.startsWith("tt")) {
-    const key = `${meta.id}:${current.season}:${current.episode}`;
-    if (ttCache.has(key)) return ttCache.get(key)!;
     const eps = await loadCinemetaEpisodes(meta.id);
-    if (!eps) return { prev: null, next: null };
-    const result = computeAdjacent(eps, current);
-    lruSet(ttCache, key, result, TT_CACHE_MAX);
-    return result;
+    const tvId = await tmdbNumbered(meta, eps, current, opts.tmdbKey);
+    if (tvId != null) return tmdbAdjacent(opts.tmdbKey, tvId, current);
+    return eps ? computeAdjacent(eps, current) : { prev: null, next: null };
   }
 
   if (meta.id.startsWith("tmdb:tv:") && opts.tmdbKey) {
@@ -225,7 +223,7 @@ export async function fetchUpcomingEpisodes(
   return eps.slice(idx + 1, idx + 1 + count);
 }
 
-async function loadCinemetaEpisodes(id: string): Promise<PlayEpisode[] | null> {
+export async function loadCinemetaEpisodes(id: string): Promise<PlayEpisode[] | null> {
   if (cinemetaListCache.has(id)) return cinemetaListCache.get(id)!;
   const res = await fetch(`https://v3-cinemeta.strem.io/meta/series/${id}.json`);
   if (!res.ok) return null;
@@ -349,15 +347,71 @@ export function nextUnwatchedAfter(
   return null;
 }
 
+/**
+ * The page of a title counts its episodes as TMDB does when there is a key for it, and
+ * the list of an IMDb title as IMDb does. A long episode is one there and two here, and
+ * going on from a number in the other list plays an episode again or skips one. The name
+ * tells the lists apart: the show's id at TMDB when the number is of its list, else null.
+ */
+export async function tmdbNumbered(
+  meta: Meta,
+  imdbList: PlayEpisode[] | null,
+  current: At,
+  tmdbKey: string | undefined,
+): Promise<number | null> {
+  const name = (current.releaseName ?? current.name)?.trim();
+  const counted = countedByTmdb(meta.id);
+  if (!tmdbKey || (!name && !counted)) return null;
+  const here = imdbList?.find((e) => isAt(e, current));
+  if (name && !counted && here && (!here.name || fullTitle(here.name) === fullTitle(name))) return null;
+  const detail = await tmdbDetails(tmdbKey, meta, true).catch(() => null);
+  if (!detail || detail.kind !== "tv") return null;
+  if (!name) return detail.id;
+  const [english, shown] = await Promise.all([
+    tmdbSeasonTitles(tmdbKey, detail.id, current.season).catch(() => []),
+    tmdbSeason(tmdbKey, detail.id, current.season).catch(() => []),
+  ]);
+  const title = english.find((e) => e.episode === current.episode)?.title ?? "";
+  const same = (tells(bareTitle(title)) && bareTitle(title) === bareTitle(name)) || shown.some((e) => isAt(e, current) && e.name === name);
+  rememberCount(meta.id, same);
+  return same ? detail.id : null;
+}
+
+const COUNT_KEY = "harbor.counted-by-tmdb.v1";
+
+function countedIds(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(COUNT_KEY) ?? "[]") as string[];
+  } catch {
+    return [];
+  }
+}
+
+/** A title that is gone on with may come with a number and no name. */
+const countedByTmdb = (id: string) => countedIds().includes(id);
+
+function rememberCount(id: string, byTmdb: boolean): void {
+  const ids = countedIds();
+  if (ids.includes(id) === byTmdb) return;
+  const rest = ids.filter((i) => i !== id);
+  try {
+    localStorage.setItem(COUNT_KEY, JSON.stringify(byTmdb ? [...rest, id].slice(-300) : rest));
+  } catch {
+    /* only a help for next time */
+  }
+}
+
 const isAt = (e: PlayEpisode, at: { season: number; episode: number }) =>
   e.season === at.season && e.episode === at.episode;
 
-function computeAdjacent(eps: PlayEpisode[], current: { season: number; episode: number }): Adjacent {
+function computeAdjacent(eps: PlayEpisode[], current: At): Adjacent {
   const idx = eps.findIndex((v) => isAt(v, current));
   if (idx === -1) return { prev: null, next: null };
+  // The other half of a double is in the file that plays.
+  const inFile = (e: PlayEpisode) => e.season === current.season && !!current.covers?.includes(e.episode);
   return {
-    prev: idx > 0 ? eps[idx - 1] : null,
-    next: idx < eps.length - 1 ? eps[idx + 1] : null,
+    prev: eps.slice(0, idx).reverse().find((e) => !inFile(e)) ?? null,
+    next: eps.slice(idx + 1).find((e) => !inFile(e)) ?? null,
   };
 }
 
@@ -385,14 +439,10 @@ async function tmdbSeason(key: string, tvId: number, season: number): Promise<Pl
 async function tmdbAdjacent(
   key: string,
   tvId: number,
-  current: { season: number; episode: number },
+  current: At,
 ): Promise<Adjacent> {
   const cur = await tmdbSeason(key, tvId, current.season);
-  const idx = cur.findIndex((e) => e.episode === current.episode);
-  let prev: PlayEpisode | null = null;
-  let next: PlayEpisode | null = null;
-  if (idx > 0) prev = cur[idx - 1];
-  if (idx >= 0 && idx < cur.length - 1) next = cur[idx + 1];
+  let { prev, next } = computeAdjacent(cur, current);
   if (!prev && current.season > 1) {
     const before = await tmdbSeason(key, tvId, current.season - 1);
     if (before.length > 0) prev = before[before.length - 1];

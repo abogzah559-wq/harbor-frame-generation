@@ -8,10 +8,17 @@ import { markStreamDead, recordStubEvent } from "@/lib/dead-streams";
 const PREFLIGHT_STUB_TTL_MS = 15 * 60 * 1000;
 const SAME_SOURCE_MAX_RETRIES = 4;
 const SAME_SOURCE_RETRY_DELAY_MS = 1500;
+/** Sources that turn out to be the episode before, until the viewer is asked. */
+const MAX_SAME_FILE = 3;
 import { engineP2pEligible } from "@/lib/torrent/stremio-stream";
 import { hasUncachedMarker } from "@/lib/streams/cached";
 import { preflightCheck } from "@/lib/streams/preflight";
 import { resolveStream } from "@/lib/streams/resolve";
+import { EPISODE_NOT_FOUND, packEpisodes } from "@/lib/streams/episode-file";
+import { episodeHint, shownEpisodes } from "@/lib/streams/episode-hint";
+import { identityOf, isFileOfAnother } from "@/lib/streams/episode-identity";
+import { judgeStream, logEpisode } from "@/lib/streams/stream-episode";
+import { rememberSource } from "@/lib/streams/played-source";
 import { registerStreamProxy } from "@/lib/stream-proxy";
 import type { ScoredStream } from "@/lib/streams/types";
 import type { PlayInvite } from "@/lib/together/protocol";
@@ -21,7 +28,7 @@ import { openInAppBrowser, openUrl } from "@/lib/window";
 import { enqueueDownload } from "@/lib/download/downloads-store";
 import { humanError, isDebridFailure, streamRefOf } from "./picker-utils";
 import { t } from "@/lib/i18n";
-import { episodeLabel } from "@/lib/i18n/format";
+import { episodeNumber, playedEpisodeLabel } from "@/lib/i18n/format";
 
 export function usePickHandler({
   meta,
@@ -45,6 +52,8 @@ export function usePickHandler({
   autoActive,
   autoAttemptIdx,
   autoCandidatesLength,
+  pipelineDone,
+  tmdbKey,
   autoFiredRef,
   setAutoAttemptIdx,
   setAutoExhausted,
@@ -73,6 +82,8 @@ export function usePickHandler({
   autoActive: boolean;
   autoAttemptIdx: number;
   autoCandidatesLength: number;
+  pipelineDone: boolean;
+  tmdbKey: string | undefined;
   autoFiredRef: React.MutableRefObject<boolean>;
   setAutoAttemptIdx: Dispatch<SetStateAction<number>>;
   setAutoExhausted: Dispatch<SetStateAction<boolean>>;
@@ -106,16 +117,23 @@ export function usePickHandler({
     return true;
   };
 
-  const advanceAuto = () => {
-    if (!autoActive) return;
-    const nextIdx = autoAttemptIdx + 1;
-    if (nextIdx < autoCandidatesLength) {
+  // More sources come in while one is being opened.
+  const autoRef = useRef({ active: autoActive, idx: autoAttemptIdx, length: autoCandidatesLength, done: pipelineDone });
+  autoRef.current = { active: autoActive, idx: autoAttemptIdx, length: autoCandidatesLength, done: pipelineDone };
+  const hasNext = (stream: ScoredStream) => {
+    const { active, idx, length, done } = autoRef.current;
+    return active && (idx + 1 < length || (!!stream.goesOn && !done));
+  };
+  const advanceAuto = (stream: ScoredStream) => {
+    if (!autoRef.current.active) return;
+    if (hasNext(stream)) {
       autoFiredRef.current = false;
-      setAutoAttemptIdx(nextIdx);
+      setAutoAttemptIdx(autoRef.current.idx + 1);
     } else {
       setAutoExhausted(true);
     }
   };
+  const sameFileRef = useRef(0);
 
   const resolveAndOpen = async (stream: ScoredStream, userCommitted: boolean, forceP2p = false) => {
     const ac = new AbortController();
@@ -141,23 +159,15 @@ export function usePickHandler({
             /\.(mkv|mp4|avi|m4v|webm|ts|mov|wmv)$/i.test(f.name),
           );
           if (videoFiles.length === 0) continue;
-          const targetSeason = episode?.season ?? 1;
+          const seaNum = episode?.season ?? 1;
+          const numbers = packEpisodes(videoFiles, seaNum);
+          // Names that say nothing at all: the order of the files is all there is.
+          const inOrder = numbers.every((n) => n == null);
           for (let i = 0; i < videoFiles.length; i++) {
             if (ac.signal.aborted) break;
             const file = videoFiles[i];
-            if (!file.url) continue;
-            const name = file.name;
-            let seaNum = targetSeason;
-            let epNum: number;
-            const seaEp = name.match(/[Ss](\d+)[Ee](\d+)/);
-            if (seaEp) {
-              seaNum = parseInt(seaEp[1], 10);
-              epNum = parseInt(seaEp[2], 10);
-            } else {
-              const epMatch = name.match(/[Ee]0*(\d+)/);
-              epNum = epMatch ? parseInt(epMatch[1], 10) : i + 1;
-            }
-            if (seaNum !== targetSeason) continue;
+            const epNum = numbers[i] ?? (inOrder ? i + 1 : null);
+            if (!file.url || epNum == null) continue;
             await enqueueDownload({
               meta,
               episode: { season: seaNum, episode: epNum },
@@ -176,7 +186,9 @@ export function usePickHandler({
         }
       }
 
-      const hint = episode ? { season: episode.season ?? null, episode: episode.episode ?? null } : undefined;
+      const known = await episodeHint(meta, episode, imdbId, tmdbKey);
+      if (ac.signal.aborted) return;
+      const hint = known && { ...known, byHand: !autoPickRef.current };
       const r = await resolveStream(stream, debrids, ac.signal, userCommitted, forceP2p, hint);
       if (ac.signal.aborted) return;
       if (!r.ok) {
@@ -199,12 +211,30 @@ export function usePickHandler({
         } else {
           debridFailStreakRef.current = 0;
         }
-        const willRetry = autoActive && autoAttemptIdx + 1 < autoCandidatesLength;
-        if (!willRetry) setResolveError(humanError(r.code));
-        advanceAuto();
+        if (!hasNext(stream)) setResolveError(humanError(r.code));
+        advanceAuto(stream);
         return;
       }
       debridFailStreakRef.current = 0;
+      const streamRef = streamRefOf(stream, r.data);
+      const covers = episode && r.data.episodes ? shownEpisodes(r.data.episodes, hint, episode.episode) : undefined;
+      if (episode && intent !== "download" && intent !== "download-season") {
+        const at = { metaId: meta.id, season: episode.season, episode: episode.episode };
+        const said = streamRef.sure || judgeStream(stream, hint).verdict === "same";
+        if (autoPickRef.current && !said && isFileOfAnother(at, identityOf(streamRef, r.data.url))) {
+          logEpisode(
+            hint,
+            { addon: stream.addonName, infoHash: stream.infoHash, fileIdx: streamRef.fileIdx, name: streamRef.fileName },
+            "the file of the episode before, turned down",
+          );
+          setFailedStreams((prev) => new Set(prev).add(stream));
+          sameFileRef.current += 1;
+          if (sameFileRef.current >= MAX_SAME_FILE) setAutoExhausted(true);
+          else advanceAuto(stream);
+          if (sameFileRef.current >= MAX_SAME_FILE || !hasNext(stream)) setResolveError(humanError(EPISODE_NOT_FOUND));
+          return;
+        }
+      }
       let playUrl = r.data.url;
       if (intent !== "download" && r.data.headers && Object.keys(r.data.headers).length > 0) {
         try {
@@ -212,9 +242,8 @@ export function usePickHandler({
           playUrl = proxied.url;
         } catch (e) {
           setFailedStreams((prev) => new Set(prev).add(stream));
-          const willRetry = autoActive && autoAttemptIdx + 1 < autoCandidatesLength;
-          if (!willRetry) setResolveError("Could not start the local stream proxy. Pick another stream.");
-          advanceAuto();
+          if (!hasNext(stream)) setResolveError("Could not start the local stream proxy. Pick another stream.");
+          advanceAuto(stream);
           return;
         }
       }
@@ -237,9 +266,8 @@ export function usePickHandler({
         }
         if (scheduleSameSourceRetry(stream, userCommitted, forceP2p)) return;
         recordStubEvent(reasonStr);
-        const willRetry = autoActive && autoAttemptIdx + 1 < autoCandidatesLength;
-        advanceAuto();
-        if (!willRetry && !autoActive) {
+        advanceAuto(stream);
+        if (!autoActive) {
           setResolveError("This source isn't ready on your debrid yet. Try it again in a moment or pick another.");
         }
         return;
@@ -263,17 +291,16 @@ export function usePickHandler({
         sendInvite(buildPlayInvite(meta, episode));
         inviteSentRef.current = `${meta.id}|${episode?.season ?? ""}|${episode?.episode ?? ""}`;
       }
-      const streamRef = streamRefOf(stream, r.data.fileIdx);
+      rememberSource(streamRef, { stream, url: r.data.url, packFiles: r.data.chosen?.videos });
       openPlayer({
         meta,
         imdbId: imdbId ?? undefined,
         imdbIdVerified: imdbIdVerified === true,
         episode,
+        covers,
         url: playUrl,
-        title: episode ? episode.name || t("Episode {n}", { n: episode.episode }) : meta.name,
-        subtitle: episode
-          ? `${meta.name} · ${episodeLabel(episode.imdbSeason ?? episode.season, episode.imdbEpisode ?? episode.episode)}`
-          : meta.releaseInfo,
+        title: episode ? episode.name || t("Episode {n}", { n: episodeNumber(episode, covers) }) : meta.name,
+        subtitle: episode ? `${meta.name} · ${playedEpisodeLabel(episode, covers)}` : meta.releaseInfo,
         notWebReady: r.data.notWebReady,
         subtitles: r.data.subtitles,
         attempt: attempt ?? 0,

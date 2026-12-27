@@ -14,6 +14,7 @@ type Settings = ReturnType<typeof useSettings>["settings"];
 export function usePipelineResult({
   meta,
   episode,
+  searched = episode,
   imdbId,
   streamIds,
   addons,
@@ -24,6 +25,8 @@ export function usePipelineResult({
 }: {
   meta: Meta;
   episode: PlayEpisode | undefined;
+  /** The same with the numbers that addons know it by. */
+  searched?: PlayEpisode;
   imdbId: string | null;
   streamIds: string[] | null;
   addons: Addon[] | null;
@@ -75,7 +78,7 @@ export function usePipelineResult({
     runPipeline(
       buildEpisodePipelineInput({
         meta,
-        episode,
+        episode: searched,
         imdbId,
         streamIds,
         addons,

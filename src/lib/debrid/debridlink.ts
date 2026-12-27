@@ -1,6 +1,6 @@
 import { safeFetch as fetch } from "@/lib/safe-fetch";
 import { dlog, dwarn } from "@/lib/debug";
-import { matchEpisodeFileIndex, type EpisodeHint } from "@/lib/streams/episode-file";
+import { EPISODE_NOT_FOUND, isEpisodeHint, pickPackFile, type EpisodeHint } from "@/lib/streams/episode-file";
 import {
   hashFromMagnet,
   magnetFromHash,
@@ -14,7 +14,6 @@ import {
 } from "./types";
 
 const BASE = "https://debrid-link.com/api/v2";
-const VIDEO_EXTS = [".mkv", ".mp4", ".avi", ".m4v", ".webm", ".ts", ".mov", ".wmv"];
 const POLL_DELAY_MS = 800;
 const POLL_MAX_ATTEMPTS = 24;
 const LIBRARY_TTL_MS = 5 * 60_000;
@@ -156,8 +155,9 @@ export function createDebridLink(apiKey: string): DebridStore {
       return { ok: false, code: "not-cached", status: 0, raw: { hash, progress: info?.downloadPercent } };
     }
 
-    const file = pickDlFile(info.files ?? [], fileIdx, hint);
-    if (!file) return { ok: false, code: "no-video-file", status: 0 };
+    const pick = pickDlFile(info, fileIdx, hint);
+    if (!pick) return { ok: false, code: isEpisodeHint(hint) ? EPISODE_NOT_FOUND : "no-video-file", status: 0 };
+    const { file } = pick;
     if (!file.downloadUrl) return { ok: false, code: "no-link", status: 0 };
 
     return {
@@ -166,6 +166,8 @@ export function createDebridLink(apiKey: string): DebridStore {
         url: file.downloadUrl,
         filename: file.name,
         filesize: file.size,
+        episodes: pick.episodes,
+        chosen: pick.chosen,
       },
     };
   }
@@ -289,16 +291,10 @@ async function wrap<T>(call: () => Promise<Response>): Promise<DebridResult<T>> 
   }
 }
 
-function pickDlFile(files: DlFile[], fileIdx: number | undefined, hint?: EpisodeHint): DlFile | null {
-  if (files.length === 0) return null;
-  if (fileIdx != null && files[fileIdx]) return files[fileIdx];
-  const videos = files.filter((f) =>
-    VIDEO_EXTS.some((ext) => (f.name ?? "").toLowerCase().endsWith(ext)),
-  );
-  const pool = videos.length > 0 ? videos : files;
-  const mi = matchEpisodeFileIndex(pool.map((f) => f.name ?? ""), hint);
-  if (mi >= 0) return pool[mi];
-  return pool.slice().sort((a, b) => (b.size ?? 0) - (a.size ?? 0))[0] ?? null;
+function pickDlFile(box: DlSeedbox, fileIdx: number | undefined, hint?: EpisodeHint) {
+  const files = box.files ?? [];
+  const pick = pickPackFile(files, hint, { fileIdx, inOrder: false, pack: box.name });
+  return pick && { ...pick, file: files[pick.index] };
 }
 
 function sleep(ms: number, signal: AbortSignal): Promise<void> {

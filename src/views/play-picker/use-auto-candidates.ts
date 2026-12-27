@@ -6,6 +6,10 @@ import { streamMatchesEntry, streamMatchesSource, type PlaybackEntry } from "@/l
 import type { SourceDescriptor } from "@/lib/together/protocol";
 import { buildMatchScores } from "@/lib/together/source-match";
 import { hostSourceStream } from "@/lib/together/host-stream";
+import type { EpisodeHint } from "@/lib/streams/episode-file";
+import type { PlayedEpisode } from "@/lib/streams/episode-identity";
+import { packGoesOn, releaseDistance } from "@/lib/streams/same-release";
+import { judgeStream } from "@/lib/streams/stream-episode";
 import { hasInstantMarker, isWatchHub, needsDownload, streamMatchesLangs } from "./picker-utils";
 
 const RES_PREF: Record<string, number> = { "1080p": 0, "720p": 1, "480p": 2, "4K": 3, SD: 4 };
@@ -23,33 +27,34 @@ export function useAutoCandidates(args: {
   hostSource?: SourceDescriptor | null;
   prefer1080?: boolean;
   preferPacks?: boolean;
-  season?: number | null;
-  episode?: number | null;
+  /** The episode that is asked for. */
+  hint?: EpisodeHint;
+  /** What played the episode before, when this one follows it. */
+  before?: PlayedEpisode | null;
+  /** The viewer wants the whole season from `sourceEntry`. */
+  sourceLocked?: boolean;
 }): ScoredStream[] {
-  const { filteredPicker, previousPlayback, sourceEntry, isCached, addons, hasStrongAddon, isTorrentioStream, preferredLangs, hostSource, prefer1080, preferPacks, season, episode } = args;
+  const { filteredPicker, previousPlayback, sourceEntry, isCached, addons, hasStrongAddon, isTorrentioStream, preferredLangs, hostSource, prefer1080, preferPacks, hint, before = null, sourceLocked } = args;
   return useMemo(() => {
     const hostFallback = (): ScoredStream[] => {
       if (!hostSource) return [];
       const hs = hostSourceStream(hostSource);
       return hs ? [hs] : [];
     };
-    if (!filteredPicker) return hostFallback();
-    const key = (s: ScoredStream) => s.url ?? s.infoHash ?? `${s.addonId}:${s.title ?? ""}`;
-    const episodeConflict = (s: ScoredStream) => {
-      if (episode == null || s.episode == null) return false;
-      if (s.episode !== episode) return true;
-      return season != null && s.season != null && s.season !== season;
-    };
-    const episodeExact = (s: ScoredStream) =>
-      episode != null &&
-      s.episode === episode &&
-      (season == null || s.season == null || s.season === season);
+    // The pack that plays holds the next episode too, and needs no answer from an addon.
+    const pack = hostSource ? null : packGoesOn(before);
+    if (!filteredPicker) return pack && !isStreamDead(pack) ? [pack] : hostFallback();
+    const key = (s: ScoredStream) =>
+      s.goesOn ? `pack:${s.infoHash}` : (s.url ?? s.infoHash ?? `${s.addonId}:${s.title ?? ""}`);
+    const verdicts = new Map(filteredPicker.all.map((s) => [s, judgeStream(s, hint).verdict]));
+    const episodeConflict = (s: ScoredStream) => verdicts.get(s) === "other";
+    const episodeExact = (s: ScoredStream) => verdicts.get(s) === "same" || verdicts.get(s) === "within";
     const instantTier = (s: ScoredStream) => {
-      if (!isCached(s)) return 2;
-      return episodeExact(s) ? 0 : 1;
+      if (!isCached(s)) return 3;
+      return verdicts.get(s) === "same" ? 0 : verdicts.get(s) === "within" ? 1 : 2;
     };
     const isLikelyPack = (s: ScoredStream) => {
-      if (episode == null) return false;
+      if (!hint) return false;
       if (s.seasonPack) return true;
       if (episodeExact(s)) return false;
       return s.size != null && s.size > LIKELY_PACK_BYTES;
@@ -108,7 +113,7 @@ export function useAutoCandidates(args: {
       if (isStreamDead(s)) return;
       if (isWatchHub(s)) return;
       if (episodeConflict(s)) return;
-      if (!isCached(s) && !s.url && !engineP2pEligible(s)) return;
+      if (!s.goesOn && !isCached(s) && !s.url && !engineP2pEligible(s)) return;
       const k = key(s);
       if (seen.has(k)) return;
       seen.add(k);
@@ -118,6 +123,12 @@ export function useAutoCandidates(args: {
       sourceEntry ? filteredPicker.all.find((s) => streamMatchesSource(s, sourceEntry)) ?? null : null;
     const instantPlayable = (s: ScoredStream | null) => !!s && (isCached(s) || !!s.url);
     if (!matchScores) {
+      if (sourceLocked && instantPlayable(sourceMatch)) push(sourceMatch);
+      if (pack) push(pack);
+      // Another release may count its episodes another way: the one that plays comes first.
+      const near = before ? sorted.filter((s) => instantPlayable(s) && releaseDistance(s, before) < 3) : [];
+      near.sort((a, b) => releaseDistance(a, before) - releaseDistance(b, before));
+      for (const s of near) push(s);
       if (instantPlayable(sourceMatch)) push(sourceMatch);
       if (instantPlayable(previousMatch)) push(previousMatch);
     }
@@ -132,5 +143,5 @@ export function useAutoCandidates(args: {
       if (ownBest) return [ownBest];
     }
     return [];
-  }, [filteredPicker, previousPlayback, sourceEntry, isCached, addons, hasStrongAddon, isTorrentioStream, preferredLangs, hostSource, prefer1080, preferPacks, season, episode]);
+  }, [filteredPicker, previousPlayback, sourceEntry, isCached, addons, hasStrongAddon, isTorrentioStream, preferredLangs, hostSource, prefer1080, preferPacks, hint, before, sourceLocked]);
 }

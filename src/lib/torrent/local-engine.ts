@@ -15,6 +15,8 @@ export type EngineStatus = {
 export type EngineFile = {
   idx: number;
   name: string;
+  /** With the torrent's name and its folders. */
+  path?: string;
   length: number;
 };
 

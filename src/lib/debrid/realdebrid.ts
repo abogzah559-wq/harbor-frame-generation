@@ -1,5 +1,5 @@
 import { safeFetch as fetch } from "@/lib/safe-fetch";
-import { matchEpisodeFileIndex, type EpisodeHint } from "@/lib/streams/episode-file";
+import { EPISODE_NOT_FOUND, isEpisodeHint, pickPackFile, type EpisodeHint } from "@/lib/streams/episode-file";
 import {
   hashFromMagnet,
   magnetFromHash,
@@ -95,13 +95,15 @@ export function createRealDebrid(apiKey: string): DebridStore {
 
     let info: DebridResult<RdTorrentInfo> | null = null;
     let selected = false;
-    let effIdx = fileIdx;
-    const ensureIdx = (files: RdFile[]): number | undefined => {
-      if (effIdx == null && hint) {
-        const mi = matchEpisodeFileIndex(files.map((f) => f.path), hint);
-        if (mi >= 0) effIdx = mi;
-      }
-      return effIdx;
+    const pickFrom = (t: RdTorrentInfo) =>
+      pickPackFile(
+        (t.files ?? []).map((f) => ({ name: f.path, size: f.bytes })),
+        hint,
+        { fileIdx, inOrder: true, pack: t.filename },
+      );
+    const none = async (code: string): Promise<DebridResult<DirectLink>> => {
+      await delEmpty(`/torrents/delete/${id}`, signal);
+      return { ok: false, code, status: 0 };
     };
 
     for (let attempt = 0; attempt < POLL_MAX_ATTEMPTS; attempt++) {
@@ -117,11 +119,10 @@ export function createRealDebrid(apiKey: string): DebridStore {
         return { ok: false, code: "magnet-error", status: 0 };
       }
       if ((status === "magnet_conversion" || status === "waiting_files_selection") && !selected) {
-        const fileIds = pickRdFiles(info.data.files, ensureIdx(info.data.files));
-        if (fileIds.length === 0) {
-          await delEmpty(`/torrents/delete/${id}`, signal);
-          return { ok: false, code: "no-video-file", status: 0 };
-        }
+        const pick = isEpisodeHint(hint) ? pickFrom(info.data) : null;
+        if (isEpisodeHint(hint) && !pick && info.data.files?.length) return none(EPISODE_NOT_FOUND);
+        const fileIds = pickRdFiles(info.data.files, pick?.index ?? fileIdx);
+        if (fileIds.length === 0) return none("no-video-file");
         const sel = await postForm(`/torrents/selectFiles/${id}`, { files: fileIds.join(",") }, signal);
         if (!sel.ok) return sel;
         selected = true;
@@ -147,8 +148,11 @@ export function createRealDebrid(apiKey: string): DebridStore {
 
     const links = info.data.links ?? [];
     if (links.length === 0) return { ok: false, code: "no-link", status: 0 };
-    const linkIdx = pickLinkIndex(info.data.files, ensureIdx(info.data.files ?? []), links.length);
-    const link = links[linkIdx];
+    const pick = isEpisodeHint(hint) ? pickFrom(info.data) : null;
+    const linkIdx = pickLinkIndex(info.data.files, pick?.index ?? (isEpisodeHint(hint) ? undefined : fileIdx), links.length);
+    // The first link is another episode.
+    if (isEpisodeHint(hint) && (!pick || linkIdx < 0)) return none(EPISODE_NOT_FOUND);
+    const link = links[Math.max(0, linkIdx)];
 
     const u = await postForm<RdUnrestrict>("/unrestrict/link", { link }, signal);
     if (!u.ok) return u;
@@ -158,6 +162,9 @@ export function createRealDebrid(apiKey: string): DebridStore {
         url: u.data.download,
         filename: u.data.filename,
         filesize: u.data.filesize,
+        episodes: pick?.episodes,
+        chosen: pick?.chosen,
+        ...(pick ? { fileIdx: pick.index } : {}),
       },
     };
   }
@@ -311,13 +318,12 @@ function pickRdFiles(files: RdFile[], fileIdx: number | undefined): number[] {
 }
 
 function pickLinkIndex(files: RdFile[] | undefined, fileIdx: number | undefined, linkCount: number): number {
-  if (!files || fileIdx == null) return 0;
+  if (!files || fileIdx == null) return -1;
   const selected = files.filter((f) => f.selected === 1);
   const target = files[fileIdx];
-  if (!target) return 0;
+  if (!target) return -1;
   const offset = selected.findIndex((f) => f.id === target.id);
-  if (offset < 0) return 0;
-  return Math.min(offset, linkCount - 1);
+  return offset < linkCount ? offset : -1;
 }
 
 function sleep(ms: number, signal: AbortSignal): Promise<void> {

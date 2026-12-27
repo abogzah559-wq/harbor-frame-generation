@@ -111,6 +111,7 @@ const OBSERVED_PROPS: &[(&str, u64, PropertyKind)] = &[
     ("dheight", 15, PropertyKind::Int64),
     ("video-params/gamma", 16, PropertyKind::String),
     ("demuxer-cache-duration", 17, PropertyKind::Double),
+    ("file-size", 18, PropertyKind::Int64),
 ];
 
 #[derive(Clone, Copy)]

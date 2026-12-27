@@ -401,6 +401,17 @@ export async function tmdbDetails(key: string, meta: Meta, latest = false): Prom
   };
 }
 
+/** The English names of a season's episodes, as release names have them. */
+export async function tmdbSeasonTitles(
+  key: string,
+  tvId: number,
+  seasonNumber: number,
+): Promise<Array<{ episode: number; title: string }>> {
+  if (!key) return [];
+  const data = await getKept<any>(key, `tv/${tvId}/season/${seasonNumber}`, { language: "en" }, true);
+  return (data?.episodes ?? []).map((e: any) => ({ episode: e.episode_number, title: realEpisodeName(e.name) || "" }));
+}
+
 export async function tmdbSeasonEpisodes(
   key: string,
   tvId: number,
