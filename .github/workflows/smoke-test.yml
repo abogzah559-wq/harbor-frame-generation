@@ -139,10 +139,8 @@ jobs:
         run: |
           app="$(dirname "$(find "$LOCALAPPDATA" -maxdepth 3 -iname 'harbor.exe' | head -1)")"
           export NODE_PATH="$(cygpath -w "$PWD/../pw/node_modules")"
-          node tests/smoke/look.mjs "$(cygpath -w "$app")" look-out
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: look
-          path: look-out
-          retention-days: 14
+          node tests/smoke/variants.mjs "$(cygpath -w "$app")" look-out
+          curl -sSfL https://github.com/abogzah559-wq/harbor-frame-generation/releases/download/boost-23/$(curl -sSfL https://api.github.com/repos/abogzah559-wq/harbor-frame-generation/releases/tags/boost-23 | grep -o '"name": *"[^"]*\.exe"' | head -1 | cut -d'"' -f4) -o old.exe
+          powershell -NoProfile -Command "Start-Process -Wait -FilePath ./old.exe -ArgumentList '/S'"
+          echo "     ---- boost-23"
+          node tests/smoke/variants.mjs "$(cygpath -w "$app")" look-out "warm up,base,base again"
