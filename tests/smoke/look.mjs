@@ -13,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { closePort, launch, openPort, program } from "./app.mjs";
 import { hoverCard } from "./hover.mjs";
+import { showFrame } from "../ui/show-frame.mjs";
 import { pages } from "./pages.mjs";
 import { scrollHome } from "./scroll.mjs";
 
@@ -34,8 +35,12 @@ try {
     localStorage.setItem("harbor.onboarding", JSON.stringify({ onboarded: true, nudges: {} }));
     localStorage.setItem("harbor.scroll-log", "1");
   });
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+  // As large as the screen, which the workflow makes 1920x1080.
+  await page.evaluate(() => innerWidth < screen.availWidth - 20 && window.__TAURI_INTERNALS__.invoke("plugin:window|toggle_maximize", { label: "main" })).catch((e) => console.log(`     not maximized: ${e.message}`));
+  await page.waitForTimeout(1500);
+  const size = await page.evaluate(() => [innerWidth, innerHeight, devicePixelRatio]);
+  console.log(`     the window: ${size.join(" x ")}`);
+  check("the window is as large as a usual screen", size[0] * size[2] >= 1900, `${size[0]} x ${size[1]}`);
   for (const visit of ["first visit", "next visit"]) {
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForSelector('main [data-scroll-anchor^="row:"]', { timeout: 60_000 });
@@ -49,7 +54,7 @@ try {
     check(`${visit}: the front page rolls to its end and back`, r.down.px > 1500 && r.down.frames > 60, `${r.down.px} px`);
   }
   for (const [what, view, card] of [["a poster", "home", ".harbor-row-track .harbor-lift"], ["a collection", "hub", ".harbor-tile"]]) {
-    await page.evaluate((kind) => window.harbor.navigate({ kind }), view);
+    await page.evaluate(showFrame, { kind: view });
     await page.waitForTimeout(6000);
     // Rows that are far from the window have no cards yet.
     const all = page.locator(`main:visible ${card}`);
@@ -64,7 +69,6 @@ try {
       check(`${what} is never dark while the mouse comes to it`, seen.frames > 2 && seen.darkest > 0.88, `${seen.frames} frames, the darkest ${seen.darkest} of the card at rest`);
     }
   }
-  await page.evaluate(() => window.harbor.navigate({ kind: "home" }));
   await pages(page, path.join(out, "pages"), check);
   const log = path.join(process.env.LOCALAPPDATA, "app.harbor", "boost", "player-log.txt");
   const own = fs.existsSync(log) ? fs.readFileSync(log, "utf8").split("\n").filter((l) => l.includes("[scroll]")) : [];
