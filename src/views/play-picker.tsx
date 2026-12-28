@@ -681,7 +681,7 @@ export function PlayPicker({
         />
         <div className="flex min-w-0 flex-col gap-5 [&_.empty-state]:min-h-0">
         {(offerAgain || (debrids.length > 0 && allCount > 0)) && (
-          <div className="flex items-center justify-between gap-3">
+          <div className={`flex items-center gap-3 ${allCount > 0 ? "justify-between" : "flex-col"}`}>
             <div className="flex min-w-0 flex-col gap-3">
               {debrids.length > 0 && allCount > 0 && <CachedTip />}
               {!asList && !loading && result && rawCount > 0 && <SourceDiagnostic result={result} debrids={debrids} />}

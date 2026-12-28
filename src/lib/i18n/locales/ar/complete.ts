@@ -49,7 +49,7 @@ const ar: Record<string, string> = {
   "Next": "التالي",
   "Host is watching": "المضيف يشاهد",
   "Unknown release": "إصدار غير معروف",
-  "Oops..": "عفوًا..",
+  "Oops..": "عفوًا",
   "Take me back": "العودة",
   "Sends the context above straight to the Harbor team. No keys or library data.": "يرسل المعلومات أعلاه إلى فريق هاربور مباشرة. بدون مفاتيح أو بيانات مكتبتك.",
   "Technical detail": "تفاصيل تقنية",

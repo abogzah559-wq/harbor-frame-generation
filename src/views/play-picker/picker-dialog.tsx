@@ -35,8 +35,8 @@ export function PickerDialog({
       <WaitingBackdrop meta={meta} still={episode?.still} />
       <div data-tauri-drag-region className="absolute inset-x-0 top-0 z-20 h-16" />
       <div className="absolute inset-0 overflow-y-auto">
-        <div className="mx-auto flex min-h-full max-w-2xl flex-col items-center justify-center gap-5 px-8 py-20 text-center">
-          <h1 id={heading} className="page-title text-ink">
+        <div className="mx-auto flex min-h-full max-w-5xl flex-col items-center justify-center gap-5 px-8 py-20 text-center [&>:not(h1)]:max-w-2xl">
+          <h1 id={heading} className="page-title text-balance text-ink">
             {title}
           </h1>
           <p id={words} className="text-field leading-relaxed text-white/75">

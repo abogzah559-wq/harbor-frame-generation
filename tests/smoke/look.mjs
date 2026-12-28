@@ -51,7 +51,13 @@ try {
   for (const [what, view, card] of [["a poster", "home", ".harbor-row-track .harbor-lift"], ["a collection", "hub", ".harbor-tile"]]) {
     await page.evaluate((kind) => window.harbor.navigate({ kind }), view);
     await page.waitForTimeout(6000);
-    const all = page.locator("main").last().locator(card);
+    // Rows that are far from the window have no cards yet.
+    const all = page.locator(`main:visible ${card}`);
+    await page.mouse.move(960, 640);
+    for (let i = 0; i < 40 && (await all.count()) < 4; i++) {
+      await page.mouse.wheel(0, 400);
+      await page.waitForTimeout(400);
+    }
     for (const n of [1, 3]) {
       const seen = await hoverCard(page, all.nth(n));
       (found.hover ??= []).push({ what, n, ...seen });

@@ -1,10 +1,29 @@
-# Harbor Frame Generation boost-23
+# Harbor Frame Generation boost-24
 
 Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harborstremio/harbor), a desktop app for watching films and series through Stremio addons, with **Boost** added to its built-in mpv player: AI frame generation, GPU upscaling and a GPU budget that keeps playback smooth. Everything runs inside Harbor; no other program is needed.
 
 > If you are on boost-11 or older, install this release once by hand; from boost-12 on, updates install by themselves.
 
-## New in boost-23
+## New in boost-24
+
+### Pictures without waiting
+- **Cards show their picture at once.** A card asks for the picture that came with its list and for nothing else before it. On a slow connection a small copy stands there within about a second, and the sharp one takes its place; before, a page was not complete after twenty seconds, because ratings, banners and larger pictures shared the line. What is no longer on the screen gives its place up.
+- **Anime above all.** The posters of a page of anime are up after about a second and a half where the first one took more than twelve, with 1.4 requests for each card instead of dozens.
+
+### The page of an anime
+- **Nothing is stretched.** A background that is large enough fills the page. A smaller one is shown at its own size and fades into its colours, and where there is none the poster stands sharp on a calm ground, from the first moment on.
+- More places are asked for a background, and what the network cut short is asked for again while the page is open.
+
+### Scrolling
+- **About half the work for each frame.** Rows are put in place before you reach them, what is outside the window is neither laid out nor painted, and whatever can wait does until you slow down.
+- **Rows that are ready before you are.** Pictures are fetched two widths of a row ahead, in the direction you move it, and the next titles well before its end. Moved with a touchpad, a row no longer jumps ahead when more titles arrive.
+- **Collections open with their titles.** In quiet moments Harbor makes their first titles and covers ready, never while something plays, and on slow connections without the pictures.
+- "Measure how smooth scrolling is", under Settings > Report a bug, writes a line about each scroll to `player-log.txt`: how long the frames took, nothing else.
+
+### Smaller things
+- Two notes at the top of the player no longer touch, and the page for a title without a working source has a wider headline.
+
+## boost-23
 
 ### The next episode is the next episode
 - **"Next" opens another episode, always.** In seasons that come as one pack, Harbor now reads what the name of every file says: `S01E05`, `1x05`, `[05]`, "Part 2", a title without a number, the absolute numbers of anime, seasons that discs and broadcasts count differently. It used to take the largest file when a name was not clear, which is how the same episode could play again.
