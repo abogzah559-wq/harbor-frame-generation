@@ -3,6 +3,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { patientFetch } from "./patient-fetch.mjs";
+
 const BASE =
   process.env.HARBOR_FONTS_BASE ??
   "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/JP";
@@ -32,7 +34,7 @@ for (const f of FONTS) {
     continue;
   }
   console.log(`[fonts] fetching ${f.url}`);
-  const res = await fetch(f.url, { redirect: "follow" });
+  const res = await patientFetch(f.url);
   if (!res.ok) {
     console.error(`[fonts] download failed (${res.status} ${res.statusText}) for ${f.file}`);
     console.error("[fonts] set HARBOR_FONTS_BASE to a mirror, or drop the .otf into src-tauri/fonts/ by hand");
