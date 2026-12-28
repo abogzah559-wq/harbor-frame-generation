@@ -34,6 +34,8 @@ export function keptPage<T>(id: string | undefined): T | null {
 export function keepPage(id: string | undefined, value: unknown, ahead = false): void {
   if (!id) return;
   const pages = all();
+  // Opened in the meantime: what was seen there is more than what was made ready.
+  if (ahead && pages.has(own(id))) return;
   // The ones used last are at the end.
   pages.delete(own(id));
   if (ahead) kept = new Map([[own(id), value], ...pages]);

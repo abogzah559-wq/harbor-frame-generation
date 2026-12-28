@@ -60,7 +60,8 @@ function enlarged() {
     const factor = fits(w / img.naturalWidth, h / img.naturalHeight);
     seen.soft.push({ factor: Number(factor.toFixed(2)), width: img.naturalWidth, natural: `${img.naturalWidth}x${img.naturalHeight}`, drawn: `${Math.round(w)}x${Math.round(h)}`, src: (img.dataset.src ?? img.currentSrc).slice(0, 90), alt: img.alt.slice(0, 40) });
   }
-  seen.soft = seen.soft.filter((s) => s.factor > 1.02 && s.width < 1910);
+  // A twentieth larger than it is: nobody sees that (lib/image-cache/tmdb-size.ts).
+  seen.soft = seen.soft.filter((s) => s.factor > 1.054 && s.width < 1910);
   return seen;
 }
 
@@ -85,6 +86,16 @@ await scroll(1100);
 await look("anime-rows");
 await scroll(1100);
 await look("anime-rows-2");
+// Now they come from memory, and after that from the disk.
+for (const again of ["memory", "disk"]) {
+  if (again === "disk") await app.page.reload();
+  else await app.show({ kind: "home" });
+  await pause(1500);
+  assert.ok(await app.show({ kind: "anime" }));
+  await pause(1500);
+  await scroll(1100);
+  await look(`anime-rows-from-${again}`);
+}
 const TITLES = {
   "title-popular": { id: "kitsu:7442", type: "series", name: "Attack on Titan" },
   "title-later-season": { id: "anilist:21459", type: "series", name: "My Hero Academia" },

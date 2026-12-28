@@ -6,7 +6,7 @@
 import { turns } from "./turns";
 
 const rushing = new Set<object>();
-const waiting = new Set<() => void>();
+const waiting = new Set<{ run: () => void; leave?: () => void }>();
 /** One after another: what has gathered is not done in one frame. */
 const inTurn = turns(3);
 
@@ -20,7 +20,7 @@ export function setRushing(who: object, now: boolean): void {
   if (rushing.size > 0) return;
   const all = [...waiting];
   waiting.clear();
-  for (const run of all) inTurn(run);
+  for (const it of all) it.leave = inTurn(it.run);
 }
 
 /** Runs `run` now, or once the page slows down. Returns a way to take it back. */
@@ -29,6 +29,10 @@ export function whenCalm(run: () => void): () => void {
     run();
     return () => {};
   }
-  waiting.add(run);
-  return () => waiting.delete(run);
+  const it: { run: () => void; leave?: () => void } = { run };
+  waiting.add(it);
+  return () => {
+    waiting.delete(it);
+    it.leave?.();
+  };
 }

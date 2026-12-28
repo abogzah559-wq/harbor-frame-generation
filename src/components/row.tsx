@@ -262,9 +262,9 @@ export function Row({
     // Sideways the row is moved here and not by the browser: it would push a row that
     // runs from right to left on by as many cards as arrive in the meantime.
     const onWheel = (e: WheelEvent) => {
-      userInteractedRef.current = true;
       if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
+      userInteractedRef.current = true;
       if (rafId.current != null && Math.abs(e.deltaX) < 4) return;
       const by = isRtlTrack(track) ? -e.deltaX : e.deltaX;
       const from = rafId.current != null ? goal.current : readPos(track);

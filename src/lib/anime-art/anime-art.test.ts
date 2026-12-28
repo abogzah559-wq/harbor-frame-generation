@@ -227,6 +227,23 @@ describe("what is kept", () => {
     expect(await titleBackdrop({ id: "kitsu:10", type: "series", name: "", background: "https://k/strip.jpg" })).toBe(`${HUB}/background/big/tt1/img`);
     expect(asked).toEqual([]);
   });
+  it("is not given up for less while a service is away", async () => {
+    const good = { url: "https://image.tmdb.org/t/p/original/good.jpg", sharp: true, at: Date.now() - 1000, keys: "tmdb ar" };
+    for (const [kind, less] of [["backdrop", { "/background/big/tt1": size(1280, 720) }], ["poster", { "/poster/big/tt1": size(460, 690) }]] as const) {
+      // The key is gone, so the picture is looked for again, and AniList does not answer.
+      (await import("./kept")).keepChoice(kind, ["kitsu:10"], good);
+      network({ [LINKS]: [SHOW], ...EMPTY, ...less, "anilist.co": undefined });
+      await (await art()).findArt(kind, "kitsu:10");
+      expect((await kept(kind, "kitsu:10"))?.url).toBe(good.url);
+      // Every one of them has answered: now it is known that there is nothing better.
+      vi.resetModules();
+      (await import("./kept")).keepChoice(kind, ["kitsu:10"], good);
+      network({ [LINKS]: [SHOW], ...EMPTY, ...less });
+      await (await art()).findArt(kind, "kitsu:10");
+      expect((await kept(kind, "kitsu:10"))?.url).not.toBe(good.url);
+      vi.resetModules();
+    }
+  });
   it("is never a backdrop that would have to be enlarged", async () => {
     network({ [LINKS]: [SHOW], "/background/big/tt1": size(1280, 720), ...EMPTY });
     const { titleBackdrop, hasBackdrop } = await art();

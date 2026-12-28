@@ -131,8 +131,9 @@ it("knows the copies that hosts have of a cover", () => {
   const anilist = (size: string) => `https://s4.anilist.co/file/anilistcdn/media/anime/cover/${size}/bx1-a.png`;
   const kitsu = (size: string) => `https://media.kitsu.app/anime/poster_images/7442/${size}.jpg`;
   const metahub = (size: string) => `https://images.metahub.space/poster/${size}/tt1/img`;
-  expect([230, 234, 240, 600].map((w) => cardSized(anilist("large"), w))).toEqual(["medium", "medium", "large", "large"].map(anilist));
-  expect([230, 350, 500].map((w) => cardSized(kitsu("large"), w))).toEqual(["small", "medium", "large"].map(kitsu));
+  expect([186, 228, 230, 600].map((w) => cardSized(anilist("large"), w))).toEqual(["medium", "medium", "large", "large"].map(anilist));
+  // 284 pixels wide, but only as tall as a card of 268.
+  expect([230, 284, 350, 500].map((w) => cardSized(kitsu("large"), w))).toEqual(["small", "medium", "medium", "large"].map(kitsu));
   expect([230, 350].map((w) => cardSized(metahub("medium"), w))).toEqual(["small", "medium"].map(metahub));
   // Never larger than what was given, and nothing else is touched.
   expect(cardSized(anilist("medium"), 400)).toBe(anilist("medium"));

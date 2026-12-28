@@ -10,7 +10,7 @@ import { randomUuid } from "@/lib/uuid";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { firstOf } from "./first-of";
 import { line, NEXT, NOW, SOON, type Rank } from "./line";
-import { arrives, asks, resting, slowLine } from "./line-speed";
+import { arrived, arrives, asks, resting, slowLine } from "./line-speed";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -115,7 +115,10 @@ async function viaRust(url: string, signal?: AbortSignal): Promise<Blob> {
     url,
     async (res) => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return asPicture(await res.blob());
+      const blob = await res.blob();
+      const took = Number(res.headers.get("harbor-took") ?? NaN);
+      if (took >= 0) arrived(blob.size, took);
+      return asPicture(blob);
     },
     signal,
   );

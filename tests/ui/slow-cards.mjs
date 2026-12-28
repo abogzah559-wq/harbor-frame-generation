@@ -84,14 +84,15 @@ const check = (ok, what, more = "") => {
   console.log(`${ok ? "ok  " : "FAIL"} ${what}  ${more}`);
 };
 
-async function part(name, scale, enter) {
+/** `mbps`: what the line really carries, when the app takes it for a slow one. */
+async function part(name, scale, enter, mbps = 2) {
   if (!name.includes(only)) return;
   console.log(name);
   const net = network();
-  const line = await slowLine({ mbps: 2, answer: net.route });
+  const line = await slowLine({ mbps, answer: net.route });
   const app = await open({
     server, browser, width: 1920, height: 1080, scale, context: line.context, through: line.through, route: line.route,
-    settings: { tmdbKey: "" }, storage: { ...net.signedIn, "harbor.addons.seeded.v1": "1" },
+    settings: { tmdbKey: "" }, storage: { ...net.signedIn, "harbor.addons.seeded.v1": "1", ...(mbps > 2 && { "harbor.line-speed.v1": "200" }) },
   });
   const { page } = app;
   await page.waitForFunction(() => window.harbor?.navigate);
@@ -108,6 +109,18 @@ async function part(name, scale, enter) {
       const box = n.nodeName === "IMG" && m.target.closest?.(".harbor-poster");
       if (box) (window.changes.get(box) ?? window.changes.set(box, new Set()).get(box)).add(n.src);
     }))).observe(document.body, { childList: true, subtree: true });
+    // How much of its picture a card shows, frame by frame: never less than before.
+    window.blinks = [];
+    const was = new Map();
+    const watch = () => {
+      for (const box of window.changes.keys()) {
+        const through = [...box.querySelectorAll("img")].reduce((left, i) => left * (i.complete && i.naturalWidth > 1 ? 1 - Number(getComputedStyle(i).opacity) : 1), 1);
+        if (1 - through < (was.get(box) ?? 0) - 0.05) window.blinks.push(`${was.get(box).toFixed(2)} → ${(1 - through).toFixed(2)}`);
+        was.set(box, 1 - through);
+      }
+      requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
   });
   line.start();
   const from = Date.now();
@@ -134,6 +147,9 @@ async function part(name, scale, enter) {
   check(now.soft.length === 0, "and none stays with one that is smaller than the card", now.soft.length ? now.soft.join(", ") : `${sharp} ms`);
   const most = await page.evaluate(() => Math.max(...[...window.changes.values()].map((s) => s.size)));
   check(most <= 2, "no card changes its picture more than once", `${most} pictures at most`);
+  await page.waitForTimeout(500);
+  const blinks = await page.evaluate(() => window.blinks);
+  check(blinks.length === 0, "and none that is there goes away for a moment", blinks.slice(0, 5).join(", "));
   check(app.errors.filter((e) => !/Failed to load resource/.test(e)).length === 0, "no script errors", app.errors.slice(0, 3).join(" | "));
   await app.close();
   line.stop();
@@ -156,6 +172,8 @@ async function folder(page) {
 
 await part("a folder", 1, folder);
 await part("a folder at 150 percent", 1.5, folder);
+// The sharp picture comes while its small copy is still fading in.
+await part("a line that has become fast", 1, folder, 60);
 
 await browser.close();
 server.stop();

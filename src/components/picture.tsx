@@ -14,7 +14,7 @@ import { useNear, widthSeen } from "@/lib/visibility";
 type Entrance = "fade" | "blur" | "off";
 /** `small`: as wide as it is drawn, where it does not fill its place. `early`: a small
  *  copy that stands in for a moment, larger by as much as its soft edge takes. */
-type Layer = { src: string; small?: number; early?: boolean };
+type Layer = { owner: string; src: string; small?: number; early?: boolean; comes: boolean };
 
 /** Fills its (positioned) parent. The picture before stays under the new one
  *  until that has faded in. */
@@ -26,6 +26,7 @@ export function Picture({
   style,
   behind,
   near: known,
+  width,
   steady,
   onSmall,
   onFail,
@@ -41,6 +42,8 @@ export function Picture({
   behind?: ReactNode;
   /** when the parent knows already whether it is near the screen */
   near?: boolean;
+  /** how wide its place is, when the parent has measured that already */
+  width?: number;
   /** what is here already is not replaced by a better one from the network */
   steady?: boolean;
   /** Never drawn larger than it is: a picture that is too small for its place
@@ -51,20 +54,30 @@ export function Picture({
   const box = useRef<HTMLSpanElement>(null);
   const near = useNear(box, known);
   const { shown, onBroken } = usePicture(sources, { owner, el: box, hold: !near, steady, early: true, onFail });
-  const [settled, setSettled] = useState<Layer & { owner: string } | null>(null);
-  const small = useSmall(box, onSmall && shown && !shown.early ? shown.width : undefined, onSmall);
-  const under = settled?.owner === owner && settled.src !== shown?.src ? settled : undefined;
-  const moves = !!shown && !shown.instant && entrance !== "off";
-  const done = () => shown && setSettled({ owner, src: shown.src, small, early: shown.early });
-  const covered = !!settled && settled.owner === owner;
+  const small = useSmall(box, onSmall && shown && !shown.early ? shown.width : undefined, onSmall, width);
+  const top: Layer | null = shown && { owner, src: shown.src, small, early: shown.early, comes: !shown.instant && entrance !== "off" };
+  // What came before stays until what is over it has come: the next one can be here while
+  // the last one is still fading in.
+  const [before, setBefore] = useState<Layer[]>([]);
+  const [settled, setSettled] = useState("");
+  const layers = before.filter((l) => l.owner === owner && l.src !== top?.src);
+  if (top) layers.push(top);
+  if (layers.length !== before.length || layers.some((l, i) => l.src !== before[i].src || l.small !== before[i].small)) setBefore(layers);
+  const done = (src: string) => {
+    setSettled(src);
+    setBefore((all) => all.slice(Math.max(0, all.findIndex((l) => l.src === src))));
+  };
+  const broken = () => {
+    setBefore((all) => all.filter((l) => l.src !== top?.src));
+    onBroken();
+  };
+  const covered = layers.some((l) => l.src === settled);
   return (
     <span ref={box} aria-hidden className="absolute inset-0 block">
       {!covered && behind}
-      {[under, shown && { src: shown.src, small, early: shown.early }].map((layer) => {
-        if (!layer) return null;
+      {layers.map((layer) => {
         const { src, small, early } = layer;
-        const old = layer === under;
-        const comes = moves && !old ? `picture-${entrance}` : "";
+        const comes = layer.comes ? `picture-${entrance}` : "";
         return (
           <Fragment key={src}>
             <img
@@ -72,10 +85,10 @@ export function Picture({
               alt=""
               draggable={false}
               decoding="sync"
-              onLoad={old || moves ? undefined : done}
-              onAnimationEnd={(e) => (entrance === "blur" && e.animationName === "picture-in") || old || done()}
+              onLoad={comes ? undefined : () => done(src)}
+              onAnimationEnd={(e) => (entrance === "blur" && e.animationName === "picture-in") || done(src)}
               data-early={early || undefined}
-              onError={old ? undefined : onBroken}
+              onError={layer === top ? broken : undefined}
               className={`absolute object-cover ${early && !small ? "-inset-1 h-[calc(100%+8px)] w-[calc(100%+8px)] max-w-none blur-[3px]" : "inset-0 h-full w-full"} ${comes} ${small ? "scale-125 blur-xl" : className}`}
               style={style}
             />
@@ -89,8 +102,8 @@ export function Picture({
 
 /** The width in the page's pixels at which a picture is as large as it is, when
  *  its place is wider than that. */
-function useSmall(box: RefObject<Element | null>, width: number | undefined, tell?: (width: number, pixels: number) => void): number | undefined {
-  const place = width ? (widthSeen(box.current) ?? 0) * window.devicePixelRatio : 0;
+function useSmall(box: RefObject<Element | null>, width: number | undefined, tell?: (width: number, pixels: number) => void, known?: number): number | undefined {
+  const place = width ? (known ?? widthSeen(box.current) ?? 0) * window.devicePixelRatio : 0;
   const small = !!width && !fills(width, place);
   useEffect(() => {
     if (small) tell?.(width, place);

@@ -1,3 +1,5 @@
+import { settlePage } from "./smooth-wheel";
+
 /** How long End goes on: rows far down are measured only once they come near, and
  *  the page grows by it. */
 const END_MS = 1500;
@@ -50,6 +52,7 @@ export function movePageByKeys(): () => void {
     if (!["PageUp", "PageDown", "Home", "End"].includes(e.key)) return;
     const from = e.target instanceof Element ? e.target : document.body;
     if (from.closest("input, textarea, select, [contenteditable='true'], [role='listbox'], [role='menu'], [role='slider']")) return;
+    settlePage();
     const page = pageOnScreen();
     if (!page) return;
     const inside = page.contains(from);

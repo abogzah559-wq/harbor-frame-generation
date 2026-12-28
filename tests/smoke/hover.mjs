@@ -17,11 +17,13 @@ const light = (img, box) => {
   return sum / n;
 };
 
-/** The darkest frame of the card, as a part of how it is at rest, and how many there were. */
+/** The darkest frame of the card, as a part of how it is at rest, and how many there were.
+ *  `pictures`: how many it has, for a card without any is never without them. */
 export async function hoverCard(page, card) {
   await page.mouse.move(4, 4);
   await card.evaluate((el) => el.scrollIntoView({ block: "center" }));
   await page.waitForTimeout(1200);
+  const pictures = await card.evaluate((el) => [...el.querySelectorAll("img")].filter((i) => i.complete && i.naturalWidth > 50).length);
   const box = await card.boundingBox();
   const cdp = await page.context().newCDPSession(page);
   const shots = [];
@@ -40,5 +42,5 @@ export async function hoverCard(page, card) {
   await cdp.detach();
   const all = shots.map((s) => light(decode(Buffer.from(s, "base64")), box));
   const rest = all[Math.max(0, before - 1)];
-  return { frames: all.length - before, darkest: Number((Math.min(...all.slice(before)) / rest).toFixed(3)) };
+  return { pictures, frames: all.length - before, darkest: Number((Math.min(...all.slice(before)) / rest).toFixed(3)) };
 }

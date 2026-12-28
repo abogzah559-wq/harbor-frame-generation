@@ -109,7 +109,8 @@ const tmdbByName: Source = async ({ ids, tmdb, isShow }, keys) => {
   // A later season is on the page of its show, which began in another year.
   const year = isShow || kind === "movie" ? meta.releaseInfo?.slice(0, 4) : undefined;
   const match = await tmdbAnimeMatch(keys.tmdb, stripFranchiseSuffix(meta.name), year, kind);
-  if (!match || (tmdb && (!match.same || (tmdb.kind === kind && tmdb.id === match.id)))) return [];
+  // With no year to go by, nor a page that is known, the name has to be the same.
+  if (!match || (!match.same && (tmdb || !year)) || (tmdb?.kind === kind && tmdb.id === match.id)) return [];
   return tmdbBackdrops({ ids, isShow: true, tmdb: { kind, id: match.id } }, keys);
 };
 

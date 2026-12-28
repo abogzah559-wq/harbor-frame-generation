@@ -14,15 +14,29 @@ const MANY = 3;
 /** Two pictures on a slow line are not this far apart, or on one that is not. */
 const REST_SLOW_MS = 400;
 const REST_MS = 150;
+/** The same while some come whose bytes are only seen once all of them are here. */
+const REST_UNSEEN_MS = 2500;
+/** Kept in place of a speed: nothing took long to come once it began. */
+const QUICK = "quick";
 
 const read = (): number | null => {
-  const kept = typeof localStorage === "undefined" ? null : Number(localStorage.getItem(KEY));
-  return kept || null;
+  const kept = typeof localStorage === "undefined" ? null : localStorage.getItem(KEY);
+  quick = kept === QUICK;
+  return Number(kept) || null;
+};
+const keep = (what: string) => {
+  try {
+    localStorage.setItem(KEY, what);
+  } catch {
+    /* measured again after the next start */
+  }
 };
 
 let perMs: number | null | undefined;
 let arriving = 0;
 let since = 0;
+/** Until when the time is counted: what comes at the same time shares it. */
+let counted = -Infinity;
 let bytes = 0;
 let busyMs = 0;
 let came = 0;
@@ -48,8 +62,8 @@ export function asks(seen: boolean, now = performance.now()): (now?: number) => 
  *  slow then, not the line, and more can be asked for without taking anything away. */
 export function resting(now = performance.now()): boolean {
   if (underway === 0) return false;
-  const known = perMs != null;
-  return now - movedAt > (slowLine() ? REST_SLOW_MS : REST_MS) && !(hidden > 0 && known && slowLine());
+  if (!slowLine()) return now - movedAt > REST_MS;
+  return now - movedAt > (hidden > 0 && perMs != null ? REST_UNSEEN_MS : REST_SLOW_MS);
 }
 
 /** Until something is known the line may be slow. */
@@ -73,24 +87,37 @@ export function arrives(now = performance.now()): { got: (size: number) => void;
       if (!on) return;
       on = false;
       came++;
-      if (--arriving > 0) return;
-      busyMs += now - since;
-      if (bytes < ENOUGH) {
-        quick = came >= MANY && busyMs < came;
-        return;
-      }
-      const measured = bytes / Math.max(busyMs, 1);
-      bytes = busyMs = came = 0;
-      if (perMs === undefined) perMs = read();
-      // What was known counts for half: one file from a busy host says little.
-      perMs = perMs == null ? measured : (perMs + measured) / 2;
-      try {
-        localStorage.setItem(KEY, String(Math.round(perMs)));
-      } catch {
-        /* measured again after the next start */
-      }
+      if (--arriving === 0) weigh(since, now);
     },
   };
+}
+
+/** A picture of `size` bytes is here in one piece, that took `ms` from its first byte on. */
+export function arrived(size: number, ms: number, now = performance.now()): void {
+  bytes += size;
+  came++;
+  movedAt = now;
+  // Else it shares the line with those that are seen coming, and their time counts.
+  if (arriving === 0) weigh(now - ms, now);
+}
+
+/** The line was busy from `from` to `to`. */
+function weigh(from: number, to: number): void {
+  busyMs += Math.max(0, to - Math.max(from, counted));
+  counted = to;
+  if (perMs === undefined) perMs = read();
+  if (bytes < ENOUGH) {
+    if (perMs != null) return;
+    const now = busyMs < came && (quick || came >= MANY);
+    if (now !== quick) keep(now ? QUICK : "");
+    quick = now;
+    return;
+  }
+  const measured = bytes / Math.max(busyMs, 1);
+  bytes = busyMs = came = 0;
+  // What was known counts for half: one file from a busy host says little.
+  perMs = perMs == null ? measured : (perMs + measured) / 2;
+  keep(String(Math.round(perMs)));
 }
 
 /** For tests. */
@@ -98,5 +125,5 @@ export function forgetLine(): void {
   perMs = undefined;
   arriving = since = bytes = busyMs = came = underway = hidden = 0;
   quick = false;
-  movedAt = -Infinity;
+  movedAt = counted = -Infinity;
 }

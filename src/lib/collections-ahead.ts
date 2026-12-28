@@ -8,6 +8,7 @@
  * so that all of it is asked for once and not at every start.
  */
 import { useEffect } from "react";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { useAuth } from "@/lib/auth";
 import { isRushing } from "@/lib/calm";
 import { ownRows, type SourceFolder, type SourceRow } from "@/lib/custom-sources";
@@ -31,13 +32,16 @@ const PAUSE_MS = 700;
 /** As many tiles as a row shows, and as many titles as a list. */
 const SHOWN = 8;
 /** At one start. The covers weigh 1 to 4 MB each. */
-const MOST_COVERS = 40;
+const MOST_COVERS = 20;
+/** A mouse that only passes over a tile is not on it (the same for titles in title-ahead.ts). */
+const REST_MS = 110;
 /** The part of the disk's room that pictures may take before anybody has looked at them:
  *  more would push out those that are looked at every day. */
 const ROOM = 0.5;
 /** Two rows of posters: enough to have the page whole until the list itself comes. */
 const TITLES = 14;
 
+const metered = (): Promise<boolean> => (isTauri() ? invoke<boolean>("line_is_metered").catch(() => false) : Promise.resolve(false));
 const pause = (ms: number) => new Promise<void>((go) => setTimeout(go, ms));
 
 const quietMoment = (): Promise<void> =>
@@ -59,21 +63,29 @@ async function firstList(folder: SourceFolder, keys: Keys) {
   return metas;
 }
 
+
 const pointedAt = new Set<string>();
+let resting: ReturnType<typeof setTimeout> | undefined;
 
 /** Somebody has the mouse on a collection: it is likely to be opened next. */
-export function prepareCollection(folder: SourceFolder, keys: Keys): void {
+export function pointAtCollection(folder: SourceFolder, keys: Keys): void {
+  leaveCollection();
   if (pointedAt.has(folder.id) || isPlaying()) return;
-  pointedAt.add(folder.id);
-  void firstList(folder, keys);
+  resting = setTimeout(() => {
+    pointedAt.add(folder.id);
+    void firstList(folder, keys);
+  }, REST_MS);
 }
+
+export const leaveCollection = (): void => clearTimeout(resting);
 
 export async function prepareAll(rows: SourceRow[], keys: Keys, gone: () => boolean): Promise<void> {
   await Promise.all([storeReady, pause(START_MS)]);
   let covers = 0;
   for (const folder of rows.flatMap((row) => row.folders.slice(0, SHOWN))) {
     await quietMoment();
-    if (gone()) return;
+    // Nobody has asked for any of it: it is not worth what a phone's line costs.
+    if (gone() || (await metered())) return;
     const metas = await firstList(folder, keys);
     // On a slow line pictures that may never be looked at are not worth what they take.
     if (!slowLine() && picturesFilled() < ROOM) {

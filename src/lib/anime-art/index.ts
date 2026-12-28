@@ -78,6 +78,8 @@ export function findArt(kind: Kind, id: string, pixels?: number): Promise<void> 
     const part = weak ? (picture && slot.across(picture) >= PART_PIXELS ? { url: picture.url, width: picture.width, height: picture.height } : null) : undefined;
     if (cutShort && !drawn && !part) return;
     const narrow = drawn && (kind === "card" || slot.across(drawn) < CARD_PIXELS) ? slot.across(drawn) : undefined;
+    // What is known is not given up for less because a service was away.
+    if (cutShort && kept?.url && (kept.sharp || (kept.narrow ?? Infinity) >= (narrow ?? (drawn ? Infinity : 0)))) return;
     keepChoice(kind, ids, { url: drawn?.url ?? null, card: drawn?.card, narrow, part, need: pixels, sharp, at: cutShort ? 0 : Date.now(), keys: weak ? keys.more : keys.name });
   })().finally(() => running.delete(name));
   running.set(name, run);

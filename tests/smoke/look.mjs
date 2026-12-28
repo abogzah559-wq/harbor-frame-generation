@@ -51,7 +51,9 @@ try {
     console.log(`     ${visit}, ${r.hz} Hz, down: ${line(r.down)}`);
     console.log(`     ${visit}, ${r.hz} Hz, up:   ${line(r.up)}`);
     console.log(`     ${visit}, the page's own work: ${JSON.stringify(r.busy)}`);
-    check(`${visit}: the front page rolls to its end and back`, r.down.px > 1500 && r.down.frames > 60, `${r.down.px} px`);
+    check(`${visit}: the front page rolls to its end and back`, r.down.px > 1500 && r.down.frames > 60 && r.down.short < 5 && r.up.left < 5, `${r.down.px} px, ${r.down.short} px before its end, back at ${r.up.left}`);
+    // Every card is drawn once. Drawn again with each strip of the page that comes in, it is ten seconds.
+    check(`${visit}: what is drawn stays drawn`, r.busy.drawn < 4000, `${r.busy.drawn} ms of drawing`);
   }
   for (const [what, view, card] of [["a poster", "home", ".harbor-row-track .harbor-lift"], ["a collection", "hub", ".harbor-tile"]]) {
     await page.evaluate(showFrame, { kind: view });
@@ -66,7 +68,7 @@ try {
     for (const n of [1, 3]) {
       const seen = await hoverCard(page, all.nth(n));
       (found.hover ??= []).push({ what, n, ...seen });
-      check(`${what} is never dark while the mouse comes to it`, seen.frames > 2 && seen.darkest > 0.88, `${seen.frames} frames, the darkest ${seen.darkest} of the card at rest`);
+      check(`${what} is never dark while the mouse comes to it`, seen.pictures > 0 && seen.frames > 2 && seen.darkest > 0.88, `${seen.pictures} pictures, ${seen.frames} frames, the darkest ${seen.darkest} of the card at rest`);
     }
   }
   await pages(page, path.join(out, "pages"), check);
@@ -74,6 +76,7 @@ try {
   const own = fs.existsSync(log) ? fs.readFileSync(log, "utf8").split("\n").filter((l) => l.includes("[scroll]")) : [];
   found.log = own;
   console.log(own.slice(0, 6).map((l) => `     ${l}`).join("\n"));
+  check("the log tells how the page moved", own.some((l) => /\d+ frames at \d+ Hz/.test(l)), `${own.length} lines`);
   check("no script errors", app.errors.length === 0, app.errors.slice(0, 3).join(" | "));
 } catch (e) {
   check("the app can be looked at", false, e.stack);

@@ -46,6 +46,8 @@ export function measure({ frames, tasks }, budget) {
   const late = gaps.filter((g) => g > budget * 1.5).length;
   const round = (n) => Number(n.toFixed(1));
   return {
+    /** where the page was at last */
+    left: Math.round(frames.at(-1)?.[1] ?? -1),
     frames: gaps.length, budget: round(budget), median: round(at(all, 0.5)), p95: round(at(all, 0.95)), p99: round(at(all, 0.99)), max: round(all.at(-1) ?? 0),
     late, latePercent: round((late / Math.max(gaps.length, 1)) * 100), still, back,
     longTasks: tasks.length, longest: Math.max(0, ...tasks), px: Math.round(Math.max(...frames.map((f) => f[1]))),
@@ -58,6 +60,9 @@ export function busy(file) {
   const events = JSON.parse(fs.readFileSync(file, "utf8")).traceEvents;
   const mains = events.filter((e) => e.name === "thread_name" && e.args?.name === "CrRendererMain");
   const byThread = mains.map((m) => events.filter((e) => e.name === "RunTask" && e.tid === m.tid && e.pid === m.pid && e.dur));
+  // What draws the pieces of the page, beside the main thread: on a machine without a graphics
+  // card this is what makes frames late.
+  const drawn = events.filter((e) => e.name === "RasterTask" && e.dur).reduce((ms, e) => ms + e.dur / 1000, 0);
   const run = (byThread.sort((a, b) => b.length - a.length)[0] ?? []).sort((a, b) => a.ts - b.ts);
   const cost = (e) => Math.min(e.tdur ?? e.dur, e.dur) / 1000;
   const ms = sorted(run.map(cost));
@@ -69,7 +74,7 @@ export function busy(file) {
   }
   const each = sorted(inFrames);
   const round = (n) => Number(n.toFixed(2));
-  return { tasks: ms.length, over4: ms.filter((n) => n > 4).length, over8: ms.filter((n) => n > 8).length, over16: ms.filter((n) => n > 16).length, over50: ms.filter((n) => n > 50).length, longest: Number((ms.at(-1) ?? 0).toFixed(1)), total: Math.round(ms.reduce((a, b) => a + b, 0)), frame: { count: each.length, median: round(at(each, 0.5)), p95: round(at(each, 0.95)), p99: round(at(each, 0.99)), max: round(each.at(-1) ?? 0) } };
+  return { drawn: Math.round(drawn), tasks: ms.length, over4: ms.filter((n) => n > 4).length, over8: ms.filter((n) => n > 8).length, over16: ms.filter((n) => n > 16).length, over50: ms.filter((n) => n > 50).length, longest: Number((ms.at(-1) ?? 0).toFixed(1)), total: Math.round(ms.reduce((a, b) => a + b, 0)), frame: { count: each.length, median: round(at(each, 0.5)), p95: round(at(each, 0.95)), p99: round(at(each, 0.99)), max: round(each.at(-1) ?? 0) } };
 }
 
 /** `browser` and `trace`: also what the page was busy with, written to that file. */
@@ -102,7 +107,11 @@ export async function scrollHome(page, { browser, trace, most = 40, rest = 5000 
   };
   if (trace) await browser.startTracing(page, { path: trace, categories: ["devtools.timeline", "disabled-by-default-devtools.timeline", "toplevel", "blink.user_timing", "v8.execute", "cc"] });
   const down = await roll(120);
+  const short = await page.evaluate(() => {
+    const main = [...document.querySelectorAll("main")].at(-1);
+    return Math.round(main.scrollHeight - main.clientHeight - main.scrollTop);
+  });
   const up = await roll(-120);
   if (trace) await browser.stopTracing();
-  return { hz: Math.round(1000 / budget), down: measure(down, budget), up: measure(up, budget), ...(trace ? { busy: busy(trace) } : {}) };
+  return { hz: Math.round(1000 / budget), down: { ...measure(down, budget), short }, up: measure(up, budget), ...(trace ? { busy: busy(trace) } : {}) };
 }

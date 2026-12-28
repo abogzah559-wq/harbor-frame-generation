@@ -45,3 +45,10 @@ it("never gives up a page somebody saw for one that was only made ready", async 
   keepPage("another", 1);
   expect(keptPage("seen 0")).toBeNull();
 });
+
+it("keeps what somebody saw when the same page comes out of the preparations after that", async () => {
+  const { keepPage, keptPage } = await load();
+  keepPage("a", ["all", "of", "it"]);
+  keepPage("a", ["some"], true);
+  expect(keptPage("a")).toEqual(["all", "of", "it"]);
+});

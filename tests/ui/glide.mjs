@@ -91,6 +91,77 @@ for (let go = 0; go < 14 && hit < 3; go++) {
 assert.equal(hit, 3, "three of them were on cards");
 console.log("ok press");
 
+// The same for what is not a picture: an icon in a button, a button something comes over
+// under the mouse, a field.
+const settled = () => page.waitForTimeout(1200);
+await page.reload();
+await page.waitForFunction(() => document.querySelectorAll('[data-scroll-anchor^="row:"]').length > 5, null, { timeout: 20_000 });
+await page.waitForTimeout(2000);
+await page.mouse.move(800, 500);
+const place = "position:fixed;left:740px;top:440px;width:120px;height:120px;z-index:50";
+const put = (html) =>
+  page.evaluate((html) => {
+    document.querySelector("#try")?.remove();
+    const box = document.createElement("div");
+    box.id = "try";
+    box.innerHTML = html;
+    document.querySelector("main").append(box);
+    window.__clicks = 0;
+    box.querySelector("[data-try]").addEventListener("click", () => window.__clicks++);
+  }, html);
+const things = {
+  "an icon in a button": `<button data-try style="${place}"><svg width="120" height="120"><path d="M0 0h120v120H0z"/></svg></button>`,
+  "a button with something over it": `<style>.over{display:none}[data-try]:hover .over{display:block}</style><button data-try style="${place}"><i style="position:absolute;inset:0"></i><b class="over" style="position:absolute;inset:0"></b></button>`,
+  "a field": `<input data-try style="${place}">`,
+};
+for (const [name, html] of Object.entries(things)) {
+  await put(html);
+  for (let go = 0; go < 4; go++) {
+    await page.evaluate(() => ((window.__clicks = 0), document.activeElement?.blur()));
+    await roll(4, at);
+    await page.mouse.down();
+    await page.waitForTimeout(50);
+    await page.mouse.up();
+    await page.waitForTimeout(120);
+    const got = await page.evaluate(() => [window.__clicks, document.activeElement === document.querySelector("[data-try]")]);
+    assert.deepEqual(got, [1, true], `${name} is pressed once and has the focus`);
+    await settled();
+  }
+}
+await page.evaluate(() => (document.querySelector("#try").remove(), document.activeElement?.blur()));
+console.log("ok what is pressed");
+
+// Keys, small steps and a mouse that goes to something, while it glides.
+await page.evaluate(() => (document.querySelector("main").scrollTop = 1500));
+await settled();
+await roll(4, at);
+await page.keyboard.press("Home");
+await settled();
+assert.equal(await at(), 0, "Home goes to the top");
+await roll(4, at);
+await page.keyboard.press("End");
+await page.waitForTimeout(2500);
+assert.ok(await page.evaluate(() => { const m = document.querySelector("main"); return m.scrollTop + m.clientHeight > m.scrollHeight - 5; }), "End goes to the end");
+await page.keyboard.press("Home");
+await settled();
+await page.evaluate(() => (document.querySelector("main").scrollTop = 1500));
+await settled();
+const start = await at();
+let asked = 0;
+for (const dy of [120, 90, 60, 45, 30, 22, 16, 12, 8, 6, 4, 2]) {
+  await page.mouse.wheel(0, dy);
+  asked += dy;
+  await page.waitForTimeout(16);
+}
+await settled();
+assert.ok(Math.abs((await at()) - start - asked) < 12, `every step counts: ${(await at()) - start} of ${asked} px`);
+await roll(5, at);
+await page.mouse.move(860, 500);
+await page.waitForTimeout(30);
+assert.equal(await page.evaluate(() => [...document.body.children].some((e) => e.style.zIndex === "2147483647" && e.style.display !== "none")), false, "a mouse on its way is not held up");
+await settled();
+console.log("ok keys and steps");
+
 assert.deepEqual((app.errors ?? []).filter((e) => !/Failed to load resource/.test(e)), [], "no script errors");
 await browser.close();
 process.exit(0);

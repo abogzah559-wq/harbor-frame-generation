@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { SourceFolder, SourceRow } from "@/lib/custom-sources";
 
-const now = vi.hoisted(() => ({ playing: false, slow: false, filled: 0, kept: new Map<string, unknown>(), saved: [] as string[], asked: [] as string[] }));
+const now = vi.hoisted(() => ({ playing: false, slow: false, metered: false, filled: 0, kept: new Map<string, unknown>(), saved: [] as string[], asked: [] as string[] }));
+vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => true, invoke: async (what: string) => what === "line_is_metered" && now.metered }));
 vi.mock("@/lib/auth", () => ({ useAuth: () => ({}) }));
 vi.mock("@/lib/settings", () => ({ useSettings: () => ({}) }));
 vi.mock("@/lib/when-idle", () => ({ whenIdle: (run: () => void) => run() }));
@@ -30,7 +31,7 @@ vi.mock("@/lib/nuvio/folder-grid", () => ({
   }),
 }));
 
-import { prepareAll } from "./collections-ahead";
+import { leaveCollection, pointAtCollection, prepareAll } from "./collections-ahead";
 
 const rows = [0, 1].map((r) => ({ id: `r${r}`, title: "", folders: Array.from({ length: 10 }, (_, i) => ({ id: `f${r}.${i}`, coverImageUrl: `https://c.test/${r}/${i}.jpg` }) as unknown as SourceFolder) }) as unknown as SourceRow);
 const run = async (ms = 60_000, gone = () => false) => {
@@ -40,7 +41,7 @@ const run = async (ms = 60_000, gone = () => false) => {
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal("document", { hidden: false });
-  Object.assign(now, { playing: false, slow: false, filled: 0, saved: [], asked: [] });
+  Object.assign(now, { playing: false, slow: false, metered: false, filled: 0, saved: [], asked: [] });
   now.kept.clear();
 });
 afterEach(() => {
@@ -94,4 +95,25 @@ it("stops when it is not wanted any more", async () => {
   gone = true;
   await vi.advanceTimersByTimeAsync(60_000);
   expect(now.asked).toHaveLength(asked);
+});
+
+it("asks for nothing ahead on a line that is paid for by the megabyte", async () => {
+  now.metered = true;
+  await run();
+  expect(now.asked).toEqual([]);
+  expect(now.saved).toEqual([]);
+});
+it("makes a tile ready that the mouse rests on, not those that it passes", async () => {
+  const [a, b, c] = rows[0].folders;
+  const keys = {} as Parameters<typeof prepareAll>[1];
+  pointAtCollection(a, keys);
+  await vi.advanceTimersByTimeAsync(40);
+  pointAtCollection(b, keys);
+  await vi.advanceTimersByTimeAsync(40);
+  leaveCollection();
+  await vi.advanceTimersByTimeAsync(500);
+  expect(now.asked).toEqual([]);
+  pointAtCollection(c, keys);
+  await vi.advanceTimersByTimeAsync(200);
+  expect(now.asked).toEqual([c.id]);
 });

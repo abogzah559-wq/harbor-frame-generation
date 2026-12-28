@@ -3,7 +3,7 @@ import { useView } from "@/lib/view";
 import { hasBackdrop } from "@/lib/anime-art";
 import type { SourceFolder } from "@/lib/custom-sources";
 import { useAuth } from "@/lib/auth";
-import { prepareCollection } from "@/lib/collections-ahead";
+import { leaveCollection, pointAtCollection } from "@/lib/collections-ahead";
 import { buildFolderGrid } from "@/lib/nuvio/folder-grid";
 import { useFolderBackdrop, useFolderLogo } from "@/lib/nuvio/logos";
 import { Pencil } from "lucide-react";
@@ -42,7 +42,11 @@ export function SourceFolderCard({
   const keys = { tmdbKey: settings.tmdbKey, mdblistKey: settings.mdblistKey, authKey };
   const point = () => {
     setHover(true);
-    prepareCollection(folder, keys);
+    pointAtCollection(folder, keys);
+  };
+  const leave = () => {
+    setHover(false);
+    leaveCollection();
   };
   const handleClick = async () => {
     if (loading) return;
@@ -74,9 +78,9 @@ export function SourceFolderCard({
         shape={isPoster ? "tall" : "wide"}
         onClick={handleClick}
         onMouseEnter={point}
-        onMouseLeave={() => setHover(false)}
+        onMouseLeave={leave}
         onFocus={point}
-        onBlur={() => setHover(false)}
+        onBlur={leave}
         disabled={loading}
         title={isLogo ? folder.title : undefined}
         aria-label={showTitle ? undefined : folder.title}

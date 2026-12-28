@@ -2560,6 +2560,7 @@ header .harbor-win-control.harbor-win-solid.harbor-win-close:hover {
   --rank-slide: 6%;
   transform: translate3d(0, 0, 0) scale(1);
   transition: transform var(--card-time) var(--card-ease);
+  will-change: transform;
 }
 [dir="rtl"] .harbor-rank-poster {
   --rank-slide: -6%;
@@ -2591,7 +2592,11 @@ header .harbor-win-control.harbor-win-solid.harbor-win-close:hover {
 
 /* What a card has only under the mouse is hidden until then, not just seen through:
    the browser keeps what is see-through as a piece of its own, and a page of cards
-   would be three times as many pieces to put together. */
+   would be three times as many pieces to put together. The card itself stays one of
+   its own (will-change), before the mouse comes: it is drawn once then, and not again
+   with every strip of the page that scrolls in, which on a PC whose processor does the
+   drawing made one frame in fifty late. Made only under the mouse, the piece also
+   showed black for a frame in WebView2. */
 
 /* Cards under the mouse. Every card in a row speaks the same way: it comes
    forward (a little larger and higher), its shadow deepens and light falls on
@@ -2614,15 +2619,7 @@ header .harbor-win-control.harbor-win-solid.harbor-win-close:hover {
     transform var(--card-time) var(--card-ease),
     opacity var(--card-time) var(--card-ease);
 }
-/* A layer of its own for what the mouse moves: for the cards of the row it is on, not
-   for the hundred cards of a page, which would all have to be put together again
-   whenever anything is drawn while the page scrolls. */
-.group\/row:hover .harbor-lift,
-.group\/row:hover .harbor-rank-poster,
-.group\/row:hover .harbor-tile-body,
-.group:hover > .harbor-lift,
-.group:hover > button > .harbor-lift,
-.harbor-tile:hover > .harbor-tile-body {
+.harbor-lift {
   will-change: transform;
 }
 .harbor-lift::before,
@@ -2667,6 +2664,7 @@ html[data-theme-card="stremio"] button.group:not([data-no-card-ring]):hover > .h
   z-index: 2;
 }
 .harbor-tile-body {
+  will-change: transform;
   transition: transform var(--card-time) var(--card-ease);
 }
 .harbor-tile-body::before {

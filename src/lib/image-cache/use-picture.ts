@@ -145,7 +145,8 @@ export function usePicture(
       timer = 0;
       // A picture that is already here goes up at once, even when a better
       // address comes before it in the list and still has to be downloaded.
-      if (urls.length > 1 && onDisk(urls[0]) === undefined) await Promise.race([storeReady, new Promise((r) => setTimeout(r, 600))]);
+      // On a slow line it is not taken for one that has to come over it, either.
+      if ((urls.length > 1 || slowLine()) && onDisk(urls[0]) === undefined) await Promise.race([storeReady, new Promise((r) => setTimeout(r, 600))]);
       const here = urls.findIndex((u) => peekPicture(u) || onDisk(u));
       const copy = early && here < 0 && round === 0 && alive && !held.current && slowLine() ? earlyCopy(urls[0]) : undefined;
       if (copy) showEarly(copy);

@@ -6,8 +6,9 @@
  * page follows it like a weight on a well damped spring: it gathers speed, and
  * comes to rest slowly without ever going past. The way is worked out from the
  * time that has passed, so it is the same at 60, 144 and 240 Hz. Touchpads
- * already send small, continuous steps and are left alone, as are text fields,
- * zoom (Ctrl + wheel) and sideways scrolling.
+ * already send small, continuous steps and are left alone, but for a page that is
+ * gliding, whose way they lengthen. Text fields, zoom (Ctrl + wheel) and sideways
+ * scrolling are left alone too.
  *
  * On a screen of 240 Hz a frame has 4 ms. A frame of the movement therefore only
  * writes where the page is: nothing in it asks the page anything, which would lay it out.
@@ -60,6 +61,10 @@ let latest: HTMLElement | null = null;
  *  mouse comes forward and goes back again, and each time the page is drawn anew. */
 let shield: HTMLElement | null = null;
 const shielded = (): boolean => !!shield && shield.style.display !== "none";
+/** Where the wheel turned last. A mouse that has left it is on its way to something, which
+ *  answers to it then as always. */
+const wheelAt = { x: 0, y: 0, left: false };
+const LEFT_PX = 24;
 
 function cover(on: boolean): void {
   if (on === shielded()) return;
@@ -67,6 +72,11 @@ function cover(on: boolean): void {
     shield = document.createElement("div");
     shield.style.cssText = "position:fixed;inset:0;z-index:2147483647";
     shield.addEventListener("pointerdown", takeHold);
+    shield.addEventListener("pointermove", (e) => {
+      if (Math.hypot(e.clientX - wheelAt.x, e.clientY - wheelAt.y) < LEFT_PX) return;
+      wheelAt.left = true;
+      cover(false);
+    });
     document.body.append(shield);
   }
   shield.style.display = on ? "" : "none";
@@ -76,22 +86,37 @@ const swallow = (e: MouseEvent): void => {
   if (e.isTrusted && e.target === document.body) e.stopImmediatePropagation();
 };
 
-/** Who presses on a page that is still gliding stops it, and means what is there. */
+const FOCUSABLE = "a[href], button, input, textarea, select, summary, [tabindex], [contenteditable='true']";
+
+/** Who presses on a page that is still gliding stops it, and means what is there: it gets
+ *  the focus, and the click when the button is let go on it. */
 function takeHold(e: PointerEvent): void {
-  if (latest) rest(latest, glides.get(latest)!);
+  settlePage();
   if (e.button !== 0) return;
   const meant = document.elementFromPoint(e.clientX, e.clientY);
-  window.addEventListener(
-    "pointerup",
-    (up) => {
-      // Pressed on the shield and let go on the page, it is a click on neither.
-      window.addEventListener("click", swallow, true);
-      setTimeout(() => window.removeEventListener("click", swallow, true));
-      const on = document.elementFromPoint(up.clientX, up.clientY);
-      if (meant && on && (meant.contains(on) || on.contains(meant))) (on as HTMLElement).click?.();
-    },
-    { once: true },
-  );
+  // After the browser has done what it does for a press on the shield.
+  setTimeout(() => meant?.closest<HTMLElement>(FOCUSABLE)?.focus({ preventScroll: true }));
+  const over = new AbortController();
+  const letGo = (up: PointerEvent) => {
+    over.abort();
+    // Pressed on the shield and let go on the page, it is a click on neither.
+    window.addEventListener("click", swallow, true);
+    setTimeout(() => window.removeEventListener("click", swallow, true));
+    let both = document.elementFromPoint(up.clientX, up.clientY);
+    while (both && !both.contains(meant)) both = both.parentElement;
+    // As the browser does it: to what both have in common, an icon in a button too.
+    if (meant && both && both !== document.body && both !== document.documentElement)
+      both.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, composed: true, view: window, detail: 1, clientX: up.clientX, clientY: up.clientY, screenX: up.screenX, screenY: up.screenY }));
+  };
+  window.addEventListener("pointerup", letGo, { signal: over.signal });
+  window.addEventListener("pointercancel", () => over.abort(), { signal: over.signal });
+}
+
+/** The page that glides stands still where it is, and nothing lies over it. */
+export function settlePage(): void {
+  const g = latest && glides.get(latest);
+  if (latest && g?.raf) rest(latest, g);
+  cover(false);
 }
 
 function scrollableY(el: HTMLElement, dy: number): boolean {
@@ -148,17 +173,23 @@ function step(el: HTMLElement, g: Glide): void {
     if (done) return rest(el, g);
     const speed = Math.abs(g.motion.speed);
     if (speed > RUSH || speed < CALM) setRushing(PAGE, speed > RUSH);
-    if (speed > COVER || speed < UNCOVER) cover(speed > COVER);
+    if (speed > COVER || speed < UNCOVER) cover(speed > COVER && !wheelAt.left);
     step(el, g);
   });
 }
 
 function onWheel(e: WheelEvent) {
-  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
-  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+    // Sideways: that is for the row under the mouse.
+    if (e.target === shield) settlePage();
+    return;
+  }
   // lines (some mice) to pixels; touchpads send small pixel steps: leave them
   const dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * 600 : e.deltaY;
-  if (e.deltaMode === 0 && Math.abs(dy) < 40) return;
+  const gliding = !!latest && !!glides.get(latest)?.raf && (e.target === shield || latest.contains(e.target as Node));
+  if (e.deltaMode === 0 && Math.abs(dy) < 40 && !gliding) return;
+  Object.assign(wheelAt, { x: e.clientX, y: e.clientY, left: false });
   const el = findScroller(e.target === shield ? latest : e.target, dy);
   if (!el) return;
   e.preventDefault();

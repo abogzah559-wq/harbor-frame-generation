@@ -193,7 +193,8 @@ export function Poster({
   const near = useNear(box);
   const { src: own, anime, steady, tooSmall } = useCardPoster(ratio === "portrait" ? seed : "", src);
   // Known once it is near.
-  const pixels = (widthSeen(box.current) ?? 0) * window.devicePixelRatio;
+  const width = widthSeen(box.current);
+  const pixels = (width ?? 0) * window.devicePixelRatio;
   const standIn =
     src && lowResImdb?.startsWith("tt") && ratio === "portrait"
       ? `https://images.metahub.space/poster/small/${lowResImdb}/img`
@@ -207,6 +208,7 @@ export function Poster({
       <Picture
         owner={seed}
         sources={[anime && own && pixels ? cardSized(own, pixels) : own, own, src, ...(fallbacks ?? []), standIn]}
+        width={width}
         steady={steady}
         onSmall={anime ? tooSmall : undefined}
         entrance={settings.posterEffect}

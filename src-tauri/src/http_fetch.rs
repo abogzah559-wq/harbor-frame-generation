@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use futures_util::StreamExt;
 use serde::{Deserialize, Serialize};
@@ -133,6 +133,20 @@ pub async fn harbor_fetch(args: HarborFetchArgs) -> Result<HarborFetchResponse, 
     })
 }
 
+/// Whether the line to the internet is one that is paid for by the megabyte, or has an end
+/// (a phone's, most often): Windows knows, or was told so by the user.
+#[tauri::command]
+pub async fn line_is_metered() -> bool {
+    #[cfg(windows)]
+    {
+        use windows::Networking::Connectivity::{NetworkCostType, NetworkInformation};
+        let cost = NetworkInformation::GetInternetConnectionProfile().and_then(|line| line.GetConnectionCost()).and_then(|cost| cost.NetworkCostType());
+        matches!(cost, Ok(NetworkCostType::Fixed | NetworkCostType::Variable))
+    }
+    #[cfg(not(windows))]
+    false
+}
+
 const PICTURE_TIMEOUT: Duration = Duration::from_secs(120);
 /// A picture may take its time on a slow line, but not without a single byte for this
 /// long: its place is needed, and asking again is quicker than waiting for this one.
@@ -155,21 +169,34 @@ const PICTURE_MOST: usize = 40 * 1024 * 1024;
 /// pages read them: `harborpic://localhost/?u=<address>`. `n` asks for the first
 /// bytes only. Pictures and https alone: it is no way around the browser's rules
 /// for anything else. `t` gives it a tag and `stop` with that tag ends it:
-/// the webview does not say when a page no longer wants an answer.
+/// the webview does not say when a page no longer wants an answer. `harbor-took` tells
+/// how many milliseconds the bytes took, from the first of them on.
 pub async fn picture(request: Request<Vec<u8>>) -> Response<Vec<u8>> {
     let origin = request.headers().get("origin").and_then(|o| o.to_str().ok()).filter(|o| is_own(o));
-    let (status, kind, bytes) = match origin {
-        Some(_) => read_or_stop(&request.uri().to_string()).await.unwrap_or_else(|status| (status, String::new(), Vec::new())),
-        None => (403, String::new(), Vec::new()),
+    let read = match origin {
+        Some(_) => read_or_stop(&request.uri().to_string()).await,
+        None => Err(403),
     };
+    let status = read.as_ref().err().copied().unwrap_or(200);
     let mut answer = Response::builder().status(status).header("cache-control", "no-store");
     if let Some(origin) = origin {
         answer = answer.header("access-control-allow-origin", origin);
     }
+    let Ok(Picture { kind, bytes, took }) = read else {
+        return answer.body(Vec::new()).unwrap_or_default();
+    };
+    answer = answer.header("harbor-took", took.as_millis().to_string()).header("access-control-expose-headers", "harbor-took");
     if !kind.is_empty() {
         answer = answer.header("content-type", kind);
     }
     answer.body(bytes).unwrap_or_default()
+}
+
+#[derive(Debug)]
+struct Picture {
+    kind: String,
+    bytes: Vec<u8>,
+    took: Duration,
 }
 
 /// The interface itself, not a page that it embeds.
@@ -184,7 +211,7 @@ fn part(asked: &str, name: &str) -> Option<String> {
     found
 }
 
-async fn read_or_stop(asked: &str) -> Result<(u16, String, Vec<u8>), u16> {
+async fn read_or_stop(asked: &str) -> Result<Picture, u16> {
     let all = || underway().lock().map_err(|_| 500u16);
     if let Some(tag) = part(asked, "stop") {
         if let Some(it) = all()?.remove(&tag) {
@@ -205,8 +232,8 @@ async fn read_or_stop(asked: &str) -> Result<(u16, String, Vec<u8>), u16> {
     read
 }
 
-/// Status, content type and bytes; the status alone when there is no picture.
-async fn read_picture(asked: &str) -> Result<(u16, String, Vec<u8>), u16> {
+/// The status when there is no picture.
+async fn read_picture(asked: &str) -> Result<Picture, u16> {
     let part = |name: &str| part(asked, name);
     let address = part("u").filter(|u| u.starts_with("https://")).ok_or(400u16)?;
     let first = part("n").and_then(|n| n.parse::<usize>().ok());
@@ -236,6 +263,7 @@ async fn read_picture(asked: &str) -> Result<(u16, String, Vec<u8>), u16> {
     }
     let mut bytes = Vec::with_capacity(res.content_length().unwrap_or(0).min(most as u64) as usize);
     let mut body = res.bytes_stream();
+    let began = Instant::now();
     while let Some(chunk) = in_time(body.next()).await? {
         bytes.extend_from_slice(&chunk.map_err(|_| 502u16)?);
         if bytes.len() >= most {
@@ -247,7 +275,7 @@ async fn read_picture(asked: &str) -> Result<(u16, String, Vec<u8>), u16> {
             break;
         }
     }
-    Ok((200, kind, bytes))
+    Ok(Picture { kind, bytes, took: began.elapsed() })
 }
 
 /// Some hosts give their pictures no type, or the one for any file.
