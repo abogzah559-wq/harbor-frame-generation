@@ -8,7 +8,7 @@ Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harbor
 
 ### Pictures without waiting
 - **Cards show their picture at once.** A card asks for the picture that came with its list and for nothing else before it. On a slow connection a small copy stands there within about a second, and the sharp one takes its place; before, a page was not complete after twenty seconds, because ratings, banners and larger pictures shared the line. What is no longer on the screen gives its place up.
-- **Anime above all.** The posters of a page of anime are up after about a second and a half where the first one took more than twelve, with 1.4 requests for each card instead of dozens.
+- **Anime above all.** The posters of a page of anime are up after about a second and a half where the first one took more than twelve, with one or two requests for each card instead of thirteen.
 
 ### The page of an anime
 - **Nothing is stretched.** A background that is large enough fills the page. A smaller one is shown at its own size and fades into its colours, and where there is none the poster stands sharp on a calm ground, from the first moment on.
