@@ -15,9 +15,10 @@ Harbor Frame Generation is a Windows build of [Harbor](https://github.com/harbor
 - More places are asked for a background, and what the network cut short is asked for again while the page is open.
 
 ### Scrolling
-- **About half the work for each frame.** Rows are put in place before you reach them, what is outside the window is neither laid out nor painted, and whatever can wait does until you slow down.
+- **Less work for each frame.** Rows are put in place before you reach them, what is outside the window is neither laid out nor painted, cards do not come forward one after another under a mouse that stands still, and whatever can wait does until you slow down. A frame takes the page about 30% less work than before.
+- **What you press while a page glides is what you get.** The page stops and the press counts, once, for what is under the mouse.
 - **Rows that are ready before you are.** Pictures are fetched two widths of a row ahead, in the direction you move it, and the next titles well before its end. Moved with a touchpad, a row no longer jumps ahead when more titles arrive.
-- **Collections open with their titles.** In quiet moments Harbor makes their first titles and covers ready, never while something plays, and on slow connections without the pictures.
+- **Collections open with their titles.** In quiet moments Harbor makes their first titles and covers ready: never while something plays, without the pictures on a slow connection, and not at all on one that Windows knows to be metered.
 - "Measure how smooth scrolling is", under Settings > Report a bug, writes a line about each scroll to `player-log.txt`: how long the frames took, nothing else.
 
 ### Smaller things

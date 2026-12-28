@@ -106,9 +106,6 @@ export function arrived(size: number, ms: number, now = performance.now()): void
 function weigh(from: number, to: number, others: number): void {
   busyMs += Math.max(0, to - Math.max(from, counted));
   counted = to;
-  // They have used it too, and end almost together: the first would have all the time, and
-  // the last one all the speed.
-  if (others > 0) return;
   if (perMs === undefined) perMs = read();
   if (bytes < ENOUGH) {
     if (perMs != null) return;
@@ -117,6 +114,9 @@ function weigh(from: number, to: number, others: number): void {
     quick = now;
     return;
   }
+  // The others have used it too, and end almost together: the first would have all the time,
+  // and the last one all the speed.
+  if (others > 0) return;
   const measured = bytes / Math.max(busyMs, 1);
   bytes = busyMs = came = 0;
   // What was known counts for half: one file from a busy host says little.

@@ -55,6 +55,14 @@ it("takes three small pictures that were whole as soon as they began for a line 
   expect(slowLine()).toBe(true);
 });
 
+it("sees that also while others are on their way that cannot be seen coming", () => {
+  asks(false, 900);
+  pictures(1, 2, 0.2);
+  pictures(1, 2, 0.2);
+  pictures(1, 2, 0.2);
+  expect(slowLine()).toBe(false);
+});
+
 it("measures the line also where all pictures come in one piece", () => {
   // Four at a time, 100 KB each, on a line of 400 KB/s: they are here one after another.
   [260, 510, 760, 1000].forEach((at) => arrived(100 * 1024, at - 10, at));
