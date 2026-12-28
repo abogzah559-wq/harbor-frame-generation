@@ -16,6 +16,7 @@ import { hoverCard } from "./hover.mjs";
 import { showFrame } from "../ui/show-frame.mjs";
 import { pages } from "./pages.mjs";
 import { scrollHome } from "./scroll.mjs";
+import { shoot } from "./window.mjs";
 
 const [dir, out] = process.argv.slice(2).map((p) => path.resolve(p));
 fs.mkdirSync(out, { recursive: true });
@@ -47,7 +48,7 @@ try {
     const trace = path.join(out, `${visit.replace(" ", "-")}.trace.json`);
     const r = (found[visit] = await scrollHome(page, { browser: page.context().browser(), trace }));
     fs.rmSync(trace, { force: true });
-    await page.screenshot({ path: path.join(out, `home-${visit.replace(" ", "-")}.jpg`), type: "jpeg", quality: 82 });
+    await shoot(page, path.join(out, `home-${visit.replace(" ", "-")}.jpg`));
     console.log(`     ${visit}, ${r.hz} Hz, down: ${line(r.down)}`);
     console.log(`     ${visit}, ${r.hz} Hz, up:   ${line(r.up)}`);
     console.log(`     ${visit}, the page's own work: ${JSON.stringify(r.busy)}`);
@@ -68,7 +69,7 @@ try {
     for (const n of [1, 3]) {
       const seen = await hoverCard(page, all.nth(n));
       (found.hover ??= []).push({ what, n, ...seen });
-      check(`${what} is never dark while the mouse comes to it`, seen.pictures > 0 && seen.frames > 2 && seen.darkest > 0.88, `${seen.pictures} pictures, ${seen.frames} frames, the darkest ${seen.darkest} of the card at rest`);
+      check(`${what} is never dark while the mouse comes to it`, seen.on && seen.pictures > 0 && seen.frames > 2 && seen.darkest > 0.88, `${seen.on ? "" : "the mouse is not on it, "}${seen.pictures} pictures, ${seen.frames} frames, the darkest ${seen.darkest} of the card at rest`);
     }
   }
   await pages(page, path.join(out, "pages"), check);

@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { showFrame } from "../ui/show-frame.mjs";
 import { TITLES } from "./titles.mjs";
+import { shoot } from "./window.mjs";
 
 /** Runs in the page. What the page of a title has at its top, once it stands still. */
 function look(id) {
@@ -49,7 +50,7 @@ export async function pages(page, out, check) {
     }
     await page.waitForTimeout(700);
     const file = `${group}-${mal}.jpg`;
-    await page.screenshot({ path: path.join(out, file), type: "jpeg", quality: 82 });
+    await shoot(page, path.join(out, file));
     table.push({ mal, group, name, file, ms: first, ...(seen ?? { kind: "none" }) });
     console.log(`     ${group} ${name}: ${seen ? `${seen.kind} ${seen.from} ${seen.natural} as ${seen.drawn}, ${first} ms` : "nothing"}`);
     await page.evaluate(showFrame, { kind: "home" });
