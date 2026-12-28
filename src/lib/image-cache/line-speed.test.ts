@@ -66,6 +66,38 @@ it("measures the line also where all pictures come in one piece", () => {
   expect(slowLine()).toBe(false);
 });
 
+it("knows a slow line and a fast one when pictures share it, also those that come in one piece", () => {
+  // Eight at a time: all, some and none of them in one piece.
+  for (const [perMs, slow] of [[150, true], [300, true], [500, true], [3000, false]] as const)
+    for (const share of [0, 0.3, 0.6, 1])
+      for (let seed = 1; seed <= 8; seed++) {
+        kept.clear();
+        forgetLine();
+        let at = seed * 7919;
+        const next = () => (at = (at * 1664525 + 1013904223) >>> 0) / 2 ** 32;
+        const waiting = Array.from({ length: 48 }, () => ({ size: (25 + next() * 90) * 1024, whole: next() < share }));
+        type Coming = (typeof waiting)[number] & { left: number; head: number; end: (now: number) => void; seen?: ReturnType<typeof arrives> };
+        let coming: Coming[] = [];
+        for (let now = 1; waiting.length + coming.length > 0; now++) {
+          while (coming.length < 8 && waiting.length > 0) {
+            const one = waiting.shift()!;
+            coming.push({ ...one, left: one.size, head: now + 100 + next() * 150, end: asks(!one.whole, now) });
+          }
+          const on = coming.filter((c) => c.head <= now);
+          for (const c of on) {
+            if (!c.whole) (c.seen ??= arrives(now)).got(perMs / on.length);
+            c.left -= perMs / on.length;
+            if (c.left > 0) continue;
+            if (c.whole) arrived(c.size, Math.floor(now - c.head), now);
+            else c.seen!.over(now);
+            c.end(now);
+          }
+          coming = coming.filter((c) => c.left > 0);
+        }
+        expect(slowLine(), `${perMs} bytes a millisecond, ${share} in one piece, ${seed}`).toBe(slow);
+      }
+});
+
 it("counts the time of those that come together once", () => {
   const seen = arrives(0);
   seen.got(100 * 1024);

@@ -92,10 +92,16 @@ const FOCUSABLE = "a[href], button, input, textarea, select, summary, [tabindex]
  *  the focus, and the click when the button is let go on it. */
 function takeHold(e: PointerEvent): void {
   settlePage();
-  if (e.button !== 0) return;
+  // A finger's click goes to what is under it when it leaves, without the shield.
+  if (e.button !== 0 || e.pointerType === "touch") return;
   const meant = document.elementFromPoint(e.clientX, e.clientY);
+  let focused = false;
+  const focus = () => {
+    if (!focused) meant?.closest<HTMLElement>(FOCUSABLE)?.focus({ preventScroll: true });
+    focused = true;
+  };
   // After the browser has done what it does for a press on the shield.
-  setTimeout(() => meant?.closest<HTMLElement>(FOCUSABLE)?.focus({ preventScroll: true }));
+  setTimeout(focus);
   const over = new AbortController();
   const letGo = (up: PointerEvent) => {
     over.abort();
@@ -104,8 +110,11 @@ function takeHold(e: PointerEvent): void {
     setTimeout(() => window.removeEventListener("click", swallow, true));
     let both = document.elementFromPoint(up.clientX, up.clientY);
     while (both && !both.contains(meant)) both = both.parentElement;
-    // As the browser does it: to what both have in common, an icon in a button too.
-    if (meant && both && both !== document.body && both !== document.documentElement)
+    // What the click does comes after the focus, and may move it.
+    focus();
+    // As the browser does it: to what both have in common, an icon in a button too, and
+    // nothing in a button that is off.
+    if (meant && both && both !== document.body && both !== document.documentElement && !both.closest(":disabled"))
       both.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, composed: true, view: window, detail: 1, clientX: up.clientX, clientY: up.clientY, screenX: up.screenX, screenY: up.screenY }));
   };
   window.addEventListener("pointerup", letGo, { signal: over.signal });
@@ -181,8 +190,12 @@ function step(el: HTMLElement, g: Glide): void {
 function onWheel(e: WheelEvent) {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-    // Sideways: that is for the row under the mouse.
-    if (e.target === shield) settlePage();
+    // Sideways: that is for the row under the mouse. The browser goes on sending what
+    // began on the shield to the shield, also once that is away.
+    if (e.target !== shield) return;
+    settlePage();
+    const row = document.elementFromPoint(e.clientX, e.clientY);
+    if (row && !row.dispatchEvent(new WheelEvent("wheel", e))) e.preventDefault();
     return;
   }
   // lines (some mice) to pixels; touchpads send small pixel steps: leave them

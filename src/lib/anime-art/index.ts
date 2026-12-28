@@ -60,9 +60,11 @@ export function findArt(kind: Kind, id: string, pixels?: number): Promise<void> 
   const same = running.get(name);
   if (same) return same;
   const run = (async () => {
+    let gone = false;
     if (kept?.url && kept.sharp && kept.keys === keys.name && kind !== "card") {
       const still = await measured(kept.url).catch(() => null);
-      if (!still || still.length > 0) return keepChoice(kind, [id], { ...kept, at: Date.now() });
+      gone = still?.length === 0;
+      if (!gone) return keepChoice(kind, [id], { ...kept, at: Date.now() });
     }
     const { ids, picture, complete } = await search(kind, id, keys, pixels);
     const slot = pixels ? { ...SLOTS[kind], least: pixels } : SLOTS[kind];
@@ -79,7 +81,8 @@ export function findArt(kind: Kind, id: string, pixels?: number): Promise<void> 
     if (cutShort && !drawn && !part) return;
     const narrow = drawn && (kind === "card" || slot.across(drawn) < CARD_PIXELS) ? slot.across(drawn) : undefined;
     // What is known is not given up for less because a service was away.
-    if (cutShort && kept?.url && (kept.sharp || (kept.narrow ?? Infinity) >= (narrow ?? (drawn ? Infinity : 0)))) return;
+    const enough = kept?.sharp && !((pixels ?? 0) > (kept.need ?? Infinity));
+    if (cutShort && kept?.url && !gone && (enough || (kept.narrow ?? Infinity) >= (narrow ?? (drawn ? Infinity : 0)))) return;
     keepChoice(kind, ids, { url: drawn?.url ?? null, card: drawn?.card, narrow, part, need: pixels, sharp, at: cutShort ? 0 : Date.now(), keys: weak ? keys.more : keys.name });
   })().finally(() => running.delete(name));
   running.set(name, run);

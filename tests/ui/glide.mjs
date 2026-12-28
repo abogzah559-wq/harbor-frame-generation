@@ -128,8 +128,54 @@ for (const [name, html] of Object.entries(things)) {
     await settled();
   }
 }
+// A click that moves the focus on, let go in the same moment: it stays where the click put it.
+await put(`<button data-try style="${place}">x</button><input id="after" style="position:fixed;left:900px;top:440px;z-index:50">`);
+await page.evaluate(() => document.querySelector("[data-try]").addEventListener("click", () => document.querySelector("#after").focus()));
+await roll(4, at);
+await page.mouse.down();
+await page.mouse.up();
+await page.waitForTimeout(200);
+assert.deepEqual(await page.evaluate(() => [window.__clicks, document.activeElement.id]), [1, "after"], "the focus stays where the click has put it");
+await settled();
+// A button that is off is no button, nor is it the card around it.
+await put(`<div data-try style="${place}"><button disabled style="width:100%;height:100%">x</button></div>`);
+await roll(4, at);
+await page.mouse.down();
+await page.waitForTimeout(50);
+await page.mouse.up();
+await page.waitForTimeout(200);
+assert.equal(await page.evaluate(() => window.__clicks), 0, "a press on a button that is off does nothing");
+await settled();
 await page.evaluate(() => (document.querySelector("#try").remove(), document.activeElement?.blur()));
 console.log("ok what is pressed");
+
+// Sideways over a row while the page glides, in one gesture as a touchpad has it.
+{
+  await page.evaluate(() => (document.querySelector("main").scrollTop = 1500));
+  await settled();
+  const cdp = await page.context().newCDPSession(page);
+  const spot = await page.evaluate(() => {
+    const row = [...document.querySelectorAll(".harbor-row-track")].find((r) => { const b = r.getBoundingClientRect(); return b.top > 250 && b.bottom < innerHeight && r.scrollWidth > r.clientWidth + 1500; });
+    window.__row = row;
+    const b = row?.getBoundingClientRect();
+    return b && [b.left + b.width / 2, b.top + b.height / 2];
+  });
+  assert.ok(spot, "there is a row to push");
+  await page.mouse.move(...spot);
+  const pushed = async (glides) => {
+    await page.evaluate(() => (window.__row.scrollLeft = 0));
+    await page.waitForTimeout(600);
+    // Up and down again: the page glides and the row stays under the mouse.
+    if (glides) for (const dy of [120, -120]) await page.mouse.wheel(0, dy);
+    await cdp.send("Input.synthesizeScrollGesture", { x: spot[0], y: spot[1], xDistance: 500, yDistance: 0, speed: 1500, gestureSourceType: "mouse" });
+    await page.waitForTimeout(700);
+    return page.evaluate(() => Math.abs(window.__row.scrollLeft));
+  };
+  const [rests, glides] = [await pushed(false), await pushed(true)];
+  assert.ok(rests > 200, `the row moves: ${rests} px`);
+  assert.ok(glides > rests * 0.6, `and while the page glides too: ${glides} px`);
+  console.log("ok sideways");
+}
 
 // Keys, small steps and a mouse that goes to something, while it glides.
 await page.evaluate(() => (document.querySelector("main").scrollTop = 1500));

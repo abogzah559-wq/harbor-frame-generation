@@ -87,7 +87,7 @@ export function arrives(now = performance.now()): { got: (size: number) => void;
       if (!on) return;
       on = false;
       came++;
-      if (--arriving === 0) weigh(since, now);
+      if (--arriving === 0) weigh(since, now, hidden);
     },
   };
 }
@@ -97,14 +97,18 @@ export function arrived(size: number, ms: number, now = performance.now()): void
   bytes += size;
   came++;
   movedAt = now;
-  // Else it shares the line with those that are seen coming, and their time counts.
-  if (arriving === 0) weigh(now - ms, now);
+  // It shares the line with those that are seen coming: they are weighed together.
+  if (arriving > 0) since = Math.min(since, now - ms);
+  else weigh(now - ms, now, hidden - 1);
 }
 
-/** The line was busy from `from` to `to`. */
-function weigh(from: number, to: number): void {
+/** The line was busy from `from` to `to`, and `others` that are not seen coming still share it. */
+function weigh(from: number, to: number, others: number): void {
   busyMs += Math.max(0, to - Math.max(from, counted));
   counted = to;
+  // They have used it too, and end almost together: the first would have all the time, and
+  // the last one all the speed.
+  if (others > 0) return;
   if (perMs === undefined) perMs = read();
   if (bytes < ENOUGH) {
     if (perMs != null) return;

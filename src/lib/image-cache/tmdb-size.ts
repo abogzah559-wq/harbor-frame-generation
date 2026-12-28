@@ -11,24 +11,22 @@ export function isTmdbPicture(url: string): boolean {
 
 /** The copies that hosts have of a cover, by the word in the address, with the width in
  *  pixels of the card that each fills: those of AniList and Kitsu are not as tall for their
- *  width as a card is. The first is there in no time, the last is the largest a card is given. */
+ *  width as a card is (230 x 325), and may be drawn a fiftieth larger than they are. The first is there in no time, the last is the largest a card is given. */
 const COPIES: Array<{ at: RegExp; sizes: Record<string, number> }> = [
-  { at: /(\/\/s4\.anilist\.co\/.*\/cover\/)(\w+)(\/)/, sizes: { small: 94, medium: 217, large: 434 } },
-  { at: /(\/\/media\.kitsu\.app\/\w+\/poster_images\/\d+\/)(\w+)(\.jpg)/, sizes: { tiny: 104, small: 268, medium: 369, large: 520 } },
+  { at: /(\/\/s4\.anilist\.co\/.*\/cover\/)(\w+)(\/)/, sizes: { small: 96, medium: 222, large: 444 } },
+  { at: /(\/\/media\.kitsu\.app\/\w+\/poster_images\/\d+\/)(\w+)(\.jpg)/, sizes: { tiny: 106, small: 274, medium: 377, large: 531 } },
   { at: /(\/\/images\.metahub\.space\/poster\/)(\w+)(\/)/, sizes: { small: 300, medium: 500 } },
   { at: /(image\.tmdb\.org\/t\/p\/)(w\d+)(\/)/, sizes: { w92: 92, w154: 154, w342: 342, w500: 500 } },
 ];
 
-/** So little larger than it is, nobody sees it; the next copy weighs three times as much. */
-const UNSEEN = 0.95;
-
 /** The address of a title's cover in the smallest copy its host has that is not visibly
- *  enlarged at `pixels` across. */
+ *  enlarged at `pixels` across. The same limit as for a picture that is here: or else a card
+ *  asks for a copy that it then finds too small. */
 export function cardSized(url: string, pixels: number): string {
   for (const { at, sizes } of COPIES) {
     const own = sizes[at.exec(url)?.[2] ?? ""];
     if (!own) continue;
-    const size = Object.keys(sizes).find((s) => sizes[s] <= own && sizes[s] >= pixels * UNSEEN);
+    const size = Object.keys(sizes).find((s) => sizes[s] <= own && fills(sizes[s], pixels));
     return size ? url.replace(at, `$1${size}$3`) : url;
   }
   return url;

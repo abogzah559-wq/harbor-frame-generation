@@ -244,6 +244,18 @@ describe("what is kept", () => {
       vi.resetModules();
     }
   });
+  it("is given up while a service is away when it is gone, or too small for the card", async () => {
+    const less = { [LINKS]: [SHOW], ...EMPTY, "/poster/big/tt1": size(640, 960), "anilist.co": undefined };
+    const old = Date.now() - 91 * 86_400_000;
+    (await import("./kept")).keepChoice("poster", ["kitsu:10"], { url: "https://gone.test/p.jpg", sharp: true, at: old, keys: "" });
+    network(less);
+    await (await art()).findArt("poster", "kitsu:10");
+    expect((await kept("poster", "kitsu:10"))?.url).toContain("/poster/big/tt1");
+    vi.resetModules();
+    (await import("./kept")).keepChoice("card", ["kitsu:10"], { url: "https://small.test/p.jpg", sharp: true, narrow: 250, need: 240, at: Date.now() - 1000, keys: "" });
+    await (await art()).findArt("card", "kitsu:10", 700);
+    expect((await import("./kept")).readChoice("card", "kitsu:10")?.url).toContain("/poster/big/tt1");
+  });
   it("is never a backdrop that would have to be enlarged", async () => {
     network({ [LINKS]: [SHOW], "/background/big/tt1": size(1280, 720), ...EMPTY });
     const { titleBackdrop, hasBackdrop } = await art();
