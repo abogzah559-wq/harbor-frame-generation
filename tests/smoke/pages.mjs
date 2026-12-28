@@ -30,7 +30,8 @@ function look(id) {
     drawn: `${Math.round(w)}x${Math.round(h)}`,
     // 1920 and more may fill a larger screen.
     enlarged: it.naturalWidth < 1910 ? Number(Math.max(w / it.naturalWidth, h / it.naturalHeight).toFixed(2)) : 1,
-    settled: top.children.length === 1,
+    // A backdrop that is known and still on its way takes the poster's place in a moment.
+    settled: top.children.length === 1 && (kind === "whole" || !kept.backdrop.url),
   };
 }
 
