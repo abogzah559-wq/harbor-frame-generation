@@ -6,17 +6,7 @@ import { scrollHome } from "./scroll.mjs";
 const [dir, out, only] = process.argv.slice(2);
 fs.mkdirSync(out, { recursive: true });
 const ALL = ".harbor-lift,.harbor-rank-poster,.harbor-tile-body";
-const VARIANTS = {
-  "warm up": "",
-  base: "",
-  "layers as before": `${ALL}{will-change:transform !important}`,
-  "all rows drawn": ".harbor-far{content-visibility:visible !important}",
-  "both": `${ALL}{will-change:transform !important} .harbor-far{content-visibility:visible !important}`,
-  "never a layer": `${ALL}{will-change:auto !important}`,
-  "no text shadow": "*{text-shadow:none !important}",
-  "no shield": 'body > div[style*="2147483647"]{display:none !important}',
-  "base again": "",
-};
+const VARIANTS = { "warm up": "", one: "", two: "", three: "" };
 function threads(file) {
   const ev = JSON.parse(fs.readFileSync(file, "utf8")).traceEvents;
   const names = new Map();
@@ -48,7 +38,7 @@ for (const [name, css] of Object.entries(VARIANTS)) {
   const trace = path.join(out, "x.json");
   const r = await scrollHome(page, { browser: page.context().browser(), trace });
   const l = (d) => `median ${d.median} p95 ${d.p95} p99 ${d.p99} max ${d.max} late ${d.latePercent}% long ${d.longTasks}`;
-  console.log(`     ${name}: down ${l(r.down)}; up ${l(r.up)}; page frame ${r.busy.frame.median}/${r.busy.frame.p95}`);
+  console.log(`     ${name}: down ${l(r.down)}; up ${l(r.up)}; page frame ${r.busy.frame.median}/${r.busy.frame.p95}/${r.busy.frame.p99} count ${r.busy.frame.count} total ${r.busy.total} over8 ${r.busy.over8} over16 ${r.busy.over16} over50 ${r.busy.over50} drawn ${r.busy.drawn}`);
   console.log(`         ${threads(trace)}`);
   fs.rmSync(trace);
 }
